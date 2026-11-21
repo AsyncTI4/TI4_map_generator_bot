@@ -1,10 +1,12 @@
 package ti4.ai.xxcha;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 import static ti4.ai.AiTestGame.NOW;
 import static ti4.ai.AiTestGame.prompt;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
@@ -14,6 +16,8 @@ import ti4.ai.brain.AiDecision;
 import ti4.ai.brain.AiTurnContext;
 import ti4.ai.perception.AiPrompt;
 import ti4.ai.perception.AiPrompt.PromptSource;
+import ti4.ai.strategy.CardValueScale;
+import ti4.ai.turn.ComponentChoice;
 import ti4.game.Player;
 import ti4.testUtils.BaseTi4Test;
 
@@ -114,6 +118,101 @@ class XxekirGromRulesTest extends BaseTi4Test {
                 "planets", PromptSource.PUBLIC, NOW + 3000, prefix + "fria", prefix + "abyz", prefix + "archontau");
         assertThat(XxekirGromRules.next(context(NOW + 3000, units, planets)).map(AiTestGame::pressedId))
                 .contains(prefix + "abyz");
+    }
+
+    // The turn ranker weighs the hero at the point its readied planets unlock: a spend-unlock share of a victory point
+    // in trade goods, the same scale ReadyingValue uses. No spend is charged and it is never forced.
+    @Test
+    void offersTheHeroToTheRankerAtThePointItUnlocks() {
+        amassWealthNeedsArchonRen();
+        AiPrompt turn = turnMenu();
+
+        Optional<ComponentChoice> option = XxekirGromRules.option(context(NOW, turn), List.of(turn));
+
+        assertThat(option).isPresent();
+        assertThat(option.get().gain())
+                .isCloseTo(CardValueScale.SPEND_UNLOCK_SHARE * CardValueScale.VICTORY_POINT, within(1e-9));
+        assertThat(option.get().spend()).isEqualTo(ComponentChoice.HERO_KEEP);
+        assertThat(option.get().must()).isFalse();
+    }
+
+    @Test
+    void theOptionLeavesMemoryUntouched() {
+        amassWealthNeedsArchonRen();
+        AiPrompt turn = turnMenu();
+        AiTurnContext context = context(NOW, turn);
+        Map<String, String> before = context.memory().snapshot();
+
+        XxekirGromRules.option(context, List.of(turn));
+
+        assertThat(context.memory().snapshot()).isEqualTo(before);
+    }
+
+    // Taking the option opens the component action menu and starts the same button walk the cascade starts.
+    @Test
+    void takingTheOptionOpensTheComponentMenuAndStartsTheWalk() {
+        amassWealthNeedsArchonRen();
+        AiPrompt turn = turnMenu();
+        AiTurnContext context = context(NOW, turn);
+        ComponentChoice option = XxekirGromRules.option(context, List.of(turn)).orElseThrow();
+
+        assertThat(option.take().apply(context, List.of(turn)).map(AiTestGame::pressedId))
+                .contains("FFCC_xxcha_componentAction");
+        AiPrompt menu =
+                prompt("menu", PromptSource.AI_THREAD, NOW + 1000, "FFCC_xxcha_componentActionRes_leader_xxchahero-te");
+        assertThat(XxekirGromRules.next(context(NOW + 1000, menu)).map(AiTestGame::pressedId))
+                .contains("FFCC_xxcha_componentActionRes_leader_xxchahero-te");
+    }
+
+    @Test
+    void noOptionWithTheHeroLocked() {
+        amassWealthNeedsArchonRen();
+        xxcha.unsafeGetLeader(XxekirGromRules.HERO).setLocked(true);
+        AiPrompt turn = turnMenu();
+
+        assertThat(XxekirGromRules.option(context(NOW, turn), List.of(turn))).isEmpty();
+    }
+
+    @Test
+    void noOptionWithoutAComponentActionButton() {
+        amassWealthNeedsArchonRen();
+        AiPrompt turn = prompt("turn", PromptSource.PUBLIC, NOW, "FFCC_xxcha_passForRound");
+
+        assertThat(XxekirGromRules.option(context(NOW, turn), List.of(turn))).isEmpty();
+    }
+
+    @Test
+    void noOptionOnceTheHeroWalkHasStartedThisTurn() {
+        amassWealthNeedsArchonRen();
+        AiPrompt turn = turnMenu();
+        XxekirGromRules.beforePassing(context(NOW, turn), List.of(turn));
+
+        assertThat(XxekirGromRules.option(context(NOW + 1000, turn), List.of(turn)))
+                .isEmpty();
+    }
+
+    // The cascade still plays the hero in place of a tactical action when the readied planets pay for a public.
+    @Test
+    void stillPlaysTheHeroInsteadOfATacticalActionForASpendObjective() {
+        amassWealthNeedsArchonRen();
+        AiPrompt turn = turnMenu();
+
+        assertThat(XxekirGromRules.insteadOfTacticalAction(context(NOW, turn), List.of(turn))
+                        .map(AiTestGame::pressedId))
+                .contains("FFCC_xxcha_componentAction");
+    }
+
+    // Without a spend objective the option exists exactly when the cascade would play the hero early.
+    @Test
+    void theOptionMatchesTheCascadeWithoutASpendObjective() {
+        AiPrompt turn = turnMenu();
+        boolean offered =
+                XxekirGromRules.option(context(NOW, turn), List.of(turn)).isPresent();
+
+        boolean played = XxekirGromRules.insteadOfTacticalAction(context(NOW, turn), List.of(turn))
+                .isPresent();
+
+        assertThat(played).isEqualTo(offered);
     }
 
     @Test

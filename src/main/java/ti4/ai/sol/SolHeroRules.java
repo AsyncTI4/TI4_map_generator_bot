@@ -9,8 +9,10 @@ import ti4.ai.brain.AiTurnContext;
 import ti4.ai.brain.Prompts;
 import ti4.ai.brain.Prompts.Match;
 import ti4.ai.perception.AiPrompt;
+import ti4.ai.scoring.ObjectiveValue;
 import ti4.ai.tactical.FreedPlays;
 import ti4.ai.tactical.TacticalRules;
+import ti4.ai.turn.ComponentChoice;
 import ti4.game.Game;
 import ti4.game.Player;
 
@@ -19,6 +21,7 @@ public class SolHeroRules {
 
     static final String HERO = "solhero";
     static final double MIN_DECISIVE_POINTS = 1.0;
+    static final String NAME = "Jace X, 4th Air Legion";
     private static final String HERO_BUTTON = "componentActionRes_leader_" + HERO;
     private static final String COMPONENT_ACTION = "componentAction";
     private static final String TURN_END = "turnEnd";
@@ -28,6 +31,17 @@ public class SolHeroRules {
     private static final String FIELD = "~";
     private static final long STEP_WAIT_MILLIS = 60_000L;
     private static final long CLOCK_SKEW_MILLIS = 5_000L;
+
+    public static Optional<ComponentChoice> option(AiTurnContext context, List<AiPrompt> thisTurn) {
+        if (menu(context, thisTurn).isEmpty()) return Optional.empty();
+        return decisivePoints(context)
+                .map(points -> new ComponentChoice(
+                        NAME,
+                        points * ObjectiveValue.VICTORY_POINT_VALUE,
+                        ComponentChoice.HERO_KEEP,
+                        FreedPlays.gain(context.game(), context.seat()).winsGame(),
+                        (turn, prompts) -> open(turn, prompts, "as its best-ranked turn action")));
+    }
 
     public static Optional<AiDecision> insteadOfTacticalAction(AiTurnContext context, List<AiPrompt> thisTurn) {
         if (!worthPlaying(context)) return Optional.empty();
@@ -61,12 +75,17 @@ public class SolHeroRules {
     }
 
     static boolean worthPlaying(AiTurnContext context) {
+        return decisivePoints(context).isPresent();
+    }
+
+    private static Optional<Double> decisivePoints(AiTurnContext context) {
         Game game = context.game();
         Player seat = context.seat();
-        if (!seat.hasLeaderUnlocked(HERO) || !canStart(context)) return false;
-        if (seat.getTacticalCC() < 1) return false;
-        if (game.getTileMap().values().stream().noneMatch(tile -> tile.hasPlayerCC(seat))) return false;
-        return FreedPlays.gain(game, seat).points() >= MIN_DECISIVE_POINTS;
+        if (!seat.hasLeaderUnlocked(HERO) || !canStart(context)) return Optional.empty();
+        if (seat.getTacticalCC() < 1) return Optional.empty();
+        if (game.getTileMap().values().stream().noneMatch(tile -> tile.hasPlayerCC(seat))) return Optional.empty();
+        double points = FreedPlays.gain(game, seat).points();
+        return points >= MIN_DECISIVE_POINTS ? Optional.of(points) : Optional.empty();
     }
 
     private static boolean canStart(AiTurnContext context) {
@@ -77,9 +96,13 @@ public class SolHeroRules {
                 && state(context).isEmpty();
     }
 
-    private static Optional<AiDecision> open(AiTurnContext context, List<AiPrompt> thisTurn, String when) {
-        Optional<Match> menu = Prompts.owned(thisTurn, context.faction(), COMPONENT_ACTION::equals)
+    private static Optional<Match> menu(AiTurnContext context, List<AiPrompt> thisTurn) {
+        return Prompts.owned(thisTurn, context.faction(), COMPONENT_ACTION::equals)
                 .filter(match -> !context.alreadyPressed(match.prompt(), match.button()));
+    }
+
+    private static Optional<AiDecision> open(AiTurnContext context, List<AiPrompt> thisTurn, String when) {
+        Optional<Match> menu = menu(context, thisTurn);
         if (menu.isEmpty()) return Optional.empty();
         remember(context, MENU, context.now());
         return Optional.of(menu.get().press("play its hero " + when));

@@ -132,6 +132,33 @@ Two studies on 2026-11-10 and 2026-11-11 (code reading, logs and local game data
     line. Then read the ranking, the tie rate, paired SD and CPU per sample, and size K (n ~ 7.84 SD^2 / delta^2)
     before asking for any batch.
   - Check: under 5% of activations change, or flipped decisions don't gain in step 4's test, means stop and skip 8-9.
+- [ ] **5a. One ranking for the turn action** (`AiExperiments.TURN_RANKING`, off by default; user's spec 2026-11-21).
+  Before the lookahead takes "the top 5 ranked actions", the turn action itself is chosen from one ranked list.
+  - Today `StandardBrain.takeTurn` is a cascade: the first rule that wants to act wins. Some component rules step aside
+    when the best tactical plan scores at least their value; strategy cards follow a timing plan and are never compared.
+  - Under the flag, at the start of the turn (`StandardBrain.rankedFirstAction` → `TurnActionChooser.first`), every
+    option gets `key = gain − spend` in trade goods and the best is taken (`ti4.ai.turn.TurnActionRanker`):
+    - Tactical: `TacticalPlanner.best` with the seat's setup hints, then further targets of `TacticalPlanner.affordable`,
+      up to 5; charged the tactic token (`StrategyCardOptions.tacticTokenCost`, at least 2.4).
+    - Strategic: each held, unplayed card at its action-phase plan value (`StrategyCardOptions.at`, after the single
+      `StrategyCardReplanner.refresh`); no timing deferral (user: play it as soon as it beats the best move). Held back:
+      Technology the seat is holding, Imperial kept for Overrule, Construction before a planned move out. Forced: an
+      opening Technology the seat asked for.
+    - Component: action cards (`ActionCardValue.turnOptions`: play value without its stall, minus the keep value) and
+      each component rule's `option()` (Trade Convoys, Sling Relay, Production Biomes, relic flows and fragments,
+      Enigmatic Device, Mathis Mathinus, Lazax Gate Folding, Xxekir Grom, the Xxcha agent, the Sol hero, Dannel, Orbital
+      Drop), each at the value its old tactical comparison used, without its stall. Heroes are charged a keep value of
+      0.25 VP (`ComponentChoice.HERO_KEEP`); Production Biomes its strategy token at 2.4. No "can wait" discount (user).
+      Transit Diodes and Darktalon Treilla still run ahead of the ranking (no value yet).
+    - Forced options (a play that wins the game, an urgent card) come first. Otherwise the best option is taken when
+      `key + Stall.actionValue > 0`; if none clears that, the forced strategy card play and the before-passing chain run
+      unchanged.
+  - No second action under the flag (Fleet Logistics, the Thunder's Edge legendary planet, Master Plan, Thunder's Edge
+    Warfare first): the user will add urgency first (take Mecatol then use Imperial at once; lift a token with
+    Unexpected Action then move on a home system).
+  - Tests: `TurnActionRankerTest`, `TurnRankingBrainTest`, an `option()` test per ported rule. Not yet measured in
+    self-play: next, a shadow count of how often the ranking disagrees with the cascade, then an A/B (needs a yes).
+  - Then the status-horizon probe takes `TurnActionRanker.rank(...)`'s top 5 instead of its own option lists.
 - [ ] **6. Token lock and gathering as planner features** (independent of step 5).
   - Token lock: score a plan with what the remaining tokens can still do this round; add a candidate that attacks with
     the smallest force that wins.

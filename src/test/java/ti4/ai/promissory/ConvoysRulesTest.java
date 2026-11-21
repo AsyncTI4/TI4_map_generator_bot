@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static ti4.ai.AiTestGame.NOW;
 import static ti4.ai.AiTestGame.prompt;
 
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
@@ -13,6 +15,7 @@ import ti4.ai.brain.AiDecision;
 import ti4.ai.brain.AiTurnContext;
 import ti4.ai.perception.AiPrompt;
 import ti4.ai.perception.AiPrompt.PromptSource;
+import ti4.ai.turn.ComponentChoice;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.Units.UnitType;
@@ -110,5 +113,55 @@ class ConvoysRulesTest extends BaseTi4Test {
 
         test.nekro.getPromissoryNotesInPlayArea().clear();
         assertThat(ConvoysRules.heldConvoys(test.nekro)).contains("convoys");
+    }
+
+    // The turn ranker sees Convoys at its trade value alone (one new partner over two rounds = 2): the ranker adds
+    // the stall once for every option, and nothing else is spent. Asking leaves the AI's memory untouched; taking it
+    // opens the component actions, and after that it is no longer on offer this turn.
+    @Test
+    void offersConvoysToTheTurnRankerAtItsTradeValue() {
+        AiPrompt turn = turnStart();
+        Map<String, String> before = test.memory.snapshot();
+
+        ComponentChoice choice =
+                ConvoysRules.option(context(turn), List.of(turn)).orElseThrow();
+
+        assertThat(choice.name()).isEqualTo("Trade Convoys");
+        assertThat(choice.gain()).isEqualTo(2.0);
+        assertThat(choice.spend()).isZero();
+        assertThat(choice.must()).isFalse();
+        assertThat(test.memory.snapshot()).isEqualTo(before);
+
+        assertThat(pressed(choice.take().apply(context(turn), List.of(turn)))).isEqualTo("FFCC_nekro_componentAction");
+        assertThat(ConvoysRules.option(context(turn), List.of(turn))).isEmpty();
+    }
+
+    // Nobody new to reach means nothing to offer, whatever the ranker's other options are.
+    @Test
+    void offersNothingWhenEveryoneIsAlreadyReachable() {
+        destroyer(test.sol, NEAR);
+        AiPrompt turn = turnStart();
+
+        assertThat(ConvoysRules.option(context(turn), List.of(turn))).isEmpty();
+    }
+
+    // Without the component action button this turn there is no way to play the note.
+    @Test
+    void offersNothingWithoutTheComponentActionButton() {
+        AiPrompt turn =
+                prompt("turn", PromptSource.PUBLIC, NOW, "FFCC_nekro_tacticalAction", "FFCC_nekro_passForRound");
+
+        assertThat(ConvoysRules.option(context(turn), List.of(turn))).isEmpty();
+    }
+
+    // The old cascade still compares against the best tactical action: with no tactic token there is none, so
+    // Convoys is played instead.
+    @Test
+    void playsConvoysInsteadOfATacticalActionWhenThereIsNone() {
+        test.nekro.setTacticalCC(0);
+        AiPrompt turn = turnStart();
+
+        assertThat(pressed(ConvoysRules.insteadOfTacticalAction(context(turn), List.of(turn))))
+                .isEqualTo("FFCC_nekro_componentAction");
     }
 }

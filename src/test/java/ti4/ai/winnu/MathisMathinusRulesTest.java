@@ -5,6 +5,8 @@ import static ti4.ai.AiTestGame.NOW;
 import static ti4.ai.AiTestGame.prompt;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -12,7 +14,9 @@ import ti4.ai.AiTestGame;
 import ti4.ai.brain.AiTurnContext;
 import ti4.ai.perception.AiPrompt;
 import ti4.ai.perception.AiPrompt.PromptSource;
+import ti4.ai.scoring.ScoringStakes;
 import ti4.ai.strategy.StrategyCardRules;
+import ti4.ai.turn.ComponentChoice;
 import ti4.testUtils.BaseTi4Test;
 
 // Mathis Mathinus (Winnu hero): ACTION, perform the primary of any strategy card, then choose other players who may
@@ -112,6 +116,75 @@ class MathisMathinusRulesTest extends BaseTi4Test {
 
         assertThat(StrategyCardRules.resolvePrimary(context(Set.of(), card)).map(AiTestGame::pressedId))
                 .contains("score_imperial");
+    }
+
+    // For the turn ranker a single point is an ordinary option worth one point in trade goods, not a must.
+    @Test
+    void offersTheSinglePointToTheTurnRanker() {
+        board.holdMecatol();
+        AiTurnContext start = context(Set.of(), turn);
+
+        Optional<ComponentChoice> choice = MathisMathinusRules.option(start, List.of(turn));
+
+        assertThat(choice).isPresent();
+        assertThat(choice.get().name()).isEqualTo("Mathis Mathinus");
+        assertThat(choice.get().gain()).isEqualTo(ScoringStakes.scoreValue(board.test.game, board.winnu, 1));
+        assertThat(choice.get().spend()).isEqualTo(ComponentChoice.HERO_KEEP);
+        assertThat(choice.get().must()).isFalse();
+    }
+
+    // The winning point is what insteadOfTacticalAction plays regardless of tactics, so the ranker gets it as a must.
+    @Test
+    void theWinningPointIsAMust() {
+        board.holdMecatol();
+        board.test.game.setVp(10);
+        board.test.points(board.winnu, 9);
+
+        Optional<ComponentChoice> choice = MathisMathinusRules.option(context(Set.of(), turn), List.of(turn));
+
+        assertThat(choice).isPresent();
+        assertThat(choice.get().gain()).isEqualTo(ScoringStakes.WIN_VALUE);
+        assertThat(choice.get().must()).isTrue();
+    }
+
+    @Test
+    void noOptionWhenImperialScoresNothing() {
+        assertThat(MathisMathinusRules.option(context(Set.of(), turn), List.of(turn)))
+                .isEmpty();
+    }
+
+    @Test
+    void noOptionWithoutTheComponentActionMenu() {
+        board.holdMecatol();
+        AiPrompt passOnly = prompt("turn", PromptSource.PUBLIC, NOW, "FFCC_winnu_passForRound");
+
+        assertThat(MathisMathinusRules.option(context(Set.of(), passOnly), List.of(passOnly)))
+                .isEmpty();
+    }
+
+    @Test
+    void noOptionOnceTheHeroIsUnderway() {
+        board.holdMecatol();
+        MathisMathinusRules.beforePassing(context(Set.of(), turn), List.of(turn));
+
+        assertThat(MathisMathinusRules.option(context(Set.of(), turn), List.of(turn)))
+                .isEmpty();
+    }
+
+    // Ranking must not start the hero: memory stays untouched until the ranker takes the option.
+    @Test
+    void rankingLeavesMemoryAloneAndTakingOpensTheMenu() {
+        board.holdMecatol();
+        AiTurnContext start = context(Set.of(), turn);
+        Map<String, String> before = start.memory().snapshot();
+
+        ComponentChoice choice =
+                MathisMathinusRules.option(start, List.of(turn)).orElseThrow();
+
+        assertThat(start.memory().snapshot()).isEqualTo(before);
+        assertThat(choice.take().apply(start, List.of(turn)).map(AiTestGame::pressedId))
+                .contains("FFCC_winnu_componentAction");
+        assertThat(MathisMathinusRules.option(start, List.of(turn))).isEmpty();
     }
 
     private AiTurnContext context(Set<String> pressed, AiPrompt... prompts) {

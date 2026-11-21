@@ -17,6 +17,7 @@ import ti4.ai.scoring.ScoringReserve;
 import ti4.ai.tactical.TacticalPlan;
 import ti4.ai.tactical.TacticalPlanner;
 import ti4.ai.tactical.TacticalRules;
+import ti4.ai.turn.ComponentChoice;
 import ti4.ai.yin.DannelPlan.Landing;
 import ti4.ai.yin.DannelPlan.Plan;
 import ti4.game.Game;
@@ -109,20 +110,32 @@ public class DannelRules {
         }
     }
 
+    public static Optional<ComponentChoice> option(AiTurnContext context, List<AiPrompt> thisTurn) {
+        if (menu(context, thisTurn).isEmpty()) return Optional.empty();
+        return worthwhilePlan(context)
+                .map(plan -> new ComponentChoice(
+                        "Dannel of the Tenth",
+                        plan.gain(),
+                        plan.hold(),
+                        false,
+                        (turn, prompts) -> open(turn, prompts, plan, "as its best-ranked turn action")));
+    }
+
     public static Optional<AiDecision> insteadOfTacticalAction(AiTurnContext context, List<AiPrompt> thisTurn) {
-        if (!canStart(context)) return Optional.empty();
-        Optional<Plan> plan = DannelPlan.best(context.game(), context.seat());
-        if (plan.isEmpty() || plan.get().net() <= 0) return Optional.empty();
+        Optional<Plan> plan = worthwhilePlan(context);
+        if (plan.isEmpty()) return Optional.empty();
         Optional<TacticalPlan> tactical = tacticalPlan(context);
         if (tactical.isPresent() && tactical.get().score() >= plan.get().net()) return Optional.empty();
         return open(context, thisTurn, plan.get(), "instead of a weaker tactical action");
     }
 
     public static Optional<AiDecision> beforePassing(AiTurnContext context, List<AiPrompt> thisTurn) {
+        return worthwhilePlan(context).flatMap(plan -> open(context, thisTurn, plan, "instead of passing"));
+    }
+
+    private static Optional<Plan> worthwhilePlan(AiTurnContext context) {
         if (!canStart(context)) return Optional.empty();
-        return DannelPlan.best(context.game(), context.seat())
-                .filter(plan -> plan.net() > 0)
-                .flatMap(plan -> open(context, thisTurn, plan, "instead of passing"));
+        return DannelPlan.best(context.game(), context.seat()).filter(plan -> plan.net() > 0);
     }
 
     public static Optional<AiDecision> next(AiTurnContext context) {
@@ -248,9 +261,13 @@ public class DannelRules {
         });
     }
 
-    private static Optional<AiDecision> open(AiTurnContext context, List<AiPrompt> thisTurn, Plan plan, String when) {
-        Optional<Match> menu = Prompts.owned(thisTurn, context.faction(), COMPONENT_ACTION::equals)
+    private static Optional<Match> menu(AiTurnContext context, List<AiPrompt> thisTurn) {
+        return Prompts.owned(thisTurn, context.faction(), COMPONENT_ACTION::equals)
                 .filter(match -> !context.alreadyPressed(match.prompt(), match.button()));
+    }
+
+    private static Optional<AiDecision> open(AiTurnContext context, List<AiPrompt> thisTurn, Plan plan, String when) {
+        Optional<Match> menu = menu(context, thisTurn);
         if (menu.isEmpty()) return Optional.empty();
         remember(context, new Flow(Stage.MENU, context.now(), context.now(), 0, plan.landings()));
         String targets = plan.landings().stream().map(Landing::planet).collect(Collectors.joining(", "));

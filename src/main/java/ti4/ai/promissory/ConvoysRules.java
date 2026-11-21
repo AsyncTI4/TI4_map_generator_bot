@@ -15,6 +15,7 @@ import ti4.ai.tactical.TacticalPlan;
 import ti4.ai.tactical.TacticalPlanner;
 import ti4.ai.tactical.TacticalRules;
 import ti4.ai.trade.ConvoysValue;
+import ti4.ai.turn.ComponentChoice;
 import ti4.game.Game;
 import ti4.game.Player;
 
@@ -27,6 +28,18 @@ public class ConvoysRules {
     private static final String DONE = "done";
     private static final String MENU = "componentAction";
     private static final String PLAY_PREFIX = "componentActionRes_pn_";
+    static final String NAME = "Trade Convoys";
+
+    public static Optional<ComponentChoice> option(AiTurnContext context, List<AiPrompt> thisTurn) {
+        if (componentMenu(context, thisTurn).isEmpty() || playable(context).isEmpty()) return Optional.empty();
+        double gain = value(context.game(), context.seat());
+        return Optional.of(new ComponentChoice(NAME, gain, 0, false, ConvoysRules::playAsTurnAction));
+    }
+
+    private static Optional<AiDecision> playAsTurnAction(AiTurnContext context, List<AiPrompt> thisTurn) {
+        return playable(context)
+                .flatMap(note -> open(context, thisTurn, note, "play Trade Convoys as the best turn action"));
+    }
 
     public static Optional<AiDecision> insteadOfTacticalAction(AiTurnContext context, List<AiPrompt> thisTurn) {
         Optional<String> note = playable(context);
@@ -75,10 +88,14 @@ public class ConvoysRules {
 
     private static Optional<AiDecision> open(
             AiTurnContext context, List<AiPrompt> thisTurn, String note, String reason) {
-        Optional<Match> menu = Prompts.owned(thisTurn, context.faction(), MENU::equals)
-                .filter(match -> !context.alreadyPressed(match.prompt(), match.button()));
+        Optional<Match> menu = componentMenu(context, thisTurn);
         menu.ifPresent(ignored -> context.memory().put(KEY + context.turnKey(), note));
         return menu.map(match -> match.press(reason));
+    }
+
+    private static Optional<Match> componentMenu(AiTurnContext context, List<AiPrompt> thisTurn) {
+        return Prompts.owned(thisTurn, context.faction(), MENU::equals)
+                .filter(match -> !context.alreadyPressed(match.prompt(), match.button()));
     }
 
     private static boolean tacticalActionBeats(AiTurnContext context, double actionValue) {

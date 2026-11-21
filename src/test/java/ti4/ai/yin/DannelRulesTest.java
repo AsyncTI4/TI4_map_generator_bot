@@ -6,6 +6,7 @@ import static ti4.ai.AiTestGame.prompt;
 import static ti4.ai.yin.YinTestBoard.PLANET;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -13,6 +14,10 @@ import ti4.ai.AiTestGame;
 import ti4.ai.brain.AiDecision;
 import ti4.ai.perception.AiPrompt;
 import ti4.ai.perception.AiPrompt.PromptSource;
+import ti4.ai.tactical.TacticalPlan;
+import ti4.ai.tactical.TacticalPlan.Kind;
+import ti4.ai.tactical.TacticalRules;
+import ti4.ai.turn.ComponentChoice;
 import ti4.ai.yin.DannelPlan.Landing;
 import ti4.ai.yin.DannelPlan.Plan;
 import ti4.game.Tile;
@@ -159,6 +164,100 @@ class DannelRulesTest extends BaseTi4Test {
         forcePlanOnto(PLANET);
 
         assertThat(DannelRules.holdTurn(board.context(NOW + 121_000))).containsInstanceOf(AiDecision.Wait.class);
+    }
+
+    private static AiPrompt turnMenu() {
+        return prompt("turn", PromptSource.PUBLIC, NOW, "FFCC_yin_componentAction", "FFCC_yin_passForRound");
+    }
+
+    private void rememberTacticalPlanScoring(double score) {
+        TacticalRules.remember(
+                board.context(NOW), new TacticalPlan(Kind.EXPAND, board.position, List.of(), Map.of(), score));
+    }
+
+    // The ranked turn option carries the landings' total stake as gain and the value of keeping the hero as spend,
+    // so its key is exactly the net the old cascade compares with the tactical plan.
+    @Test
+    void offersTheHeroAsARankedOptionWithTheLandingsAsGainAndTheKeptHeroAsSpend() {
+        AiPrompt turn = turnMenu();
+        Plan plan = DannelPlan.best(board.test.game, board.yin).orElseThrow();
+
+        ComponentChoice choice =
+                DannelRules.option(board.context(NOW, turn), List.of(turn)).orElseThrow();
+
+        assertThat(choice.name()).isEqualTo("Dannel of the Tenth");
+        assertThat(choice.gain()).isEqualTo(plan.gain());
+        assertThat(choice.spend()).isEqualTo(plan.hold());
+        assertThat(choice.gain() - choice.spend()).isEqualTo(plan.net());
+        assertThat(choice.must()).isFalse();
+    }
+
+    @Test
+    void theRankedOptionWritesNoMemory() {
+        AiPrompt turn = turnMenu();
+        Map<String, String> before = board.test.memoryOf(board.yin).snapshot();
+
+        assertThat(DannelRules.option(board.context(NOW, turn), List.of(turn))).isPresent();
+
+        assertThat(board.test.memoryOf(board.yin).snapshot()).isEqualTo(before);
+    }
+
+    // The ranker does the comparing, so a stronger tactical plan does not hide the option, while the old cascade
+    // still yields to it.
+    @Test
+    void offersTheOptionEvenWhenAStrongerTacticalPlanIsRemembered() {
+        AiPrompt turn = turnMenu();
+        rememberTacticalPlanScoring(1000);
+
+        assertThat(DannelRules.option(board.context(NOW, turn), List.of(turn))).isPresent();
+        assertThat(DannelRules.insteadOfTacticalAction(board.context(NOW, turn), List.of(turn)))
+                .isEmpty();
+    }
+
+    @Test
+    void theOldCascadePlaysTheHeroOverAWeakerTacticalPlan() {
+        AiPrompt turn = turnMenu();
+        rememberTacticalPlanScoring(0);
+
+        assertThat(DannelRules.insteadOfTacticalAction(board.context(NOW, turn), List.of(turn))
+                        .map(AiTestGame::pressedId))
+                .contains("FFCC_yin_componentAction");
+    }
+
+    @Test
+    void offersNoOptionWithTheHeroLocked() {
+        board.yin.unsafeGetLeader(DannelPlan.HERO).setLocked(true);
+        AiPrompt turn = turnMenu();
+
+        assertThat(DannelRules.option(board.context(NOW, turn), List.of(turn))).isEmpty();
+    }
+
+    @Test
+    void offersNoOptionWithoutTheComponentActionButton() {
+        AiPrompt turn = prompt("turn", PromptSource.PUBLIC, NOW, "FFCC_yin_passForRound");
+
+        assertThat(DannelRules.option(board.context(NOW, turn), List.of(turn))).isEmpty();
+    }
+
+    @Test
+    void offersNoOptionOnceTheHeroFlowHasStartedThisTurn() {
+        AiPrompt turn = turnMenu();
+        DannelRules.beforePassing(board.context(NOW, turn), List.of(turn));
+
+        assertThat(DannelRules.option(board.context(NOW, turn), List.of(turn))).isEmpty();
+    }
+
+    @Test
+    void takingTheOptionOpensTheComponentMenuAndStartsTheFlow() {
+        AiPrompt turn = turnMenu();
+        ComponentChoice choice =
+                DannelRules.option(board.context(NOW, turn), List.of(turn)).orElseThrow();
+
+        Optional<AiDecision> taken = choice.take().apply(board.context(NOW, turn), List.of(turn));
+
+        assertThat(taken.map(AiTestGame::pressedId)).contains("FFCC_yin_componentAction");
+        assertThat(DannelRules.current(board.context(NOW)).orElseThrow().stage())
+                .isEqualTo(DannelRules.Stage.MENU);
     }
 
     private void forcePlanOnto(String planet) {

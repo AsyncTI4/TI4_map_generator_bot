@@ -13,8 +13,10 @@ import ti4.ai.perception.AiPrompt;
 import ti4.ai.perception.PromptButton;
 import ti4.ai.scoring.ObjectivePolicy;
 import ti4.ai.scoring.ScoringReserve;
+import ti4.ai.scoring.ScoringStakes;
 import ti4.ai.strategy.StrategyCardRules;
 import ti4.ai.tactical.TacticalRules;
+import ti4.ai.turn.ComponentChoice;
 import ti4.game.Game;
 import ti4.game.Player;
 
@@ -37,12 +39,36 @@ public class MathisMathinusRules {
     private static final String FIELD = "~";
     private static final long STEP_WAIT_MILLIS = 60_000L;
     private static final long CLOCK_SKEW_MILLIS = 5_000L;
+    private static final String NAME = "Mathis Mathinus";
+
+    public static Optional<ComponentChoice> option(AiTurnContext context, List<AiPrompt> thisTurn) {
+        if (!canStart(context) || menu(context, thisTurn).isEmpty()) return Optional.empty();
+        Game game = context.game();
+        Player seat = context.seat();
+        int points = imperialPoints(game, seat);
+        if (points < 1) return Optional.empty();
+        String why = scoringNow(points);
+        return Optional.of(new ComponentChoice(
+                NAME,
+                ScoringStakes.scoreValue(game, seat, points),
+                ComponentChoice.HERO_KEEP,
+                ComponentChoice.wins(game, seat, points),
+                (turn, prompts) -> open(turn, prompts, why)));
+    }
 
     public static Optional<AiDecision> insteadOfTacticalAction(AiTurnContext context, List<AiPrompt> thisTurn) {
         if (!canStart(context)) return Optional.empty();
         int points = imperialPoints(context.game(), context.seat());
-        if (points < DECISIVE_POINTS && !wins(context.game(), context.seat(), points)) return Optional.empty();
-        return open(context, thisTurn, "to score " + points + " points with Imperial now");
+        if (!decisive(context.game(), context.seat(), points)) return Optional.empty();
+        return open(context, thisTurn, scoringNow(points));
+    }
+
+    private static boolean decisive(Game game, Player seat, int points) {
+        return points >= DECISIVE_POINTS || wins(game, seat, points);
+    }
+
+    private static String scoringNow(int points) {
+        return "to score " + points + " points with Imperial now";
     }
 
     public static Optional<AiDecision> beforePassing(AiTurnContext context, List<AiPrompt> thisTurn) {
@@ -139,9 +165,13 @@ public class MathisMathinusRules {
                 && state(context).isEmpty();
     }
 
-    private static Optional<AiDecision> open(AiTurnContext context, List<AiPrompt> thisTurn, String why) {
-        Optional<Match> menu = Prompts.owned(thisTurn, context.faction(), COMPONENT_ACTION::equals)
+    private static Optional<Match> menu(AiTurnContext context, List<AiPrompt> thisTurn) {
+        return Prompts.owned(thisTurn, context.faction(), COMPONENT_ACTION::equals)
                 .filter(match -> !context.alreadyPressed(match.prompt(), match.button()));
+    }
+
+    private static Optional<AiDecision> open(AiTurnContext context, List<AiPrompt> thisTurn, String why) {
+        Optional<Match> menu = menu(context, thisTurn);
         if (menu.isEmpty()) return Optional.empty();
         remember(context, MENU, context.now());
         return Optional.of(menu.get().press("play Mathis Mathinus " + why));

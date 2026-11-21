@@ -25,6 +25,7 @@ import ti4.ai.perception.PromptButton;
 import ti4.ai.scoring.ObjectiveValue;
 import ti4.ai.scoring.ScoringReserve;
 import ti4.ai.scoring.SpendUnlock;
+import ti4.ai.strategy.CardValueScale;
 import ti4.ai.strategy.ReadyingValue;
 import ti4.ai.strategy.StrategyCardRules;
 import ti4.ai.strategy.StrategyTokenCost;
@@ -35,6 +36,7 @@ import ti4.ai.tactical.Stall;
 import ti4.ai.tactical.TacticalPlan;
 import ti4.ai.tactical.TacticalPlanner;
 import ti4.ai.tactical.TacticalRules;
+import ti4.ai.turn.ComponentChoice;
 import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
@@ -90,6 +92,7 @@ public class TechRules {
     private static final String ASSEMBLY_PLACE = "sarMechStep2_";
     private static final double DOCK_PLANET_BONUS = 10;
     private static final String PRODUCTION_BIOMES = "pm";
+    static final String PRODUCTION_BIOMES_NAME = "Production Biomes";
     private static final String BIOMES_KEY = "productionBiomes|";
     private static final String BIOMES_MENU = "menu";
     private static final String BIOMES_RECIPIENT = "recipient";
@@ -231,6 +234,25 @@ public class TechRules {
                 .or(() -> psychoarchaeology(context, thisTurn));
     }
 
+    public static Optional<ComponentChoice> option(AiTurnContext context, List<AiPrompt> thisTurn) {
+        if (!mayUseProductionBiomes(context)
+                || productionBiomesMenu(context, thisTurn).isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(new ComponentChoice(
+                PRODUCTION_BIOMES_NAME,
+                productionBiomesValue(context.game(), context.seat()) + STRATEGY_TOKEN_VALUE,
+                CardValueScale.HELD_TOKEN,
+                false,
+                TechRules::productionBiomesAsTurnAction));
+    }
+
+    private static Optional<AiDecision> productionBiomesAsTurnAction(AiTurnContext context, List<AiPrompt> thisTurn) {
+        if (!mayUseProductionBiomes(context)) return Optional.empty();
+        return openProductionBiomes(
+                context, thisTurn, "take 4 trade goods with Production Biomes as the best turn action");
+    }
+
     public static Optional<AiDecision> insteadOfTacticalAction(AiTurnContext context, List<AiPrompt> thisTurn) {
         if (!mayUseProductionBiomes(context)) return Optional.empty();
         double value = productionBiomesValue(context.game(), context.seat())
@@ -275,10 +297,14 @@ public class TechRules {
 
     private static Optional<AiDecision> openProductionBiomes(
             AiTurnContext context, List<AiPrompt> thisTurn, String reason) {
-        Optional<Match> component = Prompts.owned(thisTurn, context.faction(), COMPONENT_ACTION::equals)
-                .filter(match -> !context.alreadyPressed(match.prompt(), match.button()));
+        Optional<Match> component = productionBiomesMenu(context, thisTurn);
         component.ifPresent(match -> context.memory().put(BIOMES_KEY + context.turnKey(), BIOMES_MENU));
         return component.map(match -> match.press(reason));
+    }
+
+    private static Optional<Match> productionBiomesMenu(AiTurnContext context, List<AiPrompt> thisTurn) {
+        return Prompts.owned(thisTurn, context.faction(), COMPONENT_ACTION::equals)
+                .filter(match -> !context.alreadyPressed(match.prompt(), match.button()));
     }
 
     public static Optional<AiDecision> continueProductionBiomes(AiTurnContext context) {

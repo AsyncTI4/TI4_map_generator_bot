@@ -5,6 +5,7 @@ import static ti4.ai.AiTestGame.NOW;
 import static ti4.ai.AiTestGame.prompt;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
@@ -16,6 +17,7 @@ import ti4.ai.eval.Adjacency;
 import ti4.ai.eval.MovementGraph;
 import ti4.ai.perception.AiPrompt;
 import ti4.ai.perception.AiPrompt.PromptSource;
+import ti4.ai.turn.ComponentChoice;
 import ti4.testUtils.BaseTi4Test;
 
 // Lazax Gate Folding: while the Winnu do not control Mecatol Rex, their tactical actions treat its system as holding
@@ -84,6 +86,69 @@ class LazaxGateFoldingTest extends BaseTi4Test {
         AiPrompt turn = prompt("turn", PromptSource.PUBLIC, NOW, "FFCC_winnu_componentAction");
 
         assertThat(LazaxGateFolding.beforePassing(context(turn), List.of(turn))).isEmpty();
+    }
+
+    // For the turn ranker the card is worth its infantry on Mecatol Rex; the stall is the ranker's to add, not ours.
+    @Test
+    void offersTheInfantryToTheTurnRanker() {
+        board.holdMecatol();
+        board.winnuActive("action");
+        AiPrompt turn = prompt("turn", PromptSource.PUBLIC, NOW, "FFCC_winnu_componentAction");
+
+        Optional<ComponentChoice> choice = LazaxGateFolding.option(context(turn), List.of(turn));
+
+        assertThat(choice).isPresent();
+        assertThat(choice.get().name()).isEqualTo("Lazax Gate Folding");
+        assertThat(choice.get().gain()).isEqualTo(LazaxGateFolding.INFANTRY_ON_MECATOL);
+        assertThat(choice.get().spend()).isZero();
+        assertThat(choice.get().must()).isFalse();
+    }
+
+    @Test
+    void noOptionWithoutMecatol() {
+        board.winnuActive("action");
+        AiPrompt turn = prompt("turn", PromptSource.PUBLIC, NOW, "FFCC_winnu_componentAction");
+
+        assertThat(LazaxGateFolding.option(context(turn), List.of(turn))).isEmpty();
+    }
+
+    @Test
+    void noOptionWithoutTheComponentActionMenu() {
+        board.holdMecatol();
+        board.winnuActive("action");
+        AiPrompt turn = prompt("turn", PromptSource.PUBLIC, NOW, "FFCC_winnu_passForRound");
+
+        assertThat(LazaxGateFolding.option(context(turn), List.of(turn))).isEmpty();
+    }
+
+    // Ranking neither plans nor remembers a tactical action; taking the option opens the menu and uses up the turn.
+    @Test
+    void rankingLeavesMemoryAloneAndTakingOpensTheMenu() {
+        board.holdMecatol();
+        board.winnuActive("action");
+        AiPrompt turn = prompt("turn", PromptSource.PUBLIC, NOW, "FFCC_winnu_componentAction");
+        AiTurnContext start = context(turn);
+        Map<String, String> before = start.memory().snapshot();
+
+        ComponentChoice choice = LazaxGateFolding.option(start, List.of(turn)).orElseThrow();
+
+        assertThat(start.memory().snapshot()).isEqualTo(before);
+        assertThat(choice.take().apply(start, List.of(turn)).map(AiTestGame::pressedId))
+                .contains("FFCC_winnu_componentAction");
+        assertThat(LazaxGateFolding.option(start, List.of(turn))).isEmpty();
+    }
+
+    // With no tactical action available the old cascade still plays the card instead of one.
+    @Test
+    void stillPlaysTheCardInsteadOfAMissingTacticalAction() {
+        board.holdMecatol();
+        board.winnuActive("action");
+        board.winnu.setTacticalCC(0);
+        AiPrompt turn = prompt("turn", PromptSource.PUBLIC, NOW, "FFCC_winnu_componentAction");
+
+        assertThat(LazaxGateFolding.insteadOfTacticalAction(context(turn), List.of(turn))
+                        .map(AiTestGame::pressedId))
+                .contains("FFCC_winnu_componentAction");
     }
 
     private AiTurnContext context(AiPrompt... prompts) {

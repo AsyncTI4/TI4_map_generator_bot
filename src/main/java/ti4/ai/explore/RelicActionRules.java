@@ -1,11 +1,14 @@
 package ti4.ai.explore;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 import lombok.experimental.UtilityClass;
 import ti4.ai.brain.AiDecision;
 import ti4.ai.brain.AiTurnContext;
 import ti4.ai.perception.AiPrompt;
+import ti4.ai.turn.ComponentChoice;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 
@@ -17,6 +20,15 @@ public class RelicActionRules {
     public static final String JR_CHOICE = JuniorFlow.CHOOSE_PREFIX;
     public static final String JR_STRUCTURE = JuniorFlow.STRUCTURE_PREFIX;
     public static final String CIRCLET_TARGET = CircletFlow.TARGET_PREFIX;
+
+    public static Optional<ComponentChoice> option(AiTurnContext context, List<AiPrompt> thisTurn) {
+        return Stream.of(
+                        FragmentRules.option(context, thisTurn),
+                        EnigmaticDeviceRules.option(context, thisTurn),
+                        RelicFlows.option(context, thisTurn))
+                .flatMap(Optional::stream)
+                .max(Comparator.comparingDouble(choice -> choice.toOption().key()));
+    }
 
     public static Optional<AiDecision> insteadOfTacticalAction(AiTurnContext context, List<AiPrompt> thisTurn) {
         return FragmentRules.insteadOfTacticalAction(context, thisTurn)

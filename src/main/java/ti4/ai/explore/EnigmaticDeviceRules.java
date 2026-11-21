@@ -17,6 +17,7 @@ import ti4.ai.strategy.ResearchPolicy;
 import ti4.ai.strategy.StrategyCardRules;
 import ti4.ai.tactical.ProductionPlanner;
 import ti4.ai.tactical.Stall;
+import ti4.ai.turn.ComponentChoice;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
@@ -39,15 +40,33 @@ class EnigmaticDeviceRules {
     private static final String GET_TECHNOLOGY = "acquireATech";
     private static final String TYPE_PREFIX = "getAllTechOfType_";
 
+    static Optional<ComponentChoice> option(AiTurnContext context, List<AiPrompt> thisTurn) {
+        Game game = context.game();
+        if (!worthUsing(game, context.seat()) || !ComponentFlow.canOpen(context, thisTurn)) return Optional.empty();
+        return Optional.of(new ComponentChoice(
+                "Enigmatic Device",
+                researchValue(game, context.seat()),
+                researchCost(game),
+                false,
+                EnigmaticDeviceRules::research));
+    }
+
     static Optional<AiDecision> insteadOfTacticalAction(AiTurnContext context, List<AiPrompt> thisTurn) {
         if (!worthUsing(context.game(), context.seat())) return Optional.empty();
         Game game = context.game();
-        double net =
-                researchValue(game, context.seat()) - ProductionPlanner.fillerValuePerResource(game) * RESEARCH_COST;
+        double net = researchValue(game, context.seat()) - researchCost(game);
         if (ComponentFlow.tacticalActionBeats(context, net + Stall.value(context.game(), context.seat()))) {
             return Optional.empty();
         }
         return open(context, thisTurn, "research with the Enigmatic Device instead of a weak tactical action");
+    }
+
+    static double researchCost(Game game) {
+        return ProductionPlanner.fillerValuePerResource(game) * RESEARCH_COST;
+    }
+
+    private static Optional<AiDecision> research(AiTurnContext context, List<AiPrompt> thisTurn) {
+        return open(context, thisTurn, "research with the Enigmatic Device");
     }
 
     static Optional<AiDecision> beforePassing(AiTurnContext context, List<AiPrompt> thisTurn) {

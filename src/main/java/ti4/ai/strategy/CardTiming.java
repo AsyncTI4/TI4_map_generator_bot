@@ -29,6 +29,17 @@ class CardTiming {
         FALLBACK
     }
 
+    static double valueNow(PlanInputs in, CardPlan plan) {
+        if (plan.card() == StrategyCard.LEADERSHIP && LeadershipUses.fundsWantedFollows(in)) {
+            return plan.value() + LeadershipUses.fundedFollowsValue(in);
+        }
+        return plan.value();
+    }
+
+    static boolean winsNow(PlanInputs in, CardPlan plan) {
+        return plan.card() == StrategyCard.IMPERIAL && winsWithImperialNow(in);
+    }
+
     static Timing of(PlanInputs in, CardPlan plan) {
         if (movesOutBeforeConstruction(in, plan)) return Timing.FALLBACK;
         if (opensTheRound(in, plan)) return Timing.NOW;
@@ -70,7 +81,7 @@ class CardTiming {
                 .isPresent();
     }
 
-    private static boolean movesOutBeforeConstruction(PlanInputs in, CardPlan plan) {
+    static boolean movesOutBeforeConstruction(PlanInputs in, CardPlan plan) {
         if (plan.card() != StrategyCard.CONSTRUCTION || !expandsTheOpening(plan)) return false;
         Game game = in.game();
         Player seat = in.seat();

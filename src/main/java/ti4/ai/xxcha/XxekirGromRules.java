@@ -15,12 +15,14 @@ import ti4.ai.eval.BoardView;
 import ti4.ai.perception.AiPrompt;
 import ti4.ai.perception.PromptButton;
 import ti4.ai.scoring.SpendUnlock;
+import ti4.ai.strategy.CardValueScale;
 import ti4.ai.strategy.ReadyingValue;
 import ti4.ai.strategy.SpendOutlook;
 import ti4.ai.strategy.StructurePolicy;
 import ti4.ai.tactical.GroundDrops;
 import ti4.ai.tactical.GroundDrops.Drop;
 import ti4.ai.tactical.TacticalRules;
+import ti4.ai.turn.ComponentChoice;
 import ti4.game.Game;
 import ti4.game.Player;
 
@@ -44,31 +46,57 @@ public class XxekirGromRules {
     private static final long STEP_WAIT_MILLIS = 60_000L;
     private static final long CLOCK_SKEW_MILLIS = 5_000L;
 
+    private static final String NAME = "Xxekir Grom";
+    private static final String FOR_SPEND_OBJECTIVE = "to ready the planets it spends on a public objective";
+
+    private record Play(double gain, String why) {}
+
+    public static Optional<ComponentChoice> option(AiTurnContext context, List<AiPrompt> thisTurn) {
+        if (!canStart(context) || menu(context, thisTurn).isEmpty()) return Optional.empty();
+        return playNow(context.game(), context.seat())
+                .map(play -> new ComponentChoice(
+                        NAME,
+                        play.gain(),
+                        ComponentChoice.HERO_KEEP,
+                        false,
+                        (turn, prompts) -> open(turn, prompts, play.why())));
+    }
+
     public static Optional<AiDecision> insteadOfTacticalAction(AiTurnContext context, List<AiPrompt> thisTurn) {
         if (!canStart(context)) return Optional.empty();
-        Game game = context.game();
-        Player seat = context.seat();
-        if (unlocksSpendObjective(game, seat)) {
-            return open(context, thisTurn, "to ready the planets it spends on a public objective");
-        }
+        return playNow(context.game(), context.seat()).flatMap(play -> open(context, thisTurn, play.why()));
+    }
+
+    private static Optional<Play> playNow(Game game, Player seat) {
+        int points = pointsUnlockedByReadying(game, seat);
+        if (points > 0) return Optional.of(new Play(spendUnlockValue(points), FOR_SPEND_OBJECTIVE));
         if (!SpendOutlook.spendingAhead(game, seat)) return Optional.empty();
         double readying = readyingValue(game, seat);
         if (readying < MIN_READYING_FOR_EARLY_PLAY) return Optional.empty();
-        return open(context, thisTurn, "to ready planets worth " + Math.round(readying) + " for its next actions");
+        return Optional.of(
+                new Play(readying, "to ready planets worth " + Math.round(readying) + " for its next actions"));
+    }
+
+    private static double spendUnlockValue(int points) {
+        return points * CardValueScale.SPEND_UNLOCK_SHARE * CardValueScale.VICTORY_POINT;
     }
 
     public static Optional<AiDecision> beforePassing(AiTurnContext context, List<AiPrompt> thisTurn) {
         if (!canStart(context) || !unlocksSpendObjective(context.game(), context.seat())) return Optional.empty();
-        return open(context, thisTurn, "before passing, to ready the planets it spends on a public objective");
+        return open(context, thisTurn, "before passing, " + FOR_SPEND_OBJECTIVE);
     }
 
     static boolean unlocksSpendObjective(Game game, Player seat) {
+        return pointsUnlockedByReadying(game, seat) > 0;
+    }
+
+    private static int pointsUnlockedByReadying(Game game, Player seat) {
         List<String> readied = seat.getExhaustedPlanets().stream()
                 .sorted(Comparator.comparingInt((String planet) -> -higherValue(game, planet))
                         .thenComparing(Comparator.naturalOrder()))
                 .limit(PLACEMENTS)
                 .toList();
-        return !readied.isEmpty() && SpendUnlock.unlocks(game, seat, readied, 0);
+        return readied.isEmpty() ? 0 : SpendUnlock.pointsUnlocked(game, seat, readied, 0);
     }
 
     private static int higherValue(Game game, String planet) {
@@ -213,9 +241,13 @@ public class XxekirGromRules {
                 && state(context).isEmpty();
     }
 
-    private static Optional<AiDecision> open(AiTurnContext context, List<AiPrompt> thisTurn, String why) {
-        Optional<Match> menu = Prompts.owned(thisTurn, context.faction(), COMPONENT_ACTION::equals)
+    private static Optional<Match> menu(AiTurnContext context, List<AiPrompt> thisTurn) {
+        return Prompts.owned(thisTurn, context.faction(), COMPONENT_ACTION::equals)
                 .filter(match -> !context.alreadyPressed(match.prompt(), match.button()));
+    }
+
+    private static Optional<AiDecision> open(AiTurnContext context, List<AiPrompt> thisTurn, String why) {
+        Optional<Match> menu = menu(context, thisTurn);
         if (menu.isEmpty()) return Optional.empty();
         remember(context, MENU, context.now());
         return Optional.of(menu.get().press("play Xxekir Grom " + why));

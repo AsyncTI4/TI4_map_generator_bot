@@ -108,6 +108,24 @@ public class ActionCardValue {
                 .max(BY_MARGIN);
     }
 
+    public record TurnOption(String alias, double gain, double keep, boolean urgent) {}
+
+    public static List<TurnOption> turnOptions(Game game, Player seat) {
+        if (!ActionCardRules.mayPlayNow(game, seat)) return List.of();
+        List<Window> windows = List.of(Window.ECONOMY, Window.COMPONENT_ACTION);
+        double stall = Stall.actionValue(game, seat);
+        return seat.getActionCards().keySet().stream()
+                .map(alias -> candidate(game, seat, alias, windows, PlayMoment.IN_TURN))
+                .flatMap(Optional::stream)
+                .map(candidate -> new TurnOption(
+                        candidate.alias(),
+                        candidate.value() - stall,
+                        HandPressure.share(game, seat, PlayMoment.IN_TURN, candidate.alias())
+                                * ActionCardPrior.keepPrior(candidate.alias()),
+                        candidate.urgent()))
+                .toList();
+    }
+
     public static List<String> componentPlaysBestFirst(Game game, Player seat) {
         if (!ActionCardRules.mayPlayNow(game, seat)) return List.of();
         List<Window> windows = List.of(Window.ECONOMY, Window.COMPONENT_ACTION);

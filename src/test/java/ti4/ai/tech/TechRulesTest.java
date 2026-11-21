@@ -1,11 +1,13 @@
 package ti4.ai.tech;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 import static ti4.ai.AiTestGame.NOW;
 import static ti4.ai.AiTestGame.pressedId;
 import static ti4.ai.AiTestGame.prompt;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,6 +18,9 @@ import ti4.ai.expedition.ExpeditionKind;
 import ti4.ai.expedition.ExpeditionUnlock;
 import ti4.ai.perception.AiPrompt;
 import ti4.ai.perception.AiPrompt.PromptSource;
+import ti4.ai.scoring.ObjectiveValue;
+import ti4.ai.strategy.CardValueScale;
+import ti4.ai.turn.ComponentChoice;
 import ti4.game.Tile;
 import ti4.helpers.Units.UnitType;
 import ti4.model.MapPositionMapper;
@@ -159,6 +164,74 @@ class TechRulesTest extends BaseTi4Test {
         assertThat(pressedId(TechRules.insteadOfTacticalAction(test.context(start), List.of(start))
                         .orElseThrow()))
                 .isEqualTo("FFCC_nekro_componentAction");
+    }
+
+    // The turn ranker sees Production Biomes at its trade-good value net of the strategy token it costs, with no
+    // stall term: the ranker adds the stall once for every option. Asking leaves the AI's memory untouched; taking
+    // it opens the component actions, and after that it is no longer on offer this turn.
+    @Test
+    void offersProductionBiomesToTheTurnRankerWithoutAStallTerm() {
+        test.nekro.addTech("pm");
+        test.nekro.setStrategicCC(2);
+        AiPrompt start =
+                prompt("start", PromptSource.PUBLIC, NOW, "FFCC_nekro_tacticalAction", "FFCC_nekro_componentAction");
+        Map<String, String> before = test.memory.snapshot();
+
+        ComponentChoice choice =
+                TechRules.option(test.context(start), List.of(start)).orElseThrow();
+
+        assertThat(choice.name()).isEqualTo("Production Biomes");
+        // Ranked, the strategy token is charged on the shared token scale instead of the rule's own 1.0.
+        assertThat(choice.key())
+                .isCloseTo(
+                        TechRules.productionBiomesValue(test.game, test.nekro) + 1.0 - CardValueScale.HELD_TOKEN,
+                        within(1e-9));
+        assertThat(choice.spend()).isEqualTo(CardValueScale.HELD_TOKEN);
+        assertThat(choice.must()).isFalse();
+        assertThat(test.memory.snapshot()).isEqualTo(before);
+
+        assertThat(pressedId(
+                        choice.take().apply(test.context(start), List.of(start)).orElseThrow()))
+                .isEqualTo("FFCC_nekro_componentAction");
+        assertThat(TechRules.option(test.context(start), List.of(start))).isEmpty();
+    }
+
+    // One trade good short of Negotiate Trade Routes, the point Production Biomes unlocks (8 TG) is in the gain.
+    @Test
+    void offersProductionBiomesWithTheUnlockedPointInItsGain() {
+        test.nekro.addTech("pm");
+        test.nekro.setStrategicCC(2);
+        test.nekro.setTg(1);
+        test.game.getRevealedPublicObjectives().put("trade_routes", 1);
+        AiPrompt start =
+                prompt("start", PromptSource.PUBLIC, NOW, "FFCC_nekro_tacticalAction", "FFCC_nekro_componentAction");
+
+        ComponentChoice choice =
+                TechRules.option(test.context(start), List.of(start)).orElseThrow();
+
+        assertThat(choice.gain()).isGreaterThanOrEqualTo(ObjectiveValue.VICTORY_POINT_VALUE - 1.0);
+    }
+
+    // Its only strategy token is wanted for Imperial's secondary, so Production Biomes is not on offer at all.
+    @Test
+    void offersNothingWhenTheStrategyTokenIsWantedForAFollow() {
+        test.nekro.addTech("pm");
+        test.nekro.setStrategicCC(1);
+        test.sol.addSC(8);
+        AiPrompt start =
+                prompt("start", PromptSource.PUBLIC, NOW, "FFCC_nekro_tacticalAction", "FFCC_nekro_componentAction");
+
+        assertThat(TechRules.option(test.context(start), List.of(start))).isEmpty();
+    }
+
+    // Without the component action button this turn there is no way to use it.
+    @Test
+    void offersNothingWithoutTheComponentActionButton() {
+        test.nekro.addTech("pm");
+        test.nekro.setStrategicCC(2);
+        AiPrompt start = prompt("start", PromptSource.PUBLIC, NOW, "FFCC_nekro_tacticalAction");
+
+        assertThat(TechRules.option(test.context(start), List.of(start))).isEmpty();
     }
 
     // Sol activates the system with the seat's lone destroyer, with two dreadnoughts next door. The seat would lose

@@ -5,6 +5,7 @@ import static ti4.ai.AiTestGame.NOW;
 import static ti4.ai.AiTestGame.prompt;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
@@ -16,9 +17,12 @@ import ti4.ai.brain.Prompts;
 import ti4.ai.perception.AiPrompt;
 import ti4.ai.perception.AiPrompt.PromptSource;
 import ti4.ai.scoring.PaymentRules;
+import ti4.ai.strategy.CardValueScale;
 import ti4.ai.tactical.TacticalPlan;
 import ti4.ai.tactical.TacticalPlan.Kind;
+import ti4.ai.tactical.TacticalPlanner;
 import ti4.ai.tactical.TacticalRules;
+import ti4.ai.turn.ComponentChoice;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.Units.UnitType;
@@ -232,6 +236,102 @@ class OrbitalDropRulesTest extends BaseTi4Test {
 
         assertThat(OrbitalDropRules.insteadOfTacticalAction(context, Prompts.thisTurn(context)))
                 .isEmpty();
+    }
+
+    private Optional<ComponentChoice> option() {
+        AiTurnContext context = context(turnMenu());
+        return OrbitalDropRules.option(context, Prompts.thisTurn(context));
+    }
+
+    // The ranked option leaves the stall out (the ranker adds it once): gain is the infantry (and mech) value of the
+    // best drop, and spend is its strategy token on the shared token scale (at least a held token, 2.4), so it ranks
+    // against tactical actions and Production Biomes on the same price.
+    @Test
+    void offersTheDropWithItsTokenCostAsSpendAndNoStall() {
+        AiTurnContext context = context(turnMenu());
+        OrbitalDropRules.Plan plan = OrbitalDropRules.plan(context, TacticalPlanner.best(test.game, sol))
+                .orElseThrow();
+
+        ComponentChoice choice = option().orElseThrow();
+
+        assertThat(choice.name()).isEqualTo("Orbital Drop");
+        assertThat(choice.gain()).isEqualTo(plan.gain());
+        assertThat(choice.spend())
+                .isEqualTo(Math.max(
+                        CardValueScale.HELD_TOKEN,
+                        OrbitalDropRules.tokenCost(test.game, sol).getAsDouble()));
+        assertThat(choice.must()).isFalse();
+    }
+
+    @Test
+    void theRankedOptionWritesNoMemory() {
+        Map<String, String> before = test.memoryOf(sol).snapshot();
+
+        assertThat(option()).isPresent();
+
+        assertThat(test.memoryOf(sol).snapshot()).isEqualTo(before);
+    }
+
+    // The ranker compares with the tactical plans itself, so a stronger remembered plan does not hide the option,
+    // while the old cascade still yields to it.
+    @Test
+    void offersTheDropEvenWhenAStrongerTacticalPlanIsRemembered() {
+        AiTurnContext context = context(turnMenu());
+        TacticalRules.remember(context, new TacticalPlan(Kind.EXPAND, lodorPosition, List.of(), Map.of(), 50));
+
+        assertThat(option()).isPresent();
+        assertThat(OrbitalDropRules.insteadOfTacticalAction(context, Prompts.thisTurn(context)))
+                .isEmpty();
+    }
+
+    @Test
+    void theOldCascadeDropsOverAWeakerTacticalPlan() {
+        AiTurnContext context = context(turnMenu());
+        TacticalRules.remember(context, new TacticalPlan(Kind.EXPAND, lodorPosition, List.of(), Map.of(), -50));
+
+        assertThat(pressed(OrbitalDropRules.insteadOfTacticalAction(context, Prompts.thisTurn(context))))
+                .isEqualTo("FFCC_sol_componentAction");
+    }
+
+    @Test
+    void offersNoDropWithoutAStrategyToken() {
+        sol.setStrategicCC(0);
+
+        assertThat(option()).isEmpty();
+    }
+
+    // The rule's own threshold counts the stall: once everyone else has passed the drop is not worth a token.
+    @Test
+    void offersNoDropOnceEveryoneElseHasPassed() {
+        test.nekro.setPassed(true);
+
+        assertThat(option()).isEmpty();
+    }
+
+    @Test
+    void offersNoDropOnAnotherSeatsTurn() {
+        test.isActive(test.nekro, "action");
+
+        assertThat(option()).isEmpty();
+    }
+
+    @Test
+    void offersNoDropWithoutTheComponentActionButton() {
+        AiTurnContext context = context(prompt("turn", PromptSource.PUBLIC, NOW, "FFCC_sol_passForRound"));
+
+        assertThat(OrbitalDropRules.option(context, Prompts.thisTurn(context))).isEmpty();
+    }
+
+    @Test
+    void takingTheDropStartsTheWholeChain() {
+        ComponentChoice choice = option().orElseThrow();
+        AiTurnContext context = context(turnMenu());
+
+        assertThat(pressed(choice.take().apply(context, Prompts.thisTurn(context))))
+                .isEqualTo("FFCC_sol_componentAction");
+        assertThat(pressed(OrbitalDropRules.next(context(componentMenu()))))
+                .isEqualTo("FFCC_sol_componentActionRes_ability_orbitalDrop");
+        assertThat(option()).isEmpty();
     }
 
     @Test

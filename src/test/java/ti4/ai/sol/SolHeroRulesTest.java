@@ -5,6 +5,7 @@ import static ti4.ai.AiTestGame.NOW;
 import static ti4.ai.AiTestGame.prompt;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
@@ -15,8 +16,10 @@ import ti4.ai.brain.AiTurnContext;
 import ti4.ai.brain.Prompts;
 import ti4.ai.perception.AiPrompt;
 import ti4.ai.perception.AiPrompt.PromptSource;
+import ti4.ai.scoring.ObjectiveValue;
 import ti4.ai.tactical.FreedPlays;
 import ti4.ai.tactical.TacticalPlanner;
+import ti4.ai.turn.ComponentChoice;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.Constants;
@@ -242,6 +245,81 @@ class SolHeroRulesTest extends BaseTi4Test {
 
         assertThat(FreedPlays.gain(test.game, sol).points()).isZero();
         assertThat(instead()).isEmpty();
+    }
+
+    private Optional<ComponentChoice> option() {
+        AiTurnContext context = context(turnMenu());
+        return SolHeroRules.option(context, Prompts.thisTurn(context));
+    }
+
+    // Ranked, the hero is valued at the freed points in trade goods and charged its keep value; it is forced only when
+    // the points win the game.
+    @Test
+    void offersTheHeroValuedAtTheFreedPoints() {
+        mecatolWaitsForTheTaking();
+        fleetIsPinnedByItsOwnToken();
+        test.points(test.nekro, 3);
+        double points = FreedPlays.gain(test.game, sol).points();
+
+        ComponentChoice choice = option().orElseThrow();
+
+        assertThat(choice.name()).isEqualTo(SolHeroRules.NAME);
+        assertThat(choice.gain()).isEqualTo(points * ObjectiveValue.VICTORY_POINT_VALUE);
+        assertThat(choice.spend()).isEqualTo(ComponentChoice.HERO_KEEP);
+        assertThat(choice.must()).isEqualTo(test.nekro.getTotalVictoryPoints() + points >= test.game.getVp());
+    }
+
+    @Test
+    void theRankedOptionWritesNoMemory() {
+        mecatolWaitsForTheTaking();
+        fleetIsPinnedByItsOwnToken();
+        test.points(test.nekro, 3);
+        Map<String, String> before = test.memoryOf(sol).snapshot();
+
+        assertThat(option()).isPresent();
+
+        assertThat(test.memoryOf(sol).snapshot()).isEqualTo(before);
+    }
+
+    @Test
+    void offersNoOptionWhenFreeingTheTokensGainsNothing() {
+        mecatolWaitsForTheTaking();
+        aLeaderIsOnTheDoorstepOfVictory();
+
+        assertThat(option()).isEmpty();
+    }
+
+    @Test
+    void offersNoOptionWithoutATacticalToken() {
+        mecatolWaitsForTheTaking();
+        fleetIsPinnedByItsOwnToken();
+        sol.setTacticalCC(0);
+
+        assertThat(option()).isEmpty();
+    }
+
+    @Test
+    void offersNoOptionWithoutTheComponentActionButton() {
+        mecatolWaitsForTheTaking();
+        fleetIsPinnedByItsOwnToken();
+        AiTurnContext context = context(prompt("turn", PromptSource.PUBLIC, NOW, "FFCC_sol_passForRound"));
+
+        assertThat(SolHeroRules.option(context, Prompts.thisTurn(context))).isEmpty();
+    }
+
+    @Test
+    void takingTheOptionOpensTheMenuAndThenPlaysTheHero() {
+        mecatolWaitsForTheTaking();
+        fleetIsPinnedByItsOwnToken();
+        test.points(test.nekro, 3);
+        ComponentChoice choice = option().orElseThrow();
+        AiTurnContext context = context(turnMenu());
+
+        assertThat(pressed(choice.take().apply(context, Prompts.thisTurn(context))))
+                .isEqualTo("FFCC_sol_componentAction");
+        assertThat(pressed(SolHeroRules.next(context(componentMenu()))))
+                .isEqualTo("FFCC_sol_componentActionRes_leader_solhero");
+        assertThat(option()).isEmpty();
     }
 
     private void aPinnedFleetBesideTheLeadersHome(int leaderPoints) {
