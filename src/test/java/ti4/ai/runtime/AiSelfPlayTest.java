@@ -49,6 +49,7 @@ class AiSelfPlayTest extends BaseTi4Test {
         ti4.ai.trace.TimingReport.reset();
         ti4.ai.brain.TickMemo.resetVerification();
         ti4.ai.trace.ShadowCheck.reset();
+        ti4.ai.turn.TurnShadow.reset();
         FactionComponentTracker.BATCH.clear();
         long batchStart = System.nanoTime();
         List<SelfPlayGame.Outcome> played = playAll(games, threads);
@@ -230,6 +231,7 @@ class AiSelfPlayTest extends BaseTi4Test {
         // -Dai.shadow=true: the seats played the current answer; this counts the decisions a candidate would change.
         if (ti4.ai.trace.ShadowCheck.enabled()) {
             ti4.ai.trace.ShadowCheck.lines().forEach(System.out::println);
+            ti4.ai.turn.TurnShadow.lines().forEach(System.out::println);
         }
     }
 

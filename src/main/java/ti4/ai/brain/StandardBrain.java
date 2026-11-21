@@ -93,6 +93,7 @@ import ti4.ai.trace.Thinking;
 import ti4.ai.trace.TimingReport;
 import ti4.ai.trade.TradeRules;
 import ti4.ai.turn.TurnActionChooser;
+import ti4.ai.turn.TurnShadow;
 import ti4.ai.winnu.LazaxGateFolding;
 import ti4.ai.winnu.MathisMathinusRules;
 import ti4.ai.winnu.ReclaimerRules;
@@ -643,6 +644,7 @@ public class StandardBrain implements FactionBrain {
         if (TacticalRules.actionTaken(context)) return Optional.empty();
         Optional<AiDecision> firstAction =
                 ranked ? rankedFirstAction(context, thisTurn) : firstActionByCascade(context, thisTurn);
+        if (!ranked) TurnShadow.compare(context, thisTurn, firstAction);
         if (firstAction.isPresent()) return firstAction;
         return endTheTurn(context, thisTurn);
     }
