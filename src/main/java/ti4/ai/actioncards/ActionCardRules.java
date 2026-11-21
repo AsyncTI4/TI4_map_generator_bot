@@ -73,6 +73,12 @@ public class ActionCardRules {
         return startPlay(context, key, best.get().alias(), PlayMoment.IN_TURN);
     }
 
+    public static Optional<AiDecision> playAsTurnAction(AiTurnContext context, String alias) {
+        String key = PlayMemory.turnKey(context);
+        if (context.memory().has(key) || !mayPlayNow(context.game(), context.seat())) return Optional.empty();
+        return startPlay(context, key, alias, PlayMoment.IN_TURN);
+    }
+
     private static boolean tacticalActionBeats(AiTurnContext context, double actionValue) {
         Optional<TacticalPlan> plan = TacticalRules.rememberedPlan(context).or(() -> {
             Optional<TacticalPlan> computed = TacticalPlanner.best(context.game(), context.seat());

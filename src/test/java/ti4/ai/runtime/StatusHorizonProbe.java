@@ -6,12 +6,18 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import net.dv8tion.jda.api.components.buttons.Button;
+import ti4.ai.actioncards.ActionCardRules;
+import ti4.ai.actioncards.ActionCardValue;
 import ti4.ai.brain.AiDecision;
 import ti4.ai.brain.AiTurnContext;
+import ti4.ai.brain.Prompts;
 import ti4.ai.perception.AiPrompt;
 import ti4.ai.perception.PromptButton;
+import ti4.ai.strategy.StrategyCardRanking;
+import ti4.ai.strategy.StrategyCardRules;
 import ti4.ai.tactical.SetupHint;
 import ti4.ai.tactical.TacticalPlan;
 import ti4.ai.tactical.TacticalPlanner;
@@ -71,13 +77,54 @@ final class StatusHorizonProbe {
 
     // What the option does with the deciding seat's turn action. It returns the decision to make instead, or empty
     // when it cannot apply here. done says whether the option is complete once that decision is made; a pass through
-    // the passing-abilities menu needs a second press.
+    // the passing-abilities menu needs a second press. A steering option is applied again to every later decision of
+    // the seat in the same turn, and replaces it whenever it has something to do, so a component or strategic action
+    // the seat's own rules would not have chosen is carried through.
     interface Option {
         String name();
 
         Optional<AiDecision> apply(AiTurnContext context, AiDecision.Press turnAction);
 
         boolean done(AiDecision applied);
+
+        default boolean steers() {
+            return false;
+        }
+
+        default String kind() {
+            return "policy";
+        }
+    }
+
+    // An option that runs one of the AI's own turn rules (a component-action rule, an action card play, a strategy
+    // card play) as the seat's turn action, and keeps running it for the rest of the turn.
+    static Option steered(String kind, String name, Function<AiTurnContext, Optional<AiDecision>> rule) {
+        return new Option() {
+            @Override
+            public String name() {
+                return name;
+            }
+
+            @Override
+            public Optional<AiDecision> apply(AiTurnContext context, AiDecision.Press turnAction) {
+                return rule.apply(context);
+            }
+
+            @Override
+            public boolean done(AiDecision applied) {
+                return true;
+            }
+
+            @Override
+            public boolean steers() {
+                return true;
+            }
+
+            @Override
+            public String kind() {
+                return kind;
+            }
+        };
     }
 
     static final Option POLICY = keep("policy");
@@ -167,6 +214,11 @@ final class StatusHorizonProbe {
     final List<String> policyPlans = new ArrayList<>();
     // The AI's ranking of affordable tactical plans, read at its own turn action in the first POLICY sample.
     final List<TacticalPlan> ranking = new ArrayList<>();
+    // The component actions (rules that would act, and action cards with a play) and the strategy card the seat could
+    // play, read with the ranking.
+    final List<Option> components = new ArrayList<>();
+    Option strategic;
+    private boolean candidatesRead;
 
     StatusHorizonProbe(SelfPlayEnvironment env, SelfPlayGame selfPlay, String decider) {
         this.env = env;
@@ -222,18 +274,34 @@ final class StatusHorizonProbe {
         List<String> rootLine = new ArrayList<>();
         Stage[] stage = {Stage.WAITING};
         boolean[] missed = {false};
+        String[] appliedTurn = {""};
         env.decisionOverride = (context, decision) -> {
+            if (stage[0] == Stage.DONE && !context.turnKey().equals(appliedTurn[0])) {
+                env.decisionOverride = null;
+                return decision;
+            }
             if (!isDecidersTurn(context)) return decision;
+            Stage before = stage[0];
             AiDecision made = decide(option, context, decision, stage, missed);
+            if (before == Stage.WAITING && stage[0] != Stage.WAITING) {
+                appliedTurn[0] = context.turnKey();
+            } else if (before == Stage.DONE
+                    && option.steers()
+                    && context.turnKey().equals(appliedTurn[0])) {
+                made = steer(option, context, decision);
+            }
             if (made instanceof AiDecision.Press press
                     && stage[0] != Stage.WAITING
                     && rootLine.size() < ROOT_LINE_PRESSES) {
                 rootLine.add(press.button().handlerId());
             }
-            if (stage[0] == Stage.DONE && rootLine.size() >= ROOT_LINE_PRESSES) env.decisionOverride = null;
+            if (stage[0] == Stage.DONE && rootLine.size() >= ROOT_LINE_PRESSES && !option.steers()) {
+                env.decisionOverride = null;
+            }
             return made;
         };
         int vetoesBefore = env.vetoedPresses.get();
+        env.keepOverride = true;
         Predicate<String> previousVeto = env.pressVeto;
         env.pressVeto = StatusHorizon::revealsObjective;
         SelfPlayGame.Outcome outcome;
@@ -247,6 +315,7 @@ final class StatusHorizonProbe {
                     100_000);
         } finally {
             env.pressVeto = previousVeto;
+            env.keepOverride = false;
             env.decisionOverride = null;
         }
         if (missed[0]) return dropped(option, worldSeed, "option could not be applied", rootLine, cpuStart);
@@ -267,17 +336,20 @@ final class StatusHorizonProbe {
                 outcome.ticks());
     }
 
-    // The tactical plans the AI ranks next after its own choice: its affordable ranking read at its turn action in the
-    // first POLICY sample (ranking), without the targets its own plans picked (policyPlans), one plan per target, best
-    // first. Call it after the POLICY samples.
-    List<Option> alternatives(int count) {
-        java.util.Set<String> skip = new java.util.HashSet<>(policyPlans);
+    // The options to compare, read at the AI's own turn action in the first POLICY sample: the top tactical plans of
+    // its affordable ranking (one per target, best first, its own plan included), its unplayed strategy card, and the
+    // top component actions (component rules that would act and action cards with a play, in its own rule order).
+    // Call it after the POLICY samples.
+    List<Option> options(int tacticalCount, int componentCount) {
+        java.util.Set<String> targets = new java.util.HashSet<>();
         List<Option> options = new ArrayList<>();
         for (TacticalPlan plan : ranking) {
-            if (options.size() >= count) break;
-            if (plan.score() < TacticalPlanner.MIN_SCORE || !skip.add(plan.target())) continue;
+            if (options.size() >= tacticalCount) break;
+            if (plan.score() < TacticalPlanner.MIN_SCORE || !targets.add(plan.target())) continue;
             options.add(tactical(plan));
         }
+        if (strategic != null) options.add(strategic);
+        components.stream().limit(componentCount).forEach(options::add);
         return options;
     }
 
@@ -307,6 +379,11 @@ final class StatusHorizonProbe {
             @Override
             public boolean done(AiDecision applied) {
                 return true;
+            }
+
+            @Override
+            public String kind() {
+                return "tactical";
             }
         };
     }
@@ -352,10 +429,130 @@ final class StatusHorizonProbe {
                     .map(TacticalPlan::target)
                     .orElse(""));
         }
-        if (!ranking.isEmpty()) return;
-        String hints = context.memory().get(SetupHint.key(context.game())).orElse("");
-        ranking.addAll(TacticalPlanner.affordable(context.game(), context.seat(), SetupHint.decodeAll(hints)));
+        if (candidatesRead) return;
+        candidatesRead = true;
+        Map<String, String> afterPolicy = context.memory().snapshot();
+        String gameName = context.game().getName();
+        AiGameState.Snapshot stateAfterPolicy = AiGameState.snapshot(gameName);
+        env.undoDecide.run();
+        try {
+            String hints = context.memory().get(SetupHint.key(context.game())).orElse("");
+            ranking.addAll(TacticalPlanner.affordable(context.game(), context.seat(), SetupHint.decodeAll(hints)));
+            components.addAll(componentCandidates(context));
+            strategic = strategicCandidate(context);
+        } finally {
+            context.memory().restore(afterPolicy);
+            AiGameState.restore(gameName, stateAfterPolicy);
+        }
     }
+
+    // A steering option's later decisions in the turn. The seat's own decision already wrote its memory and AI state;
+    // that is undone before the option's rule runs, and put back if the rule has nothing to do.
+    private AiDecision steer(Option option, AiTurnContext context, AiDecision decision) {
+        Map<String, String> afterPolicy = context.memory().snapshot();
+        String gameName = context.game().getName();
+        AiGameState.Snapshot stateAfterPolicy = AiGameState.snapshot(gameName);
+        env.undoDecide.run();
+        Optional<AiDecision> steered = option.apply(context, null);
+        if (steered.isPresent()) return steered.get();
+        context.memory().restore(afterPolicy);
+        AiGameState.restore(gameName, stateAfterPolicy);
+        return decision;
+    }
+
+    // The component actions the seat could take now: each component rule that would act here, asked through its
+    // ungated entry (the one the AI uses before passing, which does not first compare against the best tactical plan)
+    // in a sandbox with its writes undone, and every component or economy card the AI may play now that has a play,
+    // best first by the AI's own card values.
+    private List<Option> componentCandidates(AiTurnContext context) {
+        List<Option> rules = new ArrayList<>();
+        for (ComponentRule rule : COMPONENT_RULES) {
+            if (wouldAct(context, rule)) {
+                rules.add(steered("component", rule.name(), turn -> rule.rule().apply(turn, Prompts.thisTurn(turn))));
+            }
+        }
+        List<Option> cards = new ArrayList<>();
+        for (String alias : ActionCardValue.componentPlaysBestFirst(context.game(), context.seat())) {
+            cards.add(steered("component", "card " + alias, turn -> ActionCardRules.playAsTurnAction(turn, alias)));
+        }
+        return interleaved(rules, cards);
+    }
+
+    // Component rules carry no value that compares with a card's, so the two lists are taken in turn (rules in the
+    // AI's own order, cards best first), and neither can crowd the other out of the top few.
+    static <T> List<T> interleaved(List<T> first, List<T> second) {
+        List<T> merged = new ArrayList<>();
+        for (int i = 0; i < Math.max(first.size(), second.size()); i++) {
+            if (i < first.size()) merged.add(first.get(i));
+            if (i < second.size()) merged.add(second.get(i));
+        }
+        return merged;
+    }
+
+    private static boolean wouldAct(AiTurnContext context, ComponentRule rule) {
+        Map<String, String> memory = context.memory().snapshot();
+        String gameName = context.game().getName();
+        AiGameState.Snapshot state = AiGameState.snapshot(gameName);
+        try {
+            return rule.rule().apply(context, Prompts.thisTurn(context)).isPresent();
+        } catch (RuntimeException e) {
+            return false;
+        } finally {
+            context.memory().restore(memory);
+            AiGameState.restore(gameName, state);
+        }
+    }
+
+    // The seat's unplayed strategy card with the lowest initiative, played as its turn action.
+    private static Option strategicCandidate(AiTurnContext context) {
+        Game game = context.game();
+        int initiative = context.seat().getSCs().stream()
+                .filter(card -> card > 0 && !game.getPlayedSCs().contains(card))
+                .mapToInt(Integer::intValue)
+                .min()
+                .orElse(0);
+        if (initiative == 0) return null;
+        String name = "strategy card "
+                + game.getStrategyCardModelByInitiative(initiative)
+                        .map(model -> model.getName())
+                        .orElse(String.valueOf(initiative));
+        return steered("strategic", name, turn -> strategicPress(turn, initiative));
+    }
+
+    private static Optional<AiDecision> strategicPress(AiTurnContext context, int initiative) {
+        if (context.game().getPlayedSCs().contains(initiative)) return Optional.empty();
+        for (AiPrompt prompt : Prompts.thisTurn(context)) {
+            Optional<PromptButton> button = prompt.firstEnabled(candidate -> candidate.isOwnedBy(context.faction())
+                    && candidate.handlerId().startsWith("strategicAction_")
+                    && StrategyCardRanking.initiative(candidate) == initiative);
+            if (button.isPresent()) {
+                return Optional.of(StrategyCardRules.play(context, prompt, button.get(), initiative));
+            }
+        }
+        return Optional.empty();
+    }
+
+    private record ComponentRule(
+            String name, java.util.function.BiFunction<AiTurnContext, List<AiPrompt>, Optional<AiDecision>> rule) {}
+
+    // The component-action rules of StandardBrain.takeTurn, in its order, each through the entry that does not first
+    // compare against the best tactical plan: beforePassing where the rule has one, start otherwise.
+    private static final List<ComponentRule> COMPONENT_RULES = List.of(
+            new ComponentRule("Transit Diodes", ti4.ai.tactical.TransitDiodesRules::start),
+            new ComponentRule("Darktalon Treilla", ti4.ai.letnev.DarktalonTreillaRules::beforePassing),
+            new ComponentRule("Sling Relay", ti4.ai.tactical.SlingRelayRules::start),
+            new ComponentRule("relic action", ti4.ai.explore.RelicActionRules::beforePassing),
+            new ComponentRule("Trade Convoys", ti4.ai.promissory.ConvoysRules::beforePassing),
+            new ComponentRule("technology action", ti4.ai.tech.TechRules::beforePassing),
+            new ComponentRule("Mathis Mathinus", ti4.ai.winnu.MathisMathinusRules::beforePassing),
+            new ComponentRule("Lazax Gate Folding", ti4.ai.winnu.LazaxGateFolding::beforePassing),
+            new ComponentRule("Xxekir Grom", ti4.ai.xxcha.XxekirGromRules::beforePassing),
+            new ComponentRule("Xxcha agent", ti4.ai.xxcha.XxchaAgentRules::beforePassing),
+            new ComponentRule("Sol hero", ti4.ai.sol.SolHeroRules::beforePassing),
+            new ComponentRule("Dannel", ti4.ai.yin.DannelRules::beforePassing),
+            new ComponentRule("Orbital Drop", ti4.ai.sol.OrbitalDropRules::beforePassing),
+            new ComponentRule("legendary planet", ti4.ai.legendary.LegendaryRules::beforePassing),
+            new ComponentRule("Avernus", ti4.ai.legendary.AvernusRules::beforePassing));
 
     private static boolean isTurnAction(PromptButton button) {
         String handler = button.handlerId();

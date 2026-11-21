@@ -112,8 +112,10 @@ Two studies on 2026-11-10 and 2026-11-11 (code reading, logs and local game data
 - [ ] **5. One-round own-seat lookahead, logging only.** Imagine each top plan on a board copy and rank again. Needs
   fresh memo scopes: `DecisionMemo` keys carry no game and `Player.equals` compares only the user id.
   - Status-horizon probe built 2026-11-21, not yet run: `StatusHorizonProbeTest` (`-Dai.selfplay.horizon=true`). On a
-    seat's action turn late in round R, its options are its own choice and the next two plans of its affordable
-    tactical ranking (`TacticalPlanner.affordable`, the list `best` picks from). Each is played over hidden worlds
+    seat's action turn late in round R, it compares the top 3 tactical plans of its affordable ranking
+    (`TacticalPlanner.affordable`, the list `best` picks from), its unplayed strategy card, and the top 3 component
+    actions (component rules through their ungated entries, and action cards with a play, taken in turn), next to the
+    AI's own choice (user's spec, 2026-11-21). Each is played over hidden worlds
     (`HiddenWorld`) to the end of round R's status-phase scoring, refusing every objective reveal (`StatusHorizon`).
     The final boards are ranked (`BoardScore`, user's order, 2026-11-21): own points first, then own economy (tokens,
     trade goods, units, technology, plus planets), then how poor the best rival's board is (points, then economy). The
@@ -125,8 +127,8 @@ Two studies on 2026-11-10 and 2026-11-11 (code reading, logs and local game data
   - Live-policy leak found while building it: `Extortion.tribute` / `stockOf`, `MilitarySupport.holdsForeign`,
     `PaymentValue`, `NotesForTrade` and `OracleRules` read other seats' real promissory hands. The probe's root-line
     check (the AI's own turn action must not change across worlds) should catch these when they decide the turn.
-  - First run (needs a yes): seed 9300, round 3, at most 3 seats still in, 8 worlds for each of the 3 options plus the
-    A/A replay (about 35 CPU-min). Pass: no LEAK, A/A identical in every world, at most one drop per option, one root
+  - First run (needs a yes): seed 9300, round 3, at most 3 seats still in, 8 worlds for each of up to 7 options plus the
+    AI's own choice and its A/A replay (about 70-80 CPU-min). Pass: no LEAK, A/A identical in every world, at most one drop per option, one root
     line. Then read the ranking, the tie rate, paired SD and CPU per sample, and size K (n ~ 7.84 SD^2 / delta^2)
     before asking for any batch.
   - Check: under 5% of activations change, or flipped decisions don't gain in step 4's test, means stop and skip 8-9.

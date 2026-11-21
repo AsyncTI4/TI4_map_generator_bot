@@ -378,6 +378,10 @@ class OverruleCardTest extends BaseTi4Test {
                     assertThat(best.alias()).isEqualTo("overrule");
                     assertThat(best.urgent()).isTrue();
                 });
+        // The lookahead's list of component plays puts the same card first.
+        assertThat(ActionCardValue.componentPlaysBestFirst(table.game, table.nekro))
+                .first()
+                .isEqualTo("overrule");
     }
 
     @Test

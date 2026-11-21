@@ -137,6 +137,8 @@ final class SelfPlayEnvironment implements AutoCloseable {
     volatile Predicate<String> pressVeto = customId -> false;
     // Undoes what the seat's rules wrote during the decision now being overridden; set before each decision.
     volatile Runnable undoDecide = () -> {};
+    // While set, an override that replaces a decision stays armed; the override disarms itself.
+    volatile boolean keepOverride;
     final java.util.concurrent.atomic.AtomicInteger vetoedPresses = new java.util.concurrent.atomic.AtomicInteger();
     // Set by the game when -Dai.selfplay.trajectories names a folder; null otherwise.
     volatile TrajectoryLog trajectory;
@@ -517,7 +519,7 @@ final class SelfPlayEnvironment implements AutoCloseable {
         java.util.function.BiFunction<AiTurnContext, AiDecision, AiDecision> override = decisionOverride;
         if (override == null) return decision;
         AiDecision replaced = override.apply(context, decision);
-        if (replaced != decision) decisionOverride = null;
+        if (replaced != decision && !keepOverride) decisionOverride = null;
         return replaced;
     }
 

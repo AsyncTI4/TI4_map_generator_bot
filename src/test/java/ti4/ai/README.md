@@ -251,12 +251,19 @@ sequenceDiagram
   `settled`, `overshot`; unit tested in `StatusHorizonTest`), [StatusHorizonProbe](/src/test/java/ti4/ai/runtime/StatusHorizonProbe.java)
   (one sample, the options), [BoardScore](/src/test/java/ti4/ai/runtime/BoardScore.java) (the final-board ranking; unit
   tested in `BoardScoreTest`) and [StatusHorizonProbeTest](/src/test/java/ti4/ai/runtime/StatusHorizonProbeTest.java)
-  (the experiment, gated by `-Dai.selfplay.horizon=true`; `.seed`, `.round`, `.unpassed`, `.worlds`, `.options`
-  (default 3), `.aa` (default true), `.tie.points` (0.25), `.tie.economy` (1.0)).
-- **Options:** the AI's own choice (POLICY), then the next plans of its affordable tactical ranking
-  (`TacticalPlanner.affordable`: the reserve- and budget-checked list `best` picks from, with the seat's setup hints),
-  read at its own turn action in the first POLICY sample, without the target the AI's own plan picked, one per target,
-  up to `.options` in all. A forced plan presses Tactical Action and stores the plan where `TacticalRules` keeps the
+  (the experiment, gated by `-Dai.selfplay.horizon=true`; `.seed`, `.round`, `.unpassed`, `.worlds`,
+  `.tactical` and `.component` (default 3 each), `.aa` (default true), `.tie.points` (0.25), `.tie.economy` (1.0)).
+- **Options:** the AI's own choice (POLICY, plus its A/A replay), then, read at its own turn action in the first
+  POLICY sample on the memory from before that decision: the top `.tactical` (3) plans of its affordable tactical
+  ranking (`TacticalPlanner.affordable`: the reserve- and budget-checked list `best` picks from, with the seat's setup
+  hints), one per target; its unplayed strategy card with the lowest initiative (`StrategyCardRules.play`); and the top
+  `.component` (3) component actions. Component candidates are the component rules of `StandardBrain.takeTurn` that
+  would act now through their ungated entry (`beforePassing`, or `start`; these do not first compare against the best
+  tactical plan), asked in a sandbox, and the component or economy action cards with a play
+  (`ActionCardValue.componentPlaysBestFirst`, only when `ActionCardRules.mayPlayNow`), played with
+  `ActionCardRules.playAsTurnAction`; rules and cards are taken in turn, since rules have no value to compare. Strategic
+  and component options steer: after replacing the turn action they are applied again to every later decision of the
+  seat in that turn (`SelfPlayEnvironment.keepOverride`), so the action is carried through. A forced plan presses Tactical Action and stores the plan where `TacticalRules` keeps the
   current action's plan (`TacticalRules.remember`), so the seat's own follow-ups carry it out. Before a forced choice
   replaces the AI's, what the AI's rules wrote while deciding (seat memory and `AiGameState`: a strategy card it meant
   to play, secondaries it waits for) is rolled back (`SelfPlayEnvironment.undoDecide`). `PASS` is still available.
@@ -283,8 +290,8 @@ sequenceDiagram
   the lookahead would take, and whether it is the AI's own. The test fails on any LEAK, any world where the A/A replay
   differs in ending, gains, board, ticks or root line, more than one drop per option, or more than one AI root line
   across worlds (the live policy reads hidden information).
-- **Limitations:** one game, one branch. Only tactical plans are offered as alternatives; a strategic, component or
-  action card turn is only ever the AI's own choice. The alternatives are read in world 1. Seat memory cleared for other
+- **Limitations:** one game, one branch. The candidates are read in world 1. Component rules have no shared value, so
+  "top 3 component" means rules and cards in turn, not a value ranking. Only one strategy card is offered. Seat memory cleared for other
   seats can make them redo one-shot steps (announcements, deal budgets). Payments still open when the last seat answers
   are not waited for. Game stored values the AI's rules write while deciding are not rolled back.
 

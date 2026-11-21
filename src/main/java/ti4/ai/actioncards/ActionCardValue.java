@@ -93,6 +93,10 @@ public class ActionCardValue {
         return bestPlay(game, seat, PlayMoment.IN_TURN, window);
     }
 
+    private static final Comparator<Candidate> BY_MARGIN = Comparator.comparingDouble(Candidate::margin)
+            .thenComparingDouble(Candidate::value)
+            .thenComparing(Candidate::alias, Comparator.reverseOrder());
+
     private static Optional<Candidate> bestPlay(Game game, Player seat, PlayMoment moment, Window... windows) {
         if (AiSettings.usesLegacyActionCards(seat)) return Optional.empty();
         return seat.getActionCards().keySet().stream()
@@ -101,9 +105,19 @@ public class ActionCardValue {
                 .filter(candidate -> candidate.value()
                         >= HandPressure.share(game, seat, moment, candidate.alias())
                                 * ActionCardPrior.keepPrior(candidate.alias()))
-                .max(Comparator.comparingDouble(Candidate::margin)
-                        .thenComparingDouble(Candidate::value)
-                        .thenComparing(Candidate::alias, Comparator.reverseOrder()));
+                .max(BY_MARGIN);
+    }
+
+    public static List<String> componentPlaysBestFirst(Game game, Player seat) {
+        if (!ActionCardRules.mayPlayNow(game, seat)) return List.of();
+        List<Window> windows = List.of(Window.ECONOMY, Window.COMPONENT_ACTION);
+        return seat.getActionCards().keySet().stream()
+                .map(alias -> candidate(game, seat, alias, windows, PlayMoment.IN_TURN))
+                .flatMap(Optional::stream)
+                .filter(candidate -> candidate.value() > 0)
+                .sorted(BY_MARGIN.reversed())
+                .map(Candidate::alias)
+                .toList();
     }
 
     private static Optional<Candidate> candidate(
