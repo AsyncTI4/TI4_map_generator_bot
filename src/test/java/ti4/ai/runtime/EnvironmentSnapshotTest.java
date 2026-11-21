@@ -22,6 +22,19 @@ class EnvironmentSnapshotTest extends BaseTi4Test {
     private static final List<String> FACTIONS = List.of("nekro", "sardakk", "hacan", "letnev", "sol", "xxcha");
     private static final long VIRTUAL_DAY = 24 * 60 * 60 * 1000L;
     private static final int ROUND = Integer.getInteger("ai.selfplay.snapshot.round", 2);
+    // -Dai.selfplay.snapshot.midaction=true snapshots at the start of the third action-phase turn of the round instead,
+    // with turn prompts pending, the way a lookahead branches in the middle of the action phase.
+    private static final boolean MID_ACTION = Boolean.getBoolean("ai.selfplay.snapshot.midaction");
+
+    private static java.util.function.Predicate<ti4.game.Game> thirdActionTurn() {
+        java.util.Set<String> turns = new java.util.HashSet<>();
+        return game -> {
+            if (game.getRound() != ROUND || !"action".equalsIgnoreCase(game.getPhaseOfGame())) return false;
+            if (game.getActivePlayerID() == null) return false;
+            turns.add(game.getActivePlayerID() + "@" + game.getLastActivePlayerChange());
+            return turns.size() >= 3;
+        };
+    }
 
     @Test
     void restoringASnapshotPlaysTheSameStretchAgain() throws Exception {
@@ -29,7 +42,8 @@ class EnvironmentSnapshotTest extends BaseTi4Test {
             SelfPlayGame selfPlay = new SelfPlayGame(env, "aisnap731", 0, 731L);
             try {
                 selfPlay.setUp(FACTIONS);
-                selfPlay.run(game -> game.getRound() >= ROUND, 14 * VIRTUAL_DAY, 100_000);
+                selfPlay.run(
+                        MID_ACTION ? thirdActionTurn() : game -> game.getRound() >= ROUND, 14 * VIRTUAL_DAY, 100_000);
                 SelfPlayGame.Snapshot snapshot = selfPlay.snapshot();
 
                 List<String> first = stretch(env, selfPlay);

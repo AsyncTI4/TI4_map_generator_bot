@@ -71,7 +71,7 @@ None of the components in this scope plays the game. The harness wires the bot's
   `Ending.finished()` is true only for `VICTORY_POINTS` and `OBJECTIVES_EXHAUSTED`.
 - **Clock repairs:** `stampTurnStart` re-stamps `lastActivePlayerChange` with the virtual time of the tick that changed it (the engine stamps the wall clock; the AI compares it with message times from the virtual clock). `ageAgendaFlipGuard` lowers the `lastAgendaReactTime` stored value to `min(virtualNow, wallNow − 10 min)` so the engine's 6-second agenda-flip guard does not block the referee and the stamp is never ahead of the virtual clock (the comment records seeds 15 and 21 stalling in "agendawaiting" before this).
 - **force(game, change):** applies a scenario change between ticks; if the change moved `lastActivePlayerChange`, re-stamps it with the virtual time; saves.
-- **Snapshot / restore:** `Snapshot(save text via SaveText.of, FakeDiscord.Snapshot, InMemoryGameMessages snapshot, AiGameState.Snapshot, AiLane.copy(), clock, serialized RandomHelper.current(), issuedTurnStamp)`. `restore` reads the save back (`SaveText.read`), saves it, resets the observed-game cache, restores Discord, messages, AI state, lane, clock and the `Random` object (Java serialization). Checked by `EnvironmentSnapshotTest` (gated, read in full).
+- **Snapshot / restore:** `Snapshot(save text via SaveText.of, FakeDiscord.Snapshot, InMemoryGameMessages snapshot, AiGameState.Snapshot, AiLane.copy(), clock, serialized RandomHelper.current(), issuedTurnStamp)`. `restore` reads the save back (`SaveText.read`), saves it, resets the observed-game cache, restores Discord, messages, AI state, lane, clock and the `Random` object (Java serialization). Checked by `EnvironmentSnapshotTest` (gated, read in full), from a round start or, with `-Dai.selfplay.snapshot.midaction=true`, from the third action-phase turn of the round with turn prompts pending (not yet run).
 - **Report** (`report`): header with ending, seed, ticks, virtual minutes; per seat VP, strategy cards, tactic tokens, passed; then tail sections: victory points by round, scoreboard (revealed objectives with scorers, per-seat secrets/techs/planets/TG/action cards/fragments/laws, action cards played with `(sabotaged)` marks, promissory notes owned/received/play area), Fracture, trading (per seat commodities, debts both ways, offers sent/accepted/rescinded/countered, trade goods in/out, settlements), trade invariants, promissory note moves, thinking statistics, press outcomes, pressed handlers, decisions by reason, missing Spring beans, circuit breaker, bot warnings and errors (excluding "Bad Buttons detected and sanitized"), AI fallbacks, fake Discord action and callback failures, distinct unsupported JDA calls, watched lines and messages, the AI trace (last 80), the last 25 main-channel messages, the 3 newest combat threads (`-vs-` in the name), and button messages in each seat's private thread.
 - **Trade invariants** (`invariantViolations`): no seat with negative TG or commodities; no transaction items left; no AI seat owing more than `AI_DEBT_CAP = 4` to one creditor; a `LOOPED` or `STALLED` game whose last decision reason starts with `trade: ` is a violation.
 - **Depends on:** production [SelfPlaySetup](/src/main/java/ti4/ai/selfplay/SelfPlaySetup.java), `AiTickRunner`, `AiLane`, `AiGameState`, `GameManager`, `RandomHelper`, `SaveText` (test helper over `GameSaveService.writeSnapshot` / `GameLoadService.readGame`).
@@ -216,6 +216,59 @@ sequenceDiagram
 - **Algorithm:** for each of `GAMES` (default 6) seeds `BASE_SEED + slot` (default base 5000), on a thread pool of `THREADS` (default 6): play to the first pick of round `ROUND` (default 2; strategy phase, active player set, nobody holds a card); take the picking seat's top `OPTIONS` (default 3) open cards by `StrategyCardRanking.value`; snapshot; for each option and each of `SEEDS` (default 12) continuation seeds `seed * 1000 + k`: restore, determinize, set `decisionOverride` so that the seat's next `scPick_` press is replaced by the press of `scPick_<initiative>`, play to the start of round `ROUND + 2`, record margin = seat VP − best other VP and the seat's VP. The same continuation seeds are used for every option (common random numbers).
 - **Report:** per decision, each option's card value, mean margin ± standard error (sample standard deviation over continuations / √n), points, the AI's own pick and the best option by mean margin; then "AI pick was the best rollout option in X of Y decisions; mean regret" where regret = best mean margin − chosen mean margin.
 - **Limitations:** `aiPick` is overwritten by every continuation's first pick, so it records the AI's choice in the last continuation (the AI's own pick could differ between continuations after determinization). If no enabled button matches the forced initiative, `forced` returns the original press unchanged, the override does not clear itself and stays armed for that seat's next `scPick_` press. This is a measurement harness only: no production decision uses rollouts.
+
+### HiddenWorld
+
+- **Role:** executes (rewrites hidden state of a restored game for an offline lookahead).
+- **Purpose:** one sample of everything a deciding seat cannot see, built so that two games differing only in hidden
+  state give the same sample for the same seed. File: [HiddenWorld](/src/test/java/ti4/ai/runtime/HiddenWorld.java).
+  Replaces `Determinizer` for the status-horizon probe; `Determinizer` stays for `RolloutExperimentTest`.
+- **Algorithm:** every pool is sorted by id before it is shuffled. Other seats' action cards and unscored secrets all
+  go back into their decks; the cards the deciding seat legally knows are still in a hand (`knownCards_*` records with
+  no hidden removal since) are dealt back first as the lowest id of their name; the rest are dealt into the same
+  slots. Hands change through the maps, so the hidden-removal counters do not move. Notes in other seats' hands are
+  pooled and dealt again into the same places (each seat keeps its count); play areas, notes always played face up
+  (Support for the Throne, Alliance), the decider's hand and the notes it owns stay. Relic, explore, action card and
+  secret decks are shuffled; agendas the decider knows stay on top; unrevealed objectives it did not peek at are dealt
+  again, and other seats' peeks follow their place. Other seats' `knownCards_*` records about third parties and their
+  AI agenda knowledge are cleared.
+- **Refuses** (`ineligible`): Fog of War, Omega Phase, Red Tape, Secrets Only, Civilized Society, agendas held in
+  hand, plot cards, multiplied secret decks (`extra1`/`extra2` ids), queued or pre-scored secrets, queued agenda whens.
+- **Tests ([HiddenWorldTest](/src/test/java/ti4/ai/runtime/HiddenWorldTest.java)):** two games that differ in every
+  kind of hidden state (hands, which Sabotage copy, a stale known card, per-owner note counts, every deck order, both
+  objective stacks, other seats' knowledge) give byte-identical saves; the decider's hand, known cards, public notes
+  and counters are kept; pooled notes come from several owners while counts stay; another seat's peek follows its
+  place.
+- **Limitations:** pooled notes ignore the public trade history (who traded with whom), so seats can hold notes of
+  owners they never traded with. Another seat's peek keeps its place, which assumes the peeked place is public. Notes
+  the decider owns stay where they are, although they may have been passed on in a hidden trade.
+
+### StatusHorizon, StatusHorizonProbe and StatusHorizonProbeTest
+
+- **Role:** evaluates (offline lookahead to the end of a round's status-phase scoring); decides nothing in a real game.
+  Toward steps 5 and 10 of [AI_LOOKAHEAD_PLAN.md](/AI_LOOKAHEAD_PLAN.md).
+- **Files:** [StatusHorizon](/src/test/java/ti4/ai/runtime/StatusHorizon.java) (the horizon: `revealsObjective`,
+  `settled`, `overshot`; unit tested in `StatusHorizonTest`), [StatusHorizonProbe](/src/test/java/ti4/ai/runtime/StatusHorizonProbe.java)
+  (one sample) and [StatusHorizonProbeTest](/src/test/java/ti4/ai/runtime/StatusHorizonProbeTest.java) (the first
+  experiment, gated by `-Dai.selfplay.horizon=true`; `.seed`, `.round`, `.unpassed`, `.worlds`).
+- **Algorithm:** play to the first turn start in round R with at most U seats still in, skipping branches where another
+  seat's cards-info thread holds a prompt the repost would not rebuild. Per option and world k: restore the snapshot,
+  `HiddenWorld.determinize` with seed k, make the other seats' AIs forget their memory, recent choices and last inputs
+  (`AiSeatState.forgetPrivateHistory`, pressed keys kept), clear and repost their cards-info threads, seed the playout
+  with `k ^ PLAYOUT_SEED_MIX`. The decider's turn runs unchanged until it presses a turn action on the start-of-turn
+  prompt (tactical, component, strategic, pass); the option replaces that press (a pass through the passing-abilities
+  menu also forces the follow-up pass). `SelfPlayEnvironment.pressVeto` refuses every `reveal_stage_*` press, matched
+  on the handler id so the speaker-owned position buttons are caught. The run stops when a reveal was refused and every
+  seat has answered both its public and secret objective in round R with both queues empty.
+- **Endings:** OK, TERMINAL (victory points or objectives exhausted), LEAK (a later step or round, `revealedPOInRound<R>`
+  set, or more stage I/II objectives revealed than at the branch; always a bug), DROPPED (refused world, option not
+  applicable or never completed, stall, loop, limit).
+- **Report and checks:** per option the endings, mean own VP gain and CPU; the AI's root line (its turn action and next
+  press) across worlds; per option versus policy the paired own-gain and margin differences (mean, SD, non-tied
+  pairs). The test fails on any LEAK, any world where the A/A replay differs in ending, gains, ticks or root line, more
+  than one drop per option, or more than one AI root line across worlds (the live policy reads hidden information).
+- **Limitations:** one game, one branch, three options. Seat memory cleared for other seats can make them redo one-shot
+  steps (announcements, deal budgets). Payments still open when the last seat answers are not waited for.
 
 ### ContinuationAbExperimentTest and ContinuationAb
 

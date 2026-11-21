@@ -20,6 +20,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import org.mockito.MockSettings;
@@ -131,6 +132,10 @@ final class SelfPlayEnvironment implements AutoCloseable {
     // Replaces one seat decision, for rollouts that try another choice at a decision point; it clears itself once it
     // returns a decision other than the one it was given.
     volatile java.util.function.BiFunction<AiTurnContext, AiDecision, AiDecision> decisionOverride;
+    // Refuses presses whose custom id it accepts, before they reach the engine, so a lookahead can hold the game at a
+    // horizon (for example before the next public objective is revealed). Each refused press is counted.
+    volatile Predicate<String> pressVeto = customId -> false;
+    final java.util.concurrent.atomic.AtomicInteger vetoedPresses = new java.util.concurrent.atomic.AtomicInteger();
     // Set by the game when -Dai.selfplay.trajectories names a folder; null otherwise.
     volatile TrajectoryLog trajectory;
     // Set once a game seeds this thread's random source; closing the environment hands the thread back unseeded.
@@ -349,6 +354,10 @@ final class SelfPlayEnvironment implements AutoCloseable {
 
     private Object actuator(InvocationOnMock invocation) throws Throwable {
         boolean press = "press".equals(invocation.getMethod().getName());
+        if (press && pressVeto.test(((AiActuator.PressTarget) invocation.getArgument(1)).customId())) {
+            vetoedPresses.incrementAndGet();
+            return new AiActuator.Result(AiActuator.Outcome.REJECTED, "held at the lookahead horizon");
+        }
         Optional<TradeRecord> offered =
                 press ? offerAboutToBeAccepted(invocation.getArgument(0), invocation.getArgument(1)) : Optional.empty();
         Optional<OverrulePick> overruled = press

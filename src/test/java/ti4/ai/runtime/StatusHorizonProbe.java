@@ -1,0 +1,418 @@
+package ti4.ai.runtime;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Random;
+import java.util.function.Predicate;
+import net.dv8tion.jda.api.components.buttons.Button;
+import ti4.ai.brain.AiDecision;
+import ti4.ai.brain.AiTurnContext;
+import ti4.ai.perception.AiPrompt;
+import ti4.ai.perception.PromptButton;
+import ti4.discord.interactions.routing.ComponentIdEnvelope;
+import ti4.game.Game;
+import ti4.game.Player;
+import ti4.game.persistence.GameManager;
+import ti4.helpers.ActionCardHelper;
+import ti4.helpers.Constants;
+import ti4.helpers.PromissoryNoteHelper;
+import ti4.helpers.RandomHelper;
+import ti4.model.Mapper;
+import ti4.service.info.SecretObjectiveInfoService;
+import ti4.testUtils.discord.FakeChannel;
+import ti4.testUtils.discord.FakeMessage;
+
+// A determinized playout from one decision of one seat to the end of the current round's status-phase scoring. From a
+// snapshot taken at the start of the deciding seat's action-phase turn, each sample:
+//
+// 1. restores the snapshot and draws a hidden world for the deciding seat (HiddenWorld): other seats' hidden cards,
+//    notes, decks and unrevealed objectives are dealt again, other seats' AIs forget what they remembered from their
+//    real hands, and their cards-info threads are cleared and posted again from the new hands;
+// 2. lets the deciding seat's turn run until it picks its turn action (a tactical, component or strategic action, or a
+//    pass, pressed on the start-of-turn prompt), and applies the option under test to that choice; follows,
+//    announcements and waits before it go through unchanged;
+// 3. plays every seat on with the current AI, refusing every objective reveal, until every seat has scored or declined
+//    in this round's status phase.
+//
+// The same world seeds serve every option, so options are compared on the same hidden worlds and dice streams (common
+// random numbers). A sample ends OK (horizon reached), TERMINAL (the game ended first), LEAK (the playout went past the
+// horizon: the next objective was revealed, or a later step or round began; always a bug), or DROPPED (ineligible
+// world, the option could not be applied, a stall, a loop or a limit).
+final class StatusHorizonProbe {
+
+    static final long PLAYOUT_SEED_MIX = 0x5DEECE66DL;
+    private static final long VIRTUAL_DAY = 24 * 60 * 60 * 1000L;
+    private static final String PASS_FOR_ROUND = "passForRound";
+    private static final String PASSING_ABILITIES = "passingAbilities";
+    // Buttons the cards-info repost rebuilds (ActionCardHelper.sendActionCardInfo, SecretObjectiveInfoService,
+    // PromissoryNoteHelper.sendPromissoryNoteInfo). An old post with any other enabled button is a pending prompt.
+    private static final List<String> INFO_HANDLER_PREFIXES = List.of(
+            Constants.AC_PLAY_FROM_HAND,
+            "getDiscardButtonsACs",
+            "checkForAllACAssignments",
+            "get_so_score_buttons",
+            "get_so_discard_buttons",
+            "resolvePNPlay_");
+
+    enum Ending {
+        OK,
+        TERMINAL,
+        LEAK,
+        DROPPED
+    }
+
+    // What the option does with the deciding seat's turn action. It returns the decision to make instead, or empty
+    // when it cannot apply here. done says whether the option is complete once that decision is made; a pass through
+    // the passing-abilities menu needs a second press.
+    interface Option {
+        String name();
+
+        Optional<AiDecision> apply(AiTurnContext context, AiDecision.Press turnAction);
+
+        boolean done(AiDecision applied);
+    }
+
+    static final Option POLICY = keep("policy");
+    static final Option POLICY_AGAIN = keep("policy again");
+    static final Option PASS = new Option() {
+        @Override
+        public String name() {
+            return "pass";
+        }
+
+        @Override
+        public Optional<AiDecision> apply(AiTurnContext context, AiDecision.Press turnAction) {
+            return passPress(context, PASS_FOR_ROUND).or(() -> passPress(context, PASSING_ABILITIES));
+        }
+
+        @Override
+        public boolean done(AiDecision applied) {
+            return applied instanceof AiDecision.Press press
+                    && PASS_FOR_ROUND.equals(press.button().handlerId());
+        }
+    };
+
+    private static Option keep(String name) {
+        return new Option() {
+            @Override
+            public String name() {
+                return name;
+            }
+
+            @Override
+            public Optional<AiDecision> apply(AiTurnContext context, AiDecision.Press turnAction) {
+                return Optional.of(turnAction);
+            }
+
+            @Override
+            public boolean done(AiDecision applied) {
+                return true;
+            }
+        };
+    }
+
+    record Sample(
+            String option,
+            long worldSeed,
+            Ending ending,
+            String detail,
+            List<String> rootLine,
+            Map<String, Integer> gains,
+            long cpuMillis,
+            int ticks) {
+
+        int gainOf(String faction) {
+            return gains.getOrDefault(faction, 0);
+        }
+
+        // The deciding seat's gain minus the best gain among the other seats.
+        int marginOf(String faction) {
+            int best = gains.entrySet().stream()
+                    .filter(entry -> !entry.getKey().equals(faction))
+                    .mapToInt(Map.Entry::getValue)
+                    .max()
+                    .orElse(0);
+            return gainOf(faction) - best;
+        }
+
+        boolean scored() {
+            return ending == Ending.OK || ending == Ending.TERMINAL;
+        }
+
+        // Two plays of the same option in the same world must agree on all of this.
+        String fingerprint() {
+            return ending + "|" + detail + "|" + rootLine + "|" + gains + "|" + ticks;
+        }
+    }
+
+    private static final int ROOT_LINE_PRESSES = 2;
+
+    private final SelfPlayEnvironment env;
+    private final SelfPlayGame selfPlay;
+    private final SelfPlayGame.Snapshot root;
+    final String decider;
+    final int round;
+    private final Map<String, Integer> pointsAtRoot;
+    private final long objectivesAtRoot;
+
+    StatusHorizonProbe(SelfPlayEnvironment env, SelfPlayGame selfPlay, String decider) {
+        this.env = env;
+        this.selfPlay = selfPlay;
+        this.decider = decider;
+        Game game = game();
+        this.round = game.getRound();
+        this.pointsAtRoot = points(game);
+        this.objectivesAtRoot = stageObjectivesRevealed(game);
+        this.root = selfPlay.snapshot();
+    }
+
+    // The start of a seat's action-phase turn in the given round, with at most maxUnpassed seats still in the round,
+    // on a board HiddenWorld can determinize. Holds state: true only on the first check of a new active seat's turn.
+    static Predicate<Game> turnStart(int round, int maxUnpassed) {
+        String[] lastTurn = {""};
+        return game -> {
+            if (game.getRound() != round || !"action".equalsIgnoreCase(game.getPhaseOfGame())) return false;
+            Player active = game.getActivePlayer();
+            if (active == null || active.isPassed()) return false;
+            String turn = active.getUserID() + "@" + game.getLastActivePlayerChange();
+            if (turn.equals(lastTurn[0])) return false;
+            lastTurn[0] = turn;
+            long unpassed = game.getRealPlayers().stream()
+                    .filter(player -> !player.isPassed())
+                    .count();
+            return unpassed <= maxUnpassed
+                    && HiddenWorld.ineligible(game, active).isEmpty();
+        };
+    }
+
+    // Why no world can be drawn at this branch (a pending prompt in another seat's cards-info thread, say), or empty.
+    // The check depends only on the branch, so the caller moves on to another branch point when it fails.
+    Optional<String> branchRefusal() {
+        selfPlay.restore(root);
+        Optional<String> refused = drawWorld(0L);
+        selfPlay.restore(root);
+        return refused;
+    }
+
+    private enum Stage {
+        WAITING,
+        FOLLOW_UP,
+        DONE
+    }
+
+    Sample sample(Option option, long worldSeed) {
+        selfPlay.restore(root);
+        env.decisionOverride = null;
+        long cpuStart = cpuNanos();
+        Optional<String> refused = drawWorld(worldSeed);
+        if (refused.isPresent()) return dropped(option, worldSeed, refused.get(), List.of(), cpuStart);
+        List<String> rootLine = new ArrayList<>();
+        Stage[] stage = {Stage.WAITING};
+        boolean[] missed = {false};
+        env.decisionOverride = (context, decision) -> {
+            if (!isDecidersTurn(context)) return decision;
+            AiDecision made = decide(option, context, decision, stage, missed);
+            if (made instanceof AiDecision.Press press
+                    && stage[0] != Stage.WAITING
+                    && rootLine.size() < ROOT_LINE_PRESSES) {
+                rootLine.add(press.button().handlerId());
+            }
+            return made;
+        };
+        int vetoesBefore = env.vetoedPresses.get();
+        Predicate<String> previousVeto = env.pressVeto;
+        env.pressVeto = StatusHorizon::revealsObjective;
+        SelfPlayGame.Outcome outcome;
+        try {
+            outcome = selfPlay.run(
+                    game -> missed[0]
+                            || turnEndedUnapplied(game, stage[0])
+                            || passedHorizon(game)
+                            || reachedHorizon(game, vetoesBefore),
+                    14 * VIRTUAL_DAY,
+                    100_000);
+        } finally {
+            env.pressVeto = previousVeto;
+            env.decisionOverride = null;
+        }
+        if (missed[0]) return dropped(option, worldSeed, "option could not be applied", rootLine, cpuStart);
+        if (stage[0] != Stage.DONE) return dropped(option, worldSeed, "option never completed", rootLine, cpuStart);
+        Game end = game();
+        Ending ending = classify(outcome, end);
+        String detail = outcome.ending() + " in round " + outcome.round() + " (" + outcome.phase() + ")";
+        return new Sample(
+                option.name(),
+                worldSeed,
+                ending,
+                detail,
+                List.copyOf(rootLine),
+                ending == Ending.DROPPED ? Map.of() : gains(end),
+                (cpuNanos() - cpuStart) / 1_000_000L,
+                outcome.ticks());
+    }
+
+    // The override for the deciding seat's turn. Until the turn action, everything goes through; the turn action is
+    // replaced by the option's choice; while the option needs a follow-up (a pass through the passing-abilities menu)
+    // the option is applied to every decision until it completes. After that the seat plays its own policy, and the
+    // root line keeps recording its first presses.
+    private AiDecision decide(
+            Option option, AiTurnContext context, AiDecision decision, Stage[] stage, boolean[] missed) {
+        if (stage[0] == Stage.DONE) return decision;
+        if (stage[0] == Stage.WAITING) {
+            if (!(decision instanceof AiDecision.Press press) || !isTurnAction(press.button())) return decision;
+            Optional<AiDecision> replaced = option.apply(context, press);
+            if (replaced.isEmpty()) {
+                missed[0] = true;
+                stage[0] = Stage.DONE;
+                return decision;
+            }
+            stage[0] = option.done(replaced.get()) ? Stage.DONE : Stage.FOLLOW_UP;
+            return replaced.get();
+        }
+        Optional<AiDecision> followUp =
+                decision instanceof AiDecision.Press press ? option.apply(context, press) : option.apply(context, null);
+        if (followUp.isEmpty() || !option.done(followUp.get())) return decision;
+        stage[0] = Stage.DONE;
+        return followUp.get();
+    }
+
+    private static boolean isTurnAction(PromptButton button) {
+        String handler = button.handlerId();
+        return "tacticalAction".equals(handler)
+                || handler.startsWith("componentAction")
+                || handler.startsWith("strategicAction_")
+                || PASS_FOR_ROUND.equals(handler)
+                || PASSING_ABILITIES.equals(handler);
+    }
+
+    private boolean turnEndedUnapplied(Game game, Stage stage) {
+        if (stage == Stage.DONE) return false;
+        Player active = game.getActivePlayer();
+        return active == null || !active.getFaction().equals(decider);
+    }
+
+    // Draws one hidden world on the restored game, then seeds the playout. Returns why the world was refused, if it
+    // was.
+    Optional<String> drawWorld(long worldSeed) {
+        Game game = game();
+        Player seat = game.getPlayerFromColorOrFaction(decider);
+        Optional<String> ineligible = HiddenWorld.ineligible(game, seat);
+        if (ineligible.isPresent()) return ineligible;
+        HiddenWorld.determinize(game, seat, new Random(worldSeed));
+        GameManager.save(game, "AI status-horizon determinization");
+        selfPlay.forgetObservedGame();
+        List<Player> others = HiddenWorld.others(game, seat);
+        for (Player other : others) selfPlay.forgetPrivateHistory(other.getUserID());
+        for (Player other : others) {
+            Optional<String> stuck = repostCardsInfo(game, other);
+            if (stuck.isPresent()) return stuck;
+        }
+        RandomHelper.useForThisThread(new Random(worldSeed ^ PLAYOUT_SEED_MIX));
+        return Optional.empty();
+    }
+
+    // Clears a seat's cards-info thread and posts its hand again: the old posts name its real cards and carry buttons
+    // for them. A pending prompt that the repost would not rebuild (a hand-limit discard, a secret to keep) makes the
+    // world unusable rather than being deleted.
+    private Optional<String> repostCardsInfo(Game game, Player player) {
+        FakeChannel thread = env.discord.channel(player.getCardsInfoThread().getIdLong());
+        if (thread == null) return Optional.empty();
+        List<FakeMessage> old = new ArrayList<>(thread.liveMessages());
+        for (FakeMessage message : old) {
+            Optional<String> pending = pendingHandler(message);
+            if (pending.isPresent()) return Optional.of(player.getFaction() + " has a pending prompt " + pending.get());
+        }
+        for (FakeMessage message : old) message.proxy().delete().complete();
+        ActionCardHelper.sendActionCardInfo(game, player);
+        SecretObjectiveInfoService.sendSecretObjectiveInfo(game, player);
+        PromissoryNoteHelper.sendPromissoryNoteInfo(game, player, false);
+        return Optional.empty();
+    }
+
+    private static Optional<String> pendingHandler(FakeMessage message) {
+        for (Button button : message.buttons()) {
+            if (button.isDisabled() || button.getCustomId() == null) continue;
+            String handler = ComponentIdEnvelope.decode(button.getCustomId()).handlerId();
+            if (handler == null) handler = button.getCustomId();
+            String id = handler;
+            if (INFO_HANDLER_PREFIXES.stream().noneMatch(id::startsWith)) return Optional.of(id);
+        }
+        return Optional.empty();
+    }
+
+    private boolean isDecidersTurn(AiTurnContext context) {
+        return context.faction().equals(decider)
+                && context.isActivePlayer()
+                && "action".equalsIgnoreCase(context.game().getPhaseOfGame());
+    }
+
+    private boolean reachedHorizon(Game game, int vetoesBefore) {
+        return env.vetoedPresses.get() > vetoesBefore && StatusHorizon.settled(game, round);
+    }
+
+    private boolean passedHorizon(Game game) {
+        return StatusHorizon.overshot(game, round) || stageObjectivesRevealed(game) > objectivesAtRoot;
+    }
+
+    // Stage I and II objectives only: relics such as Shard of the Throne add custom points to the same list.
+    private static long stageObjectivesRevealed(Game game) {
+        return game.getRevealedPublicObjectives().keySet().stream()
+                .filter(id -> Mapper.getPublicObjective(id) != null)
+                .count();
+    }
+
+    private Ending classify(SelfPlayGame.Outcome outcome, Game end) {
+        if (end != null && passedHorizon(end)) return Ending.LEAK;
+        return switch (outcome.ending()) {
+            case STOP_CONDITION -> Ending.OK;
+            case VICTORY_POINTS, OBJECTIVES_EXHAUSTED -> Ending.TERMINAL;
+            default -> Ending.DROPPED;
+        };
+    }
+
+    private Sample dropped(Option option, long worldSeed, String why, List<String> rootLine, long cpuStart) {
+        return new Sample(
+                option.name(),
+                worldSeed,
+                Ending.DROPPED,
+                why,
+                List.copyOf(rootLine),
+                Map.of(),
+                (cpuNanos() - cpuStart) / 1_000_000L,
+                0);
+    }
+
+    private Map<String, Integer> gains(Game end) {
+        Map<String, Integer> gains = new LinkedHashMap<>();
+        points(end).forEach((faction, points) -> gains.put(faction, points - pointsAtRoot.getOrDefault(faction, 0)));
+        return gains;
+    }
+
+    private static Map<String, Integer> points(Game game) {
+        Map<String, Integer> points = new LinkedHashMap<>();
+        for (Player player : game.getRealPlayers()) points.put(player.getFaction(), player.getTotalVictoryPoints());
+        return points;
+    }
+
+    private Game game() {
+        return GameManager.getManagedGame(selfPlay.name).getGame();
+    }
+
+    private static Optional<AiDecision> passPress(AiTurnContext context, String handler) {
+        for (AiPrompt prompt : context.prompts()) {
+            Optional<PromptButton> button = prompt.firstEnabled(
+                    candidate -> candidate.handlerId().equals(handler) && candidate.isOwnedBy(context.faction()));
+            if (button.isPresent()) {
+                return Optional.of(new AiDecision.Press(prompt, button.get(), "lookahead forces a pass"));
+            }
+        }
+        return Optional.empty();
+    }
+
+    private static long cpuNanos() {
+        return java.lang.management.ManagementFactory.getThreadMXBean().getCurrentThreadCpuTime();
+    }
+}

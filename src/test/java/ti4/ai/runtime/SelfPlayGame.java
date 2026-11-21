@@ -651,6 +651,18 @@ final class SelfPlayGame {
         observedManaged = null;
     }
 
+    // Drops what a seat's AI remembers from its own hidden hand (memory, recent choices, last decision inputs), for a
+    // determinized lookahead; pressed buttons are kept so old prompts are not pressed again.
+    void forgetPrivateHistory(String seatId) {
+        if (lane != null) lane.seat(seatId).forgetPrivateHistory();
+    }
+
+    // True while a seat's AI has nothing remembered from its own hidden hand; leak tests check this after a
+    // determinization.
+    boolean remembersNothingPrivate(String seatId) {
+        return lane == null || lane.seat(seatId).hasNoPrivateHistory();
+    }
+
     private void saveObserved(Game game, String reason) {
         GameManager.save(game, reason);
         if (game == observedGame) observedManaged = GameManager.getManagedGame(name);
