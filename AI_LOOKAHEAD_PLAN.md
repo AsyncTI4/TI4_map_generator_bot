@@ -111,10 +111,13 @@ Two studies on 2026-11-10 and 2026-11-11 (code reading, logs and local game data
     it away (delete `ContinuationAb*` and its README section) if it cannot match whole-game A/B at lower cost.
 - [ ] **5. One-round own-seat lookahead, logging only.** Imagine each top plan on a board copy and rank again. Needs
   fresh memo scopes: `DecisionMemo` keys carry no game and `Player.equals` compares only the user id.
-  - Status-horizon probe built 2026-11-21, not yet run: `StatusHorizonProbeTest` (`-Dai.selfplay.horizon=true`). From
-    the start of a seat's action turn late in round R, it draws a hidden world for that seat (`HiddenWorld`), applies an
-    option to the seat's turn action (its own choice, the same again as an A/A check, or pass) and plays every seat to
-    the end of round R's status-phase scoring, refusing every objective reveal (`StatusHorizon`). See the test README.
+  - Status-horizon probe built 2026-11-21, not yet run: `StatusHorizonProbeTest` (`-Dai.selfplay.horizon=true`). On a
+    seat's action turn late in round R, its options are its own choice and the next two plans of its affordable
+    tactical ranking (`TacticalPlanner.affordable`, the list `best` picks from). Each is played over hidden worlds
+    (`HiddenWorld`) to the end of round R's status-phase scoring, refusing every objective reveal (`StatusHorizon`).
+    The final boards are ranked (`BoardScore`, user's order, 2026-11-21): own points first, then own economy (tokens,
+    trade goods, units, technology, plus planets), then how poor the best rival's board is (points, then economy). The
+    top option is the one the lookahead would take; the report says whether it is the AI's own. See the test README.
   - Hidden information: `HiddenWorld` gives the same world for the same seed to any two games that differ only in
     hidden state (`HiddenWorldTest`, which fails if the sort before shuffling is removed). Notes in other seats' hands
     are pooled across owners, because trade summaries never say whose note moved; that puts notes in hands that never
@@ -122,9 +125,10 @@ Two studies on 2026-11-10 and 2026-11-11 (code reading, logs and local game data
   - Live-policy leak found while building it: `Extortion.tribute` / `stockOf`, `MilitarySupport.holdsForeign`,
     `PaymentValue`, `NotesForTrade` and `OracleRules` read other seats' real promissory hands. The probe's root-line
     check (the AI's own turn action must not change across worlds) should catch these when they decide the turn.
-  - First run (needs a yes): seed 9300, round 3, at most 3 seats still in, 8 worlds per option (about 25 CPU-min).
-    Pass: no LEAK, A/A identical in every world, at most one drop per option, one root line. Then read the tie rate,
-    paired SD and CPU per sample, and size K (n ~ 7.84 SD^2 / delta^2) before asking for any batch.
+  - First run (needs a yes): seed 9300, round 3, at most 3 seats still in, 8 worlds for each of the 3 options plus the
+    A/A replay (about 35 CPU-min). Pass: no LEAK, A/A identical in every world, at most one drop per option, one root
+    line. Then read the ranking, the tie rate, paired SD and CPU per sample, and size K (n ~ 7.84 SD^2 / delta^2)
+    before asking for any batch.
   - Check: under 5% of activations change, or flipped decisions don't gain in step 4's test, means stop and skip 8-9.
 - [ ] **6. Token lock and gathering as planner features** (independent of step 5).
   - Token lock: score a plan with what the remaining tokens can still do this round; add a candidate that attacks with

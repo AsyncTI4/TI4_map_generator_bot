@@ -15,21 +15,25 @@ import ti4.game.Player;
 import ti4.game.persistence.GameManager;
 import ti4.testUtils.BaseTi4Test;
 
-// The first status-horizon lookahead experiment (AI_LOOKAHEAD_PLAN.md, toward steps 5 and 10). One seeded game plays to
-// round R; at the start of the first action-phase turn with at most U seats still in the round, the active seat is the
-// deciding seat. For each option (the AI's own choice, the same choice again as an A/A check, and passing at once) and
-// each hidden world k = 1..W, the probe restores the branch, draws world k for the deciding seat, applies the option
-// and
-// plays to the end of round R's status-phase scoring (StatusHorizonProbe). Options share worlds and dice streams.
+// The status-horizon lookahead (AI_LOOKAHEAD_PLAN.md, toward steps 5 and 10). One seeded game plays to round R; at the
+// start of the first action-phase turn with at most U seats still in the round, the active seat decides. Its options
+// are its own choice (whatever its rules pick) and the next best tactical plans its planner ranks, up to three options
+// in all. Each option is played over hidden worlds k = 1..W: the probe restores the branch, draws world k for the
+// deciding seat, applies the option and plays every seat to the end of round R's status-phase scoring
+// (StatusHorizonProbe). Options share worlds and dice streams.
 //
-// Pass criteria before anything larger: the A/A difference is exactly 0 in every world, no sample LEAKs, at most one is
-// dropped, and the AI's own root decision is the same in every world (if it is not, the live policy reads hidden
-// information). The report also gives the tie rate, the paired SD of the differences and the CPU per sample, to size K
-// for a real study: n ~ 7.84 * SD^2 / delta^2.
+// Each option's final boards are scored (BoardScore): own points first, then own economy (tokens, trade goods, units,
+// technology), then how poor the other seats' boards are. The option with the best mean board is the one the
+// lookahead would take; the report says whether that is the AI's own choice.
+//
+// Checks: no sample LEAKs, at most one is dropped per option, the AI's own root line is the same in every world (if
+// not, the live policy reads hidden information), and with -Dai.selfplay.horizon.aa=true (the default) the AI's choice
+// played again gives the same sample in every world.
 //
 // mvn -o test -Dtest=StatusHorizonProbeTest -Dai.selfplay.horizon=true
 //     [-Dai.selfplay.horizon.seed=9300 -Dai.selfplay.horizon.round=3 -Dai.selfplay.horizon.unpassed=3
-//      -Dai.selfplay.horizon.worlds=8]
+//      -Dai.selfplay.horizon.worlds=8 -Dai.selfplay.horizon.options=3 -Dai.selfplay.horizon.aa=true
+//      -Dai.selfplay.horizon.tie.points=0.25 -Dai.selfplay.horizon.tie.economy=1.0]
 @EnabledIfSystemProperty(named = "ai.selfplay.horizon", matches = "true")
 class StatusHorizonProbeTest extends BaseTi4Test {
 
@@ -39,9 +43,9 @@ class StatusHorizonProbeTest extends BaseTi4Test {
     private static final int ROUND = Integer.getInteger("ai.selfplay.horizon.round", 3);
     private static final int UNPASSED = Integer.getInteger("ai.selfplay.horizon.unpassed", 3);
     private static final int WORLDS = Integer.getInteger("ai.selfplay.horizon.worlds", 8);
+    private static final int OPTIONS = Integer.getInteger("ai.selfplay.horizon.options", 3);
+    private static final boolean AA = Boolean.parseBoolean(System.getProperty("ai.selfplay.horizon.aa", "true"));
     private static final int MAX_BRANCH_TRIES = 6;
-    private static final List<StatusHorizonProbe.Option> OPTIONS =
-            List.of(StatusHorizonProbe.POLICY, StatusHorizonProbe.POLICY_AGAIN, StatusHorizonProbe.PASS);
 
     @Test
     void playsEachOptionToTheStatusHorizon() throws Exception {
@@ -53,30 +57,21 @@ class StatusHorizonProbeTest extends BaseTi4Test {
                 String decider = probe.decider;
 
                 Map<String, List<StatusHorizonProbe.Sample>> byOption = new LinkedHashMap<>();
-                for (StatusHorizonProbe.Option option : OPTIONS) {
-                    List<StatusHorizonProbe.Sample> samples = new ArrayList<>();
-                    for (int k = 1; k <= WORLDS; k++) {
-                        StatusHorizonProbe.Sample sample = probe.sample(option, SEED * 1000 + k);
-                        System.out.printf(
-                                "HORIZON %-12s world %d %-8s %s root=%s gains=%s cpu=%ds ticks=%d%n",
-                                option.name(),
-                                k,
-                                sample.ending(),
-                                sample.detail(),
-                                sample.rootLine(),
-                                sample.gains(),
-                                sample.cpuMillis() / 1000,
-                                sample.ticks());
-                        samples.add(sample);
-                    }
-                    byOption.put(option.name(), samples);
-                }
+                play(probe, StatusHorizonProbe.POLICY, byOption);
+                if (AA) play(probe, StatusHorizonProbe.POLICY_AGAIN, byOption);
+                List<StatusHorizonProbe.Option> alternatives = probe.alternatives(OPTIONS - 1);
+                System.out.println("HORIZON AI's own tactical targets " + probe.policyPlans + "; alternatives "
+                        + alternatives.stream()
+                                .map(StatusHorizonProbe.Option::name)
+                                .toList());
+                for (StatusHorizonProbe.Option option : alternatives) play(probe, option, byOption);
+
                 Report report = report(decider, probe.round, byOption);
                 assertThat(report.leaks())
                         .as("samples that went past the horizon")
                         .isZero();
                 assertThat(report.aaMismatches())
-                        .as("worlds where the A/A replay differs (ending, gains, ticks or root line)")
+                        .as("worlds where the A/A replay differs (ending, gains, board, ticks or root line)")
                         .isZero();
                 assertThat(report.mostDropped())
                         .as("dropped samples for the worst option")
@@ -91,6 +86,29 @@ class StatusHorizonProbeTest extends BaseTi4Test {
                 GameManager.delete(selfPlay.name);
             }
         }
+    }
+
+    private static void play(
+            StatusHorizonProbe probe,
+            StatusHorizonProbe.Option option,
+            Map<String, List<StatusHorizonProbe.Sample>> byOption) {
+        List<StatusHorizonProbe.Sample> samples = new ArrayList<>();
+        for (int k = 1; k <= WORLDS; k++) {
+            StatusHorizonProbe.Sample sample = probe.sample(option, SEED * 1000 + k);
+            System.out.printf(
+                    "HORIZON %-24s world %d %-8s %s root=%s gains=%s board=[%s] cpu=%ds ticks=%d%n",
+                    option.name(),
+                    k,
+                    sample.ending(),
+                    sample.detail(),
+                    sample.rootLine(),
+                    sample.gains(),
+                    sample.board(),
+                    sample.cpuMillis() / 1000,
+                    sample.ticks());
+            samples.add(sample);
+        }
+        byOption.put(option.name(), samples);
     }
 
     // Plays to the first usable turn start: one where every other seat's cards-info thread can be reposted. A branch
@@ -142,7 +160,8 @@ class StatusHorizonProbeTest extends BaseTi4Test {
                     first.option(), endings, gain, cpu / 1000);
         }
         List<StatusHorizonProbe.Sample> policy = byOption.get(StatusHorizonProbe.POLICY.name());
-        List<StatusHorizonProbe.Sample> again = byOption.get(StatusHorizonProbe.POLICY_AGAIN.name());
+        List<StatusHorizonProbe.Sample> again =
+                byOption.getOrDefault(StatusHorizonProbe.POLICY_AGAIN.name(), List.of());
         java.util.Set<List<String>> roots = new java.util.LinkedHashSet<>();
         for (List<StatusHorizonProbe.Sample> samples : List.of(policy, again)) {
             samples.forEach(sample -> {
@@ -167,7 +186,45 @@ class StatusHorizonProbeTest extends BaseTi4Test {
                     "  %-12s vs policy: own gain %+.2f (SD %.2f, %d of %d pairs differ), margin %+.2f (SD %.2f)%n",
                     option.getKey(), gain.mean(), gain.sd(), gain.nonTied(), gain.pairs(), margin.mean(), margin.sd());
         }
+        printRanking(byOption);
         return new Report(leaks, aaMismatches, mostDropped, roots);
+    }
+
+    // Ranks the options (not the A/A replay) by their mean final board, and names the one the lookahead would take.
+    private static void printRanking(Map<String, List<StatusHorizonProbe.Sample>> byOption) {
+        Map<String, List<StatusHorizonProbe.Sample>> compared = new LinkedHashMap<>(byOption);
+        compared.remove(StatusHorizonProbe.POLICY_AGAIN.name());
+        // Only worlds every option finished, so the means compare the same hidden worlds and dice.
+        List<Integer> shared = new ArrayList<>();
+        for (int world = 0; world < WORLDS; world++) {
+            int index = world;
+            boolean everyOption = compared.values().stream()
+                    .allMatch(samples ->
+                            index < samples.size() && samples.get(index).board() != null);
+            if (everyOption) shared.add(world);
+        }
+        Map<String, BoardScore> means = new LinkedHashMap<>();
+        if (!shared.isEmpty()) {
+            compared.forEach((option, samples) -> means.put(
+                    option,
+                    BoardScore.mean(shared.stream()
+                            .map(world -> samples.get(world).board())
+                            .toList())));
+        }
+        List<String> ranked =
+                BoardScore.rank(new ArrayList<>(means.keySet()), means::get, BoardScore.Tolerance.DEFAULT);
+        System.out.println("  board ranking over the " + shared.size() + " of " + WORLDS
+                + " worlds every option finished (own points, own economy, best rival points, best rival economy;"
+                + " ties within " + BoardScore.Tolerance.DEFAULT + "):");
+        for (int i = 0; i < ranked.size(); i++) {
+            System.out.printf("    %d. %-24s %s%n", i + 1, ranked.get(i), means.get(ranked.get(i)));
+        }
+        if (ranked.isEmpty()) return;
+        String take = ranked.getFirst();
+        System.out.println("  lookahead takes: " + take
+                + (take.equals(StatusHorizonProbe.POLICY.name())
+                        ? " (the AI's own choice)"
+                        : " (not the AI's own choice)"));
     }
 
     record Paired(int pairs, int nonTied, double mean, double sd) {}

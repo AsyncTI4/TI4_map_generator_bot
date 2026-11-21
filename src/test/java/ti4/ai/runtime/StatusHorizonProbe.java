@@ -12,6 +12,10 @@ import ti4.ai.brain.AiDecision;
 import ti4.ai.brain.AiTurnContext;
 import ti4.ai.perception.AiPrompt;
 import ti4.ai.perception.PromptButton;
+import ti4.ai.tactical.SetupHint;
+import ti4.ai.tactical.TacticalPlan;
+import ti4.ai.tactical.TacticalPlanner;
+import ti4.ai.tactical.TacticalRules;
 import ti4.discord.interactions.routing.ComponentIdEnvelope;
 import ti4.game.Game;
 import ti4.game.Player;
@@ -47,6 +51,7 @@ final class StatusHorizonProbe {
     private static final long VIRTUAL_DAY = 24 * 60 * 60 * 1000L;
     private static final String PASS_FOR_ROUND = "passForRound";
     private static final String PASSING_ABILITIES = "passingAbilities";
+    private static final String TACTICAL_ACTION = "tacticalAction";
     // Buttons the cards-info repost rebuilds (ActionCardHelper.sendActionCardInfo, SecretObjectiveInfoService,
     // PromissoryNoteHelper.sendPromissoryNoteInfo). An old post with any other enabled button is a pending prompt.
     private static final List<String> INFO_HANDLER_PREFIXES = List.of(
@@ -121,6 +126,7 @@ final class StatusHorizonProbe {
             String detail,
             List<String> rootLine,
             Map<String, Integer> gains,
+            BoardScore board,
             long cpuMillis,
             int ticks) {
 
@@ -144,7 +150,7 @@ final class StatusHorizonProbe {
 
         // Two plays of the same option in the same world must agree on all of this.
         String fingerprint() {
-            return ending + "|" + detail + "|" + rootLine + "|" + gains + "|" + ticks;
+            return ending + "|" + detail + "|" + rootLine + "|" + gains + "|" + board + "|" + ticks;
         }
     }
 
@@ -157,6 +163,10 @@ final class StatusHorizonProbe {
     final int round;
     private final Map<String, Integer> pointsAtRoot;
     private final long objectivesAtRoot;
+    // The targets of the tactical plans the AI chose itself in POLICY samples.
+    final List<String> policyPlans = new ArrayList<>();
+    // The AI's ranking of affordable tactical plans, read at its own turn action in the first POLICY sample.
+    final List<TacticalPlan> ranking = new ArrayList<>();
 
     StatusHorizonProbe(SelfPlayEnvironment env, SelfPlayGame selfPlay, String decider) {
         this.env = env;
@@ -220,6 +230,7 @@ final class StatusHorizonProbe {
                     && rootLine.size() < ROOT_LINE_PRESSES) {
                 rootLine.add(press.button().handlerId());
             }
+            if (stage[0] == Stage.DONE && rootLine.size() >= ROOT_LINE_PRESSES) env.decisionOverride = null;
             return made;
         };
         int vetoesBefore = env.vetoedPresses.get();
@@ -243,15 +254,61 @@ final class StatusHorizonProbe {
         Game end = game();
         Ending ending = classify(outcome, end);
         String detail = outcome.ending() + " in round " + outcome.round() + " (" + outcome.phase() + ")";
+        Map<String, Integer> gains = ending == Ending.DROPPED ? Map.of() : gains(end);
         return new Sample(
                 option.name(),
                 worldSeed,
                 ending,
                 detail,
                 List.copyOf(rootLine),
-                ending == Ending.DROPPED ? Map.of() : gains(end),
+                gains,
+                ending == Ending.OK || ending == Ending.TERMINAL ? BoardScore.of(end, decider, gains) : null,
                 (cpuNanos() - cpuStart) / 1_000_000L,
                 outcome.ticks());
+    }
+
+    // The tactical plans the AI ranks next after its own choice: its affordable ranking read at its turn action in the
+    // first POLICY sample (ranking), without the targets its own plans picked (policyPlans), one plan per target, best
+    // first. Call it after the POLICY samples.
+    List<Option> alternatives(int count) {
+        java.util.Set<String> skip = new java.util.HashSet<>(policyPlans);
+        List<Option> options = new ArrayList<>();
+        for (TacticalPlan plan : ranking) {
+            if (options.size() >= count) break;
+            if (plan.score() < TacticalPlanner.MIN_SCORE || !skip.add(plan.target())) continue;
+            options.add(tactical(plan));
+        }
+        return options;
+    }
+
+    // The deciding seat starts a tactical action and carries out this plan: the plan is put where TacticalRules keeps
+    // the plan of the current action, so the seat's own follow-up decisions execute it.
+    static Option tactical(TacticalPlan plan) {
+        String name = "plan " + plan.kind().name().toLowerCase(java.util.Locale.ROOT) + " " + plan.target();
+        return new Option() {
+            @Override
+            public String name() {
+                return name;
+            }
+
+            @Override
+            public Optional<AiDecision> apply(AiTurnContext context, AiDecision.Press turnAction) {
+                for (AiPrompt prompt : context.prompts()) {
+                    Optional<PromptButton> button = prompt.firstEnabled(candidate ->
+                            TACTICAL_ACTION.equals(candidate.handlerId()) && candidate.isOwnedBy(context.faction()));
+                    if (button.isPresent()) {
+                        TacticalRules.remember(context, plan);
+                        return Optional.of(new AiDecision.Press(prompt, button.get(), "lookahead tries " + name));
+                    }
+                }
+                return Optional.empty();
+            }
+
+            @Override
+            public boolean done(AiDecision applied) {
+                return true;
+            }
+        };
     }
 
     // The override for the deciding seat's turn. Until the turn action, everything goes through; the turn action is
@@ -263,6 +320,8 @@ final class StatusHorizonProbe {
         if (stage[0] == Stage.DONE) return decision;
         if (stage[0] == Stage.WAITING) {
             if (!(decision instanceof AiDecision.Press press) || !isTurnAction(press.button())) return decision;
+            if (option == POLICY) notePolicyChoice(context, press);
+            if (!keepsPolicy(option)) env.undoDecide.run();
             Optional<AiDecision> replaced = option.apply(context, press);
             if (replaced.isEmpty()) {
                 missed[0] = true;
@@ -275,17 +334,37 @@ final class StatusHorizonProbe {
         Optional<AiDecision> followUp =
                 decision instanceof AiDecision.Press press ? option.apply(context, press) : option.apply(context, null);
         if (followUp.isEmpty() || !option.done(followUp.get())) return decision;
+        env.undoDecide.run();
         stage[0] = Stage.DONE;
         return followUp.get();
     }
 
+    private static boolean keepsPolicy(Option option) {
+        return option == POLICY || option == POLICY_AGAIN;
+    }
+
+    // At the AI's own turn action: the target of its tactical plan if it chose one, and the first time, its ranking of
+    // affordable tactical plans as its planner reads it on this turn (TacticalPlanner.affordable with the seat's setup
+    // hints), on the board and hidden world it is deciding in.
+    private void notePolicyChoice(AiTurnContext context, AiDecision.Press press) {
+        if (TACTICAL_ACTION.equals(press.button().handlerId())) {
+            policyPlans.add(TacticalRules.rememberedPlan(context)
+                    .map(TacticalPlan::target)
+                    .orElse(""));
+        }
+        if (!ranking.isEmpty()) return;
+        String hints = context.memory().get(SetupHint.key(context.game())).orElse("");
+        ranking.addAll(TacticalPlanner.affordable(context.game(), context.seat(), SetupHint.decodeAll(hints)));
+    }
+
     private static boolean isTurnAction(PromptButton button) {
         String handler = button.handlerId();
-        return "tacticalAction".equals(handler)
+        return TACTICAL_ACTION.equals(handler)
                 || handler.startsWith("componentAction")
                 || handler.startsWith("strategicAction_")
                 || PASS_FOR_ROUND.equals(handler)
-                || PASSING_ABILITIES.equals(handler);
+                || PASSING_ABILITIES.equals(handler)
+                || handler.startsWith(Constants.AC_PLAY_FROM_HAND);
     }
 
     private boolean turnEndedUnapplied(Game game, Stage stage) {
@@ -381,6 +460,7 @@ final class StatusHorizonProbe {
                 why,
                 List.copyOf(rootLine),
                 Map.of(),
+                null,
                 (cpuNanos() - cpuStart) / 1_000_000L,
                 0);
     }

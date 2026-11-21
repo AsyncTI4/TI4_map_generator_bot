@@ -184,18 +184,35 @@ public class TacticalPlanner {
         }
     }
 
+    public static List<TacticalPlan> affordable(Game game, Player seat, List<SetupHint> hints) {
+        if (seat.getTacticalCC() <= 0) return List.of();
+        return Affordable.of(new Context(game, seat, Set.of(), hints)).withinBudget();
+    }
+
+    private record Affordable(List<TacticalPlan> all, List<TacticalPlan> withinBudget, int reservedTokens) {
+
+        static Affordable of(Context context) {
+            Game game = context.game;
+            Player seat = context.seat;
+            int reservedTokens = ScoringReserve.of(game, seat).tokens();
+            List<TacticalPlan> ranked = candidates(context, tile -> activatable(game, seat, tile), STALL_MIN_SCORE);
+            boolean keepsReserve = coversReserve(seat, reservedTokens);
+            if (!keepsReserve) reservedTokens = 0;
+            List<TacticalPlan> all = keepsReserve ? ranked : outweighingTheReserve(game, seat, ranked);
+            return new Affordable(all, withinTokenBudget(all, seat.getTacticalCC() - reservedTokens), reservedTokens);
+        }
+    }
+
     private static Optional<TacticalPlan> bestAffordable(Game game, Player seat, List<SetupHint> hints) {
         if (seat.getTacticalCC() <= 0) return Optional.empty();
-        int reservedTokens = ScoringReserve.of(game, seat).tokens();
         Context context = new Context(game, seat, Set.of(), hints);
-        List<TacticalPlan> ranked = candidates(context, tile -> activatable(game, seat, tile), STALL_MIN_SCORE);
-        boolean keepsReserve = coversReserve(seat, reservedTokens);
-        if (!keepsReserve) reservedTokens = 0;
-        List<TacticalPlan> all = keepsReserve ? ranked : outweighingTheReserve(game, seat, ranked);
+        Affordable affordable = Affordable.of(context);
+        int reservedTokens = affordable.reservedTokens();
+        List<TacticalPlan> all = affordable.all();
         Optional<TacticalPlan> hold = holdForWarfareBuild(context, all).or(() -> holdForGravityDrive(context, all));
         if (hold.isPresent()) return hold;
         if (stallsWithAStrategyCard(context, all)) return Optional.empty();
-        List<TacticalPlan> plans = withinTokenBudget(all, seat.getTacticalCC() - reservedTokens);
+        List<TacticalPlan> plans = affordable.withinBudget();
         if (plans.isEmpty()) return Optional.empty();
         TacticalPlan top = plans.getFirst();
         boolean anotherActionAfter =

@@ -243,32 +243,50 @@ sequenceDiagram
   owners they never traded with. Another seat's peek keeps its place, which assumes the peeked place is public. Notes
   the decider owns stay where they are, although they may have been passed on in a hidden trade.
 
-### StatusHorizon, StatusHorizonProbe and StatusHorizonProbeTest
+### StatusHorizon, StatusHorizonProbe, BoardScore and StatusHorizonProbeTest
 
 - **Role:** evaluates (offline lookahead to the end of a round's status-phase scoring); decides nothing in a real game.
   Toward steps 5 and 10 of [AI_LOOKAHEAD_PLAN.md](/AI_LOOKAHEAD_PLAN.md).
 - **Files:** [StatusHorizon](/src/test/java/ti4/ai/runtime/StatusHorizon.java) (the horizon: `revealsObjective`,
   `settled`, `overshot`; unit tested in `StatusHorizonTest`), [StatusHorizonProbe](/src/test/java/ti4/ai/runtime/StatusHorizonProbe.java)
-  (one sample) and [StatusHorizonProbeTest](/src/test/java/ti4/ai/runtime/StatusHorizonProbeTest.java) (the first
-  experiment, gated by `-Dai.selfplay.horizon=true`; `.seed`, `.round`, `.unpassed`, `.worlds`).
+  (one sample, the options), [BoardScore](/src/test/java/ti4/ai/runtime/BoardScore.java) (the final-board ranking; unit
+  tested in `BoardScoreTest`) and [StatusHorizonProbeTest](/src/test/java/ti4/ai/runtime/StatusHorizonProbeTest.java)
+  (the experiment, gated by `-Dai.selfplay.horizon=true`; `.seed`, `.round`, `.unpassed`, `.worlds`, `.options`
+  (default 3), `.aa` (default true), `.tie.points` (0.25), `.tie.economy` (1.0)).
+- **Options:** the AI's own choice (POLICY), then the next plans of its affordable tactical ranking
+  (`TacticalPlanner.affordable`: the reserve- and budget-checked list `best` picks from, with the seat's setup hints),
+  read at its own turn action in the first POLICY sample, without the target the AI's own plan picked, one per target,
+  up to `.options` in all. A forced plan presses Tactical Action and stores the plan where `TacticalRules` keeps the
+  current action's plan (`TacticalRules.remember`), so the seat's own follow-ups carry it out. Before a forced choice
+  replaces the AI's, what the AI's rules wrote while deciding (seat memory and `AiGameState`: a strategy card it meant
+  to play, secondaries it waits for) is rolled back (`SelfPlayEnvironment.undoDecide`). `PASS` is still available.
 - **Algorithm:** play to the first turn start in round R with at most U seats still in, skipping branches where another
   seat's cards-info thread holds a prompt the repost would not rebuild. Per option and world k: restore the snapshot,
   `HiddenWorld.determinize` with seed k, make the other seats' AIs forget their memory, recent choices and last inputs
   (`AiSeatState.forgetPrivateHistory`, pressed keys kept), clear and repost their cards-info threads, seed the playout
-  with `k ^ PLAYOUT_SEED_MIX`. The decider's turn runs unchanged until it presses a turn action on the start-of-turn
-  prompt (tactical, component, strategic, pass); the option replaces that press (a pass through the passing-abilities
+  with `k ^ PLAYOUT_SEED_MIX`. The decider's turn runs unchanged until it presses a turn action (tactical, component,
+  strategic, pass, or an action card from hand); the option replaces that press (a pass through the passing-abilities
   menu also forces the follow-up pass). `SelfPlayEnvironment.pressVeto` refuses every `reveal_stage_*` press, matched
   on the handler id so the speaker-owned position buttons are caught. The run stops when a reveal was refused and every
   seat has answered both its public and secret objective in round R with both queues empty.
+- **Board score:** own points gained first, then own economy in trade goods (command tokens 2.4 each, trade goods 1,
+  units at cost × 0.8 with damaged units at half and PDS 2 / space dock 4 resources, a technology 4 resources plus a
+  strategy token, a controlled planet the better of its resources and influence), then the best rival's points gained,
+  then the best rival's economy. Keys within the tie band count as equal so the next key decides; the best is picked
+  key by key rather than sorted, since tie bands are not transitive. Options are compared on mean boards over only the
+  worlds every option finished.
 - **Endings:** OK, TERMINAL (victory points or objectives exhausted), LEAK (a later step or round, `revealedPOInRound<R>`
   set, or more stage I/II objectives revealed than at the branch; always a bug), DROPPED (refused world, option not
   applicable or never completed, stall, loop, limit).
-- **Report and checks:** per option the endings, mean own VP gain and CPU; the AI's root line (its turn action and next
-  press) across worlds; per option versus policy the paired own-gain and margin differences (mean, SD, non-tied
-  pairs). The test fails on any LEAK, any world where the A/A replay differs in ending, gains, ticks or root line, more
-  than one drop per option, or more than one AI root line across worlds (the live policy reads hidden information).
-- **Limitations:** one game, one branch, three options. Seat memory cleared for other seats can make them redo one-shot
-  steps (announcements, deal budgets). Payments still open when the last seat answers are not waited for.
+- **Report and checks:** per sample the board; per option the endings, mean own VP gain and CPU; the AI's root line
+  across worlds; per option versus policy the paired own-gain and margin differences; the board ranking and the option
+  the lookahead would take, and whether it is the AI's own. The test fails on any LEAK, any world where the A/A replay
+  differs in ending, gains, board, ticks or root line, more than one drop per option, or more than one AI root line
+  across worlds (the live policy reads hidden information).
+- **Limitations:** one game, one branch. Only tactical plans are offered as alternatives; a strategic, component or
+  action card turn is only ever the AI's own choice. The alternatives are read in world 1. Seat memory cleared for other
+  seats can make them redo one-shot steps (announcements, deal budgets). Payments still open when the last seat answers
+  are not waited for. Game stored values the AI's rules write while deciding are not rolled back.
 
 ### ContinuationAbExperimentTest and ContinuationAb
 

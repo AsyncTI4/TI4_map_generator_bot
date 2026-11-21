@@ -135,6 +135,8 @@ final class SelfPlayEnvironment implements AutoCloseable {
     // Refuses presses whose custom id it accepts, before they reach the engine, so a lookahead can hold the game at a
     // horizon (for example before the next public objective is revealed). Each refused press is counted.
     volatile Predicate<String> pressVeto = customId -> false;
+    // Undoes what the seat's rules wrote during the decision now being overridden; set before each decision.
+    volatile Runnable undoDecide = () -> {};
     final java.util.concurrent.atomic.AtomicInteger vetoedPresses = new java.util.concurrent.atomic.AtomicInteger();
     // Set by the game when -Dai.selfplay.trajectories names a folder; null otherwise.
     volatile TrajectoryLog trajectory;
@@ -494,6 +496,23 @@ final class SelfPlayEnvironment implements AutoCloseable {
                 && "action".equalsIgnoreCase(context.game().getPhaseOfGame());
     }
 
+    // While an override is armed, what a seat's rules may write while deciding (its memory and the per-game AI state:
+    // a strategy card it means to play, secondaries it waits for, announced intents) is kept, so an override that
+    // replaces the decision can first undo what the replaced decision wrote (undoDecide).
+    private void rememberStateBeforeDecide(AiTurnContext context) {
+        if (decisionOverride == null) {
+            undoDecide = () -> {};
+            return;
+        }
+        Map<String, String> memory = context.memory().snapshot();
+        String gameName = context.game().getName();
+        AiGameState.Snapshot state = AiGameState.snapshot(gameName);
+        undoDecide = () -> {
+            context.memory().restore(memory);
+            AiGameState.restore(gameName, state);
+        };
+    }
+
     private AiDecision overridden(AiTurnContext context, AiDecision decision) {
         java.util.function.BiFunction<AiTurnContext, AiDecision, AiDecision> override = decisionOverride;
         if (override == null) return decision;
@@ -519,6 +538,7 @@ final class SelfPlayEnvironment implements AutoCloseable {
                 TrajectoryLog log = trajectory;
                 Map<String, String> memoryBefore =
                         log == null ? null : context.memory().snapshot();
+                rememberStateBeforeDecide(context);
                 AiDecision decision = overridden(context, brain.decide(context));
                 if (log != null) log.decided(context, memoryBefore, decision);
                 decisionListener.accept(context, decision);
