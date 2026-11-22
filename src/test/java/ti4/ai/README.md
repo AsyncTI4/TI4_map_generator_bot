@@ -252,21 +252,15 @@ sequenceDiagram
   (one sample, the options), [BoardScore](/src/test/java/ti4/ai/runtime/BoardScore.java) (the final-board ranking; unit
   tested in `BoardScoreTest`) and [StatusHorizonProbeTest](/src/test/java/ti4/ai/runtime/StatusHorizonProbeTest.java)
   (the experiment, gated by `-Dai.selfplay.horizon=true`; `.seed`, `.round`, `.unpassed`, `.worlds`,
-  `.tactical` and `.component` (default 3 each), `.aa` (default true), `.tie.points` (0.25), `.tie.economy` (1.0)).
+  `.aa` (default true), `.tie.points` (0.25), `.tie.economy` (1.0)).
 - **Options:** the AI's own choice (POLICY, plus its A/A replay), then, read at its own turn action in the first
-  POLICY sample on the memory from before that decision: the top `.tactical` (3) plans of its affordable tactical
-  ranking (`TacticalPlanner.affordable`: the reserve- and budget-checked list `best` picks from, with the seat's setup
-  hints), one per target; its unplayed strategy card with the lowest initiative (`StrategyCardRules.play`); and the top
-  `.component` (3) component actions. Component candidates are the component rules of `StandardBrain.takeTurn` that
-  would act now through their ungated entry (`beforePassing`, or `start`; these do not first compare against the best
-  tactical plan), asked in a sandbox, and the component or economy action cards with a play
-  (`ActionCardValue.componentPlaysBestFirst`, only when `ActionCardRules.mayPlayNow`), played with
-  `ActionCardRules.playAsTurnAction`; rules and cards are taken in turn, since rules have no value to compare. Strategic
-  and component options steer: after replacing the turn action they are applied again to every later decision of the
-  seat in that turn (`SelfPlayEnvironment.keepOverride`), so the action is carried through. A forced plan presses Tactical Action and stores the plan where `TacticalRules` keeps the
-  current action's plan (`TacticalRules.remember`), so the seat's own follow-ups carry it out. Before a forced choice
-  replaces the AI's, what the AI's rules wrote while deciding (seat memory and `AiGameState`: a strategy card it meant
-  to play, secondaries it waits for) is rolled back (`SelfPlayEnvironment.undoDecide`). `PASS` is still available.
+  POLICY sample on the memory from before that decision, the turn options ranked by `TurnActionRanker` and filtered by
+  `LookaheadSelection`: the top 3 worth at least `LookaheadSelection.MIN_VALUE` (2 TG after cost), plus the best
+  strategy card when it is not among them. With no such option, exactly one, or a forced one, no lookahead is played.
+  Each is played through its own `take`; strategic and component options steer the rest of the turn
+  (`SelfPlayEnvironment.keepOverride`), a tactical one is carried by the plan `TacticalRules` remembers. Before a
+  forced choice replaces the AI's, what the AI's rules wrote while deciding is rolled back
+  (`SelfPlayEnvironment.undoDecide`). `PASS` is still available.
 - **Algorithm:** play to the first turn start in round R with at most U seats still in, skipping branches where another
   seat's cards-info thread holds a prompt the repost would not rebuild. Per option and world k: restore the snapshot,
   `HiddenWorld.determinize` with seed k, make the other seats' AIs forget their memory, recent choices and last inputs
@@ -290,8 +284,7 @@ sequenceDiagram
   the lookahead would take, and whether it is the AI's own. The test fails on any LEAK, any world where the A/A replay
   differs in ending, gains, board, ticks or root line, more than one drop per option, or more than one AI root line
   across worlds (the live policy reads hidden information).
-- **Limitations:** one game, one branch. The candidates are read in world 1. Component rules have no shared value, so
-  "top 3 component" means rules and cards in turn, not a value ranking. Only one strategy card is offered. Seat memory cleared for other
+- **Limitations:** one game, one branch. The candidates are read in world 1. Only the best strategy card is added. Seat memory cleared for other
   seats can make them redo one-shot steps (announcements, deal budgets). Payments still open when the last seat answers
   are not waited for. Game stored values the AI's rules write while deciding are not rolled back.
 

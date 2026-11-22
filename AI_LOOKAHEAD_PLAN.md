@@ -112,10 +112,11 @@ Two studies on 2026-11-10 and 2026-11-11 (code reading, logs and local game data
 - [ ] **5. One-round own-seat lookahead, logging only.** Imagine each top plan on a board copy and rank again. Needs
   fresh memo scopes: `DecisionMemo` keys carry no game and `Player.equals` compares only the user id.
   - Status-horizon probe built 2026-11-21, not yet run: `StatusHorizonProbeTest` (`-Dai.selfplay.horizon=true`). On a
-    seat's action turn late in round R, it compares the top 3 tactical plans of its affordable ranking
-    (`TacticalPlanner.affordable`, the list `best` picks from), its unplayed strategy card, and the top 3 component
-    actions (component rules through their ungated entries, and action cards with a play, taken in turn), next to the
-    AI's own choice (user's spec, 2026-11-21). Each is played over hidden worlds
+    seat's action turn late in round R, it ranks the turn options across tactical, strategic and component actions
+    (`TurnActionRanker`, step 5a) and `LookaheadSelection` picks what to play out (user's spec, 2026-11-22): the top 3
+    options worth at least `MIN_VALUE` (2 TG after their cost), plus the best strategy card if it is not among them.
+    With no such option the ranking's own choice stands (a weak move or the end of the turn); with exactly one, or a
+    forced (game-winning) one, it is taken without a lookahead. The AI's own choice is played next to them. Each is played over hidden worlds
     (`HiddenWorld`) to the end of round R's status-phase scoring, refusing every objective reveal (`StatusHorizon`).
     The final boards are ranked (`BoardScore`, user's order, 2026-11-21): own points first, then own economy (tokens,
     trade goods, units, technology, plus planets), then how poor the best rival's board is (points, then economy). The
@@ -127,8 +128,8 @@ Two studies on 2026-11-10 and 2026-11-11 (code reading, logs and local game data
   - Live-policy leak found while building it: `Extortion.tribute` / `stockOf`, `MilitarySupport.holdsForeign`,
     `PaymentValue`, `NotesForTrade` and `OracleRules` read other seats' real promissory hands. The probe's root-line
     check (the AI's own turn action must not change across worlds) should catch these when they decide the turn.
-  - First run (needs a yes): seed 9300, round 3, at most 3 seats still in, 8 worlds for each of up to 7 options plus the
-    AI's own choice and its A/A replay (about 70-80 CPU-min). Pass: no LEAK, A/A identical in every world, at most one drop per option, one root
+  - First run (needs a yes): seed 9300, round 3, at most 3 seats still in, 8 worlds for each of up to 4 options plus the
+    AI's own choice and its A/A replay (about 40-50 CPU-min). Pass: no LEAK, A/A identical in every world, at most one drop per option, one root
     line. Then read the ranking, the tie rate, paired SD and CPU per sample, and size K (n ~ 7.84 SD^2 / delta^2)
     before asking for any batch.
   - Check: under 5% of activations change, or flipped decisions don't gain in step 4's test, means stop and skip 8-9.
@@ -158,7 +159,13 @@ Two studies on 2026-11-10 and 2026-11-11 (code reading, logs and local game data
     Unexpected Action then move on a home system).
   - Tests: `TurnActionRankerTest`, `TurnRankingBrainTest`, an `option()` test per ported rule. Not yet measured in
     self-play: next, a shadow count of how often the ranking disagrees with the cascade, then an A/B (needs a yes).
-  - Then the status-horizon probe takes `TurnActionRanker.rank(...)`'s top 5 instead of its own option lists.
+  - Shadow batch, 2026-11-22 (6 games, seed 9300, -Dai.shadow): of 1,070 first actions the ranking picks another kind
+    in 43% (about 35% once "nothing to do, then the card fallback" is set aside, which ends the same). The main change
+    is strategy cards played earlier instead of a tactical action (21.6%: Construction, Trade, Politics, Leadership,
+    Technology; rounds 2-4). The user chose not to charge a card for the stall it gives up. Component disagreements in
+    that run were overstated: the shadow ranked after the cascade had marked its component used (fixed, ranked first
+    now; not rerun).
+  - The status-horizon probe now takes its options from this ranking through `LookaheadSelection` (step 5).
 - [ ] **6. Token lock and gathering as planner features** (independent of step 5).
   - Token lock: score a plan with what the remaining tokens can still do this round; add a candidate that attacks with
     the smallest force that wins.

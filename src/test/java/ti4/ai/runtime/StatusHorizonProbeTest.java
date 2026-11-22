@@ -10,18 +10,21 @@ import java.util.Map;
 import java.util.TreeMap;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
+import ti4.ai.turn.TurnOption;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.persistence.GameManager;
 import ti4.testUtils.BaseTi4Test;
 
 // The status-horizon lookahead (AI_LOOKAHEAD_PLAN.md, toward steps 5 and 10). One seeded game plays to round R; at the
-// start of the first action-phase turn with at most U seats still in the round, the active seat decides. Its options,
-// read at its own turn action: the top 3 tactical plans of its affordable ranking, its unplayed strategy card, and the
-// top 3 component actions (component rules that would act now and action cards with a play, in its rule order), next
-// to its own choice as played by its rules. Each option is played over hidden worlds k = 1..W: the probe restores the
-// branch, draws world k for the deciding seat, applies the option and plays every seat to the end of round R's
-// status-phase scoring (StatusHorizonProbe). Options share worlds and dice streams.
+// start of the first action-phase turn with at most U seats still in the round, the active seat decides. Its turn
+// options are ranked across tactical, strategic and component actions (TurnActionRanker), and LookaheadSelection picks
+// what to play out: the top 3 that are not weak (worth at least LookaheadSelection.MIN_VALUE after their cost), plus
+// the best strategy card if it is not among them. With no strong move, or only one, or a forced one, there is no
+// lookahead: the seat just takes it (or ends its turn). Each option is played over hidden worlds k = 1..W next to the
+// AI's own choice as played by its rules: the probe restores the branch, draws world k for the deciding seat, applies
+// the option and plays every seat to the end of round R's status-phase scoring (StatusHorizonProbe). Options share
+// worlds and dice streams.
 //
 // Each option's final boards are scored (BoardScore): own points first, then own economy (tokens, trade goods, units,
 // technology), then how poor the other seats' boards are. The option with the best mean board is the one the
@@ -33,8 +36,7 @@ import ti4.testUtils.BaseTi4Test;
 //
 // mvn -o test -Dtest=StatusHorizonProbeTest -Dai.selfplay.horizon=true
 //     [-Dai.selfplay.horizon.seed=9300 -Dai.selfplay.horizon.round=3 -Dai.selfplay.horizon.unpassed=3
-//      -Dai.selfplay.horizon.worlds=8 -Dai.selfplay.horizon.tactical=3 -Dai.selfplay.horizon.component=3
-//      -Dai.selfplay.horizon.aa=true
+//      -Dai.selfplay.horizon.worlds=8 -Dai.selfplay.horizon.aa=true
 //      -Dai.selfplay.horizon.tie.points=0.25 -Dai.selfplay.horizon.tie.economy=1.0]
 @EnabledIfSystemProperty(named = "ai.selfplay.horizon", matches = "true")
 class StatusHorizonProbeTest extends BaseTi4Test {
@@ -45,8 +47,6 @@ class StatusHorizonProbeTest extends BaseTi4Test {
     private static final int ROUND = Integer.getInteger("ai.selfplay.horizon.round", 3);
     private static final int UNPASSED = Integer.getInteger("ai.selfplay.horizon.unpassed", 3);
     private static final int WORLDS = Integer.getInteger("ai.selfplay.horizon.worlds", 8);
-    private static final int TACTICAL = Integer.getInteger("ai.selfplay.horizon.tactical", 3);
-    private static final int COMPONENT = Integer.getInteger("ai.selfplay.horizon.component", 3);
     private static final boolean AA = Boolean.parseBoolean(System.getProperty("ai.selfplay.horizon.aa", "true"));
     private static final int MAX_BRANCH_TRIES = 6;
 
@@ -62,16 +62,13 @@ class StatusHorizonProbeTest extends BaseTi4Test {
                 Map<String, List<StatusHorizonProbe.Sample>> byOption = new LinkedHashMap<>();
                 play(probe, StatusHorizonProbe.POLICY, byOption);
                 if (AA) play(probe, StatusHorizonProbe.POLICY_AGAIN, byOption);
-                List<StatusHorizonProbe.Option> options = probe.options(TACTICAL, COMPONENT);
-                System.out.println("HORIZON AI's own tactical targets " + probe.policyPlans + "; options "
-                        + options.stream()
-                                .map(option -> option.kind() + ": " + option.name())
-                                .toList()
-                        + "; all component candidates "
-                        + probe.components.stream()
-                                .map(StatusHorizonProbe.Option::name)
-                                .toList());
-                for (StatusHorizonProbe.Option option : options) play(probe, option, byOption);
+                System.out.println("HORIZON ranked turn options: "
+                        + probe.ranked.stream().map(TurnOption::describe).toList());
+                System.out.println("HORIZON lookahead selection: "
+                        + (probe.selection == null
+                                ? "not read (the seat never chose a turn action)"
+                                : probe.selection.describe()));
+                for (StatusHorizonProbe.Option option : probe.options()) play(probe, option, byOption);
 
                 Report report = report(decider, probe.round, byOption);
                 assertThat(report.leaks())

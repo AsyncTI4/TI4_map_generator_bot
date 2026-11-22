@@ -126,18 +126,6 @@ public class ActionCardValue {
                 .toList();
     }
 
-    public static List<String> componentPlaysBestFirst(Game game, Player seat) {
-        if (!ActionCardRules.mayPlayNow(game, seat)) return List.of();
-        List<Window> windows = List.of(Window.ECONOMY, Window.COMPONENT_ACTION);
-        return seat.getActionCards().keySet().stream()
-                .map(alias -> candidate(game, seat, alias, windows, PlayMoment.IN_TURN))
-                .flatMap(Optional::stream)
-                .filter(candidate -> candidate.value() > 0)
-                .sorted(BY_MARGIN.reversed())
-                .map(Candidate::alias)
-                .toList();
-    }
-
     private static Optional<Candidate> candidate(
             Game game, Player seat, String alias, List<Window> windows, PlayMoment moment) {
         return AiActionCards.of(alias)
