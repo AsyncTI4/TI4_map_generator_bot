@@ -43,8 +43,16 @@ public class TurnActionRanker {
         }
     }
 
+    public static List<TurnOption> heldBackStrategic(AiTurnContext context) {
+        return asOptions(StrategyCardOptions.heldBack(context));
+    }
+
     static List<TurnOption> strategic(AiTurnContext context) {
-        return StrategyCardOptions.at(context).stream()
+        return asOptions(StrategyCardOptions.at(context));
+    }
+
+    private static List<TurnOption> asOptions(List<StrategyCardOptions.Option> cards) {
+        return cards.stream()
                 .map(option -> new TurnOption(
                         TurnKind.STRATEGIC,
                         option.name(),

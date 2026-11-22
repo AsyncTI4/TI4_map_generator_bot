@@ -12,11 +12,8 @@ import net.dv8tion.jda.api.components.buttons.Button;
 import ti4.ai.brain.AiDecision;
 import ti4.ai.brain.AiTurnContext;
 import ti4.ai.brain.Prompts;
-import ti4.ai.perception.AiPrompt;
 import ti4.ai.perception.PromptButton;
 import ti4.ai.tactical.Stall;
-import ti4.ai.tactical.TacticalPlan;
-import ti4.ai.tactical.TacticalRules;
 import ti4.ai.turn.LookaheadSelection;
 import ti4.ai.turn.TurnActionRanker;
 import ti4.ai.turn.TurnKind;
@@ -128,23 +125,6 @@ final class StatusHorizonProbe {
 
     static final Option POLICY = keep("policy");
     static final Option POLICY_AGAIN = keep("policy again");
-    static final Option PASS = new Option() {
-        @Override
-        public String name() {
-            return "pass";
-        }
-
-        @Override
-        public Optional<AiDecision> apply(AiTurnContext context, AiDecision.Press turnAction) {
-            return passPress(context, PASS_FOR_ROUND).or(() -> passPress(context, PASSING_ABILITIES));
-        }
-
-        @Override
-        public boolean done(AiDecision applied) {
-            return applied instanceof AiDecision.Press press
-                    && PASS_FOR_ROUND.equals(press.button().handlerId());
-        }
-    };
 
     private static Option keep(String name) {
         return new Option() {
@@ -209,8 +189,6 @@ final class StatusHorizonProbe {
     final int round;
     private final Map<String, Integer> pointsAtRoot;
     private final long objectivesAtRoot;
-    // The targets of the tactical plans the AI chose itself in POLICY samples.
-    final List<String> policyPlans = new ArrayList<>();
     // The AI's ranked turn options and which of them the lookahead plays out, read at its own turn action in the
     // first POLICY sample on the memory from before that decision.
     List<TurnOption> ranked = List.of();
@@ -380,7 +358,7 @@ final class StatusHorizonProbe {
         if (stage[0] == Stage.DONE) return decision;
         if (stage[0] == Stage.WAITING) {
             if (!(decision instanceof AiDecision.Press press) || !isTurnAction(press.button())) return decision;
-            if (option == POLICY) notePolicyChoice(context, press);
+            if (option == POLICY) notePolicyChoice(context);
             if (!keepsPolicy(option)) env.undoDecide.run();
             Optional<AiDecision> replaced = option.apply(context, press);
             if (replaced.isEmpty()) {
@@ -402,15 +380,11 @@ final class StatusHorizonProbe {
     private static boolean keepsPolicy(Option option) {
         return option == POLICY || option == POLICY_AGAIN;
     }
-    // At the AI's own turn action: the target of its tactical plan if it chose one, and the first time, its ranked turn
-    // options and the lookahead selection, on the board and hidden world it is deciding in, with memory as it was
-    // before the decision.
-    private void notePolicyChoice(AiTurnContext context, AiDecision.Press press) {
-        if (TACTICAL_ACTION.equals(press.button().handlerId())) {
-            policyPlans.add(TacticalRules.rememberedPlan(context)
-                    .map(TacticalPlan::target)
-                    .orElse(""));
-        }
+    // At the AI's own turn action, the first time: its ranked turn options and the lookahead selection, on the board
+    // and hidden world it is deciding in, with memory as it was before the decision. A strategy card the ranking holds
+    // back (Technology held, Imperial kept for Overrule, Construction before a move out) can still be the selection's
+    // strategic option, so the lookahead can test the hold.
+    private void notePolicyChoice(AiTurnContext context) {
         if (selection != null) return;
         Map<String, String> afterPolicy = context.memory().snapshot();
         String gameName = context.game().getName();
@@ -418,7 +392,10 @@ final class StatusHorizonProbe {
         env.undoDecide.run();
         try {
             ranked = TurnActionRanker.rank(context, Prompts.thisTurn(context));
-            selection = LookaheadSelection.of(ranked, Stall.actionValue(context.game(), context.seat()));
+            selection = LookaheadSelection.of(
+                    ranked,
+                    TurnActionRanker.heldBackStrategic(context),
+                    Stall.actionValue(context.game(), context.seat()));
         } finally {
             context.memory().restore(afterPolicy);
             AiGameState.restore(gameName, stateAfterPolicy);
@@ -561,17 +538,6 @@ final class StatusHorizonProbe {
 
     private Game game() {
         return GameManager.getManagedGame(selfPlay.name).getGame();
-    }
-
-    private static Optional<AiDecision> passPress(AiTurnContext context, String handler) {
-        for (AiPrompt prompt : context.prompts()) {
-            Optional<PromptButton> button = prompt.firstEnabled(
-                    candidate -> candidate.handlerId().equals(handler) && candidate.isOwnedBy(context.faction()));
-            if (button.isPresent()) {
-                return Optional.of(new AiDecision.Press(prompt, button.get(), "lookahead forces a pass"));
-            }
-        }
-        return Optional.empty();
     }
 
     private static long cpuNanos() {

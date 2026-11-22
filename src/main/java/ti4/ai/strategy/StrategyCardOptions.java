@@ -16,6 +16,19 @@ public class StrategyCardOptions {
 
     public record Option(int initiative, String name, double value, boolean must) {}
 
+    public static List<Option> heldBack(AiTurnContext context) {
+        Game game = context.game();
+        PlanInputs in = PlanInputs.of(game, context.seat(), PlanMoment.ACTION);
+        List<Option> held = new ArrayList<>();
+        for (int initiative : StrategyCardReplanner.heldUnplayed(game, context.seat())) {
+            CardPlan plan = StrategyCardPlanner.plan(in, initiative);
+            if (heldBack(context, in, plan)) {
+                held.add(new Option(initiative, plan.describe(), CardTiming.valueNow(in, plan), false));
+            }
+        }
+        return held;
+    }
+
     public static List<Option> at(AiTurnContext context) {
         Game game = context.game();
         PlanInputs in = PlanInputs.of(game, context.seat(), PlanMoment.ACTION);

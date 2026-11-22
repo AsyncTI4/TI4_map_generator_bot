@@ -17,6 +17,10 @@ public record LookaheadSelection(Verdict verdict, List<TurnOption> candidates) {
     }
 
     public static LookaheadSelection of(List<TurnOption> ranked, double stall) {
+        return of(ranked, List.of(), stall);
+    }
+
+    public static LookaheadSelection of(List<TurnOption> ranked, List<TurnOption> heldBackStrategic, double stall) {
         if (!ranked.isEmpty() && ranked.getFirst().must()) {
             return new LookaheadSelection(Verdict.TAKE_FORCED, List.of(ranked.getFirst()));
         }
@@ -32,7 +36,11 @@ public record LookaheadSelection(Verdict verdict, List<TurnOption> candidates) {
         if (strong.size() == 1) return new LookaheadSelection(Verdict.TAKE_ONLY_STRONG, strong);
         List<TurnOption> candidates = new ArrayList<>(strong.subList(0, Math.min(TOP, strong.size())));
         if (candidates.stream().noneMatch(LookaheadSelection::strategic)) {
-            ranked.stream().filter(LookaheadSelection::strategic).findFirst().ifPresent(candidates::add);
+            ranked.stream()
+                    .filter(LookaheadSelection::strategic)
+                    .findFirst()
+                    .or(() -> heldBackStrategic.stream().findFirst())
+                    .ifPresent(candidates::add);
         }
         return new LookaheadSelection(Verdict.LOOK_AHEAD, List.copyOf(candidates));
     }

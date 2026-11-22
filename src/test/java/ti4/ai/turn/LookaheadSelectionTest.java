@@ -43,6 +43,21 @@ class LookaheadSelectionTest {
                 .containsExactly("Leadership", "Trade", "expand");
     }
 
+    // The ranking holds the seat's only strategy card back (Imperial kept for Overrule, say); the lookahead still plays
+    // it out next to the top three, to test the hold.
+    @Test
+    void addsAHeldBackStrategyCardWhenTheRankingHasNone() {
+        List<TurnOption> ranked = ranked(
+                option(TurnKind.TACTICAL, "attack", 9, 2.4),
+                option(TurnKind.COMPONENT, "relic", 6, 0),
+                option(TurnKind.TACTICAL, "expand", 6, 2.4));
+        TurnOption imperial = option(TurnKind.STRATEGIC, "Imperial", 9, 0);
+
+        assertThat(LookaheadSelection.of(ranked, List.of(imperial), STALL).candidates())
+                .extracting(TurnOption::name)
+                .containsExactly("attack", "relic", "expand", "Imperial");
+    }
+
     // Only one move is worth more than the minimum: it is taken without a lookahead.
     @Test
     void takesTheOnlyStrongMoveWithoutLookingAhead() {

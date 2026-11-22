@@ -260,7 +260,8 @@ sequenceDiagram
   Each is played through its own `take`; strategic and component options steer the rest of the turn
   (`SelfPlayEnvironment.keepOverride`), a tactical one is carried by the plan `TacticalRules` remembers. Before a
   forced choice replaces the AI's, what the AI's rules wrote while deciding is rolled back
-  (`SelfPlayEnvironment.undoDecide`). `PASS` is still available.
+  (`SelfPlayEnvironment.undoDecide`). A strategy card the ranking holds back (Technology held, Imperial kept for Overrule,
+  Construction before a move out) can still be the added strategic option, so the lookahead can test the hold.
 - **Algorithm:** play to the first turn start in round R with at most U seats still in, skipping branches where another
   seat's cards-info thread holds a prompt the repost would not rebuild. Per option and world k: restore the snapshot,
   `HiddenWorld.determinize` with seed k, make the other seats' AIs forget their memory, recent choices and last inputs

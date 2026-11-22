@@ -166,6 +166,8 @@ Two studies on 2026-11-10 and 2026-11-11 (code reading, logs and local game data
     that run were overstated: the shadow ranked after the cascade had marked its component used (fixed, ranked first
     now; not rerun).
   - The status-horizon probe now takes its options from this ranking through `LookaheadSelection` (step 5).
+  - Not ranked yet (no TG value): Transit Diodes and Darktalon Treilla (still run ahead of the ranking), the legendary
+    planet abilities and Avernus (only before passing), so the lookahead cannot play them out either.
 - [ ] **6. Token lock and gathering as planner features** (independent of step 5).
   - Token lock: score a plan with what the remaining tokens can still do this round; add a candidate that attacks with
     the smallest force that wins.

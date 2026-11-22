@@ -190,7 +190,12 @@ class StatusHorizonProbeTest extends BaseTi4Test {
                     "  %-12s vs policy: own gain %+.2f (SD %.2f, %d of %d pairs differ), margin %+.2f (SD %.2f)%n",
                     option.getKey(), gain.mean(), gain.sd(), gain.nonTied(), gain.pairs(), margin.mean(), margin.sd());
         }
-        printRanking(byOption);
+        if (byOption.size() > (byOption.containsKey(StatusHorizonProbe.POLICY_AGAIN.name()) ? 2 : 1)) {
+            printRanking(byOption);
+        } else {
+            System.out.println(
+                    "  no lookahead was played (see the selection above); the seat takes the selection's move");
+        }
         return new Report(leaks, aaMismatches, mostDropped, roots);
     }
 
