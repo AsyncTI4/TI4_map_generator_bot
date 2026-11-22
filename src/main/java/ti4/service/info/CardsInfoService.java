@@ -49,6 +49,7 @@ import ti4.service.breakthrough.VoidTetherService;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.emoji.MiscEmojis;
+import ti4.service.emoji.TI4Emoji;
 import ti4.service.emoji.TechEmojis;
 import ti4.service.fow.GMService;
 import ti4.service.fow.RiftSetModeService;
@@ -88,6 +89,7 @@ import ti4.service.leader.agent.modules.homebrew.theodisi.XytherisAgent;
 import ti4.service.leader.genome.ResearchGenome;
 import ti4.service.leader.genome.homebrew.tknova.RecursiveGenome;
 import ti4.service.map.RefractureRulesService;
+import ti4.service.megagame.MegagameTradeInfoService;
 
 @UtilityClass
 public class CardsInfoService {
@@ -183,6 +185,9 @@ public class CardsInfoService {
         }
         Button transaction = Buttons.TRANSACTION;
         buttons.add(transaction);
+        if (MegagameTradeInfoService.isAvailable(game)) {
+            buttons.add(MegagameTradeInfoService.openButton());
+        }
         Button modify = Buttons.gray("getModifyTiles", "Modify Units");
         buttons.add(modify);
         if (game.playerHasLeaderUnlockedOrAlliance(player, "naalucommander")) {
@@ -487,7 +492,10 @@ public class CardsInfoService {
             buttons.add(Buttons.gray("getAgentSelection_ghotiagent", "Use Ghoti Agent", FactionEmojis.ghoti));
         }
         if (!player.getNomboxTile().getUnitHolders().get("space").getUnits().isEmpty()) {
-            FactionEmojis f = FactionEmojis.Cabal;
+            TI4Emoji f = null;
+            if ("cabal".equalsIgnoreCase(player.getFaction())) {
+                f = FactionEmojis.Cabal;
+            }
             if (player.hasAbility("mark_of_pharadn")) {
                 f = FactionEmojis.pharadn;
             }
@@ -497,7 +505,11 @@ public class CardsInfoService {
             if (player.hasAbility("shroud_of_lith")) {
                 f = FactionEmojis.kollecc;
             }
-            buttons.add(Buttons.gray("getReleaseButtons", "Release Captured Units", f));
+            if (f == null) {
+                buttons.add(Buttons.gray("getReleaseButtons", "Release Captured Units"));
+            } else {
+                buttons.add(Buttons.gray("getReleaseButtons", "Release Captured Units", f));
+            }
         }
         if (player.hasRelicReady("e6-g0_network")) {
             buttons.add(Buttons.green("exhauste6g0network", "Exhaust E6-G0 Network Relic to Draw Action Card"));
