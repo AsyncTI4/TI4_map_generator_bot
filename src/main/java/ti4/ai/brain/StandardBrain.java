@@ -642,9 +642,10 @@ public class StandardBrain implements FactionBrain {
         }
         if (TacticalRules.pickingSystem(context)) return TacticalRules.start(context);
         if (TacticalRules.actionTaken(context)) return Optional.empty();
+        Optional<TurnShadow.Ranked> shadow = ranked ? Optional.empty() : TurnShadow.rankBefore(context, thisTurn);
         Optional<AiDecision> firstAction =
                 ranked ? rankedFirstAction(context, thisTurn) : firstActionByCascade(context, thisTurn);
-        if (!ranked) TurnShadow.compare(context, thisTurn, firstAction);
+        shadow.ifPresent(found -> TurnShadow.record(context, found, firstAction));
         if (firstAction.isPresent()) return firstAction;
         return endTheTurn(context, thisTurn);
     }

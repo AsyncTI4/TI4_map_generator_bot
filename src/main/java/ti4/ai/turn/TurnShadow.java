@@ -27,29 +27,35 @@ public class TurnShadow {
     private static final List<String> SAMPLES = new ArrayList<>();
     private static final Set<String> SEEN_TURNS = new HashSet<>();
 
-    public static void compare(AiTurnContext context, List<AiPrompt> thisTurn, Optional<AiDecision> cascade) {
-        if (!ShadowCheck.enabled()) return;
+    public record Ranked(List<TurnOption> options, Optional<TurnOption> pick) {}
+
+    public static Optional<Ranked> rankBefore(AiTurnContext context, List<AiPrompt> thisTurn) {
+        if (!ShadowCheck.enabled()) return Optional.empty();
         String turn = context.game().getName() + "|" + context.turnKey();
         synchronized (SEEN_TURNS) {
-            if (!SEEN_TURNS.add(turn)) return;
+            if (!SEEN_TURNS.add(turn)) return Optional.empty();
         }
         Map<String, String> memory = context.memory().snapshot();
-        List<TurnOption> ranked;
+        List<TurnOption> options;
         try {
-            ranked = TurnActionRanker.rank(context, thisTurn);
+            options = TurnActionRanker.rank(context, thisTurn);
         } finally {
             context.memory().restore(memory);
         }
         double stall = Stall.actionValue(context.game(), context.seat());
-        Optional<TurnOption> pick = ranked.stream()
+        Optional<TurnOption> pick = options.stream()
                 .filter(option -> TurnActionChooser.clearsTheBar(option, stall))
                 .findFirst();
+        return Optional.of(new Ranked(options, pick));
+    }
+
+    public static void record(AiTurnContext context, Ranked ranked, Optional<AiDecision> cascade) {
         String cascadeKind = kindOf(cascade);
-        String rankedKind = pick.map(option -> option.kind().name()).orElse(TAIL);
+        String rankedKind = ranked.pick().map(option -> option.kind().name()).orElse(TAIL);
         boolean differs = !cascadeKind.equals(rankedKind);
         ShadowCheck.choose(CHECK, false, () -> differs);
         record(cascadeKind + "->" + rankedKind);
-        if (differs) sample(context, cascade, cascadeKind, pick, ranked);
+        if (differs) sample(context, cascade, cascadeKind, ranked.pick(), ranked.options());
     }
 
     static String kindOf(Optional<AiDecision> decision) {

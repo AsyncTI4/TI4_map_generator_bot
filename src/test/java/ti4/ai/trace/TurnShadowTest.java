@@ -49,8 +49,12 @@ class TurnShadowTest extends BaseTi4Test {
         AiTurnContext context = test.context();
         Map<String, String> before = context.memory().snapshot();
 
-        TurnShadow.compare(context, List.of(), Optional.empty());
-        TurnShadow.compare(context, List.of(), Optional.empty());
+        // The ranking is read before the cascade decides, so the cascade's own memory writes cannot hide an option.
+        TurnShadow.rankBefore(context, List.of())
+                .ifPresent(ranked -> TurnShadow.record(context, ranked, Optional.empty()));
+        assertThat(TurnShadow.rankBefore(context, List.of()))
+                .as("once per turn")
+                .isEmpty();
 
         assertThat(context.memory().snapshot()).isEqualTo(before);
         List<String> lines = TurnShadow.lines();
