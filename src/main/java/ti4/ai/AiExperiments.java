@@ -47,7 +47,8 @@ public class AiExperiments {
         RELATIONS_ANGER,
         VOTE_ANGER,
         STRENGTH_WEIGHTED_ANGER,
-        TURN_RANKING
+        TURN_RANKING,
+        NO_SECOND_ACTIONS
     }
 
     public static final String OFF_PROPERTY = "ai.experiments.off";
@@ -59,7 +60,8 @@ public class AiExperiments {
             Experiment.DESPERATION_PUBLIC,
             Experiment.DESPERATION_STATUS_SECRET,
             Experiment.DESPERATION_ACTION_SECRET,
-            Experiment.TURN_RANKING);
+            Experiment.TURN_RANKING,
+            Experiment.NO_SECOND_ACTIONS);
     private static final Set<Experiment> UNDER_TEST = abExperiments().orElse(EnumSet.noneOf(Experiment.class));
 
     public static boolean enabled(Player seat, Experiment experiment) {

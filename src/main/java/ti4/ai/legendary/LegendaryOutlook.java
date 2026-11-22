@@ -221,7 +221,7 @@ class LegendaryOutlook {
     }
 
     static double anotherAction(AiTurnContext context) {
-        if (TurnActionChooser.ranks(context.seat())) return NOT_USABLE;
+        if (TurnActionChooser.skipsSecondActions(context.seat())) return NOT_USABLE;
         if (!TacticalRules.actionTaken(context)
                 || TacticalRules.secondActionStarted(context)
                 || !TacticalRules.secondTacticalActionIsWorthIt(context)) {

@@ -21,8 +21,9 @@ import ti4.game.Tile;
 import ti4.helpers.Units.UnitType;
 import ti4.testUtils.BaseTi4Test;
 
-// The whole brain with TURN_RANKING switched on for the seat: the turn action comes from the ranking, and no second
-// action is taken (the user's decision until actions carry urgency).
+// The whole brain with TURN_RANKING switched on for the seat: the turn action comes from the ranking. Second actions
+// are
+// a separate flag, NO_SECOND_ACTIONS (the user's choice for the ranked turn until actions carry urgency).
 class TurnRankingBrainTest extends BaseTi4Test {
 
     private final StandardBrain brain = new StandardBrain();
@@ -67,10 +68,32 @@ class TurnRankingBrainTest extends BaseTi4Test {
         assertThat(pressedId(brain.decide(test.context(turn)))).isEqualTo("FFCC_nekro_strategicAction_1");
     }
 
-    // Fleet Logistics would allow a second action against Sol's infantry next door, but the ranked turn ends after the
-    // first action.
+    // Fleet Logistics would allow a second action against Sol's infantry next door. NO_SECOND_ACTIONS is its own flag:
+    // with it the turn ends after the first action, ranked or not; without it the second action is taken as before,
+    // also when the first action was ranked.
     @Test
-    void takesNoSecondActionWithFleetLogistics() {
+    void noSecondActionsIsItsOwnFlag() {
+        AiPrompt turn = turn();
+        AiPrompt end = fleetLogisticsAttackAfterTheFirstAction();
+        Set<String> firstActionTaken =
+                Set.of(AiTurnContext.pressKey(turn, turn.buttons().getFirst()));
+
+        assertThat(pressedId(brain.decide(test.context(firstActionTaken, turn, end))))
+                .as("ranked, second actions allowed")
+                .isEqualTo("FFCC_nekro_doAnotherAction");
+
+        AiExperiments.enable(test.nekro, EnumSet.of(Experiment.TURN_RANKING, Experiment.NO_SECOND_ACTIONS));
+        assertThat(pressedId(brain.decide(test.context(firstActionTaken, turn, end))))
+                .as("ranked, no second actions")
+                .isEqualTo("FFCC_nekro_endOfTurnAbilities");
+
+        AiExperiments.enable(test.nekro, EnumSet.of(Experiment.NO_SECOND_ACTIONS));
+        assertThat(pressedId(brain.decide(test.context(firstActionTaken, turn, end))))
+                .as("cascade, no second actions")
+                .isEqualTo("FFCC_nekro_endOfTurnAbilities");
+    }
+
+    private AiPrompt fleetLogisticsAttackAfterTheFirstAction() {
         test.nekro.addTech("fl");
         test.units(home, "space", test.nekro, UnitType.Carrier, 1);
         test.units(home, "space", test.nekro, UnitType.Dreadnought, 1);
@@ -78,20 +101,7 @@ class TurnRankingBrainTest extends BaseTi4Test {
         Tile lodor = test.place("26", AiTestGame.neighbourOf(AiTestGame.HOME));
         test.sol.addPlanet("lodor");
         test.units(lodor, "lodor", test.sol, UnitType.Infantry, 1);
-        AiPrompt turn = turn();
-        AiPrompt end =
-                prompt("end", PromptSource.PUBLIC, NOW, "FFCC_nekro_endOfTurnAbilities", "FFCC_nekro_doAnotherAction");
-        Set<String> firstActionTaken =
-                Set.of(AiTurnContext.pressKey(turn, turn.buttons().getFirst()));
-
-        AiDecision decision = brain.decide(test.context(firstActionTaken, turn, end));
-
-        assertThat(pressedId(decision)).isEqualTo("FFCC_nekro_endOfTurnAbilities");
-        // The cascade, on the same board, takes the second action for the attack.
-        AiExperiments.disable(test.nekro, EnumSet.of(Experiment.TURN_RANKING));
-        test.nekro.removeStoredValue(AiExperiments.ENABLED_KEY);
-        assertThat(pressedId(brain.decide(test.context(firstActionTaken, turn, end))))
-                .isEqualTo("FFCC_nekro_doAnotherAction");
+        return prompt("end", PromptSource.PUBLIC, NOW, "FFCC_nekro_endOfTurnAbilities", "FFCC_nekro_doAnotherAction");
     }
 
     private static AiPrompt turn() {

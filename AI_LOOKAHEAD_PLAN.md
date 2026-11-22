@@ -154,8 +154,8 @@ Two studies on 2026-11-10 and 2026-11-11 (code reading, logs and local game data
     - Forced options (a play that wins the game, an urgent card) come first. Otherwise the best option is taken when
       `key + Stall.actionValue > 0`; if none clears that, the forced strategy card play and the before-passing chain run
       unchanged.
-  - No second action under the flag (Fleet Logistics, the Thunder's Edge legendary planet, Master Plan, Thunder's Edge
-    Warfare first): the user will add urgency first (take Mecatol then use Imperial at once; lift a token with
+  - No second action under the separate flag `NO_SECOND_ACTIONS` (Fleet Logistics, the Thunder's Edge legendary
+    planet, Master Plan, Thunder's Edge Warfare first): the user will add urgency first (take Mecatol then use Imperial at once; lift a token with
     Unexpected Action then move on a home system).
   - Tests: `TurnActionRankerTest`, `TurnRankingBrainTest`, an `option()` test per ported rule. Not yet measured in
     self-play: next, a shadow count of how often the ranking disagrees with the cascade, then an A/B (needs a yes).
@@ -184,6 +184,45 @@ Two studies on 2026-11-10 and 2026-11-11 (code reading, logs and local game data
 - [ ] **9. Pace-scaled budget and the middle tier** (multi-round strike plans, more hidden-card samples), only if 8
   gains. Store pace in the save, not in memory.
 - [ ] **10. Real-engine playouts, offline only**, for tuning and calibration (endgame first, from round 4).
+
+## Experiments to A/B (branch `claude/ai-turn-ranking`, 2026-11-22)
+
+Each chunk has its own switch, so each can be measured alone. Live flags are `AiExperiments`, off by default, and the
+mixed-brain harness turns them on per seat with `-Dai.selfplay.ab=FLAG[,FLAG]` (control half of each seed pair off).
+
+| Chunk | Switch | What changes in play | Checked before A/B |
+| --- | --- | --- | --- |
+| A. Ranked first action | `TURN_RANKING` | At the start of the turn the best of all tactical, strategic and component options (one TG value: gain − spend, token charged, cards at plan value) is taken instead of the cascade's first willing rule | Unit tests per ported rule and for the ranker; shadow batch: 43% kind changes (≈35% real), mostly strategy cards played earlier |
+| B. No second actions | `NO_SECOND_ACTIONS` | No Fleet Logistics, Thunder's Edge or Master Plan second action, and no Thunder's Edge Warfare played first for a follow-up; Dannel drops its Fleet Logistics bonus | `TurnRankingBrainTest.noSecondActionsIsItsOwnFlag` (each flag alone and both) |
+| C. Lookahead | harness only (no live flag) | On a ranked turn with two or more strong options, play out the `LookaheadSelection` candidates to the end of the round's status scoring and take the best board | Probe never run yet; needs its first run (no LEAK, A/A identical, one root line) before any A/B |
+
+Suggested order:
+1. A/B 1: `TURN_RANKING,NO_SECOND_ACTIONS` (the user's combined spec) against the default brain.
+2. A/B 2: `NO_SECOND_ACTIONS` alone, to price what dropping second actions costs.
+3. If 1 is not worse, A/B 3: `TURN_RANKING` alone (second actions by the cascade).
+4. Lookahead (C): first the probe run; then a lookahead A/B only if the probe shows it changes and plausibly improves
+   decisions. A lookahead decision costs about (candidates + the AI's own choice) × worlds × one playout to the end of
+   the round's scoring; at 4 + 1 options, 8 worlds and roughly one CPU-minute per late-round playout (estimated, not
+   measured) that is about 40 CPU-minutes per decision, so a whole-game A/B is only affordable for one treated seat,
+   late in the round (at most 3 seats still in), with fewer worlds, or as a continuation A/B from snapshots.
+
+Belongs on the AI PR even if A and C fail (harness and fixes, independent of the experiments):
+- `HiddenWorld` and `HiddenWorldTest`: a leak-free hidden-information sample (sorted pools, pooled notes, known cards
+  kept, third-party knowledge cleared); a better base for any rollout or continuation work than `Determinizer`.
+- `StatusHorizon`, `SelfPlayEnvironment.pressVeto` and the reveal guard: stop a playout at a round's scoring.
+- `SelfPlayEnvironment.undoDecide` / `keepOverride`, `SelfPlayGame.forgetPrivateHistory` with
+  `AiSeatState.forgetPrivateHistory` / `hasNoPrivateHistory`: harness tools for forcing and rolling back decisions.
+- The mid-action variant of `EnvironmentSnapshotTest`.
+- `BoardScore`: a final-board score for continuation and lookahead studies.
+- The master merge.
+- To fix on the AI PR regardless (found while building this, not yet fixed): the live policy reads other seats'
+  hidden promissory hands (`Extortion.tribute` / `stockOf`, `MilitarySupport.holdsForeign`, `PaymentValue`,
+  `NotesForTrade`, `OracleRules`).
+
+Only worth keeping if A holds up: `ti4.ai.turn` (ranker, chooser, options, `LookaheadSelection`, `TurnShadow`),
+`StrategyCardOptions`, `ActionCardValue.turnOptions`, `ActionCardRules.playAsTurnAction`, the `option()` methods on
+the component rules, `TacticalPlanner.affordable`, the `StandardBrain.takeTurn` split, and the status-horizon probe's
+use of the ranking.
 
 ## Done along the way
 

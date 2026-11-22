@@ -177,6 +177,9 @@ public class DannelPlan {
                         && !game.getPlayedSCs().contains(initiative));
         boolean overrule = seat.getActionCards().keySet().stream().anyMatch(id -> id.startsWith(OVERRULE));
         if (!imperial && !overrule) return 0;
-        return VP + (seat.hasTech(FLEET_LOGISTICS) && !TurnActionChooser.ranks(seat) ? FLEET_LOGISTICS_BONUS : 0);
+        return VP
+                + (seat.hasTech(FLEET_LOGISTICS) && !TurnActionChooser.skipsSecondActions(seat)
+                        ? FLEET_LOGISTICS_BONUS
+                        : 0);
     }
 }

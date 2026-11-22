@@ -624,7 +624,7 @@ public class StandardBrain implements FactionBrain {
         if (troAgent.isPresent()) return troAgent;
         List<AiPrompt> thisTurn = promptsThisTurn(context);
         boolean ranked = TurnActionChooser.ranks(context.seat());
-        if (!ranked) {
+        if (!TurnActionChooser.skipsSecondActions(context.seat())) {
             Optional<AiDecision> secondAction = secondActionByCascade(context, thisTurn);
             if (secondAction.isPresent()) return secondAction;
         }
@@ -807,7 +807,7 @@ public class StandardBrain implements FactionBrain {
     private static Optional<AiDecision> warfareBeforeFollowUp(AiTurnContext context, List<AiPrompt> thisTurn) {
         Game game = context.game();
         Player seat = context.seat();
-        if (!seat.hasTech(FLEET_LOGISTICS)) return Optional.empty();
+        if (!seat.hasTech(FLEET_LOGISTICS) || TurnActionChooser.skipsSecondActions(seat)) return Optional.empty();
         boolean attack = TacticalPlanner.bestForWarfare(game, seat)
                 .filter(plan -> plan.kind() == TacticalPlan.Kind.ATTACK)
                 .isPresent();

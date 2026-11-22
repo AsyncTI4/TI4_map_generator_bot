@@ -21,6 +21,10 @@ public class TurnActionChooser {
         return AiExperiments.enabled(seat, Experiment.TURN_RANKING);
     }
 
+    public static boolean skipsSecondActions(Player seat) {
+        return AiExperiments.enabled(seat, Experiment.NO_SECOND_ACTIONS);
+    }
+
     public static Optional<AiDecision> first(AiTurnContext context, List<AiPrompt> thisTurn) {
         List<TurnOption> ranked = TurnActionRanker.rank(context, thisTurn);
         double stall = Stall.actionValue(context.game(), context.seat());
