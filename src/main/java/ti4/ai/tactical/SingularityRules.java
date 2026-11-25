@@ -100,7 +100,7 @@ public class SingularityRules {
 
     private static double copyValue(AiTurnContext context, Player victim, String alias) {
         Game game = context.game();
-        return CopiedTechPolicy.value(game, context.seat(), alias)
+        return CopiedTechPolicy.choiceValue(game, context.seat(), alias)
                 + CombatForces.copySwingValue(game, context.seat(), victim, alias);
     }
 

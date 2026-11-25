@@ -99,9 +99,20 @@ class ResearchPriorTest {
         assertThat(ResearchPrior.nudge("winnu", "lgf")).isCloseTo(-0.18, within(0.01));
     }
 
+    // Nekro cannot research, so these are the techs Nekro players end games holding: Gravity Drive in 90%, X-89 in 59%,
+    // PDS II in 10% and Proxima Targeting VI once in 860 games.
+    @Test
+    void followsTheTechsNekroEndsGamesWith() {
+        assertThat(ResearchPrior.nudge("nekro", "gd")).isEqualTo(ResearchPrior.WEIGHT);
+        assertThat(ResearchPrior.nudge("nekro", "x89c4")).isCloseTo(0.69, within(0.01));
+        assertThat(ResearchPrior.nudge("nekro", "pds2")).isCloseTo(-0.31, within(0.01));
+        assertThat(ResearchPrior.nudge("nekro", "proxima")).isCloseTo(-0.50, within(0.01));
+        assertThat(ResearchPrior.nudge("nekro", "it")).isCloseTo(-0.48, within(0.01));
+    }
+
     @Test
     void givesNothingWithoutData() {
-        assertThat(ResearchPrior.nudge("nekro", "gd")).isZero();
+        assertThat(ResearchPrior.nudge("mentak", "gd")).isZero();
         assertThat(ResearchPrior.nudge("hacan", "it")).isZero();
     }
 }

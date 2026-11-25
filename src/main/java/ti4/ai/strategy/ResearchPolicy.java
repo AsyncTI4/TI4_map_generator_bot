@@ -194,7 +194,7 @@ public class ResearchPolicy {
         if (tech == null || seat.hasTech(alias)) return 0;
         return value(game, seat, alias)
                 - PrerequisiteSkips.of(game, seat, tech).valueLost()
-                + ResearchPrior.nudge(seat.getFaction(), alias);
+                + ResearchPrior.nudge(seat, alias);
     }
 
     public static double freeResearchWorth(Game game, Player seat) {

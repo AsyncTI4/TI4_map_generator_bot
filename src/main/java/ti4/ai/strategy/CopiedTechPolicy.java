@@ -19,12 +19,16 @@ public class CopiedTechPolicy {
     public static Optional<String> best(Game game, Player seat, Collection<String> aliases) {
         return aliases.stream()
                 .filter(alias -> allowed(seat, alias))
-                .max(Comparator.comparingDouble((String alias) -> value(game, seat, alias))
+                .max(Comparator.comparingDouble((String alias) -> choiceValue(game, seat, alias))
                         .thenComparing(Comparator.naturalOrder()));
     }
 
     public static double value(Game game, Player seat, String alias) {
         return allowed(seat, alias) ? ResearchPolicy.value(game, seat, alias) : 0;
+    }
+
+    public static double choiceValue(Game game, Player seat, String alias) {
+        return allowed(seat, alias) ? value(game, seat, alias) + ResearchPrior.copyNudge(seat, alias) : 0;
     }
 
     public static double publicValue(Player seat, String alias) {

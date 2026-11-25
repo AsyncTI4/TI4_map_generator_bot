@@ -1,7 +1,11 @@
 package ti4.ai.strategy;
 
 import java.util.Map;
+import java.util.Set;
 import lombok.experimental.UtilityClass;
+import ti4.ai.AiExperiments;
+import ti4.ai.AiExperiments.Experiment;
+import ti4.game.Player;
 
 @UtilityClass
 class ResearchPrior {
@@ -9,6 +13,7 @@ class ResearchPrior {
     static final double WEIGHT = 1.0;
     private static final double TYPICAL_RATE = 0.25;
     private static final double RATE_SCALE = 2;
+    private static final Set<String> FACTIONS_UNDER_TEST = Set.of("l1z1x", "naalu", "jolnar", "yin", "winnu", "nekro");
     private static final int HACAN_GAMES = 993;
     private static final int XXCHA_GAMES = 791;
     private static final int SARDAKK_GAMES = 991;
@@ -360,6 +365,107 @@ class ResearchPrior {
             Map.entry("td", 4),
             Map.entry("dxa", 3));
 
+    private static final int NEKRO_GAMES = 860;
+    private static final Map<String, Integer> NEKRO_RESEARCH = Map.ofEntries(
+            Map.entry("gd", 773),
+            Map.entry("x89c4", 511),
+            Map.entry("lwd", 467),
+            Map.entry("cv2", 444),
+            Map.entry("amd", 424),
+            Map.entry("asc", 366),
+            Map.entry("sr", 348),
+            Map.entry("dn2", 321),
+            Map.entry("det", 307),
+            Map.entry("st", 265),
+            Map.entry("fl", 248),
+            Map.entry("md", 234),
+            Map.entry("ws", 224),
+            Map.entry("bs", 222),
+            Map.entry("ps", 201),
+            Map.entry("aida", 190),
+            Map.entry("nm", 166),
+            Map.entry("ie", 164),
+            Map.entry("dd2", 152),
+            Map.entry("ff2", 152),
+            Map.entry("sdn", 150),
+            Map.entry("hm", 147),
+            Map.entry("cr2", 146),
+            Map.entry("da", 143),
+            Map.entry("se2", 110),
+            Map.entry("td", 99),
+            Map.entry("sar", 95),
+            Map.entry("pws2", 91),
+            Map.entry("pds2", 82),
+            Map.entry("mi", 73),
+            Map.entry("nes", 72),
+            Map.entry("pi", 71),
+            Map.entry("as", 66),
+            Map.entry("cm", 65),
+            Map.entry("ac2", 58),
+            Map.entry("mc", 57),
+            Map.entry("swa2", 54),
+            Map.entry("exo2", 53),
+            Map.entry("sdn2", 53),
+            Map.entry("inf2", 50),
+            Map.entry("helios2", 48),
+            Map.entry("ers", 48),
+            Map.entry("sd2", 42),
+            Map.entry("yso", 42),
+            Map.entry("qdn", 39),
+            Map.entry("pa", 38),
+            Map.entry("nanomachines", 34),
+            Map.entry("lw2", 33),
+            Map.entry("gls", 32),
+            Map.entry("hcf2", 32),
+            Map.entry("asn", 32),
+            Map.entry("exile2", 31),
+            Map.entry("ng", 23),
+            Map.entry("cl2", 22),
+            Map.entry("so2", 20),
+            Map.entry("wg", 17),
+            Map.entry("linkship2", 17),
+            Map.entry("nf", 17),
+            Map.entry("vpw", 15),
+            Map.entry("pfa", 15),
+            Map.entry("ffac2", 14),
+            Map.entry("dt2", 11),
+            Map.entry("it", 10),
+            Map.entry("executiveorder", 10),
+            Map.entry("m2", 9),
+            Map.entry("ds", 6),
+            Map.entry("so", 6),
+            Map.entry("vtx", 6),
+            Map.entry("ht2", 6),
+            Map.entry("parasite-obs", 5),
+            Map.entry("planesplitter-obs", 5),
+            Map.entry("mr", 5),
+            Map.entry("ah", 4),
+            Map.entry("subatomic", 4),
+            Map.entry("tcs", 3),
+            Map.entry("pm", 3),
+            Map.entry("vw", 3),
+            Map.entry("radical", 3),
+            Map.entry("lgf", 2),
+            Map.entry("sc", 2),
+            Map.entry("hydrothermal", 2),
+            Map.entry("gr", 2),
+            Map.entry("htp", 2),
+            Map.entry("tp", 1),
+            Map.entry("proxima", 1));
+
+    static double nudge(Player seat, String alias) {
+        if (FACTIONS_UNDER_TEST.contains(seat.getFaction()) && !testedPriorsOn(seat)) return 0;
+        return nudge(seat.getFaction(), alias);
+    }
+
+    static double copyNudge(Player seat, String alias) {
+        return testedPriorsOn(seat) ? nudge(seat, alias) : 0;
+    }
+
+    private static boolean testedPriorsOn(Player seat) {
+        return AiExperiments.enabled(seat, Experiment.FACTION_RESEARCH_PRIORS);
+    }
+
     static double nudge(String faction, String alias) {
         return switch (faction) {
             case "sol" -> nudge(SOL_RESEARCH, SOL_GAMES, alias);
@@ -372,6 +478,7 @@ class ResearchPrior {
             case "jolnar" -> nudge(JOLNAR_RESEARCH, JOLNAR_GAMES, alias);
             case "yin" -> nudge(YIN_RESEARCH, YIN_GAMES, alias);
             case "winnu" -> nudge(WINNU_RESEARCH, WINNU_GAMES, alias);
+            case "nekro" -> nudge(NEKRO_RESEARCH, NEKRO_GAMES, alias);
             default -> 0;
         };
     }

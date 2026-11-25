@@ -50,7 +50,8 @@ public class AiExperiments {
         ANGER_SPREAD,
         TECH_FOLLOW_KEEP,
         DIPLOMACY_READIED_PLANNING,
-        XXCHA_LEADER_READIES
+        XXCHA_LEADER_READIES,
+        FACTION_RESEARCH_PRIORS
     }
 
     public static final String OFF_PROPERTY = "ai.experiments.off";
