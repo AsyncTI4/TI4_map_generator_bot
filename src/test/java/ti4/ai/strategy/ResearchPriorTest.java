@@ -60,6 +60,45 @@ class ResearchPriorTest {
         assertThat(ResearchPrior.nudge("l1z1x", "it")).isZero();
     }
 
+    // Naalu players research Hybrid Crystal Fighter II in 89% of games, Neuroglaive in 63% and PDS II in 6%.
+    @Test
+    void followsTheNaaluResearchRates() {
+        assertThat(ResearchPrior.nudge("naalu", "hcf2")).isEqualTo(ResearchPrior.WEIGHT);
+        assertThat(ResearchPrior.nudge("naalu", "ng")).isCloseTo(0.77, within(0.01));
+        assertThat(ResearchPrior.nudge("naalu", "pds2")).isCloseTo(-0.39, within(0.01));
+    }
+
+    // Jol-Nar players research E-Res Siphons in 85% of games, PDS II in 51%, Spatial Conduit Cylinder in 17% and
+    // Psychoarchaeology in 1%.
+    @Test
+    void followsTheJolNarResearchRates() {
+        assertThat(ResearchPrior.nudge("jolnar", "ers")).isEqualTo(ResearchPrior.WEIGHT);
+        assertThat(ResearchPrior.nudge("jolnar", "pds2")).isCloseTo(0.52, within(0.01));
+        assertThat(ResearchPrior.nudge("jolnar", "scc")).isCloseTo(-0.17, within(0.01));
+        assertThat(ResearchPrior.nudge("jolnar", "pa")).isCloseTo(-0.47, within(0.01));
+    }
+
+    // Yin players research Yin Spinner in 87% of games, Integrated Economy in 46%, Impulse Core in 15% and PDS II in
+    // 1%.
+    @Test
+    void followsTheYinResearchRates() {
+        assertThat(ResearchPrior.nudge("yin", "yso")).isEqualTo(ResearchPrior.WEIGHT);
+        assertThat(ResearchPrior.nudge("yin", "ie")).isCloseTo(0.42, within(0.01));
+        assertThat(ResearchPrior.nudge("yin", "ic")).isCloseTo(-0.21, within(0.01));
+        assertThat(ResearchPrior.nudge("yin", "pds2")).isCloseTo(-0.48, within(0.01));
+    }
+
+    // Winnu players research Magen Defense Grid in 64% of games, PDS II in 31%, and their own Hegemonic Trade Policy
+    // and
+    // Lazax Gate Folding in 16-18%.
+    @Test
+    void followsTheWinnuResearchRates() {
+        assertThat(ResearchPrior.nudge("winnu", "md")).isCloseTo(0.79, within(0.01));
+        assertThat(ResearchPrior.nudge("winnu", "pds2")).isCloseTo(0.11, within(0.01));
+        assertThat(ResearchPrior.nudge("winnu", "htp")).isCloseTo(-0.15, within(0.01));
+        assertThat(ResearchPrior.nudge("winnu", "lgf")).isCloseTo(-0.18, within(0.01));
+    }
+
     @Test
     void givesNothingWithoutData() {
         assertThat(ResearchPrior.nudge("nekro", "gd")).isZero();
