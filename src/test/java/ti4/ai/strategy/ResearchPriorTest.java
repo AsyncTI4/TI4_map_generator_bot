@@ -49,6 +49,17 @@ class ResearchPriorTest {
         assertThat(ResearchPrior.nudge("sol", "it")).isZero();
     }
 
+    // L1Z1X players research their own Super Dreadnought II in 85% of games, X-89 in 57%, Hyper Metabolism in 40% and
+    // PDS II in 3%.
+    @Test
+    void followsTheL1z1xResearchRates() {
+        assertThat(ResearchPrior.nudge("l1z1x", "sdn2")).isEqualTo(ResearchPrior.WEIGHT);
+        assertThat(ResearchPrior.nudge("l1z1x", "x89c4")).isCloseTo(0.64, within(0.01));
+        assertThat(ResearchPrior.nudge("l1z1x", "hm")).isCloseTo(0.30, within(0.01));
+        assertThat(ResearchPrior.nudge("l1z1x", "pds2")).isCloseTo(-0.44, within(0.01));
+        assertThat(ResearchPrior.nudge("l1z1x", "it")).isZero();
+    }
+
     @Test
     void givesNothingWithoutData() {
         assertThat(ResearchPrior.nudge("nekro", "gd")).isZero();

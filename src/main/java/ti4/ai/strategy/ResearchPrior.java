@@ -184,6 +184,41 @@ class ResearchPrior {
             Map.entry("gls", 9),
             Map.entry("sar", 8));
 
+    private static final int L1Z1X_GAMES = 897;
+    private static final Map<String, Integer> L1Z1X_RESEARCH = Map.ofEntries(
+            Map.entry("sdn2", 764),
+            Map.entry("gd", 657),
+            Map.entry("x89c4", 511),
+            Map.entry("hm", 357),
+            Map.entry("amd", 347),
+            Map.entry("det", 255),
+            Map.entry("da", 253),
+            Map.entry("asc", 222),
+            Map.entry("lwd", 188),
+            Map.entry("fl", 181),
+            Map.entry("sdn", 168),
+            Map.entry("sr", 157),
+            Map.entry("st", 143),
+            Map.entry("aida", 143),
+            Map.entry("is", 136),
+            Map.entry("ws", 128),
+            Map.entry("dd2", 126),
+            Map.entry("cv2", 123),
+            Map.entry("inf2", 103),
+            Map.entry("md", 91),
+            Map.entry("ff2", 75),
+            Map.entry("bs", 56),
+            Map.entry("pa", 29),
+            Map.entry("pds2", 28),
+            Map.entry("pi", 21),
+            Map.entry("cr2", 19),
+            Map.entry("ie", 16),
+            Map.entry("td", 14),
+            Map.entry("gls", 11),
+            Map.entry("sar", 11),
+            Map.entry("sd2", 10),
+            Map.entry("dxa", 4));
+
     static double nudge(String faction, String alias) {
         return switch (faction) {
             case "sol" -> nudge(SOL_RESEARCH, SOL_GAMES, alias);
@@ -191,6 +226,7 @@ class ResearchPrior {
             case "xxcha" -> nudge(XXCHA_RESEARCH, XXCHA_GAMES, alias);
             case "sardakk" -> nudge(SARDAKK_RESEARCH, SARDAKK_GAMES, alias);
             case "letnev" -> nudge(LETNEV_RESEARCH, LETNEV_GAMES, alias);
+            case "l1z1x" -> nudge(L1Z1X_RESEARCH, L1Z1X_GAMES, alias);
             default -> 0;
         };
     }
