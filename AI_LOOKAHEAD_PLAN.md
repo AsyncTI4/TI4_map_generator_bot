@@ -164,6 +164,35 @@ Two studies on 2026-11-10 and 2026-11-11 (code reading, logs and local game data
   inside an imagined turn (hand hidden) was reused when that seat really decided, and the reverse: which one a seat
   got depended on what was computed first. They now add `ImaginedTurn.cacheMark`; on trade seed 2894249192 the
   new caches without it changed the game (failed `TradeFlowSelfPlayTest`), with it they replay the old game.
+- 2026-11-24: census after those caches (2 games, 7 rounds each, queue job 20261124-184311): about 539 CPU-s per
+  round against about 602 before (two games a side, rough). win.odds fell from 1,298 to 635 s (same-tick repeats
+  881 to 167 s), secret.readiness from 851 to 554 s. Left: secret.readiness 498 s repeated (329 s same seat, same
+  tick), combat.odds 340 of 343 s, enemy.intent 528 of 3,170 s (mostly later ticks). Acted on: `SecretOdds` keeps a
+  rival's per-secret readiness in `TickMemo` for every seat (round-one verify: 183,184 shared, 0 differed), and
+  `CombatOdds` keeps answers across saves.
+- 2026-11-25: census after those (2 games, rounds 6 and 8, queue job 20261124-211125): about 505 CPU-s per round
+  (539 before, 602 at the first census; two games a side, rough). combat.odds fell from 343 to 6 s, secret.readiness
+  from 554 to 140 s. Left: enemy.intent 3,185 s (443 s repeated, mostly later ticks), win.odds 534 s (385 s repeated,
+  221 s same seat, same tick: mostly other viewers, whose answers can differ through the Custodians race and
+  Mecatol take, so left alone).
+- 2026-11-25: a JFR profile of a two-round game put 19% of all CPU in `Territory.distancesFrom`, rebuilt for every
+  seat on each `Hostility.observe` (15%), and 8% in `TechnologyFollowReserve.of` from production planning. Hex
+  distances now stay cached per start position for good, and the follow reserve is kept per decision. The
+  `tactical.for.attack` time in the census is mostly this work, reached through enemy.intent.
+- 2026-11-26: same-seed speed check (seed 7700, 4 full games, queue jobs 20261125-135241 new at c042ffb893 and
+  20261125-135242 baseline with every cache commit reverted): game thread CPU 7,766 s over 22 rounds against
+  11,357 s over 23, about 353 against 494 CPU-s per round (-29%). Game 3 ended on the same scores both ways
+  (1,566 against 2,307 s, -32%); games 1, 2 and 4 drifted. Both jobs predate the seat-id fix 3379860e70, whose
+  collisions moved seeded random streams between games of one batch, so the drift is not yet evidence against the
+  caches. Exact equality needs a rerun of both sides from 3379860e70 onward.
+- 2026-11-26: rerun with the seat-id fix (jobs 20261126-092213/092214): 4,367 against 6,647 CPU-s (-34%). Games
+  1-3 identical, game 4 split in round 2. A game 4 replay with the follow reserve keyed on the token-purchase
+  estimating mode still split in round 2 and then left the cache run in round 4, so that key gap changes play
+  but is not the round-2 split.
+- 2026-11-27: rerun after the isolated harness memo 2dd825c0eb (jobs 20261127-115501): 6,302 against 9,522
+  CPU-s over 22 rounds each, 286 against 433 per round (-34%). No game is identical now, but every split is late:
+  turn order first differs in round 5, 5, 3 and 5. The follow reserve key gap is still open on this side, so
+  the next check waits for the cache-key fixes from the Styx session.
 
 ## Unknowns
 
