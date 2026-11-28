@@ -132,6 +132,7 @@ import ti4.service.info.KnownCardsService.KnownCardType;
 import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.leader.agent.modules.homebrew.theodisi.RevenantAgent;
 import ti4.service.map.FractureService;
+import ti4.service.megagame.MegagameFactionRoles;
 import ti4.service.strategycard.PlayStrategyCardService;
 import ti4.service.turn.EndTurnService;
 import ti4.service.turn.StartTurnService;
@@ -1932,6 +1933,9 @@ public class Player extends PlayerProperties implements StoredValueHelper {
 
         if (game != null && game.isCommunityMode()) {
             Role roleForCommunity = getRoleForCommunity();
+            if (roleForCommunity == null && ping) {
+                roleForCommunity = MegagameFactionRoles.roleOf(game, this);
+            }
             if (roleForCommunity == null && !getTeamMateIDs().isEmpty()) {
                 StringBuilder sb = new StringBuilder((noFactionIcon ? "" : getFactionEmoji()));
                 for (String userID : getTeamMateIDs()) {

@@ -1,10 +1,10 @@
 package ti4.service.strategycard;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.Message;
@@ -65,6 +65,7 @@ import ti4.service.fow.FowAutoDeclineService;
 import ti4.service.fow.RiftSetModeService;
 import ti4.service.game.SpeakerService;
 import ti4.service.leader.agent.modules.MahactAgent;
+import ti4.service.megagame.MegagameFactionRoles;
 import ti4.service.megagame.MegagameGroupService;
 import ti4.service.megagame.MegagameImperialQueue;
 import ti4.service.megagame.MegagameScOverviewService;
@@ -176,6 +177,7 @@ public class PlayStrategyCardService {
         StrategyCardModel scModel =
                 game.getStrategyCardModelByInitiative(scToPlay).orElse(null);
         List<Player> playersToFollow = isOverrule ? Collections.emptyList() : game.getRealPlayers();
+        String separatePing = "";
         if (!isOverrule) {
             StringBuilder gamePing = new StringBuilder(game.getPing());
             if (!"All".equals(scModel.getGroup().orElse(""))
@@ -198,13 +200,16 @@ public class PlayStrategyCardService {
 
             if (scGroups) {
                 playersToFollow = MegagameGroupService.groupMembersForSc(game, scToPlay);
-                gamePing = new StringBuilder(
-                        playersToFollow.stream().map(Player::getRepresentation).collect(Collectors.joining(", ")));
+                gamePing = new StringBuilder(MegagameFactionRoles.ping(game, playersToFollow));
             }
 
-            if (!winnuHero && !gamePing.isEmpty()) {
-                message.append(gamePing).append(", please indicate your choice with these buttons.");
+            String pingRequest = gamePing + ", please indicate your choice with these buttons.";
+            if (winnuHero || gamePing.isEmpty()) {
+                message.append("Please indicate your choice with these buttons.");
+            } else if (message.length() + pingRequest.length() <= Message.MAX_CONTENT_LENGTH) {
+                message.append(pingRequest);
             } else {
+                separatePing = gamePing.toString();
                 message.append("Please indicate your choice with these buttons.");
             }
 
@@ -300,6 +305,7 @@ public class PlayStrategyCardService {
         if (!game.isTwilightsFallMode() || (scToPlay != 6 && scToPlay != 2 && scToPlay != 7)) {
             AutoPingMetadataManager.setupQuickPing(game.getName());
         }
+        sendPingWithoutCuttingMentions(game.getMainGameChannel(), separatePing);
         sendAndHandleMessageResponse(baseMessageObject.build(), game, player, event, scToPlay, scModel, scButtons);
 
         // Trade Primary
@@ -716,6 +722,18 @@ public class PlayStrategyCardService {
             followSummary.append("\n");
         }
         return followSummary.toString();
+    }
+
+    private static void sendPingWithoutCuttingMentions(MessageChannel channel, String ping) {
+        pingMessages(ping).forEach(part -> MessageHelper.sendMessageToChannel(channel, part));
+    }
+
+    static List<String> pingMessages(String ping) {
+        if (ping.isEmpty()) {
+            return List.of();
+        }
+        return MessageHelper.packBlocksIntoMessages(
+                Arrays.asList(ping.split("(?<=[,>] )")), Message.MAX_CONTENT_LENGTH);
     }
 
     private static void sendAndHandleMessageResponse(
