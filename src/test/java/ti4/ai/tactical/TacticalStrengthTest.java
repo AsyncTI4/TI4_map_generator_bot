@@ -9,9 +9,12 @@ import org.junit.jupiter.api.Test;
 import ti4.ai.AiExperiments;
 import ti4.ai.AiExperiments.Experiment;
 import ti4.ai.AiTestGame;
+import ti4.ai.brain.TickMemo;
+import ti4.ai.eval.DecidingSeat;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.Units.UnitType;
+import ti4.model.MapPositionMapper;
 import ti4.testUtils.BaseTi4Test;
 
 // The user's tactical strength rating (2026-11-17), replacing a fear rating: each AI rates itself from what it knows
@@ -96,6 +99,36 @@ class TacticalStrengthTest extends BaseTi4Test {
 
         assertThat(TacticalStrength.seenBy(test.game, sol)).isGreaterThan(8 - CLOSE);
         assertThat(TacticalStrength.angerWeight(test.game, nekro, sol)).isEqualTo(1);
+    }
+
+    // One tick serves several AI seats. Nekro imagining Sol counts Sol's Captain Mendosa (an enemy shortcut), which
+    // lets a carrier two systems out reach Nekro's home now; Sol rating its own reach must not reuse that number.
+    @Test
+    void theTickMemoKeepsEachDecidingSeatsViewApart() {
+        Tile home = test.nekroHome();
+        String middle = AiTestGame.neighbourOf(home.getPosition());
+        String twoOut = MapPositionMapper.getAdjacentTilePositions(middle).stream()
+                .filter(position -> !"x".equals(position) && !position.equals(home.getPosition()))
+                .filter(position -> !MapPositionMapper.getAdjacentTilePositions(home.getPosition())
+                        .contains(position))
+                .findFirst()
+                .orElseThrow();
+        test.place("20", middle);
+        Tile far = test.place("21", twoOut);
+        sol.setTacticalCC(3);
+        sol.addLeader("saaragent");
+        test.units(far, "space", sol, UnitType.Carrier, 2);
+        test.units(home, "space", nekro, UnitType.Cruiser, 1);
+
+        double solsOwnView = DecidingSeat.of(sol, () -> TacticalStrength.against(test.game, sol, nekro, false));
+        double imaginedByNekro = DecidingSeat.of(nekro, () -> TacticalStrength.against(test.game, sol, nekro, false));
+        assertThat(imaginedByNekro).isGreaterThan(solsOwnView);
+
+        try (TickMemo.Open ignored = TickMemo.open(test.game)) {
+            DecidingSeat.of(nekro, () -> TacticalStrength.against(test.game, sol, nekro, false));
+            assertThat(DecidingSeat.of(sol, () -> TacticalStrength.against(test.game, sol, nekro, false)))
+                    .isCloseTo(solsOwnView, within(CLOSE));
+        }
     }
 
     @Test

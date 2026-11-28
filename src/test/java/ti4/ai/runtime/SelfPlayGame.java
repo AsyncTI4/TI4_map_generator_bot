@@ -224,6 +224,7 @@ final class SelfPlayGame {
     private boolean relicsHandedOut;
     private final FractureTracker fracture;
     private String probedTurn = "";
+    private String probedAgenda = "";
     private ManagedGame observedManaged;
     private Game observedGame;
     private int fleetLogRound;
@@ -257,7 +258,7 @@ final class SelfPlayGame {
         this.name = name;
         this.slot = slot;
         this.seed = seed;
-        this.fracture = new FractureTracker(FRACTURE_SEED * 1009L + slot);
+        this.fracture = new FractureTracker(FRACTURE_SEED * 1009L + seed);
         this.turnDurations = new TurnDurations(name, SelfPlayGame::printTurn);
     }
 
@@ -467,6 +468,23 @@ final class SelfPlayGame {
         }
     }
 
+    // -Dai.selfplay.agendaprior=true: one line per seat for each agenda, at the first harness step that sees it.
+    private void probeAgendaPrior(Game game) {
+        if (!ti4.ai.agenda.AgendaPriorProbe.enabled()) return;
+        String phase = game.getPhaseOfGame();
+        String info = game.getCurrentAgendaInfo();
+        if (phase == null || !phase.toLowerCase(java.util.Locale.ROOT).startsWith("agenda")) return;
+        if (info == null || info.isBlank()) return;
+        String agenda = game.getRound() + "|" + info;
+        if (probedAgenda.equals(agenda)) return;
+        probedAgenda = agenda;
+        try {
+            ti4.ai.agenda.AgendaPriorProbe.report(name, game).forEach(System.out::println);
+        } catch (RuntimeException e) {
+            System.out.println(ti4.ai.agenda.AgendaPriorProbe.PREFIX + " error " + e);
+        }
+    }
+
     Outcome run(Predicate<Game> stopWhen, long maxVirtualMillis, int maxTicks) {
         env.markStart();
         if (lane == null) lane = new AiLane(name);
@@ -536,6 +554,7 @@ final class SelfPlayGame {
                     fracture.observe(game);
                     mark = harness.add("track.fracture", mark);
                     probeStyx(game);
+                    probeAgendaPrior(game);
                     logFleets(game);
                     logResearchPlans(game);
                     mark = harness.add("track.logs", mark);
@@ -1007,9 +1026,10 @@ final class SelfPlayGame {
     // settlements it sent as holder; then the latest accepted offers.
     private List<String> fractureLines() {
         FractureTracker.Summary summary = fracture.summary();
-        if (!summary.enabled()) return List.of();
+        if (!summary.entered()) return List.of();
         List<String> lines = new ArrayList<>();
-        lines.add("entered in round " + summary.enteredRound() + ", ingress on " + summary.ingress());
+        String by = summary.spawner().isEmpty() ? "" : " by " + summary.spawner();
+        lines.add("entered in round " + summary.enteredRound() + by + ", ingress on " + summary.ingress());
         summary.changes()
                 .forEach(change -> lines.add("round " + change.round() + ": " + change.planet() + " "
                         + (change.from().isEmpty() ? "unheld" : change.from()) + " -> "

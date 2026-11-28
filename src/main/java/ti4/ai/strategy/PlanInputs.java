@@ -5,13 +5,17 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import javax.annotation.Nullable;
 import ti4.ai.brain.DecisionMemo;
+import ti4.ai.brain.Reentry;
 import ti4.ai.eval.CustodiansRace;
+import ti4.ai.eval.DecidingSeat;
 import ti4.ai.eval.ImaginedTurn;
+import ti4.ai.eval.MovementAssumptions;
 import ti4.ai.eval.Threats;
 import ti4.ai.tactical.DefenseOutlook;
 import ti4.ai.tactical.TacticalPlan;
@@ -38,6 +42,7 @@ record PlanInputs(
     private static final String DECISION_MEMO = "strategy.planInputs";
     private static final ThreadLocal<Set<String>> COMPUTING = ThreadLocal.withInitial(HashSet::new);
     private static final ThreadLocal<Boolean> RANKING_FREED = ThreadLocal.withInitial(() -> false);
+    private static final String RANKING_FREED_GUARD = "strategy.rankingFreed";
     private static final Map<String, Cached> CACHE = new LinkedHashMap<>(16, 0.75f, true) {
         @Override
         protected boolean removeEldestEntry(Map.Entry<String, Cached> eldest) {
@@ -45,7 +50,7 @@ record PlanInputs(
         }
     };
 
-    private record Cached(WeakReference<Game> game, long modified, PlanInputs inputs) {
+    private record Cached(WeakReference<Game> game, long modified, Reentry.Traced<PlanInputs> inputs) {
 
         boolean isFor(Game current) {
             return game.get() == current && modified == current.getLastModifiedDate();
@@ -55,28 +60,45 @@ record PlanInputs(
     static PlanInputs of(Game game, Player seat, PlanMoment moment) {
         String key = game.getName() + "|" + seat.getUserID() + "|" + moment + viewerKey(game, seat)
                 + ImaginedTurn.cacheMark(seat);
-        if (COMPUTING.get().contains(key)) return withoutPlans(game, seat, moment);
+        if (Reentry.cutsShort(computingGuard(key), COMPUTING.get().contains(key))) {
+            return withoutPlans(game, seat, moment);
+        }
         return DecisionMemo.remember(
-                () -> cachedOrComputed(game, seat, moment, key), DECISION_MEMO, game, game.getLastModifiedDate(), key);
+                        () -> cachedOrComputed(game, seat, moment, key),
+                        DECISION_MEMO,
+                        game,
+                        game.getLastModifiedDate(),
+                        key)
+                .reported();
     }
 
-    private static PlanInputs cachedOrComputed(Game game, Player seat, PlanMoment moment, String key) {
+    private static Reentry.Traced<PlanInputs> cachedOrComputed(Game game, Player seat, PlanMoment moment, String key) {
         synchronized (CACHE) {
             Cached cached = CACHE.get(key);
             if (cached != null && cached.isFor(game)) return cached.inputs();
         }
-        COMPUTING.get().add(key);
-        PlanInputs inputs;
-        try {
-            inputs = compute(game, seat, moment);
-        } finally {
-            COMPUTING.get().remove(key);
-        }
+        Reentry.Traced<PlanInputs> inputs = Reentry.traced(() -> computeHoldingTheGuard(game, seat, moment, key));
         if (DecisionMemo.isolated()) return inputs;
         synchronized (CACHE) {
             CACHE.put(key, new Cached(new WeakReference<>(game), game.getLastModifiedDate(), inputs));
         }
         return inputs;
+    }
+
+    private static PlanInputs computeHoldingTheGuard(Game game, Player seat, PlanMoment moment, String key) {
+        String guard = computingGuard(key);
+        COMPUTING.get().add(key);
+        Reentry.enter(guard);
+        try {
+            return compute(game, seat, moment);
+        } finally {
+            COMPUTING.get().remove(key);
+            Reentry.exit(guard);
+        }
+    }
+
+    private static String computingGuard(String key) {
+        return "strategy.planInputs|" + key;
     }
 
     static void clearShared() {
@@ -86,9 +108,9 @@ record PlanInputs(
     }
 
     private static String viewerKey(Game game, Player seat) {
-        return ImperialUses.pointsAware(game, seat)
-                ? "|" + ImperialUses.viewer(game, seat).getUserID()
-                : "";
+        return "|" + Objects.toString(DecidingSeat.currentUserId(), "")
+                + (TacticalPlanner.poolsMoveBoosts(game, seat) ? "|pooledBoosts" : "")
+                + "|" + MovementAssumptions.key();
     }
 
     private static PlanInputs compute(Game game, Player seat, PlanMoment moment) {
@@ -161,14 +183,16 @@ record PlanInputs(
             Map<String, List<TacticalPlan>> freeing, String position, Function<String, List<TacticalPlan>> rank) {
         List<TacticalPlan> known = freeing.get(position);
         if (known != null) return known;
-        if (RANKING_FREED.get()) return List.of();
+        if (Reentry.cutsShort(RANKING_FREED_GUARD, RANKING_FREED.get())) return List.of();
         RANKING_FREED.set(true);
+        Reentry.enter(RANKING_FREED_GUARD);
         try {
             List<TacticalPlan> ranked = rank.apply(position);
             List<TacticalPlan> raced = freeing.putIfAbsent(position, ranked);
             return raced != null ? raced : ranked;
         } finally {
             RANKING_FREED.set(false);
+            Reentry.exit(RANKING_FREED_GUARD);
         }
     }
 

@@ -48,10 +48,13 @@ public class AiExperiments {
         VOTE_ANGER,
         STRENGTH_WEIGHTED_ANGER,
         ANGER_SPREAD,
+        POOLED_BOOST_RESPLIT,
+        STYX_TAKE,
         TECH_FOLLOW_KEEP,
         DIPLOMACY_READIED_PLANNING,
         XXCHA_LEADER_READIES,
-        FACTION_RESEARCH_PRIORS
+        FACTION_RESEARCH_PRIORS,
+        AGENDA_DECK_LOOKAHEAD
     }
 
     public static final String OFF_PROPERTY = "ai.experiments.off";
@@ -60,7 +63,10 @@ public class AiExperiments {
 
     public static final String ENABLED_KEY = "aiExperimentsOn";
     private static final Set<Experiment> OFF_BY_DEFAULT = EnumSet.of(
-            Experiment.DESPERATION_PUBLIC, Experiment.DESPERATION_STATUS_SECRET, Experiment.DESPERATION_ACTION_SECRET);
+            Experiment.DESPERATION_PUBLIC,
+            Experiment.DESPERATION_STATUS_SECRET,
+            Experiment.DESPERATION_ACTION_SECRET,
+            Experiment.AGENDA_DECK_LOOKAHEAD);
     private static final Set<Experiment> UNDER_TEST = abExperiments().orElse(EnumSet.noneOf(Experiment.class));
 
     public static boolean enabled(Player seat, Experiment experiment) {
