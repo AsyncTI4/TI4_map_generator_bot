@@ -63,7 +63,7 @@ public final class PlayerAreas {
         return frame.bounds();
     }
 
-    private static int drawSpectators(PlayerAreaContext ctx, int x, int y, int totalWidth) {
+    static int drawSpectators(PlayerAreaContext ctx, int x, int y, int totalWidth) {
         String spectatorNames = ctx.game().getPlayers().values().stream()
                 .filter(Player::isSpectator)
                 .map(Player::getUserName)

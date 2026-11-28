@@ -5,6 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Function;
 import javax.annotation.Nullable;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.MessageTopLevelComponent;
@@ -26,6 +27,8 @@ import ti4.helpers.Constants;
 import ti4.image.map.CompactOverviewGenerator;
 import ti4.message.componentsV2.ComponentPanel;
 import ti4.message.componentsV2.PanelView;
+import ti4.settings.users.OverviewPlayerArea;
+import ti4.settings.users.PlayerAreaStyle;
 
 @UtilityClass
 public class FogViewService {
@@ -38,6 +41,8 @@ public class FogViewService {
     private static final String LABELS = "labels";
     private static final String ISLANDS = "islands";
     private static final String GHOSTS = "ghosts";
+    static final String AREA_STYLE = "area";
+    static final String OVERVIEW_AREA = "ovarea";
     private static final String HEADER = "### Your fog view\n-# Only for you; applies to all your fog games.";
     private static final Map<String, String> SUFFIX_BY_LABEL = filtersByLabel();
     private static final Map<Integer, String> REACH_LABELS = reachLabels();
@@ -137,6 +142,22 @@ public class FogViewService {
                 GHOSTS,
                 player.isFogGhostHexes() ? "on" : "off",
                 choices("on", "On", "off", "Off"));
+        addChoices(
+                body,
+                owner,
+                "Player area on the map",
+                "How the player areas under your fog map are drawn.",
+                AREA_STYLE,
+                player.getFogPlayerAreaStyle().name(),
+                enumChoices(PlayerAreaStyle.values(), PlayerAreaStyle::label));
+        addChoices(
+                body,
+                owner,
+                "Player area on the Overview",
+                "A one-line glance per player under the Overview, optionally with the full areas as a second image.",
+                OVERVIEW_AREA,
+                player.getFogOverviewPlayerArea().name(),
+                enumChoices(OverviewPlayerArea.values(), OverviewPlayerArea::label));
         body.add(TextDisplay.of("**Fog tile colour**\n-# Colour of the systems you cannot see right now."));
         body.add(ActionRow.of(filterMenu(owner, player.getFogFilter())));
         return PanelView.of(body, List.of());
@@ -162,6 +183,14 @@ public class FogViewService {
         Map<String, String> choices = new LinkedHashMap<>();
         choices.put(first, firstLabel);
         choices.put(second, secondLabel);
+        return choices;
+    }
+
+    private static <E extends Enum<E>> Map<String, String> enumChoices(E[] values, Function<E, String> label) {
+        Map<String, String> choices = new LinkedHashMap<>();
+        for (E value : values) {
+            choices.put(value.name(), label.apply(value));
+        }
         return choices;
     }
 
@@ -218,6 +247,8 @@ public class FogViewService {
                 if (value.matches("\\d")) player.setFogOverviewReach(Integer.parseInt(value));
             }
             case GHOSTS -> player.setFogGhostHexes("on".equals(value));
+            case AREA_STYLE -> player.setFogPlayerAreaStyle(PlayerAreaStyle.parse(value));
+            case OVERVIEW_AREA -> player.setFogOverviewPlayerArea(OverviewPlayerArea.parse(value));
             default -> {}
         }
     }

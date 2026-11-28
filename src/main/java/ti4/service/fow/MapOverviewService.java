@@ -117,6 +117,10 @@ public class MapOverviewService {
         Player viewer = viewer(game, event);
         MessageChannel channel = event.getMessageChannel();
         boolean replyPrivately = view == View.PLAYER && isSharedChannel(game, channel);
+        if (view == View.PLAYER && viewer.getFogOverviewPlayerArea().showsAreas()) {
+            showOverviewWithAreas(event, game, viewer, channel, replyPrivately);
+            return;
+        }
         CompactOverviewGenerator.Options options = gmOptions(game, event);
         MapRenderPipeline.queueImage(
                 game,
@@ -129,6 +133,26 @@ public class MapOverviewService {
                         MessageHelper.sendEphemeralFileInResponseToButtonPress(fileUpload, event);
                     } else {
                         ShowGameService.sendWithMapButtons(game, event, channel, fileUpload);
+                    }
+                });
+    }
+
+    private static void showOverviewWithAreas(
+            ButtonInteractionEvent event, Game game, Player viewer, MessageChannel channel, boolean replyPrivately) {
+        MapRenderPipeline.queueImages(
+                game,
+                "Map overview with player areas",
+                snapshot -> CompactOverviewGenerator.playerOverviewWithAreas(snapshot, sameSeat(snapshot, viewer)),
+                fileUploads -> {
+                    for (int index = 0; index < fileUploads.size(); index++) {
+                        FileUpload fileUpload = fileUploads.get(index);
+                        if (replyPrivately) {
+                            MessageHelper.sendEphemeralFileInResponseToButtonPress(fileUpload, event);
+                        } else if (index == 0) {
+                            ShowGameService.sendWithMapButtons(game, event, channel, fileUpload);
+                        } else {
+                            MessageHelper.sendFileUploadToChannel(channel, fileUpload);
+                        }
                     }
                 });
     }

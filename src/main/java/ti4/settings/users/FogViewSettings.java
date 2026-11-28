@@ -14,9 +14,17 @@ public class FogViewSettings {
     public static final String DEFAULT_FILTER = "default";
     public static final int DEFAULT_REACH = 2;
 
-    public record Prefs(String filter, boolean ghostHexes, boolean boxes, int reach, boolean codes) {
+    public record Prefs(
+            String filter,
+            boolean ghostHexes,
+            boolean boxes,
+            int reach,
+            boolean codes,
+            PlayerAreaStyle areaStyle,
+            OverviewPlayerArea overviewArea) {
 
-        public static final Prefs DEFAULT = new Prefs(DEFAULT_FILTER, true, true, DEFAULT_REACH, true);
+        public static final Prefs DEFAULT = new Prefs(
+                DEFAULT_FILTER, true, true, DEFAULT_REACH, true, PlayerAreaStyle.ORIGINAL, OverviewPlayerArea.NONE);
 
         static Prefs of(UserSettings settings) {
             return new Prefs(
@@ -24,27 +32,37 @@ public class FogViewSettings {
                     settings.isFogGhostHexes(),
                     settings.isFogOverviewBoxes(),
                     settings.getFogOverviewReach(),
-                    settings.isFogOverviewCodes());
+                    settings.isFogOverviewCodes(),
+                    PlayerAreaStyle.parse(settings.getFogPlayerAreaStyle()),
+                    OverviewPlayerArea.parse(settings.getFogOverviewPlayerArea()));
         }
 
         public Prefs withFilter(String value) {
-            return new Prefs(value, ghostHexes, boxes, reach, codes);
+            return new Prefs(value, ghostHexes, boxes, reach, codes, areaStyle, overviewArea);
         }
 
         public Prefs withGhostHexes(boolean value) {
-            return new Prefs(filter, value, boxes, reach, codes);
+            return new Prefs(filter, value, boxes, reach, codes, areaStyle, overviewArea);
         }
 
         public Prefs withBoxes(boolean value) {
-            return new Prefs(filter, ghostHexes, value, reach, codes);
+            return new Prefs(filter, ghostHexes, value, reach, codes, areaStyle, overviewArea);
         }
 
         public Prefs withReach(int value) {
-            return new Prefs(filter, ghostHexes, boxes, value, codes);
+            return new Prefs(filter, ghostHexes, boxes, value, codes, areaStyle, overviewArea);
         }
 
         public Prefs withCodes(boolean value) {
-            return new Prefs(filter, ghostHexes, boxes, reach, value);
+            return new Prefs(filter, ghostHexes, boxes, reach, value, areaStyle, overviewArea);
+        }
+
+        public Prefs withAreaStyle(PlayerAreaStyle value) {
+            return new Prefs(filter, ghostHexes, boxes, reach, codes, value, overviewArea);
+        }
+
+        public Prefs withOverviewArea(OverviewPlayerArea value) {
+            return new Prefs(filter, ghostHexes, boxes, reach, codes, areaStyle, value);
         }
     }
 
@@ -69,6 +87,8 @@ public class FogViewSettings {
             settings.setFogOverviewBoxes(changed.boxes());
             settings.setFogOverviewReach(changed.reach());
             settings.setFogOverviewCodes(changed.codes());
+            settings.setFogPlayerAreaStyle(changed.areaStyle().name());
+            settings.setFogOverviewPlayerArea(changed.overviewArea().name());
         });
     }
 

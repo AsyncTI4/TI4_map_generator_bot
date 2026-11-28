@@ -26,6 +26,8 @@ import ti4.game.Tile;
 import ti4.helpers.DisplayType;
 import ti4.helpers.FoWHelper;
 import ti4.image.io.ImageUploads;
+import ti4.image.playerarea.DossierAreas;
+import ti4.image.playerarea.PlayerAreaGlance;
 import ti4.image.tile.TileLayers;
 import ti4.image.tile.TileStep;
 import ti4.image.tile.UnexploredBridges;
@@ -183,8 +185,21 @@ public final class CompactOverviewGenerator {
     }
 
     public static FileUpload playerOverview(Game game, Player player, @Nullable DisplayType overlay) {
-        return ImageUploads.createFileUpload(
-                playerImage(game, player, overlay), game.getName() + "_my_overview", "webp");
+        BufferedImage image = playerImage(game, player, overlay);
+        if (player.getFogOverviewPlayerArea().showsGlance()) {
+            image = PlayerAreaGlance.appendBelow(game, player, image);
+        }
+        return ImageUploads.createFileUpload(image, game.getName() + "_my_overview", "webp");
+    }
+
+    public static List<FileUpload> playerOverviewWithAreas(Game game, Player player) {
+        List<FileUpload> uploads = new ArrayList<>();
+        uploads.add(playerOverview(game, player, null));
+        if (player.getFogOverviewPlayerArea().showsAreas()) {
+            uploads.add(ImageUploads.createFileUpload(
+                    DossierAreas.standalone(game, player), game.getName() + "_player_areas", "webp"));
+        }
+        return uploads;
     }
 
     public static BufferedImage gmImage(Game game) {
