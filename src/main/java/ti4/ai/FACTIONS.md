@@ -952,8 +952,9 @@ in neither `DEFAULT_FACTIONS` nor `WIP_FACTIONS`. Card text: `leaders/pok.json`,
 - **Tested:** [AssimilateRulesTest](/src/test/java/ti4/ai/l1z1x/AssimilateRulesTest.java),
   [AssimilateRaceTest](/src/test/java/ti4/ai/l1z1x/AssimilateRaceTest.java),
   [AssimilateProductionTest](/src/test/java/ti4/ai/l1z1x/AssimilateProductionTest.java).
-- **Not modelled:** `TacticalPlanner.landingTargets` skips planets with enemy structures, so the seat never plans to
-  land on a planet that holds only a rival's dock or PDS, the cheapest Assimilate target.
+- **Not checked:** a real-engine scenario with a rival dock and PDS left undefended next to the L1Z1X home saw no
+  invasion in 2 rounds. Enemy planets are planned through `TacticalPlanner.enemyPlanets` / `StrikeEvaluator` (not
+  `landingTargets`, which covers uncontrolled planets only); why that target was not taken is unexplained.
 
 #### HelmsmanPlan + HelmsmanRules (hero The Helmsman, Dark Space Navigation)
 
