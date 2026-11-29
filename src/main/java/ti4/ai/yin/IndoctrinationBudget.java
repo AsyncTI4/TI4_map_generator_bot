@@ -25,11 +25,7 @@ class IndoctrinationBudget {
         return mechReplacement(game, seat) ? UnitType.Mech : UnitType.Infantry;
     }
 
-    static int price(Game game, Player seat) {
-        return mechOnHand(game, seat) ? IndoctrinationRules.MECH_INFLUENCE : IndoctrinationRules.INFANTRY_INFLUENCE;
-    }
-
-    private static int cost(Game game, Player seat) {
+    static int cost(Game game, Player seat) {
         return mechReplacement(game, seat)
                 ? IndoctrinationRules.MECH_INFLUENCE
                 : IndoctrinationRules.INFANTRY_INFLUENCE;

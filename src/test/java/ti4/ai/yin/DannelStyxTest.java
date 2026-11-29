@@ -5,13 +5,16 @@ import static ti4.ai.yin.YinTestBoard.PLANET;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import ti4.ai.AiTestGame;
 import ti4.ai.eval.FracturePrize;
+import ti4.ai.perception.AiPrompt.PromptSource;
 import ti4.ai.scoring.ScoringReserve;
 import ti4.ai.scoring.SpendCost;
 import ti4.ai.scoring.WinOdds;
 import ti4.ai.yin.DannelPlan.Landing;
 import ti4.ai.yin.DannelPlan.Plan;
 import ti4.game.Player;
+import ti4.game.Tile;
 import ti4.helpers.Units.UnitType;
 import ti4.service.map.FractureService;
 import ti4.testUtils.BaseTi4Test;
@@ -107,6 +110,50 @@ class DannelStyxTest extends BaseTi4Test {
         assertThat(ScoringReserve.planForHeroPlay(board.test.game, board.yin, spend))
                 .isPresent();
         assertThat(IndoctrinationBudget.conversions(board.test.game, board.yin)).isPositive();
+    }
+
+    @Test
+    void holdsNothingItCouldNeverPaySoOtherSpendingStillGoesThrough() {
+        // Only Lodor (3 resources, 1 influence) is ready and there are no trade goods: no conversion is affordable, so
+        // holding the Indoctrination influence would only block every other spend without ever paying for the hero.
+        board.yin.exhaustPlanet("darien");
+        board.yin.addPlanet(YinTestBoard.PLANET);
+        board.yin.setTg(0);
+
+        assertThat(DannelReserve.of(board.test.game, board.yin)).isEqualTo(SpendCost.NONE);
+        assertThat(ScoringReserve.of(board.test.game, board.yin)).isEqualTo(SpendCost.NONE);
+        assertThat(ScoringReserve.planAfterReserve(board.test.game, board.yin, SpendCost.resources(2)))
+                .isPresent();
+    }
+
+    @Test
+    void anOrdinaryIndoctrinationOnStyxItselfMayUseTheHeldInfluence() {
+        // The influence is held for converting a Styx defender; converting one in an ordinary ground combat on Styx is
+        // the very spend it is for, so exactly 3 influence (all of it held) still pays for it.
+        board.yin.exhaustPlanet("darien");
+        board.yin.setTg(3);
+        Tile styx = board.test.game.getTileFromPlanet(FracturePrize.STYX);
+        String position = styx.getPosition();
+        board.test
+                .game
+                .getUnitHolderFromPlanet(FracturePrize.STYX)
+                .removeAllUnits(board.test.game.getNeutral().getColor());
+        board.test.units(styx, FracturePrize.STYX, board.test.game.getNeutral(), UnitType.Infantry, 1);
+        board.test.units(styx, FracturePrize.STYX, board.yin, UnitType.Infantry, 1);
+        board.test.game.setActiveSystem(position);
+        String start = "FFCC_yin_initialIndoctrination_" + FracturePrize.STYX;
+        var prompt = AiTestGame.prompt(
+                "start",
+                PromptSource.COMBAT_THREAD,
+                AiTestGame.NOW,
+                start,
+                "combatRoll_" + position + "_" + FracturePrize.STYX);
+
+        assertThat(DannelReserve.of(board.test.game, board.yin))
+                .isEqualTo(SpendCost.influence(IndoctrinationRules.MECH_INFLUENCE));
+        assertThat(IndoctrinationRules.next(board.context(AiTestGame.NOW, prompt))
+                        .map(AiTestGame::pressedId))
+                .contains(start);
     }
 
     @Test

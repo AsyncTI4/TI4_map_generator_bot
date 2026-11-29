@@ -14,12 +14,23 @@ import ti4.helpers.Units.UnitType;
 public class DannelReserve {
 
     public static SpendCost of(Game game, Player seat) {
-        if (!seat.hasLeaderUnlocked(DannelPlan.HERO) || !seat.hasAbility(IndoctrinationRules.ABILITY)) {
-            return SpendCost.NONE;
-        }
-        int targets = Math.min(IndoctrinationBudget.MAX_CONVERSIONS, pointTargets(game, seat));
+        if (!holdsForTheHero(seat)) return SpendCost.NONE;
+        int targets = pointTargets(game, seat);
         if (targets == 0) return SpendCost.NONE;
-        return SpendCost.influence(targets * IndoctrinationBudget.price(game, seat));
+        targets = Math.min(IndoctrinationBudget.conversions(game, seat), targets);
+        if (targets == 0) return SpendCost.NONE;
+        return SpendCost.influence(targets * IndoctrinationBudget.cost(game, seat));
+    }
+
+    static boolean isPointTarget(Game game, Player seat, String planetName) {
+        if (!holdsForTheHero(seat)) return false;
+        Planet planet = game.getUnitHolderFromPlanet(planetName);
+        if (planet == null) return false;
+        return pointTarget(game, seat, planet) && enemyInfantryOn(game, seat, planet);
+    }
+
+    private static boolean holdsForTheHero(Player seat) {
+        return seat.hasLeaderUnlocked(DannelPlan.HERO) && seat.hasAbility(IndoctrinationRules.ABILITY);
     }
 
     static int pointTargets(Game game, Player seat) {

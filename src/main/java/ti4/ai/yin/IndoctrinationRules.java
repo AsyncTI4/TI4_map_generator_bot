@@ -114,7 +114,7 @@ public class IndoctrinationRules {
 
     private static Optional<AiDecision> resolve(AiTurnContext context, Match choice, String planet, String unit) {
         int influence = MECH_UNIT.equals(unit) ? MECH_INFLUENCE : INFANTRY_INFLUENCE;
-        Optional<Wallet.Payment> payment = payment(context.game(), context.seat(), influence);
+        Optional<Wallet.Payment> payment = payment(context.game(), context.seat(), planet, influence);
         if (payment.isEmpty()) {
             return choice.prompt()
                     .firstEnabled(button -> button.isUnowned()
@@ -153,15 +153,17 @@ public class IndoctrinationRules {
             String unit,
             int influence,
             double unlock) {
-        if (payment(game, seat, influence).isEmpty()) return Optional.empty();
+        if (payment(game, seat, planet, influence).isEmpty()) return Optional.empty();
         double gain = CombatForecast.conversionGain(game, seat, position, planet, type)
                 .gain();
         if (gain <= 0) return Optional.empty();
         return Optional.of(new Option(unit, gain + unlock - influence * ValueScale.INFLUENCE));
     }
 
-    private static Optional<Wallet.Payment> payment(Game game, Player seat, int influence) {
-        return ScoringReserve.planAfterReserve(game, seat, SpendCost.influence(influence));
+    private static Optional<Wallet.Payment> payment(Game game, Player seat, String planet, int influence) {
+        SpendCost cost = SpendCost.influence(influence);
+        if (DannelReserve.isPointTarget(game, seat, planet)) return ScoringReserve.planForHeroPlay(game, seat, cost);
+        return ScoringReserve.planAfterReserve(game, seat, cost);
     }
 
     private static List<AiPrompt> combatPrompts(AiTurnContext context) {
