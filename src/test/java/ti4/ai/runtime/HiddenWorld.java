@@ -34,7 +34,8 @@ import ti4.service.info.KnownCardsService.KnownCardType;
 //   Alliance), the deciding seat's own hand and the notes it owns.
 // - Decks (action cards, secrets, relics, explores) are shuffled; agendas the deciding seat knows stay on top; the
 //   unrevealed public objectives the deciding seat did not peek at are dealt again into their places, and another
-//   seat's peek follows its place, not its card.
+//   seat's peek follows its place, not its card. Drawn-but-unplaced agenda marks (a Politics peek left open) are
+//   cleared: those cards never left the deck and are shuffled with it.
 // - What other seats know about third parties' hands (knownCards_* records, AI agenda knowledge) is cleared: it was
 //   learned about the real hands. Their records about the deciding seat stay, since the deciding seat knows what it
 //   showed them.
@@ -57,7 +58,6 @@ final class HiddenWorld {
         if (game.isOmegaPhaseMode()) return Optional.of("omega phase");
         if (game.isRedTapeMode() || game.isSecretsOnlyMode() || game.isCivilizedSocietyMode())
             return Optional.of("variant objective rules");
-        if (!game.getSentAgendas().isEmpty()) return Optional.of("agendas held in hand");
         if (game.getSecretObjectives().stream().anyMatch(HiddenWorld::multipliedCopy))
             return Optional.of("multiplied secret objective deck");
         for (Player player : others(game, decider)) {
@@ -93,6 +93,7 @@ final class HiddenWorld {
         shuffleSorted(game.getAllRelics(), random);
         shuffleSorted(game.getAllExplores(), random);
         shuffleAgendas(game, decider, random);
+        game.resetDrawStateAgendas();
         shuffleUnseen(
                 game.getPublicObjectives1Peekable(),
                 game.getPublicObjectives1(),

@@ -231,9 +231,9 @@ sequenceDiagram
   (Support for the Throne, Alliance), the decider's hand and the notes it owns stay. Relic, explore, action card and
   secret decks are shuffled; agendas the decider knows stay on top; unrevealed objectives it did not peek at are dealt
   again, and other seats' peeks follow their place. Other seats' `knownCards_*` records about third parties and their
-  AI agenda knowledge are cleared.
-- **Refuses** (`ineligible`): Fog of War, Omega Phase, Red Tape, Secrets Only, Civilized Society, agendas held in
-  hand, plot cards, multiplied secret decks (`extra1`/`extra2` ids), queued or pre-scored secrets, queued agenda whens.
+  AI agenda knowledge are cleared, and so are drawn-but-unplaced agenda marks (those cards are still in the deck).
+- **Refuses** (`ineligible`): Fog of War, Omega Phase, Red Tape, Secrets Only, Civilized Society, plot
+  cards, multiplied secret decks (`extra1`/`extra2` ids), queued or pre-scored secrets, queued agenda whens.
 - **Tests ([HiddenWorldTest](/src/test/java/ti4/ai/runtime/HiddenWorldTest.java)):** two games that differ in every
   kind of hidden state (hands, which Sabotage copy, a stale known card, per-owner note counts, every deck order, both
   objective stacks, other seats' knowledge) give byte-identical saves; the decider's hand, known cards, public notes

@@ -206,6 +206,29 @@ class HiddenWorldTest extends BaseTi4Test {
         assertThat(moved).as("some world dealt another objective into place 0").isTrue();
     }
 
+    // A Politics peek left unplaced marks the top two agendas as drawn while they stay in the deck. That must not stop
+    // a
+    // branch, and the world must not keep the marks, which would tell the sampled game which cards another seat saw.
+    @Test
+    void agendasDrawnButNotPlacedAreShuffledBackWithTheDeck() {
+        boolean moved = false;
+        for (long seed = 1; seed <= 20 && !moved; seed++) {
+            Game game = copy(base);
+            Player nekro = nekro(game);
+            List<String> drawn = new ArrayList<>(
+                    List.of(game.drawAgenda().getKey(), game.drawAgenda().getKey()));
+            int deckSize = game.getAgendas().size();
+            assertThat(HiddenWorld.ineligible(game, nekro)).isEmpty();
+
+            HiddenWorld.determinize(game, nekro, new Random(seed));
+
+            assertThat(game.getSentAgendas()).isEmpty();
+            assertThat(game.getAgendas()).hasSize(deckSize).containsAll(drawn);
+            moved = !game.getAgendas().subList(0, 2).equals(drawn);
+        }
+        assertThat(moved).as("some world moved the drawn agendas off the top").isTrue();
+    }
+
     // Moves every piece of hidden state the way a different real game could have it, leaving all public state alone.
     private static void reshuffleHiddenState(Game game) {
         Player sol = game.getPlayerFromColorOrFaction("sol");
