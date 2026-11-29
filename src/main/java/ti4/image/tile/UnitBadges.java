@@ -118,6 +118,34 @@ final class UnitBadges {
                 g, Integer.toString(amount), imageDmgX + 38, imageDmgY + 16, Color.white, null, Color.black);
     }
 
+    static void drawHallowedTag(
+            Graphics2D g,
+            Tile tile,
+            UnitHolder unitHolder,
+            Point unitPos,
+            ImagePosition imagePos,
+            BufferedImage unitImage,
+            BufferedImage hallowedTag,
+            UnitType unitType,
+            int amount) {
+        Point adjustedUnitPos = TokenPlanets.offset(unitPos, unitHolder, tile);
+        int imageX = centeredX(adjustedUnitPos, imagePos, unitImage, hallowedTag);
+        int imageY = centeredY(adjustedUnitPos, imagePos, unitImage, hallowedTag);
+        if (unitType == UnitType.Infantry || unitType == UnitType.Fighter) {
+            imageX += 33;
+            imageY -= 15;
+        } else {
+            imageX += 5;
+            imageY -= 20;
+        }
+        g.drawImage(hallowedTag, TILE_PADDING + imageX, TILE_PADDING + imageY, null);
+        if (amount > 1) {
+            g.setFont(Fonts.ti(20));
+            OutlinedText.drawCentered(
+                    g, Integer.toString(amount), imageX + 38, imageY + 16, Color.white, null, Color.black);
+        }
+    }
+
     static void drawDamage(
             Graphics2D g,
             UnitPlacement placement,

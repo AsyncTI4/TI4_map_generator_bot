@@ -1,9 +1,11 @@
 [
     {
-        "id": "saga",
+        "id": "sagatoken",
         "name": "Saga",
         "imagePath": "attachment_sagatoken.png",
         "isLegendary": true,
+        "legendaryAbilityName": "Valkyrie Longhouse",
+        "abilityText": "Valkyrie Longhouse: When you produce units on this planet, you may exhaust this ability to add this planet's influence to the PRODUCTION value of your units and reduce the combined cost of the produced units by 2.",
         "source": "goose"
     },
     {

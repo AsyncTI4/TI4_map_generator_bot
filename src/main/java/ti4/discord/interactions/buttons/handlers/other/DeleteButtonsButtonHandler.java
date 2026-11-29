@@ -20,6 +20,8 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.iron.Iro
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.MigoHarvestHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.vaettir.VaettirAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.vaettir.VaettirRootCardHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.valdyrjur.ValdyrjurAbilityHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.valdyrjur.ValdyrjurLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.ardentia.ArdentiaAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.myrr.MyrrAbilitiesHandler;
@@ -235,6 +237,9 @@ class DeleteButtonsButtonHandler {
                 ButtonHelper.deleteMessage(event);
                 return;
             }
+            if ("Done Producing Units".equalsIgnoreCase(buttonLabel) && "valdyrjurHero".equalsIgnoreCase(buttonID)) {
+                ValdyrjurLeadersHandler.offerHeroProductionOrHallow(game, player);
+            }
             if ("Done Producing Units".equalsIgnoreCase(buttonLabel)) {
                 CommanderUnlockCheckService.checkPlayer(player, "revenantponthous");
                 RevenantLeadersHandler.offerRevPonthousCommander(game, player, tile);
@@ -270,6 +275,7 @@ class DeleteButtonsButtonHandler {
                 cost = IronBreakthroughHandler.applyHyperstaticRelayProductionDiscount(game, player, cost);
                 cost = MigoHarvestHandler.applyYellowHarvestProductionDiscount(game, player, cost);
                 cost = VaettirRootCardHandler.applyIndustrialRootProductionDiscount(game, player, cost);
+                cost = ValdyrjurAbilityHandler.applyLonghouseProductionDiscount(game, player, cost);
                 cost = ThirtyKRelicHooks.applyProductionDiscount(player, cost);
                 Map<String, Integer> unitsMap = new HashMap<>();
                 for (Map.Entry<String, Integer> entry :

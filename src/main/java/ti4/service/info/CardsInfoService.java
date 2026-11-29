@@ -319,6 +319,12 @@ public class CardsInfoService {
                 || game.isFowMode() && player.getAbilities().contains("galvanize")) {
             buttons.add(Buttons.gray("getToggleGalvanizeTiles", "Galvanize Units", FactionEmojis.Bastion));
         }
+        if (!game.isFowMode()
+                        && game.getPlayers().values().stream()
+                                .anyMatch(p -> p.getAbilities().contains("einherjar_descent"))
+                || game.isFowMode() && player.getAbilities().contains("einherjar_descent")) {
+            buttons.add(Buttons.gray("getHallowTiles", "Hallow Units", FactionEmojis.valdyrjur));
+        }
         if (player.hasUnlockedBreakthrough("titansbt")) {
             buttons.add(Buttons.gray("selectPlayerToSleeper", "Add a sleeper token", MiscEmojis.Sleeper));
         }

@@ -43,5 +43,37 @@
                 "alias": "hazardous_root_card"
             }
         ]
+    },
+    {
+        "alias": "valdyrjur_commander_damaged_units",
+        "type": "extrarolls",
+        "value": "+1",
+        "valueScalingType": "damaged_units",
+        "scope": "all",
+        "persistenceType": "ALWAYS",
+        "forCombatAbility": "combatround",
+        "related": [
+            {
+                "type": "leader",
+                "alias": "valdyrjurcommander"
+            }
+        ]
+    },
+    {
+        "alias": "valdyrjur_flagship_hallowed_units",
+        "type": "extrarolls",
+        "value": "+1",
+        "valueScalingType": "hallowed_units",
+        "scope": "_best_",
+        "condition": "valdyrjur_flagship_in_system",
+        "persistenceType": "ALWAYS",
+        "forCombatAbility": "combatround",
+        "related": [
+            {
+                "type": "custom",
+                "alias": "custom",
+                "message": "Valkyrjuskip"
+            }
+        ]
     }
 ]

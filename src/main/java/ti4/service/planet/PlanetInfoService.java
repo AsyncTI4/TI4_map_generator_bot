@@ -63,7 +63,12 @@ public class PlanetInfoService {
                             .toString(),
                     true);
 
-        if (planetModel.getLegendaryAbilityName() != null)
+        if (planet != null && planet.getLegendaryAbilityName() != null)
+            eb.addField(
+                    MiscEmojis.LegendaryPlanet + planet.getLegendaryAbilityName(),
+                    planet.getLegendaryAbilityText(),
+                    false);
+        else if (planetModel.getLegendaryAbilityName() != null)
             eb.addField(
                     MiscEmojis.LegendaryPlanet + planetModel.getLegendaryAbilityName(),
                     planetModel.getLegendaryAbilityText(),

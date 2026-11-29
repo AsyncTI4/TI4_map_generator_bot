@@ -95,6 +95,7 @@ final class UnitHolderRenderer {
 
         BufferedImage dmgImage = ImageHelper.readScaled(Helper.getDamagePath(), BADGE_SCALE);
         BufferedImage galvTag = ImageHelper.readScaled(Helper.getGalvanizeTagPath(), BADGE_SCALE);
+        BufferedImage hallowedTag = ImageHelper.readScaled(Helper.getHallowedTokenPath(), BADGE_SCALE);
         BufferedImage galvSingle = ImageHelper.readScaled(Helper.getGalvanizeTokenPath(), BADGE_SCALE);
 
         Map<UnitType, Integer> unitTypeCounts = new HashMap<>();
@@ -196,6 +197,19 @@ final class UnitHolderRenderer {
             if (galvAmt > 0 && unitKey.unitType() != UnitType.Mech && position != null) {
                 UnitBadges.drawGalvanizeTag(
                         g, tile, unitHolder, position, imagePos, unitImage, galvTag, unitKey.unitType(), galvAmt);
+            }
+            int hallowedAmt = unitHolder.getHallowedUnitCount(unitKey);
+            if (hallowedAmt > 0 && position != null && hallowedTag != null) {
+                UnitBadges.drawHallowedTag(
+                        g,
+                        tile,
+                        unitHolder,
+                        position,
+                        imagePos,
+                        unitImage,
+                        hallowedTag,
+                        unitKey.unitType(),
+                        hallowedAmt);
             }
             unitTypeCounts.merge(unitKey.unitType(), unitRenderCt, Integer::sum);
         }
