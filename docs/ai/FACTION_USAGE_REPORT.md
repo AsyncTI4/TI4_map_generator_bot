@@ -405,7 +405,7 @@ From the developer's review of the gaps above:
   the active player after both sides rolled and the buyer has misses, and played at once; Tekklar Legion sold by Sardakk
   to the active player at the start of an invasion it doesn't care about. Both obey the transaction rules and are never
   given away outside that window.
-* **Research**: Quantum Datahub Node valued 3.0 (was 1.0) and routed toward from the start; Yin Spinner routed toward,
+* **Research**: Yin Spinner routed toward,
   with Yin Ascendant's synergy and Brother Omar's skip shortening the route.
 * **Breakthroughs**: Bellum Gloriosum and N'orr Supremacy valued from their card text (about 11 and 9 TG with 5 rounds
   left); Valefar Assimilator Z lowered to the minimum.
@@ -413,5 +413,10 @@ From the developer's review of the gaps above:
 An assimilated space dock now produces in the same tactical action: the bot already re-offered the build button in
 the combat thread after the swap; the AI concluded too early and now waits for Assimilate and that button.
 
-Still open: Harrow, the Jol-Nar flagship, and the
-other factions' faction techs (same routing gap as QDN; extend `ResearchPlan.ROUTED_FACTION_TECHS` after an A/B).
+* **Follow-up (developer, 2026-11-29)**: Quantum Datahub Node is not forced: back to the expert list value 1.0 with no
+  route (Auto-Factories' red-yellow synergy counts toward its prerequisites). Exotrireme II and Hybrid Crystal Fighter II
+  stay at their list values, not routed. Harrow is used once per finished ground-combat round (`HarrowRules`; 2RAM
+  ignores Planetary Shield). J.N.S. Hylarim's extra hits on natural 9-10 are in the combat odds, and it is rated A tier.
+  Tactical builds wait for the place prompt after pressing build (for every faction).
+
+Still open: Harrow dice are not in the planners' ground-combat odds.
