@@ -33,6 +33,7 @@ import ti4.ai.hacan.WrathOfKenaraRules;
 import ti4.ai.jolnar.DoctorSucabanRules;
 import ti4.ai.jolnar.RinRules;
 import ti4.ai.l1z1x.AssimilateRules;
+import ti4.ai.l1z1x.HarrowRules;
 import ti4.ai.l1z1x.HelmsmanRules;
 import ti4.ai.l1z1x.I48sRules;
 import ti4.ai.legendary.AvernusRules;
@@ -314,6 +315,7 @@ public class StandardBrain implements FactionBrain {
             IndoctrinationRules::next,
             DevotionRules::next,
             AssimilateRules::next,
+            HarrowRules::next,
             ViscountUnlennSale::answer,
             CombatNoteSale::answer,
             SpeakerSale::answer,

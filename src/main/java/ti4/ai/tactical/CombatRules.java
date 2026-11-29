@@ -14,6 +14,7 @@ import ti4.ai.brain.Prompts;
 import ti4.ai.brain.Prompts.Match;
 import ti4.ai.eval.BoardView;
 import ti4.ai.l1z1x.AssimilateRules;
+import ti4.ai.l1z1x.HarrowRules;
 import ti4.ai.naalu.MatriarchRules;
 import ti4.ai.perception.AiPrompt;
 import ti4.ai.perception.AiPrompt.PromptSource;
@@ -419,6 +420,8 @@ public class CombatRules {
         Optional<Match> confirmation = Prompts.owned(
                 prompts, context.faction(), id -> id.startsWith(AUTOMATE_PREFIX) && id.endsWith(CONFIRMED_SUFFIX));
         if (confirmation.isEmpty()) return Optional.empty();
+        String planet = confirmation.get().button().handlerId().split("_")[3];
+        if (HarrowRules.keepsGroundCombatManual(context, planet)) return Optional.empty();
         Optional<ReadyForDice.Round> round = automationRound(context, prompts, confirmation.get());
         if (round.isEmpty() || ReadyForDice.decided(context, round.get())) {
             return Optional.of(confirmation.get().press("automate ground combat"));

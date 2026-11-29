@@ -66,7 +66,7 @@ Common vocabulary used below:
      `HelmsmanRules::next`, `I48sRules::next`, `NekroLeaderRules::chooseAgentTarget`, `CarthAgentRules::chooseTarget`, `SolAgentRules::chooseTarget`,
      `ZeuAgentRules::next`, `NekroLeaderRules::continueHero`, `WrathOfKenaraRules::next`, `SardakkHeroRules::next`,
      `SardakkCommanderRules::next`, `ForesightRules::next`, `SolCommanderRules::next`, `BrotherMilorRules::next`,
-     `IndoctrinationRules::next`, `DevotionRules::next`, `AssimilateRules::next`, `ViscountUnlennSale::answer`, `CombatNoteSale::answer`,
+     `IndoctrinationRules::next`, `DevotionRules::next`, `AssimilateRules::next`, `HarrowRules::next`, `ViscountUnlennSale::answer`, `CombatNoteSale::answer`,
      `ViscountUnlennSale::holdRoll`, `CombatNoteSale::holdRoll`, `ViscountUnlennSale::offer`, `CombatNoteSale::offer`,
      `MatriarchRules::continueHits`, then the combat rule, then (agenda)
      `QuashRules` inside `declineWhens`, then `NekroLeaderRules::startAgent`, `CarthAgentRules::start`,
@@ -983,13 +983,48 @@ in neither `DEFAULT_FACTIONS` nor `WIP_FACTIONS`. Card text: `leaders/pok.json`,
   [HelmsmanRulesTest](/src/test/java/ti4/ai/l1z1x/HelmsmanRulesTest.java),
   [HelmsmanRangeTest](/src/test/java/ti4/ai/tactical/HelmsmanRangeTest.java).
 
+#### HarrowRules (ability)
+
+- **Role:** decides. Rule `HarrowRules::next`, among the combat follow-ups (after `AssimilateRules::next`, before the
+  combat rule).
+- **Bot flow:** `StartCombatService.getGeneralCombatButtons` puts an unowned "Roll BOMBARDMENT" button
+  (`combatRoll_<pos>_space_bombardment`, or `bombardConfirm_combatRoll_...` when the tile has more than one planet) on
+  the ground-combat message next to the round roll. The plain button clears any stored assignment and auto-assigns
+  every bombard unit in the system, except those on the target planet, to the first bombardable planet with another
+  real player's ground forces; `bombardConfirm_` does the same and then posts a "Done Assigning" roll
+  (`..._bombardment_deleteTheseButtons`). The defender assigns the hits with the same `autoAssignGroundHits_<planet>_`
+  button as a combat round.
+- **Algorithm:** gated on `hasAbility("harrow")`, the seat being the active player (tirules2 Harrow II) and the
+  active system. A ground-combat round on a planet is finished when both round trackers
+  (`combatRoundTracker<faction><pos><planet>`) equal N ≥ 1 and no `autoAssignGroundHits_<planet>_` button from this
+  turn is enabled. Then, once per (action, planet, N) (memory `harrow|`), it presses the button from a prompt of this
+  turn, preferring the one that also holds the planet's round roll, when: the seat's bombard units in space plus mechs
+  on the system's other planets (tirules2 Harrow IV α) roll at least one die (`BombardmentRules.dice`), the planet is
+  not shielded (`BombardmentRules.shielded`: a War Sun or other shield-disabling unit lifts it, tirules2 Harrow I), the
+  tile is not an entropic scar, and the bot's auto-assignment would pick that planet. After `bombardConfirm_` it presses
+  "Done Assigning" (waits up to 30 s). The next round waits on the bombardment hits because `CombatRules` already
+  treats a pending `autoAssignGroundHits_<planet>_` as hits pending.
+- **Last ground force (tirules2 Harrow III):** the rule records `harrowFight|` while the seat has ground forces in a
+  combat on the planet this action; without them it still bombards the round that just ended if that marker exists, so
+  stale round trackers from an older combat do nothing.
+- **Automation:** `CombatRules.confirmAutomation` does not confirm an opponent's "Automate Combat" while
+  `HarrowRules.keepsGroundCombatManual` (Harrow usable on that planet), since the bot's automated ground combat skips
+  every Harrow window; the seat rolls round by round instead.
+- **Make an Example of Their World:** `ActionSecretRules.watchHarrow` queues `mew` when the defender's last ground force
+  dies to the Harrow roll (tirules2 objectives IV); a miss followed by combat dice, or a partial kill, drops the watch.
+- **Not modelled:** the planners' ground-combat odds (`StrikeEvaluator.groundFight`, `CombatOdds`) do not count Harrow
+  dice: `CombatOdds` has no per-round extra hits that survive the attacker's losses. In a system with several defended
+  planets where the bot would assign the dice elsewhere, Harrow is skipped (reassigning through
+  `assignBombardUnit_`/`unassignBombardUnit_` is not done). A human opponent who rolls the next round before the
+  seat's tick closes that round's window.
+- **Tested:** [HarrowRulesTest](/src/test/java/ti4/ai/l1z1x/HarrowRulesTest.java) (unit tests on prompts; no
+  real-engine scenario).
+
 #### Not handled
 
-- **Harrow:** the bot posts an unowned "Roll BOMBARDMENT" button on the ground-combat message; using it at the end of
-  each ground-combat round needs round-by-round combat sequencing the AI does not have (`BombardmentRules` only bombards
-  before landing).
 - **[0.0.1] (flagship), Annihilator (mech), 2RAM (commander):** passive in the bot (hit assignment, bombardment, shields
-  ignored); no decision. Annihilator bombardment while not in ground combat is whatever `BombardmentRules` does.
+  ignored); no decision. Annihilator bombardment while not in ground combat is whatever `BombardmentRules` does; during
+  ground combat it joins Harrow from the system's other planets.
 - Inheritance Systems is outside this package. Cybernetic Enhancements (`ce`) is sold and bought at the table price of
   2 TG by `ti4.ai.trade.CyberneticEnhancements` (worth 3 to a buyer, costs its owner 1, not traded in the likely last
   round).
@@ -1430,8 +1465,8 @@ missing handlers and approximations visible in the code.
 
 ### Faction coverage
 
-- **Jol-Nar and L1Z1X** have packages since 2026-11-29 (`ti4.ai.jolnar`, `ti4.ai.l1z1x`). L1Z1X's Harrow and Jol-Nar's
-  flagship are not handled.
+- **Jol-Nar and L1Z1X** have packages since 2026-11-29 (`ti4.ai.jolnar`, `ti4.ai.l1z1x`). Jol-Nar's flagship is not
+  handled.
 - **WIP factions** (`AiSettings.WIP_FACTIONS = naalu, winnu, yin`): the flag is used only by
   `AiGameSupportTest` (asserting DEFAULT and WIP are disjoint). The code paths that pick AI factions automatically
   (`AiGameSupport.firstFreeFaction`, `SelfPlaySetup.pickFactions`, `SelfPlaySetup.pickOpponentFactions`) draw from

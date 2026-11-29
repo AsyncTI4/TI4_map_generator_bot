@@ -176,7 +176,7 @@ public class BombardmentRules {
         return BoardView.groundForces(planet, defender) + BoardView.undamaged(planet, defender, UnitType.Mech);
     }
 
-    static boolean shielded(Game game, Player seat, Planet planet, Map<UnitType, Integer> ships) {
+    public static boolean shielded(Game game, Player seat, Planet planet, Map<UnitType, Integer> ships) {
         boolean shieldsDown = ships.entrySet().stream()
                 .filter(entry -> entry.getValue() > 0)
                 .map(entry -> seat.getUnitByType(entry.getKey()))
@@ -192,7 +192,7 @@ public class BombardmentRules {
         return false;
     }
 
-    private static int dice(Player seat, Map<UnitType, Integer> ships) {
+    public static int dice(Player seat, Map<UnitType, Integer> ships) {
         return dieChances(seat, ships).size();
     }
 
