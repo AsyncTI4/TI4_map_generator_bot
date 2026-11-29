@@ -290,3 +290,98 @@ Letnev keep theirs on both sides). Run after merging the AI PR at 11-28.
 * Naalu is the only faction past |t| 2, and with six factions tested one such line is expected about a quarter of
   the time by chance. The flag stays on; Naalu's table (Hybrid Crystal Fighter II and Neuroglaive pushed hard) is
   the one to watch.
+
+## Audit: all 11 factions (2026-11-29)
+
+From the tracker blocks of the two latest batches, no new games:
+
+* Nekro, L1Z1X, Naalu, Jol-Nar, Yin and Winnu: run `20261128-1639-faction-research-priors` (d7d07b0c6a, 48 games;
+  half the seats had their research table off).
+* Sol, Hacan, Xxcha, Sardakk and Letnev: run `20261126-2149-styx-batch-tracker-memo` (92289cc6a4, 32 games).
+
+Cells are games used / games seated (unlocked first where a leader must unlock). Passive components show 0 even when
+they work; they are marked (p).
+
+### Leaders
+
+| Faction | Agent | Commander (unlocked, used) | Hero (unlocked, used) |
+| --- | --- | --- | --- |
+| Nekro | 48/48 | 47, (p) | 47, 46 |
+| Naalu | 48/48 | 47, (p) | 45, 43 |
+| Hacan | 32/32 | 32, 4 | 32, 28 |
+| Xxcha | 32/32 | 28, (p) | 31, 23 |
+| Sardakk | 32/32 | 32, 23 | 32, 19 |
+| Letnev | 31/32 | 20, (p) | 32, 18 |
+| Sol | 23/32 | 28, 20 | 32, 20 |
+| Yin | 34/48 | 43, 6 | 48, 28 |
+| Winnu | 48/48 | 17, (p) | 47, 20 |
+| Jol-Nar | **0/48** (offered 1910 times) | 28, (p) | 48, **0** |
+| L1Z1X | **0/48** (offered 1866 times) | 22, (p) | 47, **0** |
+
+### Promissory note given to another seat
+
+| Good | Low | Never |
+| --- | --- | --- |
+| Sol Military Support 32/32, Winnu Acquiescence 43/48, Yin Greyfire Mutagen 39/48, Jol-Nar Research Agreement 37/48 | Nekro Antivirus 13/48, Hacan Trade Convoys 9/32, L1Z1X Cybernetic Enhancements 7/48 | Naalu Gift of Prescience 1/48, Sardakk Tekklar Legion 1/32, Letnev War Funding 0/32, Xxcha Political Favor 0/32 |
+
+### Faction techs researched (AI games / human games)
+
+| Faction | Tech | AI | Human |
+| --- | --- | --- | --- |
+| Sol | Advanced Carrier II | 94% | 94% |
+| Sol | Spec Ops II | 13% | 42% |
+| Letnev | Non-Euclidean Shielding | 81% | 86% |
+| Letnev | L4 Disruptors | 9% | 10% |
+| L1Z1X | Super Dreadnought II | 27% | 85% |
+| L1Z1X | Inheritance Systems | 2% | 15% |
+| Jol-Nar | E-Res Siphons | 21% | 85% |
+| Jol-Nar | Spatial Conduit Cylinder | 8% | 17% |
+| Naalu | Hybrid Crystal Fighter II | 17% | 89% |
+| Naalu | Neuroglaive | 8% | 63% |
+| Yin | Yin Spinner | 19% | 87% |
+| Yin | Impulse Core | 21% | 15% |
+| Sardakk | Exotrireme II | 16% | 82% |
+| Sardakk | Valkyrie Particle Weave | 6% | 60% |
+| Hacan | Quantum Datahub Node | 0% | 69% |
+| Hacan | Production Biomes | 3% | 17% |
+| Winnu | Hegemonic Trade Policy | 0% | 18% |
+| Winnu | Lazax Gate Folding | 0% | 16% |
+| Xxcha | Instinct Training / Nullification Field | 6% / 3% | rare |
+
+Only Sol and Letnev, whose faction techs have their own rules, research them at human rates. The research-table
+nudge (at most 0.5 TG) does not lift the rest. Use after research is mostly passive; Instinct Training was exhausted
+once.
+
+### Faction abilities with a decision
+
+* Used: Nekro Galactic Threat 48/48, Xxcha Peace Accords 32/32, Yin Indoctrination 43/48, Naalu Foresight 32/48.
+* Low: Xxcha Quash 14/32, Yin Devotion 12/48, Sol Orbital Drop 7/32, Letnev Munitions Reserves 5/32.
+* Never: L1Z1X Assimilate 0/48 (offered in 18 games).
+* Passive (not measured): Jol-Nar Analytical, Brilliant, Fragile; L1Z1X Harrow; Naalu Telepathic; Hacan's three;
+  Sardakk Unrelenting; Sol Versatile; Letnev Armada; Winnu's two; Nekro Propagation and Technological Singularity.
+
+### Expeditions and breakthroughs
+
+| Faction | Breakthrough gained | Slices per game | Used (active ones) |
+| --- | --- | --- | --- |
+| Naalu | 48/48 | 1.8 | Mindsieve 48/48 |
+| Letnev | 32/32 | 1.5 | (p) Gravleash 29 presses |
+| Hacan | 31/32 | 1.3 | Auto-Factories 20/31 |
+| Yin | 45/48 | 1.2 | (p) Yin Ascendant 25 |
+| Xxcha | 29/32 | 1.7 | (p) Archon's Gift 19 |
+| L1Z1X | 39/48 | 0.8 | (p) Fealty Uplink 15 |
+| Winnu | 39/48 | 1.1 | (p) Imperator 21 |
+| Jol-Nar | 33/48 | 0.7 | Specialized Compounds 13/33 |
+| Sol | 20/32 | 0.5 | Bellum Gloriosum 9/20 |
+| Sardakk | 18/32 | 0.6 | N'orr Supremacy 17/18 |
+| Nekro | 22/48 | 0.3 | Valefar Assimilator Z 6/22 |
+
+### Gaps, biggest first
+
+1. **Jol-Nar and L1Z1X have no faction rules.** Agents and heroes are never used, and Assimilate is never pressed.
+   They need packages like the other nine (FACTIONS.md, "Supported factions without a package").
+2. **Faction techs are under-researched** for nine of eleven factions, by 50 to 70 points against human games
+   (Naalu, Yin, Jol-Nar, Sardakk, Hacan, L1Z1X worst). Needs a faction-tech value, not just the table nudge.
+3. **Four notes are never traded**: War Funding, Political Favor, Tekklar Legion and Gift of Prescience.
+4. **Late breakthroughs**: Nekro, Sardakk and Sol gain theirs in 46 to 63% of games, against 90%+ for most others.
+5. **Lower leader use**: Winnu hero 20/47, Yin hero 28/48 and commander 6/43, Hacan commander 4/32, Sol agent 23/32.
