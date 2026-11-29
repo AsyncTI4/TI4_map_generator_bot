@@ -60,10 +60,10 @@ class TradeFlowSelfPlayTest extends BaseTi4Test {
                 .containsKeys("transaction", "transactWith", "newTransact", "sendOffer", "acceptOffer");
     }
 
-    // A non-Hacan seat holds Trade, plays it at the start of the action phase (it has no tactic token to do anything
-    // else) and announces its terms. Hacan holds 2 trade goods, so everyone has somewhere to wash commodities and the
-    // free replenish is worth it: every AI follows for free and every bill is honoured. Nobody neighbours the holder
-    // this early, so Hacan (Guild Ships) gets an even wash and the others sign their fee over as debt.
+    // A non-Hacan seat holds Trade, plays it at the start of the action phase (it has no tactic or strategy token to do
+    // anything else) and announces its terms. Hacan holds 2 trade goods, so everyone has somewhere to wash commodities
+    // and the free replenish is worth it: every AI follows for free and every bill is honoured. Nobody neighbours the
+    // holder this early, so Hacan (Guild Ships) gets an even wash and the others sign their fee over as debt.
     @Test
     void everyFollowerSettlesTheTradeHoldersBill() throws Exception {
         TradeScenario trade = new TradeScenario();
@@ -270,6 +270,9 @@ class TradeFlowSelfPlayTest extends BaseTi4Test {
             chosen.clearSCs();
             chosen.addSC(TRADE);
             chosen.setTacticalCC(0);
+            // A strategy token would let the holder take a component action first (Sol's Orbital Drop on seed
+            // 4051798120); Hacan then took its own turn and spent the trade goods every follower washes with.
+            chosen.setStrategicCC(0);
             player(game, HACAN).setTg(HACAN_TRADE_GOODS);
             StartTurnService.turnStart(selfPlay.ownerEvent(), game, chosen);
         }
