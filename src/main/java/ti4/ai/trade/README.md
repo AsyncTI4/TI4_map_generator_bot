@@ -510,17 +510,20 @@ past the cap every counter branch becomes Reject.
   Agreement owner's commodity value − 1; Ceasefire (`CeasefireValue`, own back 1.0); Political Secret 3 (8 in the
   agenda phase when the agenda is important to its owner; 0.25 from a Galactic Threat owner; 1 from Xxcha; 2 when the
   viewer is that weak-voting owner itself and holds a rider); Trade Convoys 1.0 (own back 0.5); Military Support
-  (`MilitarySupport.receivedBy`); notes it plays (`ra` 1.5, `gift` 1.0, `tekklar` 1.0, `antivirus` 0.5, `greyfire`
-  0.5, `favor` 0.5, Acquiescence); others 0.3. Give cost of a foreign note = its receive value (− 0.3 when returning
-  it to its owner). Own notes: Throne `ThroneValue.givenCost`; Alliance infinite to a Mahact (`hubris`) receiver,
+  (`MilitarySupport.receivedBy`); Cybernetic Enhancements (`ce`, `CyberneticEnhancements`) 3, 0 in the likely last round
+  (`GameHorizon.roundsLeft` ≤ 1), own back 0.25; notes it plays (`ra` 1.5, `gift` 1.0, `tekklar` 1.0, `war_funding`
+  1.0, `antivirus` 0.5, `greyfire` 0.5, `favor` 0.5, Acquiescence); others 0.3. Give cost of a foreign note = its receive value (− 0.3 when returning
+  it to its owner). Own notes: War Funding and Tekklar Legion infinite (sold only in their combat, `CombatNoteSale`); Throne
+  `ThroneValue.givenCost`; Alliance infinite to a Mahact (`hubris`) receiver,
   else `AllianceValue.givenCost`; Trade Agreement own value − 1; Ceasefire `CeasefireValue.givenCost`; Political
-  Secret as above; Political Favor 5 + 1.0 × agenda phases left; Military Support; Convoys 1.0; Gift of Prescience;
+  Secret as above; Political Favor 5 + 1.0 × agenda phases left; Military Support; Convoys 1.0; Cybernetic Enhancements 1.0; Gift of Prescience;
   Acquiescence; Greyfire 0.5; other own notes 1.5. All floored at 0.25. `leastHarmful` = lowest give cost note in hand,
   excluding play-area notes and its own Throne, tie by `NoteGiving.giveRank`.
 - **NoteDeals:** at most 2 a round, one per partner, only approachable partners (`OwnTurnDeals.mayApproach`), not
   with dropped partners. Candidates: each own note of kind
-  Throne, Alliance (not to Mahact), Trade Agreement, Political Secret, Ceasefire or Convoys, sold for 1..min(6, their
-  TG); each partner Throne or Alliance not in any play area (and their Ceasefire when the AI is under duress) bought
+  Throne, Alliance (not to Mahact), Trade Agreement, Political Secret, Ceasefire, Convoys or Cybernetic Enhancements
+  (not in the likely last round), sold for 1..min(6, their TG); with worth 3 and cost 1, Cybernetic Enhancements clears
+  both sides only at the table price of 2 TG; each partner Throne or Alliance not in any play area (and their Ceasefire when the AI is under duress) bought
   for floor..min(6 or 9, spare TG); each one-for-one swap, plain or ±1 TG. Ranked by utility among
   coverable+proposable; the first that starts wins.
 - **NoteSecrets:** when the AI holds Strengthen Bonds (and no foreign note in play) a play-area note is worth
@@ -758,7 +761,17 @@ past the cap every counter branch becomes Reject.
 - [CombatNotes](/src/main/java/ti4/ai/promissory/CombatNotes.java): before either side has rolled: Antivirus against
   Nekro when Nekro could copy one of its technologies; Greyfire Mutagen on a planet with ≥ 2 enemy ground forces
   including infantry (not against the note's owner), then pick the target within 60 s; Tekklar Legion in a ground
-  combat against the owner, or when it does not have 3× the opponent's ground forces.
+  combat against the owner, or when it does not have 3× the opponent's ground forces (`tekklarHelps`). After both
+  sides have rolled a space combat round: War Funding (base text "after you and your opponent roll dice") when the
+  bot's `warFundingRolls<faction>` holds misses, pressing the unowned `resolveWarfunding` combat button once per
+  round (the bot rerolls the misses).
+- [CombatNoteSale](/src/main/java/ti4/ai/promissory/CombatNoteSale.java) +
+  [CombatNoteSaleButtons](/src/main/java/ti4/ai/promissory/CombatNoteSaleButtons.java): the owner of War Funding
+  (space, active player only) or Tekklar Legion (ground, round 0, either side) sells it for 1 TG into a combat it is not
+  in and is indifferent to (no own planet in the system, no fighter within 2 VP of the goal), when the buyer's fight is
+  unsettled (win 5-95%). Offered once per (note, system, holder, game round); AI buyers answer, seats in the combat
+  hold their roll up to 5 min. Buy runs a `HumanAiDeal` (note to buyer, 1 TG to owner). See the Letnev and Sardakk
+  sections of [FACTIONS.md](/src/main/java/ti4/ai/FACTIONS.md).
 - [AgendaNotes](/src/main/java/ti4/ai/promissory/AgendaNotes.java): in the "when" window: Political Favor when Xxcha
   has a strategy token and `AgendaPolicy.veryBadFor`; else a foreign Political Secret (not Absol's) when silencing its
   owner improves the predicted election score by ≥ 3.
@@ -772,7 +785,7 @@ past the cap every counter branch becomes Reject.
   0.75 × score × Ceasefire block chance.
 - [NoteGiving](/src/main/java/ti4/ai/promissory/NoteGiving.java): give order for forced gives (Ceasefire, Trade
   Agreement, Political Secret, other, Alliance, Throne; returning to the owner first); Military Support withheld
-  while the owner has strategy tokens; `owe`/`owed` carry the note chosen in a generic ask to
+  while the owner has strategy tokens; the owner's War Funding and Tekklar Legion always withheld; `owe`/`owed` carry the note chosen in a generic ask to
   `ActionCardResponses.giveForcedNote`. `NoteGiving.leastHarmful` exists but has no caller in `src/main/java`.
 - **Evidence:** tests in [src/test/java/ti4/ai/promissory](/src/test/java/ti4/ai/promissory) (names only, not read).
 
@@ -1282,8 +1295,9 @@ There are no `TODO`/`FIXME` comments and no WIP flags in `ti4.ai.trade`, `ti4.ai
 - **Multi-party pacts** do not exist; every deal is bilateral (a vote bloc purchase is a chain of bilateral offers,
   `PromiseDeals.blocProposal` posts only the first member's offer).
 - **Promissory notes without a handler** in `ti4.ai.promissory`: only Trade Agreement, Research Agreement, Military
-  Support, Gift of Prescience, Political Secret, Political Favor, Antivirus, Tekklar Legion, Greyfire Mutagen,
-  Ceasefire and Trade Convoys are played; others (e.g. War Funding) have no play rule. Support for the Throne and
+  Support, Gift of Prescience, Political Secret, Political Favor, Antivirus, Tekklar Legion, War Funding, Greyfire
+  Mutagen, Ceasefire and Trade Convoys are played; others have no play rule (Cybernetic Enhancements needs none: the
+  bot plays it in the status phase). Support for the Throne and
   Alliance need no play. Acquiescence is played outside this scope (`ScepterFollow` via `Acquiescence.playButton`).
 - **Human promisers are not bound**: `PromiseBook.bindingOn` returns nothing for a human, so only AI tactical planning
   respects territorial promises; the AI can only detect a human's breach afterwards (`PromiseChecks`) and lower trust.
@@ -1349,7 +1363,7 @@ There are no `TODO`/`FIXME` comments and no WIP flags in `ti4.ai.trade`, `ti4.ai
 
 | Caller | Calls |
 | --- | --- |
-| `StandardBrain.rules` | `TradeRules.observe`, `rescindStale`, `answerOffers`, `askWhatTheyWant`, `answerPromises`, `payTheAnswerer`, `holdVoteForDeals`, `offerDeadlyPlotBounty`, `payDebtInAgenda`, `continueDraft`, `settleTrade`, `carthDeal`, `carthPreWash`, `startDeals`, `awaitExtortion`; `PromissoryRules.observe`, `continuePlay`, `answerOffers`, `playCeasefire`, `playCombatNotes`, `queueAgendaNote`, `holdForCeasefire` |
+| `StandardBrain.rules` | `TradeRules.observe`, `rescindStale`, `answerOffers`, `askWhatTheyWant`, `answerPromises`, `payTheAnswerer`, `holdVoteForDeals`, `offerDeadlyPlotBounty`, `payDebtInAgenda`, `continueDraft`, `settleTrade`, `carthDeal`, `carthPreWash`, `startDeals`, `awaitExtortion`; `PromissoryRules.observe`, `continuePlay`, `answerOffers`, `playCeasefire`, `playCombatNotes`, `queueAgendaNote`, `holdForCeasefire`; `CombatNoteSale.answer`, `holdRoll`, `offer` |
 | `StandardBrain.declineWhens` | `TradeRules.offerDiscardBounty` |
 | `StandardBrain` (turn actions) | `ConvoysRules.insteadOfTacticalAction`, `ConvoysRules.beforePassing` |
 | `StrategyCardRules.play` / Trade primary / `followTrade` | `TradeCardRules.recordPlay`, `announce` (only with trading on), `followChoice`, `followPressed`; `TradeTerms.mastersOfTrade` (trading off: free follow for an AI holder or as Hacan) |

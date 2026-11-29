@@ -46,6 +46,7 @@ import ti4.ai.nekro.NekroLeaderRules;
 import ti4.ai.nekro.NekroRules;
 import ti4.ai.perception.AiPrompt;
 import ti4.ai.perception.PromptButton;
+import ti4.ai.promissory.CombatNoteSale;
 import ti4.ai.promissory.ConvoysRules;
 import ti4.ai.promissory.PromissoryRules;
 import ti4.ai.sardakk.CommanderReach;
@@ -304,10 +305,13 @@ public class StandardBrain implements FactionBrain {
             IndoctrinationRules::next,
             DevotionRules::next,
             ViscountUnlennSale::answer,
+            CombatNoteSale::answer,
             SpeakerSale::answer,
             TradeRules::answerPromises,
             ViscountUnlennSale::holdRoll,
+            CombatNoteSale::holdRoll,
             ViscountUnlennSale::offer,
+            CombatNoteSale::offer,
             MatriarchRules::continueHits,
             context -> CombatRules.next(context, StandardBrain::atRoundStart),
             ActionSecretRules::next,
