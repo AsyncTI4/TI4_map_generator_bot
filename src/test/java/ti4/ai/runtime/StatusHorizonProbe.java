@@ -209,8 +209,15 @@ final class StatusHorizonProbe {
     // on a board HiddenWorld can determinize. Holds state: true only on the first check of a new active seat's turn.
     static Predicate<Game> turnStart(int round, int maxUnpassed) {
         String[] lastTurn = {""};
+        String[] lastPhase = {""};
         return game -> {
-            if (game.getRound() != round || !"action".equalsIgnoreCase(game.getPhaseOfGame())) return false;
+            if (game.getRound() != round) return false;
+            String phase = game.getPhaseOfGame() + " active=" + game.getActivePlayerID();
+            if (!phase.equals(lastPhase[0])) {
+                lastPhase[0] = phase;
+                System.out.println("HORIZON round " + round + " phase " + phase);
+            }
+            if (!"action".equalsIgnoreCase(game.getPhaseOfGame())) return false;
             Player active = game.getActivePlayer();
             if (active == null || active.isPassed()) return false;
             String turn = active.getUserID() + "@" + game.getLastActivePlayerChange();
@@ -219,8 +226,15 @@ final class StatusHorizonProbe {
             long unpassed = game.getRealPlayers().stream()
                     .filter(player -> !player.isPassed())
                     .count();
-            return unpassed <= maxUnpassed
-                    && HiddenWorld.ineligible(game, active).isEmpty();
+            // Every turn start the probe looks at and turns down is printed, so a run that never branches says why.
+            if (unpassed > maxUnpassed) {
+                System.out.println("HORIZON skip " + active.getFaction() + "'s turn: " + unpassed + " seats still in");
+                return false;
+            }
+            Optional<String> refused = HiddenWorld.ineligible(game, active);
+            refused.ifPresent(
+                    reason -> System.out.println("HORIZON skip " + active.getFaction() + "'s turn: " + reason));
+            return refused.isEmpty();
         };
     }
 
