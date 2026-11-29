@@ -140,6 +140,7 @@ import ti4.service.unit.UnitModelValueInjectionService;
 import ti4.service.user.AFKService;
 import ti4.settings.users.FogViewSettings;
 import ti4.settings.users.OverviewPlayerArea;
+import ti4.settings.users.PlayerAreaLayout;
 import ti4.settings.users.PlayerAreaStyle;
 import ti4.settings.users.UserSettings;
 import ti4.settings.users.UserSettingsManager;
@@ -3374,6 +3375,14 @@ public class Player extends PlayerProperties implements StoredValueHelper {
 
     public void setFogOverviewPlayerArea(OverviewPlayerArea choice) {
         FogViewSettings.change(getUserID(), prefs -> prefs.withOverviewArea(choice));
+    }
+
+    public PlayerAreaLayout getFogPlayerAreaLayout() {
+        return FogViewSettings.of(getUserID()).areaLayout();
+    }
+
+    public void setFogPlayerAreaLayout(PlayerAreaLayout layout) {
+        FogViewSettings.change(getUserID(), prefs -> prefs.withAreaLayout(layout));
     }
 
     public void updateTurnStats(long turnTime) {

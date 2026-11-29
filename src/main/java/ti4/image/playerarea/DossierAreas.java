@@ -9,9 +9,11 @@ import javax.annotation.Nullable;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.image.draw.WebsiteOverlays;
+import ti4.image.io.ImageHelper;
 import ti4.service.fow.FogViewer;
 import ti4.service.map.MapRenderPreparationService;
 import ti4.service.playerarea.PlayerAreaFacts;
+import ti4.settings.users.PlayerAreaLayout;
 import ti4.settings.users.PlayerAreaStyle;
 
 public final class DossierAreas {
@@ -20,6 +22,7 @@ public final class DossierAreas {
     private static final int MARGIN = 20;
     private static final int STANDALONE_ORIGINAL_WIDTH = 3000;
     private static final int STANDALONE_ESTIMATE_PER_PLAYER = 900;
+    private static final int FULL_WIDTH_MAX = 3000;
 
     private DossierAreas() {}
 
@@ -31,6 +34,10 @@ public final class DossierAreas {
         return viewer.getFogPlayerAreaStyle();
     }
 
+    private static PlayerAreaLayout layoutOf(@Nullable Player viewer) {
+        return viewer == null ? PlayerAreaLayout.AUTO : viewer.getFogPlayerAreaLayout();
+    }
+
     public static int drawAll(PlayerAreaContext ctx, PlayerAreaStyle style, Point topLeft, int totalWidth) {
         List<Player> players = shownPlayers(ctx);
         if (players.isEmpty()) {
@@ -39,7 +46,13 @@ public final class DossierAreas {
         Graphics2D g2 = ctx.g2();
         DossierPaint.smooth(g2);
         int available = totalWidth - topLeft.x;
-        int columns = Math.max(1, (available + GAP) / (Dossier.MIN_WIDTH + GAP));
+        if (style == PlayerAreaStyle.GLANCE) {
+            int bottom = drawGlance(ctx, players, topLeft, available);
+            return PlayerAreas.drawSpectators(ctx, topLeft.x, bottom + GAP, totalWidth);
+        }
+        int columns = layoutOf(ctx.viewer()).sideBySide(ctx.fogPrivate())
+                ? Math.max(1, (available + GAP) / (Dossier.MIN_WIDTH + GAP))
+                : Math.max(1, (available + FULL_WIDTH_MAX - 1) / FULL_WIDTH_MAX);
         int width = (available - (columns - 1) * GAP) / columns;
         int y = topLeft.y;
         for (int start = 0; start < players.size(); start += columns) {
@@ -54,6 +67,16 @@ public final class DossierAreas {
             y += rowHeight + GAP;
         }
         return PlayerAreas.drawSpectators(ctx, topLeft.x, y, totalWidth);
+    }
+
+    private static int drawGlance(PlayerAreaContext ctx, List<Player> players, Point topLeft, int available) {
+        BufferedImage strip = PlayerAreaGlance.strip(ctx.game(), players);
+        if (strip.getWidth() > available) {
+            int height = Math.max(1, strip.getHeight() * available / strip.getWidth());
+            strip = ImageHelper.scale(strip, available, height);
+        }
+        ctx.g2().drawImage(strip, topLeft.x, topLeft.y, null);
+        return topLeft.y + strip.getHeight();
     }
 
     private static List<Player> shownPlayers(PlayerAreaContext ctx) {
@@ -76,6 +99,8 @@ public final class DossierAreas {
         int seats =
                 Math.max(1, PlayerAreaFacts.seatsVisibleTo(game, viewer, false).size());
         int width = style == PlayerAreaStyle.ORIGINAL
+                        || style == PlayerAreaStyle.GLANCE
+                        || !layoutOf(viewer).sideBySide(true)
                 ? STANDALONE_ORIGINAL_WIDTH
                 : 2 * MARGIN + Math.min(2, seats) * (Dossier.MIN_WIDTH + GAP) - GAP;
         Painted painted = paint(game, fogViewer, style, width, 2 * MARGIN + seats * STANDALONE_ESTIMATE_PER_PLAYER);

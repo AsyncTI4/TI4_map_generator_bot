@@ -7,6 +7,7 @@ import java.awt.Point;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.util.List;
+import java.util.Map;
 import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -19,6 +20,7 @@ import ti4.helpers.Units.UnitType;
 import ti4.image.draw.WebsiteOverlays;
 import ti4.model.Mapper;
 import ti4.service.fow.FogViewer;
+import ti4.settings.users.PlayerAreaLayout;
 import ti4.settings.users.PlayerAreaStyle;
 import ti4.testUtils.BaseTi4Test;
 
@@ -28,15 +30,19 @@ class DossierAreasTest extends BaseTi4Test {
     private static final String PREVIEW_DIR = System.getProperty("playerAreaPreviewDir");
 
     @ParameterizedTest
-    @EnumSource(value = PlayerAreaStyle.class, names = "ORIGINAL", mode = EnumSource.Mode.EXCLUDE)
+    @EnumSource(
+            value = PlayerAreaStyle.class,
+            names = {"ORIGINAL", "GLANCE"},
+            mode = EnumSource.Mode.EXCLUDE)
     void everyStyleDrawsBothSeatsSideBySide(PlayerAreaStyle style) throws Exception {
         Game game = twoSeatGame();
         BufferedImage canvas = new BufferedImage(3800, 2000, BufferedImage.TYPE_INT_RGB);
         Graphics2D g2 = canvas.createGraphics();
         int bottom;
         try {
-            PlayerAreaContext ctx = PlayerAreaContext.of(
-                    g2, game, FogViewer.unfogged(game), new WebsiteOverlays(), new NeighbourMap(game));
+            FogViewer privateView = new FogViewer(game, true, game.getPlayer("user0"));
+            PlayerAreaContext ctx =
+                    PlayerAreaContext.of(g2, game, privateView, new WebsiteOverlays(), new NeighbourMap(game));
             bottom = DossierAreas.drawAll(ctx, style, new Point(20, 20), 3780);
         } finally {
             g2.dispose();
@@ -46,6 +52,63 @@ class DossierAreasTest extends BaseTi4Test {
         preview(
                 canvas.getSubimage(0, 0, 3800, bottom),
                 "dossier_" + style.name().toLowerCase());
+    }
+
+    @Test
+    void unfoggedViewGivesEverySeatTheFullWidth() {
+        Game game = twoSeatGame();
+        FogViewer privateView = new FogViewer(game, true, game.getPlayer("user0"));
+        int sideBySide = drawnBottom(game, privateView, PlayerAreaStyle.EMOJI);
+        int fullWidth = drawnBottom(game, FogViewer.unfogged(game), PlayerAreaStyle.EMOJI);
+        // the glance style draws one short line per seat instead of a dossier
+        assertThat(drawnBottom(game, privateView, PlayerAreaStyle.GLANCE)).isLessThan(sideBySide);
+        // non-fog games stack one full-width dossier per row, so the section is about twice as tall
+        assertThat(fullWidth).isGreaterThan(sideBySide + 200);
+        // the player's layout choice overrides the automatic rule either way
+        assertThat(PlayerAreaLayout.AUTO.sideBySide(true)).isTrue();
+        assertThat(PlayerAreaLayout.AUTO.sideBySide(false)).isFalse();
+        assertThat(PlayerAreaLayout.FULL_WIDTH.sideBySide(true)).isFalse();
+        assertThat(PlayerAreaLayout.SIDE_BY_SIDE.sideBySide(false)).isTrue();
+    }
+
+    @Test
+    void scoringBandStartsEachStageOnItsOwnRow() {
+        List<ScoringBand.Card> cards = List.of(
+                card(ScoringBand.Stage.STAGE_ONE),
+                card(ScoringBand.Stage.STAGE_ONE),
+                card(ScoringBand.Stage.STAGE_TWO),
+                card(ScoringBand.Stage.CUSTOM));
+        ScoringBand.Data data = new ScoringBand.Data(10, 0, 3, Map.of(), cards);
+        BufferedImage canvas = new BufferedImage(2940, 600, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g2 = canvas.createGraphics();
+        List<java.awt.Rectangle> bounds;
+        try {
+            bounds = ScoringBand.draw(g2, PlayerAreaStyle.EMOJI, data, 0, 0, 2900)
+                    .cardBounds();
+        } finally {
+            g2.dispose();
+        }
+        assertThat(bounds.get(1).y).isEqualTo(bounds.get(0).y);
+        assertThat(bounds.get(2).y).isGreaterThan(bounds.get(0).y);
+        // custom objectives (Custodians, Imperial, ...) share the last stage's row
+        assertThat(bounds.get(3).y).isEqualTo(bounds.get(2).y);
+    }
+
+    private static ScoringBand.Card card(ScoringBand.Stage stage) {
+        return new ScoringBand.Card(stage, 1, "Objective", 1, true, List.of());
+    }
+
+    private static int drawnBottom(Game game, FogViewer viewer, PlayerAreaStyle style) {
+        // a normal 2940 px map: full width is one dossier per row, side by side fits two
+        BufferedImage canvas = new BufferedImage(2940, 3000, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g2 = canvas.createGraphics();
+        try {
+            PlayerAreaContext ctx =
+                    PlayerAreaContext.of(g2, game, viewer, new WebsiteOverlays(), new NeighbourMap(game));
+            return DossierAreas.drawAll(ctx, style, new Point(20, 20), 2920);
+        } finally {
+            g2.dispose();
+        }
     }
 
     @Test

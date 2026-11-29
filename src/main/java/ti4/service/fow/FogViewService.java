@@ -1,6 +1,7 @@
 package ti4.service.fow;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -28,6 +29,7 @@ import ti4.image.map.CompactOverviewGenerator;
 import ti4.message.componentsV2.ComponentPanel;
 import ti4.message.componentsV2.PanelView;
 import ti4.settings.users.OverviewPlayerArea;
+import ti4.settings.users.PlayerAreaLayout;
 import ti4.settings.users.PlayerAreaStyle;
 
 @UtilityClass
@@ -36,6 +38,7 @@ public class FogViewService {
     static final String GHOSTS_BUTTON = "fogViewGhosts";
     static final String LAYOUT_BUTTON = "fogViewLayout";
     static final String FILTER_SELECT = "fogViewFilter";
+    static final String LAYOUT_SELECT = "fogViewAreaLayout";
     static final String CHOICE_BUTTON = "fogViewPick_";
     private static final String LAYOUT = "layout";
     private static final String LABELS = "labels";
@@ -150,6 +153,7 @@ public class FogViewService {
                 AREA_STYLE,
                 player.getFogPlayerAreaStyle().name(),
                 enumChoices(PlayerAreaStyle.values(), PlayerAreaStyle::label));
+        body.add(ActionRow.of(layoutMenu(owner, player.getFogPlayerAreaLayout())));
         addChoices(
                 body,
                 owner,
@@ -251,6 +255,24 @@ public class FogViewService {
             case OVERVIEW_AREA -> player.setFogOverviewPlayerArea(OverviewPlayerArea.parse(value));
             default -> {}
         }
+    }
+
+    private static StringSelectMenu layoutMenu(String owner, PlayerAreaLayout current) {
+        List<SelectOption> options = Arrays.stream(PlayerAreaLayout.values())
+                .map(layout -> SelectOption.of(layout.label(), layout.name()).withDefault(layout == current))
+                .toList();
+        return StringSelectMenu.create(owner + LAYOUT_SELECT)
+                .setPlaceholder("Player area layout")
+                .addOptions(options)
+                .setRequiredRange(1, 1)
+                .build();
+    }
+
+    @SelectionHandler(LAYOUT_SELECT)
+    static void pickLayout(StringSelectInteractionEvent event, Game game, Player player) {
+        if (event.getValues().isEmpty()) return;
+        player.setFogPlayerAreaLayout(PlayerAreaLayout.parse(event.getValues().getFirst()));
+        ComponentPanel.show(event, components(player, null));
     }
 
     @SelectionHandler(FILTER_SELECT)

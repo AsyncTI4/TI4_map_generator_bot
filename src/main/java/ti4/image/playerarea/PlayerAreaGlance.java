@@ -13,6 +13,7 @@ import ti4.image.draw.ColorUtil;
 import ti4.image.draw.FactionIcons;
 import ti4.image.io.Fonts;
 import ti4.image.io.ImageHelper;
+import ti4.image.io.ImageResources;
 import ti4.model.ColorModel;
 import ti4.model.LeaderModel;
 import ti4.model.Mapper;
@@ -32,20 +33,23 @@ public final class PlayerAreaGlance {
     private static final int LEADER_STEP = 42;
     private static final int MIN_LEADER_SLOTS = 4;
     private static final int RELICS_WIDTH = 90;
-    private static final int VP_COLUMN = 320;
-    private static final int STRATEGY_COLUMN = 440;
-    private static final int STATUS_COLUMN = 550;
+    private static final int STRATEGY_COLUMN = 320;
+    private static final int TOKENS_COLUMN = 440;
+    private static final int SECRETS_COLUMN = 650;
+    private static final int ACTIONS_COLUMN = 725;
+    private static final int PROMISSORIES_COLUMN = 800;
+    private static final int TRADE_GOODS_COLUMN = 885;
+    private static final int COMMODITIES_COLUMN = 960;
+    private static final int FRAGMENTS_COLUMN = 1085;
+    private static final int FRAGMENT_STEP = 32;
+    private static final int MAX_FRAGMENT_ICONS = 3;
+    private static final int STATUS_COLUMN = 1215;
     private static final int SPEAKER_OFFSET = 92;
-    private static final int TOKENS_COLUMN = 700;
-    private static final int SECRETS_COLUMN = 840;
-    private static final int ACTIONS_COLUMN = 915;
-    private static final int PROMISSORIES_COLUMN = 990;
-    private static final int TRADE_GOODS_COLUMN = 1075;
-    private static final int COMMODITIES_COLUMN = 1150;
-    private static final int PLANETS_COLUMN = 1280;
-    private static final int TECH_COLUMN = 1555;
+    private static final int VP_COLUMN = 1370;
+    private static final int PLANETS_COLUMN = 1480;
+    private static final int TECH_COLUMN = 1735;
     private static final int TECH_SLOT = 82;
-    private static final int LEADERS_COLUMN = 1895;
+    private static final int LEADERS_COLUMN = 2075;
     static final int WIDTH = 2 * MARGIN + LEADERS_COLUMN + MIN_LEADER_SLOTS * LEADER_STEP + 12 + RELICS_WIDTH;
     private static final List<TechnologyType> TECH_COLOURS = List.of(
             TechnologyType.PROPULSION, TechnologyType.BIOTIC, TechnologyType.CYBERNETIC, TechnologyType.WARFARE);
@@ -117,10 +121,15 @@ public final class PlayerAreaGlance {
         FactionIcons.draw(g2, seat, x + 18, y + 8, 60, 60);
         drawName(g2, game, seat, x + 90, y);
 
-        stat(g2, x + VP_COLUMN, y, String.valueOf(header.victoryPoints()), "/" + header.victoryGoal(), "VP");
         stat(g2, x + STRATEGY_COLUMN, y, strategyCards(header), "", "STRATEGY");
-        status(g2, x + STATUS_COLUMN, y, header);
-        stat(g2, x + TOKENS_COLUMN, y, header.tactics() + "/" + header.fleet() + "/" + header.strategy(), "", "T/F/S");
+        int tokensEnd = stat(
+                g2,
+                x + TOKENS_COLUMN,
+                y,
+                header.tactics() + "/" + header.fleet() + "/" + header.strategy(),
+                "",
+                "T/F/S");
+        reinforcements(g2, seat, header, tokensEnd + 12, y);
         iconCount(g2, x + SECRETS_COLUMN, y, "SecretObjective", String.valueOf(header.secrets()));
         iconCount(g2, x + ACTIONS_COLUMN, y, "ActionCard", String.valueOf(header.actionCards()));
         if (header.promissories() != Header.NOT_SHOWN) {
@@ -128,6 +137,9 @@ public final class PlayerAreaGlance {
         }
         iconCount(g2, x + TRADE_GOODS_COLUMN, y, "tg", String.valueOf(header.tradeGoods()));
         iconCount(g2, x + COMMODITIES_COLUMN, y, "comm", header.commodities() + "/" + header.commodityLimit());
+        fragments(g2, header.fragments(), x + FRAGMENTS_COLUMN, y);
+        status(g2, x + STATUS_COLUMN, y, header);
+        stat(g2, x + VP_COLUMN, y, String.valueOf(header.victoryPoints()), "/" + header.victoryGoal(), "VP");
         planetBars(g2, facts, x + PLANETS_COLUMN, y);
         techCounts(g2, facts, x + TECH_COLUMN, y);
         leaders(g2, facts.in(Category.LEADERS), x + LEADERS_COLUMN, y);
@@ -159,12 +171,48 @@ public final class PlayerAreaGlance {
                 " ", header.strategyCards().stream().map(String::valueOf).toList());
     }
 
-    private static void stat(Graphics2D g2, int x, int y, String value, String suffix, String caption) {
+    private static int stat(Graphics2D g2, int x, int y, String value, String suffix, String caption) {
         int end = DossierPaint.text(g2, value, 30, DossierPaint.TEXT, x, y + 44);
         if (!suffix.isEmpty()) {
-            DossierPaint.text(g2, suffix, 16, DossierPaint.MUTED, end + 2, y + 44);
+            end = DossierPaint.text(g2, suffix, 16, DossierPaint.MUTED, end + 2, y + 44);
         }
         DossierPaint.caption(g2, caption, x, y + 66);
+        return end;
+    }
+
+    private static void reinforcements(Graphics2D g2, Player seat, Header header, int x, int y) {
+        BufferedImage token =
+                ImageHelper.readScaled(ImageResources.commandToken(Mapper.getCCID(seat.getColor())), 26, 26);
+        int cursor = x + EmojiImages.draw(g2, token, x, y + 22, false) + 4;
+        int tokens = header.tokensInReinforcements();
+        Color colour = tokens <= 0 ? DossierPaint.WARNING : DossierPaint.TEXT;
+        DossierPaint.text(g2, String.valueOf(tokens), 22, colour, cursor, y + 44);
+    }
+
+    private static void fragments(Graphics2D g2, List<String> fragments, int x, int y) {
+        if (fragments.isEmpty()) {
+            DossierPaint.text(g2, "-", 24, DossierPaint.DIM, x, y + 44);
+            return;
+        }
+        int cursor = x;
+        for (String fragment : fragments.stream().limit(MAX_FRAGMENT_ICONS).toList()) {
+            EmojiImages.draw(g2, EmojiImages.get(fragmentIcon(fragment), 28), cursor, y + 22, false);
+            cursor += FRAGMENT_STEP;
+        }
+        if (fragments.size() > MAX_FRAGMENT_ICONS) {
+            DossierPaint.text(
+                    g2, "+" + (fragments.size() - MAX_FRAGMENT_ICONS), 16, DossierPaint.MUTED, cursor, y + 44);
+        }
+    }
+
+    private static String fragmentIcon(String fragment) {
+        String prefix = fragment.length() > 3 ? fragment.substring(0, 3) : fragment;
+        return switch (prefix.toLowerCase(Locale.ROOT)) {
+            case "crf" -> "CFrag";
+            case "hrf" -> "HFrag";
+            case "irf" -> "IFrag";
+            default -> "UFrag";
+        };
     }
 
     private static void status(Graphics2D g2, int x, int y, Header header) {

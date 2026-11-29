@@ -3,12 +3,15 @@ package ti4.service.playerarea;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.entities.MessageEmbed;
+import net.dv8tion.jda.api.entities.emoji.Emoji;
 import org.apache.commons.lang3.StringUtils;
 import ti4.game.Game;
+import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.model.AbilityModel;
 import ti4.model.BreakthroughModel;
@@ -21,6 +24,7 @@ import ti4.model.PromissoryNoteModel;
 import ti4.model.RelicModel;
 import ti4.model.SecretObjectiveModel;
 import ti4.model.StrategyCardModel;
+import ti4.model.TechSpecialtyModel;
 import ti4.model.TechnologyModel;
 import ti4.model.UnitModel;
 import ti4.service.emoji.CardEmojis;
@@ -28,7 +32,9 @@ import ti4.service.emoji.ColorEmojis;
 import ti4.service.emoji.ExploreEmojis;
 import ti4.service.emoji.LeaderEmojis;
 import ti4.service.emoji.MiscEmojis;
+import ti4.service.emoji.TI4Emoji;
 import ti4.service.emoji.TechEmojis;
+import ti4.service.emoji.UnitEmojis;
 import ti4.service.franken.FrankenAlternateTextService;
 import ti4.service.playerarea.PlayerAreaExtras.CapturedUnit;
 import ti4.service.playerarea.PlayerAreaExtras.ColorToken;
@@ -234,10 +240,33 @@ class PlayerAreaText {
 
     static String line(Game game, Item item) {
         String text = icon(item) + " " + name(item);
+        if (item.kind() == PlayerAreaFacts.Kind.PLANET) {
+            text += " " + MiscEmojis.getResourceEmoji(item.resources()) + MiscEmojis.getInfluenceEmoji(item.influence())
+                    + techSkips(game, item.id());
+        }
         if (item.state() == State.LOCKED) {
             text = "🔒 " + text;
         }
         return item.isSpent() ? "-# " + text : text;
+    }
+
+    private static String techSkips(Game game, String planetId) {
+        Planet planet = game.getPlanetsInfo().get(planetId);
+        List<String> specialties;
+        if (planet != null) {
+            specialties = planet.getTechSpeciality();
+        } else {
+            PlanetModel model = Mapper.getPlanet(planetId);
+            specialties = model == null || model.getTechSpecialties() == null
+                    ? List.of()
+                    : model.getTechSpecialties().stream().map(Object::toString).toList();
+        }
+        return specialties.stream()
+                .map(TechSpecialtyModel::getTechSpecialtyFromString)
+                .filter(Objects::nonNull)
+                .distinct()
+                .map(TechSpecialtyModel.TechSpecialty::getEmoji)
+                .collect(Collectors.joining());
     }
 
     private static String name(Item item) {
@@ -250,29 +279,88 @@ class PlayerAreaText {
     }
 
     private static String icon(Item item) {
+        TI4Emoji emoji = emojiFor(item);
+        if (emoji != null) {
+            return emoji.toString();
+        }
+        return item.kind() == PlayerAreaFacts.Kind.ABILITY ? "•" : "";
+    }
+
+    @Nullable
+    static Emoji emojiOf(Item item) {
+        TI4Emoji emoji = emojiFor(item);
+        return emoji == null ? null : emoji.asEmoji();
+    }
+
+    @Nullable
+    private static TI4Emoji emojiFor(Item item) {
         return switch (item.kind()) {
             case TECH -> {
                 TechnologyModel model = Mapper.getTech(item.id());
-                yield model == null ? "" : model.getSingleTechEmoji().toString();
+                yield model == null ? null : model.getSingleTechEmoji();
             }
-            case PLANET ->
-                MiscEmojis.getResourceEmoji(item.resources()) + MiscEmojis.getInfluenceEmoji(item.influence());
+            case PLANET -> planetTypeEmoji(item.id());
             case LEADER -> {
                 LeaderModel model = Mapper.getLeader(item.id());
-                yield model == null
-                        ? ""
-                        : LeaderEmojis.getLeaderTypeEmoji(model.getType()).toString();
+                yield model == null ? null : LeaderEmojis.getLeaderTypeEmoji(model.getType());
             }
-            case RELIC -> ExploreEmojis.Relic.toString();
-            case PROMISSORY, OWN_PROMISSORY -> CardEmojis.PN.toString();
+            case RELIC -> ExploreEmojis.Relic;
+            case PROMISSORY, OWN_PROMISSORY -> CardEmojis.PN;
             case UNIT -> {
                 UnitModel model = Mapper.getUnit(item.id());
-                yield model == null ? "" : model.getUnitEmoji().toString();
+                yield model == null ? null : model.getUnitEmoji();
             }
-            case ABILITY -> "•";
-            case SECRET -> CardEmojis.SecretObjective.toString();
-            case BREAKTHROUGH -> TechEmojis.SynergyAll.toString();
+            case ABILITY -> null;
+            case SECRET -> CardEmojis.SecretObjective;
+            case BREAKTHROUGH -> TechEmojis.SynergyAll;
         };
+    }
+
+    @Nullable
+    private static TI4Emoji planetTypeEmoji(String planetId) {
+        PlanetModel model = Mapper.getPlanet(planetId);
+        if (model == null) {
+            return null;
+        }
+        if (model.isLegendary()) {
+            return MiscEmojis.LegendaryPlanet;
+        }
+        if (model.getPlanetType() == null) {
+            return null;
+        }
+        return switch (model.getPlanetType()) {
+            case HAZARDOUS -> ExploreEmojis.Hazardous;
+            case INDUSTRIAL -> ExploreEmojis.Industrial;
+            case CULTURAL -> ExploreEmojis.Cultural;
+            default -> null;
+        };
+    }
+
+    @Nullable
+    static Emoji categoryEmoji(Player seat, Category category) {
+        return switch (category) {
+            case TECH -> TechEmojis.SynergyAll.asEmoji();
+            case PLANETS -> MiscEmojis.ResInf.asEmoji();
+            case LEADERS -> LeaderEmojis.Agent.asEmoji();
+            case CARDS -> ExploreEmojis.Relic.asEmoji();
+            case SECRETS -> CardEmojis.SecretObjective.asEmoji();
+            case UNITS -> UnitEmojis.carrier.asEmoji();
+            case ABILITIES -> seatEmoji(seat);
+            case EXTRAS -> MiscEmojis.tg.asEmoji();
+        };
+    }
+
+    @Nullable
+    static Emoji seatEmoji(Player seat) {
+        String formatted = seat.getFactionEmoji();
+        if (formatted == null || formatted.isBlank()) {
+            return null;
+        }
+        try {
+            return Emoji.fromFormatted(formatted);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
     }
 
     @Nullable

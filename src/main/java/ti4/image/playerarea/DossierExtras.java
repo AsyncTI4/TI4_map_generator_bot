@@ -11,13 +11,12 @@ import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import ti4.game.Player;
 import ti4.image.io.ImageHelper;
 import ti4.image.io.ImageResources;
 import ti4.model.Mapper;
-import ti4.service.VeiledHeartService.VeiledCardType;
-import ti4.service.megagame.MegagameGroupService;
 import ti4.service.playerarea.PlayerAreaExtras;
 import ti4.service.playerarea.PlayerAreaExtras.CapturedUnit;
 import ti4.service.playerarea.PlayerAreaExtras.ColorToken;
@@ -52,22 +51,10 @@ final class DossierExtras {
 
     private record Fallback(String caption, LegacyRender render) {}
 
-    private static final List<Fallback> FALLBACKS = List.of(
-            strip("Blueprints", HomebrewStripCards::drawBentorBlueprints),
-            strip("Omen dice", HomebrewStripCards::drawOmenDice),
-            strip("Borrowed commanders", LeaderCards::drawBorrowedCommanders),
-            strip("Veiled cards", DossierExtras::drawVeiledCards),
-            strip("Faction tech not researched", FactionTechCards::draw),
-            right("Monument", MonumentSlot::draw),
-            right("Gen synthesis", StasisCards::drawGenSynthesis),
-            right("Corsairs cove", StasisCards::drawCorsairsCove),
-            right("Tyrant & group", DossierExtras::drawTyrantAndGroups),
-            right("Counters", HonorAndPathCounters::draw),
-            right("Vault", WinnuVault::draw),
-            right("Breach & sever", CrimsonRebellionTokens::draw),
-            right("Hive tokens", TheodisiTokenSupplies::draw),
-            right("Dream nexus", DreamNexusTokens::draw),
-            right("Valefar Z", ValefarZTokens::draw));
+    private static final List<Fallback> FALLBACKS = Stream.concat(
+                    ClassicBlocks.stripTiles().stream().map(block -> strip(block.tileCaption(), block.tile())),
+                    ClassicBlocks.rightTiles().stream().map(block -> right(block.tileCaption(), block.tile())))
+            .toList();
 
     private record Placed(BufferedImage image, int x, int y) {}
 
@@ -330,24 +317,5 @@ final class DossierExtras {
             return null;
         }
         return new Rectangle(minX, minY, maxX - minX + 1, maxY - minY + 1);
-    }
-
-    private static int drawVeiledCards(PlayerAreaContext ctx, Player player, int x, int y) {
-        if (!ctx.game().isVeiledHeartMode()) {
-            return x;
-        }
-        int deltaX = 0;
-        for (VeiledCardType type : VeiledCardType.values()) {
-            deltaX = VeiledCards.draw(ctx.g2(), x, y, type, deltaX, player);
-        }
-        return x + deltaX;
-    }
-
-    private static int drawTyrantAndGroups(
-            PlayerAreaContext ctx, AreaSlot slot, Player player, int xDeltaFromRight, int y) {
-        if (!player.isTyrant() && !MegagameGroupService.isActive(ctx.game())) {
-            return xDeltaFromRight;
-        }
-        return SpeakerAndTyrant.draw(ctx, slot, player, xDeltaFromRight, y);
     }
 }

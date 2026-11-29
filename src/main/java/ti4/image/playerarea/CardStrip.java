@@ -5,21 +5,8 @@ import ti4.game.Player;
 
 final class CardStrip {
 
-    private static final int GAP_BEFORE_ABILITIES = 20;
-
-    private static final List<StripBlock> BLOCKS = List.of(
-            HomebrewStripCards::drawBentorBlueprints,
-            LeaderCards::draw,
-            DebtPools::draw,
-            RelicCards::draw,
-            HomebrewStripCards::drawOmenDice,
-            PromissoryNotesInPlay::draw,
-            BreakthroughCards::draw,
-            TechCards::draw,
-            FactionTechCards::draw,
-            (ctx, player, x, y) -> x + GAP_BEFORE_ABILITIES,
-            AbilityCards::draw,
-            OwnedPromissoryNotes::draw);
+    private static final List<StripBlock> BLOCKS =
+            ClassicBlocks.STRIP.stream().map(ClassicBlocks.Strip::block).toList();
 
     private CardStrip() {}
 

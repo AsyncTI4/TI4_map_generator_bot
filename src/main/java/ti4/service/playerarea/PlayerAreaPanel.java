@@ -5,6 +5,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.ToIntFunction;
+import javax.annotation.Nullable;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.MessageTopLevelComponent;
 import net.dv8tion.jda.api.components.actionrow.ActionRow;
@@ -16,6 +17,7 @@ import net.dv8tion.jda.api.components.selections.StringSelectMenu;
 import net.dv8tion.jda.api.components.separator.Separator;
 import net.dv8tion.jda.api.components.textdisplay.TextDisplay;
 import net.dv8tion.jda.api.entities.MessageEmbed;
+import net.dv8tion.jda.api.entities.emoji.Emoji;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import net.dv8tion.jda.api.events.interaction.component.StringSelectInteractionEvent;
@@ -165,7 +167,7 @@ public class PlayerAreaPanel {
             body.add(ActionRow.of(infoMenu(shown, pages.get(page))));
         }
 
-        List<ActionRow> controls = new ArrayList<>(tabRows(facts, extras, shown));
+        List<ActionRow> controls = new ArrayList<>(tabRows(seat, facts, extras, shown));
         List<Button> pageButtons = ComponentPanel.pageButtons(
                 index -> TAB_PREFIX + new View(shown.color(), shown.category(), index).encode(),
                 page,
@@ -193,7 +195,7 @@ public class PlayerAreaPanel {
         body.add(TextDisplay.of(PlayerAreaText.summary(game, facts.header())));
         body.add(Separator.createDivider(Separator.Spacing.SMALL));
         body.add(TextDisplay.of(PlayerAreaText.extras(extras)));
-        List<ActionRow> controls = new ArrayList<>(tabRows(facts, extras, view));
+        List<ActionRow> controls = new ArrayList<>(tabRows(seat, facts, extras, view));
         if (seats.size() > 1) {
             controls.add(ActionRow.of(seatMenu(seats, seat)));
         }
@@ -201,11 +203,12 @@ public class PlayerAreaPanel {
                 "### " + PlayerAreaText.seatLabel(seat), null, PanelView.of(body, controls), List.of());
     }
 
-    private static List<ActionRow> tabRows(PlayerAreaFacts facts, List<PlayerAreaExtras.Extra> extras, View shown) {
+    private static List<ActionRow> tabRows(
+            Player seat, PlayerAreaFacts facts, List<PlayerAreaExtras.Extra> extras, View shown) {
         List<Category> categories = Arrays.stream(Category.values())
                 .filter(category -> category != Category.EXTRAS || !extras.isEmpty())
                 .toList();
-        List<Button> tabs = ComponentPanel.tabButtons(
+        List<Button> labelled = ComponentPanel.tabButtons(
                 categories,
                 shown.category(),
                 category -> TAB_PREFIX + new View(shown.color(), category, 0).encode(),
@@ -213,6 +216,11 @@ public class PlayerAreaPanel {
                         + (category == Category.EXTRAS
                                 ? extras.size()
                                 : facts.in(category).size()) + ")");
+        List<Button> tabs = new ArrayList<>();
+        for (int index = 0; index < labelled.size(); index++) {
+            Emoji emoji = PlayerAreaText.categoryEmoji(seat, categories.get(index));
+            tabs.add(emoji == null ? labelled.get(index) : labelled.get(index).withEmoji(emoji));
+        }
         List<ActionRow> rows = new ArrayList<>();
         for (int start = 0; start < tabs.size(); start += TABS_PER_ROW) {
             rows.add(ActionRow.of(tabs.subList(start, Math.min(start + TABS_PER_ROW, tabs.size()))));
@@ -222,9 +230,12 @@ public class PlayerAreaPanel {
 
     private static StringSelectMenu infoMenu(View shown, List<Item> items) {
         List<SelectOption> options = items.stream()
-                .map(item -> SelectOption.of(
-                                StringUtils.abbreviate(item.name(), SelectOption.LABEL_MAX_LENGTH), optionValue(item))
-                        .withDescription(PlayerAreaText.stateLabel(item)))
+                .map(item -> withEmoji(
+                        SelectOption.of(
+                                        StringUtils.abbreviate(item.name(), SelectOption.LABEL_MAX_LENGTH),
+                                        optionValue(item))
+                                .withDescription(PlayerAreaText.stateLabel(item)),
+                        PlayerAreaText.emojiOf(item)))
                 .toList();
         return StringSelectMenu.create(INFO_PREFIX + shown.encode())
                 .setPlaceholder("Show card text")
@@ -236,14 +247,20 @@ public class PlayerAreaPanel {
     private static StringSelectMenu seatMenu(List<Player> seats, Player shown) {
         List<SelectOption> options = seats.stream()
                 .limit(SelectMenu.OPTIONS_MAX_AMOUNT)
-                .map(seat -> SelectOption.of(PlayerAreaText.seatName(seat), seat.getColor())
-                        .withDefault(seat == shown))
+                .map(seat -> withEmoji(
+                        SelectOption.of(PlayerAreaText.seatName(seat), seat.getColor())
+                                .withDefault(seat == shown),
+                        PlayerAreaText.seatEmoji(seat)))
                 .toList();
         return StringSelectMenu.create(SEAT_SELECT)
                 .setPlaceholder("Show another player area")
                 .addOptions(options)
                 .setRequiredRange(1, 1)
                 .build();
+    }
+
+    private static SelectOption withEmoji(SelectOption option, @Nullable Emoji emoji) {
+        return emoji == null ? option : option.withEmoji(emoji);
     }
 
     static String optionValue(Item item) {

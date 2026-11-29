@@ -33,6 +33,7 @@ import ti4.service.fow.MapSegmentService;
 import ti4.service.fow.UserOverridenGenericInteractionCreateEvent;
 import ti4.service.megagame.MegagameShowAsService;
 import ti4.service.playerarea.PlayerAreaPanel;
+import ti4.service.playerarea.PlayerStatsPanel;
 import ti4.spring.api.image.GameImageService;
 import ti4.spring.context.SpringContext;
 
@@ -218,6 +219,7 @@ public class ShowGameService {
         MapOverviewService.gmOverviewButton(game, event, postedIn).ifPresent(buttons::add);
         MegagameShowAsService.myAreaButton(game).ifPresent(buttons::add);
         PlayerAreaPanel.openButton(game).ifPresent(buttons::add);
+        PlayerStatsPanel.openButton(game).ifPresent(buttons::add);
         return buttons;
     }
 

@@ -86,6 +86,28 @@ class PlayerAreaFactsTest extends BaseTi4Test {
     }
 
     @Test
+    void statsPanelViewRoundTripsAndEverySectionHasText() {
+        PlayerStatsPanel.View view =
+                new PlayerStatsPanel.View("light_blue", PlayerStatsPanel.Section.LEADERS_AND_CARDS);
+        assertThat(PlayerStatsPanel.View.decode(view.encode())).contains(view);
+        assertThat(PlayerStatsPanel.View.decode("NOPE_blue")).isEmpty();
+        // the id stays well inside Discord's 100-character custom_id limit
+        assertThat(PlayerStatsPanel.VIEW_PREFIX + view.encode()).hasSizeLessThan(100);
+
+        Game game = new Game();
+        game.newGameSetup();
+        Player player = game.addPlayer("user0", "User 0");
+        player.setFaction("sol");
+        player.setColor("blue");
+        player.getTechs().add("amd");
+        PlayerAreaFacts facts = PlayerAreaFacts.of(game, player);
+        for (PlayerStatsPanel.Section section : PlayerStatsPanel.Section.values()) {
+            assertThat(PlayerStatsPanel.sectionText(game, player, facts, section))
+                    .isNotBlank();
+        }
+    }
+
+    @Test
     void viewSurvivesTheCustomIdRoundTrip() {
         View view = new View("light_blue", Category.PLANETS, 2);
         assertThat(View.decode(view.encode())).contains(view);

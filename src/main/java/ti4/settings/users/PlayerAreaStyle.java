@@ -6,7 +6,8 @@ public enum PlayerAreaStyle {
     ORIGINAL("Original"),
     DRAWN("Drawn panels"),
     EMOJI("Emoji"),
-    EMOJI_LABELLED("Emoji, labelled");
+    EMOJI_LABELLED("Emoji, labelled"),
+    GLANCE("Glance row");
 
     private final String label;
 

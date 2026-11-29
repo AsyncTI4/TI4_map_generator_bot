@@ -14,6 +14,7 @@ import ti4.helpers.Constants;
 import ti4.message.MessageHelper;
 import ti4.service.fow.FogViewService;
 import ti4.settings.users.OverviewPlayerArea;
+import ti4.settings.users.PlayerAreaLayout;
 import ti4.settings.users.PlayerAreaStyle;
 
 class FogView extends GameStateSubcommand {
@@ -28,6 +29,7 @@ class FogView extends GameStateSubcommand {
     private static final String CODES = "codes";
     private static final String PLAYER_AREA = "player_area";
     private static final String OVERVIEW_AREA = "overview_player_area";
+    private static final String PLAYER_AREA_LAYOUT = "player_area_layout";
 
     public FogView() {
         super(
@@ -47,7 +49,17 @@ class FogView extends GameStateSubcommand {
                         .addChoice("Names", NAMES)
                         .addChoice("Codes", CODES),
                 areaStyleOption(),
+                areaLayoutOption(),
                 overviewAreaOption());
+    }
+
+    private static OptionData areaLayoutOption() {
+        OptionData option = new OptionData(
+                OptionType.STRING, PLAYER_AREA_LAYOUT, "Player areas side by side or one full-width area per row");
+        for (PlayerAreaLayout layout : PlayerAreaLayout.values()) {
+            option.addChoice(layout.label(), layout.name());
+        }
+        return option;
     }
 
     private static OptionData areaStyleOption() {
@@ -125,6 +137,11 @@ class FogView extends GameStateSubcommand {
         if (areaStyle != null) {
             player.setFogPlayerAreaStyle(PlayerAreaStyle.parse(areaStyle));
             changes.add("player area style");
+        }
+        String areaLayout = event.getOption(PLAYER_AREA_LAYOUT, null, OptionMapping::getAsString);
+        if (areaLayout != null) {
+            player.setFogPlayerAreaLayout(PlayerAreaLayout.parse(areaLayout));
+            changes.add("player area layout");
         }
         String overviewArea = event.getOption(OVERVIEW_AREA, null, OptionMapping::getAsString);
         if (overviewArea != null) {
