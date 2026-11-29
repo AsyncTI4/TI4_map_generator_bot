@@ -482,7 +482,8 @@ public class StrategyCardRules {
             case TECHNOLOGY ->
                 cannotResearch(seat)
                         ? propagationWorthFollowing(game, seat)
-                                && ScoringReserve.planAfterReserve(game, seat, SpendCost.resources(FOLLOW_TECH_COST))
+                                && ScoringReserve.planAfterReserve(
+                                                game, seat, SpendCost.resources(followTechCost(seat)))
                                         .isPresent()
                         : worthPayingForResearch(
                                         game,
@@ -1264,8 +1265,8 @@ public class StrategyCardRules {
         Optional<PromptButton> button = card.firstEnabled(candidate ->
                 candidate.isOwnedBy(context.faction()) && PROPAGATION_BUTTON.equals(candidate.handlerId()));
         if (button.isEmpty() || context.alreadyPressed(card, button.get())) return Optional.empty();
-        Optional<Wallet.Payment> payment =
-                ScoringReserve.planAfterReserve(context.game(), context.seat(), SpendCost.resources(FOLLOW_TECH_COST));
+        Optional<Wallet.Payment> payment = ScoringReserve.planAfterReserve(
+                context.game(), context.seat(), SpendCost.resources(followTechCost(context.seat())));
         if (payment.isEmpty()) return Optional.empty();
         requestTokens(context, 0, gain);
         PaymentRules.expect(context, "Propagation", payment.get(), PaymentRules.TECHNOLOGY_DONE);

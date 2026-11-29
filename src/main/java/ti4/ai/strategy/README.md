@@ -258,6 +258,7 @@ Every `*Uses` class is an evaluator called from `StrategyCardPlanner.evaluate`. 
   - `denialGain` = `0.5 × Σ followSurplus(deniable opponents) / #opponents`.
     - `followSurplus` = `max(0, TECH_TEMPO × researchValue − 4 − 1)`.
     - An opponent is deniable when it cannot follow now (no strategy token, or cannot afford 4 resources after its reserve), could follow later (it has a token or an unplayed Leadership, and can afford `4 − expectedIncome`), and wants to research.
+    - The 4 is `StrategyCardRules.followTechCost`: 0 for a Brilliant (Jol-Nar) seat, which follows as soon as it has a token and so is never deniable.
   - `playsNow` (rounds ≤ 2 only) holds when there is no delay cost or the denial exceeds it.
   - `holdCost` is +∞ with no tactic tokens or a Gravity Drive opening. Otherwise it is `max(0.5, denial − delay)` if the seat would play early, else 0, plus 0.5 when the payer is waiting on a trade wash.
   - `holdPayment` is 1, or 2 when waiting on a wash.
@@ -411,7 +412,7 @@ flowchart TD
   - the seat has a spare token and wants to follow;
   - and `holdsCarriersForHomeBuild` holds.
 - `OpeningHold.awaitsGravityDrive` (round 1) is true when the seat lacks Gravity Drive, home is unlocked and `wantsTechnologySoon` holds.
-- `gravityDriveReserve` (only while `awaitsGravityDrive`) keeps `max(0, 4 − t)` resources, where t is the trade goods it expects to raise (washes, its own Trade, a rival's Trade) beyond those the scoring reserve already counts.
+- `gravityDriveReserve` (only while `awaitsGravityDrive`) keeps `max(0, followTechCost − t)` resources (4, or 0 with Brilliant), where t is the trade goods it expects to raise (washes, its own Trade, a rival's Trade) beyond those the scoring reserve already counts.
 - `OpeningNeeds.wantsTechnologySoon` is true when the seat has a strategy token, another seat holds unplayed Technology, and Gravity Drive is the best research with an opening gain. The other helpers feed `TechnologyRequest`.
 
 ### ResearchPolicy (technology valuation)

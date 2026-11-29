@@ -39,7 +39,7 @@ public class OpeningNeeds {
     static boolean canFollowTechnology(Game game, Player seat, int paying, int raisedTradeGoods) {
         Wallet wallet = Wallet.of(game, seat);
         Wallet raised = wallet.withTradeGoods(wallet.tradeGoods() + raisedTradeGoods);
-        SpendCost follow = SpendCost.resources(StrategyCardRules.FOLLOW_TECH_COST + paying);
+        SpendCost follow = SpendCost.resources(StrategyCardRules.followTechCost(seat) + paying);
         return ScoringReserve.planAfterReserve(raised, ScoringReserve.of(game, seat), follow)
                 .isPresent();
     }

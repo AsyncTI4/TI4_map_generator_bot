@@ -1008,16 +1008,22 @@ in neither `DEFAULT_FACTIONS` nor `WIP_FACTIONS`. Card text: `leaders/pok.json`,
   missing), so research planning no longer exhausts a specialty planet the ability already covers.
 - **Brilliant** (informs, ability `brilliant`: following Technology with a token may resolve the primary instead).
   `StrategyCardRules.followTechCost` is 0 instead of 4 for the seat, in `wantsToFollow`, `followTechnology` (the expected
-  research cost) and `TechnologyFollowReserve`. The optional second research of the primary (6 resources) is not taken.
+  research cost), `TechnologyFollowReserve`, `TechnologyTiming` (`followsNow`, `followsLaterAfterPaying`,
+  `followSurplus`, `awaitsTradeWash`), `OpeningNeeds.canFollowTechnology`, `OpeningHold.gravityDriveReserve`, the
+  Propagation follow and `DiplomacyUse`'s research cost. So the seat follows as soon as it has a strategy token: it is
+  never deniable, never pays a holder to wait, and production holds back no resources for its follow. The optional
+  second research of the primary (6 resources) is not taken.
 - **Fragile** (−1 to every combat roll) and the mech Shield Paling (its planet's infantry ignore Fragile) need no rule:
   `CombatModifiers` reads the engine's `minus1_always_all` / `has_ability_fragile` modifiers. The commander Agnlan Oln
   (reroll unit-ability dice) is applied by the engine's roll code with no button.
 - **Not modelled:** the flagship J.N.S. Hylarim's extra hits on 9-10 (combat odds treat it as a plain flagship;
   `FlagshipRating` B tier); Analytical in `ResearchPolicy` stepping stones and `TechPath` routes; Brilliant in
-  `TechnologyTiming` (still prices a follow at 4 resources); the Research Agreement note. Tested by
-  [DoctorSucabanTest](/src/test/java/ti4/ai/jolnar/DoctorSucabanTest.java),
+  `ResearchPolicy.WORTH_FOLLOWING_FOR` (the follow threshold still assumes 4 resources); the Research Agreement note.
+  Tested by [DoctorSucabanTest](/src/test/java/ti4/ai/jolnar/DoctorSucabanTest.java),
   [RinRulesTest](/src/test/java/ti4/ai/jolnar/RinRulesTest.java) and
-  [JolNarAbilitiesTest](/src/test/java/ti4/ai/jolnar/JolNarAbilitiesTest.java).
+  [JolNarAbilitiesTest](/src/test/java/ti4/ai/jolnar/JolNarAbilitiesTest.java), with Brilliant timing in
+  [TechnologyTimingTest](/src/test/java/ti4/ai/strategy/TechnologyTimingTest.java) and
+  [GravityDriveReserveTest](/src/test/java/ti4/ai/trade/GravityDriveReserveTest.java).
 
 
 
