@@ -1732,7 +1732,9 @@ landing: exploration, relic draw, `payForUnits`, War Machine, `placeUnits`, `bui
 - `build`: with the owned `tacticalActionBuild_<pos>` button, the plan is the free build if available, else
   `plannedBuild` (War Machine variant only when the seat holds War Machine and the boosted plan wins); a non-empty
   plan is encoded into memory (`BUILD_KEY + actionKey`) and the build button is pressed; otherwise it concludes the
-  tactical action. Once a plan is stored (`builtThisAction`) no further build button is pressed that action. Before
+  tactical action. Once a plan is stored (`builtThisAction`) no further build button is pressed that action; while a
+  build button is still visible and "Done Producing Units" has not been pressed, `awaitPlacePrompt` waits up to 45 s
+  from the build press (the engine's place prompt and delete arrive as queued sends) before concluding. Before
   `build`, `AssimilateRules.holdProduction` (L1Z1X) waits for Assimilate and the assimilated dock's build button.
 - `placeUnits`: with the owned "Done Producing" button, `nextPlacement` presses `place_<unitId>_<location>` for each
   order (fighters last), falling back to the single-unit handler; it skips units already produced, limits fighters to

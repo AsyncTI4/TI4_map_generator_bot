@@ -59,6 +59,9 @@ public class TacticalRules {
 
     static final String PLAN_KEY = "tacticalPlan|";
     static final String BUILD_KEY = "buildPlan|";
+    private static final String BUILD_PRESSED_KEY = "buildPressedAt|";
+    private static final String BUILD_DONE_KEY = "buildDone|";
+    private static final long BUILD_PROMPT_GRACE_MILLIS = 45_000L;
     static final String WAR_MACHINE_KEY = "warMachineBase|";
     static final String PICKER_PRESSES_KEY = "pickerPresses|";
     static final String EXHAUSTED_ORIGIN_KEY = "exhaustedOrigin|";
@@ -716,12 +719,17 @@ public class TacticalRules {
         String faction = context.faction();
         Optional<Match> build = Prompts.owned(turn, faction, ("tacticalActionBuild_" + tile.getPosition())::equals);
         Optional<Match> conclude = Prompts.owned(turn, faction, "doneWithTacticalAction"::equals);
+        if (build.isPresent() && builtThisAction(context)) {
+            Optional<AiDecision> pending = awaitPlacePrompt(context);
+            if (pending.isPresent()) return pending;
+        }
         if (build.isPresent() && !builtThisAction(context)) {
             DefenseOutlook defense = new DefenseOutlook(context.game(), context.seat());
             Optional<BuildPlan> free = ProductionPlanner.freeBuild(context.game(), context.seat(), tile, defense);
             BuildPlan plan = free.orElseGet(() -> plannedBuild(context, tile, defense));
             if (!plan.isEmpty()) {
                 context.memory().put(BUILD_KEY + actionKey(context), plan.encode());
+                context.memory().put(BUILD_PRESSED_KEY + actionKey(context), String.valueOf(context.now()));
                 if (free.isPresent()) {
                     context.memory().put(FREE_BUILD_KEY + actionKey(context), FREE_BUILD_PLANNED);
                     return Optional.of(build.get().press("build units for free with Harrugh Gefhara"));
@@ -730,6 +738,17 @@ public class TacticalRules {
             }
         }
         return conclude.map(match -> match.press("conclude the tactical action"));
+    }
+
+    private static Optional<AiDecision> awaitPlacePrompt(AiTurnContext context) {
+        String scope = actionKey(context);
+        if (context.memory().has(BUILD_DONE_KEY + scope)) return Optional.empty();
+        Optional<Long> pressedAt =
+                context.memory().get(BUILD_PRESSED_KEY + scope).map(Long::parseLong);
+        if (pressedAt.isEmpty() || context.now() - pressedAt.get() >= BUILD_PROMPT_GRACE_MILLIS) {
+            return Optional.empty();
+        }
+        return Optional.of(new AiDecision.Wait(pressedAt.get() + BUILD_PROMPT_GRACE_MILLIS, "its production buttons"));
     }
 
     private static BuildPlan plannedBuild(AiTurnContext context, Tile tile, DefenseOutlook defense) {
@@ -796,6 +815,7 @@ public class TacticalRules {
         Optional<AiDecision> assembly =
                 TechRules.startSelfAssembly(context, done.get().prompt());
         if (assembly.isPresent()) return assembly;
+        if (TACTICAL_SOURCE.equals(source)) context.memory().put(BUILD_DONE_KEY + actionKey(context), "yes");
         return Optional.of(done.get().press("done building"));
     }
 

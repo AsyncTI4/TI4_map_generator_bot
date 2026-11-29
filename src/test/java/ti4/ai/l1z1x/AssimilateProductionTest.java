@@ -5,6 +5,7 @@ import static ti4.ai.AiTestGame.NOW;
 import static ti4.ai.AiTestGame.pressedId;
 import static ti4.ai.AiTestGame.prompt;
 
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -117,10 +118,49 @@ class AssimilateProductionTest extends BaseTi4Test {
         assertThat(pressedId(continueAt(NOW + 2000, landed(), dockBuildPrompt()).orElseThrow()))
                 .isEqualTo(build);
 
+        // The place prompt arrives and the seat finishes producing.
+        assertThat(continueAt(NOW + 4000, landed(), placePrompt()).map(AiTestGame::pressedId))
+                .contains(donePlacing());
+
         // Units placed and paid for; an older build button for the system is still on screen.
         AiPrompt older = prompt("olderBuild", PromptSource.PUBLIC, NOW - 600, build);
         assertThat(continueAt(NOW + 9000, landed(), older).map(AiTestGame::pressedId))
                 .contains(DONE);
+    }
+
+    @Test
+    void theBuildButtonJustPressedDoesNotConcludeTheAction() {
+        AssimilateRules.next(test.contextAt(NOW, landed(), assimilatePrompt()));
+        swapStructures();
+        assertThat(pressedId(continueAt(NOW + 2000, landed(), dockBuildPrompt()).orElseThrow()))
+                .isEqualTo(build);
+
+        // The next tick: the engine's queued sends have not landed, so the pressed build button is still visible and
+        // no Done Producing prompt has arrived. Concluding now would lose the production.
+        assertThat(continueAt(NOW + 3500, landed(), dockBuildPrompt())).containsInstanceOf(AiDecision.Wait.class);
+    }
+
+    @Test
+    void aBuildThatNeverOpensItsPlacePromptStopsHoldingTheAction() {
+        AssimilateRules.next(test.contextAt(NOW, landed(), assimilatePrompt()));
+        swapStructures();
+        continueAt(NOW + 2000, landed(), dockBuildPrompt());
+
+        assertThat(continueAt(NOW + 2000 + 60_000, landed(), dockBuildPrompt()).map(AiTestGame::pressedId))
+                .contains(DONE);
+    }
+
+    private String donePlacing() {
+        return "FFCC_nekro_deleteButtons_tacticalAction_" + lodor.getPosition();
+    }
+
+    private AiPrompt placePrompt() {
+        return prompt(
+                "place",
+                PromptSource.COMBAT_THREAD,
+                NOW + 3000,
+                List.of(donePlacing()),
+                List.of("Done Producing Units"));
     }
 
     @Test
