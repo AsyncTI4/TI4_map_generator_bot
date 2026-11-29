@@ -263,7 +263,8 @@ sequenceDiagram
   (`SelfPlayEnvironment.undoDecide`). A strategy card the ranking holds back (Technology held, Imperial kept for Overrule,
   Construction before a move out) can still be the added strategic option, so the lookahead can test the hold.
 - **Algorithm:** play to the first turn start in round R with at most U seats still in, skipping branches where another
-  seat's cards-info thread holds a prompt the repost would not rebuild. Per option and world k: restore the snapshot,
+  seat's cards-info thread holds a decision it still owes (an over-limit discard, an open trade offer, an unfinished
+  token gain: `StatusHorizonProbe.isOwed`); standing menus and leftovers are deleted. Per option and world k: restore the snapshot,
   `HiddenWorld.determinize` with seed k, make the other seats' AIs forget their memory, recent choices and last inputs
   (`AiSeatState.forgetPrivateHistory`, pressed keys kept), clear and repost their cards-info threads, seed the playout
   with `k ^ PLAYOUT_SEED_MIX`. The decider's turn runs unchanged until it presses a turn action (tactical, component,

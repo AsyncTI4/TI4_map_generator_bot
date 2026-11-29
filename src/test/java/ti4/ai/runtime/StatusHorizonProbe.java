@@ -1,7 +1,6 @@
 package ti4.ai.runtime;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -21,12 +20,12 @@ import ti4.ai.turn.LookaheadSelection;
 import ti4.ai.turn.TurnActionRanker;
 import ti4.ai.turn.TurnKind;
 import ti4.ai.turn.TurnOption;
-import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.routing.ComponentIdEnvelope;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.persistence.GameManager;
 import ti4.helpers.ActionCardHelper;
+import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.PromissoryNoteHelper;
 import ti4.helpers.RandomHelper;
@@ -58,18 +57,25 @@ final class StatusHorizonProbe {
     private static final String PASS_FOR_ROUND = "passForRound";
     private static final String PASSING_ABILITIES = "passingAbilities";
     private static final String TACTICAL_ACTION = "tacticalAction";
-    // Buttons the cards-info repost rebuilds (ActionCardHelper.sendActionCardInfo, SecretObjectiveInfoService,
-    // PromissoryNoteHelper.sendPromissoryNoteInfo). An old post with any other enabled button is a pending prompt.
-    private static final List<String> INFO_HANDLER_PREFIXES = List.of(
-            Constants.AC_PLAY_FROM_HAND,
-            "getDiscardButtonsACs",
-            "checkForAllACAssignments",
-            "get_so_score_buttons",
-            "get_so_discard_buttons",
-            "resolvePNPlay_");
-    // The refresh buttons under info posts (tech, relic, leader, unit, planet, ability info...) only repost public
-    // information, so a post that carries one is not a pending prompt and can be deleted with the rest.
-    private static final Set<String> INFO_REFRESH_HANDLERS = infoRefreshHandlers();
+    // Decisions another seat still owes. Every other enabled button in an old cards-info post is a standing menu (the
+    // "various things" post sent at each turn start), a reminder, or a leftover the AI never presses (pre-declines,
+    // queue
+    // offers, rescind-offer posts, info refreshes); deleting it costs the playout nothing, and deleting never reveals a
+    // hidden card. Hand-limit discards only count while the seat is actually over its limit.
+    private static final List<String> OWED_DECISION_PREFIXES = List.of(
+            "acceptOffer_",
+            "rejectOffer_",
+            "resetOffer_",
+            "newTransact_",
+            "transactWith_",
+            "sendOffer_",
+            "increase_",
+            "decrease_",
+            "resetCCs",
+            "spyStep",
+            "autoProveEndurance_");
+    private static final String ACTION_CARD_DISCARD = "ac_discard_from_hand_";
+    private static final String SECRET_DISCARD = "discardSecret_";
 
     enum Ending {
         OK,
@@ -474,6 +480,9 @@ final class StatusHorizonProbe {
     }
 
     // Clears a seat's cards-info thread and posts its hand again: the old posts name its real cards and carry buttons
+    // for them. A decision the seat still owes (a hand-limit discard, an open trade offer) makes the world unusable
+    // rather than being deleted.
+    // Clears a seat's cards-info thread and posts its hand again: the old posts name its real cards and carry buttons
     // for them. A pending prompt that the repost would not rebuild (a hand-limit discard, a secret to keep) makes the
     // world unusable rather than being deleted.
     private Optional<String> repostCardsInfo(Game game, Player player) {
@@ -482,7 +491,7 @@ final class StatusHorizonProbe {
         List<FakeMessage> old = new ArrayList<>(thread.liveMessages());
         // Every pending button in the thread is named, so one refused run lists all of them at once.
         Set<String> pending = new LinkedHashSet<>();
-        for (FakeMessage message : old) pending.addAll(pendingHandlers(message));
+        for (FakeMessage message : old) pending.addAll(owedDecisions(game, player, message));
         if (!pending.isEmpty())
             return Optional.of(player.getFaction() + " has a pending prompt " + String.join(", ", pending));
         for (FakeMessage message : old) message.proxy().delete().complete();
@@ -492,29 +501,21 @@ final class StatusHorizonProbe {
         return Optional.empty();
     }
 
-    private static List<String> pendingHandlers(FakeMessage message) {
-        List<String> pending = new ArrayList<>();
+    private static List<String> owedDecisions(Game game, Player player, FakeMessage message) {
+        List<String> owed = new ArrayList<>();
         for (Button button : message.buttons()) {
             if (button.isDisabled() || button.getCustomId() == null) continue;
             String handler = ComponentIdEnvelope.decode(button.getCustomId()).handlerId();
-            if (handler == null) handler = button.getCustomId();
-            String id = handler;
-            if (INFO_REFRESH_HANDLERS.contains(id)) continue;
-            if (INFO_HANDLER_PREFIXES.stream().noneMatch(id::startsWith)) pending.add(id);
+            String id = handler == null ? button.getCustomId() : handler;
+            if (isOwed(game, player, id)) owed.add(id);
         }
-        return pending;
+        return owed;
     }
 
-    private static Set<String> infoRefreshHandlers() {
-        Set<String> handlers = new HashSet<>();
-        for (List<Button> buttons : List.of(
-                Buttons.REFRESH_INFO_BUTTONS, Buttons.REFRESH_INFO_BUTTONS_TE, Buttons.REFRESH_INFO_BUTTONS_TF)) {
-            for (Button button : buttons) {
-                if (button.getCustomId() != null) handlers.add(button.getCustomId());
-            }
-        }
-        handlers.add(Constants.REFRESH_ALL_UNIT_INFO);
-        return Set.copyOf(handlers);
+    static boolean isOwed(Game game, Player player, String handler) {
+        if (handler.startsWith(ACTION_CARD_DISCARD)) return ButtonHelper.isPlayerOverLimit(game, player);
+        if (handler.startsWith(SECRET_DISCARD)) return player.getSo() + player.getSoScored() > player.getMaxSOCount();
+        return OWED_DECISION_PREFIXES.stream().anyMatch(handler::startsWith);
     }
 
     private boolean isDecidersTurn(AiTurnContext context) {
