@@ -385,3 +385,30 @@ once.
 3. **Four notes are never traded**: War Funding, Political Favor, Tekklar Legion and Gift of Prescience.
 4. **Late breakthroughs**: Nekro, Sardakk and Sol gain theirs in 46 to 63% of games, against 90%+ for most others.
 5. **Lower leader use**: Winnu hero 20/47, Yin hero 28/48 and commander 6/43, Hacan commander 4/32, Sol agent 23/32.
+
+### Changes after the audit (2026-11-29, not yet measured in self-play)
+
+From the developer's review of the gaps above:
+
+* **L1Z1X** (new `ti4.ai.l1z1x`): I48S swaps an infantry for a mech in the activated system (always, it readies every
+  round); Assimilate is pressed once the planet is won, and AI defenders hold `removeAllStructures` for up to 2 min so it
+  can resolve; The Helmsman stages the flagship and dreadnoughts beside Styx, Mecatol, a rival home or a scoring system,
+  picked by running the tactical planner on a copied board for each candidate.
+* **Jol-Nar** (new `ti4.ai.jolnar`): Doctor Sucaban spends spare infantry on research; Rin swaps techs late (gain >= 2
+  TG with <= 2 rounds left, or >= 6 earlier); Analytical waives one prerequisite; Brilliant makes the Technology follow
+  free everywhere the AI prices it.
+* **Winnu hero**: Imperial valued as what it scores right now; played before passing at the last chance (leader within
+  3 VP, the late round, or Winnu itself in reach), so it is used every game.
+* **Yin hero**: plans Styx (1 infantry plus an Indoctrination mech), holds the Indoctrination influence while waiting
+  (only what Yin can pay), and plays from round 5 or 6+ VP whatever the target.
+* **Notes**: Cybernetic Enhancements sold for 2 TG (not in the likely last round); War Funding sold by Letnev for 1 TG to
+  the active player after both sides rolled and the buyer has misses, and played at once; Tekklar Legion sold by Sardakk
+  to the active player at the start of an invasion it doesn't care about. Both obey the transaction rules and are never
+  given away outside that window.
+* **Research**: Quantum Datahub Node valued 3.0 (was 1.0) and routed toward from the start; Yin Spinner routed toward,
+  with Yin Ascendant's synergy and Brother Omar's skip shortening the route.
+* **Breakthroughs**: Bellum Gloriosum and N'orr Supremacy valued from their card text (about 11 and 9 TG with 5 rounds
+  left); Valefar Assimilator Z lowered to the minimum.
+
+Still open: an assimilated space dock cannot produce in the same action (engine), Harrow, the Jol-Nar flagship, and the
+other factions' faction techs (same routing gap as QDN; extend `ResearchPlan.ROUTED_FACTION_TECHS` after an A/B).
