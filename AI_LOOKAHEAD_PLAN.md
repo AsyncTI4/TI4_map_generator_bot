@@ -197,6 +197,15 @@ Two studies on 2026-11-10 and 2026-11-11 (code reading, logs and local game data
   keeps every key fix): all 4 games identical, same scores and same turns. 17,230 against 26,046 game-thread
   CPU-s (-34%). Game CPU still ranges 1,513 to 6,368 s: agenda phases took 37% of thinking in the fast game and
   53% in the slowest, at up to 6 s per tick.
+- 2026-11-28: a JFR profile of that slowest game (6,278 CPU-s at 52134360c2) put 57% of CPU in tactical planning;
+  inside it 22% in `CombatForces.withExpectedCopy` (Nekro's expected Singularity copy, a full research valuation per
+  copyable tech per estimated fight) and 12% in the Franken duplicate-unit check scanning every faction on unit
+  lookups. Agenda code itself was only 9% of samples: agenda turns cost most through the same planning. Next in
+  line: `Game.getTile` linear search (7.6%, mostly Mecatol and home lookups), `DefenseOutlook.threat` (23%),
+  imagined rival turns (19%), promise decoding in vote anger (4%).
+- 2026-11-29: the copied-tech memo and the Franken reorder (2591ef34c2) against 9e9afb59dd, seed 7700 (jobs
+  20261128-124636/124637): all 4 games identical, 8,671 against 11,128 CPU-s (-22%). The slowest game fell from
+  4,112 to 3,047 CPU-s (52 min wall), the fastest is 920 s.
 
 ## Unknowns
 
