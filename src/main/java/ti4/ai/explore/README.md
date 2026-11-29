@@ -627,9 +627,19 @@ cards), `KindPricingKeepValuesTest`.
 
 **BreakthroughValue:**
 - `isLocked` = the seat has breakthrough ids and one is not unlocked.
-- `of` = 0 when not locked; else max(`YinAscendant.value` (1.5 x (1 + rounds left) while Yin's `yinbt` is locked),
-  max(floor, max(0.75, 2.0 + 0.5 x lift)) x timing), floor = 8.0 for Hacan and Letnev, else 0; timing =
-  min(1, rounds left / 4) with `GameHorizon.roundsLeft` = max(1, ceil((goal - leader points) / 2)).
+- `of` = 0 when not locked; 0.75 x timing for Nekro (Valefar Assimilator Z only adds flagship text, so Nekro barely
+  needs it); else max(own value, max(floor, max(0.75, 2.0 + 0.5 x lift)) x timing), floor = 8.0 for Hacan, Letnev
+  and Naalu, else 0; timing = min(1, rounds left / 4) with `GameHorizon.roundsLeft` = max(1, ceil((goal - leader
+  points) / 2)). Own value is the largest of the faction values, each 0 unless that faction's breakthrough is held
+  and locked:
+  - `YinAscendant.value` = 1.5 x (1 + rounds left).
+  - `MindsieveFollow.breakthroughValue` = 1.2 follows a round x (held token 2.4 - note 1.0) x rounds left.
+  - `BellumGloriosumValue.value` (Sol `solbt`) = 0.75 capacity ships a round x carrier capacity (6, or 8 with
+    Advanced Carrier II) x 0.5 per freed ground force / fighter slot x rounds left (11.25 with 5 rounds left).
+  - `NorrSupremacyValue.value` (Sardakk `sardakkbt`) = 0.75 combats won a round x held token 2.4 x rounds left (9.0
+    with 5 rounds left).
+  The win-rate lift alone priced Sol at about 2.5 and Sardakk at about 2.3, below the 3 to 7 a slice costs while turns
+  remain, so the audit of 2026-11-29 saw them gain their breakthroughs in only 63% and 56% of games.
 - `fractureRoll` = 0.2 x 2.0 x timing while locked and `FractureService.canFractureEnterPlay`.
 
 **ExpeditionStats** reads [expedition_stats.json](/src/main/resources/data/ai/expedition_stats.json) once (double-checked
@@ -989,8 +999,9 @@ commodity cards, Ion Storm, decline-only.
 #### Expeditions
 
 - `net = breakthrough + fractureRoll + thundersEdgeGain + kindNudge + urgency - cost`.
-- `breakthrough = max(YinAscendant, max(floor, max(0.75, 2 + 0.5 x lift)) x min(1, roundsLeft/4))`, floor 8 for Hacan
-  and Letnev.
+- `breakthrough = max(own, max(floor, max(0.75, 2 + 0.5 x lift)) x min(1, roundsLeft/4))`, floor 8 for Hacan,
+  Letnev and Naalu; own = max(YinAscendant, MindsieveFollow, BellumGloriosumValue `2.25 x roundsLeft` (3 with Advanced
+  Carrier II), NorrSupremacyValue `1.8 x roundsLeft`); Nekro `0.75 x min(1, roundsLeft/4)`.
 - `lift = 100 x (r_any - (w_none + 200 x (r_any - 0.01)) / (g_none + 200))`.
 - `kindNudge = clamp(20 x (shrunk_kind - mean), -1, 1)`, `shrunk = (w + 100 x mean) / (g + 100)`.
 - `fractureRoll = 0.4 x timing`.

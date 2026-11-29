@@ -645,8 +645,10 @@ Records are `[wins, games]` per faction and kind (`techSkip`, `tradeGoods`, `fiv
   `shrunk = (wins_kind + 100 × mean) / (games_kind + 100)`; nudge `= clamp(0.2 × 100 × (shrunk − mean), −1.0, 1.0)`.
 - `BreakthroughValue.of` uses the lift as `max(floor, max(0.75, 2.0 + 0.5 × lift)) × timing`, with `timing =
   min(1, roundsLeft / 4)`, floor 8.0 for Hacan, Letnev and Naalu and 0 otherwise, and the larger of that,
-  `YinAscendant.value` and `MindsieveFollow.breakthroughValue` (1.2 follows a round × (held token 2.4 − note 1.0) ×
-  rounds left). `ExpeditionOutlook` adds the nudge to a kind's value before subtracting its price.
+  `YinAscendant.value`, `MindsieveFollow.breakthroughValue` (1.2 follows a round × (held token 2.4 − note 1.0) ×
+  rounds left), `BellumGloriosumValue.value` (Sol: 0.75 carriers a round × carrier capacity × 0.5 per freed slot ×
+  rounds left) and `NorrSupremacyValue.value` (Sardakk: 0.75 combats won a round × held token 2.4 × rounds left).
+  Nekro's is fixed at `0.75 × timing`, below its lift value. `ExpeditionOutlook` adds the nudge to a kind's value before subtracting its price.
 
 Example (Sol, from the file: `any` 189/1049, `none` 26/152): `with` = 0.1802, `without` = (26 + 200 × 0.1702)/352 =
 0.1706, lift = 0.96 points, so a locked Sol breakthrough is worth `2.0 + 0.48 = 2.48` TG times timing. Sol's pooled
