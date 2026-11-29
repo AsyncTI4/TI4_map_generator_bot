@@ -26,6 +26,7 @@ import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.Units.UnitType;
 import ti4.model.Mapper;
 import ti4.model.UnitModel;
+import ti4.service.breakthrough.ValefarZService;
 import ti4.service.combat.CombatStatsService;
 
 @UtilityClass
@@ -39,6 +40,8 @@ class CombatForces {
     private static final String NON_EUCLIDEAN_SHIELDING = "nes";
     private static final String SINGULARITY = "technological_singularity";
     private static final int NEVER_HITS = 11;
+    static final String HYLARIM_FLAGSHIP = "jolnar_flagship";
+    private static final int HYLARIM_EXTRA_HITS = 2;
     private static final double SWING_VALUE_PER_RESOURCE = 1.0;
 
     static List<Combatant> combatants(
@@ -54,9 +57,11 @@ class CombatForces {
             int hitsOn = profile.hitsOn() - modifiers.getOrDefault(type, 0);
             int hurt = damaged.getOrDefault(type, 0);
             int dice = SalaiSaiCorian.dice(model, profile.diceCount(), opponent);
+            int extraHits = extraHitsOnNineOrTen(game, player, type);
             for (int i = 0; i < count; i++) {
                 boolean sustain = model.getSustainDamage() && i >= hurt;
-                Combatant combatant = new Combatant(hitsOn, dice, sustain, model.getCost(), type);
+                Combatant combatant =
+                        new Combatant(hitsOn, dice, sustain, model.getCost(), type).addingHitsOnNineOrTen(extraHits);
                 combatants.add(
                         sustain && retaliatesOnSustain(game, model) ? combatant.retaliatingOnSustain() : combatant);
             }
@@ -217,6 +222,12 @@ class CombatForces {
             if (hurt > 0) damaged.put(type, hurt);
         });
         return damaged;
+    }
+
+    static int extraHitsOnNineOrTen(Game game, Player player, UnitType type) {
+        boolean hylarim =
+                type == UnitType.Flagship && ValefarZService.hasFlagshipAbility(game, player, HYLARIM_FLAGSHIP);
+        return hylarim ? HYLARIM_EXTRA_HITS : 0;
     }
 
     private static boolean retaliatesOnSustain(Game game, UnitModel model) {

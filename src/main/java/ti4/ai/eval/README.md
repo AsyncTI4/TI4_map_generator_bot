@@ -247,7 +247,7 @@ flowchart TD
   `CombatForces.win/garrisonHoldChance`; the `Combatant`/`Force` records are built by `CombatForces`, `BattleMath`,
   `Exposure`, `PresenceReach`, `ExtraDieTarget`, `LetnevSpaceCombat`, `VanHauge`.
 - **Inputs:** two `Force`s (attacker, defender), optionally different first-round forces and hits already absorbed.
-  A `Combatant` is `(hitsOn, dice, sustain, cost, type, retaliates)`. A `Force` is `(units, hitMultiplier, repairs,
+  A `Combatant` is `(hitsOn, dice, sustain, cost, type, retaliates, guarded, extraHitsOnNineOrTen)`. A `Force` is `(units, hitMultiplier, repairs,
   afterOpponentLoss, weaves, rerollRounds, detonates)`.
 - **Outputs:** `Outcome(attackerWins, defenderWins, bothDestroyed)`; `Detailed` adds expected cost lost by each side,
   the attacker's expected cost lost conditional on winning, and the probability that each side loses at least one unit
@@ -259,7 +259,10 @@ flowchart TD
   2. State = (hits absorbed by A, hits absorbed by D) with a probability; start at `(absorbedA, absorbedD)` with 1.0.
   3. Each round, for each state, each side's hit distribution is computed from its surviving units: per die
      `p = clamp((11 - hitsOn) / 10, 0, 1)`, or `1 - (1 - p)^2` in rounds `< rerollRounds` (Munitions Reserves),
-     combined by the same convolution as `DiceOdds`. Round 0 uses the first-round forces. When the opponent has
+     combined by the same convolution as `DiceOdds`. A unit with `extraHitsOnNineOrTen > 0` (J.N.S. Hylarim) rolls
+     each die over the ten natural faces instead (`dieWithExtraHits`): a face `>= hitsOn` is 1 hit and a natural 9 or
+     10 adds the extra hits whatever `hitsOn` is, since modifiers (Fragile) do not touch the trigger; a rerolled miss
+     takes the reroll's outcome. `expectedHitsPerRoll` gives the mean per roll. Round 0 uses the first-round forces. When the opponent has
      already lost a unit and the force has `afterOpponentLoss`, the improved units roll instead (same loss order).
      Distributions are cached per side per absorbed count.
   4. For every pair (x hits by A, y hits by D): `weaves` adds 1 hit to a side when the opponent scored at least one
@@ -537,7 +540,7 @@ flowchart TD
 - **Invoked when:** `ProductionPlanner.planSurplusShips/presenceShip` (`spareResourcesNeeded`), `ProductionPlanner.shipWorth`
   and `AllianceValue.nomadBonus` (`of`).
 - **Algorithm:** S 1.0 (nekro, ghost, nomad ×2, l1z1x, deepwrought, crimson, xxcha), A 0.8 (yin, sol, naalu, yssaril,
-  empyrean, keleres, naaz, mahact), B 0.6 (jolnar, winnu, letnev, mentak, cabal), C 0.4 (muaat, saar, titans), D 0.2
+  empyrean, keleres, naaz, mahact, jolnar), B 0.6 (winnu, letnev, mentak, cabal), C 0.4 (muaat, saar, titans), D 0.2
   (argent, arborec, ralnel, sardakk, hacan); an unlisted flagship 0.5; no flagship 0. `spareResourcesNeeded =
   max(0, 1 − rating) / 0.2 × 1.5`: S 0, A 1.5, B 3, C 4.5, D 6, unlisted 3.75.
 

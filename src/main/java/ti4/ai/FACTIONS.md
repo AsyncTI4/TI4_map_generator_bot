@@ -1083,12 +1083,21 @@ in neither `DEFAULT_FACTIONS` nor `WIP_FACTIONS`. Card text: `leaders/pok.json`,
 - **Fragile** (−1 to every combat roll) and the mech Shield Paling (its planet's infantry ignore Fragile) need no rule:
   `CombatModifiers` reads the engine's `minus1_always_all` / `has_ability_fragile` modifiers. The commander Agnlan Oln
   (reroll unit-ability dice) is applied by the engine's roll code with no button.
-- **Not modelled:** the flagship J.N.S. Hylarim's extra hits on 9-10 (combat odds treat it as a plain flagship;
-  `FlagshipRating` B tier); Analytical in `ResearchPolicy` stepping stones and `TechPath` routes; Brilliant in
+- **J.N.S. Hylarim** (flagship `jolnar_flagship`: "each result of 9 or 10, before applying modifiers, produces 2
+  additional hits"; the engine adds them in `CombatRollService`). `CombatForces.combatants` gives every flagship with
+  that ability (`ValefarZService.hasFlagshipAbility`, so a Valefar Z copy too) `extraHitsOnNineOrTen` 2, and
+  `CombatOdds` (and `Exposure`'s hit distribution) roll its dice over the ten natural faces: Fragile still raises the
+  normal hit check to 7, the 9-10 trigger ignores it. Per die: 1-6 miss, 7-8 one hit, 9-10 three hits, so 0.8 hits a
+  die and 1.6 a round against 0.8 for a plain 2-dice flagship with Fragile (two Fragile dreadnoughts: 1.0), on a
+  sustaining ship with capacity 3. `FlagshipRating` is A tier (was B), so the production planner's surplus-ship pass
+  wants 1.5 spare resources before building it instead of 3 and `shipWorth` rates it ×1.8.
+- **Not modelled:** Analytical in `ResearchPolicy` stepping stones and `TechPath` routes; Brilliant in
   `ResearchPolicy.WORTH_FOLLOWING_FOR` (the follow threshold still assumes 4 resources); the Research Agreement note.
   Tested by [DoctorSucabanTest](/src/test/java/ti4/ai/jolnar/DoctorSucabanTest.java),
-  [RinRulesTest](/src/test/java/ti4/ai/jolnar/RinRulesTest.java) and
-  [JolNarAbilitiesTest](/src/test/java/ti4/ai/jolnar/JolNarAbilitiesTest.java), with Brilliant timing in
+  [RinRulesTest](/src/test/java/ti4/ai/jolnar/RinRulesTest.java),
+  [JolNarAbilitiesTest](/src/test/java/ti4/ai/jolnar/JolNarAbilitiesTest.java),
+  [HylarimRatingTest](/src/test/java/ti4/ai/jolnar/HylarimRatingTest.java) and
+  [JolNarFlagshipCombatForcesTest](/src/test/java/ti4/ai/tactical/JolNarFlagshipCombatForcesTest.java), with Brilliant timing in
   [TechnologyTimingTest](/src/test/java/ti4/ai/strategy/TechnologyTimingTest.java) and
   [GravityDriveReserveTest](/src/test/java/ti4/ai/trade/GravityDriveReserveTest.java).
 
@@ -1477,8 +1486,8 @@ missing handlers and approximations visible in the code.
 
 ### Faction coverage
 
-- **Jol-Nar and L1Z1X** have packages since 2026-11-29 (`ti4.ai.jolnar`, `ti4.ai.l1z1x`). Jol-Nar's flagship is not
-  handled.
+- **Jol-Nar and L1Z1X** have packages since 2026-11-29 (`ti4.ai.jolnar`, `ti4.ai.l1z1x`). Harrow is used
+  (`HarrowRules`) and Jol-Nar's flagship is counted in the combat odds.
 - **WIP factions** (`AiSettings.WIP_FACTIONS = naalu, winnu, yin`): the flag is used only by
   `AiGameSupportTest` (asserting DEFAULT and WIP are disjoint). The code paths that pick AI factions automatically
   (`AiGameSupport.firstFreeFaction`, `SelfPlaySetup.pickFactions`, `SelfPlaySetup.pickOpponentFactions`) draw from
