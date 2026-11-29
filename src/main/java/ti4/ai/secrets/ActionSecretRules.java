@@ -43,6 +43,7 @@ public class ActionSecretRules {
     private static final String DESTROY_THEIR_GREATEST_SHIP = "dtgs";
     private static final String MAKE_AN_EXAMPLE = "mew";
     private static final String BOMBARD_KEY = "bombardWatch|";
+    private static final String HARROW_KEY = "harrowWatch|";
     private static final String FIELD = "~";
     private static final int DEMONSTRATION_SHIPS = 3;
     static final List<String> COMBAT_SECRETS = List.of("dtgs", "dts", "baf", "fwp", "btv", "uf", "sar", "dyp");
@@ -198,10 +199,28 @@ public class ActionSecretRules {
                         String.join("|", context.turnKey(), position, planet, defender.getFaction()));
     }
 
+    public static void watchHarrow(AiTurnContext context, String position, String planet, Player defender) {
+        if (!context.seat().getSecretsUnscored().containsKey(MAKE_AN_EXAMPLE)) return;
+        Game game = context.game();
+        Tile tile = game.getTileByPosition(position);
+        UnitHolder holder = tile == null ? null : tile.getUnitHolders().get(planet);
+        if (holder == null) return;
+        watchBombardment(context, position, planet, defender);
+        context.memory()
+                .put(
+                        HARROW_KEY + game.getRound(),
+                        String.join(
+                                "|",
+                                context.turnKey(),
+                                String.valueOf(rounds(game, context.seat(), position, planet)),
+                                String.valueOf(BoardView.groundForces(holder, defender))));
+    }
+
     private static void watchBombardmentResult(AiTurnContext context, Set<String> held) {
         if (!held.contains(MAKE_AN_EXAMPLE)) return;
         Game game = context.game();
         String bombardKey = BOMBARD_KEY + game.getRound();
+        String harrowKey = HARROW_KEY + game.getRound();
         Optional<String> watch = context.memory().get(bombardKey);
         if (watch.isEmpty()) return;
         String[] parts = watch.get().split("\\|");
@@ -210,6 +229,12 @@ public class ActionSecretRules {
         Player defender = parts.length < 4 ? null : game.getPlayerFromColorOrFaction(parts[parts.length - 1]);
         if (planet == null || defender == null || !watch.get().startsWith(context.turnKey())) {
             context.memory().remove(bombardKey);
+            context.memory().remove(harrowKey);
+            return;
+        }
+        Optional<String> harrow = context.memory().get(harrowKey).filter(value -> value.startsWith(context.turnKey()));
+        if (harrow.isPresent()) {
+            harrowResult(context, harrow.get(), tile, planet, defender, watch.get());
             return;
         }
         Player seat = context.seat();
@@ -221,6 +246,20 @@ public class ActionSecretRules {
         context.memory().remove(bombardKey);
         if (landed && rounds(game, seat, tile.getPosition(), planet.getName()) > 0) return;
         queue(context, List.of(MAKE_AN_EXAMPLE), "bombard|" + watch.get());
+    }
+
+    private static void harrowResult(
+            AiTurnContext context, String harrow, Tile tile, UnitHolder planet, Player defender, String watch) {
+        Game game = context.game();
+        String[] fields = harrow.split("\\|");
+        int round = Integer.parseInt(fields[fields.length - 2]);
+        int forces = Integer.parseInt(fields[fields.length - 1]);
+        int left = BoardView.groundForces(planet, defender);
+        boolean nextRound = rounds(game, context.seat(), tile.getPosition(), planet.getName()) > round;
+        if (left > 0 && left == forces && !nextRound) return;
+        context.memory().remove(BOMBARD_KEY + game.getRound());
+        context.memory().remove(HARROW_KEY + game.getRound());
+        if (left == 0 && !nextRound) queue(context, List.of(MAKE_AN_EXAMPLE), "harrow|" + watch);
     }
 
     private static void watchCannonResult(AiTurnContext context, Set<String> held) {
