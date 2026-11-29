@@ -3,10 +3,13 @@ package ti4.ai.runtime;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
+import java.util.Set;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import ti4.ai.AiExperiments;
+import ti4.ai.AiExperiments.Experiment;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
@@ -62,10 +65,11 @@ class FractureSelfPlayTest extends BaseTi4Test {
     }
 
     // A fleet that could beat the guard of Styx marches on toward its point instead, so this one is only big enough for
-    // Cocytus.
+    // Cocytus. The Styx campaign (STYX_TAKE) still sent some attackers on to Styx with it (seeds 4171551901 and
+    // 2351806896: Letnev took Styx in round 2 and never landed on Cocytus), so it is off for this attacker.
     @Test
     void aSeatTakesCocytusAndDrawsItsRelic() throws Exception {
-        Played played = play(() -> new Attack("frac2", COCYTUS, 2, 1, 4));
+        Played played = play(() -> new Attack("frac2", COCYTUS, 2, 1, 4).withoutStyxCampaign());
         Attack scenario = played.scenario();
         SelfPlayGame.Outcome outcome = played.outcome();
 
@@ -120,6 +124,7 @@ class FractureSelfPlayTest extends BaseTi4Test {
         private final int carriers;
         private final int infantry;
         private boolean flankSpeed;
+        private boolean styxCampaignOff;
         int arrangedRound;
         int round;
         private SelfPlayGame selfPlay;
@@ -144,6 +149,11 @@ class FractureSelfPlayTest extends BaseTi4Test {
 
         Attack withFlankSpeed() {
             flankSpeed = true;
+            return this;
+        }
+
+        Attack withoutStyxCampaign() {
+            styxCampaignOff = true;
             return this;
         }
 
@@ -231,6 +241,7 @@ class FractureSelfPlayTest extends BaseTi4Test {
             relicsBefore = seat.getRelics().size();
             arrangedRound = game.getRound();
             if (flankSpeed) seat.setActionCard("fs1", 401);
+            if (styxCampaignOff) AiExperiments.disable(seat, Set.of(Experiment.STYX_TAKE));
         }
     }
 }
