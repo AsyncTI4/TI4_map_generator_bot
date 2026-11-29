@@ -1419,7 +1419,8 @@ with triggers, choices, selection logic and fallbacks, are in the subsystem sect
 |  | Carth of Golden Sands | [Faction packages](/src/main/java/ti4/ai/FACTIONS.md) | `CarthAgentRules` |
 |  | Quantum Datahub Node | [Faction packages](/src/main/java/ti4/ai/FACTIONS.md) | `DatahubRules` |
 |  | Wrath of Kenara | [Faction packages](/src/main/java/ti4/ai/FACTIONS.md) | `WrathOfKenaraRules` |
-|  | L1Z1X / Jol-Nar seat | [Faction packages](/src/main/java/ti4/ai/FACTIONS.md) | shared rules only |
+|  | L1Z1X seat | [Faction packages](/src/main/java/ti4/ai/FACTIONS.md) | shared rules only |
+|  | Doctor Sucaban, Rin | [Faction packages](/src/main/java/ti4/ai/FACTIONS.md) | `DoctorSucabanRules`, `RinRules` |
 |  | Combat earns an action secret | [Scoring and secret objectives](/src/main/java/ti4/ai/scoring/README.md) | `ActionSecretRules.observe` / `next` |
 |  | Space cannon kills an invader's last ships | [Scoring and secret objectives](/src/main/java/ti4/ai/scoring/README.md) | `ActionSecretRules.watchCannonResult` |
 |  | Enemy flagship / war sun destroyed | [Scoring and secret objectives](/src/main/java/ti4/ai/scoring/README.md) | `ActionSecretRules.resolve` / `watchHeavyCannonResult` |
@@ -2312,9 +2313,9 @@ These points were read from the code but not confirmed by running it or by a tes
 - `BrotherOmar.ignoresPrerequisites` relies on `ButtonHelperCommanders.getVeldyrCommanderTechs(seat, game, true)`; that this
   list equals "technologies another player owns, not faction technologies" is taken from `AI_PLAYER.md` and the test name
   `anInfantryIgnoresThePrerequisitesOfATechnologyAnotherPlayerOwns`, not from reading the helper.
-- Whether the engine's combat model applies Jol-Nar's Fragile or L1Z1X's Harrow (outside `ti4.ai`) was not checked.
+- Jol-Nar's Fragile is applied: `CombatModifiers` reads the engine's `minus1_always_all` modifier (`JolNarAbilitiesTest`). Whether L1Z1X's Harrow is modelled was not checked.
 - What the runtime fallback (`AiTickRunner.handleIdle`, `ti4.ai.fallback`) does with a leader prompt no rule answers (relevant
-  for L1Z1X and Jol-Nar) was not traced.
+  for L1Z1X) was not traced.
 - `Technological Singularity` gating: `CombatForces` and `OffenseOutlook` test the string `technological_singularity`
   (an ability id), which suggests ability gating rather than faction gating, but `SingularityRules` itself was not read.
 - `GroundDrops.drops` ("planets the seat controls, alliance mode included") and `StrategyTokenCost.canSpare` internals
