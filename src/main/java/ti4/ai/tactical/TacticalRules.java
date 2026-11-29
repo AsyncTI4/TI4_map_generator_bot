@@ -449,7 +449,7 @@ public class TacticalRules {
 
     static boolean inRange(Game game, Player seat, TacticalPlan plan) {
         Tile target = game.getTileByPosition(plan.target());
-        return target != null && MoveBudget.feasible(game, seat, target, departures(plan));
+        return target != null && (game.isL1Hero() || MoveBudget.feasible(game, seat, target, departures(plan)));
     }
 
     private static Optional<AiDecision> resetOutOfRangeMoves(

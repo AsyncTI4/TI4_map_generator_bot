@@ -1,11 +1,12 @@
 # Faction packages
 
-Part of the [AI player architecture docs](/src/main/java/ti4/ai/README.md): a living document kept next to the code (packages: nekro, yin, letnev, sol, sardakk, winnu, naalu, xxcha, hacan). The code is the source of truth; when you change behavior here, update this file.
+Part of the [AI player architecture docs](/src/main/java/ti4/ai/README.md): a living document kept next to the code (packages: nekro, yin, letnev, sol, sardakk, winnu, naalu, xxcha, hacan, l1z1x). The code is the source of truth; when you change behavior here, update this file.
 
 ## Components and responsibilities
 
 Scope: `ti4.ai.nekro`, `ti4.ai.yin`, `ti4.ai.letnev`, `ti4.ai.sol`, `ti4.ai.sardakk`, `ti4.ai.winnu`,
-`ti4.ai.naalu`, `ti4.ai.xxcha`, `ti4.ai.hacan` (60 production files, about 7,660 lines, all added on this branch).
+`ti4.ai.naalu`, `ti4.ai.xxcha`, `ti4.ai.hacan`, `ti4.ai.l1z1x` (64 production files, about 8,210 lines, all added on
+this branch).
 
 Common vocabulary used below:
 
@@ -37,14 +38,14 @@ Common vocabulary used below:
   created). `AiTickRunner.decide` then calls `StandardBrain.decide` inside the thinking
   budget (`AiSettings.thinkingLimits()`), catching `ThinkingAborted`, `StackOverflowError` and `RuntimeException`.
 - **Inputs:** `AiTurnContext` (game, seat, profile, visible prompts, already-pressed keys, memory, now).
-- **Outputs / decisions:** the first non-empty result of an ordered list of 144 rules
+- **Outputs / decisions:** the first non-empty result of an ordered list of 148 rules
   (`StandardBrain.firstRuleDecision`), or `AiDecision.idle()` when none answers.
 - **Algorithm:**
   1. `StandardBrain.decide` wraps the evaluation in `DecidingSeat.of(seat, ...)` and iterates `namedRules` in list order,
      timing each with `Thinking.measure` and recording the winner with `TimingReport.decidedBy`.
   2. Faction rules are **not** selected by faction id. Every faction rule is in the list for every seat and gates itself
      on the component the seat holds: `Player.hasAbility` (Propagation, Devotion, Indoctrination, Orbital Drop, Foresight,
-     Munitions Reserves, Quash, Peace Accords via `PeaceAccords.applies`), `hasLeaderUnlocked` / `hasUnexhaustedLeader` /
+     Munitions Reserves, Quash, Assimilate, Peace Accords via `PeaceAccords.applies`), `hasLeaderUnlocked` / `hasUnexhaustedLeader` /
      `hasLeader` (agents, heroes), `Game.playerHasLeaderUnlockedOrAlliance` (Brother Omar, G'hom Sek'kus, so alliances
      count), `hasUnit` (flagships and mechs by unit id), `hasTech` / `hasTechReady` (Yin Spinner `yso`, Quantum Datahub
      Node `qdn`, Lazax Gate Folding `lgf`, Hegemonic Trade Policy `htp`), `hasUnlockedBreakthrough` (`solbt`,
@@ -63,10 +64,10 @@ Common vocabulary used below:
      `XxchaAgentRules::next`, `XxekirGromRules::next`, `NorrSupremacyRules::next`, `ReclaimerRules::next`,
      `DarktalonTreillaRules::next`, `RearAdmiralFarranRules::gainTradeGood`, `MathisMathinusRules::next`,
      `LazaxGateFolding::next`, `OrbitalDropRules::next`, `SolHeroRules::next`, `DannelRules::next`,
-     `NekroLeaderRules::chooseAgentTarget`, `CarthAgentRules::chooseTarget`, `SolAgentRules::chooseTarget`,
+     `HelmsmanRules::next`, `I48sRules::next`, `NekroLeaderRules::chooseAgentTarget`, `CarthAgentRules::chooseTarget`, `SolAgentRules::chooseTarget`,
      `ZeuAgentRules::next`, `NekroLeaderRules::continueHero`, `WrathOfKenaraRules::next`, `SardakkHeroRules::next`,
      `SardakkCommanderRules::next`, `ForesightRules::next`, `SolCommanderRules::next`, `BrotherMilorRules::next`,
-     `IndoctrinationRules::next`, `DevotionRules::next`, `ViscountUnlennSale::answer`, `ViscountUnlennSale::holdRoll`,
+     `IndoctrinationRules::next`, `DevotionRules::next`, `AssimilateRules::next`, `ViscountUnlennSale::answer`, `ViscountUnlennSale::holdRoll`,
      `ViscountUnlennSale::offer`, `MatriarchRules::continueHits`, then the combat rule, then (agenda)
      `QuashRules` inside `declineWhens`, then `NekroLeaderRules::startAgent`, `CarthAgentRules::start`,
      `NekroLeaderRules::startHero`, `DannelRules::holdTurn`, `takeTurn`.
@@ -123,13 +124,14 @@ Common vocabulary used below:
      then in this order: `MathisMathinusRules.insteadOfTacticalAction`, `LazaxGateFolding.insteadOfTacticalAction`,
      `XxekirGromRules.insteadOfTacticalAction`, `XxchaAgentRules.insteadOfTacticalAction`,
      `SolHeroRules.insteadOfTacticalAction`, `DannelRules.insteadOfTacticalAction`,
-     `OrbitalDropRules.insteadOfTacticalAction`.
+     `HelmsmanRules.insteadOfTacticalAction`, `OrbitalDropRules.insteadOfTacticalAction`.
   7. `SardakkHeroRules.planTacticalAction` (side effect only: may replace the remembered tactical plan), then
      `TacticalRules.start`.
   8. Play an unplayed own strategy card (unless it yields to Overrule).
   9. Before passing, in order: action cards, `MathisMathinusRules.beforePassing`, `LazaxGateFolding.beforePassing`, relic,
      expedition, `DarktalonTreillaRules.beforePassing`, `XxekirGromRules.beforePassing`, `XxchaAgentRules.beforePassing`,
-     `SolHeroRules.beforePassing`, `DannelRules.beforePassing`, `OrbitalDropRules.beforePassing`, Convoys, technology,
+     `SolHeroRules.beforePassing`, `DannelRules.beforePassing`, `HelmsmanRules.beforePassing`,
+     `OrbitalDropRules.beforePassing`, Convoys, technology,
      endurance stall, secret redraw, legendary, Avernus, then `passForRound` / `passingAbilities`.
 - **Limitations:** the order is a fixed priority list; there is no comparison between two faction hooks. If two heroes
   both qualify (possible only for a seat holding several, e.g. through copies), the earlier one in the list is used.
@@ -819,17 +821,94 @@ sequenceDiagram
 
 ---
 
-### Supported factions without a package: L1Z1X Mindnet and Universities of Jol-Nar
+### L1Z1X Mindnet (`ti4.ai.l1z1x`)
 
-`AiSettings.FACTION_NAMES` lists `l1z1x` and `jolnar`, so `/ai add` offers them and `AiGameSupport.refusalReason`
-accepts them; neither is in `DEFAULT_FACTIONS` (`nekro, sardakk, hacan, letnev, sol, xxcha`) or `WIP_FACTIONS`
-(`naalu, winnu, yin`). They run the same `StandardBrain` rule list with no rule that gates on their abilities, leaders,
-flagship or mech. What the AI does know about them is in shared tables outside scope: `FlagshipRating`, `MechRating`,
-`AllianceValue`, `FactionAggression` (both listed), `ExpertLawValues` (`l1z1x` likes Conscription), `ExpertElectionValues`/
-`ExpertDirectiveValues` (`jolnar`), and `CommandTokenPolicy.statusPhaseGain`, which counts L1Z1X's Cybernetic
-Enhancements note (`ce`) when another player holds it. Their component actions or leader prompts have no AI rule; such
-prompts reach the runtime fallback (outside scope). No code in scope implements Harrow, Assimilate, Fragile, Brilliant,
-Analytical or their leaders.
+Added after the 2026-11-29 audit (I48S offered 1,866 times and never pressed, The Helmsman unlocked in 47 of 48
+games and never played, Assimilate offered in 18 games and never pressed). `l1z1x` is in `AiSettings.FACTION_NAMES` but
+in neither `DEFAULT_FACTIONS` nor `WIP_FACTIONS`. Card text: `leaders/pok.json`, `abilities/base.json`; rulings:
+[docs/rules/factions/l1z1x.md](/docs/rules/factions/l1z1x.md).
+
+#### I48sRules (agent I48S)
+
+- **Role:** decides. Rule `I48sRules::next`, before `takeTurn`, so it runs before the movement step of the activation.
+- **Bot flow:** after any activation by the holder, `ButtonHelperTacticalAction` posts `L1z1xAgent.buttons`: one owned
+  `exhaustAgent_l1z1xagent_<pos>_<planet>` per controlled planet with own infantry in the active system (no decline
+  button; an unpressed offer is harmless). Pressing it exhausts the agent and swaps 1 infantry for 1 mech.
+- **Algorithm:** needs `l1z1xagent` unexhausted, the seat active in the action phase and mech room (cap from
+  `getUnitCap`, 4 when unset, minus mechs on the board). Offers for a system other than `game.getActiveSystem()` are
+  ignored (tirules2 I48S I: only infantry present at activation). Spare infantry per planet = own infantry minus the
+  infantry the remembered tactical plan moves off that planet; the best offer with spare infantry by planet value,
+  then spare count, then name is pressed. It is always used when possible: the agent refreshes every round and a mech
+  (cost 2, sustain, Annihilator bombardment) beats an infantry. Using it on other players is not considered.
+- **Tested:** [I48sRulesTest](/src/test/java/ti4/ai/l1z1x/I48sRulesTest.java).
+
+#### AssimilateRules (ability)
+
+- **Role:** decides. Rule `AssimilateRules::next`, among the combat follow-ups (after `DevotionRules::next`).
+- **Bot flow:** `StartCombatService` adds the owned `assimilate_<planet>` button to the ground-combat start message
+  (combat thread) when another player has a PDS or space dock on the planet; `L1Z1XButtonHandler` calls
+  `ButtonHelperModifyUnits.infiltratePlanet`, which swaps every foreign PDS and dock for the presser's.
+- **Algorithm:** gated on `hasAbility("assimilate")`. Presses the newest unpressed button whose planet the seat has won:
+  own ground forces there, no other player's (or neutral) ground forces, at least one foreign structure, and room in
+  reinforcements for every swapped dock (cap 3) and PDS (cap 6). It never presses mid-combat (the swap would happen
+  before control changes) and leaves the button when reinforcements are short (tirules2 Assimilate IV).
+- **Production with an assimilated dock:** legal (tirules2 Assimilate I), but the bot builds the Production-step
+  buttons in `finishLanding`, before the ground combat, from the docks the seat owned then; nothing re-offers them
+  after the swap, so the AI cannot use it.
+- **Tested:** [AssimilateRulesTest](/src/test/java/ti4/ai/l1z1x/AssimilateRulesTest.java).
+
+#### HelmsmanPlan + HelmsmanRules (hero The Helmsman, Dark Space Navigation)
+
+- **Role:** HelmsmanPlan evaluates; HelmsmanRules decides (`insteadOfTacticalAction`, `beforePassing` from `takeTurn`,
+  after Dannel) and drives the flow (rule `HelmsmanRules::next`, after `DannelRules::next`).
+- **Bot flow:** `componentAction` → `componentActionRes_leader_l1z1xhero` → `PlayHeroService` sets `Game.isL1Hero` and
+  posts the normal system picker; the movement buttons then ignore range and command tokens, no token is placed, landing
+  is skipped and the bot goes straight to the production step ("Conclude Tactical Action").
+- **Destinations (`HelmsmanPlan.candidates`):** goals are the Styx system (while `FractureCampaign.styxToTake`), Mecatol
+  Rex (unless controlled), the two systems whose planets add most to `ObjectiveValue` and every rival home system. For
+  each goal up to 2 movement neighbours (fewest planets held by others first) that `receives` the fleet: not a hyperlane,
+  nebula or supernova, enterable (`MovementGraph.canEnter`: asteroid fields need Antimass Deflectors), no other player's
+  or neutral ships, no own command token (so it can be activated next turn) and no own space dock. At most 6. The goal
+  itself is not a destination: the tactical planner lands ground forces carried in from another system, not ones
+  already in the target, so staging beside the goal is what the next tactical action can use.
+- **Fleet (`fleetMoves`):** every flagship and dreadnought in space outside the destination (gravity-rift origins that
+  roll are skipped); one dreadnought stays home when the home system would be left without ships and an enemy can
+  reach it. From origins without the seat's command token (tirules2 Helmsman II) it also carries, up to the moved ships'
+  capacity, mechs then infantry from space, then mechs then infantry from planets keeping one ground force on each,
+  then fighters. Fewer than 2 moved ships: no plan.
+- **Valuation (`best`):** for each destination, a `GameSnapshots.copy` with the fleet moved is ranked with
+  `TacticalPlanner.ranked` (in an isolated `DecisionMemo` and a fresh `SearchMemo`); `after` = best score of a plan that
+  targets the destination or moves out of it. `before` = best ranked score on an unmodified copy. Gain = after −
+  max(0, before); the highest gain wins. Before passing (`nextRound`), both copies get the seat's command tokens removed
+  from the board and at least 3 tactic tokens, standing in for the next round.
+- **Decision (`worthIt`):** after ≥ 4 (half a point) and gain ≥ max(2, keep), keep = 1 × max(0, 5 − round) (0 before
+  passing). Checked once per turn per hook (`checked~` / `checkedBeforePassing~<turnKey>`).
+- **Flow (`next`):** MENU → press the hero within 60 s → HERO: when a system picker newer than the press appears, the
+  fleet plan (kind POSITION) is stored with `TacticalRules.remember` and the rule steps aside; `takeTurn` then picks the
+  system and `TacticalRules.continueAction` moves the listed units (`TacticalRules.inRange` is true while
+  `Game.isL1Hero`, so the moves are not trimmed to printed range). Either wait times out after 60 s.
+- **Tested:** [HelmsmanPlanTest](/src/test/java/ti4/ai/l1z1x/HelmsmanPlanTest.java),
+  [HelmsmanRulesTest](/src/test/java/ti4/ai/l1z1x/HelmsmanRulesTest.java),
+  [HelmsmanRangeTest](/src/test/java/ti4/ai/tactical/HelmsmanRangeTest.java).
+
+#### Not handled
+
+- **Harrow:** the bot posts an unowned "Roll BOMBARDMENT" button on the ground-combat message; using it at the end of
+  each ground-combat round needs round-by-round combat sequencing the AI does not have (`BombardmentRules` only bombards
+  before landing).
+- **[0.0.1] (flagship), Annihilator (mech), 2RAM (commander):** passive in the bot (hit assignment, bombardment, shields
+  ignored); no decision. Annihilator bombardment while not in ground combat is whatever `BombardmentRules` does.
+- Cybernetic Enhancements trading and Inheritance Systems are outside this package.
+
+### Supported faction without a package: Universities of Jol-Nar
+
+`AiSettings.FACTION_NAMES` lists `jolnar`, so `/ai add` offers it and `AiGameSupport.refusalReason` accepts it; it is
+in neither `DEFAULT_FACTIONS` (`nekro, sardakk, hacan, letnev, sol, xxcha`) nor `WIP_FACTIONS` (`naalu, winnu, yin`). It
+runs the same `StandardBrain` rule list with no rule that gates on its abilities, leaders, flagship or mech. What the AI
+does know about it is in shared tables outside scope: `FlagshipRating`, `MechRating`, `AllianceValue`,
+`FactionAggression`, `ExpertElectionValues`/`ExpertDirectiveValues`; `ExpertLawValues` lists `l1z1x` (Conscription) and
+`CommandTokenPolicy.statusPhaseGain` counts L1Z1X's Cybernetic Enhancements note (`ce`) when another player holds it.
+No code in scope implements Fragile, Brilliant, Analytical or the Jol-Nar leaders.
 
 ## Scenarios
 
@@ -1206,9 +1285,10 @@ missing handlers and approximations visible in the code.
 
 ### Faction coverage
 
-- **L1Z1X and Jol-Nar have no rules.** They are in `AiSettings.FACTION_NAMES` (so seatable through `/ai add` and accepted
-  by `AiGameSupport.refusalReason`) but not in `DEFAULT_FACTIONS` or `WIP_FACTIONS`, and no rule in the brain gates on their
-  abilities, leaders, flagships or mechs. Only shared value tables mention them (see section 4).
+- **Jol-Nar has no rules.** It is in `AiSettings.FACTION_NAMES` (so seatable through `/ai add` and accepted by
+  `AiGameSupport.refusalReason`) but not in `DEFAULT_FACTIONS` or `WIP_FACTIONS`, and no rule in the brain gates on its
+  abilities, leaders, flagship or mech. Only shared value tables mention it (see section 4). L1Z1X has `ti4.ai.l1z1x`
+  (I48S, Assimilate, The Helmsman); Harrow is not handled.
 - **WIP factions** (`AiSettings.WIP_FACTIONS = naalu, winnu, yin`): the flag is used only by
   `AiGameSupportTest` (asserting DEFAULT and WIP are disjoint). The code paths that pick AI factions automatically
   (`AiGameSupport.firstFreeFaction`, `SelfPlaySetup.pickFactions`, `SelfPlaySetup.pickOpponentFactions`) draw from
