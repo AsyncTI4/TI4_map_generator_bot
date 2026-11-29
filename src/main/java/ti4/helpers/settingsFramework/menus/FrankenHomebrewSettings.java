@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import lombok.Getter;
 import ti4.game.Game;
+import ti4.helpers.EronousTiles;
 import ti4.helpers.settingsFramework.settings.BooleanSetting;
 import ti4.helpers.settingsFramework.settings.SettingInterface;
 import ti4.service.emoji.SourceEmojis;
@@ -47,6 +48,7 @@ class FrankenHomebrewSettings extends SettingsMenu {
         unchartedSpace.setEmoji(SourceEmojis.DiscordantStars);
         lostLegaciesTiles.setEmoji(SourceEmojis.Theodisi);
         eronous.setEmoji(SourceEmojis.Eronous);
+        eronous.setDisabled(!EronousTiles.OFFERED);
         monuments.setEmoji(SourceEmojis.Monuments);
         discoStars.setExtraInfo("Adds Discordant Stars faions only.");
         blueReverie.setExtraInfo("Adds Blue Reverie factions only.");
