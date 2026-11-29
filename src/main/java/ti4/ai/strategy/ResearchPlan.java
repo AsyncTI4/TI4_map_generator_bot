@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import ti4.ai.AiExperiments;
 import ti4.ai.eval.ImaginedTurn;
 import ti4.ai.scoring.ObjectivePolicy;
 import ti4.ai.trace.Thinking;
@@ -136,7 +137,7 @@ public record ResearchPlan(
         parts.put(
                 "synergies",
                 seat.getSynergies().stream().map(TechnologyType::name).sorted().collect(Collectors.joining(",")));
-        parts.put("brother omar", String.valueOf(BrotherOmar.active(seat)));
+        if (AiExperiments.auditFixes(seat)) parts.put("brother omar", String.valueOf(BrotherOmar.active(seat)));
         return parts;
     }
 
@@ -177,7 +178,7 @@ public record ResearchPlan(
             addObjectives(game, seat, left, goals, candidates);
             addAntimassReach(game, seat, left, goals, candidates);
             addReachReasons(game, seat, candidates);
-            addFactionTechnologies(game, seat, left, goals, candidates);
+            if (AiExperiments.auditFixes(seat)) addFactionTechnologies(game, seat, left, goals, candidates);
             List<Step> steps = sequence(candidates, Math.min(left, MAX_STEPS));
             return new ResearchPlan(
                     game.getName(), seat.getFaction(), game.getRound(), nextOf(seat, steps), steps, goals, parts);

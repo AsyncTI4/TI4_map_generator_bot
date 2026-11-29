@@ -10,6 +10,7 @@ import java.util.Optional;
 import java.util.Set;
 import lombok.experimental.UtilityClass;
 import org.apache.commons.lang3.StringUtils;
+import ti4.ai.AiExperiments;
 import ti4.ai.brain.AiDecision;
 import ti4.ai.brain.AiTurnContext;
 import ti4.ai.brain.Prompts;
@@ -62,8 +63,11 @@ public class MathisMathinusRules {
     public static Optional<AiDecision> insteadOfTacticalAction(AiTurnContext context, List<AiPrompt> thisTurn) {
         if (!canStart(context)) return Optional.empty();
         Game game = context.game();
-        int points = imperialPoints(game, context.seat());
-        if (points < DECISIVE_POINTS && !winsNow(game, context.seat())) return Optional.empty();
+        boolean auditFixes = AiExperiments.auditFixes(context.seat());
+        int points =
+                auditFixes ? imperialPoints(game, context.seat()) : imperialPointsBeforeAudit(game, context.seat());
+        boolean wins = auditFixes ? winsNow(game, context.seat()) : winsBeforeAudit(game, context.seat(), points);
+        if (points < DECISIVE_POINTS && !wins) return Optional.empty();
         return imperialInitiative(game)
                 .flatMap(imperial ->
                         open(context, thisTurn, imperial, "to score " + points + " points with Imperial now"));
@@ -73,6 +77,12 @@ public class MathisMathinusRules {
         if (!canStart(context)) return Optional.empty();
         Game game = context.game();
         Player seat = context.seat();
+        if (!AiExperiments.auditFixes(seat)) {
+            if (imperialPointsBeforeAudit(game, seat) < 1) return Optional.empty();
+            return imperialInitiative(game)
+                    .flatMap(
+                            imperial -> open(context, thisTurn, imperial, "to score with Imperial instead of passing"));
+        }
         if (imperialPoints(game, seat) >= 1 || winsNow(game, seat)) {
             return imperialInitiative(game)
                     .flatMap(
@@ -192,6 +202,16 @@ public class MathisMathinusRules {
         List<Integer> publics = scorablePoints(game, seat);
         int chances = ScoringReserve.scoringChances(game, seat);
         return mecatolPoints(seat) + sum(publics, chances + 1) - sum(publics, chances);
+    }
+
+    static int imperialPointsBeforeAudit(Game game, Player seat) {
+        int scorable = ObjectivePolicy.scorablePublics(game, seat).size();
+        int extraPublic = scorable > ScoringReserve.scoringChances(game, seat) ? 1 : 0;
+        return mecatolPoints(seat) + extraPublic;
+    }
+
+    private static boolean winsBeforeAudit(Game game, Player seat, int points) {
+        return points > 0 && game.getVp() > 0 && seat.getTotalVictoryPoints() + points >= game.getVp();
     }
 
     private static boolean winsNow(Game game, Player seat) {

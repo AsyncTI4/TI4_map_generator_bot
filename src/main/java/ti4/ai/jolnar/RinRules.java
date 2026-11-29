@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Optional;
 import lombok.experimental.UtilityClass;
 import org.apache.commons.lang3.StringUtils;
+import ti4.ai.AiExperiments;
 import ti4.ai.brain.AiDecision;
 import ti4.ai.brain.AiTurnContext;
 import ti4.ai.brain.Prompts;
@@ -172,6 +173,7 @@ public class RinRules {
     private static boolean canStart(AiTurnContext context) {
         Player seat = context.seat();
         return seat.hasLeaderUnlocked(HERO)
+                && AiExperiments.auditFixes(seat)
                 && context.isActivePlayer()
                 && "action".equalsIgnoreCase(context.game().getPhaseOfGame())
                 && !TacticalRules.inProgress(context.game(), seat)

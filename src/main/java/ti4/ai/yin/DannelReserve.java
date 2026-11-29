@@ -1,6 +1,7 @@
 package ti4.ai.yin;
 
 import lombok.experimental.UtilityClass;
+import ti4.ai.AiExperiments;
 import ti4.ai.eval.BoardView;
 import ti4.ai.eval.FracturePrize;
 import ti4.ai.scoring.SpendCost;
@@ -30,7 +31,9 @@ public class DannelReserve {
     }
 
     private static boolean holdsForTheHero(Player seat) {
-        return seat.hasLeaderUnlocked(DannelPlan.HERO) && seat.hasAbility(IndoctrinationRules.ABILITY);
+        return seat.hasLeaderUnlocked(DannelPlan.HERO)
+                && seat.hasAbility(IndoctrinationRules.ABILITY)
+                && AiExperiments.auditFixes(seat);
     }
 
     static int pointTargets(Game game, Player seat) {

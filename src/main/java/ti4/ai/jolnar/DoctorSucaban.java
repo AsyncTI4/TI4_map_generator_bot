@@ -5,6 +5,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 import lombok.experimental.UtilityClass;
+import ti4.ai.AiExperiments;
 import ti4.ai.eval.BoardView;
 import ti4.ai.eval.Threats;
 import ti4.game.Game;
@@ -31,7 +32,8 @@ public class DoctorSucaban {
     private record Spare(Removal removal, int count, boolean home) {}
 
     public static List<Removal> spareInfantry(Game game, Player seat, int cost) {
-        if (cost <= 0 || !seat.hasLeader(AGENT) || !seat.hasUnexhaustedLeader(AGENT)) return List.of();
+        if (cost <= 0 || !AiExperiments.auditFixes(seat)) return List.of();
+        if (!seat.hasLeader(AGENT) || !seat.hasUnexhaustedLeader(AGENT)) return List.of();
         Set<String> exposed = Threats.reachableByEnemies(game, seat);
         Tile home = seat.getHomeSystemTile();
         List<Spare> spares = new ArrayList<>();

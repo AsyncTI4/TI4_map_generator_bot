@@ -11,6 +11,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.experimental.UtilityClass;
 import org.apache.commons.lang3.StringUtils;
+import ti4.ai.AiExperiments;
 import ti4.ai.actioncards.ActionCardRules;
 import ti4.ai.actioncards.ProductionCards;
 import ti4.ai.brain.AiDecision;
@@ -459,7 +460,12 @@ public class TacticalRules {
 
     static boolean inRange(Game game, Player seat, TacticalPlan plan) {
         Tile target = game.getTileByPosition(plan.target());
-        return target != null && (game.isL1Hero() || MoveBudget.feasible(game, seat, target, departures(plan)));
+        return target != null
+                && (helmsmanMove(game, seat) || MoveBudget.feasible(game, seat, target, departures(plan)));
+    }
+
+    private static boolean helmsmanMove(Game game, Player seat) {
+        return game.isL1Hero() && AiExperiments.auditFixes(seat);
     }
 
     private static Optional<AiDecision> resetOutOfRangeMoves(

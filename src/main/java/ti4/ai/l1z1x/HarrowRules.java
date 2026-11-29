@@ -8,6 +8,7 @@ import java.util.function.Predicate;
 import java.util.stream.Stream;
 import lombok.experimental.UtilityClass;
 import org.apache.commons.lang3.StringUtils;
+import ti4.ai.AiExperiments;
 import ti4.ai.brain.AiDecision;
 import ti4.ai.brain.AiTurnContext;
 import ti4.ai.brain.Prompts;
@@ -61,7 +62,9 @@ public class HarrowRules {
     private static Optional<Tile> activeSystem(AiTurnContext context) {
         Player seat = context.seat();
         Game game = context.game();
-        if (!seat.hasAbility(ABILITY) || game.getActivePlayer() != seat) return Optional.empty();
+        if (!seat.hasAbility(ABILITY) || !AiExperiments.auditFixes(seat) || game.getActivePlayer() != seat) {
+            return Optional.empty();
+        }
         if (StringUtils.isBlank(game.getActiveSystem())) return Optional.empty();
         return Optional.ofNullable(game.getTileByPosition(game.getActiveSystem()));
     }

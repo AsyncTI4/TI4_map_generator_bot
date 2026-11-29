@@ -54,7 +54,8 @@ public class AiExperiments {
         DIPLOMACY_READIED_PLANNING,
         XXCHA_LEADER_READIES,
         FACTION_RESEARCH_PRIORS,
-        AGENDA_DECK_LOOKAHEAD
+        AGENDA_DECK_LOOKAHEAD,
+        FACTION_AUDIT_FIXES
     }
 
     public static final String OFF_PROPERTY = "ai.experiments.off";
@@ -73,6 +74,10 @@ public class AiExperiments {
         if (OFF_EVERYWHERE.contains(experiment)) return false;
         if (OFF_BY_DEFAULT.contains(experiment) && !switchedOn(seat, experiment)) return false;
         return !listed(seat.getStoredValue(DISABLED_KEY), experiment);
+    }
+
+    public static boolean auditFixes(Player seat) {
+        return enabled(seat, Experiment.FACTION_AUDIT_FIXES);
     }
 
     public static void enable(Player seat, Set<Experiment> experiments) {

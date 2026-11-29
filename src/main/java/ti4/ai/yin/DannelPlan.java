@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import lombok.experimental.UtilityClass;
+import ti4.ai.AiExperiments;
 import ti4.ai.brain.StrategyCard;
 import ti4.ai.eval.BoardView;
 import ti4.ai.eval.FracturePrize;
@@ -20,6 +21,7 @@ import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.game.Tile;
+import ti4.helpers.ButtonHelper;
 import ti4.helpers.Units.UnitType;
 
 @UtilityClass
@@ -50,6 +52,7 @@ public class DannelPlan {
 
     public static Optional<Plan> best(Game game, Player seat) {
         if (!seat.hasLeaderUnlocked(HERO)) return Optional.empty();
+        if (!AiExperiments.auditFixes(seat)) return bestBeforeAudit(game, seat);
         int slots = Math.min(MAX_INFANTRY, landingSlots(game, seat));
         if (slots == 0) return Optional.empty();
         int budget = MAX_INFANTRY;
@@ -66,20 +69,7 @@ public class DannelPlan {
             Optional<UnitType> conversion = converted.contains(candidate)
                     ? Optional.of(IndoctrinationBudget.replacement(game, seat))
                     : Optional.empty();
-            List<Landing> options = new ArrayList<>();
-            for (int infantry = 1; infantry <= budget; infantry++) {
-                double win = CombatForecast.landingWinWithConversion(
-                        game,
-                        seat,
-                        candidate.tile().getPosition(),
-                        candidate.planet().getName(),
-                        Map.of(UnitType.Infantry, infantry),
-                        false,
-                        conversion);
-                options.add(new Landing(
-                        candidate.planet().getName(), candidate.owner(), infantry, win * candidate.stake()));
-                if (win >= 1) break;
-            }
+            List<Landing> options = landingOptions(game, seat, candidate, conversion, budget);
             for (int room = budget; room >= 1; room--) {
                 for (int used = slots; used >= 1; used--) {
                     for (Landing option : options) {
@@ -99,6 +89,70 @@ public class DannelPlan {
         if (chosen.isEmpty()) return Optional.empty();
         boolean pointPlay = chosen.stream().anyMatch(landing -> landing.value() >= POINT_PLAY * WinOdds.MAJORITY);
         return Optional.of(new Plan(chosen, value[budget][slots] - holdValue(game, pointPlay)));
+    }
+
+    private static Optional<Plan> bestBeforeAudit(Game game, Player seat) {
+        int budget = Math.min(MAX_INFANTRY, infantryInReinforcements(game, seat));
+        if (budget == 0) return Optional.empty();
+        double[] value = new double[budget + 1];
+        List<List<Landing>> picks = new ArrayList<>();
+        for (int i = 0; i <= budget; i++) picks.add(List.of());
+        List<Candidate> candidates = candidates(game, seat);
+        List<Candidate> converted = candidates.stream()
+                .filter(Candidate::pointPlay)
+                .sorted(Comparator.comparingDouble(Candidate::stake).reversed())
+                .limit(IndoctrinationBudget.conversions(game, seat))
+                .toList();
+        for (Candidate candidate : candidates) {
+            Optional<UnitType> conversion = converted.contains(candidate)
+                    ? Optional.of(IndoctrinationBudget.replacement(game, seat))
+                    : Optional.empty();
+            List<Landing> options = landingOptions(game, seat, candidate, conversion, budget);
+            for (int room = budget; room >= 1; room--) {
+                for (Landing option : options) {
+                    if (option.infantry() > room) continue;
+                    double total = value[room - option.infantry()] + option.value();
+                    if (total <= value[room]) continue;
+                    value[room] = total;
+                    List<Landing> chosen = new ArrayList<>(picks.get(room - option.infantry()));
+                    chosen.add(option);
+                    picks.set(room, chosen);
+                }
+            }
+        }
+        List<Landing> chosen = picks.get(budget);
+        if (chosen.isEmpty()) return Optional.empty();
+        boolean pointPlay = chosen.stream().anyMatch(landing -> landing.value() >= POINT_PLAY * WinOdds.MAJORITY);
+        return Optional.of(new Plan(chosen, value[budget] - holdValueBeforeAudit(game, pointPlay)));
+    }
+
+    private static List<Landing> landingOptions(
+            Game game, Player seat, Candidate candidate, Optional<UnitType> conversion, int budget) {
+        List<Landing> options = new ArrayList<>();
+        for (int infantry = 1; infantry <= budget; infantry++) {
+            double win = CombatForecast.landingWinWithConversion(
+                    game,
+                    seat,
+                    candidate.tile().getPosition(),
+                    candidate.planet().getName(),
+                    Map.of(UnitType.Infantry, infantry),
+                    false,
+                    conversion);
+            options.add(
+                    new Landing(candidate.planet().getName(), candidate.owner(), infantry, win * candidate.stake()));
+            if (win >= 1) break;
+        }
+        return options;
+    }
+
+    static double holdValueBeforeAudit(Game game, boolean pointPlay) {
+        return GameHorizon.roundsLeft(game) > 1 && !pointPlay ? HERO_VALUE : 0;
+    }
+
+    static int infantryInReinforcements(Game game, Player seat) {
+        int cap = seat.getUnitCap(UnitType.Infantry.getValue());
+        if (cap <= 0) return MAX_INFANTRY;
+        return Math.max(0, cap - ButtonHelper.getNumberOfUnitsOnTheBoard(game, seat, UnitType.Infantry.getValue()));
     }
 
     private static List<Candidate> converted(Game game, Player seat, List<Candidate> candidates) {

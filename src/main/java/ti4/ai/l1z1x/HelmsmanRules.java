@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 import lombok.experimental.UtilityClass;
 import org.apache.commons.lang3.StringUtils;
+import ti4.ai.AiExperiments;
 import ti4.ai.brain.AiDecision;
 import ti4.ai.brain.AiTurnContext;
 import ti4.ai.brain.Prompts;
@@ -37,7 +38,7 @@ public class HelmsmanRules {
     private static final long CLOCK_SKEW_MILLIS = 5_000L;
 
     public static boolean ready(Player seat) {
-        return seat.hasLeaderUnlocked(HelmsmanPlan.HERO);
+        return seat.hasLeaderUnlocked(HelmsmanPlan.HERO) && AiExperiments.auditFixes(seat);
     }
 
     public static Optional<AiDecision> insteadOfTacticalAction(AiTurnContext context, List<AiPrompt> thisTurn) {

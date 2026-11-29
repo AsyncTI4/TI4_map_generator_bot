@@ -6,6 +6,7 @@ import java.util.Objects;
 import java.util.Optional;
 import lombok.experimental.UtilityClass;
 import org.apache.commons.lang3.StringUtils;
+import ti4.ai.AiExperiments;
 import ti4.ai.AiSeats;
 import ti4.ai.actioncards.CombatCardRules;
 import ti4.ai.brain.AiDecision;
@@ -119,7 +120,9 @@ public class CombatRules {
         Game game = context.game();
         String planet = StringUtils.removeStart(button.handlerId(), REMOVE_STRUCTURES_PREFIX);
         return game.getRealPlayers().stream()
-                .filter(other -> other != context.seat() && other.hasAbility(AssimilateRules.ABILITY))
+                .filter(other -> other != context.seat()
+                        && other.hasAbility(AssimilateRules.ABILITY)
+                        && AiExperiments.auditFixes(other))
                 .anyMatch(other -> AssimilateRules.wonWithStructuresLeft(game, other, planet));
     }
 

@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import lombok.experimental.UtilityClass;
+import ti4.ai.AiExperiments;
 import ti4.ai.brain.AiTurnContext;
 import ti4.game.Game;
 import ti4.game.Player;
@@ -36,7 +37,7 @@ public class NoteGiving {
     }
 
     public static boolean withheld(Player giver, String note) {
-        if (isCombatWindowNote(note)) return giver.ownsPromissoryNote(note);
+        if (isCombatWindowNote(note) && AiExperiments.auditFixes(giver)) return giver.ownsPromissoryNote(note);
         return MILITARY_SUPPORT.equals(note) && giver.ownsPromissoryNote(note) && giver.getStrategicCC() > 0;
     }
 

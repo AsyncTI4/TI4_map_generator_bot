@@ -4,6 +4,7 @@ import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.Map;
 import lombok.experimental.UtilityClass;
+import ti4.ai.AiExperiments;
 import ti4.game.Player;
 import ti4.model.TechnologyModel;
 import ti4.model.TechnologyModel.TechnologyType;
@@ -14,7 +15,7 @@ public class Analytical {
     static final String ABILITY = "analytical";
 
     public static boolean waivesOne(Player seat, TechnologyModel tech) {
-        return seat.hasAbility(ABILITY) && !tech.isUnitUpgrade();
+        return seat.hasAbility(ABILITY) && AiExperiments.auditFixes(seat) && !tech.isUnitUpgrade();
     }
 
     public static Map<TechnologyType, Integer> afterWaiver(

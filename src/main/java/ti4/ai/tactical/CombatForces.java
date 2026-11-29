@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
 import lombok.experimental.UtilityClass;
+import ti4.ai.AiExperiments;
 import ti4.ai.eval.BoardView;
 import ti4.ai.eval.CombatModifiers;
 import ti4.ai.eval.CombatModifiers.Side;
@@ -225,8 +226,9 @@ class CombatForces {
     }
 
     static int extraHitsOnNineOrTen(Game game, Player player, UnitType type) {
-        boolean hylarim =
-                type == UnitType.Flagship && ValefarZService.hasFlagshipAbility(game, player, HYLARIM_FLAGSHIP);
+        boolean hylarim = type == UnitType.Flagship
+                && AiExperiments.auditFixes(player)
+                && ValefarZService.hasFlagshipAbility(game, player, HYLARIM_FLAGSHIP);
         return hylarim ? HYLARIM_EXTRA_HITS : 0;
     }
 

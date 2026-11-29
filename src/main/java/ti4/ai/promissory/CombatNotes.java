@@ -7,6 +7,7 @@ import java.util.Optional;
 import java.util.Set;
 import lombok.experimental.UtilityClass;
 import org.apache.commons.lang3.StringUtils;
+import ti4.ai.AiExperiments;
 import ti4.ai.brain.AiDecision;
 import ti4.ai.brain.AiTurnContext;
 import ti4.ai.brain.Prompts;
@@ -81,7 +82,8 @@ class CombatNotes {
 
     private static Optional<AiDecision> warFunding(AiTurnContext context, Combat combat) {
         Player seat = context.seat();
-        if (combat.ground() || !NoteHand.holdsForeign(seat, WAR_FUNDING)) return Optional.empty();
+        if (combat.ground() || !AiExperiments.auditFixes(seat)) return Optional.empty();
+        if (!NoteHand.holdsForeign(seat, WAR_FUNDING)) return Optional.empty();
         if (combat.mine() != combat.theirs() || !hasMisses(context.game(), seat)) return Optional.empty();
         String key = WAR_FUNDING_KEY + combat.scope() + "|" + combat.mine();
         if (context.memory().has(key)) return Optional.empty();

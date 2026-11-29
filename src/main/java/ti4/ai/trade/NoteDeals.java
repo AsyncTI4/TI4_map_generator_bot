@@ -7,6 +7,7 @@ import java.util.Optional;
 import java.util.function.ToIntFunction;
 import java.util.stream.Stream;
 import lombok.experimental.UtilityClass;
+import ti4.ai.AiExperiments;
 import ti4.ai.brain.AiDecision;
 import ti4.ai.brain.AiTurnContext;
 import ti4.ai.brain.SearchMemo;
@@ -147,8 +148,10 @@ class NoteDeals {
                 .findFirst();
     }
 
-    private static boolean sellsCyberneticEnhancements(Game game, String alias) {
-        return CyberneticEnhancements.isCyberneticEnhancements(alias) && CyberneticEnhancements.forSale(game);
+    private static boolean sellsCyberneticEnhancements(Game game, Player seat, String alias) {
+        return AiExperiments.auditFixes(seat)
+                && CyberneticEnhancements.isCyberneticEnhancements(alias)
+                && CyberneticEnhancements.forSale(game);
     }
 
     private static List<String> ownNotes(Game game, Player seat, Player partner) {
@@ -157,7 +160,7 @@ class NoteDeals {
                 .filter(alias -> NotesForTrade.inHand(seat, alias))
                 .filter(alias -> OWN_KINDS.stream().anyMatch(alias::endsWith)
                         || ConvoysValue.isConvoys(alias)
-                        || sellsCyberneticEnhancements(game, alias))
+                        || sellsCyberneticEnhancements(game, seat, alias))
                 .filter(alias -> !alias.endsWith(NoteGiving.ALLIANCE) || !partner.hasAbility(AllianceValue.HUBRIS))
                 .sorted()
                 .toList();

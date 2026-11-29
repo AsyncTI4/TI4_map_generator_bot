@@ -7,6 +7,7 @@ import java.util.Optional;
 import java.util.Set;
 import lombok.experimental.UtilityClass;
 import org.apache.commons.lang3.StringUtils;
+import ti4.ai.AiExperiments;
 import ti4.ai.AiSeats;
 import ti4.ai.brain.AiDecision;
 import ti4.ai.brain.AiTurnContext;
@@ -182,7 +183,7 @@ public class BombardmentRules {
                 .filter(entry -> entry.getValue() > 0)
                 .map(entry -> seat.getUnitByType(entry.getKey()))
                 .anyMatch(model -> model != null && model.getDisablesPlanetaryShield());
-        if (shieldsDown || game.playerHasLeaderUnlockedOrAlliance(seat, TWO_RAM)) return false;
+        if (shieldsDown || ignoresShieldsWithTwoRam(game, seat)) return false;
         for (Player other : game.getRealPlayersNNeutral()) {
             if (other == seat) continue;
             for (UnitKey key : planet.getUnitKeysForPlayer(other)) {
@@ -191,6 +192,10 @@ public class BombardmentRules {
             }
         }
         return false;
+    }
+
+    private static boolean ignoresShieldsWithTwoRam(Game game, Player seat) {
+        return AiExperiments.auditFixes(seat) && game.playerHasLeaderUnlockedOrAlliance(seat, TWO_RAM);
     }
 
     public static int dice(Player seat, Map<UnitType, Integer> ships) {

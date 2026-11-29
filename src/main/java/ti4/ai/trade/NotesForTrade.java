@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.Optional;
 import lombok.experimental.UtilityClass;
 import org.apache.commons.lang3.StringUtils;
+import ti4.ai.AiExperiments;
 import ti4.ai.agenda.AgendaPolicy;
 import ti4.ai.brain.SearchMemo;
 import ti4.ai.eval.ImaginedTurn;
@@ -122,10 +123,11 @@ class NotesForTrade {
         }
         if (alias.endsWith(POLITICAL_SECRET)) return politicalSecretValue(game, owner, seat);
         if (ConvoysValue.isConvoys(alias)) return own ? ConvoysValue.OWN_BACK : ConvoysValue.WORTH;
-        if (CyberneticEnhancements.isCyberneticEnhancements(alias)) {
+        if (CyberneticEnhancements.isCyberneticEnhancements(alias) && AiExperiments.auditFixes(seat)) {
             return own ? MIN_NOTE_WORTH : CyberneticEnhancements.received(game);
         }
         if (MilitarySupport.ALIAS.equals(alias)) return own ? 0 : MilitarySupport.receivedBy(game, seat);
+        if (NoteGiving.WAR_FUNDING.equals(alias) && !AiExperiments.auditFixes(seat)) return OTHER_NOTE;
         return NOTES_IT_PLAYS.getOrDefault(alias, OTHER_NOTE);
     }
 
@@ -144,7 +146,8 @@ class NotesForTrade {
             double value = receiveValue(game, seat, alias);
             return Standings.same(owner, receiver) ? Math.max(0, value - RETURN_DISCOUNT) : value;
         }
-        if (NoteGiving.isCombatWindowNote(alias)) return INFINITE;
+        boolean auditFixes = AiExperiments.auditFixes(seat);
+        if (auditFixes && NoteGiving.isCombatWindowNote(alias)) return INFINITE;
         if (alias.endsWith(NoteGiving.THRONE)) return ThroneValue.givenCost(game, seat, receiver);
         if (alias.endsWith(NoteGiving.ALLIANCE)) {
             return receiver.hasAbility(AllianceValue.HUBRIS) ? INFINITE : AllianceValue.givenCost(game, seat, receiver);
@@ -155,7 +158,9 @@ class NotesForTrade {
         if (POLITICAL_FAVOR.equals(alias)) return politicalFavorCost(game);
         if (MilitarySupport.ALIAS.equals(alias)) return MilitarySupport.givenCost(game, seat, receiver);
         if (ConvoysValue.isConvoys(alias)) return ConvoysValue.GIVE_COST;
-        if (CyberneticEnhancements.isCyberneticEnhancements(alias)) return CyberneticEnhancements.GIVE_COST;
+        if (auditFixes && CyberneticEnhancements.isCyberneticEnhancements(alias)) {
+            return CyberneticEnhancements.GIVE_COST;
+        }
         if (GiftOfPrescience.ALIAS.equals(alias)) return GiftOfPrescience.giveCost();
         if (Acquiescence.NOTE.equals(alias)) return Acquiescence.GIVE_COST;
         if (GREYFIRE.equals(alias)) return GREYFIRE_GIVE_COST;

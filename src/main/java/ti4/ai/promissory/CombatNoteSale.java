@@ -8,6 +8,7 @@ import java.util.OptionalDouble;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import org.apache.commons.lang3.StringUtils;
+import ti4.ai.AiExperiments;
 import ti4.ai.brain.AiDecision;
 import ti4.ai.brain.AiTurnContext;
 import ti4.ai.brain.Prompts;
@@ -132,6 +133,7 @@ public class CombatNoteSale {
     }
 
     public static Optional<AiDecision> offer(AiTurnContext context) {
+        if (!AiExperiments.auditFixes(context.seat())) return Optional.empty();
         for (SaleNote note : SaleNote.values()) {
             if (!holdsOwn(context.seat(), note)) continue;
             for (AiPrompt prompt : combatPrompts(context)) {
@@ -151,7 +153,7 @@ public class CombatNoteSale {
         if (buy.isPresent()
                 && context.alreadyPressed(buy.get().prompt(), buy.get().button())) return Optional.empty();
         Optional<Offer> offer = buy.flatMap(match -> Offer.parse(match.button().handlerId()));
-        if (offer.isPresent() && wantsToBuy(context, offer.get())) {
+        if (offer.isPresent() && AiExperiments.auditFixes(context.seat()) && wantsToBuy(context, offer.get())) {
             return Optional.of(buy.get()
                     .press("buy " + offer.get().note().title + " for " + PRICE + " trade good for this combat"));
         }
@@ -165,7 +167,8 @@ public class CombatNoteSale {
             for (PromptButton button : prompt.enabledButtons()) {
                 if (!button.handlerId().startsWith(BUY_PREFIX)) continue;
                 Optional<Offer> offer = Offer.parse(button.handlerId());
-                if (offer.isEmpty() || !inCombat(game, context.seat(), offer.get())) continue;
+                if (offer.isEmpty() || !sellerTriesFixes(game, offer.get())) continue;
+                if (!inCombat(game, context.seat(), offer.get())) continue;
                 long until = prompt.createdAtMillis() + PATIENCE_MILLIS;
                 if (context.now() < until) {
                     return Optional.of(new AiDecision.Wait(until, "a promissory note offer is open"));
@@ -301,6 +304,11 @@ public class CombatNoteSale {
                 && helps(game, seat, offer.note(), offer.position(), offer.holder());
     }
 
+    private static boolean sellerTriesFixes(Game game, Offer offer) {
+        Player seller = game.getPNOwner(offer.note().alias);
+        return seller != null && AiExperiments.auditFixes(seller);
+    }
+
     private static Optional<AiDecision> holdForBoughtWarFunding(AiTurnContext context) {
         Game game = context.game();
         Optional<Sale> sale =
@@ -309,6 +317,7 @@ public class CombatNoteSale {
         Player buyer = game.getPlayerFromColorOrFaction(sale.get().buyer());
         long until = sale.get().soldAt() + PATIENCE_MILLIS;
         if (buyer == null
+                || !AiExperiments.auditFixes(buyer)
                 || context.now() >= until
                 || !NoteHand.holdsForeign(buyer, SaleNote.WAR_FUNDING.alias)
                 || !CombatNotes.hasMisses(game, buyer)

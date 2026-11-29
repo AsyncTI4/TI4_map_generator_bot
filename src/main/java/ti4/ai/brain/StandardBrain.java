@@ -7,6 +7,7 @@ import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import ti4.ai.AiExperiments;
 import ti4.ai.Hostility;
 import ti4.ai.actioncards.ActionCardResponses;
 import ti4.ai.actioncards.ActionCardRules;
@@ -643,8 +644,9 @@ public class StandardBrain implements FactionBrain {
         Optional<AiDecision> secondAction =
                 TacticalRules.secondAction(context, thisTurn).or(() -> secondStrategicAction(context, thisTurn));
         if (secondAction.isPresent()) return secondAction;
+        boolean earlyPick = AiExperiments.auditFixes(context.seat());
         Optional<AiDecision> pick =
-                TacticalRules.pickingSystem(context) ? TacticalRules.start(context) : Optional.empty();
+                earlyPick && TacticalRules.pickingSystem(context) ? TacticalRules.start(context) : Optional.empty();
         if (pick.isPresent() && pick.get() instanceof AiDecision.Press) return pick;
         Optional<AiDecision> expedition = ExpeditionRules.endOfTurn(context, thisTurn);
         if (expedition.isPresent()) return expedition;
@@ -659,6 +661,7 @@ public class StandardBrain implements FactionBrain {
             if (end.isPresent()) return end;
         }
         if (pick.isPresent()) return pick;
+        if (!earlyPick && TacticalRules.pickingSystem(context)) return TacticalRules.start(context);
         if (TacticalRules.actionTaken(context)) return Optional.empty();
         Optional<AiDecision> diodes = TransitDiodesRules.start(context, thisTurn);
         if (diodes.isPresent()) return diodes;

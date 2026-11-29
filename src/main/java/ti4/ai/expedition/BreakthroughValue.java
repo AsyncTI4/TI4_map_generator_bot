@@ -4,6 +4,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.DoubleStream;
 import lombok.experimental.UtilityClass;
+import ti4.ai.AiExperiments;
 import ti4.ai.eval.GameHorizon;
 import ti4.ai.naalu.MindsieveFollow;
 import ti4.ai.sardakk.NorrSupremacyValue;
@@ -38,11 +39,16 @@ public class BreakthroughValue {
 
     public static double of(Game game, Player seat) {
         if (!isLocked(seat)) return 0;
-        if (MINOR_BREAKTHROUGHS.contains(seat.getFaction())) return LEAST * timing(game);
+        boolean auditFixes = AiExperiments.auditFixes(seat);
+        if (auditFixes && MINOR_BREAKTHROUGHS.contains(seat.getFaction())) return LEAST * timing(game);
         double lift = ExpeditionStats.breakthroughLiftPoints(seat.getFaction());
         double floor = PRIORITY_FLOORS.getOrDefault(seat.getFaction(), 0.0);
-        return Math.max(
-                ownValue(game, seat), Math.max(floor, Math.max(LEAST, BASE + PER_WIN_POINT * lift)) * timing(game));
+        double ownValue = auditFixes ? ownValue(game, seat) : ownValueBeforeAudit(game, seat);
+        return Math.max(ownValue, Math.max(floor, Math.max(LEAST, BASE + PER_WIN_POINT * lift)) * timing(game));
+    }
+
+    private static double ownValueBeforeAudit(Game game, Player seat) {
+        return Math.max(YinAscendant.value(game, seat), MindsieveFollow.breakthroughValue(game, seat));
     }
 
     private static double ownValue(Game game, Player seat) {

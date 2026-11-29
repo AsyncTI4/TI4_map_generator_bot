@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 import lombok.experimental.UtilityClass;
 import org.apache.commons.lang3.StringUtils;
+import ti4.ai.AiExperiments;
 import ti4.ai.brain.AiDecision;
 import ti4.ai.brain.AiTurnContext;
 import ti4.ai.brain.Prompts;
@@ -32,7 +33,7 @@ public class AssimilateRules {
 
     public static Optional<AiDecision> next(AiTurnContext context) {
         Player seat = context.seat();
-        if (!seat.hasAbility(ABILITY)) return Optional.empty();
+        if (!assimilates(seat)) return Optional.empty();
         Game game = context.game();
         return Prompts.newestFirst(context.prompts()).stream()
                 .flatMap(prompt -> prompt.enabledButtons().stream()
@@ -46,6 +47,10 @@ public class AssimilateRules {
                 .map(match -> press(context, match));
     }
 
+    private static boolean assimilates(Player seat) {
+        return seat.hasAbility(ABILITY) && AiExperiments.auditFixes(seat);
+    }
+
     private static AiDecision press(AiTurnContext context, Prompts.Match match) {
         String planetName = StringUtils.removeStart(match.button().handlerId(), PREFIX);
         Tile tile = context.game().getTileFromPlanet(planetName);
@@ -57,7 +62,7 @@ public class AssimilateRules {
 
     public static Optional<AiDecision> holdProduction(AiTurnContext context, List<AiPrompt> turn, Tile tile) {
         Player seat = context.seat();
-        if (!seat.hasAbility(ABILITY) || !context.isActivePlayer()) return Optional.empty();
+        if (!assimilates(seat) || !context.isActivePlayer()) return Optional.empty();
         Game game = context.game();
         boolean structuresToTake = tile.getPlanetUnitHolders().stream()
                 .anyMatch(planet -> wonWithStructuresLeft(game, seat, planet.getName()));
