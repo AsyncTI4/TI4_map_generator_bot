@@ -1,0 +1,186 @@
+{
+  "id": "20261129-1244-styx-take-ab-long",
+  "kind": "ab",
+  "question": "Does STYX_TAKE gain points? (20 pairs, Fracture in every game, seed 9910, Styx probe on)",
+  "started": "2026-11-29T17:44:33.395637400Z",
+  "finished": "2026-11-29T22:16:33.375113800Z",
+  "status": "finished",
+  "code": {
+    "commit": "c197d57ce423a83db58b4a74661616509e19feaf",
+    "commitSubject": "Test: take the Trade holder's strategy tokens so Trade is its only action",
+    "commitDate": "2026-11-29T11:33:22-05:00",
+    "branch": "HEAD",
+    "worktree": "C:\\Users\\willh\\OneDrive\\Documents\\GitHub\\TI4_map_generator_bot\\.claude\\worktrees\\ab-run-20261129-115233-styx-take-ab-long",
+    "dirty": false,
+    "uncommittedFiles": []
+  },
+  "setup": {
+    "harness": "AiSelfPlayTest#sixAiSeatsPlayFullGames",
+    "games": 40,
+    "threads": 12,
+    "baseSeed": 9910,
+    "seedFixed": true,
+    "experimentsUnderTest": [
+      "STYX_TAKE"
+    ],
+    "experimentsKnown": [
+      "READY_PUBLIC_POINTS",
+      "WIN_THREAT_FEASIBLE",
+      "WIN_AWARE_POINTS",
+      "AGENDA_SABOTAGE",
+      "IMPERIAL_POINTS",
+      "CANNON_COVER_RISK",
+      "BLOCKADE_GROUND",
+      "EXPLOIT_GUARDS",
+      "SPEAKER_SALE",
+      "WIN_BREAK_DENIAL",
+      "ATTACK_MEMORY",
+      "PROMISE_DEALS",
+      "AGENDA_VALUE_TABLE",
+      "GALACTIC_THREAT_COST",
+      "AGENDA_HELD_BALLOTS",
+      "CONDITIONAL_VOTE_DEALS",
+      "DISCARD_BOUNTIES",
+      "AGENDA_ABSTAIN_CHOICE",
+      "GALACTIC_THREAT_TIMING",
+      "RIVAL_RIDER_STAKES",
+      "RIDER_EXTORTION",
+      "IMPERIAL_RIDER_HOLD",
+      "GALACTIC_THREAT_BY_VOTERS",
+      "PAY_THE_ANSWERER",
+      "BOAT_FLOAT",
+      "AVOIDANCE_BRIBES",
+      "DESPERATION_PUBLIC",
+      "DESPERATION_STATUS_SECRET",
+      "DESPERATION_ACTION_SECRET",
+      "RELATIONS_ANGER",
+      "VOTE_ANGER",
+      "STRENGTH_WEIGHTED_ANGER",
+      "ANGER_SPREAD",
+      "POOLED_BOOST_RESPLIT",
+      "STYX_TAKE",
+      "TECH_FOLLOW_KEEP",
+      "DIPLOMACY_READIED_PLANNING",
+      "XXCHA_LEADER_READIES",
+      "FACTION_RESEARCH_PRIORS",
+      "AGENDA_DECK_LOOKAHEAD"
+    ],
+    "experimentsOffByDefault": [
+      "DESPERATION_PUBLIC",
+      "DESPERATION_STATUS_SECRET",
+      "DESPERATION_ACTION_SECRET",
+      "AGENDA_DECK_LOOKAHEAD"
+    ],
+    "experimentsOffEverywhere": "",
+    "properties": {
+      "ai.selfplay.ab": "STYX_TAKE",
+      "ai.selfplay.fracture": "true",
+      "ai.selfplay.full": "true",
+      "ai.selfplay.games": "40",
+      "ai.selfplay.queue.id": "20261129-115233-styx-take-ab-long",
+      "ai.selfplay.record": "true",
+      "ai.selfplay.record.dir": "C:\\Users\\willh\\OneDrive\\Documents\\GitHub\\TI4_map_generator_bot\\.claude\\worktrees\\ai-styx\\docs\\ai\\experiments",
+      "ai.selfplay.record.label": "styx-take-ab-long",
+      "ai.selfplay.record.question": "Does STYX_TAKE gain points? (20 pairs, Fracture in every game, seed 9910, Styx probe on)",
+      "ai.selfplay.seed": "9910",
+      "ai.selfplay.styxprobe": "true",
+      "ai.selfplay.threads": "12"
+    },
+    "machine": {
+      "processors": 16,
+      "maxHeapMb": 12080,
+      "java": "26.0.1",
+      "os": "Windows 11 10.0",
+      "jvmArguments": [
+        "-XX:FlightRecorderOptions:stackdepth=512",
+        "-Duser.language=en",
+        "-Duser.country=US"
+      ]
+    }
+  },
+  "batch": {
+    "games": 40,
+    "batchWallSeconds": 16321,
+    "endings": {
+      "VICTORY_POINTS": 40
+    },
+    "averageFinalRound": 5.7,
+    "averageLeaderPoints": 10.075,
+    "averageTablePoints": 45.65,
+    "averageGameWallSeconds": 3645.175,
+    "wallMillisPerTick": 718.962
+  },
+  "estimate": {
+    "finishedGames": 40,
+    "completePairs": 20,
+    "unfinishedGames": 0,
+    "pointDifference": {
+      "mean": -0.033,
+      "standardError": 0.203,
+      "t": -0.164,
+      "n": 20,
+      "null": 0
+    },
+    "treatmentWinShare": {
+      "mean": 0.5,
+      "standardError": 0.073,
+      "t": 0,
+      "n": 20,
+      "null": 0.5
+    },
+    "treatmentAveragePoints": 7.592,
+    "controlAveragePoints": 7.625
+  },
+  "data": "games.csv",
+  "verdict": "pending",
+  "queue": {
+    "id": "20261129-115233-styx-take-ab-long",
+    "submittedBy": "ai-styx-session",
+    "sourceWorktree": "C:/Users/willh/OneDrive/Documents/GitHub/TI4_map_generator_bot/.claude/worktrees/ai-styx",
+    "sourceBranch": "claude/ai-styx-take",
+    "submittedAt": "2026-11-29T16:52:33.935Z",
+    "approvedAt": "2026-11-29T16:52:33.935Z",
+    "startedAt": "2026-11-29T17:42:21.090Z",
+    "finishedAt": "2026-11-29T22:16:36.185Z",
+    "waitHours": 0.83,
+    "runHours": 4.57,
+    "estimateHours": 7.5,
+    "exitCode": 0,
+    "status": "done",
+    "load": {
+      "samples": 55,
+      "cpuPercentAverage": 79,
+      "cpuPercentMax": 100,
+      "samplesWithOtherBuilds": 6,
+      "otherBuildWorktrees": [
+        "c:/users/willh/onedrive/documents/github/ti4_map_generator_bot/.claude/worktrees/ai-faction-usage",
+        "c:/users/willh/onedrive/documents/github/ti4_map_generator_bot/.claude/worktrees/ai-turn-ranking",
+        "c:/users/willh/onedrive/documents/github/ti4_map_generator_bot/.claude/worktrees/wf_fa1d1562-91a-1",
+        "c:/users/willh/onedrive/documents/github/ti4_map_generator_bot/.claude/worktrees/wf_fa1d1562-91a-2",
+        "c:/users/willh/onedrive/documents/github/ti4_map_generator_bot/.claude/worktrees/wf_fa1d1562-91a-3",
+        "c:/users/willh/onedrive/documents/github/ti4_map_generator_bot/.claude/worktrees/wf_fa1d1562-91a-4",
+        "c:/users/willh/onedrive/documents/github/ti4_map_generator_bot/.claude/worktrees/wf_fa1d1562-91a-5"
+      ],
+      "otherJavaProcessesMax": 0
+    },
+    "mavenArguments": [
+      "-o",
+      "test",
+      "-Dspotless.skip=true",
+      "-Dtest=AiSelfPlayTest#sixAiSeatsPlayFullGames",
+      "-Dsurefire.failIfNoSpecifiedTests=false",
+      "-Dai.selfplay.full=true",
+      "-Dai.selfplay.games=40",
+      "-Dai.selfplay.threads=12",
+      "-Dai.selfplay.seed=9910",
+      "-Dai.selfplay.fracture=true",
+      "-Dai.selfplay.ab=STYX_TAKE",
+      "-Dai.selfplay.styxprobe=true",
+      "-Dai.selfplay.record=true",
+      "-Dai.selfplay.record.label=styx-take-ab-long",
+      "-Dai.selfplay.record.question=Does STYX_TAKE gain points? (20 pairs, Fracture in every game, seed 9910, Styx probe on)",
+      "-Dai.selfplay.record.dir=C:\\Users\\willh\\OneDrive\\Documents\\GitHub\\TI4_map_generator_bot\\.claude\\worktrees\\ai-styx\\docs\\ai\\experiments",
+      "-Dai.selfplay.queue.id=20261129-115233-styx-take-ab-long"
+    ]
+  }
+}
