@@ -308,7 +308,9 @@ flowchart TD
 
 Other Nekro-specific behaviour lives outside scope and is only referenced here: `SingularityRules` (Technological
 Singularity copy, registered in the list), `GalacticThreatRules` (agenda), `CopiedTechPolicy` (`vax`/`vay` Valefar
-Assimilators), `FlagshipRating`/`MechRating` entries, `CombatRules` (`nekro_flagship`).
+Assimilators), `FlagshipRating`/`MechRating` entries, `CombatRules` (`nekro_flagship`). `BreakthroughValue` prices
+Nekro's breakthrough (Valefar Assimilator Z, flagship text only) at the least any breakthrough is worth, `0.75 × timing`,
+so Nekro takes a slice only when it is nearly free.
 
 ---
 
@@ -620,6 +622,10 @@ sequenceDiagram
   `TacticalRules.placeUnits` and pays with `TacticalRules.payForUnits` (Bellum source), polling every 3 s and giving up 20 s
   after the last step. Tested by [BellumGloriosumRulesTest](/src/test/java/ti4/ai/sol/BellumGloriosumRulesTest.java) and
   [BellumGloriosumPlanningTest](/src/test/java/ti4/ai/sol/BellumGloriosumPlanningTest.java).
+- **BellumGloriosumValue** (evaluates): while `solbt` is held and locked, `value = 0.75 capacity ships a round × carrier
+  capacity (6, or 8 with Advanced Carrier II) × 0.5 per freed ground force or fighter slot × GameHorizon.roundsLeft`,
+  else 0; read by `BreakthroughValue`, so Sol pays for its first expedition slice while turns remain. Tested by
+  [BellumGloriosumValueTest](/src/test/java/ti4/ai/sol/BellumGloriosumValueTest.java).
 
 ---
 
@@ -676,6 +682,10 @@ sequenceDiagram
   `CommandTokenValue.tactic(1)`, ×2 when tactic + strategy ≤ 1. Research when > 0 and ≥ token; else token when > 0; else the
   unowned "neither". The token is gained through `NekroRules.gainTokens` (target min(1, room)). Tested by
   [NorrSupremacyRulesTest](/src/test/java/ti4/ai/sardakk/NorrSupremacyRulesTest.java).
+- **NorrSupremacyValue** (evaluates): while `sardakkbt` is held and locked, `value = 0.75 combats won a round × held token
+  2.4 (CardValueScale.HELD_TOKEN, the lesser of the two rewards) × GameHorizon.roundsLeft`, else 0; read by
+  `BreakthroughValue`, so Sardakk pays for its first expedition slice while turns remain. Tested by
+  [NorrSupremacyValueTest](/src/test/java/ti4/ai/sardakk/NorrSupremacyValueTest.java).
 
 ---
 
@@ -1313,7 +1323,7 @@ missing handlers and approximations visible in the code.
 | `StrategyCardRules` | `BrotherOmarRules.expect`; `MindsieveFollow.covers`, `pending`, `giveNoteFirst`, `remember` |
 | `ScepterFollow` | `Acquiescence.playButton` |
 | `NotesForTrade` | `Acquiescence.NOTE`, `HELD_VALUE`, `GIVE_COST`; `GiftOfPrescience.ALIAS`, `giveCost` |
-| `BreakthroughValue` | `YinAscendant.value` |
+| `BreakthroughValue` | `YinAscendant.value`, `MindsieveFollow.breakthroughValue`, `BellumGloriosumValue.value`, `NorrSupremacyValue.value` |
 | `CustodiansRace` | `BloodTies.waivesCustodiansInfluence` |
 | `ti4.ai.eval.Adjacency` | `LazaxGateFolding.movementLinks` |
 | `DiscardBountyDeals` | `QuashRules.bountyNeeded`, `QuashRules::canQuash` |
