@@ -328,7 +328,8 @@ so Nekro takes a slice only when it is nearly free.
   - `start`: an owned `initialIndoctrination_<planet>` button; decided once per (message, planet) key; skipped when the
     seat's ground combat round tracker for that planet is > 0 (already rolled). `best` evaluates infantry (2 influence)
     and, if the seat has unit `yin_mech` (Moyin's Ashes), mech (3 influence): each option exists only if
-    `ScoringReserve.planAfterReserve(influence)` finds a payment and `CombatForecast.conversionGain(...).gain() > 0`;
+    `ScoringReserve.planAfterReserve(influence)` finds a payment (`planForHeroPlay` when the planet is one of
+    `DannelReserve`'s point targets) and `CombatForecast.conversionGain(...).gain() > 0`;
     net = gain + `BrotherOmar.unlockBonus` (1.0 while the Yin commander is not unlocked) − influence × 0.8. Highest net
     ≥ 0 wins. It presses start and stores `indoctrinationChoice|<planet> = unit~now`.
   - `choose`: waits up to 30 s for the unowned `indoctrinate_<planet>_<unit>` button; falls back to the infantry button
@@ -336,11 +337,13 @@ so Nekro takes a slice only when it is nearly free.
     `PaymentRules.expect(..., "deleteButtons")` and presses; when it cannot pay, presses the unowned "Decline" button.
   - `IndoctrinationBudget.conversions`: how many conversions (≤ 3) are affordable after the scoring reserve without the
     hero's own part (`ScoringReserve.planForHeroPlay`) at 3 influence each when a mech replacement is available
-    (`yin_mech`, `GroundDrops.mechAvailable`, 3 affordable), else 2. `price` is the same 3 or 2 without the
-    affordability check (used by `DannelReserve`).
-  - While Dannel of the Tenth waits, `DannelReserve` is part of `ScoringReserve.of`, so an ordinary Indoctrination that
-    would eat the held influence is declined. Once the hero is played it is purged and the reserve is gone, so the
-    hero's own Indoctrinations pay from it.
+    (`yin_mech`, `GroundDrops.mechAvailable`, 3 affordable), else 2; `cost` is that unit price (used by
+    `DannelReserve`).
+  - While Dannel of the Tenth waits, `DannelReserve` is part of `ScoringReserve.of`, so an ordinary Indoctrination on a
+    planet that is not one of its point targets (`DannelReserve.isPointTarget`) and would eat the held influence is
+    declined; one on a point target (Styx, say) plans with `planForHeroPlay`, since that conversion is what the
+    influence is held for. Once the hero is played it is purged and the reserve is gone, so the hero's own
+    Indoctrinations pay from it.
 - **Tested:** [IndoctrinationRulesTest](/src/test/java/ti4/ai/yin/IndoctrinationRulesTest.java),
   [YinBrainTest](/src/test/java/ti4/ai/yin/YinBrainTest.java) (`indoctrinatesBeforeRollingTheFirstRound`).
 
@@ -426,9 +429,10 @@ so Nekro takes a slice only when it is nearly free.
     planned mech conversion, the other two infantry on other planets. Without the conversion Styx is a poor bet and drops
     out of the plan.
 - **Indoctrination reserve (`DannelReserve`):** while the hero is unlocked and the seat has Indoctrination,
-  `ScoringReserve.of` also holds `price × targets` influence (`IndoctrinationBudget.price`: 3 with a Moyin's Ashes in
-  reinforcements, else 2), where targets (≤ 3) are the point planets the seat does not hold that carry enemy infantry:
-  Styx, and Mecatol Rex while `imperialPoint > 0`. Other spending (production, research, ordinary Indoctrination...)
+  `ScoringReserve.of` also holds `cost × targets` influence (`IndoctrinationBudget.cost`: 3 when a Moyin's Ashes is in
+  reinforcements and 3 is affordable, else 2), where targets (capped at `IndoctrinationBudget.conversions`, the
+  conversions the seat can actually pay for on top of `beforeHeroes`, so an unpayable reserve never blocks other
+  spends) are the point planets the seat does not hold that carry enemy infantry: Styx, and Mecatol Rex while `imperialPoint > 0`. Other spending (production, research, ordinary Indoctrination...)
   therefore leaves it, and the hero's own plan reads its conversions through `ScoringReserve.planForHeroPlay`.
 - **Decision (`DannelRules`):** start only when the hero is unlocked, own action turn, no tactical action in progress or
   taken, no flow this turn. `insteadOfTacticalAction`: net > 0 and greater than the best tactical plan's score
@@ -1213,8 +1217,8 @@ in neither `DEFAULT_FACTIONS` nor `WIP_FACTIONS`. Card text: `leaders/pok.json`,
 - `value(planet, n) = landingWinWithConversion(n infantry, conversion?) × stake`.
 - Grouped 0/1 knapsack, capacity 3 infantry and `min(3, landingSlots)` landings; `net = best total − holdValue`,
   `holdValue = 2.0` if `roundsLeft > 1`, not `endInSight` and no chosen landing ≥ `8 × WinOdds.MAJORITY`, else 0.
-- `DannelReserve = price × #(Styx, or Mecatol with imperialPoint > 0, not held, with enemy infantry)` influence
-  (≤ 3 targets), added to `ScoringReserve.of` while the hero is unlocked.
+- `DannelReserve = cost × min(conversions, #(Styx, or Mecatol with imperialPoint > 0, not held, with enemy
+  infantry))` influence, added to `ScoringReserve.of` while the hero is unlocked.
 - Decision: `net > 0` and (`net > tacticalScore` or passing).
 
 **Indoctrination budget** (`IndoctrinationBudget.conversions`): largest `k ≤ 3` with `k × (3 or 2)` influence payable
