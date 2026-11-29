@@ -10,6 +10,7 @@ import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.game.Game;
+import ti4.helpers.EronousTiles;
 import ti4.helpers.settingsFramework.settings.BooleanSetting;
 import ti4.helpers.settingsFramework.settings.SettingInterface;
 import ti4.logging.BotLogger;
@@ -90,6 +91,7 @@ public class SourceSettings extends SettingsMenu {
         blueReverie.setEmoji(SourceEmojis.BlueReverie);
         absol.setEmoji(SourceEmojis.Absol);
         eronous.setEmoji(SourceEmojis.Eronous);
+        eronous.setDisabled(!EronousTiles.OFFERED);
         actionCardDeck2.setEmoji(SourceEmojis.ActionDeck2);
         deepreaches.setEmoji(SourceEmojis.DeepReaches);
         lostLegacies.setEmoji(SourceEmojis.Theodisi);
@@ -192,7 +194,7 @@ public class SourceSettings extends SettingsMenu {
         if (unchartedSpace.isVal()) sources.add(ComponentSource.uncharted_space);
         if (lostLegaciesTiles.isVal()) sources.add(ComponentSource.theodisi);
         if (absol.isVal()) sources.add(ComponentSource.absol);
-        if (eronous.isVal()) sources.add(ComponentSource.eronous);
+        if (EronousTiles.OFFERED && eronous.isVal()) sources.add(ComponentSource.eronous);
         return sources;
     }
 

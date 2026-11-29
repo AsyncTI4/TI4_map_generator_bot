@@ -16,6 +16,7 @@ import ti4.game.Planet;
 import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.Constants;
+import ti4.helpers.EronousTiles;
 import ti4.helpers.RandomHelper;
 import ti4.model.Source.ComponentSource;
 import ti4.model.TileHelper;
@@ -68,7 +69,7 @@ public class AddTileService {
         if (game.isLostLegaciesTiles()) {
             sources.add(ComponentSource.theodisi);
         }
-        if (eronousTiles) {
+        if (EronousTiles.OFFERED && eronousTiles) {
             sources.add(ComponentSource.eronous);
         }
         return sources;
