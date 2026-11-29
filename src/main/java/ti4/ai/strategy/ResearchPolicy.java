@@ -94,7 +94,7 @@ public class ResearchPolicy {
             Map.entry("scc", 1.5),
             Map.entry("is", 1.5),
             Map.entry("it", 2.0),
-            Map.entry("qdn", 1.0),
+            Map.entry("qdn", 3.0),
             Map.entry("vtx", 1.0),
             Map.entry("lgf", 1.0),
             Map.entry("tcs", 1.0),

@@ -438,11 +438,12 @@ flowchart TD
 
 - **Role:** informs and evaluates. It supplies the bonus used by `ResearchPolicy.best`.
 - **ResearchPlan.of:**
-  - It is cached in a Caffeine cache (2,000 entries, 1 h idle). The key is `identityHashCode(game)`, the game name, the faction, and a signature of round, researches left, research ability, techs, purged techs, secrets, publics (marked when scored), specialty planets, scar purchase and synergies.
+  - It is cached in a Caffeine cache (2,000 entries, 1 h idle). The key is `identityHashCode(game)`, the game name, the faction, and a signature of round, researches left, research ability, techs, purged techs, secrets, publics (marked when scored), specialty planets, scar purchase, synergies and whether Brother Omar is active.
   - `build`:
     - Every routed objective in play gets a `TechPath.route`. Its status is `READY`, `SCAR_PURCHASE`, `FEASIBLE` (researches ≤ left, where left = `max(1, floor(roundsLeft × 1.0))`), `TOO_LONG` or `UNREACHABLE`. A feasible route becomes a valued candidate worth points × 5.33.
     - An Antimass Deflectors candidate (3.0) is added when an asteroid field makes Mecatol Rex, an ingress or slice planets reachable sooner within range 4 (`ReachLever`).
     - "Reach" candidates come from Gravity Drive (custodians race, opening), Carrier II (fracture march, ground secret), Transit Diodes (ground secret) and Destroyer II (barrage secret). Their value orders the sequence, but they are marked unvalued, so they earn no bonus.
+    - Routed faction technologies (`ROUTED_FACTION_TECHS`: Quantum Datahub Node `qdn`, Yin Spinner `yso`) get a `TechPath.routeTo` goal named `faction tech, <alias>` while unresearched. A feasible route is a valued candidate worth `baseValue + ResearchPrior.nudge`, so its next filler earns the bonus. Both need two or three prerequisites of one colour, which the one-step stepping-stone value never reached. The route counts synergies and Brother Omar's green skip, so Yin Ascendant or Omar shortens the Spinner's route by one and both together make it researchable at once.
     - `sequence` sorts the candidates by value/researches, then by reason, and collects the route techs up to `min(left, 4)` steps.
   - `bonuses` gives the first valued step among the candidates 1.0 and later valued steps 0.5.
 - **TechRoutes.route** handles *Adapt New Strategies* (faction techs), unit-upgrade objectives, *Master the Laws of Physics* and colour pairs.

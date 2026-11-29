@@ -458,6 +458,12 @@ sequenceDiagram
   `startYinSpinner`, and only when no owned `placeOneNDone_dontskip*` build button is still open since that prompt, it
   delegates to `TechRules.startYinSpinner`. Tested by
   [YinSpinnerRulesTest](/src/test/java/ti4/ai/yin/YinSpinnerRulesTest.java).
+- **Researching Yin Spinner** (`ti4.ai.strategy.ResearchPlan`): `yso` (GG) is a routed faction technology, so the plan
+  always holds a route to it and its next step earns the plan bonus. Yin starts with only Sarween Tools, so the route
+  is two green fillers and the Spinner. Yin Ascendant's yellow-green synergy (Sarween Tools counts as green) and an
+  unlocked Brother Omar (one green prerequisite) each cut one filler; with both the Spinner is researchable at once.
+  Unlocking Omar re-plans (`brother omar` signature part). Tested by
+  [FactionTechRouteTest](/src/test/java/ti4/ai/strategy/FactionTechRouteTest.java).
 
 ---
 
@@ -806,6 +812,11 @@ sequenceDiagram
   (3 × 1.0 + 1.0 + 1.5 if the token costs a planned follow). Best gain > 0.5 → press start, write the card plan
   (`CardPlanMemory`), then press `selectBeforeSwapSCs_<faction>_qdn` and `swapSCs_<faction>_qdn_<theirs>_<mine>`; else
   `deleteButtons`. Tested by [DatahubRulesTest](/src/test/java/ti4/ai/hacan/DatahubRulesTest.java).
+- **Researching Quantum Datahub Node** (`ti4.ai.strategy`): base value 3.0 in `ResearchPolicy.FACTION_VALUE` (was 1.0,
+  half the default faction technology, which kept it below plain technologies even when researchable), and a routed
+  faction technology in `ResearchPlan`: Hacan starts with one yellow technology, so the plan routes two yellow fillers
+  and then `qdn` (YYY), and the next filler earns the plan bonus. Tested by
+  [FactionTechRouteTest](/src/test/java/ti4/ai/strategy/FactionTechRouteTest.java).
 - **WrathOfKenaraRules** (decides, flagship `hacan_flagship`): on a visible prompt containing "Wrath of Kenara" with owned
   `hacanFlagship_<pos>_<a>_<b>` and/or unowned `hacanFlagshipFinish_<pos>_<hits>` buttons: wanted hits =
   min(largest spare TG count that keeps the scoring reserve payable, capped by eligible dice and TG; enemy hit points in

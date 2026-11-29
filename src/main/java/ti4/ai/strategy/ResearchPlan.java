@@ -14,6 +14,7 @@ import java.util.stream.Collectors;
 import ti4.ai.eval.ImaginedTurn;
 import ti4.ai.scoring.ObjectivePolicy;
 import ti4.ai.trace.Thinking;
+import ti4.ai.yin.BrotherOmar;
 import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
@@ -56,6 +57,8 @@ public record ResearchPlan(
     private static final String CARRIER_II = "cv2";
     private static final String TRANSIT_DIODES = "td";
     private static final String DESTROYER_II = "dd2";
+    static final List<String> ROUTED_FACTION_TECHS = List.of("qdn", "yso");
+    static final String FACTION_TECH_REASON = "faction tech, ";
     private static final Cache<String, ResearchPlan> CACHE = Caffeine.newBuilder()
             .maximumSize(CACHE_SIZE)
             .expireAfterAccess(CACHE_IDLE)
@@ -133,6 +136,7 @@ public record ResearchPlan(
         parts.put(
                 "synergies",
                 seat.getSynergies().stream().map(TechnologyType::name).sorted().collect(Collectors.joining(",")));
+        parts.put("brother omar", String.valueOf(BrotherOmar.active(seat)));
         return parts;
     }
 
@@ -173,6 +177,7 @@ public record ResearchPlan(
             addObjectives(game, seat, left, goals, candidates);
             addAntimassReach(game, seat, left, goals, candidates);
             addReachReasons(game, seat, candidates);
+            addFactionTechnologies(game, seat, left, goals, candidates);
             List<Step> steps = sequence(candidates, Math.min(left, MAX_STEPS));
             return new ResearchPlan(
                     game.getName(), seat.getFaction(), game.getRound(), nextOf(seat, steps), steps, goals, parts);
@@ -261,6 +266,30 @@ public record ResearchPlan(
         addReach(seat, candidates, CARRIER_II, "reach: ground secret", groundSecret(game, seat, CARRIER_II));
         addReach(seat, candidates, TRANSIT_DIODES, "reach: ground secret", groundSecret(game, seat, TRANSIT_DIODES));
         addReach(seat, candidates, DESTROYER_II, "reach: barrage secret", barrageSecret(game, seat, DESTROYER_II));
+    }
+
+    private static void addFactionTechnologies(
+            Game game, Player seat, int left, List<Goal> goals, List<Candidate> candidates) {
+        for (String alias : ROUTED_FACTION_TECHS) {
+            if (!seat.getNotResearchedFactionTechs().contains(alias)
+                    || seat.getPurgedTechs().contains(alias)) continue;
+            TechnologyModel tech = Mapper.getTech(alias);
+            if (tech == null) continue;
+            Optional<TechPath.Route> route = TechPath.routeTo(game, seat, tech);
+            if (route.isEmpty()) continue;
+            String reason = FACTION_TECH_REASON + alias;
+            int needed = route.get().researches();
+            boolean feasible = needed <= left;
+            goals.add(new Goal(
+                    reason,
+                    0,
+                    needed,
+                    feasible ? Status.FEASIBLE : Status.TOO_LONG,
+                    route.get().notes()));
+            if (!feasible) continue;
+            double value = ResearchPolicy.baseValue(tech) + ResearchPrior.nudge(seat, alias);
+            candidates.add(new Candidate(reason, value, route.get(), true));
+        }
     }
 
     private static double groundSecret(Game game, Player seat, String alias) {
