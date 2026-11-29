@@ -407,7 +407,7 @@ public class StartTurnService {
             if (game.getStrategyCardModelByInitiative(sc)
                     .map(strat -> "te6warfare".equals(strat.getAlias()))
                     .orElse(false)) {
-                if (player != game.getActivePlayer()) {
+                if (player != game.getActivePlayer() && game.getActivePlayer() == game.getPlayerFromSC(6)) {
                     // skip warning for warfare if we are presently resolving warfare
                     continue;
                 }

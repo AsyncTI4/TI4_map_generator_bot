@@ -3207,7 +3207,7 @@ public class StartCombatService {
             ## Steps for End of Movement & Space Combat:
             > 1. End of movement abilities (**Foresight**, _Stymie_, etc.)
             > 2. Space Cannon Offense
-            > 3. Start of Combat (_Skilled Retreat_, _Morale Boost_, etc.)
+            > 3. Start of Combat (_Skilled Retreat_, Assault Cannon, _Morale Boost_, etc.)
             > 4. Anti-Fighter Barrage
             > 5. Declare Retreats (including _Rout_)
             > 6. Roll Dice!

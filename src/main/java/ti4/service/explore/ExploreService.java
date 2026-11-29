@@ -1209,7 +1209,16 @@ public class ExploreService {
                 MessageHelper.sendMessageToChannel(event.getMessageChannel(), message.toString());
                 List<Button> buttons = new ArrayList<>();
                 for (Tile tile2 : game.getTileMap().values()) {
-                    if (FoWHelper.otherPlayersHaveShipsInSystem(player, tile2, game) || tile == tile2) {
+                    if (FoWHelper.otherPlayersHaveShipsInSystem(player, tile2, game)
+                            || tile == tile2
+                            || (tile.isAsteroidField()
+                                    && !tile.isZelianAsteroidField()
+                                    && !player.hasTech("amd")
+                                    && !player.hasTech("wavelength")
+                                    && !player.getRelics().contains("circletofthevoid"))
+                            || (tile.isSupernova()
+                                    && !player.hasTech("mr")
+                                    && !player.getRelics().contains("circletofthevoid"))) {
                         continue;
                     }
                     buttons.add(Buttons.green(
