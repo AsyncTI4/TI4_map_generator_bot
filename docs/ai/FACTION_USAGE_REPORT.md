@@ -275,3 +275,18 @@ its unlocks. Only Xxcha seats are affected. Other two split flags on.
 
 None of the three flags moves the table on its own (-0.12, -0.10, +0.18; all |t| < 1). The combined run's
 -0.35 (t -1.93) reads as noise at this sample size, or as a small interaction. All three are kept on.
+
+## A/B: FACTION_RESEARCH_PRIORS (2026-11-28, d7d07b0c6a, 48 games, 24 pairs, base seed 20261121)
+
+Research tables from human games for Nekro (techs held at game end), L1Z1X, Naalu, Jol-Nar, Yin and Winnu. The
+table is exactly those six factions; control seats drop only these six tables (Sol, Hacan, Xxcha, Sardakk and
+Letnev keep theirs on both sides). Run after merging the AI PR at 11-28.
+
+* Leader 10.1 VP, table total 45.6, average final round 6.0. All 48 games ended on points.
+* Table: treatment minus control -0.10 +- 0.17 VP (t -0.63); treatment win share 0.52. Neutral.
+* Per faction (treatment minus control, paired): Yin +0.38, Winnu +0.38, Nekro +0.21, Jol-Nar -0.04,
+  L1Z1X -0.67 (t -1.38), Naalu -0.88 (t -2.21).
+* Wins (treatment / control): L1Z1X 3/7, Naalu 4/7, Nekro 5/4, Winnu 6/3, Yin 4/1, Jol-Nar 3/1. 25 / 23 overall.
+* Naalu is the only faction past |t| 2, and with six factions tested one such line is expected about a quarter of
+  the time by chance. The flag stays on; Naalu's table (Hybrid Crystal Fighter II and Neuroglaive pushed hard) is
+  the one to watch.
