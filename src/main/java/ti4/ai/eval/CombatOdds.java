@@ -17,6 +17,9 @@ public class CombatOdds {
 
     private static final int MAX_ROUNDS = 60;
     private static final double NEGLIGIBLE = 1e-7;
+    private static final int DIE_FACES = 10;
+    private static final double FACE_CHANCE = 1.0 / DIE_FACES;
+    private static final int EXTRA_HITS_FROM = 9;
     private static final int ATTACKER_COST = 0;
     private static final int DEFENDER_COST = 1;
     private static final int ATTACKER_COST_IF_WIN = 2;
@@ -32,10 +35,22 @@ public class CombatOdds {
             double cost,
             @Nullable UnitType type,
             boolean retaliates,
-            boolean guarded) {
+            boolean guarded,
+            int extraHitsOnNineOrTen) {
 
         public static final Comparator<Combatant> LOSS_ORDER =
                 Comparator.comparing(Combatant::guarded).thenComparingDouble(Combatant::cost);
+
+        public Combatant(
+                int hitsOn,
+                int dice,
+                boolean sustain,
+                double cost,
+                @Nullable UnitType type,
+                boolean retaliates,
+                boolean guarded) {
+            this(hitsOn, dice, sustain, cost, type, retaliates, guarded, 0);
+        }
 
         public Combatant(
                 int hitsOn, int dice, boolean sustain, double cost, @Nullable UnitType type, boolean retaliates) {
@@ -51,19 +66,23 @@ public class CombatOdds {
         }
 
         public Combatant retaliatingOnSustain() {
-            return new Combatant(hitsOn, dice, sustain, cost, type, true, guarded);
+            return new Combatant(hitsOn, dice, sustain, cost, type, true, guarded, extraHitsOnNineOrTen);
         }
 
         public Combatant withoutSustain() {
-            return new Combatant(hitsOn, dice, false, cost, type, false, guarded);
+            return new Combatant(hitsOn, dice, false, cost, type, false, guarded, extraHitsOnNineOrTen);
         }
 
         public Combatant rolling(int newHitsOn, int newDice) {
-            return new Combatant(newHitsOn, newDice, sustain, cost, type, retaliates, guarded);
+            return new Combatant(newHitsOn, newDice, sustain, cost, type, retaliates, guarded, extraHitsOnNineOrTen);
         }
 
         public Combatant guarding() {
-            return new Combatant(hitsOn, dice, sustain, cost, type, retaliates, true);
+            return new Combatant(hitsOn, dice, sustain, cost, type, retaliates, true, extraHitsOnNineOrTen);
+        }
+
+        public Combatant addingHitsOnNineOrTen(int extraHits) {
+            return new Combatant(hitsOn, dice, sustain, cost, type, retaliates, guarded, extraHits);
         }
     }
 
@@ -274,6 +293,32 @@ public class CombatOdds {
                 winsAt);
     }
 
+    public static double[] dieWithExtraHits(Combatant unit, boolean rerollingMisses) {
+        double[] outcomes = new double[2 + Math.max(0, unit.extraHitsOnNineOrTen())];
+        double missChance = 0;
+        for (int natural = 1; natural <= DIE_FACES; natural++) {
+            boolean hits = natural >= unit.hitsOn();
+            if (!hits && rerollingMisses) {
+                missChance += FACE_CHANCE;
+                continue;
+            }
+            int extra = natural >= EXTRA_HITS_FROM ? unit.extraHitsOnNineOrTen() : 0;
+            outcomes[(hits ? 1 : 0) + extra] += FACE_CHANCE;
+        }
+        if (missChance == 0) return outcomes;
+        double[] rerolled = dieWithExtraHits(unit, false);
+        for (int hits = 0; hits < rerolled.length; hits++) outcomes[hits] += missChance * rerolled[hits];
+        return outcomes;
+    }
+
+    public static double expectedHitsPerRoll(Combatant unit) {
+        if (unit.extraHitsOnNineOrTen() <= 0) return unit.dice() * Math.clamp((11 - unit.hitsOn()) / 10.0, 0.0, 1.0);
+        double[] perDie = dieWithExtraHits(unit, false);
+        double expected = 0;
+        for (int hits = 0; hits < perDie.length; hits++) expected += hits * perDie[hits];
+        return unit.dice() * expected;
+    }
+
     public static List<Combatant> survivors(List<Combatant> units, int absorbed) {
         List<Combatant> sorted = new ArrayList<>(units);
         sorted.sort(Combatant.LOSS_ORDER);
@@ -390,12 +435,27 @@ public class CombatOdds {
                 int destroyed = Math.max(0, absorbed - sustains);
                 double[] distribution = {1.0};
                 for (Combatant unit : units.subList(Math.min(destroyed, units.size()), units.size())) {
+                    if (unit.extraHitsOnNineOrTen() > 0) {
+                        double[] perDie = dieWithExtraHits(unit, rerollingMisses);
+                        for (int die = 0; die < unit.dice(); die++) distribution = addDie(distribution, perDie);
+                        continue;
+                    }
                     double single = Math.clamp((11 - unit.hitsOn()) / 10.0, 0.0, 1.0);
                     double hitChance = rerollingMisses ? 1 - (1 - single) * (1 - single) : single;
                     for (int die = 0; die < unit.dice(); die++) distribution = addDie(distribution, hitChance);
                 }
                 return distribution;
             }
+        }
+
+        private static double[] addDie(double[] distribution, double[] perDie) {
+            double[] result = new double[distribution.length + perDie.length - 1];
+            for (int hits = 0; hits < distribution.length; hits++) {
+                for (int rolled = 0; rolled < perDie.length; rolled++) {
+                    result[hits + rolled] += distribution[hits] * perDie[rolled];
+                }
+            }
+            return result;
         }
 
         private static double[] addDie(double[] distribution, double hitChance) {

@@ -1349,7 +1349,8 @@ defender, planned-planet rule with two defenders).
   (`CombatStatsService.getCombatRoundProfile`) minus standing modifiers (`CombatModifiers.hitModifiers`, memoised per
   decision; only modifiers with persistence `ALWAYS` or `CONDITIONAL`; on any exception the modifiers are dropped);
   dice from the profile, adjusted by `SalaiSaiCorian.dice` (Winnu). One `Combatant(hitsOn, dice, sustain, cost, type)` per
-  unit; sustain only for undamaged units of a sustaining type. The Sardakk mech (`sardakk_mech`) retaliates on sustain
+  unit; sustain only for undamaged units of a sustaining type. A flagship with the J.N.S. Hylarim ability
+  (`ValefarZService.hasFlagshipAbility(..., "jolnar_flagship")`) gets `extraHitsOnNineOrTen` 2. The Sardakk mech (`sardakk_mech`) retaliates on sustain
   unless Articles of War is in play. Non-Euclidean Shielding (`nes`) appends one never-hitting zero-cost phantom
   (`hitsOn` 11, no dice) per sustaining unit. The phantoms add one hit point per sustain and, costing 0, are the first
   units the model loses once sustains are used up; this approximates each sustain absorbing two hits.

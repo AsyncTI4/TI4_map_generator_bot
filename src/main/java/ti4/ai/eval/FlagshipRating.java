@@ -34,7 +34,7 @@ public class FlagshipRating {
             Map.entry("keleres_flagship", A_TIER),
             Map.entry("naaz_flagship", A_TIER),
             Map.entry("mahact_flagship", A_TIER),
-            Map.entry("jolnar_flagship", B_TIER),
+            Map.entry("jolnar_flagship", A_TIER),
             Map.entry("winnu_flagship", B_TIER),
             Map.entry("letnev_flagship", B_TIER),
             Map.entry("mentak_flagship", B_TIER),
