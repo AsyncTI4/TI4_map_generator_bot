@@ -641,6 +641,9 @@ public class StandardBrain implements FactionBrain {
         Optional<AiDecision> secondAction =
                 TacticalRules.secondAction(context, thisTurn).or(() -> secondStrategicAction(context, thisTurn));
         if (secondAction.isPresent()) return secondAction;
+        Optional<AiDecision> pick =
+                TacticalRules.pickingSystem(context) ? TacticalRules.start(context) : Optional.empty();
+        if (pick.isPresent() && pick.get() instanceof AiDecision.Press) return pick;
         Optional<AiDecision> expedition = ExpeditionRules.endOfTurn(context, thisTurn);
         if (expedition.isPresent()) return expedition;
         Optional<AiDecision> endOfTurnTech = TechRules.endOfTurn(context, thisTurn);
@@ -653,7 +656,7 @@ public class StandardBrain implements FactionBrain {
             Optional<AiDecision> end = ownedHandler(context, thisTurn, handler, "end the turn");
             if (end.isPresent()) return end;
         }
-        if (TacticalRules.pickingSystem(context)) return TacticalRules.start(context);
+        if (pick.isPresent()) return pick;
         if (TacticalRules.actionTaken(context)) return Optional.empty();
         Optional<AiDecision> diodes = TransitDiodesRules.start(context, thisTurn);
         if (diodes.isPresent()) return diodes;

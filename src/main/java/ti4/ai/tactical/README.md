@@ -864,7 +864,9 @@ Gravity Drive. `bonusFor` sums matching hints; added in `bestFor` and `stagePlan
 **Purpose:** turn the remembered plan into button presses on the bot's own prompts, one press per tick.
 
 **Invoked when:** `StandardBrain.takeTurn`: `TacticalRules.inProgress(context)` → `continueAction`; otherwise
-`secondAction`, `pickingSystem` → `start`, the main `start` call, and `stall` before passing. Also
+`secondAction`, `pickingSystem` → `start` (a press here comes before the end-of-turn uses and the End Turn button,
+which component actions such as The Helmsman post beside the picker; an `Unsure` waits until after them), the main
+`start` call, and `stall` before passing. Also
 `StrategyCardRules` (Warfare), `BellumGloriosumRules`, `PlannedPrimaries`, `IntegratedEconomyRules`
 (`placeUnits`/`payForUnits`).
 
@@ -989,7 +991,9 @@ faction and card rules.
    ("roll its dice before taking hits"). Otherwise `MatriarchRules.assignHitsByHand` may take over (Naalu), else it
    presses the auto-assign button. The actual choice of which units die is the engine's auto-assign routine
    (`ButtonHelperModifyUnits.autoAssignSpaceCombatHits`, pre-existing; it uses sustain damage first).
-5. Owned `removeAllStructures_` - pressed at once.
+5. Owned `removeAllStructures_<planet>` - pressed at once, unless another real player with the `assimilate` ability
+   could still take the structures (`AssimilateRules.wonWithStructuresLeft`) and the button is under 120 s old
+   (`ROLL_GRACE_MILLIS`); once assimilated, impossible or past the grace, it is pressed as before.
 6. `hitOpposingGroundForce` - among the seat's `hitOpponentGround_` buttons, the highest `groundHitValue`: damaged mech
    3, infantry 2, undamaged mech 1, anything else 0.
 7. `magenDefenseGrid` - presses the first owned `magenHit_` button once per message and handler id. The engine handler

@@ -38,7 +38,7 @@ public class AssimilateRules {
                         + StringUtils.removeStart(match.button().handlerId(), PREFIX)));
     }
 
-    static boolean wonWithStructuresLeft(Game game, Player seat, String planetName) {
+    public static boolean wonWithStructuresLeft(Game game, Player seat, String planetName) {
         UnitHolder planet = ButtonHelper.getUnitHolderFromPlanetName(planetName, game);
         if (planet == null) return false;
         if (BoardView.groundForces(planet, seat) == 0 || BoardView.enemyGroundForcesOn(game, seat, planet)) {

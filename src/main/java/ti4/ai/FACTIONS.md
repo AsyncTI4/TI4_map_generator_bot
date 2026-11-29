@@ -924,10 +924,14 @@ in neither `DEFAULT_FACTIONS` nor `WIP_FACTIONS`. Card text: `leaders/pok.json`,
   own ground forces there, no other player's (or neutral) ground forces, at least one foreign structure, and room in
   reinforcements for every swapped dock (cap 3) and PDS (cap 6). It never presses mid-combat (the swap would happen
   before control changes) and leaves the button when reinforcements are short (tirules2 Assimilate IV).
+- **Defender race:** the losing defender gets an owned `removeAllStructures_<planet>` button at the same time.
+  `CombatRules` (an AI defender) holds it for up to 120 s while another real player with Assimilate passes
+  `wonWithStructuresLeft` there, so the swap is not pre-empted; once assimilated or impossible it removes as before.
 - **Production with an assimilated dock:** legal (tirules2 Assimilate I), but the bot builds the Production-step
   buttons in `finishLanding`, before the ground combat, from the docks the seat owned then; nothing re-offers them
   after the swap, so the AI cannot use it.
-- **Tested:** [AssimilateRulesTest](/src/test/java/ti4/ai/l1z1x/AssimilateRulesTest.java).
+- **Tested:** [AssimilateRulesTest](/src/test/java/ti4/ai/l1z1x/AssimilateRulesTest.java),
+  [AssimilateRaceTest](/src/test/java/ti4/ai/l1z1x/AssimilateRaceTest.java).
 
 #### HelmsmanPlan + HelmsmanRules (hero The Helmsman, Dark Space Navigation)
 
@@ -956,9 +960,12 @@ in neither `DEFAULT_FACTIONS` nor `WIP_FACTIONS`. Card text: `leaders/pok.json`,
 - **Decision (`worthIt`):** after ≥ 4 (half a point) and gain ≥ max(2, keep), keep = 1 × max(0, 5 − round) (0 before
   passing). Checked once per turn per hook (`checked~` / `checkedBeforePassing~<turnKey>`).
 - **Flow (`next`):** MENU → press the hero within 60 s → HERO: when a system picker newer than the press appears, the
-  fleet plan (kind POSITION) is stored with `TacticalRules.remember` and the rule steps aside; `takeTurn` then picks the
-  system and `TacticalRules.continueAction` moves the listed units (`TacticalRules.inRange` is true while
-  `Game.isL1Hero`, so the moves are not trimmed to printed range). Either wait times out after 60 s.
+  fleet plan (kind POSITION) is stored with `TacticalRules.remember` → PICK: the rule itself walks the picker with
+  `TacticalRules.start` (ring, then system) while `TacticalRules.pickingSystem`, because the bot also posts the
+  start-of-turn buttons with End Turn (`endOfTurnAbilities`) and `takeTurn` would otherwise end the turn; it steps aside
+  (DONE) once `TacticalRules.activatedThisTurn`. `TacticalRules.continueAction` then moves the listed units
+  (`TacticalRules.inRange` is true while `Game.isL1Hero`, so the moves are not trimmed to printed range). Each wait
+  (hero button, picker, picker gone without activation) times out after 60 s.
 - **Tested:** [HelmsmanPlanTest](/src/test/java/ti4/ai/l1z1x/HelmsmanPlanTest.java),
   [HelmsmanRulesTest](/src/test/java/ti4/ai/l1z1x/HelmsmanRulesTest.java),
   [HelmsmanRangeTest](/src/test/java/ti4/ai/tactical/HelmsmanRangeTest.java).

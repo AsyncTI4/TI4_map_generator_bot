@@ -13,6 +13,7 @@ import ti4.ai.AiTestGame;
 import ti4.ai.brain.AiDecision;
 import ti4.ai.brain.AiTurnContext;
 import ti4.ai.brain.Prompts;
+import ti4.ai.brain.StandardBrain;
 import ti4.ai.perception.AiPrompt;
 import ti4.ai.perception.AiPrompt.PromptSource;
 import ti4.ai.tactical.TacticalPlan;
@@ -106,11 +107,70 @@ class HelmsmanRulesTest extends BaseTi4Test {
         AiPrompt picker =
                 prompt("rings", PromptSource.PUBLIC, NOW + 40, "FFCC_nekro_ringTile_101", "FFCC_nekro_ring_1");
         AiTurnContext picking = test.contextAt(NOW + 50, turnMenu(), menu, picker);
-        assertThat(HelmsmanRules.next(picking)).isEmpty();
+        assertThat(HelmsmanRules.next(picking).map(AiTestGame::pressedId)).contains("FFCC_nekro_ringTile_101");
         Optional<TacticalPlan> handed = TacticalRules.rememberedPlan(picking);
         assertThat(handed).isPresent();
         assertThat(handed.get().target()).isEqualTo("101");
         assertThat(handed.get().moves()).anyMatch(move -> move.type() == UnitType.Dreadnought);
+    }
+
+    // The bot posts the start-of-turn buttons (End Turn included) beside the hero's ring picker. The seat must keep
+    // walking the picker, ring first and then the system, and never end the turn with the hero spent.
+    @Test
+    void walksTheRingPickerInsteadOfEndingTheTurn() {
+        AiPrompt endTurn =
+                prompt("after", PromptSource.PUBLIC, NOW + 15, "FFCC_nekro_endOfTurnAbilities", "FFCC_nekro_turnEnd");
+        AiPrompt rings = prompt(
+                "rings",
+                PromptSource.PUBLIC,
+                NOW + 40,
+                "FFCC_nekro_ringTile_000",
+                "FFCC_nekro_ring_1",
+                "FFCC_nekro_ring_2");
+        AiPrompt ringOne =
+                prompt("ringOne", PromptSource.PUBLIC, NOW + 60, "FFCC_nekro_ringTile_101", "FFCC_nekro_ringTile_102");
+        startHelmsman();
+        StandardBrain brain = new StandardBrain();
+
+        AiDecision ring = brain.decide(test.contextAt(NOW + 50, turnMenu(), endTurn, rings));
+        AiDecision system = brain.decide(test.contextAt(NOW + 70, turnMenu(), endTurn, rings, ringOne));
+
+        assertThat(AiTestGame.pressedId(ring)).isEqualTo("FFCC_nekro_ring_1");
+        assertThat(AiTestGame.pressedId(system)).isEqualTo("FFCC_nekro_ringTile_101");
+    }
+
+    @Test
+    void stepsAsideOnceTheSystemIsActivated() {
+        startHelmsman();
+        AiPrompt rings = prompt("rings", PromptSource.PUBLIC, NOW + 40, "FFCC_nekro_ringTile_101", "FFCC_nekro_ring_1");
+        assertThat(HelmsmanRules.next(test.contextAt(NOW + 50, turnMenu(), rings)))
+                .isPresent();
+        test.game.setStoredValue("currentActionSummary" + test.nekro.getFaction(), " Activated 101");
+
+        assertThat(HelmsmanRules.next(test.contextAt(NOW + 60, turnMenu(), rings)))
+                .isEmpty();
+        assertThat(HelmsmanRules.next(test.contextAt(NOW + 200_000, turnMenu(), rings)))
+                .isEmpty();
+    }
+
+    @Test
+    void givesUpWhenThePickerNeverComesBack() {
+        startHelmsman();
+        AiPrompt rings = prompt("rings", PromptSource.PUBLIC, NOW + 40, "FFCC_nekro_ringTile_101");
+        assertThat(HelmsmanRules.next(test.contextAt(NOW + 50, turnMenu(), rings)))
+                .isPresent();
+
+        assertThat(HelmsmanRules.next(test.contextAt(NOW + 60, turnMenu()))).containsInstanceOf(AiDecision.Wait.class);
+        assertThat(HelmsmanRules.next(test.contextAt(NOW + 120_000, turnMenu())))
+                .isEmpty();
+    }
+
+    private void startHelmsman() {
+        assertThat(beforeTactical(test.context(turnMenu()))).isPresent();
+        AiPrompt menu = prompt("menu", PromptSource.PUBLIC, NOW + 10, HERO_BUTTON, "deleteButtons");
+        assertThat(HelmsmanRules.next(test.contextAt(NOW + 20, turnMenu(), menu))
+                        .map(AiTestGame::pressedId))
+                .contains(HERO_BUTTON);
     }
 
     @Test
