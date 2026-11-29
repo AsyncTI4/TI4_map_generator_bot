@@ -3,6 +3,7 @@ package ti4.ai.winnu;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -22,6 +23,8 @@ import ti4.ai.scoring.ObjectivePolicy;
 import ti4.ai.scoring.ObjectiveValue;
 import ti4.ai.scoring.ScoringReserve;
 import ti4.ai.scoring.ScoringStakes;
+import ti4.ai.secrets.SecretDrawValue;
+import ti4.ai.secrets.SecretDraws;
 import ti4.ai.strategy.PrimaryValues;
 import ti4.ai.strategy.StrategyCardRules;
 import ti4.ai.tactical.TacticalRules;
@@ -35,7 +38,7 @@ public class MathisMathinusRules {
     public static final String IMPERIAL_POINT = "score_imperial";
     static final String HERO = "winnuhero";
     static final int DECISIVE_POINTS = 2;
-    static final int FINAL_ROUNDS = 1;
+    static final int ONE_ROUND_OF_POINTS = 3;
     static final double WORTH_PLAYING_EARLY = ObjectiveValue.VICTORY_POINT_VALUE;
     static final Set<StrategyCard> OPTIONS =
             EnumSet.of(StrategyCard.IMPERIAL, StrategyCard.TECHNOLOGY, StrategyCard.WARFARE);
@@ -75,7 +78,7 @@ public class MathisMathinusRules {
                     .flatMap(
                             imperial -> open(context, thisTurn, imperial, "to score with Imperial instead of passing"));
         }
-        boolean lastChance = lastChance(game);
+        boolean lastChance = lastChance(game, seat);
         Optional<Choice> best = best(game, seat);
         if (best.isEmpty() || (!lastChance && best.get().value() < WORTH_PLAYING_EARLY)) return Optional.empty();
         String why = "for " + Helper.getSCName(best.get().initiative(), game)
@@ -98,16 +101,34 @@ public class MathisMathinusRules {
         };
     }
 
-    static boolean lastChance(Game game) {
-        return GameHorizon.roundsLeft(game) <= FINAL_ROUNDS || ScoringStakes.contenderExists(game);
+    static boolean lastChance(Game game, Player seat) {
+        return GameHorizon.goal(game) - GameHorizon.leaderPoints(game) <= ONE_ROUND_OF_POINTS
+                || game.getRound() >= GameHorizon.lateRound(game)
+                || ScoringStakes.contender(game, seat, seat);
     }
 
     static Optional<Choice> best(Game game, Player seat) {
+        return choose(game, values(game, seat));
+    }
+
+    static Map<Integer, Double> values(Game game, Player seat) {
         List<Integer> options = game.getSCList().stream()
                 .filter(initiative -> initiative > 0 && OPTIONS.contains(StrategyCard.of(game, initiative)))
                 .toList();
-        if (options.isEmpty()) return Optional.empty();
-        return choose(game, PrimaryValues.now(game, seat, options));
+        List<Integer> others = options.stream()
+                .filter(initiative -> StrategyCard.of(game, initiative) != StrategyCard.IMPERIAL)
+                .toList();
+        Map<Integer, Double> values = new LinkedHashMap<>(PrimaryValues.now(game, seat, others));
+        options.stream()
+                .filter(initiative -> StrategyCard.of(game, initiative) == StrategyCard.IMPERIAL)
+                .forEach(initiative -> values.put(initiative, imperialNow(game, seat)));
+        return values;
+    }
+
+    static double imperialNow(Game game, Player seat) {
+        double points = imperialPoints(game, seat) * ObjectiveValue.VICTORY_POINT_VALUE;
+        boolean drawsSecret = !seat.controlsMecatol(true) && SecretDraws.worthDrawing(game, seat);
+        return drawsSecret ? points + SecretDrawValue.of(game, seat) : points;
     }
 
     static Optional<Choice> choose(Game game, Map<Integer, Double> values) {

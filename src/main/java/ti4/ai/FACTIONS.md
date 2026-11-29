@@ -746,10 +746,12 @@ sequenceDiagram
   controlling Mecatol + the VP of the best scorable public beyond the `ScoringReserve.scoringChances` best (non-spend
   publics plus the best spend one, as `ScoringStakes.overrulePlay`), so a stage II counts 2. `winsNow` = Mecatol + best
   scorable public reaches the VP target. `insteadOfTacticalAction` (Imperial) when points ≥ 2 or `winsNow`.
-  `beforePassing`: Imperial when points ≥ 1 or `winsNow`; otherwise the best of Imperial / Technology / Warfare by
-  `PrimaryValues.now` (the `StrategyCardPlanner` ACTION value of each primary; Imperial wins ties), played when its
-  value ≥ 1 VP (8 TG, e.g. research for a stage II or a Warfare reach to the Styx) or on `lastChance` (`GameHorizon.roundsLeft
-  ≤ 1` or a player within 2 VP of the goal), so the hero is not left unused when the game ends. The chosen initiative is
+  `beforePassing`: Imperial when points ≥ 1 or `winsNow`; otherwise the best of Imperial / Technology / Warfare by what
+  each resolves to now (`values`; Imperial wins ties): Imperial = `imperialPoints` × 8 TG + `SecretDrawValue.of` when
+  not holding Mecatol and `SecretDraws.worthDrawing`; Technology and Warfare by `PrimaryValues.now` (Warfare without the
+  holder-sequencing double build / build then move / opening expansion). Played when its value ≥ 1 VP (8 TG, e.g.
+  research for a stage II or a Warfare reach to the Styx) or on `lastChance` (the leader within 3 VP of the goal, the
+  round ≥ `GameHorizon.lateRound`, or the Winnu itself a `ScoringStakes.contender`), so the hero is not left unused. The chosen initiative is
   kept in memory for the pick step. Flow: `componentAction` → `componentActionRes_leader_winnuhero` → unowned
   `winnuHero_<chosen initiative>` (calls `StrategyCardRules.beginOverruledPrimary`) → on the owned
   `winnuHeroAllowFollow_*` prompt, presses `deleteButtons` without allowing anyone. Tested by
@@ -1262,8 +1264,8 @@ after the reserve without the hero's own part (`ScoringReserve.planForHeroPlay`)
 **Winnu**:
 - Mathis Mathinus: `points = [controls Mecatol] + VP of the public beyond the scoring chances`; play Imperial instead of a
   tactical action when `points ≥ 2` or it wins now, before passing when `points ≥ 1`. Otherwise before passing, the best
-  primary of Imperial / Technology / Warfare when its plan value ≥ 8 TG (1 VP), or any value once `roundsLeft ≤ 1` or a
-  player is within 2 VP of the goal.
+  primary of Imperial / Technology / Warfare when its value resolved now ≥ 8 TG (1 VP), or any value once the leader is
+  within 3 VP of the goal, the round ≥ `lateRound`, or the Winnu itself is a contender.
 - Lazax Gate Folding action: instead of a tactical action when `tacticalScore < 1.0 + stall`.
 - HTP: swap gain = `influence − resources ≥ 2`, exhaust when `owed ≥ resources + 2`; Berekar when `owed ≥ 2`.
 - Reclamation capture bonus: `PlanetStake.SPACE_DOCK + PlanetStake.PDS` for those in reinforcements.
