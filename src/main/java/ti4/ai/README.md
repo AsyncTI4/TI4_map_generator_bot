@@ -1052,7 +1052,8 @@ How those steps get pressed depends on the game:
   3. announce a planned attack (`SlayIntent.announce`);
   4. resolve its strategy card's primary, or give way (return empty) while its played card awaits secondaries;
   5. Tro's agent after a tactical action, Master Plan, then a second action;
-  6. use end-of-turn components, then press the owned end-of-turn button;
+  6. pick the system on a visible system picker when nothing is activated yet, then use end-of-turn components and
+     press the owned end-of-turn button;
   7. start a tactical action or one of about fifteen alternatives;
   8. play a strategy card;
   9. use the pre-pass components, including a Prove Endurance stall;

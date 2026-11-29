@@ -31,6 +31,7 @@ public class HelmsmanRules {
     private static final String FIELD = "~";
     private static final String MENU = "menu";
     private static final String HERO = "hero";
+    private static final String PICK = "pick";
     private static final String DONE = "done";
     private static final long STEP_WAIT_MILLIS = 60_000L;
     private static final long CLOCK_SKEW_MILLIS = 5_000L;
@@ -77,6 +78,7 @@ public class HelmsmanRules {
         String[] fields = stage.get().split(FIELD);
         if (DONE.equals(fields[0])) return Optional.empty();
         long since = fields.length > 1 && StringUtils.isNumeric(fields[1]) ? Long.parseLong(fields[1]) : context.now();
+        if (PICK.equals(fields[0])) return pickSystem(context, since);
         List<AiPrompt> fresh = Prompts.newestFirst(context.prompts()).stream()
                 .filter(prompt -> prompt.createdAtMillis() >= since - CLOCK_SKEW_MILLIS)
                 .toList();
@@ -89,9 +91,22 @@ public class HelmsmanRules {
             }
         } else if (fresh.stream().anyMatch(TacticalRules::isSystemPicker)) {
             plan(context).ifPresent(plan -> TacticalRules.remember(context, plan));
+            remember(context, PICK);
+            return TacticalRules.start(context);
+        }
+        return waitOrGiveUp(context, since);
+    }
+
+    private static Optional<AiDecision> pickSystem(AiTurnContext context, long since) {
+        if (TacticalRules.activatedThisTurn(context)) {
             remember(context, DONE);
             return Optional.empty();
         }
+        if (TacticalRules.pickingSystem(context)) return TacticalRules.start(context);
+        return waitOrGiveUp(context, since);
+    }
+
+    private static Optional<AiDecision> waitOrGiveUp(AiTurnContext context, long since) {
         long until = since + STEP_WAIT_MILLIS;
         if (context.now() < until) return Optional.of(new AiDecision.Wait(until, "The Helmsman"));
         remember(context, DONE);
