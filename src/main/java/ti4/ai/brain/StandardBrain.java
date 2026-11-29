@@ -30,6 +30,9 @@ import ti4.ai.explore.RelicActionRules;
 import ti4.ai.hacan.CarthAgentRules;
 import ti4.ai.hacan.DatahubRules;
 import ti4.ai.hacan.WrathOfKenaraRules;
+import ti4.ai.l1z1x.AssimilateRules;
+import ti4.ai.l1z1x.HelmsmanRules;
+import ti4.ai.l1z1x.I48sRules;
 import ti4.ai.legendary.AvernusRules;
 import ti4.ai.legendary.LegendaryRules;
 import ti4.ai.letnev.DarktalonTreillaRules;
@@ -267,6 +270,8 @@ public class StandardBrain implements FactionBrain {
             OrbitalDropRules::next,
             SolHeroRules::next,
             DannelRules::next,
+            HelmsmanRules::next,
+            I48sRules::next,
             NekroLeaderRules::chooseAgentTarget,
             CarthAgentRules::chooseTarget,
             SolAgentRules::chooseTarget,
@@ -304,6 +309,7 @@ public class StandardBrain implements FactionBrain {
             BrotherMilorRules::next,
             IndoctrinationRules::next,
             DevotionRules::next,
+            AssimilateRules::next,
             ViscountUnlennSale::answer,
             CombatNoteSale::answer,
             SpeakerSale::answer,
@@ -675,6 +681,8 @@ public class StandardBrain implements FactionBrain {
         if (solHero.isPresent()) return solHero;
         Optional<AiDecision> yinHero = DannelRules.insteadOfTacticalAction(context, thisTurn);
         if (yinHero.isPresent()) return yinHero;
+        Optional<AiDecision> l1z1xHero = HelmsmanRules.insteadOfTacticalAction(context, thisTurn);
+        if (l1z1xHero.isPresent()) return l1z1xHero;
         Optional<AiDecision> orbitalDrop = OrbitalDropRules.insteadOfTacticalAction(context, thisTurn);
         if (orbitalDrop.isPresent()) return orbitalDrop;
         SardakkHeroRules.planTacticalAction(context);
@@ -710,6 +718,8 @@ public class StandardBrain implements FactionBrain {
         if (solHeroBeforePassing.isPresent()) return solHeroBeforePassing;
         Optional<AiDecision> yinHeroBeforePassing = DannelRules.beforePassing(context, thisTurn);
         if (yinHeroBeforePassing.isPresent()) return yinHeroBeforePassing;
+        Optional<AiDecision> l1z1xHeroBeforePassing = HelmsmanRules.beforePassing(context, thisTurn);
+        if (l1z1xHeroBeforePassing.isPresent()) return l1z1xHeroBeforePassing;
         Optional<AiDecision> orbitalDropBeforePassing = OrbitalDropRules.beforePassing(context, thisTurn);
         if (orbitalDropBeforePassing.isPresent()) return orbitalDropBeforePassing;
         Optional<AiDecision> convoysBeforePassing = ConvoysRules.beforePassing(context, thisTurn);
