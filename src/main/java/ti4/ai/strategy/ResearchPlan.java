@@ -57,7 +57,7 @@ public record ResearchPlan(
     private static final String CARRIER_II = "cv2";
     private static final String TRANSIT_DIODES = "td";
     private static final String DESTROYER_II = "dd2";
-    static final List<String> ROUTED_FACTION_TECHS = List.of("qdn", "yso");
+    static final List<String> ROUTED_FACTION_TECHS = List.of("yso");
     static final String FACTION_TECH_REASON = "faction tech, ";
     private static final Cache<String, ResearchPlan> CACHE = Caffeine.newBuilder()
             .maximumSize(CACHE_SIZE)

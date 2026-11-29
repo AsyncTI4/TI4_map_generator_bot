@@ -9,14 +9,13 @@ import org.junit.jupiter.api.Test;
 import ti4.ai.AiTestGame;
 import ti4.game.Player;
 import ti4.model.Mapper;
-import ti4.model.TechnologyModel.TechnologyType;
 import ti4.service.tech.ListTechService;
 import ti4.testUtils.BaseTi4Test;
 
-// The research plan routes towards Quantum Datahub Node (Hacan) and Yin Spinner (Yin): faction technologies with
-// two or three prerequisites, which the one-step stepping-stone value alone never reached. The audit of 80 self-play
-// games had Hacan research Quantum Datahub Node in 0 of 32 games (69% of human games) and Yin research Yin Spinner in
-// 19% (87% of human games). The test table is round 2 of a ten point game, so five researches are left.
+// The research plan routes towards Yin Spinner (Yin): a faction technology with two prerequisites, which the one-step
+// stepping-stone value alone never reached. The audit of 80 self-play games had Yin research Yin Spinner in 19% (87% of
+// human games). Quantum Datahub Node (Hacan) is not forced: it keeps the value from the expert technology list and no
+// route. The test table is round 2 of a ten point game, so five researches are left.
 class FactionTechRouteTest extends BaseTi4Test {
 
     private static final String YIN_ASCENDANT = "yinbt";
@@ -39,45 +38,19 @@ class FactionTechRouteTest extends BaseTi4Test {
         ResearchPlan.forgetAll();
     }
 
-    // Quantum Datahub Node needs three yellow technologies (YYY). Hacan starts with Sarween Tools, so the route is two
-    // yellow fillers and then the Node itself.
+    // Quantum Datahub Node is left to the ordinary research value, at the expert list value of 1.0.
     @Test
-    void hacanPlansTwoYellowFillersAndThenQuantumDatahubNode() {
-        ResearchPlan plan = ResearchPlan.of(test.game, hacan);
-
-        assertThat(plan.goals()).anySatisfy(goal -> {
-            assertThat(goal.id()).isEqualTo(ResearchPlan.FACTION_TECH_REASON + "qdn");
-            assertThat(goal.status()).isEqualTo(ResearchPlan.Status.FEASIBLE);
-            assertThat(goal.needed()).isEqualTo(3);
-        });
-        List<String> path = plan.steps().stream().map(ResearchPlan.Step::alias).toList();
-        assertThat(path).hasSize(3).last().isEqualTo("qdn");
-        assertThat(path.subList(0, 2))
-                .allSatisfy(
-                        alias -> assertThat(Mapper.getTech(alias).getTypes()).contains(TechnologyType.CYBERNETIC));
-        assertThat(ListTechService.isTechResearchable(Mapper.getTech(plan.next()), hacan))
-                .isTrue();
-    }
-
-    // With three yellow technologies the Node is researchable. Before the fix it was valued 1.0 (half the default
-    // faction technology), so Sling Relay, a plain 2.5 blue technology, beat it.
-    @Test
-    void aResearchableQuantumDatahubNodeBeatsAMiddlingTechnology() {
-        hacan.addTech("sdn");
-        hacan.addTech("gls");
-        assertThat(ListTechService.isTechResearchable(Mapper.getTech("qdn"), hacan))
-                .isTrue();
-
-        assertThat(ResearchPolicy.baseValue(Mapper.getTech("qdn"))).isEqualTo(3.0);
-        assertThat(ResearchPlan.of(test.game, hacan).next()).isEqualTo("qdn");
-        assertThat(ResearchPolicy.best(test.game, hacan, List.of("qdn", "sr"))).hasValue("qdn");
+    void quantumDatahubNodeIsNotRouted() {
+        assertThat(ResearchPolicy.baseValue(Mapper.getTech("qdn"))).isEqualTo(1.0);
+        assertThat(ResearchPlan.of(test.game, hacan).goals())
+                .noneMatch(goal -> goal.id().equals(ResearchPlan.FACTION_TECH_REASON + "qdn"));
     }
 
     @Test
     void aResearchedFactionTechnologyLeavesThePlan() {
-        hacan.addTech("qdn");
+        yin.addTech("yso");
 
-        assertThat(ResearchPlan.of(test.game, hacan).goals())
+        assertThat(ResearchPlan.of(test.game, yin).goals())
                 .noneMatch(goal -> goal.id().startsWith(ResearchPlan.FACTION_TECH_REASON));
     }
 
