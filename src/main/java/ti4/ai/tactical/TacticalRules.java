@@ -24,6 +24,7 @@ import ti4.ai.eval.ImaginedTurn;
 import ti4.ai.eval.MoveBudget;
 import ti4.ai.eval.TurnState;
 import ti4.ai.explore.ExplorationRules;
+import ti4.ai.l1z1x.AssimilateRules;
 import ti4.ai.legendary.TempestaRules;
 import ti4.ai.naalu.MatriarchRules;
 import ti4.ai.perception.AiPrompt;
@@ -292,7 +293,13 @@ public class TacticalRules {
                 context.memory().get(BUILD_KEY + actionKey(context)).flatMap(BuildPlan::decode);
         Optional<AiDecision> place = placeUnits(context, turn, TACTICAL_SOURCE, target, buildPlan);
         if (place.isPresent()) return place;
+        Optional<AiDecision> assimilate = AssimilateRules.holdProduction(context, turn, tile);
+        if (assimilate.isPresent()) return assimilate;
         return build(context, turn, tile);
+    }
+
+    public static boolean builtThisAction(AiTurnContext context) {
+        return context.memory().has(BUILD_KEY + actionKey(context));
     }
 
     public static Optional<TacticalPlan> rememberedPlan(AiTurnContext context) {
@@ -709,7 +716,7 @@ public class TacticalRules {
         String faction = context.faction();
         Optional<Match> build = Prompts.owned(turn, faction, ("tacticalActionBuild_" + tile.getPosition())::equals);
         Optional<Match> conclude = Prompts.owned(turn, faction, "doneWithTacticalAction"::equals);
-        if (build.isPresent()) {
+        if (build.isPresent() && !builtThisAction(context)) {
             DefenseOutlook defense = new DefenseOutlook(context.game(), context.seat());
             Optional<BuildPlan> free = ProductionPlanner.freeBuild(context.game(), context.seat(), tile, defense);
             BuildPlan plan = free.orElseGet(() -> plannedBuild(context, tile, defense));

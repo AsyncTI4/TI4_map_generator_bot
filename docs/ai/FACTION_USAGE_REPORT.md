@@ -410,5 +410,8 @@ From the developer's review of the gaps above:
 * **Breakthroughs**: Bellum Gloriosum and N'orr Supremacy valued from their card text (about 11 and 9 TG with 5 rounds
   left); Valefar Assimilator Z lowered to the minimum.
 
-Still open: an assimilated space dock cannot produce in the same action (engine), Harrow, the Jol-Nar flagship, and the
+An assimilated space dock now produces in the same tactical action: the bot already re-offered the build button in
+the combat thread after the swap; the AI concluded too early and now waits for Assimilate and that button.
+
+Still open: Harrow, the Jol-Nar flagship, and the
 other factions' faction techs (same routing gap as QDN; extend `ResearchPlan.ROUTED_FACTION_TECHS` after an A/B).

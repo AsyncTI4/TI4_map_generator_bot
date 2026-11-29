@@ -940,11 +940,20 @@ in neither `DEFAULT_FACTIONS` nor `WIP_FACTIONS`. Card text: `leaders/pok.json`,
 - **Defender race:** the losing defender gets an owned `removeAllStructures_<planet>` button at the same time.
   `CombatRules` (an AI defender) holds it for up to 120 s while another real player with Assimilate passes
   `wonWithStructuresLeft` there, so the swap is not pre-empted; once assimilated or impossible it removes as before.
-- **Production with an assimilated dock:** legal (tirules2 Assimilate I), but the bot builds the Production-step
-  buttons in `finishLanding`, before the ground combat, from the docks the seat owned then; nothing re-offers them
-  after the swap, so the AI cannot use it.
+- **Production with an assimilated dock (tirules2 Assimilate I):** after the swap `infiltratePlanet` posts an owned
+  `tacticalActionBuild_<pos>` button to the combat thread when the presser is active and has production there.
+  Landing on a planet with only enemy structures also starts a ground combat (`finishLanding` →
+  `startGroundCombat`), so the Assimilate button is offered then too. `AssimilateRules.holdProduction`, called by
+  `TacticalRules.continueAction` just before it builds or concludes, makes the seat wait (up to `GRACE_MILLIS`,
+  90 s) while a planet in the active system still has structures to assimilate, and after the press until the new
+  build button arrives; `TacticalRules.build` then presses it and `ProductionPlanner` plans from the board with the
+  new dock. `build` never presses a second build button once a build was planned this action
+  (`TacticalRules.builtThisAction`), so the older button left from `finishLanding` is not pressed again.
 - **Tested:** [AssimilateRulesTest](/src/test/java/ti4/ai/l1z1x/AssimilateRulesTest.java),
-  [AssimilateRaceTest](/src/test/java/ti4/ai/l1z1x/AssimilateRaceTest.java).
+  [AssimilateRaceTest](/src/test/java/ti4/ai/l1z1x/AssimilateRaceTest.java),
+  [AssimilateProductionTest](/src/test/java/ti4/ai/l1z1x/AssimilateProductionTest.java).
+- **Not modelled:** `TacticalPlanner.landingTargets` skips planets with enemy structures, so the seat never plans to
+  land on a planet that holds only a rival's dock or PDS, the cheapest Assimilate target.
 
 #### HelmsmanPlan + HelmsmanRules (hero The Helmsman, Dark Space Navigation)
 

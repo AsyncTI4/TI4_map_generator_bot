@@ -1,5 +1,6 @@
 package ti4.ai.l1z1x;
 
+import java.util.List;
 import java.util.Optional;
 import lombok.experimental.UtilityClass;
 import org.apache.commons.lang3.StringUtils;
@@ -7,10 +8,14 @@ import ti4.ai.brain.AiDecision;
 import ti4.ai.brain.AiTurnContext;
 import ti4.ai.brain.Prompts;
 import ti4.ai.eval.BoardView;
+import ti4.ai.perception.AiPrompt;
+import ti4.ai.tactical.TacticalRules;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
 
 @UtilityClass
@@ -18,8 +23,12 @@ public class AssimilateRules {
 
     public static final String ABILITY = "assimilate";
     public static final String PREFIX = "assimilate_";
+    public static final long GRACE_MILLIS = 90_000L;
     private static final String PDS = "pds";
     private static final String SPACE_DOCK = "sd";
+    private static final String BUILD_PREFIX = "tacticalActionBuild_";
+    private static final String ASSIMILATED_KEY = "assimilated|";
+    private static final String EXPECTED_KEY = "assimilateExpected|";
 
     public static Optional<AiDecision> next(AiTurnContext context) {
         Player seat = context.seat();
@@ -34,8 +43,53 @@ public class AssimilateRules {
                                 wonWithStructuresLeft(game, seat, StringUtils.removeStart(button.handlerId(), PREFIX)))
                         .map(button -> new Prompts.Match(prompt, button)))
                 .findFirst()
-                .map(match -> match.press("assimilate the structures on "
-                        + StringUtils.removeStart(match.button().handlerId(), PREFIX)));
+                .map(match -> press(context, match));
+    }
+
+    private static AiDecision press(AiTurnContext context, Prompts.Match match) {
+        String planetName = StringUtils.removeStart(match.button().handlerId(), PREFIX);
+        Tile tile = context.game().getTileFromPlanet(planetName);
+        if (tile != null && context.isActivePlayer()) {
+            context.memory().put(assimilatedKey(context, tile), String.valueOf(context.now()));
+        }
+        return match.press("assimilate the structures on " + planetName);
+    }
+
+    public static Optional<AiDecision> holdProduction(AiTurnContext context, List<AiPrompt> turn, Tile tile) {
+        Player seat = context.seat();
+        if (!seat.hasAbility(ABILITY) || !context.isActivePlayer()) return Optional.empty();
+        Game game = context.game();
+        boolean structuresToTake = tile.getPlanetUnitHolders().stream()
+                .anyMatch(planet -> wonWithStructuresLeft(game, seat, planet.getName()));
+        if (structuresToTake) {
+            return graceWait(context, EXPECTED_KEY + scope(context, tile), "its Assimilate button");
+        }
+        Optional<Long> assimilatedAt =
+                context.memory().get(assimilatedKey(context, tile)).map(Long::parseLong);
+        if (assimilatedAt.isEmpty() || context.now() - assimilatedAt.get() >= GRACE_MILLIS) return Optional.empty();
+        if (Prompts.owned(turn, context.faction(), (BUILD_PREFIX + tile.getPosition())::equals)
+                .isPresent()) {
+            return Optional.empty();
+        }
+        if (TacticalRules.builtThisAction(context)) return Optional.empty();
+        if (Helper.getProductionValue(seat, game, tile, false) <= 0) return Optional.empty();
+        return Optional.of(new AiDecision.Wait(
+                assimilatedAt.get() + GRACE_MILLIS, "the build button of its assimilated space dock"));
+    }
+
+    private static Optional<AiDecision> graceWait(AiTurnContext context, String key, String reason) {
+        long since = context.memory().get(key).map(Long::parseLong).orElse(context.now());
+        if (!context.memory().has(key)) context.memory().put(key, String.valueOf(since));
+        if (context.now() - since >= GRACE_MILLIS) return Optional.empty();
+        return Optional.of(new AiDecision.Wait(since + GRACE_MILLIS, reason));
+    }
+
+    private static String assimilatedKey(AiTurnContext context, Tile tile) {
+        return ASSIMILATED_KEY + scope(context, tile);
+    }
+
+    private static String scope(AiTurnContext context, Tile tile) {
+        return TacticalRules.actionKey(context) + "|" + tile.getPosition();
     }
 
     public static boolean wonWithStructuresLeft(Game game, Player seat, String planetName) {
