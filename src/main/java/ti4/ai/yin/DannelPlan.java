@@ -20,7 +20,6 @@ import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.game.Tile;
-import ti4.helpers.ButtonHelper;
 import ti4.helpers.Units.UnitType;
 
 @UtilityClass
@@ -51,18 +50,18 @@ public class DannelPlan {
 
     public static Optional<Plan> best(Game game, Player seat) {
         if (!seat.hasLeaderUnlocked(HERO)) return Optional.empty();
-        int budget = Math.min(MAX_INFANTRY, infantryInReinforcements(game, seat));
-        if (budget == 0) return Optional.empty();
-        double[] value = new double[budget + 1];
-        List<List<Landing>> picks = new ArrayList<>();
-        for (int i = 0; i <= budget; i++) picks.add(List.of());
+        int slots = Math.min(MAX_INFANTRY, landingSlots(game, seat));
+        if (slots == 0) return Optional.empty();
+        int budget = MAX_INFANTRY;
+        double[][] value = new double[budget + 1][slots + 1];
+        List<List<List<Landing>>> picks = new ArrayList<>();
+        for (int room = 0; room <= budget; room++) {
+            List<List<Landing>> row = new ArrayList<>();
+            for (int used = 0; used <= slots; used++) row.add(List.of());
+            picks.add(row);
+        }
         List<Candidate> candidates = candidates(game, seat);
-        int conversions = IndoctrinationBudget.conversions(game, seat);
-        List<Candidate> converted = candidates.stream()
-                .filter(Candidate::pointPlay)
-                .sorted(Comparator.comparingDouble(Candidate::stake).reversed())
-                .limit(conversions)
-                .toList();
+        List<Candidate> converted = converted(game, seat, candidates);
         for (Candidate candidate : candidates) {
             Optional<UnitType> conversion = converted.contains(candidate)
                     ? Optional.of(IndoctrinationBudget.replacement(game, seat))
@@ -82,31 +81,48 @@ public class DannelPlan {
                 if (win >= 1) break;
             }
             for (int room = budget; room >= 1; room--) {
-                for (Landing option : options) {
-                    if (option.infantry() > room) continue;
-                    double total = value[room - option.infantry()] + option.value();
-                    if (total <= value[room]) continue;
-                    value[room] = total;
-                    List<Landing> chosen = new ArrayList<>(picks.get(room - option.infantry()));
-                    chosen.add(option);
-                    picks.set(room, chosen);
+                for (int used = slots; used >= 1; used--) {
+                    for (Landing option : options) {
+                        if (option.infantry() > room) continue;
+                        double total = value[room - option.infantry()][used - 1] + option.value();
+                        if (total <= value[room][used]) continue;
+                        value[room][used] = total;
+                        List<Landing> chosen = new ArrayList<>(
+                                picks.get(room - option.infantry()).get(used - 1));
+                        chosen.add(option);
+                        picks.get(room).set(used, chosen);
+                    }
                 }
             }
         }
-        if (picks.get(budget).isEmpty()) return Optional.empty();
-        List<Landing> chosen = picks.get(budget);
+        List<Landing> chosen = picks.get(budget).get(slots);
+        if (chosen.isEmpty()) return Optional.empty();
         boolean pointPlay = chosen.stream().anyMatch(landing -> landing.value() >= POINT_PLAY * WinOdds.MAJORITY);
-        return Optional.of(new Plan(chosen, value[budget] - holdValue(game, pointPlay)));
+        return Optional.of(new Plan(chosen, value[budget][slots] - holdValue(game, pointPlay)));
+    }
+
+    private static List<Candidate> converted(Game game, Player seat, List<Candidate> candidates) {
+        return candidates.stream()
+                .filter(Candidate::pointPlay)
+                .filter(candidate -> DannelReserve.enemyInfantryOn(game, seat, candidate.planet()))
+                .sorted(Comparator.comparingDouble(Candidate::stake).reversed())
+                .limit(IndoctrinationBudget.conversions(game, seat))
+                .toList();
     }
 
     static double holdValue(Game game, boolean pointPlay) {
-        return GameHorizon.roundsLeft(game) > 1 && !pointPlay ? HERO_VALUE : 0;
+        if (pointPlay || GameHorizon.endInSight(game)) return 0;
+        return GameHorizon.roundsLeft(game) > 1 ? HERO_VALUE : 0;
     }
 
-    static int infantryInReinforcements(Game game, Player seat) {
+    static int landingSlots(Game game, Player seat) {
         int cap = seat.getUnitCap(UnitType.Infantry.getValue());
         if (cap <= 0) return MAX_INFANTRY;
-        return Math.max(0, cap - ButtonHelper.getNumberOfUnitsOnTheBoard(game, seat, UnitType.Infantry.getValue()));
+        long occupied = game.getTileMap().values().stream()
+                .flatMap(tile -> tile.getUnitHolders().values().stream())
+                .filter(holder -> BoardView.count(holder, seat, UnitType.Infantry) > 0)
+                .count();
+        return (int) Math.max(0, cap - occupied);
     }
 
     private static List<Candidate> candidates(Game game, Player seat) {

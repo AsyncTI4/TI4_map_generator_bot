@@ -237,7 +237,10 @@ research, token purchases, action cards, Diplomacy, Indoctrination, and so on, s
 **Inputs:** game phase, `WinRace.winnersBefore`, `Wallet`, revealed spend objectives, `ExpectedTradeGoods.beforeStatus`,
 `ExpectedReadying.beforeStatus`, `CustodiansRace` snapshot, `PromisedTradeGoods.of`.
 
-**Outputs:** `of` returns a `SpendCost` = custodians influence + reserved objective net cost + promised trade goods;
+**Outputs:** `of` returns a `SpendCost` = `beforeHeroes` (custodians influence + reserved objective net cost + promised
+trade goods) + `DannelReserve.of` (influence a Yin seat with Dannel of the Tenth unlocked keeps for Indoctrination on its
+hero landings, see [FACTIONS.md](/src/main/java/ti4/ai/FACTIONS.md)); `planForHeroPlay(game, seat, cost)` plans against
+`beforeHeroes` only, for the hero's own planning that the held influence is for;
 `reserved` returns `Optional<Reserved(objectiveId, cost, expectedTradeGoods)>`; `planAfterReserve(wallet, reserve, cost)`
 returns a payment for `cost` that leaves `reserve` payable.
 
@@ -1112,6 +1115,7 @@ spend  = argmax over affordable unscored spend objectives by (VP, -(tradeGoods +
 if outrun and not WinRace.winsWithReserve(spend): none
 if #(qualifying free publics with VP >= spend VP) >= scoringChances: none
 reserve total = custodians 6 influence (if claimed) + spend net cost + promised trade goods
+                + DannelReserve (Yin hero Indoctrination influence, see FACTIONS.md)
 ```
 
 ### Objective progress pricing (`ObjectiveValue`)
