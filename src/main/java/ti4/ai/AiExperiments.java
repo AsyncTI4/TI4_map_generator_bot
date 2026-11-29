@@ -50,6 +50,7 @@ public class AiExperiments {
         ANGER_SPREAD,
         POOLED_BOOST_RESPLIT,
         STYX_TAKE,
+        STYX_MARCH_VALUE,
         TECH_FOLLOW_KEEP,
         DIPLOMACY_READIED_PLANNING,
         XXCHA_LEADER_READIES,

@@ -2134,7 +2134,7 @@ public class TacticalPlanner {
         int capacity = context.laterCapacity(tile, strike.origins(), nonFighterCount(estimate.survivors()));
         return estimate.spaceWin()
                 * stagePrize(context, tile, opponent)
-                * GatherProgress.SHARE_AT_GATE
+                * styxShareAtGate(context)
                 * GatherProgress.laterLandingShare(capacity, defendingGround(strike), true);
     }
 
@@ -3203,7 +3203,13 @@ public class TacticalPlanner {
                 GatherProgress.landingShare(unitCount(strike.cargo()) + joiners.ground(), defenders),
                 GatherProgress.laterLandingShare(
                         capacityOf(context.seat, joiners.ships()), defenders, canFetch(context)));
-        return GatherProgress.value(prize, spaceWin, gate, strength) * landing;
+        return GatherProgress.value(prize, spaceWin, gate, strength, styxShareAtGate(context)) * landing;
+    }
+
+    private static double styxShareAtGate(Context context) {
+        return AiExperiments.enabled(context.seat, AiExperiments.Experiment.STYX_MARCH_VALUE)
+                ? GatherProgress.STYX_SHARE_AT_GATE
+                : GatherProgress.SHARE_AT_GATE;
     }
 
     record Joined(Map<UnitType, Integer> ships, int ground) {}

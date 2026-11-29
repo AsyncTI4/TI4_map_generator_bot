@@ -81,6 +81,18 @@ class GatherProgressTest {
                 .isCloseTo(GatherProgress.SHARE_AT_GATE * GatherProgress.COST_PROXY, within(1e-9));
     }
 
+    // STYX_MARCH_VALUE credits a Styx gathering at the gate with the whole prize: the march lost the turn ranking to
+    // round-two expansion at half of it.
+    @Test
+    void theStyxShareAtTheGateScalesTheWholeCurve() {
+        assertThat(GatherProgress.share(GATE, GATE, 0.1, GatherProgress.STYX_SHARE_AT_GATE))
+                .isCloseTo(1.0, within(1e-9));
+        assertThat(GatherProgress.share(0, GATE, 0.5, GatherProgress.STYX_SHARE_AT_GATE))
+                .isCloseTo(2 * GatherProgress.share(0, GATE, 0.5), within(1e-9));
+        assertThat(GatherProgress.value(12, GATE, GATE, 0, GatherProgress.STYX_SHARE_AT_GATE))
+                .isCloseTo(12, within(1e-9));
+    }
+
     @Test
     void aFleetWithNoWinChanceStillEarnsForItsStrength() {
         assertThat(GatherProgress.share(0, GATE, 0.3)).isPositive();
