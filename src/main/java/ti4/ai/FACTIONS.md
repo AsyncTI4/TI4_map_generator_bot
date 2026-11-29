@@ -318,7 +318,7 @@ Assimilators), `FlagshipRating`/`MechRating` entries, `CombatRules` (`nekro_flag
 
 - **Role:** decides (rules), informs (budget).
 - **Invoked when:** rule `IndoctrinationRules::next` (after `BrotherMilorRules::next`, before `DevotionRules::next`, all
-  before the combat rule). `IndoctrinationBudget` is read only by `DannelPlan.best`.
+  before the combat rule). `IndoctrinationBudget` is read by `DannelPlan.best` and `DannelReserve`.
 - **Algorithm:**
   - Needs ability `indoctrination`. Scans `COMBAT_THREAD` prompts.
   - `start`: an owned `initialIndoctrination_<planet>` button; decided once per (message, planet) key; skipped when the
@@ -330,8 +330,13 @@ Assimilators), `FlagshipRating`/`MechRating` entries, `CombatRules` (`nekro_flag
   - `choose`: waits up to 30 s for the unowned `indoctrinate_<planet>_<unit>` button; falls back to the infantry button
     when the planned unit is not offered; then `resolve`: recomputes the payment, registers it with
     `PaymentRules.expect(..., "deleteButtons")` and presses; when it cannot pay, presses the unowned "Decline" button.
-  - `IndoctrinationBudget.conversions`: how many conversions (≤ 3) are affordable after the scoring reserve at 3
-    influence each when a mech replacement is available (`yin_mech`, `GroundDrops.mechAvailable`, 3 affordable), else 2.
+  - `IndoctrinationBudget.conversions`: how many conversions (≤ 3) are affordable after the scoring reserve without the
+    hero's own part (`ScoringReserve.planForHeroPlay`) at 3 influence each when a mech replacement is available
+    (`yin_mech`, `GroundDrops.mechAvailable`, 3 affordable), else 2. `price` is the same 3 or 2 without the
+    affordability check (used by `DannelReserve`).
+  - While Dannel of the Tenth waits, `DannelReserve` is part of `ScoringReserve.of`, so an ordinary Indoctrination that
+    would eat the held influence is declined. Once the hero is played it is purged and the reserve is gone, so the
+    hero's own Indoctrinations pay from it.
 - **Tested:** [IndoctrinationRulesTest](/src/test/java/ti4/ai/yin/IndoctrinationRulesTest.java),
   [YinBrainTest](/src/test/java/ti4/ai/yin/YinBrainTest.java) (`indoctrinatesBeforeRollingTheFirstRound`).
 
@@ -395,18 +400,32 @@ Assimilators), `FlagshipRating`/`MechRating` entries, `CombatRules` (`nekro_flag
 - **Invoked when:** `StandardBrain.takeTurn` → `DannelRules.insteadOfTacticalAction` / `DannelRules.beforePassing`; rules
   `DannelRules::next` and `DannelRules::holdTurn`.
 - **Algorithm (`DannelPlan.best`):**
-  - Needs `yinhero` unlocked. Budget = `min(3, infantry in reinforcements)` (3 when the cap is unknown).
+  - Needs `yinhero` unlocked. Budget = 3 infantry. Infantry tokens are unlimited (LRR 46), so only plastic pieces
+    limit it: each landing needs one, and `landingSlots` = infantry cap − planets and space areas already holding Yin
+    infantry (3 when the cap is unknown). At most `min(3, landingSlots)` landings; none when no plastic is left.
   - Candidates: every planet outside home systems that is not a space station, not Mallice, not carrying a `dmz` token,
     not the seat's own, and either has enemy ground forces or no enemy structures; Mecatol under the custodians only when
     `ScoringReserve.planForCustodians` finds a payment. Stake = `BoardView.planetValue` + own objective gain from
     gaining it (≥ 0) + denial of the holder's public objective progress (clamped 0..8, 0 for neutral) + Fracture value
     (`FracturePrize.relic` when unowned or neutral + `FracturePrize.point`) + Mecatol value (`MecatolStake.holdValue` + 8
     for custodians + `imperialPoint`: 8 when holding an unplayed Imperial or an Overrule, +2 with Fleet Logistics).
-  - Point plays (stake ≥ 8) sorted by stake get up to `IndoctrinationBudget.conversions` planned conversions.
+  - Point plays (stake ≥ 8) with enemy infantry on them (Indoctrination needs an infantry to replace), sorted by stake,
+    get up to `IndoctrinationBudget.conversions` planned conversions.
   - For each candidate and infantry count 1..budget: value = `CombatForecast.landingWinWithConversion(...)` × stake,
-    stopping at a certain win. A grouped knapsack (rooms budget..1, each candidate at most once) maximises total value.
-  - Net = total − `holdValue`, where `holdValue = 0.25 × 8 = 2` when more than one round is left and no landing is worth
-    ≥ 8 × `WinOdds.MAJORITY`; else 0.
+    stopping at a certain win. A grouped knapsack over (infantry room, landings used), each candidate at most once,
+    maximises total value.
+  - Net = total − `holdValue`, where `holdValue = 0.25 × 8 = 2` when more than one round is left, the end is not in
+    sight (`GameHorizon.endInSight`: round ≥ 5 at 10 points, or someone at 6+) and no landing is worth
+    ≥ 8 × `WinOdds.MAJORITY`; else 0. So from the late game the hero is played on its best target before passing at the
+    latest, every game.
+  - With The Fracture in play the usual plan is the table play: one infantry on Styx (3 neutral infantry) with the
+    planned mech conversion, the other two infantry on other planets. Without the conversion Styx is a poor bet and drops
+    out of the plan.
+- **Indoctrination reserve (`DannelReserve`):** while the hero is unlocked and the seat has Indoctrination,
+  `ScoringReserve.of` also holds `price × targets` influence (`IndoctrinationBudget.price`: 3 with a Moyin's Ashes in
+  reinforcements, else 2), where targets (≤ 3) are the point planets the seat does not hold that carry enemy infantry:
+  Styx, and Mecatol Rex while `imperialPoint > 0`. Other spending (production, research, ordinary Indoctrination...)
+  therefore leaves it, and the hero's own plan reads its conversions through `ScoringReserve.planForHeroPlay`.
 - **Decision (`DannelRules`):** start only when the hero is unlocked, own action turn, no tactical action in progress or
   taken, no flow this turn. `insteadOfTacticalAction`: net > 0 and greater than the best tactical plan's score
   (remembered or computed). `beforePassing`: net > 0. Opens `componentAction`, then walks MENU (`componentActionRes_leader_
@@ -415,7 +434,8 @@ Assimilators), `FlagshipRating`/`MechRating` entries, `CombatRules` (`nekro_flag
   waits up to 60 s. After each landing it presses the unowned `startCombatOn_<planet>` once per planet when contested.
   `holdTurn` (only while the seat is the active player and the flow is DONE) returns `Wait(now + 10 s)` while any
   planned planet is still contested, for up to 15 minutes from the start.
-- **Tested:** [DannelRulesTest](/src/test/java/ti4/ai/yin/DannelRulesTest.java).
+- **Tested:** [DannelRulesTest](/src/test/java/ti4/ai/yin/DannelRulesTest.java),
+  [DannelStyxTest](/src/test/java/ti4/ai/yin/DannelStyxTest.java) (Styx plan shape, reserve, end-in-sight, plastic).
 
 ##### Diagram: A multi-step leader flow (Dannel of the Tenth)
 
@@ -1017,12 +1037,14 @@ Analytical or their leaders.
 - `stake = planetValue + max(0, ownObjectiveGain) + clamp(holderObjectiveLoss, 0, 8) + fracture + mecatol`, with
   `mecatol = MecatolStake.holdValue + 8·custodians + (8 + 2·FleetLogistics if unplayed Imperial or Overrule held)`.
 - `value(planet, n) = landingWinWithConversion(n infantry, conversion?) × stake`.
-- Grouped 0/1 knapsack, capacity `min(3, reinforcements)`; `net = best total − holdValue`,
-  `holdValue = 2.0` if `roundsLeft > 1` and no chosen landing ≥ `8 × WinOdds.MAJORITY`, else 0.
+- Grouped 0/1 knapsack, capacity 3 infantry and `min(3, landingSlots)` landings; `net = best total − holdValue`,
+  `holdValue = 2.0` if `roundsLeft > 1`, not `endInSight` and no chosen landing ≥ `8 × WinOdds.MAJORITY`, else 0.
+- `DannelReserve = price × #(Styx, or Mecatol with imperialPoint > 0, not held, with enemy infantry)` influence
+  (≤ 3 targets), added to `ScoringReserve.of` while the hero is unlocked.
 - Decision: `net > 0` and (`net > tacticalScore` or passing).
 
 **Indoctrination budget** (`IndoctrinationBudget.conversions`): largest `k ≤ 3` with `k × (3 or 2)` influence payable
-after the reserve.
+after the reserve without the hero's own part (`ScoringReserve.planForHeroPlay`).
 
 **Yin Ascendant** (`YinAscendant.value`): `1.5 × (1 + roundsLeft)` while locked.
 
@@ -1159,8 +1181,8 @@ every rule below it until its button appears or the timeout passes.
   influence is gone; `DunlainReaperRules` and `MunitionsReservesRules` return empty (the roll proceeds);
   `OrbitalDropRules.payForMech` returns empty (see section 10 for the resulting wait).
 - Reinforcement limits: `TroAgentRules` declines with no infantry room; `IconoclastRules` declines when no mech is in
-  reinforcements; `ReclaimerRules` closes the offer when neither structure fits; `DannelPlan` caps the budget by
-  reinforcements; `LazaxGateFolding.mayUse` requires infantry in reinforcements.
+  reinforcements; `ReclaimerRules` closes the offer when neither structure fits; `DannelPlan` caps the landings by
+  free plastic infantry (tokens are unlimited); `LazaxGateFolding.mayUse` requires infantry in reinforcements.
 - Token room: `NekroRules.propagationTarget` and `NorrSupremacyRules.gainToken` cap the gain at
   `CommandTokenPolicy.gainWithinReinforcements`; `gainTokens` presses Done when the planned grow button is missing.
 - `NorrSupremacyRules.answerChoice` with `NEITHER` and no "neither" button returns empty and waits out the 60 s.
@@ -1241,6 +1263,8 @@ missing handlers and approximations visible in the code.
 - `CommanderReach.pulls` uses `FoWHelper.getAdjacentTiles`, which AGENTS.md lists as deprecated in favour of
   `ti4.helpers.adjacency.Adjacency`; one-way adjacency may be treated as two-way here.
 - `IndoctrinationBudget` assumes every conversion costs the mech price when a mech is available.
+- `DannelReserve` only holds influence during the action phase (`ScoringReserve.of`); agenda votes can still exhaust
+  the planets it would have kept.
 - `TroAgentRules.exposure` treats "an enemy can reach" as binary (`Threats.anyEnemyCanReach`).
 - `ForesightRules` uses the minimum lock loss over all destinations for the decision, but the destination chosen later
   is the best by `RetreatRules.skilledDestinationValue`, which may not be the minimum-lock-loss one.
