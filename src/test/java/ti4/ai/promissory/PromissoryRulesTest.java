@@ -227,6 +227,70 @@ class PromissoryRulesTest extends BaseTi4Test {
                 .isEmpty();
     }
 
+    // ---- War Funding: "After you and your opponent roll dice during space combat" (base card text) ----
+
+    private void spaceCombatAtHome() {
+        Tile home = test.nekroHome();
+        test.units(home, "space", test.nekro, UnitType.Dreadnought, 3);
+        test.units(home, "space", test.sol, UnitType.Dreadnought, 3);
+        test.game.setActiveSystem(home.getPosition());
+    }
+
+    private void bothRolledRound(int round) {
+        test.game.setStoredValue("combatRoundTrackernekro301space", String.valueOf(round));
+        test.game.setStoredValue("combatRoundTrackersol301space", String.valueOf(round));
+    }
+
+    // The bot keeps the dice that missed in "warFundingRolls<faction>" as "<dice>_<hits on>_<unit>" parts.
+    private void missed(int dice) {
+        test.game.setStoredValue("warFundingRollsnekro", ";" + dice + "_5_dreadnought");
+    }
+
+    private static AiPrompt spaceCombat() {
+        return prompt("start", PromptSource.COMBAT_THREAD, NOW, "combatRoll_301_space", "resolveWarfunding");
+    }
+
+    @Test
+    void playsWarFundingOnceBothSidesHaveRolledAndItMissed() {
+        aiHolds(test.addSeat(THIRD_ID, "letnev", "red"), "war_funding");
+        spaceCombatAtHome();
+        bothRolledRound(1);
+        missed(2);
+
+        assertThat(pressed(PromissoryRules.playCombatNotes(test.context(spaceCombat()))))
+                .isEqualTo("resolveWarfunding");
+    }
+
+    @Test
+    void waitsForTheOpponentsRollBeforePlayingWarFunding() {
+        aiHolds(test.addSeat(THIRD_ID, "letnev", "red"), "war_funding");
+        spaceCombatAtHome();
+        test.game.setStoredValue("combatRoundTrackernekro301space", "1");
+        missed(2);
+
+        assertThat(PromissoryRules.playCombatNotes(test.context(spaceCombat()))).isEmpty();
+    }
+
+    @Test
+    void keepsWarFundingWhenEveryDieHit() {
+        aiHolds(test.addSeat(THIRD_ID, "letnev", "red"), "war_funding");
+        spaceCombatAtHome();
+        bothRolledRound(1);
+
+        assertThat(PromissoryRules.playCombatNotes(test.context(spaceCombat()))).isEmpty();
+    }
+
+    @Test
+    void playsWarFundingOnlyOncePerRound() {
+        aiHolds(test.addSeat(THIRD_ID, "letnev", "red"), "war_funding");
+        spaceCombatAtHome();
+        bothRolledRound(1);
+        missed(2);
+        assertThat(PromissoryRules.playCombatNotes(test.context(spaceCombat()))).isPresent();
+
+        assertThat(PromissoryRules.playCombatNotes(test.context(spaceCombat()))).isEmpty();
+    }
+
     // Sol holds Nekro's Antivirus and could lose Gravity Drive to Technological Singularity: it plays the note as the
     // combat starts.
     @Test

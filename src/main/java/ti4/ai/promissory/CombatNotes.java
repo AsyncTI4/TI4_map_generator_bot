@@ -29,7 +29,12 @@ class CombatNotes {
     private static final String ROUND_TRACKER = "combatRoundTracker";
     private static final int ROUND_ROLL_PARTS = 3;
     private static final String ANTIVIRUS = "antivirus";
-    private static final String TEKKLAR_LEGION = "tekklar";
+    private static final String TEKKLAR_LEGION = NoteGiving.TEKKLAR_LEGION;
+    private static final String WAR_FUNDING = NoteGiving.WAR_FUNDING;
+    private static final String WAR_FUNDING_BUTTON = "resolveWarfunding";
+    private static final String WAR_FUNDING_ROLLS = "warFundingRolls";
+    private static final String WAR_FUNDING_KEY = "warFundingPlayed|";
+    private static final String MISS_MARK = "_";
     private static final String GREYFIRE_MUTAGEN = "greyfire";
     private static final String GREYFIRE_KEY = "greyfirePlayed";
     private static final String COMBAT_SCOPE = "combat|";
@@ -58,11 +63,45 @@ class CombatNotes {
 
     static Optional<AiDecision> play(AiTurnContext context) {
         for (Combat combat : combats(context)) {
-            if (!combat.notStarted()) continue;
-            Optional<AiDecision> decision = antivirus(context, combat)
-                    .or(() -> greyfire(context, combat))
-                    .or(() -> tekklar(context, combat));
+            Optional<AiDecision> decision =
+                    combat.notStarted() ? atCombatStart(context, combat) : warFunding(context, combat);
             if (decision.isPresent()) return decision;
+        }
+        return Optional.empty();
+    }
+
+    static boolean tekklarHelps(Game game, Player seat, UnitHolder planet, Player opponent) {
+        if (game.getPNOwner(TEKKLAR_LEGION) == opponent) return true;
+        return BoardView.groundForces(planet, seat) < OVERWHELMING_RATIO * BoardView.groundForces(planet, opponent);
+    }
+
+    private static Optional<AiDecision> atCombatStart(AiTurnContext context, Combat combat) {
+        return antivirus(context, combat).or(() -> greyfire(context, combat)).or(() -> tekklar(context, combat));
+    }
+
+    private static Optional<AiDecision> warFunding(AiTurnContext context, Combat combat) {
+        Player seat = context.seat();
+        if (combat.ground() || !NoteHand.holdsForeign(seat, WAR_FUNDING)) return Optional.empty();
+        if (combat.mine() != combat.theirs() || !hasMisses(context.game(), seat)) return Optional.empty();
+        String key = WAR_FUNDING_KEY + combat.scope() + "|" + combat.mine();
+        if (context.memory().has(key)) return Optional.empty();
+        Optional<Match> button = combatButton(context, WAR_FUNDING_BUTTON);
+        if (button.isEmpty()) return Optional.empty();
+        context.memory().put(key, String.valueOf(context.now()));
+        return Optional.of(button.get().press("play War Funding to reroll its misses"));
+    }
+
+    private static boolean hasMisses(Game game, Player seat) {
+        return game.getStoredValue(WAR_FUNDING_ROLLS + seat.getFaction()).contains(MISS_MARK);
+    }
+
+    private static Optional<Match> combatButton(AiTurnContext context, String handlerId) {
+        for (AiPrompt prompt : Prompts.newestFirst(context.prompts())) {
+            if (prompt.source() != PromptSource.COMBAT_THREAD) continue;
+            Optional<PromptButton> button = prompt.firstEnabled(candidate -> candidate.isUnowned()
+                    && handlerId.equals(candidate.handlerId())
+                    && !context.alreadyPressed(prompt, candidate));
+            if (button.isPresent()) return Optional.of(new Match(prompt, button.get()));
         }
         return Optional.empty();
     }
@@ -108,10 +147,7 @@ class CombatNotes {
     private static Optional<AiDecision> tekklar(AiTurnContext context, Combat combat) {
         Player seat = context.seat();
         if (!combat.ground() || !NoteHand.holdsForeign(seat, TEKKLAR_LEGION)) return Optional.empty();
-        boolean againstOwner = context.game().getPNOwner(TEKKLAR_LEGION) == combat.opponent();
-        int ours = BoardView.groundForces(combat.holder(), seat);
-        int theirs = BoardView.groundForces(combat.holder(), combat.opponent());
-        if (!againstOwner && ours >= OVERWHELMING_RATIO * theirs) return Optional.empty();
+        if (!tekklarHelps(context.game(), seat, combat.holder(), combat.opponent())) return Optional.empty();
         return NoteHand.play(
                 context, TEKKLAR_LEGION, combat.scope(), "play Tekklar Legion for +1 on its ground combat rolls");
     }

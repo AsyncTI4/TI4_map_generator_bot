@@ -66,8 +66,9 @@ Common vocabulary used below:
      `NekroLeaderRules::chooseAgentTarget`, `CarthAgentRules::chooseTarget`, `SolAgentRules::chooseTarget`,
      `ZeuAgentRules::next`, `NekroLeaderRules::continueHero`, `WrathOfKenaraRules::next`, `SardakkHeroRules::next`,
      `SardakkCommanderRules::next`, `ForesightRules::next`, `SolCommanderRules::next`, `BrotherMilorRules::next`,
-     `IndoctrinationRules::next`, `DevotionRules::next`, `ViscountUnlennSale::answer`, `ViscountUnlennSale::holdRoll`,
-     `ViscountUnlennSale::offer`, `MatriarchRules::continueHits`, then the combat rule, then (agenda)
+     `IndoctrinationRules::next`, `DevotionRules::next`, `ViscountUnlennSale::answer`, `CombatNoteSale::answer`,
+     `ViscountUnlennSale::holdRoll`, `CombatNoteSale::holdRoll`, `ViscountUnlennSale::offer`, `CombatNoteSale::offer`,
+     `MatriarchRules::continueHits`, then the combat rule, then (agenda)
      `QuashRules` inside `declineWhens`, then `NekroLeaderRules::startAgent`, `CarthAgentRules::start`,
      `NekroLeaderRules::startHero`, `DannelRules::holdTurn`, `takeTurn`.
   4. Faction hooks inside other rules: `StandardBrain.atRoundStart` (passed to `CombatRules.next`) chains
@@ -506,6 +507,24 @@ sequenceDiagram
 - **Tested:** [ViscountUnlennSaleTest](/src/test/java/ti4/ai/letnev/ViscountUnlennSaleTest.java),
   [ViscountUnlennSaleButtonsTest](/src/test/java/ti4/ai/letnev/ViscountUnlennSaleButtonsTest.java).
 
+#### War Funding sale (`ti4.ai.promissory.CombatNoteSale`)
+
+- **Role:** decides (`offer`, `answer`, `holdRoll`), executes (`CombatNoteSaleButtons`, `noteSaleBuy_` /
+  `noteSaleNo_`). Shared with Sardakk's Tekklar Legion; the code lives in `ti4.ai.promissory`.
+- **Why:** the table sells War Funding for 1 TG to the active player as they take a space combat Letnev does not care
+  about, and never outside that window, so nobody holds the note all game.
+- **Algorithm:** the owner holding `war_funding` sees the unowned `combatRoll_<active>_space` of a combat with exactly
+  two fleets, neither its own, both on the same round. Indifferent = it controls no planet in the system and neither
+  fighter has ≥ goal − 2 VP. Offered once per (system, game round) to the active player only, when it has ≥ 1 TG and
+  the fight is unsettled (`CombatForecast.lossChance`: win in [0.05, 0.95)). Buy = `HumanAiDeal`: the note to the
+  buyer, 1 TG to Letnev. AI buyers buy while their round is unrolled and the fight is still unsettled, else decline;
+  seats in the combat hold their roll up to 5 min while the offer is open. The holder then plays it through
+  `CombatNotes.warFunding` (see [trade/README.md](/src/main/java/ti4/ai/trade/README.md)).
+- **Outside the window:** `NoteGiving.withheld` and an infinite `NotesForTrade.giveCost` keep the owner's copy out of
+  every other deal and forced give.
+- **Tested:** [CombatNoteSaleTest](/src/test/java/ti4/ai/promissory/CombatNoteSaleTest.java),
+  [CombatNoteSaleButtonsTest](/src/test/java/ti4/ai/promissory/CombatNoteSaleButtonsTest.java).
+
 #### MunitionsReservesRules
 
 - **Role:** decides. Space combat only; needs ability `munitions`, ≥ 2 TG, and the stored value `munitionsReserves` not
@@ -671,6 +690,14 @@ sequenceDiagram
   unowned "neither". The token is gained through `NekroRules.gainTokens` (target min(1, room)). Tested by
   [NorrSupremacyRulesTest](/src/test/java/ti4/ai/sardakk/NorrSupremacyRulesTest.java).
 
+#### Tekklar Legion sale (`ti4.ai.promissory.CombatNoteSale`)
+
+- Same rules as the Letnev War Funding sale, for a ground combat: the owner holding `tekklar` offers it for 1 TG as a
+  ground combat it is not part of starts (both sides on round 0; the note is played "at the start of an invasion
+  combat"), to either side with ≥ 1 TG for whom the fight is unsettled and who does not already have 3× the other
+  side's ground forces (`CombatNotes.tekklarHelps`, the same test the holder uses to play it). The buyer plays it
+  through `CombatNotes.tekklar` before the first roll. The owner never gives it away otherwise.
+
 ---
 
 ### The Winnu (`ti4.ai.winnu`, WIP faction)
@@ -827,7 +854,8 @@ accepts them; neither is in `DEFAULT_FACTIONS` (`nekro, sardakk, hacan, letnev, 
 flagship or mech. What the AI does know about them is in shared tables outside scope: `FlagshipRating`, `MechRating`,
 `AllianceValue`, `FactionAggression` (both listed), `ExpertLawValues` (`l1z1x` likes Conscription), `ExpertElectionValues`/
 `ExpertDirectiveValues` (`jolnar`), and `CommandTokenPolicy.statusPhaseGain`, which counts L1Z1X's Cybernetic
-Enhancements note (`ce`) when another player holds it. Their component actions or leader prompts have no AI rule; such
+Enhancements note (`ce`) when another player holds it. `ce` is sold and bought at the table price of 2 TG
+(`ti4.ai.trade.CyberneticEnhancements`: worth 3 to a buyer, costs its owner 1, not traded in the likely last round). Their component actions or leader prompts have no AI rule; such
 prompts reach the runtime fallback (outside scope). No code in scope implements Harrow, Assimilate, Fragile, Brilliant,
 Analytical or their leaders.
 
@@ -849,6 +877,8 @@ Analytical or their leaders.
 | Space combat round start, Letnev | Same hook, space combat | `ViscountUnlennRules`, `MunitionsReservesRules` | agent; 2 TG reroll | agent: always while ready; Munitions: gain ≥ 2.5 (+8 if it breaks a scoring reserve), win ≥ 0.1 | roll pressed by the combat rule when both decline |
 | Ground combat round start, Letnev mech | Same hook, ground combat with `letnevMechRes_<planet>_mech` | `DunlainReaperRules` | swap an infantry for the mech for 2 resources | `mechSwapGain ≥ 2.0` and a payment after the reserve | asked once per round |
 | Another player's close space fight (Letnev outsider) | Unowned `combatRoll_<active>_space`, two other fleets, both 40-60% | `ViscountUnlennSale.offer` | offer to buyers with ≥ 1 TG | fixed price 1 TG, both sides | buyers' AI seats buy at once; roll held up to 5 min |
+| Another player's space combat (Letnev holds War Funding) | Unowned `combatRoll_<active>_space`, two other fleets, Letnev indifferent | `CombatNoteSale.offer` | offer War Funding to the active player | 1 TG, unsettled fight (win 5-95%) | AI buyer buys; plays `resolveWarfunding` after both rolled with misses |
+| Another player's ground combat start (Sardakk holds Tekklar Legion) | Unowned `combatRoll_<active>_<planet>`, round 0, Sardakk indifferent | `CombatNoteSale.offer` | offer Tekklar Legion to both sides | 1 TG, unsettled and not 3× outnumbering | AI buyer buys and plays it before the first roll |
 | Letnev hero (Darktalon Treilla) | Own action turn, `letnevhero` unlocked, no action taken (checked once a turn), not Fog of War; or before passing | `DarktalonTreillaRules` | play instead of a tactical action, as a stall before passing, or not | Mecatol assault (unplayed Imperial, or Warfare with `letnevbt`, and more ships can reach than fleet supply allows) or unlimited attack score − max(0, best plan) ≥ 4.0; before passing only while others act and a rival can win this round | `next` presses `componentActionRes_leader_letnevhero`; gives up after 60 s |
 | Letnev commander (Rear Admiral Farran) | Visible prompt mentioning the seat with the unowned `gain1tgFromLetnevCommander` | `RearAdmiralFarranRules.gainTradeGood` | press or not | always presses, once per button | none |
 | Yin ground combat start | `initialIndoctrination_<planet>` before any roll | `IndoctrinationRules` | infantry (2 inf.), mech (3 inf.), none | max net = conversion gain + Omar unlock − influence × 0.8, ≥ 0 | 30 s for the choice; infantry fallback; Decline when unpayable |
@@ -1307,7 +1337,7 @@ missing handlers and approximations visible in the code.
 | `ti4.ai.eval.Adjacency` | `LazaxGateFolding.movementLinks` |
 | `DiscardBountyDeals` | `QuashRules.bountyNeeded`, `QuashRules::canQuash` |
 | `TechRules`, `ThundersEdgeRules` | `Beneficiary.leastThreatening` |
-| Discord button routing (`@ButtonHandler`) | `ViscountUnlennSaleButtons.buy` (`unlennBuy_`), `decline` (`unlennNo_`) |
+| Discord button routing (`@ButtonHandler`) | `ViscountUnlennSaleButtons.buy` (`unlennBuy_`), `decline` (`unlennNo_`); `CombatNoteSaleButtons.buy` (`noteSaleBuy_`), `decline` (`noteSaleNo_`) |
 
 ### Calls from scope → outside (main ones)
 
