@@ -16,21 +16,28 @@ import org.mockito.MockedStatic;
 import ti4.ai.AiTestGame;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.TransactionHelper;
+import ti4.helpers.Units.UnitType;
 import ti4.message.MessageHelper;
 import ti4.testUtils.BaseTi4Test;
 
 // A buyer pressing Buy gets War Funding and pays Letnev one trade good in a single transaction; the services that
-// touch Discord are replaced by stand-ins that record the items and apply them.
+// touch Discord are replaced by stand-ins that record the items and apply them. The handler re-checks that the offer
+// still belongs to this combat (game round, active player, combat round) and that the sale is still a legal
+// transaction (LRR 94: active player, neighbours) before running it.
 class CombatNoteSaleButtonsTest extends BaseTi4Test {
 
     private static final String POSITION = "401";
+    private static final String NEXT_DOOR = "402";
+    private static final String SPACE = "space";
 
     private AiTestGame test;
     private Game game;
     private Player letnev;
     private Player buyer;
+    private Tile nextDoor;
     private final List<String> order = new ArrayList<>();
     private MockedStatic<MessageHelper> messages;
     private MockedStatic<ButtonHelper> buttons;
@@ -48,6 +55,16 @@ class CombatNoteSaleButtonsTest extends BaseTi4Test {
         letnev.setTg(0);
         buyer = test.nekro;
         buyer.setTg(2);
+        Tile tile = test.place("26", POSITION);
+        test.units(tile, SPACE, buyer, UnitType.Dreadnought, 3);
+        test.units(tile, SPACE, test.sol, UnitType.Dreadnought, 3);
+        nextDoor = test.place("27", NEXT_DOOR);
+        test.units(nextDoor, SPACE, letnev, UnitType.Cruiser, 1);
+        game.setActiveSystem(POSITION);
+        // Both sides rolled round 1 and the buyer missed two dice.
+        game.setStoredValue("combatRoundTrackernekro" + POSITION + SPACE, "1");
+        game.setStoredValue("combatRoundTrackersol" + POSITION + SPACE, "1");
+        game.setStoredValue("warFundingRollsnekro", ";2_5_dreadnought");
         event = mock(ButtonInteractionEvent.class);
         messages = mockStatic(MessageHelper.class);
         buttons = mockStatic(ButtonHelper.class);
@@ -73,11 +90,17 @@ class CombatNoteSaleButtonsTest extends BaseTi4Test {
     }
 
     private String buyButton(Player player) {
-        return "noteSaleBuy_wf_" + POSITION + "_space_0_" + player.getFaction();
+        return "noteSaleBuy_wf_" + POSITION + "_space_2_1_nekro_" + player.getFaction();
     }
 
     private String declineButton(Player player) {
-        return "noteSaleNo_wf_" + POSITION + "_space_0_" + player.getFaction();
+        return "noteSaleNo_wf_" + POSITION + "_space_2_1_nekro_" + player.getFaction();
+    }
+
+    private void assertRefused() {
+        assertThat(order).isEmpty();
+        assertThat(letnev.getPromissoryNotes()).containsKey("war_funding");
+        messages.verify(() -> MessageHelper.sendMessageToChannel(any(), contains("no longer on offer")));
     }
 
     @Test
@@ -87,6 +110,15 @@ class CombatNoteSaleButtonsTest extends BaseTi4Test {
         assertThat(order).containsExactly("sendingletnev_receivingnekro_PNs_9", "sendingnekro_receivingletnev_TGs_1");
         assertThat(buyer.getPromissoryNotes()).containsKey("war_funding");
         assertThat(letnev.getTg()).isEqualTo(1);
+    }
+
+    // The record lets both AI seats mark this turn's transaction between them as used.
+    @Test
+    void buyingRecordsTheSale() {
+        CombatNoteSaleButtons.buy(event, game, buyer, buyButton(buyer));
+
+        assertThat(game.getStoredValue(CombatNoteSale.SOLD_KEY + "wf"))
+                .contains(";letnev;nekro;wf_" + POSITION + "_space_2_1_nekro_nekro;");
     }
 
     @Test
@@ -101,13 +133,77 @@ class CombatNoteSaleButtonsTest extends BaseTi4Test {
     }
 
     @Test
-    void theOfferLapsesOnceTheBuyerHasRolled() {
-        game.setStoredValue("combatRoundTrackernekro" + POSITION + "space", "1");
+    void theOfferLapsesOnceTheNextRoundIsRolled() {
+        game.setStoredValue("combatRoundTrackernekro" + POSITION + SPACE, "2");
 
         CombatNoteSaleButtons.buy(event, game, buyer, buyButton(buyer));
 
-        assertThat(order).isEmpty();
-        assertThat(letnev.getPromissoryNotes()).containsKey("war_funding");
+        assertRefused();
+    }
+
+    @Test
+    void theOfferLapsesWhenTheBuyerHasNoMissesLeft() {
+        game.removeStoredValue("warFundingRollsnekro");
+
+        CombatNoteSaleButtons.buy(event, game, buyer, buyButton(buyer));
+
+        assertRefused();
+    }
+
+    // A stale button from a combat in the same system in an earlier game round.
+    @Test
+    void anOfferFromAnEarlierGameRoundIsRefused() {
+        game.setRound(3);
+
+        CombatNoteSaleButtons.buy(event, game, buyer, buyButton(buyer));
+
+        assertRefused();
+    }
+
+    // A stale button from another player's turn, pressed when the buyer is active again.
+    @Test
+    void anOfferMadeOnAnotherPlayersTurnIsRefused() {
+        CombatNoteSaleButtons.buy(event, game, buyer, "noteSaleBuy_wf_" + POSITION + "_space_2_1_sol_nekro");
+
+        assertRefused();
+    }
+
+    // LRR 94: only the active player may transact.
+    @Test
+    void aBuyerWhoIsNoLongerActiveIsRefused() {
+        test.isActive(test.sol, "action");
+
+        CombatNoteSaleButtons.buy(event, game, buyer, buyButton(buyer));
+
+        assertRefused();
+    }
+
+    // LRR 94: only neighbours may transact.
+    @Test
+    void aSellerWhoIsNoLongerANeighbourIsRefused() {
+        nextDoor.removeAllUnits(letnev.getColor());
+
+        CombatNoteSaleButtons.buy(event, game, buyer, buyButton(buyer));
+
+        assertRefused();
+    }
+
+    @Test
+    void aSellerWhoNowHasAPlanetInTheSystemIsRefused() {
+        letnev.addPlanet("lodor");
+
+        CombatNoteSaleButtons.buy(event, game, buyer, buyButton(buyer));
+
+        assertRefused();
+    }
+
+    @Test
+    void aBuyerWhoLeftTheFightIsRefused() {
+        game.getTileByPosition(POSITION).removeAllUnits(buyer.getColor());
+
+        CombatNoteSaleButtons.buy(event, game, buyer, buyButton(buyer));
+
+        assertRefused();
     }
 
     @Test
@@ -134,6 +230,7 @@ class CombatNoteSaleButtonsTest extends BaseTi4Test {
     void decliningOnlyRemovesThatBuyersButtons() {
         CombatNoteSaleButtons.decline(event, game, buyer, declineButton(buyer));
 
-        buttons.verify(() -> ButtonHelper.deleteButtonsWithPartialID(event, "_wf_" + POSITION + "_space_0_nekro"));
+        buttons.verify(
+                () -> ButtonHelper.deleteButtonsWithPartialID(event, "_wf_" + POSITION + "_space_2_1_nekro_nekro"));
     }
 }

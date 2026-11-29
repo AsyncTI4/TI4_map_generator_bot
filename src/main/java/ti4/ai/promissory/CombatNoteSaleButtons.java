@@ -25,9 +25,7 @@ class CombatNoteSaleButtons {
         if (offer.isEmpty()) return;
         String title = offer.get().note().title;
         Player seller = game.getPNOwner(offer.get().note().alias);
-        if (seller == null
-                || !CombatNoteSale.holdsOwn(seller, offer.get().note())
-                || !CombatNoteSale.stillBeforeTheRoll(game, offer.get())) {
+        if (seller == null || !CombatNoteSale.stillOnOffer(game, seller, player, offer.get())) {
             ButtonHelper.deleteAllButtons(event);
             MessageHelper.sendMessageToChannel(event.getChannel(), title + " is no longer on offer for this combat.");
             return;
@@ -41,6 +39,7 @@ class CombatNoteSaleButtons {
         }
         ButtonHelper.deleteAllButtons(event);
         HumanAiDealRunner.run(event, game, deal);
+        CombatNoteSale.recordSale(game, seller, player, offer.get(), now);
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
                 player.getFactionEmojiOrColor() + " bought " + title + " from " + seller.getFactionEmojiOrColor()

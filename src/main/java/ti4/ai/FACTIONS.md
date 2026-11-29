@@ -542,17 +542,25 @@ sequenceDiagram
 
 #### War Funding sale (`ti4.ai.promissory.CombatNoteSale`)
 
-- **Role:** decides (`offer`, `answer`, `holdRoll`), executes (`CombatNoteSaleButtons`, `noteSaleBuy_` /
-  `noteSaleNo_`). Shared with Sardakk's Tekklar Legion; the code lives in `ti4.ai.promissory`.
-- **Why:** the table sells War Funding for 1 TG to the active player as they take a space combat Letnev does not care
-  about, and never outside that window, so nobody holds the note all game.
+- **Role:** decides (`offer`, `answer`, `holdRoll`, `observe` via `PromissoryRules.observe`), executes
+  (`CombatNoteSaleButtons`, `noteSaleBuy_` / `noteSaleNo_`). Shared with Sardakk's Tekklar Legion; the code lives in
+  `ti4.ai.promissory`.
+- **Why:** the table sells War Funding for 1 TG to the active player in a space combat Letnev does not care about,
+  only in the window where it is used at once (after both sides rolled, on the buyer's misses), so nobody holds the
+  note all game.
 - **Algorithm:** the owner holding `war_funding` sees the unowned `combatRoll_<active>_space` of a combat with exactly
-  two fleets, neither its own, both on the same round. Indifferent = it controls no planet in the system and neither
-  fighter has ≥ goal − 2 VP. Offered once per (system, game round) to the active player only, when it has ≥ 1 TG and
-  the fight is unsettled (`CombatForecast.lossChance`: win in [0.05, 0.95)). Buy = `HumanAiDeal`: the note to the
-  buyer, 1 TG to Letnev. AI buyers buy while their round is unrolled and the fight is still unsettled, else decline;
-  seats in the combat hold their roll up to 5 min while the offer is open. The holder then plays it through
-  `CombatNotes.warFunding` (see [trade/README.md](/src/main/java/ti4/ai/trade/README.md)).
+  two fleets, neither its own, the active player one of them, both having rolled the same round (≥ 1). Indifferent =
+  it controls no planet in the system and neither fighter has ≥ goal − 2 VP. The sale is a transaction (LRR 94): the
+  buyer must be the active player, a legal partner (`TradeRules.canTransact`: neighbours, space stations, ...) and this
+  turn's trade window with it unused. Offered once per (system, game round), when the active player has ≥ 1 TG,
+  misses in `warFundingRolls<faction>` and an unsettled fight (`CombatForecast.lossChance`: win in [0.05, 0.95)).
+  Offer ids carry note, system, holder, game round, combat round, active player and buyer. Buy = `HumanAiDeal`: the
+  note to the buyer, 1 TG to Letnev; the handler (and an AI buyer before pressing) re-checks game round, active
+  player, combat round, misses, buyer in the fight, seller out of it and indifferent, and legality, else deletes the
+  buttons ("no longer on offer"). A completed sale is stored (`combatNoteSold<code>`) and both AI sides mark the turn's
+  trade window with each other used. Seats in the combat hold (no hits assigned, no next roll) up to 5 min while the
+  offer is open, and up to 5 min after the sale while the bought note is unplayed. An AI buyer plays it at once
+  through `CombatNotes.warFunding` (see [trade/README.md](/src/main/java/ti4/ai/trade/README.md)).
 - **Outside the window:** `NoteGiving.withheld` and an infinite `NotesForTrade.giveCost` keep the owner's copy out of
   every other deal and forced give.
 - **Tested:** [CombatNoteSaleTest](/src/test/java/ti4/ai/promissory/CombatNoteSaleTest.java),
@@ -735,8 +743,8 @@ sequenceDiagram
 
 - Same rules as the Letnev War Funding sale, for a ground combat: the owner holding `tekklar` offers it for 1 TG as a
   ground combat it is not part of starts (both sides on round 0; the note is played "at the start of an invasion
-  combat"), to either side with ≥ 1 TG for whom the fight is unsettled and who does not already have 3× the other
-  side's ground forces (`CombatNotes.tekklarHelps`, the same test the holder uses to play it). The buyer plays it
+  combat"), to the active player only (a transaction, LRR 94: legal partner, trade window unused), when it has
+  ≥ 1 TG, the fight is unsettled and it does not already have 3× the other side's ground forces (`CombatNotes.tekklarHelps`, the same test the holder uses to play it). The buyer plays it
   through `CombatNotes.tekklar` before the first roll. The owner never gives it away otherwise.
 
 ---
@@ -1051,8 +1059,8 @@ in neither `DEFAULT_FACTIONS` nor `WIP_FACTIONS`. Card text: `leaders/pok.json`,
 | Space combat round start, Letnev | Same hook, space combat | `ViscountUnlennRules`, `MunitionsReservesRules` | agent; 2 TG reroll | agent: always while ready; Munitions: gain ≥ 2.5 (+8 if it breaks a scoring reserve), win ≥ 0.1 | roll pressed by the combat rule when both decline |
 | Ground combat round start, Letnev mech | Same hook, ground combat with `letnevMechRes_<planet>_mech` | `DunlainReaperRules` | swap an infantry for the mech for 2 resources | `mechSwapGain ≥ 2.0` and a payment after the reserve | asked once per round |
 | Another player's close space fight (Letnev outsider) | Unowned `combatRoll_<active>_space`, two other fleets, both 40-60% | `ViscountUnlennSale.offer` | offer to buyers with ≥ 1 TG | fixed price 1 TG, both sides | buyers' AI seats buy at once; roll held up to 5 min |
-| Another player's space combat (Letnev holds War Funding) | Unowned `combatRoll_<active>_space`, two other fleets, Letnev indifferent | `CombatNoteSale.offer` | offer War Funding to the active player | 1 TG, unsettled fight (win 5-95%) | AI buyer buys; plays `resolveWarfunding` after both rolled with misses |
-| Another player's ground combat start (Sardakk holds Tekklar Legion) | Unowned `combatRoll_<active>_<planet>`, round 0, Sardakk indifferent | `CombatNoteSale.offer` | offer Tekklar Legion to both sides | 1 TG, unsettled and not 3× outnumbering | AI buyer buys and plays it before the first roll |
+| Another player's space combat (Letnev holds War Funding) | Unowned `combatRoll_<active>_space`, two other fleets, both rolled the round, active player missed, Letnev indifferent | `CombatNoteSale.offer` | offer War Funding to the active player | 1 TG, unsettled fight (win 5-95%), legal partner, trade window unused | AI buyer buys and plays `resolveWarfunding` at once; fighters hold hits meanwhile |
+| Another player's ground combat start (Sardakk holds Tekklar Legion) | Unowned `combatRoll_<active>_<planet>`, round 0, Sardakk indifferent | `CombatNoteSale.offer` | offer Tekklar Legion to the active player (legal partner, trade window unused) | 1 TG, unsettled and not 3× outnumbering | AI buyer buys and plays it before the first roll |
 | Letnev hero (Darktalon Treilla) | Own action turn, `letnevhero` unlocked, no action taken (checked once a turn), not Fog of War; or before passing | `DarktalonTreillaRules` | play instead of a tactical action, as a stall before passing, or not | Mecatol assault (unplayed Imperial, or Warfare with `letnevbt`, and more ships can reach than fleet supply allows) or unlimited attack score − max(0, best plan) ≥ 4.0; before passing only while others act and a rival can win this round | `next` presses `componentActionRes_leader_letnevhero`; gives up after 60 s |
 | Letnev commander (Rear Admiral Farran) | Visible prompt mentioning the seat with the unowned `gain1tgFromLetnevCommander` | `RearAdmiralFarranRules.gainTradeGood` | press or not | always presses, once per button | none |
 | Yin ground combat start | `initialIndoctrination_<planet>` before any roll | `IndoctrinationRules` | infantry (2 inf.), mech (3 inf.), none | max net = conversion gain + Omar unlock − influence × 0.8, ≥ 0 | 30 s for the choice; infantry fallback; Decline when unpayable |
