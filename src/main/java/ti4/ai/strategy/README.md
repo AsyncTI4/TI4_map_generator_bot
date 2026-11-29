@@ -73,7 +73,9 @@ flowchart TD
   - `StrategyCardReplanner.refresh` and `StrategyCardTurn.dueNow` call it at `ACTION`.
   - `PlannedPrimaries.productionTarget`, `OverruleChoice.option` and `PoliticsUses.firstPickValue` call it for the other cards.
   - `PrimaryValues.now(game, seat, initiatives)` returns the `ACTION` plan value of each listed card (played or not), for
-    the Winnu hero (`MathisMathinusRules`), which may perform any card's primary.
+    the Winnu hero (`MathisMathinusRules`), which may perform any card's primary right now. Warfare is valued by
+    `WarfareUses.resolvedNow` instead: the command token plus the best of far reach, unblock and (Thunder's Edge) the
+    extra action, without the holder-sequencing options (double build, build then move, opening expansion).
 - **Algorithm:** a switch on `StrategyCard.of(game, initiative)`. Each card has a `*Uses.benefits` method, described below. A non-official card (`OTHER`) gets a flat `OTHER_CARD` of 3.0. Zero-valued benefits are dropped. `CardPlan.value()` is the sum of the benefits, and `CardPlan.main()` is the largest one.
   - Plans are cached per `PlanInputs` instance in `PlanInputs.plans`.
   - `CardPlan.encode`/`decode` serialize the plan as `USE:value:target;…` for AI memory. A malformed string decodes to empty.

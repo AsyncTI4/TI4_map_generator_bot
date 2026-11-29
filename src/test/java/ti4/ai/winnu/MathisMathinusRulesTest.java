@@ -15,7 +15,13 @@ import ti4.ai.brain.AiTurnContext;
 import ti4.ai.brain.StrategyCard;
 import ti4.ai.perception.AiPrompt;
 import ti4.ai.perception.AiPrompt.PromptSource;
+import ti4.ai.scoring.ObjectiveValue;
+import ti4.ai.secrets.SecretDrawValue;
+import ti4.ai.secrets.SecretDraws;
+import ti4.ai.strategy.PrimaryValues;
 import ti4.ai.strategy.StrategyCardRules;
+import ti4.game.Tile;
+import ti4.helpers.Units.UnitType;
 import ti4.testUtils.BaseTi4Test;
 
 // Mathis Mathinus (Winnu hero): ACTION, perform the primary of any strategy card, then choose other players who may
@@ -110,7 +116,7 @@ class MathisMathinusRulesTest extends BaseTi4Test {
         board.test.game.setVp(10);
         board.test.points(board.test.sol, 8);
 
-        assertThat(MathisMathinusRules.lastChance(board.test.game)).isTrue();
+        assertThat(MathisMathinusRules.lastChance(board.test.game, board.winnu)).isTrue();
         assertThat(MathisMathinusRules.beforePassing(context(Set.of(), turn), List.of(turn))
                         .map(AiTestGame::pressedId))
                 .contains("FFCC_winnu_componentAction");
@@ -141,7 +147,57 @@ class MathisMathinusRulesTest extends BaseTi4Test {
         board.test.game.setVp(10);
         board.test.points(board.test.sol, 3);
 
-        assertThat(MathisMathinusRules.lastChance(board.test.game)).isFalse();
+        assertThat(MathisMathinusRules.lastChance(board.test.game, board.winnu)).isFalse();
+    }
+
+    // Review finding: with the leader on 7 of 10 entering the final round nobody is within 2 points, but a leader can
+    // still score 3 in one status phase (a stage II and a secret, or Imperial), so the game can end: use the hero.
+    @Test
+    void theGameCanEndWithTheLeaderThreePointsAway() {
+        board.test.game.setVp(10);
+        board.test.points(board.test.sol, 7);
+
+        assertThat(MathisMathinusRules.lastChance(board.test.game, board.winnu)).isTrue();
+    }
+
+    // Once the late round is reached (half the goal in rounds) the hero is used before passing whatever the score, so
+    // a slow game does not end with it unused.
+    @Test
+    void theLateRoundIsALastChance() {
+        board.test.game.setVp(10);
+        board.test.game.setRound(5);
+
+        assertThat(MathisMathinusRules.lastChance(board.test.game, board.winnu)).isTrue();
+    }
+
+    // Review finding: the planner value of Imperial assumes holding the card for the rest of the round (a Mecatol Rex
+    // take, a secret only worth the strategy token a follower spends). The hero resolves it right now and lets nobody
+    // follow, so without Mecatol or a public to score it is worth exactly a secret draw.
+    @Test
+    void valuesImperialAsWhatItResolvesToNow() {
+        board.test.game.setVp(10);
+        board.test.game.setRound(3);
+        Tile next = board.test.place("26", AiTestGame.neighbourOf(WinnuTestBoard.MECATOL_POSITION));
+        board.test.units(next, "space", board.winnu, UnitType.Carrier, 1);
+        board.test.units(next, "space", board.winnu, UnitType.Infantry, 2);
+
+        assertThat(SecretDraws.worthDrawing(board.test.game, board.winnu)).isTrue();
+        assertThat(SecretDrawValue.of(board.test.game, board.winnu)).isGreaterThan(0.0);
+        // The holder's planner value (what the hero used before the fix) is not what Imperial resolves to now.
+        assertThat(PrimaryValues.now(board.test.game, board.winnu, List.of(IMPERIAL)))
+                .doesNotContainEntry(IMPERIAL, SecretDrawValue.of(board.test.game, board.winnu));
+        assertThat(MathisMathinusRules.values(board.test.game, board.winnu))
+                .containsEntry(IMPERIAL, SecretDrawValue.of(board.test.game, board.winnu));
+    }
+
+    // Holding Mecatol Rex, Imperial resolved now is the point it scores (1 VP), with no secret draw.
+    @Test
+    void valuesImperialHoldingMecatolAsItsPoint() {
+        board.test.game.setVp(10);
+        board.holdMecatol();
+
+        assertThat(MathisMathinusRules.imperialNow(board.test.game, board.winnu))
+                .isEqualTo(ObjectiveValue.VICTORY_POINT_VALUE);
     }
 
     // Imperial is the default: on a tie with Technology or Warfare it wins.
