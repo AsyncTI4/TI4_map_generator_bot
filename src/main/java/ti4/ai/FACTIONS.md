@@ -1000,7 +1000,8 @@ in neither `DEFAULT_FACTIONS` nor `WIP_FACTIONS`. Card text: `leaders/pok.json`,
   turn is enabled. Then, once per (action, planet, N) (memory `harrow|`), it presses the button from a prompt of this
   turn, preferring the one that also holds the planet's round roll, when: the seat's bombard units in space plus mechs
   on the system's other planets (tirules2 Harrow IV α) roll at least one die (`BombardmentRules.dice`), the planet is
-  not shielded (`BombardmentRules.shielded`: a War Sun or other shield-disabling unit lifts it, tirules2 Harrow I), the
+  not shielded (`BombardmentRules.shielded`: a War Sun or other shield-disabling unit lifts it, tirules2 Harrow I, and
+  an unlocked 2RAM `l1z1xcommander` ignores shields for every bombardment of the seat), the
   tile is not an entropic scar, and the bot's auto-assignment would pick that planet. After `bombardConfirm_` it presses
   "Done Assigning" (waits up to 30 s). The next round waits on the bombardment hits because `CombatRules` already
   treats a pending `autoAssignGroundHits_<planet>_` as hits pending.
@@ -1009,7 +1010,9 @@ in neither `DEFAULT_FACTIONS` nor `WIP_FACTIONS`. Card text: `leaders/pok.json`,
   stale round trackers from an older combat do nothing.
 - **Automation:** `CombatRules.confirmAutomation` does not confirm an opponent's "Automate Combat" while
   `HarrowRules.keepsGroundCombatManual` (Harrow usable on that planet), since the bot's automated ground combat skips
-  every Harrow window; the seat rolls round by round instead.
+  every Harrow window; the seat rolls round by round instead. The declined `_confirmed` button stays enabled, so
+  `CombatRules.automationUnderWay` ignores the seat's own one while Harrow applies, keeping ready-for-dice and the
+  round-start card hook running.
 - **Make an Example of Their World:** `ActionSecretRules.watchHarrow` queues `mew` when the defender's last ground force
   dies to the Harrow roll (tirules2 objectives IV); a miss followed by combat dice, or a partial kill, drops the watch.
 - **Not modelled:** the planners' ground-combat odds (`StrikeEvaluator.groundFight`, `CombatOdds`) do not count Harrow
@@ -1023,7 +1026,7 @@ in neither `DEFAULT_FACTIONS` nor `WIP_FACTIONS`. Card text: `leaders/pok.json`,
 #### Not handled
 
 - **[0.0.1] (flagship), Annihilator (mech), 2RAM (commander):** passive in the bot (hit assignment, bombardment, shields
-  ignored); no decision. Annihilator bombardment while not in ground combat is whatever `BombardmentRules` does; during
+  ignored); no decision. `BombardmentRules.shielded` reads 2RAM, so bombardment and Harrow targets ignore shields. Annihilator bombardment while not in ground combat is whatever `BombardmentRules` does; during
   ground combat it joins Harrow from the system's other planets.
 - Inheritance Systems is outside this package. Cybernetic Enhancements (`ce`) is sold and bought at the table price of
   2 TG by `ti4.ai.trade.CyberneticEnhancements` (worth 3 to a buyer, costs its owner 1, not traded in the likely last

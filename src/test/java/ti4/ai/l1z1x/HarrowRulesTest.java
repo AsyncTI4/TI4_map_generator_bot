@@ -7,6 +7,7 @@ import static ti4.ai.AiTestGame.prompt;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import ti4.ai.AiTestGame;
@@ -14,6 +15,8 @@ import ti4.ai.brain.AiDecision;
 import ti4.ai.perception.AiPrompt;
 import ti4.ai.perception.AiPrompt.PromptSource;
 import ti4.ai.secrets.ActionSecretRules;
+import ti4.ai.tactical.CombatCardHook;
+import ti4.ai.tactical.CombatMoment;
 import ti4.ai.tactical.CombatRules;
 import ti4.game.Planet;
 import ti4.game.Tile;
@@ -143,6 +146,18 @@ class HarrowRulesTest extends BaseTi4Test {
                 .contains(bombard());
     }
 
+    // 2RAM (L1Z1X commander): units with PLANETARY SHIELD do not prevent the seat's BOMBARDMENT, Harrow included.
+    @Test
+    void twoRamLetsItHarrowAShieldedPlanetWithoutAWarSun() {
+        test.units(tile, LODOR, test.sol, UnitType.Pds, 1);
+        test.nekro.addLeader("l1z1xcommander");
+        assertThat(harrow(NOW + 1000, combatMessage())).isEmpty();
+
+        test.nekro.getLeader("l1z1xcommander").orElseThrow().setLocked(false);
+        assertThat(harrow(NOW + 2000, combatMessage()).map(AiTestGame::pressedId))
+                .contains(bombard());
+    }
+
     // Harrow III: it may still be used at the end of the round in which the seat's last ground force died.
     @Test
     void stillBombardsInTheRoundItsLastGroundForceDied() {
@@ -250,6 +265,29 @@ class HarrowRulesTest extends BaseTi4Test {
         tile.removeUnit("space", Units.getUnitKey(UnitType.Dreadnought, test.nekro.getColor()), 2);
         assertThat(HarrowRules.keepsGroundCombatManual(test.contextAt(NOW, automate), LODOR))
                 .isFalse();
+    }
+
+    // The opponent's automation request stays on the table while the seat declines it. That must not read as
+    // automation under way: the seat still runs its round-start step (ready for dice and round-start cards).
+    @Test
+    void declinedAutomationStillRunsTheRoundStartHook() {
+        AiPrompt automate = prompt(
+                "automate",
+                PromptSource.COMBAT_THREAD,
+                NOW,
+                "FFCC_nekro_automateGroundCombat_nekro_sol_lodor_confirmed");
+        AtomicReference<CombatMoment> asked = new AtomicReference<>();
+        CombatCardHook hook = (context, moment) -> {
+            asked.set(moment);
+            return Optional.of(new AiDecision.Wait(Long.MAX_VALUE, "round-start card"));
+        };
+
+        Optional<AiDecision> decision =
+                CombatRules.next(test.contextFor(test.nekro, Set.of(), NOW + 600_000, automate, combatMessage()), hook);
+
+        assertThat(asked.get()).isNotNull();
+        assertThat(asked.get().holder()).isEqualTo(LODOR);
+        assertThat(decision).containsInstanceOf(AiDecision.Wait.class);
     }
 
     // Make an Example of Their World IV: Harrow that destroys the last defender scores it, even though the seat fought

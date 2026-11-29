@@ -40,6 +40,7 @@ public class BombardmentRules {
     private static final long AI_HITS_WAIT_MILLIS = 20_000L;
     private static final long HITS_WAIT_MILLIS = 120_000L;
     private static final String PLASMA_SCORING = "ps";
+    private static final String TWO_RAM = "l1z1xcommander";
 
     public record Target(String planet, Player defender) {}
 
@@ -181,7 +182,7 @@ public class BombardmentRules {
                 .filter(entry -> entry.getValue() > 0)
                 .map(entry -> seat.getUnitByType(entry.getKey()))
                 .anyMatch(model -> model != null && model.getDisablesPlanetaryShield());
-        if (shieldsDown) return false;
+        if (shieldsDown || game.playerHasLeaderUnlockedOrAlliance(seat, TWO_RAM)) return false;
         for (Player other : game.getRealPlayersNNeutral()) {
             if (other == seat) continue;
             for (UnitKey key : planet.getUnitKeysForPlayer(other)) {
