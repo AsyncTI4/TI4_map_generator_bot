@@ -38,9 +38,9 @@ public final class ScoringBand {
     private static final int SMALL_TOKEN_ROW = 18;
     private static final int CARD_MIN_WIDTH = 250;
     private static final int CARD_MAX_WIDTH = 420;
-    private static final int CARD_HEIGHT = 96;
+    private static final int CARD_HEIGHT = 108;
     private static final int CARD_GAP = 12;
-    private static final int CARD_TOKENS_TOP = 68;
+    private static final int CARD_TOKENS_TOP = 80;
     private static final int CARD_TOKEN_ROW = 24;
     private static final int CARD_TOKEN_STEP = 32;
     private static final float CARD_TOKEN_SCALE = 0.4f;
@@ -193,7 +193,7 @@ public final class ScoringBand {
             g2.setColor(boxEdge(data, score));
             g2.draw(box);
             Color number = score <= data.goal() ? DossierPaint.TEXT : DossierPaint.DIM;
-            DossierPaint.text(g2, String.valueOf(score), 22, number, boxX + 10, y + 26);
+            DossierPaint.text(g2, String.valueOf(score), 26, number, boxX + 10, y + 26);
             List<Token> tokens = data.track().getOrDefault(score, List.of());
             drawTrackTokens(g2, tokens, boxX + 6, y + TOKENS_TOP, trackTokens);
         }
@@ -237,7 +237,7 @@ public final class ScoringBand {
         }
         String caption = stageLabel(card) + " · " + card.worth() + " VP";
         DossierPaint.caption(g2, caption.toUpperCase(Locale.ROOT), box.x + 10, box.y + 24);
-        drawTitle(g2, card, box.x + 10, box.y + 44, box.width - 20);
+        drawTitle(g2, card, box.x + 10, box.y + 50, box.width - 20);
         drawCardTokens(g2, card.scorers(), box.x + 10, box.y + CARD_TOKENS_TOP, cardTokenColumns(box.width));
     }
 
@@ -251,12 +251,12 @@ public final class ScoringBand {
     }
 
     private static void drawTitle(Graphics2D g2, Card card, int x, int baseline, int maxWidth) {
-        g2.setFont(Fonts.ti(16));
+        g2.setFont(Fonts.ti(19));
         g2.setColor(card.revealed() ? DossierPaint.TEXT : DossierPaint.DIM);
         FontMetrics metrics = g2.getFontMetrics();
         List<String> lines = wrap(metrics, card.title().toUpperCase(Locale.ROOT), maxWidth);
         for (int line = 0; line < lines.size(); line++) {
-            g2.drawString(lines.get(line), x, baseline + line * 19);
+            g2.drawString(lines.get(line), x, baseline + line * 22);
         }
     }
 

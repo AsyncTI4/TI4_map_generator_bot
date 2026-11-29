@@ -42,13 +42,13 @@ final class Dossier {
     static final int MIN_WIDTH = 1400;
     private static final int PAD = 14;
     private static final int GAP = 16;
-    private static final int ICON = 26;
-    private static final int SMALL_ICON = 22;
-    private static final int TEXT_SIZE = 17;
-    private static final int HEADER_HEIGHT = 30;
+    private static final int ICON = 28;
+    private static final int SMALL_ICON = 24;
+    private static final int TEXT_SIZE = 19;
+    private static final int HEADER_HEIGHT = 32;
     private static final int UNIT_ROW = 40;
     private static final int UNIT_CELL_MIN = 58;
-    private static final int FOOTER_LINE = 26;
+    private static final int FOOTER_LINE = 28;
     private static final int TECH_SUB_COLUMN_MIN = 150;
     private static final int PLANET_SUB_COLUMN_MIN = 165;
     private static final int PLANET_THIRD_COLUMN_ROWS = 10;
@@ -64,7 +64,7 @@ final class Dossier {
             "STATUS",
             "VICTORY POINTS");
     private static final int FLEET_TABLE_HEIGHT = 80;
-    private static final int FLEET_LABEL_WIDTH = 64;
+    private static final int FLEET_LABEL_WIDTH = 80;
     private static final int FRAGMENT_STEP = 34;
     private static final Map<String, String> SKIP_ICONS = Map.of(
             "biotic", "BioticTech",
@@ -105,7 +105,7 @@ final class Dossier {
         this.dividerGap = style == PlayerAreaStyle.EMOJI ? 10 : 22;
         this.topSlots = layoutTopBar();
         this.topHeight = (topSlots.getLast().row() + 1) * barHeight;
-        this.rowHeight = style == PlayerAreaStyle.DRAWN ? 38 : 32;
+        this.rowHeight = style == PlayerAreaStyle.DRAWN ? 42 : 36;
         int inner = width - 2 * PAD - (COLUMNS - 1) * GAP;
         boolean widePlanets = needsThirdPlanetColumn() && fitsThirdPlanetColumn(inner);
         this.planetColumns = widePlanets ? 3 : 2;
@@ -243,7 +243,7 @@ final class Dossier {
         if (abilities.isEmpty()) {
             return lines;
         }
-        measuring.setFont(Fonts.ti(15));
+        measuring.setFont(Fonts.ti(17));
         FontMetrics metrics = measuring.getFontMetrics();
         int available = width - 2 * PAD - 130;
         List<String> line = new ArrayList<>();
@@ -528,9 +528,9 @@ final class Dossier {
     }
 
     private void heading(Graphics2D g2, String title, @Nullable String count, int x, int y) {
-        int end = DossierPaint.text(g2, title, 15, DossierPaint.MUTED, x, y + 18);
+        int end = DossierPaint.text(g2, title, 17, DossierPaint.MUTED, x, y + 20);
         if (count != null && !count.isEmpty()) {
-            DossierPaint.text(g2, count, 14, DossierPaint.DIM, end + 8, y + 18);
+            DossierPaint.text(g2, count, 15, DossierPaint.DIM, end + 8, y + 20);
         }
     }
 
@@ -571,7 +571,7 @@ final class Dossier {
         cursor += 20;
         cursor += EmojiImages.draw(g2, EmojiImages.get("influence", 20), cursor, summaryY - 16, false) + 6;
         cursor = DossierPaint.text(g2, readyInfluence + " / " + influence, 16, DossierPaint.TEXT, cursor, summaryY);
-        DossierPaint.text(g2, "READY / TOTAL", 13, DossierPaint.DIM, cursor + 16, summaryY);
+        DossierPaint.text(g2, "READY / TOTAL", 14, DossierPaint.DIM, cursor + 16, summaryY);
     }
 
     private void drawPlanetLane(Graphics2D g2, List<Item> planets, int x, int top, int subWidth, int columns) {
@@ -642,11 +642,11 @@ final class Dossier {
 
     private static void fleetRow(
             Graphics2D g2, String label, PlayerAreaFacts.FleetStats stats, int x, int baseline, int valueWidth) {
-        DossierPaint.text(g2, label, 13, DossierPaint.MUTED, x, baseline);
+        DossierPaint.text(g2, label, 15, DossierPaint.MUTED, x, baseline);
         int valuesX = x + FLEET_LABEL_WIDTH;
-        DossierPaint.text(g2, decimal(stats.resources()), 16, DossierPaint.TEXT, valuesX, baseline);
-        DossierPaint.text(g2, String.valueOf(stats.hitPoints()), 16, DossierPaint.TEXT, valuesX + valueWidth, baseline);
-        DossierPaint.text(g2, decimal(stats.expectedHits()), 16, DossierPaint.TEXT, valuesX + 2 * valueWidth, baseline);
+        DossierPaint.text(g2, decimal(stats.resources()), 18, DossierPaint.TEXT, valuesX, baseline);
+        DossierPaint.text(g2, String.valueOf(stats.hitPoints()), 18, DossierPaint.TEXT, valuesX + valueWidth, baseline);
+        DossierPaint.text(g2, decimal(stats.expectedHits()), 18, DossierPaint.TEXT, valuesX + 2 * valueWidth, baseline);
     }
 
     private static String decimal(float value) {
@@ -862,17 +862,17 @@ final class Dossier {
         g2.setColor(DossierPaint.EDGE);
         g2.drawLine(x + PAD, y, x + width - PAD, y);
         int baseline = y + FOOTER_LINE;
-        DossierPaint.text(g2, "ABILITIES", 15, DossierPaint.MUTED, x + PAD, baseline);
+        DossierPaint.text(g2, "ABILITIES", 17, DossierPaint.MUTED, x + PAD, baseline);
         for (List<String> line : abilityLines) {
             int cursor = x + PAD + 130;
             for (int index = 0; index < line.size(); index++) {
                 Item ability = abilityById(line.get(index));
                 if (ability == null) continue;
                 if (index > 0) {
-                    cursor = DossierPaint.text(g2, "  ·  ", 15, DossierPaint.DIM, cursor, baseline);
+                    cursor = DossierPaint.text(g2, "  ·  ", 17, DossierPaint.DIM, cursor, baseline);
                 }
                 Color colour = ability.isSpent() ? DossierPaint.DIM : DossierPaint.TEXT;
-                cursor = DossierPaint.text(g2, ability.name().toUpperCase(Locale.ROOT), 15, colour, cursor, baseline);
+                cursor = DossierPaint.text(g2, ability.name().toUpperCase(Locale.ROOT), 17, colour, cursor, baseline);
             }
             baseline += FOOTER_LINE;
         }

@@ -43,6 +43,7 @@ public class PlayerStatsPanel {
 
     static final String OPEN_BUTTON = "playerStatsOpen";
     static final String VIEW_PREFIX = "playerStats_";
+    static final String SEAT_BUTTON = "playerStatsSeatPick_";
     static final String SEAT_SELECT = "playerStatsSeat_";
     private static final int SEATS_PER_ROW = 5;
     private static final int MAX_SEAT_BUTTONS = 15;
@@ -114,6 +115,12 @@ public class PlayerStatsPanel {
                 .ifPresentOrElse(view -> refresh(event, game, view), () -> ComponentPanel.tell(event, NOT_AVAILABLE));
     }
 
+    @ButtonHandler(value = SEAT_BUTTON, save = false)
+    public static void showSeat(ButtonInteractionEvent event, Game game, String buttonID) {
+        View.decode(buttonID.substring(SEAT_BUTTON.length()))
+                .ifPresentOrElse(view -> refresh(event, game, view), () -> ComponentPanel.tell(event, NOT_AVAILABLE));
+    }
+
     @SelectionHandler(value = SEAT_SELECT, save = false)
     public static void pickSeat(StringSelectInteractionEvent event, Game game, String menuID) {
         if (event.getValues().isEmpty()) return;
@@ -159,7 +166,7 @@ public class PlayerStatsPanel {
     }
 
     private static Button seatButton(Player seat, boolean shown, Section section) {
-        String id = VIEW_PREFIX + new View(seat.getColor(), section).encode();
+        String id = SEAT_BUTTON + new View(seat.getColor(), section).encode();
         String label = PlayerAreaText.seatName(seat);
         Button button = shown ? Buttons.green(id, label) : Buttons.gray(id, label);
         Emoji emoji = PlayerAreaText.seatEmoji(seat);

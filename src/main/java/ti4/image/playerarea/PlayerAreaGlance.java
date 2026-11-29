@@ -62,17 +62,16 @@ public final class PlayerAreaGlance {
             return overview;
         }
         BufferedImage strip = strip(game, seats);
-        int width = overview.getWidth();
-        if (strip.getWidth() > width) {
-            strip = ImageHelper.scale(strip, width, Math.max(1, strip.getHeight() * width / strip.getWidth()));
-        }
+        int width = Math.max(overview.getWidth(), strip.getWidth());
         int type = overview.getColorModel().hasAlpha() ? BufferedImage.TYPE_INT_ARGB : BufferedImage.TYPE_INT_RGB;
         BufferedImage combined = new BufferedImage(width, overview.getHeight() + strip.getHeight(), type);
         Graphics2D g2 = combined.createGraphics();
         try {
+            g2.setColor(Color.BLACK);
+            g2.fillRect(0, 0, width, overview.getHeight());
             g2.setColor(DossierPaint.BACKGROUND);
-            g2.fillRect(0, 0, width, combined.getHeight());
-            g2.drawImage(overview, 0, 0, null);
+            g2.fillRect(0, overview.getHeight(), width, strip.getHeight());
+            g2.drawImage(overview, (width - overview.getWidth()) / 2, 0, null);
             g2.drawImage(strip, 0, overview.getHeight(), null);
         } finally {
             g2.dispose();

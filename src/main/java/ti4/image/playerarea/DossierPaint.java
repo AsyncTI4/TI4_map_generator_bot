@@ -101,7 +101,7 @@ final class DossierPaint {
     }
 
     static void caption(Graphics2D g2, String text, int x, int baseline) {
-        g2.setFont(Fonts.ti(13));
+        g2.setFont(Fonts.ti(14));
         g2.setColor(MUTED);
         g2.drawString(text, x, baseline);
     }

@@ -41,6 +41,7 @@ public class PlayerAreaPanel {
 
     static final String OPEN_BUTTON = "playerAreaOpen";
     static final String TAB_PREFIX = "playerAreaTab_";
+    static final String PAGE_PREFIX = "playerAreaPage_";
     static final String SEAT_SELECT = "playerAreaSeat";
     static final String INFO_PREFIX = "playerAreaInfo_";
     static final int PAGE_CHARACTERS = 2200;
@@ -91,6 +92,12 @@ public class PlayerAreaPanel {
     @ButtonHandler(value = TAB_PREFIX, save = false)
     public static void showTab(ButtonInteractionEvent event, Game game, String buttonID) {
         View.decode(buttonID.substring(TAB_PREFIX.length()))
+                .ifPresentOrElse(view -> refresh(event, game, view), () -> ComponentPanel.tell(event, NOT_AVAILABLE));
+    }
+
+    @ButtonHandler(value = PAGE_PREFIX, save = false)
+    public static void showPage(ButtonInteractionEvent event, Game game, String buttonID) {
+        View.decode(buttonID.substring(PAGE_PREFIX.length()))
                 .ifPresentOrElse(view -> refresh(event, game, view), () -> ComponentPanel.tell(event, NOT_AVAILABLE));
     }
 
@@ -169,7 +176,7 @@ public class PlayerAreaPanel {
 
         List<ActionRow> controls = new ArrayList<>(tabRows(seat, facts, extras, shown));
         List<Button> pageButtons = ComponentPanel.pageButtons(
-                index -> TAB_PREFIX + new View(shown.color(), shown.category(), index).encode(),
+                index -> PAGE_PREFIX + new View(shown.color(), shown.category(), index).encode(),
                 page,
                 pages.size(),
                 "Previous page",

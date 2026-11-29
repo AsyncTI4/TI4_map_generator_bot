@@ -30,13 +30,13 @@ final class DossierExtras {
 
     private static final int GAP = 14;
     private static final int PAD = 12;
-    private static final int CAPTION_HEIGHT = 26;
-    private static final int CAPTION_SIZE = 13;
-    private static final int ENTRY_HEIGHT = 40;
-    private static final int ICON = 28;
-    private static final int ICON_STEP = 32;
-    private static final int LABEL_SIZE = 17;
-    private static final int VALUE_SIZE = 22;
+    private static final int CAPTION_HEIGHT = 28;
+    private static final int CAPTION_SIZE = 14;
+    private static final int ENTRY_HEIGHT = 44;
+    private static final int ICON = 30;
+    private static final int ICON_STEP = 34;
+    private static final int LABEL_SIZE = 19;
+    private static final int VALUE_SIZE = 24;
     private static final int ENTRY_SPACING = 14;
     private static final int LEGACY_HEIGHT = 110;
     private static final float DIM_ALPHA = 0.35f;

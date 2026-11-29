@@ -5,10 +5,15 @@ import static org.assertj.core.api.Assertions.tuple;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
+import net.dv8tion.jda.api.components.ActionComponent;
+import net.dv8tion.jda.api.components.MessageTopLevelComponent;
+import net.dv8tion.jda.api.components.tree.MessageComponentTree;
 import org.junit.jupiter.api.Test;
 import ti4.game.Game;
 import ti4.game.Leader;
 import ti4.game.Player;
+import ti4.model.Mapper;
 import ti4.service.playerarea.PlayerAreaFacts.Category;
 import ti4.service.playerarea.PlayerAreaFacts.Item;
 import ti4.service.playerarea.PlayerAreaFacts.State;
@@ -105,6 +110,36 @@ class PlayerAreaFactsTest extends BaseTi4Test {
             assertThat(PlayerStatsPanel.sectionText(game, player, facts, section))
                     .isNotBlank();
         }
+    }
+
+    @Test
+    void panelsNeverRepeatACustomId() {
+        // Discord rejects a whole message when two components share a custom_id, so the panel silently never shows
+        Game game = new Game();
+        game.newGameSetup();
+        Player sol = game.addPlayer("user0", "User 0");
+        sol.setFaction("sol");
+        sol.setColor("blue");
+        sol.getPlanets().add("jord");
+        Player hacan = game.addPlayer("user1", "User 1");
+        hacan.setFaction("hacan");
+        hacan.setColor("yellow");
+        List<Player> seats = List.of(sol, hacan);
+        for (PlayerStatsPanel.Section section : PlayerStatsPanel.Section.values()) {
+            assertUniqueIds(PlayerStatsPanel.components(game, seats, sol, new PlayerStatsPanel.View("blue", section)));
+        }
+        sol.getTechs().addAll(Mapper.getTechs().keySet().stream().limit(60).toList());
+        for (int page = 0; page < 3; page++) {
+            assertUniqueIds(PlayerAreaPanel.components(game, seats, sol, new View("blue", Category.TECH, page)));
+        }
+    }
+
+    private static void assertUniqueIds(List<MessageTopLevelComponent> components) {
+        List<String> ids = MessageComponentTree.of(components).findAll(ActionComponent.class).stream()
+                .map(ActionComponent::getCustomId)
+                .filter(Objects::nonNull)
+                .toList();
+        assertThat(ids).doesNotHaveDuplicates();
     }
 
     @Test
