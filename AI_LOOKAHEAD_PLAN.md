@@ -206,6 +206,9 @@ Two studies on 2026-11-10 and 2026-11-11 (code reading, logs and local game data
 - 2026-11-29: the copied-tech memo and the Franken reorder (2591ef34c2) against 9e9afb59dd, seed 7700 (jobs
   20261128-124636/124637): all 4 games identical, 8,671 against 11,128 CPU-s (-22%). The slowest game fell from
   4,112 to 3,047 CPU-s (52 min wall), the fastest is 920 s.
+- 2026-11-29: one-pass Mecatol and home lookups plus the decoded promise cache (f05c69b292) against 2591ef34c2,
+  seed 7700 (jobs 20261129-021915): all 4 games identical, 8,035 against 8,585 CPU-s (-6%), the slowest game
+  2,862 to 2,629 CPU-s (44 min wall). The baseline side repeated the previous run's new side within 1%.
 
 ## Unknowns
 
