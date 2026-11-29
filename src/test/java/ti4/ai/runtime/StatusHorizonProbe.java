@@ -1,11 +1,14 @@
 package ti4.ai.runtime;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import net.dv8tion.jda.api.components.buttons.Button;
@@ -18,6 +21,7 @@ import ti4.ai.turn.LookaheadSelection;
 import ti4.ai.turn.TurnActionRanker;
 import ti4.ai.turn.TurnKind;
 import ti4.ai.turn.TurnOption;
+import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.routing.ComponentIdEnvelope;
 import ti4.game.Game;
 import ti4.game.Player;
@@ -63,6 +67,9 @@ final class StatusHorizonProbe {
             "get_so_score_buttons",
             "get_so_discard_buttons",
             "resolvePNPlay_");
+    // The refresh buttons under info posts (tech, relic, leader, unit, planet, ability info...) only repost public
+    // information, so a post that carries one is not a pending prompt and can be deleted with the rest.
+    private static final Set<String> INFO_REFRESH_HANDLERS = infoRefreshHandlers();
 
     enum Ending {
         OK,
@@ -473,10 +480,11 @@ final class StatusHorizonProbe {
         FakeChannel thread = env.discord.channel(player.getCardsInfoThread().getIdLong());
         if (thread == null) return Optional.empty();
         List<FakeMessage> old = new ArrayList<>(thread.liveMessages());
-        for (FakeMessage message : old) {
-            Optional<String> pending = pendingHandler(message);
-            if (pending.isPresent()) return Optional.of(player.getFaction() + " has a pending prompt " + pending.get());
-        }
+        // Every pending button in the thread is named, so one refused run lists all of them at once.
+        Set<String> pending = new LinkedHashSet<>();
+        for (FakeMessage message : old) pending.addAll(pendingHandlers(message));
+        if (!pending.isEmpty())
+            return Optional.of(player.getFaction() + " has a pending prompt " + String.join(", ", pending));
         for (FakeMessage message : old) message.proxy().delete().complete();
         ActionCardHelper.sendActionCardInfo(game, player);
         SecretObjectiveInfoService.sendSecretObjectiveInfo(game, player);
@@ -484,15 +492,29 @@ final class StatusHorizonProbe {
         return Optional.empty();
     }
 
-    private static Optional<String> pendingHandler(FakeMessage message) {
+    private static List<String> pendingHandlers(FakeMessage message) {
+        List<String> pending = new ArrayList<>();
         for (Button button : message.buttons()) {
             if (button.isDisabled() || button.getCustomId() == null) continue;
             String handler = ComponentIdEnvelope.decode(button.getCustomId()).handlerId();
             if (handler == null) handler = button.getCustomId();
             String id = handler;
-            if (INFO_HANDLER_PREFIXES.stream().noneMatch(id::startsWith)) return Optional.of(id);
+            if (INFO_REFRESH_HANDLERS.contains(id)) continue;
+            if (INFO_HANDLER_PREFIXES.stream().noneMatch(id::startsWith)) pending.add(id);
         }
-        return Optional.empty();
+        return pending;
+    }
+
+    private static Set<String> infoRefreshHandlers() {
+        Set<String> handlers = new HashSet<>();
+        for (List<Button> buttons : List.of(
+                Buttons.REFRESH_INFO_BUTTONS, Buttons.REFRESH_INFO_BUTTONS_TE, Buttons.REFRESH_INFO_BUTTONS_TF)) {
+            for (Button button : buttons) {
+                if (button.getCustomId() != null) handlers.add(button.getCustomId());
+            }
+        }
+        handlers.add(Constants.REFRESH_ALL_UNIT_INFO);
+        return Set.copyOf(handlers);
     }
 
     private boolean isDecidersTurn(AiTurnContext context) {
