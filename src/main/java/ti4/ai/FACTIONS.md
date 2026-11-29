@@ -1,12 +1,11 @@
 # Faction packages
 
-Part of the [AI player architecture docs](/src/main/java/ti4/ai/README.md): a living document kept next to the code (packages: nekro, yin, letnev, sol, sardakk, winnu, naalu, xxcha, hacan, l1z1x). The code is the source of truth; when you change behavior here, update this file.
+Part of the [AI player architecture docs](/src/main/java/ti4/ai/README.md): a living document kept next to the code (packages: nekro, yin, letnev, sol, sardakk, winnu, naalu, xxcha, hacan, l1z1x, jolnar). The code is the source of truth; when you change behavior here, update this file.
 
 ## Components and responsibilities
 
 Scope: `ti4.ai.nekro`, `ti4.ai.yin`, `ti4.ai.letnev`, `ti4.ai.sol`, `ti4.ai.sardakk`, `ti4.ai.winnu`,
-`ti4.ai.naalu`, `ti4.ai.xxcha`, `ti4.ai.hacan`, `ti4.ai.l1z1x` (64 production files, about 8,210 lines, all added on
-this branch).
+`ti4.ai.naalu`, `ti4.ai.xxcha`, `ti4.ai.hacan`, `ti4.ai.l1z1x`, `ti4.ai.jolnar` (all added on this branch).
 
 Common vocabulary used below:
 
@@ -57,13 +56,13 @@ Common vocabulary used below:
      leader continuations (most faction flows), action card and promissory continuations, trading, Sabotage, combat
      follow-ups, the combat rule (with the faction round-start hook), agenda rules, strategy phase pick, own-turn agent
      starters and holds, `takeTurn`, strategy-card follows, status scoring. The faction rules registered directly in the list, in order:
-     `BrotherOmarRules::returnInfantry`, `NekroLeaderRules::payAgentCost`, `OracleRules::play`,
+     `BrotherOmarRules::returnInfantry`, `DoctorSucabanRules::next`, `NekroLeaderRules::payAgentCost`, `OracleRules::play`,
      `NekroRules::propagationTokens`, `NekroRules::commanderDraw`, `NekroRules::dacxiveAnimators`,
      `YinSpinnerRules::afterOtherProduction`, `IconoclastRules::deploy`, `MatriarchRules::returnFighters`,
      `DatahubRules::next`, `StartingTechRules::choose`, `PeaceAccordsRules::resolve`, `BellumGloriosumRules::next`,
      `XxchaAgentRules::next`, `XxekirGromRules::next`, `NorrSupremacyRules::next`, `ReclaimerRules::next`,
      `DarktalonTreillaRules::next`, `RearAdmiralFarranRules::gainTradeGood`, `MathisMathinusRules::next`,
-     `LazaxGateFolding::next`, `OrbitalDropRules::next`, `SolHeroRules::next`, `DannelRules::next`,
+     `LazaxGateFolding::next`, `OrbitalDropRules::next`, `SolHeroRules::next`, `RinRules::next`, `DannelRules::next`,
      `HelmsmanRules::next`, `I48sRules::next`, `NekroLeaderRules::chooseAgentTarget`, `CarthAgentRules::chooseTarget`, `SolAgentRules::chooseTarget`,
      `ZeuAgentRules::next`, `NekroLeaderRules::continueHero`, `WrathOfKenaraRules::next`, `SardakkHeroRules::next`,
      `SardakkCommanderRules::next`, `ForesightRules::next`, `SolCommanderRules::next`, `BrotherMilorRules::next`,
@@ -131,7 +130,7 @@ Common vocabulary used below:
   8. Play an unplayed own strategy card (unless it yields to Overrule).
   9. Before passing, in order: action cards, `MathisMathinusRules.beforePassing`, `LazaxGateFolding.beforePassing`, relic,
      expedition, `DarktalonTreillaRules.beforePassing`, `XxekirGromRules.beforePassing`, `XxchaAgentRules.beforePassing`,
-     `SolHeroRules.beforePassing`, `DannelRules.beforePassing`, `HelmsmanRules.beforePassing`,
+     `SolHeroRules.beforePassing`, `DannelRules.beforePassing`, `HelmsmanRules.beforePassing`, `RinRules.beforePassing`,
      `OrbitalDropRules.beforePassing`, Convoys, technology,
      endurance stall, secret redraw, legendary, Avernus, then `passForRound` / `passingAbilities`.
 - **Limitations:** the order is a fixed priority list; there is no comparison between two faction hooks. If two heroes
@@ -975,15 +974,52 @@ in neither `DEFAULT_FACTIONS` nor `WIP_FACTIONS`. Card text: `leaders/pok.json`,
   2 TG by `ti4.ai.trade.CyberneticEnhancements` (worth 3 to a buyer, costs its owner 1, not traded in the likely last
   round).
 
-### Supported faction without a package: Universities of Jol-Nar
+### Universities of Jol-Nar (`ti4.ai.jolnar`)
 
-`AiSettings.FACTION_NAMES` lists `jolnar`, so `/ai add` offers it and `AiGameSupport.refusalReason` accepts it; it is
-in neither `DEFAULT_FACTIONS` (`nekro, sardakk, hacan, letnev, sol, xxcha`) nor `WIP_FACTIONS` (`naalu, winnu, yin`). It
-runs the same `StandardBrain` rule list with no rule that gates on its abilities, leaders, flagship or mech. What the AI
-does know about it is in shared tables outside scope: `FlagshipRating`, `MechRating`, `AllianceValue`,
-`FactionAggression`, `ExpertElectionValues`/`ExpertDirectiveValues`; `ExpertLawValues` lists `l1z1x` (Conscription) and
-`CommandTokenPolicy.statusPhaseGain` counts L1Z1X's Cybernetic Enhancements note (`ce`) when another player holds it.
-No code in scope implements Fragile, Brilliant, Analytical or the Jol-Nar leaders.
+- **DoctorSucaban** (informs, agent `jolnaragent`: "When a player spends resources to research: exhaust this card to
+  allow that player to remove any number of their infantry from the game board. For each unit removed, reduce the
+  resources spent by 1."). `spareInfantry(game, seat, cost)`, only while the seat holds the agent unexhausted and the cost
+  is > 0: each planet the seat has infantry on keeps 1 infantry, +1 in a system in `Threats.reachableByEnemies`, +1 in the
+  home system; the rest are spare. Infantry in space (cargo for an invasion) are never spent. Spare infantry are taken
+  from planets outside the home system first, then from the largest surplus, capped at the cost. Every spare infantry is
+  spent, since one saves a resource (0.8 TG) and costs half a resource to rebuild.
+- **DoctorSucabanRules** (decides). `StrategyCardRules.chooseTechnology` asks `spareInfantry` before planning the payment,
+  plans the payment for `cost − removals`, and calls `expect` (key `doctorSucaban|<round>`, 10 min). `next` (rule, right
+  before `PaymentRules::pay` so the agent is pressed before the payment closes) presses the owned
+  `exhaustAgent_jolnaragent` on the research payment prompt (the one with the unowned `deleteButtons_technology`), then on
+  the agent's removal prompt presses the owned `jolNarAgentRemoval_<pos>_<planet>` once per planned infantry (the same
+  button again for a second infantry on that planet), then the owned `deleteButtons`. Only research planned through
+  `chooseTechnology` uses the agent; uses on other players' research (`getAgentSelection_jolnaragent` in the cards-info
+  thread) are not made.
+- **RinPlan** (informs, hero `jolnarhero`: "ACTION: For each non-unit upgrade technology you own, you may replace that
+  technology with any technology of the same color from the deck. Then, purge this card."). For each owned non-unit-upgrade
+  technology, the replacements are the bot's own list (`ListTechService.getAllTechOfAType` for each of its colours, unit
+  upgrades dropped); gain = `ResearchPolicy.heldValue(in) − heldValue(out)`, kept when ≥ 0.5. The best gains are taken
+  greedily with each technology swapped out once and each replacement taken once.
+- **RinRules** (decides). `beforePassing` (in `takeTurn`, after Dannel) plays the hero when the seat holds it unlocked, has
+  taken no action this turn, and the plan's total gain is ≥ 2.0 when `GameHorizon.roundsLeft ≤ 2`, else ≥ 6.0; it presses
+  `componentAction` and remembers the planned pairs (key `rinHero|<turnKey>`). `next` (rule, after `SolHeroRules::next`)
+  presses `componentActionRes_leader_jolnarhero`, then for each planned pair the owned `jnHeroSwapOut_<out>` and, on the
+  bot's follow-up, the owned `swapTechs__<out>__<in>` (the planned one; if the bot does not offer it, the highest held
+  value that is not a technology being swapped out), and finally the swap-out message's `deleteButtons`. While a swap is
+  pending it returns `Wait` (60 s from the hero press) so the turn is not ended mid-swap.
+- **Analytical** (informs, ability `analytical`: ignore 1 prerequisite when researching a non-unit-upgrade technology).
+  `PrerequisiteSkips.missing` runs `afterWaiver`, which drops one missing prerequisite (from the colour with the most
+  missing), so research planning no longer exhausts a specialty planet the ability already covers.
+- **Brilliant** (informs, ability `brilliant`: following Technology with a token may resolve the primary instead).
+  `StrategyCardRules.followTechCost` is 0 instead of 4 for the seat, in `wantsToFollow`, `followTechnology` (the expected
+  research cost) and `TechnologyFollowReserve`. The optional second research of the primary (6 resources) is not taken.
+- **Fragile** (−1 to every combat roll) and the mech Shield Paling (its planet's infantry ignore Fragile) need no rule:
+  `CombatModifiers` reads the engine's `minus1_always_all` / `has_ability_fragile` modifiers. The commander Agnlan Oln
+  (reroll unit-ability dice) is applied by the engine's roll code with no button.
+- **Not modelled:** the flagship J.N.S. Hylarim's extra hits on 9-10 (combat odds treat it as a plain flagship;
+  `FlagshipRating` B tier); Analytical in `ResearchPolicy` stepping stones and `TechPath` routes; Brilliant in
+  `TechnologyTiming` (still prices a follow at 4 resources); the Research Agreement note. Tested by
+  [DoctorSucabanTest](/src/test/java/ti4/ai/jolnar/DoctorSucabanTest.java),
+  [RinRulesTest](/src/test/java/ti4/ai/jolnar/RinRulesTest.java) and
+  [JolNarAbilitiesTest](/src/test/java/ti4/ai/jolnar/JolNarAbilitiesTest.java).
+
+
 
 ## Scenarios
 
@@ -1040,7 +1076,9 @@ No code in scope implements Fragile, Brilliant, Analytical or the Jol-Nar leader
 | Carth of Golden Sands | Own action turn, agent ready | `CarthAgentRules` | self, AI partner, human partner | wait for Trade; partner from `TradeRules.carthTarget`; self when room ≥ 2 or last to act | human partner gets a proposal |
 | Quantum Datahub Node | Visible prompt naming Quantum Datahub Node and the seat, with the unowned `startQDN` | `DatahubRules` | every (their card, my card) pair | max gain − cost > 0.5, never helping the points leader | declines |
 | Wrath of Kenara | Prompt with "Wrath of Kenara" buttons | `WrathOfKenaraRules` | number of hits to buy | min(affordable after reserve, enemy hit points) | decline |
-| L1Z1X / Jol-Nar seat | Any | shared rules only | — | — | no faction-specific rule; fallback for their prompts |
+| Doctor Sucaban | Research payment prompt, agent ready | `DoctorSucabanRules` (planned in `chooseTechnology`) | spare infantry per planet | keep 1 per planet, +1 exposed, +1 home; capped at the cost | pay the full cost |
+| Rin, the Master's Legacy | Own action turn, before passing | `RinRules` | same-colour swaps from the bot's list | total held-value gain ≥ 2.0 late (≤ 2 rounds left), else ≥ 6.0 | keep the hero |
+| L1Z1X seat | Any | shared rules only | — | — | no faction-specific rule; fallback for their prompts |
 
 #### Why the same leader is used in some situations and not others
 
@@ -1366,10 +1404,8 @@ missing handlers and approximations visible in the code.
 
 ### Faction coverage
 
-- **Jol-Nar has no rules.** It is in `AiSettings.FACTION_NAMES` (so seatable through `/ai add` and accepted by
-  `AiGameSupport.refusalReason`) but not in `DEFAULT_FACTIONS` or `WIP_FACTIONS`, and no rule in the brain gates on its
-  abilities, leaders, flagship or mech. Only shared value tables mention it (see section 4). L1Z1X has `ti4.ai.l1z1x`
-  (I48S, Assimilate, The Helmsman); Harrow is not handled.
+- **Jol-Nar and L1Z1X** have packages since 2026-11-29 (`ti4.ai.jolnar`, `ti4.ai.l1z1x`). L1Z1X's Harrow and Jol-Nar's
+  flagship are not handled.
 - **WIP factions** (`AiSettings.WIP_FACTIONS = naalu, winnu, yin`): the flag is used only by
   `AiGameSupportTest` (asserting DEFAULT and WIP are disjoint). The code paths that pick AI factions automatically
   (`AiGameSupport.firstFreeFaction`, `SelfPlaySetup.pickFactions`, `SelfPlaySetup.pickOpponentFactions`) draw from

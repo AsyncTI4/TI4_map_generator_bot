@@ -314,7 +314,8 @@ Every `*Uses` class is an evaluator called from `StrategyCardPlanner.evaluate`. 
 - **Follow-up steps (rules in `StandardBrain`):**
   - `chooseTechnology`: reads the `getTech_<alias>` buttons and picks `ResearchPolicy.best`.
     - It applies `PrerequisiteSkips` (it may arm AI Development or Prophet's Tears, or expect Brother Omar).
-    - It plans the payment after the reserve, falling back to any payment.
+    - It plans the payment after the reserve, falling back to any payment. With Doctor Sucaban ready, spare infantry
+      (`DoctorSucaban.spareInfantry`) pay part of the cost first and `DoctorSucabanRules.expect` arms the agent.
     - With no `getTech_` buttons it presses the `getAllTechOfType_` button of the best tech's first type, or the first offered.
   - `placeStructure`: `StructurePolicy.planetFor` over the `place_<unit>_<planet>` buttons.
   - `readyPlanets`: readies the planned planets in order, re-plans with `DiplomacyUse.best` if the plan is lost, and presses `deleteButtons_diplomacy` when done.
@@ -466,11 +467,12 @@ flowchart TD
 - `PrerequisiteSkips.of` decides which readied specialty planets to exhaust for missing prerequisites. It takes the cheapest by `max(R,I)`.
   - Psychoarchaeology means no planets.
   - With Brother Omar, an infantry is returned instead.
+  - With Analytical (Jol-Nar, not for unit upgrades), one missing prerequisite is waived first (`Analytical.afterWaiver`).
   - With AI Development Algorithm (unit upgrades only), it replaces the dearest planet when that planet costs more than the AIDA discount, or covers a shortfall.
   - With Prophet's Tears ready, it drops the dearest planet.
   - `valueLost` = 0.56 × the resources/influence lost, plus the infantry value.
 - `CopiedTechPolicy` values copied techs (Nekro, Galactic Threat) as `ResearchPolicy.value`; choosing among them adds `ResearchPrior.copyNudge`. It caps copied faction techs at 2 (the Valefar Assimilators).
-- `TechnologyFollowReserve` reserves 4 resources in the action phase when a rival holds unplayed Technology, the seat has a strategy token and wants to follow, and is not awaiting Gravity Drive.
+- `TechnologyFollowReserve` reserves `StrategyCardRules.followTechCost` resources (4; 0 with Brilliant, which resolves the primary) in the action phase when a rival holds unplayed Technology, the seat has a strategy token and wants to follow, and is not awaiting Gravity Drive.
 - `ReadyingValue` values readying single planets for other packages (Xxcha agent, Bio-Stims, exploration). It adds a tech-skip value: `TECH_TEMPO × (best tech unlocked by the planet's specialty − skip cost − current best)`, counted only when a Technology play or follow is still coming.
 - `ScarToken.kept` is 1 when the seat holds *Adapt New Strategies*, still needs faction techs, and has ships in or adjacent to an Entropic Scar. That token is withheld from every spare-token test.
 - `MassProduction` counts the docks needed to reach production 8 in one system for *Produce en Masse*.
@@ -1042,6 +1044,7 @@ Other `ti4.ai` packages:
 - **Nekro:** `CommandTokenPolicy` (`netGainSoFar`, `poolToGrow`, `poolToRefill`, `midRoundSurplus`).
 - **Naalu:** `MindsieveFollow`.
 - **Yin:** `BrotherOmarRules`, `BrotherOmar`.
+- **Jol-Nar:** `DoctorSucaban`, `DoctorSucabanRules`, `Analytical`, `Brilliant`.
 - **Agenda:** `AgendaPeek.keepOnTop`, `AgendaKnowledge`.
 - **Eval and board:** `Threats`, `DefenseOutlook`, `BoardView`, `Territory`, `GameHorizon`, `ValueScale`, `RoundGoals`.
 - **Other helpers:** `Endurance`, `GravleashPlan`, `FractureCampaign`, `FracturePrize`, `SeatStrike`, `ExploreValues`, `ExploreSite`, `Acquiescence`, `AiExperiments`, `AiSettings`, `AiSeats`, `DecidingSeat`, `Thinking`, `SearchMemo`, `AiLogStore`, `AiDebugLog`, `AiGameWrites`.

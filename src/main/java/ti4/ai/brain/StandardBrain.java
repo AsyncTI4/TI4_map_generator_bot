@@ -30,6 +30,8 @@ import ti4.ai.explore.RelicActionRules;
 import ti4.ai.hacan.CarthAgentRules;
 import ti4.ai.hacan.DatahubRules;
 import ti4.ai.hacan.WrathOfKenaraRules;
+import ti4.ai.jolnar.DoctorSucabanRules;
+import ti4.ai.jolnar.RinRules;
 import ti4.ai.l1z1x.AssimilateRules;
 import ti4.ai.l1z1x.HelmsmanRules;
 import ti4.ai.l1z1x.I48sRules;
@@ -216,6 +218,7 @@ public class StandardBrain implements FactionBrain {
             StrategyCardRules::exhaustAiDevelopmentForResearch,
             StrategyCardRules::exhaustProphetsTearsForResearch,
             BrotherOmarRules::returnInfantry,
+            DoctorSucabanRules::next,
             PaymentRules::pay,
             SecretCostRules::pay,
             NekroLeaderRules::payAgentCost,
@@ -269,6 +272,7 @@ public class StandardBrain implements FactionBrain {
             LazaxGateFolding::next,
             OrbitalDropRules::next,
             SolHeroRules::next,
+            RinRules::next,
             DannelRules::next,
             HelmsmanRules::next,
             I48sRules::next,
@@ -720,6 +724,8 @@ public class StandardBrain implements FactionBrain {
         if (yinHeroBeforePassing.isPresent()) return yinHeroBeforePassing;
         Optional<AiDecision> l1z1xHeroBeforePassing = HelmsmanRules.beforePassing(context, thisTurn);
         if (l1z1xHeroBeforePassing.isPresent()) return l1z1xHeroBeforePassing;
+        Optional<AiDecision> jolNarHero = RinRules.beforePassing(context, thisTurn);
+        if (jolNarHero.isPresent()) return jolNarHero;
         Optional<AiDecision> orbitalDropBeforePassing = OrbitalDropRules.beforePassing(context, thisTurn);
         if (orbitalDropBeforePassing.isPresent()) return orbitalDropBeforePassing;
         Optional<AiDecision> convoysBeforePassing = ConvoysRules.beforePassing(context, thisTurn);
