@@ -4,12 +4,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static ti4.ai.AiTestGame.NOW;
 import static ti4.ai.AiTestGame.prompt;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import ti4.ai.AiTestGame;
 import ti4.ai.brain.AiTurnContext;
+import ti4.ai.brain.StrategyCard;
 import ti4.ai.perception.AiPrompt;
 import ti4.ai.perception.AiPrompt.PromptSource;
 import ti4.ai.strategy.StrategyCardRules;
@@ -97,6 +100,72 @@ class MathisMathinusRulesTest extends BaseTi4Test {
                 List.of("Sol", "Nekro", "Done Choosing"));
         assertThat(MathisMathinusRules.next(context(Set.of(), followers)).map(AiTestGame::pressedId))
                 .contains("deleteButtons");
+    }
+
+    // The 2026-11-29 audit: the hero went unused in 27 of 47 games because it only fired for an Imperial point. When
+    // the game can end this round (a rival two points from the goal), the Winnu plays it before passing even when
+    // Imperial scores nothing, so the purge-once hero is never left unused at the end of the game.
+    @Test
+    void playsTheHeroBeforePassingWhenTheGameCanEnd() {
+        board.test.game.setVp(10);
+        board.test.points(board.test.sol, 8);
+
+        assertThat(MathisMathinusRules.lastChance(board.test.game)).isTrue();
+        assertThat(MathisMathinusRules.beforePassing(context(Set.of(), turn), List.of(turn))
+                        .map(AiTestGame::pressedId))
+                .contains("FFCC_winnu_componentAction");
+    }
+
+    // On the last chance the hero takes whichever of Imperial, Technology or Warfare is worth most, and the pick step
+    // presses that card, not always Imperial.
+    @Test
+    void picksTheCardItChoseOnTheLastChance() {
+        board.test.game.setVp(10);
+        board.test.points(board.test.sol, 8);
+        int chosen = MathisMathinusRules.best(board.test.game, board.winnu)
+                .orElseThrow()
+                .initiative();
+        MathisMathinusRules.beforePassing(context(Set.of(), turn), List.of(turn));
+
+        AiPrompt menu = prompt("menu", PromptSource.PUBLIC, LATER, "FFCC_winnu_componentActionRes_leader_winnuhero");
+        MathisMathinusRules.next(context(Set.of(), menu));
+        AiPrompt picks =
+                prompt("picks", PromptSource.PUBLIC, LATER, "winnuHero_1", "winnuHero_6", "winnuHero_7", "winnuHero_8");
+
+        assertThat(MathisMathinusRules.next(context(Set.of(), picks)).map(AiTestGame::pressedId))
+                .contains("winnuHero_" + chosen);
+    }
+
+    @Test
+    void theGameCannotEndYetEarlyOn() {
+        board.test.game.setVp(10);
+        board.test.points(board.test.sol, 3);
+
+        assertThat(MathisMathinusRules.lastChance(board.test.game)).isFalse();
+    }
+
+    // Imperial is the default: on a tie with Technology or Warfare it wins.
+    @Test
+    void prefersImperialOnATie() {
+        Map<Integer, Double> values = new LinkedHashMap<>();
+        values.put(6, 5.0);
+        values.put(7, 5.0);
+        values.put(IMPERIAL, 5.0);
+
+        assertThat(MathisMathinusRules.choose(board.test.game, values).map(MathisMathinusRules.Choice::initiative))
+                .contains(IMPERIAL);
+    }
+
+    // Research for a stage II objective (or Warfare to reach the Styx) can beat Imperial when it is worth more.
+    @Test
+    void takesTechnologyWhenItIsWorthMore() {
+        Map<Integer, Double> values = new LinkedHashMap<>();
+        values.put(6, 2.0);
+        values.put(7, 9.0);
+        values.put(IMPERIAL, 3.0);
+
+        assertThat(MathisMathinusRules.choose(board.test.game, values).map(MathisMathinusRules.Choice::card))
+                .contains(StrategyCard.TECHNOLOGY);
     }
 
     // The primary comes from the hero's card message, which has no follow buttons; holding Mecatol it scores the point.
