@@ -132,6 +132,18 @@ public class TradeRules {
         return TradeLegality.canTransact(game, first, second);
     }
 
+    public static String tradeWindow(Game game) {
+        return TradeLegality.window(game);
+    }
+
+    public static boolean tradeWindowUsed(AiTurnContext context, Player partner) {
+        return TradeLegality.windowUsed(context, partner);
+    }
+
+    public static void useTradeWindow(AiTurnContext context, Player partner) {
+        TradeLegality.useWindow(context, partner);
+    }
+
     public static long ownTurnReplyMillis(Player partner) {
         return Extortion.replyTimeout(partner);
     }

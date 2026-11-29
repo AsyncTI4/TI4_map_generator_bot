@@ -37,11 +37,13 @@ all own-turn deals (and the wait for an extortion answer) run before the tactica
   package-private.
 - **Invoked when:** method references in `StandardBrain.rules` (list above); `TradeRules.offerDiscardBounty` from
   `StandardBrain.declineWhens`; `noteGiveCost` from `ActionCardResponses.giveCost` and `MindsieveFollow`;
-  `canTransact`/`ownTurnReplyMillis` from `SpeakerSale`; the Carth methods from `CarthAgentRules`.
+  `canTransact`/`ownTurnReplyMillis` from `SpeakerSale`; `canTransact`, `tradeWindow`, `tradeWindowUsed` and
+  `useTradeWindow` from `CombatNoteSale`; the Carth methods from `CarthAgentRules`.
 - **Algorithm:** every brain rule entry except `answerOffers` (and `observe`, and `carthTarget`) returns empty when
   `AiSettings.isTradingEnabled()` is false (system property `ai.trading`, default `true`). `answerOffers` always runs
   so it can reject offers when trading is off. The helper entries `carthProposal`, `rememberCarthTarget`,
-  `rememberedCarthTarget`, `humanDealPending`, `noteGiveCost`, `canTransact` and `ownTurnReplyMillis` are not gated.
+  `rememberedCarthTarget`, `humanDealPending`, `noteGiveCost`, `canTransact`, `tradeWindow`, `tradeWindowUsed`,
+  `useTradeWindow` and `ownTurnReplyMillis` are not gated.
   `PromissoryRules` is not gated by `ai.trading` at all (only `ConvoysRules.value` drops to 0 with trading off), so
   the AI still plays the notes it holds. With trading off, `StrategyCardRules.followTrade` still presses the free
   Trade follow for an AI holder or as Hacan, and `TradeCardRules.announce` is skipped. `TradeRules.carthAccepts`,
@@ -767,10 +769,13 @@ past the cap every counter branch becomes Reject.
   round (the bot rerolls the misses).
 - [CombatNoteSale](/src/main/java/ti4/ai/promissory/CombatNoteSale.java) +
   [CombatNoteSaleButtons](/src/main/java/ti4/ai/promissory/CombatNoteSaleButtons.java): the owner of War Funding
-  (space, active player only) or Tekklar Legion (ground, round 0, either side) sells it for 1 TG into a combat it is not
-  in and is indifferent to (no own planet in the system, no fighter within 2 VP of the goal), when the buyer's fight is
-  unsettled (win 5-95%). Offered once per (note, system, holder, game round); AI buyers answer, seats in the combat
-  hold their roll up to 5 min. Buy runs a `HumanAiDeal` (note to buyer, 1 TG to owner). See the Letnev and Sardakk
+  (space, after both sides rolled a round, when the buyer missed) or Tekklar Legion (ground, round 0) sells it for 1 TG
+  to the active player only, into a combat it is not in and is indifferent to (no own planet in the system, no fighter
+  within 2 VP of the goal), when the buyer's fight is unsettled (win 5-95%). The sale is a transaction: legal partner
+  (`TradeRules.canTransact`) and this turn's trade window unused (`TradeRules.tradeWindowUsed`); a completed sale marks
+  the window used on both AI sides (`TradeRules.useTradeWindow`). Offered once per (note, system, holder, game round);
+  AI buyers answer, seats in the combat hold their roll and hits up to 5 min (and while a bought War Funding is
+  unplayed). Buy runs a `HumanAiDeal` (note to buyer, 1 TG to owner) after re-checking the offer's combat instance. See the Letnev and Sardakk
   sections of [FACTIONS.md](/src/main/java/ti4/ai/FACTIONS.md).
 - [AgendaNotes](/src/main/java/ti4/ai/promissory/AgendaNotes.java): in the "when" window: Political Favor when Xxcha
   has a strategy token and `AgendaPolicy.veryBadFor`; else a foreign Political Secret (not Absol's) when silencing its

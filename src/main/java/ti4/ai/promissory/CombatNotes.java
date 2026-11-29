@@ -91,7 +91,7 @@ class CombatNotes {
         return Optional.of(button.get().press("play War Funding to reroll its misses"));
     }
 
-    private static boolean hasMisses(Game game, Player seat) {
+    static boolean hasMisses(Game game, Player seat) {
         return game.getStoredValue(WAR_FUNDING_ROLLS + seat.getFaction()).contains(MISS_MARK);
     }
 

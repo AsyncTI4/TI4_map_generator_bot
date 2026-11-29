@@ -1,7 +1,6 @@
 package ti4.ai.promissory;
 
 import java.time.Duration;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -21,6 +20,7 @@ import ti4.ai.perception.PromptButton;
 import ti4.ai.tactical.CombatForecast;
 import ti4.ai.tactical.CombatForecast.ExtraDie;
 import ti4.ai.tactical.CombatRules;
+import ti4.ai.trade.TradeRules;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.routing.ComponentIdEnvelope;
 import ti4.game.Game;
@@ -36,14 +36,17 @@ public class CombatNoteSale {
     public static final int PRICE = 1;
     static final long PATIENCE_MILLIS = Duration.ofMinutes(5).toMillis();
     static final int NEAR_WIN_GAP = 2;
+    static final String SOLD_KEY = "combatNoteSold";
     private static final String KEY = "noteSale|";
     private static final String ROLL_PREFIX = "combatRoll_";
     private static final String SEPARATOR = "_";
+    private static final String FIELD = ";";
     private static final int ROLL_PARTS = 3;
-    private static final int MIN_OFFER_PARTS = 6;
+    private static final int MIN_OFFER_PARTS = 8;
+    private static final int SALE_FIELDS = 5;
 
     enum SaleNote {
-        WAR_FUNDING("wf", NoteGiving.WAR_FUNDING, false, "War Funding", "after you roll, reroll your misses"),
+        WAR_FUNDING("wf", NoteGiving.WAR_FUNDING, false, "War Funding", "reroll your misses now"),
         TEKKLAR_LEGION(
                 "tk", NoteGiving.TEKKLAR_LEGION, true, "Tekklar Legion", "+1 to each of your ground combat rolls");
 
@@ -67,30 +70,64 @@ public class CombatNoteSale {
                     .findFirst();
         }
 
-        boolean onlyForTheActivePlayer() {
+        boolean usedAfterTheRoll() {
             return !ground;
         }
 
-        boolean onlyAtCombatStart() {
-            return ground;
+        boolean inWindow(int combatRound) {
+            return usedAfterTheRoll() ? combatRound > 0 : combatRound == 0;
         }
     }
 
-    record Offer(SaleNote note, String position, String holder, int round, String buyer) {
+    record Offer(SaleNote note, String position, String holder, int gameRound, int round, String active, String buyer) {
 
         String suffix() {
-            return String.join(SEPARATOR, note.code, position, holder, String.valueOf(round), buyer);
+            return String.join(
+                    SEPARATOR,
+                    note.code,
+                    position,
+                    holder,
+                    String.valueOf(gameRound),
+                    String.valueOf(round),
+                    active,
+                    buyer);
         }
 
         static Optional<Offer> parse(String handlerId) {
             String[] parts = handlerId.split(SEPARATOR);
             if (parts.length < MIN_OFFER_PARTS) return Optional.empty();
-            String round = parts[parts.length - 2];
+            int last = parts.length - 1;
+            String gameRound = parts[last - 3];
+            String round = parts[last - 2];
             Optional<SaleNote> note = SaleNote.ofCode(parts[1]);
-            if (note.isEmpty() || !StringUtils.isNumeric(round)) return Optional.empty();
-            String holder = String.join(SEPARATOR, Arrays.copyOfRange(parts, 3, parts.length - 2));
-            return Optional.of(
-                    new Offer(note.get(), parts[2], holder, Integer.parseInt(round), parts[parts.length - 1]));
+            if (note.isEmpty() || !StringUtils.isNumeric(gameRound) || !StringUtils.isNumeric(round)) {
+                return Optional.empty();
+            }
+            String holder = String.join(SEPARATOR, Arrays.copyOfRange(parts, 3, last - 3));
+            return Optional.of(new Offer(
+                    note.get(),
+                    parts[2],
+                    holder,
+                    Integer.parseInt(gameRound),
+                    Integer.parseInt(round),
+                    parts[last - 1],
+                    parts[last]));
+        }
+    }
+
+    record Sale(String window, String seller, String buyer, Offer offer, long soldAt) {
+
+        String encode() {
+            return String.join(FIELD, window, seller, buyer, offer.suffix(), String.valueOf(soldAt));
+        }
+
+        static Optional<Sale> decode(String encoded) {
+            String[] fields = StringUtils.splitPreserveAllTokens(encoded, FIELD);
+            if (fields == null || fields.length != SALE_FIELDS || !StringUtils.isNumeric(fields[4])) {
+                return Optional.empty();
+            }
+            return Offer.parse(BUY_PREFIX + fields[3])
+                    .map(offer -> new Sale(fields[0], fields[1], fields[2], offer, Long.parseLong(fields[4])));
         }
     }
 
@@ -135,7 +172,24 @@ public class CombatNoteSale {
                 }
             }
         }
-        return Optional.empty();
+        return holdForBoughtWarFunding(context);
+    }
+
+    public static void observe(AiTurnContext context) {
+        Game game = context.game();
+        String window = TradeRules.tradeWindow(game);
+        for (SaleNote note : SaleNote.values()) {
+            sale(game, note)
+                    .filter(sale -> sale.window().equals(window))
+                    .flatMap(sale -> partnerIn(game, context.faction(), sale))
+                    .filter(partner -> !TradeRules.tradeWindowUsed(context, partner))
+                    .ifPresent(partner -> TradeRules.useTradeWindow(context, partner));
+        }
+    }
+
+    static void recordSale(Game game, Player seller, Player buyer, Offer offer, long now) {
+        Sale sale = new Sale(TradeRules.tradeWindow(game), seller.getFaction(), buyer.getFaction(), offer, now);
+        game.setStoredValue(SOLD_KEY + offer.note().code, sale.encode());
     }
 
     static boolean indifferent(Game game, Player seller, Tile tile, List<Player> fighters) {
@@ -168,8 +222,24 @@ public class CombatNoteSale {
         return ComponentIdEnvelope.ownedBy(offer.buyer()) + DECLINE_PREFIX + offer.suffix();
     }
 
-    static boolean stillBeforeTheRoll(Game game, Offer offer) {
-        return CombatRules.tracker(game, offer.buyer(), offer.position(), offer.holder()) == offer.round();
+    static boolean stillOnOffer(Game game, Player seller, Player buyer, Offer offer) {
+        Player active = game.getActivePlayer();
+        Tile tile = game.getTileByPosition(offer.position());
+        UnitHolder holder = tile == null ? null : tile.getUnitHolders().get(offer.holder());
+        if (holder == null || active == null || active != buyer) return false;
+        if (game.getRound() != offer.gameRound() || !active.getFaction().equals(offer.active())) return false;
+        if (!buyer.getFaction().equals(offer.buyer()) || !holdsOwn(seller, offer.note())) return false;
+        if (CombatRules.tracker(game, offer.buyer(), offer.position(), offer.holder()) != offer.round()) return false;
+        if (offer.note().usedAfterTheRoll() && !CombatNotes.hasMisses(game, buyer)) return false;
+        List<Player> fighters = fighters(game, tile, holder, offer.note());
+        return fighters.contains(buyer)
+                && !fighters.contains(seller)
+                && indifferent(game, seller, tile, fighters)
+                && mayTransact(game, seller, buyer);
+    }
+
+    static boolean mayTransact(Game game, Player seller, Player buyer) {
+        return game.getActivePlayer() == buyer && TradeRules.canTransact(game, seller, buyer);
     }
 
     static boolean holdsOwn(Player seller, SaleNote note) {
@@ -195,43 +265,75 @@ public class CombatNoteSale {
         String key = KEY + note.code + "|" + position + "|" + holderName + "|" + game.getRound();
         if (holder == null || context.memory().has(key)) return Optional.empty();
         List<Player> fighters = fighters(game, tile, holder, note);
-        if (fighters.size() != 2 || fighters.contains(context.seat())) return Optional.empty();
+        Player buyer = game.getActivePlayer();
+        if (fighters.size() != 2 || fighters.contains(context.seat()) || !fighters.contains(buyer)) {
+            return Optional.empty();
+        }
         int round = CombatRules.tracker(game, fighters.get(0).getFaction(), position, holderName);
         if (round != CombatRules.tracker(game, fighters.get(1).getFaction(), position, holderName)) {
             return Optional.empty();
         }
-        if (note.onlyAtCombatStart() && round != 0) return Optional.empty();
-        if (!indifferent(game, context.seat(), tile, fighters)) return Optional.empty();
-        List<Offer> offers = fighters.stream()
-                .filter(buyer -> mayBuy(game, buyer, note, position, holderName))
-                .map(buyer -> new Offer(note, position, holderName, round, buyer.getFaction()))
-                .toList();
-        if (offers.isEmpty()) return Optional.empty();
+        if (!note.inWindow(round) || !indifferent(game, context.seat(), tile, fighters)) return Optional.empty();
+        if (!mayBuy(context, buyer, note, position, holderName)) return Optional.empty();
+        Offer offer =
+                new Offer(note, position, holderName, game.getRound(), round, buyer.getFaction(), buyer.getFaction());
         context.memory().put(key, String.valueOf(context.now()));
-        return Optional.of(new AiDecision.Post(
-                prompt.channelId(), offerText(game, context.seat(), note, offers), offerButtons(offers)));
+        return Optional.of(
+                new AiDecision.Post(prompt.channelId(), offerText(context.seat(), buyer, note), offerButtons(offer)));
     }
 
-    private static boolean mayBuy(Game game, Player buyer, SaleNote note, String position, String holder) {
+    private static boolean mayBuy(AiTurnContext context, Player buyer, SaleNote note, String position, String holder) {
+        Game game = context.game();
         if (buyer.isNeutral() || buyer.getTg() < PRICE) return false;
-        if (note.onlyForTheActivePlayer() && game.getActivePlayer() != buyer) return false;
+        if (!mayTransact(game, context.seat(), buyer) || TradeRules.tradeWindowUsed(context, buyer)) return false;
+        if (note.usedAfterTheRoll() && !CombatNotes.hasMisses(game, buyer)) return false;
         return helps(game, buyer, note, position, holder);
     }
 
     private static boolean wantsToBuy(AiTurnContext context, Offer offer) {
         Game game = context.game();
         Player seat = context.seat();
+        Player seller = game.getPNOwner(offer.note().alias);
         return seat.getTg() >= PRICE
-                && seat.getFaction().equals(offer.buyer())
-                && stillBeforeTheRoll(game, offer)
-                && game.getRealPlayers().stream().anyMatch(seller -> holdsOwn(seller, offer.note()))
+                && seller != null
+                && stillOnOffer(game, seller, seat, offer)
+                && !TradeRules.tradeWindowUsed(context, seller)
                 && helps(game, seat, offer.note(), offer.position(), offer.holder());
+    }
+
+    private static Optional<AiDecision> holdForBoughtWarFunding(AiTurnContext context) {
+        Game game = context.game();
+        Optional<Sale> sale =
+                sale(game, SaleNote.WAR_FUNDING).filter(found -> found.window().equals(TradeRules.tradeWindow(game)));
+        if (sale.isEmpty()) return Optional.empty();
+        Player buyer = game.getPlayerFromColorOrFaction(sale.get().buyer());
+        long until = sale.get().soldAt() + PATIENCE_MILLIS;
+        if (buyer == null
+                || context.now() >= until
+                || !NoteHand.holdsForeign(buyer, SaleNote.WAR_FUNDING.alias)
+                || !CombatNotes.hasMisses(game, buyer)
+                || !inCombat(game, context.seat(), sale.get().offer())) {
+            return Optional.empty();
+        }
+        return Optional.of(new AiDecision.Wait(until, "the War Funding just sold is not played yet"));
+    }
+
+    private static Optional<Player> partnerIn(Game game, String faction, Sale sale) {
+        String partner = null;
+        if (faction.equals(sale.seller())) partner = sale.buyer();
+        if (faction.equals(sale.buyer())) partner = sale.seller();
+        return Optional.ofNullable(partner).map(game::getPlayerFromColorOrFaction);
+    }
+
+    private static Optional<Sale> sale(Game game, SaleNote note) {
+        return Sale.decode(game.getStoredValue(SOLD_KEY + note.code));
     }
 
     private static boolean inCombat(Game game, Player seat, Offer offer) {
         Tile tile = game.getTileByPosition(offer.position());
         UnitHolder holder = tile == null ? null : tile.getUnitHolders().get(offer.holder());
         return holder != null
+                && game.getRound() == offer.gameRound()
                 && present(seat, tile, holder, offer.note())
                 && CombatRules.tracker(game, seat.getFaction(), offer.position(), offer.holder()) == offer.round();
     }
@@ -252,25 +354,16 @@ public class CombatNoteSale {
         return note.ground ? BoardView.groundForces(holder, player) > 0 : BoardView.hasOwnShips(player, tile);
     }
 
-    private static String offerText(Game game, Player seller, SaleNote note, List<Offer> offers) {
-        String addressed = String.join(
-                " ",
-                offers.stream()
-                        .map(offer -> game.getPlayerFromColorOrFaction(offer.buyer()))
-                        .map(Player::getRepresentationUnfogged)
-                        .toList());
-        return addressed + " " + seller.getFactionEmojiOrColor() + " offers " + note.title + " for " + PRICE
-                + " trade good, for this combat only: " + note.effect + ", then it goes back to "
-                + seller.getFactionEmojiOrColor() + ". The first to buy gets it.";
+    private static String offerText(Player seller, Player buyer, SaleNote note) {
+        return buyer.getRepresentationUnfogged() + " " + seller.getFactionEmojiOrColor() + " offers " + note.title
+                + " for " + PRICE + " trade good, for this combat only: " + note.effect + ", then it goes back to "
+                + seller.getFactionEmojiOrColor() + ".";
     }
 
-    private static List<Button> offerButtons(List<Offer> offers) {
-        List<Button> buttons = new ArrayList<>();
-        for (Offer offer : offers) {
-            buttons.add(Buttons.green(buyId(offer), "Buy for 1 TG (" + offer.buyer() + ")"));
-            buttons.add(Buttons.gray(declineId(offer), "No thanks (" + offer.buyer() + ")"));
-        }
-        return buttons;
+    private static List<Button> offerButtons(Offer offer) {
+        return List.of(
+                Buttons.green(buyId(offer), "Buy for 1 TG (" + offer.buyer() + ")"),
+                Buttons.gray(declineId(offer), "No thanks (" + offer.buyer() + ")"));
     }
 
     private static List<AiPrompt> combatPrompts(AiTurnContext context) {
