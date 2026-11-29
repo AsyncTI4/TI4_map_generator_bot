@@ -186,4 +186,27 @@ class PromiseBookTest extends BaseTi4Test {
 
         assertThat(PromiseChecks.territorial(test.game, promise)).contains(Promise.Status.KEPT);
     }
+    // The decoded book is kept by its stored text, so a save that changes the text reads back the new promise, and a
+    // caller changing the list it got does not change what the next reader sees.
+    @Test
+    void aReadAfterASaveSeesTheNewPromise() {
+        Promise first = offer(Promise.Term.STAY_OUT, lodor.getPosition(), 5).accepted(test.game);
+        PromiseBook.save(test.game, first);
+        assertThat(PromiseBook.all(test.game)).containsExactly(first);
+
+        Promise second = offer(Promise.Term.NO_ATTACK, "", 7).accepted(test.game);
+        PromiseBook.save(test.game, second);
+
+        assertThat(PromiseBook.all(test.game)).containsExactly(first, second);
+    }
+
+    @Test
+    void changingAReadListLeavesTheBookAlone() {
+        Promise promise = offer(Promise.Term.STAY_OUT, lodor.getPosition(), 5).accepted(test.game);
+        PromiseBook.save(test.game, promise);
+
+        PromiseBook.all(test.game).clear();
+
+        assertThat(PromiseBook.all(test.game)).containsExactly(promise);
+    }
 }
