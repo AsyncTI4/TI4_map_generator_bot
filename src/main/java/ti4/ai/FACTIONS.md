@@ -678,11 +678,16 @@ sequenceDiagram
 - **StartingTechRules** (decides; any faction with `startingTechOptions`): in round 1 while fewer than
   `startingTechAmount` options are owned, presses the owned `getTech_<alias>__noPay__comp` button that
   `ResearchPolicy.best` ranks first. Tested by [StartingTechRulesTest](/src/test/java/ti4/ai/winnu/StartingTechRulesTest.java).
-- **MathisMathinusRules** (decides, hero): `imperialPoints` = 1 for controlling Mecatol + 1 when
-  `ObjectivePolicy.scorablePublics` count exceeds `ScoringReserve.scoringChances`. `insteadOfTacticalAction` when points
-  ≥ 2 or points reach the game's VP target; `beforePassing` when points ≥ 1; requires an Imperial card in the game's
-  strategy-card list. Flow: `componentAction` → `componentActionRes_leader_winnuhero` → unowned
-  `winnuHero_<imperialInitiative>` (calls `StrategyCardRules.beginOverruledPrimary`) → on the owned
+- **MathisMathinusRules** (decides, hero; meant to be used every game it is unlocked): `imperialPoints` = 1 for
+  controlling Mecatol + the VP of the best scorable public beyond the `ScoringReserve.scoringChances` best (non-spend
+  publics plus the best spend one, as `ScoringStakes.overrulePlay`), so a stage II counts 2. `winsNow` = Mecatol + best
+  scorable public reaches the VP target. `insteadOfTacticalAction` (Imperial) when points ≥ 2 or `winsNow`.
+  `beforePassing`: Imperial when points ≥ 1 or `winsNow`; otherwise the best of Imperial / Technology / Warfare by
+  `PrimaryValues.now` (the `StrategyCardPlanner` ACTION value of each primary; Imperial wins ties), played when its
+  value ≥ 1 VP (8 TG, e.g. research for a stage II or a Warfare reach to the Styx) or on `lastChance` (`GameHorizon.roundsLeft
+  ≤ 1` or a player within 2 VP of the goal), so the hero is not left unused when the game ends. The chosen initiative is
+  kept in memory for the pick step. Flow: `componentAction` → `componentActionRes_leader_winnuhero` → unowned
+  `winnuHero_<chosen initiative>` (calls `StrategyCardRules.beginOverruledPrimary`) → on the owned
   `winnuHeroAllowFollow_*` prompt, presses `deleteButtons` without allowing anyone. Tested by
   [MathisMathinusRulesTest](/src/test/java/ti4/ai/winnu/MathisMathinusRulesTest.java).
 - **LazaxGateFolding** (informs + decides): `movementLinks` (read by `ti4.ai.eval.Adjacency`) adds Mecatol as a movement
@@ -866,7 +871,7 @@ Analytical or their leaders.
 | Sardakk agent | `exhaustAgent_sardakkagent_` offers after a tactical action | `TroAgentRules` | own planets offered | max `special`; use at ≥ 0.5 or in the last windows | decline otherwise |
 | N'orr Supremacy | `sardakkbtRes` reminder and a won combat in the active system | `NorrSupremacyRules` | unit upgrade, token, neither | research worth ≥ token worth > 0 → research | 60 s wait for the choice |
 | Winnu starting technology | Round 1, owned free starting tech buttons | `StartingTechRules` | offered options | `ResearchPolicy.best` | none |
-| Winnu hero | Own action turn, Imperial in the card list | `MathisMathinusRules` | play now / before passing / not | points ≥ 2 or winning; ≥ 1 before passing | lets nobody follow |
+| Winnu hero | Own action turn, hero unlocked | `MathisMathinusRules` | Imperial / Technology / Warfare primary, now / before passing / not | Imperial: points ≥ 2 or winning; ≥ 1 before passing. Else best primary before passing when ≥ 1 VP or last chance | lets nobody follow |
 | Lazax Gate Folding action | Own action turn, Mecatol held, `lgf` ready | `LazaxGateFolding` | 1 infantry on Mecatol | tactical score < 1.0 + stall; always before passing | none |
 | Reclaimer | Unowned `winnuStructure_` offers on own planet | `ReclaimerRules` | dock or PDS | dock if no own dock in system, else PDS (< 2) | closes the offer |
 | Production payment (Winnu) | Production payment prompt with something owed | `WinnuProduction.discount` | agent −2, HTP swap | agent when owed ≥ 2; HTP when owed ≥ resources + 2 and gain ≥ 2 | regular planet payment |
@@ -1064,8 +1069,10 @@ after the reserve.
   tactic + strategy ≤ 1)`; research if > 0 and ≥ token, else token if > 0, else neither.
 
 **Winnu**:
-- Mathis Mathinus: `points = [controls Mecatol] + [scorable publics > scoring chances]`; play instead of a tactical action
-  when `points ≥ 2` or it reaches the VP target, before passing when `points ≥ 1`.
+- Mathis Mathinus: `points = [controls Mecatol] + VP of the public beyond the scoring chances`; play Imperial instead of a
+  tactical action when `points ≥ 2` or it wins now, before passing when `points ≥ 1`. Otherwise before passing, the best
+  primary of Imperial / Technology / Warfare when its plan value ≥ 8 TG (1 VP), or any value once `roundsLeft ≤ 1` or a
+  player is within 2 VP of the goal.
 - Lazax Gate Folding action: instead of a tactical action when `tacticalScore < 1.0 + stall`.
 - HTP: swap gain = `influence − resources ≥ 2`, exhaust when `owed ≥ resources + 2`; Berekar when `owed ≥ 2`.
 - Reclamation capture bonus: `PlanetStake.SPACE_DOCK + PlanetStake.PDS` for those in reinforcements.
@@ -1234,8 +1241,10 @@ missing handlers and approximations visible in the code.
   components therefore price a strategy token differently.
 - `SolHeroRules`, `XxekirGromRules` (spend-objective path and the readying ≥ 4.0 path) and `MathisMathinusRules` do not
   compare with the best tactical plan; they pre-empt the tactical action when their own condition holds.
-- `MathisMathinusRules.imperialPoints` counts at most 2 points (Mecatol + one extra public) and does not consider a
-  secret objective drawn by Imperial.
+- `MathisMathinusRules.imperialPoints` counts Mecatol + one extra public and does not consider a secret objective drawn
+  by Imperial; the secret only enters through the planner value on the non-points path.
+- `MathisMathinusRules` Technology and Warfare picks resolve through the generic `StrategyCardRules.resolvePrimary` from
+  the hero's card message; only the Imperial path has a resolution test.
 - `DevotionRules.worthIt` uses the first opponent with ships in the system; in a multi-player system only that opponent is
   considered.
 - `CommanderReach.pulls` uses `FoWHelper.getAdjacentTiles`, which AGENTS.md lists as deprecated in favour of

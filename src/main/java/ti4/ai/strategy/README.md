@@ -72,6 +72,8 @@ flowchart TD
   - `StrategyCardRanking` calls it at `PICK`.
   - `StrategyCardReplanner.refresh` and `StrategyCardTurn.dueNow` call it at `ACTION`.
   - `PlannedPrimaries.productionTarget`, `OverruleChoice.option` and `PoliticsUses.firstPickValue` call it for the other cards.
+  - `PrimaryValues.now(game, seat, initiatives)` returns the `ACTION` plan value of each listed card (played or not), for
+    the Winnu hero (`MathisMathinusRules`), which may perform any card's primary.
 - **Algorithm:** a switch on `StrategyCard.of(game, initiative)`. Each card has a `*Uses.benefits` method, described below. A non-official card (`OTHER`) gets a flat `OTHER_CARD` of 3.0. Zero-valued benefits are dropped. `CardPlan.value()` is the sum of the benefits, and `CardPlan.main()` is the largest one.
   - Plans are cached per `PlanInputs` instance in `PlanInputs.plans`.
   - `CardPlan.encode`/`decode` serialize the plan as `USE:value:target;…` for AI memory. A malformed string decodes to empty.
@@ -997,6 +999,7 @@ Each item cites the code that shows it.
 | `ti4.ai.tactical.ProductionTrigger` | `CardValueScale.HELD_TOKEN` |
 | `ti4.ai.actioncards.StrategizeCard` | `StrategyCardRules.secondaryValue`, `startSecondary`, `startLeadershipSecondary`, `hasSpareStrategyToken`; `CardFacade.stalledLeadershipValue`, `strategyToken` |
 | `ti4.ai.actioncards.OverruleCard` | `OverruleChoice.option`, `takesMecatolFirst`; `StrategyCardRules.beginOverruledPrimary` |
+| `ti4.ai.winnu.MathisMathinusRules` | `PrimaryValues.now`; `StrategyCardRules.beginOverruledPrimary` |
 | `ti4.ai.actioncards.ResearchCards` | `ResearchPolicy.*`; `StrategyCardRules.expectResearch`, `expectResearchOtherThan`, `cannotResearch` |
 | `ti4.ai.actioncards.ActionCardResponses`, `ti4.ai.actioncards.SabotageRules` | `StrategyCardRules.play`, `StrategyCardRanking.initiative` |
 | `ti4.ai.actioncards.CardScoring` | `StrategyCardRanking.value`, `ResearchPolicy.publicPointsOneTechShort` |
