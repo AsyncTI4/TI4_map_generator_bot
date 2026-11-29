@@ -4,8 +4,10 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 import lombok.experimental.UtilityClass;
 import org.apache.commons.lang3.StringUtils;
@@ -27,13 +29,21 @@ public class PromiseBook {
     private static final String SAVE_REASON = "AI promise";
     private static final Set<Promise.Status> LASTING =
             EnumSet.of(Promise.Status.BROKEN, Promise.Status.OWED, Promise.Status.UNPAID);
+    private static final int MAX_DECODED = 256;
+    private static final Map<String, List<Promise>> DECODED = new ConcurrentHashMap<>();
 
     public static List<Promise> all(Game game) {
+        String stored = game.getStoredValue(KEY);
+        if (DECODED.size() > MAX_DECODED) DECODED.clear();
+        return new ArrayList<>(DECODED.computeIfAbsent(stored, PromiseBook::decoded));
+    }
+
+    private static List<Promise> decoded(String stored) {
         List<Promise> promises = new ArrayList<>();
-        for (String encoded : StringUtils.split(game.getStoredValue(KEY), RECORDS)) {
+        for (String encoded : StringUtils.split(stored, RECORDS)) {
             Promise.decode(encoded).ifPresent(promises::add);
         }
-        return promises;
+        return List.copyOf(promises);
     }
 
     public static Optional<Promise> find(Game game, String id) {

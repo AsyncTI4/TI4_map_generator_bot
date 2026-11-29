@@ -45,6 +45,7 @@ import ti4.ai.selfplay.RefereeRules.RefereePress;
 import ti4.ai.tactical.CombatRules;
 import ti4.ai.trace.AiDebugLog;
 import ti4.ai.trace.ShadowCheck;
+import ti4.ai.trace.ShareCensus;
 import ti4.ai.trace.Thinking;
 import ti4.ai.trace.ThinkingAborted;
 import ti4.ai.trace.ThinkingProfile;
@@ -55,6 +56,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.persistence.GameManager;
 import ti4.game.persistence.ManagedGame;
+import ti4.helpers.GameClock;
 import ti4.helpers.StringHelper;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -108,7 +110,7 @@ class AiTickRunner {
     }
 
     static void tick(AiLane lane) {
-        tick(lane, System.currentTimeMillis());
+        tick(lane, GameClock.currentTimeMillis());
     }
 
     static void tick(AiLane lane, long now) {
@@ -117,6 +119,7 @@ class AiTickRunner {
             tickOnce(lane, now);
         } finally {
             TimingReport.recordOutside(TICK_SPAN, System.nanoTime() - start);
+            TimingReport.leavePhase();
         }
     }
 
@@ -132,8 +135,10 @@ class AiTickRunner {
         }
         long loadStart = System.nanoTime();
         Game game = managed.getGame();
+        TimingReport.enterPhase(game.getPhaseOfGame());
         TimingReport.recordOutside(LOAD_SPAN, System.nanoTime() - loadStart);
         try (TickMemo.Open shared = TickMemo.open(game)) {
+            ShareCensus.startTick(game);
             tickGame(lane, game, now);
         }
     }

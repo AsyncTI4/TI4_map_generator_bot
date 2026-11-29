@@ -212,7 +212,7 @@ class TechRoutes {
         }
 
         double score(TechnologyModel tech) {
-            return ResearchPolicy.baseValue(tech) + ResearchPrior.nudge(seat.getFaction(), tech.getAlias());
+            return ResearchPolicy.baseValue(tech) + ResearchPrior.nudge(seat, tech.getAlias());
         }
 
         boolean fill(Collection<TechnologyType> eligible) {

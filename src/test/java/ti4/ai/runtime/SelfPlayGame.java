@@ -4,7 +4,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -17,6 +16,7 @@ import net.dv8tion.jda.api.entities.channel.unions.MessageChannelUnion;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import ti4.ai.AiSettings;
 import ti4.ai.brain.AiMemory;
+import ti4.ai.brain.DecisionMemo;
 import ti4.ai.secrets.SecretPhase;
 import ti4.ai.selfplay.SelfPlaySetup;
 import ti4.game.Game;
@@ -45,8 +45,6 @@ final class SelfPlayGame {
     private static final int RELICS_PER_SEAT = Integer.getInteger("ai.selfplay.relics", 0);
     private static final long FRACTURE_SEED = Long.getLong("ai.selfplay.fractureseed", 7L);
     private static final String OWNER_ID = "300000000000000001";
-    private static final String AGENDA_FLIP_STAMP = "lastAgendaReactTime";
-    private static final long AGENDA_FLIP_AGE_MILLIS = 10 * 60 * 1000L;
 
     enum Ending {
         STOP_CONDITION,
@@ -197,17 +195,25 @@ final class SelfPlayGame {
     private final SelfPlayEnvironment env;
     final String name;
     private TextChannel actions;
-    private long issuedTurnStamp = -1;
     private final List<String> victoryPointsByRound = new ArrayList<>();
     private final List<Map<String, Integer>> pointsAfterRound = new ArrayList<>();
     private final List<Map<String, Double>> stateAtRoundStart = new ArrayList<>();
     private int recordedRound;
     private long wallStart = System.nanoTime();
     private TurnDurations turnDurations;
+    private HarnessTiming harness;
     private final int slot;
     // Every random draw the game thread makes (dice, decks, seat ids, AI profile seeds) comes from this seed, so a game
     // replays from -Dai.selfplay.seed=<printed seed> with its slot. Without the property each batch picks a base seed.
     static final long BASE_SEED = Long.getLong("ai.selfplay.seed", System.nanoTime() & 0xFFFFFFFFL);
+    // Every game starts its virtual clock here and is named after its seed, so a printed seed replays the same game:
+    // game names and message times feed the AI.
+    static final long CLOCK_START = 1_790_000_000_000L;
+
+    static String seededName(String prefix, long seed) {
+        return prefix + Math.floorMod(seed, 1_000_000L);
+    }
+
     final long seed;
     private final java.util.Set<String> legacySeats = new java.util.LinkedHashSet<>();
     private final java.util.Set<String> heldCards = new java.util.LinkedHashSet<>();
@@ -218,6 +224,7 @@ final class SelfPlayGame {
     private boolean relicsHandedOut;
     private final FractureTracker fracture;
     private String probedTurn = "";
+    private String probedAgenda = "";
     private ManagedGame observedManaged;
     private Game observedGame;
     private int fleetLogRound;
@@ -251,8 +258,8 @@ final class SelfPlayGame {
         this.name = name;
         this.slot = slot;
         this.seed = seed;
-        this.fracture = new FractureTracker(FRACTURE_SEED * 1009L + slot);
-        this.turnDurations = new TurnDurations(name);
+        this.fracture = new FractureTracker(FRACTURE_SEED * 1009L + seed);
+        this.turnDurations = new TurnDurations(name, SelfPlayGame::printTurn);
     }
 
     Game setUp(List<String> factions) throws Exception {
@@ -461,70 +468,141 @@ final class SelfPlayGame {
         }
     }
 
+    // -Dai.selfplay.agendaprior=true: one line per seat for each agenda, at the first harness step that sees it.
+    private void probeAgendaPrior(Game game) {
+        if (!ti4.ai.agenda.AgendaPriorProbe.enabled()) return;
+        String phase = game.getPhaseOfGame();
+        String info = game.getCurrentAgendaInfo();
+        if (phase == null || !phase.toLowerCase(java.util.Locale.ROOT).startsWith("agenda")) return;
+        if (info == null || info.isBlank()) return;
+        String agenda = game.getRound() + "|" + info;
+        if (probedAgenda.equals(agenda)) return;
+        probedAgenda = agenda;
+        try {
+            ti4.ai.agenda.AgendaPriorProbe.report(name, game).forEach(System.out::println);
+        } catch (RuntimeException e) {
+            System.out.println(ti4.ai.agenda.AgendaPriorProbe.PREFIX + " error " + e);
+        }
+    }
+
     Outcome run(Predicate<Game> stopWhen, long maxVirtualMillis, int maxTicks) {
         env.markStart();
         if (lane == null) lane = new AiLane(name);
         long lastProgressAt = env.now();
         String lastProgress = "";
         int ticks = 0;
-        while (true) {
-            long now = env.now();
-            ManagedGame managed = GameManager.getManagedGame(name);
-            Game game = observed(managed);
-            if (game == null) return outcome(Ending.LOST_GAME, null, ticks);
-            long observeStart = System.nanoTime();
-            recordVictoryPoints(game);
-            recordPlayRounds(game);
-            env.promissory.observe(game);
-            objectives.observe(game);
-            agendas.observe(game, now);
-            relics.observe(game);
-            env.leaders.observe(game);
-            env.factionComponents.observe(game, env.discord);
-            if (fracture.due(game)) force(game, fracture::enter);
-            if (relicsDue(game)) {
-                relicsHandedOut = true;
-                force(game, this::handOutRelics);
-            }
-            fracture.observe(game);
-            probeStyx(game);
-            logFleets(game);
-            logResearchPlans(game);
-            closeOverrulePicks(game, false);
-            turnDurations.observe(game, now);
-            ti4.ai.trace.TimingReport.recordOutside("harness.observe", System.nanoTime() - observeStart);
-            if (stopWhen.test(game)) return outcome(Ending.STOP_CONDITION, game, ticks);
-            if (AiTickRunner.reachedVictoryPoints(game)) return outcome(Ending.VICTORY_POINTS, game, ticks);
-            if (announcedGameOver()) return outcome(Ending.OBJECTIVES_EXHAUSTED, game, ticks);
-            if (announcedLoop()) return outcome(Ending.LOOPED, game, ticks);
-            if (env.elapsedMillis() > maxVirtualMillis || ticks >= maxTicks) return outcome(Ending.LIMIT, game, ticks);
-
-            String progress = progressOf(game, managed);
-            if (!progress.equals(lastProgress)) {
-                lastProgress = progress;
-                lastProgressAt = now;
-            } else if (now - lastProgressAt > STALL_MILLIS) {
-                return outcome(Ending.STALLED, game, ticks);
-            }
-
-            if (lane.observeModified(managed.getLastModifiedDate())) {
-                lane.markDirty(now + AiSettings.DEBOUNCE.toMillis());
-            }
-            if (lane.watchdogDue(now, AiSettings.WATCHDOG_PERIOD.toMillis())) lane.markDirty(now);
-            if (lane.isDue(now) && lane.tryStart()) {
-                long tickStart = System.nanoTime();
-                try {
-                    AiTickRunner.tick(lane, now);
-                } finally {
-                    lane.finish();
-                    turnDurations.ticked(System.nanoTime() - tickStart);
+        harness = new HarnessTiming(name);
+        harness.start();
+        try {
+            while (true) {
+                long now = env.now();
+                HarnessTiming.Mark reloadStart = HarnessTiming.Mark.now();
+                ManagedGame managed = GameManager.getManagedGame(name);
+                boolean reloads = managed != observedManaged || observedGame == null;
+                Game game = observed(managed);
+                HarnessTiming.Mark reloadEnd = HarnessTiming.Mark.now();
+                if (game == null) return outcome(Ending.LOST_GAME, null, ticks);
+                // The round is known only once the game is loaded; the load is charged to the round it loaded.
+                harness.observeRound(game.getRound(), this::saveBytes);
+                harness.iteration();
+                if (reloads) {
+                    harness.add(
+                            HarnessTiming.RELOAD,
+                            reloadEnd.wall() - reloadStart.wall(),
+                            reloadEnd.cpu() - reloadStart.cpu());
                 }
-                ticks++;
-                recordHands(game);
-                stampTurnStart(now);
-                ageAgendaFlipGuard();
+                HarnessTiming.Mark mark = HarnessTiming.Mark.now();
+                long observeStart = mark.wall();
+                // The trackers probe the AI (objective plans, agenda forecasts) on the harness's reloaded copy, outside
+                // any decision. An isolated memo keeps what they work out out of the caches the AI shares across
+                // decisions: unscoped, an imagined rival turn inside them became the outermost scope and wrote
+                // masked-hand tactical rankings into SaveMemo, where the next real decision on the same save could read
+                // them.
+                try (DecisionMemo.Open probes = DecisionMemo.openIsolated()) {
+                    recordVictoryPoints(game);
+                    recordPlayRounds(game);
+                    mark = harness.add("track.rounds", mark);
+                    env.promissory.observe(game);
+                    mark = harness.add("track.promissory", mark);
+                    objectives.observe(game);
+                    mark = harness.add("track.objectives", mark);
+                    agendas.observe(game, now);
+                    mark = harness.add("track.agendas", mark);
+                    relics.observe(game);
+                    mark = harness.add("track.relics", mark);
+                    env.leaders.observe(game);
+                    mark = harness.add("track.leaders", mark);
+                    env.factionComponents.observe(game, env.discord);
+                    mark = harness.add("track.factionComponents", mark);
+                    env.spending.observe(game);
+                    mark = harness.add("track.spending", mark);
+                }
+                boolean forced = false;
+                if (fracture.due(game)) {
+                    force(game, fracture::enter);
+                    forced = true;
+                }
+                if (relicsDue(game)) {
+                    relicsHandedOut = true;
+                    force(game, this::handOutRelics);
+                    forced = true;
+                }
+                // What the harness itself changed is not a seat spending: the spending diffs start again after it.
+                if (forced) env.spending.rebase(game);
+                mark = harness.add("harness.saves", mark);
+                try (DecisionMemo.Open probes = DecisionMemo.openIsolated()) {
+                    fracture.observe(game);
+                    mark = harness.add("track.fracture", mark);
+                    probeStyx(game);
+                    probeAgendaPrior(game);
+                    logFleets(game);
+                    logResearchPlans(game);
+                    mark = harness.add("track.logs", mark);
+                    closeOverrulePicks(game, false);
+                    mark = harness.add("track.overrule", mark);
+                    turnDurations.observe(game, now);
+                    mark = harness.add("track.turns", mark);
+                }
+                ti4.ai.trace.TimingReport.recordOutside("harness.observe", mark.wall() - observeStart);
+                if (stopWhen.test(game)) return outcome(Ending.STOP_CONDITION, game, ticks);
+                if (AiTickRunner.reachedVictoryPoints(game)) return outcome(Ending.VICTORY_POINTS, game, ticks);
+                mark = harness.add("check.stop", mark);
+                if (announcedGameOver()) return outcome(Ending.OBJECTIVES_EXHAUSTED, game, ticks);
+                if (announcedLoop()) return outcome(Ending.LOOPED, game, ticks);
+                mark = harness.add("check.notices", mark);
+                if (env.elapsedMillis() > maxVirtualMillis || ticks >= maxTicks)
+                    return outcome(Ending.LIMIT, game, ticks);
+
+                String progress = progressOf(game, managed);
+                if (!progress.equals(lastProgress)) {
+                    lastProgress = progress;
+                    lastProgressAt = now;
+                } else if (now - lastProgressAt > STALL_MILLIS) {
+                    return outcome(Ending.STALLED, game, ticks);
+                }
+
+                if (lane.observeModified(managed.getLastModifiedDate())) {
+                    lane.markDirty(now + AiSettings.DEBOUNCE.toMillis());
+                }
+                if (lane.watchdogDue(now, AiSettings.WATCHDOG_PERIOD.toMillis())) lane.markDirty(now);
+                mark = harness.add("check.progress", mark);
+                if (lane.isDue(now) && lane.tryStart()) {
+                    long tickStart = System.nanoTime();
+                    try {
+                        AiTickRunner.tick(lane, now);
+                    } finally {
+                        lane.finish();
+                        turnDurations.ticked(System.nanoTime() - tickStart);
+                        mark = harness.add(HarnessTiming.TICK, mark);
+                    }
+                    ticks++;
+                    recordHands(game);
+                    harness.add(HarnessTiming.HANDS, mark);
+                }
+                env.advance(STEP_MILLIS);
             }
-            env.advance(STEP_MILLIS);
+        } finally {
+            harness.finish(saveBytes());
         }
     }
 
@@ -561,16 +639,10 @@ final class SelfPlayGame {
         return false;
     }
 
-    // Changes the game between ticks the way a test scenario needs, and saves it. A turn the change started counts as
-    // started now on the virtual clock, like a turn a press started, so its messages belong to it.
+    // Changes the game between ticks the way a test scenario needs, and saves it. A turn the change starts is stamped
+    // by the engine on the game clock, which is the virtual clock here, so its messages belong to it.
     void force(Game game, java.util.function.Consumer<Game> change) {
-        Date before = game.getLastActivePlayerChange();
         change.accept(game);
-        Date after = game.getLastActivePlayerChange();
-        if (after != null && !after.equals(before)) {
-            game.setLastActivePlayerChange(new Date(env.now()));
-            issuedTurnStamp = env.now();
-        }
         saveObserved(game, "AI self-play scenario");
     }
 
@@ -584,8 +656,7 @@ final class SelfPlayGame {
             AiGameState.Snapshot aiState,
             AiLane lane,
             long clock,
-            byte[] random,
-            long issuedTurnStamp) {}
+            byte[] random) {}
 
     Snapshot snapshot() {
         Game game = observed(GameManager.getManagedGame(name));
@@ -596,8 +667,7 @@ final class SelfPlayGame {
                 AiGameState.snapshot(name),
                 lane == null ? null : lane.copy(),
                 env.now(),
-                serialized(RandomHelper.current()),
-                issuedTurnStamp);
+                serialized(RandomHelper.current()));
     }
 
     void restore(Snapshot snapshot) {
@@ -611,7 +681,6 @@ final class SelfPlayGame {
         lane = snapshot.lane() == null ? null : snapshot.lane().copy();
         env.clock.set(snapshot.clock());
         RandomHelper.useForThisThread((java.util.Random) deserialized(snapshot.random()));
-        issuedTurnStamp = snapshot.issuedTurnStamp();
     }
 
     private static byte[] serialized(java.io.Serializable value) {
@@ -671,19 +740,6 @@ final class SelfPlayGame {
     // An interaction from the game's owner in the actions channel, for engine calls a scenario makes itself.
     GenericInteractionCreateEvent ownerEvent() {
         return setupEvent();
-    }
-
-    // The engine stamps a new turn with the wall clock; the AI compares it with message times from the virtual
-    // clock, so every turn change is re-stamped with the virtual time of the tick that caused it.
-    private void stampTurnStart(long tickTime) {
-        Game game = observed(GameManager.getManagedGame(name));
-        if (game == null) return;
-        Date changed = game.getLastActivePlayerChange();
-        long stamp = changed == null ? -1 : changed.getTime();
-        if (stamp == issuedTurnStamp) return;
-        game.setLastActivePlayerChange(new Date(tickTime));
-        issuedTurnStamp = tickTime;
-        saveObserved(game, "AI self-play clock");
     }
 
     // One line per round, taken when the next round starts, so the report shows how fast each seat scores.
@@ -784,23 +840,6 @@ final class SelfPlayGame {
         return lines;
     }
 
-    // The engine refuses to flip an agenda within 6 wall-clock seconds of the previous flip. The referee waits 20
-    // seconds of game time, which the virtual clock covers in a few real milliseconds, so the stamp is aged here to
-    // keep the guard's meaning: in game time, the previous flip was long ago. The AI reads the same stamp against the
-    // virtual clock (has the reveal settled? was this prompt made in this agenda?), so it must never be ahead of
-    // that clock: a seeded batch starts its clock in September 2026, and a wall-clock stamp then looked a month in the
-    // future, so a Veto was never resolved and riders never placed (seeds 15 and 21 stalled in "agendawaiting").
-    private void ageAgendaFlipGuard() {
-        Game game = observed(GameManager.getManagedGame(name));
-        if (game == null) return;
-        String flippedAt = game.getStoredValue(AGENDA_FLIP_STAMP);
-        if (flippedAt.isEmpty() || !flippedAt.chars().allMatch(Character::isDigit)) return;
-        long aged = Math.min(env.now(), System.currentTimeMillis() - AGENDA_FLIP_AGE_MILLIS);
-        if (Long.parseLong(flippedAt) <= aged) return;
-        game.setStoredValue(AGENDA_FLIP_STAMP, String.valueOf(aged));
-        saveObserved(game, "AI self-play clock");
-    }
-
     private static String progressOf(Game game, ManagedGame managed) {
         return managed.getLastModifiedDate() + "|" + game.getRound() + "|" + game.getPhaseOfGame() + "|"
                 + game.getActivePlayerID();
@@ -809,12 +848,21 @@ final class SelfPlayGame {
     private void printTurnDurations() {
         List<TurnDurations.Turn> turns = turnDurations.finish(env.now());
         synchronized (System.out) {
-            turns.forEach(turn -> System.out.println(turn.line()));
             TurnDurations.summary(turns).forEach(System.out::println);
         }
     }
 
+    private static void printTurn(TurnDurations.Turn turn) {
+        System.out.println(turn.line());
+    }
+
+    private long saveBytes() {
+        java.io.File save = ti4.helpers.Storage.getGameFile(name + ".txt");
+        return save.exists() ? save.length() : 0;
+    }
+
     private Outcome outcome(Ending ending, Game game, int ticks) {
+        if (harness != null) harness.finish(saveBytes());
         printTurnDurations();
         if (env.trajectory != null) env.trajectory.finish(ending.name(), seed, game);
         return new Outcome(
@@ -990,9 +1038,10 @@ final class SelfPlayGame {
     // settlements it sent as holder; then the latest accepted offers.
     private List<String> fractureLines() {
         FractureTracker.Summary summary = fracture.summary();
-        if (!summary.enabled()) return List.of();
+        if (!summary.entered()) return List.of();
         List<String> lines = new ArrayList<>();
-        lines.add("entered in round " + summary.enteredRound() + ", ingress on " + summary.ingress());
+        String by = summary.spawner().isEmpty() ? "" : " by " + summary.spawner();
+        lines.add("entered in round " + summary.enteredRound() + by + ", ingress on " + summary.ingress());
         summary.changes()
                 .forEach(change -> lines.add("round " + change.round() + ": " + change.planet() + " "
                         + (change.from().isEmpty() ? "unheld" : change.from()) + " -> "

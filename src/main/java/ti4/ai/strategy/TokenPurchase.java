@@ -1,11 +1,14 @@
 package ti4.ai.strategy;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 import lombok.experimental.UtilityClass;
+import ti4.ai.AiExperiments;
 import ti4.ai.actioncards.ActionCardRules;
+import ti4.ai.brain.Reentry;
 import ti4.ai.brain.StrategyCard;
 import ti4.ai.eval.CustodiansRace;
 import ti4.ai.expedition.ExpeditionUnlock;
@@ -15,6 +18,8 @@ import ti4.ai.scoring.ScoringReserve;
 import ti4.ai.scoring.SpendCost;
 import ti4.ai.scoring.Wallet;
 import ti4.ai.tactical.ProductionPlanner;
+import ti4.ai.tactical.ProductionPlanner.BuildOrder;
+import ti4.ai.tactical.ProductionPlanner.BuildPlan;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
@@ -27,6 +32,7 @@ public class TokenPurchase {
     static final int MAX_TOKENS = 3;
     static final int CUSTODIANS_COST = 6;
     private static final ThreadLocal<Boolean> ESTIMATING_PLANS = ThreadLocal.withInitial(() -> false);
+    private static final String ESTIMATING_PLANS_GUARD = "strategy.estimatingPlans";
 
     record Purchase(int tokens, Wallet.Payment payment) {}
 
@@ -77,67 +83,124 @@ public class TokenPurchase {
                 influenceLeaning(wallet), wallet.tradeGoods(), 0, 0, wallet.tradeGoodValue(), wallet.pooling());
         SpendCost keep = kept(game, seat, wallet);
         SpendCost claimNow = ScoringReserve.custodiansReserve(game, seat);
+        SpendCost followNow = technologyFollowToKeep(game, seat, wallet);
         for (int tokens = Math.min(maxTokens(game, seat), reinforcements); tokens > 0; tokens--) {
             Optional<Wallet.Payment> payment = influencePlanets
                     .plan(SpendCost.influence(INFLUENCE_PER_TOKEN * tokens))
-                    .filter(plan -> afterPaying(game, seat, wallet, plan).canPay(keep))
-                    .filter(plan -> wallet.without(plan).canPay(claimNow));
+                    .filter(plan -> ExpectedReadying.afterPaying(game, seat, wallet, plan)
+                            .canPay(keep))
+                    .filter(plan -> wallet.without(plan).canPay(claimNow.plus(followNow)));
             if (payment.isPresent()) return Optional.of(new Purchase(tokens, payment.get()));
         }
         return Optional.empty();
     }
 
-    private static Wallet afterPaying(Game game, Player seat, Wallet wallet, Wallet.Payment payment) {
-        Wallet left = wallet.without(payment);
-        int readies =
-                ExpectedReadying.DIPLOMACY_READIES - seat.getExhaustedPlanets().size();
-        if (readies <= 0 || !holdsUnplayedDiplomacy(game, seat)) return left;
-        List<Wallet.PlanetValue> readied = wallet.planets().stream()
-                .filter(planet -> payment.forInfluence().contains(planet.name())
-                        || payment.forResources().contains(planet.name()))
-                .sorted(Comparator.comparingInt(
-                        (Wallet.PlanetValue planet) -> -(planet.resources() + planet.influence())))
-                .limit(readies)
-                .toList();
-        return left.withPlanetValues(
-                Stream.concat(left.planets().stream(), readied.stream()).toList());
+    static boolean estimatingPlans() {
+        return Reentry.cutsShort(ESTIMATING_PLANS_GUARD, ESTIMATING_PLANS.get());
     }
 
-    private static boolean holdsUnplayedDiplomacy(Game game, Player seat) {
-        return seat.getSCs().stream()
-                .anyMatch(card -> StrategyCard.of(game, card) == StrategyCard.DIPLOMACY
-                        && !game.getPlayedSCs().contains(card));
+    static SpendCost technologyFollowToKeep(Game game, Player seat, Wallet wallet) {
+        if (!AiExperiments.enabled(seat, AiExperiments.Experiment.TECH_FOLLOW_KEEP)) return SpendCost.NONE;
+        if (estimatingPlans()) return SpendCost.NONE;
+        ESTIMATING_PLANS.set(true);
+        Reentry.enter(ESTIMATING_PLANS_GUARD);
+        try {
+            SpendCost follow = TechnologyFollowReserve.of(game, seat);
+            return wallet.canPay(follow) ? follow : SpendCost.NONE;
+        } finally {
+            ESTIMATING_PLANS.set(false);
+            Reentry.exit(ESTIMATING_PLANS_GUARD);
+        }
     }
 
     private static SpendCost kept(Game game, Player seat, Wallet wallet) {
         SpendCost scoring = ScoringReserve.of(game, seat).plus(custodiansReserve(game, seat));
-        if (ESTIMATING_PLANS.get()) return scoring;
+        if (estimatingPlans()) return scoring;
         ESTIMATING_PLANS.set(true);
+        Reentry.enter(ESTIMATING_PLANS_GUARD);
         try {
             return withPlans(game, seat, wallet, scoring);
         } finally {
             ESTIMATING_PLANS.set(false);
+            Reentry.exit(ESTIMATING_PLANS_GUARD);
         }
     }
 
     private static SpendCost withPlans(Game game, Player seat, Wallet wallet, SpendCost scoring) {
-        SpendCost build = SpendCost.resources(homeBuildCost(game, seat));
         SpendCost research =
                 SpendCost.resources(extraResearchCost(game, seat)).plus(TechnologyFollowReserve.of(game, seat));
-        return Stream.of(scoring.plus(build).plus(research), scoring.plus(build), scoring.plus(research))
+        return keep(wallet, scoring, dockPlans(game, seat), research);
+    }
+
+    static SpendCost keep(Wallet wallet, SpendCost scoring, List<BuildPlan> builds, SpendCost research) {
+        List<BuildPlan> worthBuilding =
+                builds.stream().filter(TokenPurchase::worthAnActivation).toList();
+        Stream<SpendCost> fullBuild = worthBuilding.stream()
+                .max(Comparator.comparingDouble(BuildPlan::totalCost))
+                .map(TokenPurchase::resourcesFor)
+                .stream()
+                .flatMap(build -> Stream.of(scoring.plus(build).plus(research), scoring.plus(build)));
+        Stream<SpendCost> partialBuild =
+                largestAffordablePart(wallet, scoring, worthBuilding)
+                        .map(TokenPurchase::resourcesFor)
+                        .map(scoring::plus)
+                        .stream();
+        return Stream.of(fullBuild, partialBuild, Stream.of(scoring.plus(research)))
+                .flatMap(candidates -> candidates)
                 .filter(wallet::canPay)
                 .findFirst()
                 .orElse(scoring);
     }
 
-    private static int homeBuildCost(Game game, Player seat) {
+    static boolean worthAnActivation(BuildPlan plan) {
+        if (plan.isEmpty()) return false;
+        return plan.scoring()
+                || plan.defense()
+                || plan.units() >= ProductionPlanner.MIN_UNITS
+                || plan.totalCost() >= ProductionPlanner.MIN_BUILD_RESOURCES;
+    }
+
+    static BuildPlan affordablePart(BuildPlan plan, int resources) {
+        List<BuildOrder> kept = new ArrayList<>();
+        double spent = 0;
+        for (BuildOrder order : plan.orders()) {
+            if (spent + order.cost() > resources) continue;
+            kept.add(order);
+            spent += order.cost();
+        }
+        return new BuildPlan(kept);
+    }
+
+    private static Optional<BuildPlan> largestAffordablePart(
+            Wallet wallet, SpendCost scoring, List<BuildPlan> worthBuilding) {
+        int mostCost = worthBuilding.stream()
+                .mapToInt(plan -> resourcesFor(plan).resources())
+                .max()
+                .orElse(0);
+        int room = resourcesAfter(wallet, scoring, mostCost);
+        if (room <= 0) return Optional.empty();
+        return worthBuilding.stream()
+                .map(plan -> affordablePart(plan, room))
+                .filter(TokenPurchase::worthAnActivation)
+                .max(Comparator.comparingDouble(BuildPlan::value));
+    }
+
+    private static int resourcesAfter(Wallet wallet, SpendCost scoring, int most) {
+        for (int resources = most; resources > 0; resources--) {
+            if (wallet.canPay(scoring.plus(SpendCost.resources(resources)))) return resources;
+        }
+        return 0;
+    }
+
+    private static SpendCost resourcesFor(BuildPlan plan) {
+        return SpendCost.resources((int) Math.ceil(plan.totalCost()));
+    }
+
+    private static List<BuildPlan> dockPlans(Game game, Player seat) {
         return ButtonHelper.getTilesOfPlayersSpecificUnits(game, seat, UnitType.Spacedock).stream()
                 .filter(dock -> !dock.hasPlayerCC(seat))
                 .map(dock -> ProductionPlanner.plan(game, seat, dock))
-                .filter(plan -> !plan.isEmpty())
-                .mapToInt(plan -> (int) Math.ceil(plan.totalCost()))
-                .max()
-                .orElse(0);
+                .toList();
     }
 
     private static int extraResearchCost(Game game, Player seat) {

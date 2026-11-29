@@ -237,6 +237,71 @@ use of the ranking.
   thinking time. The audit found the other heavy board facts (defense, rankings, win odds) read the deciding seat's
   hidden hand or perspective, so they are not shared across seats.
 
+- 2026-11-23: `EnemyIntent` keeps a rival's predicted plans for every seat that asks on the same save, but the
+  imagined turn ran with the asking seat as the decider, so the READY_PUBLIC_POINTS and PROMISE_DEALS flags of
+  whichever seat asked first decided the plan for all of them (in an A/B, control seats reused treated predictions).
+  The imagined turn now decides as the rival itself: the rival's own flags apply and nobody's hand is known
+  (`EnemyIntentTest`). Imagined turns also hide the rival's promissory notes, as they hide its secrets and action
+  cards, so a defender's Ceasefire is no longer read from a hand the asker cannot see. An imagined rival still gets
+  no desperation boost. `TradeValue` imagines a partner the same way without sharing the answer; it was left as is.
+- 2026-11-23: `-Dai.sharecensus=true` (`ShareCensus`) counts the shareable answers that were worked out again, by
+  who asked and when, with keys that hold the asker's hidden hand and flags. It decides what to share next.
+- 2026-11-24: census of 2 full games (about 7,200 CPU-s, queue job 20261123-191140-share-census-2games). Work
+  repeated with the same key: win.odds 1,131 of 1,298 s (881 s same seat, same tick), secret.readiness 800 of 851 s
+  (largely inside win.odds), enemy.intent 449 of 3,140 s (379 s same seat, later tick: cache misses, since the
+  256-entry cache was emptied whenever it filled), combat.odds 295 of 300 s, incoming.force 40 of 133 s. Ceiling
+  about 1,500 to 1,900 CPU-s (20 to 25%); timings nest, so not additive.
+- 2026-11-24: acted on it. `WinOdds` keeps its answers for the rest of the tick in `TickMemo`, keyed on the deciding
+  seat and imagined seat as well as viewer, rival and loss, so no seat reuses an answer worked out from another
+  seat's hand or flags (`WinOddsTickMemoTest`; `-Dai.tickmemo.verify` on a round-one game: 1,526 shared answers,
+  0 differed). `EnemyIntent` now holds 4,096 answers and, when full, drops only those for older saves. Not yet
+  measured on full games. PlanInputs, SpendOutlook and DiplomacyUse keyed only on the seat, so an answer worked out
+  inside an imagined turn (hand hidden) was reused when that seat really decided, and the reverse: which one a seat
+  got depended on what was computed first. They now add `ImaginedTurn.cacheMark`; on trade seed 2894249192 the
+  new caches without it changed the game (failed `TradeFlowSelfPlayTest`), with it they replay the old game.
+- 2026-11-24: census after those caches (2 games, 7 rounds each, queue job 20261124-184311): about 539 CPU-s per
+  round against about 602 before (two games a side, rough). win.odds fell from 1,298 to 635 s (same-tick repeats
+  881 to 167 s), secret.readiness from 851 to 554 s. Left: secret.readiness 498 s repeated (329 s same seat, same
+  tick), combat.odds 340 of 343 s, enemy.intent 528 of 3,170 s (mostly later ticks). Acted on: `SecretOdds` keeps a
+  rival's per-secret readiness in `TickMemo` for every seat (round-one verify: 183,184 shared, 0 differed), and
+  `CombatOdds` keeps answers across saves.
+- 2026-11-25: census after those (2 games, rounds 6 and 8, queue job 20261124-211125): about 505 CPU-s per round
+  (539 before, 602 at the first census; two games a side, rough). combat.odds fell from 343 to 6 s, secret.readiness
+  from 554 to 140 s. Left: enemy.intent 3,185 s (443 s repeated, mostly later ticks), win.odds 534 s (385 s repeated,
+  221 s same seat, same tick: mostly other viewers, whose answers can differ through the Custodians race and
+  Mecatol take, so left alone).
+- 2026-11-25: a JFR profile of a two-round game put 19% of all CPU in `Territory.distancesFrom`, rebuilt for every
+  seat on each `Hostility.observe` (15%), and 8% in `TechnologyFollowReserve.of` from production planning. Hex
+  distances now stay cached per start position for good, and the follow reserve is kept per decision. The
+  `tactical.for.attack` time in the census is mostly this work, reached through enemy.intent.
+- 2026-11-26: same-seed speed check (seed 7700, 4 full games, queue jobs 20261125-135241 new at c042ffb893 and
+  20261125-135242 baseline with every cache commit reverted): game thread CPU 7,766 s over 22 rounds against
+  11,357 s over 23, about 353 against 494 CPU-s per round (-29%). Game 3 ended on the same scores both ways
+  (1,566 against 2,307 s, -32%); games 1, 2 and 4 drifted. Both jobs predate the seat-id fix 3379860e70, whose
+  collisions moved seeded random streams between games of one batch, so the drift is not yet evidence against the
+  caches. Exact equality needs a rerun of both sides from 3379860e70 onward.
+- 2026-11-26: rerun with the seat-id fix (jobs 20261126-092213/092214): 4,367 against 6,647 CPU-s (-34%). Games
+  1-3 identical, game 4 split in round 2. A game 4 replay with the follow reserve keyed on the token-purchase
+  estimating mode still split in round 2 and then left the cache run in round 4, so that key gap changes play
+  but is not the round-2 split.
+- 2026-11-27: rerun after the isolated harness memo 2dd825c0eb (jobs 20261127-115501): 6,302 against 9,522
+  CPU-s over 22 rounds each, 286 against 433 per round (-34%). No game is identical now, but every split is late:
+  turn order first differs in round 5, 5, 3 and 5. The follow reserve key gap is still open on this side, so
+  the next check waits for the cache-key fixes from the Styx session.
+- 2026-11-28: with those fixes (52134360c2, jobs 20261127-180926; baseline 703556b100 drops only the caches and
+  keeps every key fix): all 4 games identical, same scores and same turns. 17,230 against 26,046 game-thread
+  CPU-s (-34%). Game CPU still ranges 1,513 to 6,368 s: agenda phases took 37% of thinking in the fast game and
+  53% in the slowest, at up to 6 s per tick.
+- 2026-11-28: a JFR profile of that slowest game (6,278 CPU-s at 52134360c2) put 57% of CPU in tactical planning;
+  inside it 22% in `CombatForces.withExpectedCopy` (Nekro's expected Singularity copy, a full research valuation per
+  copyable tech per estimated fight) and 12% in the Franken duplicate-unit check scanning every faction on unit
+  lookups. Agenda code itself was only 9% of samples: agenda turns cost most through the same planning. Next in
+  line: `Game.getTile` linear search (7.6%, mostly Mecatol and home lookups), `DefenseOutlook.threat` (23%),
+  imagined rival turns (19%), promise decoding in vote anger (4%).
+- 2026-11-29: the copied-tech memo and the Franken reorder (2591ef34c2) against 9e9afb59dd, seed 7700 (jobs
+  20261128-124636/124637): all 4 games identical, 8,671 against 11,128 CPU-s (-22%). The slowest game fell from
+  4,112 to 3,047 CPU-s (52 min wall), the fastest is 920 s.
+
 ## Unknowns
 
 - Production vCPU count, RAM and heap headroom.

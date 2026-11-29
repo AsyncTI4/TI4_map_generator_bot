@@ -2850,13 +2850,40 @@ public final class ButtonHelperFactionSpecific {
             if (!game.getStoredValue("amalgAmount").isEmpty()) {
                 existingDiscount = Double.parseDouble(game.getStoredValue("amalgAmount"));
             }
-            if (cabal.getUnitFromAsyncID(AliasHandler.resolveUnit(unit)) != null) {
-                double cost =
-                        cabal.getUnitFromAsyncID(AliasHandler.resolveUnit(unit)).getCost();
+            UnitModel uM = cabal.getUnitFromAsyncID(AliasHandler.resolveUnit(unit));
+            if (uM != null) {
+                double cost = uM.getCost();
                 boolean regulated = ButtonHelper.isLawInPlay(game, "conscription")
                         || ButtonHelper.isLawInPlay(game, "absol_conscription");
                 if (cost == 0.5 && regulated) {
                     cost = 1;
+                }
+                if (cost == 0.5) {
+                    if (uM.getIsShip()) {
+                        int numff = 0;
+                        if (!game.getStoredValue("amalgFf").isEmpty()) {
+                            numff = Integer.parseInt(game.getStoredValue("amalgFf"));
+                        }
+                        numff++;
+                        if (numff % 2 == 1) {
+                            cost = 1;
+                        } else {
+                            cost = 0;
+                        }
+                        game.setStoredValue("amalgFf", "" + numff);
+                    } else {
+                        int numff = 0;
+                        if (!game.getStoredValue("amalgInf").isEmpty()) {
+                            numff = Integer.parseInt(game.getStoredValue("amalgInf"));
+                        }
+                        numff++;
+                        if (numff % 2 == 1) {
+                            cost = 1;
+                        } else {
+                            cost = 0;
+                        }
+                        game.setStoredValue("amalgInf", "" + numff);
+                    }
                 }
                 existingDiscount += cost;
                 game.setStoredValue("amalgAmount", "" + existingDiscount);
@@ -4890,11 +4917,20 @@ public final class ButtonHelperFactionSpecific {
             msg = pos + " was not suitable for the _Creuss IFF_.";
         } else {
             StringBuilder sb = new StringBuilder(player.getRepresentation());
-            tile.addToken(Mapper.getTokenID(tokenName), Constants.SPACE);
-            sb.append(" moved ")
-                    .append(MiscEmojis.getCreussWormhole(tokenName))
-                    .append(" to ")
-                    .append(tile.getRepresentationForButtons(game, player));
+            if (tile.isScar(game)) {
+                sb.append(" attempted to move ")
+                        .append(MiscEmojis.getCreussWormhole(tokenName))
+                        .append(" to ")
+                        .append(tile.getRepresentationForButtons(game, player))
+                        .append(" but it was immediately discarded because the tile is a scar. ");
+            } else {
+                tile.addToken(Mapper.getTokenID(tokenName), Constants.SPACE);
+                sb.append(" moved ")
+                        .append(MiscEmojis.getCreussWormhole(tokenName))
+                        .append(" to ")
+                        .append(tile.getRepresentationForButtons(game, player));
+            }
+
             for (Tile tile_ : game.getTileMap().values()) {
                 if (!tile.equals(tile_) && tile_.removeToken(Mapper.getTokenID(tokenName), Constants.SPACE)) {
                     sb.append(" (from ")
@@ -5004,10 +5040,6 @@ public final class ButtonHelperFactionSpecific {
 
     private static boolean isTileCreussIFFSuitable(Game game, Player player, Tile tile) {
         if (tile == null || tile.getTileModel() != null && tile.getTileModel().isHyperlane()) {
-            return false;
-        }
-
-        if (tile.isScar(game)) {
             return false;
         }
 
@@ -5405,17 +5437,37 @@ public final class ButtonHelperFactionSpecific {
         ReactionService.addReaction(event, game, player, message);
     }
 
+    static boolean payForQuash(Player player) {
+        if (player.getStrategicCC() < 1 && player.hasRelicReady("emelpar")) {
+            player.addExhaustedRelic("emelpar");
+            return true;
+        }
+        player.setStrategicCC(player.getStrategicCC() - 1);
+        return false;
+    }
+
     @ButtonHandler("quash")
     public static void quash(ButtonInteractionEvent event, Player player, Game game) {
+        if (AgendaWhensAftersHelper.silencedByPoliticalSecret(player)) {
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(),
+                    player.getRepresentationUnfogged()
+                            + ", due to a play of your _Political Secret_, you can't use **Quash** this agenda.");
+            return;
+        }
         int stratCC = player.getStrategicCC();
-        player.setStrategicCC(stratCC - 1);
+        boolean usedScepter = payForQuash(player);
+        String payment = usedScepter
+                ? " has exhausted the _" + RelicHelper.sillySpelling()
+                        + "_ to spend a command token from their reinforcements."
+                : " has spent a command token from their strategy pool (" + stratCC + " -> " + (stratCC - 1) + ").";
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 "The agenda" + (RandomHelper.isOneInX(50) ? ", just like my hopes and dreams," : "")
-                        + " has been **Quash**'d. " + player.getRepresentationUnfogged()
-                        + " has spent a command token from their strategy pool (" + stratCC + " -> " + (stratCC - 1)
-                        + ").");
-        ButtonHelperCommanders.resolveMuaatCommanderCheck(player, game, event, "**Quash**'d");
+                        + " has been **Quash**'d. " + player.getRepresentationUnfogged() + payment);
+        if (!usedScepter) {
+            ButtonHelperCommanders.resolveMuaatCommanderCheck(player, game, event, "**Quash**'d");
+        }
         AgendaHistory.recordQuashed(game, defaultString(AgendaHelper.getCurrentAgendaId(game)));
         AgendaEvents.discarded(game, player, AgendaHelper.getCurrentAgendaId(game), AgendaEvents.QUASH);
         String agendaCount = game.getStoredValue("agendaCount");

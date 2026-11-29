@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.List;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import ti4.game.Game;
 import ti4.game.Player;
@@ -19,10 +20,13 @@ import ti4.testUtils.BaseTi4Test;
 // the active seat finds a fleet beside one of its planets; the seat then plans the attack, moves into the Fracture and
 // plays the combat against the neutral units to its end with the bot's real buttons: the neutral dice are rolled and
 // the neutral hits assigned by another AI seat, and the planet is taken with its relic (and, for Styx, its point).
+@Tag("selfplay")
 class FractureSelfPlayTest extends BaseTi4Test {
 
     private static final List<String> FACTIONS = List.of("hacan", "sol", "jolnar", "xxcha", "letnev", "yin");
     private static final long VIRTUAL_DAY = 24 * 60 * 60 * 1000L;
+    // Passing games took 42 to 558 ticks over 7 seeds (Styx and Flank Speed about 60, Cocytus 42 to 558). The limit
+    // stays 1,500: 1,000 left less than a factor of 2 over the slowest pass.
     private static final int MAX_TICKS = 1500;
     private static final String ACTION = "action";
     private static final int RELIC_PATIENCE_TICKS = 25;
@@ -121,6 +125,7 @@ class FractureSelfPlayTest extends BaseTi4Test {
         private SelfPlayGame selfPlay;
         private String attacker;
         private int pointsBefore;
+        private int secretPointsBefore;
         private int relicsBefore;
         boolean taken;
         boolean attackLost;
@@ -169,9 +174,16 @@ class FractureSelfPlayTest extends BaseTi4Test {
             }
             taken = true;
             round = game.getRound();
-            pointsGained = seat.getTotalVictoryPoints() - pointsBefore - relicPoints(seat);
+            pointsGained = seat.getTotalVictoryPoints() - pointsBefore - relicPoints(seat) - secretPointsScored(seat);
             relicsGained = seat.getRelics().size() - relicsBefore;
             return relicsGained > 0 || ++waitingForRelic > RELIC_PATIENCE_TICKS;
+        }
+
+        // The battle can also meet one of the attacker's secret objectives (seed 3750970024: Yin scored dyp while
+        // taking
+        // Styx); that point is not the planet's.
+        private int secretPointsScored(Player seat) {
+            return seat.getSecretVictoryPoints() - secretPointsBefore;
         }
 
         // Shard of the Throne gives its holder a point on top of the one the planet scores.
@@ -215,6 +227,7 @@ class FractureSelfPlayTest extends BaseTi4Test {
             beside.addUnit("space", Units.getUnitKey(UnitType.Carrier, seat.getColor()), carriers);
             beside.addUnit("space", Units.getUnitKey(UnitType.Infantry, seat.getColor()), infantry);
             pointsBefore = seat.getTotalVictoryPoints();
+            secretPointsBefore = seat.getSecretVictoryPoints();
             relicsBefore = seat.getRelics().size();
             arrangedRound = game.getRound();
             if (flankSpeed) seat.setActionCard("fs1", 401);

@@ -47,6 +47,14 @@ public class AiExperiments {
         RELATIONS_ANGER,
         VOTE_ANGER,
         STRENGTH_WEIGHTED_ANGER,
+        ANGER_SPREAD,
+        POOLED_BOOST_RESPLIT,
+        STYX_TAKE,
+        TECH_FOLLOW_KEEP,
+        DIPLOMACY_READIED_PLANNING,
+        XXCHA_LEADER_READIES,
+        FACTION_RESEARCH_PRIORS,
+        AGENDA_DECK_LOOKAHEAD,
         TURN_RANKING,
         NO_SECOND_ACTIONS
     }
@@ -60,6 +68,7 @@ public class AiExperiments {
             Experiment.DESPERATION_PUBLIC,
             Experiment.DESPERATION_STATUS_SECRET,
             Experiment.DESPERATION_ACTION_SECRET,
+            Experiment.AGENDA_DECK_LOOKAHEAD,
             Experiment.TURN_RANKING,
             Experiment.NO_SECOND_ACTIONS);
     private static final Set<Experiment> UNDER_TEST = abExperiments().orElse(EnumSet.noneOf(Experiment.class));
@@ -94,6 +103,10 @@ public class AiExperiments {
 
     public static boolean isControlSeat(Player seat) {
         return !seat.getStoredValue(DISABLED_KEY).isEmpty();
+    }
+
+    public static Set<Experiment> offByDefault() {
+        return EnumSet.copyOf(OFF_BY_DEFAULT);
     }
 
     public static Optional<Set<Experiment>> abExperiments() {

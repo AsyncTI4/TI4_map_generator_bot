@@ -455,7 +455,8 @@ flowchart TD
 ### ResearchPrior
 
 - **Role:** evaluates (a nudge).
-- **Algorithm:** for Sol, Hacan, Xxcha, Sardakk and Letnev, `clamp(2 × (count/games − 0.25), −1, 1)`, using static per-tech research counts. Every other faction, Nekro included, gets 0.
+- **Algorithm:** for the 11 AI factions (Sol, Hacan, Xxcha, Sardakk, Letnev, L1Z1X, Naalu, Jol-Nar, Yin, Winnu, Nekro), `clamp(2 × (count/games − 0.25), −1, 1)`, using static per-tech research counts from human games on the bot (685 to 1194 games per faction). Every other faction gets 0.
+- For Nekro the counts are the techs it ends games holding, since it cannot research. `CopiedTechPolicy.choiceValue` (used by `best` and the Technological Singularity pick) adds the nudge, so it steers which tech Nekro copies. `CopiedTechPolicy.value`, which combat and attack planning read, leaves it out.
 
 ### PrerequisiteSkips, CopiedTechPolicy, TechnologyFollowReserve, ReadyingValue, ScarToken, MassProduction, ReachLever
 
@@ -465,7 +466,7 @@ flowchart TD
   - With AI Development Algorithm (unit upgrades only), it replaces the dearest planet when that planet costs more than the AIDA discount, or covers a shortfall.
   - With Prophet's Tears ready, it drops the dearest planet.
   - `valueLost` = 0.56 × the resources/influence lost, plus the infantry value.
-- `CopiedTechPolicy` values copied techs (Nekro, Galactic Threat). It caps copied faction techs at 2 (the Valefar Assimilators).
+- `CopiedTechPolicy` values copied techs (Nekro, Galactic Threat) as `ResearchPolicy.value`; choosing among them adds `ResearchPrior.copyNudge`. It caps copied faction techs at 2 (the Valefar Assimilators).
 - `TechnologyFollowReserve` reserves 4 resources in the action phase when a rival holds unplayed Technology, the seat has a strategy token and wants to follow, and is not awaiting Gravity Drive.
 - `ReadyingValue` values readying single planets for other packages (Xxcha agent, Bio-Stims, exploration). It adds a tech-skip value: `TECH_TEMPO × (best tech unlocked by the planet's specialty − skip cost − current best)`, counted only when a Technology play or follow is still coming.
 - `ScarToken.kept` is 1 when the seat holds *Adapt New Strategies*, still needs faction techs, and has ships in or adjacent to an Entropic Scar. That token is withheld from every spare-token test.
@@ -790,7 +791,7 @@ Here k is the number of seats picking before the seat, and the values are sorted
 
 `TECH_TEMPO = (0.8 × 4 + 1)/3 = 1.4` converts research value into trade goods. It is used in `TechnologyTiming.followSurplus`, `worthWithPoints`, `publicResearchWorth`, `copiedWorth` and the readying tech-skip value.
 
-**ResearchPrior:** `clamp(2 × (count/games − 0.25), −1, 1)`, for 5 factions only.
+**ResearchPrior:** `clamp(2 × (count/games − 0.25), −1, 1)`, for the 11 AI factions.
 
 **Research horizons.** These differ by caller:
 
@@ -943,8 +944,8 @@ Each item cites the code that shows it.
 - **The Politics first-pick model** assumes earlier pickers choose uniformly at random among the remaining cards (`PoliticsUses.expectedBestLeft`). It also uses the seat's own card values for next round, computed on the current board.
 - **Pick and research priors** are static tables:
   - `PickPrior` has tables for Hacan, Xxcha, Sardakk, Letnev and Sol. All other factions use the table named `NEKRO_PICKS_BY_ROUND`.
-  - `ResearchPrior` covers the same five factions and is 0 for all others, Nekro included.
-  - Neither file records where its counts came from.
+  - `ResearchPrior` covers the 11 AI factions and is 0 for all others. Its counts are research totals from human games on the bot.
+  - `PickPrior` does not record where its counts came from.
 - **Hand-set base values.** `ResearchPolicy.GENERIC_VALUE` (34 entries) and `FACTION_VALUE` (56 entries) are hand-set. Unlisted techs get 1.5 (generic) or 2.0 (faction).
 - **Objective progress in research** is modelled only for:
   - *Produce en Masse*;

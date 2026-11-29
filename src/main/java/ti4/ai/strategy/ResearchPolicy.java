@@ -20,6 +20,7 @@ import ti4.ai.eval.BoardView;
 import ti4.ai.eval.CustodiansRace;
 import ti4.ai.eval.FractureCampaign;
 import ti4.ai.eval.GameHorizon;
+import ti4.ai.eval.ImaginedTurn;
 import ti4.ai.eval.Territory;
 import ti4.ai.eval.ValueScale;
 import ti4.ai.explore.ExploreValues;
@@ -89,10 +90,10 @@ public class ResearchPolicy {
             Map.entry("hydrothermal", 2.0),
             Map.entry("ffac2", 2.0),
             Map.entry("pm", 2.0),
-            Map.entry("nf", 1.5),
+            Map.entry("nf", 2.5),
             Map.entry("scc", 1.5),
             Map.entry("is", 1.5),
-            Map.entry("it", 1.0),
+            Map.entry("it", 2.0),
             Map.entry("qdn", 1.0),
             Map.entry("vtx", 1.0),
             Map.entry("lgf", 1.0),
@@ -194,7 +195,7 @@ public class ResearchPolicy {
         if (tech == null || seat.hasTech(alias)) return 0;
         return value(game, seat, alias)
                 - PrerequisiteSkips.of(game, seat, tech).valueLost()
-                + ResearchPrior.nudge(seat.getFaction(), alias);
+                + ResearchPrior.nudge(seat, alias);
     }
 
     public static double freeResearchWorth(Game game, Player seat) {
@@ -258,7 +259,8 @@ public class ResearchPolicy {
     }
 
     static int secretPointsCompletedBy(Game game, Player seat, TechnologyModel tech) {
-        return seat.getSecretsUnscored().keySet().stream().anyMatch(secret -> completes(game, seat, secret, tech))
+        return ImaginedTurn.unscoredSecrets(seat).keySet().stream()
+                        .anyMatch(secret -> completes(game, seat, secret, tech))
                 ? 1
                 : 0;
     }
@@ -343,7 +345,7 @@ public class ResearchPolicy {
         if (!diodes && !CARRIER_II.equals(tech.getAlias()) || !ListTechService.isTechResearchable(tech, seat)) return 0;
         GroundCampaign campaign = GroundCampaign.of(game, seat);
         double speedUp = GROUND_SECRETS.stream()
-                .filter(seat.getSecretsUnscored()::containsKey)
+                .filter(ImaginedTurn.unscoredSecrets(seat)::containsKey)
                 .mapToDouble(secret -> groundSpeedUp(campaign, secret, diodes))
                 .sum();
         return speedUp * GROUND_SECRET_SHARE * ScoringStakes.scoreValue(game, seat, 1);
@@ -516,7 +518,7 @@ public class ResearchPolicy {
         for (String id : game.getRevealedPublicObjectives().keySet()) {
             if (!ObjectivePolicy.hasScored(game, seat, id)) objectives.add(id);
         }
-        objectives.addAll(seat.getSecretsUnscored().keySet());
+        objectives.addAll(ImaginedTurn.unscoredSecrets(seat).keySet());
         return objectives;
     }
 

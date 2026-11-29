@@ -785,7 +785,8 @@ descriptions for the classes outside `StandardBrain` belong to their own package
 - **Role:** informs (caches).
 - **TickMemo:** opened by `AiTickRunner.tickOnce` around the whole tick for one `Game` instance (thread-local, nestable).
   `mapFor(game, name)` returns a map shared by every seat's decision in this tick when the scope's game is the same
-  instance, else a fresh map. Used by `IncomingForces` and `TacticalStrength`. With `-Dai.tickmemo.verify=true`,
+  instance, else a fresh map. Used by `IncomingForces`, `TacticalStrength`, `WinOdds` and `SecretOdds` (a rival's
+  readiness per unseen secret, read from the public board only, so every seat shares it). With `-Dai.tickmemo.verify=true`,
   `checked(name, key, shared, fresh)` recomputes outside the cache and counts mismatches (`verificationLines`).
 - **DecisionMemo:** opened by `AiTickRunner.decide` around one seat decision; `remember(supplier, keys…)` caches non-null
   results by `Arrays.asList(keys)`; outside a scope it just computes. Used by 9 evaluator classes (`TacticalPlanner`,
@@ -797,7 +798,17 @@ descriptions for the classes outside `StandardBrain` belong to their own package
   deciding seat's cached values.
 - **Limitations:** keys are caller-chosen; a key that omits an input that changed during the scope returns a stale value.
   Null results are never cached.
-- **Tested:** `TickMemoTest`, `SearchMemoTest`.
+- **CombatOdds cache:** `CombatOdds.resolveDetailed` is pure, so its answers are kept across ticks, seats and saves in a
+  static map keyed by the forces (65,536 entries, emptied when full). `Force` copies its unit list so a caller cannot
+  change a remembered key.
+- **SaveMemo (tactical rankings across decisions):** `TacticalPlanner`'s ranking is kept per game until the save or
+  the unsaved tactical state (`AttackLedger`, `SlayIntent`, `FractureMarch`) changes. The key adds the ranked seat's
+  faction and the deciding seat, so every seat and tick on one save reuses one ranking; agenda-phase vote deals ranked
+  each rival's moves on every idle tick before (about 37% of AI thinking in the 2026-11-25 agenda profile). Only the
+  outermost decision scope shares: imagined rival turns and Xxekir Grom planning open nested scopes and compute
+  afresh. `AiGameState.forget/restore` drop a game's answers; at most 64 games are kept. `-Dai.tickmemo.verify=true`
+  recomputes every reused ranking and counts differences in the `TICKMEMO tactical.ranking` line.
+- **Tested:** `TickMemoTest`, `SearchMemoTest`, `SecretOddsTickMemoTest`, `CombatOddsCacheTest`, `SaveMemoTest`.
 
 ### AiActuator, AiActor, Proxies and SyncMessage
 
@@ -873,6 +884,15 @@ descriptions for the classes outside `StandardBrain` belong to their own package
 - **ShadowCheck** (`-Dai.shadow=true`): `choose(name, current, candidate)` returns the current answer and counts how
   often the candidate answer would differ; with the property off it returns the candidate answer without counting.
   No production code calls `choose`; only the decision start/end hooks run.
+- **ShareCensus** (`-Dai.sharecensus=true`): counts the answers worked out again with the same key, by who asked and
+  when: the same seat in the same tick, the same seat in a later tick, another seat, and (for pure functions) another
+  save. Every call still computes, so the games are unchanged. Keys hold only what the answer depends on, the
+  asker's hidden hand and experiment flags included, so a repeat is an answer a shared cache could safely have
+  reused. Hooked: `combat.odds` (`CombatOdds.resolveDetailed`, pure), `win.odds` (keyed by rival, points, loss,
+  the asker's WIN_THREAT_FEASIBLE and CANNON_COVER_RISK flags, and the secrets its hand rules out), `secret.readiness`
+  (a player's readiness for one secret on the unchanged board), `incoming.force` (beyond the tick's sharing) and
+  `enemy.intent` (beyond `EnemyIntent`'s own per-save cache). `AiTickRunner` starts each tick. Times include nested
+  census calls. Printed by the self-play test report.
 
 ### AiDebugLog and AiLogStore
 
@@ -948,7 +968,18 @@ descriptions for the classes outside `StandardBrain` belong to their own package
 ### AiExperiments
 
 - **Role:** informs (feature flags).
-- **Algorithm:** 29 experiments (`READY_PUBLIC_POINTS` … `STRENGTH_WEIGHTED_ANGER`). `enabled(seat, x)` is false when
+- **Algorithm:** 39 experiments (`READY_PUBLIC_POINTS` … `AGENDA_DECK_LOOKAHEAD`). Three split the spending on planets
+  readied again (4b2988f8f6). `TECH_FOLLOW_KEEP` off: `TokenPurchase.technologyFollowToKeep` keeps nothing.
+  `STYX_TAKE` off (per seat, `FractureCampaign.takesStyx`): Styx plans like the other Fracture prizes, as before
+  92db32a718: three-step staging lead, no gathering credit below the landing gate, no later-landing term, no transport
+  parts toward Styx, the fixed three-dreadnought fleet and six infantry, and no gathering or early Styx fleet tokens.
+  The other Fracture prizes keep the new planning either way.
+  `DIPLOMACY_READIED_PLANNING` off: `ExpectedReadying.plannedReadies` (used by `ScoringReserve.planAfterReserve`'s
+  readied branch, `StrategyCardRules.readiedAgainCovers` and `StructurePolicy.spendableThisRound`) counts no Diplomacy
+  readies; the Leadership purchase still counts its own Diplomacy (`ExpectedReadying.afterPaying`). `XXCHA_LEADER_READIES`
+  off: `ExpectedReadying.leaderReadies` is 0 and `StructurePolicy` uses raw planet resources instead of pooled values.
+  `AGENDA_DECK_LOOKAHEAD` is off by default, like the three `DESPERATION_*` experiments: `AgendaPrior.deckSpread` is the
+  measured `AVERAGE_DECK_SPREAD` (4.1) instead of the full look-ahead over the remaining agenda deck. `enabled(seat, x)` is false when
   `-Dai.experiments.off` lists it (or `all`), or when the seat's stored value `aiExperimentsOff` lists it; a value of
   `-` marks a control seat with nothing listed. Everything is on by default. `disable` and `abExperiments`
   (`-Dai.selfplay.ab`) are called only from tests (`SelfPlayGame` and unit tests), for paired A/B self-play;
@@ -972,8 +1003,8 @@ descriptions for the classes outside `StandardBrain` belong to their own package
     Territory.of(game, victim).zone(tile)`: skip unless the victim has a space dock there or the zone is `HOME`, `SLICE`
     or `LANE`. `parked` = 3.0 in `HOME`, 1.0 in `SLICE`/`LANE`, else 0; `blockade` = dock and no victim ships there;
     `cost = max(parked, blockade ? 2.0 : 0)`. Every other real player with ships in that tile is charged `cost`.
-  - Cards: each new `GameStats.ActionCardTarget` (a player aiming an action card at another) costs 2.0
-    (`MEAN_CARD_COST`); each new Sabotage play costs 1.0 against the player of the most recent earlier cancelled play by
+  - Cards: each new `GameStats.ActionCardTarget` (a player aiming an action card at another) costs what it took
+    from the target (a pending check on its assets, `aiHostilityPending`); each new Sabotage play costs 1.0 against the player of the most recent earlier cancelled play by
     someone else (a Sabotage that is the last play with no cancelled play found yet is left for the next scan).
   - Writes only when something new was found, through `AiGameWrites.persist`, re-checking the marks on the latest game.
   - `location(game, tile, victim)`: 3.0 home, 1.5 slice or lane, else 1.0 (multiplier used by `AttackLedger`).
@@ -1396,7 +1427,7 @@ from `profile.seed()` in `SabotageRules`).
 
 ### Randomness
 
-- **In the core:** none in decisions. `AiSeats.newSeatId` draws 9 digits from `RandomHelper.current()`. The seat's
+- **In the core:** none in decisions. `AiSeats.newSeatId` draws 9 digits from `RandomHelper.current()` once (salted with the game name, stepped on collision). The seat's
   profile (aggression level and a `seed`) is drawn once at seat creation in `AiProfile.createHidden`, outside this scope.
 - **Seeded behaviour outside the core:** timing delays XOR a hash with `profile.seed()`: `SabotageRules`
   (`prompt.messageId().hashCode()`), `ShenanigansRules` (`(messageId + handlerId).hashCode()`) and `ReadyForDice`
@@ -1571,8 +1602,8 @@ code.
 ### Instrumentation present but unused in production
 
 - `ShadowCheck.choose` has no production caller; only its start/end hooks run.
-- `TimingReport`, `DecisionInputs`, `TickMemo` verification and `ShadowCheck` reports are produced only with
-  `-Dai.timing`, `-Dai.tickmemo.verify`, `-Dai.shadow` and are printed by the self-play test (`AiSelfPlayTest`).
+- `TimingReport`, `DecisionInputs`, `TickMemo` verification, `ShadowCheck` and `ShareCensus` reports are produced only
+  with `-Dai.timing`, `-Dai.tickmemo.verify`, `-Dai.shadow`, `-Dai.sharecensus` and are printed by the self-play test (`AiSelfPlayTest`).
 - `AiExperiments.disable`, `abExperiments`, `AiPersonality.set`, `AiLane.copy` and `AiGameState.snapshot/restore`
   are called only from tests.
 
@@ -1606,7 +1637,7 @@ The core never branches on Fog of War. Fog safety rests on `AiGameSupport` refus
 | 197 other files in `ti4.ai` | `AiTurnContext`; 110 use `Prompts`, 114 call `.memory()` |
 | `TacticalPlanner`, `WinOdds`, `WinRace`, `ScoringReserve`, `DenialMap`, `PlanetTake`, `StyxTake`, `eval.Adjacency`, `CombatModifiers` | `DecisionMemo.remember` |
 | `ImaginedTurn.of`, `FragmentDeals`, `MilitarySupportDeals`, `NoteDeals`, `TechnologyRequest` | `SearchMemo.open`; 9 more classes call `SearchMemo.remember` |
-| `IncomingForces`, `TacticalStrength` | `TickMemo.mapFor`, `TickMemo.checked` |
+| `IncomingForces`, `TacticalStrength`, `WinOdds` | `TickMemo.mapFor`, `TickMemo.checked` |
 | 16 planner/evaluator classes (40 sites) | `Thinking.enter` |
 | 49 files | `AiExperiments.enabled` |
 | `AttackLedger`, `Relations`, `BoatFloat`, `DiscardBounties`, `HumanAiDealStore`, `PromiseBook`, `SpeakerPromise`, `Extortion` | `AiGameWrites.persist` |

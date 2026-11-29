@@ -2,12 +2,14 @@ package ti4.ai.runtime;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ThreadLocalRandom;
+import java.util.Properties;
 import java.util.function.Predicate;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import ti4.ai.AiSettings;
@@ -27,12 +29,88 @@ class AiSelfPlayTest extends BaseTi4Test {
 
     private static final List<String> FACTIONS = AiSettings.DEFAULT_FACTIONS;
     private static final long VIRTUAL_DAY = 24 * 60 * 60 * 1000L;
+    // Passing first rounds took 575 to 857 ticks (7 seeds); a game at about 4 ticks a second that cannot reach
+    // round 2 fails within about 10 minutes at this limit instead of 20 (the limit was 5,000 until 2026-11-27).
+    private static final int FIRST_ROUND_MAX_TICKS = 2500;
 
     @Test
+    @Tag("selfplay")
     void sixAiSeatsPlayTheirFirstRound() throws Exception {
-        SelfPlayGame.Outcome outcome = play(game -> game.getRound() >= 2, VIRTUAL_DAY, 5000);
+        ti4.ai.brain.TickMemo.resetVerification();
+        SelfPlayGame.Outcome outcome = play(game -> game.getRound() >= 2, VIRTUAL_DAY, FIRST_ROUND_MAX_TICKS);
+        if (ti4.ai.brain.TickMemo.verifying()) {
+            ti4.ai.brain.TickMemo.verificationLines().forEach(System.out::println);
+        }
 
         assertThat(outcome.ending()).as(outcome.report()).isEqualTo(SelfPlayGame.Ending.STOP_CONDITION);
+    }
+
+    // -Dai.selfplay.replaygame=DIR/GAME plays a game recorded with -Dai.selfplay.savesdir=DIR again from its manifest
+    // (same
+    // name, slot, seed, virtual clock start and factions) and checks every save against the recorded one. It stops at
+    // the first save that differs, or after save N with -Dai.selfplay.replaygame.to=N;
+    // -Dai.selfplay.replaygame.continue=true
+    // plays on live from there to the end of the game instead (for example with changed AI code). The JVM must have the
+    // recorded game-shaping flags, since several classes read them when they load: DIR/GAME/replay.cmd is the command.
+    @Test
+    @EnabledIfSystemProperty(named = SavedGameReplay.PROPERTY, matches = ".+")
+    void replaySavedGame() throws Exception {
+        Path folder = Path.of(System.getProperty(SavedGameReplay.PROPERTY));
+        Properties manifest = SavedGameReplay.manifest(folder);
+        assertThat(SavedGameReplay.mismatchedFlags(manifest))
+                .as("flags that differ from the recording; replay with the command in "
+                        + folder.resolve(GameRecorder.REPLAY_COMMAND))
+                .isEmpty();
+        String name = manifest.getProperty("name");
+        int slot = Integer.parseInt(manifest.getProperty("slot"));
+        long seed = Long.parseLong(manifest.getProperty("seed"));
+        long clockStart = Long.parseLong(manifest.getProperty("clockStart"));
+        List<String> seats = List.of(manifest.getProperty("factions").split(","));
+        boolean playOn = Boolean.getBoolean(SavedGameReplay.PROPERTY + ".continue");
+        SavedGameReplay replay = new SavedGameReplay(
+                folder,
+                Math.min(
+                        Integer.getInteger(SavedGameReplay.PROPERTY + ".to", Integer.MAX_VALUE),
+                        SavedGameReplay.recordedSaves(folder)));
+        SelfPlayGame.Outcome outcome;
+        try (SelfPlayEnvironment env = new SelfPlayEnvironment(clockStart)) {
+            env.saveListener = replay::saved;
+            SelfPlayGame game = new SelfPlayGame(env, name, slot, seed);
+            try {
+                game.setUp(seats);
+                outcome = game.run(played -> !playOn && replay.done(), 14 * VIRTUAL_DAY, 100_000);
+                System.out.println(outcome.report());
+            } finally {
+                AiRuntime.forget(game.name);
+                GameManager.delete(game.name);
+            }
+        }
+        System.out.printf(
+                "REPLAY %s: %d saves matched the recording (%d recorded save files), stopped in round %d (%s)%n",
+                name, replay.savesChecked(), replay.recordedFiles(), outcome.round(), outcome.ending());
+        replay.divergence()
+                .ifPresent(found -> System.out.printf(
+                        "REPLAY %s first difference at save %d (recorded %s), line %d%n  recorded: %s%n  replayed: %s%n",
+                        name,
+                        found.save(),
+                        found.file(),
+                        found.line(),
+                        shorten(found.expected()),
+                        shorten(found.actual())));
+        if (!playOn)
+            assertThat(replay.divergence())
+                    .as("first save that differs from the recording")
+                    .isEmpty();
+    }
+
+    // -Dai.selfplay.stopround=N ends each game after round N, so those games end at the stop condition on purpose.
+    private static boolean stoppedAtRound(SelfPlayGame.Outcome outcome) {
+        return Integer.getInteger("ai.selfplay.stopround") != null
+                && outcome.ending() == SelfPlayGame.Ending.STOP_CONDITION;
+    }
+
+    private static String shorten(String line) {
+        return line.length() <= 400 ? line : line.substring(0, 400) + "...";
     }
 
     // Whole games take a minute or two each and dice and decks are random, so they only run when asked for:
@@ -51,8 +129,14 @@ class AiSelfPlayTest extends BaseTi4Test {
         ti4.ai.trace.ShadowCheck.reset();
         ti4.ai.turn.TurnShadow.reset();
         FactionComponentTracker.BATCH.clear();
+        java.util.Optional<AbRecord> record = AbRecord.start("AiSelfPlayTest#sixAiSeatsPlayFullGames", games, threads);
+        SpendingTracker.BATCH.clear();
+        ProduceTracker.BATCH.clear();
         long batchStart = System.nanoTime();
-        List<SelfPlayGame.Outcome> played = playAll(games, threads);
+        List<SelfPlayGame.Outcome> played;
+        try (FlightRecording ignored = FlightRecording.startIfAsked()) {
+            played = playAll(games, threads);
+        }
         long batchSeconds = (System.nanoTime() - batchStart) / 1_000_000_000L;
         List<SelfPlayGame.Outcome> unfinished = new ArrayList<>();
         List<String> summary = new ArrayList<>();
@@ -69,7 +153,7 @@ class AiSelfPlayTest extends BaseTi4Test {
             totalPoints += outcome.totalVictoryPoints();
             finalRounds += outcome.round();
             outcomes.add(outcome);
-            if (!outcome.ending().finished()) unfinished.add(outcome);
+            if (!outcome.ending().finished() && !stoppedAtRound(outcome)) unfinished.add(outcome);
         }
         // The batch summary is the measure of the AI's strength: the leader's victory points, the table's total and how
         // early the games finish.
@@ -93,6 +177,8 @@ class AiSelfPlayTest extends BaseTi4Test {
         if (SelfPlayGame.AB.isPresent()) AbSummary.print(outcomes, SelfPlayGame.AB.get());
         AgendaTracker.report(outcomes);
         FactionComponentTracker.printBatch();
+        record.ifPresent(run -> run.finish(outcomes, SelfPlayGame.Ending::finished, batchSeconds));
+        SpendingTracker.printBatch();
 
         String reports = String.join(
                 System.lineSeparator() + System.lineSeparator(),
@@ -218,6 +304,7 @@ class AiSelfPlayTest extends BaseTi4Test {
                                 .toList(),
                         1));
         printObjectiveRates(summaries);
+        ObjectiveTracker.factionLines(summaries).forEach(System.out::println);
         printSecretMix(summaries);
         ProduceTracker.printBatch();
         // -Dai.timing=true: where the AI spent its time, over every decision of the batch.
@@ -232,6 +319,10 @@ class AiSelfPlayTest extends BaseTi4Test {
         if (ti4.ai.trace.ShadowCheck.enabled()) {
             ti4.ai.trace.ShadowCheck.lines().forEach(System.out::println);
             ti4.ai.turn.TurnShadow.lines().forEach(System.out::println);
+        }
+        // -Dai.sharecensus=true: how often a shareable answer was worked out again with the same key, and by whom.
+        if (ti4.ai.trace.ShareCensus.enabled()) {
+            ti4.ai.trace.ShareCensus.lines().forEach(System.out::println);
         }
     }
 
@@ -650,11 +741,35 @@ class AiSelfPlayTest extends BaseTi4Test {
         System.out.println("Expedition claims by kind and round: " + byKindAndRound);
     }
 
-    // The Fracture over the batch (-Dai.selfplay.fracture=true): for each planet, in how many games it was taken and
-    // the rounds and seats that took it, and how often Styx changed hands.
-    private static void printFracture(List<SelfPlayGame.Outcome> outcomes) {
-        if (!FractureTracker.enabled()) return;
+    // The Fracture over the games it entered (by itself, or at round 2 with -Dai.selfplay.fracture=true): for each
+    // planet, in how many of them it was taken and the rounds and seats that took it, how often Styx changed hands, and
+    // in how many a seat still held Styx at the end (the human figure to compare with: Styx taken in 87% of the games
+    // with the Fracture).
+    private static void printFracture(List<SelfPlayGame.Outcome> all) {
+        List<SelfPlayGame.Outcome> outcomes =
+                all.stream().filter(outcome -> outcome.fracture().entered()).toList();
+        if (outcomes.isEmpty()) return;
         int games = outcomes.size();
+        long styxHeld = outcomes.stream()
+                .filter(outcome -> !outcome.fracture().holderAtEnd("styx").isEmpty())
+                .count();
+        long styxTaken = outcomes.stream()
+                .filter(outcome -> outcome.fracture().changes().stream()
+                        .anyMatch(change ->
+                                "styx".equals(change.planet()) && !change.to().isEmpty()))
+                .count();
+        System.out.printf(
+                "Styx with the Fracture in play: taken in %d/%d games (%.0f%%), held at the end in %d/%d (%.0f%%),"
+                        + " the Fracture entered in rounds %s%n",
+                styxTaken,
+                games,
+                100.0 * styxTaken / games,
+                styxHeld,
+                games,
+                100.0 * styxHeld / games,
+                outcomes.stream()
+                        .map(outcome -> outcome.fracture().enteredRound())
+                        .toList());
         for (String planet : FractureTracker.PLANETS) {
             List<String> takes = new ArrayList<>();
             for (int index = 0; index < games; index++) {
@@ -1198,19 +1313,20 @@ class AiSelfPlayTest extends BaseTi4Test {
                 .toList();
     }
 
-    private static final boolean SEEDED_BATCH = System.getProperty("ai.selfplay.seed") != null;
-    private static final long SEEDED_CLOCK_START = 1_790_000_000_000L;
+    // -Dai.selfplay.firstslot=N starts the batch at slot N instead of 0, so one game of an earlier batch (slot N, game
+    // N + 1) replays on its own with the same seed, name and clock. Game numbers in the log count from the first slot.
+    private static final int FIRST_SLOT = Integer.getInteger("ai.selfplay.firstslot", 0);
 
     // Every game gets its own thread, environment and fake Discord. Their virtual clocks start a millisecond apart and
     // only ever move in whole steps, so no two games can stamp the same message id. With -Dai.selfplay.seed the clock
     // start and game names are fixed too, since message ids and names feed the AI: the same seed then replays the
     // batch.
     private static List<SelfPlayGame.Outcome> playAll(int games, int threads) throws Exception {
-        long clockStart = SEEDED_BATCH ? SEEDED_CLOCK_START : System.currentTimeMillis();
+        long clockStart = SelfPlayGame.CLOCK_START;
         if (threads == 1) {
             List<SelfPlayGame.Outcome> outcomes = new ArrayList<>();
-            for (int i = 0; i < games; i++)
-                outcomes.add(playFullGame(clockStart + (SelfPlayGame.AB.isPresent() ? i / 2 : i), i, games));
+            for (int slot = FIRST_SLOT; slot < FIRST_SLOT + games; slot++)
+                outcomes.add(playFullGame(clockStart + (SelfPlayGame.AB.isPresent() ? slot / 2 : slot), slot, games));
             return outcomes;
         }
         java.util.concurrent.atomic.AtomicInteger names = new java.util.concurrent.atomic.AtomicInteger();
@@ -1219,7 +1335,7 @@ class AiSelfPlayTest extends BaseTi4Test {
         try {
             List<java.util.concurrent.Future<SelfPlayGame.Outcome>> futures = new ArrayList<>();
             for (int i = 0; i < games; i++) {
-                int slot = i;
+                int slot = FIRST_SLOT + i;
                 long clock = clockStart + (SelfPlayGame.AB.isPresent() ? slot / 2 : slot);
                 futures.add(pool.submit(() -> playFullGame(clock, slot, games)));
             }
@@ -1236,11 +1352,14 @@ class AiSelfPlayTest extends BaseTi4Test {
     private static SelfPlayGame.Outcome playFullGame(long clockStart, int slot, int games) throws Exception {
         java.lang.management.ThreadMXBean threads = java.lang.management.ManagementFactory.getThreadMXBean();
         long cpuStart = threads.getCurrentThreadCpuTime();
-        SelfPlayGame.Outcome outcome = play(game -> false, 14 * VIRTUAL_DAY, 100_000, clockStart, slot);
+        int stopRound = Integer.getInteger("ai.selfplay.stopround", Integer.MAX_VALUE);
+        SelfPlayGame.Outcome outcome =
+                play(game -> game.getRound() > stopRound, 14 * VIRTUAL_DAY, 100_000, clockStart, slot);
         long cpuSeconds = (threads.getCurrentThreadCpuTime() - cpuStart) / 1_000_000_000L;
-        System.out.println("Game " + (slot + 1) + "/" + games + " finished: " + outcome.ending() + " in round "
-                + outcome.round() + ", victory points " + outcome.victoryPoints() + ", wall time "
-                + outcome.wallSeconds() + "s, game thread CPU " + cpuSeconds + "s");
+        System.out.println(
+                "Game " + (slot - FIRST_SLOT + 1) + "/" + games + " finished: " + outcome.ending() + " in round "
+                        + outcome.round() + ", victory points " + outcome.victoryPoints() + ", wall time "
+                        + outcome.wallSeconds() + "s, game thread CPU " + cpuSeconds + "s");
         return outcome;
     }
 
@@ -1254,18 +1373,21 @@ class AiSelfPlayTest extends BaseTi4Test {
         try (SelfPlayEnvironment env = new SelfPlayEnvironment(clockStart)) {
             String name = SelfPlayGame.AB.isPresent()
                     ? "aiab" + Math.floorMod(SelfPlayGame.seedFor(slot), 1_000_000L) + (slot % 2 == 0 ? "a" : "b")
-                    : SEEDED_BATCH
-                            ? "aiseed" + Math.floorMod(SelfPlayGame.BASE_SEED + slot, 1_000_000L)
-                            : "aiselfplay" + ThreadLocalRandom.current().nextInt(100_000, 1_000_000);
+                    : SelfPlayGame.seededName("aiseed", SelfPlayGame.BASE_SEED + slot);
             SelfPlayGame game = new SelfPlayGame(env, name, slot);
+            GameRecorder recorder = GameRecorder.root().isPresent() ? record(env, name, slot, clockStart) : null;
             try {
-                game.setUp(factions(slot));
+                // Both games of an A/B pair seat the same factions in the same seats; only the control half flips.
+                game.setUp(factions(SelfPlayGame.pairSlot(slot)));
                 SelfPlayGame.Outcome outcome = game.run(stopWhen, maxVirtualMillis, maxTicks);
                 System.out.println(outcome.report());
                 env.leaders.lines().forEach(line -> System.out.println("LEADERS " + game.name + " " + line));
                 FactionComponentTracker.Summary components = env.factionComponents.summary(game.name);
                 FactionComponentTracker.BATCH.add(components);
                 components.lines().forEach(line -> System.out.println("FACTIONUSE " + game.name + " " + line));
+                SpendingTracker.Summary spend = env.spending.summary(game.name);
+                SpendingTracker.BATCH.add(spend);
+                spend.lines().forEach(line -> System.out.println("SPENDUSE " + game.name + " " + line));
                 // Every channel and thread in this game's fake Discord must be its own; anything else means a call was
                 // routed to the wrong game while several games ran at once.
                 List<String> foreign = env.discord.channels().stream()
@@ -1277,9 +1399,41 @@ class AiSelfPlayTest extends BaseTi4Test {
                         .isEmpty();
                 return outcome;
             } finally {
+                if (recorder != null) recorder.close();
                 AiRuntime.forget(game.name);
                 GameManager.delete(game.name);
             }
         }
+    }
+
+    private static GameRecorder record(SelfPlayEnvironment env, String name, int slot, long clockStart)
+            throws java.io.IOException {
+        Path folder = GameRecorder.root().orElseThrow().resolve(name);
+        Properties manifest = new Properties();
+        manifest.setProperty("name", name);
+        manifest.setProperty("slot", String.valueOf(slot));
+        manifest.setProperty("seed", String.valueOf(SelfPlayGame.seedFor(slot)));
+        manifest.setProperty("clockStart", String.valueOf(clockStart));
+        manifest.setProperty("factions", String.join(",", factions()));
+        java.util.TreeMap<String, String> flags = new java.util.TreeMap<>();
+        for (String key : System.getProperties().stringPropertyNames()) {
+            if (SavedGameReplay.replayFlag(key)) flags.put(key, System.getProperty(key));
+        }
+        flags.putIfAbsent("ai.selfplay.seed", String.valueOf(SelfPlayGame.BASE_SEED));
+        flags.forEach((key, value) -> manifest.setProperty(SavedGameReplay.FLAG_PREFIX + key, value));
+        StringBuilder command = new StringBuilder("mvn -o test \"-Dtest=AiSelfPlayTest#replaySavedGame\"")
+                .append(" -Dsurefire.failIfNoSpecifiedTests=false -Dspotless.check.skip=true")
+                .append(" \"-D")
+                .append(SavedGameReplay.PROPERTY)
+                .append('=')
+                .append(folder.toAbsolutePath())
+                .append('"');
+        flags.forEach((key, value) ->
+                command.append(" \"-D").append(key).append('=').append(value).append('"'));
+        GameRecorder.writeManifest(folder, manifest, command.toString());
+        GameRecorder recorder = new GameRecorder(folder, env::now);
+        env.saveListener = recorder::saved;
+        env.eventListener = recorder::event;
+        return recorder;
     }
 }

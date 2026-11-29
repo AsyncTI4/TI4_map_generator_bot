@@ -49,9 +49,70 @@ class ResearchPriorTest {
         assertThat(ResearchPrior.nudge("sol", "it")).isZero();
     }
 
+    // L1Z1X players research their own Super Dreadnought II in 85% of games, X-89 in 57%, Hyper Metabolism in 40% and
+    // PDS II in 3%.
+    @Test
+    void followsTheL1z1xResearchRates() {
+        assertThat(ResearchPrior.nudge("l1z1x", "sdn2")).isEqualTo(ResearchPrior.WEIGHT);
+        assertThat(ResearchPrior.nudge("l1z1x", "x89c4")).isCloseTo(0.64, within(0.01));
+        assertThat(ResearchPrior.nudge("l1z1x", "hm")).isCloseTo(0.30, within(0.01));
+        assertThat(ResearchPrior.nudge("l1z1x", "pds2")).isCloseTo(-0.44, within(0.01));
+        assertThat(ResearchPrior.nudge("l1z1x", "it")).isZero();
+    }
+
+    // Naalu players research Hybrid Crystal Fighter II in 89% of games, Neuroglaive in 63% and PDS II in 6%.
+    @Test
+    void followsTheNaaluResearchRates() {
+        assertThat(ResearchPrior.nudge("naalu", "hcf2")).isEqualTo(ResearchPrior.WEIGHT);
+        assertThat(ResearchPrior.nudge("naalu", "ng")).isCloseTo(0.77, within(0.01));
+        assertThat(ResearchPrior.nudge("naalu", "pds2")).isCloseTo(-0.39, within(0.01));
+    }
+
+    // Jol-Nar players research E-Res Siphons in 85% of games, PDS II in 51%, Spatial Conduit Cylinder in 17% and
+    // Psychoarchaeology in 1%.
+    @Test
+    void followsTheJolNarResearchRates() {
+        assertThat(ResearchPrior.nudge("jolnar", "ers")).isEqualTo(ResearchPrior.WEIGHT);
+        assertThat(ResearchPrior.nudge("jolnar", "pds2")).isCloseTo(0.52, within(0.01));
+        assertThat(ResearchPrior.nudge("jolnar", "scc")).isCloseTo(-0.17, within(0.01));
+        assertThat(ResearchPrior.nudge("jolnar", "pa")).isCloseTo(-0.47, within(0.01));
+    }
+
+    // Yin players research Yin Spinner in 87% of games, Integrated Economy in 46%, Impulse Core in 15% and PDS II in
+    // 1%.
+    @Test
+    void followsTheYinResearchRates() {
+        assertThat(ResearchPrior.nudge("yin", "yso")).isEqualTo(ResearchPrior.WEIGHT);
+        assertThat(ResearchPrior.nudge("yin", "ie")).isCloseTo(0.42, within(0.01));
+        assertThat(ResearchPrior.nudge("yin", "ic")).isCloseTo(-0.21, within(0.01));
+        assertThat(ResearchPrior.nudge("yin", "pds2")).isCloseTo(-0.48, within(0.01));
+    }
+
+    // Winnu players research Magen Defense Grid in 64% of games, PDS II in 31%, and their own Hegemonic Trade Policy
+    // and
+    // Lazax Gate Folding in 16-18%.
+    @Test
+    void followsTheWinnuResearchRates() {
+        assertThat(ResearchPrior.nudge("winnu", "md")).isCloseTo(0.79, within(0.01));
+        assertThat(ResearchPrior.nudge("winnu", "pds2")).isCloseTo(0.11, within(0.01));
+        assertThat(ResearchPrior.nudge("winnu", "htp")).isCloseTo(-0.15, within(0.01));
+        assertThat(ResearchPrior.nudge("winnu", "lgf")).isCloseTo(-0.18, within(0.01));
+    }
+
+    // Nekro cannot research, so these are the techs Nekro players end games holding: Gravity Drive in 90%, X-89 in 59%,
+    // PDS II in 10% and Proxima Targeting VI once in 860 games.
+    @Test
+    void followsTheTechsNekroEndsGamesWith() {
+        assertThat(ResearchPrior.nudge("nekro", "gd")).isEqualTo(ResearchPrior.WEIGHT);
+        assertThat(ResearchPrior.nudge("nekro", "x89c4")).isCloseTo(0.69, within(0.01));
+        assertThat(ResearchPrior.nudge("nekro", "pds2")).isCloseTo(-0.31, within(0.01));
+        assertThat(ResearchPrior.nudge("nekro", "proxima")).isCloseTo(-0.50, within(0.01));
+        assertThat(ResearchPrior.nudge("nekro", "it")).isCloseTo(-0.48, within(0.01));
+    }
+
     @Test
     void givesNothingWithoutData() {
-        assertThat(ResearchPrior.nudge("nekro", "gd")).isZero();
+        assertThat(ResearchPrior.nudge("mentak", "gd")).isZero();
         assertThat(ResearchPrior.nudge("hacan", "it")).isZero();
     }
 }

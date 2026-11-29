@@ -1,7 +1,11 @@
 package ti4.ai.strategy;
 
 import java.util.Map;
+import java.util.Set;
 import lombok.experimental.UtilityClass;
+import ti4.ai.AiExperiments;
+import ti4.ai.AiExperiments.Experiment;
+import ti4.game.Player;
 
 @UtilityClass
 class ResearchPrior {
@@ -9,6 +13,7 @@ class ResearchPrior {
     static final double WEIGHT = 1.0;
     private static final double TYPICAL_RATE = 0.25;
     private static final double RATE_SCALE = 2;
+    private static final Set<String> FACTIONS_UNDER_TEST = Set.of("l1z1x", "naalu", "jolnar", "yin", "winnu", "nekro");
     private static final int HACAN_GAMES = 993;
     private static final int XXCHA_GAMES = 791;
     private static final int SARDAKK_GAMES = 991;
@@ -84,9 +89,7 @@ class ResearchPrior {
     private static final Map<String, Integer> XXCHA_RESEARCH = Map.ofEntries(
             Map.entry("pds2", 494),
             Map.entry("ps", 436),
-            Map.entry("nf", 424),
             Map.entry("gd", 413),
-            Map.entry("it", 381),
             Map.entry("x89c4", 217),
             Map.entry("cr2", 217),
             Map.entry("aida", 214),
@@ -186,6 +189,283 @@ class ResearchPrior {
             Map.entry("gls", 9),
             Map.entry("sar", 8));
 
+    private static final int L1Z1X_GAMES = 897;
+    private static final Map<String, Integer> L1Z1X_RESEARCH = Map.ofEntries(
+            Map.entry("sdn2", 764),
+            Map.entry("gd", 657),
+            Map.entry("x89c4", 511),
+            Map.entry("hm", 357),
+            Map.entry("amd", 347),
+            Map.entry("det", 255),
+            Map.entry("da", 253),
+            Map.entry("asc", 222),
+            Map.entry("lwd", 188),
+            Map.entry("fl", 181),
+            Map.entry("sdn", 168),
+            Map.entry("sr", 157),
+            Map.entry("st", 143),
+            Map.entry("aida", 143),
+            Map.entry("is", 136),
+            Map.entry("ws", 128),
+            Map.entry("dd2", 126),
+            Map.entry("cv2", 123),
+            Map.entry("inf2", 103),
+            Map.entry("md", 91),
+            Map.entry("ff2", 75),
+            Map.entry("bs", 56),
+            Map.entry("pa", 29),
+            Map.entry("pds2", 28),
+            Map.entry("pi", 21),
+            Map.entry("cr2", 19),
+            Map.entry("ie", 16),
+            Map.entry("td", 14),
+            Map.entry("gls", 11),
+            Map.entry("sar", 11),
+            Map.entry("sd2", 10),
+            Map.entry("dxa", 4));
+
+    private static final int NAALU_GAMES = 872;
+    private static final Map<String, Integer> NAALU_RESEARCH = Map.ofEntries(
+            Map.entry("hcf2", 773),
+            Map.entry("gd", 650),
+            Map.entry("ng", 552),
+            Map.entry("det", 420),
+            Map.entry("cv2", 417),
+            Map.entry("amd", 284),
+            Map.entry("fl", 243),
+            Map.entry("x89c4", 242),
+            Map.entry("hm", 215),
+            Map.entry("lwd", 211),
+            Map.entry("md", 205),
+            Map.entry("aida", 160),
+            Map.entry("ws", 141),
+            Map.entry("bs", 134),
+            Map.entry("asc", 132),
+            Map.entry("sr", 119),
+            Map.entry("sdn", 91),
+            Map.entry("dd2", 70),
+            Map.entry("dn2", 65),
+            Map.entry("pa", 59),
+            Map.entry("cr2", 57),
+            Map.entry("sd2", 51),
+            Map.entry("pds2", 50),
+            Map.entry("pi", 34),
+            Map.entry("inf2", 33),
+            Map.entry("da", 28),
+            Map.entry("ps", 26),
+            Map.entry("td", 12),
+            Map.entry("ie", 9),
+            Map.entry("gls", 9),
+            Map.entry("sar", 9),
+            Map.entry("dxa", 8));
+    private static final int JOLNAR_GAMES = 1012;
+    private static final Map<String, Integer> JOLNAR_RESEARCH = Map.ofEntries(
+            Map.entry("gd", 937),
+            Map.entry("ers", 856),
+            Map.entry("x89c4", 851),
+            Map.entry("lwd", 762),
+            Map.entry("dn2", 697),
+            Map.entry("asc", 684),
+            Map.entry("md", 671),
+            Map.entry("cv2", 538),
+            Map.entry("hm", 521),
+            Map.entry("pds2", 514),
+            Map.entry("fl", 492),
+            Map.entry("sr", 432),
+            Map.entry("ws", 413),
+            Map.entry("bs", 407),
+            Map.entry("da", 320),
+            Map.entry("gls", 295),
+            Map.entry("ie", 289),
+            Map.entry("dd2", 284),
+            Map.entry("td", 246),
+            Map.entry("ff2", 170),
+            Map.entry("scc", 169),
+            Map.entry("sd2", 130),
+            Map.entry("cr2", 121),
+            Map.entry("pi", 118),
+            Map.entry("aida", 111),
+            Map.entry("sdn", 105),
+            Map.entry("det", 104),
+            Map.entry("inf2", 76),
+            Map.entry("dxa", 38),
+            Map.entry("sar", 25),
+            Map.entry("pa", 15));
+    private static final int YIN_GAMES = 970;
+    private static final Map<String, Integer> YIN_RESEARCH = Map.ofEntries(
+            Map.entry("yso", 847),
+            Map.entry("x89c4", 670),
+            Map.entry("gd", 575),
+            Map.entry("ie", 448),
+            Map.entry("cv2", 318),
+            Map.entry("det", 265),
+            Map.entry("sr", 258),
+            Map.entry("inf2", 234),
+            Map.entry("amd", 211),
+            Map.entry("bs", 179),
+            Map.entry("lwd", 168),
+            Map.entry("nm", 156),
+            Map.entry("hm", 148),
+            Map.entry("ic", 143),
+            Map.entry("dn2", 115),
+            Map.entry("sdn", 109),
+            Map.entry("fl", 92),
+            Map.entry("aida", 81),
+            Map.entry("ff2", 73),
+            Map.entry("ws", 70),
+            Map.entry("td", 67),
+            Map.entry("cr2", 64),
+            Map.entry("sd2", 62),
+            Map.entry("pa", 58),
+            Map.entry("asc", 54),
+            Map.entry("dd2", 53),
+            Map.entry("pi", 48),
+            Map.entry("md", 47),
+            Map.entry("dxa", 32),
+            Map.entry("ps", 24),
+            Map.entry("pds2", 12),
+            Map.entry("da", 11),
+            Map.entry("gls", 5),
+            Map.entry("sar", 5));
+    private static final int WINNU_GAMES = 685;
+    private static final Map<String, Integer> WINNU_RESEARCH = Map.ofEntries(
+            Map.entry("gd", 505),
+            Map.entry("md", 441),
+            Map.entry("cv2", 327),
+            Map.entry("det", 288),
+            Map.entry("amd", 228),
+            Map.entry("pds2", 210),
+            Map.entry("fl", 206),
+            Map.entry("aida", 195),
+            Map.entry("lwd", 177),
+            Map.entry("asc", 150),
+            Map.entry("st", 132),
+            Map.entry("sr", 126),
+            Map.entry("htp", 120),
+            Map.entry("lgf", 111),
+            Map.entry("dn2", 110),
+            Map.entry("ws", 108),
+            Map.entry("ps", 105),
+            Map.entry("dd2", 102),
+            Map.entry("sdn", 74),
+            Map.entry("x89c4", 58),
+            Map.entry("gls", 58),
+            Map.entry("da", 48),
+            Map.entry("ff2", 45),
+            Map.entry("nm", 44),
+            Map.entry("pa", 36),
+            Map.entry("cr2", 27),
+            Map.entry("sar", 25),
+            Map.entry("hm", 20),
+            Map.entry("bs", 20),
+            Map.entry("pi", 16),
+            Map.entry("inf2", 8),
+            Map.entry("sd2", 6),
+            Map.entry("ie", 5),
+            Map.entry("td", 4),
+            Map.entry("dxa", 3));
+
+    private static final int NEKRO_GAMES = 860;
+    private static final Map<String, Integer> NEKRO_RESEARCH = Map.ofEntries(
+            Map.entry("gd", 773),
+            Map.entry("x89c4", 511),
+            Map.entry("lwd", 467),
+            Map.entry("cv2", 444),
+            Map.entry("amd", 424),
+            Map.entry("asc", 366),
+            Map.entry("sr", 348),
+            Map.entry("dn2", 321),
+            Map.entry("det", 307),
+            Map.entry("st", 265),
+            Map.entry("fl", 248),
+            Map.entry("md", 234),
+            Map.entry("ws", 224),
+            Map.entry("bs", 222),
+            Map.entry("ps", 201),
+            Map.entry("aida", 190),
+            Map.entry("nm", 166),
+            Map.entry("ie", 164),
+            Map.entry("dd2", 152),
+            Map.entry("ff2", 152),
+            Map.entry("sdn", 150),
+            Map.entry("hm", 147),
+            Map.entry("cr2", 146),
+            Map.entry("da", 143),
+            Map.entry("se2", 110),
+            Map.entry("td", 99),
+            Map.entry("sar", 95),
+            Map.entry("pws2", 91),
+            Map.entry("pds2", 82),
+            Map.entry("mi", 73),
+            Map.entry("nes", 72),
+            Map.entry("pi", 71),
+            Map.entry("as", 66),
+            Map.entry("cm", 65),
+            Map.entry("ac2", 58),
+            Map.entry("mc", 57),
+            Map.entry("swa2", 54),
+            Map.entry("exo2", 53),
+            Map.entry("sdn2", 53),
+            Map.entry("inf2", 50),
+            Map.entry("helios2", 48),
+            Map.entry("ers", 48),
+            Map.entry("sd2", 42),
+            Map.entry("yso", 42),
+            Map.entry("qdn", 39),
+            Map.entry("pa", 38),
+            Map.entry("nanomachines", 34),
+            Map.entry("lw2", 33),
+            Map.entry("gls", 32),
+            Map.entry("hcf2", 32),
+            Map.entry("asn", 32),
+            Map.entry("exile2", 31),
+            Map.entry("ng", 23),
+            Map.entry("cl2", 22),
+            Map.entry("so2", 20),
+            Map.entry("wg", 17),
+            Map.entry("linkship2", 17),
+            Map.entry("nf", 17),
+            Map.entry("vpw", 15),
+            Map.entry("pfa", 15),
+            Map.entry("ffac2", 14),
+            Map.entry("dt2", 11),
+            Map.entry("it", 10),
+            Map.entry("executiveorder", 10),
+            Map.entry("m2", 9),
+            Map.entry("ds", 6),
+            Map.entry("so", 6),
+            Map.entry("vtx", 6),
+            Map.entry("ht2", 6),
+            Map.entry("parasite-obs", 5),
+            Map.entry("planesplitter-obs", 5),
+            Map.entry("mr", 5),
+            Map.entry("ah", 4),
+            Map.entry("subatomic", 4),
+            Map.entry("tcs", 3),
+            Map.entry("pm", 3),
+            Map.entry("vw", 3),
+            Map.entry("radical", 3),
+            Map.entry("lgf", 2),
+            Map.entry("sc", 2),
+            Map.entry("hydrothermal", 2),
+            Map.entry("gr", 2),
+            Map.entry("htp", 2),
+            Map.entry("tp", 1),
+            Map.entry("proxima", 1));
+
+    static double nudge(Player seat, String alias) {
+        if (FACTIONS_UNDER_TEST.contains(seat.getFaction()) && !testedPriorsOn(seat)) return 0;
+        return nudge(seat.getFaction(), alias);
+    }
+
+    static double copyNudge(Player seat, String alias) {
+        return testedPriorsOn(seat) ? nudge(seat, alias) : 0;
+    }
+
+    private static boolean testedPriorsOn(Player seat) {
+        return AiExperiments.enabled(seat, Experiment.FACTION_RESEARCH_PRIORS);
+    }
+
     static double nudge(String faction, String alias) {
         return switch (faction) {
             case "sol" -> nudge(SOL_RESEARCH, SOL_GAMES, alias);
@@ -193,6 +473,12 @@ class ResearchPrior {
             case "xxcha" -> nudge(XXCHA_RESEARCH, XXCHA_GAMES, alias);
             case "sardakk" -> nudge(SARDAKK_RESEARCH, SARDAKK_GAMES, alias);
             case "letnev" -> nudge(LETNEV_RESEARCH, LETNEV_GAMES, alias);
+            case "l1z1x" -> nudge(L1Z1X_RESEARCH, L1Z1X_GAMES, alias);
+            case "naalu" -> nudge(NAALU_RESEARCH, NAALU_GAMES, alias);
+            case "jolnar" -> nudge(JOLNAR_RESEARCH, JOLNAR_GAMES, alias);
+            case "yin" -> nudge(YIN_RESEARCH, YIN_GAMES, alias);
+            case "winnu" -> nudge(WINNU_RESEARCH, WINNU_GAMES, alias);
+            case "nekro" -> nudge(NEKRO_RESEARCH, NEKRO_GAMES, alias);
             default -> 0;
         };
     }

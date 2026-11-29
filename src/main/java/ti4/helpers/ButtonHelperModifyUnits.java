@@ -5,6 +5,7 @@ import static ti4.discord.utility.DiscordErrorUtility.isIgnorableError;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -34,6 +35,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.thurv
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.vanguard.VanguardUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.veylor.VeylorUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.kalora.KaloraAbilityHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.kalora.KaloraLeaderHandler;
 import ti4.discord.interactions.buttons.handlers.relics.bluereverie.BlueReverieArtifactRelicHandler;
 import ti4.discord.interactions.buttons.handlers.relics.theodisi.LostLegaciesRelicHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.BeansMonumentHandler;
@@ -614,7 +616,7 @@ public final class ButtonHelperModifyUnits {
             case "infantry" -> hits > 0;
             case "pds" ->
                 hits > 0
-                        && (player.hasUnit("titans_pds") || player.hasUnit("titans_pds2"))
+                        && player.hasAnyUnit("titans_pds", "titans_pds2", "jotunn_pds", "jotunn_pds2")
                         && units.getUnitCount(UnitType.Pds, player.getColor()) > 0;
             default -> false;
         };
@@ -622,7 +624,7 @@ public final class ButtonHelperModifyUnits {
 
     public static boolean doesPlayerHaveGfOnPlanet(UnitHolder unitHolder, Player player) {
         return !((unitHolder.getUnitCount(UnitType.Pds, player.getColor()) < 1
-                        || (!player.hasUnit("titans_pds") && !player.hasUnit("titans_pds2")))
+                        || !player.hasAnyUnit("titans_pds", "titans_pds2", "jotunn_pds", "jotunn_pds2"))
                 && unitHolder.getUnitCount(UnitType.Mech, player.getColor()) < 1
                 && unitHolder.getUnitCount(UnitType.Infantry, player.getColor()) < 1);
     }
@@ -1468,6 +1470,14 @@ public final class ButtonHelperModifyUnits {
             skilledS += "feint";
         }
         Set<String> positions = Adjacency.of(game, player).forMovement().from(pos1);
+        if (pos1.equals(game.getActiveSystem())
+                && game.playerHasLeaderUnlockedOrAlliance(player, "brynfolkcommander")) {
+            Set<String> adjacentPositions = new HashSet<>(positions);
+            for (String adjacentPosition : adjacentPositions) {
+                positions.addAll(Adjacency.of(game, player).forMovement().from(adjacentPosition));
+            }
+            positions.remove(pos1);
+        }
         Tile helheimTile = game.getTileFromPlanet("helheim");
         if (player.hasPlanet("helheim")
                 && helheimTile != null
@@ -1609,6 +1619,12 @@ public final class ButtonHelperModifyUnits {
         TeHelperGeneral.addStationsToPlayArea(event, game, tile);
         for (UnitHolder unitHolder : tile.getPlanetUnitHolders()) {
             LoreService.showPlanetLore(player, game, unitHolder.getName(), LoreService.TRIGGER.MOVED);
+            Player planetController = game.getPlayerThatControlsPlanet(unitHolder.getName());
+            if (planetController != null
+                    && planetController != player
+                    && planetController.hasLeaderUnlocked("kalorahero")) {
+                KaloraLeaderHandler.offerFlashpointButton(game, player, planetController, tile, unitHolder.getName());
+            }
             List<Player> players = ButtonHelper.getPlayersWithUnitsOnAPlanet(game, tile, unitHolder.getName());
             Player player2 = player;
             for (Player p2 : players) {
