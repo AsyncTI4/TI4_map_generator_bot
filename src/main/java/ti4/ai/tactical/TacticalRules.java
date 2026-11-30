@@ -58,6 +58,8 @@ import ti4.helpers.Units.UnitType;
 @UtilityClass
 public class TacticalRules {
 
+    private static final String START_COMBAT_PREFIX = "startCombatOn_";
+
     static final String PLAN_KEY = "tacticalPlan|";
     static final String BUILD_KEY = "buildPlan|";
     private static final String BUILD_PRESSED_KEY = "buildPressedAt|";
@@ -284,7 +286,9 @@ public class TacticalRules {
         }
         Optional<AiDecision> landing = landing(context, turn, tile, plan);
         if (landing.isPresent()) return landing;
-        if (groundCombatOngoing(game, seat, tile)) return waitForCombat(context, turn);
+        if (groundCombatOngoing(game, seat, tile)) {
+            return engageCoexisting(context, turn, tile).or(() -> waitForCombat(context, turn));
+        }
         Optional<AiDecision> explore = ExplorationRules.explore(context, turn);
         if (explore.isPresent()) return explore;
         Optional<Match> relic = Prompts.owned(turn, context.faction(), "drawRelic"::equals);
@@ -695,6 +699,28 @@ public class TacticalRules {
             AiPrompt prompt, String target, String planet, int amount, UnitType type, Player seat) {
         String id = "landUnits_" + target + "_" + amount + type.getValue() + "_" + planet + "_" + seat.getColor();
         return prompt.enabledHandler(id);
+    }
+
+    private static Optional<AiDecision> engageCoexisting(AiTurnContext context, List<AiPrompt> turn, Tile tile) {
+        Game game = context.game();
+        Player seat = context.seat();
+        for (Planet planet : tile.getPlanetUnitHolders()) {
+            if (BoardView.groundForces(planet, seat) == 0 || !BoardView.enemyGroundForcesOn(game, seat, planet))
+                continue;
+            String handler = START_COMBAT_PREFIX + planet.getName();
+            Optional<AiDecision> engage = turn.stream()
+                    .filter(prompt -> Prompts.mentions(prompt, seat))
+                    .flatMap(prompt -> prompt
+                            .firstEnabled(button -> handler.equals(button.handlerId())
+                                    && (button.isUnowned() || button.isOwnedBy(context.faction()))
+                                    && !context.alreadyPressed(prompt, button))
+                            .map(button -> AiDecision.press(
+                                    prompt, button, "fight the ground forces coexisting on " + planet.getName()))
+                            .stream())
+                    .findFirst();
+            if (engage.isPresent()) return engage;
+        }
+        return Optional.empty();
     }
 
     private static boolean groundCombatOngoing(Game game, Player seat, Tile tile) {

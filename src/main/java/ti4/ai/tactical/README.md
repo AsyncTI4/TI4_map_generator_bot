@@ -2554,6 +2554,7 @@ variant uses `ScoringReserve.planAfterReserve`. Trade goods are pressed only aft
 | Production finished | `placeUnits` | after the planned orders, Yin Spinner and Self-Assembly prompts (`TechRules`) are handled before `done building` |
 | Combat thread open | `waitForCombat` | `Wait` 60 s, repeated indefinitely while the thread exists (`keepsWaitingWhileTheCombatThreadIsOpen`, read) |
 | Ground forces on a planet with enemy ground forces | `groundCombatOngoing` | same wait logic |
+| Coexisting ground forces, the bot asks whether to fight (`startCombatOn_<planet>`, unowned or owned) | `engageCoexisting` | presses it for a planet where the seat and an enemy both have ground forces, before waiting for the combat thread |
 | Landing on custodians without payment | `landing` | the landing is filtered out; if it is the first missing planet in the plan, no other planet of that plan is landed either and `doneLanding` follows |
 | Landing button missing | `landButton` | tries 2 then 1 per type; none → Matriarch check → `doneLanding` |
 | War Machine played, response pending | `warMachine` | `Wait` 10 s; if it was not spent, the base plan replaces the boosted one |

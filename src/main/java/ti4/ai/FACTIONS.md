@@ -333,7 +333,8 @@ so Nekro takes a slice only when it is nearly free.
     net = gain + `BrotherOmar.unlockBonus` (1.0 while the Yin commander is not unlocked) − influence × 0.8. Highest net
     ≥ 0 wins. It presses start and stores `indoctrinationChoice|<planet> = unit~now`.
   - `choose`: waits up to 30 s for the unowned `indoctrinate_<planet>_<unit>` button; falls back to the infantry button
-    when the planned unit is not offered; then `resolve`: recomputes the payment, registers it with
+    when the planned unit is not offered; declines (unowned "Decline") when the combat has moved on (`combatMovedOn`:
+    the seat has no ground forces left on the planet or has rolled a round there); then `resolve`: recomputes the payment, registers it with
     `PaymentRules.expect(..., "deleteButtons")` and presses; when it cannot pay, presses the unowned "Decline" button.
   - `IndoctrinationBudget.conversions`: how many conversions (≤ 3) are affordable after the scoring reserve without the
     hero's own part (`ScoringReserve.planForHeroPlay`) at 3 influence each when a mech replacement is available
