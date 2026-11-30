@@ -53,6 +53,7 @@ public final class StyxProbe {
         reachLine(context, game, seat, styx, line);
         tokenLine(game, seat, line);
         productionLine(game, seat, line);
+        line.append(" breach=").append(StyxBreach.describe(game, seat));
         Player opponent = TacticalPlanner.singleOpponent(game, seat, styx);
         line.append(" opp=")
                 .append(opponent == null ? "null" : opponent.isNeutral() ? "neutral" : opponent.getFaction());

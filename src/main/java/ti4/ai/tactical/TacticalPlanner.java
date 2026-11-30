@@ -116,8 +116,8 @@ public class TacticalPlanner {
     private static final int STAGE_TARGETS = 3;
     private static final int FRACTURE_STAGE_LEAD = 3;
     private static final double TRANSPORT_SLOT_VALUE = 1.0;
-    private static final double FRACTURE_STEP_SHARE = 0.85;
-    private static final int STYX_MARCH_HORIZON = 10;
+    static final double FRACTURE_STEP_SHARE = 0.85;
+    static final int STYX_MARCH_HORIZON = 10;
     private static final double MOVEMENT_CARD_COST = 1.5;
     private static final int STAGING_CANDIDATES = 4;
     private static final int STAGING_TILES_PER_TARGET = 2;
@@ -2232,7 +2232,15 @@ public class TacticalPlanner {
                 territoryValues(context, tile),
                 TraitRaid.exposedObjective(context, tile, strike, estimate),
                 context.seatStake(tile, estimate),
-                laterLanding(context, tile, strike, estimate));
+                laterLanding(context, tile, strike, estimate),
+                breachTerm(context, tile, strike, estimate));
+    }
+
+    private static double breachTerm(Context context, Tile tile, Strike strike, StrikeEstimate estimate) {
+        if (!StyxBreach.isBreach(context, tile)) return 0;
+        List<UnitMove> cargo = estimate.landings().isEmpty() ? groundIn(strike.moves()) : List.of();
+        return GameHorizon.applyFutureBonus(
+                context.game, context.seat, () -> StyxBreach.value(context, tile, strike.origins(), estimate, cargo));
     }
 
     private static double laterLanding(Context context, Tile tile, Strike strike, StrikeEstimate estimate) {
@@ -2517,6 +2525,7 @@ public class TacticalPlanner {
     }
 
     static boolean worthStagingFor(Context context, Tile tile, Player opponent) {
+        if (StyxBreach.isBreach(context, tile)) return true;
         if (opponent.isNeutral()) return tile.getPlanetUnitHolders().stream().anyMatch(FracturePrize::isFracturePlanet);
         if (FracturePrize.holdsStyx(tile, opponent)) return true;
         if (context.defense().standings().denialWeight(opponent) >= STAGE_MIN_DENIAL) return true;
@@ -2547,7 +2556,7 @@ public class TacticalPlanner {
             prize += MecatolStake.ownHoldValue(game, seat)
                     + context.defense().standings().denialWeight(opponent) * MecatolStake.holdValue(game, opponent);
         }
-        return prize;
+        return prize + StyxBreach.stagePrize(context, tile);
     }
 
     static double stageFeasibility(Context context, Tile target, Player opponent) {
@@ -2671,7 +2680,9 @@ public class TacticalPlanner {
     }
 
     static int stageLead(Context context, Player opponent, Tile target) {
-        return isNeutralStyx(context, target, opponent) ? STYX_MARCH_HORIZON : stageLead(opponent);
+        return isNeutralStyx(context, target, opponent) || StyxBreach.isBreach(context, target)
+                ? STYX_MARCH_HORIZON
+                : stageLead(opponent);
     }
 
     private static boolean takesStyx(Context context) {
@@ -2690,15 +2701,15 @@ public class TacticalPlanner {
         return isStyxSystem(target) && !takesStyx(context);
     }
 
-    private static boolean isStyxSystem(Tile tile) {
+    static boolean isStyxSystem(Tile tile) {
         return tile.getPlanetUnitHolders().stream().anyMatch(FracturePrize::isStyx);
     }
 
-    private static int systemsTo(Context context, Tile from, Tile target) {
+    static int systemsTo(Context context, Tile from, Tile target) {
         return context.laterReach(from, STYX_MARCH_HORIZON).getOrDefault(target.getPosition(), Integer.MAX_VALUE);
     }
 
-    private static double styxShare(Context context, Tile from, Tile styx, List<UnitMove> ships, boolean movesNow) {
+    static double styxShare(Context context, Tile from, Tile styx, List<UnitMove> ships, boolean movesNow) {
         int systems = systemsTo(context, from, styx);
         if (systems == Integer.MAX_VALUE) return 0;
         double activations = 1;
@@ -3281,13 +3292,25 @@ public class TacticalPlanner {
                         : 0;
             }
             StrikeValue value = context.offense()
-                    .evaluate(strike, estimate, context.seatTerms(target, estimate), true, ATTACK_MIN_SCORE);
+                    .evaluate(
+                            strike,
+                            estimate,
+                            futureTerms(context, target, staging, estimate, cargo),
+                            true,
+                            ATTACK_MIN_SCORE);
             boolean raidsAHome = isAnotherPlayersHome(game, seat, target)
                     && !estimate.landings().isEmpty();
             score = value.score();
             if (!raidsAHome || homeLandingJustified(context, opponent, value)) break;
         }
         return styx ? Math.max(score, gatheringProgress(context, strike, staging, group, cargo)) : score;
+    }
+
+    private static ContextTerms futureTerms(
+            Context context, Tile target, Tile staging, StrikeEstimate estimate, List<UnitMove> cargo) {
+        ContextTerms terms = context.seatTerms(target, estimate);
+        if (!StyxBreach.isBreach(context, target)) return terms;
+        return terms.withBreach(StyxBreach.value(context, target, List.of(staging), estimate, cargo));
     }
 
     private static boolean leavesARift(Context context, Tile staging) {
@@ -4870,6 +4893,8 @@ public class TacticalPlanner {
         private final Map<String, Double> futureScores = new HashMap<>();
         private final Map<String, Double> marchValues = new HashMap<>();
         private final Map<String, Integer> laterCapacities = new HashMap<>();
+        final Map<String, Double> breachProgress = new HashMap<>();
+        private Map<String, Integer> breaches;
         private Boolean canFetch;
         private Optional<FractureMarch> march;
         private ExploreOutlook exploreOutlook;
@@ -5350,6 +5375,11 @@ public class TacticalPlanner {
             return reachCache.computeIfAbsent(
                     from.getPosition() + "#" + budget,
                     key -> MovementGraph.distances(game, seat, from.getPosition(), budget));
+        }
+
+        Map<String, Integer> breaches() {
+            if (breaches == null) breaches = StyxBreach.find(this);
+            return breaches;
         }
 
         Map<String, Integer> laterReach(Tile from, int budget) {

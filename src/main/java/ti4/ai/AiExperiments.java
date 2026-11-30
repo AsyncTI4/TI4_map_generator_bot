@@ -54,6 +54,8 @@ public class AiExperiments {
         LAST_ROUND_FUTURE,
         RIFT_PARKING_COST,
         STYX_LANDING_CARGO,
+        STYX_FIGHT_THROUGH,
+        PIRATE_OWN_ROUTE,
         TECH_FOLLOW_KEEP,
         DIPLOMACY_READIED_PLANNING,
         XXCHA_LEADER_READIES,

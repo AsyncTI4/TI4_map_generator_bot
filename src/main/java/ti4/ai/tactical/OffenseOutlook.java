@@ -161,7 +161,8 @@ final class OffenseOutlook {
                 + nekroGain
                 + defenseTerm
                 + existing
-                + terms.laterLanding();
+                + terms.laterLanding()
+                + terms.breach();
         double losses = estimate.ourExpectedLoss();
         double anger = 0;
         double counter = 0;

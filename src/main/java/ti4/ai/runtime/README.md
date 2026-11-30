@@ -968,7 +968,7 @@ descriptions for the classes outside `StandardBrain` belong to their own package
 ### AiExperiments
 
 - **Role:** informs (feature flags).
-- **Algorithm:** 44 experiments (`READY_PUBLIC_POINTS` … `AGENDA_DECK_LOOKAHEAD`). Three split the spending on planets
+- **Algorithm:** 46 experiments (`READY_PUBLIC_POINTS` … `AGENDA_DECK_LOOKAHEAD`). Three split the spending on planets
   readied again (4b2988f8f6). `TECH_FOLLOW_KEEP` off: `TokenPurchase.technologyFollowToKeep` keeps nothing.
   `STYX_TAKE` off (per seat, `FractureCampaign.takesStyx`): Styx plans like the other Fracture prizes, as before
   92db32a718: three-step staging lead, no gathering credit below the landing gate, no later-landing term, no transport
@@ -984,6 +984,10 @@ descriptions for the classes outside `StandardBrain` belong to their own package
   `STYX_LANDING_CARGO` off: a neutral-Styx strike that lands nothing leaves its ground forces at the origin, its later
   landing counts the empty capacity of ships one move away next round (not the strike's origins), and no plan lands
   ground forces already waiting in Styx's space area.
+  `STYX_FIGHT_THROUGH` off: a seat walled off from Styx by ships never values fighting through them; on, a system held
+  by one opponent's or neutral ships from which Styx, or one such system, becomes reachable is a breach
+  (`StyxBreach`), and attacking or staging toward it earns a share of the Styx march value while every departing origin
+  is walled. `PIRATE_OWN_ROUTE` off: pirates may be posted on the seat's last open lane to Styx, or on Styx itself.
   `DIPLOMACY_READIED_PLANNING` off: `ExpectedReadying.plannedReadies` (used by `ScoringReserve.planAfterReserve`'s
   readied branch, `StrategyCardRules.readiedAgainCovers` and `StructurePolicy.spendableThisRound`) counts no Diplomacy
   readies; the Leadership purchase still counts its own Diplomacy (`ExpectedReadying.afterPaying`). `XXCHA_LEADER_READIES`
