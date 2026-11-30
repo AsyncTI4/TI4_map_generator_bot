@@ -544,7 +544,11 @@ wall, and march share × that future for the fixed Fracture fleet at the wall. B
 (`cleared`: its ships no longer block the seat's own routes), so ships behind it join through it: the survivors'
 Styx future counts next-round joiners (`styxJoiners`), and march share = (survivor cost + cost of the seat's other
 ships that reach Styx through the cleared wall within `FRACTURE_STAGE_LEAD`, less the attack's own `departed` ships)
-/ `takingFleetCost`, capped at 1. Second fight: 0.85 × the best space win × first-fight progress of the survivors at
+/ `takingFleetCost`, capped at 1. Only origins the breach unlocks join the march (`reachesStyxUnbroken` drops those
+that already reach Styx), the allocation gets the fleet-limit room left after the survivors and skips origins with
+nothing left idle, and it is cached per wall, room and origin set (`Context.marchWithin`). `departed` is every unit
+that left with the attack: a stage future on a breach passes the gathering plus the ships already at the staging
+system, and `styxJoiners` takes departed ships, fighters and ground forces off their origins. Second fight: 0.85 × the best space win × first-fight progress of the survivors at
 the next wall (the breach part only, not that attack's planets or kills). A wall held by another player (not the
 neutral) is × 0.85, since its lone ship may move on by itself. Capped at Styx's `stagePrize`; one route counts. It feeds `ContextTerms.breach` (via
 `TacticalPlanner.breachTerm`, gated by `GameHorizon.applyFutureBonus`) and stage futures on a breach. `stagePrize`

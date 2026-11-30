@@ -4,7 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
@@ -340,7 +342,7 @@ class StyxBreachTest extends BaseTi4Test {
         nekro().removeOwnedUnitByID("cruiser");
         nekro().addOwnedUnitByID("mentak_cruiser3");
         fracture.ships(fracture.ingress, UnitType.Cruiser, 2);
-        fracture.ships(fracture.ingress, UnitType.Infantry, 2);
+        fracture.ships("frac3", UnitType.Infantry, 2);
         wallBothEgresses();
 
         assertThat(StyxBreach.passesToStyx(game(), nekro(), fracture.ingress, styx()))
@@ -497,6 +499,42 @@ class StyxBreachTest extends BaseTi4Test {
         assertThat(prize).isPositive();
         assertThat(breach).isGreaterThanOrEqualTo(0.8 * estimate.spaceWin() * prize);
         assertThat(breach).isLessThanOrEqualTo(estimate.spaceWin() * prize + 1e-9);
+    }
+
+    // A carrier on the void (frac3) strikes frac2 with the three fighters and two infantry there; a second carrier
+    // stays
+    // on the void, one system from Styx. When it joins at Styx it must not carry the infantry that already left with
+    // the attack, nor the fighters, which are among the survivors on frac2.
+    @Test
+    void unitsThatLeftWithTheAttackDoNotJoinAgainFromTheirOrigin() {
+        fracture.ships("frac3", UnitType.Carrier, 2);
+        fracture.ships("frac3", UnitType.Fighter, 3);
+        fracture.ships("frac3", UnitType.Infantry, 2);
+        wallBothEgresses();
+        TacticalPlanner.Context context = context();
+        Tile frac2 = fracture.fracture("frac2");
+        String voidSystem = fracture.fracture("frac3").getPosition();
+        List<UnitMove> departed = List.of(
+                new UnitMove(voidSystem, "space", UnitType.Carrier, 1),
+                new UnitMove(voidSystem, "space", UnitType.Fighter, 3),
+                new UnitMove(voidSystem, "space", UnitType.Infantry, 2));
+        List<UnitMove> survivors = List.of(
+                new UnitMove(frac2.getPosition(), "space", UnitType.Carrier, 1),
+                new UnitMove(frac2.getPosition(), "space", UnitType.Fighter, 3));
+        Map<UnitType, Integer> ships = new EnumMap<>(UnitType.class);
+        ships.put(UnitType.Carrier, 1);
+        ships.put(UnitType.Fighter, 3);
+
+        TacticalPlanner.Joined counted = TacticalPlanner.styxJoiners(
+                context, styx(), frac2, survivors, List.of(), ships, departed.subList(0, 1));
+        TacticalPlanner.Joined joined =
+                TacticalPlanner.styxJoiners(context, styx(), frac2, survivors, List.of(), ships, departed);
+
+        // Subtracting only the departed carrier, the staying carrier is credited with the infantry again.
+        assertThat(counted.ships()).containsEntry(UnitType.Carrier, 2);
+        assertThat(counted.ground()).isPositive();
+        assertThat(joined.ships()).containsEntry(UnitType.Carrier, 2).containsEntry(UnitType.Fighter, 3);
+        assertThat(joined.ground()).isZero();
     }
 
     @Test

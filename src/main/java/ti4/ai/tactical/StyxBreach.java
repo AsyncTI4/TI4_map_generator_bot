@@ -132,6 +132,11 @@ public final class StyxBreach {
         return estimate.spaceWin() * progress(context, target, walled, cargo, departed);
     }
 
+    static boolean reachesStyxUnbroken(TacticalPlanner.Context context, Tile origin, Tile styx) {
+        return context.laterReach(origin, TacticalPlanner.STYX_MARCH_HORIZON).containsKey(styx.getPosition())
+                || passesToStyx(context.game, context.seat, origin, styx);
+    }
+
     static Set<String> cleared(TacticalPlanner.Context context, Tile staging) {
         return isBreach(context, staging) ? Set.of(staging.getPosition()) : Set.of();
     }
