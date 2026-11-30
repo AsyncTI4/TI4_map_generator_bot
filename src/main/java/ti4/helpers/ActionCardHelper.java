@@ -1612,6 +1612,10 @@ public class ActionCardHelper {
                 game.setStoredValue("lostStarChart", player.getFaction());
             }
 
+            if ("silence_space".equals(automationID)) {
+                game.setStoredValue("silenceOfSpace", player.getFaction());
+            }
+
             if ("nav_suite".equals(automationID)) {
                 game.setStoredValue("navSuite", player.getFaction());
             }

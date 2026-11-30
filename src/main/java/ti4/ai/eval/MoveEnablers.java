@@ -13,12 +13,14 @@ public class MoveEnablers {
 
     public static final String LOST_STAR_CHART_PLAYED = "lostStarChart";
     public static final String NAV_SUITE_PLAYED = "navSuite";
+    public static final String SILENCE_OF_SPACE_PLAYED = "silenceOfSpace";
     private static final ThreadLocal<Assumed> ASSUMED = new ThreadLocal<>();
     private static final ThreadLocal<Boolean> LATER_ACTIVATION = new ThreadLocal<>();
 
     public enum Enabler {
         LOST_STAR_CHART(LOST_STAR_CHART_PLAYED, "L"),
-        NAV_SUITE(NAV_SUITE_PLAYED, "N");
+        NAV_SUITE(NAV_SUITE_PLAYED, "N"),
+        SILENCE_OF_SPACE(SILENCE_OF_SPACE_PLAYED, "S");
 
         private final String storedKey;
         private final String letter;

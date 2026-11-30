@@ -56,6 +56,7 @@ public class AiExperiments {
         STYX_LANDING_CARGO,
         STYX_FIGHT_THROUGH,
         PIRATE_OWN_ROUTE,
+        SHIP_PASSAGE,
         TECH_FOLLOW_KEEP,
         DIPLOMACY_READIED_PLANNING,
         XXCHA_LEADER_READIES,

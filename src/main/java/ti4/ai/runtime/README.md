@@ -968,7 +968,7 @@ descriptions for the classes outside `StandardBrain` belong to their own package
 ### AiExperiments
 
 - **Role:** informs (feature flags).
-- **Algorithm:** 46 experiments (`READY_PUBLIC_POINTS` … `AGENDA_DECK_LOOKAHEAD`). Three split the spending on planets
+- **Algorithm:** 47 experiments (`READY_PUBLIC_POINTS` … `AGENDA_DECK_LOOKAHEAD`). Three split the spending on planets
   readied again (4b2988f8f6). `TECH_FOLLOW_KEEP` off: `TokenPurchase.technologyFollowToKeep` keeps nothing.
   `STYX_TAKE` off (per seat, `FractureCampaign.takesStyx`): Styx plans like the other Fracture prizes, as before
   92db32a718: three-step staging lead, no gathering credit below the landing gate, no later-landing term, no transport
@@ -988,6 +988,11 @@ descriptions for the classes outside `StandardBrain` belong to their own package
   by one opponent's or neutral ships from which Styx, or one such system, becomes reachable is a breach
   (`StyxBreach`), and attacking or staging toward it earns a share of the Styx march value while every departing origin
   is walled. `PIRATE_OWN_ROUTE` off: pirates may be posted on the seat's last open lane to Styx, or on Styx itself.
+  `SHIP_PASSAGE` off: only Light/Wave Deflector lets ships move through systems with other players' ships
+  (`MovementGraph.Passage` is never used, `ShipPassage.of` is `NONE`); the Yssaril flagship, Corsair and D.W.S. Luminous
+  stop there like other ships, In The Silence Of Space is never held, planned or played (keep value 0 as before), a
+  Styx start whose ships all pass is still walled, a breach attack counts every survivor, and a pirate can cut a Light/Wave
+  Deflector seat's lane.
   `DIPLOMACY_READIED_PLANNING` off: `ExpectedReadying.plannedReadies` (used by `ScoringReserve.planAfterReserve`'s
   readied branch, `StrategyCardRules.readiedAgainCovers` and `StructurePolicy.spendableThisRound`) counts no Diplomacy
   readies; the Leadership purchase still counts its own Diplomacy (`ExpectedReadying.afterPaying`). `XXCHA_LEADER_READIES`

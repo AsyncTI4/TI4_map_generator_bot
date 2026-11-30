@@ -11,6 +11,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import ti4.ai.AiExperiments;
 import ti4.ai.AiExperiments.Experiment;
+import ti4.ai.eval.MovementGraph;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
@@ -268,6 +269,126 @@ class StyxBreachTest extends BaseTi4Test {
         AiExperiments.disable(nekro(), Set.of(Experiment.STYX_FIGHT_THROUGH));
         assertThat(StyxBreach.cutsRoute(game(), nekro(), fracture.fracture("frac6")))
                 .isFalse();
+    }
+
+    private void yssarilFlagship() {
+        nekro().removeOwnedUnitByID("nekro_flagship");
+        nekro().addOwnedUnitByID("yssaril_flagship");
+    }
+
+    private Tile styx() {
+        return fracture.fracture(FractureScenario.STYX);
+    }
+
+    private double breachFromIngress(TacticalPlanner.Context context, String position, Player opponent) {
+        return TacticalPlanner.candidatePool(context, fracture.fracture(position), opponent).stream()
+                .filter(found -> found.strike().origins().equals(List.of(fracture.ingress)))
+                .mapToDouble(found -> found.terms().breach())
+                .max()
+                .orElse(0);
+    }
+
+    // SHIP_PASSAGE: Light/Wave Deflector lets every ship pass the pirate and the Sol cruiser, so nothing is walled.
+    @Test
+    void aSeatWithLightWaveDeflectorIsNeverWalledAndEarnsNoBreach() {
+        fleetAt(fracture.ingress);
+        wallBothEgresses();
+        nekro().addTech("lwd");
+        TacticalPlanner.Context context = context();
+
+        assertThat(context.breaches()).isEmpty();
+        assertThat(bestOn(context, "frac2").map(found -> found.terms().breach()))
+                .hasValueSatisfying(breach -> assertThat(breach).isZero());
+        assertThat(StyxBreach.describe(game(), nekro())).isEqualTo("open");
+    }
+
+    // The Yssaril flagship (move 2) carries three infantry; it may move through the pirate on frac2 and the Sol cruiser
+    // on frac6, so the ingress has a route to Styx and is not walled. Home holds no ships, so it stays walled.
+    @Test
+    void aYssarilFlagshipWithInfantryReachesStyxPastBothWalls() {
+        yssarilFlagship();
+        fracture.ships(fracture.ingress, UnitType.Flagship, 1);
+        fracture.ships(fracture.ingress, UnitType.Infantry, 3);
+        wallBothEgresses();
+
+        assertThat(StyxBreach.passesToStyx(game(), nekro(), fracture.ingress, styx()))
+                .isTrue();
+        assertThat(MovementGraph.distances(
+                        game(),
+                        nekro(),
+                        fracture.ingress.getPosition(),
+                        TacticalPlanner.STYX_MARCH_HORIZON,
+                        Set.of(),
+                        MovementGraph.Passage.THROUGH_SHIPS))
+                .containsKey(FractureScenario.STYX);
+        assertThat(StyxBreach.describe(game(), nekro())).startsWith("open");
+        assertThat(breachFromIngress(context(), "frac2", game().getNeutral())).isZero();
+
+        AiExperiments.disable(nekro(), Set.of(Experiment.SHIP_PASSAGE));
+        assertThat(StyxBreach.passesToStyx(game(), nekro(), fracture.ingress, styx()))
+                .isFalse();
+        assertThat(StyxBreach.describe(game(), nekro())).doesNotStartWith("open");
+    }
+
+    // The Corsair passes when the active system holds another player's non-fighter ships: Styx holds neutral ships.
+    @Test
+    void aCorsairPassesIntoAStyxHeldByNeutralShips() {
+        nekro().removeOwnedUnitByID("cruiser");
+        nekro().addOwnedUnitByID("mentak_cruiser3");
+        fracture.ships(fracture.ingress, UnitType.Cruiser, 2);
+        fracture.ships(fracture.ingress, UnitType.Infantry, 2);
+        wallBothEgresses();
+
+        assertThat(StyxBreach.passesToStyx(game(), nekro(), fracture.ingress, styx()))
+                .isTrue();
+        assertThat(StyxBreach.describe(game(), nekro())).startsWith("open");
+    }
+
+    // Dreadnoughts beside a Yssaril flagship still cannot pass, so the ingress stays walled for them and the attack on
+    // the egress keeps its breach value.
+    @Test
+    void shipsThatCannotPassStillEarnTheBreach() {
+        yssarilFlagship();
+        fleetAt(fracture.ingress);
+        fracture.ships(fracture.ingress, UnitType.Flagship, 1);
+        wallBothEgresses();
+        TacticalPlanner.Context context = context();
+
+        assertThat(StyxBreach.passesToStyx(game(), nekro(), fracture.ingress, styx()))
+                .isFalse();
+        assertThat(context.breaches()).containsKey("frac2");
+        assertThat(breachFromIngress(context, "frac2", game().getNeutral())).isPositive();
+    }
+
+    // Only the Yssaril flagship sits on the ingress with Sol on frac6. Without passage frac2 is its last lane; the
+    // flagship passes a pirate there, so a pirate on frac2 no longer cuts the route. Styx itself always does.
+    @Test
+    void aPirateDoesNotCutTheLaneOfAShipThatPassesIt() {
+        yssarilFlagship();
+        fracture.ships(fracture.ingress, UnitType.Flagship, 1);
+        fracture.ships(fracture.ingress, UnitType.Infantry, 3);
+        solCruiserOn(fracture.fracture("frac6"));
+
+        assertThat(StyxBreach.cutsRoute(game(), nekro(), fracture.fracture("frac2")))
+                .isFalse();
+        assertThat(StyxBreach.cutsRoute(game(), nekro(), styx())).isTrue();
+
+        AiExperiments.disable(nekro(), Set.of(Experiment.SHIP_PASSAGE));
+        assertThat(StyxBreach.cutsRoute(game(), nekro(), fracture.fracture("frac2")))
+                .isTrue();
+    }
+
+    @Test
+    void aPirateNeverCutsTheRouteOfASeatWithLightWaveDeflector() {
+        fleetAt(fracture.ingress);
+        solCruiserOn(fracture.fracture("frac6"));
+        nekro().addTech("lwd");
+
+        assertThat(StyxBreach.cutsRoute(game(), nekro(), fracture.fracture("frac2")))
+                .isFalse();
+        assertThat(StyxBreach.cutsRoute(game(), nekro(), fracture.fracture("frac6")))
+                .isFalse();
+        assertThat(StyxBreach.cutsRoute(game(), nekro(), styx())).isTrue();
     }
 
     @Test

@@ -2767,7 +2767,7 @@ public class TacticalPlanner {
                 continue;
             }
             card.assuming(context.seat, () -> passPlans(context, activatable)).stream()
-                    .filter(plan -> needsCard(context.game, context.seat, plan, card))
+                    .filter(plan -> cardFits(card, plan) && needsCard(context.game, context.seat, plan, card))
                     .map(plan -> plan.withScore(plan.score() - MOVEMENT_CARD_COST))
                     .forEach(found::add);
         }
@@ -2791,6 +2791,16 @@ public class TacticalPlanner {
         return tile != null && tile.isFracture();
     }
 
+    private static boolean cardFits(MovementCard card, TacticalPlan plan) {
+        if (card != MovementCard.SILENCE_OF_SPACE) return true;
+        return plan.moves().stream()
+                        .map(UnitMove::origin)
+                        .filter(origin -> !origin.equals(plan.target()))
+                        .distinct()
+                        .count()
+                == 1;
+    }
+
     public static boolean needsFlankSpeed(Game game, Player seat, TacticalPlan plan) {
         return needsCard(game, seat, plan, MovementCard.FLANK_SPEED);
     }
@@ -2810,7 +2820,7 @@ public class TacticalPlanner {
         if (MoveBudget.feasible(game, seat, target, departing)) return Optional.empty();
         List<MovementCard> needed = new ArrayList<>();
         for (MovementCard card : MovementCard.values()) {
-            if (card.held(seat).isPresent() && !card.played(game, seat)) needed.add(card);
+            if (card.held(seat).isPresent() && !card.played(game, seat) && cardFits(card, plan)) needed.add(card);
         }
         Supplier<Boolean> reaches = () -> MoveBudget.feasible(game, seat, target, departing);
         if (needed.isEmpty() || !MovementCard.assumingAll(seat, needed, reaches)) return Optional.empty();

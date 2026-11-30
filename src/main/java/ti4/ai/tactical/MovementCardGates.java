@@ -20,6 +20,7 @@ class MovementCardGates {
             case FLANK_SPEED -> true;
             case LOST_STAR_CHART -> chartOpensALink(game, seat, origins);
             case NAV_SUITE -> anomalyInTheWay(game, seat, origins);
+            case SILENCE_OF_SPACE -> shipsInTheWay(game, seat, origins);
         };
     }
 
@@ -46,6 +47,20 @@ class MovementCardGates {
             Map<String, Integer> suited =
                     MovementCard.NAV_SUITE.assuming(seat, () -> reachable(game, seat, origin, false));
             for (Map.Entry<String, Integer> reached : suited.entrySet()) {
+                if (reached.getValue() < now.getOrDefault(reached.getKey(), Integer.MAX_VALUE)) return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean shipsInTheWay(Game game, Player seat, List<Tile> origins) {
+        for (Tile origin : origins) {
+            int budget = MoveBudget.searchBudget(game, seat, origin);
+            if (budget <= 0) continue;
+            Map<String, Integer> now = MovementGraph.distances(game, seat, origin.getPosition(), budget);
+            Map<String, Integer> silenced = MovementCard.SILENCE_OF_SPACE.assuming(
+                    seat, () -> MovementGraph.distances(game, seat, origin.getPosition(), budget));
+            for (Map.Entry<String, Integer> reached : silenced.entrySet()) {
                 if (reached.getValue() < now.getOrDefault(reached.getKey(), Integer.MAX_VALUE)) return true;
             }
         }

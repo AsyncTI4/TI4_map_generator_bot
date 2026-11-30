@@ -545,7 +545,17 @@ prices the progress of the fixed Fracture fleet. `cutsRoute(game, seat, tile)` (
 Styx, for the last plain lane every Styx-reaching start depends on, and, when no start reaches Styx at all, for a
 breach (a pirate there gives the wall a second owner and ends the breach).
 
-**Tested:** `StyxBreachTest`, `NeutralUnitCardsTest`.
+Ship passage (`SHIP_PASSAGE`): a start whose take ships (non-fighter moving ships) all reach Styx with their own
+passage (`ShipPassage.of`: Yssaril flagship through any ships, Corsair into an occupied Styx within one later-round
+move, D.W.S. Luminous through systems holding own units) is open (`passesToStyx`), so it seeds no breach and an attack
+from it earns none. A mixed start stays walled for the ships that cannot pass, and `value` prices progress only for
+survivors that cannot pass from any origin (zero when no non-fighter is left): the passers' own march is already priced
+by the Styx march terms through `MoveBudget` type routes, and the rest of the fleet still needs the fight. With
+Light/Wave Deflector nothing is walled by ships, and `cutsRoute` is true only for Styx itself; a start whose ships all
+pass a pirate (any-ship passage, or Luminous on a system with own units) is not cut. Silence of Space is a movement
+card (`MovementCard.SILENCE_OF_SPACE`, single-origin plans only); Myru Vos is not valued (TODO in `StyxBreach`).
+
+**Tested:** `StyxBreachTest`, `NeutralUnitCardsTest`, `ShipPassageTest`, `MovementCardPlayTest`.
 
 ---
 

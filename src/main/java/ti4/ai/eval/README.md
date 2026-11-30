@@ -125,7 +125,14 @@ lives for exactly one decision. Outside an open scope (unit tests, offline tools
   3. Pop positions in FIFO order. A position at distance ≥ budget is not expanded. A position other than the origin is
      not expanded when it is in `screened` or `blocksPassage` is true: the tile is missing, a nebula, a gravity rift,
      or holds another player's ships (`FoWHelper.otherPlayersHaveShipsInSystem`) while the player lacks Light/Wave
-     Deflector (`lwd` or `absol_lwd`).
+     Deflector (`lwd` or `absol_lwd`). With `SHIP_PASSAGE`, In The Silence Of Space assumed or played this action
+     (`MoveEnablers.Enabler.SILENCE_OF_SPACE`) lets the whole seat pass too, and a search with a
+     `MovementGraph.Passage` (from `ShipPassage.of(game, seat, type, target)`) skips the ships block for that unit type:
+     `THROUGH_SHIPS` (Yssaril flagship; Corsair when the target holds another player's non-fighter ships) or
+     `THROUGH_OWN_UNITS` (D.W.S. Luminous, only systems holding the seat's units). The passage is part of the memo key;
+     nebula, supernova, asteroid and Aerie rules still apply. `MoveBudget` adds these per-type routes to
+     `MoveAllocation.Stock.typeRoutes` (beside Memoria), to `canJoin`, and to the per-ship routes of `feasible`/rift
+     exits (not the Gravleash pace).
   4. For each neighbour from `Adjacency.forMovement` not yet seen, record distance + 1 if `canEnter`: the tile and its
      model exist, it is not a hyperlane tile, not a supernova, and not an asteroid field unless the player has
      Antimass Deflectors (`amd`, `absol_amd`) or the `withAntimassDeflectors` scope is on.
@@ -141,7 +148,8 @@ lives for exactly one decision. Outside an open scope (unit tests, offline tools
     empty map.
   - No command-token check: the origin or destination holding the player's own token is not considered here
     (callers such as `Threats.incomingFleetCost` skip such origins themselves).
-  - Only ships' move value; no fleet capacity, no fleet pool, no per-ship differences. `reach` itself is not
+  - Only ships' move value; no fleet capacity, no fleet pool; per-ship passage only through `Passage` searches
+    (Luminous's +1 move per own-unit system, Myru Vos and Aetherpassage are not modelled). `reach` itself is not
     memoized; `CustodiansRace` keeps its own cache.
 - **Tested:** `MovementGraphTest` checks that a system with another player's ships stops movement and that `lwd` lets
   it pass. `MovementGraphFractureTest` checks Fracture ingress/egress distances and screening.

@@ -3,18 +3,22 @@ package ti4.ai.tactical;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import javax.annotation.Nullable;
 import ti4.ai.AiExperiments;
 import ti4.ai.eval.BoardView;
 import ti4.ai.eval.FractureCampaign;
 import ti4.ai.eval.FracturePrize;
+import ti4.ai.eval.MoveBudget;
 import ti4.ai.eval.MoveEnablers;
 import ti4.ai.eval.MovementGraph;
+import ti4.ai.eval.ShipPassage;
 import ti4.ai.tactical.TacticalPlan.UnitMove;
 import ti4.game.Game;
 import ti4.game.Player;
@@ -39,12 +43,16 @@ public final class StyxBreach {
         Optional<Tile> styx = styx(game);
         if (styx.isEmpty()) return false;
         if (blocked == styx.get()) return true;
+        if (ShipPassage.passesEveryShip(game, seat)) return false;
         String goal = styx.get().getPosition();
         boolean reachedBefore = false;
         for (Tile start : starts(game, seat)) {
             Map<String, Integer> plain = reach(game, seat, start, Set.of());
-            if (!plain.containsKey(goal)) continue;
+            boolean passing = passesToStyx(game, seat, start, styx.get());
+            if (!plain.containsKey(goal) && !passing) continue;
             reachedBefore = true;
+            if (passing && passesToStyx(game, seat, start, styx.get(), blocked)) return false;
+            if (!plain.containsKey(goal)) continue;
             if (start == blocked || !plain.containsKey(blocked.getPosition())) return false;
             if (reach(game, seat, start, Set.of(blocked.getPosition())).containsKey(goal)) return false;
         }
@@ -58,7 +66,8 @@ public final class StyxBreach {
         if (styx.isEmpty()) return "none";
         boolean open = starts(game, seat).stream()
                 .anyMatch(start -> context.laterReach(start, TacticalPlanner.STYX_MARCH_HORIZON)
-                        .containsKey(styx.get().getPosition()));
+                                .containsKey(styx.get().getPosition())
+                        || passesToStyx(game, seat, start, styx.get()));
         Map<String, Integer> breaches = context.breaches();
         if (breaches.isEmpty()) return open ? "open" : "walled";
         List<String> listed = new ArrayList<>();
@@ -83,7 +92,9 @@ public final class StyxBreach {
         Set<String> reached = new LinkedHashSet<>();
         for (Tile start : starts(context.game, context.seat)) {
             Map<String, Integer> reach = context.laterReach(start, TacticalPlanner.STYX_MARCH_HORIZON);
-            if (!reach.containsKey(goal)) reached.addAll(reach.keySet());
+            if (!reach.containsKey(goal) && !passesToStyx(context.game, context.seat, start, styx.get())) {
+                reached.addAll(reach.keySet());
+            }
         }
         List<Tile> nearWalls = walls(context, reached);
         Set<String> behind = new LinkedHashSet<>(reached);
@@ -111,9 +122,12 @@ public final class StyxBreach {
         Optional<Tile> styx = styx(context.game);
         if (styx.isEmpty()) return 0;
         boolean anyOpen = origins.stream()
-                .anyMatch(origin -> TacticalPlanner.systemsTo(context, origin, styx.get()) != Integer.MAX_VALUE);
+                .anyMatch(origin -> TacticalPlanner.systemsTo(context, origin, styx.get()) != Integer.MAX_VALUE
+                        || passesToStyx(context.game, context.seat, origin, styx.get()));
         if (anyOpen) return 0;
-        return estimate.spaceWin() * progress(context, target, estimate.survivors(), cargo);
+        Map<UnitType, Integer> walled = walledSurvivors(context, origins, styx.get(), estimate.survivors());
+        if (walled.isEmpty()) return 0;
+        return estimate.spaceWin() * progress(context, target, walled, cargo);
     }
 
     static double stagePrize(TacticalPlanner.Context context, Tile tile) {
@@ -202,6 +216,55 @@ public final class StyxBreach {
 
     private static Map<String, Integer> onward(TacticalPlanner.Context context, Tile wall) {
         return context.laterReach(wall, TacticalPlanner.STYX_MARCH_HORIZON);
+    }
+
+    private static Map<UnitType, Integer> walledSurvivors(
+            TacticalPlanner.Context context, Collection<Tile> origins, Tile styx, Map<UnitType, Integer> survivors) {
+        if (!ShipPassage.on(context.seat)) return survivors;
+        Map<UnitType, Integer> walled = new EnumMap<>(UnitType.class);
+        survivors.forEach((type, count) -> {
+            if (count <= 0) return;
+            boolean passes =
+                    origins.stream().anyMatch(origin -> passes(context.game, context.seat, origin, styx, type, null));
+            if (!passes) walled.put(type, count);
+        });
+        return walled.keySet().stream().anyMatch(type -> type != UnitType.Fighter) ? walled : Map.of();
+    }
+
+    // TODO: In The Silence Of Space is valued only as a movement card; Myru Vos (firmamentagent) passage for unloaded
+    // ships is not valued here, since no AI rule exhausts an agent during movement.
+    static boolean passesToStyx(Game game, Player seat, Tile start, Tile styx) {
+        return passesToStyx(game, seat, start, styx, null);
+    }
+
+    private static boolean passesToStyx(Game game, Player seat, Tile start, Tile styx, @Nullable Tile pirate) {
+        if (!ShipPassage.on(seat)) return false;
+        Set<UnitType> fleet = takeShips(seat, start);
+        return !fleet.isEmpty() && fleet.stream().allMatch(type -> passes(game, seat, start, styx, type, pirate));
+    }
+
+    private static Set<UnitType> takeShips(Player seat, Tile start) {
+        Set<UnitType> fleet = EnumSet.noneOf(UnitType.class);
+        BoardView.ships(BoardView.space(start), seat).forEach((type, count) -> {
+            if (count > 0 && BoardView.MOVING_SHIPS.contains(type)) fleet.add(type);
+        });
+        return fleet;
+    }
+
+    private static boolean passes(Game game, Player seat, Tile from, Tile styx, UnitType type, @Nullable Tile pirate) {
+        MovementGraph.Passage passage = ShipPassage.of(game, seat, type, styx);
+        if (passage == MovementGraph.Passage.NONE) return false;
+        int budget = ShipPassage.onlyIntoOccupiedSystems(type)
+                ? MoveBudget.laterRoundCeiling(game, seat, type, from, 1)
+                : TacticalPlanner.STYX_MARCH_HORIZON;
+        Set<String> screened = pirate == null
+                        || passage == MovementGraph.Passage.THROUGH_SHIPS
+                        || MovementGraph.passesOwnUnits(seat, pirate, passage)
+                ? Set.of()
+                : Set.of(pirate.getPosition());
+        return MoveEnablers.laterActivation(
+                        () -> MovementGraph.distances(game, seat, from.getPosition(), budget, screened, passage))
+                .containsKey(styx.getPosition());
     }
 
     private static List<Tile> starts(Game game, Player seat) {

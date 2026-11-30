@@ -14,6 +14,7 @@ import ti4.ai.actioncards.AiCard.Window;
 import ti4.ai.agenda.RiderPayoff;
 import ti4.ai.brain.AiTurnContext;
 import ti4.ai.eval.MovementCard;
+import ti4.ai.eval.ShipPassage;
 import ti4.ai.nekro.CommandTokenPolicy;
 import ti4.ai.tactical.Stall;
 import ti4.game.Game;
@@ -26,6 +27,8 @@ public class AiActionCards {
 
     static final String SABOTAGE = "sabotage";
     private static final KeepFloor PRIOR = (game, seat, alias) -> ActionCardPrior.keepPrior(alias);
+    private static final KeepFloor PASSAGE_PRIOR =
+            (game, seat, alias) -> ShipPassage.on(seat) ? ActionCardPrior.keepPrior(alias) : 0.0;
     private static final Evaluator NEVER = (game, seat) -> Optional.empty();
     private static final double SUMMIT_TOKEN_VALUE = 2.0;
 
@@ -90,6 +93,7 @@ public class AiActionCards {
                             movementCard(MovementCard.FLANK_SPEED),
                             movementCard(MovementCard.LOST_STAR_CHART),
                             movementCard(MovementCard.NAV_SUITE),
+                            movementCard(MovementCard.SILENCE_OF_SPACE).withKeepFloor(PASSAGE_PRIOR),
                             new AiCard(
                                     SABOTAGE,
                                     ActionCardHelper::isSabotageOrShatter,

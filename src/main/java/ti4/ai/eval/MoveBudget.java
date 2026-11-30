@@ -153,6 +153,31 @@ public class MoveBudget {
     }
 
     @Nullable
+    private static MovementGraph.Route typeRoute(
+            Game game, Player seat, Tile origin, Tile target, @Nullable MovementGraph.Route route, UnitType type) {
+        if (ShipPassage.of(game, seat, type, target) == MovementGraph.Passage.NONE) return route;
+        int budget = searchBudget(game, seat, origin, List.of(type));
+        return EnemyShortcuts.shorter(route, passingRoute(game, seat, origin, target, type, budget, Set.of()));
+    }
+
+    @Nullable
+    private static MovementGraph.Route passingRoute(
+            Game game, Player seat, Tile origin, Tile target, UnitType type, int budget, Set<String> screened) {
+        MovementGraph.Passage passage = ShipPassage.of(game, seat, type, target);
+        if (passage == MovementGraph.Passage.NONE || budget <= 0) return null;
+        return MovementGraph.route(game, seat, origin.getPosition(), target.getPosition(), budget, screened, passage);
+    }
+
+    @Nullable
+    private static Integer passingDistance(
+            Game game, Player seat, Tile origin, Tile target, UnitType type, int budget) {
+        MovementGraph.Passage passage = ShipPassage.of(game, seat, type, target);
+        if (passage == MovementGraph.Passage.NONE || budget <= 0) return null;
+        return MovementGraph.distance(
+                game, seat, origin.getPosition(), target.getPosition(), budget, Set.of(), passage);
+    }
+
+    @Nullable
     private static MovementGraph.Route memoriaRoute(
             Game game, Player seat, Tile origin, Tile target, List<Departure> group) {
         boolean flagship = group.stream().anyMatch(move -> move.type() == UnitType.Flagship && move.count() > 0);
@@ -297,7 +322,15 @@ public class MoveBudget {
                 items.add(new RiftItem(leashed, riftOptions(route, pace.speed())));
             } else {
                 for (Departure move : ships) {
-                    addEach(items, game, seat, origin, target, route, move.type(), move.count());
+                    addEach(
+                            items,
+                            game,
+                            seat,
+                            origin,
+                            target,
+                            typeRoute(game, seat, origin, target, route, move.type()),
+                            move.type(),
+                            move.count());
                 }
             }
             addEach(items, game, seat, origin, target, route, UnitType.Fighter, flyingAlone);
@@ -396,8 +429,13 @@ public class MoveBudget {
             @Nullable MovementGraph.Route memoria = memoriaRoute(game, seat, origin, target, group);
             for (Departure move : ships) {
                 int speed = ShipSpeed.of(game, seat, move.type(), origin, target);
-                MovementGraph.Route own =
-                        move.type() == UnitType.Flagship ? EnemyShortcuts.shorter(route, memoria) : route;
+                MovementGraph.Route own = typeRoute(
+                        game,
+                        seat,
+                        origin,
+                        target,
+                        move.type() == UnitType.Flagship ? EnemyShortcuts.shorter(route, memoria) : route,
+                        move.type());
                 if (speed == 0 || own == null || own.rifting() == MovementGraph.NONE) return Integer.MAX_VALUE;
                 needed += move.count() * Math.max(0, own.rifting() - speed);
             }
@@ -434,7 +472,9 @@ public class MoveBudget {
                 ? leashedSpeed(game, seat, origin, target, type)
                 : ShipSpeed.of(game, seat, type, origin, target);
         if (speed == 0) return false;
-        return distance(game, seat, origin, target, speed + oneShip(game, seat, target)) != null;
+        int budget = speed + oneShip(game, seat, target);
+        return distance(game, seat, origin, target, budget) != null
+                || passingDistance(game, seat, origin, target, type, budget) != null;
     }
 
     private static int leashedSpeed(Game game, Player seat, Tile origin, Tile target, UnitType type) {
@@ -619,11 +659,14 @@ public class MoveBudget {
                                 + shared,
                         screened)
                 : null;
-        if (route == null && memoria == null) return Optional.empty();
+        Map<UnitType, MovementGraph.Route> passing =
+                passingRoutes(game, seat, origin, target, ships, speeds, lifted, localBoosts + shared, screened);
+        if (route == null && memoria == null && passing.isEmpty()) return Optional.empty();
         MovementGraph.Route base =
                 route == null ? new MovementGraph.Route(MovementGraph.NONE, MovementGraph.NONE) : route;
         Map<UnitType, MovementGraph.Route> typeRoutes =
                 memoria == null ? Map.of() : Map.of(UnitType.Flagship, EnemyShortcuts.shorter(base, memoria));
+        if (!passing.isEmpty()) typeRoutes = withPassing(base, typeRoutes, passing);
         return Optional.of(new MoveAllocation.Stock(
                 origin,
                 base.calm(),
@@ -636,6 +679,37 @@ public class MoveBudget {
                 FighterWings.flies(game, seat),
                 typeRoutes,
                 lifted));
+    }
+
+    private static Map<UnitType, MovementGraph.Route> passingRoutes(
+            Game game,
+            Player seat,
+            Tile origin,
+            Tile target,
+            Map<UnitType, Integer> ships,
+            Map<UnitType, Integer> speeds,
+            Map<UnitType, Integer> lifted,
+            int boosts,
+            Set<String> screened) {
+        Map<UnitType, MovementGraph.Route> passing = new EnumMap<>(UnitType.class);
+        ships.forEach((type, count) -> {
+            int speed = Math.max(speeds.getOrDefault(type, 0), lifted.getOrDefault(type, 0));
+            if (count <= 0 || speed == 0) return;
+            MovementGraph.Route through = passingRoute(game, seat, origin, target, type, speed + boosts, screened);
+            if (through != null) passing.put(type, through);
+        });
+        return passing;
+    }
+
+    private static Map<UnitType, MovementGraph.Route> withPassing(
+            MovementGraph.Route base,
+            Map<UnitType, MovementGraph.Route> typeRoutes,
+            Map<UnitType, MovementGraph.Route> passing) {
+        Map<UnitType, MovementGraph.Route> merged = new EnumMap<>(UnitType.class);
+        merged.putAll(typeRoutes);
+        passing.forEach(
+                (type, through) -> merged.put(type, EnemyShortcuts.shorter(merged.getOrDefault(type, base), through)));
+        return merged;
     }
 
     private static Map<UnitType, Integer> liftedSpeeds(
