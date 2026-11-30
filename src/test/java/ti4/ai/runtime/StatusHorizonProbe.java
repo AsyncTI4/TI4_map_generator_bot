@@ -313,7 +313,11 @@ final class StatusHorizonProbe {
             env.decisionOverride = null;
         }
         if (missed[0]) return dropped(option, worldSeed, "option could not be applied", rootLine, cpuStart);
-        if (stage[0] != Stage.DONE) return dropped(option, worldSeed, "option never completed", rootLine, cpuStart);
+        if (stage[0] != Stage.DONE) {
+            String why = "option never completed (" + outcome.ending() + " in round " + outcome.round() + " "
+                    + outcome.phase() + " after " + outcome.ticks() + " ticks)";
+            return dropped(option, worldSeed, why, rootLine, cpuStart);
+        }
         Game end = game();
         Ending ending = classify(outcome, end);
         String detail = outcome.ending() + " in round " + outcome.round() + " (" + outcome.phase() + ")";

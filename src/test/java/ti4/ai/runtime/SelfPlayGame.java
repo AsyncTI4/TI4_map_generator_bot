@@ -681,6 +681,11 @@ final class SelfPlayGame {
         lane = snapshot.lane() == null ? null : snapshot.lane().copy();
         env.clock.set(snapshot.clock());
         RandomHelper.useForThisThread((java.util.Random) deserialized(snapshot.random()));
+        // The AI's global breaker counts failed presses on the real clock, which no snapshot holds: playouts run back
+        // to
+        // back would add up one timeline's failures (a lookahead's vetoed horizon press ends each one) until every AI
+        // stopped acting.
+        AiTickRunner.clearRecentFailures();
     }
 
     private static byte[] serialized(java.io.Serializable value) {
