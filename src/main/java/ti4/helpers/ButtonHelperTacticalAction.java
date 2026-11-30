@@ -32,6 +32,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.iron.Iro
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.MigoHarvestHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.MigoTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.natau.NatauBreakthroughHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.natau.NatauPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ta.TaBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ta.TaUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.valhavn.ValhavnAbilityHandler;
@@ -171,6 +172,8 @@ public final class ButtonHelperTacticalAction {
         SarcosaCommanderHandler.clearAdjacency(game, player);
         DreamFactionTechHandler.clearNonEuclideanGeometries(game, player);
         NatauAgent.clearAgentAdjacency(game, player);
+        NatauPromissoryHandler.returnRupture(event, game, player);
+        CommanderUnlockCheckService.checkPlayer(player, "natau");
         UydaiHeroService.clear(game);
         XinCommanderHandler.clearCombat(game);
         XinTechHandler.clearVeiledNetworkingStarProduction(game, player);
@@ -977,6 +980,7 @@ public final class ButtonHelperTacticalAction {
             MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Subjugate must activate a non-home system.");
             return;
         }
+        NatauAgent.clearAgentAdjacency(game, player);
         game.setActiveSystem(pos);
         SpaceCannonOffenceWindow.open(game);
         XyrixTechHandler.offerCrepuscularCopy(game, player, tile);
@@ -1507,6 +1511,7 @@ public final class ButtonHelperTacticalAction {
             DreamAgent.offerBeforeTacticalAction(game, player, player);
         }
         NatauAgent.offerAfterActivation(game, player);
+        NatauPromissoryHandler.offerRupture(game, player);
         KairnPromissoryHandler.offerArchaeologicalOutpostExplore(game, tile);
 
         // Send buttons to move

@@ -208,14 +208,6 @@
     },
     {
         "itemCategory": "ABILITY",
-        "itemId": "cataclysm",
-        "optionalSwaps": [
-            "COMMANDER:nataucommander"
-        ],
-        "source": "beans"
-    },
-    {
-        "itemCategory": "ABILITY",
         "itemId": "sacred_passage",
         "optionalSwaps": [
             "MECH:natau_mech"

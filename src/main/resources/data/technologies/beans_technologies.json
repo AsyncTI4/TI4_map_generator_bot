@@ -141,7 +141,7 @@
         "types": [
             "CYBERNETIC"
         ],
-        "requirements": "YY",
+        "requirements": "Y",
         "faction": "natau",
         "source": "beans",
         "text": "Each system that contains 1 or more of your units and an anomaly gains PRODUCTION 2 as if it were a unit you control."

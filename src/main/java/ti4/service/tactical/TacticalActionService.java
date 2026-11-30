@@ -54,6 +54,7 @@ import ti4.service.leader.agent.modules.homebrew.beans.CrystellumAgent;
 import ti4.service.planet.FlipTileService;
 import ti4.service.tactical.movement.BelkoseaAgentService;
 import ti4.service.tactical.movement.MoveAbilityButtons;
+import ti4.service.tactical.planet.NatauDeployButton;
 import ti4.service.tactical.postmovement.AtokeraHeroButton;
 
 @UtilityClass
@@ -242,7 +243,7 @@ public class TacticalActionService {
         }
 
         // Post-core triggers
-        CommanderUnlockCheckService.checkPlayer(player, "naaz", "empyrean", "ghost", "dream");
+        CommanderUnlockCheckService.checkPlayer(player, "naaz", "empyrean", "ghost", "dream", "natau");
         CommanderUnlockCheckService.checkPlayer(
                 player,
                 "nivyn",
@@ -285,6 +286,7 @@ public class TacticalActionService {
                 || updatedTile.getSpaceUnitHolder().getUnitCount(UnitType.Infantry, player) > 0
                 || updatedTile.getSpaceUnitHolder().getUnitCount(UnitType.Mech, player) > 0
                 || ValhavnUnitHandler.hasBilrostPds(player)
+                || NatauDeployButton.canDeploy(game, player, updatedTile.getPosition())
                 || (player.hasUnit("crimson_mech")
                         && tile.getSpaceUnitHolder().getTokenList().contains(Constants.TOKEN_BREACH_ACTIVE));
 

@@ -32,17 +32,17 @@
         ]
     },
     {
-        "alias": "amaluuns_strength_bonus",
+        "alias": "natau_commander_anomaly_bonus",
         "type": "mods",
         "value": "+1",
         "persistenceType": "CONDITIONAL",
-        "condition": "fracture_ingress_combat",
-        "scope": "",
+        "condition": "anomaly_combat",
+        "scope": "_ship_",
         "forCombatAbility": "combatround",
         "related": [
             {
-                "type": "ability",
-                "alias": "amaluuns_strength"
+                "type": "leader",
+                "alias": "nataucommander"
             }
         ]
     },

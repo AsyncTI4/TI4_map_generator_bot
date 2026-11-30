@@ -210,8 +210,8 @@
     "name": "Serael",
     "title": "The Shepherd",
     "unlockCondition": "Always Unlocked",
-    "abilityWindow": "After a player activates a non-home system",
-    "abilityText": "You may exhaust this card to allow that player to choose 1 system that contains a non-home anomaly. That player may treat that system as adjacent to the active system during this tactical action.",
+    "abilityWindow": "After a player activates a non-home system that contains an anomaly:",
+    "abilityText": "You may exhaust this card to allow that player to treat other systems that contain non-home anomalies as adjacent to the active system during this tactical action.",
     "source": "beans"
   },
   {
@@ -221,8 +221,8 @@
     "name": "Kaethos",
     "title": "The Unyielding",
     "abilityWindow": "Ongoing",
-    "abilityText": "You may treat anomalies as if they contained an ingress token.",
-    "unlockCondition": "Take control of a planet in The Fracture.",
+    "abilityText": "Apply +1 to the combat rolls of your ships when in an anomaly.",
+    "unlockCondition": "Have ships in 4 systems in or adjacent to an anomaly.",
     "source": "beans"
   },
   {
@@ -233,7 +233,7 @@
     "title": "The First Voice",
     "abilityName": "The Grand Convocation - Rebirth",
     "abilityWindow": "ACTION:",
-    "abilityText": "Place this card near the game board. During this game round, your ships may move out of anomalies that contain your command tokens. At the end of this game round, purge this card.",
+    "abilityText": "Place this card near the game board. During this game round, your ships may move out of non-home anomalies that contain your command tokens. At the end of this game round, purge this card.",
     "unlockCondition": "Have 3 scored objectives.",
     "source": "beans"
   },

@@ -111,25 +111,17 @@
         "source": "beans"
     },
     {
-        "id": "cataclysm",
-        "name": "Cataclysm",
-        "faction": "natau",
-        "window": "Before gathering starting components",
-        "windowEffect": "Put The Fracture into play. Then, choose 1 non-home, non-supernova anomaly and place 1 ingress token in that system.",
-        "source": "beans"
-    },
-    {
         "id": "sacred_passage",
         "name": "Sacred Passage",
         "faction": "natau",
-        "permanentEffect": "Apply +1 to the MOVE value of your ships that begin their movement in The Fracture or an anomaly.",
+        "permanentEffect": "Apply +1 to the MOVE value of your ships that begin their movement in an anomaly.",
         "source": "beans"
     },
     {
-        "id": "amaluuns_strength",
-        "name": "Amaluun's Strength",
+        "id": "amaluuns_wrath",
+        "name": "Amaluun's Wrath",
         "faction": "natau",
-        "permanentEffect": "Apply +1 to the result of each of your units' combat rolls in The Fracture or in a system that contains an ingress token.",
+        "permanentEffect": "Once per combat, after 1 or more of your non-fighter ships is destroyed in a system that contains an anomaly, you may produce 1 hit against your opponent’s units.",
         "source": "beans"
     },
     {
