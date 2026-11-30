@@ -1475,7 +1475,9 @@ public class TacticalPlanner {
     }
 
     private static Optional<Candidate> commanderOnly(Context context, Tile tile, Player opponent) {
-        if (context.commanderPulls(tile).isEmpty() || BoardView.hasEnemyShips(context.game, context.seat, tile)) {
+        if (BoardView.hasEnemyShips(context.game, context.seat, tile)) return Optional.empty();
+        if (context.commanderPulls(tile).isEmpty()
+                && waitingGround(context, tile, opponent).isEmpty()) {
             return Optional.empty();
         }
         return candidate(context, tile, opponent, List.of(), false, null);
@@ -2099,10 +2101,10 @@ public class TacticalPlanner {
         }
         Strike strike = Strike.of(
                         seat, tile, opponent, origins, departing, rules(context, tile, opponent, homeLandings))
-                .withPulled(context.commanderForces(tile));
+                .withPulled(pulledForces(context, tile, opponent, parts));
         StrikeEstimate estimate = StrikeEvaluator.estimate(game, seat, strike);
         if (estimate.spaceWin() <= 0) return Optional.empty();
-        Optional<List<UnitMove>> legal = executedMoves(context, parts, tile, estimate);
+        Optional<List<UnitMove>> legal = executedMoves(context, parts, tile, strike, estimate);
         if (legal.isEmpty()) return Optional.empty();
         Strike executed = strike.withMoves(legal.get());
         ContextTerms terms = terms(context, tile, executed, estimate);
@@ -2118,16 +2120,68 @@ public class TacticalPlanner {
         return new StrikeRules(conquering, minWin, homeLandings, context.canPayCustodians());
     }
 
+    private static Map<UnitType, Integer> pulledForces(Context context, Tile tile, Player opponent, List<Part> parts) {
+        Map<UnitType, Integer> forces = new EnumMap<>(UnitType.class);
+        forces.putAll(context.commanderForces(tile));
+        if (parts.isEmpty()) {
+            waitingGround(context, tile, opponent).forEach((type, count) -> forces.merge(type, count, Integer::sum));
+        }
+        return forces;
+    }
+
+    private static Map<UnitType, Integer> waitingGround(Context context, Tile tile, Player opponent) {
+        if (!landsStyxCargo(context.seat) || !isNeutralStyx(context, tile, opponent)) return Map.of();
+        Map<UnitType, Integer> ground = new EnumMap<>(UnitType.class);
+        UnitHolder space = BoardView.space(tile);
+        for (UnitType type : BoardView.GROUND_FORCES) {
+            int count = BoardView.count(space, context.seat, type);
+            if (count > 0) ground.put(type, count);
+        }
+        return ground;
+    }
+
+    private static boolean landsStyxCargo(Player seat) {
+        return AiExperiments.enabled(seat, AiExperiments.Experiment.STYX_LANDING_CARGO);
+    }
+
+    private static Optional<List<UnitMove>> executedMoves(
+            Context context, List<Part> parts, Tile tile, Strike strike, StrikeEstimate estimate) {
+        int landed = landedCount(context, tile, estimate);
+        int waiting =
+                waitsInStyxSpace(context, tile, strike, estimate) ? waitingCargo(context.seat, strike, estimate) : 0;
+        if (waiting <= landed) return executedMoves(context, parts, tile, estimate, landed);
+        return executedMoves(context, parts, tile, estimate, waiting)
+                .or(() -> executedMoves(context, parts, tile, estimate, landed));
+    }
+
+    private static boolean waitsInStyxSpace(Context context, Tile tile, Strike strike, StrikeEstimate estimate) {
+        return landsStyxCargo(context.seat)
+                && isNeutralStyx(context, tile, strike.opponent())
+                && estimate.landings().isEmpty();
+    }
+
+    private static int waitingCargo(Player seat, Strike strike, StrikeEstimate estimate) {
+        return Math.max(0, unitCount(StrikeEvaluator.cargoLeft(seat, strike, estimate)) - strike.pulledForces());
+    }
+
     static Optional<List<UnitMove>> executedMoves(
             Context context, List<Part> parts, Tile tile, StrikeEstimate estimate) {
-        Player seat = context.seat;
+        return executedMoves(context, parts, tile, estimate, landedCount(context, tile, estimate));
+    }
+
+    private static int landedCount(Context context, Tile tile, StrikeEstimate estimate) {
         int landedTotal = estimate.groundSent().values().stream()
                 .mapToInt(Integer::intValue)
                 .sum();
-        int landed = Math.max(0, landedTotal - context.commanderPulls(tile).size());
+        return Math.max(0, landedTotal - context.commanderPulls(tile).size());
+    }
+
+    private static Optional<List<UnitMove>> executedMoves(
+            Context context, List<Part> parts, Tile tile, StrikeEstimate estimate, int carriedCount) {
+        Player seat = context.seat;
         List<UnitMove> allCargo = new ArrayList<>();
         parts.forEach(part -> allCargo.addAll(part.departure().cargo()));
-        List<UnitMove> carried = take(allCargo, landed);
+        List<UnitMove> carried = take(allCargo, carriedCount);
         List<UnitMove> moving = new ArrayList<>(carried);
         parts.forEach(part -> moving.addAll(part.departure().ships()));
         boolean overflow = SeatStrike.landsOnSeat(context.game, seat, tile, estimate);
@@ -2192,11 +2246,21 @@ public class TacticalPlanner {
     }
 
     private static double laterLandingValue(Context context, Tile tile, Strike strike, StrikeEstimate estimate) {
-        int capacity = context.laterCapacity(tile, strike.origins(), nonFighterCount(estimate.survivors()));
+        int occupied = nonFighterCount(estimate.survivors());
+        int capacity = landsStyxCargo(context.seat)
+                ? laterGround(context, tile, strike, occupied)
+                : context.laterCapacity(tile, strike.origins(), occupied);
         return estimate.spaceWin()
                 * stagePrize(context, tile, strike.opponent())
                 * styxShareAtGate(context)
                 * GatherProgress.laterLandingShare(capacity, defendingGround(strike), true);
+    }
+
+    private static int laterGround(Context context, Tile tile, Strike strike, int occupied) {
+        int alreadyInSpace = unitCount(waitingGround(context, tile, strike.opponent()));
+        return alreadyInSpace
+                + unitCount(groundIn(strike.moves()))
+                + context.laterGround(tile, strike.moves(), occupied);
     }
 
     static Map<String, Double> territoryValues(Context context, Tile tile) {
@@ -5245,6 +5309,41 @@ public class TacticalPlanner {
                 for (Map<UnitType, Integer> ships : within.values()) capacity += capacityOf(seat, ships);
                 return capacity;
             });
+        }
+
+        int laterGround(Tile target, List<UnitMove> departing, int occupied) {
+            String key = "ground#" + target.getPosition() + "#" + departing + "#" + occupied;
+            return laterCapacities.computeIfAbsent(key, ignored -> {
+                int room = FleetLimit.ships(seat) - occupied;
+                if (room <= 0) return 0;
+                Map<String, Map<UnitType, Integer>> within = MoveBudget.shipsWithin(
+                        game,
+                        seat,
+                        target,
+                        Journey.nextRound(),
+                        origin -> true,
+                        type -> BoardView.capacity(seat, type),
+                        room);
+                int ground = 0;
+                for (Map.Entry<String, Map<UnitType, Integer>> entry : within.entrySet()) {
+                    Tile origin = game.getTileByPosition(entry.getKey());
+                    if (origin != null) ground += groundFetchedFrom(origin, entry.getValue(), departing);
+                }
+                return ground;
+            });
+        }
+
+        private int groundFetchedFrom(Tile origin, Map<UnitType, Integer> reaching, List<UnitMove> departing) {
+            List<UnitMove> left = movesFrom(origin, departing);
+            Map<UnitType, Integer> board = BoardView.ships(BoardView.space(origin), seat);
+            Map<UnitType, Integer> staying = new EnumMap<>(UnitType.class);
+            reaching.forEach((type, count) -> {
+                int remaining = board.getOrDefault(type, 0) - countOf(left, type);
+                staying.put(type, Math.max(0, Math.min(count, remaining)));
+            });
+            int loadable = unitCount(availableGroundForces(game, seat, origin, defense(), List.of()))
+                    - unitCount(groundIn(left));
+            return Math.min(capacityOf(seat, staying), Math.max(0, loadable));
         }
 
         Map<String, Integer> reach(Tile from, int budget) {

@@ -53,6 +53,7 @@ public class AiExperiments {
         STYX_MARCH_VALUE,
         LAST_ROUND_FUTURE,
         RIFT_PARKING_COST,
+        STYX_LANDING_CARGO,
         TECH_FOLLOW_KEEP,
         DIPLOMACY_READIED_PLANNING,
         XXCHA_LEADER_READIES,

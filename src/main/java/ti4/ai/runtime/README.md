@@ -968,7 +968,7 @@ descriptions for the classes outside `StandardBrain` belong to their own package
 ### AiExperiments
 
 - **Role:** informs (feature flags).
-- **Algorithm:** 43 experiments (`READY_PUBLIC_POINTS` … `AGENDA_DECK_LOOKAHEAD`). Three split the spending on planets
+- **Algorithm:** 44 experiments (`READY_PUBLIC_POINTS` … `AGENDA_DECK_LOOKAHEAD`). Three split the spending on planets
   readied again (4b2988f8f6). `TECH_FOLLOW_KEEP` off: `TokenPurchase.technologyFollowToKeep` keeps nothing.
   `STYX_TAKE` off (per seat, `FractureCampaign.takesStyx`): Styx plans like the other Fracture prizes, as before
   92db32a718: three-step staging lead, no gathering credit below the landing gate, no later-landing term, no transport
@@ -981,6 +981,9 @@ descriptions for the classes outside `StandardBrain` belong to their own package
   `RIFT_PARKING_COST` off: a move leaving a gravity rift scales its gain by 0.7 per rolling ship instead of the
   cost share expected to arrive, ships parked in a rift pay nothing for their later exit roll (`RiftRisk.parkingLoss`),
   and a stage future from a rift counts the whole fleet instead of `RiftRisk.expectedSurvivors`.
+  `STYX_LANDING_CARGO` off: a neutral-Styx strike that lands nothing leaves its ground forces at the origin, its later
+  landing counts the empty capacity of ships one move away next round (not the strike's origins), and no plan lands
+  ground forces already waiting in Styx's space area.
   `DIPLOMACY_READIED_PLANNING` off: `ExpectedReadying.plannedReadies` (used by `ScoringReserve.planAfterReserve`'s
   readied branch, `StrategyCardRules.readiedAgainCovers` and `StructurePolicy.spendableThisRound`) counts no Diplomacy
   readies; the Leadership purchase still counts its own Diplomacy (`ExpectedReadying.afterPaying`). `XXCHA_LEADER_READIES`
