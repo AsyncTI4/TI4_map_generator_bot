@@ -104,7 +104,7 @@ final class Dossier {
     private Dossier(PlayerAreaContext ctx, Player player, PlayerAreaStyle style, int width) {
         this.game = ctx.game();
         this.player = player;
-        this.facts = PlayerAreaFacts.of(game, player);
+        this.facts = PlayerAreaFacts.of(game, player, owner -> ctx.hidesStatsInArea(player, owner));
         this.style = style;
         this.width = width;
         this.barHeight = style == PlayerAreaStyle.EMOJI ? 78 : 100;

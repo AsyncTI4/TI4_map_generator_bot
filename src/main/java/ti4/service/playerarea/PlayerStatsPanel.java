@@ -3,6 +3,7 @@ package ti4.service.playerarea;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import lombok.experimental.UtilityClass;
@@ -103,7 +104,12 @@ public class PlayerStatsPanel {
         }
         View view = new View(seats.getFirst().getColor(), Section.MAIN);
         event.getHook()
-                .sendMessageComponents(components(game, seats, seats.getFirst(), view))
+                .sendMessageComponents(components(
+                        game,
+                        seats,
+                        seats.getFirst(),
+                        view,
+                        PlayerAreaPanel.hiddenOwners(game, event, seats.getFirst())))
                 .useComponentsV2()
                 .setEphemeral(true)
                 .queue(Consumers.nop(), BotLogger::catchRestError);
@@ -137,11 +143,14 @@ public class PlayerStatsPanel {
             ComponentPanel.tell(event, NOT_AVAILABLE);
             return;
         }
-        ComponentPanel.show(event, components(game, seats, seat.get(), view));
+        ComponentPanel.show(
+                event,
+                components(game, seats, seat.get(), view, PlayerAreaPanel.hiddenOwners(game, event, seat.get())));
     }
 
-    static List<MessageTopLevelComponent> components(Game game, List<Player> seats, Player seat, View view) {
-        PlayerAreaFacts facts = PlayerAreaFacts.of(game, seat);
+    static List<MessageTopLevelComponent> components(
+            Game game, List<Player> seats, Player seat, View view, Predicate<Player> hiddenOwners) {
+        PlayerAreaFacts facts = PlayerAreaFacts.of(game, seat, hiddenOwners);
         List<ContainerChildComponent> body = new ArrayList<>(seatControls(seats, seat, view.section()));
         body.add(TextDisplay.of(PlayerAreaText.seatLabel(seat)));
         body.add(Separator.createDivider(Separator.Spacing.SMALL));

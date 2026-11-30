@@ -40,7 +40,7 @@ class PlayerAreaFactsTest extends BaseTi4Test {
 
         player.getSecretsScored().put("dyp", 4);
 
-        PlayerAreaFacts facts = PlayerAreaFacts.of(game, player);
+        PlayerAreaFacts facts = PlayerAreaFacts.of(game, player, PlayerAreaFacts.NOTHING_HIDDEN);
 
         assertThat(facts.in(Category.TECH))
                 .extracting(Item::id, Item::state)
@@ -105,7 +105,7 @@ class PlayerAreaFactsTest extends BaseTi4Test {
         player.setFaction("sol");
         player.setColor("blue");
         player.getTechs().add("amd");
-        PlayerAreaFacts facts = PlayerAreaFacts.of(game, player);
+        PlayerAreaFacts facts = PlayerAreaFacts.of(game, player, PlayerAreaFacts.NOTHING_HIDDEN);
         for (PlayerStatsPanel.Section section : PlayerStatsPanel.Section.values()) {
             assertThat(PlayerStatsPanel.sectionText(game, player, facts, section))
                     .isNotBlank();
@@ -126,12 +126,52 @@ class PlayerAreaFactsTest extends BaseTi4Test {
         hacan.setColor("yellow");
         List<Player> seats = List.of(sol, hacan);
         for (PlayerStatsPanel.Section section : PlayerStatsPanel.Section.values()) {
-            assertUniqueIds(PlayerStatsPanel.components(game, seats, sol, new PlayerStatsPanel.View("blue", section)));
+            assertUniqueIds(PlayerStatsPanel.components(
+                    game, seats, sol, new PlayerStatsPanel.View("blue", section), PlayerAreaFacts.NOTHING_HIDDEN));
         }
         sol.getTechs().addAll(Mapper.getTechs().keySet().stream().limit(60).toList());
         for (int page = 0; page < 3; page++) {
-            assertUniqueIds(PlayerAreaPanel.components(game, seats, sol, new View("blue", Category.TECH, page)));
+            assertUniqueIds(PlayerAreaPanel.components(
+                    game, seats, sol, new View("blue", Category.TECH, page), PlayerAreaFacts.NOTHING_HIDDEN));
         }
+    }
+
+    @Test
+    void notesFromHiddenOwnersNeverNameTheirFaction() {
+        Game game = new Game();
+        game.newGameSetup();
+        Player sol = game.addPlayer("user0", "User 0");
+        sol.setFaction("sol");
+        sol.setColor("blue");
+        Player hacan = game.addPlayer("user1", "User 1");
+        hacan.setFaction("hacan");
+        hacan.setColor("yellow");
+        hacan.getPromissoryNotesOwned().addAll(List.of("convoys", "yellow_an"));
+        hacan.addLeader(new Leader("hacancommander", "commander", 0, false, false, false));
+        sol.getPromissoryNotesInPlayArea().addAll(List.of("convoys", "yellow_an"));
+
+        // the viewer cannot see Hacan: both faction-revealing notes turn into anonymous entries, as in the classic area
+        List<Item> hidden =
+                PlayerAreaFacts.of(game, sol, owner -> owner == hacan).in(Category.CARDS);
+        assertThat(hidden)
+                .extracting(Item::name)
+                .containsOnly(PlayerAreaFacts.HIDDEN_NOTE_NAME)
+                .hasSize(2);
+        // ids end up in select-menu values, so they must not carry the real note id either
+        assertThat(hidden).extracting(Item::id).doesNotHaveDuplicates().doesNotContain("convoys", "yellow_an");
+        assertThat(hidden).allMatch(item -> PlayerAreaText.embed(game, sol, item) == null);
+
+        // the viewer can see Hacan: the alliance shows the commander it grants
+        List<Item> shown =
+                PlayerAreaFacts.of(game, sol, PlayerAreaFacts.NOTHING_HIDDEN).in(Category.CARDS);
+        assertThat(shown).extracting(Item::name).contains("Trade Convoys");
+        assertThat(shown)
+                .filteredOn(item -> "yellow_an".equals(item.id()))
+                .singleElement()
+                .satisfies(alliance -> {
+                    assertThat(alliance.name()).startsWith("Alliance: ");
+                    assertThat(PlayerAreaText.embed(game, sol, alliance)).isNotNull();
+                });
     }
 
     private static void assertUniqueIds(List<MessageTopLevelComponent> components) {

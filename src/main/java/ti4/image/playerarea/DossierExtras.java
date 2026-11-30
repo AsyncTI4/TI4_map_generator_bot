@@ -14,6 +14,7 @@ import java.util.Locale;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import ti4.game.Player;
+import ti4.image.draw.PlayerTokens;
 import ti4.image.io.ImageHelper;
 import ti4.image.io.ImageResources;
 import ti4.model.Mapper;
@@ -58,11 +59,15 @@ final class DossierExtras {
 
     private record Placed(BufferedImage image, int x, int y) {}
 
+    private final PlayerAreaContext ctx;
+    private final Player player;
     private final PlayerAreaStyle style;
     private final List<Placed> placed = new ArrayList<>();
     private final int height;
 
     private DossierExtras(PlayerAreaContext ctx, Player player, PlayerAreaStyle style, int width) {
+        this.ctx = ctx;
+        this.player = player;
         this.style = style;
         List<BufferedImage> tiles = new ArrayList<>();
         for (Extra extra : PlayerAreaExtras.of(ctx.game(), player)) {
@@ -228,13 +233,42 @@ final class DossierExtras {
     }
 
     @Nullable
-    private static BufferedImage iconImage(Icon icon) {
+    private BufferedImage iconImage(Icon icon) {
+        if (icon instanceof ColorToken token) {
+            BufferedImage withFaction = controlTokenWithFaction(token.color());
+            if (withFaction != null) {
+                return withFaction;
+            }
+        }
         String path = switch (icon) {
             case ColorToken token -> ImageResources.commandToken(Mapper.getControlID(token.color()));
             case CapturedUnit unit -> ImageResources.unit(unit.key());
             case Token token -> token.imagePath();
         };
         return path == null ? null : ImageHelper.readScaled(path, ICON, ICON);
+    }
+
+    @Nullable
+    private BufferedImage controlTokenWithFaction(String colour) {
+        String controlId = Mapper.getControlID(colour);
+        Player colourOwner =
+                ctx.game().getPlayerByColorID(Mapper.getColorID(colour)).orElse(null);
+        if (colourOwner == null || ctx.hidesStatsInArea(player, colourOwner)) {
+            return null;
+        }
+        BufferedImage token = ImageHelper.read(ImageResources.commandToken(controlId));
+        if (token == null) {
+            return null;
+        }
+        BufferedImage composed = new BufferedImage(token.getWidth(), token.getHeight(), BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g2 = composed.createGraphics();
+        try {
+            PlayerTokens.drawControlToken(
+                    g2, token, PlayerTokens.ownerOfToken(ctx.game().getPlayers().values(), controlId), 0, 0, false, 1f);
+        } finally {
+            g2.dispose();
+        }
+        return composed;
     }
 
     private static Graphics2D scratchGraphics() {

@@ -13,6 +13,7 @@ import org.apache.commons.lang3.StringUtils;
 import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
+import ti4.helpers.Constants;
 import ti4.model.AbilityModel;
 import ti4.model.BreakthroughModel;
 import ti4.model.ColorModel;
@@ -45,6 +46,7 @@ import ti4.service.playerarea.PlayerAreaExtras.Token;
 import ti4.service.playerarea.PlayerAreaFacts.Category;
 import ti4.service.playerarea.PlayerAreaFacts.Header;
 import ti4.service.playerarea.PlayerAreaFacts.Item;
+import ti4.service.playerarea.PlayerAreaFacts.Kind;
 import ti4.service.playerarea.PlayerAreaFacts.State;
 
 @UtilityClass
@@ -380,6 +382,16 @@ class PlayerAreaText {
     }
 
     @Nullable
+    private static MessageEmbed allianceCommanderEmbed(Game game, String noteId) {
+        Player owner = game.getPNOwner(noteId);
+        return owner == null
+                ? null
+                : owner.getLeader(Constants.COMMANDER)
+                        .map(commander -> commander.getLeaderEmbed(game))
+                        .orElse(null);
+    }
+
+    @Nullable
     static MessageEmbed embed(Game game, Player seat, Item item) {
         return switch (item.kind()) {
             case TECH -> {
@@ -401,6 +413,9 @@ class PlayerAreaText {
                 yield model == null ? null : model.getRepresentationEmbed();
             }
             case PROMISSORY, OWN_PROMISSORY -> {
+                if (item.kind() == Kind.PROMISSORY && PlayerAreaFacts.isAlliance(item.id())) {
+                    yield allianceCommanderEmbed(game, item.id());
+                }
                 PromissoryNoteModel model = Mapper.getPromissoryNote(item.id());
                 yield model == null
                         ? null

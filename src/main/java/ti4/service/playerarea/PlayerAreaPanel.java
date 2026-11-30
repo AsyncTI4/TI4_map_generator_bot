@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
 import javax.annotation.Nullable;
 import lombok.experimental.UtilityClass;
@@ -83,7 +84,12 @@ public class PlayerAreaPanel {
         }
         View view = new View(seats.getFirst().getColor(), Category.TECH, 0);
         event.getHook()
-                .sendMessageComponents(components(game, seats, seats.getFirst(), view))
+                .sendMessageComponents(components(
+                        game,
+                        seats,
+                        seats.getFirst(),
+                        view,
+                        PlayerAreaPanel.hiddenOwners(game, event, seats.getFirst())))
                 .useComponentsV2()
                 .setEphemeral(true)
                 .queue(Consumers.nop(), BotLogger::catchRestError);
@@ -116,12 +122,13 @@ public class PlayerAreaPanel {
             return;
         }
         String picked = event.getValues().getFirst();
-        Optional<MessageEmbed> embed = PlayerAreaFacts.of(game, seat.get())
-                .in(view.get().category())
-                .stream()
-                .filter(item -> optionValue(item).equals(picked))
-                .findFirst()
-                .map(item -> PlayerAreaText.embed(game, seat.get(), item));
+        Optional<MessageEmbed> embed =
+                PlayerAreaFacts.of(game, seat.get(), hiddenOwners(game, event, seat.get()))
+                        .in(view.get().category())
+                        .stream()
+                        .filter(item -> optionValue(item).equals(picked))
+                        .findFirst()
+                        .map(item -> PlayerAreaText.embed(game, seat.get(), item));
         if (embed.isEmpty()) {
             ComponentPanel.tell(event, "No card text found for that item.");
             return;
@@ -139,7 +146,9 @@ public class PlayerAreaPanel {
             ComponentPanel.tell(event, NOT_AVAILABLE);
             return;
         }
-        ComponentPanel.show(event, components(game, seats, seat.get(), view));
+        ComponentPanel.show(
+                event,
+                components(game, seats, seat.get(), view, PlayerAreaPanel.hiddenOwners(game, event, seat.get())));
     }
 
     static List<Player> visibleSeats(Game game, GenericInteractionCreateEvent event) {
@@ -147,12 +156,18 @@ public class PlayerAreaPanel {
         return PlayerAreaFacts.seatsVisibleTo(game, viewer, FoWHelper.canSeeWholeMap(game, event));
     }
 
+    static Predicate<Player> hiddenOwners(Game game, GenericInteractionCreateEvent event, Player seat) {
+        Player viewer = game.getPlayer(MapSegmentService.viewerId(game, event));
+        return PlayerAreaFacts.hiddenOwnersFor(game, seat, viewer, FoWHelper.canSeeWholeMap(game, event));
+    }
+
     private static Optional<Player> seatOf(List<Player> seats, String color) {
         return seats.stream().filter(seat -> seat.getColor().equals(color)).findFirst();
     }
 
-    static List<MessageTopLevelComponent> components(Game game, List<Player> seats, Player seat, View view) {
-        PlayerAreaFacts facts = PlayerAreaFacts.of(game, seat);
+    static List<MessageTopLevelComponent> components(
+            Game game, List<Player> seats, Player seat, View view, Predicate<Player> hiddenOwners) {
+        PlayerAreaFacts facts = PlayerAreaFacts.of(game, seat, hiddenOwners);
         List<PlayerAreaExtras.Extra> extras = PlayerAreaExtras.of(game, seat);
         if (view.category() == Category.EXTRAS) {
             return extrasComponents(game, seats, seat, facts, extras, view);

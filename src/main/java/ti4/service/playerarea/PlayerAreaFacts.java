@@ -6,6 +6,8 @@ import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import ti4.game.Game;
 import ti4.game.Leader;
@@ -108,6 +110,9 @@ public record PlayerAreaFacts(Header header, Map<Category, List<Item>> items) {
         public static final int NOT_SHOWN = -1;
     }
 
+    public static final Predicate<Player> NOTHING_HIDDEN = owner -> false;
+    public static final String HIDDEN_NOTE_NAME = "Promissory note (owner hidden)";
+    private static final String HIDDEN_NOTE_ID = "hiddennote";
     private static final Comparator<Item> BY_NAME = Comparator.comparing(Item::name, String.CASE_INSENSITIVE_ORDER);
     private static final Comparator<Item> READY_FIRST =
             Comparator.comparing(Item::isSpent).thenComparing(BY_NAME);
@@ -130,14 +135,22 @@ public record PlayerAreaFacts(Header header, Map<Category, List<Item>> items) {
         return seats;
     }
 
-    public static PlayerAreaFacts of(Game game, Player player) {
+    public static Predicate<Player> hiddenOwnersFor(
+            Game game, Player areaOwner, @Nullable Player viewer, boolean seesAll) {
+        if (!game.isFowMode() || seesAll || areaOwner == viewer) {
+            return NOTHING_HIDDEN;
+        }
+        return owner -> viewer == null || !FoWHelper.canSeeStatsOfPlayerInCurrentFog(game, owner, viewer);
+    }
+
+    public static PlayerAreaFacts of(Game game, Player player, Predicate<Player> hiddenOwners) {
         Map<Category, List<Item>> items = new EnumMap<>(Category.class);
         List<Item> techs = new ArrayList<>(techs(player));
         techs.addAll(breakthroughs(game, player));
         items.put(Category.TECH, techs);
         items.put(Category.PLANETS, planets(game, player));
         items.put(Category.LEADERS, leaders(game, player));
-        items.put(Category.CARDS, cards(game, player));
+        items.put(Category.CARDS, cards(game, player, hiddenOwners));
         items.put(Category.SECRETS, secrets(game, player));
         items.put(Category.UNITS, units(game, player));
         items.put(Category.ABILITIES, abilities(player));
@@ -297,7 +310,7 @@ public record PlayerAreaFacts(Header header, Map<Category, List<Item>> items) {
         return State.READY;
     }
 
-    private static List<Item> cards(Game game, Player player) {
+    private static List<Item> cards(Game game, Player player, Predicate<Player> hiddenOwners) {
         List<Item> relics = new ArrayList<>();
         for (String relicId : player.getRelics()) {
             RelicModel model = Mapper.getRelic(relicId);
@@ -307,8 +320,18 @@ public record PlayerAreaFacts(Header header, Map<Category, List<Item>> items) {
         }
         relics.sort(BY_NAME);
         List<Item> promissories = new ArrayList<>();
+        int hiddenNotes = 0;
         for (String noteId : player.getPromissoryNotesInPlayArea()) {
             PromissoryNoteModel model = Mapper.getPromissoryNote(noteId);
+            if (hidesFaction(game, noteId, model, hiddenOwners)) {
+                promissories.add(
+                        Item.of(Kind.PROMISSORY, HIDDEN_NOTE_ID + hiddenNotes++, HIDDEN_NOTE_NAME, State.READY));
+                continue;
+            }
+            if (isAlliance(noteId)) {
+                promissories.add(allianceItem(game, noteId, model));
+                continue;
+            }
             String name = model == null ? noteId : model.getName();
             promissories.add(Item.of(Kind.PROMISSORY, noteId, name, State.READY));
         }
@@ -317,6 +340,31 @@ public record PlayerAreaFacts(Header header, Map<Category, List<Item>> items) {
         cards.addAll(promissories);
         cards.addAll(ownNotes(game, player));
         return cards;
+    }
+
+    private static boolean hidesFaction(
+            Game game, String noteId, @Nullable PromissoryNoteModel model, Predicate<Player> hiddenOwners) {
+        Player owner = game.getPNOwner(noteId);
+        if (owner == null || !hiddenOwners.test(owner)) {
+            return false;
+        }
+        return isAlliance(noteId) || (model != null && model.getFaction().isPresent());
+    }
+
+    public static boolean isAlliance(String noteId) {
+        return noteId.endsWith("_an");
+    }
+
+    private static Item allianceItem(Game game, String noteId, @Nullable PromissoryNoteModel model) {
+        String noteName = model == null ? noteId : model.getName();
+        Player owner = game.getPNOwner(noteId);
+        Optional<Leader> commander = owner == null ? Optional.empty() : owner.getLeader(Constants.COMMANDER);
+        String name = commander
+                .flatMap(Leader::getLeaderModel)
+                .map(leader -> noteName + ": " + leader.getName())
+                .orElse(noteName);
+        State state = commander.map(Leader::isLocked).orElse(false) ? State.LOCKED : State.READY;
+        return Item.of(Kind.PROMISSORY, noteId, name, state);
     }
 
     private static List<Item> ownNotes(Game game, Player player) {

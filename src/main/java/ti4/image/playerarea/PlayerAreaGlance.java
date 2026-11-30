@@ -108,7 +108,7 @@ public final class PlayerAreaGlance {
     }
 
     private static void drawRow(Graphics2D g2, Game game, Player seat, int x, int y, int width, int leaderSlots) {
-        PlayerAreaFacts facts = PlayerAreaFacts.of(game, seat);
+        PlayerAreaFacts facts = PlayerAreaFacts.of(game, seat, PlayerAreaFacts.NOTHING_HIDDEN);
         Header header = facts.header();
         Color main = ColorUtil.getPlayerMainColor(seat);
         g2.setColor(DossierPaint.PANEL);
