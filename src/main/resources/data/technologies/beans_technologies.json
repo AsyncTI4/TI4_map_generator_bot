@@ -211,7 +211,7 @@
         "requirements": "YY",
         "faction": "deep",
         "source": "beans",
-        "text": "Systems that contain no planets and your ships gain PRODUCTION 2 as if they were 1 of your units.\n\nACTION: Exhaust this card to produce up to 2 units in a system containing your ships."
+        "text": "Systems that contain no planets and your ships gain PRODUCTION 2 as if they were 1 of your units.\n\nACTION: Exhaust this card to produce up to 2 units in a system containing your ships and no planets."
     },
     {
         "alias": "bedeepg",
@@ -222,7 +222,7 @@
         "requirements": "G",
         "faction": "deep",
         "source": "beans",
-        "text": "After 1 of your neighbors produces 1 or more units, you may exhaust this card to produce 1 unit of a type that player produced in 1 of your systems that contains a unit with PRODUCTION."
+        "text": "At the start of your turn, you may exhaust this card to produce 1 unit in a system containing your ships of a type matching a unit owned by another player in a system adjacent to this system."
     },
     {
         "alias": "bebloomg",

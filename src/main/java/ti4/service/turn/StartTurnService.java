@@ -24,6 +24,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.choir.Ch
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.choir.ChoirLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.crystellum.CrystellumTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.crystellum.CrystellumUnitHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.deep.DeepTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.dream.DreamBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ta.TaAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.aeterna.AeternaAbilityHandler;
@@ -627,6 +628,9 @@ public class StartTurnService {
         }
         if (!doneActionThisTurn && player.hasTechReady("becrysta")) {
             CrystellumTechHandler.addAtomizationButton(startButtons, game, player);
+        }
+        if (!doneActionThisTurn && player.hasTechReady("bedeepg")) {
+            startButtons.add(DeepTechHandler.getItLooksBackButton(player));
         }
         if (!doneActionThisTurn
                 && game.isMonumentsMode()

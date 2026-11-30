@@ -220,7 +220,7 @@
         "id": "energy_siphon",
         "name": "Energy Siphon",
         "faction": "deep",
-        "window": "When you purge an exploration card for its effect",
+        "window": "When you purge a non-fragment exploration card for its effect",
         "windowEffect": "Gain 1 command token.",
         "source": "beans"
     },
