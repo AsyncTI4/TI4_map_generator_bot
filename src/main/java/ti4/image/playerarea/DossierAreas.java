@@ -128,11 +128,19 @@ public final class DossierAreas {
 
     public static BufferedImage standalone(Game game, Player viewer, boolean seesAll) {
         FogViewer fogViewer = seesAll ? FogViewer.unfogged(game) : new FogViewer(game, true, viewer);
+        int seats = PlayerAreaFacts.seatsVisibleTo(game, viewer, seesAll).size();
+        return standalone(game, fogViewer, seats, styleOf(viewer), layoutOf(viewer));
+    }
+
+    public static BufferedImage standaloneUnfogged(Game game, PlayerAreaStyle style, PlayerAreaLayout layout) {
+        int seats = PlayerAreaFacts.seatsVisibleTo(game, null, true).size();
+        return standalone(game, FogViewer.unfogged(game), seats, style, layout);
+    }
+
+    private static BufferedImage standalone(
+            Game game, FogViewer fogViewer, int seatCount, PlayerAreaStyle style, PlayerAreaLayout layout) {
         MapRenderPreparationService.prepare(game, fogViewer);
-        PlayerAreaStyle style = styleOf(viewer);
-        PlayerAreaLayout layout = layoutOf(viewer);
-        int seats = Math.max(
-                1, PlayerAreaFacts.seatsVisibleTo(game, viewer, seesAll).size());
+        int seats = Math.max(1, seatCount);
         int width = style == PlayerAreaStyle.ORIGINAL || style == PlayerAreaStyle.GLANCE || !layout.sideBySide(true)
                 ? STANDALONE_ORIGINAL_WIDTH
                 : 2 * MARGIN + Math.min(2, seats) * (Dossier.MIN_WIDTH + GAP) - GAP;

@@ -37,6 +37,9 @@ import ti4.service.fow.FogMemoryService;
 import ti4.service.fow.FogViewer;
 import ti4.service.playerarea.PlayerAreaFacts;
 import ti4.settings.users.FogViewSettings;
+import ti4.settings.users.OverviewPlayerArea;
+import ti4.settings.users.PlayerAreaLayout;
+import ti4.settings.users.PlayerAreaStyle;
 
 public final class CompactOverviewGenerator {
 
@@ -201,6 +204,27 @@ public final class CompactOverviewGenerator {
             image = withGlance(game, gameMaster, true, image);
         }
         return ImageUploads.createFileUpload(image, game.getName() + "_overview", "webp");
+    }
+
+    public static List<FileUpload> activityOverview(
+            Game game,
+            Options options,
+            OverviewPlayerArea playerInfo,
+            PlayerAreaStyle areaStyle,
+            PlayerAreaLayout layout) {
+        BufferedImage image = gmImage(game, null, options);
+        if (playerInfo.showsGlance()) {
+            image = PlayerAreaGlance.appendBelow(game, PlayerAreaFacts.seatsVisibleTo(game, null, true), image);
+        }
+        List<FileUpload> uploads = new ArrayList<>();
+        uploads.add(ImageUploads.createFileUpload(image, game.getName() + "_overview", "webp"));
+        if (playerInfo.showsAreas()) {
+            uploads.add(ImageUploads.createFileUpload(
+                    DossierAreas.standaloneUnfogged(game, areaStyle, layout),
+                    game.getName() + "_player_areas",
+                    "webp"));
+        }
+        return uploads;
     }
 
     public static List<FileUpload> gmOverviewWithAreas(Game game, @Nullable Player gameMaster, Options options) {

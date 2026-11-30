@@ -24,6 +24,7 @@ import ti4.service.fow.FOWPlusService;
 import ti4.service.fow.FogPreset;
 import ti4.service.fow.FogPresetService;
 import ti4.service.fow.GMService;
+import ti4.service.fow.GmViewService;
 
 @UtilityClass
 public class FOWOptionService {
@@ -259,6 +260,10 @@ public class FOWOptionService {
                 FOWOptionCategory::getTitle);
     }
 
+    public static Button backToOptions(FOWOptionCategory tab) {
+        return Buttons.gray(TAB_PREFIX + tab, "Back to options");
+    }
+
     public static String status(Game game) {
         return FogPresetService.status(game) + " · FoW+ " + (FOWPlusService.isActive(game) ? "on" : "off");
     }
@@ -347,6 +352,7 @@ public class FOWOptionService {
         }
         if (tab == FOWOptionCategory.FLOW) {
             buttons.add(Buttons.blue("gmQolSettings~MDL", "Fog QoL 01 settings..."));
+            buttons.add(Buttons.blue(GmViewService.OPEN_BUTTON, "Activity log view..."));
         }
         buttons.add(Buttons.DONE_DELETE_BUTTONS);
         return buttons;
