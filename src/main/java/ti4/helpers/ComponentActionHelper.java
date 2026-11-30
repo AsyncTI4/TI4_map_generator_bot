@@ -715,7 +715,6 @@ public class ComponentActionHelper {
                             "ardentiaagent",
                             "aeternaagent",
                             "veyloragent",
-                            "taagent",
                             "vanguardagent",
                             "sarcosaagent",
                             "stonebornagentdormant",

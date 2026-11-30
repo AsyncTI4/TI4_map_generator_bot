@@ -1794,6 +1794,9 @@ public class ExploreService {
         if (player.getPlanets().contains(planetID) && player.hasAbility("planetary_reconfiguration")) {
             TaAbilityHandler.offerPlanetaryReconfigurationButtons(player, game, tile, planetID);
         }
+        if (planetID != null) {
+            TaLeadersHandler.offerTaAgentAfterExplore(event, game, player, planetID);
+        }
         if (player.hasAbility("awaken")
                 && !game.getAllPlanetsWithSleeperTokens().contains(planetID)
                 && player.getPlanetsAllianceMode().contains(planetID)

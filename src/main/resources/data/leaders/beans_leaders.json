@@ -141,8 +141,8 @@
     "type": "agent",
     "name": "Len",
     "title": "Appraiser",
-    "abilityWindow": "ACTION:",
-    "abilityText": "Exhaust this card and choose a player. That player may select a planet they control and reveal the top card from a matching exploration deck. If it is an attachment, attach it to that planet. Otherwise, discard it and gain 2 trade goods.",
+    "abilityWindow": "After a player explores a planet:",
+    "abilityText": "You may exhaust this card to allow that player to reveal 2 additional cards from that planet’s exploration deck. If one of the revealed cards is an attachment, they may attach it to that planet and discard the other card. Otherwise, they discard both cards.",
     "unlockCondition": "Always Unlocked",
     "source": "beans"
   },
@@ -165,7 +165,7 @@
     "title": "Architect Savant",
     "abilityName": "Planetary Revaluation - Perfect Efficiency",
     "abilityWindow": "ACTION:",
-    "abilityText": "Attach the Grand Design card to a planet in your home system. Explore and ready each planet with a design attached to it. Then, purge this card.",
+    "abilityText": "Attach the Grand Design card to a planet in your home system. Explore and ready it. Then, purge this card.",
     "unlockCondition": "Have 3 scored objectives.",
     "source": "beans"
   },

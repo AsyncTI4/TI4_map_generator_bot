@@ -21,13 +21,17 @@ import ti4.model.ExploreModel;
 import ti4.model.Mapper;
 import ti4.service.emoji.MiscEmojis;
 import ti4.service.leader.CommanderUnlockCheckService;
+import ti4.service.leader.agent.AgentLifecycle;
+import ti4.service.planet.PlanetService;
 
 @UtilityClass
 public class TaLeadersHandler {
     private static final String COMMANDER_CONVERT_PREFIX = "taCommanderConvert_";
     private static final String HERO_ATTACH_PREFIX = "taHeroAttachGrand_";
+    private static final String AGENT_USE_AFTER_EXPLORE_PREFIX = "taAgentUseAfterExplore_";
     private static final String AGENT_CHOOSE_TRAIT_PREFIX = "taAgentChooseTrait_";
     private static final String AGENT_RESOLVE_TRAIT_PREFIX = "taAgentResolveTrait_";
+    private static final String AGENT_ATTACH_PREFIX = "taAgentAttach_";
 
     public static List<Button> agentPlanetButtons(Game game, Player player) {
         List<Button> buttons = new ArrayList<>();
@@ -81,6 +85,17 @@ public class TaLeadersHandler {
             return;
         }
 
+        if (planet.getPlanetTypes().size() == 1) {
+            revealTaAgentExplores(
+                    event,
+                    game,
+                    player,
+                    planetName,
+                    planet.getPlanetTypes().iterator().next());
+            ButtonHelper.deleteMessage(event);
+            return;
+        }
+
         List<Button> buttons = new ArrayList<>();
         for (String trait : planet.getPlanetTypes()) {
             buttons.add(Buttons.green(
@@ -108,46 +123,131 @@ public class TaLeadersHandler {
             ButtonHelper.deleteMessage(event);
             return;
         }
-        String cardID = game.drawExplore(parts[1]);
-        ExploreModel explore = Mapper.getExplore(cardID);
-        String revealedCard = explore == null ? "an unknown card" : "_" + explore.getName() + "_";
-        if (explore == null) {
-            MessageHelper.sendMessageToChannel(
-                    target.getCorrectChannel(),
-                    target.getRepresentationUnfogged() + " revealed " + revealedCard + " with Len, the Ta agent.");
-        } else {
+        revealTaAgentExplores(event, game, target, parts[0], parts[1]);
+        ButtonHelper.deleteMessage(event);
+    }
+
+    @ButtonHandler(AGENT_ATTACH_PREFIX)
+    public static void attachTaAgentExplore(ButtonInteractionEvent event, Game game, Player target, String buttonID) {
+        String[] parts = buttonID.substring(AGENT_ATTACH_PREFIX.length()).split("\\|", 3);
+        if (game == null || target == null || parts.length != 3) {
+            ButtonHelper.deleteMessage(event);
+            return;
+        }
+        Tile tile = game.getTileFromPlanet(parts[0]);
+        ExploreModel explore = Mapper.getExplore(parts[1]);
+        String attachment = explore == null ? null : explore.getAttachmentId().orElse(null);
+        String attachmentPath = attachment == null ? null : Mapper.getAttachmentImagePath(attachment);
+        if (tile == null
+                || !target.getPlanets().contains(parts[0])
+                || attachmentPath == null
+                || Mapper.getAttachmentInfo(attachment) == null) {
+            ButtonHelper.deleteMessage(event);
+            return;
+        }
+        tile.addToken(attachmentPath, parts[0]);
+        game.purgeExplore(parts[1]);
+        for (String discardedCard : parts[2].split(",")) {
+            if (!discardedCard.isBlank()) {
+                game.discardExplore(discardedCard);
+            }
+        }
+        TaUnitHandler.offerTaMechDeploy(event, target, game, tile, parts[0]);
+        CommanderUnlockCheckService.checkPlayer(target, "ta");
+        MessageHelper.sendMessageToChannel(
+                target.getCorrectChannel(),
+                target.getRepresentationUnfogged() + " attached _"
+                        + Mapper.getAttachmentInfo(attachment).getName() + "_ to "
+                        + Helper.getPlanetRepresentation(parts[0], game) + " with Len, the Ta agent.");
+        ButtonHelper.deleteMessage(event);
+    }
+
+    public static void offerTaAgentAfterExplore(
+            GenericInteractionCreateEvent event, Game game, Player exploredBy, String planetName) {
+        if (event == null || game == null || exploredBy == null || planetName == null) {
+            return;
+        }
+        for (Player agentOwner : game.getRealPlayers()) {
+            if (!agentOwner.hasUnexhaustedLeader("taagent")) {
+                continue;
+            }
+            String exploredPlayer = game.isFowMode() ? "a player" : exploredBy.getRepresentationUnfogged();
+            MessageHelper.sendMessageToChannelWithButtons(
+                    agentOwner.getCardsInfoThread(),
+                    agentOwner.getRepresentationUnfogged() + ", " + exploredPlayer
+                            + " just explored a planet. You may use Len, the Ta agent.",
+                    List.of(
+                            Buttons.green(
+                                    agentOwner.factionButtonChecker()
+                                            + AGENT_USE_AFTER_EXPLORE_PREFIX
+                                            + exploredBy.getFaction(),
+                                    "Use Len, the Ta Agent"),
+                            Buttons.DECLINE_DELETE_BUTTONS));
+        }
+    }
+
+    @ButtonHandler(AGENT_USE_AFTER_EXPLORE_PREFIX)
+    public static void useTaAgentAfterExplore(
+            ButtonInteractionEvent event, Game game, Player agentOwner, String buttonID) {
+        String targetFaction = buttonID.substring(AGENT_USE_AFTER_EXPLORE_PREFIX.length());
+        Player target = game == null ? null : game.getPlayerFromColorOrFaction(targetFaction);
+        if (target == null) {
+            ButtonHelper.deleteMessage(event);
+            return;
+        }
+        if (AgentLifecycle.use(game, agentOwner, "taagent", target.getFaction(), event)) {
+            ButtonHelper.deleteMessage(event);
+        }
+    }
+
+    private static void revealTaAgentExplores(
+            ButtonInteractionEvent event, Game game, Player target, String planetName, String trait) {
+        List<String> drawnCards = new ArrayList<>();
+        for (int index = 0; index < 2; index++) {
+            String card = game.drawExplore(trait);
+            if (card != null) {
+                drawnCards.add(card);
+            }
+        }
+        List<ExploreModel> explores = drawnCards.stream()
+                .map(Mapper::getExplore)
+                .filter(model -> model != null)
+                .toList();
+        List<String> attachments = drawnCards.stream()
+                .filter(card -> isAttachableTaAgentExplore(card))
+                .toList();
+        if (attachments.isEmpty()) {
+            for (String card : drawnCards) {
+                game.discardExplore(card);
+            }
             MessageHelper.sendMessageToChannelWithEmbeds(
                     target.getCorrectChannel(),
-                    target.getRepresentationUnfogged() + " revealed " + revealedCard + " with Len, the Ta agent.",
-                    List.of(explore.getRepresentationEmbed()));
+                    target.getRepresentationUnfogged()
+                            + " revealed 2 cards with Len, the Ta agent. Neither is an attachment, so both were discarded.",
+                    explores.stream().map(ExploreModel::getRepresentationEmbed).toList());
+            return;
         }
-        if (explore != null && explore.getAttachmentId().isPresent()) {
-            String attachment = explore.getAttachmentId().get();
-            String attachmentPath = Mapper.getAttachmentImagePath(attachment);
-            if (attachmentPath != null) {
-                tile.addToken(attachmentPath, parts[0]);
-                game.purgeExplore(cardID);
-                TaUnitHandler.offerTaMechDeploy(event, target, game, tile, parts[0]);
-                CommanderUnlockCheckService.checkPlayer(target, "ta");
-                MessageHelper.sendMessageToChannel(
-                        target.getCorrectChannel(),
-                        target.getRepresentationUnfogged() + " attached _"
-                                + Mapper.getAttachmentInfo(attachment).getName() + "_ to "
-                                + Helper.getPlanetRepresentation(parts[0], game) + " with Len, the Ta agent.");
-            } else {
-                game.discardExplore(cardID);
-            }
-        } else {
-            if (cardID != null) {
-                game.discardExplore(cardID);
-            }
-            target.gainTG(2);
-            MessageHelper.sendMessageToChannel(
-                    target.getCorrectChannel(),
-                    target.getRepresentationUnfogged() + " discarded it and gained 2 " + MiscEmojis.tg
-                            + " with Len, the Ta agent.");
-        }
-        ButtonHelper.deleteMessage(event);
+        List<Button> buttons = attachments.stream()
+                .map(card -> Buttons.green(
+                        target.factionButtonChecker() + AGENT_ATTACH_PREFIX + planetName + "|" + card + "|"
+                                + drawnCards.stream()
+                                        .filter(other -> !other.equals(card))
+                                        .collect(java.util.stream.Collectors.joining(",")),
+                        "Attach " + Mapper.getExplore(card).getName()))
+                .toList();
+        MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
+                target.getCorrectChannel(),
+                target.getRepresentationUnfogged() + ", choose an attachment to add to "
+                        + Helper.getPlanetRepresentation(planetName, game) + " with Len, the Ta agent.",
+                explores.stream().map(ExploreModel::getRepresentationEmbed).toList(),
+                buttons);
+    }
+
+    private static boolean isAttachableTaAgentExplore(String card) {
+        ExploreModel explore = Mapper.getExplore(card);
+        return explore != null
+                && explore.getAttachmentId().isPresent()
+                && Mapper.getAttachmentImagePath(explore.getAttachmentId().get()) != null;
     }
 
     public static void resolveTaCommander(Player player, Tile tile, Game game, String planetName) {
@@ -314,82 +414,21 @@ public class TaLeadersHandler {
         tile.addToken(tokenPath, planetName);
         TaUnitHandler.offerTaMechDeploy(event, player, game, tile, planetName);
         CommanderUnlockCheckService.checkPlayer(player, "ta");
+        PlanetService.refreshPlanet(player, planetName);
 
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 player.getRepresentation()
                         + " used Zat, the Ta hero to attach _Grand Design (Pinnacle)_ to "
-                        + planet.getRepresentation(game));
-        ButtonHelper.deleteMessage(event);
-
-        resolveTaHeroFollowup(event, player, game);
-    }
-
-    public static void resolveTaHeroFollowup(GenericInteractionCreateEvent event, Player player, Game game) {
-        if (player == null || game == null || event == null) {
-            return;
-        }
-
-        List<String> designPlanets = new ArrayList<>();
-        for (String planetName : player.getPlanets()) {
-            Tile tile = game.getTileFromPlanet(planetName);
-            if (tile == null) {
-                continue;
-            }
-
-            if (TaAbilityHandler.planetHasAnyDesignAttached(tile, planetName)) {
-                designPlanets.add(planetName);
-            }
-        }
-
-        if (designPlanets.isEmpty()) {
-            return;
-        }
-
-        List<String> readiedPlanets = new ArrayList<>();
-        for (String planetName : designPlanets) {
-            if (!player.getExhaustedPlanets().contains(planetName)) {
-                continue;
-            }
-
-            player.refreshPlanet(planetName);
-            readiedPlanets.add(planetName);
-        }
-
-        if (!readiedPlanets.isEmpty()) {
-            StringBuilder readiedList = new StringBuilder();
-            for (int i = 0; i < readiedPlanets.size(); i++) {
-                String planetName = readiedPlanets.get(i);
-                readiedList.append(Helper.getPlanetRepresentation(planetName, game));
-
-                if (i < readiedPlanets.size() - 1) {
-                    readiedList.append(", ");
-                }
-            }
-
-            String message = player.getRepresentationUnfogged()
-                    + " readied the following planets due to Zat, the Ta hero: " + readiedList;
-
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
-        }
-
-        for (String planetName : designPlanets) {
-            Tile tile = game.getTileFromPlanet(planetName);
-            Planet planet = game.getPlanetsInfo().get(planetName);
-            if (tile == null || planet == null) {
-                continue;
-            }
-
-            List<Button> exploreButtons = ButtonHelper.getPlanetExplorationButtons(game, planet, player);
-            if (exploreButtons == null || exploreButtons.isEmpty()) {
-                continue;
-            }
-
+                        + planet.getRepresentation(game) + " and ready it.");
+        List<Button> exploreButtons = ButtonHelper.getPlanetExplorationButtons(game, planet, player);
+        if (exploreButtons != null && !exploreButtons.isEmpty()) {
             MessageHelper.sendMessageToChannelWithButtons(
-                    player.getCorrectChannel(),
-                    player.getRepresentationUnfogged() + ", you may explore "
-                            + Helper.getPlanetRepresentation(planetName, game) + " due to Zat, the Ta hero.",
+                    event.getMessageChannel(),
+                    player.getRepresentationUnfogged() + ", explore " + planet.getRepresentation(game)
+                            + " due to Zat, the Ta hero.",
                     exploreButtons);
         }
+        ButtonHelper.deleteMessage(event);
     }
 }

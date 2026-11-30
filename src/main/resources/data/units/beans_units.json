@@ -302,7 +302,7 @@
         "sustainDamage": true,
         "canBeDirectHit": true,
         "isShip": true,
-        "ability": "1 planet of your choice in this system you control has its resource and influence values increased by 1, and 1 planet of your choice in this system controlled by another player has its resource and influence values reduced by 1."
+        "ability": "1 planet you control in this system has its resource and influence values increased by 1, and 1 planet controlled by another player in this system has its resource and influence values reduced by 1."
     },
     {
         "id": "ta_mech",
