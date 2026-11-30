@@ -37,6 +37,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.thurv
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.veylor.VeylorPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.xytheris.XytherisPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.zephyrion.ZephyrionAbilityHandler;
+import ti4.discord.interactions.buttons.handlers.faction.thundersedge.firmament.ObsidianPromissoryHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
@@ -537,26 +538,7 @@ public class PromissoryNoteHelper {
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
         }
         if ("malevolency".equalsIgnoreCase(id)) {
-
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    player.getFactionEmojiOrColor() + " is paying 1 influence to pass _Malevolency_ to a neighbor.");
-            List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "inf");
-            Button doneExhausting = Buttons.DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT;
-            buttons.add(doneExhausting);
-            MessageHelper.sendMessageToChannelWithButtons(
-                    player.getCorrectChannel(), "Please spend 1 influence.", buttons);
-            ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
-            buttons = new ArrayList<>();
-            for (Player p2 : player.getAbilityNeighbours()) {
-                buttons.add(Buttons.green(
-                        player.factionButtonChecker() + "passMalevolencyTo_" + p2.getFaction(),
-                        p2.getFactionNameOrColor()));
-            }
-            MessageHelper.sendMessageToChannelWithButtons(
-                    player.getCorrectChannel(),
-                    player.getRepresentation() + ", please choose the neighbor to pass the note to.",
-                    buttons);
+            ObsidianPromissoryHandler.resolvePlay(game, player, event);
         }
         if (!"agendas_absol".equals(game.getAgendaDeckID()) && id.endsWith("_ps") && !id.contains("absol")) {
             if (game.playerHasLeaderUnlockedOrAlliance(owner, "xxchacommander")) {

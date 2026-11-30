@@ -26,6 +26,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.veryd
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.verydith.VerydithTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.onyxxa.OnyxxaAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.onyxxa.OnyxxaTechHandler;
+import ti4.discord.interactions.buttons.handlers.faction.thundersedge.firmament.PlotCardsService;
 import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
@@ -428,21 +429,7 @@ public class PlayStrategyCardService {
                             + " Dane has said that if you are using the secondary to produce at home, you do not need to spend the 4 resources.");
         }
 
-        Player obsidian = Helper.getPlayerFromAbility(game, "marionettes");
-        if (obsidian != null
-                && obsidian.getPuppetedFactionsForPlot("enervate").contains(player.getFaction())
-                && MegagameGroupService.allowsTarget(game, obsidian, player)) {
-            if (scModel.usesAutomationForSCID("pok1leadership")) {
-                String enervateMsg = obsidian.getRepresentation()
-                        + ", your _Enervate_ puppet has played **Leadership**, so you can resolve the primary instead of the secondary. ";
-                MessageHelper.sendMessageToChannel(obsidian.getCorrectChannel(), enervateMsg);
-            } else {
-                String enervateMsg = obsidian.getRepresentation()
-                        + ", your _Enervate_ puppet has played a strategy card, so you have been marked as following for free. ";
-                MessageHelper.sendMessageToChannel(obsidian.getCorrectChannel(), enervateMsg);
-                obsidian.addFollowedSC(scToPlay, event);
-            }
-        }
+        PlotCardsService.resolveEnervate(event, game, player, scModel, scToPlay);
         if (scModel.usesAutomationForSCID("pok7technology") && !winnuHero && !isOverrule) {
             for (Player player3 : game.getRealPlayers()) {
                 if (IsPlayerElectedService.isPlayerElected(game, player3, "minister_sciences")) {
