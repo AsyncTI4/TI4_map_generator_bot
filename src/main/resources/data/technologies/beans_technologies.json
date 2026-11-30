@@ -17,10 +17,10 @@
         "types": [
             "PROPULSION"
         ],
-        "requirements": "BB",
+        "requirements": "BBB",
         "faction": "dream",
         "source": "beans",
-        "text": "During your tactical actions, apply +1 to the move value of any ship that starts its movement in a system that contains 1 or more of your nexus tokens. You may treat nebulas as adjacent to each other for the purposes of movement."
+        "text": "During your tactical actions, apply +1 to the move value of any ship that starts its movement in a system that contains a nexus token. After you activate a system, you may exhaust this card to treat nebulae as adjacent to each other until the end of this tactical action."
     },
     {
         "alias": "becrystrd",

@@ -3,7 +3,7 @@
         "alias": "dream",
         "factionName": "The Dreaming Throne",
         "homeSystem": "be1",
-        "startingFleet": "1 cv, 2 dd, 2 ff, 2 inf x, 2 inf k, 1 pds k, sd x",
+        "startingFleet": "1 cv, 1 dd, 2 ff, 2 inf x, 1 inf k, 1 pds k, sd x",
         "commodities": 3,
         "factionTech": [
             "bedreamdd",

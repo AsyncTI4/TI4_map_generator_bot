@@ -317,7 +317,7 @@ public class CommanderUnlockCheckService {
             case "dream" -> {
                 int eligibleSystems = 0;
                 for (Tile tile : game.getTileMap().values()) {
-                    if (!tile.isNebula(game)
+                    if (!tile.isHomeSystem(game)
                             && tile.isAnomaly(game, player)
                             && FoWHelper.playerHasActualShipsInSystem(player, tile)) {
                         eligibleSystems++;
