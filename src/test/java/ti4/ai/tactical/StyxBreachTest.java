@@ -11,7 +11,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import ti4.ai.AiExperiments;
 import ti4.ai.AiExperiments.Experiment;
+import ti4.ai.eval.Journey;
+import ti4.ai.eval.MoveBudget;
 import ti4.ai.eval.MovementGraph;
+import ti4.ai.tactical.TacticalPlan.UnitMove;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
@@ -411,5 +414,98 @@ class StyxBreachTest extends BaseTi4Test {
                 .isFalse();
         assertThat(StyxBreach.cutsRoute(game(), nekro(), fracture.fracture("frac1")))
                 .isFalse();
+    }
+
+    // A Sol cruiser on 401, beside the ingress, could be fought before frac2, but the fleet on the ingress already
+    // reaches frac2 as an end point, so 401 is no second-fight breach.
+    @Test
+    void aWallBesideAReachableFirstFightIsNoSecondFight() {
+        fleetAt(fracture.ingress);
+        wallBothEgresses();
+        solCruiserOn(game().getTileByPosition("401"));
+        TacticalPlanner.Context context = context();
+
+        assertThat(context.breaches()).containsKeys("frac2", "frac6").doesNotContainKey("401");
+        assertThat(StyxBreach.stagePrize(context, game().getTileByPosition("401")))
+                .isZero();
+    }
+
+    // Two fights deep, the ingress pays a discounted share of the frac2 breach only: never the planets, kills or
+    // territory of the frac2 attack itself.
+    @Test
+    void aSecondFightPaysOnlyTheBreachPartOfTheFirstFight() {
+        fleetAt(fracture.board.home);
+        wallBothEgresses();
+        solCruiserOn(fracture.ingress);
+        TacticalPlanner.Context context = context();
+
+        double second = StyxBreach.stagePrize(context, fracture.ingress);
+        double first = StyxBreach.stagePrize(context, fracture.fracture("frac2"));
+
+        assertThat(second).isPositive().isLessThanOrEqualTo(TacticalPlanner.FRACTURE_STEP_SHARE * first + 1e-9);
+    }
+
+    // The wall walls the fleet on the ingress off Styx. Once frac2 is cleared, the fleet reaches Styx within the
+    // Fracture stage lead through it.
+    @Test
+    void aClearedWallLetsTheFleetBehindItReachStyx() {
+        fleetAt(fracture.ingress);
+        wallBothEgresses();
+        Journey lead = Journey.rounds(3);
+
+        assertThat(MoveBudget.shipsWithin(
+                        game(), nekro(), styx(), lead, tile -> tile == fracture.ingress, type -> 1, 16))
+                .isEmpty();
+        assertThat(MoveBudget.shipsWithin(
+                        game(),
+                        nekro(),
+                        styx(),
+                        lead,
+                        tile -> tile == fracture.ingress,
+                        type -> 1,
+                        16,
+                        Set.of(),
+                        Set.of("frac2")))
+                .containsKey(fracture.ingress.getPosition());
+        assertThat(StyxBreach.cleared(context(), fracture.fracture("frac2"))).containsExactly("frac2");
+    }
+
+    // A lone cruiser takes frac2; its single survivor is no march fleet, but the fleet waiting on the ingress joins
+    // through the cleared wall, so the attack is worth close to the full march prize.
+    @Test
+    void aLoneAttackerOpensTheRouteForTheFleetBehindIt() {
+        fleetAt(fracture.ingress);
+        fracture.ships(fracture.ingress, UnitType.Cruiser, 1);
+        wallBothEgresses();
+        TacticalPlanner.Context context = context();
+        Tile frac2 = fracture.fracture("frac2");
+        Player neutral = game().getNeutral();
+        List<UnitMove> cruiser = List.of(new UnitMove(fracture.ingress.getPosition(), "space", UnitType.Cruiser, 1));
+        Strike strike = Strike.of(
+                nekro(),
+                frac2,
+                neutral,
+                List.of(fracture.ingress),
+                cruiser,
+                TacticalPlanner.rules(context, frac2, neutral, false));
+        StrikeEstimate estimate = StrikeEvaluator.estimate(game(), nekro(), strike);
+
+        double breach = StyxBreach.value(context, frac2, List.of(fracture.ingress), estimate, List.of(), cruiser);
+        double prize = StyxBreach.stagePrize(context, frac2);
+
+        assertThat(estimate.spaceWin()).isPositive();
+        assertThat(prize).isPositive();
+        assertThat(breach).isGreaterThanOrEqualTo(0.8 * estimate.spaceWin() * prize);
+        assertThat(breach).isLessThanOrEqualTo(estimate.spaceWin() * prize + 1e-9);
+    }
+
+    @Test
+    void withTheExperimentOffNoWallIsCleared() {
+        fleetAt(fracture.ingress);
+        wallBothEgresses();
+        AiExperiments.disable(nekro(), Set.of(Experiment.STYX_FIGHT_THROUGH));
+
+        assertThat(StyxBreach.cleared(context(), fracture.fracture("frac2"))).isEmpty();
+        assertThat(StyxBreach.stagePrize(context(), fracture.fracture("frac2"))).isZero();
     }
 }

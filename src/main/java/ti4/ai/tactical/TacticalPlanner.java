@@ -2242,7 +2242,9 @@ public class TacticalPlanner {
         if (!StyxBreach.isBreach(context, tile)) return 0;
         List<UnitMove> cargo = estimate.landings().isEmpty() ? groundIn(strike.moves()) : List.of();
         return GameHorizon.applyFutureBonus(
-                context.game, context.seat, () -> StyxBreach.value(context, tile, strike.origins(), estimate, cargo));
+                context.game,
+                context.seat,
+                () -> StyxBreach.value(context, tile, strike.origins(), estimate, cargo, strike.moves()));
     }
 
     private static double laterLanding(Context context, Tile tile, Strike strike, StrikeEstimate estimate) {
@@ -2597,6 +2599,45 @@ public class TacticalPlanner {
             }
         }
         return ours;
+    }
+
+    static double marchShare(
+            Context context, Tile styx, Tile wall, Map<UnitType, Integer> survivors, List<UnitMove> departed) {
+        double fleet = takingFleetCost(context);
+        if (fleet <= 0) return 0;
+        double joining = shipCost(context.seat, survivors) + marchJoinerCost(context, styx, wall, departed);
+        return Math.min(1, joining / fleet);
+    }
+
+    private static double marchJoinerCost(Context context, Tile styx, Tile wall, List<UnitMove> departed) {
+        Player seat = context.seat;
+        Map<String, Tile> origins = new HashMap<>();
+        context.origins().stream()
+                .filter(origin -> origin != wall && origin != styx)
+                .forEach(origin -> origins.put(origin.getPosition(), origin));
+        Map<String, Map<UnitType, Integer>> within = MoveBudget.shipsWithin(
+                context.game,
+                seat,
+                styx,
+                Journey.rounds(FRACTURE_STAGE_LEAD),
+                origin -> origins.containsKey(origin.getPosition()),
+                type -> cost(seat, type),
+                FleetLimit.ships(seat),
+                Set.of(),
+                StyxBreach.cleared(context, wall));
+        double joining = 0;
+        for (Map.Entry<String, Map<UnitType, Integer>> found : within.entrySet()) {
+            Tile origin = origins.get(found.getKey());
+            if (origin == null) continue;
+            Map<UnitType, Integer> stationed = countsOf(context.stageGroup(origin));
+            for (Map.Entry<UnitType, Integer> ships : found.getValue().entrySet()) {
+                UnitType type = ships.getKey();
+                int left = stationed.getOrDefault(type, 0) - movedFrom(departed, origin, type);
+                int count = Math.min(ships.getValue(), left);
+                if (count > 0) joining += count * cost(seat, type);
+            }
+        }
+        return joining;
     }
 
     private static int pdsOn(Tile target, Player opponent) {
@@ -3244,16 +3285,28 @@ public class TacticalPlanner {
 
     static double futureScore(
             Context context, Tile target, Player opponent, Tile staging, List<UnitMove> group, List<UnitMove> cargo) {
+        return futureScore(context, target, opponent, staging, group, cargo, List.of());
+    }
+
+    static double futureScore(
+            Context context,
+            Tile target,
+            Player opponent,
+            Tile staging,
+            List<UnitMove> group,
+            List<UnitMove> cargo,
+            List<UnitMove> departed) {
         String key = target.getPosition() + "#" + staging.getPosition() + "#"
                 + BoardView.ships(BoardView.space(staging), context.seat) + "#" + group + "#" + cargo;
+        if (!departed.isEmpty()) key += "#" + departed;
         Double known = context.futureScores.get(key);
         if (known != null) return known;
         double score = gatesStageFuture(context, target, staging, group)
                 ? GameHorizon.applyFutureBonus(
                         context.game,
                         context.seat,
-                        () -> computeFuture(context, target, opponent, staging, group, cargo))
-                : computeFuture(context, target, opponent, staging, group, cargo);
+                        () -> computeFuture(context, target, opponent, staging, group, cargo, departed))
+                : computeFuture(context, target, opponent, staging, group, cargo, departed);
         context.futureScores.put(key, score);
         return score;
     }
@@ -3277,7 +3330,13 @@ public class TacticalPlanner {
     }
 
     private static double computeFuture(
-            Context context, Tile target, Player opponent, Tile staging, List<UnitMove> group, List<UnitMove> cargo) {
+            Context context,
+            Tile target,
+            Player opponent,
+            Tile staging,
+            List<UnitMove> group,
+            List<UnitMove> cargo,
+            List<UnitMove> departed) {
         Game game = context.game;
         Player seat = context.seat;
         Map<UnitType, Integer> staged = new EnumMap<>(UnitType.class);
@@ -3316,14 +3375,14 @@ public class TacticalPlanner {
             StrikeEstimate estimate = StrikeEvaluator.estimate(game, seat, strike);
             if (estimate.spaceWin() < rules.landMinWin()) {
                 return opponent.isNeutral() && !revertsStyxTake(context, target)
-                        ? gatheringProgress(context, strike, staging, group, cargo)
+                        ? gatheringProgress(context, strike, staging, group, cargo, departed)
                         : 0;
             }
             StrikeValue value = context.offense()
                     .evaluate(
                             strike,
                             estimate,
-                            futureTerms(context, target, staging, estimate, cargo),
+                            futureTerms(context, target, staging, estimate, cargo, group),
                             true,
                             ATTACK_MIN_SCORE);
             boolean raidsAHome = isAnotherPlayersHome(game, seat, target)
@@ -3332,14 +3391,19 @@ public class TacticalPlanner {
             if (!raidsAHome || homeLandingJustified(context, opponent, value)) break;
         }
         double reached = score > 0 ? arriving.share() * score : score;
-        return styx ? Math.max(reached, gatheringProgress(context, strike, staging, group, cargo)) : reached;
+        return styx ? Math.max(reached, gatheringProgress(context, strike, staging, group, cargo, departed)) : reached;
     }
 
     private static ContextTerms futureTerms(
-            Context context, Tile target, Tile staging, StrikeEstimate estimate, List<UnitMove> cargo) {
+            Context context,
+            Tile target,
+            Tile staging,
+            StrikeEstimate estimate,
+            List<UnitMove> cargo,
+            List<UnitMove> group) {
         ContextTerms terms = context.seatTerms(target, estimate);
         if (!StyxBreach.isBreach(context, target)) return terms;
-        return terms.withBreach(StyxBreach.value(context, target, List.of(staging), estimate, cargo));
+        return terms.withBreach(StyxBreach.value(context, target, List.of(staging), estimate, cargo, group));
     }
 
     private static boolean leavesARift(Context context, Tile staging) {
@@ -3370,10 +3434,15 @@ public class TacticalPlanner {
     }
 
     private static double gatheringProgress(
-            Context context, Strike strike, Tile staging, List<UnitMove> group, List<UnitMove> cargo) {
+            Context context,
+            Strike strike,
+            Tile staging,
+            List<UnitMove> group,
+            List<UnitMove> cargo,
+            List<UnitMove> departed) {
         boolean styx = isNeutralStyx(context, strike.target(), strike.opponent());
         Joined joiners = styx
-                ? styxJoiners(context, strike.target(), staging, group, cargo, strike.ships())
+                ? styxJoiners(context, strike.target(), staging, group, cargo, strike.ships(), departed)
                 : new Joined(withJoiners(context, strike.target(), staging, group, strike.ships()), 0);
         Strike joined = new Strike(
                 strike.target(),
@@ -3420,6 +3489,17 @@ public class TacticalPlanner {
             List<UnitMove> group,
             List<UnitMove> cargo,
             Map<UnitType, Integer> ships) {
+        return styxJoiners(context, target, staging, group, cargo, ships, List.of());
+    }
+
+    static Joined styxJoiners(
+            Context context,
+            Tile target,
+            Tile staging,
+            List<UnitMove> group,
+            List<UnitMove> cargo,
+            Map<UnitType, Integer> ships,
+            List<UnitMove> departed) {
         Game game = context.game;
         Player seat = context.seat;
         Map<UnitType, Integer> joined = new EnumMap<>(UnitType.class);
@@ -3430,7 +3510,7 @@ public class TacticalPlanner {
         Map<String, Map<UnitType, Integer>> idle = new LinkedHashMap<>();
         for (Tile origin : context.origins()) {
             if (origin == staging || origin == target) continue;
-            Map<UnitType, Integer> left = idleAt(context, origin, group);
+            Map<UnitType, Integer> left = idleAt(context, origin, concat(group, departed));
             if (left.isEmpty()) continue;
             origins.put(origin.getPosition(), origin);
             idle.put(origin.getPosition(), left);
@@ -3443,7 +3523,9 @@ public class TacticalPlanner {
                 Journey.nextRound(),
                 origin -> idle.containsKey(origin.getPosition()),
                 type -> cost(seat, type),
-                room);
+                room,
+                Set.of(),
+                StyxBreach.cleared(context, staging));
         int ground = 0;
         int slotsLeft = room;
         for (Map.Entry<String, Map<UnitType, Integer>> found : within.entrySet()) {

@@ -76,14 +76,15 @@ public class MovementGraph {
 
     public static Map<String, Integer> distances(
             Game game, Player player, String origin, int budget, Set<String> screened, Passage passage) {
-        String key = searchKey(game, player, origin, screened, passage);
-        Map<String, Integer> found =
-                searched(game, player, origin, budget, screened, passage, key).within(budget);
+        String key = searchKey(game, player, origin, screened, passage, Set.of());
+        Map<String, Integer> found = searched(game, player, origin, budget, screened, passage, Set.of(), key)
+                .within(budget);
         return TickMemo.checked(
                 DISTANCES_MEMO,
                 key + "#" + budget,
                 found,
-                () -> search(game, player, origin, budget, screened, passage).within(budget));
+                () -> search(game, player, origin, budget, screened, passage, Set.of())
+                        .within(budget));
     }
 
     public static Map<String, Integer> riftingDistances(Game game, Player player, String origin, int budget) {
@@ -94,7 +95,8 @@ public class MovementGraph {
                 budget,
                 Set.of(),
                 Passage.NONE,
-                searchKey(game, player, origin, Set.of(), Passage.NONE));
+                Set.of(),
+                searchKey(game, player, origin, Set.of(), Passage.NONE, Set.of()));
         Map<String, Integer> found = new LinkedHashMap<>();
         searched.routes().forEach((position, route) -> {
             if (route.rifting() <= budget) found.put(position, route.rifting());
@@ -115,8 +117,8 @@ public class MovementGraph {
     @Nullable
     static Integer distance(
             Game game, Player player, String origin, String target, int budget, Set<String> screened, Passage passage) {
-        String key = searchKey(game, player, origin, screened, passage);
-        Integer distance = searched(game, player, origin, budget, screened, passage, key)
+        String key = searchKey(game, player, origin, screened, passage, Set.of());
+        Integer distance = searched(game, player, origin, budget, screened, passage, Set.of(), key)
                 .view()
                 .get(target);
         return distance == null || distance > budget ? null : distance;
@@ -135,28 +137,50 @@ public class MovementGraph {
     @Nullable
     static Route route(
             Game game, Player player, String origin, String target, int budget, Set<String> screened, Passage passage) {
+        return route(game, player, origin, target, budget, screened, passage, Set.of());
+    }
+
+    @Nullable
+    static Route route(
+            Game game,
+            Player player,
+            String origin,
+            String target,
+            int budget,
+            Set<String> screened,
+            Passage passage,
+            Set<String> cleared) {
         if (budget <= 0) return null;
-        String key = searchKey(game, player, origin, screened, passage);
-        Map<String, Route> routes =
-                searched(game, player, origin, budget, screened, passage, key).routes();
+        String key = searchKey(game, player, origin, screened, passage, cleared);
+        Map<String, Route> routes = searched(game, player, origin, budget, screened, passage, cleared, key)
+                .routes();
         Route route = EnemyShortcuts.shorter(
                 routes.get(target), EnemyShortcuts.shortcut(game, player, origin, target, routes, screened));
         return route == null ? null : route.within(budget);
     }
 
-    private static String searchKey(Game game, Player player, String origin, Set<String> screened, Passage passage) {
+    private static String searchKey(
+            Game game, Player player, String origin, Set<String> screened, Passage passage, Set<String> cleared) {
         String key = player.getFaction() + "#" + origin + "#" + new TreeSet<>(screened) + "#" + assumesAntimass() + "#"
                 + MoveEnablers.key(game, player);
+        if (!cleared.isEmpty()) key += "#cleared" + new TreeSet<>(cleared);
         if (ShipPassage.silencedFrom(game, player, origin)) key += "#silenced";
         return passage == Passage.NONE ? key : key + "#" + passage;
     }
 
     private static Searched searched(
-            Game game, Player player, String origin, int budget, Set<String> screened, Passage passage, String key) {
+            Game game,
+            Player player,
+            String origin,
+            int budget,
+            Set<String> screened,
+            Passage passage,
+            Set<String> cleared,
+            String key) {
         Map<String, Searched> memo = TickMemo.mapFor(game, DISTANCES_MEMO);
         Searched known = memo.get(key);
         if (known == null || known.budget() < budget) {
-            known = search(game, player, origin, budget, screened, passage);
+            known = search(game, player, origin, budget, screened, passage, cleared);
             memo.put(key, known);
         }
         return known;
@@ -176,7 +200,13 @@ public class MovementGraph {
     private record State(String position, int bonusTaken, int rolled) {}
 
     private static Searched search(
-            Game game, Player player, String origin, int budget, Set<String> screened, Passage passage) {
+            Game game,
+            Player player,
+            String origin,
+            int budget,
+            Set<String> screened,
+            Passage passage,
+            Set<String> cleared) {
         Tile start = game.getTileByPosition(origin);
         if (start == null) return new Searched(budget, Map.of(), Map.of());
         boolean throughShips = passesAllShips(player, passage) || ShipPassage.silencedFrom(game, player, origin);
@@ -194,7 +224,9 @@ public class MovementGraph {
             Tile tile = game.getTileByPosition(position);
             if (tile == null) continue;
             if (!position.equals(origin)
-                    && (screened.contains(position) || blocksPassage(game, player, tile, passage, throughShips))) {
+                    && (screened.contains(position)
+                            || blocksPassage(
+                                    game, player, tile, passage, throughShips || cleared.contains(position)))) {
                 continue;
             }
             boolean bonus = state.bonusTaken() == 0 && AnomalyRules.riftBonus(game, player, tile);

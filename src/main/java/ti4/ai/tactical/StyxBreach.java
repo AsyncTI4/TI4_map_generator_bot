@@ -106,7 +106,8 @@ public final class StyxBreach {
         for (Tile wall : nearWalls) {
             if (found.containsKey(wall.getPosition())) continue;
             boolean nextToFirst = onward(context, wall).keySet().stream()
-                    .anyMatch(position -> Integer.valueOf(FIRST_FIGHT).equals(found.get(position)));
+                    .anyMatch(position -> !reached.contains(position)
+                            && Integer.valueOf(FIRST_FIGHT).equals(found.get(position)));
             if (nextToFirst) found.put(wall.getPosition(), SECOND_FIGHT);
         }
         return found;
@@ -117,7 +118,8 @@ public final class StyxBreach {
             Tile target,
             Collection<Tile> origins,
             StrikeEstimate estimate,
-            List<UnitMove> cargo) {
+            List<UnitMove> cargo,
+            List<UnitMove> departed) {
         if (estimate.spaceWin() <= 0 || !isBreach(context, target)) return 0;
         Optional<Tile> styx = styx(context.game);
         if (styx.isEmpty()) return 0;
@@ -127,35 +129,44 @@ public final class StyxBreach {
         if (anyOpen) return 0;
         Map<UnitType, Integer> walled = walledSurvivors(context, origins, styx.get(), estimate.survivors());
         if (walled.isEmpty()) return 0;
-        return estimate.spaceWin() * progress(context, target, walled, cargo);
+        return estimate.spaceWin() * progress(context, target, walled, cargo, departed);
+    }
+
+    static Set<String> cleared(TacticalPlanner.Context context, Tile staging) {
+        return isBreach(context, staging) ? Set.of(staging.getPosition()) : Set.of();
     }
 
     static double stagePrize(TacticalPlanner.Context context, Tile tile) {
         if (!isBreach(context, tile)) return 0;
-        Map<UnitType, Integer> fleet = new EnumMap<>(UnitType.class);
-        fleet.put(UnitType.Dreadnought, FractureCampaign.dreadnoughts(context.game, context.seat));
-        fleet.put(UnitType.Carrier, FractureCampaign.CARRIERS);
-        return progress(context, tile, fleet, List.of());
+        return progress(context, tile, marchFleet(context), List.of(), List.of());
     }
 
     private static double progress(
-            TacticalPlanner.Context context, Tile wall, Map<UnitType, Integer> survivors, List<UnitMove> cargo) {
+            TacticalPlanner.Context context,
+            Tile wall,
+            Map<UnitType, Integer> survivors,
+            List<UnitMove> cargo,
+            List<UnitMove> departed) {
         Map<UnitType, Integer> ships = new EnumMap<>(UnitType.class);
         survivors.forEach((type, count) -> {
             if (count > 0) ships.put(type, count);
         });
         Map<UnitType, Integer> ground = new EnumMap<>(UnitType.class);
         cargo.forEach(move -> ground.merge(move.type(), move.count(), Integer::sum));
-        String key = wall.getPosition() + "#" + ships + "#" + ground;
+        String key = wall.getPosition() + "#" + ships + "#" + ground + "#" + departed;
         Double known = context.breachProgress.get(key);
         if (known != null) return known;
-        double progress = computeProgress(context, wall, ships, cargo);
+        double progress = computeProgress(context, wall, ships, cargo, departed);
         context.breachProgress.put(key, progress);
         return progress;
     }
 
     private static double computeProgress(
-            TacticalPlanner.Context context, Tile wall, Map<UnitType, Integer> ships, List<UnitMove> cargo) {
+            TacticalPlanner.Context context,
+            Tile wall,
+            Map<UnitType, Integer> ships,
+            List<UnitMove> cargo,
+            List<UnitMove> departed) {
         Game game = context.game;
         Optional<Tile> styx = styx(game);
         if (styx.isEmpty()) return 0;
@@ -164,9 +175,41 @@ public final class StyxBreach {
         List<UnitMove> group = new ArrayList<>();
         ships.forEach((type, count) -> group.add(new UnitMove(wall.getPosition(), BoardView.SPACE, type, count)));
         double progress = Integer.valueOf(FIRST_FIGHT).equals(context.breaches().get(wall.getPosition()))
-                ? firstFightProgress(context, wall, styx.get(), keeper, group, cargo)
-                : secondFightProgress(context, wall, group, cargo);
-        return Math.min(progress, TacticalPlanner.stagePrize(context, styx.get(), keeper));
+                ? Math.max(
+                        firstFightProgress(context, wall, styx.get(), keeper, group, cargo, departed),
+                        marchProgress(context, wall, styx.get(), keeper, ships, departed))
+                : secondFightProgress(context, wall, group, cargo, departed);
+        return Math.min(
+                progress * mayMoveOn(game, context.seat, wall),
+                TacticalPlanner.stagePrize(context, styx.get(), keeper));
+    }
+
+    private static double marchProgress(
+            TacticalPlanner.Context context,
+            Tile wall,
+            Tile styx,
+            Player keeper,
+            Map<UnitType, Integer> survivors,
+            List<UnitMove> departed) {
+        double share = TacticalPlanner.marchShare(context, styx, wall, survivors, departed);
+        if (share <= 0) return 0;
+        List<UnitMove> fleet = new ArrayList<>();
+        marchFleet(context).forEach((type, count) -> {
+            if (count > 0) fleet.add(new UnitMove(wall.getPosition(), BoardView.SPACE, type, count));
+        });
+        return share * firstFightProgress(context, wall, styx, keeper, fleet, List.of(), List.of());
+    }
+
+    private static Map<UnitType, Integer> marchFleet(TacticalPlanner.Context context) {
+        Map<UnitType, Integer> fleet = new EnumMap<>(UnitType.class);
+        fleet.put(UnitType.Dreadnought, FractureCampaign.dreadnoughts(context.game, context.seat));
+        fleet.put(UnitType.Carrier, FractureCampaign.CARRIERS);
+        return fleet;
+    }
+
+    private static double mayMoveOn(Game game, Player seat, Tile wall) {
+        Player holder = TacticalPlanner.singleOpponent(game, seat, wall);
+        return holder == null || holder.isNeutral() ? 1 : TacticalPlanner.FRACTURE_STEP_SHARE;
     }
 
     private static double firstFightProgress(
@@ -175,16 +218,21 @@ public final class StyxBreach {
             Tile styx,
             Player keeper,
             List<UnitMove> group,
-            List<UnitMove> cargo) {
+            List<UnitMove> cargo,
+            List<UnitMove> departed) {
         List<UnitMove> nonFighters =
                 group.stream().filter(move -> move.type() != UnitType.Fighter).toList();
         double share = TacticalPlanner.styxShare(context, wall, styx, nonFighters, false);
         if (share <= 0) return 0;
-        return share * Math.max(0, TacticalPlanner.futureScore(context, styx, keeper, wall, group, cargo));
+        return share * Math.max(0, TacticalPlanner.futureScore(context, styx, keeper, wall, group, cargo, departed));
     }
 
     private static double secondFightProgress(
-            TacticalPlanner.Context context, Tile wall, List<UnitMove> group, List<UnitMove> cargo) {
+            TacticalPlanner.Context context,
+            Tile wall,
+            List<UnitMove> group,
+            List<UnitMove> cargo,
+            List<UnitMove> departed) {
         Map<String, Integer> onward = onward(context, wall);
         double best = 0;
         for (Map.Entry<String, Integer> breach : context.breaches().entrySet()) {
@@ -192,7 +240,16 @@ public final class StyxBreach {
             Tile next = context.game.getTileByPosition(breach.getKey());
             Player holder = TacticalPlanner.singleOpponent(context.game, context.seat, next);
             if (holder == null) continue;
-            best = Math.max(best, TacticalPlanner.futureScore(context, next, holder, wall, group, cargo));
+            Strike strike = Strike.of(
+                    context.seat,
+                    next,
+                    holder,
+                    List.of(wall),
+                    group,
+                    TacticalPlanner.rules(context, next, holder, false));
+            StrikeEstimate estimate = StrikeEvaluator.estimate(context.game, context.seat, strike);
+            if (estimate.spaceWin() <= 0) continue;
+            best = Math.max(best, estimate.spaceWin() * progress(context, next, estimate.survivors(), cargo, departed));
         }
         return TacticalPlanner.FRACTURE_STEP_SHARE * best;
     }

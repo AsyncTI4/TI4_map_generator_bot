@@ -140,7 +140,21 @@ public class MoveBudget {
     @Nullable
     private static MovementGraph.Route route(
             Game game, Player seat, Tile origin, Tile target, int budget, Set<String> screened) {
-        return MovementGraph.route(game, seat, origin.getPosition(), target.getPosition(), budget, screened);
+        return route(game, seat, origin, target, budget, screened, Set.of());
+    }
+
+    @Nullable
+    private static MovementGraph.Route route(
+            Game game, Player seat, Tile origin, Tile target, int budget, Set<String> screened, Set<String> cleared) {
+        return MovementGraph.route(
+                game,
+                seat,
+                origin.getPosition(),
+                target.getPosition(),
+                budget,
+                screened,
+                MovementGraph.Passage.NONE,
+                cleared);
     }
 
     @Nullable
@@ -157,15 +171,24 @@ public class MoveBudget {
             Game game, Player seat, Tile origin, Tile target, @Nullable MovementGraph.Route route, UnitType type) {
         if (ShipPassage.of(game, seat, type, target) == MovementGraph.Passage.NONE) return route;
         int budget = searchBudget(game, seat, origin, List.of(type));
-        return EnemyShortcuts.shorter(route, passingRoute(game, seat, origin, target, type, budget, Set.of()));
+        return EnemyShortcuts.shorter(
+                route, passingRoute(game, seat, origin, target, type, budget, Set.of(), Set.of()));
     }
 
     @Nullable
     private static MovementGraph.Route passingRoute(
-            Game game, Player seat, Tile origin, Tile target, UnitType type, int budget, Set<String> screened) {
+            Game game,
+            Player seat,
+            Tile origin,
+            Tile target,
+            UnitType type,
+            int budget,
+            Set<String> screened,
+            Set<String> cleared) {
         MovementGraph.Passage passage = ShipPassage.of(game, seat, type, target);
         if (passage == MovementGraph.Passage.NONE || budget <= 0) return null;
-        return MovementGraph.route(game, seat, origin.getPosition(), target.getPosition(), budget, screened, passage);
+        return MovementGraph.route(
+                game, seat, origin.getPosition(), target.getPosition(), budget, screened, passage, cleared);
     }
 
     @Nullable
@@ -508,7 +531,7 @@ public class MoveBudget {
             if (origin == null || position.equals(target.getPosition())) return;
             Map<UnitType, Integer> speeds = new EnumMap<>(UnitType.class);
             ships.keySet().forEach(type -> speeds.put(type, ShipSpeed.of(game, seat, type, origin, target)));
-            stock(game, seat, origin, target, ships, speeds, 0, shared, Set.of(), 0)
+            stock(game, seat, origin, target, ships, speeds, 0, shared, Set.of(), Set.of(), 0)
                     .ifPresent(stocks::add);
         });
         return new MoveAllocation(game, seat, value, supplySlots, shared, stocks).best();
@@ -534,12 +557,25 @@ public class MoveBudget {
             ToDoubleFunction<UnitType> value,
             int supplySlots,
             Set<String> screened) {
+        return shipsWithin(game, seat, target, journey, origins, value, supplySlots, screened, Set.of());
+    }
+
+    public static Map<String, Map<UnitType, Integer>> shipsWithin(
+            Game game,
+            Player seat,
+            Tile target,
+            Journey journey,
+            Predicate<Tile> origins,
+            ToDoubleFunction<UnitType> value,
+            int supplySlots,
+            Set<String> screened,
+            Set<String> cleared) {
         boolean finalLegNow = journey.legs() == 1 && journey.firstLegThisRound();
         if (!finalLegNow) {
-            return MoveEnablers.laterActivation(
-                    () -> gatherWithin(game, seat, target, journey, origins, value, supplySlots, screened, false));
+            return MoveEnablers.laterActivation(() ->
+                    gatherWithin(game, seat, target, journey, origins, value, supplySlots, screened, cleared, false));
         }
-        return gatherWithin(game, seat, target, journey, origins, value, supplySlots, screened, true);
+        return gatherWithin(game, seat, target, journey, origins, value, supplySlots, screened, cleared, true);
     }
 
     private static Map<String, Map<UnitType, Integer>> gatherWithin(
@@ -551,6 +587,7 @@ public class MoveBudget {
             ToDoubleFunction<UnitType> value,
             int supplySlots,
             Set<String> screened,
+            Set<String> cleared,
             boolean finalLegNow) {
         int shared = finalLegNow ? oneShip(game, seat, target) : oneShipInLaterRound(seat, target);
         List<MoveAllocation.Stock> stocks = new ArrayList<>();
@@ -567,7 +604,7 @@ public class MoveBudget {
                     .forEach(type ->
                             speeds.put(type, journeySpeed(game, seat, type, origin, target, journey, legs, movesNow)));
             int localBoosts = gravityDrive(seat, false) * (legs - 1);
-            stock(game, seat, origin, target, ships, speeds, localBoosts, shared, screened, lift)
+            stock(game, seat, origin, target, ships, speeds, localBoosts, shared, screened, cleared, lift)
                     .ifPresent(stocks::add);
         }
         return new MoveAllocation(game, seat, value, supplySlots, shared, stocks).best();
@@ -634,6 +671,7 @@ public class MoveBudget {
             int localBoosts,
             int shared,
             Set<String> screened,
+            Set<String> cleared,
             int lift) {
         Set<UnitType> movers = movers(game, seat);
         int fastest = speeds.entrySet().stream()
@@ -646,7 +684,8 @@ public class MoveBudget {
         int searched = Math.max(
                 fastest,
                 lifted.values().stream().mapToInt(Integer::intValue).max().orElse(0));
-        MovementGraph.Route route = route(game, seat, origin, target, searched + localBoosts + shared, screened);
+        MovementGraph.Route route =
+                route(game, seat, origin, target, searched + localBoosts + shared, screened, cleared);
         @Nullable
         MovementGraph.Route memoria = ships.getOrDefault(UnitType.Flagship, 0) > 0
                 ? EnemyShortcuts.memoria(
@@ -659,8 +698,8 @@ public class MoveBudget {
                                 + shared,
                         screened)
                 : null;
-        Map<UnitType, MovementGraph.Route> passing =
-                passingRoutes(game, seat, origin, target, ships, speeds, lifted, localBoosts + shared, screened);
+        Map<UnitType, MovementGraph.Route> passing = passingRoutes(
+                game, seat, origin, target, ships, speeds, lifted, localBoosts + shared, screened, cleared);
         if (route == null && memoria == null && passing.isEmpty()) return Optional.empty();
         MovementGraph.Route base =
                 route == null ? new MovementGraph.Route(MovementGraph.NONE, MovementGraph.NONE) : route;
@@ -690,12 +729,14 @@ public class MoveBudget {
             Map<UnitType, Integer> speeds,
             Map<UnitType, Integer> lifted,
             int boosts,
-            Set<String> screened) {
+            Set<String> screened,
+            Set<String> cleared) {
         Map<UnitType, MovementGraph.Route> passing = new EnumMap<>(UnitType.class);
         ships.forEach((type, count) -> {
             int speed = Math.max(speeds.getOrDefault(type, 0), lifted.getOrDefault(type, 0));
             if (count <= 0 || speed == 0) return;
-            MovementGraph.Route through = passingRoute(game, seat, origin, target, type, speed + boosts, screened);
+            MovementGraph.Route through =
+                    passingRoute(game, seat, origin, target, type, speed + boosts, screened, cleared);
             if (through != null) passing.put(type, through);
         });
         return passing;

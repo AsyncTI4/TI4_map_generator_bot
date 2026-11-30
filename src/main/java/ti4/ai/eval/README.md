@@ -137,6 +137,9 @@ lives for exactly one decision. Outside an open scope (unit tests, offline tools
      nebula, supernova, asteroid and Aerie rules still apply. `MoveBudget` adds these per-type routes to
      `MoveAllocation.Stock.typeRoutes` (beside Memoria), to `canJoin`, and to the per-ship routes of `feasible`/rift
      exits (not the Gravleash pace).
+     A route search may also take a `cleared` set: positions whose other players' ships no longer block (a wall the
+     seat is valued as having beaten; terrain still applies). It is part of the memo key and reaches
+     `MoveBudget.shipsWithin(..., screened, cleared)` for plain and per-type routes; only `StyxBreach` sets it.
   4. For each neighbour from `Adjacency.forMovement` not yet seen, record distance + 1 if `canEnter`: the tile and its
      model exist, it is not a hyperlane tile, not a supernova, and not an asteroid field unless the player has
      Antimass Deflectors (`amd`, `absol_amd`) or the `withAntimassDeflectors` scope is on.

@@ -536,10 +536,17 @@ plan moves ships out of that position elsewhere; the entry expires after 2 round
 **Algorithm:** `find` (active when the flag is on, the seat takes Styx and Styx is still to take): from every start
 (systems with own ships, plus home) that cannot reach Styx within `STYX_MARCH_HORIZON`, collect what it reaches; a
 beatable wall (not Styx, not a home, ships of exactly one other owner, enterable) from which Styx is reachable is a
-`FIRST_FIGHT` breach; a wall next to a first-fight breach is a `SECOND_FIGHT` breach.
-`value(target, origins, estimate, cargo)` = space win × progress, only when every departing origin is walled (no
-origin reaches Styx); progress is styxShare × the Styx future from the wall (first fight) or 0.85 × the best
-first-fight future (second fight), capped at Styx's `stagePrize`. It feeds `ContextTerms.breach` (via
+`FIRST_FIGHT` breach; a reached wall next to a first-fight breach that no start already reaches as an end point is a
+`SECOND_FIGHT` breach.
+`value(target, origins, estimate, cargo, departed)` = space win × progress, only when every departing origin is walled
+(no origin reaches Styx). First fight: progress is the larger of styxShare × the Styx future of the survivors at the
+wall, and march share × that future for the fixed Fracture fleet at the wall. Both treat the wall as cleared
+(`cleared`: its ships no longer block the seat's own routes), so ships behind it join through it: the survivors'
+Styx future counts next-round joiners (`styxJoiners`), and march share = (survivor cost + cost of the seat's other
+ships that reach Styx through the cleared wall within `FRACTURE_STAGE_LEAD`, less the attack's own `departed` ships)
+/ `takingFleetCost`, capped at 1. Second fight: 0.85 × the best space win × first-fight progress of the survivors at
+the next wall (the breach part only, not that attack's planets or kills). A wall held by another player (not the
+neutral) is × 0.85, since its lone ship may move on by itself. Capped at Styx's `stagePrize`; one route counts. It feeds `ContextTerms.breach` (via
 `TacticalPlanner.breachTerm`, gated by `GameHorizon.applyFutureBonus`) and stage futures on a breach. `stagePrize`
 prices the progress of the fixed Fracture fleet. `cutsRoute(game, seat, tile)` (for `PIRATE_OWN_ROUTE`): true for
 Styx, for the last plain lane every Styx-reaching start depends on, and, when no start reaches Styx at all, for a
