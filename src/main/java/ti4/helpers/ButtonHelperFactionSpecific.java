@@ -3667,25 +3667,6 @@ public final class ButtonHelperFactionSpecific {
                 event.getChannel(), "Something went wrong - couldn't find the other player.");
     }
 
-    @ButtonHandler("passMalevolencyTo")
-    public static void passMalevolencyTo(Player player, Game game, ButtonInteractionEvent event, String buttonID) {
-        Integer malevolencyIndex = player.getPromissoryNotes().get("malevolency");
-        if (malevolencyIndex == null) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    player.getRepresentationNoPing() + ", you do not have _Malevolency_ in your hand to pass.");
-            return;
-        }
-        Player p2 = game.getPlayerFromColorOrFaction(buttonID.split("_")[1]);
-        if (p2 == null) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "Could not resolve the neighbor, please pass _Malevolency_ manually.");
-            return;
-        }
-        String id = "naaluHeroSend_" + p2.getFaction() + "_" + malevolencyIndex;
-        ButtonHelperHeroes.resolveNaaluHeroSend(player, game, id, event);
-    }
-
     @ButtonHandler("redCreussWashFull")
     public static void redCreussWashFull(Player player, Game game, ButtonInteractionEvent event, String buttonID) {
         if (player.getCommodities() == 0) {

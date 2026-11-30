@@ -9,6 +9,7 @@ import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.lunarium.LunariumAbilityHandler;
+import ti4.discord.interactions.buttons.handlers.faction.thundersedge.firmament.ObsidianPromissoryHandler;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
@@ -158,14 +159,11 @@ public class CommandCounterButtonHandler {
 
         if ("statusHomework".equalsIgnoreCase(game.getPhaseOfGame())) {
             boolean cyber = false;
-            boolean malevolency = false;
+            boolean malevolency = ObsidianPromissoryHandler.losesFleetTokenToMalevolency(player);
             boolean mahactMalev = false;
             for (String pn : player.getPromissoryNotes().keySet()) {
                 if (!player.ownsPromissoryNote("ce") && "ce".equalsIgnoreCase(pn)) {
                     cyber = true;
-                }
-                if (!player.ownsPromissoryNote("malevolency") && "malevolency".equalsIgnoreCase(pn)) {
-                    malevolency = true;
                 }
             }
             if (malevolency && !player.getMahactCC().isEmpty()) {
@@ -210,10 +208,7 @@ public class CommandCounterButtonHandler {
                                 + StringHelper.pluralize(properGain, "command token") + " now due to: " + reasons
                                 + ".");
                 if (!player.getMahactCC().isEmpty() && mahactMalev) {
-                    String malevMsg = "## " + player.getRepresentationUnfogged() + " you should gain your normal";
-                    malevMsg += " amount of tokens now, and then you will have the option to lose your own or another";
-                    malevMsg += " player's command token from your fleet pool due to _Malevolency_. Plan accordingly.";
-                    MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), malevMsg);
+                    ObsidianPromissoryHandler.sendMahactFleetTokenReminder(player);
                 }
             }
             if (game.isCcNPlasticLimit()) {

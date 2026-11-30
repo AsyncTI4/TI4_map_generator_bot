@@ -1,4 +1,4 @@
-package ti4.service.abilities;
+package ti4.discord.interactions.buttons.handlers.faction.thundersedge.firmament;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -9,9 +9,7 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import lombok.experimental.UtilityClass;
-import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
-import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.draft.DraftCategory;
 import ti4.game.Game;
@@ -104,38 +102,13 @@ public class PuppetSoftHeBladeService {
                 List<Player> puppets = new ArrayList<>();
                 for (String faction : puppetedFactions) puppets.add(game.getPlayerFromColorOrFaction(faction));
 
-                if ("seethe".equals(plotID)) revealPlotSeethe(player, puppets);
-                if ("extract".equals(plotID)) revealPlotExtract(player, puppets);
+                PlotCardsService.offerWhenRevealedEffect(player, plotID, puppets);
             }
         }
 
         // Overrode the componentAction, so serve the end of turn buttons manually
         ButtonHelper.deleteMessage(event);
         ComponentActionHelper.serveNextComponentActionButtons(event, game, player);
-    }
-
-    private static void revealPlotSeethe(Player obsidian, List<Player> puppets) {
-        List<Button> seetheButtons = new ArrayList<>();
-        String prefix = obsidian.factionButtonChecker() + "revealSeethe_";
-        for (Player p : puppets) {
-            if (p == null) continue;
-            String label = p.getFactionNameOrColor();
-            seetheButtons.add(Buttons.red(prefix + p.getFaction(), label, p.fogSafeEmoji()));
-        }
-        String message = obsidian.getRepresentation() + " Resolve the Seethe plot:";
-        MessageHelper.sendMessageToChannelWithButtons(obsidian.getCorrectChannel(), message, seetheButtons);
-    }
-
-    private static void revealPlotExtract(Player obsidian, List<Player> puppets) {
-        List<Button> extractButtons = new ArrayList<>();
-        String prefix = obsidian.factionButtonChecker() + "revealExtract_";
-        for (Player p : puppets) {
-            if (p == null) continue;
-            String label = p.getFactionNameOrColor();
-            extractButtons.add(Buttons.red(prefix + p.getFaction(), label, p.fogSafeEmoji()));
-        }
-        String message = obsidian.getRepresentation() + " Resolve the Extract plot:";
-        MessageHelper.sendMessageToChannelWithButtons(obsidian.getCorrectChannel(), message, extractButtons);
     }
 
     private static void flipFactionToObsidian(Game game, Player player) {
