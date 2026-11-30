@@ -21,16 +21,17 @@ import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.RiggedExpl
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.TacticalRetreatLLButtonHandler;
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.TransitRiderLLButtonHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.bloom.BloomAbilityHandler;
-import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.bloom.BloomLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.crystellum.CrystellumTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.deep.DeepBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.deep.DeepUnitHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.dream.DreamFactionTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.dream.DreamPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.dream.DreamUnitsHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.iron.IronUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.MigoHarvestHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.MigoTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.natau.NatauBreakthroughHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.natau.NatauPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ta.TaBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ta.TaUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.valhavn.ValhavnAbilityHandler;
@@ -168,7 +169,10 @@ public final class ButtonHelperTacticalAction {
         ScrapyardLeaderHandler.clearCommanderModifiers(game);
         ScrapyardTechHandler.clearHotswapping(game);
         SarcosaCommanderHandler.clearAdjacency(game, player);
+        DreamFactionTechHandler.clearNonEuclideanGeometries(game, player);
         NatauAgent.clearAgentAdjacency(game, player);
+        NatauPromissoryHandler.returnRupture(event, game, player);
+        CommanderUnlockCheckService.checkPlayer(player, "natau");
         UydaiHeroService.clear(game);
         XinCommanderHandler.clearCombat(game);
         XinTechHandler.clearVeiledNetworkingStarProduction(game, player);
@@ -759,6 +763,7 @@ public final class ButtonHelperTacticalAction {
     }
 
     public static void resetStoredValuesForTacticalAction(Game game) {
+        ValhavnAbilityHandler.clearReaveActionUse(game);
         ValhavnAbilityHandler.clearBloodlustActionUse(game);
         MigoTechHandler.clearLaghMetalAttractorsMovementBonus(game);
         ZephyrionAbilityHandler.clearMercenaryDefenseContract(game);
@@ -975,6 +980,7 @@ public final class ButtonHelperTacticalAction {
             MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Subjugate must activate a non-home system.");
             return;
         }
+        NatauAgent.clearAgentAdjacency(game, player);
         game.setActiveSystem(pos);
         SpaceCannonOffenceWindow.open(game);
         XyrixTechHandler.offerCrepuscularCopy(game, player, tile);
@@ -985,6 +991,7 @@ public final class ButtonHelperTacticalAction {
         TacticalActionService.spendAndPlaceTokenIfNecessary(event, game, player, tile);
         VaettirUnitHandler.offerGrovewardenDeploy(game, player, tile);
         CrystellumTechHandler.offerResonanceDrive(player);
+        DreamFactionTechHandler.offerNonEuclideanGeometries(game, player);
         if (RefractureRulesService.canUseFenrir(game, player)) {
             MessageHelper.sendMessageToChannelWithButton(
                     player.getCorrectChannel(),
@@ -1000,7 +1007,6 @@ public final class ButtonHelperTacticalAction {
                     player.getRepresentation()
                             + ", _Light Speed Regulations_ is in play. Technologies that increase move values have no effect.");
         }
-        BloomLeadersHandler.offerCommander(game, player, tile);
         DeepUnitHandler.offerDrown(game, player, tile);
         DeepBreakthroughHandler.offerEventHorizon(game, player);
         MigoTechHandler.offerLaghMetalAttractors(game, player, tile);
@@ -1504,6 +1510,7 @@ public final class ButtonHelperTacticalAction {
             DreamAgent.offerBeforeTacticalAction(game, player, player);
         }
         NatauAgent.offerAfterActivation(game, player);
+        NatauPromissoryHandler.offerRupture(game, player);
         KairnPromissoryHandler.offerArchaeologicalOutpostExplore(game, tile);
 
         // Send buttons to move

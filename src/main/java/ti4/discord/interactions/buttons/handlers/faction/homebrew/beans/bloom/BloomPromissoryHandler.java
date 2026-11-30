@@ -14,6 +14,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.message.MessageHelper;
@@ -23,14 +24,13 @@ import ti4.service.unit.AddUnitService;
 @UtilityClass
 public class BloomPromissoryHandler {
     private static final String STARTER_CULTURE = "bepnbloom";
-    private static final String SELECT_BLOOM_PLANET = "selectStarterCultureBloomPlanet_";
+    private static final String SELECT_PARTNER = "selectStarterCulturePartner_";
     private static final String SELECT_HOLDER_PLANET = "selectStarterCultureHolderPlanet_";
+    private static final String SELECT_FINAL_HOLDER_PLANET = "selectStarterCultureFinalHolderPlanet_";
 
     public static void offerStarterCulture(Game game, Player holder) {
-        Player bloomPlayer = game.getPNOwner(STARTER_CULTURE);
-        List<Button> buttons = getBloomPlanetButtons(game, holder, bloomPlayer);
-        if (buttons.isEmpty()
-                || getHolderPlanetButtons(game, holder, bloomPlayer, "").isEmpty()) {
+        List<Button> buttons = getPartnerButtons(game, holder);
+        if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     holder.getCorrectChannel(),
                     holder.getRepresentationNoPing()
@@ -40,10 +40,10 @@ public class BloomPromissoryHandler {
 
         NewStuffHelper.sendPaginated(
                 holder.getCorrectChannel(),
-                getBloomPlanetPrompt(holder),
+                getPartnerPrompt(holder),
                 buttons,
                 List.of(Buttons.DECLINE_DELETE_BUTTONS),
-                getBloomPlanetPrefix(holder));
+                getPartnerPrefix(holder));
     }
 
     public static void returnStarterCultureAtStatusStart(GenericInteractionCreateEvent event, Game game) {
@@ -56,111 +56,144 @@ public class BloomPromissoryHandler {
         }
     }
 
-    @ButtonHandler(SELECT_BLOOM_PLANET)
-    public static void selectBloomPlanet(ButtonInteractionEvent event, Game game, Player holder, String buttonID) {
-        Player bloomPlayer = game.getPNOwner(STARTER_CULTURE);
+    @ButtonHandler(SELECT_PARTNER)
+    public static void selectPartner(ButtonInteractionEvent event, Game game, Player holder, String buttonID) {
         if (NewStuffHelper.turnPage(
                 event,
                 buttonID,
-                getBloomPlanetPrompt(holder),
-                () -> getBloomPlanetButtons(game, holder, bloomPlayer),
+                getPartnerPrompt(holder),
+                () -> getPartnerButtons(game, holder),
                 List.of(Buttons.DECLINE_DELETE_BUTTONS),
-                getBloomPlanetPrefix(holder))) {
+                getPartnerPrefix(holder))) {
             return;
         }
-
-        String bloomPlanet = buttonID.substring(SELECT_BLOOM_PLANET.length());
-        if (!isEligiblePlanet(game, bloomPlayer, holder, bloomPlanet)
-                || getHolderPlanetButtons(game, holder, bloomPlayer, bloomPlanet)
-                        .isEmpty()) {
+        Player partner = game.getPlayerFromColorOrFaction(buttonID.substring(SELECT_PARTNER.length()));
+        if (partner == null
+                || partner == holder
+                || getPartnerPlanetButtons(game, holder, partner).isEmpty()) {
             ButtonHelper.deleteMessage(event);
             return;
         }
-
-        String holderName = game.isFowMode() ? "A player" : holder.getRepresentationNoPing();
         NewStuffHelper.sendPaginated(
-                bloomPlayer.getCorrectChannel(),
-                getHolderPlanetPrompt(game, bloomPlayer, holder, bloomPlanet, holderName),
-                getHolderPlanetButtons(game, holder, bloomPlayer, bloomPlanet),
+                holder.getCorrectChannel(),
+                getPartnerPlanetPrompt(game, holder, partner),
+                getPartnerPlanetButtons(game, holder, partner),
                 List.of(Buttons.DECLINE_DELETE_BUTTONS),
-                getHolderPlanetPrefix(bloomPlayer, holder, bloomPlanet));
+                getPartnerPlanetPrefix(holder, partner));
         ButtonHelper.deleteMessage(event);
     }
 
     @ButtonHandler(SELECT_HOLDER_PLANET)
-    public static void selectHolderPlanet(
-            ButtonInteractionEvent event, Game game, Player bloomPlayer, String buttonID) {
-        String[] payload = buttonID.substring(SELECT_HOLDER_PLANET.length()).split("\\|", 3);
-        Player holder = payload.length == 3 ? game.getPlayerFromColorOrFaction(payload[0]) : null;
-        String bloomPlanet = payload.length == 3 ? payload[1] : null;
-        String holderPlanet = payload.length == 3 ? payload[2] : null;
-        if (holder == null || bloomPlayer == null) {
+    public static void selectPartnerPlanet(ButtonInteractionEvent event, Game game, Player holder, String buttonID) {
+        String[] payload = buttonID.substring(SELECT_HOLDER_PLANET.length()).split("\\|", 2);
+        Player partner = payload.length == 2 ? game.getPlayerFromColorOrFaction(payload[0]) : null;
+        String partnerPlanet = payload.length == 2 ? payload[1] : null;
+        if (partner != null
+                && NewStuffHelper.turnPage(
+                        event,
+                        buttonID,
+                        getPartnerPlanetPrompt(game, holder, partner),
+                        () -> getPartnerPlanetButtons(game, holder, partner),
+                        List.of(Buttons.DECLINE_DELETE_BUTTONS),
+                        getPartnerPlanetPrefix(holder, partner))) {
+            return;
+        }
+        if (partner == null || !isEligiblePlanet(game, partner, holder, partnerPlanet)) {
             ButtonHelper.deleteMessage(event);
             return;
         }
-        String holderName = game.isFowMode() ? "the other player" : holder.getRepresentationNoPing();
-        if (NewStuffHelper.turnPage(
-                event,
-                buttonID,
-                getHolderPlanetPrompt(game, bloomPlayer, holder, bloomPlanet, holderName),
-                () -> getHolderPlanetButtons(game, holder, bloomPlayer, bloomPlanet),
-                List.of(Buttons.DECLINE_DELETE_BUTTONS),
-                getHolderPlanetPrefix(bloomPlayer, holder, bloomPlanet))) {
-            return;
-        }
-
-        if (!isEligiblePlanet(game, bloomPlayer, holder, bloomPlanet)
-                || !isEligiblePlanet(game, holder, bloomPlayer, holderPlanet)) {
+        List<Button> holderPlanetButtons = getFinalHolderPlanetButtons(game, holder, partner);
+        if (holderPlanetButtons.isEmpty()) {
             ButtonHelper.deleteMessage(event);
             return;
         }
-
-        addInfantryIntoCoexistence(event, game, holder, bloomPlanet);
-        addInfantryIntoCoexistence(event, game, bloomPlayer, holderPlanet);
-        ButtonHelperAbilities.oceanBoundCheck(game);
-        ThurvialiAbilityHandler.checkRadiantGrafting(game);
-        BloomAbilityHandler.syncCoexistingAbilities(game, holder);
-        BloomAbilityHandler.syncCoexistingAbilities(game, bloomPlayer);
-
-        MessageHelper.sendMessageToChannel(
-                event.getMessageChannel(),
-                bloomPlayer.getRepresentationNoPing() + " and "
+        addInfantryIntoCoexistence(event, game, holder, partnerPlanet);
+        NewStuffHelper.sendPaginated(
+                partner.getCorrectChannel(),
+                partner.getRepresentationNoPing() + ", choose a planet controlled by "
                         + (game.isFowMode() ? "another player" : holder.getRepresentationNoPing())
-                        + " placed 1 infantry each into coexistence with _Starter Culture_.");
-        if (game.isFowMode()) {
-            MessageHelper.sendMessageToChannel(
-                    holder.getCorrectChannel(),
-                    "You placed 1 infantry into coexistence on "
-                            + Helper.getPlanetRepresentation(bloomPlanet, game)
-                            + " with _Starter Culture_.");
-        }
+                        + " that contains their ground forces for _Starter Culture_.",
+                holderPlanetButtons,
+                List.of(Buttons.DECLINE_DELETE_BUTTONS),
+                partner.factionButtonChecker() + SELECT_FINAL_HOLDER_PLANET + holder.getFaction() + "|");
         ButtonHelper.deleteMessage(event);
     }
 
-    private static List<Button> getBloomPlanetButtons(Game game, Player holder, Player bloomPlayer) {
-        if (holder == null || bloomPlayer == null) {
+    @ButtonHandler(SELECT_FINAL_HOLDER_PLANET)
+    public static void selectHolderPlanet(ButtonInteractionEvent event, Game game, Player partner, String buttonID) {
+        String[] payload =
+                buttonID.substring(SELECT_FINAL_HOLDER_PLANET.length()).split("\\|", 2);
+        Player holder = payload.length == 2 ? game.getPlayerFromColorOrFaction(payload[0]) : null;
+        String holderPlanet = payload.length == 2 ? payload[1] : null;
+        if (holder != null
+                && NewStuffHelper.turnPage(
+                        event,
+                        buttonID,
+                        partner.getRepresentationNoPing() + ", choose a planet controlled by "
+                                + (game.isFowMode() ? "another player" : holder.getRepresentationNoPing())
+                                + " that contains their ground forces for _Starter Culture_.",
+                        () -> getFinalHolderPlanetButtons(game, holder, partner),
+                        List.of(Buttons.DECLINE_DELETE_BUTTONS),
+                        partner.factionButtonChecker() + SELECT_FINAL_HOLDER_PLANET + holder.getFaction() + "|")) {
+            return;
+        }
+        if (holder == null || !isEligiblePlanet(game, holder, partner, holderPlanet)) {
+            ButtonHelper.deleteMessage(event);
+            return;
+        }
+        addInfantryIntoCoexistence(event, game, partner, holderPlanet);
+        ButtonHelperAbilities.oceanBoundCheck(game);
+        ThurvialiAbilityHandler.checkRadiantGrafting(game);
+        BloomAbilityHandler.syncCoexistingAbilities(game, holder);
+        BloomAbilityHandler.syncCoexistingAbilities(game, partner);
+
+        MessageHelper.sendMessageToChannel(
+                event.getMessageChannel(),
+                partner.getRepresentationNoPing() + " and "
+                        + (game.isFowMode() ? "another player" : holder.getRepresentationNoPing())
+                        + " placed 1 infantry each into coexistence with _Starter Culture_.");
+        ButtonHelper.deleteMessage(event);
+    }
+
+    private static List<Button> getPartnerButtons(Game game, Player holder) {
+        return game.getRealPlayers().stream()
+                .filter(partner -> partner != holder)
+                .filter(partner ->
+                        !getPartnerPlanetButtons(game, holder, partner).isEmpty())
+                .filter(partner ->
+                        !getHolderPlanetButtons(game, holder, partner, "").isEmpty())
+                .map(partner -> FoWHelper.fogSafeTargetButton(
+                        holder.factionButtonChecker() + SELECT_PARTNER + partner.getFaction(),
+                        "green",
+                        partner,
+                        holder))
+                .toList();
+    }
+
+    private static List<Button> getPartnerPlanetButtons(Game game, Player holder, Player partner) {
+        if (holder == null || partner == null) {
             return List.of();
         }
-        return bloomPlayer.getPlanets().stream()
-                .filter(planetName -> isEligiblePlanet(game, bloomPlayer, holder, planetName))
+        return partner.getPlanets().stream()
+                .filter(planetName -> isEligiblePlanet(game, partner, holder, planetName))
                 .sorted()
                 .map(planetName -> Buttons.green(
-                        holder.factionButtonChecker() + SELECT_BLOOM_PLANET + planetName,
+                        holder.factionButtonChecker() + SELECT_HOLDER_PLANET + partner.getFaction() + "|" + planetName,
                         Helper.getPlanetRepresentation(planetName, game)))
                 .toList();
     }
 
-    private static List<Button> getHolderPlanetButtons(
-            Game game, Player holder, Player bloomPlayer, String bloomPlanet) {
-        if (holder == null || bloomPlayer == null) {
-            return List.of();
-        }
+    private static List<Button> getHolderPlanetButtons(Game game, Player holder, Player partner, String ignored) {
+        return getFinalHolderPlanetButtons(game, holder, partner);
+    }
+
+    private static List<Button> getFinalHolderPlanetButtons(Game game, Player holder, Player partner) {
         return holder.getPlanets().stream()
-                .filter(planetName -> isEligiblePlanet(game, holder, bloomPlayer, planetName))
+                .filter(planetName -> isEligiblePlanet(game, holder, partner, planetName))
                 .sorted()
                 .map(planetName -> Buttons.green(
-                        bloomPlayer.factionButtonChecker() + SELECT_HOLDER_PLANET + holder.getFaction() + "|"
-                                + bloomPlanet + "|" + planetName,
+                        partner.factionButtonChecker() + SELECT_FINAL_HOLDER_PLANET + holder.getFaction() + "|"
+                                + planetName,
                         Helper.getPlanetRepresentation(planetName, game)))
                 .toList();
     }
@@ -193,24 +226,21 @@ public class BloomPromissoryHandler {
         }
     }
 
-    private static String getBloomPlanetPrompt(Player holder) {
-        return holder.getRepresentationNoPing()
-                + ", choose a J'nahfa-controlled planet containing their ground forces for _Starter Culture_.";
+    private static String getPartnerPrompt(Player holder) {
+        return holder.getRepresentationNoPing() + ", choose another player for _Starter Culture_.";
     }
 
-    private static String getHolderPlanetPrompt(
-            Game game, Player bloomPlayer, Player holder, String bloomPlanet, String holderName) {
-        return bloomPlayer.getRepresentationNoPing() + ", choose a planet controlled by " + holderName
-                + " that contains their ground forces. This will complete _Starter Culture_ on "
-                + Helper.getPlanetRepresentation(bloomPlanet, game) + ".";
+    private static String getPartnerPlanetPrompt(Game game, Player holder, Player partner) {
+        return holder.getRepresentationNoPing() + ", choose a planet controlled by "
+                + (game.isFowMode() ? "another player" : partner.getRepresentationNoPing())
+                + " that contains their ground forces for _Starter Culture_.";
     }
 
-    private static String getBloomPlanetPrefix(Player holder) {
-        return holder.factionButtonChecker() + SELECT_BLOOM_PLANET;
+    private static String getPartnerPrefix(Player holder) {
+        return holder.factionButtonChecker() + SELECT_PARTNER;
     }
 
-    private static String getHolderPlanetPrefix(Player bloomPlayer, Player holder, String bloomPlanet) {
-        return bloomPlayer.factionButtonChecker() + SELECT_HOLDER_PLANET + holder.getFaction() + "|" + bloomPlanet
-                + "|";
+    private static String getPartnerPlanetPrefix(Player holder, Player partner) {
+        return holder.factionButtonChecker() + SELECT_HOLDER_PLANET + partner.getFaction() + "|";
     }
 }

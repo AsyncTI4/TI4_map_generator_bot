@@ -317,7 +317,7 @@ public class CommanderUnlockCheckService {
             case "dream" -> {
                 int eligibleSystems = 0;
                 for (Tile tile : game.getTileMap().values()) {
-                    if (!tile.isNebula(game)
+                    if (!tile.isHomeSystem(game)
                             && tile.isAnomaly(game, player)
                             && FoWHelper.playerHasActualShipsInSystem(player, tile)) {
                         eligibleSystems++;
@@ -357,10 +357,15 @@ public class CommanderUnlockCheckService {
                 shouldBeUnlocked = sharedTechColors == TechnologyType.mainFour.size();
             }
             case "natau" ->
-                shouldBeUnlocked = player.getPlanets().stream()
-                        .map(game::getTileFromPlanet)
-                        .filter(Objects::nonNull)
-                        .anyMatch(Tile::isFracture);
+                shouldBeUnlocked = game.getTileMap().values().stream()
+                                .filter(tile -> FoWHelper.playerHasActualShipsInSystem(player, tile))
+                                .filter(tile -> tile.isAnomaly(game, player)
+                                        || Adjacency.of(game, player).forEffects().from(tile.getPosition()).stream()
+                                                .map(game::getTileByPosition)
+                                                .anyMatch(adjacent ->
+                                                        adjacent != null && adjacent.isAnomaly(game, player)))
+                                .count()
+                        >= 4;
             case "valhavn" ->
                 shouldBeUnlocked = game.getTileMap().values().stream()
                                 .flatMap(tile -> tile.getPlanetUnitHolders().stream())

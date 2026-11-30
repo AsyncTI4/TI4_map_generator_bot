@@ -16,7 +16,6 @@ import ti4.discord.interactions.buttons.handlers.actioncards.bluereverie.EscapeC
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.bloom.BloomPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.crystellum.CrystellumPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.deep.DeepPromissoryHandler;
-import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.natau.NatauPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.netrunners.NetrunnersAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.netrunners.NetrunnersTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ta.TaPromissoryHandler;
@@ -363,9 +362,6 @@ public class PromissoryNoteHelper {
         }
         if ("bepnbloom".equalsIgnoreCase(id)) {
             BloomPromissoryHandler.offerStarterCulture(game, player);
-        }
-        if ("bepnnatau".equalsIgnoreCase(id)) {
-            NatauPromissoryHandler.offerRuptureSystems(game, player);
         }
         if ("bepnxyrix".equalsIgnoreCase(id)) {
             XyrixPromissoryHandler.offerDarkMatterSpawningStationTarget(game, player);
