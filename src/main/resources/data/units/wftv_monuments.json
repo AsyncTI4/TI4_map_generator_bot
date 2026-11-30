@@ -1,0 +1,98 @@
+[
+    {
+        "id": "vyserix_monument",
+        "baseType": "monument",
+        "asyncId": "monument",
+        "name": "Vaxel Deepworks",
+        "subtitle": "Vyserix Monument",
+        "source": "monuments",
+        "faction": "vyserix",
+        "eligiblePlanetTypes": [
+            "TECH_SPECIALTY"
+        ],
+        "isStructure": true,
+        "isMonument": true,
+        "notes": "Can only be placed on a planet with a Biotic, Cybernetic or Warfare technology specialty. The bot allows any technology specialty, so check the colour yourself.",
+        "ability": "Apply +1 to this planet's resource value for each of your other structures on it."
+    },
+    {
+        "id": "lunarium_monument",
+        "baseType": "monument",
+        "asyncId": "monument",
+        "name": "Mirror Archive",
+        "subtitle": "Lunarium Monument",
+        "source": "monuments",
+        "faction": "lunarium",
+        "eligiblePlanetTypes": [
+            "CULTURAL",
+            "INDUSTRIAL",
+            "HAZARDOUS"
+        ],
+        "isStructure": true,
+        "isMonument": true,
+        "ability": "For the purpose of scoring secret objectives, you may count this system, each of your planets in it, and each of your units in it twice."
+    },
+    {
+        "id": "kalora_monument",
+        "baseType": "monument",
+        "asyncId": "monument",
+        "name": "Queen's Memory",
+        "subtitle": "Kalora Monument",
+        "source": "monuments",
+        "faction": "kalora",
+        "eligiblePlanetTypes": [
+            "CULTURAL",
+            "HAZARDOUS"
+        ],
+        "isStructure": true,
+        "isMonument": true,
+        "ability": "When you retreat, you may exhaust this card to treat this system as adjacent to the active system, or ready this card."
+    },
+    {
+        "id": "arvaxi_monument",
+        "baseType": "monument",
+        "asyncId": "monument",
+        "name": "Rostrum of Dues",
+        "subtitle": "Arvaxi Monument",
+        "source": "monuments",
+        "faction": "arvaxi",
+        "eligiblePlanetTypes": [
+            "CULTURAL"
+        ],
+        "isStructure": true,
+        "isMonument": true,
+        "ability": "Before players vote on an agenda in the agenda phase, you may exhaust this card to exhaust any number of planets controlled by other players in or adjacent to this system. When you cast votes on that agenda, you may cast additional votes equal to the combined influence of the planets exhausted this way."
+    },
+    {
+        "id": "xan_monument",
+        "baseType": "monument",
+        "asyncId": "monument",
+        "name": "Gnawed Schematics",
+        "subtitle": "Xan Monument",
+        "source": "monuments",
+        "faction": "xan",
+        "eligiblePlanetTypes": [
+            "CULTURAL",
+            "INDUSTRIAL"
+        ],
+        "isStructure": true,
+        "isMonument": true,
+        "ability": "When you research a technology, you may exhaust this card to ignore 1 prerequisite that matches the color of a technology owned by another player that has a structure in or adjacent to this system."
+    },
+    {
+        "id": "tyris_monument",
+        "baseType": "monument",
+        "asyncId": "monument",
+        "name": "Anachron Sallyport",
+        "subtitle": "Tyris Monument",
+        "source": "monuments",
+        "faction": "tyris",
+        "eligiblePlanetTypes": [
+            "HAZARDOUS"
+        ],
+        "planetaryShield": true,
+        "isStructure": true,
+        "isMonument": true,
+        "ability": "During movement, you may exhaust this card to transport ground forces from this planet, even if this system contains 1 of your command tokens."
+    }
+]
