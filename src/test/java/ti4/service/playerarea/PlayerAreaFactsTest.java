@@ -189,7 +189,8 @@ class PlayerAreaFactsTest extends BaseTi4Test {
         mahact.getMahactCC().add("yellow");
 
         // Imperia lends Hacan's commander; it is listed with the area's own leaders
-        assertThat(PlayerAreaFacts.of(game, mahact, PlayerAreaFacts.NOTHING_HIDDEN).in(Category.LEADERS))
+        assertThat(PlayerAreaFacts.of(game, mahact, PlayerAreaFacts.NOTHING_HIDDEN)
+                        .in(Category.LEADERS))
                 .filteredOn(item -> item.kind() == PlayerAreaFacts.Kind.BORROWED_COMMANDER)
                 .extracting(Item::id)
                 .containsExactly("hacancommander");
