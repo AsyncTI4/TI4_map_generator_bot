@@ -259,7 +259,7 @@ public class WinOdds {
         if (acts) {
             grid = grid.with(Grid.chance(
                     missing, custodiansPoints(imperial, mecatol), 0, custodians(game, viewer, rival, loss)));
-            grid = grid.with(Grid.chance(missing, ONE_POINT, 0, styxTake(game, rival, loss)));
+            grid = grid.with(Grid.chance(missing, ONE_POINT, 0, styxTake(game, viewer, rival, loss)));
         }
         if (acts && latviniaReady(game, rival, loss)) grid = grid.with(Grid.certain(missing, ONE_POINT, 0));
         int crown = crownReady(game, rival, loss) ? ONE_POINT : 0;
@@ -276,7 +276,11 @@ public class WinOdds {
         return loss.planets().stream().anyMatch(game.mecatols()::contains);
     }
 
-    private static double styxTake(Game game, Player rival, Loss loss) {
+    private static double styxTake(Game game, Player viewer, Player rival, Loss loss) {
+        return Math.max(shipStyxTake(game, rival, loss), WinRace.heroStyxTake(game, viewer, rival));
+    }
+
+    private static double shipStyxTake(Game game, Player rival, Loss loss) {
         double now = StyxTake.thisRound(game, rival);
         if (now <= 0 || !loss.stopsShips()) return now;
         Tile stopped = game.getTileByPosition(loss.system());

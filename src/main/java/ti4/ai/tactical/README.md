@@ -704,7 +704,17 @@ clamp(1 + 0.25 × (points − mean of others) + 0.25 if sole leader + 0.25 × gr
 spaceCombat, groundCombat, landings (planet → total after), groundWins, groundSent, our and their expected losses (in
 resource cost), loss if win, kill chances, survivors.
 
-**Tested:** `StrikeEvaluatorTest`, `TacticalPlannerTest` (`countsItsOwnSpaceCannonWhenAttacking`,
+Indoctrination (YIN_STYX, the invader's flag) is decided once per planet: `ti4.ai.yin.IndoctrinationOdds.offer` holds
+an offer when the invader has Indoctrination and can pay `IndoctrinationBudget.cost` (same payment check as
+`IndoctrinationRules`), memoised in `DecisionMemo` by planet and spend state. Each ground fight where the defenders keep
+an infantry after bombardment (neutral ones too) is then resolved with and without one defending infantry turned into
+the invader's infantry or mech, and the converted fight is used only when it clears `IndoctrinationRules.MIN_NET`
+(win swing × (fight stake + planet stake) + cost swing + both units' cost + Brother Omar unlock − influence × 0.8),
+as the live choice does. The converted infantry counts as a defender loss. `PlanetTake.chance` (and so `StyxTake`)
+reads it through `StrikeEvaluator`. Dannel's hero landing models its own conversion in
+`CombatForecast.landingWinWithConversion` and does not go through here.
+
+**Tested:** `StrikeIndoctrinationTest`, `StrikeEvaluatorTest`, `TacticalPlannerTest` (`countsItsOwnSpaceCannonWhenAttacking`,
 `countsAntiFighterBarrageBeforeTheSpaceCombat`, `countsAssaultCannonBeforeTheSpaceCombat`,
 `refusesAttacksWithPoorOdds` — read by name; `refusesAttacksWithPoorOdds` body read: 1 infantry vs 3 defenders yields no
 ATTACK).

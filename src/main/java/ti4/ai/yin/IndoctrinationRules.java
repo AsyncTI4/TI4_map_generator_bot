@@ -160,7 +160,7 @@ public class IndoctrinationRules {
         return Optional.of(new Option(unit, gain + unlock - influence * ValueScale.INFLUENCE));
     }
 
-    private static Optional<Wallet.Payment> payment(Game game, Player seat, String planet, int influence) {
+    static Optional<Wallet.Payment> payment(Game game, Player seat, String planet, int influence) {
         SpendCost cost = SpendCost.influence(influence);
         if (DannelReserve.isPointTarget(game, seat, planet)) return ScoringReserve.planForHeroPlay(game, seat, cost);
         return ScoringReserve.planAfterReserve(game, seat, cost);

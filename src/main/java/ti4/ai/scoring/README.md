@@ -426,7 +426,10 @@ the holder's points with the point.
   `finish` is earlier than the seat's.
 - `seatFinish` (with `WIN_THREAT_FEASIBLE`) adds 1 status secret when the deciding seat knows its own hand and
   `SecretValue.bestScorableStatusSecret` exists. `winnersBefore` is memoised per seat and round.
-- `feared(viewer, rival, immediate)`: with the experiment, action points = 1 if `StyxTake.thisRound >= 0.5`; without,
+- `feared(viewer, rival, immediate)`: with the experiment, action points = `styxTakePoint(viewer, rival)`: 1 if
+  max(`StyxTake.thisRound`, `heroStyxTake`) >= 0.5. `heroStyxTake` (viewer's YIN_STYX) is the rival's Dannel landing on
+  Styx (`DannelPlan.styxLandingWin`: hero unlocked and not purged, Styx not held), counted only when it wins at least
+  half the time; it needs no ships. Without the experiment,
   round(`SecretOdds.chanceReady`) + 1 if the rival has a Fracture dock; `takesMecatol` = `ScoringPaths.imperialAwaitsMecatol`.
 - `canWinThisRound`: with the experiment, `WinOdds.reachesGoal >= 0.5`; else `finish(feared)` present.
 
@@ -455,7 +458,8 @@ built by convolving independent components:
    secrets count only if the rival has not passed.
 3. Imperial and Mecatol Rex (held, not lost, or taken in the blended branch): 1 certain action point.
 4. If not passed: custodians (1 point, 2 with Imperial and no Mecatol) at `CustodiansRace.winChance` when it can land this
-   round and its arrival is this round; Styx at `StyxTake.thisRound`.
+   round and its arrival is this round; Styx at max(`StyxTake.thisRound` (or the take without the stopped fleet),
+   `WinRace.heroStyxTake`), so stopping a fleet never removes a rival Yin hero threat.
 5. Book of Latvinia with 4 specialty colours: 1 certain point (if not passed). Crown of Emphidia with the tomb: 1 point
    counted only in `byStatusEnd`. A `Loss` that takes the Styx planet from a rival who holds it adds 1 to the missing
    points.
