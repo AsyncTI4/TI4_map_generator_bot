@@ -479,9 +479,8 @@ public class CombatModHelper {
             case "fracture_ingress_combat" ->
                 meetsCondition = tile != null
                         && (tile.isFracture()
-                                || tile.getSpaceUnitHolder().getTokenList().contains(Constants.TOKEN_INGRESS)
-                                || (game.playerHasLeaderUnlockedOrAlliance(player, "nataucommander")
-                                        && tile.isAnomaly(game, player)));
+                                || tile.getSpaceUnitHolder().getTokenList().contains(Constants.TOKEN_INGRESS));
+            case "anomaly_combat" -> meetsCondition = tile != null && tile.isAnomaly(game, player);
             case "fracture_anomaly_combat" ->
                 meetsCondition = tile != null && (tile.isFracture() || tile.isAnomaly(game, player));
             case Constants.MOD_UNITS_TWO_MATCHING_NOT_FF -> {

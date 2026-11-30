@@ -22,6 +22,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.dream.Dr
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.iron.IronSalvageRelicHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.MigoTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.natau.NatauAbilityHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.natau.NatauPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumPrimordialTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.morpha.HydromorphicCardHandler;
@@ -307,12 +308,14 @@ public class TacticalActionOutputService {
         boolean carrierIgnoresAnomalies =
                 IronSalvageRelicHandler.carrierIgnoresAnomalies(game, player, unit.unitType());
         boolean chainedIgnoresAnomalies = NatauAbilityHandler.chainedIgnoresAnomalies(player, unit);
+        boolean ruptureIgnoresAnomalies = NatauPromissoryHandler.ignoresAnomalies(player);
         boolean alluringThroneIgnoresAnomalies = unit.unitType() == UnitType.Flagship
                 && AlluringThroneService.illustrionFlagshipIgnoresAnomalies(game, player, tile);
         boolean ignoresAnomalies = planeShiftIgnoresAnomalies
                 || bifrostBridgeIgnoresAnomalies
                 || carrierIgnoresAnomalies
                 || chainedIgnoresAnomalies
+                || ruptureIgnoresAnomalies
                 || alluringThroneIgnoresAnomalies;
         if (distance > moveValue && distance < 90 && !game.isL1Hero()) {
             output.append(" (distance exceeds move value (")
@@ -421,9 +424,8 @@ public class TacticalActionOutputService {
         if (unitModel != null
                 && unitModel.getIsShip()
                 && player.hasAbility("sacred_passage")
-                && isSacredPassageOrigin(game, player, tile, allMovingUnits)) {
-            output.append(
-                    " (Receives +1 from _Sacred Passage_ due to starting its movement in The Fracture or an anomaly.)");
+                && isSacredPassageOrigin(game, player, tile)) {
+            output.append(" (Receives +1 from _Sacred Passage_ due to starting its movement in an anomaly.)");
         }
         if (unitModel != null
                 && "bloom_cruiser2".equals(unitModel.getId())
@@ -516,6 +518,7 @@ public class TacticalActionOutputService {
                 && !RealityFieldImpactorService.nullifies(game, tile)
                 && !DreamAbilitiesHandler.ignoresNebula(player, game, tile)
                 && !DreamAgent.playerIgnoresAnomaly(game, player, tile)
+                && !NatauPromissoryHandler.ignoresAnomalies(player)
                 && !BeansMonumentHandler.playerIgnoresNatauMonumentAnomaly(game, player, tile)
                 && !player.hasAbility("voidborn")
                 && !player.hasTech("absol_amd")
@@ -618,9 +621,7 @@ public class TacticalActionOutputService {
                 && model.getUnitType() == UnitType.Destroyer) {
             baseMoveValue++;
         }
-        if (model.getIsShip()
-                && player.hasAbility("sacred_passage")
-                && isSacredPassageOrigin(game, player, tile, allMovingUnits)) {
+        if (model.getIsShip() && player.hasAbility("sacred_passage") && isSacredPassageOrigin(game, player, tile)) {
             bonusMoveValue++;
         }
         if (player.getFaction().equals(game.getStoredValue("hearthcallMoveBonus"))) {
@@ -630,12 +631,8 @@ public class TacticalActionOutputService {
         return baseMoveValue + bonusMoveValue;
     }
 
-    private boolean isSacredPassageOrigin(Game game, Player player, Tile tile, Set<UnitKey> movingUnitsFromTile) {
-        return tile.isFracture()
-                || tile.isAnomaly(game, player)
-                || (player.hasUnit("natau_mech")
-                        && movingUnitsFromTile != null
-                        && movingUnitsFromTile.stream().anyMatch(unit -> unit.unitType() == UnitType.Mech));
+    private boolean isSacredPassageOrigin(Game game, Player player, Tile tile) {
+        return tile.isAnomaly(game, player);
     }
 
     private Tile getActiveSystem(Game game) {
