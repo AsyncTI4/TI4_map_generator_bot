@@ -155,6 +155,23 @@ class StyxBreachTest extends BaseTi4Test {
         fracture.board.test.points(sol(), 10);
 
         assertThat(bestOn(context(), "frac2").orElseThrow().terms().breach()).isZero();
+
+        // Same board, with only the last-round gate lifted: the zero above comes from the gate.
+        AiExperiments.disable(nekro(), Set.of(Experiment.LAST_ROUND_FUTURE));
+        assertThat(bestOn(context(), "frac2").orElseThrow().terms().breach()).isPositive();
+    }
+
+    // A breach is a stage target even for a fleet the egress walls hold up for rounds, but its feasibility weighs the
+    // fleet gathered within the Fracture stage lead, not the whole board over the ten-system march horizon.
+    @Test
+    void aBreachIsStagedOnTheFractureLeadNotTheMarchHorizon() {
+        fleetAt(fracture.board.home);
+        wallBothEgresses();
+        TacticalPlanner.Context context = context();
+
+        assertThat(TacticalPlanner.stageLead(context, sol(), fracture.fracture("frac6")))
+                .isEqualTo(TacticalPlanner.stageLead(game().getNeutral()))
+                .isLessThan(TacticalPlanner.STYX_MARCH_HORIZON);
     }
 
     // Two owners in one system make it a shared-system fight, never a breach.
@@ -233,6 +250,24 @@ class StyxBreachTest extends BaseTi4Test {
                 .isTrue();
         assertThat(StyxBreach.cutsRoute(game(), nekro(), fracture.fracture(FractureScenario.STYX)))
                 .isTrue();
+    }
+
+    // With both egresses walled no start reaches Styx, so no single lane cuts the route. A pirate posted on a breach
+    // would still give that wall a second owner and end the breach, so a breach counts as cutting the route; a system
+    // that is no breach does not. With STYX_FIGHT_THROUGH off nothing is a breach.
+    @Test
+    void aWalledSeatTreatsItsBreachesAsItsRoute() {
+        fleetAt(fracture.ingress);
+        wallBothEgresses();
+
+        assertThat(StyxBreach.cutsRoute(game(), nekro(), fracture.fracture("frac6")))
+                .isTrue();
+        assertThat(StyxBreach.cutsRoute(game(), nekro(), fracture.fracture("frac1")))
+                .isFalse();
+
+        AiExperiments.disable(nekro(), Set.of(Experiment.STYX_FIGHT_THROUGH));
+        assertThat(StyxBreach.cutsRoute(game(), nekro(), fracture.fracture("frac6")))
+                .isFalse();
     }
 
     @Test

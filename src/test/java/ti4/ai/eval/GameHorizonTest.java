@@ -1,14 +1,18 @@
 package ti4.ai.eval;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
 import ti4.ai.AiExperiments;
 import ti4.ai.AiExperiments.Experiment;
 import ti4.ai.AiTestGame;
+import ti4.ai.scoring.WinOdds;
 import ti4.game.Player;
 import ti4.testUtils.BaseTi4Test;
 
@@ -174,15 +178,31 @@ class GameHorizonTest extends BaseTi4Test {
         assertThat(GameHorizon.likelyLastRound(test.game, test.nekro)).isTrue();
     }
 
-    // Round 2 and the leader on three of ten: more than seven points short, so the chance is 0 without asking WinOdds.
+    // Round 2 and the leader on two of ten: more than seven points short, so the chance is 0 without asking WinOdds.
     @Test
     void earlyInTheGameItIsNotTheLastRound() {
         lastRoundTable();
         test.game.setRound(2);
-        score(test.sol, 3);
+        score(test.sol, 2);
 
         assertThat(GameHorizon.lastRoundChance(test.game, test.nekro)).isZero();
         assertThat(GameHorizon.likelyLastRound(test.game, test.nekro)).isFalse();
+    }
+
+    // WinOdds is forced to say everyone finishes. Eight points short the cut-off still answers 0, so WinOdds is never
+    // asked; seven short is inside the gap and WinOdds decides.
+    @Test
+    void moreThanSevenPointsShortSkipsWinOdds() {
+        lastRoundTable();
+        try (MockedStatic<WinOdds> odds = Mockito.mockStatic(WinOdds.class, Mockito.CALLS_REAL_METHODS)) {
+            odds.when(() -> WinOdds.reachesGoal(any(), any(), any())).thenReturn(1.0);
+
+            score(test.sol, 2);
+            assertThat(GameHorizon.lastRoundChance(test.game, test.nekro)).isZero();
+
+            score(test.sol, 1);
+            assertThat(GameHorizon.lastRoundChance(test.game, test.nekro)).isEqualTo(1.0);
+        }
     }
 
     // Once this round's status scoring is done (the agenda phase) nobody finished, so another round follows.

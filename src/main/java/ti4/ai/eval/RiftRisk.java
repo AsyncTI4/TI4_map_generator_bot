@@ -61,7 +61,12 @@ public class RiftRisk {
         return (1 - SURVIVAL) * costOf(parked, cost);
     }
 
-    public record Survivors(Map<UnitType, Integer> ships, Map<UnitType, Integer> ground) {}
+    public record Survivors(Map<UnitType, Integer> ships, Map<UnitType, Integer> ground, double share) {
+
+        public Survivors(Map<UnitType, Integer> ships, Map<UnitType, Integer> ground) {
+            this(ships, ground, 1);
+        }
+    }
 
     public static Survivors expectedSurvivors(
             Player seat, Map<UnitType, Integer> ships, Map<UnitType, Integer> ground, ToDoubleFunction<UnitType> cost) {
@@ -73,6 +78,7 @@ public class RiftRisk {
             }
         });
         Map<UnitType, Integer> lost = expectedLosses(rolling, cost);
+        double share = lost.isEmpty() && !rolling.isEmpty() ? SURVIVAL : 1;
         Map<UnitType, Integer> survivors = minus(ships, lost);
         int carriedFighters = fightersFly ? 0 : ships.getOrDefault(UnitType.Fighter, 0);
         int cargo = carriedFighters
@@ -92,7 +98,7 @@ public class RiftRisk {
         }
         survivors.values().removeIf(count -> count <= 0);
         keptGround.values().removeIf(count -> count <= 0);
-        return new Survivors(survivors, keptGround);
+        return new Survivors(survivors, keptGround, share);
     }
 
     private static Map<UnitType, Integer> expectedLosses(

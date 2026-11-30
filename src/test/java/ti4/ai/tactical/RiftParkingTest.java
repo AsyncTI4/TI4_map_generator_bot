@@ -27,7 +27,7 @@ import ti4.testUtils.BaseTi4Test;
 // chance that every rolling ship survives.
 class RiftParkingTest extends BaseTi4Test {
 
-    private static final String RIFT = "41";
+    static final String RIFT = "41";
     private static final String CALM = "19";
 
     private AiTestGame test;
@@ -215,7 +215,61 @@ class RiftParkingTest extends BaseTi4Test {
         assertThat(riftStageOff).isCloseTo(calmStage, offset(1e-9));
     }
 
-    private static DefenseScenario nearlyWinningNeighbour() {
+    // The future strike alone, without the parking charge: from the rift only the expected survivors (the carrier or
+    // the dreadnought, round(0.3 x 2) = 1 lost) arrive, so the future is lower than from the calm system. The
+    // last-round
+    // gate is lifted so the board's nearly winning neighbour does not zero both futures.
+    @Test
+    void aFutureStrikeFromARiftCountsOnlyTheExpectedSurvivors() {
+        DefenseScenario board = nearlyWinningNeighbour();
+        AiExperiments.disable(board.test.nekro, Set.of(Experiment.LAST_ROUND_FUTURE));
+        String[] approach = approach(board);
+        Tile launch = board.test.place("47", approach[0]);
+        board.test.units(launch, "space", board.test.nekro, UnitType.Carrier, 1);
+        board.test.units(launch, "space", board.test.nekro, UnitType.Dreadnought, 1);
+        board.test.units(launch, "space", board.test.nekro, UnitType.Infantry, 4);
+        Tile calm = board.test.place("48", approach[1]);
+        Tile target = board.test.game.getTileByPosition(DefenseScenario.SARDAKK_HOME_POSITION);
+        TacticalPlanner.Gathering gathering = TacticalPlanner.gather(
+                        new TacticalPlanner.Context(board.test.game, board.test.nekro),
+                        target,
+                        calm,
+                        TacticalPlanner.stageLead(board.sardakk))
+                .orElseThrow();
+        double calmFuture = future(board, target, calm, gathering);
+
+        Tile rift = board.test.place(RIFT, approach[1]);
+        double riftFuture = future(board, target, rift, gathering);
+
+        assertThat(calmFuture).isPositive();
+        assertThat(riftFuture).isLessThan(calmFuture);
+    }
+
+    // One rolling ship rounds to no expected loss, so the lone survivor keeps the fleet whole but its strike is scaled
+    // by the 0.7 survival share instead of being counted as certain.
+    @Test
+    void aLoneRollingShipKeepsTheSurvivalShare() {
+        RiftRisk.Survivors survivors = RiftRisk.expectedSurvivors(
+                test.nekro, Map.of(UnitType.Dreadnought, 1), Map.of(), type -> TacticalPlanner.cost(test.nekro, type));
+
+        assertThat(survivors.ships()).containsEntry(UnitType.Dreadnought, 1);
+        assertThat(survivors.share()).isEqualTo(RiftRisk.SURVIVAL);
+
+        Map<UnitType, Integer> pair = Map.of(UnitType.Dreadnought, 1, UnitType.Carrier, 1);
+        assertThat(RiftRisk.expectedSurvivors(
+                                test.nekro, pair, Map.of(), type -> TacticalPlanner.cost(test.nekro, type))
+                        .share())
+                .isEqualTo(1.0);
+    }
+
+    private static double future(
+            DefenseScenario board, Tile target, Tile staging, TacticalPlanner.Gathering gathering) {
+        TacticalPlanner.Context context = new TacticalPlanner.Context(board.test.game, board.test.nekro);
+        return TacticalPlanner.futureScore(
+                context, target, board.sardakk, staging, gathering.ships(), gathering.cargo());
+    }
+
+    static DefenseScenario nearlyWinningNeighbour() {
         DefenseScenario board = new DefenseScenario();
         board.reveal("sway_council");
         board.sardakk.setTg(8);
@@ -243,7 +297,7 @@ class RiftParkingTest extends BaseTi4Test {
     }
 
     // A free launch system two steps from the target and a free system between them.
-    private static String[] approach(DefenseScenario board) {
+    static String[] approach(DefenseScenario board) {
         String target = DefenseScenario.SARDAKK_HOME_POSITION;
         List<String> nearTarget = neighbours(target);
         for (String staging : nearTarget) {

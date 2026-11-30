@@ -48,7 +48,7 @@ public final class StyxBreach {
             if (start == blocked || !plain.containsKey(blocked.getPosition())) return false;
             if (reach(game, seat, start, Set.of(blocked.getPosition())).containsKey(goal)) return false;
         }
-        return reachedBefore;
+        return reachedBefore || isBreach(new TacticalPlanner.Context(game, seat), blocked);
     }
 
     public static String describe(Game game, Player seat) {

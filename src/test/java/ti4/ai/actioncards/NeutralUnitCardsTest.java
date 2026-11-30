@@ -96,10 +96,14 @@ class NeutralUnitCardsTest extends BaseTi4Test {
         return NeutralUnitCards.contractValue(table.game, table.nekro, position, PlayMoment.IN_TURN);
     }
 
+    // Sol is two points from the goal, so a Pirate Fleet on frac2 would deny a contender and is worth playing there
+    // unless it cuts Nekro's own last lane.
     @Test
     void thePirateIsNotPostedOnTheLastOpenEgressToStyx() {
         fractureBesideHome();
         table.ships(table.sol, table.game.getTileByPosition("frac6"), UnitType.Cruiser, 1);
+        table.game.setVp(10);
+        table.points(table.sol, 8);
 
         assertThat(contract("frac2")).isEqualTo(Double.NEGATIVE_INFINITY);
         assertThat(NeutralUnitCards.fleetValue(table.game, table.nekro, "frac2", PlayMoment.IN_TURN))
@@ -109,6 +113,8 @@ class NeutralUnitCardsTest extends BaseTi4Test {
 
         AiExperiments.disable(table.nekro, Set.of(Experiment.PIRATE_OWN_ROUTE));
         assertThat(contract("frac2")).isGreaterThan(Double.NEGATIVE_INFINITY);
+        assertThat(NeutralUnitCards.fleetValue(table.game, table.nekro, "frac2", PlayMoment.IN_TURN))
+                .isGreaterThan(Double.NEGATIVE_INFINITY);
     }
 
     @Test

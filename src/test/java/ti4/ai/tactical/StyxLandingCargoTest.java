@@ -169,4 +169,29 @@ class StyxLandingCargoTest extends BaseTi4Test {
         cargoOff();
         assertThat(pool().stream().filter(found -> found.parts().isEmpty())).isEmpty();
     }
+
+    // The same waiting infantry when more ships also move in: they commit to this invasion too (LRR 49.2), so a strike
+    // that brings dreadnoughts from frac3 lands them now instead of waiting for a later landing. The moves never take
+    // them from the dreadnoughts' cargo.
+    @Test
+    void groundForcesWaitingInStyxSpaceLandWithAStrikeThatMovesShips() {
+        BoardView.space(styx()).removeAllUnits(game().getNeutral().getColor());
+        fracture.ships(styx(), UnitType.Carrier, 1);
+        fracture.ships(styx(), UnitType.Infantry, 4);
+        fracture.ships("frac3", UnitType.Dreadnought, 2);
+
+        TacticalPlanner.Candidate withShips = dreadnoughtStrike();
+        assertThat(withShips.estimate().landings()).isNotEmpty();
+        assertThat(ground(withShips.moves())).isZero();
+
+        cargoOff();
+        assertThat(dreadnoughtStrike().estimate().landings()).isEmpty();
+    }
+
+    private TacticalPlanner.Candidate dreadnoughtStrike() {
+        return pool().stream()
+                .filter(found -> moves(found, "frac3", UnitType.Dreadnought))
+                .findFirst()
+                .orElseThrow();
+    }
 }

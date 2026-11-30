@@ -512,8 +512,9 @@ flowchart TD
   the leader is more than 7 points short (`LAST_ROUND_POINT_GAP`, a heuristic cut-off, not a bound). `likelyLastRound`
   = chance ≥ `WinOdds.MAJORITY`. `applyFutureBonus(game, seat, bonus)` returns 0 without evaluating the supplier when
   `LAST_ROUND_FUTURE` is on for the seat and it is likely the last round, else the bonus. Used by
-  `TacticalPlanner.laterLanding`, `TacticalPlanner.futureScore` (Styx and neutral stages always, player stages only
-  when the seat has no later tactical action), `ProductionPlanner.fractureValuePerResource/fractureInterest` and
+  `TacticalPlanner.laterLanding`, `TacticalPlanner.breachTerm`, `TacticalPlanner.riftParkingCost`,
+  `TacticalPlanner.futureScore` (when the seat has no later tactical action or no staged ship reaches the target from
+  the staging tile this round), `ProductionPlanner.fractureValuePerResource/fractureInterest` and
   `ResearchPolicy.fractureMarchValue`. Not memoized itself: it rides on the `WinOdds` decision memo.
 - **Tested:** `GameHorizonTest`.
 

@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
@@ -1787,7 +1788,7 @@ public class TacticalPlanner {
     private static double riftParkingCost(Context context, Tile target, TacticalPlan plan) {
         if (!pricesRiftParking(context.seat)) return 0;
         double share = riftExitShare(plan.kind());
-        if (share <= 0) return 0;
+        if (share <= 0 || !AnomalyRules.rollsLeaving(context.game, context.seat, target)) return 0;
         return GameHorizon.applyFutureBonus(
                 context.game,
                 context.seat,
@@ -2101,7 +2102,7 @@ public class TacticalPlanner {
         }
         Strike strike = Strike.of(
                         seat, tile, opponent, origins, departing, rules(context, tile, opponent, homeLandings))
-                .withPulled(pulledForces(context, tile, opponent, parts));
+                .withPulled(pulledForces(context, tile, opponent));
         StrikeEstimate estimate = StrikeEvaluator.estimate(game, seat, strike);
         if (estimate.spaceWin() <= 0) return Optional.empty();
         Optional<List<UnitMove>> legal = executedMoves(context, parts, tile, strike, estimate);
@@ -2120,12 +2121,10 @@ public class TacticalPlanner {
         return new StrikeRules(conquering, minWin, homeLandings, context.canPayCustodians());
     }
 
-    private static Map<UnitType, Integer> pulledForces(Context context, Tile tile, Player opponent, List<Part> parts) {
+    private static Map<UnitType, Integer> pulledForces(Context context, Tile tile, Player opponent) {
         Map<UnitType, Integer> forces = new EnumMap<>(UnitType.class);
         forces.putAll(context.commanderForces(tile));
-        if (parts.isEmpty()) {
-            waitingGround(context, tile, opponent).forEach((type, count) -> forces.merge(type, count, Integer::sum));
-        }
+        waitingGround(context, tile, opponent).forEach((type, count) -> forces.merge(type, count, Integer::sum));
         return forces;
     }
 
@@ -2146,7 +2145,7 @@ public class TacticalPlanner {
 
     private static Optional<List<UnitMove>> executedMoves(
             Context context, List<Part> parts, Tile tile, Strike strike, StrikeEstimate estimate) {
-        int landed = landedCount(context, tile, estimate);
+        int landed = Math.max(0, groundSent(estimate) - strike.pulledForces());
         int waiting =
                 waitsInStyxSpace(context, tile, strike, estimate) ? waitingCargo(context.seat, strike, estimate) : 0;
         if (waiting <= landed) return executedMoves(context, parts, tile, estimate, landed);
@@ -2170,10 +2169,13 @@ public class TacticalPlanner {
     }
 
     private static int landedCount(Context context, Tile tile, StrikeEstimate estimate) {
-        int landedTotal = estimate.groundSent().values().stream()
+        return Math.max(0, groundSent(estimate) - context.commanderPulls(tile).size());
+    }
+
+    private static int groundSent(StrikeEstimate estimate) {
+        return estimate.groundSent().values().stream()
                 .mapToInt(Integer::intValue)
                 .sum();
-        return Math.max(0, landedTotal - context.commanderPulls(tile).size());
     }
 
     private static Optional<List<UnitMove>> executedMoves(
@@ -2256,7 +2258,11 @@ public class TacticalPlanner {
     private static double laterLandingValue(Context context, Tile tile, Strike strike, StrikeEstimate estimate) {
         int occupied = nonFighterCount(estimate.survivors());
         int capacity = landsStyxCargo(context.seat)
-                ? laterGround(context, tile, strike, occupied)
+                ? laterGround(
+                        context,
+                        tile,
+                        strike,
+                        occupied + BoardView.nonFighterShips(BoardView.space(tile), context.seat))
                 : context.laterCapacity(tile, strike.origins(), occupied);
         return estimate.spaceWin()
                 * stagePrize(context, tile, strike.opponent())
@@ -2680,9 +2686,8 @@ public class TacticalPlanner {
     }
 
     static int stageLead(Context context, Player opponent, Tile target) {
-        return isNeutralStyx(context, target, opponent) || StyxBreach.isBreach(context, target)
-                ? STYX_MARCH_HORIZON
-                : stageLead(opponent);
+        if (isNeutralStyx(context, target, opponent)) return STYX_MARCH_HORIZON;
+        return StyxBreach.isBreach(context, target) ? FRACTURE_STAGE_LEAD : stageLead(opponent);
     }
 
     private static boolean takesStyx(Context context) {
@@ -3230,7 +3235,7 @@ public class TacticalPlanner {
                 + BoardView.ships(BoardView.space(staging), context.seat) + "#" + group + "#" + cargo;
         Double known = context.futureScores.get(key);
         if (known != null) return known;
-        double score = gatesStageFuture(context, target, opponent)
+        double score = gatesStageFuture(context, target, staging, group)
                 ? GameHorizon.applyFutureBonus(
                         context.game,
                         context.seat,
@@ -3240,8 +3245,18 @@ public class TacticalPlanner {
         return score;
     }
 
-    private static boolean gatesStageFuture(Context context, Tile target, Player opponent) {
-        return stageLead(context, opponent, target) > 1 || noLaterAction(context.seat);
+    private static boolean gatesStageFuture(Context context, Tile target, Tile staging, List<UnitMove> group) {
+        return noLaterAction(context.seat) || !followsUpThisRound(context, target, staging, group);
+    }
+
+    private static boolean followsUpThisRound(Context context, Tile target, Tile staging, List<UnitMove> group) {
+        Set<UnitType> types = EnumSet.noneOf(UnitType.class);
+        BoardView.ships(BoardView.space(staging), context.seat).forEach((type, count) -> {
+            if (count > 0) types.add(type);
+        });
+        group.forEach(move -> types.add(move.type()));
+        types.remove(UnitType.Fighter);
+        return types.stream().anyMatch(type -> context.reachesOnward(staging, target, type, 1));
     }
 
     private static boolean noLaterAction(Player seat) {
@@ -3303,7 +3318,8 @@ public class TacticalPlanner {
             score = value.score();
             if (!raidsAHome || homeLandingJustified(context, opponent, value)) break;
         }
-        return styx ? Math.max(score, gatheringProgress(context, strike, staging, group, cargo)) : score;
+        double reached = score > 0 ? arriving.share() * score : score;
+        return styx ? Math.max(reached, gatheringProgress(context, strike, staging, group, cargo)) : reached;
     }
 
     private static ContextTerms futureTerms(
