@@ -2,9 +2,14 @@ package ti4.ai.eval;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import ti4.ai.AiExperiments;
+import ti4.ai.AiExperiments.Experiment;
 import ti4.ai.AiTestGame;
+import ti4.game.Player;
 import ti4.testUtils.BaseTi4Test;
 
 // The leader scores about two points a round, so the rounds left are the leader's distance to the goal over two,
@@ -129,5 +134,98 @@ class GameHorizonTest extends BaseTi4Test {
 
         test.game.setRound(7);
         assertThat(GameHorizon.roundsBeforeEnd(test.game)).isZero();
+    }
+
+    private static final int IMPERIAL = 8;
+
+    private int awards;
+
+    private void lastRoundTable() {
+        test.game.setVp(10);
+        test.game.setRound(5);
+        test.aiIsActive("action");
+        test.nekroHome();
+        test.solHomeBeside(AiTestGame.neighbourOf(AiTestGame.HOME));
+        for (int card = 1; card <= IMPERIAL; card++) test.game.setScTradeGood(card, 0);
+        test.nekro.setTacticalCC(3);
+        test.nekro.setStrategicCC(3);
+    }
+
+    private void score(Player player, int points) {
+        test.game.scorePublicObjective(
+                player.getUserID(), test.game.addCustomPO("Horizon points " + (++awards), points));
+    }
+
+    // Sol sits on eight of ten with six command tokens and Galvanize the People (spend 6 tokens, 2 points) revealed:
+    // a ready public that finishes the game at this round's status phase.
+    private void solHasAReadyFinishingPublic() {
+        test.game.getRevealedPublicObjectives().put("galvanize", 1);
+        test.sol.setTacticalCC(3);
+        test.sol.setStrategicCC(3);
+        score(test.sol, 8);
+    }
+
+    @Test
+    void aLeaderWithAReadyPublicToTheGoalMakesThisLikelyTheLastRound() {
+        lastRoundTable();
+        solHasAReadyFinishingPublic();
+
+        assertThat(GameHorizon.lastRoundChance(test.game, test.nekro)).isGreaterThanOrEqualTo(0.5);
+        assertThat(GameHorizon.likelyLastRound(test.game, test.nekro)).isTrue();
+    }
+
+    // Round 2 and the leader on three of ten: more than seven points short, so the chance is 0 without asking WinOdds.
+    @Test
+    void earlyInTheGameItIsNotTheLastRound() {
+        lastRoundTable();
+        test.game.setRound(2);
+        score(test.sol, 3);
+
+        assertThat(GameHorizon.lastRoundChance(test.game, test.nekro)).isZero();
+        assertThat(GameHorizon.likelyLastRound(test.game, test.nekro)).isFalse();
+    }
+
+    // Once this round's status scoring is done (the agenda phase) nobody finished, so another round follows.
+    @Test
+    void afterStatusScoringAnotherRoundFollows() {
+        lastRoundTable();
+        solHasAReadyFinishingPublic();
+        test.game.setPhaseOfGame("agendawaiting");
+
+        assertThat(GameHorizon.likelyLastRound(test.game, test.nekro)).isFalse();
+    }
+
+    @Test
+    void inTheLastRoundTheFutureBonusIsZeroAndNeverComputed() {
+        lastRoundTable();
+        solHasAReadyFinishingPublic();
+        AtomicBoolean asked = new AtomicBoolean();
+
+        double bonus = GameHorizon.applyFutureBonus(test.game, test.nekro, () -> {
+            asked.set(true);
+            return 5;
+        });
+
+        assertThat(bonus).isZero();
+        assertThat(asked).isFalse();
+        assertThat(GameHorizon.applyFutureBonus(test.game, test.nekro, 5.0)).isZero();
+    }
+
+    @Test
+    void beforeTheLastRoundTheFutureBonusIsPaid() {
+        lastRoundTable();
+        score(test.sol, 3);
+
+        assertThat(GameHorizon.applyFutureBonus(test.game, test.nekro, () -> 5)).isEqualTo(5);
+    }
+
+    @Test
+    void withTheExperimentOffTheFutureBonusIsPaidInTheLastRoundToo() {
+        lastRoundTable();
+        solHasAReadyFinishingPublic();
+        AiExperiments.disable(test.nekro, Set.of(Experiment.LAST_ROUND_FUTURE));
+
+        assertThat(GameHorizon.likelyLastRound(test.game, test.nekro)).isTrue();
+        assertThat(GameHorizon.applyFutureBonus(test.game, test.nekro, () -> 5)).isEqualTo(5);
     }
 }

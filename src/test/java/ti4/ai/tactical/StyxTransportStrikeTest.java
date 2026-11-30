@@ -165,6 +165,21 @@ class StyxTransportStrikeTest extends BaseTi4Test {
         assertThat(clear.quick().score()).isPositive();
     }
 
+    // LAST_ROUND_FUTURE: Sol already holds the ten points the game needs, so the game ends at this round's status
+    // phase and a landing next round is worth nothing. With the experiment off the later landing still counts.
+    @Test
+    void inTheLikelyLastRoundASpaceClearEarnsNoLaterLanding() {
+        fracture.ships("frac3", UnitType.Dreadnought, 4);
+        fracture.ships("frac5", UnitType.Carrier, 1);
+        game().setVp(10);
+        fracture.board.test.points(fracture.board.test.sol, 10);
+
+        assertThat(clearWithoutFrac5(pool(context())).terms().laterLanding()).isZero();
+
+        ti4.ai.AiExperiments.disable(nekro(), java.util.Set.of(ti4.ai.AiExperiments.Experiment.LAST_ROUND_FUTURE));
+        assertThat(clearWithoutFrac5(pool(context())).terms().laterLanding()).isPositive();
+    }
+
     private static TacticalPlanner.Candidate clearWithoutFrac5(List<TacticalPlanner.Candidate> pool) {
         return pool.stream()
                 .filter(found -> found.estimate().landings().isEmpty() && moves(found, "frac3", UnitType.Dreadnought))

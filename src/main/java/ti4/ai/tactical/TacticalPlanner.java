@@ -35,6 +35,7 @@ import ti4.ai.eval.FighterWings;
 import ti4.ai.eval.FleetLimit;
 import ti4.ai.eval.FractureCampaign;
 import ti4.ai.eval.FracturePrize;
+import ti4.ai.eval.GameHorizon;
 import ti4.ai.eval.IconStake;
 import ti4.ai.eval.ImaginedTurn;
 import ti4.ai.eval.Journey;
@@ -2131,9 +2132,14 @@ public class TacticalPlanner {
             return 0;
         }
         if (!canFetch(context)) return 0;
+        return GameHorizon.applyFutureBonus(
+                context.game, context.seat, () -> laterLandingValue(context, tile, strike, estimate));
+    }
+
+    private static double laterLandingValue(Context context, Tile tile, Strike strike, StrikeEstimate estimate) {
         int capacity = context.laterCapacity(tile, strike.origins(), nonFighterCount(estimate.survivors()));
         return estimate.spaceWin()
-                * stagePrize(context, tile, opponent)
+                * stagePrize(context, tile, strike.opponent())
                 * styxShareAtGate(context)
                 * GatherProgress.laterLandingShare(capacity, defendingGround(strike), true);
     }
@@ -3094,9 +3100,22 @@ public class TacticalPlanner {
                 + BoardView.ships(BoardView.space(staging), context.seat) + "#" + group + "#" + cargo;
         Double known = context.futureScores.get(key);
         if (known != null) return known;
-        double score = computeFuture(context, target, opponent, staging, group, cargo);
+        double score = gatesStageFuture(context, target, opponent)
+                ? GameHorizon.applyFutureBonus(
+                        context.game,
+                        context.seat,
+                        () -> computeFuture(context, target, opponent, staging, group, cargo))
+                : computeFuture(context, target, opponent, staging, group, cargo);
         context.futureScores.put(key, score);
         return score;
+    }
+
+    private static boolean gatesStageFuture(Context context, Tile target, Player opponent) {
+        return stageLead(context, opponent, target) > 1 || noLaterAction(context.seat);
+    }
+
+    private static boolean noLaterAction(Player seat) {
+        return seat.isPassed() || seat.getTacticalCC() < 2;
     }
 
     private static double computeFuture(

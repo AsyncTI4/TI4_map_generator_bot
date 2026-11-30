@@ -968,7 +968,7 @@ descriptions for the classes outside `StandardBrain` belong to their own package
 ### AiExperiments
 
 - **Role:** informs (feature flags).
-- **Algorithm:** 40 experiments (`READY_PUBLIC_POINTS` … `AGENDA_DECK_LOOKAHEAD`). Three split the spending on planets
+- **Algorithm:** 41 experiments (`READY_PUBLIC_POINTS` … `AGENDA_DECK_LOOKAHEAD`). Three split the spending on planets
   readied again (4b2988f8f6). `TECH_FOLLOW_KEEP` off: `TokenPurchase.technologyFollowToKeep` keeps nothing.
   `STYX_TAKE` off (per seat, `FractureCampaign.takesStyx`): Styx plans like the other Fracture prizes, as before
   92db32a718: three-step staging lead, no gathering credit below the landing gate, no later-landing term, no transport
@@ -976,6 +976,8 @@ descriptions for the classes outside `StandardBrain` belong to their own package
   The other Fracture prizes keep the new planning either way.
   `STYX_MARCH_VALUE` off: a Styx gathering at the landing gate earns half the Styx prize (`GatherProgress.SHARE_AT_GATE`)
   instead of all of it, in the march, its forfeit and the later-landing term.
+  `LAST_ROUND_FUTURE` off: `GameHorizon.applyFutureBonus` always pays the bonus, so the Styx later landing, stage
+  futures, Fracture production and the Carrier II march value count in the likely last round too.
   `DIPLOMACY_READIED_PLANNING` off: `ExpectedReadying.plannedReadies` (used by `ScoringReserve.planAfterReserve`'s
   readied branch, `StrategyCardRules.readiedAgainCovers` and `StructurePolicy.spendableThisRound`) counts no Diplomacy
   readies; the Leadership purchase still counts its own Diplomacy (`ExpectedReadying.afterPaying`). `XXCHA_LEADER_READIES`

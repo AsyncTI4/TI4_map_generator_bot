@@ -505,7 +505,16 @@ flowchart TD
 - **Algorithm:** `goal` = `game.getVp()` or 10 when not set. `leaderPoints` = highest total VP. `lateRound =
   ceil(goal / 2)`. `endInSight` = round ≥ lateRound or leader ≥ goal − 4. `roundsBeforeEnd = max(0, min(lateRound −
   round, ceil((goal − 4 − leader) / 2)))`. `roundsLeft = max(1, ceil(max(0, goal − leader) / 2))`, i.e. the leader is
-  assumed to score 2 points a round (`LEADER_POINTS_PER_ROUND = 2.0`).
+  assumed to score 2 points a round (`LEADER_POINTS_PER_ROUND = 2.0`). `lastRoundChance(game, viewer)` = 1 − Π over
+  the real players of (1 − `WinOdds.reachesGoal(game, viewer, p)`), the seat included; it treats the players as
+  independent, so it overstates the chance when several rivals hang on the same custodians or Styx take. It is 0 once
+  this round’s status scoring is done (`statusHomework`, `agenda*` phases), and 0 without consulting `WinOdds` when
+  the leader is more than 7 points short (`LAST_ROUND_POINT_GAP`, a heuristic cut-off, not a bound). `likelyLastRound`
+  = chance ≥ `WinOdds.MAJORITY`. `applyFutureBonus(game, seat, bonus)` returns 0 without evaluating the supplier when
+  `LAST_ROUND_FUTURE` is on for the seat and it is likely the last round, else the bonus. Used by
+  `TacticalPlanner.laterLanding`, `TacticalPlanner.futureScore` (Styx and neutral stages always, player stages only
+  when the seat has no later tactical action), `ProductionPlanner.fractureValuePerResource/fractureInterest` and
+  `ResearchPolicy.fractureMarchValue`. Not memoized itself: it rides on the `WinOdds` decision memo.
 - **Tested:** `GameHorizonTest`.
 
 ---

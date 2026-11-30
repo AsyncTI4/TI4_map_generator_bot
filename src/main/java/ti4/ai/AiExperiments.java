@@ -51,6 +51,7 @@ public class AiExperiments {
         POOLED_BOOST_RESPLIT,
         STYX_TAKE,
         STYX_MARCH_VALUE,
+        LAST_ROUND_FUTURE,
         TECH_FOLLOW_KEEP,
         DIPLOMACY_READIED_PLANNING,
         XXCHA_LEADER_READIES,
