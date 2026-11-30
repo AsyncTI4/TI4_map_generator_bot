@@ -63,16 +63,15 @@ public class PlanetInfoService {
                             .toString(),
                     true);
 
-        if (planet != null && planet.getLegendaryAbilityName() != null)
-            eb.addField(
-                    MiscEmojis.LegendaryPlanet + planet.getLegendaryAbilityName(),
-                    planet.getLegendaryAbilityText(),
-                    false);
-        else if (planetModel.getLegendaryAbilityName() != null)
-            eb.addField(
-                    MiscEmojis.LegendaryPlanet + planetModel.getLegendaryAbilityName(),
-                    planetModel.getLegendaryAbilityText(),
-                    false);
+        String legendaryAbilityName = planet == null ? null : planet.getLegendaryAbilityName();
+        String legendaryAbilityText = planet == null ? null : planet.getLegendaryAbilityText();
+        if (legendaryAbilityName == null) {
+            legendaryAbilityName = planetModel.getLegendaryAbilityName();
+            legendaryAbilityText = planetModel.getLegendaryAbilityText();
+        }
+        if (legendaryAbilityName != null) {
+            eb.addField(MiscEmojis.LegendaryPlanet + legendaryAbilityName, legendaryAbilityText, false);
+        }
 
         return eb.build();
     }
