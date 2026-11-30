@@ -244,7 +244,7 @@
     "name": "Thorberg Skafhógg",
     "title": "Höfuthsmithur",
     "abilityWindow": "At the end of a player's turn:",
-    "abilityText": "You may exhaust this card to allow that player to either place 1 PDS from their reinforcements onto a planet they control, or place 2 infantry from their reinforcements onto a planet that contains 1 or more of their PDS units. If that player was another player, gain 1 command token.",
+    "abilityText": "You may exhaust this card to allow that player to place 1 PDS from their reinforcements onto a planet they control. If that player was another player, place 2 infantry from your reinforcements on a planet containing 1 of your PDS units.",
     "unlockCondition": "Always Unlocked",
     "source": "beans",
     "flavorText": "Hvert vígi hefst með einum steini, og hver steinn með einu hamarshöggi."

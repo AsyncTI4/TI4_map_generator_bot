@@ -446,7 +446,7 @@
         "deepSpaceCannon": true,
         "planetaryShield": true,
         "isStructure": true,
-        "ability": "During the “Commit Ground Forces” step of an invasion in this or an adjacent system, you may commit up to 1 ground force from this unit’s planet."
+        "ability": "During the “Commit Ground Forces” step of an invasion in this or an adjacent system, you may commit up to 2 ground forces from this unit’s planet."
     },
     {
         "id": "migo_flagship",

@@ -136,8 +136,8 @@
         "id": "reave",
         "name": "Reave",
         "faction": "valhavn",
-        "window": "Once per turn, when you would win a ground combat on a planet you do not control",
-        "windowEffect": "You may destroy each of your units on that planet to gain trade goods equal to that planet's resource value; that combat ends in a draw.",
+        "window": "Once per action, after you win a ground combat on a planet you do not control",
+        "windowEffect": "You may destroy each of your units on that planet to gain trade goods equal to that planet's resource and influence value combined; that combat ends in a draw.",
         "source": "beans"
     },
     {
