@@ -1,6 +1,5 @@
 package ti4.ai.l1z1x;
 
-import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -126,13 +125,7 @@ public class HarrowRules {
     }
 
     static Map<UnitType, Integer> bombardingUnits(Tile tile, Player seat, Planet fought) {
-        Map<UnitType, Integer> units = new EnumMap<>(UnitType.class);
-        units.putAll(BoardView.ships(BoardView.space(tile), seat));
-        for (Planet other : tile.getPlanetUnitHolders()) {
-            if (other == fought) continue;
-            units.merge(UnitType.Mech, BoardView.count(other, seat, UnitType.Mech), Integer::sum);
-        }
-        return units;
+        return HarrowOdds.bombardingUnits(tile, seat, fought, BoardView.ships(BoardView.space(tile), seat));
     }
 
     private static String engineTarget(Game game, Player seat, Tile tile) {

@@ -248,7 +248,9 @@ flowchart TD
   `Exposure`, `PresenceReach`, `ExtraDieTarget`, `LetnevSpaceCombat`, `VanHauge`.
 - **Inputs:** two `Force`s (attacker, defender), optionally different first-round forces and hits already absorbed.
   A `Combatant` is `(hitsOn, dice, sustain, cost, type, retaliates, guarded, extraHitsOnNineOrTen)`. A `Force` is `(units, hitMultiplier, repairs,
-  afterOpponentLoss, weaves, rerollRounds, detonates)`.
+  afterOpponentLoss, weaves, rerollRounds, detonates, hitsAfterEachRound)`; `hitsAfterEachRound` is a hit distribution
+  (index = hits, default `[1.0]` = none) the side lands on the opponent after every round (`hittingAfterEachRound`, L1Z1X
+  Harrow through `ti4.ai.l1z1x.HarrowOdds`).
 - **Outputs:** `Outcome(attackerWins, defenderWins, bothDestroyed)`; `Detailed` adds expected cost lost by each side,
   the attacker's expected cost lost conditional on winning, and the probability that each side loses at least one unit
   of non-zero cost.
@@ -272,7 +274,10 @@ flowchart TD
   5. A side whose absorbed count reaches its hit points is destroyed. `detonates`: when that side is destroyed the
      opponent is destroyed too (Van Hauge). Both destroyed → `bothDestroyed`; only the defender → `attackerWins`;
      only the attacker → `defenderWins`; neither → continue, after `repairs` (Duranium Armor model) removes one
-     absorbed hit when the side had taken sustain damage before this round and has not yet lost a unit.
+     absorbed hit when the side had taken sustain damage before this round and has not yet lost a unit. Before that
+     classification, each side with `hitsAfterEachRound` adds those hits to the opponent unless the opponent was
+     already destroyed this round, even when the side itself just lost its last unit (Harrow III: that ends in
+     `bothDestroyed` when the extra hits finish the defender).
   6. States below `NEGLIGIBLE = 1e-7` are dropped each round. After `MAX_ROUNDS = 60` rounds the remaining mass is
      added to `defenderWins`.
 - **Example:** two cruisers that hit on 7 (p = 0.4): per round A-only 0.24, D-only 0.24, both 0.16, neither 0.36, so
@@ -284,7 +289,7 @@ flowchart TD
 - **Randomness:** none.
 - **Tested:** `CombatOddsTest` (closed form, sustain, rerolls, doubling, repairs, weave, retaliation, upgrade after
   first kill), `CombatOddsDetailedTest` (expected losses), `CombatOddsFirstRoundTest` (first-round forces, starting
-  from absorbed hits).
+  from absorbed hits), `CombatOddsHitsAfterRoundsTest` (hits after each round, draw after the last unit died).
 
 #### CombatModifiers
 

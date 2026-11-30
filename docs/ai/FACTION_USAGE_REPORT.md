@@ -419,4 +419,9 @@ the combat thread after the swap; the AI concluded too early and now waits for A
   ignores Planetary Shield). J.N.S. Hylarim's extra hits on natural 9-10 are in the combat odds, and it is rated A tier.
   Tactical builds wait for the place prompt after pressing build (for every faction).
 
-Still open: Harrow dice are not in the planners' ground-combat odds.
+Harrow dice are in the planners' ground-combat odds (`HarrowOdds` → `CombatOdds` hits after each round: strike
+planner, landing forecast, garrison hold, rival invasions), gated on the attacker's `FACTION_AUDIT_FIXES` flag.
+
+Still open: the Harrow odds ignore which planet the bot's bombardment auto-assignment picks in a system with several
+defended planets. The undefended rival dock and PDS beside the L1Z1X home that was not invaded is still unexplained;
+the planner attacks such a planet on a unit-test board, so the cause lies outside its odds.

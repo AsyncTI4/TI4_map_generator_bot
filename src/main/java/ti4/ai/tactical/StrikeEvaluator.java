@@ -1,6 +1,7 @@
 package ti4.ai.tactical;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -24,6 +25,7 @@ import ti4.ai.eval.FleetLimit;
 import ti4.ai.eval.IconStake;
 import ti4.ai.eval.MovementGraph;
 import ti4.ai.eval.PlanetStake;
+import ti4.ai.l1z1x.HarrowOdds;
 import ti4.ai.letnev.L4Disruptors;
 import ti4.ai.trace.Thinking;
 import ti4.game.Game;
@@ -541,6 +543,8 @@ class StrikeEvaluator {
                     ? DiceOdds.pruned(
                             DiceOdds.capped(BombardmentRules.hitDistribution(seat, arrival.ships()), 2 * defenders))
                     : NO_HITS;
+            double[] harrow =
+                    HarrowOdds.hitsPerRound(invasion.game(), seat, invasion.tile(), invasion.planet(), arrival.ships());
             for (int shot = 0; shot < shots.length; shot++) {
                 if (shots[shot] == 0) continue;
                 Map<UnitType, Integer> landed = new EnumMap<>(UnitType.class);
@@ -553,7 +557,7 @@ class StrikeEvaluator {
                     if (count(landed) == 0) continue;
                     GroundFight fight = defenders == 0
                             ? new GroundFight(UNDEFENDED, 0)
-                            : fight(invasion, fights, landed, bombarding);
+                            : fight(invasion, fights, landed, bombarding, harrow);
                     Detailed detailed = fight.detailed();
                     win += chance * detailed.outcome().attackerWins();
                     ourLoss += chance * detailed.attackerCostLost();
@@ -566,9 +570,14 @@ class StrikeEvaluator {
     }
 
     private static GroundFight fight(
-            Invasion invasion, Map<String, GroundFight> fights, Map<UnitType, Integer> landed, int bombardmentHits) {
-        String key = invasion.planet().getName() + "|" + landed + "|" + bombardmentHits;
-        return fights.computeIfAbsent(key, ignored -> groundFight(invasion, landed, bombardmentHits));
+            Invasion invasion,
+            Map<String, GroundFight> fights,
+            Map<UnitType, Integer> landed,
+            int bombardmentHits,
+            double[] harrow) {
+        String key = invasion.planet().getName() + "|" + landed + "|" + bombardmentHits
+                + (harrow.length > 1 ? "|" + Arrays.toString(harrow) : "");
+        return fights.computeIfAbsent(key, ignored -> groundFight(invasion, landed, bombardmentHits, harrow));
     }
 
     private static List<Planet> freePlanets(
@@ -669,7 +678,8 @@ class StrikeEvaluator {
         return bombarding;
     }
 
-    private static GroundFight groundFight(Invasion invasion, Map<UnitType, Integer> sent, int bombardmentHits) {
+    private static GroundFight groundFight(
+            Invasion invasion, Map<UnitType, Integer> sent, int bombardmentHits, double[] harrow) {
         Game game = invasion.game();
         Tile tile = invasion.tile();
         Planet planet = invasion.planet();
@@ -686,11 +696,15 @@ class StrikeEvaluator {
                 game,
                 seat,
                 opponent,
-                CombatForces.force(
-                        seat,
-                        BattleMath.afterCannonFire(
-                                CombatForces.combatants(game, tile, planet, attacking, defending, Map.of()), magenHits),
-                        true),
+                HarrowOdds.supporting(
+                        CombatForces.force(
+                                seat,
+                                BattleMath.afterCannonFire(
+                                        CombatForces.combatants(game, tile, planet, attacking, defending, Map.of()),
+                                        magenHits),
+                                true),
+                        defence,
+                        harrow),
                 defence,
                 true,
                 true);

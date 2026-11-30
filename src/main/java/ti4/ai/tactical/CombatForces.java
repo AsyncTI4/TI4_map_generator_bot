@@ -13,6 +13,7 @@ import ti4.ai.eval.CombatModifiers.Side;
 import ti4.ai.eval.CombatOdds;
 import ti4.ai.eval.CombatOdds.Combatant;
 import ti4.ai.eval.CombatOdds.Force;
+import ti4.ai.l1z1x.HarrowOdds;
 import ti4.ai.letnev.LetnevSpaceCombat;
 import ti4.ai.strategy.CopiedTechPolicy;
 import ti4.ai.trace.Thinking;
@@ -152,7 +153,14 @@ class CombatForces {
         Side garrison = new Side(seat, unitsOf(planet, seat, BoardView.GROUND_FORCES));
         Side landing = new Side(invader, invaders);
         Force defence = force(seat, combatants(game, tile, planet, garrison, landing, damaged(planet, garrison)), true);
-        Force attack = force(invader, combatants(game, tile, planet, landing, garrison, Map.of()), true);
+        Force attack = HarrowOdds.supporting(
+                game,
+                invader,
+                tile,
+                planet,
+                BoardView.ships(BoardView.space(tile), invader),
+                force(invader, combatants(game, tile, planet, landing, garrison, Map.of()), true),
+                defence);
         return CombatOdds.resolve(attack, defence).defenderWins();
     }
 

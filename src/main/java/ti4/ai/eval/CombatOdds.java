@@ -25,6 +25,7 @@ public class CombatOdds {
     private static final int ATTACKER_COST_IF_WIN = 2;
     private static final int ATTACKER_UNIT = 3;
     private static final int DEFENDER_UNIT = 4;
+    private static final double[] NO_HITS = {1.0};
     static final int MAX_CACHED = 65_536;
     private static final Map<List<Object>, Detailed> CACHE = new ConcurrentHashMap<>();
 
@@ -95,46 +96,87 @@ public class CombatOdds {
             @Nullable Force afterOpponentLoss,
             boolean weaves,
             int rerollRounds,
-            boolean detonates) {
+            boolean detonates,
+            List<Double> hitsAfterEachRound) {
+
+        private static final List<Double> NO_HITS_AFTER_ROUNDS = List.of(1.0);
 
         public Force {
             units = List.copyOf(units);
+            hitsAfterEachRound = hitsAfterEachRound.isEmpty() ? NO_HITS_AFTER_ROUNDS : List.copyOf(hitsAfterEachRound);
         }
 
         public Force(List<Combatant> units, int hitMultiplier, boolean repairs, @Nullable Force afterOpponentLoss) {
-            this(units, hitMultiplier, repairs, afterOpponentLoss, false, 0, false);
+            this(units, hitMultiplier, repairs, afterOpponentLoss, false, 0, false, NO_HITS_AFTER_ROUNDS);
         }
 
         public static Force of(List<Combatant> units) {
-            return new Force(units, 1, false, null, false, 0, false);
+            return new Force(units, 1, false, null, false, 0, false, NO_HITS_AFTER_ROUNDS);
         }
 
         public Force doublingHits() {
-            return new Force(units, 2, repairs, afterOpponentLoss, weaves, rerollRounds, detonates);
+            return new Force(units, 2, repairs, afterOpponentLoss, weaves, rerollRounds, detonates, hitsAfterEachRound);
         }
 
         public Force repairing() {
-            return new Force(units, hitMultiplier, true, afterOpponentLoss, weaves, rerollRounds, detonates);
+            return new Force(
+                    units, hitMultiplier, true, afterOpponentLoss, weaves, rerollRounds, detonates, hitsAfterEachRound);
         }
 
         public Force weaving() {
-            return new Force(units, hitMultiplier, repairs, afterOpponentLoss, true, rerollRounds, detonates);
+            return new Force(
+                    units,
+                    hitMultiplier,
+                    repairs,
+                    afterOpponentLoss,
+                    true,
+                    rerollRounds,
+                    detonates,
+                    hitsAfterEachRound);
         }
 
         public Force improvingAfterOpponentLoss(Force improved) {
-            return new Force(units, hitMultiplier, repairs, improved, weaves, rerollRounds, detonates);
+            return new Force(
+                    units, hitMultiplier, repairs, improved, weaves, rerollRounds, detonates, hitsAfterEachRound);
         }
 
         public Force withUnits(List<Combatant> replaced) {
-            return new Force(replaced, hitMultiplier, repairs, afterOpponentLoss, weaves, rerollRounds, detonates);
+            return new Force(
+                    replaced,
+                    hitMultiplier,
+                    repairs,
+                    afterOpponentLoss,
+                    weaves,
+                    rerollRounds,
+                    detonates,
+                    hitsAfterEachRound);
         }
 
         public Force rerollingMissesInFirstRounds(int rounds) {
-            return new Force(units, hitMultiplier, repairs, afterOpponentLoss, weaves, Math.max(0, rounds), detonates);
+            return new Force(
+                    units,
+                    hitMultiplier,
+                    repairs,
+                    afterOpponentLoss,
+                    weaves,
+                    Math.max(0, rounds),
+                    detonates,
+                    hitsAfterEachRound);
         }
 
         public Force detonating() {
-            return new Force(units, hitMultiplier, repairs, afterOpponentLoss, weaves, rerollRounds, true);
+            return new Force(
+                    units, hitMultiplier, repairs, afterOpponentLoss, weaves, rerollRounds, true, hitsAfterEachRound);
+        }
+
+        public Force hittingAfterEachRound(double[] distribution) {
+            List<Double> hits = new ArrayList<>();
+            for (double chance : distribution) hits.add(chance);
+            return new Force(units, hitMultiplier, repairs, afterOpponentLoss, weaves, rerollRounds, detonates, hits);
+        }
+
+        public boolean hitsAfterRounds() {
+            return hitsAfterEachRound.size() > 1;
         }
     }
 
@@ -220,11 +262,7 @@ public class CombatOdds {
         Side firstD = firstDefender == defender ? d : new Side(firstDefender);
         if (a.hitPoints() == 0) return new Detailed(new Outcome(0, 1, 0), 0, 0, 0, 0, 0, new double[1]);
         if (d.hitPoints() == 0) return new Detailed(new Outcome(1, 0, 0), 0, 0, 0, 0, 0, absorbedAt(absorbedA, 1));
-        double attackerWins = 0;
-        double defenderWins = 0;
-        double bothDestroyed = 0;
-        double[] losses = new double[5];
-        double[] winsAt = new double[a.hitPoints() + 1];
+        Tally tally = new Tally(a.hitPoints());
         Map<Long, Double> states = new HashMap<>();
         states.put(key(absorbedA, absorbedD), 1.0);
         for (int round = 0; round < MAX_ROUNDS && !states.isEmpty(); round++) {
@@ -249,27 +287,9 @@ public class CombatOdds {
                         int struckD = absorbedByD + hitsByA * a.hitMultiplier(dLostAUnit);
                         int newA = Math.min(a.hitPoints(), struckA + d.retaliation(absorbedByD, struckD));
                         int newD = Math.min(d.hitPoints(), struckD + a.retaliation(absorbedByA, struckA));
-                        boolean aDead = newA == a.hitPoints();
-                        boolean dDead = newD == d.hitPoints();
-                        if (aDead && attacker.detonates()) newD = d.hitPoints();
-                        if (dDead && defender.detonates()) newA = a.hitPoints();
-                        aDead = newA == a.hitPoints();
-                        dDead = newD == d.hitPoints();
-                        if (aDead && dDead) {
-                            bothDestroyed += p;
-                            addLosses(losses, p, a, newA, d, newD, false);
-                        } else if (dDead) {
-                            attackerWins += p;
-                            winsAt[newA] += p;
-                            addLosses(losses, p, a, newA, d, newD, true);
-                        } else if (aDead) {
-                            defenderWins += p;
-                            addLosses(losses, p, a, newA, d, newD, false);
-                        } else {
-                            int repairedA = a.afterRepair(absorbedByA, newA, d.lostAUnit(absorbedByD));
-                            int repairedD = d.afterRepair(absorbedByD, newD, a.lostAUnit(absorbedByA));
-                            next.merge(key(repairedA, repairedD), p, Double::sum);
-                        }
+                        if (newA == a.hitPoints() && attacker.detonates()) newD = d.hitPoints();
+                        if (newD == d.hitPoints() && defender.detonates()) newA = a.hitPoints();
+                        endRound(tally, next, p, a, d, absorbedByA, absorbedByD, newA, newD);
                     }
                 }
             }
@@ -280,17 +300,83 @@ public class CombatOdds {
             remaining += state.getValue();
             int absorbedByA = (int) (state.getKey() >> 32);
             int absorbedByD = (int) (state.getKey() & 0xffffffffL);
-            addLosses(losses, state.getValue(), a, absorbedByA, d, absorbedByD, false);
+            addLosses(tally.losses, state.getValue(), a, absorbedByA, d, absorbedByD, false);
         }
-        double costLostIfWin = attackerWins == 0 ? 0 : losses[ATTACKER_COST_IF_WIN] / attackerWins;
+        double costLostIfWin = tally.attackerWins == 0 ? 0 : tally.losses[ATTACKER_COST_IF_WIN] / tally.attackerWins;
         return new Detailed(
-                new Outcome(attackerWins, defenderWins + remaining, bothDestroyed),
-                losses[ATTACKER_COST],
-                losses[DEFENDER_COST],
+                new Outcome(tally.attackerWins, tally.defenderWins + remaining, tally.bothDestroyed),
+                tally.losses[ATTACKER_COST],
+                tally.losses[DEFENDER_COST],
                 costLostIfWin,
-                losses[ATTACKER_UNIT],
-                losses[DEFENDER_UNIT],
-                winsAt);
+                tally.losses[ATTACKER_UNIT],
+                tally.losses[DEFENDER_UNIT],
+                tally.winsAt);
+    }
+
+    private static void endRound(
+            Tally tally,
+            Map<Long, Double> next,
+            double p,
+            Side a,
+            Side d,
+            int absorbedByA,
+            int absorbedByD,
+            int newA,
+            int newD) {
+        double[] onD = a.hitsAfterRound(newD == d.hitPoints());
+        double[] onA = d.hitsAfterRound(newA == a.hitPoints());
+        for (int x = 0; x < onD.length; x++) {
+            if (onD[x] == 0) continue;
+            for (int y = 0; y < onA.length; y++) {
+                double chance = p * onD[x] * onA[y];
+                if (chance == 0) continue;
+                int finalA = Math.min(a.hitPoints(), newA + y);
+                int finalD = Math.min(d.hitPoints(), newD + x);
+                settle(tally, next, chance, a, d, absorbedByA, absorbedByD, finalA, finalD);
+            }
+        }
+    }
+
+    private static void settle(
+            Tally tally,
+            Map<Long, Double> next,
+            double p,
+            Side a,
+            Side d,
+            int absorbedByA,
+            int absorbedByD,
+            int newA,
+            int newD) {
+        boolean aDead = newA == a.hitPoints();
+        boolean dDead = newD == d.hitPoints();
+        if (aDead && dDead) {
+            tally.bothDestroyed += p;
+            addLosses(tally.losses, p, a, newA, d, newD, false);
+        } else if (dDead) {
+            tally.attackerWins += p;
+            tally.winsAt[newA] += p;
+            addLosses(tally.losses, p, a, newA, d, newD, true);
+        } else if (aDead) {
+            tally.defenderWins += p;
+            addLosses(tally.losses, p, a, newA, d, newD, false);
+        } else {
+            int repairedA = a.afterRepair(absorbedByA, newA, d.lostAUnit(absorbedByD));
+            int repairedD = d.afterRepair(absorbedByD, newD, a.lostAUnit(absorbedByA));
+            next.merge(key(repairedA, repairedD), p, Double::sum);
+        }
+    }
+
+    private static final class Tally {
+
+        private double attackerWins;
+        private double defenderWins;
+        private double bothDestroyed;
+        private final double[] losses = new double[5];
+        private final double[] winsAt;
+
+        Tally(int attackerHitPoints) {
+            winsAt = new double[attackerHitPoints + 1];
+        }
     }
 
     public static double[] dieWithExtraHits(Combatant unit, boolean rerollingMisses) {
@@ -361,6 +447,7 @@ public class CombatOdds {
         private final int sustains;
         private final int retaliators;
         private final double[] lostCosts;
+        private final double[] hitsAfterEachRound;
         private final Map<Integer, double[]> distributions = new HashMap<>();
         private final Map<Integer, double[]> improvedDistributions = new HashMap<>();
         private final Map<Integer, double[]> rerolledDistributions = new HashMap<>();
@@ -381,9 +468,16 @@ public class CombatOdds {
             retaliators = (int) force.units().stream()
                     .filter(unit -> unit.sustain() && unit.retaliates())
                     .count();
+            hitsAfterEachRound = force.hitsAfterEachRound().stream()
+                    .mapToDouble(Double::doubleValue)
+                    .toArray();
             lostCosts = new double[lossOrder.size() + 1];
             for (int i = 0; i < lossOrder.size(); i++)
                 lostCosts[i + 1] = lostCosts[i] + lossOrder.get(i).cost();
+        }
+
+        double[] hitsAfterRound(boolean opponentDestroyed) {
+            return opponentDestroyed ? NO_HITS : hitsAfterEachRound;
         }
 
         double costLost(int absorbed) {

@@ -954,7 +954,11 @@ in neither `DEFAULT_FACTIONS` nor `WIP_FACTIONS`. Card text: `leaders/pok.json`,
   [AssimilateProductionTest](/src/test/java/ti4/ai/l1z1x/AssimilateProductionTest.java).
 - **Not checked:** a real-engine scenario with a rival dock and PDS left undefended next to the L1Z1X home saw no
   invasion in 2 rounds. Enemy planets are planned through `TacticalPlanner.enemyPlanets` / `StrikeEvaluator` (not
-  `landingTargets`, which covers uncontrolled planets only); why that target was not taken is unexplained.
+  `landingTargets`, which covers uncontrolled planets only); why that target was not taken is unexplained. It is not
+  the planner's odds: on a unit-test board (Lodor beside the seat's home with a rival dock, with or without a PDS, with
+  or without rival cruisers next door; carrier, 2 dreadnoughts, 4 infantry at home) `TacticalPlanner.best` attacks it
+  (1-2 infantry landed, score about 6), so the cause is in that game's board, turn flow or execution. Undefended
+  planets have no ground combat, so Harrow plays no part.
 
 #### HelmsmanPlan + HelmsmanRules (hero The Helmsman, Dark Space Navigation)
 
@@ -1025,9 +1029,23 @@ in neither `DEFAULT_FACTIONS` nor `WIP_FACTIONS`. Card text: `leaders/pok.json`,
   round-start card hook running.
 - **Make an Example of Their World:** `ActionSecretRules.watchHarrow` queues `mew` when the defender's last ground force
   dies to the Harrow roll (tirules2 objectives IV); a miss followed by combat dice, or a partial kill, drops the watch.
-- **Not modelled:** the planners' ground-combat odds (`StrikeEvaluator.groundFight`, `CombatOdds`) do not count Harrow
-  dice: `CombatOdds` has no per-round extra hits that survive the attacker's losses. In a system with several defended
-  planets where the bot would assign the dice elsewhere, Harrow is skipped (reassigning through
+- **Odds (`HarrowOdds`):** the planners' ground-combat odds count Harrow. `HarrowOdds.hitsPerRound` is the bombardment
+  hit distribution (`BombardmentRules.hitDistribution`: X-89 doubling and Plasma Scoring included) of the invader's
+  ships in space plus its mechs on the system's other planets; none when the invader lacks `harrow` or its
+  `FACTION_AUDIT_FIXES` flag, the tile is an entropic scar, no unit bombards or the planet is shielded
+  (`BombardmentRules.shielded`: a War Sun or 2RAM lifts it). `HarrowOdds.supporting` puts it on the attacking `Force` as
+  `hitsAfterEachRound` (capped at the defenders' hit points); `CombatOdds` lands those hits after every round while the
+  defender has ground forces, also in the round the attacker's last ground force died (Harrow III: a draw when they
+  finish the defender). Used by `StrikeEvaluator.groundFight` (ships = each surviving-fleet state of the plan plus
+  ships already there; fight cache keyed by the distribution), `CombatForecast.landingWin`,
+  `CombatForces.garrisonHoldChance` and `DefenseOutlook.landedChance` (a rival L1Z1X invading the seat, on the rival's
+  flag). The invader is assumed to be the active player. The pre-landing bombardment step stays separate
+  (`StrikeEvaluator.planetOdds`). Tested by [HarrowOddsTest](/src/test/java/ti4/ai/l1z1x/HarrowOddsTest.java),
+  [StrikeHarrowTest](/src/test/java/ti4/ai/tactical/StrikeHarrowTest.java) (3 infantry and 2 dreadnoughts against 4
+  infantry: landing win 0.42 → 0.80, and the planner attacks only with Harrow) and
+  [CombatOddsHitsAfterRoundsTest](/src/test/java/ti4/ai/eval/CombatOddsHitsAfterRoundsTest.java).
+- **Not modelled:** the odds ignore which planet the bot's auto-assignment would pick in a system with several defended
+  planets. In such a system, when the bot would assign the dice elsewhere, the rule skips Harrow (reassigning through
   `assignBombardUnit_`/`unassignBombardUnit_` is not done). A human opponent who rolls the next round before the
   seat's tick closes that round's window.
 - **Tested:** [HarrowRulesTest](/src/test/java/ti4/ai/l1z1x/HarrowRulesTest.java) (unit tests on prompts; no
@@ -1037,7 +1055,7 @@ in neither `DEFAULT_FACTIONS` nor `WIP_FACTIONS`. Card text: `leaders/pok.json`,
 
 - **[0.0.1] (flagship), Annihilator (mech), 2RAM (commander):** passive in the bot (hit assignment, bombardment, shields
   ignored); no decision. `BombardmentRules.shielded` reads 2RAM, so bombardment and Harrow targets ignore shields. Annihilator bombardment while not in ground combat is whatever `BombardmentRules` does; during
-  ground combat it joins Harrow from the system's other planets.
+  ground combat it joins Harrow from the system's other planets, in the rule and in the odds (`HarrowOdds`).
 - Inheritance Systems is outside this package. Cybernetic Enhancements (`ce`) is sold and bought at the table price of
   2 TG by `ti4.ai.trade.CyberneticEnhancements` (worth 3 to a buyer, costs its owner 1, not traded in the likely last
   round).
