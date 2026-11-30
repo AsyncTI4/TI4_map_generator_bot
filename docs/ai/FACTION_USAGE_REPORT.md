@@ -442,3 +442,21 @@ Sardakk, Sol, Nekro. Record: `docs/ai/experiments/runs/20261130-0215-faction-aud
 * Wins (treatment / control): Letnev 9/6, Jol-Nar 5/1, Yin 4/1, Sol 3/2, L1Z1X 2/2, Winnu 2/1, Sardakk 2/1, Nekro 2/5.
 * The flag stays on. Jol-Nar's gain (Sucaban, Rin, Analytical, Brilliant, Hylarim odds) is the only line past |t| 2.
   Sardakk is the one to watch: its only changes are selling Tekklar Legion and the N'orr Supremacy breakthrough value.
+
+## A/B: STYX_FLEET_BY_ODDS + YIN_STYX (2026-11-30, 9014b06f62, 40 games, 19 complete pairs, base seed 20261130)
+
+The Styx fleet sized by win odds, and Yin's Indoctrination in the strike odds with a rival Dannel counted as a Styx
+threat, tested together. The Fracture is in every game. Faction pool Yin, Letnev, Sardakk, Hacan, Sol, Xxcha, Nekro,
+L1Z1X. Record: `docs/ai/experiments/runs/20261130-0955-styx-fleet-yin-ab`.
+
+* Leader 10.0 VP, table total 44.6, average final round 5.85. 39 games ended on points, 1 stalled (its pair excluded).
+* Table: treatment minus control -0.08 +- 0.18 VP (t -0.45); treatment win share 0.45. Neutral.
+* Per faction (treatment minus control, paired): Letnev +0.36, Xxcha +0.43, Yin +0.07, Sardakk -0.07, Nekro -0.13,
+  Hacan -0.33, Sol -0.43, L1Z1X -0.50. None past |t| 1.
+* Styx: held at the end in 31 of 40 games (78%); the holder won 10 (32%; human games 43%). Holders: Yin 11, Letnev 9,
+  L1Z1X 5, Sol 4, Nekro 2. Treatment seats held it in 14 games, control seats in 17; Yin 4 as treatment, 7 as control.
+* Both flags stay on for now, but neither shows a Styx or point gain. Yin holding Styx less often with YIN_STYX is the
+  line to check with more games, or by splitting the two flags.
+* The stall: Letnev activated a system where Yin had ground forces on Zohbat, and the engine asked whether to fight
+  or coexist. The AI answers that prompt only in the Dannel flow, so the fallback pressed Tactical Action again and
+  looped.
