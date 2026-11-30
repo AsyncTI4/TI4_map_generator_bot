@@ -34,6 +34,7 @@ jobs:
             "colors"
             "agendas"
             "systems"
+            "strategy_cards"
           )
 
           for category in "${categories[@]}"; do
@@ -154,7 +155,7 @@ jobs:
             --title "Auto-generated: Update data files" \
             --body "This pull request contains automatically generated TypeScript data files.
 
-          **Generated categories:** tech, tokens, units, planets, relics, secret_objectives, public_objectives, promissory_notes, leaders, colors, agendas, systems
+          **Generated categories:** tech, tokens, units, planets, relics, secret_objectives, public_objectives, promissory_notes, leaders, colors, agendas, systems, strategy_cards
 
           **Source commit:** ${{ github.sha }}
           **Source repository:** ${{ github.repository }}

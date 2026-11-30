@@ -1,0 +1,31 @@
+{
+    "planetLayout": {
+        "unitHolderName": "hoddmimis",
+        "resourcesLocation": "BottomLeft",
+        "centerPosition": {
+            "x": 202,
+            "y": 206
+        }
+    },
+    "id": "hoddmimis",
+    "tileId": "ao12",
+    "name": "Hoddmímis",
+    "aliases": [
+        "hoddmimis"
+    ],
+    "positionInTile": {
+        "x": 202.0,
+        "y": 206.0
+    },
+    "resources": 1,
+    "influence": 1,
+    "factionHomeworld": "vaettir",
+    "planetType": "FACTION",
+    "cardImagePath": null,
+    "techSpecialties": null,
+    "legendaryAbilityName": null,
+    "legendaryAbilityText": null,
+    "contrastColor": "orange",
+    "flavourText": "*Small is the seed, long is the patience that feeds it.*",
+    "source": "goose"
+}

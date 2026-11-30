@@ -24,6 +24,9 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.Ka
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.XinPnHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.XinTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.frmisc.xyrix.XyrixPromissoryHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.brynfolk.BrynfolkPromissoryHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.vaettir.VaettirPromissoryHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.valdyrjur.ValdyrjurPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.kairn.KairnPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.myrr.MyrrPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.oblivion.OblivionPromissoryHandler;
@@ -33,6 +36,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.thron
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.thurviali.ThurvialiPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.veylor.VeylorPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.xytheris.XytherisPromissoryHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.zephyrion.ZephyrionAbilityHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
@@ -209,7 +213,8 @@ public class PromissoryNoteHelper {
     private static List<Button> getPNButtons(Game game, Player player) {
         List<Button> buttons = new ArrayList<>();
         for (String pnShortHand : player.getPromissoryNotes().keySet()) {
-            if (player.getPromissoryNotesInPlayArea().contains(pnShortHand)) {
+            if (player.getPromissoryNotesInPlayArea().contains(pnShortHand)
+                    || BrynfolkPromissoryHandler.isAlthingBarristers(pnShortHand)) {
                 continue;
             }
             PromissoryNoteModel promissoryNote = Mapper.getPromissoryNote(pnShortHand);
@@ -241,6 +246,13 @@ public class PromissoryNoteHelper {
         if ("bmfNotHand".equals(id)) {
             fromHand = false;
             id = "bmf";
+        }
+
+        if (BrynfolkPromissoryHandler.isAlthingBarristers(id)) {
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    "_Althing Barristers_ can only be played while you are selecting planets for voting.");
+            return;
         }
 
         if (id.contains("dspnflor")) {
@@ -357,6 +369,12 @@ public class PromissoryNoteHelper {
         if ("bepnxyrix".equalsIgnoreCase(id)) {
             XyrixPromissoryHandler.offerDarkMatterSpawningStationTarget(game, player);
         }
+        if ("aopnvaettir".equalsIgnoreCase(id)) {
+            VaettirPromissoryHandler.offerRatatoskrsGuidance(game, player);
+        }
+        if ("aopnvaldyrjur".equalsIgnoreCase(id)) {
+            ValdyrjurPromissoryHandler.offerValkyriesFavor(game, player);
+        }
         if ("thpnxytheris".equalsIgnoreCase(id)) {
             XytherisPromissoryHandler.activateSwarmSpawn(game, player);
         }
@@ -459,6 +477,9 @@ public class PromissoryNoteHelper {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     player.getRepresentation() + " drew 1 secret objective due to _Theory Renovation_.");
+        }
+        if ("bapnzeph".equalsIgnoreCase(id)) {
+            ZephyrionAbilityHandler.activateMercenaryDefenseContract(game, player);
         }
         if ("dspnvade".equalsIgnoreCase(id)) {
             ButtonHelperFactionSpecific.resolveVadenTgForSpeed(player, event);
@@ -883,7 +904,7 @@ public class PromissoryNoteHelper {
         sb.append("Showed Promissory Notes:").append('\n');
         List<String> promissoryNotes =
                 new ArrayList<>(player.getPromissoryNotes().keySet());
-        Collections.shuffle(promissoryNotes);
+        Collections.shuffle(promissoryNotes, RandomHelper.current());
         int index = 1;
         for (String id : promissoryNotes) {
             sb.append(index)
@@ -909,7 +930,7 @@ public class PromissoryNoteHelper {
         for (String pn : sourcePlayer.getPromissoryNotesInPlayArea()) {
             promissoryNotes.remove(pn);
         }
-        Collections.shuffle(promissoryNotes);
+        Collections.shuffle(promissoryNotes, RandomHelper.current());
         String promissoryNoteId = promissoryNotes.getFirst();
 
         sourcePlayer.removePromissoryNote(promissoryNoteCounts.get(promissoryNoteId));

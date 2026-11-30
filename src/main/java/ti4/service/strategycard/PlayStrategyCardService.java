@@ -1,10 +1,10 @@
 package ti4.service.strategycard;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.Message;
@@ -32,6 +32,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.ActionCardHelper;
+import ti4.helpers.ActionCardTargets;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperActionCards;
@@ -40,6 +41,7 @@ import ti4.helpers.Constants;
 import ti4.helpers.CryypterHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
+import ti4.helpers.RandomHelper;
 import ti4.helpers.RelicHelper;
 import ti4.helpers.Units;
 import ti4.helpers.thundersedge.TeHelperTechs;
@@ -63,6 +65,7 @@ import ti4.service.fow.FowAutoDeclineService;
 import ti4.service.fow.RiftSetModeService;
 import ti4.service.game.SpeakerService;
 import ti4.service.leader.agent.modules.MahactAgent;
+import ti4.service.megagame.MegagameFactionRoles;
 import ti4.service.megagame.MegagameGroupService;
 import ti4.service.megagame.MegagameImperialQueue;
 import ti4.service.megagame.MegagameScOverviewService;
@@ -134,6 +137,7 @@ public class PlayStrategyCardService {
                         continue;
                     }
                     ActionCardHelper.playAC(event, game, p2, "coup", game.getMainGameChannel());
+                    ActionCardTargets.record(game, "Coup d'Etat", p2, player);
                     List<Button> systemButtons = StartTurnService.getStartOfTurnButtons(player, game, true, event);
                     game.setJustPlayedComponentAC(true);
                     String message =
@@ -173,6 +177,7 @@ public class PlayStrategyCardService {
         StrategyCardModel scModel =
                 game.getStrategyCardModelByInitiative(scToPlay).orElse(null);
         List<Player> playersToFollow = isOverrule ? Collections.emptyList() : game.getRealPlayers();
+        String separatePing = "";
         if (!isOverrule) {
             StringBuilder gamePing = new StringBuilder(game.getPing());
             if (!"All".equals(scModel.getGroup().orElse(""))
@@ -195,13 +200,16 @@ public class PlayStrategyCardService {
 
             if (scGroups) {
                 playersToFollow = MegagameGroupService.groupMembersForSc(game, scToPlay);
-                gamePing = new StringBuilder(
-                        playersToFollow.stream().map(Player::getRepresentation).collect(Collectors.joining(", ")));
+                gamePing = new StringBuilder(MegagameFactionRoles.ping(game, playersToFollow));
             }
 
-            if (!winnuHero && !gamePing.isEmpty()) {
-                message.append(gamePing).append(", please indicate your choice with these buttons.");
+            String pingRequest = gamePing + ", please indicate your choice with these buttons.";
+            if (winnuHero || gamePing.isEmpty()) {
+                message.append("Please indicate your choice with these buttons.");
+            } else if (message.length() + pingRequest.length() <= Message.MAX_CONTENT_LENGTH) {
+                message.append(pingRequest);
             } else {
+                separatePing = gamePing.toString();
                 message.append("Please indicate your choice with these buttons.");
             }
 
@@ -297,6 +305,7 @@ public class PlayStrategyCardService {
         if (!game.isTwilightsFallMode() || (scToPlay != 6 && scToPlay != 2 && scToPlay != 7)) {
             AutoPingMetadataManager.setupQuickPing(game.getName());
         }
+        sendPingWithoutCuttingMentions(game.getMainGameChannel(), separatePing);
         sendAndHandleMessageResponse(baseMessageObject.build(), game, player, event, scToPlay, scModel, scButtons);
 
         // Trade Primary
@@ -447,7 +456,9 @@ public class PlayStrategyCardService {
 
         if (!scModel.usesAutomationForSCID("pok1leadership") && !winnuHero && !isOverrule) {
             for (Player sacrificialPlayer : playersToFollow) {
-                OnyxxaTechHandler.serveSacrificialCommandButtons(game, sacrificialPlayer, scToPlay);
+                if (sacrificialPlayer.hasTech(OnyxxaTechHandler.SACRIFICIAL_COMMAND)) {
+                    OnyxxaTechHandler.serveSacrificialCommandButtons(game, sacrificialPlayer, scToPlay);
+                }
             }
             String sillySpelling = RelicHelper.sillySpelling();
             Button emelpar = Buttons.red("scepterE_follow_" + scToPlay, "Exhaust " + sillySpelling);
@@ -711,6 +722,18 @@ public class PlayStrategyCardService {
             followSummary.append("\n");
         }
         return followSummary.toString();
+    }
+
+    private static void sendPingWithoutCuttingMentions(MessageChannel channel, String ping) {
+        pingMessages(ping).forEach(part -> MessageHelper.sendMessageToChannel(channel, part));
+    }
+
+    static List<String> pingMessages(String ping) {
+        if (ping.isEmpty()) {
+            return List.of();
+        }
+        return MessageHelper.packBlocksIntoMessages(
+                Arrays.asList(ping.split("(?<=[,>] )")), Message.MAX_CONTENT_LENGTH);
     }
 
     private static void sendAndHandleMessageResponse(
@@ -1328,7 +1351,7 @@ public class PlayStrategyCardService {
         List<Button> assignSpeakerButtons = new ArrayList<>();
         List<Player> players = new ArrayList<>(game.getRealPlayers());
         if (game.isFowMode()) {
-            Collections.shuffle(players);
+            Collections.shuffle(players, RandomHelper.current());
         }
         String politicsGroup =
                 MegagameGroupService.isActive(game) ? MegagameGroupService.groupOf(game, politicsHolder) : null;

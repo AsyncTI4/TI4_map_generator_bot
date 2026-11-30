@@ -12,7 +12,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.concurrent.ThreadLocalRandom;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -1331,6 +1330,9 @@ public final class ButtonHelperFactionSpecific {
                         + ", please use these buttons to put a Plot card into play with a control token from the faction whose secret you just scored.");
     }
 
+    // TODO: getPlaceUnitButtons resets produced units, so pressing this mid-build drops the unfinished main build's
+    // tally: those units stay on the board unpaid, and finishing the build places them again. Keep or restore the
+    // tally.
     @ButtonHandler("solBtBuild_")
     public static void resolveSolBtBuild(Game game, Player player, ButtonInteractionEvent event, String buttonID) {
         player.addSpentThing(buttonID);
@@ -1729,7 +1731,7 @@ public final class ButtonHelperFactionSpecific {
             unitHolder.addDamagedUnit(Mapper.getUnitKey("cavalry", player.getColorID()), 1);
         }
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
-        int randomJokeChance = ThreadLocalRandom.current().nextInt(1, 6);
+        int randomJokeChance = RandomHelper.current().nextInt(1, 6);
         if (randomJokeChance == 5) {
             File audioFile = ResourceHelper.getFile("voices/nomad/", "Cavalry.mp3");
             if (audioFile.exists()) {
@@ -2848,13 +2850,40 @@ public final class ButtonHelperFactionSpecific {
             if (!game.getStoredValue("amalgAmount").isEmpty()) {
                 existingDiscount = Double.parseDouble(game.getStoredValue("amalgAmount"));
             }
-            if (cabal.getUnitFromAsyncID(AliasHandler.resolveUnit(unit)) != null) {
-                double cost =
-                        cabal.getUnitFromAsyncID(AliasHandler.resolveUnit(unit)).getCost();
+            UnitModel uM = cabal.getUnitFromAsyncID(AliasHandler.resolveUnit(unit));
+            if (uM != null) {
+                double cost = uM.getCost();
                 boolean regulated = ButtonHelper.isLawInPlay(game, "conscription")
                         || ButtonHelper.isLawInPlay(game, "absol_conscription");
                 if (cost == 0.5 && regulated) {
                     cost = 1;
+                }
+                if (cost == 0.5) {
+                    if (uM.getIsShip()) {
+                        int numff = 0;
+                        if (!game.getStoredValue("amalgFf").isEmpty()) {
+                            numff = Integer.parseInt(game.getStoredValue("amalgFf"));
+                        }
+                        numff++;
+                        if (numff % 2 == 1) {
+                            cost = 1;
+                        } else {
+                            cost = 0;
+                        }
+                        game.setStoredValue("amalgFf", "" + numff);
+                    } else {
+                        int numff = 0;
+                        if (!game.getStoredValue("amalgInf").isEmpty()) {
+                            numff = Integer.parseInt(game.getStoredValue("amalgInf"));
+                        }
+                        numff++;
+                        if (numff % 2 == 1) {
+                            cost = 1;
+                        } else {
+                            cost = 0;
+                        }
+                        game.setStoredValue("amalgInf", "" + numff);
+                    }
                 }
                 existingDiscount += cost;
                 game.setStoredValue("amalgAmount", "" + existingDiscount);
@@ -4888,11 +4917,20 @@ public final class ButtonHelperFactionSpecific {
             msg = pos + " was not suitable for the _Creuss IFF_.";
         } else {
             StringBuilder sb = new StringBuilder(player.getRepresentation());
-            tile.addToken(Mapper.getTokenID(tokenName), Constants.SPACE);
-            sb.append(" moved ")
-                    .append(MiscEmojis.getCreussWormhole(tokenName))
-                    .append(" to ")
-                    .append(tile.getRepresentationForButtons(game, player));
+            if (tile.isScar(game)) {
+                sb.append(" attempted to move ")
+                        .append(MiscEmojis.getCreussWormhole(tokenName))
+                        .append(" to ")
+                        .append(tile.getRepresentationForButtons(game, player))
+                        .append(" but it was immediately discarded because the tile is a scar. ");
+            } else {
+                tile.addToken(Mapper.getTokenID(tokenName), Constants.SPACE);
+                sb.append(" moved ")
+                        .append(MiscEmojis.getCreussWormhole(tokenName))
+                        .append(" to ")
+                        .append(tile.getRepresentationForButtons(game, player));
+            }
+
             for (Tile tile_ : game.getTileMap().values()) {
                 if (!tile.equals(tile_) && tile_.removeToken(Mapper.getTokenID(tokenName), Constants.SPACE)) {
                     sb.append(" (from ")
@@ -5002,10 +5040,6 @@ public final class ButtonHelperFactionSpecific {
 
     private static boolean isTileCreussIFFSuitable(Game game, Player player, Tile tile) {
         if (tile == null || tile.getTileModel() != null && tile.getTileModel().isHyperlane()) {
-            return false;
-        }
-
-        if (tile.isScar(game)) {
             return false;
         }
 
@@ -5414,6 +5448,8 @@ public final class ButtonHelperFactionSpecific {
                         + " has spent a command token from their strategy pool (" + stratCC + " -> " + (stratCC - 1)
                         + ").");
         ButtonHelperCommanders.resolveMuaatCommanderCheck(player, game, event, "**Quash**'d");
+        AgendaHistory.recordQuashed(game, defaultString(AgendaHelper.getCurrentAgendaId(game)));
+        AgendaEvents.discarded(game, player, AgendaHelper.getCurrentAgendaId(game), AgendaEvents.QUASH);
         String agendaCount = game.getStoredValue("agendaCount");
         int aCount;
         if (agendaCount.isEmpty()) {

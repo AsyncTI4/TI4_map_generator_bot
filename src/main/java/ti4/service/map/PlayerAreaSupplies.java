@@ -15,6 +15,7 @@ import ti4.helpers.Units.UnitType;
 public final class PlayerAreaSupplies {
 
     public static final int GALVANIZE_TOKENS = 7;
+    public static final int HALLOWED_TOKENS = 8;
     public static final int BREACH_TOKENS = 7;
     public static final int SEVER_TOKENS = 1;
 
@@ -53,6 +54,13 @@ public final class PlayerAreaSupplies {
         return game.getTileMap().values().stream()
                 .flatMap(tile -> tile.getUnitHolders().values().stream())
                 .mapToInt(UnitHolder::getTotalGalvanizedCount)
+                .sum();
+    }
+
+    public static int hallowedCount(Game game, Player player) {
+        return game.getTileMap().values().stream()
+                .flatMap(tile -> tile.getUnitHolders().values().stream())
+                .mapToInt(UnitHolder::getTotalHallowedCount)
                 .sum();
     }
 

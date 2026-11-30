@@ -1,0 +1,31 @@
+{
+    "planetLayout": {
+        "unitHolderName": "althing",
+        "resourcesLocation": "TopLeft",
+        "centerPosition": {
+            "x": 138,
+            "y": 92
+        }
+    },
+    "id": "althing",
+    "tileId": "ao11",
+    "name": "Althing",
+    "aliases": [
+        "althing"
+    ],
+    "positionInTile": {
+        "x": 138.0,
+        "y": 92.0
+    },
+    "resources": 3,
+    "influence": 1,
+    "factionHomeworld": "brynfolk",
+    "planetType": "FACTION",
+    "cardImagePath": null,
+    "techSpecialties": null,
+    "legendaryAbilityName": null,
+    "legendaryAbilityText": null,
+    "contrastColor": "orange",
+    "flavourText": "*When the Thing is called all clans must answer.*",
+    "source": "goose"
+}

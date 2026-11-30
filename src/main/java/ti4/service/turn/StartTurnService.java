@@ -39,6 +39,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.thron
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.vanguard.VanguardPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.xytheris.XytherisAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.tyris.TyrisLeaderHandler;
+import ti4.discord.interactions.buttons.handlers.relics.ignisaurora.VisionOfElepharHandler;
 import ti4.discord.interactions.buttons.handlers.relics.theodisi.LostLegaciesRelicHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsBRButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsButtonHandler;
@@ -221,6 +222,7 @@ public class StartTurnService {
         AeternaPromissoryHandler.offerStasisFighterPlacement(event, game, player);
         ThirtyKSecretHooks.onTurnStart(game, player);
         ThirtyKRelicHooks.onTurnStart(game, player);
+        VisionOfElepharHandler.offerAtStartOfTurn(game, player);
         ButtonHelperFactionSpecific.resolveMilitarySupportCheck(player, game);
         SabotageService.startOfTurnSaboWindowReminders(game, player);
         boolean isFowPrivateGame = game.isFowMode();
@@ -405,7 +407,7 @@ public class StartTurnService {
             if (game.getStrategyCardModelByInitiative(sc)
                     .map(strat -> "te6warfare".equals(strat.getAlias()))
                     .orElse(false)) {
-                if (player != game.getActivePlayer()) {
+                if (player != game.getActivePlayer() && game.getActivePlayer() == game.getPlayerFromSC(6)) {
                     // skip warning for warfare if we are presently resolving warfare
                     continue;
                 }
@@ -922,7 +924,7 @@ public class StartTurnService {
                 String label = (player == nomad ? "Use" : "Use/Request") + " Thunder's Paradox";
                 startButtons.add(Buttons.gray("startThundersParadox", label, FactionEmojis.Nomad));
             }
-            if ((player.hasTech("parasite-obs") && !game.isFrankenGame()) || player.hasTech("tf-neuralparasite")) {
+            if (player.hasTech("parasite-obs") || player.hasTech("tf-neuralparasite")) {
                 if (!TeHelperTechs.neuralParasiteButtons(game, player).isEmpty()) {
                     startButtons.add(Buttons.gray(
                             "startNeuralParasite", "Use Neural Parasite (Mandatory)", FactionEmojis.Obsidian));

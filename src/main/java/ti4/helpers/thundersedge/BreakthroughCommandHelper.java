@@ -212,12 +212,6 @@ public final class BreakthroughCommandHelper {
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(), "Added the Grove \"planet\" card to your play area.");
             }
-            if ("mentakbt".equalsIgnoreCase(bt.getID())) {
-                if (player.hasTech("cr2")) {
-                    player.addOwnedUnitByID("mentak_cruiser3");
-                    player.removeOwnedUnitByID("cruiser2");
-                }
-            }
             if ("celdauribt".equalsIgnoreCase(bt.getID())) {
                 player.addOwnedUnitByID("celdauri_celagrom");
                 String output = player.getRepresentation()
@@ -225,30 +219,6 @@ public final class BreakthroughCommandHelper {
                 List<Button> buttons =
                         Helper.getTileWithShipsPlaceUnitButtons(player, game, "celagrom", "placeOneNDone_skipbuild");
                 MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), output, buttons);
-            }
-            if ("rohdhnabt".equalsIgnoreCase(bt.getID())) {
-                if (player.hasTech("dsrohdws")) {
-                    player.addOwnedUnitByID("rohdhna_warsun3");
-                    player.removeOwnedUnitByID("rohdhna_warsun2");
-                }
-            }
-            if ("mirvedabt".equalsIgnoreCase(bt.getID())) {
-                if (player.hasTech("ff2")) {
-                    player.addOwnedUnitByID("mirveda_fighter3");
-                    player.removeOwnedUnitByID("fighter2");
-                }
-            }
-            if ("kortalbt".equalsIgnoreCase(bt.getID())) {
-                if (player.hasTech("dn2")) {
-                    player.addOwnedUnitByID("tribune3");
-                    player.removeOwnedUnitByID("dreadnought2");
-                }
-            }
-            if ("uydaibt".equalsIgnoreCase(bt.getID())) {
-                if (player.hasTech("inf2")) {
-                    player.addOwnedUnitByID("death_commandos3");
-                    player.removeOwnedUnitByID("infantry2");
-                }
             }
             if ("veldyrbt".equalsIgnoreCase(bt.getID())) {
                 Tile tile = player.getHomeSystemTile();
@@ -259,18 +229,12 @@ public final class BreakthroughCommandHelper {
                         player.getCorrectChannel(),
                         player.getRepresentation() + " Made your home system into a nebula.");
             }
-            if ("crystellumbt".equalsIgnoreCase(bt.getID())) {
-                if (player.hasTech("ff2")) {
-                    player.addOwnedUnitByID("crystellum_fighter3");
-                    player.removeOwnedUnitByID("fighter2");
-                }
-            }
             if ("cabalbt".equalsIgnoreCase(bt.getID())) {
                 if (btIDs.size() == 1) {
                     // If there are other BTs to potentially roll, don't automatically spawn
                     if (FractureService.enterPlayOrExplain(null, game, player, bt.getID())) {
                         String msg = player.getRepresentation(false, false)
-                                + " has gained _Al'Raith Ix Ianovar_, and so The Fracture enters play automatically!"
+                                + " has gained _Al'raith Ix Ianovar_, and so The Fracture enters play automatically!"
                                 + " Ingress tokens will be placed in their position on the map, if there were no choices to be made.";
                         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
                     }
@@ -333,7 +297,7 @@ public final class BreakthroughCommandHelper {
         if ("cabalbt".equals(btID)) {
             rollFracture = rollFracture.withLabel("Spawn Fracture").withEmoji(FactionEmojis.Cabal.asEmoji());
             message =
-                    "You can roll for other breakthroughs first and then spawn The Fracture with _Al'Raith Ix Ianovar_.";
+                    "You can roll for other breakthroughs first and then spawn The Fracture with _Al'raith Ix Ianovar_.";
         }
         if ("onyxxabt".equals(btID)) {
             rollFracture = rollFracture.withLabel("Spawn Fracture").withEmoji(FactionEmojis.onyxxa.asEmoji());

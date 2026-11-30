@@ -176,6 +176,17 @@ public class TeHelperGeneral {
                         p2, "arborec", "sol", "ghost", "naalu", "sardakk", "xxcha", "cabal");
                 CommanderUnlockCheckService.checkAllPlayersInGame(game, "empyrean");
                 CommanderUnlockCheckService.checkPlayer(p2, "cymiae", "kyro", "nivyn");
+                if (p2 == player) {
+                    List<Button> buttons2 = new ArrayList<>();
+                    buttons2.add(Buttons.green(
+                            player.factionButtonChecker() + "planetAbilityExhaust_thundersedge",
+                            "Use Thunder Edge's legendary ability"));
+                    buttons2.add(Buttons.red("deleteButtons", "Decline"));
+                    MessageHelper.sendMessageToChannel(
+                            player.getCorrectChannel(),
+                            "You can use this button to use TE's legendary ability if you want",
+                            buttons2);
+                }
             }
         }
 
