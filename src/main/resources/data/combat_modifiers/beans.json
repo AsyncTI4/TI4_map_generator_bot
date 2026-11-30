@@ -72,10 +72,6 @@
         "related": [
             {
                 "type": "ability",
-                "alias": "carnivorous_dormant"
-            },
-            {
-                "type": "ability",
                 "alias": "carnivorous_active"
             }
         ]

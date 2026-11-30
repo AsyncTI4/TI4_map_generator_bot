@@ -610,7 +610,7 @@
         "source": "beans",
         "faction": "bloom",
         "moveValue": 3,
-        "capacityValue": 2,
+        "capacityValue": 1,
         "capacityUsed": 1,
         "cost": 2,
         "combatHitsOn": 6,

@@ -460,8 +460,8 @@
         "alias": "bloom",
         "factionName": "The J'nahfa Bloom",
         "homeSystem": "be11",
-        "startingFleet": "1 cv, 1 cr, 1 dd, 2 ff, 3 inf j, 1 sd j",
-        "commodities": 3,
+        "startingFleet": "3 cr, 1 ff, 3 inf j, 1 sd j",
+        "commodities": 2,
         "factionTech": [
             "bebloomg",
             "bebloomcr"
@@ -528,7 +528,8 @@
         ],
         "abilities": [
             "deaths_refrain",
-            "morbid_harmony"
+            "morbid_harmony",
+            "hallowed_notes"
         ],
         "leaders": [
             "choiragent",

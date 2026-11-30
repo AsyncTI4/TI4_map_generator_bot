@@ -228,8 +228,8 @@
         "id": "sporefall",
         "name": "Sporefall",
         "faction": "bloom",
-        "window": "Once per turn, after another player resolves the secondary ability of a strategy card",
-        "windowEffect": "You may place 1 infantry from your reinforcements into coexistence on a non-home planet they control adjacent to a system that contains 1 of your ground forces.",
+        "window": "Once per strategic action, after another player resolves the secondary ability of one of your strategy cards",
+        "windowEffect": "You may place 1 infantry from your reinforcements into coexistence on a non-home planet that player controls.",
         "source": "beans"
     },
     {
@@ -254,8 +254,8 @@
         "shortName": "Neuro\nActive",
         "faction": "bloom",
         "permanentEffect": "The amount of action cards you may have in your hand is increased by 2.",
-        "window": "Once per action, when a player whose planet you are coexisting on draws 1 or more aciton cards",
-        "windowEffect": "You may draw 1 aciton card.",
+        "window": "When a player whose planet you are coexisting on draws an action card",
+        "windowEffect": "You may exhaust this card to draw 1 action card.",
         "source": "beans"
     },
     {
@@ -281,7 +281,8 @@
         "name": "Carnivorous Dormant",
         "shortName": "Carnivore\nDormant",
         "faction": "bloom",
-        "permanentEffect": "Apply +1 to the combat rolls of your infantry while you are the defender.",
+        "window": "Once per ground combat, after 1 or more of your opponents infantry are destroyed",
+        "windowEffect": "You may place 1 infantry from your reinforcements on that planet.",
         "source": "beans"
     },
     {
@@ -307,6 +308,13 @@
         "name": "Morbid Harmony",
         "faction": "choir",
         "permanentEffect": "At the end of your turn, if you have more damaged units with SUSTAIN DAMAGE on the board than not damaged, flip your faction technologies and mech to their requiem side, otherwise, flip them to their lament side; the other side has no effect.",
+        "source": "beans"
+    },
+    {
+        "id": "hallowed_notes",
+        "name": "Hallowed Notes",
+        "faction": "choir",
+        "permanentEffect": "You begin the game with your faction technologies and mech on their lament side.",
         "source": "beans"
     }
 ]

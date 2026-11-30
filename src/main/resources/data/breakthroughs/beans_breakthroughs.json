@@ -127,7 +127,7 @@
             "BIOTIC",
             "CYBERNETIC"
         ],
-        "text": "After you produce 1 or more infantry, you may place up to 2  of the produced infantry into coexistence on different planets containing your coexisting units.",
+        "text": "After you produce 1 or more infantry, you may place up to 1 of the produced infantry into coexistence on a planet containing your coexisting units. Your infantry tokens on planets they are coexisting on do not need to be accompanied by your plastic pieces.",
         "source": "beans"
     },
     {

@@ -230,10 +230,10 @@
         "types": [
             "BIOTIC"
         ],
-        "requirements": "G",
+        "requirements": "GG",
         "faction": "bloom",
         "source": "beans",
-        "text": "After another player commits units to a planet you do not control in or adjacent to a non-home system that contains one of your ground forces, you may exhaust this card to place 1 infantry from your reinforcements into coexistence on that planet."
+        "text": "After another player commits units to a planet you do not control in or adjacent to a non-home planet you control containing your ground forces, you may exhaust this card to place 1 infantry from your reinforcements into coexistence on that planet."
     },
     {
         "alias": "bebloomcr",
