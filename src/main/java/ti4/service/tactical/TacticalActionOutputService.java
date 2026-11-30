@@ -233,7 +233,7 @@ public class TacticalActionOutputService {
                     color = " " + key.getColor() + " ";
                 }
                 for (UnitState state : UnitState.values()) {
-                    int amt = states.get(state.ordinal());
+                    int amt = UnitHolder.getUnitStateCount(states, state);
                     if (amt == 0) continue;
 
                     String stateStr = (state == UnitState.none) ? "" : " " + state.stateEmoji();

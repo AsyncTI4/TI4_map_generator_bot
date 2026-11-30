@@ -144,9 +144,8 @@ final class UnitHolderRenderer {
             UnitShape shape = new UnitShape(
                     TokenPlanetPlacement.holderCenter(unitHolder, tile), unitKey.asyncID(), unitImage, isBulk(unitKey));
 
-            List<Integer> unitStates = unitHolder.getUnitStates(unitKey);
             List<UnitState> states = UnitState.unitRenderOrder().stream()
-                    .flatMap(st -> Collections.nCopies(unitStates.get(st.ordinal()), st).stream())
+                    .flatMap(st -> Collections.nCopies(unitHolder.getUnitCountForState(unitKey, st), st).stream())
                     .toList();
             int unitRenderCt = 0;
             UnitState prevState = null;

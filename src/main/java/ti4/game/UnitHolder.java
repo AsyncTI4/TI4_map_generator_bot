@@ -437,7 +437,7 @@ public abstract class UnitHolder {
         return getUnits().keySet().stream().map(UnitKey::colorID).distinct().collect(Collectors.toList());
     }
 
-    private static int getUnitStateCount(List<Integer> counts, UnitState state) {
+    public static int getUnitStateCount(List<Integer> counts, UnitState state) {
         return counts == null || counts.size() <= state.ordinal() ? 0 : counts.get(state.ordinal());
     }
 
