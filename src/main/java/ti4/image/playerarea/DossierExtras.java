@@ -15,9 +15,11 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import ti4.game.Player;
 import ti4.image.draw.PlayerTokens;
+import ti4.image.draw.WebsiteOverlays;
 import ti4.image.io.ImageHelper;
 import ti4.image.io.ImageResources;
 import ti4.model.Mapper;
+import ti4.service.fow.FogViewer;
 import ti4.service.playerarea.PlayerAreaExtras;
 import ti4.service.playerarea.PlayerAreaExtras.CapturedUnit;
 import ti4.service.playerarea.PlayerAreaExtras.ColorToken;
@@ -53,8 +55,8 @@ final class DossierExtras {
     private record Fallback(String caption, LegacyRender render) {}
 
     private static final List<Fallback> FALLBACKS = Stream.concat(
-                    ClassicBlocks.stripTiles().stream().map(block -> strip(block.tileCaption(), block.tile())),
-                    ClassicBlocks.rightTiles().stream().map(block -> right(block.tileCaption(), block.tile())))
+                    ClassicBlocks.stripTiles().stream().map(tile -> strip(tile.caption(), tile.block())),
+                    ClassicBlocks.rightTiles().stream().map(tile -> right(tile.caption(), tile.block())))
             .toList();
 
     private record Placed(BufferedImage image, int x, int y) {}
@@ -308,10 +310,15 @@ final class DossierExtras {
         int draw(PlayerAreaContext ctx);
     }
 
+    private static PlayerAreaContext onCanvas(PlayerAreaContext ctx, Graphics2D g2) {
+        FogViewer fogViewer = new FogViewer(ctx.game(), ctx.fogPrivate(), ctx.viewer());
+        return PlayerAreaContext.of(g2, ctx.game(), fogViewer, new WebsiteOverlays(), ctx.neighbours());
+    }
+
     private static int probe(PlayerAreaContext ctx, Drawing drawing) {
         Graphics2D g2 = scratchGraphics();
         try {
-            return drawing.draw(ctx.drawingOn(g2));
+            return drawing.draw(onCanvas(ctx, g2));
         } finally {
             g2.dispose();
         }
@@ -323,7 +330,7 @@ final class DossierExtras {
         Graphics2D g2 = canvas.createGraphics();
         try {
             DossierPaint.smooth(g2);
-            drawing.draw(ctx.drawingOn(g2));
+            drawing.draw(onCanvas(ctx, g2));
         } finally {
             g2.dispose();
         }

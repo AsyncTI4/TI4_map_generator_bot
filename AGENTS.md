@@ -167,11 +167,12 @@ A single action row can hold **either** up to 5 buttons **or** one select menu â
     ending in `30k` or `jmsc`.
   - Wormholes: `WormholeModel`, wormhole tokens or attachments, `Tile.getWormholes`, `WormholeRule`
     in `ti4.helpers.adjacency`.
-- **New player-area blocks go in [ClassicBlocks](src/main/java/ti4/image/playerarea/ClassicBlocks.java).**
-  Classic draws every entry there in order. Register a new block as `shownAsTileInV2("Caption", MyBlock::draw)` and
-  that is all: the opt-in V2 player area (fog view styles) shows the same classic drawing as a small tile,
-  so nothing else needs touching. A dedicated V2 look is optional. Things drawn outside the registry
-  (header line, planet cards, unit sheet) do not reach V2 by themselves; mention it in the PR if that matters.
+- **New player-area blocks: add them to `CardStrip.BLOCKS` or the `RightBlocks` rows as usual, as a method reference.**
+  The opt-in V2 player area (fog view styles) reads those lists and shows every block it does not redraw itself as a
+  small tile of the classic drawing, captioned from the method name (`HallowedTokens::draw` â†’ "Hallowed tokens").
+  Nothing else needs touching. Optional: a nicer caption in `ClassicBlocks.CAPTIONS`, or a method name in
+  `ClassicBlocks.REDRAWN_BY_V2` when V2 gets its own look for it. Renaming a method listed there fails
+  `ClassicBlocksTest`. Things drawn outside those lists (header line, planet cards, unit sheet) do not reach V2.
 
 ### Testing of new functionality and/or bug fixes
 The repo includes a testbed: a developer-only feature for testing on a live Discord dev bot

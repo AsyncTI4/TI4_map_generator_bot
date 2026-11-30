@@ -150,7 +150,13 @@ public final class PlayerAreaGlance {
         planetBars(g2, facts, x + PLANETS_COLUMN, y);
         techCounts(g2, facts, x + TECH_COLUMN, y);
         DossierPaint.caption(g2, "TECH READY / OWNED", x + TECH_COLUMN, y + CAPTION_BASELINE);
-        leaders(g2, facts.in(Category.LEADERS), x + LEADERS_COLUMN, y);
+        leaders(
+                g2,
+                facts.in(Category.LEADERS).stream()
+                        .filter(item -> item.kind() == PlayerAreaFacts.Kind.LEADER)
+                        .toList(),
+                x + LEADERS_COLUMN,
+                y);
         DossierPaint.caption(g2, "LEADERS", x + LEADERS_COLUMN, y + CAPTION_BASELINE);
         long relics = facts.in(Category.CARDS).stream()
                 .filter(item -> item.kind() == PlayerAreaFacts.Kind.RELIC)

@@ -174,6 +174,35 @@ class PlayerAreaFactsTest extends BaseTi4Test {
                 });
     }
 
+    @Test
+    void borrowedCommandersFollowTheOwnersVisibility() {
+        Game game = new Game();
+        game.newGameSetup();
+        Player mahact = game.addPlayer("user0", "User 0");
+        mahact.setFaction("mahact");
+        mahact.setColor("orange");
+        mahact.addAbility("imperia");
+        Player hacan = game.addPlayer("user1", "User 1");
+        hacan.setFaction("hacan");
+        hacan.setColor("yellow");
+        hacan.addLeader(new Leader("hacancommander", "commander", 0, false, false, false));
+        mahact.getMahactCC().add("yellow");
+
+        // Imperia lends Hacan's commander; it is listed with the area's own leaders
+        assertThat(PlayerAreaFacts.of(game, mahact, PlayerAreaFacts.NOTHING_HIDDEN).in(Category.LEADERS))
+                .filteredOn(item -> item.kind() == PlayerAreaFacts.Kind.BORROWED_COMMANDER)
+                .extracting(Item::id)
+                .containsExactly("hacancommander");
+        // with Hacan hidden from the viewer, the entry is anonymous, as in the classic area
+        assertThat(PlayerAreaFacts.of(game, mahact, owner -> owner == hacan).in(Category.LEADERS))
+                .filteredOn(item -> item.kind() == PlayerAreaFacts.Kind.BORROWED_COMMANDER)
+                .singleElement()
+                .satisfies(item -> {
+                    assertThat(item.name()).isEqualTo(PlayerAreaFacts.HIDDEN_COMMANDER_NAME);
+                    assertThat(item.id()).doesNotContain("hacan");
+                });
+    }
+
     private static void assertUniqueIds(List<MessageTopLevelComponent> components) {
         List<String> ids = MessageComponentTree.of(components).findAll(ActionComponent.class).stream()
                 .map(ActionComponent::getCustomId)

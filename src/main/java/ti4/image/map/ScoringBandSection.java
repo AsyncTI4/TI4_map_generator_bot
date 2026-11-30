@@ -81,7 +81,7 @@ final class ScoringBandSection {
     private static Card card(RenderContext ctx, Objective objective, Stage stage) {
         Game game = ctx.game();
         boolean revealed = Boolean.TRUE.equals(objective.revealed());
-        String title = revealed || game.isRedTapeMode() ? objective.getName() : "Unrevealed";
+        String title = revealed || game.isRedTapeMode() ? nameOf(objective) : "Unrevealed";
         int number = revealed && stage != Stage.CUSTOM
                 ? game.getRevealedPublicObjectives().getOrDefault(objective.key(), 0)
                 : objective.index();
@@ -91,7 +91,23 @@ final class ScoringBandSection {
                         && !Mapper.getControlID(player.getColor()).contains("null"))
                 .map(player -> token(ctx, player))
                 .toList();
-        return new Card(stage, number, title, objective.getWorth(game), revealed, scorers);
+        return new Card(stage, number, title, worthOf(game, objective), revealed, scorers);
+    }
+
+    private static String nameOf(Objective objective) {
+        if (objective.type() == Objective.Type.Custom) {
+            return objective.key();
+        }
+        PublicObjectiveModel model = Mapper.getPublicObjective(objective.key());
+        return model == null ? "" : model.getName();
+    }
+
+    private static int worthOf(Game game, Objective objective) {
+        return switch (objective.type()) {
+            case Stage1 -> 1;
+            case Stage2 -> 2;
+            case Custom -> game.getCustomPublicVP().getOrDefault(objective.key(), 1);
+        };
     }
 
     private static List<String> scorerIds(Game game, Objective objective) {

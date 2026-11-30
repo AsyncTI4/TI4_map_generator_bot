@@ -306,6 +306,7 @@ class PlayerAreaText {
                 LeaderModel model = Mapper.getLeader(item.id());
                 yield model == null ? null : LeaderEmojis.getLeaderTypeEmoji(model.getType());
             }
+            case BORROWED_COMMANDER -> LeaderEmojis.getLeaderTypeEmoji(Constants.COMMANDER);
             case RELIC -> ExploreEmojis.Relic;
             case PROMISSORY, OWN_PROMISSORY -> CardEmojis.PN;
             case UNIT -> {
@@ -404,6 +405,13 @@ class PlayerAreaText {
             }
             case LEADER ->
                 seat.getLeaders().stream()
+                        .filter(leader -> leader.getId().equals(item.id()))
+                        .findFirst()
+                        .map(leader -> leader.getLeaderEmbed(game))
+                        .orElse(null);
+            case BORROWED_COMMANDER ->
+                game.getPlayers().values().stream()
+                        .flatMap(owner -> owner.getLeaders().stream())
                         .filter(leader -> leader.getId().equals(item.id()))
                         .findFirst()
                         .map(leader -> leader.getLeaderEmbed(game))

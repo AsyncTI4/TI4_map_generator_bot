@@ -1,6 +1,7 @@
 package ti4.service.playerarea;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
@@ -56,6 +57,7 @@ public record PlayerAreaFacts(Header header, Map<Category, List<Item>> items) {
         SECRET,
         PLANET,
         LEADER,
+        BORROWED_COMMANDER,
         RELIC,
         PROMISSORY,
         OWN_PROMISSORY,
@@ -113,6 +115,8 @@ public record PlayerAreaFacts(Header header, Map<Category, List<Item>> items) {
     public static final Predicate<Player> NOTHING_HIDDEN = owner -> false;
     public static final String HIDDEN_NOTE_NAME = "Promissory note (owner hidden)";
     private static final String HIDDEN_NOTE_ID = "hiddennote";
+    public static final String HIDDEN_COMMANDER_NAME = "Commander (owner hidden)";
+    private static final String HIDDEN_COMMANDER_ID = "hiddencommander";
     private static final Comparator<Item> BY_NAME = Comparator.comparing(Item::name, String.CASE_INSENSITIVE_ORDER);
     private static final Comparator<Item> READY_FIRST =
             Comparator.comparing(Item::isSpent).thenComparing(BY_NAME);
@@ -149,7 +153,9 @@ public record PlayerAreaFacts(Header header, Map<Category, List<Item>> items) {
         techs.addAll(breakthroughs(game, player));
         items.put(Category.TECH, techs);
         items.put(Category.PLANETS, planets(game, player));
-        items.put(Category.LEADERS, leaders(game, player));
+        List<Item> leaders = new ArrayList<>(leaders(game, player));
+        leaders.addAll(borrowedCommanders(game, player, hiddenOwners));
+        items.put(Category.LEADERS, leaders);
         items.put(Category.CARDS, cards(game, player, hiddenOwners));
         items.put(Category.SECRETS, secrets(game, player));
         items.put(Category.UNITS, units(game, player));
@@ -290,6 +296,45 @@ public record PlayerAreaFacts(Header header, Map<Category, List<Item>> items) {
                         .thenComparing(leader -> leader.getName(game), String.CASE_INSENSITIVE_ORDER))
                 .map(leader -> Item.of(Kind.LEADER, leader.getId(), leader.getName(game), leaderState(leader)))
                 .toList();
+    }
+
+    private static List<Item> borrowedCommanders(Game game, Player player, Predicate<Player> hiddenOwners) {
+        Collection<Player> sources = game.isMinorFactionsMode() ? game.getRealPlayers() : game.getRealPlayersNDummies();
+        List<Item> borrowed = new ArrayList<>();
+        if (player.hasAbility("imperia") || player.hasAbility("imperia_y")) {
+            for (Player other : sources) {
+                if (other == player || !player.getMahactCC().contains(other.getColor())) {
+                    continue;
+                }
+                Leader commander = other.unsafeGetLeader(Constants.COMMANDER);
+                if (commander != null) {
+                    borrowed.add(borrowedCommander(game, other, commander, "Imperia", hiddenOwners, borrowed.size()));
+                }
+            }
+        }
+        Player lichPoolOwner = game.getRevenantCommanderOwner(player);
+        if (lichPoolOwner != null) {
+            for (Player other : sources) {
+                if (other.equals(lichPoolOwner) || lichPoolOwner.getDebtTokenCount(other.getColor(), "lich") < 1) {
+                    continue;
+                }
+                Leader commander = game.getRevenantLichCommander(lichPoolOwner, other);
+                if (commander != null) {
+                    borrowed.add(borrowedCommander(game, other, commander, "Lich", hiddenOwners, borrowed.size()));
+                }
+            }
+        }
+        return borrowed;
+    }
+
+    private static Item borrowedCommander(
+            Game game, Player owner, Leader commander, String source, Predicate<Player> hiddenOwners, int index) {
+        State state = commander.isLocked() ? State.LOCKED : State.READY;
+        if (hiddenOwners.test(owner)) {
+            return Item.of(Kind.BORROWED_COMMANDER, HIDDEN_COMMANDER_ID + index, HIDDEN_COMMANDER_NAME, state);
+        }
+        String name = commander.getName(game) + " (" + source + ")";
+        return Item.of(Kind.BORROWED_COMMANDER, commander.getId(), name, state);
     }
 
     private static int leaderRank(Leader leader) {

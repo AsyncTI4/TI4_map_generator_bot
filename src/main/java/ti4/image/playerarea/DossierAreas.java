@@ -5,6 +5,7 @@ import java.awt.Point;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import ti4.game.Game;
 import ti4.game.Player;
@@ -23,6 +24,8 @@ public final class DossierAreas {
     private static final int STANDALONE_ORIGINAL_WIDTH = 3000;
     private static final int STANDALONE_ESTIMATE_PER_PLAYER = 900;
     private static final int FULL_WIDTH_MAX = 3000;
+    private static final int SPECTATOR_SIZE = 22;
+    private static final int SPECTATOR_LINE = 30;
 
     private DossierAreas() {}
 
@@ -42,14 +45,14 @@ public final class DossierAreas {
             PlayerAreaContext ctx, PlayerAreaStyle style, PlayerAreaLayout layout, Point topLeft, int totalWidth) {
         List<Player> players = shownPlayers(ctx);
         if (players.isEmpty()) {
-            return PlayerAreas.drawSpectators(ctx, topLeft.x, topLeft.y, totalWidth);
+            return drawSpectators(ctx, topLeft.x, topLeft.y, totalWidth);
         }
         Graphics2D g2 = ctx.g2();
         DossierPaint.smooth(g2);
         int available = totalWidth - topLeft.x;
         if (style == PlayerAreaStyle.GLANCE) {
             int bottom = drawGlance(ctx, players, topLeft, available);
-            return PlayerAreas.drawSpectators(ctx, topLeft.x, bottom + GAP, totalWidth);
+            return drawSpectators(ctx, topLeft.x, bottom + GAP, totalWidth);
         }
         int columns = layout.sideBySide(ctx.game().isFowMode())
                 ? Math.max(1, (available + GAP) / (Dossier.MIN_WIDTH + GAP))
@@ -67,7 +70,33 @@ public final class DossierAreas {
             }
             y += rowHeight + GAP;
         }
-        return PlayerAreas.drawSpectators(ctx, topLeft.x, y, totalWidth);
+        return drawSpectators(ctx, topLeft.x, y, totalWidth);
+    }
+
+    private static int drawSpectators(PlayerAreaContext ctx, int x, int y, int totalWidth) {
+        String names = ctx.game().getPlayers().values().stream()
+                .filter(Player::isSpectator)
+                .map(Player::getUserName)
+                .collect(Collectors.joining(", "));
+        if (names.isEmpty()) {
+            return y;
+        }
+        Graphics2D g2 = ctx.g2();
+        int maxWidth = totalWidth - x;
+        int baseline = y + SPECTATOR_LINE;
+        String line = "";
+        for (String word : ("SPECTATORS  " + names).split(" ")) {
+            String candidate = line.isEmpty() ? word : line + " " + word;
+            if (!line.isEmpty() && DossierPaint.width(g2, candidate, SPECTATOR_SIZE) > maxWidth) {
+                DossierPaint.text(g2, line, SPECTATOR_SIZE, DossierPaint.MUTED, x, baseline);
+                baseline += SPECTATOR_LINE;
+                line = word;
+            } else {
+                line = candidate;
+            }
+        }
+        DossierPaint.text(g2, line, SPECTATOR_SIZE, DossierPaint.MUTED, x, baseline);
+        return baseline + GAP;
     }
 
     private static int drawGlance(PlayerAreaContext ctx, List<Player> players, Point topLeft, int available) {

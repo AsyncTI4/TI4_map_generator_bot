@@ -17,6 +17,7 @@ import javax.annotation.Nullable;
 import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
+import ti4.helpers.Constants;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.image.draw.ColorUtil;
@@ -858,6 +859,10 @@ final class Dossier {
             case TECH -> techIcon(item, size);
             case PLANET -> planetIcon(item, size);
             case LEADER -> leaderIcon(item, size);
+            case BORROWED_COMMANDER ->
+                EmojiImages.exists(item.id())
+                        ? EmojiImages.get(item.id(), size)
+                        : EmojiImages.get(Constants.COMMANDER, size);
             case RELIC -> EmojiImages.get("RelicCard", size);
             case PROMISSORY -> EmojiImages.get("PN", size);
             case OWN_PROMISSORY -> FactionIcons.scaled(player, size, size);
