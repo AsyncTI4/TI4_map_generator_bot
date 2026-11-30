@@ -28,6 +28,7 @@ import ti4.ai.eval.PlanetStake;
 import ti4.ai.l1z1x.HarrowOdds;
 import ti4.ai.letnev.L4Disruptors;
 import ti4.ai.trace.Thinking;
+import ti4.ai.yin.IndoctrinationOdds;
 import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
@@ -686,8 +687,11 @@ class StrikeEvaluator {
         Player seat = invasion.seat();
         Player opponent = invasion.opponent();
         int magenHits = MagenDefenseGrid.startOfCombatHits(opponent, planet);
-        Side attacking = new Side(seat, sent);
-        Side defending = new Side(opponent, invasion.defenders());
+        IndoctrinationOdds.Sides sides =
+                IndoctrinationOdds.beforeGroundCombat(game, seat, planet, sent, invasion.defenders(), bombardmentHits);
+        double converted = shipCost(opponent, invasion.defenders()) - shipCost(opponent, sides.defenders());
+        Side attacking = new Side(seat, sides.attackers());
+        Side defending = new Side(opponent, sides.defenders());
         Map<UnitType, Integer> defendersDamaged = BattleMath.damagedAmong(planet, opponent, defending.units());
         List<Combatant> defenders = CombatForces.combatants(game, tile, planet, defending, attacking, defendersDamaged);
         List<Combatant> bombarded = BattleMath.afterCannonFire(defenders, bombardmentHits);
@@ -711,7 +715,7 @@ class StrikeEvaluator {
         Force firstAttack = firstRound(attack, invasion.hand().firstGroundRound(attack.units()));
         return new GroundFight(
                 CombatOdds.resolveDetailed(attack, defence, firstAttack, defence, 0, 0),
-                costOf(defenders) - costOf(bombarded));
+                converted + costOf(defenders) - costOf(bombarded));
     }
 
     private static Map<UnitType, Integer> groundOn(UnitHolder planet, Player player) {

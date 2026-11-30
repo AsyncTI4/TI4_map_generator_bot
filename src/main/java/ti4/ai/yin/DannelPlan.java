@@ -91,6 +91,27 @@ public class DannelPlan {
         return Optional.of(new Plan(chosen, value[budget][slots] - holdValue(game, pointPlay)));
     }
 
+    public static double styxLandingWin(Game game, Player seat) {
+        if (!seat.hasLeaderUnlocked(HERO) || seat.getPlanets().contains(FracturePrize.STYX)) return 0;
+        Tile tile = game.getTileFromPlanet(FracturePrize.STYX);
+        if (tile == null || !(tile.getUnitHolders().get(FracturePrize.STYX) instanceof Planet styx)) return 0;
+        if (!invadable(game, seat, styx)) return 0;
+        int infantry = Math.min(MAX_INFANTRY, landingSlots(game, seat));
+        if (infantry == 0) return 0;
+        Optional<UnitType> conversion =
+                DannelReserve.enemyInfantryOn(game, seat, styx) && IndoctrinationBudget.conversions(game, seat) > 0
+                        ? Optional.of(IndoctrinationBudget.replacement(game, seat))
+                        : Optional.empty();
+        return CombatForecast.landingWinWithConversion(
+                game,
+                seat,
+                tile.getPosition(),
+                FracturePrize.STYX,
+                Map.of(UnitType.Infantry, infantry),
+                false,
+                conversion);
+    }
+
     private static Optional<Plan> bestBeforeAudit(Game game, Player seat) {
         int budget = Math.min(MAX_INFANTRY, infantryInReinforcements(game, seat));
         if (budget == 0) return Optional.empty();

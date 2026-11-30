@@ -344,7 +344,12 @@ so Nekro takes a slice only when it is nearly free.
     declined; one on a point target (Styx, say) plans with `planForHeroPlay`, since that conversion is what the
     influence is held for. Once the hero is played it is purged and the reserve is gone, so the hero's own
     Indoctrinations pay from it.
-- **Tested:** [IndoctrinationRulesTest](/src/test/java/ti4/ai/yin/IndoctrinationRulesTest.java),
+  - `IndoctrinationOdds` (YIN_STYX): the strike planner's ground odds count one conversion when the seat can pay it
+    (see tactical/README.md, StrikeEvaluator). `DannelPlan.styxLandingWin` (hero landing of up to 3 infantry on Styx,
+    with the conversion when affordable) lets rivals count an unused Dannel as a Styx threat in `WinRace`/`WinOdds`.
+- **Tested:** [StrikeIndoctrinationTest](/src/test/java/ti4/ai/tactical/StrikeIndoctrinationTest.java),
+  [DannelStyxThreatTest](/src/test/java/ti4/ai/yin/DannelStyxThreatTest.java),
+  [IndoctrinationRulesTest](/src/test/java/ti4/ai/yin/IndoctrinationRulesTest.java),
   [YinBrainTest](/src/test/java/ti4/ai/yin/YinBrainTest.java) (`indoctrinatesBeforeRollingTheFirstRound`).
 
 #### DevotionRules
