@@ -164,6 +164,8 @@ class AiSelfPlayTest extends BaseTi4Test {
                 "Batch wall time %ds for %d games on %d threads (%.1fs per game); %d Discord calls routed from bot"
                         + " threads%n",
                 batchSeconds, games, threads, (double) batchSeconds / games, DiscordRouter.unboundCalls());
+        // How often the shared combat odds cache filled up and was emptied; zero means a bigger cap would save nothing.
+        System.out.println("Combat odds cache emptied " + ti4.ai.eval.CombatOdds.clears() + " times");
         System.out.println("Average points scored per round, whole table (games still running that round): "
                 + perRound(outcomes.stream()
                         .map(SelfPlayGame.Outcome::tablePointsPerRound)

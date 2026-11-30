@@ -37,7 +37,7 @@ class KindPricing {
     static final int INFLUENCE_COST = 5;
     static final int ACTION_CARDS_COST = 2;
     static final double SECRET_CARD_SHARE = 0.5;
-    private static final int MAX_CACHED = 64;
+    private static final int MAX_CACHED = 512;
     private static final Map<String, CachedKeeps> KEEPS = new ConcurrentHashMap<>();
     private static final ThreadLocal<Set<Player>> PRICING_EACH_CARD =
             ThreadLocal.withInitial(() -> Collections.newSetFromMap(new IdentityHashMap<>()));

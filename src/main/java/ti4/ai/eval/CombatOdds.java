@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 import javax.annotation.Nullable;
 import lombok.experimental.UtilityClass;
 import ti4.ai.trace.ShareCensus;
@@ -23,6 +24,7 @@ public class CombatOdds {
     private static final int ATTACKER_UNIT = 3;
     private static final int DEFENDER_UNIT = 4;
     static final int MAX_CACHED = 65_536;
+    private static final AtomicInteger CLEARS = new AtomicInteger();
     private static final Map<List<Object>, Detailed> CACHE = new ConcurrentHashMap<>();
 
     public record Combatant(
@@ -169,9 +171,16 @@ public class CombatOdds {
         Detailed found = CACHE.get(key);
         if (found != null) return found;
         Detailed detailed = counted(attacker, defender, firstAttacker, firstDefender, absorbedA, absorbedD);
-        if (CACHE.size() >= MAX_CACHED) CACHE.clear();
+        if (CACHE.size() >= MAX_CACHED) {
+            CACHE.clear();
+            CLEARS.incrementAndGet();
+        }
         CACHE.put(key, detailed);
         return detailed;
+    }
+
+    public static int clears() {
+        return CLEARS.get();
     }
 
     static int cachedCount() {
