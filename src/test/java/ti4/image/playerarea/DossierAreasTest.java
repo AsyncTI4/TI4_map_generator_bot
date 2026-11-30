@@ -43,7 +43,7 @@ class DossierAreasTest extends BaseTi4Test {
             FogViewer privateView = new FogViewer(game, true, game.getPlayer("user0"));
             PlayerAreaContext ctx =
                     PlayerAreaContext.of(g2, game, privateView, new WebsiteOverlays(), new NeighbourMap(game));
-            bottom = DossierAreas.drawAll(ctx, style, new Point(20, 20), 3780);
+            bottom = DossierAreas.drawAll(ctx, style, PlayerAreaLayout.SIDE_BY_SIDE, new Point(20, 20), 3780);
         } finally {
             g2.dispose();
         }
@@ -55,16 +55,17 @@ class DossierAreasTest extends BaseTi4Test {
     }
 
     @Test
-    void unfoggedViewGivesEverySeatTheFullWidth() {
+    void fullWidthLayoutGivesEverySeatItsOwnRow() {
         Game game = twoSeatGame();
         FogViewer privateView = new FogViewer(game, true, game.getPlayer("user0"));
-        int sideBySide = drawnBottom(game, privateView, PlayerAreaStyle.EMOJI);
-        int fullWidth = drawnBottom(game, FogViewer.unfogged(game), PlayerAreaStyle.EMOJI);
+        int sideBySide = drawnBottom(game, privateView, PlayerAreaStyle.EMOJI, PlayerAreaLayout.SIDE_BY_SIDE);
+        int fullWidth = drawnBottom(game, FogViewer.unfogged(game), PlayerAreaStyle.EMOJI, PlayerAreaLayout.FULL_WIDTH);
         // the glance style draws one short line per seat instead of a dossier
-        assertThat(drawnBottom(game, privateView, PlayerAreaStyle.GLANCE)).isLessThan(sideBySide);
-        // non-fog games stack one full-width dossier per row, so the section is about twice as tall
+        assertThat(drawnBottom(game, privateView, PlayerAreaStyle.GLANCE, PlayerAreaLayout.AUTO))
+                .isLessThan(sideBySide);
+        // full width stacks one dossier per row, so the section is about twice as tall
         assertThat(fullWidth).isGreaterThan(sideBySide + 200);
-        // the player's layout choice overrides the automatic rule either way
+        // auto goes side by side in fog games (players and GMs alike), full width otherwise
         assertThat(PlayerAreaLayout.AUTO.sideBySide(true)).isTrue();
         assertThat(PlayerAreaLayout.AUTO.sideBySide(false)).isFalse();
         assertThat(PlayerAreaLayout.FULL_WIDTH.sideBySide(true)).isFalse();
@@ -98,14 +99,14 @@ class DossierAreasTest extends BaseTi4Test {
         return new ScoringBand.Card(stage, 1, "Objective", 1, true, List.of());
     }
 
-    private static int drawnBottom(Game game, FogViewer viewer, PlayerAreaStyle style) {
+    private static int drawnBottom(Game game, FogViewer viewer, PlayerAreaStyle style, PlayerAreaLayout layout) {
         // a normal 2940 px map: full width is one dossier per row, side by side fits two
         BufferedImage canvas = new BufferedImage(2940, 3000, BufferedImage.TYPE_INT_RGB);
         Graphics2D g2 = canvas.createGraphics();
         try {
             PlayerAreaContext ctx =
                     PlayerAreaContext.of(g2, game, viewer, new WebsiteOverlays(), new NeighbourMap(game));
-            return DossierAreas.drawAll(ctx, style, new Point(20, 20), 2920);
+            return DossierAreas.drawAll(ctx, style, layout, new Point(20, 20), 2920);
         } finally {
             g2.dispose();
         }

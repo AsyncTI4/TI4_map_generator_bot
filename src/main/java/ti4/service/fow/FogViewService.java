@@ -39,6 +39,7 @@ public class FogViewService {
     static final String LAYOUT_BUTTON = "fogViewLayout";
     static final String FILTER_SELECT = "fogViewFilter";
     static final String LAYOUT_SELECT = "fogViewAreaLayout";
+    static final String OVERVIEW_AREA_SELECT = "fogViewOverviewArea";
     static final String CHOICE_BUTTON = "fogViewPick_";
     private static final String LAYOUT = "layout";
     private static final String LABELS = "labels";
@@ -154,14 +155,9 @@ public class FogViewService {
                 player.getFogPlayerAreaStyle().name(),
                 enumChoices(PlayerAreaStyle.values(), PlayerAreaStyle::label));
         body.add(ActionRow.of(layoutMenu(owner, player.getFogPlayerAreaLayout())));
-        addChoices(
-                body,
-                owner,
-                "Player area on the Overview",
-                "A one-line glance per player under the Overview, optionally with the full areas as a second image.",
-                OVERVIEW_AREA,
-                player.getFogOverviewPlayerArea().name(),
-                enumChoices(OverviewPlayerArea.values(), OverviewPlayerArea::label));
+        body.add(TextDisplay.of("**Player area on the Overview**\n-# A glance row under the Overview, the full"
+                + " areas as a second image, or the player stats panel next to it."));
+        body.add(ActionRow.of(overviewAreaMenu(owner, player.getFogOverviewPlayerArea())));
         body.add(TextDisplay.of("**Fog tile colour**\n-# Colour of the systems you cannot see right now."));
         body.add(ActionRow.of(filterMenu(owner, player.getFogFilter())));
         return PanelView.of(body, List.of());
@@ -266,6 +262,25 @@ public class FogViewService {
                 .addOptions(options)
                 .setRequiredRange(1, 1)
                 .build();
+    }
+
+    private static StringSelectMenu overviewAreaMenu(String owner, OverviewPlayerArea current) {
+        List<SelectOption> options = Arrays.stream(OverviewPlayerArea.values())
+                .map(choice -> SelectOption.of(choice.label(), choice.name()).withDefault(choice == current))
+                .toList();
+        return StringSelectMenu.create(owner + OVERVIEW_AREA_SELECT)
+                .setPlaceholder("Player area on the Overview")
+                .addOptions(options)
+                .setRequiredRange(1, 1)
+                .build();
+    }
+
+    @SelectionHandler(OVERVIEW_AREA_SELECT)
+    static void pickOverviewArea(StringSelectInteractionEvent event, Game game, Player player) {
+        if (event.getValues().isEmpty()) return;
+        player.setFogOverviewPlayerArea(
+                OverviewPlayerArea.parse(event.getValues().getFirst()));
+        ComponentPanel.show(event, components(player, null));
     }
 
     @SelectionHandler(LAYOUT_SELECT)

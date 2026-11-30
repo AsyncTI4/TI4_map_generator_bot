@@ -24,7 +24,7 @@ final class PlayerAreasSection {
         int totalWidth = ctx.canvas().playerAreasWidth();
         PlayerAreaStyle v2Style = V2Sections.style(ctx);
         if (v2Style != null) {
-            return DossierAreas.drawAll(areaContext, v2Style, topLeft, totalWidth);
+            return DossierAreas.drawAll(areaContext, v2Style, V2Sections.layout(ctx), topLeft, totalWidth);
         }
         return PlayerAreas.drawAll(areaContext, topLeft, totalWidth);
     }

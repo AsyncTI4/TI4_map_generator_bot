@@ -72,7 +72,10 @@ class FogView extends GameStateSubcommand {
     }
 
     private static OptionData overviewAreaOption() {
-        OptionData option = new OptionData(OptionType.STRING, OVERVIEW_AREA, "Player info added to the Overview image");
+        OptionData option = new OptionData(
+                OptionType.STRING,
+                OVERVIEW_AREA,
+                "Player info added to the Overview: glance row, player areas or stats panel");
         for (OverviewPlayerArea choice : OverviewPlayerArea.values()) {
             option.addChoice(choice.label(), choice.name());
         }

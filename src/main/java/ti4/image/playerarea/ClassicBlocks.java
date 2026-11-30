@@ -31,37 +31,37 @@ final class ClassicBlocks {
     }
 
     static final List<Strip> STRIP = List.of(
-            tile("Blueprints", HomebrewStripCards::drawBentorBlueprints),
-            nativeWithTile(LeaderCards::draw, "Borrowed commanders", LeaderCards::drawBorrowedCommanders),
-            nativeStrip(DebtPools::draw),
-            nativeStrip(RelicCards::draw),
-            tile("Omen dice", HomebrewStripCards::drawOmenDice),
-            nativeStrip(PromissoryNotesInPlay::draw),
-            nativeStrip(BreakthroughCards::draw),
-            nativeWithTile(TechCards::draw, "Veiled cards", ClassicBlocks::drawVeiledCards),
-            tile("Faction tech not researched", FactionTechCards::draw),
-            nativeStrip((ctx, player, x, y) -> x + GAP_BEFORE_ABILITIES),
-            nativeStrip(AbilityCards::draw),
-            nativeStrip(OwnedPromissoryNotes::draw));
+            shownAsTileInV2("Blueprints", HomebrewStripCards::drawBentorBlueprints),
+            redrawnByV2PlusTile(LeaderCards::draw, "Borrowed commanders", LeaderCards::drawBorrowedCommanders),
+            redrawnByV2(DebtPools::draw),
+            redrawnByV2(RelicCards::draw),
+            shownAsTileInV2("Omen dice", HomebrewStripCards::drawOmenDice),
+            redrawnByV2(PromissoryNotesInPlay::draw),
+            redrawnByV2(BreakthroughCards::draw),
+            redrawnByV2PlusTile(TechCards::draw, "Veiled cards", ClassicBlocks::drawVeiledCards),
+            shownAsTileInV2("Faction tech not researched", FactionTechCards::draw),
+            redrawnByV2((ctx, player, x, y) -> x + GAP_BEFORE_ABILITIES),
+            redrawnByV2(AbilityCards::draw),
+            redrawnByV2(OwnedPromissoryNotes::draw));
 
     static final List<Right> RIGHT_FIRST_ROW =
-            List.of(nativeRight(UnitValues::draw), nativeRight(Nombox::draw), nativeRight(PlotCards::draw));
+            List.of(redrawnByV2(UnitValues::draw), redrawnByV2(Nombox::draw), redrawnByV2(PlotCards::draw));
 
     static final List<Right> RIGHT_SECOND_ROW = List.of(
-            nativeRight(Reinforcements::draw),
-            tile("Monument", MonumentSlot::draw),
-            tile("Gen synthesis", StasisCards::drawGenSynthesis),
-            tile("Corsairs cove", StasisCards::drawCorsairsCove),
-            nativeWithTile(SpeakerAndTyrant::draw, "Tyrant & group", ClassicBlocks::drawTyrantAndGroups),
-            tile("Counters", HonorAndPathCounters::draw),
-            tile("Vault", WinnuVault::draw),
-            tile("Breach & sever", CrimsonRebellionTokens::draw),
-            nativeRight(GalvanizeTokens::draw),
-            tile("Hive tokens", TheodisiTokenSupplies::draw),
-            tile("Dream nexus", DreamNexusTokens::draw),
-            nativeRight(SleeperTokens::draw),
-            nativeRight(CreussWormholeTokens::draw),
-            tile("Valefar Z", ValefarZTokens::draw));
+            redrawnByV2(Reinforcements::draw),
+            shownAsTileInV2("Monument", MonumentSlot::draw),
+            shownAsTileInV2("Gen synthesis", StasisCards::drawGenSynthesis),
+            shownAsTileInV2("Corsairs cove", StasisCards::drawCorsairsCove),
+            redrawnByV2PlusTile(SpeakerAndTyrant::draw, "Tyrant & group", ClassicBlocks::drawTyrantAndGroups),
+            shownAsTileInV2("Counters", HonorAndPathCounters::draw),
+            shownAsTileInV2("Vault", WinnuVault::draw),
+            shownAsTileInV2("Breach & sever", CrimsonRebellionTokens::draw),
+            redrawnByV2(GalvanizeTokens::draw),
+            shownAsTileInV2("Hive tokens", TheodisiTokenSupplies::draw),
+            shownAsTileInV2("Dream nexus", DreamNexusTokens::draw),
+            redrawnByV2(SleeperTokens::draw),
+            redrawnByV2(CreussWormholeTokens::draw),
+            shownAsTileInV2("Valefar Z", ValefarZTokens::draw));
 
     private ClassicBlocks() {}
 
@@ -75,27 +75,27 @@ final class ClassicBlocks {
                 .toList();
     }
 
-    private static Strip tile(String caption, StripBlock block) {
+    private static Strip shownAsTileInV2(String caption, StripBlock block) {
         return new Strip(block, caption, block);
     }
 
-    private static Strip nativeStrip(StripBlock block) {
+    private static Strip redrawnByV2(StripBlock block) {
         return new Strip(block, null, null);
     }
 
-    private static Strip nativeWithTile(StripBlock block, String caption, StripBlock tile) {
+    private static Strip redrawnByV2PlusTile(StripBlock block, String caption, StripBlock tile) {
         return new Strip(block, caption, tile);
     }
 
-    private static Right tile(String caption, RightBlock block) {
+    private static Right shownAsTileInV2(String caption, RightBlock block) {
         return new Right(block, caption, block);
     }
 
-    private static Right nativeRight(RightBlock block) {
+    private static Right redrawnByV2(RightBlock block) {
         return new Right(block, null, null);
     }
 
-    private static Right nativeWithTile(RightBlock block, String caption, RightBlock tile) {
+    private static Right redrawnByV2PlusTile(RightBlock block, String caption, RightBlock tile) {
         return new Right(block, caption, tile);
     }
 

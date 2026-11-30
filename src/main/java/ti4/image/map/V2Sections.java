@@ -3,6 +3,7 @@ package ti4.image.map;
 import javax.annotation.Nullable;
 import ti4.game.Player;
 import ti4.image.playerarea.DossierAreas;
+import ti4.settings.users.PlayerAreaLayout;
 import ti4.settings.users.PlayerAreaStyle;
 
 final class V2Sections {
@@ -11,10 +12,15 @@ final class V2Sections {
 
     @Nullable
     static PlayerAreaStyle style(RenderContext ctx) {
-        Player viewer = ctx.fog().viewer();
-        if (!DossierAreas.replacesOriginal(viewer, ctx.fog().isPrivate(), ctx.focusPlayer() != null)) {
+        Player owner = ctx.areaPrefsOwner();
+        if (!DossierAreas.replacesOriginal(owner, ctx.focusPlayer() != null)) {
             return null;
         }
-        return DossierAreas.styleOf(viewer);
+        return DossierAreas.styleOf(owner);
+    }
+
+    static PlayerAreaLayout layout(RenderContext ctx) {
+        Player owner = ctx.areaPrefsOwner();
+        return owner == null ? PlayerAreaLayout.AUTO : DossierAreas.layoutOf(owner);
     }
 }

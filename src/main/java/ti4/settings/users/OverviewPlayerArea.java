@@ -5,7 +5,8 @@ import java.util.Arrays;
 public enum OverviewPlayerArea {
     NONE("Nothing"),
     GLANCE("Glance row"),
-    GLANCE_AND_AREA("Glance row + player areas");
+    GLANCE_AND_AREA("Glance row + player areas"),
+    STATS_PANEL("Player stats panel");
 
     private final String label;
 
@@ -18,7 +19,11 @@ public enum OverviewPlayerArea {
     }
 
     public boolean showsGlance() {
-        return this != NONE;
+        return this == GLANCE || this == GLANCE_AND_AREA;
+    }
+
+    public boolean opensStatsPanel() {
+        return this == STATS_PANEL;
     }
 
     public boolean showsAreas() {

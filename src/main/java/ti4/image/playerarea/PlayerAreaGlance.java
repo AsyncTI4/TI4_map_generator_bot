@@ -44,7 +44,8 @@ public final class PlayerAreaGlance {
     private static final int FRAGMENT_STEP = 32;
     private static final int MAX_FRAGMENT_ICONS = 3;
     private static final int STATUS_COLUMN = 1215;
-    private static final int SPEAKER_OFFSET = 92;
+    private static final int SPEAKER_WIDTH = 42;
+    private static final int CAPTION_BASELINE = 66;
     private static final int VP_COLUMN = 1370;
     private static final int PLANETS_COLUMN = 1480;
     private static final int TECH_COLUMN = 1735;
@@ -56,8 +57,7 @@ public final class PlayerAreaGlance {
 
     private PlayerAreaGlance() {}
 
-    public static BufferedImage appendBelow(Game game, Player viewer, BufferedImage overview) {
-        List<Player> seats = PlayerAreaFacts.seatsVisibleTo(game, viewer, false);
+    public static BufferedImage appendBelow(Game game, List<Player> seats, BufferedImage overview) {
         if (seats.isEmpty()) {
             return overview;
         }
@@ -131,21 +131,32 @@ public final class PlayerAreaGlance {
         reinforcements(g2, seat, header, tokensEnd + 12, y);
         iconCount(g2, x + SECRETS_COLUMN, y, "SecretObjective", String.valueOf(header.secrets()));
         iconCount(g2, x + ACTIONS_COLUMN, y, "ActionCard", String.valueOf(header.actionCards()));
-        if (header.promissories() != Header.NOT_SHOWN) {
+        boolean promissoriesShown = header.promissories() != Header.NOT_SHOWN;
+        if (promissoriesShown) {
             iconCount(g2, x + PROMISSORIES_COLUMN, y, "PN", String.valueOf(header.promissories()));
         }
+        DossierPaint.caption(
+                g2,
+                promissoriesShown ? "SECRETS · ACTIONS · PNS" : "SECRETS · ACTIONS",
+                x + SECRETS_COLUMN,
+                y + CAPTION_BASELINE);
         iconCount(g2, x + TRADE_GOODS_COLUMN, y, "tg", String.valueOf(header.tradeGoods()));
         iconCount(g2, x + COMMODITIES_COLUMN, y, "comm", header.commodities() + "/" + header.commodityLimit());
+        DossierPaint.caption(g2, "TG · COMM", x + TRADE_GOODS_COLUMN, y + CAPTION_BASELINE);
         fragments(g2, header.fragments(), x + FRAGMENTS_COLUMN, y);
+        DossierPaint.caption(g2, "FRAGMENTS", x + FRAGMENTS_COLUMN, y + CAPTION_BASELINE);
         status(g2, x + STATUS_COLUMN, y, header);
         stat(g2, x + VP_COLUMN, y, String.valueOf(header.victoryPoints()), "/" + header.victoryGoal(), "VP");
         planetBars(g2, facts, x + PLANETS_COLUMN, y);
         techCounts(g2, facts, x + TECH_COLUMN, y);
+        DossierPaint.caption(g2, "TECH READY / OWNED", x + TECH_COLUMN, y + CAPTION_BASELINE);
         leaders(g2, facts.in(Category.LEADERS), x + LEADERS_COLUMN, y);
+        DossierPaint.caption(g2, "LEADERS", x + LEADERS_COLUMN, y + CAPTION_BASELINE);
         long relics = facts.in(Category.CARDS).stream()
                 .filter(item -> item.kind() == PlayerAreaFacts.Kind.RELIC)
                 .count();
         iconCount(g2, x + relicsColumn(leaderSlots), y, "RelicCard", String.valueOf(relics));
+        DossierPaint.caption(g2, "RELICS", x + relicsColumn(leaderSlots), y + CAPTION_BASELINE);
     }
 
     private static void drawName(Graphics2D g2, Game game, Player seat, int x, int y) {
@@ -175,7 +186,7 @@ public final class PlayerAreaGlance {
         if (!suffix.isEmpty()) {
             end = DossierPaint.text(g2, suffix, 16, DossierPaint.MUTED, end + 2, y + 44);
         }
-        DossierPaint.caption(g2, caption, x, y + 66);
+        DossierPaint.caption(g2, caption, x, y + CAPTION_BASELINE);
         return end;
     }
 
@@ -215,21 +226,31 @@ public final class PlayerAreaGlance {
     }
 
     private static void status(Graphics2D g2, int x, int y, Header header) {
-        if (header.active()) {
-            pill(g2, "ACTIVE", DossierPaint.READY, x, y);
-        } else if (header.passed()) {
-            pill(g2, "PASSED", DossierPaint.MUTED, x, y);
-        }
+        int cursor = x;
         if (header.speaker()) {
-            EmojiImages.draw(g2, EmojiImages.get("SpeakerToken", 30), x + SPEAKER_OFFSET, y + 22, false);
+            EmojiImages.draw(g2, EmojiImages.get("SpeakerToken", 34), cursor, y + 16, false);
+            cursor += SPEAKER_WIDTH;
         }
-        if (!header.needsToFollow().isEmpty()) {
-            String follow = "FOLLOW "
-                    + String.join(
-                            " ",
-                            header.needsToFollow().stream().map(String::valueOf).toList());
-            DossierPaint.text(g2, follow, 12, DossierPaint.WARNING, x, y + 68);
+        if (header.active()) {
+            pill(g2, "ACTIVE", DossierPaint.READY, cursor, y);
+        } else if (header.passed()) {
+            pill(g2, "PASSED", DossierPaint.MUTED, cursor, y);
+        } else if (cursor == x) {
+            DossierPaint.text(g2, "-", 24, DossierPaint.DIM, x, y + 44);
         }
+        if (header.needsToFollow().isEmpty()) {
+            DossierPaint.caption(g2, "STATUS", x, y + CAPTION_BASELINE);
+            return;
+        }
+        String follow = "FOLLOW "
+                + String.join(
+                        " ",
+                        header.needsToFollow().stream().map(String::valueOf).toList());
+        int maxWidth = VP_COLUMN - STATUS_COLUMN - 12;
+        int size = DossierPaint.width(g2, follow, 14) <= maxWidth ? 14 : 11;
+        g2.setFont(Fonts.ti(size));
+        String fitted = DossierPaint.fit(g2.getFontMetrics(), follow, maxWidth);
+        DossierPaint.text(g2, fitted, size, DossierPaint.WARNING, x, y + CAPTION_BASELINE);
     }
 
     private static void pill(Graphics2D g2, String label, Color colour, int x, int y) {
@@ -298,7 +319,7 @@ public final class PlayerAreaGlance {
     private static void leaders(Graphics2D g2, List<Item> leaders, int x, int y) {
         int cursor = x;
         for (Item leader : leaders) {
-            RoundRectangle2D box = DossierPaint.roundRect(cursor, y + 18, 36, 40, 8);
+            RoundRectangle2D box = DossierPaint.roundRect(cursor, y + 14, 36, 38, 8);
             g2.setColor(leader.isSpent() ? DossierPaint.CHIP_SPENT : DossierPaint.CHIP);
             g2.fill(box);
             switch (leader.state()) {
@@ -317,7 +338,7 @@ public final class PlayerAreaGlance {
             String letter = leaderLetter(leader);
             g2.setFont(Fonts.ti(20));
             g2.setColor(colour);
-            g2.drawString(letter, cursor + (36 - g2.getFontMetrics().stringWidth(letter)) / 2, y + 46);
+            g2.drawString(letter, cursor + (36 - g2.getFontMetrics().stringWidth(letter)) / 2, y + 41);
             cursor += LEADER_STEP;
         }
     }

@@ -35,6 +35,7 @@ import ti4.logging.BotLogger;
 import ti4.model.BoardPosition;
 import ti4.service.fow.FogMemoryService;
 import ti4.service.fow.FogViewer;
+import ti4.service.playerarea.PlayerAreaFacts;
 import ti4.settings.users.FogViewSettings;
 
 public final class CompactOverviewGenerator {
@@ -185,19 +186,41 @@ public final class CompactOverviewGenerator {
     }
 
     public static FileUpload playerOverview(Game game, Player player, @Nullable DisplayType overlay) {
-        BufferedImage image = playerImage(game, player, overlay);
-        if (player.getFogOverviewPlayerArea().showsGlance()) {
-            image = PlayerAreaGlance.appendBelow(game, player, image);
-        }
+        BufferedImage image = withGlance(game, player, false, playerImage(game, player, overlay));
         return ImageUploads.createFileUpload(image, game.getName() + "_my_overview", "webp");
     }
 
     public static List<FileUpload> playerOverviewWithAreas(Game game, Player player) {
+        return withAreas(game, player, false, playerOverview(game, player, null));
+    }
+
+    public static FileUpload gmOverview(
+            Game game, @Nullable DisplayType overlay, Options options, @Nullable Player gameMaster) {
+        BufferedImage image = gmImage(game, overlay, options);
+        if (gameMaster != null) {
+            image = withGlance(game, gameMaster, true, image);
+        }
+        return ImageUploads.createFileUpload(image, game.getName() + "_overview", "webp");
+    }
+
+    public static List<FileUpload> gmOverviewWithAreas(Game game, @Nullable Player gameMaster, Options options) {
+        FileUpload overview = gmOverview(game, null, options, gameMaster);
+        return gameMaster == null ? List.of(overview) : withAreas(game, gameMaster, true, overview);
+    }
+
+    private static BufferedImage withGlance(Game game, Player viewer, boolean seesAll, BufferedImage overview) {
+        if (!viewer.getFogOverviewPlayerArea().showsGlance()) {
+            return overview;
+        }
+        return PlayerAreaGlance.appendBelow(game, PlayerAreaFacts.seatsVisibleTo(game, viewer, seesAll), overview);
+    }
+
+    private static List<FileUpload> withAreas(Game game, Player viewer, boolean seesAll, FileUpload overview) {
         List<FileUpload> uploads = new ArrayList<>();
-        uploads.add(playerOverview(game, player, null));
-        if (player.getFogOverviewPlayerArea().showsAreas()) {
+        uploads.add(overview);
+        if (viewer.getFogOverviewPlayerArea().showsAreas()) {
             uploads.add(ImageUploads.createFileUpload(
-                    DossierAreas.standalone(game, player), game.getName() + "_player_areas", "webp"));
+                    DossierAreas.standalone(game, viewer, seesAll), game.getName() + "_player_areas", "webp"));
         }
         return uploads;
     }

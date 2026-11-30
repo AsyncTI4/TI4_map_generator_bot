@@ -238,6 +238,7 @@ public class ShowGameService {
                 MapOverviewService.queueOverlayOverview(
                         game,
                         viewer,
+                        foggedView ? null : MapOverviewService.gameMasterInGmRoom(game, event),
                         feature,
                         MapOverviewService.gmOptions(game, event),
                         fileUpload -> sendWithMapButtons(game, event, sendMessage(game, event), fileUpload));

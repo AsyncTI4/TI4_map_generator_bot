@@ -17,6 +17,8 @@ import javax.annotation.Nullable;
 import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
+import ti4.helpers.Units;
+import ti4.helpers.Units.UnitKey;
 import ti4.image.draw.ColorUtil;
 import ti4.image.draw.FactionIcons;
 import ti4.image.io.Fonts;
@@ -63,8 +65,12 @@ final class Dossier {
             "FRAGMENTS",
             "STATUS",
             "VICTORY POINTS");
-    private static final int FLEET_TABLE_HEIGHT = 80;
-    private static final int FLEET_LABEL_WIDTH = 80;
+    private static final String VOLTRON_ALIAS = "naaz_voltron";
+    private static final String VOLTRON_DECAL = "Voltron.png";
+    private static final int FLEET_TABLE_HEIGHT = 92;
+    private static final int FLEET_ICON_COLUMN = 24;
+    private static final int FLEET_EDGE = 8;
+    private static final int FLEET_ROW = 24;
     private static final int FRAGMENT_STEP = 34;
     private static final Map<String, String> SKIP_ICONS = Map.of(
             "biotic", "BioticTech",
@@ -623,30 +629,43 @@ final class Dossier {
     }
 
     private void drawFleetTable(Graphics2D g2, int x, int y, int columnWidth) {
-        int valueWidth = (columnWidth - FLEET_LABEL_WIDTH) / 3;
-        int valuesX = x + FLEET_LABEL_WIDTH;
-        EmojiImages.draw(g2, EmojiImages.get("resources", 18), valuesX, y, false);
-        g2.drawImage(
-                ImageHelper.readScaled(ImageResources.playerArea("pa_health.png"), 18, 18),
-                valuesX + valueWidth,
-                y,
-                null);
-        g2.drawImage(
-                ImageHelper.readScaled(ImageResources.playerArea("pa_hit.png"), 18, 18),
-                valuesX + 2 * valueWidth,
-                y,
-                null);
-        fleetRow(g2, "SPACE", facts.header().space(), x, y + 40, valueWidth);
-        fleetRow(g2, "GROUND", facts.header().ground(), x, y + 62, valueWidth);
+        int valueWidth = (columnWidth - FLEET_EDGE - FLEET_ICON_COLUMN) / 2;
+        int spaceRight = x + FLEET_ICON_COLUMN + valueWidth;
+        int groundRight = spaceRight + valueWidth;
+        rightAligned(g2, "SPACE", 12, DossierPaint.MUTED, spaceRight, y + 14);
+        rightAligned(g2, "GROUND", 12, DossierPaint.MUTED, groundRight, y + 14);
+        PlayerAreaFacts.FleetStats space = facts.header().space();
+        PlayerAreaFacts.FleetStats ground = facts.header().ground();
+        int baseline = y + 14 + FLEET_ROW;
+        EmojiImages.draw(g2, EmojiImages.get("resources", 18), x, baseline - 16, false);
+        fleetValues(g2, decimal(space.resources()), decimal(ground.resources()), spaceRight, groundRight, baseline);
+        baseline += FLEET_ROW;
+        drawFleetIcon(g2, "pa_health.png", x, baseline);
+        fleetValues(
+                g2,
+                String.valueOf(space.hitPoints()),
+                String.valueOf(ground.hitPoints()),
+                spaceRight,
+                groundRight,
+                baseline);
+        baseline += FLEET_ROW;
+        drawFleetIcon(g2, "pa_hit.png", x, baseline);
+        fleetValues(
+                g2, decimal(space.expectedHits()), decimal(ground.expectedHits()), spaceRight, groundRight, baseline);
     }
 
-    private static void fleetRow(
-            Graphics2D g2, String label, PlayerAreaFacts.FleetStats stats, int x, int baseline, int valueWidth) {
-        DossierPaint.text(g2, label, 15, DossierPaint.MUTED, x, baseline);
-        int valuesX = x + FLEET_LABEL_WIDTH;
-        DossierPaint.text(g2, decimal(stats.resources()), 18, DossierPaint.TEXT, valuesX, baseline);
-        DossierPaint.text(g2, String.valueOf(stats.hitPoints()), 18, DossierPaint.TEXT, valuesX + valueWidth, baseline);
-        DossierPaint.text(g2, decimal(stats.expectedHits()), 18, DossierPaint.TEXT, valuesX + 2 * valueWidth, baseline);
+    private static void drawFleetIcon(Graphics2D g2, String file, int x, int baseline) {
+        g2.drawImage(ImageHelper.readScaled(ImageResources.playerArea(file), 18, 18), x, baseline - 16, null);
+    }
+
+    private static void fleetValues(
+            Graphics2D g2, String space, String ground, int spaceRight, int groundRight, int baseline) {
+        rightAligned(g2, space, 18, DossierPaint.TEXT, spaceRight, baseline);
+        rightAligned(g2, ground, 18, DossierPaint.TEXT, groundRight, baseline);
+    }
+
+    private static void rightAligned(Graphics2D g2, String text, int size, Color color, int right, int baseline) {
+        DossierPaint.text(g2, text, size, color, right - DossierPaint.width(g2, text, size), baseline);
     }
 
     private static String decimal(float value) {
@@ -792,6 +811,48 @@ final class Dossier {
     }
 
     @Nullable
+    private BufferedImage unitIcon(Item item, int size) {
+        UnitModel model = Mapper.getUnit(item.id());
+        if (model == null || model.getUnitType() == null) {
+            return null;
+        }
+        UnitKey key = Units.getUnitKey(model.getUnitType(), player.getColor());
+        String path = key == null ? null : ImageResources.unit(key, false);
+        if (path == null) {
+            return EmojiImages.get(model.getUnitType().getUnitTypeEmoji().name(), size);
+        }
+        String decal = player.getDecalFile(model.getAsyncId());
+        BufferedImage unit = ImageHelper.read(path);
+        if (unit == null) {
+            return null;
+        }
+        BufferedImage decalImage = decal == null ? null : ImageHelper.read(ImageResources.decal(decal));
+        boolean voltron = VOLTRON_ALIAS.equals(model.getAlias());
+        BufferedImage voltronImage = voltron ? ImageHelper.read(ImageResources.decal(VOLTRON_DECAL)) : null;
+        return ImageHelper.cached(
+                "dossierUnit:" + path + ":" + decal + ":" + voltron + ":" + size,
+                () -> colouredUnit(unit, decalImage, voltronImage, size));
+    }
+
+    private static BufferedImage colouredUnit(
+            BufferedImage unit, @Nullable BufferedImage decalImage, @Nullable BufferedImage voltronImage, int size) {
+        BufferedImage layered = new BufferedImage(unit.getWidth(), unit.getHeight(), BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g2 = layered.createGraphics();
+        try {
+            g2.drawImage(unit, 0, 0, null);
+            if (decalImage != null) {
+                g2.drawImage(decalImage, 0, 0, null);
+            }
+            if (voltronImage != null) {
+                g2.drawImage(voltronImage, 0, 0, null);
+            }
+        } finally {
+            g2.dispose();
+        }
+        return ImageHelper.scale(ImageHelper.square(layered), size, size);
+    }
+
+    @Nullable
     private BufferedImage icon(Item item, int size) {
         return switch (item.kind()) {
             case TECH -> techIcon(item, size);
@@ -800,12 +861,7 @@ final class Dossier {
             case RELIC -> EmojiImages.get("RelicCard", size);
             case PROMISSORY -> EmojiImages.get("PN", size);
             case OWN_PROMISSORY -> FactionIcons.scaled(player, size, size);
-            case UNIT -> {
-                UnitModel model = Mapper.getUnit(item.id());
-                yield model == null || model.getUnitType() == null
-                        ? null
-                        : EmojiImages.get(model.getUnitType().getUnitTypeEmoji().name(), size);
-            }
+            case UNIT -> unitIcon(item, size);
             case ABILITY -> null;
             case SECRET -> EmojiImages.get("SecretObjective", size);
             case BREAKTHROUGH -> {

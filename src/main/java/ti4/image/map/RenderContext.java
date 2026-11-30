@@ -1,9 +1,11 @@
 package ti4.image.map;
 
 import javax.annotation.Nullable;
+import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.DisplayType;
+import ti4.helpers.FoWHelper;
 import ti4.image.draw.WebsiteOverlays;
 import ti4.image.playerarea.NeighbourMap;
 import ti4.service.fow.FogViewer;
@@ -22,6 +24,7 @@ final class RenderContext {
     private final BoardLayout board;
     private final MapCanvasLayout canvas;
     private final MapFocus focus;
+    private final Player areaPrefsOwner;
 
     private RenderContext(
             Game game,
@@ -34,8 +37,10 @@ final class RenderContext {
             int scoreTokenSpacing,
             BoardLayout board,
             MapCanvasLayout canvas,
-            MapFocus focus) {
+            MapFocus focus,
+            @Nullable Player areaPrefsOwner) {
         this.game = game;
+        this.areaPrefsOwner = areaPrefsOwner;
         this.displayType = displayType;
         this.basicType = basicType;
         this.fog = fog;
@@ -70,7 +75,19 @@ final class RenderContext {
                 scoreTokenSpacing,
                 board,
                 canvas,
-                request.focus());
+                request.focus(),
+                areaPrefsOwner(game, request.event(), viewer));
+    }
+
+    @Nullable
+    private static Player areaPrefsOwner(Game game, @Nullable GenericInteractionCreateEvent event, FogViewer viewer) {
+        if (viewer.privateView()) {
+            return viewer.player();
+        }
+        if (event == null || !game.isFowMode() || !FoWHelper.isGameMasterInGmRoom(game, event)) {
+            return null;
+        }
+        return game.getPlayer(event.getUser().getId());
     }
 
     private static DisplayType effectiveDisplayType(Game game, @Nullable DisplayType requested) {
@@ -153,6 +170,11 @@ final class RenderContext {
     @Nullable
     MapFocus focus() {
         return focus;
+    }
+
+    @Nullable
+    Player areaPrefsOwner() {
+        return areaPrefsOwner;
     }
 
     @Nullable

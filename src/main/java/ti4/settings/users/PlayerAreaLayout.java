@@ -17,8 +17,8 @@ public enum PlayerAreaLayout {
         return label;
     }
 
-    public boolean sideBySide(boolean fogPrivate) {
-        return this == SIDE_BY_SIDE || (this == AUTO && fogPrivate);
+    public boolean sideBySide(boolean fogGame) {
+        return this == SIDE_BY_SIDE || (this == AUTO && fogGame);
     }
 
     public static PlayerAreaLayout parse(String value) {
