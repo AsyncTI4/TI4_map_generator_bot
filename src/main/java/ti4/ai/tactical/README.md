@@ -1641,8 +1641,12 @@ still to be built) + 0.5 if the carrier can sustain.
    2 moves (`frontlineInterest > 0`), each only while the rest of the production can still be filled.
 5. `planShipVariety` (Gravleash breakthrough only): one of each missing destroyer/cruiser/carrier/dreadnought type at
    filler + `GravleashPlan.SHIP_TYPE_VALUE`.
-6. `planFractureFleet` (Fracture dock only): up to 1 carrier (locked), 3 dreadnoughts and 6 infantry in that system at
-   `0.75 x FractureCampaign.routeShare` per resource.
+6. `planFractureFleet` (Fracture dock only): up to 1 carrier (locked), `FractureCampaign.dreadnoughts` (3 by default)
+   and `FractureCampaign.infantry` (6 by default) in that system at `0.75 x FractureCampaign.routeShare` per resource.
+   With `STYX_FLEET_BY_ODDS` on, `StyxFleetOdds` picks the fewest dreadnoughts (1 to 5, plus the carrier) whose space
+   win against the Styx defenders (neutral garrison or holder) times the landing win of the infantry they carry
+   (`CombatForecast.landingWin`) is at least `WinOdds.MAJORITY`, using the seat's own units and modifiers; 5 when
+   none reaches it. The strongest rival stack stays a floor. Memoized per seat and round (`DecisionMemo`).
 7. `planSurplusShips`: `frontline = 1 + 0.5 x max(frontlineInterest, fractureInterest)`; flagship up to 1 (needs
    `FlagshipRating.spareResourcesNeeded` on top), war sun up to 1, dreadnoughts up to 4 (5 with fracture interest), each
    upgraded cruiser/destroyer type up to 4, plain cruisers up to 2 at 0.6 x frontline. Counts are board-wide

@@ -974,6 +974,8 @@ descriptions for the classes outside `StandardBrain` belong to their own package
   92db32a718: three-step staging lead, no gathering credit below the landing gate, no later-landing term, no transport
   parts toward Styx, the fixed three-dreadnought fleet and six infantry, and no gathering or early Styx fleet tokens.
   The other Fracture prizes keep the new planning either way.
+  `STYX_FLEET_BY_ODDS` off (per seat, `FractureCampaign.sizesByOdds`): the Styx fleet is the fixed three dreadnoughts
+  and a carrier (or the strongest rival stack) with at least six infantry; on, it is sized by `StyxFleetOdds`.
   `DIPLOMACY_READIED_PLANNING` off: `ExpectedReadying.plannedReadies` (used by `ScoringReserve.planAfterReserve`'s
   readied branch, `StrategyCardRules.readiedAgainCovers` and `StructurePolicy.spendableThisRound`) counts no Diplomacy
   readies; the Leadership purchase still counts its own Diplomacy (`ExpectedReadying.afterPaying`). `XXCHA_LEADER_READIES`

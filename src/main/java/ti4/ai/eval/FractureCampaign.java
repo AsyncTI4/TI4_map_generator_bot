@@ -4,6 +4,7 @@ import java.util.Map;
 import java.util.Optional;
 import lombok.experimental.UtilityClass;
 import ti4.ai.AiExperiments;
+import ti4.ai.tactical.StyxFleetOdds;
 import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
@@ -43,7 +44,15 @@ public class FractureCampaign {
 
     public static int fleetShips(Game game, Player seat) {
         if (!takesStyx(seat)) return TAKING_SHIPS;
+        if (sizesByOdds(game, seat)) {
+            return Math.max(StyxFleetOdds.dreadnoughts(game, seat) + CARRIERS, strongestRivalFleet(game, seat));
+        }
         return Math.max(TAKING_SHIPS, strongestRivalFleet(game, seat));
+    }
+
+    public static boolean sizesByOdds(Game game, Player seat) {
+        return AiExperiments.enabled(seat, AiExperiments.Experiment.STYX_FLEET_BY_ODDS)
+                && styxTile(game).isPresent();
     }
 
     public static int gatheringFleet(Game game, Player seat) {
@@ -69,7 +78,7 @@ public class FractureCampaign {
         return BoardView.MOVING_SHIPS.contains(type) ? 1 : 0;
     }
 
-    private static Optional<Tile> styxTile(Game game) {
+    public static Optional<Tile> styxTile(Game game) {
         return FracturePrize.tiles(game).stream()
                 .filter(tile -> tile.getPlanetUnitHolders().stream().anyMatch(FracturePrize::isStyx))
                 .findFirst();
@@ -83,6 +92,7 @@ public class FractureCampaign {
         if (!takesStyx(seat)) return INFANTRY;
         int room = dreadnoughts(game, seat) * BoardView.capacity(seat, UnitType.Dreadnought)
                 + CARRIERS * BoardView.capacity(seat, UnitType.Carrier);
+        if (sizesByOdds(game, seat)) return room;
         return Math.max(INFANTRY, room);
     }
 

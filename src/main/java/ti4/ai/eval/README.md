@@ -415,9 +415,12 @@ flowchart TD
   ingress token; the dock with the strictly smallest distance wins (ties: the first in tile-map iteration order); no
   dock within 2 → empty. `routeShare` = 1 when any ingress tile lies in the seat's `HOME`, `LANE` or `SLICE` zone
   (`Territory`), else `FOREIGN_ROUTE_SHARE = 0.5`. Fleet constants: `FLEET_SHIPS = 3`, `DREADNOUGHTS = 3`,
-  `CARRIERS = 1`, `INFANTRY = 6`.
+  `CARRIERS = 1`, `INFANTRY = 6`. With `STYX_TAKE` on, `fleetShips` is the larger of `TAKING_SHIPS` and the strongest
+  rival stack, and `infantry` is the larger of 6 and what the fleet carries. With `STYX_FLEET_BY_ODDS` also on (seat's
+  flag, and a Styx tile on the board) the `TAKING_SHIPS` floor is replaced by `StyxFleetOdds.dreadnoughts` + 1
+  carrier, and `infantry` is exactly what that fleet carries.
 - **Tested:** `FractureTargetsTest`, `StyxWinThreatTest`, `ThroneSaleTest` use it (not read in detail for this
-  fragment).
+  fragment); `StyxFleetOddsTest` covers the odds sizing.
 
 #### MecatolStake
 
