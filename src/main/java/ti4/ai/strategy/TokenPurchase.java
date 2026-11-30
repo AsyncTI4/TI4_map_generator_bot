@@ -95,7 +95,7 @@ public class TokenPurchase {
         return Optional.empty();
     }
 
-    static boolean estimatingPlans() {
+    public static boolean estimatingPlans() {
         return Reentry.cutsShort(ESTIMATING_PLANS_GUARD, ESTIMATING_PLANS.get());
     }
 
