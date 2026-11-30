@@ -18,6 +18,7 @@ import ti4.ai.eval.MecatolStake;
 import ti4.ai.eval.ShardPrize;
 import ti4.ai.eval.Territory;
 import ti4.ai.eval.ValueScale;
+import ti4.ai.l1z1x.AssimilateRules;
 import ti4.ai.scoring.DenialMap;
 import ti4.ai.scoring.ObjectiveCatalog;
 import ti4.ai.scoring.ObjectiveValue;
@@ -137,6 +138,7 @@ final class OffenseOutlook {
         double kills = hurt * KILL_SHARE * estimate.theirExpectedLoss();
         double blockade = blockade(strike, estimate, landed, hurt);
         double nekroGain = nekroGain(strike, estimate);
+        double assimilation = assimilation(estimate, landed);
         double defenseTerm = defenseRelief(strike, estimate, !full);
         double existing = existing(estimate, terms, landed);
         double harmCap = VP * (HARM_CAP_BASE + HARM_CAP_PER_THREAT * standings.winThreat(opponent));
@@ -159,6 +161,7 @@ final class OffenseOutlook {
                 + winBreak
                 + imperial
                 + nekroGain
+                + assimilation
                 + defenseTerm
                 + existing
                 + terms.laterLanding();
@@ -194,6 +197,7 @@ final class OffenseOutlook {
                 kills,
                 blockade,
                 nekroGain,
+                assimilation,
                 defenseTerm,
                 existing,
                 value,
@@ -493,6 +497,15 @@ final class OffenseOutlook {
         double second = values.size() < 2 ? 0 : values.get(1);
         if (estimate.spaceCombat()) return best * estimate.spaceKillChance() + second * estimate.groundKillChance();
         return best * estimate.groundKillChance();
+    }
+
+    private double assimilation(StrikeEstimate estimate, List<Planet> landed) {
+        double w = estimate.spaceWin();
+        return landed.stream()
+                .mapToDouble(planet -> w
+                        * estimate.groundWins().get(planet.getName())
+                        * AssimilateRules.gainedStructures(game, seat, planet))
+                .sum();
     }
 
     private List<Double> copyableValues(Player taker, Player owner) {

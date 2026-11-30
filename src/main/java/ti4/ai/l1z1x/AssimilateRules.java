@@ -9,6 +9,7 @@ import ti4.ai.brain.AiDecision;
 import ti4.ai.brain.AiTurnContext;
 import ti4.ai.brain.Prompts;
 import ti4.ai.eval.BoardView;
+import ti4.ai.eval.PlanetStake;
 import ti4.ai.perception.AiPrompt;
 import ti4.ai.tactical.TacticalRules;
 import ti4.game.Game;
@@ -97,6 +98,14 @@ public class AssimilateRules {
         return TacticalRules.actionKey(context) + "|" + tile.getPosition();
     }
 
+    public static double gainedStructures(Game game, Player seat, UnitHolder planet) {
+        if (!assimilates(seat)) return 0;
+        int docks = foreign(game, seat, planet, UnitType.Spacedock);
+        int pds = foreign(game, seat, planet, UnitType.Pds);
+        if (!reinforcementsTakeAll(game, seat, docks, pds)) return 0;
+        return docks * PlanetStake.SPACE_DOCK + pds * PlanetStake.PDS;
+    }
+
     public static boolean wonWithStructuresLeft(Game game, Player seat, String planetName) {
         UnitHolder planet = ButtonHelper.getUnitHolderFromPlanetName(planetName, game);
         if (planet == null) return false;
@@ -105,6 +114,10 @@ public class AssimilateRules {
         }
         int docks = foreign(game, seat, planet, UnitType.Spacedock);
         int pds = foreign(game, seat, planet, UnitType.Pds);
+        return reinforcementsTakeAll(game, seat, docks, pds);
+    }
+
+    private static boolean reinforcementsTakeAll(Game game, Player seat, int docks, int pds) {
         if (docks + pds == 0) return false;
         return room(game, seat, SPACE_DOCK) >= docks && room(game, seat, PDS) >= pds;
     }

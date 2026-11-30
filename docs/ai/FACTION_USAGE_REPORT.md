@@ -419,9 +419,12 @@ the combat thread after the swap; the AI concluded too early and now waits for A
   ignores Planetary Shield). J.N.S. Hylarim's extra hits on natural 9-10 are in the combat odds, and it is rated A tier.
   Tactical builds wait for the place prompt after pressing build (for every faction).
 
-Harrow dice are in the planners' ground-combat odds (`HarrowOdds` → `CombatOdds` hits after each round: strike
-planner, landing forecast, garrison hold, rival invasions, live ground-combat duels), gated on the attacker's
-`FACTION_AUDIT_FIXES` flag, and only on the planet the engine bombards (the first defended one), as the rule presses it.
+* **Harrow odds**: Harrow dice are in the planners' ground-combat odds (`HarrowOdds` → `CombatOdds` hits after each
+  round: strike planner, landing forecast, garrison hold, rival invasions, live ground-combat duels), gated on the
+  attacker's `FACTION_AUDIT_FIXES` flag, and only on the planet the engine bombards (the first defended one).
+* **Assimilate targets**: an undefended rival dock and PDS beside the L1Z1X home were not invaded because the planner
+  counted the structures only as the rival's loss. The strike value now adds the dock and PDS L1Z1X gains (4 and 3 TG)
+  when Assimilate can take them, so the invasion outranks a planet grab.
 
-Still open: the undefended rival dock and PDS beside the L1Z1X home that was not invaded is still unexplained;
-the planner attacks such a planet on a unit-test board, so the cause lies outside its odds.
+Still open: `Extortion` can still sell the rival a "no attack this round" deal that delays such an invasion a round; the
+same-action production from an assimilated dock is not valued by the planner.
