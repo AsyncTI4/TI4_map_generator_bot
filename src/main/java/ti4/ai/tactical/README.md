@@ -2340,7 +2340,13 @@ harm        = heldValue + 0.3·hurt·heldValue + objectiveDenial + homeBlock + 0
               + blockade(1.0·hurt·w if their dock survives) + mecatolDenial + fractureDenial
 cappedHarm  = min(harm, 8 × (0.9 + 2 × winThreat(opponent)))
 value       = ownObjective + (planets − heldValue) + territory + mecatolHold + cappedHarm + winBreak
-              + imperial + nekroGain + assimilation + defenseRelief + existing(secrets, home defence 6.0, retake lock)
+              + imperial + combatRewards + assimilation + defenseRelief + existing(secrets, home defence 6.0, retake lock)
+combatRewards = singularity + norrSupremacy
+singularity = Technological Singularity holders vs a player: best copyable tech × P(kill in space) + second best ×
+              P(kill on the ground) (only the best × P(kill on the ground) without a space combat)
+norrSupremacy = N'orr Supremacy unlocked, NORR_SUPREMACY_STRIKE: (w if a space combat + Σ_L w g_p over planets
+              the opponent defends) × max(best unit upgrade worth, command token worth if reinforcements have one)
+              (NorrSupremacyRules.rewardWorth, once per outlook)
 assimilation= Σ_L w g_p (4 per foreign space dock + 3 per foreign PDS), Assimilate seats with FACTION_AUDIT_FIXES,
               only when the AI would press Assimilate there: reinforcements hold every swapped dock and PDS, since
               the engine swaps them all at once and has no Assimilate III move (AssimilateRules.gainedStructures)

@@ -78,6 +78,12 @@ public class NorrSupremacyRules {
         return claim(context);
     }
 
+    public static double rewardWorth(Game game, Player seat) {
+        if (!seat.hasUnlockedBreakthrough(BREAKTHROUGH)) return 0;
+        double token = CommandTokenPolicy.gainWithinReinforcements(game, seat) > 0 ? tokenWorth(game, seat) : 0;
+        return Math.max(bestUpgradeWorth(game, seat), token);
+    }
+
     static Choice choose(Game game, Player seat, boolean researchOffered, boolean tokenOffered) {
         double research = researchOffered ? bestUpgradeWorth(game, seat) : 0;
         double token = tokenOffered ? tokenWorth(game, seat) : 0;

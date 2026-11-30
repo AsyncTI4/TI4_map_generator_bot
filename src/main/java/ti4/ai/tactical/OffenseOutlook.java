@@ -19,6 +19,7 @@ import ti4.ai.eval.ShardPrize;
 import ti4.ai.eval.Territory;
 import ti4.ai.eval.ValueScale;
 import ti4.ai.l1z1x.AssimilateRules;
+import ti4.ai.sardakk.NorrSupremacyRules;
 import ti4.ai.scoring.DenialMap;
 import ti4.ai.scoring.ObjectiveCatalog;
 import ti4.ai.scoring.ObjectiveValue;
@@ -75,6 +76,7 @@ final class OffenseOutlook {
     private final Map<String, Boolean> reachesGuarded = new HashMap<>();
     private final Map<String, Territory> territories = new HashMap<>();
     private DenialMap winMap;
+    private Double norrSupremacyReward;
 
     OffenseOutlook(Game game, Player seat, DefenseOutlook defense) {
         this.game = game;
@@ -137,7 +139,7 @@ final class OffenseOutlook {
         Denial denial = objectiveDenial(strike, estimate, landed, after, planetsAfter, terms);
         double kills = hurt * KILL_SHARE * estimate.theirExpectedLoss();
         double blockade = blockade(strike, estimate, landed, hurt);
-        double nekroGain = nekroGain(strike, estimate);
+        double combatRewards = singularityCopies(strike, estimate) + norrSupremacyRewards(strike, estimate, landed);
         double assimilation = assimilation(estimate, landed);
         double defenseTerm = defenseRelief(strike, estimate, !full);
         double existing = existing(estimate, terms, landed);
@@ -160,7 +162,7 @@ final class OffenseOutlook {
                 + cappedHarm
                 + winBreak
                 + imperial
-                + nekroGain
+                + combatRewards
                 + assimilation
                 + defenseTerm
                 + existing
@@ -196,7 +198,7 @@ final class OffenseOutlook {
                 winBreak,
                 kills,
                 blockade,
-                nekroGain,
+                combatRewards,
                 assimilation,
                 defenseTerm,
                 existing,
@@ -489,7 +491,29 @@ final class OffenseOutlook {
         return keepsDock ? hurt * BLOCKADE_VALUE * estimate.spaceWin() : 0;
     }
 
-    private double nekroGain(Strike strike, StrikeEstimate estimate) {
+    private double norrSupremacyRewards(Strike strike, StrikeEstimate estimate, List<Planet> landed) {
+        if (!AiExperiments.enabled(seat, Experiment.NORR_SUPREMACY_STRIKE)) return 0;
+        double reward = norrSupremacyReward();
+        if (reward <= 0) return 0;
+        double w = estimate.spaceWin();
+        double combatsWon = estimate.spaceCombat() ? w : 0;
+        for (Planet planet : landed) {
+            if (!defended(planet, strike.opponent())) continue;
+            combatsWon += w * estimate.groundWins().get(planet.getName());
+        }
+        return combatsWon * reward;
+    }
+
+    private static boolean defended(Planet planet, Player opponent) {
+        return BoardView.groundForces(planet, opponent) > 0 || MagenDefenseGrid.placedInfantry(opponent, planet) > 0;
+    }
+
+    private double norrSupremacyReward() {
+        if (norrSupremacyReward == null) norrSupremacyReward = NorrSupremacyRules.rewardWorth(game, seat);
+        return norrSupremacyReward;
+    }
+
+    private double singularityCopies(Strike strike, StrikeEstimate estimate) {
         if (!seat.hasAbility(SINGULARITY) || strike.opponent().isNeutral()) return 0;
         List<Double> values = new ArrayList<>(copyableValues(seat, strike.opponent()));
         values.sort(java.util.Comparator.reverseOrder());

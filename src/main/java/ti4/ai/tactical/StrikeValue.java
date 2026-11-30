@@ -14,7 +14,7 @@ record StrikeValue(
         double winBreak,
         double kills,
         double blockade,
-        double nekroGain,
+        double combatRewards,
         double assimilation,
         double defense,
         double existing,

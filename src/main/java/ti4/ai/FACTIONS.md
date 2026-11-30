@@ -740,6 +740,9 @@ sequenceDiagram
   `CommandTokenValue.tactic(1)`, ×2 when tactic + strategy ≤ 1. Research when > 0 and ≥ token; else token when > 0; else the
   unowned "neither". The token is gained through `NekroRules.gainTokens` (target min(1, room)). Tested by
   [NorrSupremacyRulesTest](/src/test/java/ti4/ai/sardakk/NorrSupremacyRulesTest.java).
+- **NorrSupremacyRules.rewardWorth** (evaluates, `NORR_SUPREMACY_STRIKE`): once unlocked, the better of the unit upgrade
+  and the command token (0 without reinforcement room); the strike planner's `combatRewards` adds it once per combat
+  the attack expects to win (the space combat and each defended planet landed on). Tested by `OffenseTest`.
 - **NorrSupremacyValue** (evaluates): while `sardakkbt` is held and locked, `value = 0.75 combats won a round × held token
   2.4 (CardValueScale.HELD_TOKEN, the lesser of the two rewards) × GameHorizon.roundsLeft`, else 0; read by
   `BreakthroughValue`, so Sardakk pays for its first expedition slice while turns remain. Tested by
