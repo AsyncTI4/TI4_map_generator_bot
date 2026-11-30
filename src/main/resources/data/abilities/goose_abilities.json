@@ -43,7 +43,7 @@
         "name": "Take Root",
         "faction": "vaettir",
         "window": "At the end of a tactical action",
-        "windowEffect": "You may place 1 root token from your reinforcements on a planet in the active system. Planets that contain a Root token gain each trait shown on that token.",
+        "windowEffect": "You may place 1 root token with a trait that planet doesn't already have from your reinforcements on a planet in the active system. Planets that contain a Root token gain each trait shown on that token.",
         "source": "goose"
     },
     {
@@ -110,7 +110,7 @@
         "name": "Weave the Saga",
         "faction": "valdyrjur",
         "window": "When the Saga token is attached to a planet",
-        "windowEffect": "That planet is a legendary planet, and its controller gains the Valkyrie Longhouse legendary planet ability card.",
+        "windowEffect": "That planet becomes legendary and gains the **Valkyrie Longhouse** legendary ability.",
         "source": "goose"
     }
 ]

@@ -319,7 +319,7 @@ public class AddUnitService {
                 if (!rm.unitKey().equals(unit.unitKey())) continue;
                 if (rm.getTotalRemoved() == 0) continue; // depleted
 
-                int amtRemoved = rm.states().get(state.ordinal());
+                int amtRemoved = UnitHolder.getUnitStateCount(rm.states(), state);
                 if (amtRemoved > 0 && amtRemaining > 0) {
                     int take = Math.min(amtRemaining, amtRemoved);
                     rm.states().set(state.ordinal(), amtRemoved - take);

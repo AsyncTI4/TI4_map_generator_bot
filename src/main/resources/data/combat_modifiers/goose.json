@@ -1,0 +1,79 @@
+[
+    {
+        "alias": "brynfolk_flagship_modifier",
+        "type": "mods",
+        "value": "+1",
+        "valueScalingType": "blot_other_players_tokens",
+        "scope": "",
+        "persistenceType": "ALWAYS",
+        "forCombatAbility": "combatround",
+        "related": [
+            {
+                "type": "unit",
+                "alias": "brynfolk_flagship"
+            }
+        ]
+    },
+    {
+        "alias": "vaettir_flagship_root_tokens",
+        "type": "mods",
+        "value": "+1",
+        "valueScalingType": "root_tokens_in_system",
+        "scope": "fs",
+        "persistenceType": "ALWAYS",
+        "forCombatAbility": "combatround",
+        "related": [
+            {
+                "type": "unit",
+                "alias": "vaettir_flagship"
+            }
+        ]
+    },
+    {
+        "alias": "vaettir_hazardous_root_card",
+        "type": "mods",
+        "value": "+1",
+        "valueScalingType": "hazardous_root_tokens_controlled",
+        "scope": "",
+        "persistenceType": "ONE_ROUND",
+        "forCombatAbility": "combatround",
+        "related": [
+            {
+                "type": "vaettir_root_card",
+                "alias": "hazardous_root_card"
+            }
+        ]
+    },
+    {
+        "alias": "valdyrjur_commander_damaged_units",
+        "type": "extrarolls",
+        "value": "+1",
+        "valueScalingType": "damaged_units",
+        "scope": "all",
+        "persistenceType": "ALWAYS",
+        "forCombatAbility": "combatround",
+        "related": [
+            {
+                "type": "leader",
+                "alias": "valdyrjurcommander"
+            }
+        ]
+    },
+    {
+        "alias": "valdyrjur_flagship_hallowed_units",
+        "type": "extrarolls",
+        "value": "+1",
+        "valueScalingType": "hallowed_units",
+        "scope": "_best_",
+        "condition": "valdyrjur_flagship_in_system",
+        "persistenceType": "ALWAYS",
+        "forCombatAbility": "combatround",
+        "related": [
+            {
+                "type": "custom",
+                "alias": "custom",
+                "message": "Valkyrjuskip"
+            }
+        ]
+    }
+]

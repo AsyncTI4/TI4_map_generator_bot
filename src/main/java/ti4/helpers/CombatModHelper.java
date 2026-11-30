@@ -17,6 +17,7 @@ import lombok.experimental.UtilityClass;
 import org.apache.commons.lang3.StringUtils;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.bloom.BloomAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.choir.ChoirAbilityHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.vaettir.VaettirRootCardHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumPrimordialTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.xytheris.XytherisLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.arvaxi.ArvaxiBreakthroughHandler;
@@ -402,6 +403,7 @@ public class CombatModHelper {
         if (onTileId != null) {
             tile = game.getTile(onTileId);
         }
+        Tile combatTile = tile;
         String condition = "";
         if (modifier != null && modifier.getCondition() != null) {
             condition = modifier.getCondition();
@@ -592,6 +594,11 @@ public class CombatModHelper {
             case "bloom_flagship_in_combat" ->
                 meetsCondition = unitsByQuantity != null
                         && unitsByQuantity.keySet().stream().anyMatch(unit -> "bloom_flagship".equals(unit.getAlias()));
+            case "valdyrjur_flagship_in_system" ->
+                meetsCondition = combatTile != null
+                        && game.getRealPlayers().stream()
+                                .anyMatch(playerWithFlagship -> ButtonHelper.doesPlayerHaveFSHere(
+                                        "valdyrjur_flagship", playerWithFlagship, combatTile));
             case "sepulchre_more_damaged_than_undamaged", "choir_more_damaged_than_undamaged_in_system" ->
                 meetsCondition = ChoirAbilityHandler.hasMoreDamagedShipsThanUndamagedShipsInSystem(game, tile);
             case "sepulchre_more_undamaged_than_damaged", "choir_more_undamaged_than_damaged_in_system" ->
@@ -1057,10 +1064,22 @@ public class CombatModHelper {
                     int count = space.getDamagedUnitCount(key);
                     scalingCount += count;
                 }
+                case "hallowed_units" -> {
+                    scalingCount = unitHolder == null ? 0 : unitHolder.getTotalHallowedCount();
+                }
                 case "opponent_sftt" -> scalingCount = getOpponentSfttCount(opponent);
                 case "nonhome_system_with_planet" -> scalingCount = getSystemsWithControlledPlanets(game, player);
                 case "number_of_planets_in_system" ->
                     scalingCount = activeSystem.getPlanetUnitHolders().size();
+                case "root_tokens_in_system" ->
+                    scalingCount = activeSystem.getPlanetUnitHolders().stream()
+                            .flatMap(planet -> planet.getTokenList().stream())
+                            .filter(token -> token.startsWith("attachment_root_"))
+                            .count();
+                case "hazardous_root_tokens_controlled" ->
+                    scalingCount = VaettirRootCardHandler.getControlledRootTokenCount(game, player, "hazardous");
+                case "blot_other_players_tokens" ->
+                    scalingCount = player.getDebtTokenCount(opponent.getColor(), "Blot");
                 case "galvanized_unit_count" ->
                     scalingCount =
                             getGalvanizedScalingCount(game, unitHolder, origUnit, player, activeSystem, rollType);

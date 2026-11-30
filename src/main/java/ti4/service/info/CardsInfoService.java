@@ -73,6 +73,8 @@ import ti4.service.leader.agent.modules.homebrew.bluereverie.BelkoseaAgent;
 import ti4.service.leader.agent.modules.homebrew.bluereverie.QhetAgent;
 import ti4.service.leader.agent.modules.homebrew.bluereverie.XinAgent;
 import ti4.service.leader.agent.modules.homebrew.frmisc.XyrixAgent;
+import ti4.service.leader.agent.modules.homebrew.goose.BrynfolkAgent;
+import ti4.service.leader.agent.modules.homebrew.goose.VaettirAgent;
 import ti4.service.leader.agent.modules.homebrew.theodisi.ArcanumAgent;
 import ti4.service.leader.agent.modules.homebrew.theodisi.GolgiAgent;
 import ti4.service.leader.agent.modules.homebrew.theodisi.HazorusAgent;
@@ -317,6 +319,12 @@ public class CardsInfoService {
                 || game.isFowMode() && player.getAbilities().contains("galvanize")) {
             buttons.add(Buttons.gray("getToggleGalvanizeTiles", "Galvanize Units", FactionEmojis.Bastion));
         }
+        if (!game.isFowMode()
+                        && game.getPlayers().values().stream()
+                                .anyMatch(p -> p.getAbilities().contains("einherjar_descent"))
+                || game.isFowMode() && player.getAbilities().contains("einherjar_descent")) {
+            buttons.add(Buttons.gray("getHallowTiles", "Hallow Units", FactionEmojis.valdyrjur));
+        }
         if (player.hasUnlockedBreakthrough("titansbt")) {
             buttons.add(Buttons.gray("selectPlayerToSleeper", "Add a sleeper token", MiscEmojis.Sleeper));
         }
@@ -348,6 +356,12 @@ public class CardsInfoService {
         }
         if (player.hasUnexhaustedLeader("crystellumagent")) {
             CrystellumAgent.addCardsInfoButton(buttons, player);
+        }
+        if (player.hasUnexhaustedLeader("brynfolkagent")) {
+            BrynfolkAgent.addCardsInfoButton(buttons, player);
+        }
+        if (player.hasUnexhaustedLeader("vaettiragent")) {
+            VaettirAgent.addCardsInfoButton(buttons, player);
         }
         if (player.hasUnexhaustedLeader("empyreanagent")) {
             buttons.add(Buttons.gray(

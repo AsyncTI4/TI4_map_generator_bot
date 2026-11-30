@@ -42,6 +42,8 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.Xi
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.XinTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.frmisc.xyrix.XyrixTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.jotunn.JotunnBreakthroughHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.vaettir.VaettirAbilityHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.vaettir.VaettirUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.aeterna.AeternaLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.aeterna.AeternaUnitsHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumBreakthroughHandler;
@@ -134,6 +136,8 @@ import ti4.service.leader.agent.modules.homebrew.CeldauriAgent;
 import ti4.service.leader.agent.modules.homebrew.beans.DreamAgent;
 import ti4.service.leader.agent.modules.homebrew.beans.NatauAgent;
 import ti4.service.leader.agent.modules.homebrew.bluereverie.QhetAgent;
+import ti4.service.leader.agent.modules.homebrew.goose.BrynfolkAgent;
+import ti4.service.leader.agent.modules.homebrew.goose.VaettirAgent;
 import ti4.service.leader.agent.modules.homebrew.theodisi.MyrrAgent;
 import ti4.service.leader.agent.modules.homebrew.theodisi.RevenantVerydithAgent;
 import ti4.service.leader.agent.modules.homebrew.theodisi.ScrapyardAgent;
@@ -177,6 +181,9 @@ public final class ButtonHelperTacticalAction {
         OblivionAbilityHandler.offerReflectionExplore(event, game);
         TheodisiLegendaryButtonHandler.offerEndOfTacticalActionAbilities(game, player);
         JotunnBreakthroughHandler.offerGlacialDrift(game, player);
+        BrynfolkAgent.offerAtEndOfTacticalAction(game, player);
+        VaettirAgent.offerAtEndOfTacticalAction(game, player);
+        VaettirAbilityHandler.offerTakeRoot(game);
         if (player.getPlanets().contains("petraunleashed")
                 && !player.getExhaustedPlanetsAbilities().contains("petraunleashed")) {
             List<Button> buttons = new ArrayList<>();
@@ -788,6 +795,7 @@ public final class ButtonHelperTacticalAction {
         game.removeStoredValue("mentakHero");
         game.removeStoredValue("ghostagent_active");
         game.removeStoredValue("gyraxisActive");
+        game.removeStoredValue("hearthcallMoveBonus");
         RiggedExplosivesLLButtonHandler.clearRiggedExplosives(game);
         TacticalRetreatLLButtonHandler.clearTacticalRetreat(game);
         XytherisLeadersHandler.clearMyrixAgentEffects(game);
@@ -975,6 +983,7 @@ public final class ButtonHelperTacticalAction {
         ThirtyKSecretHooks.onSystemActivated(game, player);
         FogSecretHooks.onSystemActivated(game, player);
         TacticalActionService.spendAndPlaceTokenIfNecessary(event, game, player, tile);
+        VaettirUnitHandler.offerGrovewardenDeploy(game, player, tile);
         CrystellumTechHandler.offerResonanceDrive(player);
         if (RefractureRulesService.canUseFenrir(game, player)) {
             MessageHelper.sendMessageToChannelWithButton(
@@ -1057,6 +1066,19 @@ public final class ButtonHelperTacticalAction {
                         player.getRepresentation() + ", you must spend 1 influence to activate this system.",
                         buttons);
             }
+        }
+        if (player.hasTechReady("aobrynfolkhb") && tile.containsPlayersUnits(player)) {
+            List<Button> buttons = new ArrayList<>();
+            buttons.add(Buttons.green(
+                    player.factionButtonChecker() + "exhaustTech_aobrynfolkhb",
+                    "Use Hearthcall Beacon",
+                    FactionEmojis.brynfolk));
+            buttons.add(Buttons.DELETE_BUTTONS);
+            MessageHelper.sendMessageToChannelWithButtons(
+                    player.getCorrectChannel(),
+                    player.getRepresentation()
+                            + ", you may exhaust _Hearthcall Beacon_ to apply +1 to the move value of each of your ships during this tactical action.",
+                    buttons);
         }
         if (game.isMonumentsMode()) {
             BeansMonumentHandler.offerNatauMonumentAnomaly(game, player, tile);
@@ -1619,7 +1641,7 @@ public final class ButtonHelperTacticalAction {
 
                 List<Integer> states = unitHolder.getUnitsByState().get(unitKey);
                 for (UnitState state : UnitState.values()) {
-                    int amt = states.get(state.ordinal());
+                    int amt = UnitHolder.getUnitStateCount(states, state);
                     for (int x = 1; x <= Math.min(2, amt); x++) {
                         Button move = ButtonHelper.buildMoveUnitButton(
                                 player, tile, unitHolder, state, unitKey, x, false, remove);
@@ -1663,7 +1685,7 @@ public final class ButtonHelperTacticalAction {
                 List<Integer> states = entry.getValue();
                 if (states == null) continue;
                 for (UnitState state : UnitState.values()) {
-                    int amt = states.get(state.ordinal());
+                    int amt = UnitHolder.getUnitStateCount(states, state);
                     for (int x = 1; x <= Math.min(2, amt); x++) {
                         Button reverse = ButtonHelper.buildMoveUnitButton(
                                 player, tile, uh, state, entry.getKey(), x, true, false);

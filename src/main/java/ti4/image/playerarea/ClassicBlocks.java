@@ -57,6 +57,7 @@ final class ClassicBlocks {
             shownAsTileInV2("Vault", WinnuVault::draw),
             shownAsTileInV2("Breach & sever", CrimsonRebellionTokens::draw),
             redrawnByV2(GalvanizeTokens::draw),
+            shownAsTileInV2("Hallowed", HallowedTokens::draw),
             shownAsTileInV2("Hive tokens", TheodisiTokenSupplies::draw),
             shownAsTileInV2("Dream nexus", DreamNexusTokens::draw),
             redrawnByV2(SleeperTokens::draw),

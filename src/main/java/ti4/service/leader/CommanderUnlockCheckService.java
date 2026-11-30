@@ -192,6 +192,13 @@ public class CommanderUnlockCheckService {
                         .sum();
                 shouldBeUnlocked = (totGalvanized >= 3);
             }
+            case "valdyrjur" -> {
+                int totalHallowed = game.getTileMap().values().stream()
+                        .flatMap(tile -> tile.getUnitHolders().values().stream())
+                        .mapToInt(UnitHolder::getTotalHallowedCount)
+                        .sum();
+                shouldBeUnlocked = totalHallowed >= 4;
+            }
             case "deepwrought" ->
                 shouldBeUnlocked = player.getPlanets().stream().anyMatch(s -> s.startsWith("ocean"));
             case "crimson" -> // This commander unlock is checked in @ResonanceGeneratorService and
@@ -436,6 +443,14 @@ public class CommanderUnlockCheckService {
             case "jotunn" ->
                 shouldBeUnlocked = game.getTileMap().values().stream()
                         .anyMatch(tile -> JotunnAbilityHandler.getJotunnStructureCount(player, tile) >= 3);
+            case "brynfolk" -> {
+                Planet blot = game.getUnitHolderFromPlanet("blot");
+                shouldBeUnlocked = blot != null && blot.getResources() + blot.getInfluence() >= 3;
+            }
+            case "vaettir" ->
+                shouldBeUnlocked = (ButtonHelper.getNumberOfXTypePlanets(player, game, "industrial", true) >= 1
+                        && ButtonHelper.getNumberOfXTypePlanets(player, game, "cultural", true) >= 1
+                        && ButtonHelper.getNumberOfXTypePlanets(player, game, "hazardous", true) >= 1);
         }
         if (shouldBeUnlocked) {
             UnlockLeaderService.unlockLeader(leaderId, game, player);
