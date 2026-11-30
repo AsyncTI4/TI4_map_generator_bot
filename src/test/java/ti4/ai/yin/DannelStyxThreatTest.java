@@ -12,6 +12,7 @@ import ti4.ai.scoring.WinOdds;
 import ti4.ai.scoring.WinRace;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.helpers.Units.UnitType;
 import ti4.service.map.FractureService;
 import ti4.testUtils.BaseTi4Test;
 
@@ -47,6 +48,25 @@ class DannelStyxThreatTest extends BaseTi4Test {
         assertThat(DannelPlan.styxLandingWin(game, board.yin)).isGreaterThanOrEqualTo(WinOdds.MAJORITY);
         assertThat(WinRace.styxTakePoint(game, viewer, board.yin)).isEqualTo(1);
         assertThat(WinOdds.reachesGoal(game, viewer, board.yin)).isGreaterThanOrEqualTo(WinOdds.MAJORITY);
+    }
+
+    // Landing slots count planets, not infantry: one free slot still lets Dannel put all 3 infantry on Styx, so the
+    // threat is the same as with plastic to spare. No slot at all means no landing.
+    @Test
+    void oneLandingSlotStillLandsThreeInfantry() {
+        unlockHero();
+        board.test.units(board.home, "darien", board.yin, UnitType.Infantry, 1);
+        double spare = DannelPlan.styxLandingWin(game, board.yin);
+        String infantry = UnitType.Infantry.getValue();
+        int occupied = board.yin.getUnitCap(infantry) - DannelPlan.landingSlots(game, board.yin);
+
+        board.yin.setUnitCap(infantry, occupied + 1);
+        assertThat(DannelPlan.landingSlots(game, board.yin)).isEqualTo(1);
+        assertThat(DannelPlan.styxLandingWin(game, board.yin)).isEqualTo(spare);
+
+        board.yin.setUnitCap(infantry, occupied);
+        assertThat(DannelPlan.landingSlots(game, board.yin)).isZero();
+        assertThat(DannelPlan.styxLandingWin(game, board.yin)).isZero();
     }
 
     @Test
