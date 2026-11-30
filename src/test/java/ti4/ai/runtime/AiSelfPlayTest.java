@@ -203,6 +203,7 @@ class AiSelfPlayTest extends BaseTi4Test {
         printMecatol(outcomes);
         printExpeditions(outcomes);
         printFracture(outcomes);
+        AbRecord.styxLine(outcomes).ifPresent(System.out::println);
         printExpansionZones(outcomes);
         System.out.println("Tactical actions per seat each round: "
                 + perRoundDecimal(
