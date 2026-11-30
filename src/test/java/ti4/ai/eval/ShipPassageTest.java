@@ -74,7 +74,8 @@ class ShipPassageTest extends BaseTi4Test {
                 .isFalse();
     }
 
-    // The Luminous passes only through systems that hold the seat's own units, here infantry on the walled planet.
+    // The Luminous passes only through systems that hold the seat's own units, here infantry on the walled planet. Each
+    // such system adds 1 to its move value, so passing one costs no move.
     @Test
     void theLuminousPassesOnlyThroughSystemsWithOwnUnits() {
         flagship("deepwrought_flagship");
@@ -89,9 +90,37 @@ class ShipPassageTest extends BaseTi4Test {
         String planet = line.at(1).getPlanetUnitHolders().iterator().next().getName();
         line.test.units(line.at(1), planet, seat, UnitType.Infantry, 1);
 
-        assertThat(MovementGraph.distances(game, seat, home, 2, Set.of(), passage))
-                .containsEntry(beyond, 2);
+        assertThat(MovementGraph.distances(game, seat, home, 1, Set.of(), passage))
+                .containsEntry(beyond, 1);
         assertThat(MovementGraph.distances(game, seat, home, 2)).doesNotContainKey(beyond);
+    }
+
+    // The D.W.S. Luminous has move 1; with own infantry in the walled system it still joins a fight two systems out.
+    @Test
+    void theLuminousMoveOneFlagshipReachesPastAnOwnUnitSystem() {
+        flagship("deepwrought_flagship");
+        String planet = line.at(1).getPlanetUnitHolders().iterator().next().getName();
+        line.test.units(line.at(1), planet, seat, UnitType.Infantry, 1);
+
+        assertThat(MoveBudget.canJoin(game, seat, line.at(0), line.at(2), UnitType.Flagship))
+                .isTrue();
+    }
+
+    // The experiment is judged for the seat that decides, not the seat that moves: Nekro, with SHIP_PASSAGE off,
+    // models Sol's Yssaril flagship as stopped by the wall, while Sol's own view still lets it pass.
+    @Test
+    void anOpponentsPassageFollowsTheDecidingSeatsExperiment() {
+        Player sol = line.test.sol;
+        sol.removeOwnedUnitByID("sol_flagship");
+        sol.addOwnedUnitByID("yssaril_flagship");
+        line.test.units(line.at(1), "space", seat, UnitType.Destroyer, 1);
+        AiExperiments.disable(seat, Set.of(Experiment.SHIP_PASSAGE));
+
+        assertThat(DecidingSeat.of(
+                        seat, () -> MoveBudget.canJoin(game, sol, line.at(0), line.at(2), UnitType.Flagship)))
+                .isFalse();
+        assertThat(DecidingSeat.of(sol, () -> MoveBudget.canJoin(game, sol, line.at(0), line.at(2), UnitType.Flagship)))
+                .isTrue();
     }
 
     // The Corsair passes only when the active system holds another player's non-fighter ships.

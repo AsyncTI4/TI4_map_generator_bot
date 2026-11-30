@@ -20,8 +20,12 @@ public class ShipPassage {
         return AiExperiments.enabled(seat, Experiment.SHIP_PASSAGE);
     }
 
+    public static boolean on(Game game, Player seat) {
+        return on(DecidingSeat.orSelf(game, seat));
+    }
+
     public static MovementGraph.Passage of(Game game, Player seat, UnitType type, @Nullable Tile target) {
-        if (!on(seat) || MovementGraph.hasLightWaveDeflector(seat)) return MovementGraph.Passage.NONE;
+        if (!on(game, seat) || MovementGraph.hasLightWaveDeflector(seat)) return MovementGraph.Passage.NONE;
         if (type == UnitType.Flagship) {
             if (seat.hasUnit(YSSARIL_FLAGSHIP)) return MovementGraph.Passage.THROUGH_SHIPS;
             if (seat.hasUnit(LUMINOUS)) return MovementGraph.Passage.THROUGH_OWN_UNITS;
@@ -41,11 +45,14 @@ public class ShipPassage {
     }
 
     public static boolean passesEveryShip(Game game, Player seat) {
-        return on(seat) && (MovementGraph.hasLightWaveDeflector(seat) || silenced(game, seat));
+        return on(game, seat) && MovementGraph.hasLightWaveDeflector(seat);
     }
 
-    static boolean silenced(Game game, Player seat) {
-        return on(seat) && MoveEnablers.active(game, seat, MoveEnablers.Enabler.SILENCE_OF_SPACE);
+    static boolean silencedFrom(Game game, Player seat, String origin) {
+        if (!on(game, seat) || MoveEnablers.inLaterActivation()) return false;
+        if (MoveEnablers.assumed(seat, MoveEnablers.Enabler.SILENCE_OF_SPACE)) return true;
+        return MoveEnablers.played(game, seat, MoveEnablers.Enabler.SILENCE_OF_SPACE)
+                && origin.equals(game.getStoredValue(MoveEnablers.SILENCE_OF_SPACE_SYSTEM));
     }
 
     static boolean holdsOtherNonFighterShips(Game game, Player seat, Tile tile) {

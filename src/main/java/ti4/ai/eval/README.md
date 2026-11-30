@@ -125,11 +125,15 @@ lives for exactly one decision. Outside an open scope (unit tests, offline tools
   3. Pop positions in FIFO order. A position at distance ≥ budget is not expanded. A position other than the origin is
      not expanded when it is in `screened` or `blocksPassage` is true: the tile is missing, a nebula, a gravity rift,
      or holds another player's ships (`FoWHelper.otherPlayersHaveShipsInSystem`) while the player lacks Light/Wave
-     Deflector (`lwd` or `absol_lwd`). With `SHIP_PASSAGE`, In The Silence Of Space assumed or played this action
-     (`MoveEnablers.Enabler.SILENCE_OF_SPACE`) lets the whole seat pass too, and a search with a
+     Deflector (`lwd` or `absol_lwd`). With `SHIP_PASSAGE` (read for the deciding seat), In The Silence Of Space lets ships from one
+     origin pass too (`ShipPassage.silencedFrom`): any origin while assumed (the planner keeps only single-origin plans),
+     and once played only the origin stored in `silenceOfSpaceSystem`, which the AI sets to its plan's single origin
+     when it plays the card (empty, e.g. a human's play: no origin passes). The silenced flag is part of the memo key.
+     A search with a
      `MovementGraph.Passage` (from `ShipPassage.of(game, seat, type, target)`) skips the ships block for that unit type:
      `THROUGH_SHIPS` (Yssaril flagship; Corsair when the target holds another player's non-fighter ships) or
-     `THROUGH_OWN_UNITS` (D.W.S. Luminous, only systems holding the seat's units). The passage is part of the memo key;
+     `THROUGH_OWN_UNITS` (D.W.S. Luminous, only systems holding the seat's units; leaving such a system on the way
+     costs no move, the card's +1 move per system). The passage is part of the memo key;
      nebula, supernova, asteroid and Aerie rules still apply. `MoveBudget` adds these per-type routes to
      `MoveAllocation.Stock.typeRoutes` (beside Memoria), to `canJoin`, and to the per-ship routes of `feasible`/rift
      exits (not the Gravleash pace).

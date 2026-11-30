@@ -24,6 +24,7 @@ import ti4.ai.eval.Departure;
 import ti4.ai.eval.MoveBudget;
 import ti4.ai.eval.MoveEnablers;
 import ti4.ai.eval.MovementCard;
+import ti4.ai.eval.ShipPassage;
 import ti4.ai.eval.ShipSpeed;
 import ti4.ai.perception.AiPrompt;
 import ti4.ai.perception.AiPrompt.PromptSource;
@@ -302,7 +303,6 @@ class MovementCardPlayTest extends BaseTi4Test {
         assertThat(ActionCardRules.movementCard(contextWith(toBeta, cards))).isEmpty();
     }
 
-    // A board position at least three systems from both given positions.
     // SHIP_PASSAGE: a Sol destroyer holds the only system between home and a strike two systems out. In The Silence Of
     // Space lets the home cruiser move through it, so the AI plays the card; with the experiment off it never does.
     @Test
@@ -329,21 +329,31 @@ class MovementCardPlayTest extends BaseTi4Test {
         AiExperiments.disable(test.nekro, Set.of());
         assertThat(pressed(ActionCardRules.movementCard(contextWith(strike, cards))))
                 .isEqualTo("ac_play_from_hand_404");
+        // The plan has one origin, so the AI names home as the chosen system.
+        assertThat(test.game.getStoredValue(MoveEnablers.SILENCE_OF_SPACE_SYSTEM))
+                .isEqualTo(AiTestGame.HOME);
 
         test.game.setStoredValue(MoveEnablers.SILENCE_OF_SPACE_PLAYED, test.nekro.getFaction());
         test.nekro.getActionCards().remove("silence_space");
-        assertThat(MoveBudget.feasible(
-                        test.game,
-                        test.nekro,
-                        test.game.getTileByPosition(beyond),
-                        List.of(new Departure(AiTestGame.HOME, UnitType.Cruiser, 1))))
+        List<Departure> fromHome = List.of(new Departure(AiTestGame.HOME, UnitType.Cruiser, 1));
+        assertThat(MoveBudget.feasible(test.game, test.nekro, test.game.getTileByPosition(beyond), fromHome))
                 .isTrue();
+        // The card lasts one tactical action and covers one system, so it never makes the seat pass every pirate.
+        assertThat(ShipPassage.passesEveryShip(test.game, test.nekro)).isFalse();
+
+        // Ships outside the chosen system still stop at other players' ships (ruling I).
+        test.game.setStoredValue(MoveEnablers.SILENCE_OF_SPACE_SYSTEM, beyond);
+        assertThat(MoveBudget.feasible(test.game, test.nekro, test.game.getTileByPosition(beyond), fromHome))
+                .isFalse();
 
         ButtonHelperTacticalAction.clearMovementEnablers(test.game);
         assertThat(test.game.getStoredValue(MoveEnablers.SILENCE_OF_SPACE_PLAYED))
                 .isEmpty();
+        assertThat(test.game.getStoredValue(MoveEnablers.SILENCE_OF_SPACE_SYSTEM))
+                .isEmpty();
     }
 
+    // A board position at least three systems from both given positions.
     private static String farFrom(String first, String second) {
         for (int ring = 3; ring >= 1; ring--) {
             for (int index = 1; index <= ring * 6; index++) {

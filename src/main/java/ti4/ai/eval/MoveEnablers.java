@@ -14,6 +14,7 @@ public class MoveEnablers {
     public static final String LOST_STAR_CHART_PLAYED = "lostStarChart";
     public static final String NAV_SUITE_PLAYED = "navSuite";
     public static final String SILENCE_OF_SPACE_PLAYED = "silenceOfSpace";
+    public static final String SILENCE_OF_SPACE_SYSTEM = "silenceOfSpaceSystem";
     private static final ThreadLocal<Assumed> ASSUMED = new ThreadLocal<>();
     private static final ThreadLocal<Boolean> LATER_ACTIVATION = new ThreadLocal<>();
 

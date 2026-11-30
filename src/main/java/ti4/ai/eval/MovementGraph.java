@@ -147,6 +147,7 @@ public class MovementGraph {
     private static String searchKey(Game game, Player player, String origin, Set<String> screened, Passage passage) {
         String key = player.getFaction() + "#" + origin + "#" + new TreeSet<>(screened) + "#" + assumesAntimass() + "#"
                 + MoveEnablers.key(game, player);
+        if (ShipPassage.silencedFrom(game, player, origin)) key += "#silenced";
         return passage == Passage.NONE ? key : key + "#" + passage;
     }
 
@@ -178,7 +179,7 @@ public class MovementGraph {
             Game game, Player player, String origin, int budget, Set<String> screened, Passage passage) {
         Tile start = game.getTileByPosition(origin);
         if (start == null) return new Searched(budget, Map.of(), Map.of());
-        boolean throughShips = passesAllShips(game, player, passage);
+        boolean throughShips = passesAllShips(player, passage) || ShipPassage.silencedFrom(game, player, origin);
         Map<String, int[]> best = new LinkedHashMap<>();
         best.put(origin, new int[] {0, 0});
         Map<State, Integer> reached = new HashMap<>();
@@ -198,7 +199,8 @@ public class MovementGraph {
             }
             boolean bonus = state.bonusTaken() == 0 && AnomalyRules.riftBonus(game, player, tile);
             int rolled = state.rolled() + (AnomalyRules.rollsLeaving(game, player, tile) ? 1 : 0);
-            int stepped = distance + (bonus ? 0 : 1);
+            boolean free = bonus || (!position.equals(origin) && passesOwnUnits(player, tile, passage));
+            int stepped = distance + (free ? 0 : 1);
             if (rolled > 1 || stepped > budget) continue;
             for (String next : Adjacency.forMovement(game, player, position)) {
                 Tile nextTile = game.getTileByPosition(next);
@@ -207,7 +209,7 @@ public class MovementGraph {
                 Integer known = reached.get(nextState);
                 if (known != null && known <= stepped) continue;
                 reached.put(nextState, stepped);
-                if (bonus) {
+                if (free) {
                     queue.addFirst(nextState);
                 } else {
                     queue.addLast(nextState);
@@ -232,7 +234,7 @@ public class MovementGraph {
 
     // TODO: Myru Vos and another seat's Aetherpassage permission are not modelled as passage.
     static boolean blocksPassage(Game game, Player player, @Nullable Tile tile) {
-        return blocksPassage(game, player, tile, Passage.NONE, passesAllShips(game, player, Passage.NONE));
+        return blocksPassage(game, player, tile, Passage.NONE, passesAllShips(player, Passage.NONE));
     }
 
     private static boolean blocksPassage(
@@ -251,8 +253,8 @@ public class MovementGraph {
         return passage == Passage.THROUGH_OWN_UNITS && EnemyShortcuts.holdsUnits(player, tile);
     }
 
-    private static boolean passesAllShips(Game game, Player player, Passage passage) {
-        return hasLightWaveDeflector(player) || passage == Passage.THROUGH_SHIPS || ShipPassage.silenced(game, player);
+    private static boolean passesAllShips(Player player, Passage passage) {
+        return hasLightWaveDeflector(player) || passage == Passage.THROUGH_SHIPS;
     }
 
     public static boolean canEnter(Game game, Player player, @Nullable Tile tile) {

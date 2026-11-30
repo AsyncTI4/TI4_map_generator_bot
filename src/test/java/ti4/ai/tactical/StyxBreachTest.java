@@ -288,7 +288,8 @@ class StyxBreachTest extends BaseTi4Test {
                 .orElse(0);
     }
 
-    // SHIP_PASSAGE: Light/Wave Deflector lets every ship pass the pirate and the Sol cruiser, so nothing is walled.
+    // SHIP_PASSAGE: Light/Wave Deflector lets every ship pass the pirate and the Sol cruiser, so nothing is walled. A
+    // regression guard: MovementGraph honoured Light/Wave Deflector before SHIP_PASSAGE too.
     @Test
     void aSeatWithLightWaveDeflectorIsNeverWalledAndEarnsNoBreach() {
         fleetAt(fracture.ingress);
@@ -378,17 +379,28 @@ class StyxBreachTest extends BaseTi4Test {
                 .isTrue();
     }
 
+    // Sol holds Aerie Hololattice and a PDS on frac6, which no ship may pass, so frac2 is the seat's last lane. A
+    // pirate
+    // there would end movement for ordinary ships, but Light/Wave Deflector passes it, so it cuts nothing. With
+    // SHIP_PASSAGE off the old check counts the pirate as a wall and refuses it.
     @Test
     void aPirateNeverCutsTheRouteOfASeatWithLightWaveDeflector() {
         fleetAt(fracture.ingress);
-        solCruiserOn(fracture.fracture("frac6"));
+        Tile frac6 = fracture.fracture("frac6");
+        sol().addTech("ah");
+        String holder = frac6.getPlanetUnitHolders().isEmpty()
+                ? "space"
+                : frac6.getPlanetUnitHolders().iterator().next().getName();
+        fracture.board.test.units(frac6, holder, sol(), UnitType.Pds, 1);
         nekro().addTech("lwd");
 
         assertThat(StyxBreach.cutsRoute(game(), nekro(), fracture.fracture("frac2")))
                 .isFalse();
-        assertThat(StyxBreach.cutsRoute(game(), nekro(), fracture.fracture("frac6")))
-                .isFalse();
         assertThat(StyxBreach.cutsRoute(game(), nekro(), styx())).isTrue();
+
+        AiExperiments.disable(nekro(), Set.of(Experiment.SHIP_PASSAGE));
+        assertThat(StyxBreach.cutsRoute(game(), nekro(), fracture.fracture("frac2")))
+                .isTrue();
     }
 
     @Test

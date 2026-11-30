@@ -13,6 +13,7 @@ import ti4.ai.brain.AiDecision;
 import ti4.ai.brain.AiTurnContext;
 import ti4.ai.brain.Prompts;
 import ti4.ai.brain.Prompts.Match;
+import ti4.ai.eval.MoveEnablers;
 import ti4.ai.eval.MovementCard;
 import ti4.ai.nekro.CommandTokenPolicy;
 import ti4.ai.perception.AiPrompt;
@@ -109,14 +110,21 @@ public class ActionCardRules {
                 || !mayPlay(game, seat)) {
             return Optional.empty();
         }
-        Optional<MovementCard> card = TacticalRules.rememberedPlan(context)
-                .filter(plan -> plan.target().equals(game.getActiveSystem()))
-                .flatMap(plan -> TacticalPlanner.nextMovementCard(game, seat, plan));
+        Optional<TacticalPlan> plan = TacticalRules.rememberedPlan(context)
+                .filter(remembered -> remembered.target().equals(game.getActiveSystem()));
+        Optional<MovementCard> card =
+                plan.flatMap(remembered -> TacticalPlanner.nextMovementCard(game, seat, remembered));
         if (card.isEmpty()) return Optional.empty();
         String key = PlayMemory.movementKey(context, card.get());
         Optional<String> alias = card.get().held(seat);
         if (context.memory().has(key) || alias.isEmpty()) return Optional.empty();
+        if (card.get() == MovementCard.SILENCE_OF_SPACE) chooseSilencedSystem(game, plan.get());
         return startPlay(context, key, alias.get(), PlayMoment.IN_TURN);
+    }
+
+    private static void chooseSilencedSystem(Game game, TacticalPlan plan) {
+        TacticalPlanner.singleOrigin(plan)
+                .ifPresent(origin -> game.setStoredValue(MoveEnablers.SILENCE_OF_SPACE_SYSTEM, origin));
     }
 
     public static boolean movementCardPending(AiTurnContext context) {

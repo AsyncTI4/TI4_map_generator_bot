@@ -992,7 +992,8 @@ descriptions for the classes outside `StandardBrain` belong to their own package
   (`MovementGraph.Passage` is never used, `ShipPassage.of` is `NONE`); the Yssaril flagship, Corsair and D.W.S. Luminous
   stop there like other ships, In The Silence Of Space is never held, planned or played (keep value 0 as before), a
   Styx start whose ships all pass is still walled, a breach attack counts every survivor, and a pirate can cut a Light/Wave
-  Deflector seat's lane.
+  Deflector seat's lane. The flag is read for the deciding seat (`DecidingSeat.orSelf`), so an AI with it off also
+  models opponents' ships without passage.
   `DIPLOMACY_READIED_PLANNING` off: `ExpectedReadying.plannedReadies` (used by `ScoringReserve.planAfterReserve`'s
   readied branch, `StrategyCardRules.readiedAgainCovers` and `StructurePolicy.spendableThisRound`) counts no Diplomacy
   readies; the Leadership purchase still counts its own Diplomacy (`ExpectedReadying.afterPaying`). `XXCHA_LEADER_READIES`

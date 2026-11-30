@@ -220,7 +220,7 @@ public final class StyxBreach {
 
     private static Map<UnitType, Integer> walledSurvivors(
             TacticalPlanner.Context context, Collection<Tile> origins, Tile styx, Map<UnitType, Integer> survivors) {
-        if (!ShipPassage.on(context.seat)) return survivors;
+        if (!ShipPassage.on(context.game, context.seat)) return survivors;
         Map<UnitType, Integer> walled = new EnumMap<>(UnitType.class);
         survivors.forEach((type, count) -> {
             if (count <= 0) return;
@@ -238,7 +238,7 @@ public final class StyxBreach {
     }
 
     private static boolean passesToStyx(Game game, Player seat, Tile start, Tile styx, @Nullable Tile pirate) {
-        if (!ShipPassage.on(seat)) return false;
+        if (!ShipPassage.on(game, seat)) return false;
         Set<UnitType> fleet = takeShips(seat, start);
         return !fleet.isEmpty() && fleet.stream().allMatch(type -> passes(game, seat, start, styx, type, pirate));
     }

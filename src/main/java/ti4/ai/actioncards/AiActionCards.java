@@ -28,7 +28,7 @@ public class AiActionCards {
     static final String SABOTAGE = "sabotage";
     private static final KeepFloor PRIOR = (game, seat, alias) -> ActionCardPrior.keepPrior(alias);
     private static final KeepFloor PASSAGE_PRIOR =
-            (game, seat, alias) -> ShipPassage.on(seat) ? ActionCardPrior.keepPrior(alias) : 0.0;
+            (game, seat, alias) -> ShipPassage.on(game, seat) ? ActionCardPrior.keepPrior(alias) : 0.0;
     private static final Evaluator NEVER = (game, seat) -> Optional.empty();
     private static final double SUMMIT_TOKEN_VALUE = 2.0;
 

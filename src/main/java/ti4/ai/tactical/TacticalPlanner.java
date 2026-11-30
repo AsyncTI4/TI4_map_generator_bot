@@ -2792,13 +2792,16 @@ public class TacticalPlanner {
     }
 
     private static boolean cardFits(MovementCard card, TacticalPlan plan) {
-        if (card != MovementCard.SILENCE_OF_SPACE) return true;
-        return plan.moves().stream()
-                        .map(UnitMove::origin)
-                        .filter(origin -> !origin.equals(plan.target()))
-                        .distinct()
-                        .count()
-                == 1;
+        return card != MovementCard.SILENCE_OF_SPACE || singleOrigin(plan).isPresent();
+    }
+
+    public static Optional<String> singleOrigin(TacticalPlan plan) {
+        List<String> origins = plan.moves().stream()
+                .map(UnitMove::origin)
+                .filter(origin -> !origin.equals(plan.target()))
+                .distinct()
+                .toList();
+        return origins.size() == 1 ? Optional.of(origins.getFirst()) : Optional.empty();
     }
 
     public static boolean needsFlankSpeed(Game game, Player seat, TacticalPlan plan) {
