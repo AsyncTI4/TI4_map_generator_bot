@@ -694,12 +694,6 @@ public final class StatusHelper {
                         + p2.getRepresentation() + ", using _Seethe_.";
                 List<Button> removeButtons = ButtonHelperModifyUnits.getRemoveThisTypeOfUnitButton(p2, game, "gf");
                 MessageHelper.sendMessageToChannel(obsidian.getCorrectChannel(), seetheMsg, removeButtons);
-                if (game.isFowMode()) {
-                    MessageHelper.sendMessageToChannel(
-                            p2.getCorrectChannel(),
-                            p2.getRepresentation() + ", " + obsidian.getRepresentationNoPing()
-                                    + " will destroy 1 of your infantry due to _Seethe_.");
-                }
             }
         }
         if (!missedFollows.isEmpty()) {
