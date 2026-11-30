@@ -4,6 +4,7 @@ import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.XinPnHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.scrapyard.ScrapyardPromissoryHandler;
+import ti4.discord.interactions.buttons.handlers.faction.thundersedge.firmament.ObsidianPromissoryHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.FoWHelper;
@@ -41,6 +42,7 @@ public class SendPromissoryService {
         if ("thpnscrapyard".equals(pnAlias)) {
             ScrapyardPromissoryHandler.offerUnusedCustomRigs(game, receiver);
         }
+        ObsidianPromissoryHandler.notifyMalevolencyReceived(receiver, pnAlias);
 
         // Report outcomes to relevant channels
         PromissoryNoteHelper.sendPromissoryNoteInfo(game, sender, false);
