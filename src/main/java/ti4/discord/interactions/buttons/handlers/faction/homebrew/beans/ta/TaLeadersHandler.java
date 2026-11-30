@@ -85,19 +85,16 @@ public class TaLeadersHandler {
             return;
         }
 
-        if (planet.getPlanetTypes().size() == 1) {
+        var planetTypes = planet.getPlanetTypes();
+        if (planetTypes.size() == 1) {
             revealTaAgentExplores(
-                    event,
-                    game,
-                    player,
-                    planetName,
-                    planet.getPlanetTypes().iterator().next());
+                    event, game, player, planetName, planetTypes.iterator().next());
             ButtonHelper.deleteMessage(event);
             return;
         }
 
         List<Button> buttons = new ArrayList<>();
-        for (String trait : planet.getPlanetTypes()) {
+        for (String trait : planetTypes) {
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + AGENT_RESOLVE_TRAIT_PREFIX + planetName + "|" + trait,
                     StringUtils.capitalize(trait)));
