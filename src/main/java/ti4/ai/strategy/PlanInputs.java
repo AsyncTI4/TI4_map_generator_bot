@@ -38,7 +38,7 @@ record PlanInputs(
         CustodiansRace.Snapshot race,
         boolean planless) {
 
-    private static final int MAX_CACHED = 32;
+    private static final int MAX_CACHED = 256;
     private static final String DECISION_MEMO = "strategy.planInputs";
     private static final ThreadLocal<Set<String>> COMPUTING = ThreadLocal.withInitial(HashSet::new);
     private static final ThreadLocal<Boolean> RANKING_FREED = ThreadLocal.withInitial(() -> false);

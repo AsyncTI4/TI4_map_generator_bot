@@ -13,7 +13,7 @@ import ti4.game.Player;
 @UtilityClass
 public class SpendOutlook {
 
-    private static final int MAX_CACHED = 64;
+    private static final int MAX_CACHED = 512;
     private static final Map<String, Cached> CACHE = new ConcurrentHashMap<>();
 
     private record Cached(WeakReference<Game> game, long modified, boolean ahead) {
