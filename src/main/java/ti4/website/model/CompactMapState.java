@@ -1,12 +1,14 @@
 package ti4.website.model;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import lombok.experimental.UtilityClass;
 import ti4.game.Game;
+import ti4.helpers.Units.UnitState;
 import ti4.json.JsonMapperManager;
 
 /**
@@ -21,6 +23,7 @@ import ti4.json.JsonMapperManager;
 public class CompactMapState {
 
     private static final int FORMAT_VERSION = 1;
+    private static final int WEB_UNIT_STATE_COUNT = 4;
 
     public static String serialize(Game game) {
         List<Object> state = new ArrayList<>();
@@ -97,15 +100,23 @@ public class CompactMapState {
             return data;
         }
 
-        List<Integer> states = entity.getUnitStates();
-        if (states == null || states.size() != 4) {
-            throw new IllegalArgumentException("A web map unit must have exactly four unit-state counts");
-        }
         List<Object> data = new ArrayList<>(6);
         data.add(type);
         data.add(entity.getEntityId());
-        data.addAll(states);
+        data.addAll(damageAndGalvanizeCounts(entity.getUnitStates()));
         return data;
+    }
+
+    private static List<Integer> damageAndGalvanizeCounts(List<Integer> states) {
+        if (states == null) {
+            throw new IllegalArgumentException("A web map unit must have unit-state counts");
+        }
+        int[] counts = new int[WEB_UNIT_STATE_COUNT];
+        for (int ordinal = 0; ordinal < states.size(); ordinal++) {
+            Integer count = states.get(ordinal);
+            if (count != null) counts[ordinal & (UnitState.DMG | UnitState.GLV)] += count;
+        }
+        return Arrays.stream(counts).boxed().toList();
     }
 
     private static List<Object> serializeIntegerMap(Map<String, Integer> values) {
