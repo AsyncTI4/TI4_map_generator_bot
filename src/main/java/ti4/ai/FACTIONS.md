@@ -936,7 +936,10 @@ in neither `DEFAULT_FACTIONS` nor `WIP_FACTIONS`. Card text: `leaders/pok.json`,
 - **Algorithm:** gated on `hasAbility("assimilate")`. Presses the newest unpressed button whose planet the seat has won:
   own ground forces there, no other player's (or neutral) ground forces, at least one foreign structure, and room in
   reinforcements for every swapped dock (cap 3) and PDS (cap 6). It never presses mid-combat (the swap would happen
-  before control changes) and leaves the button when reinforcements are short (tirules2 Assimilate IV).
+  before control changes) and leaves the button when reinforcements are short of any swapped type. The rules let L1Z1X
+  move one of its own structures from a system without its command token instead (tirules2 Assimilate III), but the
+  engine's button swaps every structure at once from reinforcements and offers no such move, so pressing would
+  overfill them.
 - **Defender race:** the losing defender gets an owned `removeAllStructures_<planet>` button at the same time.
   `CombatRules` (an AI defender) holds it for up to 120 s while another real player with Assimilate passes
   `wonWithStructuresLeft` there, so the swap is not pre-empted; once assimilated or impossible it removes as before.
@@ -951,7 +954,7 @@ in neither `DEFAULT_FACTIONS` nor `WIP_FACTIONS`. Card text: `leaders/pok.json`,
   (`TacticalRules.builtThisAction`), so the older button left from `finishLanding` is not pressed again.
 - **Planning (`AssimilateRules.gainedStructures`):** the strike value (`OffenseOutlook.evaluate`, term
   `assimilation`) adds, per landed planet, space win × ground win × the foreign structures there at their
-  `PlanetStake` values (space dock 4, PDS 3 TG), when reinforcements can take them all. The rival's loss stays in the
+  `PlanetStake` values (space dock 4, PDS 3 TG), under the same all-or-nothing reinforcement check as the press. The rival's loss stays in the
   kill and anger terms as before. Before this, an undefended dock and PDS were valued only as a planet plus the
   rival's loss at the kill share (0.25). In the real-engine scenario beside the L1Z1X home the strike (carrier,
   dreadnought, fighters, 2 infantry) scored 6.5 in round 1 and lost to claiming two free planets (8.5); in round 2

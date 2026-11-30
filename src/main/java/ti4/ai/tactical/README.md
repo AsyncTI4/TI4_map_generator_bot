@@ -2328,7 +2328,8 @@ cappedHarm  = min(harm, 8 × (0.9 + 2 × winThreat(opponent)))
 value       = ownObjective + (planets − heldValue) + territory + mecatolHold + cappedHarm + winBreak
               + imperial + nekroGain + assimilation + defenseRelief + existing(secrets, home defence 6.0, retake lock)
 assimilation= Σ_L w g_p (4 per foreign space dock + 3 per foreign PDS), Assimilate seats with FACTION_AUDIT_FIXES,
-              when reinforcements take them all (AssimilateRules.gainedStructures)
+              only when the AI would press Assimilate there: reinforcements hold every swapped dock and PDS, since
+              the engine swaps them all at once and has no Assimilate III move (AssimilateRules.gainedStructures)
 losses      = our expected loss (resource cost)
 extra       = 0.5 × (origins − 1)
 if full and value − losses − extra ≥ floor:

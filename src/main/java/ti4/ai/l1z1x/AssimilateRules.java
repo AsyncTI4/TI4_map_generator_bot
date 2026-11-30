@@ -102,7 +102,7 @@ public class AssimilateRules {
         if (!assimilates(seat)) return 0;
         int docks = foreign(game, seat, planet, UnitType.Spacedock);
         int pds = foreign(game, seat, planet, UnitType.Pds);
-        if (docks + pds == 0 || room(game, seat, SPACE_DOCK) < docks || room(game, seat, PDS) < pds) return 0;
+        if (!reinforcementsTakeAll(game, seat, docks, pds)) return 0;
         return docks * PlanetStake.SPACE_DOCK + pds * PlanetStake.PDS;
     }
 
@@ -114,6 +114,10 @@ public class AssimilateRules {
         }
         int docks = foreign(game, seat, planet, UnitType.Spacedock);
         int pds = foreign(game, seat, planet, UnitType.Pds);
+        return reinforcementsTakeAll(game, seat, docks, pds);
+    }
+
+    private static boolean reinforcementsTakeAll(Game game, Player seat, int docks, int pds) {
         if (docks + pds == 0) return false;
         return room(game, seat, SPACE_DOCK) >= docks && room(game, seat, PDS) >= pds;
     }

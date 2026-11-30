@@ -98,8 +98,10 @@ class AssimilateTargetTest extends BaseTi4Test {
 
     @Test
     void noStructuresAreCountedWhenReinforcementsAreShort() {
-        // Three space docks are the cap: with all three on the board the rival's dock cannot be swapped (tirules2
-        // Assimilate IV), so Assimilate does not resolve and nothing is gained.
+        // Three space docks are the cap and all three are on the board. By the rules L1Z1X could still take the dock by
+        // moving one of its own from a system without its command token (tirules2 Assimilate III), and the PDS either
+        // way. The engine's Assimilate button swaps every structure at once from reinforcements and offers no such
+        // move, so the AI leaves the button rather than overfill its reinforcements, and the planner counts nothing.
         test.units(home, "space", l1z1x, UnitType.Dreadnought, 1);
         Tile spare = test.place("27", freeNeighbourOfHome());
         l1z1x.addPlanet("newalbion");
