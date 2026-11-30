@@ -60,6 +60,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.jotunn.J
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.jotunn.JotunnLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.vaettir.VaettirRootCardHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.vaettir.VaettirUnitHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.valdyrjur.ValdyrjurAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.tfbr.WhiteTfUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.aeterna.AeternaLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.aeterna.AeternaPromissoryHandler;
@@ -146,6 +147,7 @@ import ti4.service.planet.JotunheimLegendaryService;
 import ti4.service.tech.BastionTechService;
 import ti4.service.turn.StartTurnService;
 import ti4.service.unit.CheckUnitContainmentService;
+import ti4.service.unit.HallowedService;
 import ti4.spring.context.SpringContext;
 import ti4.spring.service.gameevent.GameEventDraft;
 import ti4.spring.service.gameevent.GameSubEvent;
@@ -1202,6 +1204,7 @@ public class StartCombatService {
             String msg = player.getRepresentation();
             IronPromissoryHandler.sendRetrofittingCombatButton(
                     game, player, otherPlayer, tile, "space".equalsIgnoreCase(type));
+            ValdyrjurAbilityHandler.offerComposeAnEdda(game, player, tile);
             if (ButtonHelper.doesPlayerHaveFSHere("cymiae_flagship", player, tile)) {
                 buttons.add(Buttons.green("resolveSpyStep1", "Resolve Cymiae Flagship"));
                 buttons.add(Buttons.DELETE_BUTTONS);
@@ -2032,6 +2035,7 @@ public class StartCombatService {
             NetrunnersTechHandler.addMimeticOverrideCombatButton(buttons, p2);
         }
         VaettirRootCardHandler.addHazardousRootCardButton(buttons, game, p1, tile);
+        HallowedService.addRemoveHallowedTokenButton(buttons, game, tile);
         if (!game.isFowMode() && p2 != p1) {
             VaettirRootCardHandler.addHazardousRootCardButton(buttons, game, p2, tile);
         }
@@ -2151,6 +2155,13 @@ public class StartCombatService {
                         "Use " + (agentHolder.hasUnexhaustedLeader("yssarilagent") ? "Clever Clever " : "")
                                 + "Bastion Agent",
                         FactionEmojis.Bastion));
+            }
+            if ((!game.isFowMode() || agentHolder == p1) && agentHolder.hasUnexhaustedLeader("valdyrjuragent")) {
+                buttons.add(Buttons.gray(
+                        factionChecker + "getAgentSelection_valdyrjuragent",
+                        "Use " + (agentHolder.hasUnexhaustedLeader("yssarilagent") ? "Clever Clever " : "")
+                                + "Valdyrjur Agent",
+                        FactionEmojis.valdyrjur));
             }
 
             if ((!game.isFowMode() || agentHolder == p1) && agentHolder.hasUnexhaustedLeader("valiantagent")) {

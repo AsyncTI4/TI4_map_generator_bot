@@ -1641,7 +1641,7 @@ public final class ButtonHelperTacticalAction {
 
                 List<Integer> states = unitHolder.getUnitsByState().get(unitKey);
                 for (UnitState state : UnitState.values()) {
-                    int amt = states.get(state.ordinal());
+                    int amt = UnitHolder.getUnitStateCount(states, state);
                     for (int x = 1; x <= Math.min(2, amt); x++) {
                         Button move = ButtonHelper.buildMoveUnitButton(
                                 player, tile, unitHolder, state, unitKey, x, false, remove);
@@ -1685,7 +1685,7 @@ public final class ButtonHelperTacticalAction {
                 List<Integer> states = entry.getValue();
                 if (states == null) continue;
                 for (UnitState state : UnitState.values()) {
-                    int amt = states.get(state.ordinal());
+                    int amt = UnitHolder.getUnitStateCount(states, state);
                     for (int x = 1; x <= Math.min(2, amt); x++) {
                         Button reverse = ButtonHelper.buildMoveUnitButton(
                                 player, tile, uh, state, entry.getKey(), x, true, false);

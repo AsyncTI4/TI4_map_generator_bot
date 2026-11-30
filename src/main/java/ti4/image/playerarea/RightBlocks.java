@@ -19,6 +19,7 @@ final class RightBlocks {
             WinnuVault::draw,
             CrimsonRebellionTokens::draw,
             GalvanizeTokens::draw,
+            HallowedTokens::draw,
             TheodisiTokenSupplies::draw,
             DreamNexusTokens::draw,
             SleeperTokens::draw,

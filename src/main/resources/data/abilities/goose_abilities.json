@@ -110,7 +110,7 @@
         "name": "Weave the Saga",
         "faction": "valdyrjur",
         "window": "When the Saga token is attached to a planet",
-        "windowEffect": "That planet is a legendary planet, and its controller gains the Valkyrie Longhouse legendary planet ability card.",
+        "windowEffect": "That planet becomes legendary and gains the **Valkyrie Longhouse** legendary ability.",
         "source": "goose"
     }
 ]

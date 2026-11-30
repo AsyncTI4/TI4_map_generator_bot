@@ -59,6 +59,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.Sa
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.XinTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.vaettir.VaettirAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.vaettir.VaettirRootCardHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.valdyrjur.ValdyrjurAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.morpha.HydromorphicCardHandler;
@@ -622,6 +623,16 @@ public final class Helper {
         String tokenPath = ResourceHelper.getResourceFromFolder("extra/", "marker_galvanized.png");
         if (tokenPath == null) {
             BotLogger.warning("Could not find token: marker_galvanized");
+            return null;
+        }
+        return tokenPath;
+    }
+
+    @Nullable
+    public static String getHallowedTokenPath() {
+        String tokenPath = ResourceHelper.getResourceFromFolder("extra/", "marker_hallowed.png");
+        if (tokenPath == null) {
+            BotLogger.warning("Could not find token: marker_hallowed");
             return null;
         }
         return tokenPath;
@@ -2787,6 +2798,7 @@ public final class Helper {
             productionValueTotal += 2;
         }
         productionValueTotal += MigoHarvestHandler.getYellowHarvestProductionBonus(game, player, tile);
+        productionValueTotal += ValdyrjurAbilityHandler.getLonghouseProductionBonus(game, player, tile);
         return productionValueTotal;
     }
 
@@ -2854,6 +2866,7 @@ public final class Helper {
             }
             cost = Math.max(0, cost - MigoHarvestHandler.getYellowHarvestProductionDiscount(game, player));
             cost = Math.max(0, cost - VaettirRootCardHandler.getIndustrialRootProductionDiscount(game, player));
+            cost = Math.max(0, cost - ValdyrjurAbilityHandler.getLonghouseProductionDiscount(game, player));
             cost = Math.max(0, cost - ThirtyKExploreHooks.productionDiscount(game, producedUnits));
             if (game.isMonumentsMode()) {
                 cost = Math.max(
@@ -2948,6 +2961,7 @@ public final class Helper {
         player.resetProducedUnits();
         MigoHarvestHandler.clearYellowHarvestProduction(game, player);
         VaettirRootCardHandler.clearIndustrialRootProduction(game, player);
+        game.removeStoredValue("valkyrieLonghouseProduction_" + player.getFaction());
         boolean asn = warfareNOtherstuff.contains("asn");
         warfareNOtherstuff = warfareNOtherstuff.replace("asn", "");
         ArcanumBreakthroughHandler.setPowerWordWishProductionContext(game, player, warfareNOtherstuff);
@@ -3411,6 +3425,7 @@ public final class Helper {
 
         MigoHarvestHandler.addYellowHarvestButton(unitButtons, game, player, tile);
         VaettirRootCardHandler.addIndustrialRootCardButton(unitButtons, game, player, tile);
+        ValdyrjurAbilityHandler.addLonghouseProductionButton(unitButtons, game, player, tile);
         BloomBreakthroughHandler.addMycelialBridgesProductionButtons(event, unitButtons, game, player, tile);
         BeansMonumentHandler.offerIronTideProduction(game, player, tile);
         return unitButtons;
