@@ -170,7 +170,13 @@ class CombatForces {
         Side other = new Side(
                 opponent,
                 ground ? unitsOf(holder, opponent, BoardView.GROUND_FORCES) : BoardView.ships(holder, opponent));
-        return force(player, combatants(game, tile, holder, side, other, damaged(holder, side)), ground);
+        Force force = force(player, combatants(game, tile, holder, side, other, damaged(holder, side)), ground);
+        if (!ground || game.getActivePlayer() != player) return force;
+        double[] harrow =
+                HarrowOdds.hitsPerRound(game, player, tile, holder, BoardView.ships(BoardView.space(tile), player));
+        if (harrow.length <= 1) return force;
+        Force opposing = force(opponent, combatants(game, tile, holder, other, side, damaged(holder, other)), true);
+        return HarrowOdds.supporting(force, opposing, harrow);
     }
 
     static Optional<Force> improved(Player seat, Force force, String alias, boolean ground) {

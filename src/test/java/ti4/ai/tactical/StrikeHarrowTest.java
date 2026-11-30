@@ -36,10 +36,14 @@ class StrikeHarrowTest extends BaseTi4Test {
     }
 
     private StrikeEstimate estimate() {
+        return estimate(1, 3);
+    }
+
+    private StrikeEstimate estimate(int carriers, int infantry) {
         List<UnitMove> moves = List.of(
-                new UnitMove(AiTestGame.HOME, "space", UnitType.Carrier, 1),
+                new UnitMove(AiTestGame.HOME, "space", UnitType.Carrier, carriers),
                 new UnitMove(AiTestGame.HOME, "space", UnitType.Dreadnought, 2),
-                new UnitMove(AiTestGame.HOME, HOME_PLANET, UnitType.Infantry, 3));
+                new UnitMove(AiTestGame.HOME, HOME_PLANET, UnitType.Infantry, infantry));
         StrikeRules rules = new StrikeRules(false, LAND_MIN_WIN, true, false);
         Strike strike = Strike.of(board.test.nekro, target, board.sardakk, List.of(board.home), moves, rules);
         return StrikeEvaluator.estimate(board.test.game, board.test.nekro, strike);
@@ -95,5 +99,49 @@ class StrikeHarrowTest extends BaseTi4Test {
         AiExperiments.disable(board.test.nekro, EnumSet.of(Experiment.FACTION_AUDIT_FIXES));
 
         assertThat(best()).isEmpty();
+    }
+
+    // Harrow I: the Planetary Shield of a PDS on the planet stops it, so the planner counts no Harrow there.
+    @Test
+    void aPlanetaryShieldBlocksHarrowInThePlanner() {
+        board.test.units(target, "lodor", board.sardakk, UnitType.Pds, 1);
+        StrikeEstimate plain = estimate();
+        board.test.nekro.addAbility(HarrowRules.ABILITY);
+
+        assertThat(estimate().groundWins()).isEqualTo(plain.groundWins());
+    }
+
+    // An unlocked 2RAM ignores the Planetary Shield for every bombardment of the seat, Harrow included.
+    @Test
+    void twoRamLiftsTheShieldInThePlanner() {
+        board.test.units(target, "lodor", board.sardakk, UnitType.Pds, 1);
+        board.test.nekro.addLeader("l1z1xcommander");
+        board.test.nekro.getLeader("l1z1xcommander").orElseThrow().setLocked(false);
+        StrikeEstimate plain = estimate();
+        board.test.nekro.addAbility(HarrowRules.ABILITY);
+
+        assertThat(estimate().groundWins().get("lodor"))
+                .isGreaterThan(plain.groundWins().get("lodor") + 0.1);
+    }
+
+    // The engine bombards one planet per Harrow, the first defended one it can bombard, so only that landing gains.
+    @Test
+    void onlyThePlanetTheEngineBombardsGainsHarrow() {
+        List<String> planets = List.of("starpoint", "newalbion");
+        target = board.test.place("27", target.getPosition());
+        for (String planet : planets) {
+            board.sardakk.addPlanet(planet);
+            board.test.units(target, planet, board.sardakk, UnitType.Infantry, 2);
+        }
+        StrikeEstimate plain = estimate(2, 8);
+        board.test.nekro.addAbility(HarrowRules.ABILITY);
+        StrikeEstimate harrowed = estimate(2, 8);
+
+        assertThat(plain.groundWins()).containsKeys("starpoint", "newalbion");
+        long gained = planets.stream()
+                .filter(planet ->
+                        harrowed.groundWins().get(planet) > plain.groundWins().get(planet) + 1e-9)
+                .count();
+        assertThat(gained).isEqualTo(1);
     }
 }

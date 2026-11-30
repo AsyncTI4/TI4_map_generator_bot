@@ -128,7 +128,7 @@ public class HarrowRules {
         return HarrowOdds.bombardingUnits(tile, seat, fought, BoardView.ships(BoardView.space(tile), seat));
     }
 
-    private static String engineTarget(Game game, Player seat, Tile tile) {
+    static String engineTarget(Game game, Player seat, Tile tile) {
         String target = "";
         for (String name : BombardmentService.getBombardablePlanets(seat, game, tile)) {
             target = name;

@@ -40,6 +40,7 @@ public class HarrowOdds {
     public static double[] hitsPerRound(
             Game game, Player invader, Tile tile, UnitHolder holder, Map<UnitType, Integer> shipsInSpace) {
         if (!(holder instanceof Planet planet) || !harrows(game, invader, tile)) return NO_HITS;
+        if (!planet.getName().equals(HarrowRules.engineTarget(game, invader, tile))) return NO_HITS;
         Map<UnitType, Integer> units = bombardingUnits(tile, invader, planet, shipsInSpace);
         if (BombardmentRules.dice(invader, units) == 0) return NO_HITS;
         if (BombardmentRules.shielded(game, invader, planet, units)) return NO_HITS;

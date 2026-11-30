@@ -1032,20 +1032,24 @@ in neither `DEFAULT_FACTIONS` nor `WIP_FACTIONS`. Card text: `leaders/pok.json`,
 - **Odds (`HarrowOdds`):** the planners' ground-combat odds count Harrow. `HarrowOdds.hitsPerRound` is the bombardment
   hit distribution (`BombardmentRules.hitDistribution`: X-89 doubling and Plasma Scoring included) of the invader's
   ships in space plus its mechs on the system's other planets; none when the invader lacks `harrow` or its
-  `FACTION_AUDIT_FIXES` flag, the tile is an entropic scar, no unit bombards or the planet is shielded
-  (`BombardmentRules.shielded`: a War Sun or 2RAM lifts it). `HarrowOdds.supporting` puts it on the attacking `Force` as
+  `FACTION_AUDIT_FIXES` flag, the tile is an entropic scar, the planet is not the engine's bombardment target
+  (`HarrowRules.engineTarget`: the first defended bombardable planet, the only one the rule presses Harrow on), no
+  unit bombards or the planet is shielded (`BombardmentRules.shielded`: a War Sun or 2RAM lifts it). `HarrowOdds.supporting` puts it on the attacking `Force` as
   `hitsAfterEachRound` (capped at the defenders' hit points); `CombatOdds` lands those hits after every round while the
   defender has ground forces, also in the round the attacker's last ground force died (Harrow III: a draw when they
   finish the defender). Used by `StrikeEvaluator.groundFight` (ships = each surviving-fleet state of the plan plus
-  ships already there; fight cache keyed by the distribution), `CombatForecast.landingWin`,
-  `CombatForces.garrisonHoldChance` and `DefenseOutlook.landedChance` (a rival L1Z1X invading the seat, on the rival's
-  flag). The invader is assumed to be the active player. The pre-landing bombardment step stays separate
+  ships already there; fight cache keyed by the distribution), `CombatForecast.landingWin` (no L1Z1X caller yet),
+  `CombatForces.garrisonHoldChance`, `DefenseOutlook.landedChance` (a rival L1Z1X invading the seat, on the rival's
+  flag) and `CombatForces.current` for the active player's side of a ground combat under way (every `CombatForecast`
+  duel: extra die, first-round swings, loss chance, and the Singularity copy swing), for the L1Z1X seat and for a seat
+  defending against one. The invader is assumed to be the active player. The pre-landing bombardment step stays separate
   (`StrikeEvaluator.planetOdds`). Tested by [HarrowOddsTest](/src/test/java/ti4/ai/l1z1x/HarrowOddsTest.java),
   [StrikeHarrowTest](/src/test/java/ti4/ai/tactical/StrikeHarrowTest.java) (3 infantry and 2 dreadnoughts against 4
-  infantry: landing win 0.42 → 0.80, and the planner attacks only with Harrow) and
+  infantry: landing win 0.42 → 0.80, the planner attacks only with Harrow, Planetary Shield blocks and 2RAM lifts it,
+  only the engine's target of two defended planets gains) and
   [CombatOddsHitsAfterRoundsTest](/src/test/java/ti4/ai/eval/CombatOddsHitsAfterRoundsTest.java).
-- **Not modelled:** the odds ignore which planet the bot's auto-assignment would pick in a system with several defended
-  planets. In such a system, when the bot would assign the dice elsewhere, the rule skips Harrow (reassigning through
+- **Not modelled:** in a system with several defended planets, Harrow is counted and pressed only on the engine's
+  target; when the bot would assign the dice elsewhere, the rule skips Harrow (reassigning through
   `assignBombardUnit_`/`unassignBombardUnit_` is not done). A human opponent who rolls the next round before the
   seat's tick closes that round's window.
 - **Tested:** [HarrowRulesTest](/src/test/java/ti4/ai/l1z1x/HarrowRulesTest.java) (unit tests on prompts; no

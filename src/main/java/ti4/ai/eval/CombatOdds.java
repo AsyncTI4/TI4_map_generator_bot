@@ -174,10 +174,6 @@ public class CombatOdds {
             for (double chance : distribution) hits.add(chance);
             return new Force(units, hitMultiplier, repairs, afterOpponentLoss, weaves, rerollRounds, detonates, hits);
         }
-
-        public boolean hitsAfterRounds() {
-            return hitsAfterEachRound.size() > 1;
-        }
     }
 
     public static Outcome resolve(List<Combatant> attacker, List<Combatant> defender) {

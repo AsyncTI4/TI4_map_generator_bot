@@ -24,7 +24,7 @@ class CombatOddsHitsAfterRoundsTest {
 
         assertThat(CombatOdds.resolve(withNone, defence)).isEqualTo(CombatOdds.resolve(plain, defence));
         assertThat(withNone).isEqualTo(plain);
-        assertThat(withNone.hitsAfterRounds()).isFalse();
+        assertThat(withNone.hitsAfterEachRound()).containsExactly(1.0);
     }
 
     @Test
@@ -59,8 +59,8 @@ class CombatOddsHitsAfterRoundsTest {
     void copiesKeepTheHits() {
         Force harrowed = Force.of(List.of(INFANTRY)).hittingAfterEachRound(DREADNOUGHT_BOMBARDMENT);
 
-        assertThat(harrowed.withUnits(List.of(INFANTRY, INFANTRY)).hitsAfterRounds())
-                .isTrue();
+        assertThat(harrowed.withUnits(List.of(INFANTRY, INFANTRY)).hitsAfterEachRound())
+                .containsExactly(0.4, 0.6);
         assertThat(harrowed.doublingHits().repairing().weaving().hitsAfterEachRound())
                 .containsExactly(0.4, 0.6);
     }

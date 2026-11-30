@@ -16,12 +16,13 @@ import ti4.helpers.Units.UnitType;
 import ti4.model.MapPositionMapper;
 import ti4.testUtils.BaseTi4Test;
 
-// Harrow in the planners' ground-combat odds: the L1Z1X seat's bombardment units in the system roll after every round
-// of the invasion, so dreadnoughts overhead make a landing more likely to win.
+// Harrow in the ground-combat odds: the L1Z1X seat's bombardment units in the system roll after every round of the
+// invasion. The planner paths (strike planning, shield, 2RAM) are covered in StrikeHarrowTest; this covers the hit
+// distribution itself and the live odds of a ground combat already under way.
 class HarrowOddsTest extends BaseTi4Test {
 
     private static final String LODOR = "lodor";
-    private static final Map<UnitType, Integer> LANDING = Map.of(UnitType.Infantry, 2);
+    private static final Map<UnitType, Integer> DREADNOUGHTS = Map.of(UnitType.Dreadnought, 2);
 
     private AiTestGame test;
     private String position;
@@ -41,58 +42,42 @@ class HarrowOddsTest extends BaseTi4Test {
         test.units(tile, "space", test.nekro, UnitType.Dreadnought, 2);
     }
 
-    private double landingWin() {
-        return CombatForecast.landingWin(test.game, test.nekro, position, LODOR, LANDING, false);
-    }
-
     private boolean harrows() {
-        return HarrowOdds.hitsPerRound(test.game, test.nekro, tile, lodor, Map.of(UnitType.Dreadnought, 2)).length > 1;
+        return HarrowOdds.hitsPerRound(test.game, test.nekro, tile, lodor, DREADNOUGHTS).length > 1;
     }
 
-    private double withoutHarrow() {
+    private void groundCombatUnderWay() {
+        test.units(tile, LODOR, test.nekro, UnitType.Infantry, 2);
+        test.game.setActivePlayerID(test.nekro.getUserID());
+    }
+
+    private double liveLoss() {
+        return CombatForecast.lossChance(test.game, test.nekro, position, LODOR).orElseThrow();
+    }
+
+    private double liveLossWithoutHarrow() {
         test.nekro.removeAbility(HarrowRules.ABILITY);
-        double win = landingWin();
+        double loss = liveLoss();
         test.nekro.addAbility(HarrowRules.ABILITY);
-        return win;
+        return loss;
     }
 
     @Test
-    void dreadnoughtsOverheadRaiseTheLandingWin() {
-        double plain = withoutHarrow();
-
+    void dreadnoughtsGiveAHitDistribution() {
         assertThat(harrows()).isTrue();
-        assertThat(landingWin()).isGreaterThan(plain + 0.15);
     }
 
     @Test
-    void flagOffLeavesTheOddsAsBefore() {
-        double plain = withoutHarrow();
+    void flagOffGivesNoHits() {
         AiExperiments.disable(test.nekro, EnumSet.of(Experiment.FACTION_AUDIT_FIXES));
 
         assertThat(harrows()).isFalse();
-        assertThat(landingWin()).isEqualTo(plain);
     }
 
-    // Harrow I: the Planetary Shield of a PDS stops it.
     @Test
-    void planetaryShieldBlocksIt() {
-        test.units(tile, LODOR, test.sol, UnitType.Pds, 1);
-
-        assertThat(harrows()).isFalse();
-        assertThat(landingWin()).isEqualTo(withoutHarrow());
-    }
-
-    // An unlocked 2RAM ignores the Planetary Shield for every bombardment of the seat.
-    @Test
-    void twoRamLiftsTheShield() {
-        test.units(tile, LODOR, test.sol, UnitType.Pds, 1);
-        test.nekro.addLeader("l1z1xcommander");
-        assertThat(harrows()).isFalse();
-
-        test.nekro.getLeader("l1z1xcommander").orElseThrow().setLocked(false);
-
-        assertThat(harrows()).isTrue();
-        assertThat(landingWin()).isGreaterThan(withoutHarrow());
+    void noBombardmentUnitsNoHarrow() {
+        assertThat(HarrowOdds.hitsPerRound(test.game, test.nekro, tile, lodor, Map.of(UnitType.Carrier, 2)))
+                .containsExactly(1.0);
     }
 
     // Harrow IV α: an Annihilator on another planet of the system bombards too.
@@ -112,9 +97,33 @@ class HarrowOddsTest extends BaseTi4Test {
                 .containsEntry(UnitType.Mech, 1);
     }
 
+    // The odds read while the ground combat is under way (extra die, first-round swings) count Harrow too.
     @Test
-    void noBombardmentUnitsNoHarrow() {
-        assertThat(HarrowOdds.hitsPerRound(test.game, test.nekro, tile, lodor, Map.of(UnitType.Carrier, 2)))
-                .containsExactly(1.0);
+    void liveGroundCombatOddsCountHarrowForTheActiveInvader() {
+        groundCombatUnderWay();
+
+        assertThat(liveLoss()).isLessThan(liveLossWithoutHarrow() - 0.1);
+    }
+
+    // The defender reads the same duel: an active L1Z1X overhead makes it more likely to lose the planet.
+    @Test
+    void liveGroundCombatOddsCountHarrowForTheDefender() {
+        groundCombatUnderWay();
+        double defenderLoss =
+                CombatForecast.lossChance(test.game, test.sol, position, LODOR).orElseThrow();
+        test.nekro.removeAbility(HarrowRules.ABILITY);
+        double withoutHarrow =
+                CombatForecast.lossChance(test.game, test.sol, position, LODOR).orElseThrow();
+
+        assertThat(defenderLoss).isGreaterThan(withoutHarrow + 0.1);
+    }
+
+    // Harrow is the active player's ability: an L1Z1X that is not active gets no extra hits.
+    @Test
+    void liveOddsIgnoreHarrowWhenTheSeatIsNotActive() {
+        groundCombatUnderWay();
+        test.game.setActivePlayerID(test.sol.getUserID());
+
+        assertThat(liveLoss()).isEqualTo(liveLossWithoutHarrow());
     }
 }
