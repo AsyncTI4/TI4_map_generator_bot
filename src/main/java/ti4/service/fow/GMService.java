@@ -70,8 +70,6 @@ public final class GMService {
             Buttons.DONE_DELETE_BUTTONS);
 
     private static final String ACTIVITY_LOG_THREAD = "-activity-log";
-    private static final CompactOverviewGenerator.Options ACTIVITY_OVERVIEW = new CompactOverviewGenerator.Options(
-            CompactOverviewGenerator.Style.BOXES, CompactOverviewGenerator.Options.DEFAULT_REACH, true);
     private static final String STATUS_SUMMARY_THREAD = "Status Summaries";
 
     private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd MMM HH:mm:ss");
@@ -198,12 +196,20 @@ public final class GMService {
      */
     public static void refreshMapInActivityThread(Game game) {
         if (!game.isFowMode()) return;
-        MapRenderPipeline.queueImage(
+        GmViewSettings settings = GmViewSettings.of(game);
+        MapRenderPipeline.queueImages(
                 game,
                 "GM activity overview",
-                snapshot -> CompactOverviewGenerator.gmOverview(snapshot, null, ACTIVITY_OVERVIEW),
-                fileUpload -> withActivityThread(
-                        game, threadChannel -> MessageHelper.sendFileUploadToChannel(threadChannel, fileUpload)));
+                snapshot -> CompactOverviewGenerator.activityOverview(
+                        snapshot,
+                        settings.overviewOptions(),
+                        settings.playerInfo(),
+                        settings.areaStyle(),
+                        settings.areaLayout()),
+                fileUploads -> withActivityThread(
+                        game,
+                        threadChannel -> fileUploads.forEach(
+                                fileUpload -> MessageHelper.sendFileUploadToChannel(threadChannel, fileUpload))));
     }
 
     private static void jumpToLatestMessage(Player player, Consumer<String> callback) {
