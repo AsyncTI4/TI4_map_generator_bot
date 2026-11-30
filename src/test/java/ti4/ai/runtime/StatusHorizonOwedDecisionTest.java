@@ -25,7 +25,10 @@ class StatusHorizonOwedDecisionTest extends BaseTi4Test {
             "rescindOffer_red",
             "deleteButtons",
             "resolvePreassignment_Pre Pass sol",
-            "topAgenda_412"
+            "topAgenda_412",
+            "newTransact_TGs_rainbow_yellow",
+            "sendOffer_yellow",
+            "resetOffer_yellow"
         }) {
             assertThat(StatusHorizonProbe.isOwed(test.game, test.sol, handler))
                     .as(handler)
@@ -41,6 +44,19 @@ class StatusHorizonOwedDecisionTest extends BaseTi4Test {
                     .as(handler)
                     .isTrue();
         }
+    }
+
+    // An AI that abandons an empty draft leaves its trade panel up; the panel only blocks while it holds items.
+    @Test
+    void aTradePanelIsOwedOnlyWhileItHoldsItems() {
+        AiTestGame test = new AiTestGame();
+        assertThat(StatusHorizonProbe.isOwed(test.game, test.sol, "sendOffer_black"))
+                .isFalse();
+
+        test.sol.addTransactionItem("sendingsol_receivingnekro_TGs_2");
+
+        assertThat(StatusHorizonProbe.isOwed(test.game, test.sol, "sendOffer_black"))
+                .isTrue();
     }
 
     @Test

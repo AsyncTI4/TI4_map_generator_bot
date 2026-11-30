@@ -63,17 +63,10 @@ final class StatusHorizonProbe {
     // offers, rescind-offer posts, info refreshes); deleting it costs the playout nothing, and deleting never reveals a
     // hidden card. Hand-limit discards only count while the seat is actually over its limit.
     private static final List<String> OWED_DECISION_PREFIXES = List.of(
-            "acceptOffer_",
-            "rejectOffer_",
-            "resetOffer_",
-            "newTransact_",
-            "transactWith_",
-            "sendOffer_",
-            "increase_",
-            "decrease_",
-            "resetCCs",
-            "spyStep",
-            "autoProveEndurance_");
+            "acceptOffer_", "rejectOffer_", "increase_", "decrease_", "resetCCs", "spyStep", "autoProveEndurance_");
+    // A trade panel only counts while the seat has items on it: an AI that abandons an empty draft leaves the panel up.
+    private static final List<String> TRADE_BUILDER_PREFIXES =
+            List.of("newTransact_", "transactWith_", "sendOffer_", "resetOffer_");
     private static final String ACTION_CARD_DISCARD = "ac_discard_from_hand_";
     private static final String SECRET_DISCARD = "discardSecret_";
 
@@ -515,7 +508,14 @@ final class StatusHorizonProbe {
     static boolean isOwed(Game game, Player player, String handler) {
         if (handler.startsWith(ACTION_CARD_DISCARD)) return ButtonHelper.isPlayerOverLimit(game, player);
         if (handler.startsWith(SECRET_DISCARD)) return player.getSo() + player.getSoScored() > player.getMaxSOCount();
+        if (TRADE_BUILDER_PREFIXES.stream().anyMatch(handler::startsWith)) return isBuildingATrade(game, player);
         return OWED_DECISION_PREFIXES.stream().anyMatch(handler::startsWith);
+    }
+
+    private static boolean isBuildingATrade(Game game, Player player) {
+        return game.getRealPlayers().stream()
+                .filter(other -> other != player)
+                .anyMatch(other -> !player.getTransactionItemsWithPlayer(other).isEmpty());
     }
 
     private boolean isDecidersTurn(AiTurnContext context) {
