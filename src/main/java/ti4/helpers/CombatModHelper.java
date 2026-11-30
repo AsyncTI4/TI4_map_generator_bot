@@ -23,6 +23,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.xythe
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.arvaxi.ArvaxiBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.arvaxi.ArvaxiLeaderHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.zephyrion.ZephyrionBountyHandler;
+import ti4.discord.interactions.buttons.handlers.faction.thundersedge.firmament.PlotCardsService;
 import ti4.game.Game;
 import ti4.game.Leader;
 import ti4.game.Planet;
@@ -695,8 +696,7 @@ public class CombatModHelper {
                 }
             }
             case "opponent_has_been_asailed" -> {
-                if (player.hasAbility("marionettes")
-                        && player.getPuppetedFactionsForPlot("assail").contains(opponent.getFaction())) {
+                if (PlotCardsService.isAssailed(player, opponent)) {
                     meetsCondition = true;
                 }
             }
