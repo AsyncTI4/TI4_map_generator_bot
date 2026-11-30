@@ -209,6 +209,10 @@ Two studies on 2026-11-10 and 2026-11-11 (code reading, logs and local game data
 - 2026-11-29: one-pass Mecatol and home lookups plus the decoded promise cache (f05c69b292) against 2591ef34c2,
   seed 7700 (jobs 20261129-021915): all 4 games identical, 8,035 against 8,585 CPU-s (-6%), the slowest game
   2,862 to 2,629 CPU-s (44 min wall). The baseline side repeated the previous run's new side within 1%.
+- 2026-11-30: an agenda forecast memo per decision and save (cf456a32b7, dropped) against 8a26049aac, seed 7700
+  (jobs 20261129-182603/182605): all 4 games identical, but 8,510 against 8,070 CPU-s (+5%, nearly all game 4).
+  The forecast never ranks among the top spans of a slow tick; the 3,740 s census figure counted nested time. Not
+  worth its key upkeep. The baseline repeated the previous check within 1%.
 
 ## Unknowns
 
