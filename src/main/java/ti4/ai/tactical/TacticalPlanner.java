@@ -26,6 +26,7 @@ import lombok.experimental.UtilityClass;
 import ti4.ai.AiExperiments;
 import ti4.ai.brain.DecisionMemo;
 import ti4.ai.brain.SaveMemo;
+import ti4.ai.eval.AnomalyRules;
 import ti4.ai.eval.BoardView;
 import ti4.ai.eval.CannonDice;
 import ti4.ai.eval.CombatModifiers.Side;
@@ -105,6 +106,9 @@ public class TacticalPlanner {
     private static final int MAX_ORIGINS = 3;
     private static final boolean STAGE_ENABLED = true;
     private static final double STAGE_SHARE = 0.35;
+    private static final double STAGED_RIFT_LEAVE_SHARE = 1.0;
+    private static final double PARKED_RIFT_LEAVE_SHARE = 0.5;
+    private static final double HELD_RIFT_LEAVE_SHARE = 0.25;
     private static final double STAGE_MIN_DENIAL = 0.5;
     private static final double STAGE_MIN_FEASIBILITY = 0.5;
     private static final double DIPLOMACY_DISCOUNT = 0.5;
@@ -1773,8 +1777,56 @@ public class TacticalPlanner {
     static TacticalPlan riftPriced(Context context, TacticalPlan plan) {
         Tile target = context.game.getTileByPosition(plan.target());
         if (target == null || plan.moves().isEmpty()) return plan;
-        double priced = riftPricedScore(context, target, plan.moves(), plan.score());
+        double priced =
+                riftPricedScore(context, target, plan.moves(), plan.score()) - riftParkingCost(context, target, plan);
         return priced == plan.score() ? plan : plan.withScore(priced);
+    }
+
+    private static double riftParkingCost(Context context, Tile target, TacticalPlan plan) {
+        if (!pricesRiftParking(context.seat)) return 0;
+        double share = riftExitShare(plan.kind());
+        if (share <= 0) return 0;
+        return GameHorizon.applyFutureBonus(
+                context.game,
+                context.seat,
+                () -> share
+                        * RiftRisk.parkingLoss(
+                                context.game,
+                                context.seat,
+                                target,
+                                departuresOf(withoutLanded(plan.moves(), plan.landings())),
+                                type -> cost(context.seat, type)));
+    }
+
+    static double riftExitShare(Kind kind) {
+        return switch (kind) {
+            case STAGE -> STAGED_RIFT_LEAVE_SHARE;
+            case POSITION, PICKUP -> PARKED_RIFT_LEAVE_SHARE;
+            case ATTACK, EXPAND, DEFEND, GARRISON -> HELD_RIFT_LEAVE_SHARE;
+            case RAID, PRODUCE -> 0;
+        };
+    }
+
+    static List<UnitMove> withoutLanded(List<UnitMove> moves, Map<String, Integer> landings) {
+        int landed = landings.values().stream().mapToInt(Integer::intValue).sum();
+        if (landed <= 0) return moves;
+        List<UnitMove> parked = new ArrayList<>();
+        for (UnitMove move : moves) {
+            if (!BoardView.GROUND_FORCES.contains(move.type()) || landed <= 0) {
+                parked.add(move);
+                continue;
+            }
+            int stays = Math.min(landed, move.count());
+            landed -= stays;
+            if (move.count() > stays) {
+                parked.add(new UnitMove(move.origin(), move.holder(), move.type(), move.count() - stays));
+            }
+        }
+        return parked;
+    }
+
+    private static boolean pricesRiftParking(Player seat) {
+        return AiExperiments.enabled(seat, AiExperiments.Experiment.RIFT_PARKING_COST);
     }
 
     static double riftPricedScore(Context context, Tile target, List<UnitMove> moves, double score) {
@@ -1782,8 +1834,11 @@ public class TacticalPlanner {
         List<ti4.ai.eval.Departure> departures = departuresOf(moves);
         List<ti4.ai.eval.Departure> exits = MoveBudget.riftExits(context.game, context.seat, target, departures);
         if (exits.isEmpty()) return score;
-        double loss = RiftRisk.expectedLoss(context.seat, target, departures, exits, type -> cost(context.seat, type));
-        double arrive = RiftRisk.allArrive(RiftRisk.count(exits));
+        ToDoubleFunction<UnitType> cost = type -> cost(context.seat, type);
+        double loss = RiftRisk.expectedLoss(context.seat, target, departures, exits, cost);
+        double arrive = pricesRiftParking(context.seat)
+                ? RiftRisk.arrivingShare(loss, departures, cost)
+                : RiftRisk.allArrive(RiftRisk.count(exits));
         return (score > 0 ? arrive * score : score) - loss;
     }
 
@@ -3122,11 +3177,16 @@ public class TacticalPlanner {
             Context context, Tile target, Player opponent, Tile staging, List<UnitMove> group, List<UnitMove> cargo) {
         Game game = context.game;
         Player seat = context.seat;
-        Map<UnitType, Integer> ships = new EnumMap<>(UnitType.class);
-        ships.putAll(BoardView.ships(BoardView.space(staging), seat));
-        group.forEach(move -> ships.merge(move.type(), move.count(), Integer::sum));
+        Map<UnitType, Integer> staged = new EnumMap<>(UnitType.class);
+        staged.putAll(BoardView.ships(BoardView.space(staging), seat));
+        group.forEach(move -> staged.merge(move.type(), move.count(), Integer::sum));
         boolean styx = isNeutralStyx(context, target, opponent);
-        Map<UnitType, Integer> ground = styx ? groundWithStaging(context, staging, cargo) : countsOf(cargo);
+        Map<UnitType, Integer> carried = styx ? groundWithStaging(context, staging, cargo) : countsOf(cargo);
+        RiftRisk.Survivors arriving = leavesARift(context, staging)
+                ? RiftRisk.expectedSurvivors(seat, staged, carried, type -> cost(seat, type))
+                : new RiftRisk.Survivors(staged, carried);
+        Map<UnitType, Integer> ships = arriving.ships();
+        Map<UnitType, Integer> ground = arriving.ground();
         IncomingForces.IncomingForce reinforcement =
                 context.defense().force(opponent, target, IncomingForces.Horizon.NEXT_ROUND);
         UnitHolder targetSpace = BoardView.space(target);
@@ -3164,6 +3224,10 @@ public class TacticalPlanner {
             if (!raidsAHome || homeLandingJustified(context, opponent, value)) break;
         }
         return styx ? Math.max(score, gatheringProgress(context, strike, staging, group, cargo)) : score;
+    }
+
+    private static boolean leavesARift(Context context, Tile staging) {
+        return pricesRiftParking(context.seat) && AnomalyRules.rollsLeaving(context.game, context.seat, staging);
     }
 
     private static boolean isNeutralStyx(Context context, Tile target, Player opponent) {
