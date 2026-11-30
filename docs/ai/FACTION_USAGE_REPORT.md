@@ -428,3 +428,17 @@ the combat thread after the swap; the AI concluded too early and now waits for A
 
 Still open: `Extortion` can still sell the rival a "no attack this round" deal that delays such an invasion a round; the
 same-action production from an assimilated dock is not valued by the planner.
+
+## A/B: FACTION_AUDIT_FIXES (2026-11-30, 80c32a0a82, 48 games, 24 pairs, base seed 20261121)
+
+Everything in "Changes after the audit" above, behind one flag. Faction pool L1Z1X, Jol-Nar, Winnu, Yin, Letnev,
+Sardakk, Sol, Nekro. Record: `docs/ai/experiments/runs/20261130-0215-faction-audit-fixes`.
+
+* Leader 10.1 VP, table total 43.9, average final round 5.9. All 48 games ended on points.
+* Table: treatment minus control +0.32 +- 0.20 VP (t 1.63); treatment win share 0.60 (wins 29 / 19). Positive, not
+  significant.
+* Per faction (treatment minus control, paired, 18 pairs each): Jol-Nar +1.06 (t 2.41), Sol +0.67, Winnu +0.50,
+  Yin +0.50, L1Z1X +0.44, Letnev +0.28, Nekro -0.17, Sardakk -0.72 (t -1.35).
+* Wins (treatment / control): Letnev 9/6, Jol-Nar 5/1, Yin 4/1, Sol 3/2, L1Z1X 2/2, Winnu 2/1, Sardakk 2/1, Nekro 2/5.
+* The flag stays on. Jol-Nar's gain (Sucaban, Rin, Analytical, Brilliant, Hylarim odds) is the only line past |t| 2.
+  Sardakk is the one to watch: its only changes are selling Tekklar Legion and the N'orr Supremacy breakthrough value.
