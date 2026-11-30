@@ -69,18 +69,6 @@ final class LeaderCards {
         return x + deltaX + 20;
     }
 
-    static int drawBorrowedCommanders(PlayerAreaContext ctx, Player player, int x, int y) {
-        int deltaX = 0;
-        if (player.hasAbility("imperia") || player.hasAbility("imperia_y")) {
-            deltaX = drawImperiaCommanders(ctx, player, x, y, deltaX);
-        }
-        Player lichPoolOwner = ctx.game().getRevenantCommanderOwner(player);
-        if (lichPoolOwner != null) {
-            deltaX = drawLichCommanders(ctx, lichPoolOwner, x, y, deltaX);
-        }
-        return x + deltaX;
-    }
-
     private static int typeRank(Leader leader) {
         return switch (leader.getType()) {
             case Constants.AGENT -> 0;

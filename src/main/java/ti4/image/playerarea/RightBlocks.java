@@ -7,13 +7,24 @@ final class RightBlocks {
 
     private static final int EDGE_BUFFER = 10;
 
-    private static final List<RightBlock> FIRST_ROW = ClassicBlocks.RIGHT_FIRST_ROW.stream()
-            .map(ClassicBlocks.Right::block)
-            .toList();
+    private static final List<RightBlock> FIRST_ROW = List.of(UnitValues::draw, Nombox::draw, PlotCards::draw);
 
-    private static final List<RightBlock> SECOND_ROW = ClassicBlocks.RIGHT_SECOND_ROW.stream()
-            .map(ClassicBlocks.Right::block)
-            .toList();
+    private static final List<RightBlock> SECOND_ROW = List.of(
+            Reinforcements::draw,
+            MonumentSlot::draw,
+            StasisCards::drawGenSynthesis,
+            StasisCards::drawCorsairsCove,
+            SpeakerAndTyrant::draw,
+            HonorAndPathCounters::draw,
+            WinnuVault::draw,
+            CrimsonRebellionTokens::draw,
+            GalvanizeTokens::draw,
+            HallowedTokens::draw,
+            TheodisiTokenSupplies::draw,
+            DreamNexusTokens::draw,
+            SleeperTokens::draw,
+            CreussWormholeTokens::draw,
+            ValefarZTokens::draw);
 
     private RightBlocks() {}
 

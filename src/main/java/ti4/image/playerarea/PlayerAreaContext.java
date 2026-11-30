@@ -39,13 +39,6 @@ public final class PlayerAreaContext {
         return this;
     }
 
-    PlayerAreaContext drawingOn(Graphics2D other) {
-        PlayerAreaContext copy = new PlayerAreaContext(other, game, fogViewer, new WebsiteOverlays(), neighbours);
-        copy.onlyPlayer = onlyPlayer;
-        copy.unitsOnBoard = unitsOnBoard;
-        return copy;
-    }
-
     boolean showsOnePlayer() {
         return onlyPlayer != null;
     }

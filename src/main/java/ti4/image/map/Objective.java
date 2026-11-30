@@ -56,7 +56,7 @@ record Objective(
         return objectives;
     }
 
-    Integer getWorth(Game game) {
+    private Integer getWorth(Game game) {
         return switch (type) {
             case Stage1 -> 1;
             case Stage2 -> 2;
@@ -67,7 +67,7 @@ record Objective(
         };
     }
 
-    String getName() {
+    private String getName() {
         if (type == Type.Custom) {
             return key;
         }
