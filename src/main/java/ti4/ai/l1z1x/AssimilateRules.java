@@ -9,6 +9,7 @@ import ti4.ai.brain.AiDecision;
 import ti4.ai.brain.AiTurnContext;
 import ti4.ai.brain.Prompts;
 import ti4.ai.eval.BoardView;
+import ti4.ai.eval.PlanetStake;
 import ti4.ai.perception.AiPrompt;
 import ti4.ai.tactical.TacticalRules;
 import ti4.game.Game;
@@ -95,6 +96,14 @@ public class AssimilateRules {
 
     private static String scope(AiTurnContext context, Tile tile) {
         return TacticalRules.actionKey(context) + "|" + tile.getPosition();
+    }
+
+    public static double gainedStructures(Game game, Player seat, UnitHolder planet) {
+        if (!assimilates(seat)) return 0;
+        int docks = foreign(game, seat, planet, UnitType.Spacedock);
+        int pds = foreign(game, seat, planet, UnitType.Pds);
+        if (docks + pds == 0 || room(game, seat, SPACE_DOCK) < docks || room(game, seat, PDS) < pds) return 0;
+        return docks * PlanetStake.SPACE_DOCK + pds * PlanetStake.PDS;
     }
 
     public static boolean wonWithStructuresLeft(Game game, Player seat, String planetName) {

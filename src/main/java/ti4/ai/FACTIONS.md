@@ -949,12 +949,25 @@ in neither `DEFAULT_FACTIONS` nor `WIP_FACTIONS`. Card text: `leaders/pok.json`,
   build button arrives; `TacticalRules.build` then presses it and `ProductionPlanner` plans from the board with the
   new dock. `build` never presses a second build button once a build was planned this action
   (`TacticalRules.builtThisAction`), so the older button left from `finishLanding` is not pressed again.
+- **Planning (`AssimilateRules.gainedStructures`):** the strike value (`OffenseOutlook.evaluate`, term
+  `assimilation`) adds, per landed planet, space win × ground win × the foreign structures there at their
+  `PlanetStake` values (space dock 4, PDS 3 TG), when reinforcements can take them all. The rival's loss stays in the
+  kill and anger terms as before. Before this, an undefended dock and PDS were valued only as a planet plus the
+  rival's loss at the kill share (0.25). In the real-engine scenario beside the L1Z1X home the strike (carrier,
+  dreadnought, fighters, 2 infantry) scored 6.5 in round 1 and lost to claiming two free planets (8.5); in round 2
+  the rival had landed a mech there and L1Z1X sold it a no-attack deal (`ExtortionPlans`) instead. Now the strike
+  scores about 7 more and comes first. A lone carrier, which the planet's PDS shoots down half the time, still
+  falls just short of the attack minimum (3.98 against 4).
 - **Tested:** [AssimilateRulesTest](/src/test/java/ti4/ai/l1z1x/AssimilateRulesTest.java),
   [AssimilateRaceTest](/src/test/java/ti4/ai/l1z1x/AssimilateRaceTest.java),
-  [AssimilateProductionTest](/src/test/java/ti4/ai/l1z1x/AssimilateProductionTest.java).
-- **Not checked:** a real-engine scenario with a rival dock and PDS left undefended next to the L1Z1X home saw no
-  invasion in 2 rounds. Enemy planets are planned through `TacticalPlanner.enemyPlanets` / `StrikeEvaluator` (not
-  `landingTargets`, which covers uncontrolled planets only); why that target was not taken is unexplained.
+  [AssimilateProductionTest](/src/test/java/ti4/ai/l1z1x/AssimilateProductionTest.java),
+  [AssimilateTargetTest](/src/test/java/ti4/ai/l1z1x/AssimilateTargetTest.java), real engine
+  [AssimilateSelfPlayTest](/src/test/java/ti4/ai/runtime/AssimilateSelfPlayTest.java) (`@Tag("selfplay")`, about
+  3.5 min; before the fix it ran to the 1,500-tick limit without an invasion, after it L1Z1X assimilated the dock
+  and PDS in round 2).
+- **Not handled:** with the strike ranked first, `Extortion` may still sell the rival a "no attack this round" deal
+  worth more than the strike's lead over the next plan (round 1 of the scenario: a promissory note), so the
+  invasion can slip a round; the rival may reinforce meanwhile.
 
 #### HelmsmanPlan + HelmsmanRules (hero The Helmsman, Dark Space Navigation)
 

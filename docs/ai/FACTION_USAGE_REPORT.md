@@ -419,4 +419,8 @@ the combat thread after the swap; the AI concluded too early and now waits for A
   ignores Planetary Shield). J.N.S. Hylarim's extra hits on natural 9-10 are in the combat odds, and it is rated A tier.
   Tactical builds wait for the place prompt after pressing build (for every faction).
 
+* **Assimilate targets**: an undefended rival dock and PDS beside the L1Z1X home were not invaded because the planner
+  counted the structures only as the rival's loss. The strike value now adds the dock and PDS L1Z1X gains (4 and 3 TG)
+  when Assimilate can take them, so the invasion outranks a planet grab.
+
 Still open: Harrow dice are not in the planners' ground-combat odds.
