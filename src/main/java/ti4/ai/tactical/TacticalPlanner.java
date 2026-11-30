@@ -27,6 +27,7 @@ import javax.annotation.Nullable;
 import lombok.experimental.UtilityClass;
 import ti4.ai.AiExperiments;
 import ti4.ai.brain.DecisionMemo;
+import ti4.ai.brain.Reentry;
 import ti4.ai.brain.SaveMemo;
 import ti4.ai.eval.AnomalyRules;
 import ti4.ai.eval.BoardView;
@@ -67,11 +68,13 @@ import ti4.ai.scoring.ScoringReserve;
 import ti4.ai.scoring.ScoringStakes;
 import ti4.ai.scoring.SpendCost;
 import ti4.ai.scoring.Wallet;
+import ti4.ai.scoring.WinOdds;
 import ti4.ai.secrets.ActionSecretTiming;
 import ti4.ai.strategy.CardValueScale;
 import ti4.ai.strategy.MecatolCash;
 import ti4.ai.strategy.OpeningHold;
 import ti4.ai.strategy.TechPath;
+import ti4.ai.strategy.TokenPurchase;
 import ti4.ai.tactical.DefenseOutlook.Blend;
 import ti4.ai.tactical.IncomingForces.Exclusion;
 import ti4.ai.tactical.TacticalPlan.Kind;
@@ -141,6 +144,7 @@ public class TacticalPlanner {
     private static final double FOREIGN_PLANET_PENALTY = 1.0;
     private static final double FRONTIER_POSITION_VALUE = 1.0;
     private static final String DARK_ENERGY_TAP = "det";
+    private static final String SHARED_ATTACKS = "tactical.attack.shared";
     private static final String HAZARDOUS = "hazardous";
     private static final int INFANTRY = 0;
     private static final int MECH = 1;
@@ -5753,9 +5757,35 @@ public class TacticalPlanner {
         Optional<TacticalPlan> attackPlan(Tile tile) {
             Optional<TacticalPlan> known = attacks.get(tile.getPosition());
             if (known != null) return known;
-            Optional<TacticalPlan> computed = bestAttack(this, tile);
+            Optional<TacticalPlan> computed = sharedAttack(tile);
             attacks.put(tile.getPosition(), computed);
             return computed;
+        }
+
+        private Optional<TacticalPlan> sharedAttack(Tile tile) {
+            if (!Reentry.holdsNone()) return bestAttack(this, tile);
+            return DecisionMemo.remember(
+                    () -> bestAttack(this, tile),
+                    SHARED_ATTACKS,
+                    game,
+                    game.getLastModifiedDate(),
+                    unsavedState(game),
+                    Objects.toString(PromiseBook.stored(game), ""),
+                    seat,
+                    tile.getPosition(),
+                    freed,
+                    tokenFree,
+                    FleetLimit.ships(seat),
+                    MoveBoost.extra(seat),
+                    ShipSpeed.flankSpeedPlayed(game, seat, activeSystem(game)),
+                    MoveEnablers.key(game, seat),
+                    MovementAssumptions.key(),
+                    SkippedSpaceCombat.assumedFaction(),
+                    DecidingSeat.currentUserId(),
+                    ImaginedTurn.cacheMark(seat),
+                    ImaginedTurn.seatFaction(),
+                    TokenPurchase.estimatingPlans(),
+                    WinOdds.pricingMecatolTake());
         }
 
         ObjectiveValue objectives() {

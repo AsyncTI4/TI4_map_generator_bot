@@ -83,6 +83,7 @@ final class IncomingForces {
 
     private static final String THUNDERS_EDGE_WARFARE = "te6warfare";
     private static final String SHARED_FORCES = "incoming.forces";
+    private static final String SHARED_EXCLUDED_FORCES = "incoming.forces.excluded";
 
     private final Game game;
     private final Set<String> screened;
@@ -90,6 +91,8 @@ final class IncomingForces {
     private final IncomingForces base;
     private final Map<String, IncomingForce> forces;
     private final boolean plain;
+    private final boolean shared;
+    private final String keyPrefix;
 
     IncomingForces(Game game) {
         this(game, null, null);
@@ -114,16 +117,27 @@ final class IncomingForces {
         this.base = base;
         this.screened = screened;
         this.plain = exclusion == null && screened.isEmpty();
-        this.forces = plain ? TickMemo.mapFor(game, SHARED_FORCES) : new HashMap<>();
+        this.shared = screened.isEmpty();
+        this.keyPrefix = exclusion == null
+                ? ""
+                : exclusion.owner().getFaction() + "@" + exclusion.tile().getPosition() + "|";
+        this.forces = !shared ? new HashMap<>() : TickMemo.mapFor(game, plain ? SHARED_FORCES : SHARED_EXCLUDED_FORCES);
     }
 
     private IncomingForce remembered(String key, Function<IncomingForces, IncomingForce> compute) {
         IncomingForce found = forces.computeIfAbsent(
-                key,
+                keyPrefix + key,
                 ignored -> plain
                         ? ShareCensus.perSave("incoming.force", game, key, () -> compute.apply(this))
                         : compute.apply(this));
-        if (!plain) return found;
+        if (!shared) return found;
+        if (!plain) {
+            return TickMemo.checked(
+                    SHARED_EXCLUDED_FORCES,
+                    keyPrefix + key,
+                    found,
+                    () -> compute.apply(new IncomingForces(game, exclusion, new IncomingForces(game))));
+        }
         return TickMemo.checked(SHARED_FORCES, key, found, () -> compute.apply(new IncomingForces(game)));
     }
 
