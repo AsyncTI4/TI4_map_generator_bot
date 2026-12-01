@@ -8,12 +8,15 @@ import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.BeansRelicHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.choir.ChoirBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.choir.ChoirLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ta.TaAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.BelkoseaBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.KaltrimBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.SarcosaBreakthroughHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.frmisc.xyrix.XyrixTomeHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.jotunn.JotunnLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.aeterna.AeternaUnitsHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.kairn.KairnAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.kairn.KairnBreakthroughHandler;
@@ -26,6 +29,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.thurv
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.xytheris.XytherisAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.relics.bluereverie.BRLightrailOrdnanceRelicHandler;
 import ti4.discord.interactions.buttons.handlers.relics.theodisi.LostLegaciesRelicHandler;
+import ti4.discord.interactions.buttons.handlers.unit.monuments.BeansMonumentHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsBRButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsDSButtonHandler;
@@ -46,6 +50,7 @@ import ti4.service.breakthrough.VoidTetherService;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.emoji.MiscEmojis;
+import ti4.service.emoji.TI4Emoji;
 import ti4.service.emoji.TechEmojis;
 import ti4.service.fow.GMService;
 import ti4.service.fow.RiftSetModeService;
@@ -67,6 +72,9 @@ import ti4.service.leader.agent.modules.homebrew.bluereverie.AtokeraAgent;
 import ti4.service.leader.agent.modules.homebrew.bluereverie.BelkoseaAgent;
 import ti4.service.leader.agent.modules.homebrew.bluereverie.QhetAgent;
 import ti4.service.leader.agent.modules.homebrew.bluereverie.XinAgent;
+import ti4.service.leader.agent.modules.homebrew.frmisc.XyrixAgent;
+import ti4.service.leader.agent.modules.homebrew.goose.BrynfolkAgent;
+import ti4.service.leader.agent.modules.homebrew.goose.VaettirAgent;
 import ti4.service.leader.agent.modules.homebrew.theodisi.ArcanumAgent;
 import ti4.service.leader.agent.modules.homebrew.theodisi.GolgiAgent;
 import ti4.service.leader.agent.modules.homebrew.theodisi.HazorusAgent;
@@ -84,6 +92,7 @@ import ti4.service.leader.agent.modules.homebrew.theodisi.XytherisAgent;
 import ti4.service.leader.genome.ResearchGenome;
 import ti4.service.leader.genome.homebrew.tknova.RecursiveGenome;
 import ti4.service.map.RefractureRulesService;
+import ti4.service.megagame.MegagameTradeInfoService;
 
 @UtilityClass
 public class CardsInfoService {
@@ -98,6 +107,7 @@ public class CardsInfoService {
     public static void sendCardsInfo(Game game, Player player) {
         SecretObjectiveInfoService.sendSecretObjectiveInfo(game, player);
         ActionCardHelper.sendActionCardInfo(game, player);
+        XyrixTomeHandler.sendTomeInfo(game, player);
         PromissoryNoteHelper.sendPromissoryNoteInfo(game, player, false);
         sendVariousAdditionalButtons(game, player);
         MessageHelper.sendMessageToPlayerCardsInfoThread(player, """
@@ -126,8 +136,26 @@ public class CardsInfoService {
                     "Use Experiment",
                     MiscEmojis.LegendaryPlanet));
         }
+        Button tomeCardsButton = XyrixTomeHandler.getTomeCardsInfoButton(game, player);
+        if (tomeCardsButton != null) {
+            buttons.add(tomeCardsButton);
+        }
+        Button hamitsTreasureButton = BeansRelicHandler.getHamitsTreasureCardsInfoButton(game, player);
+        if (hamitsTreasureButton != null) {
+            buttons.add(hamitsTreasureButton);
+        }
+        Button ouroborosFragmentsButton = BeansRelicHandler.getOuroborosFragmentsCardsInfoButton(player);
+        if (ouroborosFragmentsButton != null) {
+            buttons.add(ouroborosFragmentsButton);
+        }
         if (MonumentsService.isMonumentReady(game, player, "mentak_monument")) {
             buttons.add(MonumentsButtonHandler.getMentakMonumentButton(player));
+        }
+        if (MonumentsService.isMonumentReady(game, player, "bloom_monument")) {
+            buttons.add(BeansMonumentHandler.getBloomMonumentButton(player));
+        }
+        if (MonumentsService.isMonumentReady(game, player, "choir_monument")) {
+            buttons.add(BeansMonumentHandler.getChoirMonumentButton(player));
         }
         if (MonumentsService.isMonumentOnBoard(game, player, "lanefir_monument")
                 && game.getStoredValue("lanefirMonumentUsed_" + player.getFaction())
@@ -160,6 +188,9 @@ public class CardsInfoService {
         }
         Button transaction = Buttons.TRANSACTION;
         buttons.add(transaction);
+        if (MegagameTradeInfoService.isAvailable(game)) {
+            buttons.add(MegagameTradeInfoService.openButton());
+        }
         Button modify = Buttons.gray("getModifyTiles", "Modify Units");
         buttons.add(modify);
         if (game.playerHasLeaderUnlockedOrAlliance(player, "naalucommander")) {
@@ -180,6 +211,9 @@ public class CardsInfoService {
         }
         if (player.hasUnexhaustedLeader("atokeraagent")) {
             buttons.add(AtokeraAgent.button(player));
+        }
+        if (player.hasUnexhaustedLeader(XyrixAgent.ID)) {
+            buttons.add(XyrixAgent.cardsInfoButton(player));
         }
         if (player.hasUnexhaustedLeader("kairnagent")) {
             buttons.add(KairnAgent.cardsInfoButton(player));
@@ -222,6 +256,9 @@ public class CardsInfoService {
         if (player.hasUnexhaustedLeader("netrunnersagent")) {
             buttons.add(NetrunnersAgent.cardsInfoButton(player));
         }
+        if (player.hasUnexhaustedLeader("jotunnagent")) {
+            buttons.add(JotunnLeadersHandler.cardsInfoAgentButton(player));
+        }
         if (player.hasUnexhaustedLeader("dreamagent")
                 && !DreamAgent.anomalyTiles(game).isEmpty()) {
             buttons.add(DreamAgent.cardsInfoButton(player));
@@ -231,6 +268,9 @@ public class CardsInfoService {
         }
         if (player.hasAbility("intrigue")) {
             buttons.add(Buttons.blue("startIntrigueCard", "Pay For Intrigue Card", FactionEmojis.xin));
+        }
+        if (game.getRealPlayers().stream().anyMatch(p -> p.hasAbility("intrigue"))) {
+            buttons.add(Buttons.blue("viewAvailableIntrigues", "View Available Intrigues", FactionEmojis.xin));
         }
         if (player.hasRelicReady("superweaponavailyn")) {
             String factionChecker = player.factionButtonChecker();
@@ -279,6 +319,12 @@ public class CardsInfoService {
                 || game.isFowMode() && player.getAbilities().contains("galvanize")) {
             buttons.add(Buttons.gray("getToggleGalvanizeTiles", "Galvanize Units", FactionEmojis.Bastion));
         }
+        if (!game.isFowMode()
+                        && game.getPlayers().values().stream()
+                                .anyMatch(p -> p.getAbilities().contains("einherjar_descent"))
+                || game.isFowMode() && player.getAbilities().contains("einherjar_descent")) {
+            buttons.add(Buttons.gray("getHallowTiles", "Hallow Units", FactionEmojis.valdyrjur));
+        }
         if (player.hasUnlockedBreakthrough("titansbt")) {
             buttons.add(Buttons.gray("selectPlayerToSleeper", "Add a sleeper token", MiscEmojis.Sleeper));
         }
@@ -310,6 +356,12 @@ public class CardsInfoService {
         }
         if (player.hasUnexhaustedLeader("crystellumagent")) {
             CrystellumAgent.addCardsInfoButton(buttons, player);
+        }
+        if (player.hasUnexhaustedLeader("brynfolkagent")) {
+            BrynfolkAgent.addCardsInfoButton(buttons, player);
+        }
+        if (player.hasUnexhaustedLeader("vaettiragent")) {
+            VaettirAgent.addCardsInfoButton(buttons, player);
         }
         if (player.hasUnexhaustedLeader("empyreanagent")) {
             buttons.add(Buttons.gray(
@@ -458,7 +510,10 @@ public class CardsInfoService {
             buttons.add(Buttons.gray("getAgentSelection_ghotiagent", "Use Ghoti Agent", FactionEmojis.ghoti));
         }
         if (!player.getNomboxTile().getUnitHolders().get("space").getUnits().isEmpty()) {
-            FactionEmojis f = FactionEmojis.Cabal;
+            TI4Emoji f = null;
+            if ("cabal".equalsIgnoreCase(player.getFaction())) {
+                f = FactionEmojis.Cabal;
+            }
             if (player.hasAbility("mark_of_pharadn")) {
                 f = FactionEmojis.pharadn;
             }
@@ -468,7 +523,11 @@ public class CardsInfoService {
             if (player.hasAbility("shroud_of_lith")) {
                 f = FactionEmojis.kollecc;
             }
-            buttons.add(Buttons.gray("getReleaseButtons", "Release Captured Units", f));
+            if (f == null) {
+                buttons.add(Buttons.gray("getReleaseButtons", "Release Captured Units"));
+            } else {
+                buttons.add(Buttons.gray("getReleaseButtons", "Release Captured Units", f));
+            }
         }
         if (player.hasRelicReady("e6-g0_network")) {
             buttons.add(Buttons.green("exhauste6g0network", "Exhaust E6-G0 Network Relic to Draw Action Card"));

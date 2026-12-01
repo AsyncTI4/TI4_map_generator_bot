@@ -1,5 +1,6 @@
 package ti4.service.fow;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
@@ -19,7 +20,9 @@ import ti4.helpers.FoWHelper;
 import ti4.image.map.CompactOverviewGenerator;
 import ti4.image.map.MapRenderPipeline;
 import ti4.message.MessageHelper;
+import ti4.service.ShowGameService;
 import ti4.service.option.FOWOptionService.FOWOption;
+import ti4.service.playerarea.PlayerStatsPanel;
 
 @UtilityClass
 public class MapOverviewService {
@@ -33,14 +36,32 @@ public class MapOverviewService {
                 && CompactOverviewGenerator.drawsOverlay(displayType);
     }
 
+    public static CompactOverviewGenerator.Options gmOptions(Game game, GenericInteractionCreateEvent event) {
+        return CompactOverviewGenerator.Options.of(
+                game.getPlayer(event.getUser().getId()));
+    }
+
+    @Nullable
+    public static Player gameMasterInGmRoom(Game game, GenericInteractionCreateEvent event) {
+        return game.isFowMode() && FoWHelper.isGameMasterInGmRoom(game, event)
+                ? game.getPlayer(event.getUser().getId())
+                : null;
+    }
+
     public static void queueOverlayOverview(
-            Game game, @Nullable Player viewer, DisplayType overlay, Consumer<FileUpload> callback) {
+            Game game,
+            @Nullable Player viewer,
+            @Nullable Player gameMaster,
+            DisplayType overlay,
+            CompactOverviewGenerator.Options gmOptions,
+            Consumer<FileUpload> callback) {
         String viewerId = viewer == null ? null : viewer.getUserID();
         MapRenderPipeline.queueImage(
                 game,
                 "Map overview",
                 snapshot -> viewerId == null
-                        ? CompactOverviewGenerator.gmOverview(snapshot, overlay)
+                        ? CompactOverviewGenerator.gmOverview(
+                                snapshot, overlay, gmOptions, sameSeat(snapshot, gameMaster))
                         : CompactOverviewGenerator.playerOverview(snapshot, snapshot.getPlayer(viewerId), overlay),
                 callback);
     }
@@ -68,11 +89,14 @@ public class MapOverviewService {
                     event, "Only the GM can open the GM overview, from their own private channel.");
             return;
         }
-        MapRenderPipeline.queueImage(
+        CompactOverviewGenerator.Options options = gmOptions(game, event);
+        Player gameMaster = game.getPlayer(event.getUser().getId());
+        MapRenderPipeline.queueImages(
                 game,
                 "GM map overview",
-                CompactOverviewGenerator::gmOverview,
-                fileUpload -> MessageHelper.sendFileUploadToChannel(channel, fileUpload));
+                snapshot ->
+                        CompactOverviewGenerator.gmOverviewWithAreas(snapshot, sameSeat(snapshot, gameMaster), options),
+                fileUploads -> sendOverview(event, game, channel, fileUploads, false));
     }
 
     private static boolean isGameMasterInOwnPrivateChannel(
@@ -103,22 +127,45 @@ public class MapOverviewService {
             MessageHelper.sendEphemeralMessageToEventChannel(event, "The overview isn't available here.");
             return;
         }
-        Player viewer = viewer(game, event);
+        Player prefsOwner = view == View.GM ? game.getPlayer(event.getUser().getId()) : viewer(game, event);
         MessageChannel channel = event.getMessageChannel();
         boolean replyPrivately = view == View.PLAYER && isSharedChannel(game, channel);
-        MapRenderPipeline.queueImage(
+        CompactOverviewGenerator.Options options = gmOptions(game, event);
+        MapRenderPipeline.queueImages(
                 game,
                 "Map overview",
                 snapshot -> view == View.GM
-                        ? CompactOverviewGenerator.gmOverview(snapshot)
-                        : CompactOverviewGenerator.playerOverview(snapshot, sameSeat(snapshot, viewer)),
-                fileUpload -> {
-                    if (replyPrivately) {
-                        MessageHelper.sendEphemeralFileInResponseToButtonPress(fileUpload, event);
-                    } else {
-                        MessageHelper.sendFileUploadToChannel(channel, fileUpload);
+                        ? CompactOverviewGenerator.gmOverviewWithAreas(
+                                snapshot, sameSeat(snapshot, prefsOwner), options)
+                        : CompactOverviewGenerator.playerOverviewWithAreas(snapshot, sameSeat(snapshot, prefsOwner)),
+                fileUploads -> {
+                    sendOverview(event, game, channel, fileUploads, replyPrivately);
+                    if (opensStatsPanel(prefsOwner)) {
+                        PlayerStatsPanel.open(event, game);
                     }
                 });
+    }
+
+    private static boolean opensStatsPanel(@Nullable Player prefsOwner) {
+        return prefsOwner != null && prefsOwner.getFogOverviewPlayerArea().opensStatsPanel();
+    }
+
+    private static void sendOverview(
+            ButtonInteractionEvent event,
+            Game game,
+            MessageChannel channel,
+            List<FileUpload> fileUploads,
+            boolean replyPrivately) {
+        for (int index = 0; index < fileUploads.size(); index++) {
+            FileUpload fileUpload = fileUploads.get(index);
+            if (replyPrivately) {
+                MessageHelper.sendEphemeralFileInResponseToButtonPress(fileUpload, event);
+            } else if (index == 0) {
+                ShowGameService.sendWithMapButtons(game, event, channel, fileUpload);
+            } else {
+                MessageHelper.sendFileUploadToChannel(channel, fileUpload);
+            }
+        }
     }
 
     private static Player sameSeat(Game snapshot, Player viewer) {

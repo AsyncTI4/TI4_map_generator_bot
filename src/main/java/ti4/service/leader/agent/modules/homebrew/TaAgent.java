@@ -21,8 +21,9 @@ public final class TaAgent extends TargetedAgent {
         return AgentOutcome.offer(
                 Message.addressedTo(
                                 target,
-                                ", choose a planet for " + use.agentNameFor(target) + ".",
+                                ", choose the planet you just explored for " + use.agentNameFor(target) + ".",
                                 TaLeadersHandler.agentPlanetButtons(use.game(), target))
+                        .inCorrectChannel()
                         .withPagedButtons(),
                 use.noteToUser(target, " has no explorable planets for " + use.agentName() + "."));
     }

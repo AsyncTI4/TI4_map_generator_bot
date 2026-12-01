@@ -15,10 +15,12 @@ import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.PriorityRe
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.SharedResourcesLLButtonHandler;
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.WildlifePreservationLLButtonHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.choir.ChoirTechHandler;
-import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.deep.DeepTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.iron.IronBreakthroughHandler;
-import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.iron.IronLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.MigoHarvestHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.vaettir.VaettirAbilityHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.vaettir.VaettirRootCardHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.valdyrjur.ValdyrjurAbilityHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.valdyrjur.ValdyrjurLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.ardentia.ArdentiaAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.myrr.MyrrAbilitiesHandler;
@@ -27,6 +29,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.reven
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.revenant.RevenantTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.thrones.ThronesThroneHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.thurviali.ThurvialiLeadersHandler;
+import ti4.discord.interactions.buttons.handlers.faction.thundersedge.firmament.ObsidianPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.planet.IxthLegendaryButtonHandler;
 import ti4.discord.interactions.buttons.handlers.planet.SvartalfheimLegendaryButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsButtonHandler;
@@ -99,15 +102,12 @@ class DeleteButtonsButtonHandler {
             shortCCs = shortCCs.substring(0, shortCCs.indexOf(' '));
             if (event.getMessage().getContentRaw().contains("Net gain")) {
                 boolean cyber = false;
-                boolean malevolency = false;
+                boolean malevolency = ObsidianPromissoryHandler.losesFleetTokenToMalevolency(player);
                 int netGain = ButtonHelper.checkNetGain(player, shortCCs);
                 finalCCs += ". You gained a net total of " + StringHelper.pluralize(netGain, "command token");
                 for (String pn : player.getPromissoryNotes().keySet()) {
                     if (!player.ownsPromissoryNote("ce") && "ce".equalsIgnoreCase(pn)) {
                         cyber = true;
-                    }
-                    if (!player.ownsPromissoryNote("malevolency") && "malevolency".equalsIgnoreCase(pn)) {
-                        malevolency = true;
                     }
                 }
                 if ("statusHomework".equalsIgnoreCase(game.getPhaseOfGame())) {
@@ -234,6 +234,9 @@ class DeleteButtonsButtonHandler {
                 ButtonHelper.deleteMessage(event);
                 return;
             }
+            if ("Done Producing Units".equalsIgnoreCase(buttonLabel) && "valdyrjurHero".equalsIgnoreCase(buttonID)) {
+                ValdyrjurLeadersHandler.offerHeroProductionOrHallow(game, player);
+            }
             if ("Done Producing Units".equalsIgnoreCase(buttonLabel)) {
                 CommanderUnlockCheckService.checkPlayer(player, "revenantponthous");
                 RevenantLeadersHandler.offerRevPonthousCommander(game, player, tile);
@@ -261,13 +264,15 @@ class DeleteButtonsButtonHandler {
                 AutoFactoriesService.resolveAutoFactories(game, player, buttonID);
                 ThirtyKRelicHooks.afterProduction(game, player);
                 ThirtyKExploreHooks.afterProduction(event, game, player);
+                VaettirAbilityHandler.offerCommunion(game, player, tile);
                 TheIconService.checkAndSendIconButton(event, game, player, buttonID);
                 EidolonMaximumService.sendEidolonMaximumFlipButtons(game, player);
                 int cost = Helper.calculateCostOfProducedUnits(player, game, true, false);
                 cost = ThurvialiLeadersHandler.applyThurvialiHeroProductionDiscount(game, player, cost);
-                cost = IronLeadersHandler.applyShipwrightKastelProductionDiscount(game, player, cost);
                 cost = IronBreakthroughHandler.applyHyperstaticRelayProductionDiscount(game, player, cost);
                 cost = MigoHarvestHandler.applyYellowHarvestProductionDiscount(game, player, cost);
+                cost = VaettirRootCardHandler.applyIndustrialRootProductionDiscount(game, player, cost);
+                cost = ValdyrjurAbilityHandler.applyLonghouseProductionDiscount(game, player, cost);
                 cost = ThirtyKRelicHooks.applyProductionDiscount(player, cost);
                 Map<String, Integer> unitsMap = new HashMap<>();
                 for (Map.Entry<String, Integer> entry :
@@ -275,18 +280,10 @@ class DeleteButtonsButtonHandler {
                     String unitId = entry.getKey().split("_")[0];
                     unitsMap.merge(unitId, entry.getValue(), Integer::sum);
                 }
-                Player productionPlayer = player;
                 if (unitsMap.isEmpty()) {
                     ButtonHelper.sendMessageToRightStratThread(player, game, editedMessage, buttonID);
                 } else {
-                    ButtonHelper.sendMessageToRightStratThread(
-                            player,
-                            game,
-                            editedMessage,
-                            buttonID,
-                            null,
-                            productionSummary -> DeepTechHandler.offerItLooksBack(
-                                    game, productionPlayer, productionSummary.getJumpUrl()));
+                    ButtonHelper.sendMessageToRightStratThread(player, game, editedMessage, buttonID);
                 }
                 // Only tactical-action builds belong to the tactical draft; the draft is game-global, so an
                 // unscoped stage would swallow other players' warfare/construction builds into the active
@@ -512,6 +509,8 @@ class DeleteButtonsButtonHandler {
             ChoirTechHandler.clearTombResonanceProductionContext(game, player);
             if (player.hasAbility("amalgamation")) {
                 game.removeStoredValue("amalgAmount");
+                game.removeStoredValue("amalgFf");
+                game.removeStoredValue("amalgInf");
             }
             if (buttonID.contains("lumi7Build")) {
                 if (!game.getStoredValue("lumi7System").isEmpty()) {

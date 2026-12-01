@@ -16,13 +16,16 @@ import ti4.discord.interactions.buttons.handlers.actioncards.bluereverie.EscapeC
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.bloom.BloomPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.crystellum.CrystellumPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.deep.DeepPromissoryHandler;
-import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.natau.NatauPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.netrunners.NetrunnersAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.netrunners.NetrunnersTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ta.TaPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.KaltrimBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.XinPnHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.XinTechHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.frmisc.xyrix.XyrixPromissoryHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.brynfolk.BrynfolkPromissoryHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.vaettir.VaettirPromissoryHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.valdyrjur.ValdyrjurPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.kairn.KairnPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.myrr.MyrrPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.oblivion.OblivionPromissoryHandler;
@@ -32,6 +35,8 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.thron
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.thurviali.ThurvialiPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.veylor.VeylorPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.xytheris.XytherisPromissoryHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.zephyrion.ZephyrionAbilityHandler;
+import ti4.discord.interactions.buttons.handlers.faction.thundersedge.firmament.ObsidianPromissoryHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
@@ -208,7 +213,8 @@ public class PromissoryNoteHelper {
     private static List<Button> getPNButtons(Game game, Player player) {
         List<Button> buttons = new ArrayList<>();
         for (String pnShortHand : player.getPromissoryNotes().keySet()) {
-            if (player.getPromissoryNotesInPlayArea().contains(pnShortHand)) {
+            if (player.getPromissoryNotesInPlayArea().contains(pnShortHand)
+                    || BrynfolkPromissoryHandler.isAlthingBarristers(pnShortHand)) {
                 continue;
             }
             PromissoryNoteModel promissoryNote = Mapper.getPromissoryNote(pnShortHand);
@@ -240,6 +246,13 @@ public class PromissoryNoteHelper {
         if ("bmfNotHand".equals(id)) {
             fromHand = false;
             id = "bmf";
+        }
+
+        if (BrynfolkPromissoryHandler.isAlthingBarristers(id)) {
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    "_Althing Barristers_ can only be played while you are selecting planets for voting.");
+            return;
         }
 
         if (id.contains("dspnflor")) {
@@ -284,6 +297,14 @@ public class PromissoryNoteHelper {
                     player.getCorrectChannel(),
                     player.getRepresentation()
                             + ", there are no legal non-home planets for _Advanced Structural Engineering_.");
+            return;
+        }
+        if ("bepnxyrix".equalsIgnoreCase(id)
+                && !XyrixPromissoryHandler.hasLegalDarkMatterSpawningStationTarget(game, player)) {
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(),
+                    player.getRepresentationNoPing()
+                            + " has no eligible non-home, non-Mecatol planet for _Dark Matter Spawning Station_.");
             return;
         }
         if ("dspnphar".equalsIgnoreCase(id)) {
@@ -342,8 +363,14 @@ public class PromissoryNoteHelper {
         if ("bepnbloom".equalsIgnoreCase(id)) {
             BloomPromissoryHandler.offerStarterCulture(game, player);
         }
-        if ("bepnnatau".equalsIgnoreCase(id)) {
-            NatauPromissoryHandler.offerRuptureSystems(game, player);
+        if ("bepnxyrix".equalsIgnoreCase(id)) {
+            XyrixPromissoryHandler.offerDarkMatterSpawningStationTarget(game, player);
+        }
+        if ("aopnvaettir".equalsIgnoreCase(id)) {
+            VaettirPromissoryHandler.offerRatatoskrsGuidance(game, player);
+        }
+        if ("aopnvaldyrjur".equalsIgnoreCase(id)) {
+            ValdyrjurPromissoryHandler.offerValkyriesFavor(game, player);
         }
         if ("thpnxytheris".equalsIgnoreCase(id)) {
             XytherisPromissoryHandler.activateSwarmSpawn(game, player);
@@ -448,6 +475,9 @@ public class PromissoryNoteHelper {
                     player.getCorrectChannel(),
                     player.getRepresentation() + " drew 1 secret objective due to _Theory Renovation_.");
         }
+        if ("bapnzeph".equalsIgnoreCase(id)) {
+            ZephyrionAbilityHandler.activateMercenaryDefenseContract(game, player);
+        }
         if ("dspnvade".equalsIgnoreCase(id)) {
             ButtonHelperFactionSpecific.resolveVadenTgForSpeed(player, event);
         }
@@ -504,26 +534,7 @@ public class PromissoryNoteHelper {
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
         }
         if ("malevolency".equalsIgnoreCase(id)) {
-
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    player.getFactionEmojiOrColor() + " is paying 1 influence to pass _Malevolency_ to a neighbor.");
-            List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "inf");
-            Button doneExhausting = Buttons.DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT;
-            buttons.add(doneExhausting);
-            MessageHelper.sendMessageToChannelWithButtons(
-                    player.getCorrectChannel(), "Please spend 1 influence.", buttons);
-            ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
-            buttons = new ArrayList<>();
-            for (Player p2 : player.getAbilityNeighbours()) {
-                buttons.add(Buttons.green(
-                        player.factionButtonChecker() + "passMalevolencyTo_" + p2.getFaction(),
-                        p2.getFactionNameOrColor()));
-            }
-            MessageHelper.sendMessageToChannelWithButtons(
-                    player.getCorrectChannel(),
-                    player.getRepresentation() + ", please choose the neighbor to pass the note to.",
-                    buttons);
+            ObsidianPromissoryHandler.resolvePlay(game, player, event);
         }
         if (!"agendas_absol".equals(game.getAgendaDeckID()) && id.endsWith("_ps") && !id.contains("absol")) {
             if (game.playerHasLeaderUnlockedOrAlliance(owner, "xxchacommander")) {
@@ -871,7 +882,7 @@ public class PromissoryNoteHelper {
         sb.append("Showed Promissory Notes:").append('\n');
         List<String> promissoryNotes =
                 new ArrayList<>(player.getPromissoryNotes().keySet());
-        Collections.shuffle(promissoryNotes);
+        Collections.shuffle(promissoryNotes, RandomHelper.current());
         int index = 1;
         for (String id : promissoryNotes) {
             sb.append(index)
@@ -897,7 +908,7 @@ public class PromissoryNoteHelper {
         for (String pn : sourcePlayer.getPromissoryNotesInPlayArea()) {
             promissoryNotes.remove(pn);
         }
-        Collections.shuffle(promissoryNotes);
+        Collections.shuffle(promissoryNotes, RandomHelper.current());
         String promissoryNoteId = promissoryNotes.getFirst();
 
         sourcePlayer.removePromissoryNote(promissoryNoteCounts.get(promissoryNoteId));

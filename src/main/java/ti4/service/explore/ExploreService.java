@@ -29,6 +29,8 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.deep.Dee
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ta.TaAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ta.TaLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ta.TaUnitHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.frmisc.xyrix.XyrixPromissoryHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.jotunn.JotunnLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.kairn.KairnTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.oblivion.OblivionUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.revenant.RevenantLeadersHandler;
@@ -455,6 +457,7 @@ public class ExploreService {
                     "Resolve " + Mapper.getExplore(cardID).getName()));
 
             RevenantLeadersHandler.addArlirMirroredButton(buttons, game, player, planetName, cardID, drawColor);
+            JotunnLeadersHandler.addExploreButton(buttons, player, tile, cardID);
 
             if (buttons.size() > 1) {
                 List<MessageEmbed> embeds = List.of(Mapper.getExplore(cardID).getRepresentationEmbed());
@@ -1206,7 +1209,16 @@ public class ExploreService {
                 MessageHelper.sendMessageToChannel(event.getMessageChannel(), message.toString());
                 List<Button> buttons = new ArrayList<>();
                 for (Tile tile2 : game.getTileMap().values()) {
-                    if (FoWHelper.otherPlayersHaveShipsInSystem(player, tile2, game) || tile == tile2) {
+                    if (FoWHelper.otherPlayersHaveShipsInSystem(player, tile2, game)
+                            || tile == tile2
+                            || (tile.isAsteroidField()
+                                    && !tile.isZelianAsteroidField()
+                                    && !player.hasTech("amd")
+                                    && !player.hasTech("wavelength")
+                                    && !player.getRelics().contains("circletofthevoid"))
+                            || (tile.isSupernova()
+                                    && !player.hasTech("mr")
+                                    && !player.getRelics().contains("circletofthevoid"))) {
                         continue;
                     }
                     buttons.add(Buttons.green(
@@ -1418,6 +1430,7 @@ public class ExploreService {
             }
             case "distinguishedadmiral" -> {
                 List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "inf");
+                buttons.add(Buttons.DONE_EXHAUSTING_PLANETS_DELETE_BUTTONS);
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
                         "You can use these buttons to redistribute or gain a command token, along with spending 2 influence potentially..",
@@ -1792,6 +1805,9 @@ public class ExploreService {
         if (player.getPlanets().contains(planetID) && player.hasAbility("planetary_reconfiguration")) {
             TaAbilityHandler.offerPlanetaryReconfigurationButtons(player, game, tile, planetID);
         }
+        if (planetID != null) {
+            TaLeadersHandler.offerTaAgentAfterExplore(event, game, player, planetID);
+        }
         if (player.hasAbility("awaken")
                 && !game.getAllPlanetsWithSleeperTokens().contains(planetID)
                 && player.getPlanetsAllianceMode().contains(planetID)
@@ -1841,6 +1857,10 @@ public class ExploreService {
         boolean hasGhotiAnchorpointFrontier =
                 MonumentsService.treatsSystemAsGhotiAnchorpointFrontier(game, player, tile);
         boolean hasArbiterInSystem = DeepUnitHandler.hasArbiterInSystem(player, tile);
+        if ((hasFrontierToken || hasGhotiAnchorpointFrontier || hasArbiterInSystem || force)
+                && XyrixPromissoryHandler.offerAdditionalFrontierExplore(event, game, player, tile)) {
+            return;
+        }
         if (hasFrontierToken || hasGhotiAnchorpointFrontier || hasArbiterInSystem || force) {
             if (hasFrontierToken && !force) {
                 space.removeToken(frontierFilename);

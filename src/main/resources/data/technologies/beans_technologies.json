@@ -17,10 +17,10 @@
         "types": [
             "PROPULSION"
         ],
-        "requirements": "BB",
+        "requirements": "BBB",
         "faction": "dream",
         "source": "beans",
-        "text": "During your tactical actions, apply +1 to the move value of any ship that starts its movement in a system that contains 1 or more of your nexus tokens. You may treat nebulas as adjacent to each other for the purposes of movement."
+        "text": "During your tactical actions, apply +1 to the move value of any ship that starts its movement in a system that contains a nexus token. After you activate a system, you may exhaust this card to treat nebulae as adjacent to each other until the end of this tactical action."
     },
     {
         "alias": "becrystrd",
@@ -28,10 +28,10 @@
         "types": [
             "PROPULSION"
         ],
-        "requirements": "BBB",
+        "requirements": "BB",
         "faction": "crystellum",
         "source": "beans",
-        "text": "During movement, you may exhaust this card and destroy 1 of your non-fighter ships on the board to apply +1 to the move value of a number of ships equal to the cost of the destroyed ship until the end of this tactical action."
+        "text": "After you activate a system, you may exhaust this card and destroy 1 of your non-fighter ships on the board to apply +1 to the move value of a number of ships equal to the cost of the destroyed ship until the end of this tactical action."
     },
     {
         "alias": "becrysta",
@@ -54,7 +54,7 @@
         "faction": "ashen",
         "baseUpgrade": "inf2",
         "source": "beans",
-        "text": "DEPLOY: At the start of a round of ground combat on a planet you control, you may place 1 captured infantry from your faction sheet on that planet."
+        "text": "DEPLOY: At the start of a round of ground combat on a planet you control, you may place 1 infantry on that planet."
     },
     {
         "alias": "beashendn",
@@ -66,7 +66,7 @@
         "faction": "ashen",
         "baseUpgrade": "dn2",
         "source": "beans",
-        "text": "This unit cannot be destroyed by \"Direct Hit\" action cards. During combat, when this unit would be destroyed or uses its SUSTAIN DAMAGE ability, you may use its BOMBARDMENT ability against a planet in its system."
+        "text": "This unit cannot be destroyed by \"Direct Hit\" action cards.\n\nDuring combat, when this unit is destroyed or uses its SUSTAIN DAMAGE ability, you may use its BOMBARDMENT ability against a planet in its system."
     },
     {
         "alias": "beironsd",
@@ -78,7 +78,7 @@
         "faction": "iron",
         "baseUpgrade": "sd2",
         "source": "beans",
-        "text": "DEPLOY: At the end of a tactical action, you may remove 2 of your mechs from the active system to place 1 space dock from your reinforcements on a planet you control in the active system. Up to 8 fighters in that system do not count against your ships' capacity. PRODUCTION 7."
+        "text": "PRODUCTION 7\nDEPLOY: At the end of a tactical action, you may remove 2 of your mechs from the active system to place 1 space dock from your reinforcements on a planet you control in the active system. Up to 8 fighters in that system do not count against your ships' capacity."
     },
     {
         "alias": "beironmf",
@@ -89,7 +89,7 @@
         "requirements": "Y",
         "faction": "iron",
         "source": "beans",
-        "text": "At the start of your turn, you may choose 1 of your non-fighter ships in a system that contains 1 or more of your units with PRODUCTION. Spend resources equal to the difference between that ship’s cost and the cost of another non-fighter ship in your reinforcements with a higher cost than the chosen ship to replace the chosen ship with that ship."
+        "text": "At the start of your turn, you may choose 1 of your non-fighter ships on the game board. Spend resources equal to half the difference between that ship’s cost and the cost of another non-fighter ship in your reinforcements with a higher cost than the chosen ship to replace the chosen ship with that ship."
     },
     {
         "alias": "betaqr",
@@ -97,10 +97,10 @@
         "types": [
             "CYBERNETIC"
         ],
-        "requirements": "Y",
+        "requirements": "YY",
         "faction": "ta",
         "source": "beans",
-        "text": "ACTION: Exhaust this card to choose a planet you control that has an attachment. Place 1 pds from your reinforcements on that planet."
+        "text": "ACTION: Exhaust this card to choose a planet you control that has an attachment. Place 1 structure from your reinforcements on that planet."
     },
     {
         "alias": "betaro",
@@ -141,7 +141,7 @@
         "types": [
             "CYBERNETIC"
         ],
-        "requirements": "YY",
+        "requirements": "Y",
         "faction": "natau",
         "source": "beans",
         "text": "Each system that contains 1 or more of your units and an anomaly gains PRODUCTION 2 as if it were a unit you control."
@@ -178,7 +178,7 @@
         "requirements": "RY",
         "faction": "valhavn",
         "source": "beans",
-        "text": "You may use this unit’s SPACE CANNON against ships in adjacent systems.\n\nDuring the “Commit Ground Forces” step of an invasion in this or an adjacent system, you may commit up to 1 ground force from this unit’s planet.\nSPACE CANNON 4, PLANETARY SHIELD"
+        "text": "You may use this unit’s SPACE CANNON against ships in adjacent systems.\n\nDuring the “Commit Ground Forces” step of an invasion in this or an adjacent system, you may commit up to 2 ground forces from this unit’s planet.\nSPACE CANNON 4, PLANETARY SHIELD"
     },
     {
         "alias": "bemigob",
@@ -197,7 +197,7 @@
         "types": [
             "BIOTIC"
         ],
-        "requirements": "GG",
+        "requirements": "G",
         "faction": "migo",
         "source": "beans",
         "text": "After you exhaust a planet that has a technology specialty, you may exhaust this card to ready that planet."
@@ -211,7 +211,7 @@
         "requirements": "YY",
         "faction": "deep",
         "source": "beans",
-        "text": "Systems that contain no planets and your ships gain PRODUCTION 2 as if they were 1 of your units.\n\nACTION: Exhaust this card to produce up to 2 units in a system containing your ships."
+        "text": "Systems that contain no planets and your ships gain PRODUCTION 2 as if they were 1 of your units.\n\nACTION: Exhaust this card to produce up to 2 units in a system containing your ships and no planets."
     },
     {
         "alias": "bedeepg",
@@ -222,7 +222,7 @@
         "requirements": "G",
         "faction": "deep",
         "source": "beans",
-        "text": "After 1 of your neighbors produces 1 or more units, you may exhaust this card to produce 1 unit of a type that player produced in 1 of your systems that contains a unit with PRODUCTION."
+        "text": "At the start of your turn, you may exhaust this card to produce 1 unit in a system containing your ships of a type matching a unit owned by another player in a system adjacent to this system."
     },
     {
         "alias": "bebloomg",
@@ -230,10 +230,10 @@
         "types": [
             "BIOTIC"
         ],
-        "requirements": "G",
+        "requirements": "GG",
         "faction": "bloom",
         "source": "beans",
-        "text": "After another player commits units to a planet you do not control in or adjacent to a non-home system that contains one of your ground forces, you may exhaust this card to place 1 infantry from your reinforcements into coexistence on that planet."
+        "text": "After another player commits units to a planet you do not control in or adjacent to a non-home planet you control containing your ground forces, you may exhaust this card to place 1 infantry from your reinforcements into coexistence on that planet."
     },
     {
         "alias": "bebloomcr",
@@ -245,7 +245,7 @@
         "baseUpgrade": "cr2",
         "faction": "bloom",
         "source": "beans",
-        "text": "If the active system contains 1 or more of your coexisting units, this unit can move through systems that contain other players' ships. "
+        "text": "If the active system contains 1 or more of your coexisting units, this unit can move through systems that contain other players' ships."
     },
     {
         "alias": "bechoiry",

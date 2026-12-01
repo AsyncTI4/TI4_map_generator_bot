@@ -42,6 +42,7 @@ import ti4.model.TileModel;
 import ti4.model.WormholeModel.Wormhole;
 import ti4.service.combat.StartCombatService;
 import ti4.service.fow.FOWPlusService;
+import ti4.service.fow.TacticalFogService;
 import ti4.service.game.GameNameService;
 import ti4.service.option.FOWOptionService.FOWOption;
 import ti4.service.unit.CheckUnitContainmentService;
@@ -361,6 +362,7 @@ public final class FoWHelper {
         }
 
         player.setFogInitialized(true);
+        TacticalFogService.refreshChart(game);
 
         // Get all tiles with the player in it
         Set<String> tilesWithPlayerUnitsPlanets = new HashSet<>();
@@ -977,9 +979,7 @@ public final class FoWHelper {
         // get players adjacent
         for (Player player_ : game.getRealPlayers()) {
 
-            if (message.toLowerCase().contains(player_.getColor().toLowerCase())
-                    && !message.toLowerCase()
-                            .contains("split" + player_.getColor().toLowerCase())) {
+            if (isNamedInPing(player_, message)) {
                 continue; // skip pinging players if their color is mentioned in the message
             }
             if (getTilePositionsToShow(game, player_).contains(position)) {
@@ -992,6 +992,12 @@ public final class FoWHelper {
                         player_.getPrivateChannel(), playerMessage, refreshButton);
             }
         }
+    }
+
+    public static boolean isNamedInPing(Player player, String message) {
+        String text = message.toLowerCase();
+        String color = player.getColor().toLowerCase();
+        return text.contains(color) && !text.contains("split" + color);
     }
 
     public static void pingAllPlayersWithFullStats(

@@ -1,6 +1,7 @@
 package ti4.service.tech;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.regex.Pattern;
@@ -9,6 +10,7 @@ import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.iron.IronSalvageRelicHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.MigoPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.netrunners.NetrunnersAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.netrunners.NetrunnersPromissoryHandler;
@@ -364,6 +366,12 @@ public class ListTechService {
                 if (unit.startsWith(uk.unitType().getValue())) return true;
             }
         }
+        if (player.hasAbility("trade_secrets")
+                && tech.isUnitUpgrade()
+                && IronSalvageRelicHandler.hasSalvageForUnitUpgrade(
+                        player, tech.getBaseUpgrade().orElse(""))) {
+            return true;
+        }
         Set<TechnologyType> synergies = player.getSynergies();
         for (TechnologyType synergy : synergies) {
             requirements = switch (synergy) {
@@ -581,9 +589,9 @@ public class ListTechService {
             boolean deepwroughtbt,
             boolean hasToBeResearchable,
             boolean deepwroughthero) {
+        Set<String> technologyDeck = new HashSet<>(game.getTechnologyDeck());
         List<TechnologyModel> validTechs = Mapper.getTechs().values().stream()
-                .filter(tech -> !hasToBeResearchable || isTechResearchable(tech, player))
-                .filter(tech -> game.getTechnologyDeck().contains(tech.getAlias()))
+                .filter(tech -> technologyDeck.contains(tech.getAlias()))
                 .filter(tech -> !(tech.getFaction().isPresent() && deepwroughtbt))
                 .filter(tech -> !(tech.getTypes().contains(TechnologyType.UNITUPGRADE) && deepwroughtbt))
                 .filter(tech -> tech.isType(techType)
@@ -594,6 +602,7 @@ public class ListTechService {
                         || "".equalsIgnoreCase(tech.getFaction().get())
                         || (deepwroughthero && player.hasTech(tech.getAlias()))
                         || player.getNotResearchedFactionTechs().contains(tech.getAlias()))
+                .filter(tech -> !hasToBeResearchable || isTechResearchable(tech, player))
                 .toList();
 
         List<TechnologyModel> techs2 = new ArrayList<>();

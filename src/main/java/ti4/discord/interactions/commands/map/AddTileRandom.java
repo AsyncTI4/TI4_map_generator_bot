@@ -13,6 +13,8 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Tile;
 import ti4.helpers.Constants;
+import ti4.helpers.EronousTiles;
+import ti4.helpers.RandomHelper;
 import ti4.message.MessageHelper;
 import ti4.model.MapPositionMapper;
 import ti4.model.Source.ComponentSource;
@@ -27,7 +29,9 @@ class AddTileRandom extends GameStateSubcommand {
         super(Constants.ADD_TILE_RANDOM, "Add random tile to map (empty tiles can be duplicates)", true, false);
         addOption(OptionType.STRING, Constants.POSITION, "Tile positions", true, true);
         addOption(OptionType.STRING, Constants.RANDOM_TYPE, "Tile type (B/R/HS/HL/BR)", true, true);
-        addOption(OptionType.BOOLEAN, Constants.INCLUDE_ERONOUS_TILES, "Include Eronous tiles");
+        if (EronousTiles.OFFERED) {
+            addOption(OptionType.BOOLEAN, Constants.INCLUDE_ERONOUS_TILES, "Include Eronous tiles");
+        }
         addOption(OptionType.BOOLEAN, Constants.DRAW_ONLY, "Only draw, don't add to map");
     }
 
@@ -71,7 +75,7 @@ class AddTileRandom extends GameStateSubcommand {
                 msg.append("No available tiles found.");
                 break;
             }
-            Collections.shuffle(availableTiles);
+            Collections.shuffle(availableTiles, RandomHelper.current());
             TileModel randomTile = availableTiles.getFirst();
             drawnTiles.add(randomTile.getId());
             if (!drawOnly) {

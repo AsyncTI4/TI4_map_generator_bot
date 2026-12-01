@@ -57,6 +57,7 @@ import ti4.json.UnitKeyMapKeyDeserializer;
 import ti4.json.UnitKeyMapKeySerializer;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
+import ti4.message.BacklogTimeouts;
 import ti4.model.BorderAnomalyHolder;
 import ti4.model.MapPositionMapper;
 import ti4.model.Mapper;
@@ -143,10 +144,12 @@ class GameLoadService {
 
     @Nullable
     static Game load(String gameName) {
-        return GameFileLockManager.wrapWithReadLock(gameName, () -> {
+        Game game = GameFileLockManager.wrapWithReadLock(gameName, () -> {
             File gameFile = Storage.getGameFile(gameName + GAME_FILE_EXTENSION);
             return readGame(gameFile);
         });
+        BacklogTimeouts.track(game);
+        return game;
     }
 
     static boolean isKnownUnreadable(String gameName) {
@@ -701,6 +704,7 @@ class GameLoadService {
                 case Constants.WILD_WILD_GALAXY_MODE -> game.setWildWildGalaxyMode(parseBooleanOrDefault(info, false));
                 case Constants.FEAST_OR_FAMINE_MODE -> game.setFeastOrFamineMode(parseBooleanOrDefault(info, false));
                 case Constants.SECRETS_ONLY_MODE -> game.setSecretsOnlyMode(parseBooleanOrDefault(info, false));
+                case Constants.TACTICAL_FOG_MODE -> game.setTacticalFogMode(parseBooleanOrDefault(info, false));
                 case Constants.WEIRD_WORMHOLES_MODE -> game.setWeirdWormholesMode(parseBooleanOrDefault(info, false));
                 case Constants.COSMIC_CONVERGENCE_MODE ->
                     game.setCosmicConvergenceMode(parseBooleanOrDefault(info, false));
@@ -1049,6 +1053,17 @@ class GameLoadService {
                                 hydromorphicCardInfo.nextToken(), Integer.parseInt(hydromorphicCardInfo.nextToken()));
                     }
                 }
+                case Constants.TOME_CARDS -> {
+                    StringTokenizer tomeCardToken = new StringTokenizer(tokenizer.nextToken(), ";");
+                    while (tomeCardToken.hasMoreTokens()) {
+                        StringTokenizer tomeCardInfo = new StringTokenizer(tomeCardToken.nextToken(), ",");
+                        player.setTomeCard(tomeCardInfo.nextToken(), Integer.parseInt(tomeCardInfo.nextToken()));
+                    }
+                }
+                case Constants.TOME_CARD_IN_PLAY ->
+                    player.setTomeCardInPlay(tokenizer.hasMoreTokens() ? tokenizer.nextToken() : "");
+                case Constants.TOME_CARDS_INITIALIZED ->
+                    player.setTomeCardsInitialized(Boolean.parseBoolean(tokenizer.nextToken()));
                 case Constants.EVENTS -> {
                     StringTokenizer eventToken = new StringTokenizer(tokenizer.nextToken(), ";");
                     while (eventToken.hasMoreTokens()) {
@@ -1218,11 +1233,15 @@ class GameLoadService {
 
                 case Constants.NUMBER_OF_TURNS -> player.setNumberOfTurns(Integer.parseInt(tokenizer.nextToken()));
                 case Constants.TOTAL_TURN_TIME -> player.setTotalTurnTime(Long.parseLong(tokenizer.nextToken()));
-                case Constants.FOG_FILTER -> {
-                    String filter = tokenizer.nextToken();
-                    player.setFogFilter(filter);
+                case Constants.FOG_FILTER,
+                        Constants.FOG_GHOST_HEXES,
+                        Constants.FOG_OVERVIEW_BOXES,
+                        Constants.FOG_OVERVIEW_REACH,
+                        Constants.FOG_OVERVIEW_CODES -> {
+                    if (tokenizer.hasMoreTokens()) {
+                        tokenizer.nextToken();
+                    }
                 }
-                case Constants.FOG_GHOST_HEXES -> player.setFogGhostHexes(Boolean.parseBoolean(tokenizer.nextToken()));
                 case Constants.PASSED -> player.setPassed(Boolean.parseBoolean(tokenizer.nextToken()));
                 case Constants.READY_TO_PASS_BAG ->
                     player.setReadyToPassBag(Boolean.parseBoolean(tokenizer.nextToken()));

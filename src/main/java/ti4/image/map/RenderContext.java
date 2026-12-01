@@ -1,8 +1,11 @@
 package ti4.image.map;
 
 import javax.annotation.Nullable;
+import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import ti4.game.Game;
+import ti4.game.Player;
 import ti4.helpers.DisplayType;
+import ti4.helpers.FoWHelper;
 import ti4.image.draw.WebsiteOverlays;
 import ti4.image.playerarea.NeighbourMap;
 import ti4.service.fow.FogViewer;
@@ -20,6 +23,8 @@ final class RenderContext {
     private final int scoreTokenSpacing;
     private final BoardLayout board;
     private final MapCanvasLayout canvas;
+    private final MapFocus focus;
+    private final Player areaPrefsOwner;
 
     private RenderContext(
             Game game,
@@ -31,8 +36,11 @@ final class RenderContext {
             MapSideStatLayout statLayout,
             int scoreTokenSpacing,
             BoardLayout board,
-            MapCanvasLayout canvas) {
+            MapCanvasLayout canvas,
+            MapFocus focus,
+            @Nullable Player areaPrefsOwner) {
         this.game = game;
+        this.areaPrefsOwner = areaPrefsOwner;
         this.displayType = displayType;
         this.basicType = basicType;
         this.fog = fog;
@@ -42,6 +50,7 @@ final class RenderContext {
         this.scoreTokenSpacing = scoreTokenSpacing;
         this.board = board;
         this.canvas = canvas;
+        this.focus = focus;
     }
 
     static RenderContext build(MapRenderRequest request, FogViewer viewer) {
@@ -65,7 +74,20 @@ final class RenderContext {
                 statLayout,
                 scoreTokenSpacing,
                 board,
-                canvas);
+                canvas,
+                request.focus(),
+                areaPrefsOwner(game, request.event(), viewer));
+    }
+
+    @Nullable
+    private static Player areaPrefsOwner(Game game, @Nullable GenericInteractionCreateEvent event, FogViewer viewer) {
+        if (viewer.privateView()) {
+            return viewer.player();
+        }
+        if (event == null || !game.isFowMode() || !FoWHelper.isGameMasterInGmRoom(game, event)) {
+            return null;
+        }
+        return game.getPlayer(event.getUser().getId());
     }
 
     private static DisplayType effectiveDisplayType(Game game, @Nullable DisplayType requested) {
@@ -144,5 +166,20 @@ final class RenderContext {
 
     MapCanvasLayout canvas() {
         return canvas;
+    }
+
+    @Nullable
+    MapFocus focus() {
+        return focus;
+    }
+
+    @Nullable
+    Player areaPrefsOwner() {
+        return areaPrefsOwner;
+    }
+
+    @Nullable
+    Player focusPlayer() {
+        return focus == null ? null : game.getPlayerFromColorOrFaction(focus.faction());
     }
 }

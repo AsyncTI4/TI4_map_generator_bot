@@ -35,6 +35,7 @@ import ti4.model.TestBedScript.Expect;
 import ti4.model.TestBedScript.Step;
 import ti4.service.fow.AnonymousCommsService;
 import ti4.service.fow.GMService;
+import ti4.service.fow.LoreService;
 import ti4.service.game.StartPhaseService;
 import ti4.service.info.CardsInfoService;
 import ti4.service.testbed.TestBedPress.PressResult;
@@ -49,8 +50,16 @@ public final class TestBedScriptRunner {
     private static final long QUIET_MILLIS = 1000;
     private static final int MAX_DETAIL = 160;
     private static final int SNAPSHOT_MESSAGES = 5;
-    private static final Set<String> STATE_ONLY_ACTIONS =
-            Set.of("setStored", "removeStored", "actAs", "stackExplore", "removeToken", "setGameOption", "placeTile");
+    private static final Set<String> STATE_ONLY_ACTIONS = Set.of(
+            "setStored",
+            "removeStored",
+            "actAs",
+            "stackExplore",
+            "stackAgenda",
+            "removeToken",
+            "setGameOption",
+            "placeTile",
+            "fogView");
 
     private enum Status {
         PASS,
@@ -493,6 +502,11 @@ public final class TestBedScriptRunner {
                     problems.add("explore `" + step.getValue() + "` is not in this game's explore deck or discard");
                 }
             }
+            case "stackAgenda" -> {
+                if (!TestBedComponentService.stackAgenda(game, step.getValue())) {
+                    problems.add("agenda `" + step.getValue() + "` is not in this game's agenda deck or discard");
+                }
+            }
             case "removeToken" -> {
                 String problem = TestBedComponentService.removeToken(game, step.getKey(), step.getValue());
                 if (problem != null) problems.add(problem);
@@ -500,6 +514,15 @@ public final class TestBedScriptRunner {
             case "placeTile" -> {
                 String problem = TestBedComponentService.placeTile(game, step.getKey(), step.getValue());
                 if (problem != null) problems.add(problem);
+            }
+            case "setLore" -> LoreService.replaceLore(game, TestBedScriptService.loreEntries(step.getValue()));
+            case "fogView" -> {
+                Player seat = seat(game, step.getAs());
+                if (seat == null) {
+                    problems.add("no seat `" + step.getAs() + "`");
+                    return;
+                }
+                TestBedComponentService.setFogView(seat, step.getKey(), step.getValue());
             }
             case "setActivePlayer" -> {
                 Player seat = seat(game, step.getAs());
@@ -781,6 +804,9 @@ public final class TestBedScriptRunner {
             }
             case "gm" -> {
                 return game.isFowMode() ? GMService.getGMChannel(game) : null;
+            }
+            case TestBedScriptService.GM_ACTIVITY_SCOPE -> {
+                return game.isFowMode() ? GMService.activityThreadOrNull(game) : null;
             }
             default -> {
                 int colon = scope.indexOf(':');

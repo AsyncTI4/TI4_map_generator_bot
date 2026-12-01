@@ -21,7 +21,6 @@ import lombok.Setter;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
-import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.natau.NatauAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.thrones.ThronesAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsBRButtonHandler;
 import ti4.helpers.AliasHandler;
@@ -43,6 +42,7 @@ import ti4.model.TokenModel;
 import ti4.model.UnitModel;
 import ti4.model.WormholeModel;
 import ti4.service.emoji.TI4Emoji;
+import ti4.service.fow.TacticalFogService;
 import ti4.service.map.CustomHyperlaneService;
 
 public class Tile {
@@ -368,7 +368,9 @@ public class Tile {
         if (!game.isFowMode()) {
             return false;
         }
-        if (game.isLightFogMode() && player.getFogTiles().containsKey(getPosition())) {
+        if (game.isLightFogMode()
+                && player.getFogTiles().containsKey(getPosition())
+                && !TacticalFogService.isChartedOnly(game, player, getPosition())) {
             return false;
         }
         // default all tiles to being foggy to prevent unintended info leaks
@@ -737,16 +739,18 @@ public class Tile {
                         .anyMatch(planet -> ThronesAbilityHandler.isThronePlanet(planet.getName()))) {
             return true;
         }
-        if (NatauAbilityHandler.hasNatauMech(game, this, player)) {
-            return true;
-        }
         return hasAnyToken("token_ds_wound.png", "token_ds_sigil.png", "token_anomalydummy.png");
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(tileID);
     }
 
     @JsonIgnore
     public boolean isMecatol(Game game) {
-        return game.getMecatolTile() != null
-                && game.getMecatolTile().getPosition().equals(getPosition());
+        Tile mecatol = game.getMecatolTile();
+        return mecatol != null && mecatol.getPosition().equals(getPosition());
     }
 
     @JsonIgnore

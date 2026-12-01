@@ -22,6 +22,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.dream.Dr
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.iron.IronSalvageRelicHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.MigoTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.natau.NatauAbilityHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.natau.NatauPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumPrimordialTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.morpha.HydromorphicCardHandler;
@@ -29,6 +30,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.thron
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.arvaxi.ArvaxiBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.planet.IxthLegendaryButtonHandler;
 import ti4.discord.interactions.buttons.handlers.relics.bluereverie.BlueReverieArtifactRelicHandler;
+import ti4.discord.interactions.buttons.handlers.unit.monuments.BeansMonumentHandler;
 import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
@@ -232,7 +234,7 @@ public class TacticalActionOutputService {
                     color = " " + key.getColor() + " ";
                 }
                 for (UnitState state : UnitState.values()) {
-                    int amt = states.get(state.ordinal());
+                    int amt = UnitHolder.getUnitStateCount(states, state);
                     if (amt == 0) continue;
 
                     String stateStr = (state == UnitState.none) ? "" : " " + state.stateEmoji();
@@ -296,7 +298,7 @@ public class TacticalActionOutputService {
             Set<UnitKey> allMovingUnits,
             int distance,
             int riftDistance) {
-        int moveValue = getUnitMoveValue(game, player, tile, unit, allMovingUnits, false);
+        int moveValue = getUnitMoveValue(game, player, tile, unit, allMovingUnits);
         if (moveValue == 0) return "";
 
         StringBuilder output = new StringBuilder();
@@ -306,12 +308,14 @@ public class TacticalActionOutputService {
         boolean carrierIgnoresAnomalies =
                 IronSalvageRelicHandler.carrierIgnoresAnomalies(game, player, unit.unitType());
         boolean chainedIgnoresAnomalies = NatauAbilityHandler.chainedIgnoresAnomalies(player, unit);
+        boolean ruptureIgnoresAnomalies = NatauPromissoryHandler.ignoresAnomalies(player);
         boolean alluringThroneIgnoresAnomalies = unit.unitType() == UnitType.Flagship
                 && AlluringThroneService.illustrionFlagshipIgnoresAnomalies(game, player, tile);
         boolean ignoresAnomalies = planeShiftIgnoresAnomalies
                 || bifrostBridgeIgnoresAnomalies
                 || carrierIgnoresAnomalies
                 || chainedIgnoresAnomalies
+                || ruptureIgnoresAnomalies
                 || alluringThroneIgnoresAnomalies;
         if (distance > moveValue && distance < 90 && !game.isL1Hero()) {
             output.append(" (distance exceeds move value (")
@@ -320,12 +324,21 @@ public class TacticalActionOutputService {
                     .append(moveValue)
                     .append(")");
 
+            boolean tempestaAvailable = canApplyTempestaMoveBonus(game, player);
+            if (tempestaAvailable) {
+                maxBonus++;
+            }
             if (player.hasTech("gd")) {
                 maxBonus++;
-                output.append(", may have used _Gravity Drive_)");
+                output.append(
+                        tempestaAvailable
+                                ? ", may have used _Gravity Drive_ or _Tempesta_)"
+                                : ", may have used _Gravity Drive_)");
             } else if (BlueReverieTechHelper.consumeGravityDriveBonus(game, player)) {
                 maxBonus++;
                 output.append(", used _Gravity Drive_)");
+            } else if (tempestaAvailable) {
+                output.append(", may have used _Tempesta_)");
             } else if (!player.hasTech("gd_br") && !game.isTwilightsFallMode()) {
                 output.append(", __does not have _Gravity Drive___)");
             }
@@ -369,7 +382,7 @@ public class TacticalActionOutputService {
                                     : bifrostBridgeIgnoresAnomalies
                                             ? " (ignores gravity-rift effects due to _Bifrost Bridge_)"
                                             : carrierIgnoresAnomalies
-                                                    ? " (this carrier ignores gravity-rift effects due to _Quantum Translocation_)"
+                                                    ? " (this carrier ignores gravity-rift effects due to its Salvage card)"
                                                     : chainedIgnoresAnomalies
                                                             ? " (this flagship ignores gravity-rift effects due to _The Chained_)"
                                                             : " (this flagship ignores gravity-rift effects due to _Alluring Throne_)");
@@ -411,9 +424,8 @@ public class TacticalActionOutputService {
         if (unitModel != null
                 && unitModel.getIsShip()
                 && player.hasAbility("sacred_passage")
-                && isSacredPassageOrigin(game, player, tile, allMovingUnits)) {
-            output.append(
-                    " (Receives +1 from _Sacred Passage_ due to starting its movement in The Fracture or an anomaly.)");
+                && isSacredPassageOrigin(game, player, tile)) {
+            output.append(" (Receives +1 from _Sacred Passage_ due to starting its movement in an anomaly.)");
         }
         if (unitModel != null
                 && "bloom_cruiser2".equals(unitModel.getId())
@@ -431,6 +443,9 @@ public class TacticalActionOutputService {
                     .append(battlecruiserDistance)
                     .append(")");
         }
+        if (player.getFaction().equals(game.getStoredValue("hearthcallMoveBonus"))) {
+            output.append(" (Receives +1 from _Hearthcall Beacon_)");
+        }
         if ((distance > (moveValue + maxBonus)) && game.isFowMode()) {
             GMService.logPlayerActivity(game, player, output.toString());
         }
@@ -446,8 +461,40 @@ public class TacticalActionOutputService {
         return output.toString();
     }
 
-    private int getUnitMoveValue(
-            Game game, Player player, Tile tile, UnitKey unit, Set<UnitKey> allMovingUnits, boolean skipBonus) {
+    private boolean canApplyTempestaMoveBonus(Game game, Player player) {
+        if (!player.hasPlanet("tempesta")) return false;
+        return !player.getExhaustedPlanetsAbilities().contains("tempesta")
+                || player.getFaction().equals(game.getStoredValue("tempestaUsed"));
+    }
+
+    int getUnitMoveValue(Game game, Player player, Tile tile, UnitKey unit, Set<UnitKey> allMovingUnits) {
+        int ownMoveValue = getUnitMoveValueBeforeGravleash(game, player, tile, unit, allMovingUnits);
+        if (ownMoveValue == 0 || !isRaisedByGravleash(player, unit)) return ownMoveValue;
+        return Math.max(ownMoveValue, gravleashPace(game, player, tile, allMovingUnits));
+    }
+
+    private boolean isRaisedByGravleash(Player player, UnitKey unit) {
+        return player.hasUnlockedBreakthrough("letnevbt")
+                && unit.unitType() != UnitType.Fighter
+                && isOwnShip(player, unit);
+    }
+
+    private int gravleashPace(Game game, Player player, Tile tile, Set<UnitKey> allMovingUnits) {
+        if (allMovingUnits == null) return 0;
+        return allMovingUnits.stream()
+                .filter(key -> isOwnShip(player, key))
+                .mapToInt(key -> getUnitMoveValueBeforeGravleash(game, player, tile, key, allMovingUnits))
+                .max()
+                .orElse(0);
+    }
+
+    private boolean isOwnShip(Player player, UnitKey unit) {
+        UnitModel model = player.getPriorityUnitByAsyncID(unit.asyncID(), null);
+        return model != null && model.getIsShip() && player.unitBelongsToPlayer(unit);
+    }
+
+    private int getUnitMoveValueBeforeGravleash(
+            Game game, Player player, Tile tile, UnitKey unit, Set<UnitKey> allMovingUnits) {
 
         UnitModel model = player.getPriorityUnitByAsyncID(unit.asyncID(), null);
         // player.getUnitFromUnitKey(unit);
@@ -471,6 +518,8 @@ public class TacticalActionOutputService {
                 && !RealityFieldImpactorService.nullifies(game, tile)
                 && !DreamAbilitiesHandler.ignoresNebula(player, game, tile)
                 && !DreamAgent.playerIgnoresAnomaly(game, player, tile)
+                && !NatauPromissoryHandler.ignoresAnomalies(player)
+                && !BeansMonumentHandler.playerIgnoresNatauMonumentAnomaly(game, player, tile)
                 && !player.hasAbility("voidborn")
                 && !player.hasTech("absol_amd")
                 && !player.getRelics().contains("circletofthevoid")
@@ -489,21 +538,8 @@ public class TacticalActionOutputService {
         if (model.getIsShip() && HydromorphicCardHandler.hasRiptideRush(game, player)) {
             baseMoveValue++;
         }
-        if (model.getUnitType() == UnitType.Dreadnought
-                && IronSalvageRelicHandler.hasDreadnoughtMoveBonus(game, player)) {
-            baseMoveValue += 2;
-        }
-        if (skipBonus) return baseMoveValue;
-
         // Calculate bonus move value
         int bonusMoveValue = 0;
-        if (player.hasUnlockedBreakthrough("letnevbt") && allMovingUnits != null && !allMovingUnits.isEmpty()) {
-            int maxBase = allMovingUnits.stream()
-                    .map(key -> getUnitMoveValue(game, player, tile, key, null, true))
-                    .max(Integer::compare)
-                    .orElse(baseMoveValue);
-            bonusMoveValue = maxBase - baseMoveValue;
-        }
         if (model.getIsShip() && MigoTechHandler.hasLaghMetalAttractorsMovementBonus(game, player)) {
             bonusMoveValue++;
         }
@@ -585,21 +621,18 @@ public class TacticalActionOutputService {
                 && model.getUnitType() == UnitType.Destroyer) {
             baseMoveValue++;
         }
-        if (model.getIsShip()
-                && player.hasAbility("sacred_passage")
-                && isSacredPassageOrigin(game, player, tile, allMovingUnits)) {
+        if (model.getIsShip() && player.hasAbility("sacred_passage") && isSacredPassageOrigin(game, player, tile)) {
+            bonusMoveValue++;
+        }
+        if (player.getFaction().equals(game.getStoredValue("hearthcallMoveBonus"))) {
             bonusMoveValue++;
         }
 
         return baseMoveValue + bonusMoveValue;
     }
 
-    private boolean isSacredPassageOrigin(Game game, Player player, Tile tile, Set<UnitKey> movingUnitsFromTile) {
-        return tile.isFracture()
-                || tile.isAnomaly(game, player)
-                || (player.hasUnit("natau_mech")
-                        && movingUnitsFromTile != null
-                        && movingUnitsFromTile.stream().anyMatch(unit -> unit.unitType() == UnitType.Mech));
+    private boolean isSacredPassageOrigin(Game game, Player player, Tile tile) {
+        return tile.isAnomaly(game, player);
     }
 
     private Tile getActiveSystem(Game game) {

@@ -43,8 +43,10 @@ import ti4.discord.interactions.buttons.handlers.actioncards.bluereverie.WarGame
 import ti4.discord.interactions.buttons.handlers.actioncards.secretsonly.CovertExchangeActionCardHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.bloom.BloomAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.XinTechHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.frmisc.xyrix.XyrixLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.morpha.MorphaUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.oblivion.OblivionUnitHandler;
+import ti4.discord.interactions.buttons.handlers.unit.monuments.BeansMonumentHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsBRButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsButtonHandler;
 import ti4.discord.interactions.commands.CommandHelper;
@@ -255,6 +257,33 @@ public class ActionCardHelper {
         return cards;
     }
 
+    private static final Map<String, List<String>> PRE_ASSIGNMENT_KEYS = Map.ofEntries(
+            Map.entry("coup", List.of("Coup")),
+            Map.entry("extremeduress", List.of("ExtremeDuress")),
+            Map.entry("crisis", List.of("Crisis Target")),
+            Map.entry("tf-stasis", List.of("Stasis Target")),
+            Map.entry("disgrace", List.of("Public Disgrace", "Public Disgrace Only")),
+            Map.entry("summit", List.of("Summit")),
+            Map.entry("bounty_contracts", List.of("BountyContracts")),
+            Map.entry("tf-reverse", List.of("Reverse Splice")),
+            Map.entry("tf-manipulate", List.of("Manipulate Splice")),
+            Map.entry("investments", List.of("Investments")),
+            Map.entry("revolution", List.of("PreRevolution")),
+            Map.entry("deflection", List.of("Deflection")),
+            Map.entry("tf-tartarus", List.of("Tartarus")),
+            Map.entry("tk-compose", List.of("Compose")),
+            Map.entry("puppetsonastring", List.of("Puppets On A String")),
+            Map.entry("relitigate", List.of("Relitigate")),
+            Map.entry("escape_clause", List.of("escapeClausePreset")));
+
+    public static void clearActionCardPresets(Game game, Set<String> acAliases) {
+        for (String alias : acAliases) {
+            for (String key : PRE_ASSIGNMENT_KEYS.getOrDefault(alias, List.of())) {
+                game.removeStoredValue(key);
+            }
+        }
+    }
+
     private static List<Button> getPurgeGarboziaActionCardButtons(Game game) {
         List<Button> buttons = new ArrayList<>();
         for (Entry<String, Integer> card : getGarboziaActionCards(game).entrySet()) {
@@ -430,7 +459,7 @@ public class ActionCardHelper {
         return sb.toString();
     }
 
-    private static String getActionCardInfo(Game game, Player player) {
+    public static String getActionCardInfo(Game game, Player player) {
         StringBuilder sb = new StringBuilder();
 
         // ACTION CARDS
@@ -735,7 +764,7 @@ public class ActionCardHelper {
         while (count > 0 && !player.getActionCards().isEmpty()) {
             Map<String, Integer> actionCards_ = player.getActionCards();
             List<String> cards_ = new ArrayList<>(actionCards_.keySet());
-            Collections.shuffle(cards_);
+            Collections.shuffle(cards_, RandomHelper.current());
             String acID = cards_.getFirst();
             boolean removed = game.discardActionCard(player.getUserID(), actionCards_.get(acID));
             if (!removed) {
@@ -820,6 +849,9 @@ public class ActionCardHelper {
             MessageChannel channel) {
         if (player.hasAbility("hydromorphic")) {
             return "You cannot use Action Card effects while you have Hydromorphic.";
+        }
+        if (XyrixLeadersHandler.preventsOpponentActionCards(game, player)) {
+            return "You cannot play action cards during the active player's turn due to _Intillectual Immunity_.";
         }
         MessageChannel mainGameChannel = game.getMainGameChannel() == null ? channel : game.getMainGameChannel();
         ActionCardModel actionCard = Mapper.getActionCard(acID);
@@ -913,6 +945,7 @@ public class ActionCardHelper {
                     player,
                     Map.of("cardId", acID, "cardName", actionCardTitle));
         }
+        ActionCardTargets.recordOnPlay(game, player, actionCard);
 
         boolean hasUnyieldingWill = player.hasTech("baarvag");
         boolean actionCardIsCancelable = isActionCardCancelable(actionCard) && !twinned && !hasUnyieldingWill;
@@ -940,6 +973,7 @@ public class ActionCardHelper {
         MonumentsButtonHandler.gainKVDTradeGoods(game, player, actionCardTitle);
 
         if (actionCardIsCancelable) {
+            BeansMonumentHandler.offerNetrunnersMonumentCancellation(game, player, actionCardTitle);
             for (Player empy : game.getRealPlayers()) {
                 if (!empy.hasUnit("empyrean_mech")
                         || !ButtonHelperFactionSpecific.isNextToEmpyMechs(game, player, empy)
@@ -2768,7 +2802,7 @@ public class ActionCardHelper {
                             + " had no action cards to send you.");
             return;
         }
-        Collections.shuffle(actionCards);
+        Collections.shuffle(actionCards, RandomHelper.current());
         String acID = actionCards.getFirst();
         // FoW specific pinging
         if (game.isFowMode()) {
@@ -2817,7 +2851,7 @@ public class ActionCardHelper {
                         "Showed Action Cards, they were also presented the cards in the order you see them so you may reference the number when talking to them:")
                 .append('\n');
         List<String> actionCards = new ArrayList<>(player.getActionCards().keySet());
-        Collections.shuffle(actionCards);
+        Collections.shuffle(actionCards, RandomHelper.current());
         int index = 1;
         for (String id : actionCards) {
             sa.append(index)

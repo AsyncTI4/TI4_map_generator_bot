@@ -3,7 +3,7 @@
         "alias": "dream",
         "factionName": "The Dreaming Throne",
         "homeSystem": "be1",
-        "startingFleet": "1 cv, 2 dd, 2 ff, 2 inf x, 2 inf k, 1 pds k, sd x",
+        "startingFleet": "1 cv, 1 dd, 2 ff, 2 inf x, 1 inf k, 1 pds k, sd x",
         "commodities": 3,
         "factionTech": [
             "bedreamdd",
@@ -49,23 +49,16 @@
         "alias": "crystellum",
         "factionName": "The Crystellum",
         "homeSystem": "be2",
-        "startingFleet": "1 cv, 1 dn, 1 cr, 6 ff, 2 inf p, 2 inf s, sd p",
-        "commodities": 2,
+        "startingFleet": "1 cv, 1 dn, 4 ff, 1 inf p, 2 inf s, sd p",
+        "commodities": 3,
         "factionTech": [
             "becrystrd",
             "becrysta"
         ],
-        "startingTechOptions": [
-            "nm",
-            "pa",
+        "startingTech": [
             "amd",
-            "det",
-            "st",
-            "sdn",
-            "ps",
-            "aida"
+            "st"
         ],
-        "startingTechAmount": 1,
         "homePlanets": [
             "prisma",
             "spire"
@@ -154,7 +147,6 @@
         ],
         "startingTechOptions": [
             "sar",
-            "st",
             "sr"
         ],
         "startingTechAmount": 1,
@@ -206,7 +198,7 @@
             "sdn",
             "pa"
         ],
-        "startingTechAmount": 2,
+        "startingTechAmount": 1,
         "homePlanets": [
             "ta"
         ],
@@ -303,9 +295,8 @@
             "disorder"
         ],
         "abilities": [
-            "cataclysm",
             "sacred_passage",
-            "amaluuns_strength"
+            "amaluuns_wrath"
         ],
         "leaders": [
             "natauagent",
@@ -335,7 +326,7 @@
         "alias": "valhavn",
         "factionName": "The Valhavn Star-Reavers",
         "homeSystem": "be8",
-        "startingFleet": "1 cv, 1 dd, 2 ff, 2 inf valhavn, 2 inf vigrid, 1 sd valhavn, 1 pds vigrid",
+        "startingFleet": "1 cv, 1 dd, 2 ff, 2 inf valhavn, 2 inf vigrid, 1 sd valhavn, 1 pds vigrid, 1 pds valhavn",
         "commodities": 3,
         "factionTech": [
             "bevalhavng",
@@ -425,7 +416,7 @@
         "alias": "deep",
         "factionName": "The Deep",
         "homeSystem": "be10",
-        "startingFleet": "1 cv, 1 cr, 1 ff, 3 inf",
+        "startingFleet": "1 cv, 1 cr, 2 ff, 4 inf",
         "commodities": 4,
         "factionTech": [
             "bedeepy",
@@ -469,8 +460,8 @@
         "alias": "bloom",
         "factionName": "The J'nahfa Bloom",
         "homeSystem": "be11",
-        "startingFleet": "1 cv, 1 cr, 1 dd, 2 ff, 3 inf j, 1 sd j",
-        "commodities": 3,
+        "startingFleet": "3 cr, 1 ff, 3 inf j, 1 sd j",
+        "commodities": 2,
         "factionTech": [
             "bebloomg",
             "bebloomcr"
@@ -537,7 +528,8 @@
         ],
         "abilities": [
             "deaths_refrain",
-            "morbid_harmony"
+            "morbid_harmony",
+            "hallowed_notes"
         ],
         "leaders": [
             "choiragent",

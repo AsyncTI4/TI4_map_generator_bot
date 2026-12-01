@@ -19,6 +19,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
+import ti4.helpers.Units;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
 import ti4.message.MessageHelper;
@@ -30,30 +31,36 @@ public class BloomLeadersHandler {
     private static final String COMMANDER = "bloomcommander";
     private static final String COMMANDER_USE = "bloomCommanderUse_";
     private static final String COMMANDER_MOVE = "bloomCommanderMove_";
-    private static final String COMMANDER_TARGET = "bloomCommanderTarget_";
     private static final String HERO_SOURCE = "bloomHeroSource_";
     private static final String HERO_PLACE = "bloomHeroPlace_";
     private static final String HERO_DONE = "bloomHeroDone";
     private static final String HERO_SOURCES = "bloomHeroSources_";
     private static final String HERO_USED_SOURCES = "bloomHeroUsedSources_";
 
-    public static void offerCommander(Game game, Player activatingPlayer, Tile activatedTile) {
+    public static void offerCommander(Game game, Player committer, Tile destinationTile, String destinationPlanet) {
+        Planet destination =
+                destinationTile == null ? null : destinationTile.getUnitHolderFromPlanet(destinationPlanet);
+        if (destination == null) {
+            return;
+        }
         for (Player owner : game.getRealPlayers()) {
-            if (owner == activatingPlayer
-                    || !game.playerHasLeaderUnlockedOrAlliance(owner, COMMANDER)
-                    || getCommanderSourceButtons(game, owner, activatedTile).isEmpty()) {
+            if (!game.playerHasLeaderUnlockedOrAlliance(owner, COMMANDER)
+                    || !destination.hasGroundForces(owner)
+                    || getCommanderSourceButtons(game, owner, destinationTile, destinationPlanet)
+                            .isEmpty()) {
                 continue;
             }
 
-            String activatingPlayerName =
-                    game.isFowMode() ? "another player" : activatingPlayer.getRepresentationNoPing();
+            String committerName = game.isFowMode() ? "another player" : committer.getRepresentationNoPing();
             MessageHelper.sendMessageToChannelWithButtons(
                     owner.getCorrectChannel(),
-                    owner.getRepresentationNoPing() + ", " + activatingPlayerName
-                            + " activated a system containing a planet you are coexisting on. You may move 1 infantry there using _Vaa'kul_.",
+                    owner.getRepresentationNoPing() + ", " + committerName + " committed units to "
+                            + Helper.getPlanetRepresentation(destinationPlanet, game)
+                            + ", which contains your ground forces. You may move 1 ground force there using _Vaa'kul_.",
                     List.of(
                             Buttons.green(
-                                    owner.factionButtonChecker() + COMMANDER_USE + activatedTile.getPosition(),
+                                    owner.factionButtonChecker() + COMMANDER_USE + destinationTile.getPosition() + "|"
+                                            + destinationPlanet,
                                     "Use Vaa'kul"),
                             Buttons.DECLINE_DELETE_BUTTONS));
         }
@@ -61,10 +68,11 @@ public class BloomLeadersHandler {
 
     @ButtonHandler(COMMANDER_USE)
     public static void useCommander(ButtonInteractionEvent event, Game game, Player player, String buttonID) {
-        Tile activeTile = game.getTileByPosition(buttonID.substring(COMMANDER_USE.length()));
-        List<Button> buttons = getCommanderSourceButtons(game, player, activeTile);
-        if (activeTile == null
-                || !activeTile.getPosition().equals(game.getActiveSystem())
+        String[] values = buttonID.substring(COMMANDER_USE.length()).split("\\|", 2);
+        Tile destinationTile = values.length == 2 ? game.getTileByPosition(values[0]) : null;
+        String destinationPlanet = values.length == 2 ? values[1] : null;
+        List<Button> buttons = getCommanderSourceButtons(game, player, destinationTile, destinationPlanet);
+        if (destinationTile == null
                 || !game.playerHasLeaderUnlockedOrAlliance(player, COMMANDER)
                 || buttons.isEmpty()) {
             ButtonHelper.deleteMessage(event);
@@ -72,111 +80,64 @@ public class BloomLeadersHandler {
         }
         NewStuffHelper.sendPaginated(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + ", choose a planet to move 1 infantry from with _Vaa'kul_.",
+                player.getRepresentationNoPing() + ", choose 1 ground force to move with _Vaa'kul_.",
                 buttons,
                 List.of(Buttons.DECLINE_DELETE_BUTTONS),
-                player.factionButtonChecker() + COMMANDER_MOVE + activeTile.getPosition() + "|");
+                player.factionButtonChecker() + COMMANDER_MOVE + destinationTile.getPosition() + "|" + destinationPlanet
+                        + "|");
         ButtonHelper.deleteMessage(event);
     }
 
     @ButtonHandler(COMMANDER_MOVE)
     public static void chooseCommanderSource(ButtonInteractionEvent event, Game game, Player player, String buttonID) {
-        String[] pageValues = buttonID.substring(COMMANDER_MOVE.length()).split("\\|", 2);
-        if (pageValues.length < 1) {
-            ButtonHelper.deleteMessage(event);
-            return;
-        }
-        Tile activeTile = game.getTileByPosition(pageValues[0]);
+        String[] pageValues = buttonID.substring(COMMANDER_MOVE.length()).split("\\|", 4);
+        Tile destinationTile = pageValues.length >= 2 ? game.getTileByPosition(pageValues[0]) : null;
+        String destinationPlanet = pageValues.length >= 2 ? pageValues[1] : null;
         if (NewStuffHelper.turnPage(
                 event,
                 buttonID,
-                player.getRepresentationNoPing() + ", you may move 1 infantry using _Vaa'kul_.",
-                () -> getCommanderSourceButtons(game, player, activeTile),
+                player.getRepresentationNoPing() + ", choose 1 ground force to move with _Vaa'kul_.",
+                () -> getCommanderSourceButtons(game, player, destinationTile, destinationPlanet),
                 List.of(Buttons.DECLINE_DELETE_BUTTONS),
-                player.factionButtonChecker() + COMMANDER_MOVE + pageValues[0] + "|")) {
+                player.factionButtonChecker() + COMMANDER_MOVE + pageValues[0] + "|" + destinationPlanet + "|")) {
             return;
         }
-        String[] values = buttonID.substring(COMMANDER_MOVE.length()).split("\\|", 3);
-        if (values.length != 2) {
+        if (pageValues.length != 4) {
             ButtonHelper.deleteMessage(event);
             return;
         }
-
-        String sourcePlanet = values[1];
-        if (activeTile == null
-                || !activeTile.getPosition().equals(game.getActiveSystem())
-                || !game.playerHasLeaderUnlockedOrAlliance(player, COMMANDER)
-                || getCommanderTargetButtons(game, player, activeTile, sourcePlanet)
-                        .isEmpty()) {
-            ButtonHelper.deleteMessage(event);
-            return;
-        }
-        NewStuffHelper.sendPaginated(
-                event.getMessageChannel(),
-                player.getRepresentationNoPing() + ", choose the planet to move the infantry to with _Vaa'kul_.",
-                getCommanderTargetButtons(game, player, activeTile, sourcePlanet),
-                List.of(Buttons.DECLINE_DELETE_BUTTONS),
-                player.factionButtonChecker() + COMMANDER_TARGET + activeTile.getPosition() + "|" + sourcePlanet + "|");
-        ButtonHelper.deleteMessage(event);
-    }
-
-    @ButtonHandler(COMMANDER_TARGET)
-    public static void moveCommanderInfantry(ButtonInteractionEvent event, Game game, Player player, String buttonID) {
-        String[] pageValues = buttonID.substring(COMMANDER_TARGET.length()).split("\\|", 3);
-        if (pageValues.length < 2) {
-            ButtonHelper.deleteMessage(event);
-            return;
-        }
-        Tile activeTile = game.getTileByPosition(pageValues[0]);
-        String sourcePlanet = pageValues[1];
-        if (NewStuffHelper.turnPage(
-                event,
-                buttonID,
-                player.getRepresentationNoPing() + ", choose the planet to move the infantry to with _Vaa'kul_.",
-                () -> getCommanderTargetButtons(game, player, activeTile, sourcePlanet),
-                List.of(Buttons.DECLINE_DELETE_BUTTONS),
-                player.factionButtonChecker() + COMMANDER_TARGET + pageValues[0] + "|" + sourcePlanet + "|")) {
-            return;
-        }
-        String[] values = buttonID.substring(COMMANDER_TARGET.length()).split("\\|", 3);
-        if (values.length != 3) {
-            ButtonHelper.deleteMessage(event);
-            return;
-        }
-        String targetPlanet = values[2];
+        String sourcePlanet = pageValues[2];
+        UnitType unitType = Units.findUnitType(pageValues[3]);
         Planet source = game.getUnitHolderFromPlanet(sourcePlanet);
-        Planet target = game.getUnitHolderFromPlanet(targetPlanet);
+        Planet target = game.getUnitHolderFromPlanet(destinationPlanet);
         Tile sourceTile = game.getTileFromPlanet(sourcePlanet);
-        if (activeTile == null
-                || !activeTile.getPosition().equals(game.getActiveSystem())
+        if (destinationTile == null
                 || source == null
                 || target == null
                 || sourceTile == null
                 || !game.playerHasLeaderUnlockedOrAlliance(player, COMMANDER)
-                || sourcePlanet.equals(targetPlanet)
-                || !game.getPlanetsPlayerIsCoexistingOn(player).contains(sourcePlanet)
-                || !game.getPlanetsPlayerIsCoexistingOn(player).contains(targetPlanet)
-                || !activeTile.getPlanetUnitHolders().contains(target)
-                || source.getUnitCount(UnitType.Infantry, player) < 1) {
+                || sourcePlanet.equals(destinationPlanet)
+                || !target.hasGroundForces(player)
+                || !isCommanderSource(game, player, destinationTile, destinationPlanet, sourcePlanet, unitType)) {
             ButtonHelper.deleteMessage(event);
             return;
         }
 
-        var removed = RemoveUnitService.removeUnit(event, sourceTile, game, player, source, UnitType.Infantry, 1);
+        var removed = RemoveUnitService.removeUnit(event, sourceTile, game, player, source, unitType, 1);
         AddUnitService.addUnits(
                 event,
-                activeTile,
+                destinationTile,
                 game,
                 player.getColor(),
                 removed.stream()
-                        .map(unit -> unit.onUnitHolder(activeTile, targetPlanet))
+                        .map(unit -> unit.onUnitHolder(destinationTile, destinationPlanet))
                         .toList());
         BloomAbilityHandler.syncCoexistingAbilities(game, player);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " moved 1 infantry from "
+                player.getRepresentationNoPing() + " moved 1 " + unitType.humanReadableName() + " from "
                         + Helper.getPlanetRepresentation(sourcePlanet, game) + " to "
-                        + Helper.getPlanetRepresentation(targetPlanet, game) + " with _Vaa'kul_.");
+                        + Helper.getPlanetRepresentation(destinationPlanet, game) + " with _Vaa'kul_.");
         ButtonHelper.deleteMessage(event);
     }
 
@@ -185,10 +146,6 @@ public class BloomLeadersHandler {
                 game.getPlanetsPlayerIsCoexistingOn(player).stream().sorted().toList();
         game.setStoredValue(getHeroSourcesKey(player), String.join("|", sourcePlanets));
         game.removeStoredValue(getHeroUsedSourcesKey(player));
-        for (String planetName : sourcePlanets) {
-            placeCoexistingInfantry(event, game, player, planetName);
-        }
-        BloomAbilityHandler.syncCoexistingAbilities(game, player);
         offerHeroSources(event, game, player);
     }
 
@@ -278,42 +235,50 @@ public class BloomLeadersHandler {
                 player.factionButtonChecker() + HERO_SOURCE);
     }
 
-    private static List<Button> getCommanderSourceButtons(Game game, Player player, Tile activeTile) {
-        if (activeTile == null) {
+    private static List<Button> getCommanderSourceButtons(
+            Game game, Player player, Tile destinationTile, String destinationPlanet) {
+        if (destinationTile == null || destinationTile.getUnitHolderFromPlanet(destinationPlanet) == null) {
             return List.of();
         }
-        Set<String> coexistingPlanets = Set.copyOf(game.getPlanetsPlayerIsCoexistingOn(player));
         List<Button> buttons = new ArrayList<>();
-        for (String sourcePlanet : coexistingPlanets) {
-            Planet source = game.getUnitHolderFromPlanet(sourcePlanet);
-            if (source == null
-                    || source.getUnitCount(UnitType.Infantry, player) < 1
-                    || getCommanderTargetButtons(game, player, activeTile, sourcePlanet)
-                            .isEmpty()) {
-                continue;
+        for (Tile sourceTile : game.getTileMap().values()) {
+            for (Planet source : sourceTile.getPlanetUnitHolders()) {
+                String sourcePlanet = source.getName();
+                for (UnitType unitType : List.of(UnitType.Infantry, UnitType.Mech)) {
+                    if (!isCommanderSource(game, player, destinationTile, destinationPlanet, sourcePlanet, unitType)) {
+                        continue;
+                    }
+                    buttons.add(Buttons.green(
+                            player.factionButtonChecker() + COMMANDER_MOVE + destinationTile.getPosition() + "|"
+                                    + destinationPlanet + "|" + sourcePlanet + "|" + unitType.value,
+                            "Move " + unitType.humanReadableName() + " from "
+                                    + Helper.getPlanetRepresentation(sourcePlanet, game)));
+                }
             }
-            buttons.add(Buttons.green(
-                    player.factionButtonChecker() + COMMANDER_MOVE + activeTile.getPosition() + "|" + sourcePlanet,
-                    "Move from " + Helper.getPlanetRepresentation(sourcePlanet, game)));
         }
         return buttons;
     }
 
-    private static List<Button> getCommanderTargetButtons(
-            Game game, Player player, Tile activeTile, String sourcePlanet) {
-        if (activeTile == null) {
-            return List.of();
+    private static boolean isCommanderSource(
+            Game game,
+            Player player,
+            Tile destinationTile,
+            String destinationPlanet,
+            String sourcePlanet,
+            UnitType unitType) {
+        Planet source = game.getUnitHolderFromPlanet(sourcePlanet);
+        Tile sourceTile = game.getTileFromPlanet(sourcePlanet);
+        if (source == null
+                || sourceTile == null
+                || sourcePlanet.equals(destinationPlanet)
+                || source.getUnitCount(unitType, player) < 1) {
+            return false;
         }
-        return activeTile.getPlanetUnitHolders().stream()
-                .map(Planet::getName)
-                .filter(targetPlanet -> !targetPlanet.equals(sourcePlanet))
-                .filter(targetPlanet ->
-                        game.getPlanetsPlayerIsCoexistingOn(player).contains(targetPlanet))
-                .map(targetPlanet -> Buttons.green(
-                        player.factionButtonChecker() + COMMANDER_TARGET + activeTile.getPosition() + "|" + sourcePlanet
-                                + "|" + targetPlanet,
-                        "Move to " + Helper.getPlanetRepresentation(targetPlanet, game)))
-                .toList();
+        return game.getPlanetsPlayerIsCoexistingOn(player).contains(sourcePlanet)
+                || Adjacency.of(game, player)
+                        .forEffects()
+                        .from(sourceTile.getPosition())
+                        .contains(destinationTile.getPosition());
     }
 
     private static List<Button> getHeroSourceButtons(Game game, Player player) {
@@ -402,10 +367,6 @@ public class BloomLeadersHandler {
         }
         ButtonHelperAbilities.oceanBoundCheck(game);
         ThurvialiAbilityHandler.checkRadiantGrafting(game);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
-                player.getRepresentation()
-                        + " placed an infantry from their reinforcements onto each planet they are coexisting on.");
     }
 
     private static int getGroundForceCount(Planet planet, Player player) {

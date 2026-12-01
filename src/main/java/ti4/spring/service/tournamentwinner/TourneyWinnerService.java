@@ -6,12 +6,18 @@ import net.dv8tion.jda.api.entities.User;
 import org.springframework.stereotype.Service;
 import ti4.discord.JdaService;
 import ti4.game.persistence.DatabasePersistenceGate;
+import ti4.spring.context.SpringContext;
 
 @AllArgsConstructor
 @Service
 public class TourneyWinnerService {
 
     private TournamentWinnerRepository tournamentWinnerRepository;
+    private TournamentWinnerTitleService tournamentWinnerTitleService;
+
+    public static TourneyWinnerService getBean() {
+        return SpringContext.getBean(TourneyWinnerService.class);
+    }
 
     public boolean exists(String userId) {
         if (DatabasePersistenceGate.isDisabled()) return false;
@@ -21,11 +27,13 @@ public class TourneyWinnerService {
     public void add(String userId, String userName, String tourneyName) {
         if (DatabasePersistenceGate.isDisabled()) return;
         tournamentWinnerRepository.save(new TournamentWinner(userId, userName, tourneyName));
+        tournamentWinnerTitleService.grant(userId, userName, tourneyName);
     }
 
     public void remove(String userId, String tourneyName) {
         if (DatabasePersistenceGate.isDisabled()) return;
         tournamentWinnerRepository.deleteByUserIdAndTourneyName(userId, tourneyName);
+        tournamentWinnerTitleService.revoke(userId, tourneyName);
     }
 
     public String allWinnersToString() {

@@ -71,6 +71,13 @@ public class StellarGenesisService {
         if (matcher.matches()) {
             String destination = matcher.group("destination");
             Tile tile = game.getTileByPosition(destination);
+            if (tile.isHomeSystem(game)) {
+                MessageHelper.sendMessageToChannel(
+                        event.getMessageChannel(),
+                        player.getRepresentation()
+                                + " the Muaat breakthrough text says that Avernus cannot be moved into a home system, so Avernus has not been moved.");
+                return;
+            }
             TokenPlanetService.moveTokenPlanet(game, player, tile, Constants.AVERNUS);
             ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
             List<Player> playersWithPds2 = ButtonHelper.getPlayersWithPds2Cover(player, game, tile.getPosition());

@@ -34,11 +34,9 @@ public final class BloomAgent extends TargetedAgent {
 
     @Override
     public Optional<String> unusableReason(Game game, Player user, Player target) {
-        if (target == user) {
-            return Optional.of("Oo'ka must target another player");
-        }
         if (readyPlanetButtons(game, user, target).isEmpty()) {
-            return Optional.of(target.getFactionEmojiOrColor() + " has no exhausted planets to ready");
+            return Optional.of(target.getFactionEmojiOrColor()
+                    + " has no exhausted planets containing their ground forces to ready");
         }
         return Optional.empty();
     }
@@ -58,7 +56,7 @@ public final class BloomAgent extends TargetedAgent {
         String[] payload = buttonID.substring(READY_PLANET.length()).split("\\|", 2);
         Player owner = payload.length == 2 ? game.getPlayerFromColorOrFaction(payload[0]) : null;
         String planetName = payload.length == 2 ? payload[1] : null;
-        if (owner == null || !isReadyablePlanet(target, planetName)) {
+        if (owner == null || !isReadyablePlanet(game, target, planetName)) {
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -68,7 +66,9 @@ public final class BloomAgent extends TargetedAgent {
                 event.getMessageChannel(),
                 target.getRepresentationNoPing() + " readied " + Helper.getPlanetRepresentation(planetName, game)
                         + " with Oo'ka, the Bloom Agent.");
-        offerCoexistencePlacement(game, owner, target);
+        if (owner != target) {
+            offerCoexistencePlacement(game, owner, target, planetName);
+        }
         ButtonHelper.deleteMessage(event);
     }
 
@@ -105,8 +105,8 @@ public final class BloomAgent extends TargetedAgent {
         ButtonHelper.deleteMessage(event);
     }
 
-    private static void offerCoexistencePlacement(Game game, Player owner, Player target) {
-        List<Button> buttons = placementButtons(game, owner, target);
+    private static void offerCoexistencePlacement(Game game, Player owner, Player target, String planetName) {
+        List<Button> buttons = placementButtons(game, owner, target, planetName);
         if (buttons.isEmpty()) {
             return;
         }
@@ -114,13 +114,17 @@ public final class BloomAgent extends TargetedAgent {
         MessageHelper.sendMessageToChannelWithButtons(
                 owner.getCorrectChannel(),
                 owner.getRepresentationNoPing() + ", " + targetName
-                        + " readied a planet with Oo'ka, the Bloom Agent. You may place 1 infantry into coexistence on a planet they control.",
+                        + " readied a planet with Oo'ka, the Bloom Agent. You may place 1 infantry into coexistence on that planet.",
                 buttons);
     }
 
     private static List<Button> readyPlanetButtons(Game game, Player owner, Player target) {
         return target.getExhaustedPlanets().stream()
                 .filter(planetName -> target.getPlanets().contains(planetName))
+                .filter(planetName -> {
+                    var planet = game.getUnitHolderFromPlanet(planetName);
+                    return planet != null && planet.hasGroundForces(target);
+                })
                 .filter(planetName -> game.getUnitHolderFromPlanet(planetName) != null)
                 .sorted()
                 .map(planetName -> Buttons.green(
@@ -129,23 +133,22 @@ public final class BloomAgent extends TargetedAgent {
                 .toList();
     }
 
-    private static List<Button> placementButtons(Game game, Player owner, Player target) {
-        if (!hasInfantryReinforcement(game, owner)) {
+    private static List<Button> placementButtons(Game game, Player owner, Player target, String planetName) {
+        if (!hasInfantryReinforcement(game, owner) || !isPlacementPlanet(game, target, planetName)) {
             return List.of();
         }
-        return target.getPlanets().stream()
-                .filter(planetName -> isPlacementPlanet(game, target, planetName))
-                .sorted()
-                .map(planetName -> Buttons.green(
-                        owner.factionButtonChecker() + PLACE_INFANTRY + target.getFaction() + "|" + planetName,
-                        Helper.getPlanetRepresentation(planetName, game)))
-                .toList();
+        return List.of(Buttons.green(
+                owner.factionButtonChecker() + PLACE_INFANTRY + target.getFaction() + "|" + planetName,
+                Helper.getPlanetRepresentation(planetName, game)));
     }
 
-    private static boolean isReadyablePlanet(Player player, String planetName) {
+    private static boolean isReadyablePlanet(Game game, Player player, String planetName) {
+        var planet = planetName == null ? null : game.getUnitHolderFromPlanet(planetName);
         return planetName != null
                 && player.getPlanets().contains(planetName)
-                && player.getExhaustedPlanets().contains(planetName);
+                && player.getExhaustedPlanets().contains(planetName)
+                && planet != null
+                && planet.hasGroundForces(player);
     }
 
     private static boolean isPlacementPlanet(Game game, Player target, String planetName) {
@@ -153,13 +156,17 @@ public final class BloomAgent extends TargetedAgent {
         return target != null
                 && planetName != null
                 && tile != null
-                && !tile.isHomeSystem(game)
                 && target.getPlanets().contains(planetName)
                 && game.getUnitHolderFromPlanet(planetName) != null;
     }
 
     private static boolean hasInfantryReinforcement(Game game, Player player) {
-        return ButtonHelper.getNumberOfUnitsOnTheBoard(game, player, UnitType.Infantry.value, true)
+        int coexistingInfantry = game.getPlanetsPlayerIsCoexistingOn(player).stream()
+                .map(game::getUnitHolderFromPlanet)
+                .filter(planet -> planet != null)
+                .mapToInt(planet -> planet.getUnitCount(UnitType.Infantry, player))
+                .sum();
+        return ButtonHelper.getNumberOfUnitsOnTheBoard(game, player, UnitType.Infantry.value, true) - coexistingInfantry
                 < player.getUnitCap(UnitType.Infantry.value);
     }
 }

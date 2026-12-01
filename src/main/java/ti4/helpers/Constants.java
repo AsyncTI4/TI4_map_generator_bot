@@ -157,6 +157,7 @@ public final class Constants {
     public static final String THREAD_NAME = "thread_name";
     public static final String SHOW_UNSCORED_SOS = "show_unscored_sos";
     public static final String SHOW_GAME_INFO = "show_game_info";
+    public static final String SHOW_MONUMENT = "show_monument";
     public static final String GAME_NAME = "game_name";
     public static final String SCENARIO = "scenario";
     public static final String CONTROL_GAME_CREATION = "control_game_creation";
@@ -184,6 +185,9 @@ public final class Constants {
     public static final String NOTEPAD = "notepad";
     public static final String DISPLAY_TYPE = "display_type";
     public static final String MAP_SEGMENT = "map_segment";
+    public static final String SHOW_AS = "show_as";
+    public static final String SHOW_AS_DISTANCE = "show_as_distance";
+    public static final String SHOW_AS_WHOLE_MAP = "show_as_whole_map";
     public static final String CONFIRM = "confirm";
     public static final String PUBLISH = "publish";
     public static final String NAALU_AGENT = "naalu_agent";
@@ -296,6 +300,7 @@ public final class Constants {
     // no /search franken_errata yet
     // no /search generic_cards yet
     public static final String SEARCH_LEADERS = "leaders";
+    public static final String SEARCH_MONUMENTS = "monuments";
     public static final String SEARCH_GENOMES = "genomes";
     public static final String SEARCH_PARADIGMS = "paradigms";
     // no /search map_templates yet
@@ -468,7 +473,8 @@ public final class Constants {
     private static final String GYRAXIS = "gyraxis";
     private static final String LOST_STATION = "loststation";
     private static final String ILLUSTRION = "illustrion";
-    private static final String CHARON = "charon";
+    private static final String CHARON_TOKEN = "charontoken";
+    private static final String LIBERTALIA = "libertalia";
     public static final List<String> TOKEN_PLANETS = List.of(
             MIRAGE,
             OASIS,
@@ -481,7 +487,8 @@ public final class Constants {
             GYRAXIS,
             LOST_STATION,
             ILLUSTRION,
-            CHARON,
+            CHARON_TOKEN,
+            LIBERTALIA,
             AVERNUS,
             OCEANUS,
             THUNDERSEDGE,
@@ -554,7 +561,10 @@ public final class Constants {
     public static final String FOW = "fow";
     public static final String FOW_SYSTEMS = "fow_systems";
     public static final String FOG_FILTER = "fog_filter";
-    public static final String SET_FOG_FILTER = "set_fog_filter";
+    public static final String FOG_VIEW = "fog_view";
+    public static final String FOG_OVERVIEW_BOXES = "fog_overview_boxes";
+    public static final String FOG_OVERVIEW_REACH = "fog_overview_reach";
+    public static final String FOG_OVERVIEW_CODES = "fog_overview_codes";
     public static final String FOG_GHOST_HEXES = "fog_ghost_hexes";
     public static final String CHECK_CHANNELS = "check_channels";
     public static final String PING_SYSTEM = "system";
@@ -812,6 +822,9 @@ public final class Constants {
     public static final String FACTION6 = "faction6";
     public static final String AC = "action_cards";
     public static final String HYDROMORPHIC_CARDS = "hydromorphic_cards";
+    public static final String TOME_CARDS = "tome_cards";
+    public static final String TOME_CARD_IN_PLAY = "tome_card_in_play";
+    public static final String TOME_CARDS_INITIALIZED = "tome_cards_initialized";
     public static final String HYDROMORPHIC_CARD_ID = "hydromorphic_card_id";
     public static final String HYDROMORPHIC_CARD = "hydromorphic_card";
     public static final String ACTION_CARD = "action_card";
@@ -1402,6 +1415,7 @@ public final class Constants {
     public static final String WILD_WILD_GALAXY_MODE = "wild_wild_galaxy_mode";
     public static final String FEAST_OR_FAMINE_MODE = "feast_or_famine_mode";
     public static final String SECRETS_ONLY_MODE = "secrets_only_mode";
+    public static final String TACTICAL_FOG_MODE = "tactical_fog_mode";
     public static final String STELLAR_ATOMICS_MODE = "stellar_atomics_mode";
     public static final String NO_SWAP_MODE = "no_swap_mode";
     public static final String VEILED_HEART_MODE = "veiled_heart_mode";

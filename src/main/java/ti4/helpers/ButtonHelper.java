@@ -14,7 +14,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -56,11 +55,11 @@ import ti4.ResourceHelper;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.TransitRiderLLButtonHandler;
 import ti4.discord.interactions.buttons.handlers.agenda.resolver.TheodisiAgendaResolver;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.BeansRelicHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.choir.ChoirBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.choir.ChoirLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.deep.DeepAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.deep.DeepBreakthroughHandler;
-import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.iron.IronSalvageRelicHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.MigoPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.natau.NatauLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.valhavn.ValhavnUnitHandler;
@@ -68,6 +67,10 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.Ka
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.SarcosaBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.SarcosaUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.XinTechHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.frmisc.xyrix.XyrixPromissoryHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.frmisc.xyrix.XyrixTomeHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.jotunn.JotunnAbilityHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.jotunn.JotunnLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.aeterna.AeternaAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.aeterna.AeternaBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumBreakthroughHandler;
@@ -90,10 +93,13 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.lunarium.
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.tyris.TyrisAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.tyris.TyrisBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.tyris.TyrisLeaderHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.zephyrion.ZephyrionAbilityHandler;
+import ti4.discord.interactions.buttons.handlers.faction.thundersedge.firmament.ObsidianPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.planet.IxthLegendaryButtonHandler;
 import ti4.discord.interactions.buttons.handlers.planet.TheodisiLegendaryButtonHandler;
 import ti4.discord.interactions.buttons.handlers.relics.theodisi.BlueReverieRelicHandler;
 import ti4.discord.interactions.buttons.handlers.relics.theodisi.LostLegaciesRelicHandler;
+import ti4.discord.interactions.buttons.handlers.unit.monuments.BeansMonumentHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsBRButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsDSButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.TwilightsFallMonumentsButtonHandler;
@@ -156,6 +162,7 @@ import ti4.service.combat.CombatRollService;
 import ti4.service.combat.CombatRollType;
 import ti4.service.combat.CombatStatsService;
 import ti4.service.combat.CombatUnitSelectionHelper;
+import ti4.service.combat.SpaceCannonOffenceWindow;
 import ti4.service.decks.ShowActionCardsService;
 import ti4.service.draft.PlayerSetupService;
 import ti4.service.draft.PlayerSetupState;
@@ -186,7 +193,6 @@ import ti4.service.leader.agent.modules.homebrew.KhraskAgent;
 import ti4.service.leader.agent.modules.homebrew.LanefirAgent;
 import ti4.service.leader.agent.modules.homebrew.LiZhoAgent;
 import ti4.service.leader.agent.modules.homebrew.OlradinAgent;
-import ti4.service.leader.agent.modules.homebrew.beans.CrystellumAgent;
 import ti4.service.leader.agent.modules.homebrew.theodisi.RevenantStratumAgent;
 import ti4.service.leader.genome.ExperimentalGenome;
 import ti4.service.leader.genome.homebrew.tknova.SwarmGenome;
@@ -638,6 +644,7 @@ public class ButtonHelper {
         Tile tile = game.getTileFromPlanet(planet);
         UnitHolder planetHolder = game.getUnitHolderFromPlanet(planet);
         if (player.hasTech("dsqhetinf")
+                && !BeansMonumentHandler.isValhavnMonumentPlanet(game, player, planet)
                 && (planetHolder == null || planetHolder.getUnitCount(UnitType.Spacedock, player) == 0)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
@@ -772,6 +779,7 @@ public class ButtonHelper {
                 }
             }
         }
+        addValhavnMonumentInfantryRevivalButtons(buttons, game, player, infCount);
         if (player.ownsUnit("cymiae_infantry2") || player.ownsUnit("tf-yinclone")) {
             buttons = new ArrayList<>();
             for (String planet : player.getPlanets()) {
@@ -781,6 +789,7 @@ public class ButtonHelper {
                             "Place 1 Infantry On " + Helper.getPlanetRepresentation(planet, game)));
                 }
             }
+            addValhavnMonumentInfantryRevivalButtons(buttons, game, player, 1);
         }
         if (player.hasTech("dsqhetinf")) {
             buttons = new ArrayList<>();
@@ -797,8 +806,31 @@ public class ButtonHelper {
                     }
                 }
             }
+            addValhavnMonumentInfantryRevivalButtons(buttons, game, player, infCount);
         }
         return buttons;
+    }
+
+    private static void addValhavnMonumentInfantryRevivalButtons(
+            List<Button> buttons, Game game, Player player, int infantryCount) {
+        Tile monumentTile = MonumentsService.getMonumentTile(game, player, "valhavn_monument");
+        if (monumentTile == null) {
+            return;
+        }
+        for (Planet planet : monumentTile.getPlanetUnitHolders()) {
+            if (!BeansMonumentHandler.isValhavnMonumentPlanet(game, player, planet.getName())) {
+                continue;
+            }
+            String prefix = player.factionButtonChecker() + "statusInfRevival_" + planet.getName() + "_";
+            if (buttons.stream().anyMatch(button -> button.getCustomId().startsWith(prefix))) {
+                continue;
+            }
+            String suffix = " Infantry on " + Helper.getPlanetRepresentation(planet.getName(), game);
+            buttons.add(Buttons.green(prefix + "1", "Place 1" + suffix));
+            if (infantryCount > 1) {
+                buttons.add(Buttons.green(prefix + infantryCount, "Place " + infantryCount + suffix));
+            }
+        }
     }
 
     public static List<Button> getExhaustButtonsWithTG(Game game, Player player) {
@@ -821,6 +853,7 @@ public class ButtonHelper {
         if (player.getTg() > 2) {
             buttons.add(Buttons.red("reduceTG_3_" + whatIsItFor, "Spend 3 Trade Goods"));
         }
+        buttons.addAll(BeansRelicHandler.getHamitsTreasurePaymentButtons(game, player, whatIsItFor));
         if (KaltrimTechHandler.canSpendCapturedInfantry(player)) {
             buttons.add(KaltrimTechHandler.getSpendCapturedInfantryButton(player, whatIsItFor));
         }
@@ -980,7 +1013,10 @@ public class ButtonHelper {
                 || "null".equalsIgnoreCase(player.getFaction())
                 || !player.isRealPlayer()
                 || "".equalsIgnoreCase(player.getFaction())) {
-            game.removePlayer(player.getUserID());
+            if (!game.isMuaatManiaMode()
+                    || !player.isEliminated()) { // Muaat mania is more likely to accidentally do this
+                game.removePlayer(player.getUserID());
+            }
         } else {
             if (!player.getPlanetsForScoring(true).isEmpty() && !game.isConventionsOfWarAbandonedMode()) {
                 String msg =
@@ -1085,7 +1121,22 @@ public class ButtonHelper {
                 Helper.addMapPlayerPermissionsToGameChannels(event.getGuild(), game.getName());
             }
             if (game.getRealPlayers().size() == 1) {
-                Helper.checkEndGame(game, game.getRealPlayers().getFirst());
+                if (Helper.checkEndGame(game, game.getRealPlayers().getFirst())) {
+                    List<Button> buttons = new ArrayList<>();
+                    if (!game.isFowMode()) {
+                        buttons.add(Buttons.green("gameEnd", "End Game"));
+                        buttons.add(Buttons.blue("rematch", "Rematch (make new game with same players/channels)"));
+                    } else {
+                        buttons.add(Buttons.green("gameEndConfirmation", "End and Delete Game"));
+                    }
+                    buttons.add(Buttons.red("deleteButtons", "Mistake, delete these"));
+                    MessageHelper.sendMessageToChannelWithButtons(
+                            game.getMainGameChannel(),
+                            "# " + game.getPing() + " it appears as though "
+                                    + game.getRealPlayers().getFirst().getRepresentationNoPing()
+                                    + " has won the game!\nPress the **End Game** button when you are done with the channels, or ignore this if it was a mistake/more complicated.",
+                            buttons);
+                }
             }
         }
 
@@ -1519,7 +1570,7 @@ public class ButtonHelper {
 
     @ButtonHandler("drawStatusACs")
     public static void drawStatusACs(Game game, Player player, ButtonInteractionEvent event) {
-        if (game.getCurrentACDrawStatusInfo().contains(player.getFaction())) {
+        if (hasDrawnStatusACs(game, player)) {
             if (event != null) {
                 ReactionService.addReaction(
                         event,
@@ -1531,6 +1582,30 @@ public class ButtonHelper {
             }
             return;
         }
+        announceAndDrawStatusACs(
+                game, player, msg -> ReactionService.addReaction(event, game, player, true, false, msg));
+    }
+
+    @Nullable
+    public static String drawStatusACsForSummary(Game game, Player player) {
+        if (hasDrawnStatusACs(game, player)) {
+            return null;
+        }
+        StringBuilder line = new StringBuilder();
+        announceAndDrawStatusACs(
+                game,
+                player,
+                msg -> line.append(player.getRepresentation(false, false))
+                        .append(' ')
+                        .append(msg));
+        return line.toString();
+    }
+
+    private static boolean hasDrawnStatusACs(Game game, Player player) {
+        return game.getCurrentACDrawStatusInfo().contains(player.getFaction());
+    }
+
+    private static void announceAndDrawStatusACs(Game game, Player player, Consumer<String> announce) {
         List<String> modifiers = new ArrayList<>();
         int amount = 1;
         boolean hadPoliticalStability = player.getPlayableActionCards().contains("stability");
@@ -1569,7 +1644,7 @@ public class ButtonHelper {
             msg += " The following modifiers have been accounted for:\n> ";
             msg += String.join("\n> ", modifiers);
         }
-        ReactionService.addReaction(event, game, player, true, false, msg);
+        announce.accept(msg);
         ActionCardHelper.drawActionCardsSilent(player, amount);
 
         if (IsPlayerElectedService.isPlayerElected(game, player, "minister_policy") && !player.hasAbility("scheming")) {
@@ -1776,7 +1851,7 @@ public class ButtonHelper {
         if (!game.isFowMode()
                 && activeSystem.isAsteroidField()
                 && !activeSystem.isZelianAsteroidField()
-                && ThreadLocalRandom.current().nextInt(1, 11) == 10) {
+                && RandomHelper.current().nextInt(1, 11) == 10) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     "-# " + player.getRepresentationNoPing()
@@ -2529,10 +2604,15 @@ public class ButtonHelper {
             return 999;
         }
         int limit = 7;
-        if (isLawInPlay(game, "sanctions") && !game.isAbsolMode()) {
+        if (!game.playerHasLeaderUnlockedOrAlliance(player, "xyrixcommander")
+                && !player.hasTech("frmiscxyrixg")
+                && isLawInPlay(game, "sanctions")
+                && !game.isAbsolMode()) {
             limit = 3;
         }
-        if (isLawInPlay(game, "absol_sanctions")) {
+        if (!game.playerHasLeaderUnlockedOrAlliance(player, "xyrixcommander")
+                && !player.hasTech("frmiscxyrixg")
+                && isLawInPlay(game, "absol_sanctions")) {
             limit = 3;
             if (game.getLawsInfo().get("absol_sanctions") != null
                     && game.getLawsInfo().get("absol_sanctions").equalsIgnoreCase(player.getFaction())) {
@@ -2555,6 +2635,9 @@ public class ButtonHelper {
         }
         if (player.hasAbility("neurotropic_active")) {
             limit += 2;
+        }
+        if (game.playerHasLeaderUnlockedOrAlliance(player, "xyrixcommander")) {
+            limit += 3;
         }
         return limit;
     }
@@ -2634,9 +2717,8 @@ public class ButtonHelper {
                 || player.hasTech("tf-desperados")
                 || player.hasAbility("desperados_br")
                 || player.hasTech("tf-fraactalspikedrives")
-                || !game.getStoredValue("phantomEnergy").isEmpty()
-                || player.hasTech("fsd")
-                || IronSalvageRelicHandler.carrierCanTransportOutOfLockedSystem(game, player)) {
+                || !player.getStoredValue("phantomEnergy").isEmpty()
+                || player.hasTech("fsd")) {
             return true;
         }
         return player.getLeader("nomadhero").map(Leader::isActive).orElse(false);
@@ -3739,32 +3821,25 @@ public class ButtonHelper {
     }
 
     public static String getTileSummaryMessage(
-            Game game, boolean justUnits, Tile tile, Player ogPlayer, GenericInteractionCreateEvent event) {
-        return getTileSummaryMessage(game, justUnits, tile, ogPlayer, event, null);
+            Game game, boolean justUnits, Tile tile, GenericInteractionCreateEvent event) {
+        return getTileSummaryMessage(game, justUnits, tile, event, null);
     }
 
     public static String getCombatTileSummaryMessage(
             Game game,
             Tile tile,
-            Player ogPlayer,
             GenericInteractionCreateEvent event,
             String combatType,
             @Nullable String combatHolderName,
             List<Player> combatPlayers) {
         return getTileSummaryMessage(
-                game,
-                true,
-                tile,
-                ogPlayer,
-                event,
-                new CombatSummaryContext(combatType, combatHolderName, combatPlayers));
+                game, true, tile, event, new CombatSummaryContext(combatType, combatHolderName, combatPlayers));
     }
 
     private static String getTileSummaryMessage(
             Game game,
             boolean justUnits,
             Tile tile,
-            Player ogPlayer,
             GenericInteractionCreateEvent event,
             @Nullable CombatSummaryContext combatSummaryContext) {
         String tileName = ImageResources.tilePath(tile);
@@ -4418,6 +4493,17 @@ public class ButtonHelper {
         return assessFleetAndCapacity(player, game, tile, ignoreFighters).counts();
     }
 
+    public static FleetCheck fleetCheck(Player player, Game game, Tile tile) {
+        FleetAssessment assessment = assessFleetAndCapacity(player, game, tile, false);
+        return new FleetCheck(
+                assessment.counts(),
+                assessment.fleetSupplyViolated(),
+                assessment.capacityViolated(),
+                assessment.capacitySlack());
+    }
+
+    public record FleetCheck(int[] counts, boolean fleetSupplyViolated, boolean capacityViolated, int capacitySlack) {}
+
     public static String fleetAndCapacitySummary(Player player, Game game, Tile tile) {
         FleetAssessment assessment = assessFleetAndCapacity(player, game, tile, false);
         if (!assessment.wasAssessed()) {
@@ -4455,13 +4541,19 @@ public class ButtonHelper {
         buttons.add(Buttons.blue(
                 "getDamageButtons_" + tile.getPosition() + "_remove",
                 "Remove Units in " + tile.getRepresentationForButtons(game, player)));
+        buttons.add(Buttons.gray("viewViolatingSystem_" + tile.getPosition(), "View System"));
         buttons.add(Buttons.red("deleteButtons", "Dismiss These Buttons"));
 
-        FileUpload systemWithContext = SystemContextImage.upload(game, null, 0, tile.getPosition(), player);
-        MessageHelper.sendFileToChannelWithButtonsAfter(
-                player.getCorrectChannel(), systemWithContext, assessment.message(), buttons);
+        MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), assessment.message(), buttons);
         game.setStoredValue("violatedSystems", game.getStoredValue("violatedSystems") + tile.getPosition() + "_");
         GMService.logPlayerActivity(game, player, assessment.message());
+    }
+
+    @ButtonHandler(value = "viewViolatingSystem_", save = false)
+    public static void viewViolatingSystem(ButtonInteractionEvent event, String buttonID, Game game, Player player) {
+        String position = buttonID.replace("viewViolatingSystem_", "");
+        MessageHelper.sendEphemeralFileInResponseToButtonPress(
+                SystemContextImage.upload(game, event, 0, position, player), event);
     }
 
     private record FleetAssessment(
@@ -4470,11 +4562,13 @@ public class ButtonHelper {
             int fleetLimit,
             int capitalShips,
             boolean fleetSupplyViolated,
+            boolean capacityViolated,
+            int capacitySlack,
             boolean violated,
             String message) {
 
         static FleetAssessment unassessed(int[] counts) {
-            return new FleetAssessment(counts, false, 0, 0, false, false, "");
+            return new FleetAssessment(counts, false, 0, 0, false, false, Integer.MAX_VALUE, false, "");
         }
 
         static FleetAssessment assessed(
@@ -4482,9 +4576,20 @@ public class ButtonHelper {
                 int fleetLimit,
                 int capitalShips,
                 boolean fleetSupplyViolated,
+                boolean capacityViolated,
+                int capacitySlack,
                 boolean violated,
                 String message) {
-            return new FleetAssessment(counts, true, fleetLimit, capitalShips, fleetSupplyViolated, violated, message);
+            return new FleetAssessment(
+                    counts,
+                    true,
+                    fleetLimit,
+                    capitalShips,
+                    fleetSupplyViolated,
+                    capacityViolated,
+                    capacitySlack,
+                    violated,
+                    message);
         }
 
         boolean unlocksLetnevCommander() {
@@ -4784,6 +4889,7 @@ public class ButtonHelper {
             capacity += ageOfFightersFleet;
         }
 
+        int capacitySlack = capacity - numInfNFightersNMechs;
         if (numInfNFightersNMechs > capacity) {
             int overflow = numInfNFightersNMechs - capacity;
             int fighter2Overflow = Math.min(overflow, numFighter2s);
@@ -4895,6 +5001,8 @@ public class ButtonHelper {
                     fleetCap / 2,
                     numOfCapitalShips,
                     fleetSupplyViolated,
+                    capacityViolated,
+                    capacitySlack,
                     capacityViolated
                             || fleetSupplyViolated
                             || structuresViolated
@@ -4914,6 +5022,8 @@ public class ButtonHelper {
                 fleetCap / 2,
                 numOfCapitalShips,
                 fleetSupplyViolated,
+                capacityViolated,
+                capacitySlack,
                 capacityViolated
                         || fleetSupplyViolated
                         || structuresViolated
@@ -5183,6 +5293,10 @@ public class ButtonHelper {
         if (player.hasReadyBreakthrough("choirbt")) {
             endButtons.add(ChoirBreakthroughHandler.getCenotaphCircuitButton(game, player));
         }
+        Button tomeOfNegotiation = XyrixTomeHandler.getNegotiationEndTurnButton(game, player);
+        if (tomeOfNegotiation != null) {
+            endButtons.add(tomeOfNegotiation);
+        }
 
         if (RefractureRulesService.canUseExperiment(game, player)) {
             endButtons.add(Buttons.gray(
@@ -5227,7 +5341,8 @@ public class ButtonHelper {
                 "phantasm",
                 "eko", // Ixth
                 "lapidus",
-                "lloyd");
+                "lloyd",
+                "libertalia");
         for (String planet : implementedLegendaryPlanets) {
             String label = "Use " + Mapper.getPlanet(planet).getName() + " Ability";
 
@@ -5311,9 +5426,6 @@ public class ButtonHelper {
         }
         if (player.hasUnexhaustedLeader("freesystemsagent")) {
             FreeSystemsAgent.button(game, player).ifPresent(endButtons::add);
-        }
-        if (player.hasUnexhaustedLeader("crystellumagent")) {
-            CrystellumAgent.addEndTurnButton(endButtons, game, player);
         }
         SwarmGenome.endOfTurnOffer(player).ifPresent(endButtons::add);
 
@@ -5507,7 +5619,7 @@ public class ButtonHelper {
                         .toList());
 
                 List<MiltyDraftTile> tileToPullFromUnshuffled = new ArrayList<>(unusedBlueTiles);
-                Collections.shuffle(unusedBlueTiles);
+                Collections.shuffle(unusedBlueTiles, RandomHelper.current());
 
                 if (unusedBlueTiles.isEmpty()) {
                     MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Not enough tiles to draw from.");
@@ -5539,7 +5651,7 @@ public class ButtonHelper {
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
 
                 List<String> tileToPullFromUnshuffled = new ArrayList<>(redTilesToPullFrom);
-                Collections.shuffle(redTilesToPullFrom);
+                Collections.shuffle(redTilesToPullFrom, RandomHelper.current());
 
                 if (redTilesToPullFrom.isEmpty()) {
                     MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Not enough tiles to draw from.");
@@ -5820,7 +5932,7 @@ public class ButtonHelper {
         String factionChecker = player.factionButtonChecker();
         List<Button> ringButtons = new ArrayList<>();
         Set<String> visibleFOWPositions =
-                FOWPlusService.isActive(game) ? FoWHelper.getTilePositionsToShow(game, player) : null;
+                FOWPlusService.blindActivationActive(game) ? FoWHelper.getTilePositionsToShow(game, player) : null;
         Tile centerTile = game.getTileByPosition("000");
         if (game.getStoredValue("borrowedAuthorityColor").isEmpty()
                 && centerTile != null
@@ -5850,14 +5962,14 @@ public class ButtonHelper {
         if (game.getTileByPosition("frac1") != null) cornerStr += " & Fracture";
         Button corners = Buttons.green(factionChecker + "ring_corners", cornerStr);
         ringButtons.add(corners);
-        if (FOWPlusService.isActive(game)) {
+        if (FOWPlusService.blindActivationActive(game)) {
             FOWPlusService.filterRingButtons(ringButtons, player, game, visibleFOWPositions);
         }
         if (smartPicker) {
             SystemPickerService.dropUnknownSystems(ringButtons, player, game);
             SystemPickerService.addFirstStep(ringButtons, player, game);
         }
-        if (FOWPlusService.isActive(game) || SystemPickerService.isSegmented(game)) {
+        if (FOWPlusService.blindActivationActive(game) || SystemPickerService.isSegmented(game)) {
             ringButtons.add(Buttons.red(factionChecker + "blindTileSelection~MDL", "Blind Tile"));
         }
         return ringButtons;
@@ -6135,9 +6247,9 @@ public class ButtonHelper {
                             player.getRepresentationUnfogged()
                                     + ", due to your **Reclamation** ability, 1 PDS and 1 space dock have been added to Mecatol Rex. This is optional though.");
                     CommanderUnlockCheckService.checkPlayer(player, "titans", "saar", "rohdhna", "cheiran", "celdauri");
-                    int randomJokeChance = ThreadLocalRandom.current().nextInt(1, 6);
+                    int randomJokeChance = RandomHelper.current().nextInt(1, 6);
                     if (randomJokeChance == 5) {
-                        randomJokeChance = ThreadLocalRandom.current().nextInt(1, 3);
+                        randomJokeChance = RandomHelper.current().nextInt(1, 3);
                         File audioFile =
                                 ResourceHelper.getFile("voices/winnu/", "reclmation" + randomJokeChance + ".mp3");
                         if (audioFile.exists()) {
@@ -6210,17 +6322,7 @@ public class ButtonHelper {
                 MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
             }
         }
-        if (player.hasPlayablePromissoryInHand("malevolency")) {
-            Button transact = Buttons.green("resolvePNPlay_malevolency", "Play Malevolency");
-            List<Button> buttons = new ArrayList<>();
-            buttons.add(transact);
-            buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
-            MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(),
-                    player.getRepresentationUnfogged()
-                            + ", a reminder you have _Malevolency_ promissory note; now is the window to cackle evilly and pass it on if you so wish.",
-                    buttons);
-        }
+        ObsidianPromissoryHandler.offerPassAtEndOfTacticalAction(player);
         if ((player.hasUnit("winnu_mech") || player.hasUnit("tk-antiquarian")) && !isLawInPlay(game, "articles_war")) {
             for (UnitHolder uH : tile.getPlanetUnitHolders()) {
                 int mechCount = uH.getUnitCount(UnitType.Mech, player.getColor());
@@ -6321,7 +6423,9 @@ public class ButtonHelper {
 
     public static void resolveFullFrontierExplore(
             Game game, Player player, Tile tile, GenericInteractionCreateEvent event) {
-        if (player.hasUnlockedBreakthrough("oblivionbt")) {
+        if (XyrixPromissoryHandler.offerAdditionalFrontierExplore(event, game, player, tile)) {
+            return;
+        } else if (player.hasUnlockedBreakthrough("oblivionbt")) {
             OblivionBreakthroughHandler.offerFrontierExplores(
                     event, game, player, tile, player.hasAbility("voidsailors") ? 3 : 2);
         } else if (player.hasAbility("voidsailors")) {
@@ -6644,6 +6748,7 @@ public class ButtonHelper {
                         + (explorationTraits.size() > 1 ? " As " + StringUtils.capitalize(trait) : "");
                 buttons.add(Buttons.gray(buttonId, buttonLabel, ExploreEmojis.getTraitEmoji(trait)));
                 StonebornTechHandler.addDormantXenolithExploreButton(buttons, player, planetId, trait);
+                XyrixTomeHandler.addIndustrializationExploreButton(buttons, game, player, planetId);
                 if (player.hasUnlockedBreakthrough("kolleccbt") && player.hasReadyBreakthrough("kolleccbt")) {
                     String buttonId2 = player.factionButtonChecker() + "movedNExplored_" + source + planetId + "_"
                             + trait + "kolleccbt";
@@ -6880,6 +6985,9 @@ public class ButtonHelper {
     @ButtonHandler("combatRoll_")
     public static void resolveCombatRoll(
             Player player, Game game, GenericInteractionCreateEvent event, String buttonID) {
+        if (buttonID.contains("_spacecannonoffence")) {
+            SpaceCannonOffenceWindow.resolve(game, player, buttonID.split("_")[1]);
+        }
         resolveCombatRoll(player, game, event, buttonID, true);
     }
 
@@ -7145,7 +7253,7 @@ public class ButtonHelper {
                         }
                     }
                 }
-                if (player.hasUnit("titans_pds") || player.hasTech("ht2")) {
+                if (player.hasAnyUnit("titans_pds", "jotunn_pds") || player.hasTech("ht2")) {
                     if (uH.getUnitCount(UnitType.Pds, player.getColor()) > 0) {
                         if (uH instanceof Planet) {
                             buttons.add(Buttons.green(
@@ -7441,17 +7549,17 @@ public class ButtonHelper {
                 || "spacecombat".equalsIgnoreCase(type)
                 || "assaultcannoncombat".equalsIgnoreCase(type);
         boolean combat = type.contains("combat");
+        boolean afb = "afb".equalsIgnoreCase(type);
         boolean oneButtonPerUnit = limitOne
                 || spaceCombatish
                 || "combat".equalsIgnoreCase(type); // space combat or generic unspecified combat
+        boolean groundForcesFightInSpace = doesPlayerHaveFSHere("nekro_flagship", player, tile)
+                || player.hasUnit("purpletf_mech")
+                || player.hasUnit("naaz_voltron")
+                || doesPlayerHaveFSHere("sigma_nekro_flagship_1", player, tile)
+                || doesPlayerHaveFSHere("sigma_nekro_flagship_2", player, tile);
         for (UnitHolder unitHolder : tile.getUnitHolders().values()) {
-            if (unitHolder instanceof Planet
-                    && (spaceCombatish
-                            && !(doesPlayerHaveFSHere("nekro_flagship", player, tile)
-                                    || player.hasUnit("purpletf_mech")
-                                    || player.hasUnit("naaz_voltron")
-                                    || doesPlayerHaveFSHere("sigma_nekro_flagship_1", player, tile)
-                                    || doesPlayerHaveFSHere("sigma_nekro_flagship_2", player, tile)))) {
+            if (unitHolder instanceof Planet && (spaceCombatish || afb) && !groundForcesFightInSpace) {
                 continue;
             } else if (unitHolder instanceof Space && "groundcombat".equalsIgnoreCase(type)) {
                 continue;
@@ -7480,6 +7588,11 @@ public class ButtonHelper {
                                 .contains(unitKey.unitType())) {
                     continue;
                 }
+                boolean canBeHit =
+                        !afb || unitModel.getIsShip() || (groundForcesFightInSpace && unitModel.getIsGroundForce());
+                if (!canBeHit && !canCancelAntiFighterBarrageHitOnShips(game, player, unitHolder, unitKey)) {
+                    continue;
+                }
 
                 // All sustain damage buttons for all states
                 boolean canDamage = !"courageouscombat".equalsIgnoreCase(type)
@@ -7504,6 +7617,7 @@ public class ButtonHelper {
                 }
                 // Then, all assign hits buttons for all states
                 for (UnitState state : UnitState.values()) {
+                    if (!canBeHit) continue;
                     int max = Math.min(oneButtonPerUnit ? 1 : 2, unitHolder.getUnitCountForState(unitKey, state));
                     for (int x = 1; x <= max; x++) {
                         if (combat) {
@@ -7530,6 +7644,14 @@ public class ButtonHelper {
         return buttons;
     }
 
+    private static boolean canCancelAntiFighterBarrageHitOnShips(
+            Game game, Player player, UnitHolder unitHolder, UnitKey unitKey) {
+        return unitHolder instanceof Space
+                && unitKey.unitType() == UnitType.Mech
+                && player.hasUnit("nomad_mech")
+                && !isLawInPlay(game, "articles_war");
+    }
+
     public static boolean unitCanSustainDamage(Game game, Player player, Tile tile, UnitModel unitModel) {
         String unitBaseType = unitModel.getBaseType();
         return !ButtonHelperAbilities.removesSustainDamage(game, player, tile)
@@ -7537,13 +7659,13 @@ public class ButtonHelper {
                 && !("warsun".equalsIgnoreCase(unitBaseType) && isLawInPlay(game, "schematics"))
                 && (unitModel.getSustainDamage()
                         || ("mech".equalsIgnoreCase(unitBaseType)
-                                && !game.getLaws().containsKey("articles_war")
+                                && !isLawInPlay(game, "articles_war")
                                 && player.hasUnit("nomad_mech"))
                         || ("mech".equalsIgnoreCase(unitBaseType)
                                 && (player.ownsUnit("purpletf_mech")
                                         || player.hasUnit("naaz_voltron")
                                         || doesPlayerHaveFSHere("nekro_flagship", player, tile)
-                                        || doesPlayerHaveFSHere("sigma_nekro_flagship_1", player, tile)))
+                                        || doesPlayerHaveFSHere("sigma_nekro_flagship_2", player, tile)))
                         || (!player.isActivePlayer()
                                 && game.playerHasLeaderUnlockedOrAlliance(player, "mortheuscommander")
                                 && !List.of("fighter", "infantry", "mech").contains(unitBaseType.toLowerCase()))
@@ -7652,20 +7774,22 @@ public class ButtonHelper {
             String unit = part.split("_")[2];
             List<Die> resultRolls = DiceHelper.rollDice(hitOn, numDice);
             int hitRolls = DiceHelper.countSuccesses(resultRolls);
+            UnitModel unitModel = player.getUnitByBaseType(unit);
+            int dieCount = Math.max(1, unitModel.getCombatDieCount());
             String unitRoll = CombatMessageHelper.displayUnitRoll(
-                    player.getUnitByBaseType(unit),
+                    unitModel,
                     hitOn,
                     0,
-                    numDice / player.getUnitByBaseType(unit).getCombatDieCount(),
-                    player.getUnitByBaseType(unit).getCombatDieCount(),
-                    numDice % player.getUnitByBaseType(unit).getCombatDieCount(),
+                    numDice / dieCount,
+                    dieCount,
+                    numDice % dieCount,
                     resultRolls,
                     hitRolls,
                     "space");
             msg.append(unitRoll);
         }
         msg.append(
-                "\nHave your opponent assign hits with the assign hits button present underneath the combat picture, and reroll their dice (if desired) using the roll space combat button.");
+                "\nHave your opponent reroll their dice (if desired) using the roll space combat button, and assign hits (if any) with the assign hits button present underneath the combat picture.");
         MessageHelper.sendMessageToChannel(event.getChannel(), msg.toString());
     }
 
@@ -7685,13 +7809,15 @@ public class ButtonHelper {
             String unit = part.split("_")[2];
             List<Die> resultRolls = DiceHelper.rollDice(hitOn, numDice);
             int hitRolls = DiceHelper.countSuccesses(resultRolls);
+            UnitModel unitModel = player.getUnitByBaseType(unit);
+            int dieCount = Math.max(1, unitModel.getCombatDieCount());
             String unitRoll = CombatMessageHelper.displayUnitRoll(
-                    player.getUnitByBaseType(unit),
+                    unitModel,
                     hitOn,
                     0,
-                    numDice / player.getUnitByBaseType(unit).getCombatDieCount(),
-                    player.getUnitByBaseType(unit).getCombatDieCount(),
-                    numDice % player.getUnitByBaseType(unit).getCombatDieCount(),
+                    numDice / dieCount,
+                    dieCount,
+                    numDice % dieCount,
                     resultRolls,
                     hitRolls,
                     "space");
@@ -8576,6 +8702,12 @@ public class ButtonHelper {
                 && ArcanumTechHandler.hasSigilOfTransmutation(game, targetPlayer, activeTile)) {
             playersWithPds2.add(targetPlayer);
         }
+        for (Player mercenary : game.getRealPlayers()) {
+            if (!playersWithPds2.contains(mercenary)
+                    && ZephyrionAbilityHandler.hasMercenaryDefenseContractCoverage(game, mercenary, activeTile)) {
+                playersWithPds2.add(mercenary);
+            }
+        }
         for (Player twilightPlayer : game.getRealPlayers()) {
             if (playersWithPds2.contains(twilightPlayer)
                     || !AeternaBreakthroughHandler.hasTwilightDefenseCoverage(game, twilightPlayer, tilePos)) {
@@ -8717,6 +8849,34 @@ public class ButtonHelper {
                 }
             } else {
                 playersWithPds2.add(hiveEchoPlayer);
+            }
+        }
+        for (Player jotunnPlayer : game.getRealPlayers()) {
+            if (playersWithPds2.contains(jotunnPlayer)
+                    || !JotunnAbilityHandler.hasWardstoneDoctrineCoverage(game, jotunnPlayer, activeTile)) {
+                continue;
+            }
+            if (jotunnPlayer == targetPlayer
+                    || targetPlayer.getAllianceMembers().contains(jotunnPlayer.getFaction())) {
+                if (FoWHelper.otherPlayersHaveShipsInSystem(targetPlayer, activeTile, game)) {
+                    playersWithPds2.add(jotunnPlayer);
+                }
+            } else {
+                playersWithPds2.add(jotunnPlayer);
+            }
+        }
+        for (Player jotunnPlayer : game.getRealPlayers()) {
+            if (playersWithPds2.contains(jotunnPlayer)
+                    || !JotunnLeadersHandler.hasDeepFrostCoverage(game, jotunnPlayer)) {
+                continue;
+            }
+            if (jotunnPlayer == targetPlayer
+                    || targetPlayer.getAllianceMembers().contains(jotunnPlayer.getFaction())) {
+                if (FoWHelper.otherPlayersHaveShipsInSystem(targetPlayer, activeTile, game)) {
+                    playersWithPds2.add(jotunnPlayer);
+                }
+            } else {
+                playersWithPds2.add(jotunnPlayer);
             }
         }
         return playersWithPds2;
@@ -9813,7 +9973,7 @@ public class ButtonHelper {
         List<Button> assignSpeakerButtons = new ArrayList<>();
         List<Player> players = new ArrayList<>(game.getRealPlayers());
         if (game.isFowMode()) {
-            Collections.shuffle(players);
+            Collections.shuffle(players, RandomHelper.current());
         }
         for (Player player : players) {
             if (game.isFowMode() || !player.getUserID().equals(game.getSpeakerUserID())) {

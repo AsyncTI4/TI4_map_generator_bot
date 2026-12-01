@@ -32,6 +32,8 @@ import ti4.draft.items.SpeakerOrderDraftItem;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.PatternHelper;
+import ti4.helpers.RandomHelper;
+import ti4.helpers.StringHelper;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.message.componentsV2.MessageV2Builder;
@@ -53,6 +55,7 @@ public class FrankenDrazDraft extends FrankenDraft {
     public static final String WFTV_FACTION_LIMITS_KEY = "frankenDrazWftvFactionLimits";
     private static final int DEFAULT_MONUMENT_LIMIT = 2;
     private static final int DEFAULT_FACTION_LIMIT = 6;
+    private static final int POST_DRAFT_TEXT_DISPLAY_MAX_LENGTH = Message.MAX_CONTENT_LENGTH - 200;
     private static final Set<String> EXCLUDED_FACTIONS =
             Set.of("lazax", "admins", "franken", "keleresm", "keleresx", "miltymod", "qulane", "neutral", "obsidian");
     private static final List<DraftCategory> POST_DRAFT_COMPONENT_CATEGORIES = List.of(
@@ -70,6 +73,8 @@ public class FrankenDrazDraft extends FrankenDraft {
             DraftCategory.STARTINGTECH,
             DraftCategory.STARTINGFLEET,
             DraftCategory.MONUMENT);
+
+    private record PostDraftCategoryPage(List<DraftItem> items, List<ContainerChildComponent> components) {}
 
     public FrankenDrazDraft(Game owner) {
         super(owner);
@@ -168,7 +173,7 @@ public class FrankenDrazDraft extends FrankenDraft {
                 .filter(java.util.Objects::nonNull)
                 .toList();
         List<DraftItem> selectedFactionItems = FactionDraftItem.buildAllItems(selectedFactions);
-        Collections.shuffle(selectedFactionItems);
+        Collections.shuffle(selectedFactionItems, RandomHelper.current());
         allDraftableItems.put(DraftCategory.FACTION, selectedFactionItems);
         allDraftableItems.put(DraftCategory.DRAFTORDER, SpeakerOrderDraftItem.buildAllDraftableItems(game));
 
@@ -239,6 +244,7 @@ public class FrankenDrazDraft extends FrankenDraft {
     }
 
     public static void expandFactionPackages(Game game) {
+        BagDraftEventRecorder.recordEnded(game);
         for (Player player : game.getRealPlayers()) {
             DraftBag hand = player.getDraftHand();
             Map<String, DraftItem> expanded = new LinkedHashMap<>();
@@ -275,6 +281,7 @@ public class FrankenDrazDraft extends FrankenDraft {
     }
 
     public void sendPostDraftComponentButtons(Player player) {
+        expandFactionPackages(player.getGame());
         MessageHelper.sendMessageToChannel(
                 player.getCardsInfoThread(),
                 "Choose a drafted component category to view. Additional components are added automatically. Optional Swaps will appear in their respective categories when expanded.\n\nHome systems and starting fleet adds/swaps must be handled manually, however the mantis/random map build will give you buttons to select your hs and starting fleet. Category buttons are present for your convenience.",
@@ -295,23 +302,72 @@ public class FrankenDrazDraft extends FrankenDraft {
         if (components.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(), "## " + item.getTitle(player.getGame()) + " Components\nNone.");
-            MessageHelper.sendEphemeralMessageToEventChannel(
-                    event, "Sent " + item.getShortDescription() + " components to your cards info thread.");
             return;
         }
 
         List<Color> accents = FrankenDraftBagService.getAccents();
-        MessageV2Builder builder = new MessageV2Builder(player.getCardsInfoThread());
-        builder.append("## " + item.getTitle(player.getGame()) + " Components");
+        List<Container> previewContainers = new ArrayList<>();
         for (DraftItem component : components) {
-            for (Container container : buildFactionComponentContainers(component, player, accents.getFirst())) {
-                builder.append(container);
-            }
+            previewContainers.addAll(buildFactionComponentContainers(component, player, accents.getFirst()));
             Collections.rotate(accents, -1);
         }
-        builder.send();
-        MessageHelper.sendEphemeralMessageToEventChannel(
-                event, "Sent " + item.getShortDescription() + " components to your cards info thread.");
+        MessageHelper.sendMessageToChannel(
+                player.getCardsInfoThread(), "## " + item.getTitle(player.getGame()) + " Components");
+        List<List<Container>> previewBatches = partitionFactionComponentContainers(previewContainers);
+        for (List<Container> previewBatch : previewBatches) {
+            MessageV2Builder builder = new MessageV2Builder(player.getCardsInfoThread());
+            previewBatch.forEach(builder::append);
+            builder.send();
+        }
+        MessageHelper.sendMessageToChannelWithButtons(
+                player.getCardsInfoThread(),
+                "Please close this viewer when you are finished.",
+                List.of(Buttons.red(
+                        player.factionButtonChecker()
+                                + "frankenDrazCloseFactionComponents;"
+                                + (previewBatches.size() + 1),
+                        "Done")));
+    }
+
+    @ButtonHandler(value = "frankenDrazCloseFactionComponents", save = false)
+    private static void closeFactionComponents(ButtonInteractionEvent event, Player player, String buttonID) {
+        String[] buttonParts = buttonID.split(";", 2);
+        if (buttonParts.length != 2) {
+            return;
+        }
+
+        int messageCount;
+        try {
+            messageCount = Integer.parseInt(buttonParts[1]);
+        } catch (NumberFormatException e) {
+            return;
+        }
+        if (messageCount < 1 || messageCount > 100) {
+            return;
+        }
+        int[] remainingMessages = {messageCount};
+        event.getMessage()
+                .getChannel()
+                .getHistoryBefore(event.getMessage(), 100)
+                .queue(
+                        messageHistory -> {
+                            event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
+                            List<Message> previewMessages = new ArrayList<>();
+                            for (Message message : messageHistory.getRetrievedHistory()) {
+                                if (!message.getAuthor().isBot()) continue;
+                                if (remainingMessages[0]-- == 0) break;
+                                previewMessages.add(message);
+                            }
+                            if (previewMessages.size() > 1
+                                    && event.getMessageChannel() instanceof ThreadChannel threadChannel) {
+                                threadChannel.purgeMessages(previewMessages);
+                            } else {
+                                for (Message previewMessage : previewMessages) {
+                                    previewMessage.delete().queue(Consumers.nop(), BotLogger::catchRestError);
+                                }
+                            }
+                        },
+                        BotLogger::catchRestError);
     }
 
     public static void sendFactionComponentCards(GenericInteractionCreateEvent event, String faction) {
@@ -334,7 +390,7 @@ public class FrankenDrazDraft extends FrankenDraft {
         builder.send();
     }
 
-    @ButtonHandler(value = "frankenDrazCategory", save = false)
+    @ButtonHandler("frankenDrazCategory")
     private static void showFrankenDrazCategory(ButtonInteractionEvent event, Player player, String buttonID) {
         if (player.getGame().getActiveBagDraft() instanceof FrankenDrazDraft frankenDrazDraft) {
             DraftCategory category = DraftCategory.valueOf(buttonID.split(";")[1]);
@@ -347,6 +403,7 @@ public class FrankenDrazDraft extends FrankenDraft {
             return;
         }
 
+        expandFactionPackages(player.getGame());
         ThreadChannel cardsInfoThread = player.getCardsInfoThread();
         List<Container> containers = buildPostDraftCategoryContainers(player, category);
         if (containers.isEmpty()) {
@@ -465,26 +522,44 @@ public class FrankenDrazDraft extends FrankenDraft {
             groups.add(current);
         }
 
-        List<Container> containers = new ArrayList<>();
-        for (int i = 0; i < groups.size(); i++) {
-            String title = category.title(player.getGame());
-            if (groups.size() > 1) {
-                title += " (" + (i + 1) + "/" + groups.size() + ")";
+        List<PostDraftCategoryPage> pages = new ArrayList<>();
+        for (List<DraftItem> group : groups) {
+            List<ContainerChildComponent> components = getPostDraftCategoryComponents(player, group);
+            Container candidate = buildPostDraftCategoryContainer(
+                    player, category, group, category.title(player.getGame()), components);
+            if (isOversized(candidate)) {
+                pages.addAll(splitPostDraftCategoryPage(player, category, group, components));
+            } else {
+                pages.add(new PostDraftCategoryPage(group, components));
             }
-            containers.add(buildPostDraftCategoryContainer(player, category, groups.get(i), title));
+        }
+
+        List<Container> containers = new ArrayList<>();
+        for (int i = 0; i < pages.size(); i++) {
+            String title = category.title(player.getGame());
+            if (pages.size() > 1) {
+                title += " (" + (i + 1) + "/" + pages.size() + ")";
+            }
+            PostDraftCategoryPage page = pages.get(i);
+            containers.add(buildPostDraftCategoryContainer(player, category, page.items(), title, page.components()));
         }
         return containers;
     }
 
     private Container buildPostDraftCategoryContainer(
             Player player, DraftCategory category, List<DraftItem> items, String title) {
-        List<ContainerChildComponent> components = new ArrayList<>();
-        components.add(TextDisplay.of(title));
+        return buildPostDraftCategoryContainer(
+                player, category, items, title, getPostDraftCategoryComponents(player, items));
+    }
 
-        for (DraftItem item : items) {
-            if (components.size() > 1) components.add(Separator.createDivider(Spacing.LARGE));
-            components.addAll(item.getTextDisplays(player.getGame(), player, true));
-        }
+    private Container buildPostDraftCategoryContainer(
+            Player player,
+            DraftCategory category,
+            List<DraftItem> items,
+            String title,
+            List<ContainerChildComponent> itemComponents) {
+        List<ContainerChildComponent> components = new ArrayList<>(List.of(TextDisplay.of(title)));
+        components.addAll(itemComponents);
 
         if (!isManualSetupCategory(category)) {
             components.addAll(ActionRow.partitionOf(getApplyButtons(player, category, items)));
@@ -492,6 +567,51 @@ public class FrankenDrazDraft extends FrankenDraft {
         components.add(ActionRow.of(Buttons.red(
                 player.factionButtonChecker() + "frankenDrazCloseCategory;" + category.name(), "Close Category")));
         return Container.of(components);
+    }
+
+    private List<ContainerChildComponent> getPostDraftCategoryComponents(Player player, List<DraftItem> items) {
+        List<ContainerChildComponent> components = new ArrayList<>();
+        for (DraftItem item : items) {
+            if (!components.isEmpty()) components.add(Separator.createDivider(Spacing.LARGE));
+            components.addAll(item.getTextDisplays(player.getGame(), player, true));
+        }
+        return components;
+    }
+
+    private List<PostDraftCategoryPage> splitPostDraftCategoryPage(
+            Player player, DraftCategory category, List<DraftItem> items, List<ContainerChildComponent> components) {
+        List<PostDraftCategoryPage> pages = new ArrayList<>();
+        List<ContainerChildComponent> current = new ArrayList<>();
+        for (ContainerChildComponent component : splitOversizedTextDisplays(components)) {
+            current.add(component);
+            Container candidate =
+                    buildPostDraftCategoryContainer(player, category, items, category.title(player.getGame()), current);
+            if (isOversized(candidate) && current.size() > 1) {
+                current.removeLast();
+                pages.add(new PostDraftCategoryPage(items, current));
+                current = new ArrayList<>(List.of(component));
+            }
+        }
+        if (!current.isEmpty()) {
+            pages.add(new PostDraftCategoryPage(items, current));
+        }
+        return pages;
+    }
+
+    private static List<ContainerChildComponent> splitOversizedTextDisplays(List<ContainerChildComponent> components) {
+        List<ContainerChildComponent> splitComponents = new ArrayList<>();
+        for (ContainerChildComponent component : components) {
+            if (component instanceof TextDisplay textDisplay
+                    && textDisplay.getContent().length() > POST_DRAFT_TEXT_DISPLAY_MAX_LENGTH) {
+                for (String textChunk :
+                        StringHelper.chunkMessage(textDisplay.getContent(), POST_DRAFT_TEXT_DISPLAY_MAX_LENGTH)) {
+                    splitComponents.add(TextDisplay.of(textChunk));
+                }
+            } else {
+                splitComponents.add(component);
+            }
+        }
+        return splitComponents;
     }
 
     private List<Button> getApplyButtons(Player player, DraftCategory category, List<DraftItem> items) {
@@ -562,6 +682,32 @@ public class FrankenDrazDraft extends FrankenDraft {
             containers.add(Container.of(current).withAccentColor(accent));
         }
         return containers;
+    }
+
+    private static List<List<Container>> partitionFactionComponentContainers(List<Container> previewContainers) {
+        List<List<Container>> batches = new ArrayList<>();
+        List<Container> batch = new ArrayList<>();
+        int componentCount = 0;
+        int characterCount = 0;
+        for (Container container : previewContainers) {
+            int nextComponentCount = MessageV2Builder.CountComponents(container);
+            int nextCharacterCount = MessageV2Builder.CountCharacters(container);
+            if (!batch.isEmpty()
+                    && (componentCount + nextComponentCount > Message.MAX_COMPONENT_COUNT_IN_COMPONENT_TREE
+                            || characterCount + nextCharacterCount > Message.MAX_CONTENT_LENGTH_COMPONENT_V2)) {
+                batches.add(batch);
+                batch = new ArrayList<>();
+                componentCount = 0;
+                characterCount = 0;
+            }
+            batch.add(container);
+            componentCount += nextComponentCount;
+            characterCount += nextCharacterCount;
+        }
+        if (!batch.isEmpty()) {
+            batches.add(batch);
+        }
+        return batches;
     }
 
     private static boolean isManualSetupCategory(DraftCategory category) {
