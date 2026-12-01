@@ -91,6 +91,7 @@ final class RenderContext {
                     traits,
                     techskips,
                     attachments,
+                    faunus,
                     shipless,
                     unlocked -> DisplayType.map;
             default -> DisplayType.all;

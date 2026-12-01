@@ -294,6 +294,7 @@ class AutoCompleteProvider {
                         "traits",
                         "technology_specialties",
                         "attachments",
+                        "faunus",
                         "unlocked_units",
                         "shipless",
                         "googly",
