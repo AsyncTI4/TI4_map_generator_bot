@@ -460,3 +460,20 @@ L1Z1X. Record: `docs/ai/experiments/runs/20261130-0955-styx-fleet-yin-ab`.
 * The stall: Letnev activated a system where Yin had ground forces on Zohbat, and the engine asked whether to fight
   or coexist. The AI answers that prompt only in the Dannel flow, so the fallback pressed Tactical Action again and
   looped.
+
+## A/B: NORR_SUPREMACY_STRIKE (2026-12-01, 25c81f22a1, 48 games, 24 pairs, base seed 20261121)
+
+The strike value counts one N'orr Supremacy reward (the better of a unit upgrade and a command token) per combat the
+attack expects to win, once the breakthrough is unlocked. The same six factions in every game: Sardakk, Letnev, L1Z1X,
+Sol, Nekro, Hacan. Record: `docs/ai/experiments/runs/20261130-2149-norr-supremacy-strike`.
+
+* Leader 10.1 VP, table total 46.2, average final round 6.1. All 48 games ended on points.
+* Table: treatment minus control +0.04 +- 0.16 VP (t 0.22); treatment win share 0.54. Neutral.
+* Per faction (paired, 24 each): Sardakk +0.83 (t 1.79), L1Z1X +0.88 (t 1.97), Hacan +0.04, Letnev -0.21, Sol -0.33,
+  Nekro -1.00 (t -3.54).
+* Wins (treatment / control): Letnev 7/6, Sardakk 5/2, Hacan 5/3, L1Z1X 4/1, Sol 3/4, Nekro 2/6.
+* Only Sardakk can hold N'orr Supremacy, so the other lines are side effects. With a fixed six-faction table the seat
+  split always put Sardakk, L1Z1X and Nekro on one side and Letnev, Sol and Hacan on the other, so Nekro's loss and
+  L1Z1X's gain are what a treated Sardakk did to its neighbours, not their own flags. A future run should mix the
+  table or rotate seats so each faction meets the treatment from both sides. Sardakk scores 7.4 as treatment against 6.6 as control.
+* The flag stays on.
