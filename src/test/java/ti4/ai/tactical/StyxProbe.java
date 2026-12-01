@@ -53,6 +53,7 @@ public final class StyxProbe {
         reachLine(context, game, seat, styx, line);
         tokenLine(game, seat, line);
         productionLine(game, seat, line);
+        line.append(" breach=").append(StyxBreach.describe(game, seat));
         Player opponent = TacticalPlanner.singleOpponent(game, seat, styx);
         line.append(" opp=")
                 .append(opponent == null ? "null" : opponent.isNeutral() ? "neutral" : opponent.getFaction());
@@ -238,6 +239,18 @@ public final class StyxProbe {
                 .append(fmt(value.score()))
                 .append(" atk=")
                 .append(TacticalPlanner.fullPlan(context, styx, best).isPresent());
+        // The two penalties fullPlan applies after the strike value: an empty-hauler fleet and the gravity rift risk on
+        // the way in. A good strike with atk=false is dropped by one of them.
+        double hauler = CapacityUse.loneHaulerPenalty(context.seat, best.moves());
+        line.append(" hauler=")
+                .append(fmt(hauler))
+                .append(" rift=")
+                .append(fmt(TacticalPlanner.riftPricedScore(context, styx, best.moves(), value.score() - hauler)))
+                .append(" origins=")
+                .append(best.moves().stream()
+                        .map(move ->
+                                move.origin() + ":" + move.count() + move.type().getValue())
+                        .collect(java.util.stream.Collectors.joining(",")));
     }
 
     private static void stageLine(

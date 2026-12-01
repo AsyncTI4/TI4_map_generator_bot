@@ -1,6 +1,9 @@
 package ti4.ai.eval;
 
+import java.util.function.DoubleSupplier;
 import lombok.experimental.UtilityClass;
+import ti4.ai.AiExperiments;
+import ti4.ai.scoring.WinOdds;
 import ti4.game.Game;
 import ti4.game.Player;
 
@@ -10,6 +13,9 @@ public class GameHorizon {
     private static final int DEFAULT_VICTORY_POINTS = 10;
     private static final double LEADER_POINTS_PER_ROUND = 2.0;
     private static final int END_GAP = 4;
+    private static final int LAST_ROUND_POINT_GAP = 7;
+    private static final String STATUS_HOMEWORK_PHASE = "statusHomework";
+    private static final String AGENDA_PHASE_PREFIX = "agenda";
 
     public static int goal(Game game) {
         return game.getVp() > 0 ? game.getVp() : DEFAULT_VICTORY_POINTS;
@@ -47,5 +53,39 @@ public class GameHorizon {
     public static int roundsLeft(Game game) {
         double pointsToGo = Math.max(0, goal(game) - leaderPoints(game));
         return Math.max(1, (int) Math.ceil(pointsToGo / LEADER_POINTS_PER_ROUND));
+    }
+
+    public static double lastRoundChance(Game game, Player viewer) {
+        if (viewer == null || game.getVp() <= 0 || statusScoringDone(game)) return 0;
+        if (goal(game) - leaderPoints(game) > LAST_ROUND_POINT_GAP) return 0;
+        double nobodyFinishes = 1;
+        for (Player player : game.getRealPlayers()) {
+            nobodyFinishes *= 1 - WinOdds.reachesGoal(game, viewer, player);
+        }
+        return 1 - nobodyFinishes;
+    }
+
+    public static boolean likelyLastRound(Game game, Player viewer) {
+        return lastRoundChance(game, viewer) >= WinOdds.MAJORITY;
+    }
+
+    public static double applyFutureBonus(Game game, Player viewer, DoubleSupplier bonus) {
+        if (gatesFuture(viewer) && likelyLastRound(game, viewer)) return 0;
+        return bonus.getAsDouble();
+    }
+
+    public static double applyFutureBonus(Game game, Player viewer, double bonus) {
+        return applyFutureBonus(game, viewer, () -> bonus);
+    }
+
+    private static boolean gatesFuture(Player viewer) {
+        return viewer != null && AiExperiments.enabled(viewer, AiExperiments.Experiment.LAST_ROUND_FUTURE);
+    }
+
+    private static boolean statusScoringDone(Game game) {
+        String phase = game.getPhaseOfGame();
+        if (phase == null) return false;
+        return STATUS_HOMEWORK_PHASE.equalsIgnoreCase(phase)
+                || phase.toLowerCase().startsWith(AGENDA_PHASE_PREFIX);
     }
 }

@@ -9,11 +9,14 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
+import ti4.ai.AiExperiments;
+import ti4.ai.AiExperiments.Experiment;
 import ti4.ai.AiTestGame;
 import ti4.ai.brain.AiDecision;
 import ti4.ai.brain.AiTurnContext;
@@ -21,6 +24,7 @@ import ti4.ai.eval.Departure;
 import ti4.ai.eval.MoveBudget;
 import ti4.ai.eval.MoveEnablers;
 import ti4.ai.eval.MovementCard;
+import ti4.ai.eval.ShipPassage;
 import ti4.ai.eval.ShipSpeed;
 import ti4.ai.perception.AiPrompt;
 import ti4.ai.perception.AiPrompt.PromptSource;
@@ -297,6 +301,56 @@ class MovementCardPlayTest extends BaseTi4Test {
         SabotageService.undoEffectsOfCanceledCard(test.game, test.nekro, "Lost Star Chart");
         assertThat(MoveBudget.feasible(test.game, test.nekro, target, carrier)).isFalse();
         assertThat(ActionCardRules.movementCard(contextWith(toBeta, cards))).isEmpty();
+    }
+
+    // SHIP_PASSAGE: a Sol destroyer holds the only system between home and a strike two systems out. In The Silence Of
+    // Space lets the home cruiser move through it, so the AI plays the card; with the experiment off it never does.
+    @Test
+    void playsInTheSilenceOfSpaceToMovePastAnotherPlayersShips() {
+        String walled = AiTestGame.neighbourOf(AiTestGame.HOME);
+        test.place("26", walled);
+        test.units(test.game.getTileByPosition(walled), "space", test.sol, UnitType.Destroyer, 1);
+        List<String> nearHome = MapPositionMapper.getAdjacentTilePositions(AiTestGame.HOME);
+        String beyond = MapPositionMapper.getAdjacentTilePositions(walled).stream()
+                .filter(position ->
+                        !"x".equals(position) && !AiTestGame.HOME.equals(position) && !nearHome.contains(position))
+                .findFirst()
+                .orElseThrow();
+        test.place("19", beyond);
+        test.units(test.game.getTileByPosition(AiTestGame.HOME), "space", test.nekro, UnitType.Cruiser, 1);
+        test.nekro.setActionCard("silence_space", 404);
+        activate(beyond);
+        TacticalPlan strike = plan(beyond, UnitType.Cruiser);
+        AiPrompt cards = hand("ac_play_from_hand_404");
+
+        AiExperiments.disable(test.nekro, Set.of(Experiment.SHIP_PASSAGE));
+        assertThat(ActionCardRules.movementCard(contextWith(strike, cards))).isEmpty();
+
+        AiExperiments.disable(test.nekro, Set.of());
+        assertThat(pressed(ActionCardRules.movementCard(contextWith(strike, cards))))
+                .isEqualTo("ac_play_from_hand_404");
+        // The plan has one origin, so the AI names home as the chosen system.
+        assertThat(test.game.getStoredValue(MoveEnablers.SILENCE_OF_SPACE_SYSTEM))
+                .isEqualTo(AiTestGame.HOME);
+
+        test.game.setStoredValue(MoveEnablers.SILENCE_OF_SPACE_PLAYED, test.nekro.getFaction());
+        test.nekro.getActionCards().remove("silence_space");
+        List<Departure> fromHome = List.of(new Departure(AiTestGame.HOME, UnitType.Cruiser, 1));
+        assertThat(MoveBudget.feasible(test.game, test.nekro, test.game.getTileByPosition(beyond), fromHome))
+                .isTrue();
+        // The card lasts one tactical action and covers one system, so it never makes the seat pass every pirate.
+        assertThat(ShipPassage.passesEveryShip(test.game, test.nekro)).isFalse();
+
+        // Ships outside the chosen system still stop at other players' ships (ruling I).
+        test.game.setStoredValue(MoveEnablers.SILENCE_OF_SPACE_SYSTEM, beyond);
+        assertThat(MoveBudget.feasible(test.game, test.nekro, test.game.getTileByPosition(beyond), fromHome))
+                .isFalse();
+
+        ButtonHelperTacticalAction.clearMovementEnablers(test.game);
+        assertThat(test.game.getStoredValue(MoveEnablers.SILENCE_OF_SPACE_PLAYED))
+                .isEmpty();
+        assertThat(test.game.getStoredValue(MoveEnablers.SILENCE_OF_SPACE_SYSTEM))
+                .isEmpty();
     }
 
     // A board position at least three systems from both given positions.

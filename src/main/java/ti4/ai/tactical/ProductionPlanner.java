@@ -24,6 +24,7 @@ import ti4.ai.eval.FlagshipRating;
 import ti4.ai.eval.FleetLimit;
 import ti4.ai.eval.FractureCampaign;
 import ti4.ai.eval.FracturePrize;
+import ti4.ai.eval.GameHorizon;
 import ti4.ai.eval.ImaginedTurn;
 import ti4.ai.eval.MoveBudget;
 import ti4.ai.eval.MovementGraph;
@@ -728,7 +729,10 @@ public class ProductionPlanner {
     }
 
     private static double fractureValuePerResource(Builder builder) {
-        return FRACTURE_FLEET_VALUE_PER_RESOURCE * FractureCampaign.routeShare(builder.game, builder.seat);
+        return GameHorizon.applyFutureBonus(
+                builder.game,
+                builder.seat,
+                () -> FRACTURE_FLEET_VALUE_PER_RESOURCE * FractureCampaign.routeShare(builder.game, builder.seat));
     }
 
     private static void fractureShipsUpTo(
@@ -764,6 +768,10 @@ public class ProductionPlanner {
     }
 
     private static double fractureInterest(Builder builder) {
+        return GameHorizon.applyFutureBonus(builder.game, builder.seat, () -> nearIngressInterest(builder));
+    }
+
+    private static double nearIngressInterest(Builder builder) {
         Game game = builder.game;
         double interest = FracturePrize.interest(game, builder.seat);
         if (interest == 0) return 0;

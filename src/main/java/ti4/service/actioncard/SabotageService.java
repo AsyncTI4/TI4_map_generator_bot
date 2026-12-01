@@ -34,6 +34,8 @@ public class SabotageService {
     private static final String LOST_STAR_CHART_PLAYED = "lostStarChart";
     private static final String NAV_SUITE_TITLE = "Nav Suite";
     private static final String NAV_SUITE_PLAYED = "navSuite";
+    private static final String SILENCE_OF_SPACE_TITLE = "In The Silence Of Space";
+    private static final String SILENCE_OF_SPACE_PLAYED = "silenceOfSpace";
     private static final String CANCELED_WINDOWS = "canceledActionCardWindows";
     private static final String CANCELED_WINDOW_SEPARATOR = "_";
     private static final Set<String> ALL_SABOTAGE_CARD_ALIASES = Set.of(
@@ -185,6 +187,7 @@ public class SabotageService {
         if (FLANK_SPEED_TITLE.equals(title)) game.removeStoredValue(FLANK_SPEED_BOOST);
         if (LOST_STAR_CHART_TITLE.equals(title)) game.removeStoredValue(LOST_STAR_CHART_PLAYED);
         if (NAV_SUITE_TITLE.equals(title)) game.removeStoredValue(NAV_SUITE_PLAYED);
+        if (SILENCE_OF_SPACE_TITLE.equals(title)) game.removeStoredValue(SILENCE_OF_SPACE_PLAYED);
         if (DISABLE_TITLE.equals(title)) DisableService.clear(game);
     }
 

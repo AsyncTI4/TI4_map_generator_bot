@@ -99,7 +99,7 @@ public class EnemyShortcuts {
                 Math.min(first.calm(), second.calm()), Math.min(first.rifting(), second.rifting()));
     }
 
-    private static boolean holdsUnits(Player seat, Tile tile) {
+    static boolean holdsUnits(Player seat, Tile tile) {
         for (UnitHolder holder : tile.getUnitHolders().values()) {
             if (!holder.getUnitKeysForPlayer(seat).isEmpty()) return true;
         }

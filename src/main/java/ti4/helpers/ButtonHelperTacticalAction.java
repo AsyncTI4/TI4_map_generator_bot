@@ -1557,6 +1557,8 @@ public final class ButtonHelperTacticalAction {
     public static void clearMovementEnablers(Game game) {
         game.removeStoredValue("lostStarChart");
         game.removeStoredValue("navSuite");
+        game.removeStoredValue("silenceOfSpace");
+        game.removeStoredValue("silenceOfSpaceSystem");
     }
 
     private static void resolveMagenOnActivation(Game game, Tile activeSystem) {

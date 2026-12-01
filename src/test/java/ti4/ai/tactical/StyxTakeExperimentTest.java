@@ -162,8 +162,8 @@ class StyxTakeExperimentTest extends BaseTi4Test {
         assertThat(off.get(Pool.FLEET)).isLessThan(FractureCampaign.TAKING_SHIPS);
     }
 
-    // Four dreadnoughts on frac3 clear Styx's space; a carrier on frac5 could bring ground forces next round. With the
-    // take on that clear earns a later landing (StyxTransportStrikeTest); with it off it earns none.
+    // Four dreadnoughts on frac3 clear Styx's space; a loaded carrier on frac5 could bring ground forces next round.
+    // With the take on that clear earns a later landing (StyxTransportStrikeTest); with it off it earns none.
     @Test
     void aSpaceClearEarnsNoLaterLandingWithTheTakeOff() {
         assertThat(clearLaterLanding()).isPositive();
@@ -176,6 +176,7 @@ class StyxTakeExperimentTest extends BaseTi4Test {
     private double clearLaterLanding() {
         fracture.ships("frac3", UnitType.Dreadnought, 4);
         fracture.ships("frac5", UnitType.Carrier, 1);
+        fracture.ships("frac5", UnitType.Infantry, 2);
         TacticalPlanner.Context context = new TacticalPlanner.Context(game(), fracture.nekro());
         return TacticalPlanner.candidatePool(context, styx(), game().getNeutral()).stream()
                 .filter(found -> found.estimate().landings().isEmpty() && moves(found, "frac3", UnitType.Dreadnought))

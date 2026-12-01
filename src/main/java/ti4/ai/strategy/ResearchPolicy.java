@@ -328,7 +328,8 @@ public class ResearchPolicy {
     static double fractureMarchValue(Game game, Player seat, String alias) {
         if (!CARRIER_II.equals(alias) || GameHorizon.roundsLeft(game) < FRACTURE_MARCH_ROUNDS) return 0;
         if (FractureCampaign.dock(game, seat).isEmpty()) return 0;
-        return FRACTURE_MARCH_VALUE * FractureCampaign.routeShare(game, seat);
+        return GameHorizon.applyFutureBonus(
+                game, seat, () -> FRACTURE_MARCH_VALUE * FractureCampaign.routeShare(game, seat));
     }
 
     static double barrageSecretValue(Game game, Player seat, TechnologyModel tech) {

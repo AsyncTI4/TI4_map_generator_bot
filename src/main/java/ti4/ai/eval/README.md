@@ -125,7 +125,21 @@ lives for exactly one decision. Outside an open scope (unit tests, offline tools
   3. Pop positions in FIFO order. A position at distance ≥ budget is not expanded. A position other than the origin is
      not expanded when it is in `screened` or `blocksPassage` is true: the tile is missing, a nebula, a gravity rift,
      or holds another player's ships (`FoWHelper.otherPlayersHaveShipsInSystem`) while the player lacks Light/Wave
-     Deflector (`lwd` or `absol_lwd`).
+     Deflector (`lwd` or `absol_lwd`). With `SHIP_PASSAGE` (read for the deciding seat), In The Silence Of Space lets ships from one
+     origin pass too (`ShipPassage.silencedFrom`): any origin while assumed (the planner keeps only single-origin plans),
+     and once played only the origin stored in `silenceOfSpaceSystem`, which the AI sets to its plan's single origin
+     when it plays the card (empty, e.g. a human's play: no origin passes). The silenced flag is part of the memo key.
+     A search with a
+     `MovementGraph.Passage` (from `ShipPassage.of(game, seat, type, target)`) skips the ships block for that unit type:
+     `THROUGH_SHIPS` (Yssaril flagship; Corsair when the target holds another player's non-fighter ships) or
+     `THROUGH_OWN_UNITS` (D.W.S. Luminous, only systems holding the seat's units; leaving such a system on the way
+     costs no move, the card's +1 move per system). The passage is part of the memo key;
+     nebula, supernova, asteroid and Aerie rules still apply. `MoveBudget` adds these per-type routes to
+     `MoveAllocation.Stock.typeRoutes` (beside Memoria), to `canJoin`, and to the per-ship routes of `feasible`/rift
+     exits (not the Gravleash pace).
+     A route search may also take a `cleared` set: positions whose other players' ships no longer block (a wall the
+     seat is valued as having beaten; terrain still applies). It is part of the memo key and reaches
+     `MoveBudget.shipsWithin(..., screened, cleared)` for plain and per-type routes; only `StyxBreach` sets it.
   4. For each neighbour from `Adjacency.forMovement` not yet seen, record distance + 1 if `canEnter`: the tile and its
      model exist, it is not a hyperlane tile, not a supernova, and not an asteroid field unless the player has
      Antimass Deflectors (`amd`, `absol_amd`) or the `withAntimassDeflectors` scope is on.
@@ -141,7 +155,8 @@ lives for exactly one decision. Outside an open scope (unit tests, offline tools
     empty map.
   - No command-token check: the origin or destination holding the player's own token is not considered here
     (callers such as `Threats.incomingFleetCost` skip such origins themselves).
-  - Only ships' move value; no fleet capacity, no fleet pool, no per-ship differences. `reach` itself is not
+  - Only ships' move value; no fleet capacity, no fleet pool; per-ship passage only through `Passage` searches
+    (Luminous's +1 move per own-unit system, Myru Vos and Aetherpassage are not modelled). `reach` itself is not
     memoized; `CustodiansRace` keeps its own cache.
 - **Tested:** `MovementGraphTest` checks that a system with another player's ships stops movement and that `lwd` lets
   it pass. `MovementGraphFractureTest` checks Fracture ingress/egress distances and screening.
@@ -516,7 +531,17 @@ flowchart TD
 - **Algorithm:** `goal` = `game.getVp()` or 10 when not set. `leaderPoints` = highest total VP. `lateRound =
   ceil(goal / 2)`. `endInSight` = round ≥ lateRound or leader ≥ goal − 4. `roundsBeforeEnd = max(0, min(lateRound −
   round, ceil((goal − 4 − leader) / 2)))`. `roundsLeft = max(1, ceil(max(0, goal − leader) / 2))`, i.e. the leader is
-  assumed to score 2 points a round (`LEADER_POINTS_PER_ROUND = 2.0`).
+  assumed to score 2 points a round (`LEADER_POINTS_PER_ROUND = 2.0`). `lastRoundChance(game, viewer)` = 1 − Π over
+  the real players of (1 − `WinOdds.reachesGoal(game, viewer, p)`), the seat included; it treats the players as
+  independent, so it overstates the chance when several rivals hang on the same custodians or Styx take. It is 0 once
+  this round’s status scoring is done (`statusHomework`, `agenda*` phases), and 0 without consulting `WinOdds` when
+  the leader is more than 7 points short (`LAST_ROUND_POINT_GAP`, a heuristic cut-off, not a bound). `likelyLastRound`
+  = chance ≥ `WinOdds.MAJORITY`. `applyFutureBonus(game, seat, bonus)` returns 0 without evaluating the supplier when
+  `LAST_ROUND_FUTURE` is on for the seat and it is likely the last round, else the bonus. Used by
+  `TacticalPlanner.laterLanding`, `TacticalPlanner.breachTerm`, `TacticalPlanner.riftParkingCost`,
+  `TacticalPlanner.futureScore` (when the seat has no later tactical action or no staged ship reaches the target from
+  the staging tile this round), `ProductionPlanner.fractureValuePerResource/fractureInterest` and
+  `ResearchPolicy.fractureMarchValue`. Not memoized itself: it rides on the `WinOdds` decision memo.
 - **Tested:** `GameHorizonTest`.
 
 ---

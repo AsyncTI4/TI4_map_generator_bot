@@ -968,7 +968,7 @@ descriptions for the classes outside `StandardBrain` belong to their own package
 ### AiExperiments
 
 - **Role:** informs (feature flags).
-- **Algorithm:** 39 experiments (`READY_PUBLIC_POINTS` … `AGENDA_DECK_LOOKAHEAD`). Three split the spending on planets
+- **Algorithm:** 47 experiments (`READY_PUBLIC_POINTS` … `AGENDA_DECK_LOOKAHEAD`). Three split the spending on planets
   readied again (4b2988f8f6). `TECH_FOLLOW_KEEP` off: `TokenPurchase.technologyFollowToKeep` keeps nothing.
   `STYX_TAKE` off (per seat, `FractureCampaign.takesStyx`): Styx plans like the other Fracture prizes, as before
   92db32a718: three-step staging lead, no gathering credit below the landing gate, no later-landing term, no transport
@@ -976,6 +976,26 @@ descriptions for the classes outside `StandardBrain` belong to their own package
   The other Fracture prizes keep the new planning either way.
   `STYX_FLEET_BY_ODDS` off (per seat, `FractureCampaign.sizesByOdds`): the Styx fleet is the fixed three dreadnoughts
   and a carrier (or the strongest rival stack) with at least six infantry; on, it is sized by `StyxFleetOdds`.
+  `STYX_MARCH_VALUE` off: a Styx gathering at the landing gate earns half the Styx prize (`GatherProgress.SHARE_AT_GATE`)
+  instead of all of it, in the march, its forfeit and the later-landing term.
+  `LAST_ROUND_FUTURE` off: `GameHorizon.applyFutureBonus` always pays the bonus, so the Styx later landing, stage
+  futures, Fracture production and the Carrier II march value count in the likely last round too.
+  `RIFT_PARKING_COST` off: a move leaving a gravity rift scales its gain by 0.7 per rolling ship instead of the
+  cost share expected to arrive, ships parked in a rift pay nothing for their later exit roll (`RiftRisk.parkingLoss`),
+  and a stage future from a rift counts the whole fleet instead of `RiftRisk.expectedSurvivors`.
+  `STYX_LANDING_CARGO` off: a neutral-Styx strike that lands nothing leaves its ground forces at the origin, its later
+  landing counts the empty capacity of ships one move away next round (not the strike's origins), and no plan lands
+  ground forces already waiting in Styx's space area.
+  `STYX_FIGHT_THROUGH` off: a seat walled off from Styx by ships never values fighting through them; on, a system held
+  by one opponent's or neutral ships from which Styx, or one such system, becomes reachable is a breach
+  (`StyxBreach`), and attacking or staging toward it earns a share of the Styx march value while every departing origin
+  is walled. `PIRATE_OWN_ROUTE` off: pirates may be posted on the seat's last open lane to Styx, or on Styx itself.
+  `SHIP_PASSAGE` off: only Light/Wave Deflector lets ships move through systems with other players' ships
+  (`MovementGraph.Passage` is never used, `ShipPassage.of` is `NONE`); the Yssaril flagship, Corsair and D.W.S. Luminous
+  stop there like other ships, In The Silence Of Space is never held, planned or played (keep value 0 as before), a
+  Styx start whose ships all pass is still walled, a breach attack counts every survivor, and a pirate can cut a Light/Wave
+  Deflector seat's lane. The flag is read for the deciding seat (`DecidingSeat.orSelf`), so an AI with it off also
+  models opponents' ships without passage.
   `DIPLOMACY_READIED_PLANNING` off: `ExpectedReadying.plannedReadies` (used by `ScoringReserve.planAfterReserve`'s
   readied branch, `StrategyCardRules.readiedAgainCovers` and `StructurePolicy.spendableThisRound`) counts no Diplomacy
   readies; the Leadership purchase still counts its own Diplomacy (`ExpectedReadying.afterPaying`). `XXCHA_LEADER_READIES`

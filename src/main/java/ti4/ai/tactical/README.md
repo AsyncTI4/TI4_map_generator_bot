@@ -179,7 +179,7 @@ best scoring plan elsewhere).
 fleet pool exceeded); a tile then contributes nothing.
 
 **Limitations:** see section 10. Notably: one origin per DEFEND plan; origins exclude systems holding the seat's
-command token (unless "freed") and gravity rifts (`Context.origins`).
+command token (unless "freed") (`Context.origins`).
 
 ---
 
@@ -233,7 +233,8 @@ flowchart TD
 **Role:** informs (per-decision cache and shared measurements).
 
 **Purpose:** holds everything a ranking reuses. Key methods:
-- `origins()`: tiles without the seat's token (or freed), with own ships, not a gravity rift.
+- `origins()`: tiles without the seat's token (or freed), with own ships (gravity rifts included; leaving one is
+  priced by `riftPriced`).
 - `distance(origin, target, type)`: BFS distance from `MovementGraph.reach` with the boosted move
   (`moveValueWithBoosts` = move + Gravity Drive + ready Tempesta); `reaches` compares against the plain move,
   `reachesWithGravityDrive` against the boosted one; `moveBoostsNeeded` counts the extra moves (per ship, or per
@@ -330,7 +331,8 @@ not staged for), `EnemyIntent.attackWorth`, `TraitRaid.gateFor`.
    where the target's enemy fleet is gone).
 3. `combinations`: from the best candidate per origin, add other origins in descending fleet cost while the quick score
    improves, up to `MAX_ORIGINS` = 3 parts and within move boosts.
-4. `commanderOnly`: a Sardakk commander landing with no ships when no enemy ships are present.
+4. `commanderOnly`: a Sardakk commander landing with no ships when no enemy ships are present, or (with
+   `STYX_LANDING_CARGO`) a neutral-Styx landing of the seat's ground forces already waiting in Styx's space area.
 5. `evaluated`: builds a `Strike` (ships, damaged ships, cargo, commander pulls, `StrikeRules`), runs
    `StrikeEvaluator.estimate`; rejects spaceWin ≤ 0, rejects if the executed moves are illegal (fleet pool unless
    the Occupy-the-Seat overflow applies), builds `ContextTerms` (objective gain, explore values of free planets, combat
@@ -473,11 +475,13 @@ lockShare × `RoundGoals.forwardGain(origin, target, move, hasCapacity)`. Greedy
 possible next round.
 
 **Algorithm (staging against a player or the neutral):**
-1. `stageTargets`: every tile with a single opponent that `worthStagingFor` (neutral: a Fracture planet; holds Styx;
-   opponent's denial weight ≥ 0.5; the opponent's home; Mecatol; an icon tile; or a planet whose loss denies the
-   opponent objectives), with no attack available now, and `stageFeasibility` ≥ 0.5. Feasibility = min(1, cost of own
-   ships whose move × (lead + 1) reaches the target / max(1, opponent's NEXT_ROUND fleet cost) + PDS count). Lead is 1
-   for players, `FRACTURE_STAGE_LEAD` = 3 for the neutral. Rank by `stagePrize` × feasibility; keep 3.
+1. `stageTargets`: every tile with a single opponent that `worthStagingFor` (a Styx breach under
+   `STYX_FIGHT_THROUGH`; neutral: a Fracture planet; holds Styx; opponent's denial weight ≥ 0.5; the opponent's home;
+   Mecatol; an icon tile; or a planet whose loss denies the opponent objectives), with no attack available now, and
+   `stageFeasibility` ≥ 0.5. Feasibility = min(1, cost of own ships whose move × (lead + 1) reaches the target /
+   max(1, opponent's NEXT_ROUND fleet cost) + PDS count). Lead (`stageLead`) is 1 for players,
+   `FRACTURE_STAGE_LEAD` = 3 for the neutral and for a Styx breach, `STYX_MARCH_HORIZON` = 10 for neutral Styx.
+   Rank by `stagePrize` (+ `StyxBreach.stagePrize` on a breach) × feasibility; keep 3.
 2. For each target, every staging tile (not target, not own home, activatable, enterable, no enemy ships):
    `gather` up to 3 origins whose ships reach the staging tile now and the target within `lead` moves from it but not
    directly now (for lead > 1 each step must get closer), within fleet pool; cargo only if there are planets to take
@@ -486,7 +490,13 @@ possible next round.
    ships at a stake of 0.5 × cost), keep the 2 with the lowest counter.
 4. `stagePlan`: `futureScore` = a full `OffenseOutlook.evaluate` of the strike from the staging tile next round
    against the opponent's resident units plus NEXT_ROUND reinforcements (home landings tried first, then ships only if
-   unjustified); reject below `attackMinScore`. Score = stageShare × future × (0.5 if the opponent holds an unplayed
+   unjustified); reject below `attackMinScore`. Under `LAST_ROUND_FUTURE`, in the likely last round
+   (`GameHorizon.likelyLastRound`) the future is 0 unless the seat has another tactical action (not passed, ≥ 2 tactic
+   tokens) and a staged non-fighter ship reaches the target from the staging tile this round
+   (`Context.reachesOnward(staging, target, type, 1)`). Under `RIFT_PARKING_COST` a staging tile that is a gravity
+   rift strikes with `RiftRisk.expectedSurvivors` (round(0.3 × rolling ships) lost, their stranded cargo dropped); when
+   that rounds to no loss the positive future is scaled by the 0.7 survival share. On a breach the future strike also
+   carries `StyxBreach.value` (`ContextTerms.breach`). Score = stageShare × future × (0.5 if the opponent holds an unplayed
    Diplomacy and the target has a non-Mecatol planet of theirs) − counter − leave costs + departure loss − 0.2 ×
    farthest − 0.3 × (ships − 1) (not vs neutral) − empty-hauler penalty; then promissory/hint adjustment and
    `afterCannon`. stageShare = `STAGE_SHARE` 0.35 for players; for the neutral
@@ -516,6 +526,78 @@ future strike score (0 if below the attack floor).
 `FractureMarch.record` (from `TacticalRules.remember`) stores `(round, position)` in a static map per game and faction
 when the plan is a march step (STAGE within 3 moves of Styx, every origin farther than the target); it forgets it when a
 plan moves ships out of that position elsewhere; the entry expires after 2 rounds or when no own ships remain there.
+
+---
+
+#### Styx breaches (`StyxBreach`, `STYX_FIGHT_THROUGH`)
+
+**Role:** evaluates (strike term, stage prize) and informs (pirate placement).
+
+**Algorithm:** `find` (active when the flag is on, the seat takes Styx and Styx is still to take): from every start
+(systems with own ships, plus home) that cannot reach Styx within `STYX_MARCH_HORIZON`, collect what it reaches; a
+beatable wall (not Styx, not a home, ships of exactly one other owner, enterable) from which Styx is reachable is a
+`FIRST_FIGHT` breach; a reached wall next to a first-fight breach that no start already reaches as an end point is a
+`SECOND_FIGHT` breach.
+`value(target, origins, estimate, cargo, departed)` = space win × progress, only when every departing origin is walled
+(no origin reaches Styx). First fight: progress is the larger of styxShare × the Styx future of the survivors at the
+wall, and march share × that future for the fixed Fracture fleet at the wall. Both treat the wall as cleared
+(`cleared`: its ships no longer block the seat's own routes), so ships behind it join through it: the survivors'
+Styx future counts next-round joiners (`styxJoiners`), and march share = (survivor cost + cost of the seat's other
+ships that reach Styx through the cleared wall within `FRACTURE_STAGE_LEAD`, less the attack's own `departed` ships)
+/ `takingFleetCost`, capped at 1. Only origins the breach unlocks join the march (`reachesStyxUnbroken` drops those
+that already reach Styx), the allocation gets the fleet-limit room left after the survivors and skips origins with
+nothing left idle, and it is cached per wall, room and origin set (`Context.marchWithin`). `departed` is every unit
+that left with the attack: a stage future on a breach passes the gathering plus the ships already at the staging
+system, and `styxJoiners` takes departed ships, fighters and ground forces off their origins. Second fight: 0.85 × the best space win × first-fight progress of the survivors at
+the next wall (the breach part only, not that attack's planets or kills). A wall held by another player (not the
+neutral) is × 0.85, since its lone ship may move on by itself. Capped at Styx's `stagePrize`; one route counts. It feeds `ContextTerms.breach` (via
+`TacticalPlanner.breachTerm`, gated by `GameHorizon.applyFutureBonus`) and stage futures on a breach. `stagePrize`
+prices the progress of the fixed Fracture fleet. `cutsRoute(game, seat, tile)` (for `PIRATE_OWN_ROUTE`): true for
+Styx, for the last plain lane every Styx-reaching start depends on, and, when no start reaches Styx at all, for a
+breach (a pirate there gives the wall a second owner and ends the breach).
+
+Ship passage (`SHIP_PASSAGE`): a start whose take ships (non-fighter moving ships) all reach Styx with their own
+passage (`ShipPassage.of`: Yssaril flagship through any ships, Corsair into an occupied Styx within one later-round
+move, D.W.S. Luminous through systems holding own units) is open (`passesToStyx`), so it seeds no breach and an attack
+from it earns none. A mixed start stays walled for the ships that cannot pass, and `value` prices progress only for
+survivors that cannot pass from any origin (zero when no non-fighter is left): the passers' own march is already priced
+by the Styx march terms through `MoveBudget` type routes, and the rest of the fleet still needs the fight. With
+Light/Wave Deflector nothing is walled by ships, and `cutsRoute` is true only for Styx itself (In The Silence Of Space
+lasts one action and covers one system, so it never counts here); a start whose ships all
+pass a pirate (any-ship passage, or Luminous on a system with own units) is not cut. Silence of Space is a movement
+card (`MovementCard.SILENCE_OF_SPACE`, single-origin plans only); Myru Vos is not valued (TODO in `StyxBreach`).
+
+**Tested:** `StyxBreachTest`, `NeutralUnitCardsTest`, `ShipPassageTest`, `MovementCardPlayTest`.
+
+---
+
+#### Styx landing cargo and later landings (`laterLanding`, `waitingGround`, `STYX_LANDING_CARGO`)
+
+**Algorithm:** a neutral-Styx strike that wins space but lands nothing earns `laterLanding` = space win × Styx
+`stagePrize` × `styxShareAtGate` × `GatherProgress.laterLandingShare(ground, defenders)` (gated by
+`applyFutureBonus`). With the flag the ground counted is: ground forces already in Styx's space area, ground forces
+the strike carries in, and `Context.laterGround` (ground aboard or loadable by ships reaching Styx next round, within
+the fleet-pool room left after the strike's survivors and the seat's ships already in Styx's space). Ground forces
+waiting in Styx's space are pulled into every neutral-Styx strike (`pulledForces`, LRR 49.2), so they land with it;
+`executedMoves` never takes them from part cargo. A strike that lands nothing keeps the carried cargo that fits the
+survivors (`StrikeEvaluator.cargoLeft`) so it waits in space, falling back to the landed count if those moves are
+illegal.
+
+**Tested:** `StyxLandingCargoTest`.
+
+---
+
+#### Gravity rift pricing (`riftPriced`, `riftPricedScore`, `riftParkingCost`, `RIFT_PARKING_COST`)
+
+**Algorithm:** a move leaving a gravity rift (`MoveBudget.riftExits`) pays `RiftRisk.expectedLoss` (0.3 × each
+rolling ship's cost plus cargo without calm capacity) and scales a positive score by `RiftRisk.arrivingShare` (fleet
+cost share expected to arrive; flag off: 0.7 per rolling ship). A plan whose target is a rift also pays
+`riftExitShare(kind)` × `RiftRisk.parkingLoss` (0.3 × cost of the ships parked there) for their later exit roll:
+1.0 for STAGE, a parked share for POSITION/PICKUP, a held share for ATTACK/EXPAND/DEFEND/GARRISON, 0 for RAID and
+PRODUCE. The parking charge is skipped when the target is not a rift and is 0 in the likely last round
+(`applyFutureBonus`).
+
+**Tested:** `RiftParkingTest`, `LastRoundFutureTest`.
 
 ---
 
@@ -2525,7 +2607,7 @@ variant uses `ScoringReserve.planAfterReserve`. Trade goods are pressed only aft
 | Move needs more boosts than held | `Context.withinMoveBoosts` | plan dropped |
 | Illegal move (fleet pool, stranded cargo) | `legalMoves` | returns empty; `legalMoves` auto-adds infantry, mechs and fighters left without capacity at the origin and fails if any remain stranded |
 | Fleet pool at the target | `legalMoves`, `executedMoves`, `withFollowers`, `withEscort`, `gather` | plan or addition dropped; *Occupy the Seat* landing allows overflow (`SeatStrike.landsOnSeat`) |
-| Ships in a gravity rift | `Context.origins` | rift tiles are never origins (seat's ships parked in a rift cannot be planned) |
+| Ships in a gravity rift | `riftPriced` | leaving a rift is charged the expected exit loss; parking in one is charged its later exit roll (`RIFT_PARKING_COST`) |
 | Custodians cannot be paid | `freePlanetsIn`, `expand`, `StrikeRules.canPayCustodians` | Mecatol with custodians not a target; commander pulls ignored on custodians tiles |
 | Enemy cannon too strong | `afterCannon` | with `CANNON_COVER_RISK` (on by default) the plan is never dropped, only scaled by delivery and charged the expected loss, escorts added while that helps; control seats add up to 3 cheapest escorts and drop the plan when delivery stays < 0.5 |
 | Two other parties with ships, or a non-player party | `SharedSystemAttack.best` | > 2 fleets or a dummy/non-real party → no attack |
@@ -2712,7 +2794,7 @@ variant uses `ScoringReserve.planAfterReserve`. Trade goods are pressed only aft
   `flankSpeedPlans` adds its own variants, so a system can appear more than once in the ranking only through those.
 - **Staging targets:** only the top 3 targets and 2 staging systems each; stage plans are not built for `forTarget` or
   `forWarfareTarget` (only the Fracture marches for Warfare in `bestTokenFree`).
-- **Gravity rifts as origins** are excluded (`Context.origins`), so ships in a rift are never planned to move.
+- **Gravity rifts** are priced on expected losses (`riftPriced`), not on the exit roll's distribution.
 - **Shared systems:** more than two fleets, or any party that is neither a real nor the neutral player, yields no
   attack (`SharedSystemAttack.best`).
 - **Enemy behaviour:** the threat is the single worst enemy (`max`), not a combination; the enemy commits every ship
