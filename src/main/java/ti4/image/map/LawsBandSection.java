@@ -10,6 +10,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.DisplayType;
 import ti4.image.draw.PlayerTokens;
+import ti4.image.draw.WebsiteOverlays;
 import ti4.image.playerarea.LawsBand;
 import ti4.image.playerarea.LawsBand.Card;
 import ti4.image.playerarea.LawsBand.Kind;
@@ -30,31 +31,44 @@ final class LawsBandSection {
     private LawsBandSection() {}
 
     static int draw(RenderContext ctx, Graphics2D g2, int left, int y, PlayerAreaStyle style) {
+        int x = BoardLayout.PLAYER_AREAS_LEFT + left;
+        int width = Math.min(ctx.canvas().playerAreasWidth(), ctx.canvas().width()) - x;
+        boolean includeLaws = ctx.basicType() != DisplayType.map;
+        return drawBand(g2, ctx.game(), ctx.fog(), ctx.overlays(), style, includeLaws, x, y, width);
+    }
+
+    static int drawBand(
+            Graphics2D g2,
+            Game game,
+            FogView fog,
+            WebsiteOverlays overlays,
+            PlayerAreaStyle style,
+            boolean includeLaws,
+            int x,
+            int y,
+            int width) {
         List<Card> cards = new ArrayList<>();
         List<AgendaModel> agendas = new ArrayList<>();
-        if (ctx.basicType() != DisplayType.map) {
-            addLaws(ctx, cards, agendas);
+        if (includeLaws) {
+            addLaws(game, fog, cards, agendas);
         }
-        addEvents(ctx.game(), cards);
+        addEvents(game, cards);
         if (cards.isEmpty()) {
             return y;
         }
-        int x = BoardLayout.PLAYER_AREAS_LEFT + left;
-        int width = ctx.canvas().playerAreasWidth() - x;
         PlayerAreaStyle bandStyle = style == PlayerAreaStyle.GLANCE ? PlayerAreaStyle.EMOJI : style;
         LawsBand.Drawn drawn = LawsBand.draw(g2, bandStyle, cards, x, y, width);
         for (int index = 0; index < Math.min(agendas.size(), drawn.cardBounds().size()); index++) {
             AgendaModel agenda = agendas.get(index);
             Rectangle box = drawn.cardBounds().get(index);
             if (agenda != null) {
-                ctx.overlays().add(agenda, box.x, box.y, box.width, box.height);
+                overlays.add(agenda, box.x, box.y, box.width, box.height);
             }
         }
         return drawn.bottom() + BOTTOM_MARGIN;
     }
 
-    private static void addLaws(RenderContext ctx, List<Card> cards, List<AgendaModel> agendas) {
-        Game game = ctx.game();
+    private static void addLaws(Game game, FogView fog, List<Card> cards, List<AgendaModel> agendas) {
         Map<String, String> lawsInfo = game.getLawsInfo();
         for (Map.Entry<String, Integer> law : game.getLaws().entrySet()) {
             String lawId = law.getKey();
@@ -73,7 +87,7 @@ final class LawsBandSection {
             Player electedPlayer =
                     elected == null || elected.isEmpty() ? null : game.getPlayerFromColorOrFaction(elected);
             boolean electsPlayer = electedPlayer != null && ELECT_PLAYER_TYPE.equals(Mapper.getAgendaType(lawId));
-            boolean hidden = electsPlayer && ctx.fog().shouldConvertToGeneric(electedPlayer);
+            boolean hidden = electsPlayer && fog.shouldConvertToGeneric(electedPlayer);
             cards.add(new Card(
                     Kind.LAW,
                     law.getValue(),
@@ -82,7 +96,7 @@ final class LawsBandSection {
                     electedPlayer == null ? electedLabel(elected) : null,
                     electsPlayer && !hidden ? electedPlayer : null,
                     hidden,
-                    tokensOnAgenda(ctx, law.getValue())));
+                    tokensOnAgenda(game, fog, law.getValue())));
             agendas.add(Mapper.getAgenda(lawId));
         }
     }
@@ -100,8 +114,7 @@ final class LawsBandSection {
         return secret == null ? elected : secret.getName();
     }
 
-    private static List<Token> tokensOnAgenda(RenderContext ctx, int lawNumber) {
-        Game game = ctx.game();
+    private static List<Token> tokensOnAgenda(Game game, FogView fog, int lawNumber) {
         String stored = game.getStoredValue(TOKENS_ON_AGENDA + lawNumber);
         if (stored.isEmpty()) {
             return List.of();
@@ -109,17 +122,13 @@ final class LawsBandSection {
         List<Token> tokens = new ArrayList<>();
         for (String colour : stored.split("_")) {
             Player owner = game.getPlayerFromColorOrFaction(colour);
-            boolean generic = owner != null && ctx.fog().shouldConvertToGeneric(owner);
+            boolean generic = owner != null && fog.shouldConvertToGeneric(owner);
             String controlId = generic ? Mapper.getControlID("gray") : Mapper.getControlID(colour);
             if (controlId.contains("null")) {
                 continue;
             }
             Player tokenOwner = PlayerTokens.ownerOfToken(game.getPlayers().values(), controlId);
-            tokens.add(new Token(
-                    controlId,
-                    tokenOwner,
-                    generic,
-                    owner != null && owner == ctx.fog().viewer()));
+            tokens.add(new Token(controlId, tokenOwner, generic, owner != null && owner == fog.viewer()));
         }
         return tokens;
     }

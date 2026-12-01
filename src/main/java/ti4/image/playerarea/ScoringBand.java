@@ -72,10 +72,16 @@ public final class ScoringBand {
 
     private ScoringBand() {}
 
+    public static Color background() {
+        return DossierPaint.BACKGROUND;
+    }
+
     public static Drawn draw(Graphics2D g2, PlayerAreaStyle style, Data data, int x, int y, int width) {
         DossierPaint.smooth(g2);
         int boxes = 1 + Math.max(data.goal(), Math.max(data.extendedGoal(), data.highestScore()));
-        int boxWidth = Math.clamp((int) (width * TRACK_SHARE) / boxes, BOX_MIN, BOX_MAX);
+        int cardsNeed = longestStage(data.cards()) * (CARD_MIN_WIDTH + CARD_GAP) + 2 * PAD + GAP;
+        int trackRoom = Math.min((int) (width * TRACK_SHARE), Math.max(0, width - cardsNeed));
+        int boxWidth = Math.clamp(trackRoom / boxes, BOX_MIN, BOX_MAX);
         TrackTokens trackTokens = trackTokens(data, boxWidth);
         CardGrid grid = cardGrid(data.cards(), x, y, width, boxes * boxWidth, trackTokens.boxHeight());
         List<Rectangle> bounds = placeCards(data.cards(), grid);
