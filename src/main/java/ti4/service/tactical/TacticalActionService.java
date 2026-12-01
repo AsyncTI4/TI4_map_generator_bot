@@ -12,14 +12,15 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.actioncards.bluereverie.PirateHordeBrActionCardHandler;
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.CombatInitiativeLLButtonHandler;
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.TransitRiderLLButtonHandler;
-import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.crystellum.CrystellumTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.valhavn.ValhavnUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.SarcosaHeroHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.brynfolk.BrynfolkBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumPrimordialTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.ardentia.*;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.scrapyard.ScrapyardAbilitiesHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.xytheris.XytherisLeadersHandler;
+import ti4.discord.interactions.buttons.handlers.unit.monuments.BeansMonumentHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsDSButtonHandler;
 import ti4.game.Game;
 import ti4.game.Planet;
@@ -49,10 +50,11 @@ import ti4.service.fow.LoreService;
 import ti4.service.game.MonumentsService;
 import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.leader.agent.modules.MercerAgent;
-import ti4.service.map.RefractureRulesService;
+import ti4.service.leader.agent.modules.homebrew.beans.CrystellumAgent;
 import ti4.service.planet.FlipTileService;
 import ti4.service.tactical.movement.BelkoseaAgentService;
 import ti4.service.tactical.movement.MoveAbilityButtons;
+import ti4.service.tactical.planet.NatauDeployButton;
 import ti4.service.tactical.postmovement.AtokeraHeroButton;
 
 @UtilityClass
@@ -209,7 +211,7 @@ public class TacticalActionService {
         }
 
         TkHelperStarflare.onTacticalMove(game, tile);
-        RefractureRulesService.recordCharonShipMovement(game, game.getActivePlayer(), tile);
+        BeansMonumentHandler.moveEtherAnchorWithTheDeep(event, game, game.getActivePlayer(), tile);
 
         return TacticalActionDisplacementService.applyDisplacementToActiveSystem(game, tile);
     }
@@ -235,9 +237,13 @@ public class TacticalActionService {
         String message = buildFinishMovementMessage(game, player, ctx);
         List<Button> systemButtons = buildFinishMovementButtons(event, game, player, ctx);
         MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, systemButtons);
+        if (ctx.unitsWereMoved) {
+            CrystellumAgent.offerAfterMovement(game, player);
+            BrynfolkBreakthroughHandler.offerBerserkerDropPods(event, game, player, ctx.tile);
+        }
 
         // Post-core triggers
-        CommanderUnlockCheckService.checkPlayer(player, "naaz", "empyrean", "ghost", "dream");
+        CommanderUnlockCheckService.checkPlayer(player, "naaz", "empyrean", "ghost", "dream", "natau");
         CommanderUnlockCheckService.checkPlayer(
                 player,
                 "nivyn",
@@ -280,6 +286,7 @@ public class TacticalActionService {
                 || updatedTile.getSpaceUnitHolder().getUnitCount(UnitType.Infantry, player) > 0
                 || updatedTile.getSpaceUnitHolder().getUnitCount(UnitType.Mech, player) > 0
                 || ValhavnUnitHandler.hasBilrostPds(player)
+                || NatauDeployButton.canDeploy(game, player, updatedTile.getPosition())
                 || (player.hasUnit("crimson_mech")
                         && tile.getSpaceUnitHolder().getTokenList().contains(Constants.TOKEN_BREACH_ACTIVE));
 
@@ -396,10 +403,6 @@ public class TacticalActionService {
         for (MoveAbilityButton ability : MoveAbilityButtons.ABILITIES) {
             if (ability.enabled(pubCtx)) buttons.addAll(ability.build(pubCtx));
         }
-        if (player.hasTechReady("becrystrd")) {
-            CrystellumTechHandler.addResonanceDriveButton(buttons, player);
-        }
-
         // Finish movement controls
         buttons.add(
                 Buttons.red(player.factionButtonChecker() + "concludeMove_" + game.getActiveSystem(), "Done moving"));

@@ -17,7 +17,6 @@ import ti4.discord.interactions.buttons.handlers.actioncards.bluereverie.WarGame
 import ti4.discord.interactions.buttons.handlers.explore.theodisi.LostLegciesExploreHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.choir.ChoirAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.deep.DeepBreakthroughHandler;
-import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.iron.IronSalvageRelicHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.valhavn.ValhavnPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.KaltrimUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.TnelisUnitHandler;
@@ -27,6 +26,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.aeter
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.aeterna.AeternaUnitsHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.revenant.RevenantLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.tyris.TyrisAbilityHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.vyserix.VyserixAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.planet.IxthLegendaryButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsDSButtonHandler;
@@ -143,7 +143,6 @@ public class EndTurnService {
 
     private static void resetStoredValuesEndOfTurn(GenericInteractionCreateEvent event, Game game, Player player) {
         ValhavnPromissoryHandler.returnEinherjarAtEndOfTurn(event, game, player);
-        IronSalvageRelicHandler.clearTacticalActionState(game, player);
         AtokeraHeroButton.returnCommittedShips(event, game, player);
         AeternaAbilityHandler.clearCycleOfReclamationActionCaptures(game);
         AeternaLeadersHandler.clearAeternaCommanderActionState(game);
@@ -208,6 +207,10 @@ public class EndTurnService {
             game.shuffleExplores();
             MessageHelper.sendMessageToChannel(
                     mainPlayer.getCorrectChannel(), "Shuffled the explore decks due to the treasure hunter ability");
+        }
+
+        if (mainPlayer.hasAbility("scattered_legions")) {
+            VyserixAbilityHandler.checkScatteredLegions(game, mainPlayer);
         }
 
         CommanderUnlockCheckService.checkPlayer(mainPlayer, "sol", "hacan");

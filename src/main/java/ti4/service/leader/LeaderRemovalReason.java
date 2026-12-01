@@ -22,12 +22,14 @@ public enum LeaderRemovalReason {
             case "letnevhero",
                     "natauhero",
                     "nomadhero",
+                    "jotunnhero",
                     "zealotshero",
                     "nokarhero",
                     "kolumehero",
                     "qhethero",
                     "nivynhero",
                     "lunariumhero",
+                    "xyrixhero",
                     "xytherishero" -> STATUS_CLEANUP;
 
             case "arborechero",

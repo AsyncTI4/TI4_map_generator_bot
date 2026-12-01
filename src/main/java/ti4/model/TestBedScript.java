@@ -21,9 +21,12 @@ public class TestBedScript {
             "actAs",
             "sendAnonComms",
             "stackExplore",
+            "stackAgenda",
             "removeToken",
             "setGameOption",
-            "placeTile");
+            "placeTile",
+            "setLore",
+            "fogView");
 
     private String name;
     private String description;

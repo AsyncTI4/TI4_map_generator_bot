@@ -262,7 +262,7 @@ public class ValhavnAbilityHandler {
 
         game.setStoredValue(getUsedKey(player), "used");
         DestroyUnitService.destroyAllPlayerUnits(event, game, player, tile, planet, false);
-        int tradeGoods = planet.getResources();
+        int tradeGoods = planet.getResources() + planet.getInfluence();
         String tradeGoodGain = tradeGoods > 0 ? player.gainTG(tradeGoods, true) : "";
         if (tradeGoods > 0) {
             ButtonHelperAgents.resolveArtunoCheck(player, tradeGoods);
@@ -290,7 +290,6 @@ public class ValhavnAbilityHandler {
                 || !player.hasAbility(REAVE)
                 || !player.hasAbility(BLOODLUST)
                 || !game.getStoredValue(getUsedKey(player)).isEmpty()
-                || !game.getStoredValue(getBloodlustUsedKey(player)).isEmpty()
                 || player.hasPlanet(planetName)) {
             ButtonHelper.deleteMessage(event);
             return;
@@ -298,7 +297,7 @@ public class ValhavnAbilityHandler {
         game.setStoredValue(getBloodlustUsedKey(player), "used");
         game.setStoredValue(getUsedKey(player), "used");
         DestroyUnitService.destroyAllPlayerUnits(event, game, player, tile, planet, false);
-        int tradeGoods = planet.getResources();
+        int tradeGoods = planet.getResources() + planet.getInfluence();
         String tradeGoodGain = tradeGoods > 0 ? player.gainTG(tradeGoods, true) : "";
         if (tradeGoods > 0) {
             ButtonHelperAgents.resolveArtunoCheck(player, tradeGoods);
@@ -339,8 +338,10 @@ public class ValhavnAbilityHandler {
         ButtonHelper.deleteMessage(event);
     }
 
-    public static void clearReaveTurnUse(Game game, Player player) {
-        game.removeStoredValue(getUsedKey(player));
+    public static void clearReaveActionUse(Game game) {
+        for (Player player : game.getRealPlayers()) {
+            game.removeStoredValue(getUsedKey(player));
+        }
     }
 
     public static void clearBloodlustActionUse(Game game) {

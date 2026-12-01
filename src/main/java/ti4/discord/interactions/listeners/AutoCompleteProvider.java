@@ -30,7 +30,6 @@ import ti4.discord.interactions.commands.CommandHelper;
 import ti4.discord.interactions.commands.search.FindService;
 import ti4.discord.interactions.commands.statistics.GameStatisticsFilterer;
 import ti4.discord.interactions.commands.uncategorized.ServerPromoteCommand;
-import ti4.discord.interactions.commands.user.SetFowFilter;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.persistence.GameManager;
@@ -39,6 +38,7 @@ import ti4.helpers.ActionCardHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
+import ti4.helpers.RandomHelper;
 import ti4.helpers.omega_phase.PriorityTrackHelper.PriorityTrackMode;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
@@ -78,6 +78,7 @@ import ti4.service.draft.draftables.FactionDraftable;
 import ti4.service.draft.draftables.SeatDraftable;
 import ti4.service.draft.draftables.SliceDraftable;
 import ti4.service.draft.draftables.SpeakerOrderDraftable;
+import ti4.service.fow.FogViewService;
 import ti4.service.fow.MapSegmentService;
 import ti4.service.franken.FrankenDraftMode;
 import ti4.service.game.GameNameService;
@@ -89,7 +90,9 @@ import ti4.service.statistics.PlayerStatTypes;
 import ti4.service.statistics.game.GameStatTypes;
 import ti4.service.testbed.TestBedAutoComplete;
 import ti4.service.testbed.TestBedService;
+import ti4.service.tournament.TournamentAccess;
 import ti4.settings.GlobalSettings;
+import ti4.spring.service.tournament.TournamentService;
 
 @UtilityClass
 class AutoCompleteProvider {
@@ -121,6 +124,7 @@ class AutoCompleteProvider {
                 case Constants.FRANKEN -> resolveFrankenAutoComplete(event, subCommandName, optionName);
                 case Constants.FRANKEN2 -> resolvePlotAutoComplete(event, optionName);
                 case "testbed" -> resolveTestBedAutoComplete(event, optionName);
+                case "tournament" -> resolveTournamentAutoComplete(event);
             }
             if (event.isAcknowledged()) return;
         }
@@ -394,7 +398,7 @@ class AutoCompleteProvider {
             }
             case Constants.FOG_FILTER -> {
                 String enteredValue = event.getFocusedOption().getValue();
-                List<Command.Choice> options = mapTo25ChoicesThatContain(SetFowFilter.filterLabels(), enteredValue);
+                List<Command.Choice> options = mapTo25ChoicesThatContain(FogViewService.filterLabels(), enteredValue);
                 event.replyChoices(options).queue(Consumers.nop(), BotLogger::catchRestError);
             }
             case Constants.PRIMARY_TILE_DIRECTION -> {
@@ -699,6 +703,7 @@ class AutoCompleteProvider {
                 String enteredValue = event.getFocusedOption().getValue();
                 List<FrankenDraftMode> modes = new ArrayList<>(Arrays.asList(FrankenDraftMode.values()));
                 List<Command.Choice> options = modes.stream()
+                        .filter(mode -> mode != FrankenDraftMode.AUCTION)
                         .filter(mode -> mode.search(enteredValue))
                         .limit(25)
                         .sorted(Comparator.comparing(FrankenDraftMode::getAutoCompleteName))
@@ -759,7 +764,7 @@ class AutoCompleteProvider {
                         }
                     }
                 }
-                Collections.shuffle(tableRelics);
+                Collections.shuffle(tableRelics, RandomHelper.current());
 
                 List<Command.Choice> options = mapTo25ChoicesThatContain(tableRelics, enteredValue);
                 event.replyChoices(options).queue(Consumers.nop(), BotLogger::catchRestError);
@@ -963,7 +968,7 @@ class AutoCompleteProvider {
                         .toList();
                 event.replyChoices(options).queue(Consumers.nop(), BotLogger::catchRestError);
             }
-            case Constants.FACTION_COLOR, Constants.TARGET_FACTION_OR_COLOR -> {
+            case Constants.FACTION_COLOR, Constants.TARGET_FACTION_OR_COLOR, Constants.SHOW_AS -> {
                 if (!GameManager.isValid(gameName)) return;
                 Game game = GameManager.getManagedGame(gameName).getGame();
                 String enteredValue = event.getFocusedOption().getValue().toLowerCase();
@@ -1501,6 +1506,25 @@ class AutoCompleteProvider {
             default -> Collections.emptyList();
         };
         event.replyChoices(options).queue(Consumers.nop(), BotLogger::catchRestError);
+    }
+
+    private static void resolveTournamentAutoComplete(@NotNull CommandAutoCompleteInteractionEvent event) {
+        if (TournamentService.isUnavailable() || !TournamentAccess.isTournamentAdmin(event.getMember())) {
+            event.replyChoices(List.of()).queue(Consumers.nop(), BotLogger::catchRestError);
+            return;
+        }
+        String typed = event.getFocusedOption().getValue().toLowerCase();
+        List<Command.Choice> choices = TournamentService.getBean().listActive().stream()
+                .map(tournament -> new Command.Choice(
+                        StringUtils.left(
+                                "#" + tournament.getId() + " · " + tournament.displayName() + " ("
+                                        + tournament.getStatus().name().toLowerCase() + ")",
+                                100),
+                        String.valueOf(tournament.getId())))
+                .filter(choice -> choice.getName().toLowerCase().contains(typed))
+                .limit(25)
+                .toList();
+        event.replyChoices(choices).queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
     private static void resolveTestBedAutoComplete(

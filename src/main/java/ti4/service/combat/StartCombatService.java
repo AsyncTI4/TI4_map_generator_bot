@@ -31,6 +31,7 @@ import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.PrecisionT
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.RaisedMoraleLLButtonHandler;
 import ti4.discord.interactions.buttons.handlers.explore.theodisi.LostLegciesExploreHandler;
 import ti4.discord.interactions.buttons.handlers.faction.base.yin.YinImpulseCoreButtonHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.BeansRelicHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ashen.AshenAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.bloom.BloomStrainHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.choir.ChoirLeadersHandler;
@@ -43,6 +44,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.dream.Dr
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.iron.IronPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.iron.IronSalvageRelicHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.iron.IronUnitHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.natau.NatauAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.netrunners.NetrunnersTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.valhavn.ValhavnLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.SarcosaPnHandler;
@@ -52,6 +54,14 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.Uy
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.XinCommanderHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.XinTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.XinUnitHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.frmisc.xyrix.XyrixUnitHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.brynfolk.BrynfolkAbilityHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.brynfolk.BrynfolkUnitHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.jotunn.JotunnAbilityHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.jotunn.JotunnLeadersHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.vaettir.VaettirRootCardHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.vaettir.VaettirUnitHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.valdyrjur.ValdyrjurAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.tfbr.WhiteTfUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.aeterna.AeternaLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.aeterna.AeternaPromissoryHandler;
@@ -72,12 +82,16 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.vangu
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.vanguard.VanguardBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.vanguard.VanguardLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.arvaxi.ArvaxiLeaderHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.arvaxi.ArvaxiTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.kalora.KaloraAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.kalora.KaloraLeaderHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.onyxxa.OnyxxaBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.onyxxa.OnyxxaUnitHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.xan.XanAbilityHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.zephyrion.ZephyrionAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.zephyrion.ZephyrionBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.relics.bluereverie.BlueReverieArtifactRelicHandler;
+import ti4.discord.interactions.buttons.handlers.unit.monuments.BeansMonumentHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsBRButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsDSButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsPoKButtonHandler;
@@ -134,6 +148,7 @@ import ti4.service.planet.JotunheimLegendaryService;
 import ti4.service.tech.BastionTechService;
 import ti4.service.turn.StartTurnService;
 import ti4.service.unit.CheckUnitContainmentService;
+import ti4.service.unit.HallowedService;
 import ti4.spring.context.SpringContext;
 import ti4.spring.service.gameevent.GameEventDraft;
 import ti4.spring.service.gameevent.GameSubEvent;
@@ -338,7 +353,7 @@ public class StartCombatService {
                     unitHolder.getName(),
                     true);
             if ((unitHolder.getUnitCount(Units.UnitType.Pds, player2.getColor()) < 1
-                            || (!player2.hasUnit("titans_pds") && !player2.hasUnit("titans_pds2")))
+                            || !player2.hasAnyUnit("titans_pds", "titans_pds2", "jotunn_pds", "jotunn_pds2"))
                     && unitHolder.getUnitCount(Units.UnitType.Mech, player2.getColor()) < 1
                     && unitHolder.getUnitCount(Units.UnitType.Infantry, player2.getColor()) < 1
                     && (unitHolder.getUnitCount(Units.UnitType.Pds, player2.getColor()) > 0
@@ -421,10 +436,6 @@ public class StartCombatService {
         VanguardLeadersHandler.clearCommanderState(game);
         game.setStoredValue("factionsInCombat", player1.getFaction() + "_" + player2.getFaction());
         sendStartOfCombatSecretMessages(game, player1, player2, tile, spaceOrGround, unitHolderName);
-        if ("space".equalsIgnoreCase(spaceOrGround)) {
-            IronSalvageRelicHandler.offerDreadnoughtCombatButton(game, player1, tile);
-            IronSalvageRelicHandler.offerDreadnoughtCombatButton(game, player2, tile);
-        }
         String combatName2 = COMBAT_ROUND_TRACKER + player1.getFaction() + tile.getPosition() + unitHolderName;
         game.setStoredValue(combatName2, "");
         combatName2 = COMBAT_ROUND_TRACKER + player2.getFaction() + tile.getPosition() + unitHolderName;
@@ -455,6 +466,7 @@ public class StartCombatService {
         }
 
         TextChannel textChannel = (TextChannel) channel;
+        List<Player> cannonCover = spaceCannonCover(game, player1, tile, spaceOrGround);
 
         // Use existing thread, if it exists
         for (ThreadChannel threadChannel_ : textChannel.getThreadChannels()) {
@@ -469,7 +481,8 @@ public class StartCombatService {
                         spaceOrGround,
                         null,
                         unitHolderName,
-                        firstCombatThread);
+                        firstCombatThread,
+                        cannonCover);
                 CommanderUnlockCheckService.checkPlayer(player1, "redcreuss");
                 CommanderUnlockCheckService.checkPlayer(player2, "redcreuss");
                 return;
@@ -481,8 +494,8 @@ public class StartCombatService {
             CommanderUnlockCheckService.checkPlayer(player2, "winnu");
         }
 
-        int context = getTileImageContextForPDS2(game, player1, tile, spaceOrGround);
-        FileUpload systemWithContext = SystemContextImage.upload(game, event, context, tile.getPosition(), player1);
+        FileUpload systemWithContext =
+                SystemContextImage.upload(game, event, pdsImageContext(game, cannonCover), tile.getPosition(), player1);
 
         // Create the thread
         String finalThreadName = threadName;
@@ -507,9 +520,14 @@ public class StartCombatService {
                     spaceOrGround,
                     systemWithContext,
                     unitHolderName,
-                    firstCombatThread);
+                    firstCombatThread,
+                    cannonCover);
         } catch (Exception e) {
             BotLogger.error(new LogOrigin(game), "Failed to create combat thread for game: " + game.getName(), e);
+            MessageHelper.sendMessageToChannel(
+                    channel,
+                    "The bot could not create the combat thread for " + tile.getRepresentationForButtons(game, player1)
+                            + ". Please wait 5 minutes, then use `/combat start_combat` to start the combat.");
         }
         CommanderUnlockCheckService.checkPlayer(player1, "redcreuss");
         CommanderUnlockCheckService.checkPlayer(player2, "redcreuss");
@@ -537,7 +555,8 @@ public class StartCombatService {
             String spaceOrGround,
             FileUpload file,
             String unitHolderName,
-            boolean firstCombatThread) {
+            boolean firstCombatThread,
+            List<Player> cannonCover) {
         StringBuilder message = new StringBuilder();
         message.append(player1.getRepresentationUnfogged());
         if (!game.isFowMode()) message.append(player2.getRepresentation());
@@ -549,12 +568,10 @@ public class StartCombatService {
         if (isSpaceCombat) message.append(getSpaceCombatIntroMessage());
         if (isGroundCombat) message.append(getGroundCombatIntroMessage());
 
-        // PDS2 Context
-        int context = getTileImageContextForPDS2(game, player1, tile, spaceOrGround);
-        if (threadChannel.getName().toLowerCase().contains("benediction")) {
-            context = 0;
-        }
         if (file == null) {
+            int context = threadChannel.getName().toLowerCase().contains("benediction")
+                    ? 0
+                    : pdsImageContext(game, cannonCover);
             file = SystemContextImage.upload(game, event, context, tile.getPosition(), player1);
         }
 
@@ -570,17 +587,20 @@ public class StartCombatService {
             MessageHelper.sendMessageToChannel(
                     threadChannel,
                     ButtonHelper.getCombatTileSummaryMessage(
-                            game, tile, player1, event, spaceOrGround, unitHolderName, List.of(player1, player2)));
+                            game, tile, event, spaceOrGround, unitHolderName, List.of(player1, player2)));
         }
 
         // Space Cannon Offense
         if (isSpaceCombat && !threadChannel.getName().toLowerCase().contains("benediction")) {
-            sendSpaceCannonButtonsToThread(threadChannel, game, player1, tile);
+            sendSpaceCannonButtonsToThread(threadChannel, game, player1, tile, cannonCover);
         }
 
         // Start of Space Combat Buttons
         if (isSpaceCombat) {
             sendStartOfSpaceCombatButtonsToThread(threadChannel, game, player1, player2, tile);
+        }
+        if (isGroundCombat) {
+            sendStartOfGroundCombatButtonsToThread(threadChannel, game, player1, player2, tile, unitHolderName);
         }
         game.setStoredValue("solagent", "");
         game.setStoredValue("letnevagent", "");
@@ -729,6 +749,18 @@ public class StartCombatService {
                             player2.getRepresentation()
                                     + ", a reminder that your opponent has the Man O’ War here, and so you (and all other players) cannot play action cards during this space combat.");
                 }
+                if (VaettirUnitHandler.getMimisBoughCombatBonus(player2, tile) > 0) {
+                    MessageHelper.sendMessageToChannel(
+                            threadChannel,
+                            player1.getRepresentation()
+                                    + ", a reminder that your opponent has _The Mímis-Bough_ in a system containing a Root token, so your ships cannot retreat.");
+                }
+                if (VaettirUnitHandler.getMimisBoughCombatBonus(player1, tile) > 0) {
+                    MessageHelper.sendMessageToChannel(
+                            threadChannel,
+                            player2.getRepresentation()
+                                    + ", a reminder that your opponent has _The Mímis-Bough_ in a system containing a Root token, so your ships cannot retreat.");
+                }
                 if (ButtonHelper.doesPlayerHaveMechHere("morpha_mech", player2, tile) && opponentHasTwoMechsInSystem) {
                     MessageHelper.sendMessageToChannel(
                             threadChannel,
@@ -752,6 +784,20 @@ public class StartCombatService {
                             threadChannel,
                             player2.getRepresentation()
                                     + ", a reminder that your opponent has _The Whisper_ in this system, and so they get to choose 1 non-unit upgrade technology for you to treat as blank for this combat.");
+                }
+                if (player1.hasAbility("rime_shields")
+                        && JotunnAbilityHandler.hasJotunnStructure(player1, game, tile)) {
+                    MessageHelper.sendMessageToChannel(
+                            threadChannel,
+                            player2.getRepresentation()
+                                    + ", a reminder that your opponent has _Rime Shields_ and this system contains one of their structures. As such, you cannot modify your unit's combat rolls.");
+                }
+                if (player2.hasAbility("rime_shields")
+                        && JotunnAbilityHandler.hasJotunnStructure(player2, game, tile)) {
+                    MessageHelper.sendMessageToChannel(
+                            threadChannel,
+                            player1.getRepresentation()
+                                    + ", a reminder that your opponent has _Rime Shields_ and this system contains one of their structures. As such, you cannot modify your unit's combat rolls.");
                 }
             }
         }
@@ -1039,8 +1085,17 @@ public class StartCombatService {
 
     public static void sendSpaceCannonButtonsToThread(
             MessageChannel threadChannel, Game game, Player activePlayer, Tile tile) {
+        sendSpaceCannonButtonsToThread(
+                threadChannel,
+                game,
+                activePlayer,
+                tile,
+                ButtonHelper.getPlayersWithPds2Cover(activePlayer, game, tile.getPosition()));
+    }
+
+    private static void sendSpaceCannonButtonsToThread(
+            MessageChannel threadChannel, Game game, Player activePlayer, Tile tile, List<Player> playersWithPds2) {
         StringBuilder pdsMessage = new StringBuilder();
-        List<Player> playersWithPds2 = ButtonHelper.getPlayersWithPds2Cover(activePlayer, game, tile.getPosition());
         if (tile.isScar(game)) {
             MessageHelper.sendMessageToChannel(
                     threadChannel, "## Reminder that you cannot use any unit abilities in an Entropic Scar.");
@@ -1059,9 +1114,13 @@ public class StartCombatService {
                         .append("> ")
                         .append(playerWithPds.getRepresentation())
                         .append('\n');
+                if (JotunnLeadersHandler.hasDeepFrostCoverage(game, playerWithPds)) {
+                    pdsMessage.append("-# _Deep Frost_: they may fire only if ships were moved into this system.\n");
+                }
             }
         }
-        List<Button> spaceCannonButtons = getSpaceCannonButtons(game, activePlayer, tile);
+        ZephyrionAbilityHandler.offerMercenaryShipCount(game, playersWithPds2);
+        List<Button> spaceCannonButtons = getSpaceCannonButtons(game, activePlayer, tile, playersWithPds2);
         MessageHelper.sendMessageToChannelWithButtons(threadChannel, pdsMessage.toString(), spaceCannonButtons);
         MonumentsDSButtonHandler.sendPerditionArrayReminder(threadChannel, game, tile, activePlayer);
         if (!game.isFowMode()) {
@@ -1101,6 +1160,20 @@ public class StartCombatService {
         }
     }
 
+    private static void sendStartOfGroundCombatButtonsToThread(
+            ThreadChannel threadChannel, Game game, Player player1, Player player2, Tile tile, String unitHolderName) {
+        List<Button> startOfGroundCombatButtons = new ArrayList<>();
+        BrynfolkUnitHandler.addTitheEaterDeployButton(startOfGroundCombatButtons, game, player1, tile, unitHolderName);
+        if (player2 != player1) {
+            BrynfolkUnitHandler.addTitheEaterDeployButton(
+                    startOfGroundCombatButtons, game, player2, tile, unitHolderName);
+        }
+        if (!startOfGroundCombatButtons.isEmpty()) {
+            MessageHelper.sendMessageToChannelWithButtons(
+                    threadChannel, "Buttons for start of ground combat abilities.", startOfGroundCombatButtons);
+        }
+    }
+
     private static void sendDaxciveAnimatorsStartGroundCombatButton(
             GenericInteractionCreateEvent event, Player player, String planet, Game game) {
         if (!player.hasTech("dxa_br") || !player.hasTechReady("dxa_br")) {
@@ -1132,9 +1205,7 @@ public class StartCombatService {
             String msg = player.getRepresentation();
             IronPromissoryHandler.sendRetrofittingCombatButton(
                     game, player, otherPlayer, tile, "space".equalsIgnoreCase(type));
-            if (game.isFowMode()) {
-                IronSalvageRelicHandler.offerFlagshipCombatButton(game, player, tile);
-            }
+            ValdyrjurAbilityHandler.offerComposeAnEdda(game, player, tile);
             if (ButtonHelper.doesPlayerHaveFSHere("cymiae_flagship", player, tile)) {
                 buttons.add(Buttons.green("resolveSpyStep1", "Resolve Cymiae Flagship"));
                 buttons.add(Buttons.DELETE_BUTTONS);
@@ -1289,6 +1360,14 @@ public class StartCombatService {
             if (player.hasLeader("arvaxicommander")
                     || game.playerHasLeaderUnlockedOrAlliance(player, "arvaxicommander")) {
                 ArvaxiLeaderHandler.sendCombatButtons(player, otherPlayer, game, msg);
+            }
+            if (player.hasTech("baarvay")) {
+                ArvaxiTechHandler.offerWartimeInnovation(player, game, msg);
+            }
+            if ("space".equalsIgnoreCase(type)
+                    && player.getPromissoryNotes().containsKey("bapnxan")
+                    && !player.getPromissoryNotesOwned().contains("bapnxan")) {
+                XanAbilityHandler.reminderWarlordsDecree(player, otherPlayer);
             }
             if (player.hasTechReady("dskortg") && CommandCounterHelper.hasCC(player, tile)) {
                 buttons = new ArrayList<>();
@@ -1569,6 +1648,16 @@ public class StartCombatService {
                                 + ", a reminder that you have _Völundr Protocol_ exhausted, and may ready it if you win this ground combat.",
                         buttons);
             }
+            if (player.hasAbility("gald_tithe") && BrynfolkAbilityHandler.hasBlotCapacity(player)) {
+                MessageHelper.sendMessageToChannelWithButtons(
+                        player.getCardsInfoThread(),
+                        player.getRepresentation()
+                                + ", a reminder that if you win this combat you may place 1 of your opponent's control tokens on the Blot legendary ability card. If you lost the combat, place one of your own.",
+                        BrynfolkAbilityHandler.selectBlotPlayer(player, game));
+            }
+            if (!"space".equalsIgnoreCase(type) && player.hasAbility("thrall_conscription")) {
+                BrynfolkAbilityHandler.offerThrallConscription(player, game, unitHolderName);
+            }
         }
         if (mentakFound) {
             Button steal = Buttons.gray(
@@ -1609,7 +1698,7 @@ public class StartCombatService {
                     MessageHelper.sendMessageToChannel(
                             threadChannel,
                             player.getRepresentationUnfogged()
-                                    + " Reminder that you have the Metal Void Armaments relic to use AFB 3x6.");
+                                    + " Reminder that you have the Metali Void Armaments relic to use AFB 6x3.");
                 }
                 if (player.hasTech("tf-projectionofpow")) {
                     MessageHelper.sendMessageToChannel(
@@ -1647,14 +1736,26 @@ public class StartCombatService {
     }
 
     public static List<Button> getSpaceCannonButtons(Game game, Player activePlayer, Tile tile) {
+        if (game.isFowMode()) return getSpaceCannonButtons(game, activePlayer, tile, List.of());
+        return getSpaceCannonButtons(
+                game, activePlayer, tile, ButtonHelper.getPlayersWithPds2Cover(activePlayer, game, tile.getPosition()));
+    }
+
+    private static List<Button> getSpaceCannonButtons(
+            Game game, Player activePlayer, Tile tile, List<Player> shooters) {
         List<Button> spaceCannonButtons = new ArrayList<>();
-        spaceCannonButtons.add(Buttons.gray(
-                "combatRoll_" + tile.getPosition() + "_space_spacecannonoffence", "Roll SPACE CANNON Offence"));
+        String rollId = "combatRoll_" + tile.getPosition() + "_space_spacecannonoffence";
+        spaceCannonButtons.add(Buttons.gray(rollId, "Roll SPACE CANNON Offence"));
         if (game.isFowMode()) return spaceCannonButtons;
+        for (Player shooter : shooters) {
+            if (shooter != activePlayer && (shooter.isDummy() || shooter.isNpc())) {
+                spaceCannonButtons.add(rollForDummyButton(shooter, rollId, "Roll SPACE CANNON Offence"));
+            }
+        }
         spaceCannonButtons.add(Buttons.red("declinePDS_" + tile.getTileID(), "Decline SPACE CANNON"));
 
         // Add Graviton Laser System button if applicable
-        for (Player playerWithPds : ButtonHelper.getPlayersWithPds2Cover(activePlayer, game, tile.getPosition())) {
+        for (Player playerWithPds : shooters) {
             if (playerWithPds.hasTechReady("gls")) { // Graviton Laser Systems
                 spaceCannonButtons.add(
                         Buttons.gray("exhaustTech_gls", "Exhaust Graviton Laser System", TechEmojis.CyberneticTech));
@@ -1784,13 +1885,11 @@ public class StartCombatService {
         }
 
         // Arcanum Disintegrate
-        if (p1.hasTech("tharcanumpmr")
-                && ArcanumPrimordialTechHandler.hasFourTechsMatchingPrimordial(p1, "tharcanumpmr")) {
+        if (p1.hasTech("tharcanumpmr")) {
             buttons.addAll(
                     ArcanumPrimordialTechHandler.getDisintegrateCombatButtons(p1, p2, tile, tile.getSpaceUnitHolder()));
         }
-        if (p2.hasTech("tharcanumpmr")
-                && ArcanumPrimordialTechHandler.hasFourTechsMatchingPrimordial(p2, "tharcanumpmr")) {
+        if (p2.hasTech("tharcanumpmr")) {
             buttons.addAll(
                     ArcanumPrimordialTechHandler.getDisintegrateCombatButtons(p2, p1, tile, tile.getSpaceUnitHolder()));
         }
@@ -1803,28 +1902,22 @@ public class StartCombatService {
             CrystellumAbilityHandler.addPiecesOfAWholeButton(buttons, p2, tile);
         }
 
-        if (!game.isFowMode()) {
-            IronSalvageRelicHandler.addDreadnoughtCombatButton(buttons, p1, tile);
-            IronSalvageRelicHandler.addDreadnoughtCombatButton(buttons, p2, tile);
-        }
-
         return buttons;
     }
 
-    /**
-     * # of extra rings to show around the tile image
-     *
-     * @return 0 if no PDS2 nearby, 1 if PDS2 is nearby
-     */
-    private static int getTileImageContextForPDS2(Game game, Player player1, Tile tile, String spaceOrGround) {
-        if (game.isFowMode() || "ground".equalsIgnoreCase(spaceOrGround)) {
-            return 0;
-        }
-        if (!ButtonHelper.getPlayersWithPds2Cover(player1, game, tile.getPosition())
-                .isEmpty()) {
-            return 1;
-        }
-        return 0;
+    public static Button rollForDummyButton(Player dummy, String rollButtonId, String label) {
+        String suffix = dummy.isNeutral() ? " For Neutral" : " For Dummy";
+        return Buttons.gray(dummy.dummyPlayerSpoof() + rollButtonId, label + suffix)
+                .withEmoji(Emoji.fromFormatted(dummy.fogSafeEmoji()));
+    }
+
+    private static List<Player> spaceCannonCover(Game game, Player player1, Tile tile, String spaceOrGround) {
+        if (!"space".equalsIgnoreCase(spaceOrGround)) return List.of();
+        return ButtonHelper.getPlayersWithPds2Cover(player1, game, tile.getPosition());
+    }
+
+    private static int pdsImageContext(Game game, List<Player> cannonCover) {
+        return game.isFowMode() || cannonCover.isEmpty() ? 0 : 1;
     }
 
     private static void sendGeneralCombatButtonsToThread(
@@ -1886,6 +1979,16 @@ public class StartCombatService {
         }
 
         if (isSpaceCombat) {
+            BeansMonumentHandler.addPlateauOfLengCombatButton(buttons, game, p1);
+            if (p2 != p1) {
+                BeansMonumentHandler.addPlateauOfLengCombatButton(buttons, game, p2);
+            }
+            BeansMonumentHandler.addEtherAnchorCombatButton(buttons, game, p1, tile);
+            if (p2 != p1) {
+                BeansMonumentHandler.addEtherAnchorCombatButton(buttons, game, p2, tile);
+            }
+            BeansRelicHandler.addAshenHourglassCombatButton(buttons, game, p1, p2, tile);
+            BeansRelicHandler.addAshenHourglassCombatButton(buttons, game, p2, p1, tile);
             WhiteTfUnitHandler.addFlagshipButton(buttons, game, p1, p2, tile);
             WhiteTfUnitHandler.addFlagshipButton(buttons, game, p2, p1, tile);
             ChoirTechHandler.addOblivionsEchoCombatButton(buttons, game, p1, p2, tile);
@@ -1893,6 +1996,10 @@ public class StartCombatService {
         }
 
         if (isGroundCombat) {
+            BeansMonumentHandler.addHearthHomeCombatButton(buttons, game, p1);
+            if (p2 != p1) {
+                BeansMonumentHandler.addHearthHomeCombatButton(buttons, game, p2);
+            }
             ChoirUnitHandler.addElegyCombatButton(buttons, game, p1, tile);
             ChoirUnitHandler.addElegyCombatButton(buttons, game, p2, tile);
             CrystellumUnitHandler.addRefractumDeployButton(buttons, p1, tile);
@@ -1909,6 +2016,8 @@ public class StartCombatService {
             BlueReverieTechHelper.addAtmanWeaveSuppressorsButton(buttons, p2, tile);
         }
         if (isGroundCombat) {
+            XyrixUnitHandler.addScholarsCombatButton(buttons, p1, tile);
+            XyrixUnitHandler.addScholarsCombatButton(buttons, p2, tile);
             ThurvialiBreakthroughHandler.addNeurograftingReadyButtons(buttons, p1);
             ThurvialiBreakthroughHandler.addNeurograftingReadyButtons(buttons, p2);
         }
@@ -1926,17 +2035,24 @@ public class StartCombatService {
         if (!game.isFowMode() && p2 != p1) {
             NetrunnersTechHandler.addMimeticOverrideCombatButton(buttons, p2);
         }
-        if (!game.isFowMode()) {
-            IronSalvageRelicHandler.addFlagshipCombatButton(buttons, game, p1, tile);
-            if (p2 != p1) {
-                IronSalvageRelicHandler.addFlagshipCombatButton(buttons, game, p2, tile);
-            }
+        VaettirRootCardHandler.addHazardousRootCardButton(buttons, game, p1, tile);
+        HallowedService.addRemoveHallowedTokenButton(buttons, game, tile);
+        if (!game.isFowMode() && p2 != p1) {
+            VaettirRootCardHandler.addHazardousRootCardButton(buttons, game, p2, tile);
         }
         if ("justPicture".equalsIgnoreCase(groundOrSpace)) {
             buttons.add(Buttons.blue(
                     "refreshViewOfSystem_" + pos + "_" + p1.getFaction() + "_" + p2.getFaction() + "_" + groundOrSpace,
                     "Refresh Picture"));
             return buttons;
+        }
+        if (combatHolder != null) {
+            NatauAbilityHandler.addAmaluunsWrathCombatButton(
+                    buttons, p1, p2, tile, groundOrSpace, combatHolder.getName());
+            if (p2 != p1) {
+                NatauAbilityHandler.addAmaluunsWrathCombatButton(
+                        buttons, p2, p1, tile, groundOrSpace, combatHolder.getName());
+            }
         }
         TwilightsFallMonumentsButtonHandler.addYellowTfMonumentGeneralCombatButton(buttons, game, p1, tile);
         TwilightsFallMonumentsButtonHandler.addYellowTfMonumentGeneralCombatButton(buttons, game, p2, tile);
@@ -1987,6 +2103,20 @@ public class StartCombatService {
                         FactionEmojis.Naaz));
             }
         }
+        if (p1.hasTechReady("aobrynfolkrg") || (!game.isFowMode() && p2.hasTechReady("aobrynfolkrg"))) {
+            if (p1.hasTechReady("aobrynfolkrg")) {
+                buttons.add(Buttons.red(
+                        p1.factionButtonChecker() + "exhaustTech_aobrynfolkrg",
+                        "Use Roar of the Gjallarhorn",
+                        FactionEmojis.brynfolk));
+            }
+            if (!game.isFowMode() && p2.hasTechReady("aobrynfolkrg")) {
+                buttons.add(Buttons.red(
+                        p2.factionButtonChecker() + "exhaustTech_aobrynfolkrg",
+                        "Use Roar of the Gjallarhorn",
+                        FactionEmojis.brynfolk));
+            }
+        }
         checkAndAddSubatomicButton(game, p1, isSpaceCombat, tile, buttons);
         checkAndAddSubatomicButton(game, p2, isSpaceCombat, tile, buttons);
 
@@ -2034,6 +2164,13 @@ public class StartCombatService {
                         "Use " + (agentHolder.hasUnexhaustedLeader("yssarilagent") ? "Clever Clever " : "")
                                 + "Bastion Agent",
                         FactionEmojis.Bastion));
+            }
+            if ((!game.isFowMode() || agentHolder == p1) && agentHolder.hasUnexhaustedLeader("valdyrjuragent")) {
+                buttons.add(Buttons.gray(
+                        factionChecker + "getAgentSelection_valdyrjuragent",
+                        "Use " + (agentHolder.hasUnexhaustedLeader("yssarilagent") ? "Clever Clever " : "")
+                                + "Valdyrjur Agent",
+                        FactionEmojis.valdyrjur));
             }
 
             if ((!game.isFowMode() || agentHolder == p1) && agentHolder.hasUnexhaustedLeader("valiantagent")) {
@@ -3011,10 +3148,13 @@ public class StartCombatService {
                     }
                     if (CombatRollService.checkIfUnitsOfType(
                             nonActive, game, null, tile, unitH.getName(), CombatRollType.SpaceCannonDefence)) {
-                        Player target = nonActive == p1 ? p2 : p1;
-                        buttons.add(Buttons.gray(
-                                "combatRoll_" + tile.getPosition() + "_" + unitH.getName() + "_spacecannondefence",
-                                "Roll SPACE CANNON Defence for " + nameOfHolder));
+                        String rollId =
+                                "combatRoll_" + tile.getPosition() + "_" + unitH.getName() + "_spacecannondefence";
+                        String label = "Roll SPACE CANNON Defence for " + nameOfHolder;
+                        buttons.add(
+                                nonActive.isDummy() || nonActive.isNpc()
+                                        ? rollForDummyButton(nonActive, rollId, label)
+                                        : Buttons.gray(rollId, label));
                     }
                 }
             }
@@ -3087,7 +3227,7 @@ public class StartCombatService {
             ## Steps for End of Movement & Space Combat:
             > 1. End of movement abilities (**Foresight**, _Stymie_, etc.)
             > 2. Space Cannon Offense
-            > 3. Start of Combat (_Skilled Retreat_, _Morale Boost_, etc.)
+            > 3. Start of Combat (_Skilled Retreat_, Assault Cannon, _Morale Boost_, etc.)
             > 4. Anti-Fighter Barrage
             > 5. Declare Retreats (including _Rout_)
             > 6. Roll Dice!

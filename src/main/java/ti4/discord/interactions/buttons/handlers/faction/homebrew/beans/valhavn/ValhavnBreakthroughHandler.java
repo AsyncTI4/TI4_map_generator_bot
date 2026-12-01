@@ -42,7 +42,7 @@ public class ValhavnBreakthroughHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 player.getRepresentationNoPing()
-                        + ", you may exhaust _Yggdrasil Cannon_ to cancel 1 SPACE CANNON OFFENSE hit and remove 1 ship from that unit's system to place it in the active system.",
+                        + ", you may exhaust _Yggdrasil Cannon_ to cancel 1 SPACE CANNON OFFENSE hit and move 1 ship from that unit's system into the active system, ignoring movement restrictions.",
                 List.of(
                         Buttons.green(player.factionButtonChecker() + USE + context, "Use Yggdrasil Cannon"),
                         Buttons.red(player.factionButtonChecker() + DECLINE + context, "Decline")));
@@ -100,7 +100,7 @@ public class ValhavnBreakthroughHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 player.getRepresentationNoPing()
-                        + ", choose a ship to remove and place in the active system with _Yggdrasil Cannon_.",
+                        + ", choose a ship to move into the active system with _Yggdrasil Cannon_.",
                 shipButtons);
         ButtonHelper.deleteMessage(event);
     }
@@ -129,9 +129,9 @@ public class ValhavnBreakthroughHandler {
         context.activeTile().getSpaceUnitHolder().addUnitsWithStates(unitKey, states);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " cancelled 1 SPACE CANNON OFFENSE hit and removed 1 "
+                player.getRepresentationNoPing() + " cancelled 1 SPACE CANNON OFFENSE hit and moved 1 "
                         + unit.getName() + " from " + sourceTile.getRepresentationForButtons(game, player)
-                        + " to place it in " + context.activeTile().getRepresentationForButtons(game, player)
+                        + " into " + context.activeTile().getRepresentationForButtons(game, player)
                         + " with _Yggdrasil Cannon_.");
         sendRemainingHitAssignment(game, player, context.opponent(), context.activeTile(), context.hits() - 1, event);
         ButtonHelper.deleteMessage(event);
@@ -169,7 +169,7 @@ public class ValhavnBreakthroughHandler {
                 .map(key -> Buttons.green(
                         player.factionButtonChecker() + SHIP + contextButtonContext(context) + "|"
                                 + sourceTile.getPosition() + "|" + key.asyncID(),
-                        "Place " + player.getUnitFromUnitKey(key).getName(),
+                        "Move " + player.getUnitFromUnitKey(key).getName(),
                         player.getUnitFromUnitKey(key).getUnitEmoji()))
                 .toList();
     }
@@ -227,7 +227,7 @@ public class ValhavnBreakthroughHandler {
 
     private static String sourceMessage(Player player) {
         return player.getRepresentationNoPing()
-                + ", choose the system containing the PDS that produced the hit to remove a ship from with _Yggdrasil Cannon_.";
+                + ", choose the system containing the PDS that produced the hit to move a ship from with _Yggdrasil Cannon_.";
     }
 
     private record Context(Player opponent, int hits, Tile activeTile) {}

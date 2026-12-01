@@ -131,6 +131,11 @@ class GameSaveService {
     }
 
     static void writeGame(Game game, Writer writer) throws IOException {
+        game.setLastModifiedDate(System.currentTimeMillis());
+        writeSnapshot(game, writer);
+    }
+
+    static void writeSnapshot(Game game, Writer writer) throws IOException {
         writer.write(game.getOwnerID());
         writer.write(System.lineSeparator());
         writer.write(game.getOwnerName());
@@ -410,9 +415,7 @@ class GameSaveService {
         writer.write(System.lineSeparator());
         writer.write(Constants.STARTED_DATE + " " + game.getStartedDate());
         writer.write(System.lineSeparator());
-        long time = System.currentTimeMillis();
-        game.setLastModifiedDate(time);
-        writer.write(Constants.LAST_MODIFIED_DATE + " " + time);
+        writer.write(Constants.LAST_MODIFIED_DATE + " " + game.getLastModifiedDate());
         writer.write(System.lineSeparator());
         writer.write(Constants.ENDED_DATE + " " + game.getEndedDate());
         writer.write(System.lineSeparator());
@@ -594,6 +597,8 @@ class GameSaveService {
         writer.write(Constants.FEAST_OR_FAMINE_MODE + " " + game.isFeastOrFamineMode());
         writer.write(System.lineSeparator());
         writer.write(Constants.SECRETS_ONLY_MODE + " " + game.isSecretsOnlyMode());
+        writer.write(System.lineSeparator());
+        writer.write(Constants.TACTICAL_FOG_MODE + " " + game.isTacticalFogMode());
         writer.write(System.lineSeparator());
         writer.write(Constants.COSMIC_PHENOMENAE_MODE + " " + game.isCosmicPhenomenaeMode());
         writer.write(System.lineSeparator());
@@ -837,15 +842,6 @@ class GameSaveService {
             writer.write(Constants.PLAYER_PRIVATE_CHANNEL + " " + player.getPrivateChannelID());
             writer.write(System.lineSeparator());
 
-            String fogColor = player.getFogFilter() == null ? "" : player.getFogFilter();
-            writer.write(Constants.FOG_FILTER + " " + fogColor);
-            writer.write(System.lineSeparator());
-
-            if (!player.isFogGhostHexes()) {
-                writer.write(Constants.FOG_GHOST_HEXES + " false");
-                writer.write(System.lineSeparator());
-            }
-
             writer.write(Constants.PASSED + " " + player.isPassed());
             writer.write(System.lineSeparator());
 
@@ -928,6 +924,11 @@ class GameSaveService {
 
             writeCards(player.getActionCards(), writer, Constants.AC);
             writeCards(player.getHydromorphicCards(), writer, Constants.HYDROMORPHIC_CARDS);
+            writeCards(player.getTomeCards(), writer, Constants.TOME_CARDS);
+            writer.write(Constants.TOME_CARD_IN_PLAY + " " + player.getTomeCardInPlay());
+            writer.write(System.lineSeparator());
+            writer.write(Constants.TOME_CARDS_INITIALIZED + " " + player.isTomeCardsInitialized());
+            writer.write(System.lineSeparator());
             writeCards(player.getEvents(), writer, Constants.EVENTS);
             writeCards(player.getPromissoryNotes(), writer, Constants.PROMISSORY_NOTES);
 

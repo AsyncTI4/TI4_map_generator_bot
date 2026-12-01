@@ -35,7 +35,7 @@
         "name": "Pieces of a Whole",
         "faction": "crystellum",
         "window": "At the start of space combat",
-        "windowEffect": "You may return up to 2 captured fighters from your faction sheet to place that many fighters from your reinforcements in the active system.",
+        "windowEffect": "You may remove up to 2 captured fighters from your faction sheet and place them in the active system.",
         "source": "beans"
     },
     {
@@ -63,19 +63,19 @@
         "source": "beans"
     },
     {
-        "id": "trade_secrets",
-        "name": "Trade Secrets",
-        "faction": "iron",
-        "window": "During setup",
-        "windowEffect": "Take the salvage cards and place them in your reinforcements. When a player negotiates a transaction, they may exchange salvage cards in their play area as part of that transaction.",
-        "source": "beans"
-    },
-    {
         "id": "modifications",
         "name": "Modifications",
         "faction": "iron",
-        "window": "While a salvage card is in a player's play area",
-        "windowEffect": "Those units gain the abilities and values on that card, if they do not already have them.",
+        "window": "During setup",
+        "windowEffect": "Take the 6 salvage cards and place them in your reinforcements. While a salvage card is in your play area, the corresponding unit gains the abilities and values on that card, if they do not already have them.",
+        "source": "beans"
+    },
+    {
+        "id": "trade_secrets",
+        "name": "Trade Secrets",
+        "faction": "iron",
+        "window": "When you research a unit upgrade technology",
+        "windowEffect": "You may discard 1 salvage card of that unit's type to ignore all of that technology's prerequisites.",
         "source": "beans"
     },
     {
@@ -111,25 +111,17 @@
         "source": "beans"
     },
     {
-        "id": "cataclysm",
-        "name": "Cataclysm",
-        "faction": "natau",
-        "window": "Before gathering starting components",
-        "windowEffect": "Put The Fracture into play. Then, choose 1 non-home, non-supernova anomaly and place 1 ingress token in that system.",
-        "source": "beans"
-    },
-    {
         "id": "sacred_passage",
         "name": "Sacred Passage",
         "faction": "natau",
-        "permanentEffect": "Apply +1 to the MOVE value of your ships that begin their movement in The Fracture or an anomaly.",
+        "permanentEffect": "Apply +1 to the MOVE value of your ships that begin their movement in an anomaly.",
         "source": "beans"
     },
     {
-        "id": "amaluuns_strength",
-        "name": "Amaluun's Strength",
+        "id": "amaluuns_wrath",
+        "name": "Amaluun's Wrath",
         "faction": "natau",
-        "permanentEffect": "Apply +1 to the result of each of your units' combat rolls in The Fracture or in a system that contains an ingress token.",
+        "permanentEffect": "Once per combat, after 1 or more of your non-fighter ships is destroyed in a system that contains an anomaly, you may produce 1 hit against your opponent’s units.",
         "source": "beans"
     },
     {
@@ -144,8 +136,8 @@
         "id": "reave",
         "name": "Reave",
         "faction": "valhavn",
-        "window": "Once per turn, when you would win a ground combat on a planet you do not control",
-        "windowEffect": "You may destroy each of your units on that planet to gain trade goods equal to that planet's resource value; that combat ends in a draw.",
+        "window": "Once per action, after you win a ground combat on a planet you do not control",
+        "windowEffect": "You may destroy each of your units on that planet to gain trade goods equal to that planet's resource and influence value combined; that combat ends in a draw.",
         "source": "beans"
     },
     {
@@ -228,7 +220,7 @@
         "id": "energy_siphon",
         "name": "Energy Siphon",
         "faction": "deep",
-        "window": "When you purge an exploration card for its effect",
+        "window": "When you purge a non-fragment exploration card for its effect",
         "windowEffect": "Gain 1 command token.",
         "source": "beans"
     },
@@ -236,8 +228,8 @@
         "id": "sporefall",
         "name": "Sporefall",
         "faction": "bloom",
-        "window": "Once per turn, after another player resolves the secondary ability of a strategy card",
-        "windowEffect": "You may place 1 infantry from your reinforcements into coexistence on a non-home planet they control adjacent to a system that contains 1 of your ground forces.",
+        "window": "Once per strategic action, after another player resolves the secondary ability of one of your strategy cards",
+        "windowEffect": "You may place 1 infantry from your reinforcements into coexistence on a non-home planet that player controls.",
         "source": "beans"
     },
     {
@@ -262,8 +254,8 @@
         "shortName": "Neuro\nActive",
         "faction": "bloom",
         "permanentEffect": "The amount of action cards you may have in your hand is increased by 2.",
-        "window": "Once per action, when a player whose planet you are coexisting on draws 1 or more aciton cards",
-        "windowEffect": "You may draw 1 aciton card.",
+        "window": "When a player whose planet you are coexisting on draws an action card",
+        "windowEffect": "You may exhaust this card to draw 1 action card.",
         "source": "beans"
     },
     {
@@ -289,7 +281,8 @@
         "name": "Carnivorous Dormant",
         "shortName": "Carnivore\nDormant",
         "faction": "bloom",
-        "permanentEffect": "Apply +1 to the combat rolls of your infantry while you are the defender.",
+        "window": "Once per ground combat, after 1 or more of your opponents infantry are destroyed",
+        "windowEffect": "You may place 1 infantry from your reinforcements on that planet.",
         "source": "beans"
     },
     {
@@ -315,6 +308,13 @@
         "name": "Morbid Harmony",
         "faction": "choir",
         "permanentEffect": "At the end of your turn, if you have more damaged units with SUSTAIN DAMAGE on the board than not damaged, flip your faction technologies and mech to their requiem side, otherwise, flip them to their lament side; the other side has no effect.",
+        "source": "beans"
+    },
+    {
+        "id": "hallowed_notes",
+        "name": "Hallowed Notes",
+        "faction": "choir",
+        "permanentEffect": "You begin the game with your faction technologies and mech on their lament side.",
         "source": "beans"
     }
 ]

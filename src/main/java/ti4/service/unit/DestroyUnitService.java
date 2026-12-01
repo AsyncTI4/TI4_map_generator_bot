@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.ThreadLocalRandom;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
@@ -23,6 +22,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ta.TaUni
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.valhavn.ValhavnAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.UydaiUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.XinUnitHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.valdyrjur.ValdyrjurUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.aeterna.AeternaAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.aeterna.AeternaPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.aeterna.AeternaTechHandler;
@@ -51,6 +51,7 @@ import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.ButtonHelperFactionSpecific;
 import ti4.helpers.DisasterWatchHelper;
 import ti4.helpers.Helper;
+import ti4.helpers.RandomHelper;
 import ti4.helpers.StringHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
@@ -177,6 +178,7 @@ public class DestroyUnitService {
         if (units.isEmpty()) {
             return;
         }
+        ValdyrjurUnitHandler.resolveFenrirDestruction(event, game, units, combat);
         // batch up infantry for INF2-ish effects
         for (Player player : game.getRealPlayersNNeutral()) {
             int numInfantry = 0;
@@ -378,7 +380,7 @@ public class DestroyUnitService {
                     for (Player player_ : game.getPlayers().values()) {
                         destroyAllPlayerNonStructureUnits(event, game, player_, unit.tile(), uh, combat);
                     }
-                    int randomJokeChance = ThreadLocalRandom.current().nextInt(1, 3);
+                    int randomJokeChance = RandomHelper.current().nextInt(1, 3);
                     File audioFile = ResourceHelper.getFile("voices/yin/", "Bomb" + randomJokeChance + ".mp3");
                     if (audioFile.exists()) {
                         MessageHelper.sendFileToChannel(event.getMessageChannel(), audioFile);

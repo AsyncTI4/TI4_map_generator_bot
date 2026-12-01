@@ -1,7 +1,9 @@
 package ti4.image.map;
 
+import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Point;
+import java.awt.Rectangle;
 import java.awt.Shape;
 import java.util.HashMap;
 import java.util.List;
@@ -12,6 +14,7 @@ import ti4.game.Game;
 import ti4.game.Tile;
 import ti4.helpers.DisplayType;
 import ti4.image.tile.ExtrasStepTiles;
+import ti4.image.tile.TileGeometry;
 import ti4.image.tile.TileLayers;
 import ti4.image.tile.TileStep;
 import ti4.logging.BotLogger;
@@ -19,6 +22,8 @@ import ti4.model.MapPositionMapper;
 import ti4.service.map.FractureService;
 
 final class BoardSection {
+
+    static final Color OUT_OF_FOCUS_SHADE = new Color(0, 0, 0, 165);
 
     private final RenderContext ctx;
     private final Graphics2D g2;
@@ -79,7 +84,27 @@ final class BoardSection {
         if (displayTypeStep != null) {
             sortedTiles.forEach(key -> addTile(tileMap.get(key), displayTypeStep));
         }
+        dimOutOfFocus(sortedTiles);
         sortedTiles.forEach(key -> addTile(tileMap.get(key), TileStep.TileNumber));
+    }
+
+    private void dimOutOfFocus(List<String> positions) {
+        MapFocus focus = ctx.focus();
+        if (focus == null) {
+            return;
+        }
+        Color previousColor = g2.getColor();
+        g2.setColor(OUT_OF_FOCUS_SHADE);
+        for (String position : positions) {
+            Rectangle hex = focus.isDimmed(position) ? board.hexBounds(position) : null;
+            Tile tile = game.getTileByPosition(position);
+            if (hex != null) {
+                Point artworkHex = tile == null ? new Point() : TileGeometry.hexOffsetInArtwork(tile);
+                hex.translate(artworkHex.x, artworkHex.y);
+                g2.fillPolygon(MapFrame.hexPolygon(hex));
+            }
+        }
+        g2.setColor(previousColor);
     }
 
     private void drawSetupTiles(Map<String, Tile> tileMap) {
@@ -130,6 +155,25 @@ final class BoardSection {
         };
     }
 
+    private void paintClippedWhenFocused(Tile tile, TileStep step, Point origin) {
+        if (ctx.focus() == null || step != TileStep.Tile) {
+            tileLayers.paint(tile, step, g2, origin.x, origin.y);
+            return;
+        }
+        Point artworkHex = TileGeometry.hexOffsetInArtwork(tile);
+        Shape previousClip = g2.getClip();
+        g2.clip(MapFrame.hexPolygon(new Rectangle(
+                origin.x + TileGeometry.TILE_PADDING + artworkHex.x,
+                origin.y + TileGeometry.TILE_PADDING + artworkHex.y,
+                TileGeometry.TILE_WIDTH,
+                TileGeometry.TILE_HEIGHT)));
+        try {
+            tileLayers.paint(tile, step, g2, origin.x, origin.y);
+        } finally {
+            g2.setClip(previousClip);
+        }
+    }
+
     private void addTile(Tile tile, TileStep step) {
         if (tile == null || tile.getTileID() == null) {
             return;
@@ -149,7 +193,7 @@ final class BoardSection {
                 return;
             }
 
-            tileLayers.paint(tile, step, g2, origin.x, origin.y);
+            paintClippedWhenFocused(tile, step, origin);
         } catch (Exception exception) {
             BotLogger.error(
                     "Tile Error, when building map `" + game.getName() + "`, tile: " + tile.getTileID(), exception);

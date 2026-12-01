@@ -1,0 +1,31 @@
+{
+    "planetLayout": {
+        "unitHolderName": "mimirsrot",
+        "resourcesLocation": "TopLeft",
+        "centerPosition": {
+            "x": 137,
+            "y": 90
+        }
+    },
+    "id": "mimirsrot",
+    "tileId": "ao12",
+    "name": "Mimirsrot",
+    "aliases": [
+        "mimirsrot"
+    ],
+    "positionInTile": {
+        "x": 137.0,
+        "y": 90.0
+    },
+    "resources": 4,
+    "influence": 1,
+    "factionHomeworld": "vaettir",
+    "planetType": "FACTION",
+    "cardImagePath": null,
+    "techSpecialties": null,
+    "legendaryAbilityName": null,
+    "legendaryAbilityText": null,
+    "contrastColor": "orange",
+    "flavourText": "*Roots remember, winds forget.*",
+    "source": "goose"
+}

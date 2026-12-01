@@ -8,9 +8,11 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.StringJoiner;
+import java.util.function.Consumer;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.actionrow.ActionRow;
 import net.dv8tion.jda.api.components.buttons.Button;
+import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
 import net.dv8tion.jda.api.entities.emoji.Emoji;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
@@ -21,10 +23,13 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.actioncards.bluereverie.WarGamesBrActionCardHandler;
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.RelitigateLLButtonHandler;
 import ti4.discord.interactions.buttons.handlers.agenda.resolver.TheodisiAgendaResolver;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.BeansRelicHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.bloom.BloomPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.deep.DeepPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.dream.DreamAbilitiesHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.netrunners.NetrunnersPromissoryHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.frmisc.xyrix.XyrixLeadersHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.frmisc.xyrix.XyrixTomeHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.kairn.KairnBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.kairn.KairnLeadershandler;
@@ -33,6 +38,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.reven
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.stoneborn.StonebornAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.veylor.VeylorAbilitiesHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.arvaxi.ArvaxiAbilityHandler;
+import ti4.discord.interactions.buttons.handlers.faction.thundersedge.firmament.ObsidianPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsBRButtonHandler;
 import ti4.game.Game;
 import ti4.game.Leader;
@@ -57,6 +63,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.HydromorphicHelper;
 import ti4.helpers.PlayerTitleHelper;
 import ti4.helpers.PromissoryNoteHelper;
+import ti4.helpers.RandomHelper;
 import ti4.helpers.StatusHelper;
 import ti4.helpers.omega_phase.PriorityTrackHelper;
 import ti4.helpers.omega_phase.PriorityTrackHelper.PriorityTrackMode;
@@ -644,6 +651,11 @@ public class StartPhaseService {
         String message = firstSCPicker.getRepresentationUnfogged() + " is up to pick a strategy card.";
         game.updateActivePlayer(firstSCPicker);
         game.setPhaseOfGame("strategy");
+        BeansRelicHandler.addHamitsTreasureTradeGoodsAtStrategyPhaseStart(game);
+        BeansRelicHandler.offerTheSilenceAtStrategyPhaseStart(game);
+        for (Player player : game.getRealPlayers()) {
+            XyrixLeadersHandler.offerHeroAtStrategyPhaseStart(game, player);
+        }
         if (game.getRound() == 1) {
             GameStartedRecorder.recordOnce(game);
         }
@@ -920,20 +932,8 @@ public class StartPhaseService {
                             + ", a reminder that this is the window to play _Ancient Burial Sites_.");
         }
 
+        ObsidianPromissoryHandler.sendStatusPhaseReminder(player);
         for (String pn : player.getPromissoryNotes().keySet()) {
-            if (!player.ownsPromissoryNote("malevolency") && "malevolency".equalsIgnoreCase(pn)) {
-                boolean mahactMalev = !player.getMahactCC().isEmpty();
-                if (mahactMalev) {
-                    String malevMsg = "## " + player.getRepresentationUnfogged() + " you should gain your normal"
-                            + " amount of tokens now, and then you will have the option to lose your own or another"
-                            + " player's command token from your fleet pool due to _Malevolency_. Plan accordingly.";
-                    MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), malevMsg);
-                } else {
-                    String malevMsg = "## " + player.getRepresentationUnfogged() + ", a reminder";
-                    malevMsg += " you should gain 1 fewer command token here due to _Malevolency_.";
-                    MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), malevMsg);
-                }
-            }
             if (!player.ownsPromissoryNote("sigma_machinations") && "sigma_machinations".equalsIgnoreCase(pn)) {
                 String cyberMessage = player.getRepresentationUnfogged() + ", a reminder to use _Machinations_.";
                 MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), cyberMessage);
@@ -1073,16 +1073,18 @@ public class StartPhaseService {
             buttons.add(yssarilPolicy);
         }
 
-        MessageCreateData messageObject = new MessageCreateBuilder()
-                .addContent(message2)
-                .addComponents(ActionRow.of(buttons))
-                .build();
-
-        game.getMainGameChannel()
-                .sendMessage(messageObject)
-                .queue(message -> GameMessageManager.replace(
-                        game.getName(),
-                        new GameMessage(message.getId(), GameMessageType.STATUS_END, game.getLastModifiedDate())));
+        Consumer<Message> trackStatusEnd = message -> GameMessageManager.replace(
+                game.getName(),
+                new GameMessage(message.getId(), GameMessageType.STATUS_END, game.getLastModifiedDate()));
+        if (MegagameGroupService.hasTagOutsideFog(game)) {
+            MessageHelper.splitAndSentWithAction(message2, game.getMainGameChannel(), buttons, trackStatusEnd);
+        } else {
+            MessageCreateData messageObject = new MessageCreateBuilder()
+                    .addContent(message2)
+                    .addComponents(ActionRow.of(buttons))
+                    .build();
+            game.getMainGameChannel().sendMessage(messageObject).queue(trackStatusEnd);
+        }
 
         for (Player player : game.getRealPlayers()) {
             if (!player.getAllianceMembers().isEmpty()) {
@@ -1150,7 +1152,7 @@ public class StartPhaseService {
             boolean anyoneWantsNoSwaps = false;
             boolean anyoneWantsLimitedWhispers = false;
             int noWhispersCount = 0;
-            Collections.shuffle(randomPlayers);
+            Collections.shuffle(randomPlayers, RandomHelper.current());
             for (Player player : randomPlayers) {
                 var userSettings = UserSettingsManager.get(player.getUserID());
                 if (!userSettings.isHasAnsweredSurvey()) {
@@ -1272,6 +1274,9 @@ public class StartPhaseService {
         playPreassignedGiftOfPrescience(event, game);
         LoreService.showPhaseLore(game, "action"); // before setPhaseOfGame: END lore reads the old phase
         game.setPhaseOfGame("action");
+        for (Player player : game.getRealPlayers()) {
+            XyrixTomeHandler.offerEndOfStrategyTome(game, player);
+        }
         TurnActionLog.drain(game);
         for (Player player : game.getRealPlayers()) {
             MonumentsBRButtonHandler.offerArmageddonProject(game, player);

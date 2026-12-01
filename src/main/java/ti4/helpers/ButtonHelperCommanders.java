@@ -16,6 +16,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.XinTechHandler;
+import ti4.discord.interactions.buttons.handlers.faction.thundersedge.firmament.PlotCardsService;
 import ti4.discord.interactions.commands.planet.PlanetExhaust;
 import ti4.discord.interactions.listeners.context.ButtonContext;
 import ti4.discord.interactions.routing.ButtonHandler;
@@ -37,6 +38,7 @@ import ti4.model.RelicModel;
 import ti4.model.SecretObjectiveModel;
 import ti4.model.TechnologyModel;
 import ti4.service.RemoveCommandCounterService;
+import ti4.service.agenda.IsPlayerElectedService;
 import ti4.service.agenda.LookAgendaService;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.emoji.ExploreEmojis;
@@ -687,6 +689,12 @@ public class ButtonHelperCommanders {
 
     public static void resolveMuaatCommanderCheck(
             Player player, Game game, GenericInteractionCreateEvent event, String reason) {
+
+        if (reason != null
+                && reason.contains("followed")
+                && IsPlayerElectedService.isPlayerElected(game, player, "tk-endorse")) {
+            return;
+        }
         if (game.playerHasLeaderUnlockedOrAlliance(player, "muaatcommander") || player.hasTech("tf-stellargenesis")) {
             switch (ButtonHelperAbilities.resolveOptionalTgGainMode(player, game)) {
                 case FOW_OPT_IN -> {
@@ -808,29 +816,7 @@ public class ButtonHelperCommanders {
     public static void resolveNekroCommanderCheck(Player player, String tech, Game game) {
         TechnologyModel techModel = Mapper.getTech(AliasHandler.resolveTech(tech));
         String techID = tech;
-        Player obsidian = Helper.getPlayerFromAbility(game, "marionettes");
-        if (techModel.getFaction().isEmpty()
-                && obsidian != null
-                && !obsidian.is(player)
-                && obsidian.getPuppetedFactionsForPlot("extract").contains(player.getFaction())
-                && !obsidian.getTechs().contains(techID)) {
-            String msg = obsidian.getRepresentation() + ", _"
-                    + Mapper.getTech(techID).getName() + "_ has just been gained by " + player.getRepresentationNoPing()
-                    + ". Your _Extract_ plot card allows you to gain this technology for yourself by paying 4 resources.";
-
-            List<Button> buttons2 = new ArrayList<>();
-            buttons2.add(Buttons.green(
-                    "getTech_" + Mapper.getTech(techID).getAlias() + "__noPay",
-                    Mapper.getTech(techID).getName()));
-            buttons2.add(Buttons.DECLINE_DELETE_BUTTONS);
-            MessageHelper.sendMessageToChannelWithButtons(obsidian.getCardsInfoThread(), msg, buttons2);
-            List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, obsidian, "res");
-            Button doneExhausting = Buttons.DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT;
-            buttons.add(doneExhausting);
-            buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
-            MessageHelper.sendMessageToChannelWithButtons(
-                    obsidian.getCardsInfoThread(), "You can use these buttons to pay the 4 resources.", buttons);
-        }
+        PlotCardsService.offerExtract(game, player, techID, techModel);
 
         if (game.playerHasLeaderUnlockedOrAlliance(player, "nekrocommander")) {
             if (Mapper.getTech(AliasHandler.resolveTech(tech))

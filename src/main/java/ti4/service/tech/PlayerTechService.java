@@ -18,12 +18,16 @@ import ti4.contest.replay.service.CombatReplayService;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.bloom.BloomTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.deep.DeepTechHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.dream.DreamFactionTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.MigoAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.netrunners.NetrunnersAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.netrunners.NetrunnersPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.netrunners.NetrunnersTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.netrunners.NetrunnersUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ta.TaFactionTechHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.UydaiTechHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.frmisc.xyrix.XyrixTechHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.jotunn.JotunnTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.tfbr.WhiteTfUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumPrimordialTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumPromissoryHandler;
@@ -255,6 +259,7 @@ public class PlayerTechService {
             GenericInteractionCreateEvent event, Game game, Player player, String tech) {
         String pos = "";
         String hyphalMigrationTarget = "";
+        String wardstoneLatticeContext = "";
         if (tech.contains("dskortg")) {
             String[] splitTech = tech.split("_");
             if (splitTech.length > 1) {
@@ -269,6 +274,10 @@ public class PlayerTechService {
         if (tech.startsWith("bebloomg_")) {
             hyphalMigrationTarget = tech.substring("bebloomg_".length());
             tech = "bebloomg";
+        }
+        if (tech.startsWith("aojotunnwl_")) {
+            wardstoneLatticeContext = tech.substring("aojotunnwl_".length());
+            tech = "aojotunnwl";
         }
         String inf = "";
         if (tech.contains("_inf") && tech.contains("absol_aida")) {
@@ -315,6 +324,19 @@ public class PlayerTechService {
             deleteIfButtonEvent(buttonEvent);
             return;
         }
+        if ("frmiscxyrixg".equals(tech) && !player.hasTechReady(tech)) {
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    player.getRepresentationNoPing() + " has already exhausted _Intergalactic Library Loans_.");
+            return;
+        }
+        if ("dsuydag".equals(tech)
+                && (!"action".equalsIgnoreCase(game.getPhaseOfGame()) || !player.hasTechReady(tech))) {
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    "_Messiah Protocols_ must be ready and can only be exhausted during the action phase.");
+            return;
+        }
         String exhaustMessage = player.getRepresentation(false, false) + " exhausted technology "
                 + techModel.getRepresentation(false) + ".";
         game.setStoredValue(
@@ -345,6 +367,9 @@ public class PlayerTechService {
         }
 
         switch (tech) {
+            case "aojotunnwl" ->
+                JotunnTechHandler.resolveWardstoneLattice(event, game, player, wardstoneLatticeContext);
+            case "frmiscxyrixg" -> XyrixTechHandler.offerIntergalacticLibraryLoans(game, player);
             case "bedeepg" -> DeepTechHandler.resolveItLooksBack(event, game, player);
             case "bebloomg" -> {
                 if (event instanceof ButtonInteractionEvent buttonEvent && !hyphalMigrationTarget.isEmpty()) {
@@ -376,6 +401,7 @@ public class PlayerTechService {
                 deleteTheOneButtonIfButtonEvent(event);
             }
             case "betaqr" -> TaFactionTechHandler.resolveQuantumRestructuring(event, game, player);
+            case "bedreamneg" -> DreamFactionTechHandler.activateNonEuclideanGeometries(event, game, player);
             case "thobliviong" -> {
                 OblivionTechHandler.offerACPlayFromDiscardButtons(event, player, game);
                 deleteTheOneButtonIfButtonEvent(event);
@@ -615,16 +641,7 @@ public class PlayerTechService {
                 sendNextActionButtonsIfButtonEvent(event, game, player);
             }
             case "dsuydag" -> {
-                deleteTheOneButtonIfButtonEvent(event);
-                ActionCardHelper.doRise(player, event, game);
-                List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "inf");
-                Button doneExhausting = Buttons.DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT;
-                buttons.add(doneExhausting);
-                MessageHelper.sendMessageToChannelWithButtons(
-                        player.getCorrectChannel(),
-                        "Please choose the planets you wish to exhaust to pay the required "
-                                + player.getPlanetsAllianceMode().size() + " influence.",
-                        buttons);
+                UydaiTechHandler.resolveMessiahProtocols(event, game, player);
             }
             case "dsuydab" -> {
                 game.setDominusOrb(true);
@@ -792,6 +809,21 @@ public class PlayerTechService {
             }
             case "bedeepy" -> {
                 DeepTechHandler.startAbyssalGenesis(event, game, player);
+            }
+            case "aobrynfolkhb" -> {
+                game.setStoredValue("hearthcallMoveBonus", player.getFaction());
+                MessageHelper.sendMessageToChannel(
+                        player.getCorrectChannel(),
+                        player.getRepresentationNoPing()
+                                + " is applying +1 to the MOVE value of each of their ships during this tactical action.");
+                ButtonHelper.deleteMessage(event);
+            }
+            case "aobrynfolkrg" -> {
+                MessageHelper.sendMessageToChannel(
+                        event.getMessageChannel(),
+                        player.getRepresentation()
+                                + " is ignoring PLANETARY SHIELD until the end of this tactical action due to exhausting _Roar of the Gjallarhorn_.");
+                ButtonHelper.deleteTheOneButton(event);
             }
             default ->
                 MessageHelper.sendMessageToChannel(

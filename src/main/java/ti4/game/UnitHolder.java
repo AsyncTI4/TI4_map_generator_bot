@@ -228,6 +228,10 @@ public abstract class UnitHolder {
 
         List<Integer> counts = unitsByState.get(unit);
         if (getTotalUnitCount(counts) <= 0) return 0;
+        if (bit == UnitState.HLL && counts.size() < UnitState.values().length) {
+            counts = normalizeUnitStates(counts);
+            unitsByState.put(unit, counts);
+        }
 
         int amtFlipped = 0;
         List<UnitState> ord = isSet ? UnitState.defaultRemoveStatusOrder() : UnitState.defaultAddStatusOrder();
@@ -433,8 +437,19 @@ public abstract class UnitHolder {
         return getUnits().keySet().stream().map(UnitKey::colorID).distinct().collect(Collectors.toList());
     }
 
-    private static int getUnitStateCount(List<Integer> counts, UnitState state) {
-        return counts == null ? 0 : counts.get(state.ordinal());
+    public static int getUnitStateCount(List<Integer> counts, UnitState state) {
+        return counts == null || counts.size() <= state.ordinal() ? 0 : counts.get(state.ordinal());
+    }
+
+    private static List<Integer> normalizeUnitStates(List<Integer> states) {
+        List<Integer> normalized = UnitState.emptyList();
+        if (states == null) {
+            return normalized;
+        }
+        for (int i = 0; i < states.size() && i < normalized.size(); i++) {
+            normalized.set(i, states.get(i));
+        }
+        return normalized;
     }
 
     private static int getTotalUnitCount(List<Integer> counts) {
@@ -528,5 +543,44 @@ public abstract class UnitHolder {
 
     public int removeGalvanizedUnit(UnitKey unit, Integer count) {
         return flipUnitStates(unit, count, UnitState.GLV, true);
+    }
+
+    @JsonIgnore
+    public int getTotalHallowedCount() {
+        return unitsByState.values().stream()
+                .mapToInt(UnitHolder::getHallowedUnitStateCount)
+                .sum();
+    }
+
+    public int getHallowedUnitCount(UnitKey unitKey) {
+        return Optional.ofNullable(unitsByState.get(unitKey))
+                .map(UnitHolder::getHallowedUnitStateCount)
+                .orElse(0);
+    }
+
+    public int getHallowedUnitCount(UnitType unitType, String colorID) {
+        return getHallowedUnitCount(Units.getUnitKey(unitType, colorID));
+    }
+
+    public int getHallowedUnitCount(String colorID) {
+        return unitsByState.entrySet().stream()
+                .filter(e -> e.getKey().colorID().equals(colorID))
+                .mapToInt(e -> getHallowedUnitStateCount(e.getValue()))
+                .sum();
+    }
+
+    private static int getHallowedUnitStateCount(List<Integer> counts) {
+        if (counts == null) return 0;
+        int tot = 0;
+        for (UnitState state : UnitState.values()) tot += state.isHallowed() ? getUnitStateCount(counts, state) : 0;
+        return tot;
+    }
+
+    public int addHallowedUnit(UnitKey unit, Integer count) {
+        return flipUnitStates(unit, count, UnitState.HLL, false);
+    }
+
+    public int removeHallowedUnit(UnitKey unit, Integer count) {
+        return flipUnitStates(unit, count, UnitState.HLL, true);
     }
 }

@@ -2,11 +2,13 @@ package ti4.image.map;
 
 import java.io.IOException;
 import java.util.HashMap;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
@@ -46,7 +48,11 @@ public class MapRenderPipeline {
                     try {
                         MapRenderResult result = MapRenderer.render(
                                 new MapRenderRequest(
-                                        snapshot, renderEvent.displayType, renderEvent.event, renderEvent.segment),
+                                        snapshot,
+                                        renderEvent.displayType,
+                                        renderEvent.event,
+                                        renderEvent.segment,
+                                        renderEvent.focus),
                                 timings);
                         uploadToDiscord(snapshot, result, timings, renderEvent.callback());
                         if (renderEvent.uploadToWebsite) {
@@ -76,6 +82,58 @@ public class MapRenderPipeline {
                         BotLogger.error(new LogOrigin(game), "Failed to render " + label + ".", e);
                     }
                 });
+        ExecutionHistoryManager.runWithExecutionHistory(EXECUTOR_SERVICE, timedRunnable);
+    }
+
+    public static void queueImages(
+            Game game, String label, Function<Game, List<FileUpload>> images, Consumer<List<FileUpload>> callback) {
+        if (CircuitBreaker.isOpen()) {
+            return;
+        }
+        Game snapshot = snapshotOf(game);
+        var timedRunnable =
+                new TimedRunnable(label + " for " + game.getName(), EXECUTION_TIME_SECONDS_WARNING_THRESHOLD, () -> {
+                    List<FileUpload> fileUploads = List.of();
+                    try {
+                        fileUploads = images.apply(snapshot);
+                        callback.accept(fileUploads);
+                    } catch (Exception e) {
+                        BotLogger.error(new LogOrigin(game), "Failed to render " + label + ".", e);
+                    } finally {
+                        fileUploads.forEach(MapRenderPipeline::closeQuietly);
+                    }
+                });
+        ExecutionHistoryManager.runWithExecutionHistory(EXECUTOR_SERVICE, timedRunnable);
+    }
+
+    public static FileUpload renderOnThisThread(Game snapshot, DisplayType displayType, MapFocus focus) {
+        RenderTimings timings = RenderTimings.disabled();
+        MapRenderResult result =
+                MapRenderer.render(new MapRenderRequest(snapshot, displayType, null, null, focus), timings);
+        return MapUploads.toDiscord(snapshot, result, timings);
+    }
+
+    private static void closeQuietly(FileUpload fileUpload) {
+        try {
+            fileUpload.close();
+        } catch (IOException e) {
+            BotLogger.error("Could not close a rendered image upload.", e);
+        }
+    }
+
+    public static void queueDetachedImage(String label, Supplier<FileUpload> image, Consumer<FileUpload> callback) {
+        if (CircuitBreaker.isOpen()) {
+            return;
+        }
+        var timedRunnable = new TimedRunnable(label, EXECUTION_TIME_SECONDS_WARNING_THRESHOLD, () -> {
+            try (FileUpload fileUpload = image.get()) {
+                if (fileUpload != null) {
+                    callback.accept(fileUpload);
+                }
+            } catch (Exception e) {
+                BotLogger.error("Failed to render " + label + ".", e);
+            }
+        });
         ExecutionHistoryManager.runWithExecutionHistory(EXECUTOR_SERVICE, timedRunnable);
     }
 
@@ -127,6 +185,13 @@ public class MapRenderPipeline {
         queue(game, null, displayType, null, callback, false);
     }
 
+    public static void queueFocused(Game game, DisplayType displayType, MapFocus focus, Consumer<FileUpload> callback) {
+        if (game == null) {
+            throw new IllegalArgumentException("game cannot be null in render pipeline");
+        }
+        render(new RenderEvent(game, null, displayType, null, callback, false, focus));
+    }
+
     private static void queue(
             Game game,
             @Nullable GenericInteractionCreateEvent event,
@@ -137,7 +202,7 @@ public class MapRenderPipeline {
         if (game == null) {
             throw new IllegalArgumentException("game cannot be null in render pipeline");
         }
-        render(new RenderEvent(game, event, displayType, segment, callback, uploadToWebsite));
+        render(new RenderEvent(game, event, displayType, segment, callback, uploadToWebsite, null));
     }
 
     public static ShutdownResult shutdown() {
@@ -151,5 +216,6 @@ public class MapRenderPipeline {
             DisplayType displayType,
             String segment,
             Consumer<FileUpload> callback,
-            boolean uploadToWebsite) {}
+            boolean uploadToWebsite,
+            MapFocus focus) {}
 }

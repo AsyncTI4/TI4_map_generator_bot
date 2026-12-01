@@ -5,8 +5,8 @@ import java.util.Map.Entry;
 import java.util.Objects;
 import java.util.stream.Collectors;
 import lombok.experimental.UtilityClass;
-import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.iron.IronSalvageRelicHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ta.TaAbilityHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.jotunn.JotunnAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.LostLegaciesCommanderUnlockHandler;
 import ti4.game.Game;
 import ti4.game.Planet;
@@ -192,6 +192,13 @@ public class CommanderUnlockCheckService {
                         .sum();
                 shouldBeUnlocked = (totGalvanized >= 3);
             }
+            case "valdyrjur" -> {
+                int totalHallowed = game.getTileMap().values().stream()
+                        .flatMap(tile -> tile.getUnitHolders().values().stream())
+                        .mapToInt(UnitHolder::getTotalHallowedCount)
+                        .sum();
+                shouldBeUnlocked = totalHallowed >= 4;
+            }
             case "deepwrought" ->
                 shouldBeUnlocked = player.getPlanets().stream().anyMatch(s -> s.startsWith("ocean"));
             case "crimson" -> // This commander unlock is checked in @ResonanceGeneratorService and
@@ -249,7 +256,7 @@ public class CommanderUnlockCheckService {
                 shouldBeUnlocked = (ButtonHelper.getNumberOfUnitsOnTheBoard(game, player, "infantry", false) >= 6
                         && ButtonHelper.getNumberOfUnitsOnTheBoard(game, player, "fighter", false) >= 6);
             case "lanefir" -> shouldBeUnlocked = (game.getNumberOfPurgedFragments() >= 7);
-            case "lizho" -> shouldBeUnlocked = (player.getTrapCardsPlanets().size() >= 3);
+            case "lizho" -> shouldBeUnlocked = (player.getTrapCardsPlanets().size() > 3);
             case "mirveda" -> shouldBeUnlocked = (ButtonHelper.getNumberOfUnitUpgrades(player) >= 2);
             case "mortheus" ->
                 shouldBeUnlocked = (ButtonHelper.getNumberOfSystemsWithShipsNotAdjacentToHS(player, game) >= 3);
@@ -310,7 +317,7 @@ public class CommanderUnlockCheckService {
             case "dream" -> {
                 int eligibleSystems = 0;
                 for (Tile tile : game.getTileMap().values()) {
-                    if (!tile.isNebula(game)
+                    if (!tile.isHomeSystem(game)
                             && tile.isAnomaly(game, player)
                             && FoWHelper.playerHasActualShipsInSystem(player, tile)) {
                         eligibleSystems++;
@@ -320,7 +327,8 @@ public class CommanderUnlockCheckService {
                 shouldBeUnlocked = eligibleSystems >= 2;
             }
             case "iron" ->
-                shouldBeUnlocked = player.getRelics().stream().anyMatch(IronSalvageRelicHandler::isSalvageRelic);
+                shouldBeUnlocked = game.getTileMap().values().stream()
+                        .anyMatch(tile -> Helper.getProductionValue(player, game, tile, false) >= 10);
             case "ta" -> {
                 int eligiblePlanets = 0;
                 for (String planetName : player.getPlanets()) {
@@ -349,10 +357,15 @@ public class CommanderUnlockCheckService {
                 shouldBeUnlocked = sharedTechColors == TechnologyType.mainFour.size();
             }
             case "natau" ->
-                shouldBeUnlocked = player.getPlanets().stream()
-                        .map(game::getTileFromPlanet)
-                        .filter(Objects::nonNull)
-                        .anyMatch(Tile::isFracture);
+                shouldBeUnlocked = game.getTileMap().values().stream()
+                                .filter(tile -> FoWHelper.playerHasActualShipsInSystem(player, tile))
+                                .filter(tile -> tile.isAnomaly(game, player)
+                                        || Adjacency.of(game, player).forEffects().from(tile.getPosition()).stream()
+                                                .map(game::getTileByPosition)
+                                                .anyMatch(adjacent ->
+                                                        adjacent != null && adjacent.isAnomaly(game, player)))
+                                .count()
+                        >= 4;
             case "valhavn" ->
                 shouldBeUnlocked = game.getTileMap().values().stream()
                                 .flatMap(tile -> tile.getPlanetUnitHolders().stream())
@@ -430,6 +443,19 @@ public class CommanderUnlockCheckService {
                     "thurviali" ->
                 shouldBeUnlocked =
                         LostLegaciesCommanderUnlockHandler.meetsCommanderUnlockCondition(player, game, faction);
+
+            case "xyrix" -> shouldBeUnlocked = true;
+            case "jotunn" ->
+                shouldBeUnlocked = game.getTileMap().values().stream()
+                        .anyMatch(tile -> JotunnAbilityHandler.getJotunnStructureCount(player, tile) >= 3);
+            case "brynfolk" -> {
+                Planet blot = game.getUnitHolderFromPlanet("blot");
+                shouldBeUnlocked = blot != null && blot.getResources() + blot.getInfluence() >= 3;
+            }
+            case "vaettir" ->
+                shouldBeUnlocked = (ButtonHelper.getNumberOfXTypePlanets(player, game, "industrial", true) >= 1
+                        && ButtonHelper.getNumberOfXTypePlanets(player, game, "cultural", true) >= 1
+                        && ButtonHelper.getNumberOfXTypePlanets(player, game, "hazardous", true) >= 1);
         }
         if (shouldBeUnlocked) {
             UnlockLeaderService.unlockLeader(leaderId, game, player);

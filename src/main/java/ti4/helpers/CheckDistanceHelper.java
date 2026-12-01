@@ -9,11 +9,13 @@ import java.util.Set;
 import lombok.experimental.UtilityClass;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.dream.DreamAbilitiesHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.dream.DreamFactionTechHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.natau.NatauPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumPrimordialTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.thrones.ThronesLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.onyxxa.OnyxxaBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.planet.IxthLegendaryButtonHandler;
 import ti4.discord.interactions.buttons.handlers.planet.TheodisiLegendaryButtonHandler;
+import ti4.discord.interactions.buttons.handlers.unit.monuments.BeansMonumentHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsDSButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
@@ -137,6 +139,8 @@ public class CheckDistanceHelper {
                                     && !DreamAbilitiesHandler.ignoresNebula(player, game, tile)
                                     && !DreamFactionTechHandler.treatsNebulasAsAdjacent(game, player, tile)
                                     && !DreamAgent.playerIgnoresAnomaly(game, player, tile)
+                                    && !NatauPromissoryHandler.ignoresAnomalies(player)
+                                    && !BeansMonumentHandler.playerIgnoresNatauMonumentAnomaly(game, player, tile)
                                     && !player.getRelics().contains("circletofthevoid")
                                     && !ThronesLeadersHandler.veythrosIgnoresAnomalies(game, player)
                                     && !ArcanumPrimordialTechHandler.planeShiftIgnoresAnomalies(game, player)
@@ -149,6 +153,8 @@ public class CheckDistanceHelper {
                                     && !RealityFieldImpactorService.nullifies(game, tile)
                                     && player != null
                                     && !DreamAgent.playerIgnoresAnomaly(game, player, tile)
+                                    && !NatauPromissoryHandler.ignoresAnomalies(player)
+                                    && !BeansMonumentHandler.playerIgnoresNatauMonumentAnomaly(game, player, tile)
                                     && !player.getRelics().contains("circletofthevoid")
                                     && !ThronesLeadersHandler.veythrosIgnoresAnomalies(game, player)
                                     && !ArcanumPrimordialTechHandler.planeShiftIgnoresAnomalies(game, player)
@@ -179,6 +185,8 @@ public class CheckDistanceHelper {
                                     && !RealityFieldImpactorService.nullifies(game, tile)
                                     && player != null
                                     && !DreamAgent.playerIgnoresAnomaly(game, player, tile)
+                                    && !NatauPromissoryHandler.ignoresAnomalies(player)
+                                    && !BeansMonumentHandler.playerIgnoresNatauMonumentAnomaly(game, player, tile)
                                     && !player.hasTech("amd")
                                     && !player.hasTech("wavelength")
                                     && !player.getRelics().contains("circletofthevoid")
@@ -196,6 +204,8 @@ public class CheckDistanceHelper {
                             && tile.isGravityRift(game, player)
                             && !RealityFieldImpactorService.nullifies(game, tile)
                             && !DreamAgent.playerIgnoresAnomaly(game, player, tile)
+                            && !NatauPromissoryHandler.ignoresAnomalies(player)
+                            && !BeansMonumentHandler.playerIgnoresNatauMonumentAnomaly(game, player, tile)
                             && !ArcanumPrimordialTechHandler.planeShiftIgnoresAnomalies(game, player)
                             && !AsgardLegendaryService.isBifrostBridgeActive(game, player)
                             && !TheodisiLegendaryButtonHandler.ignoresAvarinAnomaly(game, player, tile)

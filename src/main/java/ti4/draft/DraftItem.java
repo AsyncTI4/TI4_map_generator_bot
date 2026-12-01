@@ -72,6 +72,11 @@ public abstract class DraftItem {
 
     protected abstract String getLongDescriptionImpl();
 
+    protected String errataTextOrNone() {
+        String alternateText = Errata.getAlternateText();
+        return alternateText.isBlank() ? "None." : alternateText;
+    }
+
     protected abstract String getLongDescriptionImpl(Game game);
 
     public abstract TI4Emoji getItemEmoji();
@@ -194,26 +199,41 @@ public abstract class DraftItem {
                 new ArrayList<>(getTextDisplaysWithoutLinkedComponents(game, player, showDescr, useAlternateText));
 
         if (hasAdditionalComponents() && (game == null || !game.isTwilightsFallMode())) {
-            List<String> adds = new ArrayList<>();
-            adds.add("**__Additional Added Components:__**");
-            for (DraftErrataModel i2 : Errata.getAdditionalComponents()) {
-                DraftItem item2 = generate(i2.getItemCategory(), i2.getItemId());
-                adds.add("> + " + item2.getTitle(game));
-            }
-            textFields.add(TextDisplay.of(String.join(System.lineSeparator(), adds)));
+            textFields.addAll(getLinkedComponentTextDisplays(
+                    Errata.getAdditionalComponents(),
+                    "Additional Added Components",
+                    "+",
+                    game,
+                    player,
+                    useAlternateText));
         }
 
         List<DraftErrataModel> optionalSwaps = getAvailableOptionalSwaps(game);
         if (!optionalSwaps.isEmpty() && (game == null || !game.isTwilightsFallMode())) {
-            List<String> swaps = new ArrayList<>();
-            swaps.add("**__Optional Component Swaps:__**");
-            for (DraftErrataModel i2 : optionalSwaps) {
-                DraftItem item2 = generate(i2.getItemCategory(), i2.getItemId());
-                swaps.add("> ♻️ " + item2.getTitle(game));
-            }
-            textFields.add(TextDisplay.of(String.join(System.lineSeparator(), swaps)));
+            textFields.addAll(getLinkedComponentTextDisplays(
+                    optionalSwaps, "Optional Component Swaps", "♻️", game, player, useAlternateText));
         }
         return textFields;
+    }
+
+    private List<TextDisplay> getLinkedComponentTextDisplays(
+            List<DraftErrataModel> linkedComponents,
+            String title,
+            String marker,
+            Game game,
+            Player player,
+            boolean useAlternateText) {
+        List<TextDisplay> textDisplays = new ArrayList<>(List.of(TextDisplay.of("**__" + title + ":__**")));
+        for (DraftErrataModel linkedComponent : linkedComponents) {
+            DraftItem item = generate(linkedComponent.getItemCategory(), linkedComponent.getItemId());
+            String description = item.getDisplayDescription(game, item.getLongDescriptionImpl(game), useAlternateText)
+                    .trim()
+                    .replace("\n> ", "\n")
+                    .replace("\n", "\n> ");
+            textDisplays.add(TextDisplay.of(
+                    "> " + marker + " " + item.getTitle(game) + System.lineSeparator() + "> " + description));
+        }
+        return textDisplays;
     }
 
     @JsonIgnore
@@ -230,9 +250,23 @@ public abstract class DraftItem {
 
     @JsonIgnore
     public List<TextDisplay> getPlainTextDisplays(Game game) {
-        String descr = getLongDescriptionImpl(game).trim().replace("\n> ", "\n").replace("\n", "\n> ");
+        String descr = getPlainDescription(game).trim().replace("\n> ", "\n").replace("\n", "\n> ");
         String details = getTitle(game) + System.lineSeparator() + "> " + descr;
-        return List.of(TextDisplay.of(details));
+        List<TextDisplay> displays = new ArrayList<>(List.of(TextDisplay.of(details)));
+        String notes = getNotes();
+        if (notes != null && !notes.isBlank()) {
+            displays.add(TextDisplay.of("-# [" + notes.trim().replace("\n", "\n-# ") + "]"));
+        }
+        return displays;
+    }
+
+    @JsonIgnore
+    public String getNotes() {
+        return null;
+    }
+
+    protected String getPlainDescription(Game game) {
+        return getLongDescriptionImpl(game);
     }
 
     @JsonIgnore

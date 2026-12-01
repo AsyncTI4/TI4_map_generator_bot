@@ -1,0 +1,31 @@
+{
+    "planetLayout": {
+        "unitHolderName": "utgardar",
+        "resourcesLocation": "BottomLeft",
+        "centerPosition": {
+            "x": 174,
+            "y": 147
+        }
+    },
+    "id": "utgardar",
+    "tileId": "ao10",
+    "name": "Útgarðar",
+    "aliases": [
+        "utgardar"
+    ],
+    "positionInTile": {
+        "x": 174.0,
+        "y": 147.0
+    },
+    "resources": 4,
+    "influence": 2,
+    "factionHomeworld": "jotunn",
+    "planetType": "FACTION",
+    "cardImagePath": null,
+    "techSpecialties": null,
+    "legendaryAbilityName": null,
+    "legendaryAbilityText": null,
+    "contrastColor": "orange",
+    "flavourText": "*Thaws may come but the stones here always remain.*",
+    "source": "goose"
+}

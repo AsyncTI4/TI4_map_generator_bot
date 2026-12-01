@@ -195,6 +195,10 @@ public enum TileEmojis implements TI4Emoji {
     be10_deephs,
     be11_bloomhs,
     be12_choirhs,
+    ao10_jotunnhs,
+    ao11_brynfolkhs,
+    ao12_vaettirhs,
+    ao13_valdyrjurhs,
     th1_ardentiahs,
     th2_verydithhs,
     th3_veylorhs,
@@ -214,6 +218,7 @@ public enum TileEmojis implements TI4Emoji {
     th16b_stonebornhs,
     th17_morphahs,
     th18_thurvialihs,
+    frmisc1_xyrixhs,
     fracture8,
     fracture9,
     fracture10,
@@ -481,6 +486,7 @@ public enum TileEmojis implements TI4Emoji {
             case "th16b" -> th16b_stonebornhs;
             case "th17" -> th17_morphahs;
             case "th18" -> th18_thurvialihs;
+            case "frmisc1" -> frmisc1_xyrixhs;
             case "fracture8" -> fracture8;
             case "fracture9" -> fracture9;
             case "fracture10" -> fracture10;

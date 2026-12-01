@@ -200,7 +200,7 @@ public class TaAbilityHandler {
                 tile,
                 parts[2],
                 player.getRepresentationNoPing() + " resolved _" + explore.getName()
-                        + " with **Perfect Architecture**.",
+                        + "_ with **Perfect Architecture**.",
                 player,
                 game);
         if (game.playerHasLeaderUnlockedOrAlliance(player, "tacommander")) {
@@ -349,26 +349,5 @@ public class TaAbilityHandler {
             return design;
         }
         return attachment.getName().replace(" (Design)", "");
-    }
-
-    public static void resolveGrandDesign(Player player, Game game, String planetName) {
-        if (game == null || player == null) {
-            return;
-        }
-        Tile tile = game.getTileFromPlanet(planetName);
-        Planet planet = game.getPlanetsInfo().get(planetName);
-        if (planet == null || tile == null || !player.hasAbility(PLANETARY_RECONFIGURATION)) {
-            return;
-        }
-
-        if (planetHasGrandDesignAttached(tile, planetName)) {
-            List<Button> buttons = ButtonHelper.getPlanetExplorationButtons(game, planet, player);
-
-            MessageHelper.sendMessageToChannelWithButtons(
-                    player.getCorrectChannel(),
-                    player.getRepresentation() + ", you may explore " + Helper.getPlanetRepresentation(planetName, game)
-                            + ".",
-                    buttons);
-        }
     }
 }

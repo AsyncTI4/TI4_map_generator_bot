@@ -137,7 +137,6 @@ class RetreatButtonHandler {
         if (player.hasUnlockedBreakthrough("muaatbt")
                 && CheckUnitContainmentService.getTilesContainingPlayersUnits(game, player, UnitType.Warsun)
                         .contains(game.getTileByPosition(pos2))
-                && !game.getTileByPosition(pos2).isHomeSystem(game)
                 && game.getTileByPosition(pos1) == oldTile) {
 
             List<Button> breakthroughButtons = new ArrayList<>();

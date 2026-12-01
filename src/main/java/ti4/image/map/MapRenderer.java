@@ -10,6 +10,7 @@ import ti4.helpers.DisplayType;
 import ti4.image.draw.GraphicsState;
 import ti4.service.fow.FogViewer;
 import ti4.service.map.MapRenderPreparationService;
+import ti4.settings.users.PlayerAreaStyle;
 
 final class MapRenderer {
 
@@ -44,7 +45,7 @@ final class MapRenderer {
         timings.stopGraphics();
         timings.stopDraw();
         boolean eligibleForWebsite =
-                ctx.basicType() == DisplayType.all && !ctx.fog().isPrivate();
+                ctx.basicType() == DisplayType.all && !ctx.fog().isPrivate() && ctx.focus() == null;
         return new MapRenderResult(canvas, ctx.overlays().asList(), eligibleForWebsite);
     }
 
@@ -147,11 +148,16 @@ final class MapRenderer {
     private static int drawInfoArea(RenderContext ctx, Graphics2D g2) {
         int left = ctx.canvas().landscapeShift();
         int y = HeaderSection.draw(ctx, g2, left);
-        y = ScoreTrackSection.draw(ctx, g2, left, y + SCORE_TRACK_TOP_MARGIN);
+        PlayerAreaStyle v2Style = V2Sections.style(ctx);
+        y = v2Style != null
+                ? ScoringBandSection.draw(ctx, g2, left, y + SCORE_TRACK_TOP_MARGIN, v2Style)
+                : ScoreTrackSection.draw(ctx, g2, left, y + SCORE_TRACK_TOP_MARGIN);
         if (PriorityTrackSection.isShown(ctx.game())) {
             y = PriorityTrackSection.draw(ctx, g2, left, y);
         }
-        y = ObjectivesSection.draw(ctx, g2, left, y);
+        if (v2Style == null) {
+            y = ObjectivesSection.draw(ctx, g2, left, y);
+        }
         y = LawsAndEventsSection.drawLaws(ctx, g2, left, y);
         y = LawsAndEventsSection.drawEvents(ctx, g2, left, y);
         if (MapSideStatsSection.isDrawn(ctx)) {

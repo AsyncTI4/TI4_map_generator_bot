@@ -14,8 +14,10 @@ import org.apache.commons.lang3.function.Consumers;
 import software.amazon.awssdk.utils.StringUtils;
 import ti4.contest.replay.service.CombatReplayService;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.BeansRelicHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ashen.AshenBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.deep.DeepAbilityHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.vaettir.VaettirTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.aeterna.AeternaAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumLeadersHandler;
@@ -30,6 +32,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.tyris.Tyr
 import ti4.discord.interactions.buttons.handlers.planet.IxthLegendaryButtonHandler;
 import ti4.discord.interactions.buttons.handlers.relics.theodisi.BlueReverieRelicHandler;
 import ti4.discord.interactions.buttons.handlers.relics.theodisi.LostLegaciesRelicHandler;
+import ti4.discord.interactions.buttons.handlers.unit.monuments.BeansMonumentHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsDSButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsPoKButtonHandler;
@@ -107,14 +110,16 @@ public class ComponentActionHelper {
                     && game.isConventionsOfWarAbandonedMode()
                     && !ButtonHelper.getButtonsForConventions(p1, game).isEmpty();
             if (techText.contains("ACTION") || detAgeOfExp || x89Conventions) {
+                if ("aovaettirys".equalsIgnoreCase(tech)) {
+                    if (VaettirTechHandler.canUseYggdrasilsSacrifice(game, p1)) {
+                        compButtons.add(VaettirTechHandler.getSacrificeButton(p1));
+                    }
+                    continue;
+                }
                 if ("tharcanumbg".equalsIgnoreCase(tech) && !ArcanumTechHandler.canUseSealOfRevelation(game)) {
                     continue;
                 }
                 if ("thobliviong".equalsIgnoreCase(tech) && !OblivionTechHandler.canUseMirroredMemories(game, p1)) {
-                    continue;
-                }
-                if (("tharcanumpmg".equalsIgnoreCase(tech) || "tharcanumpmb".equalsIgnoreCase(tech))
-                        && !ArcanumPrimordialTechHandler.hasFourTechsMatchingPrimordial(p1, tech)) {
                     continue;
                 }
                 if ("tharcanumpmb".equalsIgnoreCase(tech)
@@ -389,6 +394,9 @@ public class ComponentActionHelper {
                 MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Could not find that relic.");
                 continue;
             }
+            if ("temporaldissidence".equals(relic)) {
+                continue;
+            }
             if ("quantum_entangler".equalsIgnoreCase(relic)
                     && (game.getAllRelics().size() < 3 || game.getRealPlayers().size() < 2)) {
                 continue;
@@ -614,6 +622,13 @@ public class ComponentActionHelper {
 
         // Monuments
         if (game.isMonumentsMode()) {
+            if (MonumentsService.isMonumentReady(game, p1, "ta_monument")) {
+                compButtons.add(BeansMonumentHandler.getTaMonumentButton(p1));
+            }
+            if (MonumentsService.isMonumentReady(game, p1, "crystellum_monument")
+                    && p1.getNombox().getUnitCount(UnitType.Fighter, p1) >= 3) {
+                compButtons.add(BeansMonumentHandler.getCrystellumMonumentButton(p1));
+            }
             if (MonumentsService.isMonumentOnBoard(game, p1, "argent_monument")
                     && MonumentsService.isMonumentReady(game, p1, "argent_monument")) {
                 compButtons.add(MonumentsPoKButtonHandler.getPhoenixCauldronButton(p1));
@@ -682,6 +697,7 @@ public class ComponentActionHelper {
                 // DEPRECATED: uses the "exhaustTech_" stack of ButtonListener: `else if
                 // (buttonID.startsWith("exhaustTech_"))`
             }
+            case "vaettirSacrifice" -> VaettirTechHandler.offerYggdrasilsSacrifice(event, game, p1);
             case "leader" -> {
                 if (!Mapper.isValidLeader(buttonID)) {
                     MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Could not resolve leader.");
@@ -703,7 +719,6 @@ public class ComponentActionHelper {
                             "ardentiaagent",
                             "aeternaagent",
                             "veyloragent",
-                            "taagent",
                             "vanguardagent",
                             "sarcosaagent",
                             "stonebornagentdormant",
@@ -1508,6 +1523,8 @@ public class ComponentActionHelper {
                         + " If scoring one of your unscored secret objectives, just score it via the normal process after pressing the button.";
                 MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, buttons);
             }
+            case "hamitstreasure" -> BeansRelicHandler.resolveHamitsTreasure(game, player, event);
+            case "ouroboros" -> BeansRelicHandler.resolveOuroboros(game, player, event);
             case "dynamiscore", "absol_dynamiscore" -> {
                 int oldTg = player.getTg();
                 if ("absol_dynamiscore".equals(relicID)) {

@@ -25,6 +25,10 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.Mig
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.netrunners.NetrunnersLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ta.TaLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.XinHeroHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.frmisc.xyrix.XyrixLeadersHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.brynfolk.BrynfolkLeadersHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.vaettir.VaettirLeadersHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.valdyrjur.ValdyrjurLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.ardentia.ArdentiaLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.kairn.KairnLeadershandler;
@@ -42,6 +46,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.thron
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.thurviali.ThurvialiLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.vanguard.VanguardLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.verydith.VerydithLeadersHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.veylor.VeylorLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.onyxxa.OnyxxaLeaderHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.vyserix.VyserixLeaderHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.xan.XanHeroHandler;
@@ -137,6 +142,16 @@ public class PlayHeroService {
         }
     }
 
+    private static boolean hasNoGheminaHeroTargets(Game game, Player player, Leader playerLeader) {
+        return switch (playerLeader.getId()) {
+            case "gheminaherolady" ->
+                ButtonHelperHeroes.getButtonsForGheminaLadyHero(player, game).isEmpty();
+            case "gheminaherolord" ->
+                ButtonHelperHeroes.getButtonsForGheminaLordHero(player, game).isEmpty();
+            default -> false;
+        };
+    }
+
     public static void playHero(GenericInteractionCreateEvent event, Game game, Player player, Leader playerLeader) {
         if ("morphahero".equals(playerLeader.getId())
                 && !"resolve".equals(player.getStoredValue("morphaHeroPending"))) {
@@ -162,6 +177,14 @@ public class PlayHeroService {
                                     .map(LeaderModel::getName)
                                     .orElse("Meteorime")
                             + "_ because fewer than 3 relics remain.");
+            return;
+        }
+
+        if (hasNoGheminaHeroTargets(game, player, playerLeader)) {
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    player.getRepresentation()
+                            + ", this Ghemina hero cannot be played because there are no valid planets adjacent to your flagship.");
             return;
         }
 
@@ -240,6 +263,7 @@ public class PlayHeroService {
         }
 
         switch (playerLeader.getId()) {
+            case "valdyrjurhero" -> ValdyrjurLeadersHandler.startHero(event, game, player);
             case "deephero" -> DeepLeadersHandler.resolveHero(event, game, player);
             case "stonebornherodormant" -> StonebornLeadersHandler.drawThreeRelicsAndOfferOne(game, player);
             case "stonebornherounleashed" -> {
@@ -316,9 +340,13 @@ public class PlayHeroService {
             }
             case "vyserixhero" -> VyserixLeaderHandler.offerHeroAttachmentButtons(event, game, player);
             case "xinhero" -> XinHeroHandler.startXinHero(game, player);
+            case "veylorhero" -> VeylorLeadersHandler.startVeylorHero(game, player);
+            case "xyrixhero" -> XyrixLeadersHandler.startHero(game, player);
             case "onyxxahero" -> OnyxxaLeaderHandler.postHeroMoveShipButtons(game, player);
             case "xanhero" -> XanHeroHandler.postInitialButtons(game, player);
             case "ashenhero" -> AshenLeadersHandler.postHeroButtons(event, game, player);
+            case "brynfolkhero" -> BrynfolkLeadersHandler.resolveHero(game, player);
+            case "vaettirhero" -> VaettirLeadersHandler.startHero(event, game, player);
             case "crystellumhero" -> CrystellumLeadersHandler.startCrystellumHero(event, game, player);
             case "dreamhero" -> DreamLeadersHandler.postDreamHeroButtons(game, player);
             case "ironhero" -> IronLeadersHandler.startAdmiralThalenHero(game, player);

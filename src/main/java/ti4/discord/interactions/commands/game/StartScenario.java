@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ThreadLocalRandom;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
@@ -23,6 +22,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ComponentActionHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
+import ti4.helpers.RandomHelper;
 import ti4.helpers.RelicHelper;
 import ti4.helpers.settingsFramework.menus.DraftSystemSettings;
 import ti4.helpers.settingsFramework.menus.NucleusSliceDraftableSettings;
@@ -96,7 +96,7 @@ public class StartScenario extends GameStateSubcommand {
         }
         for (String faction : factions) {
             if (game.getPlayerFromColorOrFaction(faction) == null) {
-                int face = ThreadLocalRandom.current().nextInt(0, players.size());
+                int face = RandomHelper.current().nextInt(0, players.size());
                 Tile tile = game.getTileFromPositionOrAlias(faction);
                 if ("ghost".equalsIgnoreCase(faction)) {
                     tile = game.getTileFromPositionOrAlias("creussgate");
@@ -104,7 +104,7 @@ public class StartScenario extends GameStateSubcommand {
                 boolean speakerAlreadyExist = game.getSpeaker() != null;
                 boolean speaker = false;
                 if (!speakerAlreadyExist) {
-                    int chance = ThreadLocalRandom.current().nextInt(0, players.size());
+                    int chance = RandomHelper.current().nextInt(0, players.size());
                     speaker = chance == face;
                 }
                 if (tile != null) {
@@ -266,7 +266,7 @@ public class StartScenario extends GameStateSubcommand {
     private static void startLiberationCodex4(Game game, GenericInteractionCreateEvent event) {
         game.setLiberationC4Mode(true);
         var factions = List.of("ghost", "xxcha", "sol", "naaz", "nekro", "nomad");
-        if (game.getRealPlayers().isEmpty()) {
+        if (game.getRealPlayers().isEmpty() || game.getTileByPosition("000") == null) {
             AddTileListService.addTileListToMap(
                     game,
                     "{c41} 21 35 77 63 48 70 68 60 47 76 25 66 30 72 27 26 22 75 1 74 67 8 62 79 14 31 29 53 41 34 17 65 45 57 64 49",
@@ -285,7 +285,7 @@ public class StartScenario extends GameStateSubcommand {
                 break;
             }
             if (game.getPlayerFromColorOrFaction(faction) == null) {
-                int face = ThreadLocalRandom.current().nextInt(0, players.size());
+                int face = RandomHelper.current().nextInt(0, players.size());
                 Tile tile = game.getTileFromPositionOrAlias(faction);
                 if ("ghost".equalsIgnoreCase(faction)) {
                     tile = game.getTileFromPositionOrAlias("creussgate");
@@ -305,14 +305,24 @@ public class StartScenario extends GameStateSubcommand {
             nekro.addTech("nekroc4y");
             nekro.addTech("nekroc4r");
             nekro.setFleetCC(4);
-            AddUnitService.addUnits(event, center, game, nekro.getColor(), "2 dread, 2 carriers, 4 ff, 4 inf o");
+            if (center == null) {
+                MessageHelper.sendMessageToEventChannel(
+                        event, "The center tile is missing, so Nekro's starting fleet was not placed.");
+            } else {
+                AddUnitService.addUnits(event, center, game, nekro.getColor(), "2 dread, 2 carriers, 4 ff, 4 inf o");
+            }
             nekro.refreshPlanet("ordinianc4");
         }
 
         Player ghost = game.getPlayerFromColorOrFaction("ghost");
         Tile gate = game.getTileByPosition("313");
         if (ghost != null) {
-            AddUnitService.addUnits(event, gate, game, ghost.getColor(), "1 cruiser, 1 carrier, 2 inf");
+            if (gate == null) {
+                MessageHelper.sendMessageToEventChannel(
+                        event, "The Creuss gate tile is missing, so Creuss' starting fleet was not placed.");
+            } else {
+                AddUnitService.addUnits(event, gate, game, ghost.getColor(), "1 cruiser, 1 carrier, 2 inf");
+            }
             ghost.removeLeader("ghostagent");
             ghost.removeLeader("ghostcommander");
             ghost.removeLeader("ghosthero");
@@ -360,7 +370,7 @@ public class StartScenario extends GameStateSubcommand {
 
     public static String drawRandomFactionTech(Game game) {
         List<TechnologyModel> techs = new ArrayList<>(Mapper.getTechs().values());
-        Collections.shuffle(techs);
+        Collections.shuffle(techs, RandomHelper.current());
         for (TechnologyModel model : techs) {
             if (!model.getSource().isOfficial() || model.getSource() == ComponentSource.twilights_fall) {
                 continue;
@@ -442,7 +452,7 @@ public class StartScenario extends GameStateSubcommand {
         String specError = NucleusSpecs.validateSpecsForGame(specs, game);
         SliceGenerationPipeline.queue(event, game, specs, (NucleusOutcome outcome) -> {
             List<Player> players = new ArrayList<>(game.getPlayers().values());
-            Collections.shuffle(players);
+            Collections.shuffle(players, RandomHelper.current());
             int num = 199;
             new SliceDraftable().initialize(outcome.slices());
             game.getDraftManager().tryStartDraft();
@@ -507,7 +517,7 @@ public class StartScenario extends GameStateSubcommand {
             }
             commanders.add(commanderName);
         }
-        Collections.shuffle(commanders);
+        Collections.shuffle(commanders, RandomHelper.current());
         return commanders.getFirst();
     }
 
@@ -534,7 +544,7 @@ public class StartScenario extends GameStateSubcommand {
                 break;
             }
             if (game.getPlayerFromColorOrFaction(faction) == null) {
-                int face = ThreadLocalRandom.current().nextInt(0, players.size());
+                int face = RandomHelper.current().nextInt(0, players.size());
                 Tile tile = game.getTileFromPositionOrAlias(faction);
                 boolean speaker = "mentak".equalsIgnoreCase(faction);
                 if (tile != null) {
@@ -550,7 +560,7 @@ public class StartScenario extends GameStateSubcommand {
         Player mentak = game.getPlayerFromColorOrFaction("mentak");
         ArrayList<String> relics = new ArrayList<>(
                 List.of("quantumcore", "circletofthevoid", "dynamiscore", "prophetstears", "titanprototype"));
-        Collections.shuffle(relics);
+        Collections.shuffle(relics, RandomHelper.current());
         if (mentak != null) {
             for (int x = 0; x < 2; x++) {
                 String relicID = relics.removeFirst();

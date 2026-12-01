@@ -18,7 +18,6 @@ import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
@@ -57,6 +56,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.Mig
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.MigoTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ta.TaBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.SarcosaHeroHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.frmisc.xyrix.XyrixBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.kryxos.KryxosUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.ponthous.PonthousAbilityHandler;
@@ -84,6 +84,7 @@ import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.PlayerNeighbourGraph;
+import ti4.helpers.RandomHelper;
 import ti4.helpers.StringHelper;
 import ti4.helpers.TIGLHelper.TIGLRank;
 import ti4.helpers.Units.UnitKey;
@@ -131,12 +132,17 @@ import ti4.service.info.KnownCardsService.KnownCardType;
 import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.leader.agent.modules.homebrew.theodisi.RevenantAgent;
 import ti4.service.map.FractureService;
+import ti4.service.megagame.MegagameFactionRoles;
 import ti4.service.strategycard.PlayStrategyCardService;
 import ti4.service.turn.EndTurnService;
 import ti4.service.turn.StartTurnService;
 import ti4.service.unit.CheckUnitContainmentService;
 import ti4.service.unit.UnitModelValueInjectionService;
 import ti4.service.user.AFKService;
+import ti4.settings.users.FogViewSettings;
+import ti4.settings.users.OverviewPlayerArea;
+import ti4.settings.users.PlayerAreaLayout;
+import ti4.settings.users.PlayerAreaStyle;
 import ti4.settings.users.UserSettings;
 import ti4.settings.users.UserSettingsManager;
 
@@ -375,22 +381,6 @@ public class Player extends PlayerProperties implements StoredValueHelper {
                 addOwnedUnitByID("naaz_voltron");
             }
         }
-        if (hasUnlockedBreakthrough("mentakbt")) {
-            for (String tech : getTechs()) {
-                TechnologyModel model = Mapper.getTech(tech);
-                if ("cr2".equals(model.getAlias())
-                        || "cr2".equals(model.getBaseUpgrade().orElse(""))
-                        || "cr2".equals(model.getHomebrewReplacesID().orElse(""))) {
-                    activeUnits.removeIf(unit -> "ca".equals(getUnitByID(unit).getAsyncId()));
-                    activeUnits.add("mentak_cruiser3");
-                    if (!getUnitsOwned().contains("mentak_cruiser3")) {
-                        addOwnedUnitByID("mentak_cruiser3");
-                        removeOwnedUnitByID("cruiser2");
-                    }
-                    break;
-                }
-            }
-        }
         return activeUnits;
     }
 
@@ -456,6 +446,45 @@ public class Player extends PlayerProperties implements StoredValueHelper {
         getBreakthroughTGs().remove(bt);
     }
 
+    public void applyBreakthroughUnitUpgrades() {
+        for (BreakthroughModel breakthrough : getBreakthroughModels()) {
+            if (!isBreakthroughUnlocked(breakthrough.getAlias())) continue;
+            Optional<UnitModel> flipSide = breakthrough.getLinkedUnitUpgrade();
+            Optional<String> flipTechName = breakthrough.getFlipTechName();
+            if (flipSide.isPresent() && flipTechName.isPresent()) {
+                coverNamedUpgradeWith(flipTechName.get(), flipSide.get());
+            }
+        }
+    }
+
+    private void coverNamedUpgradeWith(String upgradeTechName, UnitModel flipSide) {
+        List<String> namedUpgradeTechs = getTechs().stream()
+                .filter(techID -> isNamedUpgradeOrFactionVersion(techID, upgradeTechName))
+                .toList();
+        if (namedUpgradeTechs.isEmpty()) {
+            return;
+        }
+        namedUpgradeTechs.stream()
+                .map(Mapper::getUnitModelByTechUpgrade)
+                .filter(Objects::nonNull)
+                .forEach(coveredUnit -> removeOwnedUnitByID(coveredUnit.getId()));
+        addOwnedUnitByID(flipSide.getId());
+    }
+
+    private static boolean isNamedUpgradeOrFactionVersion(String techID, String upgradeTechName) {
+        TechnologyModel tech = Mapper.getTech(techID);
+        if (tech == null) {
+            return false;
+        }
+        if (upgradeTechName.equalsIgnoreCase(tech.getName())) {
+            return true;
+        }
+        return tech.getBaseUpgrade()
+                .map(Mapper::getTech)
+                .filter(baseUpgrade -> upgradeTechName.equalsIgnoreCase(baseUpgrade.getName()))
+                .isPresent();
+    }
+
     public boolean changeBreakthrough(String btOld, String btNew) {
         if (!hasBreakthrough(btOld)) return false;
 
@@ -465,6 +494,9 @@ public class Player extends PlayerProperties implements StoredValueHelper {
         getBreakthroughActive().put(btNew, isBreakthroughActive(btOld));
         getBreakthroughTGs().put(btNew, getBreakthroughTGs(btOld));
         removeBreakthrough(btOld);
+        if (isBreakthroughUnlocked(btNew)) {
+            applyBreakthroughUnitUpgrades();
+        }
         return true;
     }
 
@@ -479,6 +511,9 @@ public class Player extends PlayerProperties implements StoredValueHelper {
 
     public void setBreakthroughUnlocked(String bt, boolean unl) {
         getBreakthroughUnlocked().put(bt, unl);
+        if (unl) {
+            applyBreakthroughUnitUpgrades();
+        }
     }
 
     public boolean isBreakthroughExhausted(String bt) {
@@ -591,6 +626,24 @@ public class Player extends PlayerProperties implements StoredValueHelper {
             removeSpentThing("infantry_" + oldTgSpent);
         }
         addSpentThing("infantry_" + newTgSpent);
+    }
+
+    public int getSpentThingCount(String prefix) {
+        for (String thing : getSpentThingsThisWindow()) {
+            if (thing.startsWith(prefix + "_")) {
+                return Integer.parseInt(thing.split("_")[1]);
+            }
+        }
+        return 0;
+    }
+
+    public void increaseSpentThingCount(String prefix, int amount) {
+        int old = getSpentThingCount(prefix);
+        int newCount = old + amount;
+        if (old != 0) {
+            removeSpentThing(prefix + "_" + old);
+        }
+        addSpentThing(prefix + "_" + newCount);
     }
 
     public void setProducedUnit(String unit, int count) {
@@ -858,11 +911,19 @@ public class Player extends PlayerProperties implements StoredValueHelper {
         if ("cloaked_fleets".equalsIgnoreCase(ability) && getTechs().contains("tf-shroudoflith")) {
             return true;
         }
-        if (getTechs().contains("tf-" + ability.replace("_", ""))) {
+        if (hasTwilightsFallTechFor(ability)) {
             return true;
         }
 
         return DeepgloomService.playerHasAccessToAbility(this, ability);
+    }
+
+    private boolean hasTwilightsFallTechFor(String ability) {
+        List<String> techs = getTechs();
+        for (String tech : techs) {
+            if (tech.startsWith("tf-")) return techs.contains("tf-" + ability.replace("_", ""));
+        }
+        return false;
     }
 
     public boolean addExhaustedAbility(String ability) {
@@ -938,6 +999,30 @@ public class Player extends PlayerProperties implements StoredValueHelper {
         return super.getHydromorphicCards();
     }
 
+    public Map<String, Integer> getTomeCardsRaw() {
+        return super.getTomeCards();
+    }
+
+    public Map<String, Integer> getTomeCards() {
+        return MapUtils.unmodifiableMap(new LinkedHashMap<>(getTomeCardsRaw()));
+    }
+
+    public void setTomeCard(String id, Integer identifier) {
+        getTomeCardsRaw().put(id, identifier);
+    }
+
+    public String removeTomeCard(Integer identifier) {
+        String id = getTomeCardsRaw().entrySet().stream()
+                .filter(entry -> entry.getValue().equals(identifier))
+                .map(Entry::getKey)
+                .findFirst()
+                .orElse(null);
+        if (id != null) {
+            getTomeCardsRaw().remove(id);
+        }
+        return id;
+    }
+
     @Override
     public Map<String, Integer> getHydromorphicCards() {
         return MapUtils.unmodifiableMap(new LinkedHashMap<>(getHydromorphicCardsRaw()));
@@ -948,9 +1033,9 @@ public class Player extends PlayerProperties implements StoredValueHelper {
             return;
         }
         Collection<Integer> values = getHydromorphicCardsRaw().values();
-        int identifier = ThreadLocalRandom.current().nextInt(1000);
+        int identifier = RandomHelper.current().nextInt(1000);
         while (values.contains(identifier)) {
-            identifier = ThreadLocalRandom.current().nextInt(1000);
+            identifier = RandomHelper.current().nextInt(1000);
         }
         getHydromorphicCardsRaw().put(id, identifier);
     }
@@ -1000,9 +1085,9 @@ public class Player extends PlayerProperties implements StoredValueHelper {
         if (getPlotCardsRaw().containsKey(id)) return;
 
         Collection<Integer> values = getPlotCardsRaw().values();
-        int identifier = ThreadLocalRandom.current().nextInt(100);
+        int identifier = RandomHelper.current().nextInt(100);
         while (values.contains(identifier)) {
-            identifier = ThreadLocalRandom.current().nextInt(100);
+            identifier = RandomHelper.current().nextInt(100);
         }
         getPlotCardsRaw().put(id, identifier);
     }
@@ -1244,9 +1329,9 @@ public class Player extends PlayerProperties implements StoredValueHelper {
 
     public void setActionCard(String id) {
         Set<Integer> values = getReservedActionCardIdentifiers();
-        int identifier = ThreadLocalRandom.current().nextInt(1000);
+        int identifier = RandomHelper.current().nextInt(1000);
         while (values.contains(identifier)) {
-            identifier = ThreadLocalRandom.current().nextInt(1000);
+            identifier = RandomHelper.current().nextInt(1000);
         }
         actionCards.put(id, identifier);
         if ("tf-stasis".equals(id)) {
@@ -1262,18 +1347,18 @@ public class Player extends PlayerProperties implements StoredValueHelper {
 
     public void setEvent(String id) {
         Collection<Integer> values = events.values();
-        int identifier = ThreadLocalRandom.current().nextInt(1000);
+        int identifier = RandomHelper.current().nextInt(1000);
         while (values.contains(identifier)) {
-            identifier = ThreadLocalRandom.current().nextInt(1000);
+            identifier = RandomHelper.current().nextInt(1000);
         }
         events.put(id, identifier);
     }
 
     public void setTrapCard(String id) {
         Collection<Integer> values = trapCards.values();
-        int identifier = ThreadLocalRandom.current().nextInt(1000);
+        int identifier = RandomHelper.current().nextInt(1000);
         while (values.contains(identifier)) {
-            identifier = ThreadLocalRandom.current().nextInt(1000);
+            identifier = RandomHelper.current().nextInt(1000);
         }
         trapCards.put(id, identifier);
     }
@@ -1311,9 +1396,9 @@ public class Player extends PlayerProperties implements StoredValueHelper {
 
     public void setPromissoryNote(String id) {
         Collection<Integer> values = promissoryNotes.values();
-        int identifier = ThreadLocalRandom.current().nextInt(values.size() < 80 ? 100 : 1000);
+        int identifier = RandomHelper.current().nextInt(values.size() < 80 ? 100 : 1000);
         while (values.contains(identifier)) {
-            identifier = ThreadLocalRandom.current().nextInt(values.size() < 80 ? 100 : 1000);
+            identifier = RandomHelper.current().nextInt(values.size() < 80 ? 100 : 1000);
         }
         promissoryNotes.put(id, identifier);
     }
@@ -1336,7 +1421,7 @@ public class Player extends PlayerProperties implements StoredValueHelper {
         Set<Integer> values = getReservedActionCardIdentifiers();
         int identifier2 = identifier;
         while (values.contains(identifier2)) {
-            identifier2 = ThreadLocalRandom.current().nextInt(1000);
+            identifier2 = RandomHelper.current().nextInt(1000);
         }
         actionCards.put(id, identifier2);
     }
@@ -1420,9 +1505,9 @@ public class Player extends PlayerProperties implements StoredValueHelper {
         id = id.replace("extra1", "");
         id = id.replace("extra2", "");
         Collection<Integer> values = secrets.values();
-        int identifier = ThreadLocalRandom.current().nextInt(1000);
+        int identifier = RandomHelper.current().nextInt(1000);
         while (values.contains(identifier)) {
-            identifier = ThreadLocalRandom.current().nextInt(1000);
+            identifier = RandomHelper.current().nextInt(1000);
         }
         secrets.put(id, identifier);
     }
@@ -1478,9 +1563,9 @@ public class Player extends PlayerProperties implements StoredValueHelper {
         List<Integer> allIDs = game.getPlayers().values().stream()
                 .flatMap(player -> player.secretsScored.values().stream())
                 .toList();
-        int identifier = ThreadLocalRandom.current().nextInt(1000);
+        int identifier = RandomHelper.current().nextInt(1000);
         while (values.contains(identifier) || allIDs.contains(identifier)) {
-            identifier = ThreadLocalRandom.current().nextInt(1000);
+            identifier = RandomHelper.current().nextInt(1000);
         }
         id = id.replace("extra1", "");
         id = id.replace("extra2", "");
@@ -1851,6 +1936,9 @@ public class Player extends PlayerProperties implements StoredValueHelper {
 
         if (game != null && game.isCommunityMode()) {
             Role roleForCommunity = getRoleForCommunity();
+            if (roleForCommunity == null && ping) {
+                roleForCommunity = MegagameFactionRoles.roleOf(game, this);
+            }
             if (roleForCommunity == null && !getTeamMateIDs().isEmpty()) {
                 StringBuilder sb = new StringBuilder((noFactionIcon ? "" : getFactionEmoji()));
                 for (String userID : getTeamMateIDs()) {
@@ -2467,6 +2555,9 @@ public class Player extends PlayerProperties implements StoredValueHelper {
         if (game != null) {
             BloomAbilityHandler.offerSporefall(game, this, sc);
             ThurvialiAbilityHandler.offerCelestialEnvoys(game, this, sc);
+            if (editSCFollow) {
+                XyrixBreakthroughHandler.resolveSecondaryOfAnotherPlayersStrategyCard(game, this, sc);
+            }
         }
         if (editSCFollow) {
             game.setStoredValue(
@@ -2979,29 +3070,8 @@ public class Player extends PlayerProperties implements StoredValueHelper {
                 addOwnedUnitByID(unitModel.getId());
             }
         }
-        if ("cr2".equalsIgnoreCase(techID) && hasUnlockedBreakthrough("mentakbt")) {
-            removeOwnedUnitByID("cruiser2");
-            addOwnedUnitByID("mentak_cruiser3");
-        }
-        if ("dsrohdws".equalsIgnoreCase(techID) && hasUnlockedBreakthrough("rohdhnabt")) {
-            removeOwnedUnitByID("rohdhna_warsun2");
-            addOwnedUnitByID("rohdhna_warsun3");
-        }
-        if ("ff2".equalsIgnoreCase(techID) && hasUnlockedBreakthrough("mirvedabt")) {
-            removeOwnedUnitByID("fighter2");
-            addOwnedUnitByID("mirveda_fighter3");
-        }
-        if ("ff2".equalsIgnoreCase(techID) && hasUnlockedBreakthrough("crystellumbt")) {
-            removeOwnedUnitByID("fighter2");
-            addOwnedUnitByID("crystellum_fighter3");
-        }
-        if ("dn2".equalsIgnoreCase(techID) && hasUnlockedBreakthrough("kortalibt")) {
-            addOwnedUnitByID("tribune3");
-            removeOwnedUnitByID("dreadnought2");
-        }
-        if ("inf2".equalsIgnoreCase(techID) && hasUnlockedBreakthrough("uydaibt")) {
-            addOwnedUnitByID("death_commandos3");
-            removeOwnedUnitByID("infantry2");
+        if (techModel.isUnitUpgrade()) {
+            applyBreakthroughUnitUpgrades();
         }
         if (hasUnlockedBreakthrough("arcanumbt") || hasUnlockedBreakthrough("arcanumbtback")) {
             ArcanumBreakthroughHandler.handlePowerWordWishTechGain(this, techID);
@@ -3255,9 +3325,68 @@ public class Player extends PlayerProperties implements StoredValueHelper {
         return !isRealPlayer() && !isDummy() && !isNpc();
     }
 
-    @Override
     public String getFogFilter() {
-        return super.getFogFilter() == null ? "default" : super.getFogFilter();
+        return FogViewSettings.of(getUserID()).filter();
+    }
+
+    public void setFogFilter(String filter) {
+        FogViewSettings.change(getUserID(), prefs -> prefs.withFilter(filter));
+    }
+
+    public boolean isFogGhostHexes() {
+        return FogViewSettings.of(getUserID()).ghostHexes();
+    }
+
+    public void setFogGhostHexes(boolean ghostHexes) {
+        FogViewSettings.change(getUserID(), prefs -> prefs.withGhostHexes(ghostHexes));
+    }
+
+    public boolean isFogOverviewBoxes() {
+        return FogViewSettings.of(getUserID()).boxes();
+    }
+
+    public void setFogOverviewBoxes(boolean boxes) {
+        FogViewSettings.change(getUserID(), prefs -> prefs.withBoxes(boxes));
+    }
+
+    public int getFogOverviewReach() {
+        return FogViewSettings.of(getUserID()).reach();
+    }
+
+    public void setFogOverviewReach(int reach) {
+        FogViewSettings.change(getUserID(), prefs -> prefs.withReach(reach));
+    }
+
+    public boolean isFogOverviewCodes() {
+        return FogViewSettings.of(getUserID()).codes();
+    }
+
+    public void setFogOverviewCodes(boolean codes) {
+        FogViewSettings.change(getUserID(), prefs -> prefs.withCodes(codes));
+    }
+
+    public PlayerAreaStyle getFogPlayerAreaStyle() {
+        return FogViewSettings.of(getUserID()).areaStyle();
+    }
+
+    public void setFogPlayerAreaStyle(PlayerAreaStyle style) {
+        FogViewSettings.change(getUserID(), prefs -> prefs.withAreaStyle(style));
+    }
+
+    public OverviewPlayerArea getFogOverviewPlayerArea() {
+        return FogViewSettings.of(getUserID()).overviewArea();
+    }
+
+    public void setFogOverviewPlayerArea(OverviewPlayerArea choice) {
+        FogViewSettings.change(getUserID(), prefs -> prefs.withOverviewArea(choice));
+    }
+
+    public PlayerAreaLayout getFogPlayerAreaLayout() {
+        return FogViewSettings.of(getUserID()).areaLayout();
+    }
+
+    public void setFogPlayerAreaLayout(PlayerAreaLayout layout) {
+        FogViewSettings.change(getUserID(), prefs -> prefs.withAreaLayout(layout));
     }
 
     public void updateTurnStats(long turnTime) {

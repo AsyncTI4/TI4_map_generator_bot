@@ -16,6 +16,7 @@ import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.message.MessageHelper;
 import ti4.service.game.TeamMateAccessService;
+import ti4.service.megagame.MegagameFactionRoles;
 
 class AddTeamMate extends GameStateSubcommand {
 
@@ -57,6 +58,7 @@ class AddTeamMate extends GameStateSubcommand {
                 notOnServer.add(user.getAsMention());
             }
             TeamMateAccessService.grantAccess(game, player, user.getId());
+            MegagameFactionRoles.giveRoleToTeamMate(game, player, user.getId());
         }
         if (!added.isEmpty()) {
             game.setCommunityMode(true);

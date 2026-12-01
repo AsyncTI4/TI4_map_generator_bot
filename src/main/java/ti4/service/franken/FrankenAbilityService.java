@@ -9,7 +9,7 @@ import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.deep.DeepUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.MigoAbilityHandler;
-import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.natau.NatauAbilityHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.frmisc.xyrix.XyrixTomeHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.revenant.RevenantAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.scrapyard.ScrapyardAbilitiesHandler;
@@ -148,13 +148,6 @@ public class FrankenAbilityService {
                                 + ", please choose which side you want your starting balance token to be on.",
                         ButtonHelper.getBalanceButtons(player));
             }
-            if ("cataclysm".equalsIgnoreCase(abilityID)) {
-                MessageHelper.sendMessageToChannelWithButton(
-                        player.getCorrectChannel(),
-                        player.getRepresentation()
-                                + ", once the map is built, press this button to begin the cataclysm.",
-                        NatauAbilityHandler.getCataclysmFrankenButton(player));
-            }
             if ("phoenix_rising".equalsIgnoreCase(abilityID)) {
                 AddUnitService.addUnits(event, player.getNomboxTile(), player.getGame(), player.getColor(), "12 inf");
                 MessageHelper.sendMessageToChannel(
@@ -176,6 +169,9 @@ public class FrankenAbilityService {
             }
             if ("origin_unknown".equalsIgnoreCase(abilityID)) {
                 DeepUnitHandler.offerFrankenSetup(player);
+            }
+            if ("tomebound_tutelage".equalsIgnoreCase(abilityID)) {
+                XyrixTomeHandler.initialize(player);
             }
         }
         MessageHelper.sendEphemeralMessageToEventChannel(event, sb.toString());

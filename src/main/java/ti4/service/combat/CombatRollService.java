@@ -5,18 +5,19 @@ import static org.apache.commons.lang3.StringUtils.*;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
+import java.util.stream.Collector;
 import java.util.stream.Collectors;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
@@ -35,11 +36,12 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.MassHypnosisLLButtonHandler;
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.RiggedExplosivesLLButtonHandler;
 import ti4.discord.interactions.buttons.handlers.combat.CancelGroundHitsButtonId;
+import ti4.discord.interactions.buttons.handlers.combat.SpaceCannonDefenceHitButtons;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.BeansRelicHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ashen.AshenBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ashen.AshenLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ashen.AshenPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ashen.AshenUnitHandler;
-import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.iron.IronSalvageRelicHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.MigoHarvestHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.valhavn.ValhavnBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.valhavn.ValhavnUnitHandler;
@@ -49,6 +51,14 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.Sa
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.ToldarTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.XinCommanderHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.XinUnitHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.brynfolk.BrynfolkBreakthroughHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.jotunn.JotunnAbilityHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.jotunn.JotunnLeadersHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.jotunn.JotunnPromissoryHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.jotunn.JotunnTechHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.vaettir.VaettirAbilityHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.vaettir.VaettirRootCardHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.vaettir.VaettirTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.aeterna.AeternaBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumTechHandler;
@@ -73,6 +83,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.kalora.Ka
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.kalora.KaloraUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.vyserix.VyserixBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.vyserix.VyserixUnitHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.zephyrion.ZephyrionAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.planet.TheodisiLegendaryButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsBRButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.TwilightsFallMonumentsButtonHandler;
@@ -99,6 +110,7 @@ import ti4.helpers.DiceHelper.Die;
 import ti4.helpers.DisasterWatchHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
+import ti4.helpers.RandomHelper;
 import ti4.helpers.StringHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
@@ -181,6 +193,16 @@ public class CombatRollService {
         MessageHelper.sendMessageToChannelWithButtons(channel, assignmentMessage, buttons);
     }
 
+    public void sendSpaceCannonDefenceHitAssignment(
+            Game game, Player player, Player opponent, Tile tile, Planet planet, int hits, MessageChannel channel) {
+        String message = opponent.getRepresentationNoPing() + ", assign the SPACE CANNON DEFENCE hit"
+                + (hits == 1 ? "" : "s") + "."
+                + BlueReverieTechHelper.getStasisFieldGeneratorsHitAssignmentReminder(
+                        game, player, CombatRollType.SpaceCannonDefence);
+        MessageHelper.sendMessageToChannelWithButtons(
+                channel, message, SpaceCannonDefenceHitButtons.beforeACancel(opponent, tile, planet.getName(), hits));
+    }
+
     public void sendGroundCombatHitAssignment(
             Game game,
             Player player,
@@ -237,6 +259,12 @@ public class CombatRollService {
                 opponent.factionButtonChecker()
                         + CancelGroundHitsButtonId.of(tile.getPosition(), hits, combatPlanet.getName()),
                 "Cancel a Hit"));
+        if (opponent.hasTechReady("aojotunnwl")
+                && JotunnAbilityHandler.hasJotunnStructure(opponent, game, tile)
+                && JotunnTechHandler.getAdjacentStructureCount(game, opponent, tile) > 0) {
+            buttons.add(JotunnTechHandler.getWardstoneLatticeButton(
+                    opponent, tile.getPosition(), combatPlanet.getName(), hits));
+        }
         TwilightsFallMonumentsButtonHandler.addYellowTfMonumentCancelHitButton(
                 buttons, game, opponent, tile, "ground", hits);
         AshenPromissoryHandler.addFromTheAshesButton(buttons, game, opponent, player, tile, combatPlanet, hits);
@@ -320,7 +348,7 @@ public class CombatRollService {
         if (selectedUnit == null || sourceUnitHolder == null || targetPlayer == null) {
             return 0;
         }
-        Map<Pair<UnitModel, UnitHolder>, Integer> selectedUnits = new HashMap<>();
+        Map<Pair<UnitModel, UnitHolder>, Integer> selectedUnits = new LinkedHashMap<>();
         selectedUnits.put(new ImmutablePair<>(selectedUnit, sourceUnitHolder), 1);
         return secondHalfOfCombatRoll(
                 player,
@@ -384,6 +412,18 @@ public class CombatRollService {
         zelianFakeUnit.setBaseType("dd");
         zelianFakeUnit.setFaction(player.getFaction());
         return zelianFakeUnit;
+    }
+
+    public static UnitModel getVaettirPlanetUnit(Player player, String planetName) {
+        UnitModel vaettirFakeUnit = new UnitModel();
+        vaettirFakeUnit.setCombatDieCount(1);
+        vaettirFakeUnit.setCombatHitsOn(8);
+        vaettirFakeUnit.setName("Vaettir Planet " + planetName);
+        vaettirFakeUnit.setAsyncId("vaettirplanet");
+        vaettirFakeUnit.setId("vaettirplanet");
+        vaettirFakeUnit.setBaseType("dd");
+        vaettirFakeUnit.setFaction(player.getFaction());
+        return vaettirFakeUnit;
     }
 
     public static UnitModel getCharonCombatUnit(Player player) {
@@ -487,7 +527,7 @@ public class CombatRollService {
                             player, entry.getKey().getRight(), entry.getKey().getLeft()));
         }
         if (selectedUnits != null) {
-            playerUnitsByQuantity = new HashMap<>(selectedUnits);
+            playerUnitsByQuantity = new LinkedHashMap<>(selectedUnits);
             if (rollType != CombatRollType.combatround) {
                 playerUnitsByQuantity
                         .entrySet()
@@ -535,6 +575,16 @@ public class CombatRollService {
                 }
             }
         }
+        if (rollType == CombatRollType.combatround && player.hasUnlockedBreakthrough("vaettirbt")) {
+            for (UnitHolder uH : tile.getPlanetUnitHolders()) {
+                if (player.getPlanets().contains(uH.getName())
+                        && VaettirAbilityHandler.hasRootToken((Planet) uH)
+                        && uH.getName().equalsIgnoreCase(unitHolderName)) {
+                    playerUnitsByQuantity.put(
+                            new ImmutablePair<>(getVaettirPlanetUnit(player, uH.getName()), combatOnHolder), 1);
+                }
+            }
+        }
         if (rollType == CombatRollType.combatround
                 && player.hasTech("tf-hostileplanetoids")
                 && "space".equalsIgnoreCase(unitHolderName)) {
@@ -567,7 +617,7 @@ public class CombatRollService {
             List<BombardmentAssignment> assignedUnits = JsonMapperManager.basic()
                     .readValue(
                             game.getStoredValue("assignedBombardment" + player.getFaction()), new TypeReference<>() {});
-            Map<String, Integer> remainingAssignedByAsyncId = new HashMap<>();
+            Map<String, Integer> remainingAssignedByAsyncId = new LinkedHashMap<>();
             for (BombardmentAssignment assignedUnit : assignedUnits) {
                 if (assignedUnit.planet().equals(bombardPlanet) && assignedUnit.sourceId() != null) {
                     String asyncId = assignedUnit.sourceId();
@@ -599,10 +649,10 @@ public class CombatRollService {
         if (ButtonHelper.isLawInPlay(game, "articles_war")) {
             if (playerUnitsByQuantity.keySet().stream()
                     .anyMatch(pair -> "naaz_mech_space".equals(pair.getLeft().getAlias()))) {
-                playerUnitsByQuantity = new HashMap<>(playerUnitsByQuantity.entrySet().stream()
+                playerUnitsByQuantity = new LinkedHashMap<>(playerUnitsByQuantity.entrySet().stream()
                         .filter(e ->
                                 !"naaz_mech_space".equals(e.getKey().getLeft().getAlias()))
-                        .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue)));
+                        .collect(orderedToMap(Map.Entry::getKey, Map.Entry::getValue)));
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
                         "Skipping Z-Grav Eidolon (Naaz-Rokha mech) combat rolls due to _Articles of War_.");
@@ -610,10 +660,10 @@ public class CombatRollService {
             if (rollType == CombatRollType.SpaceCannonDefence || rollType == CombatRollType.SpaceCannonOffence) {
                 if (playerUnitsByQuantity.keySet().stream()
                         .anyMatch(pair -> "xxcha_mech".equals(pair.getLeft().getAlias()))) {
-                    playerUnitsByQuantity = new HashMap<>(playerUnitsByQuantity.entrySet().stream()
+                    playerUnitsByQuantity = new LinkedHashMap<>(playerUnitsByQuantity.entrySet().stream()
                             .filter(e ->
                                     !"xxcha_mech".equals(e.getKey().getLeft().getAlias()))
-                            .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue)));
+                            .collect(orderedToMap(Map.Entry::getKey, Map.Entry::getValue)));
                     MessageHelper.sendMessageToChannel(
                             event.getMessageChannel(),
                             "Skipping Indomitus (Xxcha mech) SPACE CANNON rolls due to _Articles of War_.");
@@ -622,10 +672,10 @@ public class CombatRollService {
             if (rollType == CombatRollType.bombardment) {
                 if (playerUnitsByQuantity.keySet().stream()
                         .anyMatch(pair -> "l1z1x_mech".equals(pair.getLeft().getAlias()))) {
-                    playerUnitsByQuantity = new HashMap<>(playerUnitsByQuantity.entrySet().stream()
+                    playerUnitsByQuantity = new LinkedHashMap<>(playerUnitsByQuantity.entrySet().stream()
                             .filter(e ->
                                     !"l1z1x_mech".equals(e.getKey().getLeft().getAlias()))
-                            .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue)));
+                            .collect(orderedToMap(Map.Entry::getKey, Map.Entry::getValue)));
                     MessageHelper.sendMessageToChannel(
                             event.getMessageChannel(),
                             "Skipping Annihilator (L1Z1X mech) BOMBARDMENT rolls due to _Articles of War_.");
@@ -635,7 +685,7 @@ public class CombatRollService {
 
         StringBuilder powerWordWishCombatNote = new StringBuilder();
         if (rollType == CombatRollType.combatround) {
-            Map<Pair<UnitModel, UnitHolder>, Integer> adjustedUnits = new HashMap<>();
+            Map<Pair<UnitModel, UnitHolder>, Integer> adjustedUnits = new LinkedHashMap<>();
             for (Map.Entry<Pair<UnitModel, UnitHolder>, Integer> entry : playerUnitsByQuantity.entrySet()) {
                 UnitModel unit = entry.getKey().getLeft();
                 UnitHolder holder = entry.getKey().getRight();
@@ -665,7 +715,7 @@ public class CombatRollService {
 
         StringBuilder unitUpgradeRollNote = new StringBuilder();
         if (game.playerHasLeaderUnlockedOrAlliance(player, "kryxoscommander")) {
-            Map<Pair<UnitModel, UnitHolder>, Integer> adjustedUnits = new HashMap<>();
+            Map<Pair<UnitModel, UnitHolder>, Integer> adjustedUnits = new LinkedHashMap<>();
 
             for (Map.Entry<Pair<UnitModel, UnitHolder>, Integer> entry : playerUnitsByQuantity.entrySet()) {
                 UnitModel unit = entry.getKey().getLeft();
@@ -728,7 +778,7 @@ public class CombatRollService {
                 getUnitsInCombat(tile, combatOnHolder, opponent, event, rollType, game);
 
         TileModel tileModel = TileHelper.getTileById(tile.getTileID());
-        Map<UnitModel, Integer> playerUnitsFlat = new HashMap<>();
+        Map<UnitModel, Integer> playerUnitsFlat = new LinkedHashMap<>();
         playerUnitsByQuantity.forEach((k, v) -> playerUnitsFlat.merge(k.getLeft(), v, Integer::sum));
         List<NamedCombatModifierModel> modifiers = CombatModHelper.getModifiers(
                 player,
@@ -789,6 +839,8 @@ public class CombatRollService {
             }
         }
 
+        // TODO Bunker's -4 waits in the defender's new temp mods until the defender rolls, so it probably never
+        // reaches the attacker's bombardment.
         // Check for temp mods
         CombatTempModHelper.ensureValidTempMods(player, tileModel, combatOnHolder);
         CombatTempModHelper.initializeNewTempMods(player, tileModel, combatOnHolder);
@@ -810,6 +862,13 @@ public class CombatRollService {
                     ArcanumUnitHandler.getAstralCodexExtraRollModifier(player, tile, combatOnHolder, rollType));
         }
         extraRolls.addAll(ThirtyKActionCardHooks.finalStandExtraRolls(game, player, combatOnHolder, rollType));
+
+        if (JotunnAbilityHandler.isRimeShieldActive(game, player, tile, rollType)
+                || JotunnPromissoryHandler.isRimeBoundActive(game, player, tile, rollType)) {
+            modifiers.clear();
+            extraRolls.clear();
+            tempMods.clear();
+        }
 
         CombatRollResult rollResult = rollForUnitsWithResult(
                 playerUnitsByQuantity,
@@ -844,16 +903,8 @@ public class CombatRollService {
         RiggedExplosivesLLButtonHandler.destroyFailedRiggedExplosives(event, game, player, tile, rollType, payload);
         FOWCombatThreadMirroring.mirrorCombatMessage(event, player, game, message);
         int h = rollResult.totalHits();
-        if (rollType == CombatRollType.AFB) {
-            List<Integer> destroyerMissThresholds = payload.unitRolls().stream()
-                    .filter(unitRoll -> "dd".equalsIgnoreCase(unitRoll.baseType())
-                            || "destroyer".equalsIgnoreCase(unitRoll.baseType()))
-                    .flatMap(unitRoll -> unitRoll.dice().stream())
-                    .filter(die -> !die.success())
-                    .map(CombatRollPayload.DieRoll::threshold)
-                    .toList();
-            IronSalvageRelicHandler.offerDestroyerAfbReroll(
-                    event, game, player, opponent, tile, destroyerMissThresholds);
+        if (rollType == CombatRollType.SpaceCannonOffence) {
+            JotunnLeadersHandler.resolveCommander(event, game, player, opponent, tile, h, playerUnitsByQuantity);
         }
         if (rollType == CombatRollType.combatround) {
             TheodisiLegendaryButtonHandler.offerPelorHit(
@@ -915,6 +966,7 @@ public class CombatRollService {
         }
 
         if (round2 > round && rollType == CombatRollType.combatround && !supplementalCombatRoll) {
+            VaettirRootCardHandler.clearHazardousRootCardModifiers(game);
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(), "## __Start of Combat Round #" + round2 + "__");
         }
@@ -1052,6 +1104,12 @@ public class CombatRollService {
                                                 + CancelGroundHitsButtonId.of(
                                                         tile.getPosition(), h, combatOnHolder.getName()),
                                         "Cancel a Hit"));
+                                if (opponent.hasTechReady("aojotunnwl")
+                                        && JotunnAbilityHandler.hasJotunnStructure(opponent, game, tile)
+                                        && JotunnTechHandler.getAdjacentStructureCount(game, opponent, tile) > 0) {
+                                    buttons.add(JotunnTechHandler.getWardstoneLatticeButton(
+                                            opponent, tile.getPosition(), combatOnHolder.getName(), h));
+                                }
                                 TwilightsFallMonumentsButtonHandler.addYellowTfMonumentCancelHitButton(
                                         buttons, game, opponent, tile, "ground", h);
                                 AshenPromissoryHandler.addFromTheAshesButton(
@@ -1164,6 +1222,12 @@ public class CombatRollService {
                             buttons.add(Buttons.gray(
                                     factionChecker + "cancelSpaceHits_" + tile.getPosition() + "_" + h,
                                     "Cancel a Hit"));
+                            if (opponent.hasTechReady("aojotunnwl")
+                                    && JotunnAbilityHandler.hasJotunnStructure(opponent, game, tile)
+                                    && JotunnTechHandler.getAdjacentStructureCount(game, opponent, tile) > 0) {
+                                buttons.add(JotunnTechHandler.getWardstoneLatticeButton(
+                                        opponent, tile.getPosition(), Constants.SPACE, h));
+                            }
                             TwilightsFallMonumentsButtonHandler.addYellowTfMonumentCancelHitButton(
                                     buttons, game, opponent, tile, "space", h);
                             VanguardUnitHandler.addSpaceCombatHitButtons(buttons, game, opponent, tile, h);
@@ -1293,12 +1357,12 @@ public class CombatRollService {
             }
         }
 
-        if ((!game.isFowMode() || isFoWPrivateChannelRoll(player, event))
+        boolean assignInOpponentChannel = isFoWPrivateChannelRoll(player, event) || isFoWDummyRoll(game, player);
+        if ((!game.isFowMode() || assignInOpponentChannel)
                 && rollType == CombatRollType.SpaceCannonOffence
                 && h > 0
                 && (opponent != player || targetPlayer != null)) {
-            MessageChannel channel =
-                    isFoWPrivateChannelRoll(player, event) ? opponent.getCorrectChannel() : event.getMessageChannel();
+            MessageChannel channel = assignInOpponentChannel ? opponent.getCorrectChannel() : event.getMessageChannel();
             if (!ValhavnBreakthroughHandler.offerYggdrasilCannon(event, game, player, opponent, tile, h)
                     && !BlueReverieTechHelper.offerGravitonLaserSystemAfterSpaceCannon(
                             game, player, opponent, tile, h, event)) {
@@ -1307,22 +1371,9 @@ public class CombatRollService {
         }
 
         if (rollType == CombatRollType.SpaceCannonDefence && h > 0 && opponent != player) {
-            if (player.hasTech("sfg") && combatOnHolder instanceof Planet planet) {
-                List<Button> buttons = List.of(
-                        Buttons.green(
-                                opponent.factionButtonChecker()
-                                        + AutoAssignGroundHitsButtonIds.format(planet.getName(), h),
-                                "Auto-assign Hit" + (h == 1 ? "" : "s")),
-                        Buttons.red(
-                                "getDamageButtons_" + tile.getPosition() + "deleteThis_groundcombat",
-                                "Manually Assign Hit" + (h == 1 ? "" : "s")));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        game.isFowMode() ? opponent.getCorrectChannel() : event.getMessageChannel(),
-                        opponent.getRepresentationNoPing() + ", assign the SPACE CANNON DEFENCE hit"
-                                + (h == 1 ? "" : "s") + "."
-                                + BlueReverieTechHelper.getStasisFieldGeneratorsHitAssignmentReminder(
-                                        game, player, rollType),
-                        buttons);
+            if (combatOnHolder instanceof Planet planet) {
+                MessageChannel channel = game.isFowMode() ? opponent.getCorrectChannel() : event.getMessageChannel();
+                sendSpaceCannonDefenceHitAssignment(game, player, opponent, tile, planet, h, channel);
             }
             List<Button> stingOfTheHiveButtons = XytherisAbilityHandler.getStingOfTheHiveHitReplacementButtons(
                     game, player, tile, CombatRollType.SpaceCannonDefence, opponent, h);
@@ -1356,10 +1407,16 @@ public class CombatRollService {
 
         if (rollType == CombatRollType.bombardment) {
             AshenLeadersHandler.offerCommanderBombardmentButtons(event, game, player, h);
-            if (h >= 1) {
+            if (h >= 2) {
                 CommanderUnlockCheckService.checkPlayer(player, "ashen");
             }
             if (AshenBreakthroughHandler.offerHitReplacement(event, game, player, tile, bombardPlanet, h)) {
+                return h;
+            }
+            if (BrynfolkBreakthroughHandler.offerHitReplacement(event, game, player, tile, bombardPlanet, h)) {
+                return h;
+            }
+            if (VaettirTechHandler.resolveYggdrasilsWrath(event, game, player, opponent, tile, bombardPlanet, h)) {
                 return h;
             }
             if (h > 0) {
@@ -1368,7 +1425,7 @@ public class CombatRollService {
                                 || "warsun".equalsIgnoreCase(unitRoll.baseType()))
                         .mapToInt(CombatRollPayload.UnitRoll::hits)
                         .sum();
-                if (player.hasTech("x89c4")) {
+                if (player.hasTech("x89c4") && !AshenLeadersHandler.isHeroBombardmentResolving(game, player)) {
                     warSunHits *= 2;
                 }
                 if (game.isConventionsOfWarAbandonedMode()) {
@@ -1376,10 +1433,6 @@ public class CombatRollService {
                 }
                 if (player.hasStoredValue("RazeFaction")) {
                     warSunHits *= 2;
-                }
-                if (warSunHits > 0) {
-                    IronSalvageRelicHandler.offerWarSunBombardment(
-                            event, game, player, tile, bombardPlanet, warSunHits);
                 }
                 if (!game.isFowMode()) {
                     List<Button> buttons = new ArrayList<>();
@@ -1472,7 +1525,7 @@ public class CombatRollService {
                     KaloraBreakthroughHandler.offerCommitInfantryButton(event, game, player, tile, bombardPlanet);
                 }
             }
-            if (player.hasTech("x89c4")) {
+            if (player.hasTech("x89c4") && !AshenLeadersHandler.isHeroBombardmentResolving(game, player)) {
                 for (Player p2 : game.getRealPlayers()) {
                     if (p2.hasPlanetReady(bombardPlanet)) {
                         Planet planet = game.getPlanetsInfo().get(bombardPlanet);
@@ -1581,6 +1634,10 @@ public class CombatRollService {
     }
 
     // This roll was made from fow private channel and not from a combat thread
+    private static boolean isFoWDummyRoll(Game game, Player player) {
+        return game.isFowMode() && (player.isDummy() || player.isNpc());
+    }
+
     private static boolean isFoWPrivateChannelRoll(Player player, GenericInteractionCreateEvent event) {
         return event.getMessageChannel().equals(player.getPrivateChannel());
     }
@@ -1597,7 +1654,7 @@ public class CombatRollService {
             GenericInteractionCreateEvent event,
             Tile activeSystem,
             UnitHolder unitHolder) {
-        Map<Pair<UnitModel, UnitHolder>, Integer> playerUnits = new HashMap<>();
+        Map<Pair<UnitModel, UnitHolder>, Integer> playerUnits = new LinkedHashMap<>();
         playerUnitsFlat.forEach((model, count) -> playerUnits.put(new ImmutablePair<>(model, unitHolder), count));
         return rollForUnitsWithResult(
                         playerUnits,
@@ -1640,7 +1697,7 @@ public class CombatRollService {
         modAndExtraRolls.addAll(extraRolls);
         Set<NamedCombatModifierModel> set = new HashSet<>(modAndExtraRolls);
         List<NamedCombatModifierModel> uniqueList = new ArrayList<>(set);
-        Map<UnitModel, Integer> playerUnitsFlat = new HashMap<>();
+        Map<UnitModel, Integer> playerUnitsFlat = new LinkedHashMap<>();
         playerUnits.forEach((k, v) -> playerUnitsFlat.merge(k.getLeft(), v, Integer::sum));
         result += CombatMessageHelper.displayModifiers("With modifiers: \n", playerUnitsFlat, uniqueList);
         payloadBuilder.addModifierDisplays(
@@ -1685,6 +1742,7 @@ public class CombatRollService {
         UnitHolder space = activeSystem.getUnitHolders().get("space");
         StringBuilder extra = new StringBuilder();
         boolean usesX89c4 = player.hasTech("x89c4")
+                && !AshenLeadersHandler.isHeroBombardmentResolving(game, player)
                 && (rollType == CombatRollType.combatround || rollType == CombatRollType.bombardment)
                 && (!"space".equalsIgnoreCase(unitHolder.getName()) || rollType == CombatRollType.bombardment);
         if (rollType == CombatRollType.combatround
@@ -1926,17 +1984,35 @@ public class CombatRollService {
                 }
             }
             int ogNumOfUnit = numOfUnit;
+            int classifiedWeaponsRolls = CombatModHelper.getCombinedModifierForUnit(
+                    unitModel,
+                    ogNumOfUnit,
+                    availableExtraRolls.stream()
+                            .filter(m ->
+                                    "classifiedWeapons".equals(m.getModifier().getScope()))
+                            .toList(),
+                    player,
+                    opponent,
+                    game,
+                    playerUnitsList,
+                    rollType,
+                    activeSystem,
+                    perUnitHolder);
+            int selectedUnitExtraRolls = selectedUnitExtraRolls(ogNumOfUnit, extraRollsForUnit, classifiedWeaponsRolls);
             for (String singleUnit : singleUnitUse) {
                 int numRolls = (ogNumOfUnit * numRollsPerUnit) + extraRollsForUnit;
+                int segmentExtraRolls = extraRollsForUnit;
                 if ("singleUnit".equals(singleUnit)) {
-                    numRolls = numRollsPerUnit + Math.min(1, extraRollsForUnit);
+                    numRolls = numRollsPerUnit + selectedUnitExtraRolls;
+                    segmentExtraRolls = selectedUnitExtraRolls;
                     modifierToHit += letnevBTBoost;
                     numOfUnit = 1;
                 }
                 if ("RestOfUnits".equals(singleUnit)) {
                     modifierToHit -= letnevBTBoost;
                     numOfUnit = ogNumOfUnit - 1;
-                    numRolls -= numRollsPerUnit + Math.min(1, extraRollsForUnit);
+                    numRolls -= numRollsPerUnit + selectedUnitExtraRolls;
+                    segmentExtraRolls = extraRollsForUnit - selectedUnitExtraRolls;
                 }
                 if (numRolls < 1) {
                     continue;
@@ -2281,7 +2357,7 @@ public class CombatRollService {
                         modifierToHit,
                         numOfUnit,
                         numRollsPerUnit,
-                        extraRollsForUnit,
+                        segmentExtraRolls,
                         resultRolls,
                         hitRolls,
                         holderLabel,
@@ -2293,7 +2369,7 @@ public class CombatRollService {
                         modifierToHit,
                         numOfUnit,
                         numRollsPerUnit,
-                        extraRollsForUnit,
+                        segmentExtraRolls,
                         segmentType,
                         resultRolls,
                         hitRolls,
@@ -2862,7 +2938,7 @@ public class CombatRollService {
             List<UnitModel> playerUnits = new ArrayList<>(units.keySet());
             for (NamedCombatModifierModel namedModifier : namedModifiers) {
                 CombatModifierModel modifier = namedModifier.getModifier();
-                Map<String, Integer> effectiveValues = new HashMap<>();
+                Map<String, Integer> effectiveValues = new LinkedHashMap<>();
                 for (Map.Entry<UnitModel, Integer> unitEntry : units.entrySet()) {
                     UnitModel unit = unitEntry.getKey();
                     int effectiveValue = CombatModHelper.getCombinedModifierForUnit(
@@ -3009,6 +3085,16 @@ public class CombatRollService {
                     .findAny();
             if (activeOpponent.isPresent()) {
                 opponent = activeOpponent.get();
+            } else {
+                if (unitHolders != null
+                        && unitHolders.getFirst() != null
+                        && unitHolders.getFirst() instanceof Planet planet) {
+                    String planetName = planet.getName();
+                    Player planetOwner = game.getPlanetOwner(planetName);
+                    if (opponents.contains(planetOwner)) {
+                        opponent = planetOwner;
+                    }
+                }
             }
             if (!game.getStoredValue("hiredGunsInPlay").isEmpty()) {
                 Player nokar = game.getPlayerFromColorOrFaction(
@@ -3046,7 +3132,7 @@ public class CombatRollService {
         Map<Pair<UnitModel, UnitHolder>, Integer> units =
                 unitsBeforeDisable(tile, unitHolder, player, event, roleType, game);
         if (roleType == CombatRollType.SpaceCannonOffence || roleType == CombatRollType.SpaceCannonDefence) {
-            units = new HashMap<>(units);
+            units = new LinkedHashMap<>(units);
             units.keySet().removeIf(entry -> DisableService.losesPdsAbilities(game, tile, player, entry.getLeft()));
         }
         return units;
@@ -3062,13 +3148,13 @@ public class CombatRollService {
         Planet unitHolderPlanet = unitHolder instanceof Planet p ? p : null;
         return switch (roleType) {
             case combatround -> {
-                Map<Pair<UnitModel, UnitHolder>, Integer> result = new HashMap<>();
+                Map<Pair<UnitModel, UnitHolder>, Integer> result = new LinkedHashMap<>();
                 getCombatRoundUnits(tile, unitHolder, player, event)
                         .forEach((model, count) -> result.put(new ImmutablePair<>(model, unitHolder), count));
                 yield result;
             }
             case SpaceCannonDefence -> {
-                Map<Pair<UnitModel, UnitHolder>, Integer> result = new HashMap<>();
+                Map<Pair<UnitModel, UnitHolder>, Integer> result = new LinkedHashMap<>();
                 getUnitsInSpaceCannonDefence(unitHolderPlanet, player, event)
                         .forEach((model, count) -> result.put(new ImmutablePair<>(model, unitHolder), count));
                 yield result;
@@ -3086,7 +3172,7 @@ public class CombatRollService {
             GenericInteractionCreateEvent event,
             CombatRollType roleType,
             Game game) {
-        Map<UnitModel, Integer> result = new HashMap<>();
+        Map<UnitModel, Integer> result = new LinkedHashMap<>();
         getUnitsInCombatByHolder(tile, unitHolder, player, event, roleType, game)
                 .forEach((key, value) -> result.merge(key.getLeft(), value, Integer::sum));
         return result;
@@ -3097,6 +3183,9 @@ public class CombatRollService {
         String colorID = Mapper.getColorID(player.getColor());
         Map<String, Integer> unitsByAsyncId = unitHolder.getUnitAsyncIdsOnHolder(colorID);
         Map<UnitModel, Integer> output = CombatUnitSelectionHelper.collectCombatRoundUnits(tile, unitHolder, player);
+        output.entrySet()
+                .removeIf(entry -> BeansRelicHandler.isAshenHourglassUnitDisabled(
+                        player.getGame(), player, tile, entry.getKey().getBaseType()));
         checkBadUnits(player, event, unitsByAsyncId, output);
         return output;
     }
@@ -3106,10 +3195,10 @@ public class CombatRollService {
         String colorID = Mapper.getColorID(player.getColor());
         UnitHolder spaceHolder = tile.getUnitHolders().get("space");
 
-        Map<String, Integer> unitsByAsyncId = new HashMap<>();
-        Map<Pair<UnitModel, UnitHolder>, Integer> output = new HashMap<>();
+        Map<String, Integer> unitsByAsyncId = new LinkedHashMap<>();
+        Map<Pair<UnitModel, UnitHolder>, Integer> output = new LinkedHashMap<>();
         for (UnitHolder unitHolder : tile.getUnitHolders().values()) {
-            Map<String, Integer> holderUnits = new HashMap<>();
+            Map<String, Integer> holderUnits = new LinkedHashMap<>();
             getUnitsOnHolderByAsyncId(colorID, holderUnits, unitHolder);
             holderUnits.forEach((k, v) -> unitsByAsyncId.merge(k, v, Integer::sum));
             for (var entry : holderUnits.entrySet()) {
@@ -3126,7 +3215,7 @@ public class CombatRollService {
                     .forEach((model, count) -> output.put(new ImmutablePair<>(model, spaceHolder), count));
         }
         addBestAdjacentSalvageDestroyerAfb(game, tile, player, output);
-        Map<UnitModel, Integer> flatOutput = new HashMap<>();
+        Map<UnitModel, Integer> flatOutput = new LinkedHashMap<>();
         output.forEach((k, v) -> flatOutput.merge(k.getLeft(), v, Integer::sum));
         checkBadUnits(player, event, unitsByAsyncId, flatOutput);
 
@@ -3164,7 +3253,7 @@ public class CombatRollService {
                         == bestAfbScore)
                 .toList();
         Pair<UnitModel, UnitHolder> selected =
-                bestCandidates.get(ThreadLocalRandom.current().nextInt(bestCandidates.size()));
+                bestCandidates.get(RandomHelper.current().nextInt(bestCandidates.size()));
         output.merge(selected, 1, Integer::sum);
     }
 
@@ -3172,7 +3261,7 @@ public class CombatRollService {
         return unitsByAsyncId.entrySet().stream()
                 .map(entry ->
                         new ImmutablePair<>(player.getPriorityUnitByAsyncID(entry.getKey(), null), entry.getValue()))
-                .collect(Collectors.toMap(Pair::getLeft, Pair::getRight));
+                .collect(orderedToMap(Pair::getLeft, Pair::getRight));
     }
 
     private static void getUnitsOnHolderByAsyncId(
@@ -3228,19 +3317,18 @@ public class CombatRollService {
             Tile tile, Player player, GenericInteractionCreateEvent event) {
         String colorID = Mapper.getColorID(player.getColor());
         UnitHolder spaceHolder = tile.getUnitHolders().get("space");
-        Map<String, Integer> unitsByAsyncId = new HashMap<>();
+        Map<String, Integer> unitsByAsyncId = new LinkedHashMap<>();
         for (UnitHolder unitHolder : tile.getUnitHolders().values()) {
             getUnitsOnHolderByAsyncId(colorID, unitsByAsyncId, unitHolder);
         }
         Map<UnitModel, Integer> unitsInCombat = getUnitsInCombat(player, unitsByAsyncId);
 
-        Map<Pair<UnitModel, UnitHolder>, Integer> output = new HashMap<>(unitsInCombat.entrySet().stream()
+        Map<Pair<UnitModel, UnitHolder>, Integer> output = new LinkedHashMap<>(unitsInCombat.entrySet().stream()
                 .filter(entry -> entry.getKey() != null && entry.getKey().getBombardDieCount(player) > 0)
-                .collect(Collectors.toMap(
-                        entry -> new ImmutablePair<>(entry.getKey(), spaceHolder), Map.Entry::getValue)));
+                .collect(orderedToMap(entry -> new ImmutablePair<>(entry.getKey(), spaceHolder), Map.Entry::getValue)));
         XytherisAbilityHandler.getBestHiveEchoUnit(tile, player, CombatRollType.bombardment)
                 .ifPresent(unit -> output.putIfAbsent(unit, 1));
-        Map<UnitModel, Integer> flatOutput = new HashMap<>();
+        Map<UnitModel, Integer> flatOutput = new LinkedHashMap<>();
         output.forEach((k, v) -> flatOutput.merge(k.getLeft(), v, Integer::sum));
         checkBadUnits(player, event, unitsByAsyncId, flatOutput);
         if (player.getGame() != null && player.getGame().playerHasLeaderUnlockedOrAlliance(player, "kaloracommander")) {
@@ -3254,9 +3342,9 @@ public class CombatRollService {
         Game game = player.getGame();
         String colorID = Mapper.getColorID(player.getColor());
 
-        Map<String, Integer> unitsByAsyncId = new HashMap<>();
+        Map<String, Integer> unitsByAsyncId = new LinkedHashMap<>();
         if (planet == null) {
-            return new HashMap<>();
+            return new LinkedHashMap<>();
         }
 
         Map<String, Integer> unitsOnHolderByAsyncId = planet.getUnitAsyncIdsOnHolder(colorID);
@@ -3271,7 +3359,7 @@ public class CombatRollService {
         Map<UnitModel, Integer> unitsOnPlanet = unitsByAsyncId.entrySet().stream()
                 .map(entry ->
                         new ImmutablePair<>(player.getPriorityUnitByAsyncID(entry.getKey(), null), entry.getValue()))
-                .collect(Collectors.toMap(Pair::getLeft, Pair::getRight));
+                .collect(orderedToMap(Pair::getLeft, Pair::getRight));
 
         for (Map.Entry<UnitKey, Integer> unitEntry : planet.getUnits().entrySet()) {
             Player structureOwner =
@@ -3282,7 +3370,7 @@ public class CombatRollService {
                     ? SarcosaBreakthroughHandler.getControlledNeutralStructureModel(
                             game, player, planet, unitEntry.getKey())
                     : structureOwner == null ? null : structureOwner.getUnitFromUnitKey(unitEntry.getKey());
-            if ((ThurvialiTechHandler.canUseCoexistingStructure(game, player, planet, unitEntry.getKey())
+            if ((ThurvialiTechHandler.canUseStructureOnPlanetContainingUnits(game, player, planet, unitEntry.getKey())
                             || graveholdControlled)
                     && structure != null) {
                 unitsOnPlanet.merge(structure, unitEntry.getValue(), Integer::sum);
@@ -3315,9 +3403,9 @@ public class CombatRollService {
             }
         }
 
-        Map<UnitModel, Integer> output = new HashMap<>(unitsOnPlanet.entrySet().stream()
+        Map<UnitModel, Integer> output = new LinkedHashMap<>(unitsOnPlanet.entrySet().stream()
                 .filter(entry -> entry.getKey() != null && entry.getKey().getSpaceCannonDieCount(player) > 0)
-                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue)));
+                .collect(orderedToMap(Map.Entry::getKey, Map.Entry::getValue)));
 
         checkBadUnits(player, event, unitsByAsyncId, output);
 
@@ -3329,12 +3417,12 @@ public class CombatRollService {
         String colorID = Mapper.getColorID(player.getColor());
         UnitHolder spaceHolder = tile.getUnitHolders().get("space");
 
-        Map<String, Integer> unitsByAsyncId = new HashMap<>();
-        Map<Pair<UnitModel, UnitHolder>, Integer> unitsOnTile = new HashMap<>();
+        Map<String, Integer> unitsByAsyncId = new LinkedHashMap<>();
+        Map<Pair<UnitModel, UnitHolder>, Integer> unitsOnTile = new LinkedHashMap<>();
 
         Collection<UnitHolder> unitHolders = tile.getUnitHolders().values();
         for (UnitHolder unitHolder : unitHolders) {
-            Map<String, Integer> holderUnits = new HashMap<>();
+            Map<String, Integer> holderUnits = new LinkedHashMap<>();
             getUnitsOnHolderByAsyncIdForSpaceCannon(colorID, holderUnits, unitHolder, player);
             holderUnits.forEach((k, v) -> unitsByAsyncId.merge(k, v, Integer::sum));
             for (var entry : holderUnits.entrySet()) {
@@ -3351,7 +3439,8 @@ public class CombatRollService {
                         ? SarcosaBreakthroughHandler.getControlledNeutralStructureModel(
                                 game, player, unitHolder, unitEntry.getKey())
                         : structureOwner == null ? null : structureOwner.getUnitFromUnitKey(unitEntry.getKey());
-                if ((ThurvialiTechHandler.canUseCoexistingStructure(game, player, unitHolder, unitEntry.getKey())
+                if ((ThurvialiTechHandler.canUseStructureOnPlanetContainingUnits(
+                                        game, player, unitHolder, unitEntry.getKey())
                                 || graveholdControlled)
                         && structure != null) {
                     unitsOnTile.merge(new ImmutablePair<>(structure, unitHolder), unitEntry.getValue(), Integer::sum);
@@ -3359,10 +3448,10 @@ public class CombatRollService {
             }
         }
 
-        Map<String, Integer> adjacentUnitsByAsyncId = new HashMap<>();
-        Map<Pair<UnitModel, UnitHolder>, Integer> unitsOnAdjacentTiles = new HashMap<>();
+        Map<String, Integer> adjacentUnitsByAsyncId = new LinkedHashMap<>();
+        Map<Pair<UnitModel, UnitHolder>, Integer> unitsOnAdjacentTiles = new LinkedHashMap<>();
         Set<String> sleipnirCoverage = ValhavnUnitHandler.getSleipnirPdsCoverageSystems(game, player, tile);
-        Set<String> adjTiles = Adjacency.of(game, player).into(tile.getPosition());
+        Set<String> adjTiles = new LinkedHashSet<>(Adjacency.of(game, player).into(tile.getPosition()));
         adjTiles.addAll(sleipnirCoverage);
         for (String adjacentTilePosition : adjTiles) {
             if (adjacentTilePosition.equals(tile.getPosition())) {
@@ -3377,7 +3466,7 @@ public class CombatRollService {
             Map<Pair<UnitModel, UnitHolder>, Integer> unitsFromTile =
                     sleipnirCoverage.contains(adjacentTilePosition) ? unitsOnTile : unitsOnAdjacentTiles;
             for (UnitHolder unitHolder : adjTile.getUnitHolders().values()) {
-                Map<String, Integer> holderUnits = new HashMap<>();
+                Map<String, Integer> holderUnits = new LinkedHashMap<>();
                 getUnitsOnHolderByAsyncIdForSpaceCannon(colorID, holderUnits, unitHolder, player);
                 holderUnits.forEach((k, v) -> adjacentUnitsByAsyncId.merge(k, v, Integer::sum));
                 for (var entry : holderUnits.entrySet()) {
@@ -3396,7 +3485,8 @@ public class CombatRollService {
                             ? SarcosaBreakthroughHandler.getControlledNeutralStructureModel(
                                     game, player, unitHolder, unitEntry.getKey())
                             : structureOwner == null ? null : structureOwner.getUnitFromUnitKey(unitEntry.getKey());
-                    if ((ThurvialiTechHandler.canUseCoexistingStructure(game, player, unitHolder, unitEntry.getKey())
+                    if ((ThurvialiTechHandler.canUseStructureOnPlanetContainingUnits(
+                                            game, player, unitHolder, unitEntry.getKey())
                                     || graveholdControlled)
                             && structure != null) {
                         unitsFromTile.merge(
@@ -3515,14 +3605,15 @@ public class CombatRollService {
                 }
             }
         }
+        ZephyrionAbilityHandler.addMercenaryDefenseContractCannons(game, player, tile, unitsOnTile);
 
-        Map<Pair<UnitModel, UnitHolder>, Integer> output = new HashMap<>(unitsOnTile.entrySet().stream()
+        Map<Pair<UnitModel, UnitHolder>, Integer> output = new LinkedHashMap<>(unitsOnTile.entrySet().stream()
                 .filter(entry -> entry.getKey().getLeft() != null
                         && entry.getKey().getLeft().getSpaceCannonDieCount(player) > 0)
-                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue)));
+                .collect(orderedToMap(Map.Entry::getKey, Map.Entry::getValue)));
 
         Map<Pair<UnitModel, UnitHolder>, Integer> adjacentOutput =
-                new HashMap<>(unitsOnAdjacentTiles.entrySet().stream()
+                new LinkedHashMap<>(unitsOnAdjacentTiles.entrySet().stream()
                         .filter(entry -> entry.getKey().getLeft() != null
                                 && entry.getKey().getLeft().getSpaceCannonDieCount(player) > 0
                                 && (entry.getKey().getLeft().getDeepSpaceCannon(player)
@@ -3530,7 +3621,7 @@ public class CombatRollService {
                                         || "spacedock"
                                                 .equalsIgnoreCase(
                                                         entry.getKey().getLeft().getBaseType())))
-                        .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue)));
+                        .collect(orderedToMap(Map.Entry::getKey, Map.Entry::getValue)));
         int limit = 0;
         for (var entry : adjacentOutput.entrySet()) {
             if (entry.getKey().getLeft().getDeepSpaceCannon(player)) {
@@ -3548,8 +3639,11 @@ public class CombatRollService {
         if (sigilCannon != null) {
             output.put(new ImmutablePair<>(sigilCannon, spaceHolder), 1);
         }
+        JotunnAbilityHandler.getWardstoneDoctrinePds(game, player, tile)
+                .ifPresent(pds -> output.merge(pds, 1, Integer::sum));
+        JotunnLeadersHandler.addDeepFrostCannons(game, player, output);
 
-        Map<UnitModel, Integer> flatOutput = new HashMap<>();
+        Map<UnitModel, Integer> flatOutput = new LinkedHashMap<>();
         output.forEach((k, v) -> flatOutput.merge(k.getLeft(), v, Integer::sum));
         checkBadUnits(player, event, unitsByAsyncId, flatOutput);
 
@@ -3562,7 +3656,7 @@ public class CombatRollService {
     }
 
     public static Map<UnitModel, Integer> flattenUnitMap(Map<Pair<UnitModel, UnitHolder>, Integer> map) {
-        Map<UnitModel, Integer> result = new HashMap<>();
+        Map<UnitModel, Integer> result = new LinkedHashMap<>();
         map.forEach((k, v) -> result.merge(k.getLeft(), v, Integer::sum));
         return result;
     }
@@ -3572,7 +3666,7 @@ public class CombatRollService {
         if (!player.hasUnlockedBreakthrough("choirbt")) {
             return units;
         }
-        Map<Pair<UnitModel, UnitHolder>, Integer> splitUnits = new HashMap<>();
+        Map<Pair<UnitModel, UnitHolder>, Integer> splitUnits = new LinkedHashMap<>();
         for (Map.Entry<Pair<UnitModel, UnitHolder>, Integer> entry : units.entrySet()) {
             UnitModel unit = entry.getKey().getLeft();
             UnitHolder holder = entry.getKey().getRight();
@@ -3595,6 +3689,14 @@ public class CombatRollService {
         return splitUnits;
     }
 
+    static int selectedUnitExtraRolls(int unitCount, int extraRolls, int classifiedWeaponsRolls) {
+        if (unitCount <= 1) {
+            return extraRolls;
+        }
+        int otherExtraRolls = extraRolls - classifiedWeaponsRolls;
+        return classifiedWeaponsRolls + Math.min(1, Math.max(0, otherExtraRolls));
+    }
+
     record MergeResult(Map<Pair<UnitModel, UnitHolder>, Integer> units, Set<String> divergingModels) {}
 
     static MergeResult mergeAndDetectDivergence(
@@ -3610,7 +3712,7 @@ public class CombatRollService {
         IdentityHashMap<Pair<UnitModel, UnitHolder>, Integer> countByIdentity = new IdentityHashMap<>();
         countByIdentity.putAll(playerUnits);
         Map<String, List<Pair<UnitModel, UnitHolder>>> modelKeys = new LinkedHashMap<>();
-        for (Pair<UnitModel, UnitHolder> key : countByIdentity.keySet()) {
+        for (Pair<UnitModel, UnitHolder> key : playerUnits.keySet()) {
             modelKeys
                     .computeIfAbsent(key.getLeft().getId(), k -> new ArrayList<>())
                     .add(key);
@@ -3686,5 +3788,16 @@ public class CombatRollService {
         if (!missing.isEmpty()) {
             CombatMessageHelper.displayMissingUnits(event, missing);
         }
+    }
+
+    private static <T, K, V> Collector<T, ?, Map<K, V>> orderedToMap(
+            Function<? super T, ? extends K> key, Function<? super T, ? extends V> value) {
+        return Collectors.toMap(
+                key,
+                value,
+                (first, second) -> {
+                    throw new IllegalStateException("Duplicate key");
+                },
+                LinkedHashMap::new);
     }
 }

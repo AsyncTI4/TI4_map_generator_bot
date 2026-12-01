@@ -21,17 +21,17 @@ import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.RiggedExpl
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.TacticalRetreatLLButtonHandler;
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.TransitRiderLLButtonHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.bloom.BloomAbilityHandler;
-import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.bloom.BloomLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.crystellum.CrystellumTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.deep.DeepBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.deep.DeepUnitHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.dream.DreamFactionTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.dream.DreamPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.dream.DreamUnitsHandler;
-import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.iron.IronSalvageRelicHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.iron.IronUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.MigoHarvestHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.MigoTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.natau.NatauBreakthroughHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.natau.NatauPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ta.TaBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ta.TaUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.valhavn.ValhavnAbilityHandler;
@@ -41,6 +41,10 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.Sa
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.SarcosaHeroHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.XinCommanderHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.XinTechHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.frmisc.xyrix.XyrixTechHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.jotunn.JotunnBreakthroughHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.vaettir.VaettirAbilityHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.vaettir.VaettirUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.aeterna.AeternaLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.aeterna.AeternaUnitsHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumBreakthroughHandler;
@@ -76,12 +80,15 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.xythe
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.xytheris.XytherisLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.xytheris.XytherisUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.arvaxi.ArvaxiLeaderHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.arvaxi.ArvaxiUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.lunarium.LunariumAbilityHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.zephyrion.ZephyrionAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.planet.IxthLegendaryButtonHandler;
 import ti4.discord.interactions.buttons.handlers.planet.TheodisiLegendaryButtonHandler;
 import ti4.discord.interactions.buttons.handlers.relics.bluereverie.BlueReverieArtifactRelicHandler;
 import ti4.discord.interactions.buttons.handlers.relics.theodisi.BlueReverieRelicHandler;
 import ti4.discord.interactions.buttons.handlers.relics.theodisi.LostLegaciesRelicHandler;
+import ti4.discord.interactions.buttons.handlers.unit.monuments.BeansMonumentHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsDSButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsPoKButtonHandler;
@@ -111,6 +118,7 @@ import ti4.service.agenda.IsPlayerElectedService;
 import ti4.service.breakthrough.EidolonMaximumService;
 import ti4.service.breakthrough.VoidTetherService;
 import ti4.service.combat.CombatEventRecorder;
+import ti4.service.combat.SpaceCannonOffenceWindow;
 import ti4.service.combat.StartCombatService;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.emoji.MiscEmojis;
@@ -129,6 +137,8 @@ import ti4.service.leader.agent.modules.homebrew.CeldauriAgent;
 import ti4.service.leader.agent.modules.homebrew.beans.DreamAgent;
 import ti4.service.leader.agent.modules.homebrew.beans.NatauAgent;
 import ti4.service.leader.agent.modules.homebrew.bluereverie.QhetAgent;
+import ti4.service.leader.agent.modules.homebrew.goose.BrynfolkAgent;
+import ti4.service.leader.agent.modules.homebrew.goose.VaettirAgent;
 import ti4.service.leader.agent.modules.homebrew.theodisi.MyrrAgent;
 import ti4.service.leader.agent.modules.homebrew.theodisi.RevenantVerydithAgent;
 import ti4.service.leader.agent.modules.homebrew.theodisi.ScrapyardAgent;
@@ -159,7 +169,10 @@ public final class ButtonHelperTacticalAction {
         ScrapyardLeaderHandler.clearCommanderModifiers(game);
         ScrapyardTechHandler.clearHotswapping(game);
         SarcosaCommanderHandler.clearAdjacency(game, player);
+        DreamFactionTechHandler.clearNonEuclideanGeometries(game, player);
         NatauAgent.clearAgentAdjacency(game, player);
+        NatauPromissoryHandler.returnRupture(event, game, player);
+        CommanderUnlockCheckService.checkPlayer(player, "natau");
         UydaiHeroService.clear(game);
         XinCommanderHandler.clearCombat(game);
         XinTechHandler.clearVeiledNetworkingStarProduction(game, player);
@@ -171,6 +184,10 @@ public final class ButtonHelperTacticalAction {
         XytherisAbilityHandler.clearStingOfTheHiveRollState(game);
         OblivionAbilityHandler.offerReflectionExplore(event, game);
         TheodisiLegendaryButtonHandler.offerEndOfTacticalActionAbilities(game, player);
+        JotunnBreakthroughHandler.offerGlacialDrift(game, player);
+        BrynfolkAgent.offerAtEndOfTacticalAction(game, player);
+        VaettirAgent.offerAtEndOfTacticalAction(game, player);
+        VaettirAbilityHandler.offerTakeRoot(game);
         if (player.getPlanets().contains("petraunleashed")
                 && !player.getExhaustedPlanetsAbilities().contains("petraunleashed")) {
             List<Button> buttons = new ArrayList<>();
@@ -186,6 +203,7 @@ public final class ButtonHelperTacticalAction {
                     buttons);
         }
         Tile activeTile = game.getTileByPosition(game.getActiveSystem());
+        BeansMonumentHandler.offerMigoMonumentExplore(game, player);
         if (DeepUnitHandler.hasArbiterInSystem(player, activeTile)) {
             ButtonHelper.resolveFullFrontierExplore(game, player, activeTile, event);
         }
@@ -399,6 +417,7 @@ public final class ButtonHelperTacticalAction {
     @ButtonHandler("doneWithTacticalAction")
     public static void concludeTacticalAction(Player player, Game game, ButtonInteractionEvent event) {
         endOfTacticalActionThings(player, game, event);
+        XyrixTechHandler.clearCrepuscularCopy(game);
 
         if (SarcosaHeroHandler.consumeNeutralTacticalActionContinuation(game, player)) {
             ButtonHelper.deleteMessage(event);
@@ -574,7 +593,6 @@ public final class ButtonHelperTacticalAction {
             MyrrAgent.offerAfterMove(game, player, tile);
         }
         if (unitsWereMoved) {
-            IronSalvageRelicHandler.offerCruiserSalvageAfterMovement(event, game, tile);
             CommanderUnlockCheckService.checkPlayer(
                     player,
                     "nivyn",
@@ -643,12 +661,14 @@ public final class ButtonHelperTacticalAction {
             MyrrUnitsHandler.offerIronboundGuardianDeploy(event, game, player, tile);
             MonumentsPoKButtonHandler.checkIfPanopticonIsBlockaded(game, event);
             MonumentsTEButtonHandler.checkSeraphDataCenterBlockade(event, game);
+            BeansMonumentHandler.checkSpaceMonumentBlockades(game, event);
         }
     }
 
     public static void tacticalActionSpaceCannonOffenceStep(
             Game game, Player player, List<Player> playersWithPds2, Tile tile) {
         if (game.isFowMode()) {
+            ZephyrionAbilityHandler.offerMercenaryShipCount(game, playersWithPds2);
             String title = "### Space Cannon Offence " + UnitEmojis.pds + "\n";
             if (playersWithPds2.size() > 1 || !playersWithPds2.contains(player)) {
                 MessageHelper.sendMessageToChannel(
@@ -660,6 +680,10 @@ public final class ButtonHelperTacticalAction {
                                 + "Please resolve those before continuing, or float the window if irrelevant.");
             }
             for (Player playerWithPds : playersWithPds2) {
+                if (playerWithPds.isDummy() || playerWithPds.isNpc()) {
+                    offerDummySpaceCannonOffence(player, playerWithPds, tile, title);
+                    continue;
+                }
                 List<Button> spaceCannonButtons = StartCombatService.getSpaceCannonButtons(game, player, tile);
                 spaceCannonButtons.add(
                         Buttons.red("declinePDS_" + tile.getTileID() + "_" + player.getFaction(), "Decline PDS"));
@@ -672,6 +696,19 @@ public final class ButtonHelperTacticalAction {
         } else {
             StartCombatService.sendSpaceCannonButtonsToThread(player.getCorrectChannel(), game, player, tile);
         }
+    }
+
+    private static void offerDummySpaceCannonOffence(Player activePlayer, Player dummy, Tile tile, String title) {
+        String rollId = "combatRoll_" + tile.getPosition() + "_space_spacecannonoffence";
+        List<Button> buttons = List.of(
+                StartCombatService.rollForDummyButton(dummy, rollId, "Roll SPACE CANNON Offence"),
+                Buttons.DECLINE_DELETE_BUTTONS);
+        String owner = dummy.isNeutral() ? "The neutral units have" : "A dummy player has";
+        MessageHelper.sendMessageToChannelWithButtons(
+                activePlayer.getCorrectChannel(),
+                title + owner + " SPACE CANNON coverage in " + tile.getRepresentation() + " (" + tile.getPosition()
+                        + "). Use the button to roll for them:",
+                buttons);
     }
 
     @ButtonHandler("useSafeHarbor")
@@ -726,8 +763,10 @@ public final class ButtonHelperTacticalAction {
     }
 
     public static void resetStoredValuesForTacticalAction(Game game) {
+        ValhavnAbilityHandler.clearReaveActionUse(game);
         ValhavnAbilityHandler.clearBloodlustActionUse(game);
         MigoTechHandler.clearLaghMetalAttractorsMovementBonus(game);
+        ZephyrionAbilityHandler.clearMercenaryDefenseContract(game);
         VanguardUnitHandler.clearBulwarkSustain(game);
         VanguardBreakthroughHandler.clearTrainingDummiesState(game);
         game.setNaaluAgent(false);
@@ -761,6 +800,7 @@ public final class ButtonHelperTacticalAction {
         game.removeStoredValue("mentakHero");
         game.removeStoredValue("ghostagent_active");
         game.removeStoredValue("gyraxisActive");
+        game.removeStoredValue("hearthcallMoveBonus");
         RiggedExplosivesLLButtonHandler.clearRiggedExplosives(game);
         TacticalRetreatLLButtonHandler.clearTacticalRetreat(game);
         XytherisLeadersHandler.clearMyrixAgentEffects(game);
@@ -788,6 +828,7 @@ public final class ButtonHelperTacticalAction {
         MorphaUnitHandler.clearCytoplasmicTransports(game);
         MorphaAbilityHandler.clearHydrosphericExtraction(game);
         HydromorphicCardHandler.clearTacticalActionEffects(game);
+        BeansMonumentHandler.clearNatauMonumentAnomaly(game);
         RefractureRulesService.clearTacticalState(game);
         GameEventDraft.clear(game);
 
@@ -939,13 +980,18 @@ public final class ButtonHelperTacticalAction {
             MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Subjugate must activate a non-home system.");
             return;
         }
+        NatauAgent.clearAgentAdjacency(game, player);
         game.setActiveSystem(pos);
+        SpaceCannonOffenceWindow.open(game);
+        XyrixTechHandler.offerCrepuscularCopy(game, player, tile);
         BloomAbilityHandler.snapshotCoexistingPlanetsAtAction(game);
         MigoHarvestHandler.offerBlueHarvest(game, player);
-        IronSalvageRelicHandler.offerTacticalActionSalvage(game, player);
         ThirtyKSecretHooks.onSystemActivated(game, player);
         FogSecretHooks.onSystemActivated(game, player);
         TacticalActionService.spendAndPlaceTokenIfNecessary(event, game, player, tile);
+        VaettirUnitHandler.offerGrovewardenDeploy(game, player, tile);
+        CrystellumTechHandler.offerResonanceDrive(player);
+        DreamFactionTechHandler.offerNonEuclideanGeometries(game, player);
         if (RefractureRulesService.canUseFenrir(game, player)) {
             MessageHelper.sendMessageToChannelWithButton(
                     player.getCorrectChannel(),
@@ -961,7 +1007,6 @@ public final class ButtonHelperTacticalAction {
                     player.getRepresentation()
                             + ", _Light Speed Regulations_ is in play. Technologies that increase move values have no effect.");
         }
-        BloomLeadersHandler.offerCommander(game, player, tile);
         DeepUnitHandler.offerDrown(game, player, tile);
         DeepBreakthroughHandler.offerEventHorizon(game, player);
         MigoTechHandler.offerLaghMetalAttractors(game, player, tile);
@@ -970,6 +1015,7 @@ public final class ButtonHelperTacticalAction {
         BlueReverieArtifactRelicHandler.offerUnknownArtifact(game, player);
         TheodisiLegendaryButtonHandler.offerActivationAbility(game, player);
         IxthLegendaryButtonHandler.onSystemActivated(game, player);
+        ArvaxiUnitHandler.offerWrathOfTheCovenantDiscard(game, player, tile);
         BlueReverieHelper.offerShameixBanePrompts(game, player, tile);
         BlueReverieRelicHandler.offerAendsTorch(game, player, tile);
         SarcosaCommanderHandler.offerAdjacencySelection(game, player);
@@ -1027,7 +1073,22 @@ public final class ButtonHelperTacticalAction {
                         buttons);
             }
         }
+        if (player.hasTechReady("aobrynfolkhb") && tile.containsPlayersUnits(player)) {
+            List<Button> buttons = new ArrayList<>();
+            buttons.add(Buttons.green(
+                    player.factionButtonChecker() + "exhaustTech_aobrynfolkhb",
+                    "Use Hearthcall Beacon",
+                    FactionEmojis.brynfolk));
+            buttons.add(Buttons.DELETE_BUTTONS);
+            MessageHelper.sendMessageToChannelWithButtons(
+                    player.getCorrectChannel(),
+                    player.getRepresentation()
+                            + ", you may exhaust _Hearthcall Beacon_ to apply +1 to the move value of each of your ships during this tactical action.",
+                    buttons);
+        }
         if (game.isMonumentsMode()) {
+            BeansMonumentHandler.offerNatauMonumentAnomaly(game, player, tile);
+            BeansMonumentHandler.offerValhavnMonumentPdsMove(game, player, tile);
             for (Player monumentOwner : game.getRealPlayers()) {
                 if (MonumentsService.isMonumentOnBoard(game, monumentOwner, "creuss_monument")
                         && tile == MonumentsService.getMonumentTile(game, monumentOwner, "creuss_monument")) {
@@ -1449,6 +1510,7 @@ public final class ButtonHelperTacticalAction {
             DreamAgent.offerBeforeTacticalAction(game, player, player);
         }
         NatauAgent.offerAfterActivation(game, player);
+        NatauPromissoryHandler.offerRupture(game, player);
         KairnPromissoryHandler.offerArchaeologicalOutpostExplore(game, tile);
 
         // Send buttons to move
@@ -1496,6 +1558,7 @@ public final class ButtonHelperTacticalAction {
         game.removeStoredValue("crucibleBoost");
         game.removeStoredValue("flankspeedBoost");
         game.removeStoredValue("baldrickGDboost");
+        game.removeStoredValue("tempestaUsed");
         ButtonHelper.deleteMessage(event);
     }
 
@@ -1585,7 +1648,7 @@ public final class ButtonHelperTacticalAction {
 
                 List<Integer> states = unitHolder.getUnitsByState().get(unitKey);
                 for (UnitState state : UnitState.values()) {
-                    int amt = states.get(state.ordinal());
+                    int amt = UnitHolder.getUnitStateCount(states, state);
                     for (int x = 1; x <= Math.min(2, amt); x++) {
                         Button move = ButtonHelper.buildMoveUnitButton(
                                 player, tile, unitHolder, state, unitKey, x, false, remove);
@@ -1629,7 +1692,7 @@ public final class ButtonHelperTacticalAction {
                 List<Integer> states = entry.getValue();
                 if (states == null) continue;
                 for (UnitState state : UnitState.values()) {
-                    int amt = states.get(state.ordinal());
+                    int amt = UnitHolder.getUnitStateCount(states, state);
                     for (int x = 1; x <= Math.min(2, amt); x++) {
                         Button reverse = ButtonHelper.buildMoveUnitButton(
                                 player, tile, uh, state, entry.getKey(), x, true, false);
