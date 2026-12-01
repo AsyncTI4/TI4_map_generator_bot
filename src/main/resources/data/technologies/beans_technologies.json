@@ -197,7 +197,7 @@
         "types": [
             "BIOTIC"
         ],
-        "requirements": "GG",
+        "requirements": "G",
         "faction": "migo",
         "source": "beans",
         "text": "After you exhaust a planet that has a technology specialty, you may exhaust this card to ready that planet."
