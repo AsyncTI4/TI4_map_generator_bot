@@ -36,6 +36,7 @@ public final class ScoringBand {
     private static final int LARGE_TOKEN_MAX_ROWS = 3;
     private static final int SMALL_TOKEN_STEP = 27;
     private static final int SMALL_TOKEN_ROW = 18;
+    private static final int TOKEN_GAP = 5;
     private static final int CARD_MIN_WIDTH = 250;
     private static final int CARD_MAX_WIDTH = 420;
     private static final int CARD_HEIGHT = 108;
@@ -71,10 +72,16 @@ public final class ScoringBand {
 
     private ScoringBand() {}
 
+    public static Color background() {
+        return DossierPaint.BACKGROUND;
+    }
+
     public static Drawn draw(Graphics2D g2, PlayerAreaStyle style, Data data, int x, int y, int width) {
         DossierPaint.smooth(g2);
         int boxes = 1 + Math.max(data.goal(), Math.max(data.extendedGoal(), data.highestScore()));
-        int boxWidth = Math.clamp((int) (width * TRACK_SHARE) / boxes, BOX_MIN, BOX_MAX);
+        int cardsNeed = longestStage(data.cards()) * (CARD_MIN_WIDTH + CARD_GAP) + 2 * PAD + GAP;
+        int trackRoom = Math.min((int) (width * TRACK_SHARE), Math.max(0, width - cardsNeed));
+        int boxWidth = Math.clamp(trackRoom / boxes, BOX_MIN, BOX_MAX);
         TrackTokens trackTokens = trackTokens(data, boxWidth);
         CardGrid grid = cardGrid(data.cards(), x, y, width, boxes * boxWidth, trackTokens.boxHeight());
         List<Rectangle> bounds = placeCards(data.cards(), grid);
@@ -95,13 +102,17 @@ public final class ScoringBand {
     private static TrackTokens trackTokens(Data data, int boxWidth) {
         int crowd = data.track().values().stream().mapToInt(List::size).max().orElse(0);
         int inner = boxWidth - 12;
-        boolean large = ceilDiv(crowd, Math.max(1, inner / LARGE_TOKEN_STEP)) <= LARGE_TOKEN_MAX_ROWS;
+        boolean large = ceilDiv(crowd, tokenColumns(inner, LARGE_TOKEN_STEP)) <= LARGE_TOKEN_MAX_ROWS;
         int step = large ? LARGE_TOKEN_STEP : SMALL_TOKEN_STEP;
         int rowStep = large ? LARGE_TOKEN_ROW : SMALL_TOKEN_ROW;
-        int columns = Math.max(1, inner / step);
+        int columns = tokenColumns(inner, step);
         int boxHeight = Math.max(BOX_HEIGHT, TOKENS_TOP + ceilDiv(crowd, columns) * rowStep + 4);
         float scale = large ? TRACK_TOKEN_SCALE : SMALL_TRACK_TOKEN_SCALE;
         return new TrackTokens(scale, step, rowStep, columns, boxHeight);
+    }
+
+    static int tokenColumns(int innerWidth, int step) {
+        return Math.max(1, (innerWidth + TOKEN_GAP) / step);
     }
 
     private static CardGrid cardGrid(List<Card> cards, int x, int y, int width, int trackWidth, int boxHeight) {
@@ -160,7 +171,7 @@ public final class ScoringBand {
         return List.copyOf(bounds);
     }
 
-    private static void drawBackground(Graphics2D g2, PlayerAreaStyle style, int x, int y, int width, int height) {
+    static void drawBackground(Graphics2D g2, PlayerAreaStyle style, int x, int y, int width, int height) {
         g2.setColor(DossierPaint.BACKGROUND);
         g2.fillRect(x, y, width, height);
         g2.setColor(DossierPaint.EDGE);
@@ -260,7 +271,7 @@ public final class ScoringBand {
         }
     }
 
-    private static List<String> wrap(FontMetrics metrics, String text, int maxWidth) {
+    static List<String> wrap(FontMetrics metrics, String text, int maxWidth) {
         List<String> lines = new ArrayList<>();
         String current = "";
         for (String word : text.split(" ")) {
@@ -295,7 +306,7 @@ public final class ScoringBand {
         }
     }
 
-    private static void drawToken(Graphics2D g2, Token token, int x, int y, float scale) {
+    static void drawToken(Graphics2D g2, Token token, int x, int y, float scale) {
         BufferedImage image = ImageHelper.readScaled(ImageResources.commandToken(token.controlId()), scale);
         if (image == null) {
             return;
@@ -308,7 +319,7 @@ public final class ScoringBand {
         PlayerTokens.drawControlToken(g2, image, token.owner(), x, y, token.generic(), scale);
     }
 
-    private static Shape shape(PlayerAreaStyle style, int x, int y, int width, int height, int arc) {
+    static Shape shape(PlayerAreaStyle style, int x, int y, int width, int height, int arc) {
         if (style == PlayerAreaStyle.EMOJI) {
             return new Rectangle(x, y, width, height);
         }

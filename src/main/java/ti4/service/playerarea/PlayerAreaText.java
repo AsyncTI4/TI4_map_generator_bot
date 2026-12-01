@@ -276,6 +276,7 @@ class PlayerAreaText {
             case UNIT -> item.name() + " **" + item.amount() + "**";
             case SECRET -> item.isSpent() ? item.name() + " (not scored)" : "(" + item.amount() + ") " + item.name();
             case OWN_PROMISSORY -> item.name() + " (own note)";
+            case FACTION_TECH_NOT_RESEARCHED -> item.name() + " (not researched)";
             default -> item.state() == State.ACTIVE ? "**" + item.name() + "** (active)" : item.name();
         };
     }
@@ -297,7 +298,7 @@ class PlayerAreaText {
     @Nullable
     private static TI4Emoji emojiFor(Item item) {
         return switch (item.kind()) {
-            case TECH -> {
+            case TECH, FACTION_TECH_NOT_RESEARCHED -> {
                 TechnologyModel model = Mapper.getTech(item.id());
                 yield model == null ? null : model.getSingleTechEmoji();
             }
@@ -374,6 +375,9 @@ class PlayerAreaText {
         if (item.kind() == PlayerAreaFacts.Kind.SECRET) {
             return item.isSpent() ? "Held, not scored (Search Warrant)" : "Scored";
         }
+        if (item.kind() == PlayerAreaFacts.Kind.FACTION_TECH_NOT_RESEARCHED) {
+            return "Not researched";
+        }
         return switch (item.state()) {
             case READY -> null;
             case ACTIVE -> "Active";
@@ -395,7 +399,7 @@ class PlayerAreaText {
     @Nullable
     static MessageEmbed embed(Game game, Player seat, Item item) {
         return switch (item.kind()) {
-            case TECH -> {
+            case TECH, FACTION_TECH_NOT_RESEARCHED -> {
                 TechnologyModel model = Mapper.getTech(item.id());
                 yield model == null ? null : FrankenAlternateTextService.getTechnologyEmbed(game, model, false, true);
             }

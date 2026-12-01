@@ -10,6 +10,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.RenderRandom;
 import ti4.image.draw.PlayerTokens;
+import ti4.image.draw.WebsiteOverlays;
 import ti4.image.playerarea.ScoringBand;
 import ti4.image.playerarea.ScoringBand.Card;
 import ti4.image.playerarea.ScoringBand.Stage;
@@ -25,41 +26,51 @@ final class ScoringBandSection {
     private ScoringBandSection() {}
 
     static int draw(RenderContext ctx, Graphics2D g2, int left, int y, PlayerAreaStyle style) {
-        Game game = ctx.game();
         int x = BoardLayout.PLAYER_AREAS_LEFT + left;
-        int width = ctx.canvas().playerAreasWidth() - x;
+        int width = Math.min(ctx.canvas().playerAreasWidth(), ctx.canvas().width()) - x;
+        return drawBand(g2, ctx.game(), ctx.fog(), ctx.overlays(), style, x, y, width);
+    }
+
+    static int drawBand(
+            Graphics2D g2,
+            Game game,
+            FogView fog,
+            WebsiteOverlays overlays,
+            PlayerAreaStyle style,
+            int x,
+            int y,
+            int width) {
         List<Entry> entries = entries(game);
         List<Card> cards = entries.stream()
-                .map(entry -> card(ctx, entry.objective(), entry.stage()))
+                .map(entry -> card(game, fog, entry.objective(), entry.stage()))
                 .toList();
         ScoringBand.Data data =
-                new ScoringBand.Data(game.getVp(), extendedGoal(game), highestScore(game), track(ctx), cards);
+                new ScoringBand.Data(game.getVp(), extendedGoal(game), highestScore(game), track(game, fog), cards);
         PlayerAreaStyle bandStyle = style == PlayerAreaStyle.GLANCE ? PlayerAreaStyle.EMOJI : style;
         ScoringBand.Drawn drawn = ScoringBand.draw(g2, bandStyle, data, x, y, width);
-        registerOverlays(ctx, entries, drawn.cardBounds());
+        registerOverlays(game, overlays, entries, drawn.cardBounds());
         return drawn.bottom() + BOTTOM_MARGIN;
     }
 
     private record Entry(Objective objective, Stage stage) {}
 
-    private static Map<Integer, List<Token>> track(RenderContext ctx) {
-        List<Player> players = new ArrayList<>(ctx.game().getRealPlayers());
-        if (ctx.fog().isPrivate()) {
+    private static Map<Integer, List<Token>> track(Game game, FogView fog) {
+        List<Player> players = new ArrayList<>(game.getRealPlayers());
+        if (fog.isPrivate()) {
             RenderRandom.shuffle("scoreTrack.fogShuffle", players);
         }
         Map<Integer, List<Token>> track = new LinkedHashMap<>();
         for (Player player : players) {
             track.computeIfAbsent(player.getTotalVictoryPoints(), score -> new ArrayList<>())
-                    .add(token(ctx, player));
+                    .add(token(game, fog, player));
         }
         return track;
     }
 
-    private static Token token(RenderContext ctx, Player player) {
-        FogView fog = ctx.fog();
+    private static Token token(Game game, FogView fog, Player player) {
         boolean generic = fog.shouldConvertToGeneric(player);
         String controlId = generic ? Mapper.getControlID("gray") : Mapper.getControlID(player.getColor());
-        Player owner = PlayerTokens.ownerOfToken(ctx.game().getPlayers().values(), controlId);
+        Player owner = PlayerTokens.ownerOfToken(game.getPlayers().values(), controlId);
         return new Token(controlId, owner, generic, player == fog.viewer());
     }
 
@@ -78,8 +89,7 @@ final class ScoringBandSection {
         return List.copyOf(entries);
     }
 
-    private static Card card(RenderContext ctx, Objective objective, Stage stage) {
-        Game game = ctx.game();
+    private static Card card(Game game, FogView fog, Objective objective, Stage stage) {
         boolean revealed = Boolean.TRUE.equals(objective.revealed());
         String title = revealed || game.isRedTapeMode() ? nameOf(objective) : "Unrevealed";
         int number = revealed && stage != Stage.CUSTOM
@@ -89,7 +99,7 @@ final class ScoringBandSection {
                 .map(game::getPlayer)
                 .filter(player -> player != null
                         && !Mapper.getControlID(player.getColor()).contains("null"))
-                .map(player -> token(ctx, player))
+                .map(player -> token(game, fog, player))
                 .toList();
         return new Card(stage, number, title, worthOf(game, objective), revealed, scorers);
     }
@@ -120,8 +130,8 @@ final class ScoringBandSection {
         return List.of();
     }
 
-    private static void registerOverlays(RenderContext ctx, List<Entry> entries, List<Rectangle> bounds) {
-        Game game = ctx.game();
+    private static void registerOverlays(
+            Game game, WebsiteOverlays overlays, List<Entry> entries, List<Rectangle> bounds) {
         for (int index = 0; index < Math.min(entries.size(), bounds.size()); index++) {
             Objective objective = entries.get(index).objective();
             boolean shown =
@@ -129,7 +139,7 @@ final class ScoringBandSection {
             PublicObjectiveModel model = Mapper.getPublicObjective(objective.key());
             if (shown && model != null) {
                 Rectangle box = bounds.get(index);
-                ctx.overlays().add(model, box.x, box.y, box.width, box.height);
+                overlays.add(model, box.x, box.y, box.width, box.height);
             }
         }
     }
