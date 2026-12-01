@@ -46,7 +46,11 @@ public class DraftManager extends DraftPlayerManager {
         BUTTON,
         SLASH_COMMAND,
         DETERMINISTIC_PICK,
-        QUEUED_PICK
+        QUEUED_PICK;
+
+        public boolean isAutomatic() {
+            return this == DETERMINISTIC_PICK || this == QUEUED_PICK;
+        }
     }
 
     public static boolean hasDraftManager(Game game) {
@@ -109,6 +113,16 @@ public class DraftManager extends DraftPlayerManager {
         return getAllPicksOfType(type).stream().anyMatch(c -> c.choiceKey().equals(choiceKey));
     }
 
+    public DraftChoice findDraftChoice(String command) {
+        for (Draftable d : draftables) {
+            String commandPrefix = d.getDraftableCommandKey() + "_";
+            if (command.startsWith(commandPrefix)) {
+                return d.getDraftChoice(command.substring(commandPrefix.length()));
+            }
+        }
+        return null;
+    }
+
     // Interaction handling
 
     public String routeCommand(
@@ -147,7 +161,7 @@ public class DraftManager extends DraftPlayerManager {
 
                         // After this choice, check if the draft is over.
                         // (Auto picks will trigger this method in their own call stack)
-                        if (commandSource != CommandSource.DETERMINISTIC_PICK) {
+                        if (!commandSource.isAutomatic()) {
                             tryEndDraft(event);
                         }
 
@@ -181,6 +195,10 @@ public class DraftManager extends DraftPlayerManager {
 
         DraftEventRecorder.recordStarted(this);
         orchestrator.sendDraftButtons(this);
+        orchestrator.onDraftStart(this);
+        for (Draftable draftable : draftables) {
+            draftable.onDraftStart(this);
+        }
     }
 
     private boolean canStartDraft() {

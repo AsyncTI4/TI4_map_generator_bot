@@ -1,6 +1,7 @@
 package ti4.service.draft.orchestrators;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -17,6 +18,8 @@ import ti4.game.Player;
 import ti4.helpers.settingsFramework.menus.DraftSystemSettings;
 import ti4.helpers.settingsFramework.menus.PublicSnakeDraftSettings;
 import ti4.helpers.settingsFramework.menus.SettingsMenu;
+import ti4.logging.BotLogger;
+import ti4.logging.LogOrigin;
 import ti4.message.MessageHelper;
 import ti4.service.draft.DraftButtonService;
 import ti4.service.draft.DraftChoice;
@@ -50,7 +53,10 @@ public class PublicSnakeDraftOrchestrator extends DraftOrchestrator {
     @Getter
     public static class State extends OrchestratorState {
         private int orderIndex;
+        private final List<String> queuedPicks = new ArrayList<>();
     }
+
+    static final String BUTTON_PREFIX = "psd_";
 
     private int currentPlayerIndex;
 
@@ -188,7 +194,55 @@ public class PublicSnakeDraftOrchestrator extends DraftOrchestrator {
 
         // Move the draft to the next player
         advanceToNextPlayer(playerOrder);
+        String nextPlayerUserId = getCurrentPlayer(playerOrder);
+        if (!playerUserId.equals(nextPlayerUserId)
+                && !PublicSnakePickQueue.hasAvailablePick(draftManager, playerUserId)) {
+            PublicSnakePickQueue.postOffer(draftManager, playerUserId, false);
+        }
 
+        if (!makeAutomaticPick(event, draftManager, nextPlayerUserId)) {
+            // It is time to update the draft display and ping the next player in line.
+            PartialMapService.tryUpdateMap(draftManager, event, true);
+            PublicDraftInfoService.edit(
+                    event,
+                    draftManager,
+                    playerOrder,
+                    nextPlayerUserId,
+                    getNextPlayer(playerOrder),
+                    source.isAutomatic() ? null : choice.type());
+            PublicDraftInfoService.pingCurrentPlayer(
+                    draftManager, nextPlayerUserId, List.of(), List.of(), List.of(getReprintDraftButton()));
+
+            Player activePlayer = draftManager.getGame().getPlayer(nextPlayerUserId);
+            draftManager.getGame().updateActivePlayer(activePlayer);
+        }
+
+        // Delete buttons when they're picked.
+        return DraftButtonService.DELETE_BUTTON;
+    }
+
+    private boolean makeAutomaticPick(
+            GenericInteractionCreateEvent event, DraftManager draftManager, String playerUserId) {
+        String command = findDeterministicPick(draftManager, playerUserId);
+        CommandSource source = CommandSource.DETERMINISTIC_PICK;
+        if (command == null) {
+            command = PublicSnakePickQueue.takeNextPick(draftManager, playerUserId);
+            source = CommandSource.QUEUED_PICK;
+        }
+        if (command == null) {
+            return false;
+        }
+
+        Game game = draftManager.getGame();
+        String status = draftManager.routeCommand(event, game.getPlayer(playerUserId), command, source);
+        if (!DraftButtonService.isError(status)) {
+            return true;
+        }
+        BotLogger.warning(new LogOrigin(event, game), "Automatic draft pick `" + command + "` failed: " + status);
+        return false;
+    }
+
+    private String findDeterministicPick(DraftManager draftManager, String playerUserId) {
         // Do automated picking when there's only deterministic picks.
         int simultaneousPicks = 1;
         // TODO: Support editing more than 1 draftable's buttons per button-press,
@@ -196,13 +250,11 @@ public class PublicSnakeDraftOrchestrator extends DraftOrchestrator {
         // if (currentPlayerIndex == 0 && isReversing) simultaneousPicks = 2;
         // else if (currentPlayerIndex == playerOrder.size() - 1 && !isReversing) simultaneousPicks = 2;
         List<DraftChoice> totalPossiblePicks = new ArrayList<>();
-        boolean undeterministicPicks = false;
         for (Draftable draftable : draftManager.getDraftables()) {
             List<DraftChoice> deterministicPicks =
-                    draftable.getDeterministicPick(draftManager, getCurrentPlayer(playerOrder), simultaneousPicks);
+                    draftable.getDeterministicPick(draftManager, playerUserId, simultaneousPicks);
             if (deterministicPicks == null) {
-                undeterministicPicks = true;
-                break;
+                return null;
             }
 
             totalPossiblePicks.addAll(deterministicPicks);
@@ -212,39 +264,11 @@ public class PublicSnakeDraftOrchestrator extends DraftOrchestrator {
         // If 1+ deterministic picks are found amongst the draftables, AND there are no more deterministic picks
         // than there are picks at this time, AND there are no non-deterministic picks available, apply the only
         // possible picks automatically.
-        if (!undeterministicPicks && !totalPossiblePicks.isEmpty() && totalPossiblePicks.size() == simultaneousPicks) {
-            Player nextPlayer = draftManager.getGame().getPlayer(getCurrentPlayer(playerOrder));
-            DraftChoice forcedPick = totalPossiblePicks.getFirst();
-            Draftable forcedDraftable = draftManager.getDraftable(forcedPick.type());
-            String status = draftManager.routeCommand(
-                    event,
-                    nextPlayer,
-                    forcedDraftable.makeCommandKey(forcedPick.choiceKey()),
-                    DraftManager.CommandSource.DETERMINISTIC_PICK);
-            DraftButtonService.handleButtonResult(event, status);
-        } else {
-            // It is time to update the draft display and ping the next player in line.
-            PartialMapService.tryUpdateMap(draftManager, event, true);
-            PublicDraftInfoService.edit(
-                    event,
-                    draftManager,
-                    playerOrder,
-                    getCurrentPlayer(playerOrder),
-                    getNextPlayer(playerOrder),
-                    choice.type());
-            PublicDraftInfoService.pingCurrentPlayer(
-                    draftManager,
-                    getCurrentPlayer(playerOrder),
-                    List.of(),
-                    List.of(),
-                    List.of(getReprintDraftButton()));
-
-            Player activePlayer = draftManager.getGame().getPlayer(getCurrentPlayer(playerOrder));
-            draftManager.getGame().updateActivePlayer(activePlayer);
+        if (totalPossiblePicks.size() != simultaneousPicks) {
+            return null;
         }
-
-        // Delete buttons when they're picked.
-        return DraftButtonService.DELETE_BUTTON;
+        DraftChoice forcedPick = totalPossiblePicks.getFirst();
+        return draftManager.getDraftable(forcedPick.type()).makeCommandKey(forcedPick.choiceKey());
     }
 
     @Override
@@ -268,14 +292,18 @@ public class PublicSnakeDraftOrchestrator extends DraftOrchestrator {
             throw new IllegalArgumentException("Invalid state type for PublicSnakeDraftOrchestrator: "
                     + state.getClass().getSimpleName());
         }
-        return psdState.getOrderIndex() + "";
+        List<String> tokens = new ArrayList<>();
+        tokens.add(String.valueOf(psdState.getOrderIndex()));
+        tokens.addAll(psdState.getQueuedPicks());
+        return String.join(SAVE_SEPARATOR, tokens);
     }
 
     @Override
     public OrchestratorState loadPlayerState(String data) {
-        int orderIndex = Integer.parseInt(data);
+        String[] tokens = data.split(SAVE_SEPARATOR);
         State state = new State();
-        state.setOrderIndex(orderIndex);
+        state.setOrderIndex(Integer.parseInt(tokens[0]));
+        state.getQueuedPicks().addAll(Arrays.asList(tokens).subList(1, tokens.length));
         return state;
     }
 
@@ -317,7 +345,7 @@ public class PublicSnakeDraftOrchestrator extends DraftOrchestrator {
 
     @Override
     public String getButtonPrefix() {
-        return "psd_";
+        return BUTTON_PREFIX;
     }
 
     private Button getReprintDraftButton() {
@@ -340,8 +368,43 @@ public class PublicSnakeDraftOrchestrator extends DraftOrchestrator {
                     List.of(getReprintDraftButton()));
             return null;
         }
+        if (buttonId.startsWith(PublicSnakePickQueue.QUEUE_ACTION)) {
+            String command = buttonId.substring(PublicSnakePickQueue.QUEUE_ACTION.length());
+            String currentPlayerUserId = getCurrentPlayer(getDraftOrder(draftManager));
+            return updateQueue(
+                    draftManager,
+                    playerUserId,
+                    PublicSnakePickQueue.queuePick(draftManager, playerUserId, currentPlayerUserId, command));
+        }
+        if (PublicSnakePickQueue.CLEAR_QUEUE_ACTION.equals(buttonId)) {
+            return updateQueue(draftManager, playerUserId, PublicSnakePickQueue.clearQueue(draftManager, playerUserId));
+        }
 
         return "Unknown button action: " + buttonId;
+    }
+
+    private static String updateQueue(DraftManager draftManager, String playerUserId, String queueError) {
+        if (queueError == null) {
+            PublicSnakePickQueue.postOffer(draftManager, playerUserId, false);
+        }
+        return queueError;
+    }
+
+    @Override
+    public void onDraftStart(DraftManager draftManager) {
+        String currentPlayerUserId = getCurrentPlayer(getDraftOrder(draftManager));
+        for (String playerUserId : draftManager.getPlayerStates().keySet()) {
+            if (!playerUserId.equals(currentPlayerUserId)) {
+                PublicSnakePickQueue.postOffer(draftManager, playerUserId, true);
+            }
+        }
+    }
+
+    @Override
+    public void onDraftEnd(DraftManager draftManager) {
+        for (String playerUserId : draftManager.getPlayerStates().keySet()) {
+            PublicSnakePickQueue.removeOffers(draftManager, playerUserId);
+        }
     }
 
     @Override
