@@ -2,10 +2,13 @@ package ti4.ai.tactical;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import ti4.ai.AiExperiments;
+import ti4.ai.AiExperiments.Experiment;
 import ti4.ai.eval.FractureCampaign;
 import ti4.ai.eval.PlanetStake;
 import ti4.ai.scoring.ObjectiveValue;
@@ -255,6 +258,12 @@ class FractureTargetsTest extends BaseTi4Test {
                 .findFirst();
     }
 
+    private Optional<TacticalPlan> bestStage() {
+        return TacticalPlanner.ranked(fracture.board.test.game, fracture.nekro()).stream()
+                .filter(plan -> plan.kind() == Kind.STAGE)
+                .findFirst();
+    }
+
     private void styxFleet(Tile tile) {
         fracture.ships(tile, UnitType.Dreadnought, 3);
         fracture.ships(tile, UnitType.Carrier, 2);
@@ -445,17 +454,18 @@ class FractureTargetsTest extends BaseTi4Test {
     }
 
     // Humans take Styx with carriers full of fighters; a march carries the fighters its ships have room for after six
-    // infantry, and they count in the strike it prepares.
+    // infantry, and they count in the strike it prepares. Which Fracture system the best step lands on depends on the
+    // gate share (STYX_MARCH_VALUE moved it from frac2 to frac3), so the test follows the best step, wherever it is.
     @Test
     void aMarchCarriesFightersThatMakeTheFleetStronger() {
         fracture.ships(fracture.ingress, UnitType.Dreadnought, 2);
         fracture.ships(fracture.ingress, UnitType.Carrier, 2);
         fracture.ships(fracture.ingress, UnitType.Infantry, 4);
-        double without = stageTo("frac2").map(TacticalPlan::score).orElse(Double.NEGATIVE_INFINITY);
+        double without = bestStage().map(TacticalPlan::score).orElse(Double.NEGATIVE_INFINITY);
 
         fracture.nekro().addTech("cv2");
         fracture.ships(fracture.ingress, UnitType.Fighter, 8);
-        Optional<TacticalPlan> step = stageTo("frac2");
+        Optional<TacticalPlan> step = bestStage();
 
         assertThat(step).isPresent();
         assertThat(step.get().score()).isGreaterThan(without);
@@ -899,9 +909,11 @@ class FractureTargetsTest extends BaseTi4Test {
     }
 
     // A fleet that entered the egress to take Cocytus gives that strike up if another plan carries its ground forces
-    // back out, so the plan pays for it and the fleet strikes first.
+    // back out, so the plan pays for it and the fleet strikes first. STYX_MARCH_VALUE credits a gathering at the Styx
+    // gate with the whole prize, which outweighs Cocytus here, so this checks the forfeit with that flag off.
     @Test
     void aFleetOnTheEgressStrikesCocytusBeforeItsGroundForcesLeave() {
+        AiExperiments.disable(fracture.nekro(), EnumSet.of(Experiment.STYX_MARCH_VALUE));
         mahactFleetOnTheEgress();
 
         TacticalPlan top = TacticalPlanner.ranked(fracture.board.test.game, fracture.nekro())
