@@ -198,6 +198,7 @@ final class StatusHorizonProbe {
     // The AI's ranked turn options and which of them the lookahead plays out, read at its own turn action in the
     // first POLICY sample on the memory from before that decision.
     List<TurnOption> ranked = List.of();
+    List<TurnOption> heldBack = List.of();
     LookaheadSelection selection;
 
     StatusHorizonProbe(SelfPlayEnvironment env, SelfPlayGame selfPlay, String decider) {
@@ -342,6 +343,20 @@ final class StatusHorizonProbe {
         return selection.candidates().stream().map(StatusHorizonProbe::ranked).toList();
     }
 
+    // Every ranked option, weak ones too, and the strategy cards the ranking holds back, best first and at most limit:
+    // what the lookahead would compare if it had no trigger value. The live selection is unchanged.
+    List<Option> everyOption(int limit) {
+        if (selection == null) return List.of();
+        Map<String, TurnOption> byName = new LinkedHashMap<>();
+        java.util.stream.Stream.concat(ranked.stream(), heldBack.stream())
+                .sorted(TurnOption.BEST_FIRST)
+                .forEach(option -> byName.putIfAbsent(option.kind() + "|" + option.name(), option));
+        return byName.values().stream()
+                .limit(limit)
+                .map(StatusHorizonProbe::ranked)
+                .toList();
+    }
+
     // A ranked option played as the seat's turn action through its own take; strategic and component options steer
     // the rest of the turn, a tactical one is carried by the plan TacticalRules remembers.
     static Option ranked(TurnOption option) {
@@ -416,10 +431,8 @@ final class StatusHorizonProbe {
         env.undoDecide.run();
         try {
             ranked = TurnActionRanker.rank(context, Prompts.thisTurn(context));
-            selection = LookaheadSelection.of(
-                    ranked,
-                    TurnActionRanker.heldBackStrategic(context),
-                    Stall.actionValue(context.game(), context.seat()));
+            heldBack = TurnActionRanker.heldBackStrategic(context);
+            selection = LookaheadSelection.of(ranked, heldBack, Stall.actionValue(context.game(), context.seat()));
         } finally {
             context.memory().restore(afterPolicy);
             AiGameState.restore(gameName, stateAfterPolicy);

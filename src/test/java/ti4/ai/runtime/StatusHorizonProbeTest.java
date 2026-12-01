@@ -36,7 +36,7 @@ import ti4.testUtils.BaseTi4Test;
 //
 // mvn -o test -Dtest=StatusHorizonProbeTest -Dai.selfplay.horizon=true
 //     [-Dai.selfplay.horizon.seed=9300 -Dai.selfplay.horizon.round=3 -Dai.selfplay.horizon.unpassed=3
-//      -Dai.selfplay.horizon.worlds=8 -Dai.selfplay.horizon.aa=true
+//      -Dai.selfplay.horizon.worlds=8 -Dai.selfplay.horizon.aa=true -Dai.selfplay.horizon.every=6
 //      -Dai.selfplay.horizon.tie.points=0.25 -Dai.selfplay.horizon.tie.economy=1.0]
 @EnabledIfSystemProperty(named = "ai.selfplay.horizon", matches = "true")
 class StatusHorizonProbeTest extends BaseTi4Test {
@@ -49,6 +49,9 @@ class StatusHorizonProbeTest extends BaseTi4Test {
     private static final int WORLDS = Integer.getInteger("ai.selfplay.horizon.worlds", 8);
     private static final boolean AA = Boolean.parseBoolean(System.getProperty("ai.selfplay.horizon.aa", "true"));
     private static final int MAX_BRANCH_TRIES = 6;
+    // When set, every ranked option (weak ones too) and every held-back strategy card is played out, up to this many,
+    // instead of only what LookaheadSelection picks. 0 (the default) keeps the live selection.
+    private static final int EVERY_OPTION = Integer.getInteger("ai.selfplay.horizon.every", 0);
 
     @Test
     void playsEachOptionToTheStatusHorizon() throws Exception {
@@ -68,7 +71,15 @@ class StatusHorizonProbeTest extends BaseTi4Test {
                         + (probe.selection == null
                                 ? "not read (the seat never chose a turn action)"
                                 : probe.selection.describe()));
-                for (StatusHorizonProbe.Option option : probe.options()) play(probe, option, byOption);
+                List<StatusHorizonProbe.Option> options =
+                        EVERY_OPTION > 0 ? probe.everyOption(EVERY_OPTION) : probe.options();
+                if (EVERY_OPTION > 0) {
+                    System.out.println("HORIZON playing every ranked option: "
+                            + options.stream()
+                                    .map(StatusHorizonProbe.Option::name)
+                                    .toList());
+                }
+                for (StatusHorizonProbe.Option option : options) play(probe, option, byOption);
 
                 Report report = report(decider, probe.round, byOption);
                 assertThat(report.leaks())
@@ -77,9 +88,13 @@ class StatusHorizonProbeTest extends BaseTi4Test {
                 assertThat(report.aaMismatches())
                         .as("worlds where the A/A replay differs (ending, gains, board, ticks or root line)")
                         .isZero();
-                assertThat(report.mostDropped())
-                        .as("dropped samples for the worst option")
-                        .isLessThanOrEqualTo(1);
+                // Weak options played only for the comparison may not fit the board (a card with no target); they are
+                // reported, not held to the drop limit.
+                if (EVERY_OPTION == 0) {
+                    assertThat(report.mostDropped())
+                            .as("dropped samples for the worst option")
+                            .isLessThanOrEqualTo(1);
+                }
                 assertThat(report.policyRootLines())
                         .as("the AI root line must not depend on the hidden world, else the live policy reads"
                                 + " hidden information")
