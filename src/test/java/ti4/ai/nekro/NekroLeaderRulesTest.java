@@ -285,6 +285,25 @@ class NekroLeaderRulesTest extends BaseTi4Test {
                 .isEqualTo("ac_discard_from_hand_2");
     }
 
+    // The whole flow from the cards info thread: start the agent, name itself, then pay. Naming the target used to
+    // mark the agent use as done, which hid the private cost prompt from the payment step, so the seat kept the 2
+    // trade goods without paying and the prompt stayed open.
+    @Test
+    void paysForTheAgentAfterNamingItselfFromTheCardsInfoThread() {
+        holdActionCards(2);
+        AiPrompt threadButton =
+                prompt("threadAgent", PromptSource.AI_THREAD, NOW, "FFCC_nekro_exhaustAgent_nekroagent");
+        assertThat(pressed(NekroLeaderRules.startAgent(test.context(threadButton))))
+                .isEqualTo("FFCC_nekro_exhaustAgent_nekroagent");
+        assertThat(pressed(NekroLeaderRules.chooseAgentTarget(test.context(picker(NOW)))))
+                .isEqualTo("FFCC_nekro_agentPick_nekroagent_nekro");
+        AiPrompt tokens = loseTokensInThread(test.nekro.getRepresentationUnfogged()
+                + ", your current command tokens are 3/3/2. Use buttons to lose tokens.");
+
+        assertThat(pressed(NekroLeaderRules.payAgentCost(test.context(discardPrompt(), tokens))))
+                .isEqualTo("ac_discard_from_hand_2");
+    }
+
     // Other effects also ask the seat to lose tokens in its cards info thread. Without a Nekro Malleon use of its own
     // this turn, the seat leaves such a prompt to the rule that owns it.
     @Test
