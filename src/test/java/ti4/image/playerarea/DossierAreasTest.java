@@ -95,6 +95,38 @@ class DossierAreasTest extends BaseTi4Test {
         assertThat(bounds.get(3).y).isEqualTo(bounds.get(2).y);
     }
 
+    @Test
+    void lawsBandPutsFourCardsInARowOnANormalMap() {
+        List<LawsBand.Card> cards = new java.util.ArrayList<>();
+        for (int number = 1; number <= 5; number++) {
+            cards.add(new LawsBand.Card(
+                    LawsBand.Kind.LAW, number, "Law " + number, "Some rule text.", null, null, false, List.of()));
+        }
+        BufferedImage canvas = new BufferedImage(2940, 800, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g2 = canvas.createGraphics();
+        LawsBand.Drawn drawn;
+        try {
+            drawn = LawsBand.draw(g2, PlayerAreaStyle.EMOJI, cards, 0, 0, 2900);
+            // no laws and no events: nothing is drawn and the section takes no room
+            assertThat(LawsBand.draw(g2, PlayerAreaStyle.EMOJI, List.of(), 0, 40, 2900)
+                            .bottom())
+                    .isEqualTo(40);
+        } finally {
+            g2.dispose();
+        }
+        List<java.awt.Rectangle> bounds = drawn.cardBounds();
+        assertThat(bounds.get(3).y).isEqualTo(bounds.get(0).y);
+        assertThat(bounds.get(4).y).isGreaterThan(bounds.get(0).y);
+    }
+
+    @Test
+    void sixTokensInTheNarrowestScoreBoxSitTwoAcross() {
+        // the narrowest box leaves 52 px: two small tokens fit side by side, so six players on one score make 2x3
+        assertThat(ScoringBand.tokenColumns(52, 27)).isEqualTo(2);
+        assertThat(ScoringBand.tokenColumns(52, 36)).isEqualTo(1);
+        assertThat(ScoringBand.tokenColumns(10, 27)).isEqualTo(1);
+    }
+
     private static ScoringBand.Card card(ScoringBand.Stage stage) {
         return new ScoringBand.Card(stage, 1, "Objective", 1, true, List.of());
     }

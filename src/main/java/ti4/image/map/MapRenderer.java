@@ -158,8 +158,12 @@ final class MapRenderer {
         if (v2Style == null) {
             y = ObjectivesSection.draw(ctx, g2, left, y);
         }
-        y = LawsAndEventsSection.drawLaws(ctx, g2, left, y);
-        y = LawsAndEventsSection.drawEvents(ctx, g2, left, y);
+        if (v2Style != null) {
+            y = LawsBandSection.draw(ctx, g2, left, y, v2Style);
+        } else {
+            y = LawsAndEventsSection.drawLaws(ctx, g2, left, y);
+            y = LawsAndEventsSection.drawEvents(ctx, g2, left, y);
+        }
         if (MapSideStatsSection.isDrawn(ctx)) {
             MapSideStatsSection.draw(ctx, g2);
         }

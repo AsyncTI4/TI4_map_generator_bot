@@ -53,6 +53,7 @@ public record PlayerAreaFacts(Header header, Map<Category, List<Item>> items) {
 
     public enum Kind {
         TECH,
+        FACTION_TECH_NOT_RESEARCHED,
         BREAKTHROUGH,
         SECRET,
         PLANET,
@@ -151,6 +152,7 @@ public record PlayerAreaFacts(Header header, Map<Category, List<Item>> items) {
         Map<Category, List<Item>> items = new EnumMap<>(Category.class);
         List<Item> techs = new ArrayList<>(techs(player));
         techs.addAll(breakthroughs(game, player));
+        techs.addAll(factionTechsNotResearched(player));
         items.put(Category.TECH, techs);
         items.put(Category.PLANETS, planets(game, player));
         List<Item> leaders = new ArrayList<>(leaders(game, player));
@@ -253,6 +255,15 @@ public record PlayerAreaFacts(Header header, Map<Category, List<Item>> items) {
 
     private static String withoutExtraSuffix(String id) {
         return id.replace("extra1", "").replace("extra2", "");
+    }
+
+    private static List<Item> factionTechsNotResearched(Player player) {
+        return player.getNotResearchedFactionTechs().stream()
+                .map(Mapper::getTech)
+                .filter(model -> model != null && !model.isUnitUpgrade())
+                .map(model ->
+                        Item.of(Kind.FACTION_TECH_NOT_RESEARCHED, model.getAlias(), model.getName(), State.LOCKED))
+                .toList();
     }
 
     private static List<Item> techs(Player player) {

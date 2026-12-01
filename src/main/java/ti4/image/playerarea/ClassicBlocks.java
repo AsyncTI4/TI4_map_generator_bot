@@ -29,6 +29,7 @@ final class ClassicBlocks {
             "PromissoryNotesInPlay.draw",
             "BreakthroughCards.draw",
             "TechCards.draw",
+            "FactionTechCards.draw",
             "AbilityCards.draw",
             "OwnedPromissoryNotes.draw",
             "UnitValues.draw",
@@ -42,7 +43,6 @@ final class ClassicBlocks {
 
     static final Map<String, String> CAPTIONS = Map.of(
             "HomebrewStripCards.drawBentorBlueprints", "Blueprints",
-            "FactionTechCards.draw", "Faction tech not researched",
             "MonumentSlot.draw", "Monument",
             "HonorAndPathCounters.draw", "Counters",
             "WinnuVault.draw", "Vault",

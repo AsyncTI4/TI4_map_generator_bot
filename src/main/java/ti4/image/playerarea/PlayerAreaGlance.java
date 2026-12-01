@@ -304,6 +304,7 @@ public final class PlayerAreaGlance {
             TechnologyType type = TECH_COLOURS.get(slot);
             int left = x + slot * TECH_SLOT;
             List<Item> ofType = facts.in(Category.TECH).stream()
+                    .filter(item -> item.kind() == PlayerAreaFacts.Kind.TECH)
                     .filter(item -> {
                         TechnologyModel model = Mapper.getTech(item.id());
                         return model != null && model.getFirstType() == type;

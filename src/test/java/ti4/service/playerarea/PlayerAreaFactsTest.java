@@ -56,6 +56,29 @@ class PlayerAreaFactsTest extends BaseTi4Test {
     }
 
     @Test
+    void factionTechsNotYetResearchedAreListedAfterTheOwnedOnes() {
+        Game game = new Game();
+        game.newGameSetup();
+        Player player = game.addPlayer("user0", "User 0");
+        player.setFaction("jolnar");
+        player.setColor("blue");
+        List.of("scc", "ers", "ac2").forEach(player::addFactionTech);
+        player.getTechs().add("scc");
+
+        List<Item> techs =
+                PlayerAreaFacts.of(game, player, PlayerAreaFacts.NOTHING_HIDDEN).in(Category.TECH);
+
+        // like the classic area: researched ones stay normal techs, unit upgrades are left out
+        assertThat(techs)
+                .extracting(Item::kind, Item::id, Item::state)
+                .containsExactly(
+                        tuple(PlayerAreaFacts.Kind.TECH, "scc", State.READY),
+                        tuple(PlayerAreaFacts.Kind.FACTION_TECH_NOT_RESEARCHED, "ers", State.LOCKED));
+        assertThat(PlayerAreaText.stateLabel(techs.getLast())).isEqualTo("Not researched");
+        assertThat(PlayerAreaText.line(game, techs.getLast())).contains("(not researched)");
+    }
+
+    @Test
     void extrasGroupDebtPerPoolAndSkipEmptyOnes() {
         Game game = new Game();
         game.newGameSetup();
