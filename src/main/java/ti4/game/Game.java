@@ -1109,6 +1109,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         gameModes.put("Wild wild Galaxy", isWildWildGalaxyMode());
         gameModes.put("Feast or Famine", isFeastOrFamineMode());
         gameModes.put("Secrets Only", isSecretsOnlyMode());
+        gameModes.put("Tactical Fog", isTacticalFogMode());
         gameModes.put("Zealous Orthodoxy", isZealousOrthodoxyMode());
         gameModes.put("Mercenaries For Hire", isMercenariesForHireMode());
         gameModes.put("Age Of Commerce", isAgeOfCommerceMode());

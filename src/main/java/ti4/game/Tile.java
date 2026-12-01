@@ -43,6 +43,7 @@ import ti4.model.TokenModel;
 import ti4.model.UnitModel;
 import ti4.model.WormholeModel;
 import ti4.service.emoji.TI4Emoji;
+import ti4.service.fow.TacticalFogService;
 import ti4.service.map.CustomHyperlaneService;
 
 public class Tile {
@@ -368,7 +369,9 @@ public class Tile {
         if (!game.isFowMode()) {
             return false;
         }
-        if (game.isLightFogMode() && player.getFogTiles().containsKey(getPosition())) {
+        if (game.isLightFogMode()
+                && player.getFogTiles().containsKey(getPosition())
+                && !TacticalFogService.isChartedOnly(game, player, getPosition())) {
             return false;
         }
         // default all tiles to being foggy to prevent unintended info leaks

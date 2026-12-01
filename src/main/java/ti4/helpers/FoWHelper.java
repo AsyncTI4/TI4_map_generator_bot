@@ -42,6 +42,7 @@ import ti4.model.TileModel;
 import ti4.model.WormholeModel.Wormhole;
 import ti4.service.combat.StartCombatService;
 import ti4.service.fow.FOWPlusService;
+import ti4.service.fow.TacticalFogService;
 import ti4.service.game.GameNameService;
 import ti4.service.option.FOWOptionService.FOWOption;
 import ti4.service.unit.CheckUnitContainmentService;
@@ -361,6 +362,7 @@ public final class FoWHelper {
         }
 
         player.setFogInitialized(true);
+        TacticalFogService.refreshChart(game);
 
         // Get all tiles with the player in it
         Set<String> tilesWithPlayerUnitsPlanets = new HashSet<>();
