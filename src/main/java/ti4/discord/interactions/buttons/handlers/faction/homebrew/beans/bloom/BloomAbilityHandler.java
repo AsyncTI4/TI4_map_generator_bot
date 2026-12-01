@@ -18,8 +18,6 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
-import ti4.helpers.Units.UnitType;
-import ti4.helpers.adjacency.Adjacency;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.leader.CommanderUnlockCheckService;
@@ -99,21 +97,20 @@ public class BloomAbilityHandler {
             return;
         }
 
+        owner.addExhaustedAbility("neurotropic_active");
         ActionCardHelper.drawActionCards(owner, 1);
         MessageHelper.sendMessageToChannel(
                 owner.getCorrectChannel(),
                 owner.getRepresentationNoPing()
-                        + " drew 1 action card with _Neurotropic Active_ because another player drew action cards while they were coexisting on that player's planet.");
+                        + " exhausted _Neurotropic Active_ and drew 1 action card because another player drew action cards while they were coexisting on that player's planet.");
         ButtonHelper.deleteMessage(event);
     }
 
     public static void offerSporefall(Game game, Player resolver, int strategyCard) {
-        if (resolver.getSCs().contains(strategyCard)) {
-            return;
-        }
-
         for (Player owner : game.getRealPlayers()) {
-            if (owner == resolver || !owner.hasAbility("sporefall")) {
+            if (owner == resolver
+                    || !owner.hasAbility("sporefall")
+                    || !owner.getSCs().contains(strategyCard)) {
                 continue;
             }
 
@@ -179,7 +176,7 @@ public class BloomAbilityHandler {
                 owner.getCorrectChannel(),
                 owner.getRepresentationNoPing() + " placed 1 infantry into coexistence on "
                         + Helper.getPlanetRepresentation(planetName, game)
-                        + " with _Sporefall_ after another player resolved a strategy card secondary.");
+                        + " with _Sporefall_ after another player followed one of their strategy cards.");
         ButtonHelper.deleteMessage(event);
     }
 
@@ -201,17 +198,7 @@ public class BloomAbilityHandler {
             return false;
         }
 
-        return game.getTileMap().values().stream()
-                .filter(tile -> hasGroundForces(owner, tile))
-                .map(Tile::getPosition)
-                .anyMatch(position ->
-                        Adjacency.of(game, owner).forEffects().from(position).contains(targetTile.getPosition()));
-    }
-
-    private static boolean hasGroundForces(Player player, Tile tile) {
-        return tile.getPlanetUnitHolders().stream()
-                .anyMatch(holder -> holder.getUnitCount(UnitType.Infantry, player) > 0
-                        || holder.getUnitCount(UnitType.Mech, player) > 0);
+        return true;
     }
 
     private static boolean hasTrait(Planet planet, String trait) {
@@ -222,6 +209,7 @@ public class BloomAbilityHandler {
         return drawer != null
                 && owner != drawer
                 && owner.hasAbility("neurotropic_active")
+                && !owner.getExhaustedAbilities().contains("neurotropic_active")
                 && game.getPlanetsPlayerIsCoexistingOn(owner).stream().anyMatch(drawer.getPlanets()::contains);
     }
 
@@ -278,6 +266,6 @@ public class BloomAbilityHandler {
         return owner.getRepresentationNoPing()
                 + ", after "
                 + resolverName
-                + " resolved a strategy card secondary, you may use _Sporefall_ to place 1 infantry into coexistence.";
+                + " followed one of your strategy cards, you may use _Sporefall_ to place 1 infantry into coexistence.";
     }
 }

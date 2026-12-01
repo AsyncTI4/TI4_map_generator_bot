@@ -97,7 +97,8 @@ public class TestBedStateResolver {
             "exhaustedPlanetAbilities",
             "followedAll",
             "megagameGroup",
-            "fogView");
+            "fogView",
+            "fogPlayerArea");
 
     @Nullable
     public static String validatePath(String path) {
@@ -232,6 +233,9 @@ public class TestBedStateResolver {
                 "filter=" + seat.getFogFilter() + ",ghostHexes=" + seat.isFogGhostHexes() + ",overview="
                         + (seat.isFogOverviewBoxes() ? "boxes" : "hexes") + ",islands=" + islandsOf(seat)
                         + ",labels=" + (seat.isFogOverviewCodes() ? "codes" : "names");
+            case "fogPlayerArea" ->
+                "map=" + seat.getFogPlayerAreaStyle().name() + ",overview="
+                        + seat.getFogOverviewPlayerArea().name();
             case "exhaustedPlanetAbilities" -> joinSorted(seat.getExhaustedPlanetsAbilities());
             case "techs" -> joinSorted(seat.getTechs());
             case "passed" -> String.valueOf(seat.isPassed());

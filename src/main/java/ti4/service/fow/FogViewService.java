@@ -1,10 +1,12 @@
 package ti4.service.fow;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Function;
 import javax.annotation.Nullable;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.MessageTopLevelComponent;
@@ -26,6 +28,9 @@ import ti4.helpers.Constants;
 import ti4.image.map.CompactOverviewGenerator;
 import ti4.message.componentsV2.ComponentPanel;
 import ti4.message.componentsV2.PanelView;
+import ti4.settings.users.OverviewPlayerArea;
+import ti4.settings.users.PlayerAreaLayout;
+import ti4.settings.users.PlayerAreaStyle;
 
 @UtilityClass
 public class FogViewService {
@@ -33,11 +38,15 @@ public class FogViewService {
     static final String GHOSTS_BUTTON = "fogViewGhosts";
     static final String LAYOUT_BUTTON = "fogViewLayout";
     static final String FILTER_SELECT = "fogViewFilter";
+    static final String LAYOUT_SELECT = "fogViewAreaLayout";
+    static final String OVERVIEW_AREA_SELECT = "fogViewOverviewArea";
     static final String CHOICE_BUTTON = "fogViewPick_";
     private static final String LAYOUT = "layout";
     private static final String LABELS = "labels";
     private static final String ISLANDS = "islands";
     private static final String GHOSTS = "ghosts";
+    static final String AREA_STYLE = "area";
+    static final String OVERVIEW_AREA = "ovarea";
     private static final String HEADER = "### Your fog view\n-# Only for you; applies to all your fog games.";
     private static final Map<String, String> SUFFIX_BY_LABEL = filtersByLabel();
     private static final Map<Integer, String> REACH_LABELS = reachLabels();
@@ -137,6 +146,18 @@ public class FogViewService {
                 GHOSTS,
                 player.isFogGhostHexes() ? "on" : "off",
                 choices("on", "On", "off", "Off"));
+        addChoices(
+                body,
+                owner,
+                "Player area on the map",
+                "How the player areas under your fog map are drawn.",
+                AREA_STYLE,
+                player.getFogPlayerAreaStyle().name(),
+                enumChoices(PlayerAreaStyle.values(), PlayerAreaStyle::label));
+        body.add(ActionRow.of(layoutMenu(owner, player.getFogPlayerAreaLayout())));
+        body.add(TextDisplay.of("**Player area on the Overview**\n-# A glance row under the Overview, the full"
+                + " areas as a second image, or the player stats panel next to it."));
+        body.add(ActionRow.of(overviewAreaMenu(owner, player.getFogOverviewPlayerArea())));
         body.add(TextDisplay.of("**Fog tile colour**\n-# Colour of the systems you cannot see right now."));
         body.add(ActionRow.of(filterMenu(owner, player.getFogFilter())));
         return PanelView.of(body, List.of());
@@ -162,6 +183,14 @@ public class FogViewService {
         Map<String, String> choices = new LinkedHashMap<>();
         choices.put(first, firstLabel);
         choices.put(second, secondLabel);
+        return choices;
+    }
+
+    private static <E extends Enum<E>> Map<String, String> enumChoices(E[] values, Function<E, String> label) {
+        Map<String, String> choices = new LinkedHashMap<>();
+        for (E value : values) {
+            choices.put(value.name(), label.apply(value));
+        }
         return choices;
     }
 
@@ -218,8 +247,47 @@ public class FogViewService {
                 if (value.matches("\\d")) player.setFogOverviewReach(Integer.parseInt(value));
             }
             case GHOSTS -> player.setFogGhostHexes("on".equals(value));
+            case AREA_STYLE -> player.setFogPlayerAreaStyle(PlayerAreaStyle.parse(value));
+            case OVERVIEW_AREA -> player.setFogOverviewPlayerArea(OverviewPlayerArea.parse(value));
             default -> {}
         }
+    }
+
+    private static StringSelectMenu layoutMenu(String owner, PlayerAreaLayout current) {
+        List<SelectOption> options = Arrays.stream(PlayerAreaLayout.values())
+                .map(layout -> SelectOption.of(layout.label(), layout.name()).withDefault(layout == current))
+                .toList();
+        return StringSelectMenu.create(owner + LAYOUT_SELECT)
+                .setPlaceholder("Player area layout")
+                .addOptions(options)
+                .setRequiredRange(1, 1)
+                .build();
+    }
+
+    private static StringSelectMenu overviewAreaMenu(String owner, OverviewPlayerArea current) {
+        List<SelectOption> options = Arrays.stream(OverviewPlayerArea.values())
+                .map(choice -> SelectOption.of(choice.label(), choice.name()).withDefault(choice == current))
+                .toList();
+        return StringSelectMenu.create(owner + OVERVIEW_AREA_SELECT)
+                .setPlaceholder("Player area on the Overview")
+                .addOptions(options)
+                .setRequiredRange(1, 1)
+                .build();
+    }
+
+    @SelectionHandler(OVERVIEW_AREA_SELECT)
+    static void pickOverviewArea(StringSelectInteractionEvent event, Game game, Player player) {
+        if (event.getValues().isEmpty()) return;
+        player.setFogOverviewPlayerArea(
+                OverviewPlayerArea.parse(event.getValues().getFirst()));
+        ComponentPanel.show(event, components(player, null));
+    }
+
+    @SelectionHandler(LAYOUT_SELECT)
+    static void pickLayout(StringSelectInteractionEvent event, Game game, Player player) {
+        if (event.getValues().isEmpty()) return;
+        player.setFogPlayerAreaLayout(PlayerAreaLayout.parse(event.getValues().getFirst()));
+        ComponentPanel.show(event, components(player, null));
     }
 
     @SelectionHandler(FILTER_SELECT)

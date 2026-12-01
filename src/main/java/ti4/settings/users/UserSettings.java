@@ -51,6 +51,9 @@ public class UserSettings {
     private boolean fogOverviewBoxes = true;
     private int fogOverviewReach = FogViewSettings.DEFAULT_REACH;
     private boolean fogOverviewCodes = true;
+    private String fogPlayerAreaStyle = PlayerAreaStyle.ORIGINAL.name();
+    private String fogOverviewPlayerArea = OverviewPlayerArea.NONE.name();
+    private String fogPlayerAreaLayout = PlayerAreaLayout.AUTO.name();
     private Boolean prefersWrongButtonEphemeral;
     private int autoNoSaboInterval;
     private String whisperPref = "No Preference";

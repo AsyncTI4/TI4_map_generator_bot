@@ -1,10 +1,12 @@
-package ti4.service;
+package ti4.discord.interactions.buttons.handlers.faction.thundersedge.firmament;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.dv8tion.jda.api.components.buttons.Button;
+import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.apache.commons.lang3.StringUtils;
 import ti4.discord.interactions.buttons.Buttons;
@@ -15,20 +17,135 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.ButtonHelperAbilities;
+import ti4.helpers.ButtonHelperModifyUnits;
 import ti4.helpers.DisasterWatchHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.RegexHelper;
 import ti4.message.MessageHelper;
 import ti4.model.GenericCardModel;
 import ti4.model.Mapper;
+import ti4.model.StrategyCardModel;
 import ti4.model.TechnologyModel;
 import ti4.service.fow.PlanetTargetService;
 import ti4.service.fow.PlanetTargetService.PlanetTargetSpec;
 import ti4.service.leader.CommanderUnlockCheckService;
+import ti4.service.megagame.MegagameGroupService;
 import ti4.service.regex.RegexService;
 import ti4.service.tech.ListTechService;
 
 public class PlotCardsService {
+
+    private static final String MARIONETTES = "marionettes";
+    private static final String SEETHE = "seethe";
+    private static final String EXTRACT = "extract";
+    private static final String SIPHON = "siphon";
+    private static final String ENERVATE = "enervate";
+    private static final String ASSAIL = "assail";
+
+    public static boolean hasPuppetedWith(Player obsidian, Player puppet, String plotID) {
+        return obsidian.hasAbility(MARIONETTES)
+                && obsidian.getPuppetedFactionsForPlot(plotID).contains(puppet.getFaction());
+    }
+
+    private static Optional<Player> findPuppeteer(Game game, Player puppet, String plotID) {
+        return Optional.ofNullable(Helper.getPlayerFromAbility(game, MARIONETTES))
+                .filter(obsidian -> hasPuppetedWith(obsidian, puppet, plotID));
+    }
+
+    public static boolean isAssailed(Player obsidian, Player opponent) {
+        return hasPuppetedWith(obsidian, opponent, ASSAIL);
+    }
+
+    public static void offerWhenRevealedEffect(Player obsidian, String plotID, List<Player> puppets) {
+        if (SEETHE.equals(plotID)) offerWhenRevealedButtons(obsidian, puppets, "revealSeethe_", "Seethe");
+        if (EXTRACT.equals(plotID)) offerWhenRevealedButtons(obsidian, puppets, "revealExtract_", "Extract");
+    }
+
+    private static void offerWhenRevealedButtons(
+            Player obsidian, List<Player> puppets, String buttonPrefix, String plotName) {
+        List<Button> buttons = new ArrayList<>();
+        String prefix = obsidian.factionButtonChecker() + buttonPrefix;
+        for (Player p : puppets) {
+            if (p == null) continue;
+            buttons.add(Buttons.red(prefix + p.getFaction(), p.getFactionNameOrColor(), p.fogSafeEmoji()));
+        }
+        String message = obsidian.getRepresentation() + " Resolve the " + plotName + " plot:";
+        MessageHelper.sendMessageToChannelWithButtons(obsidian.getCorrectChannel(), message, buttons);
+    }
+
+    public static void resolveSeetheAtStatusPhase(Game game, Player puppet) {
+        findPuppeteer(game, puppet, SEETHE).ifPresent(obsidian -> {
+            String seetheMsg = obsidian.getRepresentation() + ", please destroy one infantry belonging to "
+                    + puppet.getRepresentation() + ", using _Seethe_.";
+            List<Button> removeButtons = ButtonHelperModifyUnits.getRemoveThisTypeOfUnitButton(puppet, game, "gf");
+            MessageHelper.sendMessageToChannel(obsidian.getCorrectChannel(), seetheMsg, removeButtons);
+        });
+    }
+
+    public static void resolveSiphon(Game game, Player puppet, int realGain) {
+        findPuppeteer(game, puppet, SIPHON).ifPresent(obsidian -> {
+            String siphonMsg;
+            if (game.isFowMode()) {
+                siphonMsg = obsidian.getRepresentation()
+                        + ", the puppeted player for _Siphon_ has gained commodities, so you gain " + realGain
+                        + " trade goods. ";
+            } else {
+                siphonMsg = obsidian.getRepresentation()
+                        + ", your puppet, " + puppet.getRepresentationNoPing()
+                        + ", has gained commodities, and so you have _Siphon_'d " + realGain
+                        + " trade goods. ";
+            }
+            siphonMsg += "(" + obsidian.getTg() + "->" + (obsidian.getTg() + realGain) + ")";
+            MessageHelper.sendMessageToChannel(obsidian.getCorrectChannel(), siphonMsg);
+            obsidian.setTg(obsidian.getTg() + realGain);
+
+            ButtonHelperAbilities.pillageCheck(obsidian, game);
+        });
+    }
+
+    public static void offerExtract(Game game, Player puppet, String techID, TechnologyModel techModel) {
+        if (techModel.getFaction().isPresent()) return;
+        Optional<Player> puppeteer = findPuppeteer(game, puppet, EXTRACT)
+                .filter(obsidian -> !obsidian.is(puppet))
+                .filter(obsidian -> !obsidian.getTechs().contains(techID));
+        puppeteer.ifPresent(obsidian -> {
+            String msg = obsidian.getRepresentation() + ", _"
+                    + Mapper.getTech(techID).getName() + "_ has just been gained by " + puppet.getRepresentationNoPing()
+                    + ". Your _Extract_ plot card allows you to gain this technology for yourself by paying 4 resources.";
+
+            List<Button> buttons2 = new ArrayList<>();
+            buttons2.add(Buttons.green(
+                    "getTech_" + Mapper.getTech(techID).getAlias() + "__noPay",
+                    Mapper.getTech(techID).getName()));
+            buttons2.add(Buttons.DECLINE_DELETE_BUTTONS);
+            MessageHelper.sendMessageToChannelWithButtons(obsidian.getCardsInfoThread(), msg, buttons2);
+            List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, obsidian, "res");
+            Button doneExhausting = Buttons.DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT;
+            buttons.add(doneExhausting);
+            buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+            MessageHelper.sendMessageToChannelWithButtons(
+                    obsidian.getCardsInfoThread(), "You can use these buttons to pay the 4 resources.", buttons);
+        });
+    }
+
+    public static void resolveEnervate(
+            GenericInteractionCreateEvent event, Game game, Player puppet, StrategyCardModel scModel, int scToPlay) {
+        findPuppeteer(game, puppet, ENERVATE)
+                .filter(obsidian -> MegagameGroupService.allowsTarget(game, obsidian, puppet))
+                .ifPresent(obsidian -> {
+                    if (scModel.usesAutomationForSCID("pok1leadership")) {
+                        String enervateMsg = obsidian.getRepresentation()
+                                + ", your _Enervate_ puppet has played **Leadership**, so you can resolve the primary instead of the secondary. ";
+                        MessageHelper.sendMessageToChannel(obsidian.getCorrectChannel(), enervateMsg);
+                    } else {
+                        String enervateMsg = obsidian.getRepresentation()
+                                + ", your _Enervate_ puppet has played a strategy card, so you have been marked as following for free. ";
+                        MessageHelper.sendMessageToChannel(obsidian.getCorrectChannel(), enervateMsg);
+                        obsidian.addFollowedSC(scToPlay, event);
+                    }
+                });
+    }
 
     @ButtonHandler("addFactionTokenToPlot_")
     private static void addFactionToPlot(ButtonInteractionEvent event, Game game, Player player, String buttonID) {

@@ -23,6 +23,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.veryd
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.veylor.VeylorAbilitiesHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.kalora.KaloraAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.lunarium.LunariumLeaderHandler;
+import ti4.discord.interactions.buttons.handlers.faction.thundersedge.firmament.PlotCardsService;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsPoKButtonHandler;
 import ti4.game.Game;
 import ti4.game.Leader;
@@ -687,14 +688,7 @@ public final class StatusHelper {
                     " Good things to share are highlights, plots, current relations with neighbors, or really anything you want (or nothing).";
             MessageHelper.sendMessageToChannelWithButton(p2.getCardsInfoThread(), endOfRoundMessage, editSummary);
 
-            Player obsidian = Helper.getPlayerFromAbility(game, "marionettes");
-            if (obsidian != null
-                    && obsidian.getPuppetedFactionsForPlot("seethe").contains(p2.getFaction())) {
-                String seetheMsg = obsidian.getRepresentation() + ", please destroy one infantry belonging to "
-                        + p2.getRepresentation() + ", using _Seethe_.";
-                List<Button> removeButtons = ButtonHelperModifyUnits.getRemoveThisTypeOfUnitButton(p2, game, "gf");
-                MessageHelper.sendMessageToChannel(obsidian.getCorrectChannel(), seetheMsg, removeButtons);
-            }
+            PlotCardsService.resolveSeetheAtStatusPhase(game, p2);
         }
         if (!missedFollows.isEmpty()) {
             MessageHelper.sendMessageToChannel(game.getMainGameChannel(), String.join("\n", missedFollows));

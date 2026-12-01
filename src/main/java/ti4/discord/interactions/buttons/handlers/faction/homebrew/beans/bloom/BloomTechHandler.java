@@ -95,14 +95,15 @@ public class BloomTechHandler {
                 || committer == null
                 || bloomPlayer == committer
                 || destination == null
-                || destination.isHomeSystem(game)
-                || destination.getUnitHolderFromPlanet(planetName) == null) {
+                || destination.getUnitHolderFromPlanet(planetName) == null
+                || bloomPlayer.getPlanets().contains(planetName)) {
             return false;
         }
         return game.getTileMap().values().stream()
                 .filter(tile -> !tile.isHomeSystem(game))
-                .filter(tile ->
-                        tile.getPlanetUnitHolders().stream().anyMatch(planet -> planet.hasGroundForces(bloomPlayer)))
+                .filter(tile -> tile.getPlanetUnitHolders().stream()
+                        .anyMatch(planet -> bloomPlayer.getPlanets().contains(planet.getName())
+                                && planet.hasGroundForces(bloomPlayer)))
                 .anyMatch(tile -> tile.getPosition().equals(destination.getPosition())
                         || Adjacency.of(game, bloomPlayer)
                                 .forEffects()
