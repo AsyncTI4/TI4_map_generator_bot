@@ -23,6 +23,8 @@ import ti4.testUtils.BaseTi4Test;
 // Six AI seats play in-process on the fake Discord. At the start of the first action phase a rival's space dock and PDS
 // stand with no ground forces on a planet next to the L1Z1X home system. L1Z1X should invade it, win the (empty) ground
 // combat and press Assimilate, so the dock and PDS become its own, within the arranged round or the next.
+// Extortion is kept out of the scenario: on seed 2056878744 the rival bought off the invasion twice with a "no attack
+// this round" deal and then put infantry on the planet, which tests Extortion's pricing, not Assimilate.
 @Tag("selfplay")
 class AssimilateSelfPlayTest extends BaseTi4Test {
 
@@ -31,6 +33,8 @@ class AssimilateSelfPlayTest extends BaseTi4Test {
     private static final long VIRTUAL_DAY = 24 * 60 * 60 * 1000L;
     private static final int MAX_TICKS = 1500;
     private static final String ACTION = "action";
+    private static final String EXTORTION_COUNT_KEY = "aiExtortionCount";
+    private static final int EXTORTION_DEMANDS_PER_ROUND = 2;
 
     @Test
     void l1z1xInvadesAnUndefendedDockAndPdsBesideItsHomeAndAssimilatesThem() throws Exception {
@@ -60,6 +64,7 @@ class AssimilateSelfPlayTest extends BaseTi4Test {
         private String rival;
         private int arrangedRound;
         private String lastTurn = "";
+        private int extortionBlockedRound;
         boolean assimilated;
         String lastSeen = "not started";
 
@@ -70,6 +75,7 @@ class AssimilateSelfPlayTest extends BaseTi4Test {
                 selfPlay.force(game, this::arrange);
                 return false;
             }
+            if (game.getRound() != extortionBlockedRound) selfPlay.force(game, this::blockExtortion);
             Player seat = game.getPlayerFromColorOrFaction(L1Z1X);
             Tile tile = game.getTileFromPlanet(planet);
             Planet held = tile.getUnitHolderFromPlanet(planet);
@@ -95,6 +101,13 @@ class AssimilateSelfPlayTest extends BaseTi4Test {
             lastTurn = turn;
             List<TacticalPlan> plans = TacticalPlanner.ranked(game, seat);
             System.out.println("L1Z1X turn " + turn + " plans: " + plans.subList(0, Math.min(5, plans.size())));
+        }
+
+        // Marks the L1Z1X seat as having made every extortion demand it may make this round.
+        private void blockExtortion(Game game) {
+            extortionBlockedRound = game.getRound();
+            game.getPlayerFromColorOrFaction(L1Z1X)
+                    .setStoredValue(EXTORTION_COUNT_KEY, game.getRound() + "@" + EXTORTION_DEMANDS_PER_ROUND);
         }
 
         private void arrange(Game game) {
@@ -125,6 +138,7 @@ class AssimilateSelfPlayTest extends BaseTi4Test {
             target.addUnit(planet, Units.getUnitKey(UnitType.Spacedock, owner.getColor()), 1);
             target.addUnit(planet, Units.getUnitKey(UnitType.Pds, owner.getColor()), 1);
             arrangedRound = game.getRound();
+            blockExtortion(game);
         }
     }
 }
