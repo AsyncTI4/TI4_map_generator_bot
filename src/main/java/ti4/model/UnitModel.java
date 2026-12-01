@@ -77,6 +77,7 @@ public class UnitModel implements ModelInterface, EmbeddableModel {
     private String automationID;
     private String imageURL;
     private ComponentSource source;
+    private ComponentSource secondarySource;
     private List<String> searchTags = new ArrayList<>();
 
     // Source: units.json - source of json:

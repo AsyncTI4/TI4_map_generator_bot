@@ -6,6 +6,7 @@
         "name": "The Exchange",
         "subtitle": "Ta Monument",
         "source": "monuments",
+        "secondarySource": "beans",
         "faction": "ta",
         "eligiblePlanetTypes": [
             "INDUSTRIAL",
@@ -22,6 +23,7 @@
         "name": "Hearth-Home",
         "subtitle": "Ashen Monument",
         "source": "monuments",
+        "secondarySource": "beans",
         "faction": "ashen",
         "eligiblePlanetTypes": [
             "HAZARDOUS",
@@ -38,6 +40,7 @@
         "name": "The Glassway",
         "subtitle": "Crystellum Monument",
         "source": "monuments",
+        "secondarySource": "beans",
         "faction": "crystellum",
         "eligiblePlanetTypes": [
             "CULTURAL",
@@ -57,6 +60,7 @@
         "name": "Plateau of Leng",
         "subtitle": "Dreaming Monument",
         "source": "monuments",
+        "secondarySource": "beans",
         "faction": "dream",
         "eligiblePlanetTypes": [
             "EMPTY"
@@ -74,6 +78,7 @@
         "name": "The Breaker's Yard",
         "subtitle": "Iron Monument",
         "source": "monuments",
+        "secondarySource": "beans",
         "faction": "iron",
         "eligiblePlanetTypes": [
             "INDUSTRIAL",
@@ -90,6 +95,7 @@
         "name": "Ghost Protocol",
         "subtitle": "Net-Runners Monument",
         "source": "monuments",
+        "secondarySource": "beans",
         "faction": "netrunners",
         "eligiblePlanetTypes": [
             "INDUSTRIAL",
@@ -106,6 +112,7 @@
         "name": "Amaluun's Blessing",
         "subtitle": "Natau Monument",
         "source": "monuments",
+        "secondarySource": "beans",
         "faction": "natau",
         "eligiblePlanetTypes": [
             "CULTURAL",
@@ -123,6 +130,7 @@
         "name": "Himinbjörg",
         "subtitle": "Valhavn Monument",
         "source": "monuments",
+        "secondarySource": "beans",
         "faction": "valhavn",
         "eligiblePlanetTypes": [
             "CULTURAL",
@@ -141,6 +149,7 @@
         "name": "The Cyst",
         "subtitle": "Mi-Go Monument",
         "source": "monuments",
+        "secondarySource": "beans",
         "faction": "migo",
         "eligiblePlanetTypes": [
             "HAZARDOUS",
@@ -157,6 +166,7 @@
         "name": "Ether Anchor",
         "subtitle": "Deep Monument",
         "source": "monuments",
+        "secondarySource": "beans",
         "faction": "deep",
         "eligiblePlanetTypes": [
             "EMPTY"
@@ -174,6 +184,7 @@
         "name": "Symbiote",
         "subtitle": "J'nahfa Monument",
         "source": "monuments",
+        "secondarySource": "beans",
         "faction": "bloom",
         "eligiblePlanetTypes": [
             "CULTURAL",
@@ -191,6 +202,7 @@
         "name": "Silent Soliloquy",
         "subtitle": "Ossyra Monument",
         "source": "monuments",
+        "secondarySource": "beans",
         "faction": "choir",
         "eligiblePlanetTypes": [
             "CULTURAL",

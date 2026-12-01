@@ -41,7 +41,8 @@ public class GameSummaryService {
             "Uncharted Space",
             "Milty Mod",
             "Homebrew Strategy Cards");
-    private static final Set<String> SCENARIO_MODES = Set.of("Ordinian", "Liberation", "Erwan's Gambit", "Alliance");
+    private static final Set<String> SCENARIO_MODES =
+            Set.of("Ordinian", "Liberation", "Erwan's Gambit", "Alliance", "Tactical Fog");
     private static final Set<String> MODES_SHOWN_AS_VARIANT =
             Set.of("Fog of War", "Light Fog", "Franken", "Homebrew", "Normal");
 
