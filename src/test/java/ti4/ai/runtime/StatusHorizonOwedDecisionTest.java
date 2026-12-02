@@ -74,4 +74,28 @@ class StatusHorizonOwedDecisionTest extends BaseTi4Test {
         assertThat(StatusHorizonProbe.isOwed(test.game, test.sol, false, "ac_discard_from_hand_1"))
                 .isTrue();
     }
+
+    // Rescinding an offer clears the offerer's items, and a newer offer takes over the number; the engine refuses to
+    // accept either, yet the receiver's post keeps its Accept and Reject buttons.
+    @Test
+    void onlyTheLatestOfferWithItemsIsAlive() {
+        AiTestGame test = new AiTestGame();
+        test.game.setStoredValue("offerFromnekroTosol", "15");
+        test.nekro.addTransactionItem("sendingnekro_receivingsol_TGs_2");
+
+        assertThat(StatusHorizonProbe.isDeadOffer(test.game, test.sol, "acceptOffer_black_15"))
+                .isFalse();
+        assertThat(StatusHorizonProbe.isDeadOffer(test.game, test.sol, "acceptOffer_black_15_BMD_"))
+                .isFalse();
+        assertThat(StatusHorizonProbe.isDeadOffer(test.game, test.sol, "acceptOffer_black_14"))
+                .as("superseded")
+                .isTrue();
+
+        test.nekro.clearTransactionItemsWithPlayer(test.sol);
+        assertThat(StatusHorizonProbe.isDeadOffer(test.game, test.sol, "acceptOffer_black_15"))
+                .as("rescinded")
+                .isTrue();
+        assertThat(StatusHorizonProbe.isDeadOffer(test.game, test.sol, "rejectOffer_black"))
+                .isFalse();
+    }
 }

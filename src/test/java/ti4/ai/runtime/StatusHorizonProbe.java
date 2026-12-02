@@ -68,6 +68,8 @@ final class StatusHorizonProbe {
     // the engine keeps them after the offer is sent, and after it is rejected, until the next panel is opened.
     private static final List<String> TRADE_BUILDER_PREFIXES =
             List.of("newTransact_", "transactWith_", "sendOffer_", "resetOffer_");
+    private static final String ACCEPT_OFFER = "acceptOffer_";
+    private static final String BLACK_MARKET_OFFER = "_BMD_";
     private static final String ACTION_CARD_DISCARD = "ac_discard_from_hand_";
     private static final String SECRET_DISCARD = "discardSecret_";
 
@@ -516,14 +518,27 @@ final class StatusHorizonProbe {
     }
 
     private static List<String> owedDecisions(Game game, Player player, boolean drafting, FakeMessage message) {
-        List<String> owed = new ArrayList<>();
+        List<String> handlers = new ArrayList<>();
         for (Button button : message.buttons()) {
             if (button.isDisabled() || button.getCustomId() == null) continue;
             String handler = ComponentIdEnvelope.decode(button.getCustomId()).handlerId();
-            String id = handler == null ? button.getCustomId() : handler;
-            if (isOwed(game, player, drafting, id)) owed.add(id);
+            handlers.add(handler == null ? button.getCustomId() : handler);
         }
-        return owed;
+        // A superseded or rescinded offer keeps its Accept and Reject buttons, but nobody can take it any more.
+        if (handlers.stream().anyMatch(handler -> isDeadOffer(game, player, handler))) return List.of();
+        return handlers.stream()
+                .filter(handler -> isOwed(game, player, drafting, handler))
+                .toList();
+    }
+
+    static boolean isDeadOffer(Game game, Player receiver, String handler) {
+        if (!handler.startsWith(ACCEPT_OFFER)) return false;
+        String[] fields = org.apache.commons.lang3.StringUtils.substringBefore(handler, BLACK_MARKET_OFFER)
+                .substring(ACCEPT_OFFER.length())
+                .split("_");
+        if (fields.length != 2) return false;
+        Player offerer = game.getPlayerFromColorOrFaction(fields[0]);
+        return offerer == null || !ti4.ai.trade.TradeDrafts.offerIsCurrent(game, offerer, receiver, fields[1]);
     }
 
     static boolean isOwed(Game game, Player player, boolean drafting, String handler) {
