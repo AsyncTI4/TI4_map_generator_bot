@@ -3073,6 +3073,8 @@ public class TacticalPlanner {
     }
 
     private static double marchGain(Context context, Tile origin, Tile destination, Tile styx, List<UnitMove> ships) {
+        if (StyxBreach.isBreach(context, destination) && systemsTo(context, origin, styx) == Integer.MAX_VALUE)
+            return 0;
         double before = styxShare(context, origin, styx, ships, true);
         return before <= 0 ? 0 : styxShare(context, destination, styx, ships, false) / before - 1;
     }

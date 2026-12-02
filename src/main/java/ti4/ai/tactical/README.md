@@ -580,9 +580,10 @@ by one destroyer, cruiser or carrier with no PDS (`weakWalls`). For any seat wit
 0 falls back to the best `gatherableFleetCost` through one cleared weak wall less that wall's ship cost, and a
 `styxShare` with no route falls back to `pastWeakWall`: max over weak walls whose clearing opens a route of the space
 win against the wall (`Context.weakWallOdds`) × `FRACTURE_STEP_SHARE` × the share over that route
-(`Context.clearedReach`, `MovementGraph.distancesClearing`). Tactic-token scarcity is not priced (TODO in `StyxBreach`).
+(`Context.clearedReach`, `MovementGraph.distancesClearing`). A strike from a walled origin into a breach gets no
+march gain in `styxMarchForfeit` (the breach term already prices it). Tactic-token scarcity is not priced (TODO in `StyxBreach`).
 
-**Tested:** `StyxBreachTest`, `StyxWeakWallTest`, `NeutralUnitCardsTest`, `ShipPassageTest`, `MovementCardPlayTest`.
+**Tested:** `StyxBreachTest`, `StyxWeakWallTest`, `StyxWeakWallMarchTest`, `NeutralUnitCardsTest`, `ShipPassageTest`, `MovementCardPlayTest`.
 
 ---
 
