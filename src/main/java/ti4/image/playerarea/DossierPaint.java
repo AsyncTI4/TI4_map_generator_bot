@@ -8,7 +8,12 @@ import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.Shape;
 import java.awt.geom.RoundRectangle2D;
+import java.util.Locale;
+import ti4.game.Game;
 import ti4.image.io.Fonts;
+import ti4.model.ExploreModel;
+import ti4.model.Mapper;
+import ti4.model.TechnologyModel;
 import ti4.model.TechnologyModel.TechnologyType;
 
 final class DossierPaint {
@@ -116,6 +121,31 @@ final class DossierPaint {
     static int width(Graphics2D g2, String text, int size) {
         g2.setFont(Fonts.ti(size));
         return g2.getFontMetrics().stringWidth(text);
+    }
+
+    static TechnologyType techType(Game game, TechnologyModel model) {
+        String changed = game.getStoredValue("colorChange" + model.getAlias());
+        if (changed == null || changed.isBlank()) {
+            return model.getFirstType();
+        }
+        try {
+            return TechnologyType.valueOf(changed.trim().toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException e) {
+            return model.getFirstType();
+        }
+    }
+
+    static String fragmentIcon(String fragmentId) {
+        ExploreModel fragment = Mapper.getExplore(fragmentId);
+        String type = fragment == null || fragment.getType() == null
+                ? fragmentId.substring(0, Math.min(3, fragmentId.length()))
+                : fragment.getType();
+        return switch (type.toLowerCase(Locale.ROOT)) {
+            case "cultural", "crf" -> "CFrag";
+            case "hazardous", "hrf" -> "HFrag";
+            case "industrial", "irf" -> "IFrag";
+            default -> "UFrag";
+        };
     }
 
     static String fit(FontMetrics metrics, String text, int maxWidth) {

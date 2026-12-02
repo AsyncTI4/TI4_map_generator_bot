@@ -72,7 +72,7 @@ final class DossierExtras {
         this.player = player;
         this.style = style;
         List<BufferedImage> tiles = new ArrayList<>();
-        for (Extra extra : PlayerAreaExtras.of(ctx.game(), player)) {
+        for (Extra extra : PlayerAreaExtras.of(ctx.game(), player, ctx.fogPrivate())) {
             tiles.add(tile(extra));
         }
         for (Fallback fallback : FALLBACKS) {

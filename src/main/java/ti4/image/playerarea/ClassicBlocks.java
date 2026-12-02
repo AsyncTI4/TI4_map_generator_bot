@@ -39,7 +39,9 @@ final class ClassicBlocks {
             "SpeakerAndTyrant.draw",
             "GalvanizeTokens.draw",
             "SleeperTokens.draw",
-            "CreussWormholeTokens.draw");
+            "CreussWormholeTokens.draw",
+            "StasisCards.drawGenSynthesis",
+            "StasisCards.drawCorsairsCove");
 
     static final Map<String, String> CAPTIONS = Map.of(
             "HomebrewStripCards.drawBentorBlueprints", "Blueprints",

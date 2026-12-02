@@ -231,12 +231,12 @@ public class PlayerStatsPanel {
 
     private static String categoryText(Game game, PlayerAreaFacts facts, Category category) {
         List<Item> items = facts.in(category);
-        return PlayerAreaText.list(game, facts.header(), category, items, items);
+        return PlayerAreaText.list(game, facts, category, items, items);
     }
 
     private static String othersText(Game game, Player seat, PlayerAreaFacts facts) {
         String abilities = facts.in(Category.ABILITIES).stream().map(Item::name).collect(Collectors.joining(" · "));
-        String extras = PlayerAreaText.extras(PlayerAreaExtras.of(game, seat));
+        String extras = PlayerAreaText.extras(PlayerAreaExtras.of(game, seat, facts.hidesSecrets()));
         return abilities.isEmpty() ? extras : extras + "\n\n**Abilities:** " + abilities;
     }
 

@@ -29,8 +29,8 @@ class ClassicBlocksTest {
                 .map(ClassicBlocks.RightTile::caption)
                 .toList();
         // a block added to the classic list shows up as a tile with a caption made from its name
-        assertThat(captions).contains("Hallowed tokens", "Gen synthesis", "Monument", "Tyrant & group");
-        assertThat(captions).doesNotContain("Reinforcements", "Speaker and tyrant");
+        assertThat(captions).contains("Hallowed tokens", "Monument", "Tyrant & group");
+        assertThat(captions).doesNotContain("Reinforcements", "Speaker and tyrant", "Gen synthesis", "Corsairs cove");
         assertThat(ClassicBlocks.stripTiles())
                 .extracting(ClassicBlocks.StripTile::caption)
                 .contains("Blueprints", "Omen dice", "Veiled cards")
