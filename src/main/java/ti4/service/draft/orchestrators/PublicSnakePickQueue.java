@@ -2,12 +2,16 @@ package ti4.service.draft.orchestrators;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.JdaService;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.game.Player;
@@ -29,6 +33,8 @@ class PublicSnakePickQueue {
     private static final String QUEUE_BUTTON_PREFIX = ORCHESTRATOR_BUTTON_PREFIX + QUEUE_ACTION;
     private static final String CLEAR_QUEUE_BUTTON_ID = ORCHESTRATOR_BUTTON_PREFIX + CLEAR_QUEUE_ACTION;
     private static final int OFFER_HISTORY_DEPTH = 50;
+    private static final long OFFER_SEND_TIMEOUT_SECONDS = 10;
+    private static final Map<String, CompletableFuture<Void>> OFFER_UPDATES = new ConcurrentHashMap<>();
 
     String queuePick(DraftManager draftManager, String playerUserId, String currentPlayerUserId, String command) {
         String blocked = whyQueueIsLocked(draftManager, playerUserId, currentPlayerUserId);
@@ -189,29 +195,50 @@ class PublicSnakePickQueue {
         return sb.toString();
     }
 
-    private void replaceOffers(ThreadChannel thread, String message, List<Button> buttons) {
+    void replaceOffers(ThreadChannel thread, String message, List<Button> buttons) {
         if (thread == null) {
             return;
         }
-        thread.getHistory()
-                .retrievePast(OFFER_HISTORY_DEPTH)
-                .queue(
-                        history -> {
-                            history.stream()
-                                    .filter(PublicSnakePickQueue::isOffer)
-                                    .forEach(offer -> offer.delete().queue(Consumers.nop(), BotLogger::catchRestError));
-                            sendOffer(thread, message, buttons);
-                        },
-                        error -> {
-                            BotLogger.catchRestError(error);
-                            sendOffer(thread, message, buttons);
-                        });
+        String threadId = thread.getId();
+        CompletableFuture<Void> update = OFFER_UPDATES.compute(
+                threadId,
+                (_, previous) -> Objects.requireNonNullElse(previous, CompletableFuture.<Void>completedFuture(null))
+                        .exceptionally(_ -> null)
+                        .thenCompose(_ -> replaceOffersNow(thread, message, buttons)));
+        update.whenComplete((_, _) -> OFFER_UPDATES.remove(threadId, update));
     }
 
-    private void sendOffer(ThreadChannel thread, String message, List<Button> buttons) {
-        if (message != null) {
-            MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(thread, message, buttons);
+    private CompletableFuture<Void> replaceOffersNow(ThreadChannel thread, String message, List<Button> buttons) {
+        return thread.getHistory()
+                .retrievePast(OFFER_HISTORY_DEPTH)
+                .submit()
+                .exceptionally(error -> {
+                    BotLogger.catchRestError(error);
+                    return List.of();
+                })
+                .thenCompose(PublicSnakePickQueue::deleteOffers)
+                .thenCompose(_ -> sendOffer(thread, message, buttons));
+    }
+
+    private CompletableFuture<Void> deleteOffers(List<Message> history) {
+        return CompletableFuture.allOf(history.stream()
+                .filter(PublicSnakePickQueue::isOffer)
+                .map(offer -> offer.delete().submit().exceptionally(error -> {
+                    BotLogger.catchRestError(error);
+                    return null;
+                }))
+                .toArray(CompletableFuture[]::new));
+    }
+
+    private CompletableFuture<Void> sendOffer(ThreadChannel thread, String message, List<Button> buttons) {
+        CompletableFuture<Void> sent = new CompletableFuture<>();
+        if (message == null) {
+            sent.complete(null);
+            return sent;
         }
+        MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
+                thread, message, null, buttons, _ -> sent.complete(null));
+        return sent.completeOnTimeout(null, OFFER_SEND_TIMEOUT_SECONDS, TimeUnit.SECONDS);
     }
 
     private boolean isOffer(Message message) {

@@ -158,6 +158,7 @@ public class DraftManager extends DraftPlayerManager {
                         DraftEventRecorder.recordPick(this, player, d, choice, commandSource);
                         // Side effects, if any
                         d.postApplyDraftPick(event, this, player.getUserID(), choice);
+                        orchestrator.onDraftPickApplied(event, this, choice, commandSource);
 
                         // After this choice, check if the draft is over.
                         // (Auto picks will trigger this method in their own call stack)
@@ -180,6 +181,12 @@ public class DraftManager extends DraftPlayerManager {
         }
 
         throw new IllegalArgumentException("Button ID " + command + " not recognized by draft manager");
+    }
+
+    public void onUndo() {
+        if (canStartDraft() && whatsStoppingDraftEnd() != null) {
+            orchestrator.onUndoDuringDraft(this);
+        }
     }
 
     // Lifecycle management
