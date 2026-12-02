@@ -79,6 +79,7 @@ public final class TileLayers {
         painters.put(TileStep.Traits, new TraitsStep());
         painters.put(TileStep.TechSkips, new TechSkipsStep());
         painters.put(TileStep.Attachments, new AttachmentsStep());
+        painters.put(TileStep.Faunus, new FaunusStep());
         painters.put(TileStep.TileNumber, new TileNumberStep());
         painters.put(TileStep.Nucleus, new NucleusStep());
         return painters;

@@ -294,21 +294,12 @@
         "source": "beans"
     },
     {
-        "itemCategory": "COMMANDER",
-        "itemId": "choircommander",
-        "undraftable": true,
-        "source": "beans"
-    },
-    {
         "itemCategory": "TECH",
         "itemId": "bechoirylament",
         "additionalComponents": [
             "ABILITY:deaths_refrain",
             "ABILITY:morbid_harmony",
             "ABILITY:hallowed_notes"
-        ],
-        "optionalSwaps": [
-            "COMMANDER:choircommander"
         ],
         "source": "beans"
     },

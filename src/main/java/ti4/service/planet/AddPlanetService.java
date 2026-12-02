@@ -109,7 +109,7 @@ public class AddPlanetService {
             // Setup exhausts Ponthous without opening its optional ready-planet window.
             player.getExhaustedPlanets().add(planet);
         } else {
-            player.exhaustPlanet(planet);
+            player.exhaustPlanet(planet, false);
         }
         if ("mirage".equals(planet)
                 || "avernus".equals(planet)

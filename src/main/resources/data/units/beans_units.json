@@ -383,7 +383,7 @@
         "combatDieCount": 1,
         "sustainDamage": true,
         "isGroundForce": true,
-        "ability": "DEPLOY: During the \"Commit Ground Forces\" step of your tactical actions in a system that contains or is adjacent to an anomaly, you may commit 1 mech."
+        "ability": "DEPLOY: During the \"Commit Ground Forces\" step of your tactical actions in a system that contains or is adjacent to an anomaly containing 1 or more of your ships, you may commit 1 mech."
     },
     {
         "id": "valhavn_flagship",
