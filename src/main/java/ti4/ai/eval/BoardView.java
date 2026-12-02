@@ -96,6 +96,13 @@ public class BoardView {
         return model(player, type).map(UnitModel::getCapacityValue).orElse(0);
     }
 
+    public static int dockCapacity(Player player, Tile tile) {
+        int perDock = capacity(player, UnitType.Spacedock);
+        return tile.getUnitHolders().values().stream()
+                .mapToInt(holder -> count(holder, player, UnitType.Spacedock) * perDock)
+                .sum();
+    }
+
     public static boolean hasEnemyShips(Game game, Player player, Tile tile) {
         return FoWHelper.otherPlayersHaveShipsInSystem(player, tile, game);
     }
