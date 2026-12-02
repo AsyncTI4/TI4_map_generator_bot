@@ -137,7 +137,10 @@ others.
    remains.
 8. Take the first (highest) plan. If it is PRODUCE and another action is affordable afterwards
    (tactic ≥ 2 and tactic + strategic − 2 ≥ reserve), take instead the highest non-PRODUCE plan that moves units
-   **out of** the produce target ("move out before producing there"); otherwise the PRODUCE plan.
+   **out of** the produce target ("move out before producing there"); otherwise the PRODUCE plan. Before that, with
+   `LAST_ROUND_SCORING` in the likely last round (`immediatePointBeforeProduction`), the best non-PRODUCE plan is taken
+   when it is a ready Styx strike (`ReadyStyxStrike.isReady`, score ≥ `attackMinScore`) on another system that uses no
+   origin of the PRODUCE plan's moves: the Styx point is immediate, the production keeps its value later in the round.
 
 **Ranking pipeline (`computeRanking`):**
 1. For every activatable tile: `bestFor(context, tile)` (one plan per tile, the best kind, see below).

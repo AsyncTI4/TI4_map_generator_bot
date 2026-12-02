@@ -596,10 +596,10 @@ public class ProductionPlanner {
     private static void planScoringUnits(Builder builder) {
         Player seat = builder.seat;
         if (builder.campaign().haulerWanted(builder.tile)) {
-            builder.ship(UnitType.Carrier, builder.scoringValue(UnitType.Carrier) + ENABLER_VALUE, true);
+            builder.ship(UnitType.Carrier, builder.scoringValue(UnitType.Carrier) + enablerValue(builder), true);
         }
         for (UnitType type : heavyShipsWanted(builder)) {
-            double enabler = type == UnitType.Flagship && wantsFlagshipForSecret(builder) ? ENABLER_VALUE : 0;
+            double enabler = type == UnitType.Flagship && wantsFlagshipForSecret(builder) ? enablerValue(builder) : 0;
             if (builder.ship(type, builder.scoringValue(type) + enabler, true)) break;
         }
         int fleetShips = fleetShipsWanted(builder.game, seat, builder.tile, builder.budget.units);
@@ -830,6 +830,10 @@ public class ProductionPlanner {
 
     public static double fillerValuePerResource(Game game) {
         return FILLER_VALUE_PER_RESOURCE - EARLY_FILLER_DISCOUNT * TacticalPlanner.earlyGameWeight(game);
+    }
+
+    private static double enablerValue(Builder builder) {
+        return GameHorizon.lastRoundScoring(builder.game, builder.seat) ? 0 : ENABLER_VALUE;
     }
 
     private static List<UnitType> heavyShipsWanted(Builder builder) {

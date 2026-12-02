@@ -13,6 +13,7 @@ import java.util.function.ToIntFunction;
 import ti4.ai.AiExperiments;
 import ti4.ai.eval.BoardView;
 import ti4.ai.eval.DecidingSeat;
+import ti4.ai.eval.GameHorizon;
 import ti4.ai.eval.ImaginedTurn;
 import ti4.ai.secrets.SecretPhase;
 import ti4.ai.secrets.SecretValue;
@@ -43,6 +44,8 @@ public final class ObjectiveValue {
     public static final int NOT_MODELLED = -1;
     private static final Set<String> ATTACHMENT_OBJECTIVES = Set.of("lost_outposts", "ancient_monuments");
     private static final Set<String> SPECIALTY_OBJECTIVES = Set.of("research_outposts", "brain_trust");
+    private static final Set<String> SINGLE_STACK_OBJECTIVES = Set.of("otf", "raise_fleet", "command_armada");
+    private static final int LAST_ROUND_STEPS_PER_ACTIVATION = 2;
 
     private record Target(String id, int threshold, int points, int before, boolean secret) {}
 
@@ -66,6 +69,8 @@ public final class ObjectiveValue {
     private Boolean statusSecretDesperate;
     private Boolean actionSecretDesperate;
     private Double desperationFactor;
+    private Boolean lastRound;
+    private Double statusShare;
     private List<ReadyPublic> readyPublics;
 
     public ObjectiveValue(Game game, Player seat) {
@@ -139,7 +144,7 @@ public final class ObjectiveValue {
 
     private double gainOf(Target target, Footprint after) {
         int then = progress(target.id(), after);
-        return then == NOT_MODELLED ? 0 : targetGain(target, then, desperation(target));
+        return then == NOT_MODELLED ? 0 : timedGain(target, then);
     }
 
     public double gainOf(String id, Footprint after) {
@@ -155,7 +160,7 @@ public final class ObjectiveValue {
         }
         double total = 0;
         for (Target target : targets) {
-            if (target.id().equals(id)) total += targetGain(target, progress, desperation(target));
+            if (target.id().equals(id)) total += timedGain(target, progress);
         }
         return total;
     }
@@ -214,6 +219,7 @@ public final class ObjectiveValue {
         int brokenSecretPoints = 0;
         List<Target> completed = new ArrayList<>();
         Set<String> broken = new HashSet<>();
+        List<Target> scoredChanges = new ArrayList<>();
         for (Target target : chosen) {
             int now = target.before();
             int then = progressAfter.applyAsInt(target);
@@ -222,14 +228,17 @@ public final class ObjectiveValue {
             boolean isComplete = then >= target.threshold();
             if (wasComplete) {
                 if (isComplete) continue;
+                scoredChanges.add(target);
                 if (target.secret()) brokenSecretPoints += target.points();
                 else broken.add(target.id());
             } else if (!isComplete) {
-                total += partialGain(target, now, then);
+                total += timedPartialGain(target, now, then);
             } else if (target.secret()) {
+                scoredChanges.add(target);
                 newSecretPoints += target.points();
                 desperation = Math.max(desperation, desperation(target));
             } else {
+                scoredChanges.add(target);
                 completed.add(target);
                 desperation = Math.max(desperation, desperation(target));
             }
@@ -252,7 +261,64 @@ public final class ObjectiveValue {
         int base = before.scoredPoints() + readySecretPoints() - pointsReturned;
         int leftoverPoints = after.leftoverPoints() - before.leftoverPoints() + secrets.leftoverDelta();
         double leftover = VICTORY_POINT_VALUE * PARTIAL_SHARE * leftoverPoints;
-        return total + leftover + pointPrice(base, scoredDelta, flatPoints, desperation);
+        double price = pointPrice(base, scoredDelta, flatPoints, desperation);
+        if (!lastRound()) return total + leftover + price;
+        return total + price * pointsShare(scoredChanges);
+    }
+
+    private boolean lastRound() {
+        if (lastRound == null) {
+            lastRound = seat.equals(decider)
+                    && seat.equals(DecidingSeat.orSelf(game, decider))
+                    && !ImaginedTurn.imagines(seat)
+                    && GameHorizon.lastRoundScoring(game, decider);
+        }
+        return lastRound;
+    }
+
+    private double statusShare() {
+        if (statusShare == null) statusShare = GameHorizon.statusPhaseChance(game, decider);
+        return statusShare;
+    }
+
+    private double scoredShare(Target target) {
+        if (!lastRound() || scoredDuringAction(target)) return 1.0;
+        return statusShare();
+    }
+
+    private static boolean scoredDuringAction(Target target) {
+        return target.secret() && SecretPhase.of(target.id()) == SecretPhase.ACTION;
+    }
+
+    private double pointsShare(List<Target> changed) {
+        double weighted = 0;
+        int points = 0;
+        for (Target target : changed) {
+            weighted += scoredShare(target) * target.points();
+            points += target.points();
+        }
+        return points == 0 ? 1.0 : weighted / points;
+    }
+
+    private double timedGain(Target target, int then) {
+        if (!lastRound()) return targetGain(target, then, desperation(target));
+        int now = target.before();
+        boolean partial = now < target.threshold() && then < target.threshold();
+        if (partial) return timedPartialGain(target, now, then);
+        return scoredShare(target) * targetGain(target, then, desperation(target));
+    }
+
+    private double timedPartialGain(Target target, int now, int then) {
+        if (!lastRound()) return partialGain(target, now, then);
+        if (!completableThisRound(target, Math.max(now, then))) return 0;
+        return scoredShare(target) * partialGain(target, now, then);
+    }
+
+    private boolean completableThisRound(Target target, int reached) {
+        int activationsAfterThis = seat.getTacticalCC() - 1;
+        if (seat.isPassed() || activationsAfterThis <= 0) return false;
+        if (SINGLE_STACK_OBJECTIVES.contains(target.id())) return false;
+        return target.threshold() - reached <= activationsAfterThis * LAST_ROUND_STEPS_PER_ACTIVATION;
     }
 
     private static SecretScoring secretScoring(int readyBefore, int newSecretPoints, int brokenSecretPoints) {
@@ -396,6 +462,10 @@ public final class ObjectiveValue {
         for (Target target : targets) {
             int now = target.before();
             if (!objectives.contains(target.id()) || now >= target.threshold()) continue;
+            if (lastRound()) {
+                total += timedGain(target, now + 1);
+                continue;
+            }
             total += now + 1 >= target.threshold()
                     ? desperation(target) * VICTORY_POINT_VALUE * target.points()
                     : partialGain(target, now, now + 1);

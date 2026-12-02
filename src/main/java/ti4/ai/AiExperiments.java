@@ -62,7 +62,8 @@ public class AiExperiments {
         XXCHA_LEADER_READIES,
         FACTION_RESEARCH_PRIORS,
         AGENDA_DECK_LOOKAHEAD,
-        STYX_STRIKE_FIRST
+        STYX_STRIKE_FIRST,
+        LAST_ROUND_SCORING
     }
 
     public static final String OFF_PROPERTY = "ai.experiments.off";

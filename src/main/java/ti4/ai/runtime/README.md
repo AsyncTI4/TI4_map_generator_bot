@@ -968,7 +968,7 @@ descriptions for the classes outside `StandardBrain` belong to their own package
 ### AiExperiments
 
 - **Role:** informs (feature flags).
-- **Algorithm:** 48 experiments (`READY_PUBLIC_POINTS` … `STYX_STRIKE_FIRST`). Three split the spending on planets
+- **Algorithm:** 49 experiments (`READY_PUBLIC_POINTS` … `LAST_ROUND_SCORING`). Three split the spending on planets
   readied again (4b2988f8f6). `TECH_FOLLOW_KEEP` off: `TokenPurchase.technologyFollowToKeep` keeps nothing.
   `STYX_TAKE` off (per seat, `FractureCampaign.takesStyx`): Styx plans like the other Fracture prizes, as before
   92db32a718: three-step staging lead, no gathering credit below the landing gate, no later-landing term, no transport
@@ -1002,6 +1002,15 @@ descriptions for the classes outside `StandardBrain` belong to their own package
   Thunder's Edge Warfare follows its remembered target even when `bestForWarfare` is that strike; on, `CardTiming` holds
   every card but Imperial scoring now while `ReadyStyxStrike.heldFor` (a tactic token, top plan an ATTACK on untaken Styx,
   space win ≥ 0.9), and `PlannedPrimaries.warfareTarget` takes the strike.
+  `LAST_ROUND_SCORING` off: points scored at the status phase count in full in the likely last round. On, while
+  `GameHorizon.lastRoundScoring` (flag on and `likelyLastRound`): `ObjectiveValue` prices public and non-action secret
+  points × `GameHorizon.statusPhaseChance` (Π over rivals of 1 − `WinOdds` during-action odds) and drops leftover
+  (next-round) points; partial progress counts only when the seat has another tactical action and the target is not a
+  single-stack objective (Occupy the Fringe, Raise a Fleet, Command an Armada) and is at most 2 steps per remaining
+  action short; `GroundCampaign.fringeDropValue/ferryPull/cargoCredit` keep only completion × that chance; the
+  `ProductionPlanner` hauler-carrier and Unveil Flagship enabler is 0; and `TacticalPlanner.bestAffordable` takes a
+  ready Styx strike (`ReadyStyxStrike.isReady`, score ≥ attack minimum) that is the best non-PRODUCE plan before a top
+  PRODUCE elsewhere when another action is affordable.
   `AGENDA_DECK_LOOKAHEAD` is off by default, like the three `DESPERATION_*` experiments: `AgendaPrior.deckSpread` is the
   measured `AVERAGE_DECK_SPREAD` (4.1) instead of the full look-ahead over the remaining agenda deck. `enabled(seat, x)` is false when
   `-Dai.experiments.off` lists it (or `all`), or when the seat's stored value `aiExperimentsOff` lists it; a value of

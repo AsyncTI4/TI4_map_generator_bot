@@ -16,6 +16,7 @@ public class GameHorizon {
     private static final int LAST_ROUND_POINT_GAP = 7;
     private static final String STATUS_HOMEWORK_PHASE = "statusHomework";
     private static final String AGENDA_PHASE_PREFIX = "agenda";
+    private static final ThreadLocal<Boolean> PRICING_LAST_ROUND = ThreadLocal.withInitial(() -> false);
 
     public static int goal(Game game) {
         return game.getVp() > 0 ? game.getVp() : DEFAULT_VICTORY_POINTS;
@@ -67,6 +68,37 @@ public class GameHorizon {
 
     public static boolean likelyLastRound(Game game, Player viewer) {
         return lastRoundChance(game, viewer) >= WinOdds.MAJORITY;
+    }
+
+    public static boolean lastRoundScoring(Game game, Player viewer) {
+        if (viewer == null || !AiExperiments.enabled(viewer, AiExperiments.Experiment.LAST_ROUND_SCORING)) return false;
+        if (PRICING_LAST_ROUND.get()) return false;
+        PRICING_LAST_ROUND.set(true);
+        try {
+            return likelyLastRound(game, viewer);
+        } finally {
+            PRICING_LAST_ROUND.set(false);
+        }
+    }
+
+    public static double statusPhaseChance(Game game, Player viewer) {
+        if (viewer == null || game.getVp() <= 0 || statusScoringDone(game)) return 1;
+        double nobodyFinishes = 1;
+        for (Player rival : game.getRealPlayers()) {
+            if (rival == viewer || rival.isNeutral() || rival.isEliminated()) continue;
+            nobodyFinishes *= 1 - WinOdds.of(game, viewer, rival).duringAction();
+        }
+        return nobodyFinishes;
+    }
+
+    public static double statusPointShare(Game game, Player viewer) {
+        if (!lastRoundScoring(game, viewer)) return 1;
+        PRICING_LAST_ROUND.set(true);
+        try {
+            return statusPhaseChance(game, viewer);
+        } finally {
+            PRICING_LAST_ROUND.set(false);
+        }
     }
 
     public static double applyFutureBonus(Game game, Player viewer, DoubleSupplier bonus) {

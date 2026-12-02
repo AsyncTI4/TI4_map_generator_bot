@@ -531,6 +531,10 @@ flowchart TD
   `TacticalPlanner.futureScore` (when the seat has no later tactical action or no staged ship reaches the target from
   the staging tile this round), `ProductionPlanner.fractureValuePerResource/fractureInterest` and
   `ResearchPolicy.fractureMarchValue`. Not memoized itself: it rides on the `WinOdds` decision memo.
+  `lastRoundScoring(game, seat)` = `LAST_ROUND_SCORING` on for the seat and `likelyLastRound` (guarded against
+  re-entry). `statusPhaseChance(game, seat)` = Π over the other real players of (1 − `WinOdds.of(...).duringAction()`),
+  the chance nobody wins during the action phase; `statusPointShare` is that chance under `lastRoundScoring`, else 1.
+  Used by `ObjectiveValue`, `GroundCampaign`, `ProductionPlanner` and `TacticalPlanner.bestAffordable`.
 - **Tested:** `GameHorizonTest`.
 
 ---

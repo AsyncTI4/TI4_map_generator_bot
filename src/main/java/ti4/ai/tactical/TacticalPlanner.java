@@ -223,12 +223,40 @@ public class TacticalPlanner {
         boolean anotherActionAfter =
                 seat.getTacticalCC() >= 2 && seat.getTacticalCC() + seat.getStrategicCC() - 2 >= reservedTokens;
         if (top.kind() != Kind.PRODUCE || !anotherActionAfter) return Optional.of(top);
+        Optional<TacticalPlan> pointFirst = immediatePointBeforeProduction(context, plans, top);
+        if (pointFirst.isPresent()) return pointFirst;
         return plans.stream()
                 .filter(plan -> plan.kind() != Kind.PRODUCE)
                 .filter(plan ->
                         plan.moves().stream().anyMatch(move -> move.origin().equals(top.target())))
                 .findFirst()
                 .or(() -> Optional.of(top));
+    }
+
+    static Optional<TacticalPlan> immediatePointBeforeProduction(
+            Context context, List<TacticalPlan> plans, TacticalPlan production) {
+        if (!GameHorizon.lastRoundScoring(context.game, context.seat)) return Optional.empty();
+        return plans.stream()
+                .filter(plan -> plan.kind() != Kind.PRODUCE)
+                .findFirst()
+                .filter(plan -> scoresStyxNow(context, plan))
+                .filter(plan -> productionSurvives(production, plan));
+    }
+
+    private static boolean scoresStyxNow(Context context, TacticalPlan plan) {
+        if (!ReadyStyxStrike.isReady(context.game, context.seat, plan)) return false;
+        Tile tile = context.game.getTileByPosition(plan.target());
+        Player opponent = singleOpponent(context.game, context.seat, tile);
+        return opponent != null && plan.score() >= attackMinScore(opponent);
+    }
+
+    private static boolean productionSurvives(TacticalPlan production, TacticalPlan strike) {
+        if (strike.target().equals(production.target())) return false;
+        Set<String> productionOrigins = production.moves().stream()
+                .map(UnitMove::origin)
+                .filter(origin -> !origin.equals(production.target()))
+                .collect(Collectors.toSet());
+        return strike.moves().stream().noneMatch(move -> productionOrigins.contains(move.origin()));
     }
 
     private static List<TacticalPlan> outweighingTheReserve(Game game, Player seat, List<TacticalPlan> plans) {
