@@ -433,6 +433,7 @@ flowchart TD
     - `fractureMarchValue` (Carrier II: 1.5 × route share, with ≥ 3 rounds left and a fracture dock);
     - `frontierTapValue` (Dark Energy Tap);
     - `groundSecretValue` (Transit Diodes or Carrier II for *Mechanize the Military* / *Occupy the Fringe*: 0.4 × speed-up × `scoreValue(1)`);
+    - with `CAPACITY_USE`, "Carrier II" in these two terms means `carrierUpgrade`: `cv2` or any tech whose base upgrade is `cv2` (Sol's Advanced Carrier II `ac2`), so a faction carrier upgrade earns them too on top of its `FACTION_VALUE` entry;
     - `barrageSecretValue` (Destroyer II with *Fight with Precision*: 0.3 × `scoreValue(1)`);
     - `Endurance.researchValue` and `GravleashPlan.driveBonus`.
   - Base values are hand-set tables. `GENERIC_VALUE` covers 34 aliases: `hm` 5.5, `gd` 5.0, `cv2` 4.5, … `dxa` 0.5, with a default of 1.5. `FACTION_VALUE` covers 56 faction techs: `ac2` 4.5, `nes` 4.0, …, with a default of 2.0.
@@ -1057,3 +1058,26 @@ Engine:
 - **Services:** `PickStrategyCardService.getSCPickOrder`, `PlayStrategyCardService.getPlayersInFollowOrder`, `StrategyCardMessageService.getStrategyCardMessage`, `ListTechService`, `ListPlayerInfoService` (objective thresholds and progress).
 - **Helpers:** `ButtonHelper`, `Helper`, `Mapper`, `FoWHelper`, `MessageHelper`, `Buttons`, `BotLogger`.
 - **Model:** `Game` and `Player` accessors.
+
+## Capacity use in the ground campaign and Bellum Gloriosum
+
+`CAPACITY_USE` (on by default) changes two helpers that research and production read:
+
+- **`ti4.ai.tactical.GroundCampaign`** (the ETA behind `groundSecretValue`):
+  - The hypothetical upgraded carrier is the seat's own: the carrier model's `upgradesToUnitId` (Sol's
+    `sol_carrier2`, capacity 8, move 2), falling back to the generic `carrier2`. Without the experiment it is always
+    `carrier2`.
+  - Any moving ship with capacity can ferry ground forces, matching the tactical hauler rule under the experiment, so
+    war suns, flagships and dreadnoughts near the dock count (they always did in the summed capacity). The haul ETA
+    takes the faster of hauling with the capacity on hand (any amount ≥ 1) and building a carrier first (+1 round).
+    Without the experiment the capacity on hand is used only when it is ≥ 3 (`HAULER_CAPACITY`).
+  - `HAULER_CAPACITY` (3, summed over the dock's neighbourhood) stays the threshold for asking production for a
+    hauler (`haulerWanted`), for the Mechanize placement estimate and for the haul move: a lone dreadnought still
+    leaves a hauler wanted.
+- **`ti4.ai.sol.BellumGloriosumValue`**: besides 0.75 carriers a round × carrier capacity × 0.5 per freed slot ×
+  rounds left, a seat with no flagship on the board and at least one round left adds the flagship once: flagship
+  capacity × 0.5 (Genesis: 12 × 0.5 = 6).
+
+Tests: [GroundCampaignCapacityUseTest](/src/test/java/ti4/ai/tactical/GroundCampaignCapacityUseTest.java),
+[ResearchCarrierUpgradeTest](/src/test/java/ti4/ai/strategy/ResearchCarrierUpgradeTest.java),
+[BellumGloriosumValueTest](/src/test/java/ti4/ai/sol/BellumGloriosumValueTest.java).
