@@ -24,8 +24,16 @@ import ti4.service.regex.RegexService;
 @UtilityClass
 public class FaunusService {
 
+    private static final Set<String> TOKENS_FAUNUS_IGNORES = Set.of("token_relictoken.png", "token_freepeople.png");
+
     public PlanetModel faunus() {
         return Mapper.getPlanet("faunus");
+    }
+
+    public boolean isFaunusTarget(Game game, Planet planet) {
+        if (planet.getUnitCount() > 0 || planet.isLegendary()) return false;
+        if (planet.isHomePlanet(game) || planet.isSpaceStation(game)) return false;
+        return TOKENS_FAUNUS_IGNORES.containsAll(planet.getAttachments());
     }
 
     public List<Button> getFaunusButtons(Game game, Player player) {
@@ -34,18 +42,10 @@ public class FaunusService {
         for (Planet p : game.getPlanetsInfo().values()) {
             Tile t = game.getTileFromPlanet(p.getName());
             if (t == null || player.hasPlanet(p.getName())) continue;
-            if (p.getUnitCount() > 0) continue;
-            if (p.isLegendary()) continue;
-            if (p.isHomePlanet(game)) continue;
-            if (!p.getAttachments().isEmpty()
-                    && !p.getTokenList().contains("token_relictoken.png")
-                    && !p.getTokenList().contains("token_freepeople.png")) continue;
+            if (!isFaunusTarget(game, p)) continue;
 
             // in fow, skip planets you can't see
             if (game.isFowMode() && !tiles.contains(t.getPosition())) continue;
-
-            // skip space stations
-            if (p.isSpaceStation(game)) continue;
 
             String id = player.factionButtonChecker() + "faunusTake_" + p.getName();
             String label = Helper.getPlanetRepresentation(p.getName(), game);

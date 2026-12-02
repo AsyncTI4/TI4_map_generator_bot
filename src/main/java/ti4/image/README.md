@@ -119,7 +119,7 @@ Every `DisplayType` collapses to a **basic type**:
 | Basic type | Display types | Draws |
 | --- | --- | --- |
 | `all` | `all` and anything not listed below | board, info area, player areas |
-| `map` | `map`, `wormholes`, `anomalies`, `legendaries`, `empties`, `aetherstream`, `spacecannon`, `traits`, `techskips`, `attachments`, `shipless`, `unlocked` | board and info area |
+| `map` | `map`, `wormholes`, `anomalies`, `legendaries`, `empties`, `aetherstream`, `spacecannon`, `traits`, `techskips`, `attachments`, `faunus`, `shipless`, `unlocked` | board and info area |
 | `stats` | `stats` | info area and player areas |
 
 ### Painting the canvas
@@ -197,7 +197,7 @@ shared by all painters. The painters are registered in `TileLayers.painters()`:
 | `Extras` | `BorderDecorationsStep` |
 | `Units` | `UnitsStep` |
 | `Distance` | `DistanceStep` |
-| `Wormholes`, `Anomalies`, `Aetherstream`, `Exile`, `Legendaries`, `Empties`, `SpaceCannon`, `Traits`, `TechSkips`, `Attachments` | the matching `*Step` highlight |
+| `Wormholes`, `Anomalies`, `Aetherstream`, `Exile`, `Legendaries`, `Empties`, `SpaceCannon`, `Traits`, `TechSkips`, `Attachments`, `Faunus` | the matching `*Step` highlight |
 | `TileNumber` | `TileNumberStep` |
 | `Nucleus` | `NucleusStep` |
 

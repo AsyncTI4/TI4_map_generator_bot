@@ -220,7 +220,11 @@ public final class CompactOverviewGenerator {
         uploads.add(ImageUploads.createFileUpload(image, game.getName() + "_overview", "webp"));
         if (playerInfo.showsAreas()) {
             uploads.add(ImageUploads.createFileUpload(
-                    DossierAreas.standaloneUnfogged(game, areaStyle, layout),
+                    PlayerSheets.withScoringAndLaws(
+                            game,
+                            FogViewer.unfogged(game),
+                            areaStyle,
+                            DossierAreas.standaloneUnfogged(game, areaStyle, layout)),
                     game.getName() + "_player_areas",
                     "webp"));
         }
@@ -243,8 +247,10 @@ public final class CompactOverviewGenerator {
         List<FileUpload> uploads = new ArrayList<>();
         uploads.add(overview);
         if (viewer.getFogOverviewPlayerArea().showsAreas()) {
-            uploads.add(ImageUploads.createFileUpload(
-                    DossierAreas.standalone(game, viewer, seesAll), game.getName() + "_player_areas", "webp"));
+            FogViewer fogViewer = seesAll ? FogViewer.unfogged(game) : new FogViewer(game, true, viewer);
+            BufferedImage sheet = PlayerSheets.withScoringAndLaws(
+                    game, fogViewer, DossierAreas.styleOf(viewer), DossierAreas.standalone(game, viewer, seesAll));
+            uploads.add(ImageUploads.createFileUpload(sheet, game.getName() + "_player_areas", "webp"));
         }
         return uploads;
     }

@@ -543,8 +543,11 @@ final class Dossier {
 
     private void drawTechnology(Graphics2D g2, int x, int top, int columnWidth) {
         List<Item> techs = facts.in(Category.TECH);
-        long exhausted = techs.stream().filter(Item::isSpent).count();
-        heading(g2, "TECHNOLOGY", techs.size() + (exhausted > 0 ? " · " + exhausted + " exhausted" : ""), x, top);
+        List<Item> owned = techs.stream()
+                .filter(item -> item.kind() != PlayerAreaFacts.Kind.FACTION_TECH_NOT_RESEARCHED)
+                .toList();
+        long exhausted = owned.stream().filter(Item::isSpent).count();
+        heading(g2, "TECHNOLOGY", owned.size() + (exhausted > 0 ? " · " + exhausted + " exhausted" : ""), x, top);
         int perColumn = Math.max(1, ceilDiv(techs.size(), techColumns()));
         int subWidth = columnWidth / techColumns();
         for (int index = 0; index < techs.size(); index++) {
@@ -743,7 +746,7 @@ final class Dossier {
 
     private Color accent(Item item) {
         return switch (item.kind()) {
-            case TECH -> {
+            case TECH, FACTION_TECH_NOT_RESEARCHED -> {
                 TechnologyModel model = Mapper.getTech(item.id());
                 yield model == null ? DossierPaint.MUTED : DossierPaint.techColour(model.getFirstType());
             }
@@ -856,7 +859,7 @@ final class Dossier {
     @Nullable
     private BufferedImage icon(Item item, int size) {
         return switch (item.kind()) {
-            case TECH -> techIcon(item, size);
+            case TECH, FACTION_TECH_NOT_RESEARCHED -> techIcon(item, size);
             case PLANET -> planetIcon(item, size);
             case LEADER -> leaderIcon(item, size);
             case BORROWED_COMMANDER ->
