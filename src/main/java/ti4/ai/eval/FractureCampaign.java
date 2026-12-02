@@ -1,5 +1,7 @@
 package ti4.ai.eval;
 
+import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import lombok.experimental.UtilityClass;
@@ -9,6 +11,7 @@ import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.game.Tile;
+import ti4.game.UnitHolder;
 import ti4.helpers.Units.UnitType;
 
 @UtilityClass
@@ -22,6 +25,7 @@ public class FractureCampaign {
     public static final double FOREIGN_ROUTE_SHARE = 0.5;
     public static final int GATHER_ACTIONS = 2;
     public static final int GATHER_FLEET_MAX = 6;
+    private static final List<UnitType> HEAVY_SHIPS = List.of(UnitType.Warsun, UnitType.Flagship);
 
     public static Optional<Tile> dock(Game game, Player seat) {
         if (!styxToTake(game, seat)) return Optional.empty();
@@ -43,9 +47,15 @@ public class FractureCampaign {
     }
 
     public static int fleetShips(Game game, Player seat) {
+        boolean countsHeavyShips = takesStyx(seat) && sizesByOdds(game, seat);
+        return fleetShips(game, seat, countsHeavyShips ? heavyShips(game, seat) : Map.of());
+    }
+
+    private static int fleetShips(Game game, Player seat, Map<UnitType, Integer> heavyShips) {
         if (!takesStyx(seat)) return TAKING_SHIPS;
         if (sizesByOdds(game, seat)) {
-            return Math.max(StyxFleetOdds.dreadnoughts(game, seat) + CARRIERS, strongestRivalFleet(game, seat));
+            int byOdds = StyxFleetOdds.dreadnoughts(game, seat) + CARRIERS + shipCount(heavyShips);
+            return Math.max(byOdds, strongestRivalFleet(game, seat));
         }
         return Math.max(TAKING_SHIPS, strongestRivalFleet(game, seat));
     }
@@ -85,15 +95,72 @@ public class FractureCampaign {
     }
 
     public static int dreadnoughts(Game game, Player seat) {
-        return fleetShips(game, seat) - CARRIERS;
+        return dreadnoughts(game, seat, heavyShips(game, seat));
+    }
+
+    private static int dreadnoughts(Game game, Player seat, Map<UnitType, Integer> heavyShips) {
+        int dreadnoughts = fleetShips(game, seat, heavyShips) - CARRIERS;
+        if (heavyShips.isEmpty()) return dreadnoughts;
+        return Math.max(0, dreadnoughts - shipCount(heavyShips));
+    }
+
+    public static int carriers(Game game, Player seat) {
+        Map<UnitType, Integer> heavyShips = heavyShips(game, seat);
+        return carriersFor(seat, dreadnoughts(game, seat, heavyShips), heavyShips);
+    }
+
+    public static Map<UnitType, Integer> fleet(Game game, Player seat) {
+        Map<UnitType, Integer> heavyShips = heavyShips(game, seat);
+        int dreadnoughts = dreadnoughts(game, seat, heavyShips);
+        Map<UnitType, Integer> fleet = new EnumMap<>(UnitType.class);
+        fleet.putAll(heavyShips);
+        fleet.put(UnitType.Dreadnought, dreadnoughts);
+        fleet.put(UnitType.Carrier, carriersFor(seat, dreadnoughts, heavyShips));
+        return fleet;
+    }
+
+    public static int carriersFor(Player seat, int dreadnoughts, Map<UnitType, Integer> heavyShips) {
+        if (!countsHeavyShips(seat) || heavyShips.isEmpty()) return CARRIERS;
+        int room = dreadnoughts * BoardView.capacity(seat, UnitType.Dreadnought) + room(seat, heavyShips);
+        return room >= INFANTRY ? 0 : CARRIERS;
     }
 
     public static int infantry(Game game, Player seat) {
         if (!takesStyx(seat)) return INFANTRY;
-        int room = dreadnoughts(game, seat) * BoardView.capacity(seat, UnitType.Dreadnought)
-                + CARRIERS * BoardView.capacity(seat, UnitType.Carrier);
+        Map<UnitType, Integer> heavyShips = heavyShips(game, seat);
+        int dreadnoughts = dreadnoughts(game, seat, heavyShips);
+        int room = dreadnoughts * BoardView.capacity(seat, UnitType.Dreadnought)
+                + carriersFor(seat, dreadnoughts, heavyShips) * BoardView.capacity(seat, UnitType.Carrier)
+                + room(seat, heavyShips);
         if (sizesByOdds(game, seat)) return room;
         return Math.max(INFANTRY, room);
+    }
+
+    public static Map<UnitType, Integer> heavyShips(Game game, Player seat) {
+        if (!countsHeavyShips(seat)) return Map.of();
+        Optional<Tile> dock = dock(game, seat);
+        if (dock.isEmpty()) return Map.of();
+        UnitHolder space = BoardView.space(dock.get());
+        Map<UnitType, Integer> heavy = new EnumMap<>(UnitType.class);
+        for (UnitType type : HEAVY_SHIPS) {
+            int count = BoardView.count(space, seat, type);
+            if (count > 0) heavy.put(type, count);
+        }
+        return heavy;
+    }
+
+    public static int room(Player seat, Map<UnitType, Integer> ships) {
+        return ships.entrySet().stream()
+                .mapToInt(entry -> entry.getValue() * BoardView.capacity(seat, entry.getKey()))
+                .sum();
+    }
+
+    private static int shipCount(Map<UnitType, Integer> ships) {
+        return ships.values().stream().mapToInt(Integer::intValue).sum();
+    }
+
+    private static boolean countsHeavyShips(Player seat) {
+        return AiExperiments.enabled(seat, AiExperiments.Experiment.CAPACITY_USE);
     }
 
     private static int strongestRivalFleet(Game game, Player seat) {

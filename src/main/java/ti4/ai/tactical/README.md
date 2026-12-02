@@ -3018,3 +3018,41 @@ Each item cites the code that shows it.
   `Helper.getProductionValue` / `getPlayerResourcesAvailable`; `CombatStatsService.getCombatRoundProfile`;
   `BombardmentService.getBombardablePlanets`; `SpaceCannonOffenceWindow.resolvedBy` (new); `FoWHelper.getAdjacentTiles`
   (deprecated); `Mapper`; `Tile.playerCanRetreatHere`.
+
+#### Capacity use in production (CAPACITY_USE)
+
+`AiExperiments.Experiment.CAPACITY_USE` (on by default) makes `ProductionPlanner` count the room of every capacity
+ship (carriers, war suns, flagships, dreadnoughts with capacity) instead of the number of carriers. With the flag off
+each rule below behaves as before.
+
+- **Expansion carriers** (`wantsAnExpansionCarrier`, also behind `overSuppliedCarriers`): a carrier is wanted when the
+  seat has no capacity ship at all, or when carriers are still fewer than the claimable systems in reach (the cap) and
+  the ground forces to move (`groundForExpansion`) exceed the free room at the dock (`capacityHere` minus fighters past
+  the dock allowance). Before: one carrier per ground force, counting only carriers.
+- **Fighter room** (`rawFighterRoom`): the room kept for ground forces is every capacity ship's room at the dock, up to
+  the spare ground forces (`movableGroundForces`) plus planned infantry and mechs. Before: 2 per carrier, counting all
+  ground forces on the dock's planets. The free fighters at the dock (`fightersNeedingCapacity`, `rawFighterRoom`) are
+  `BoardView.dockCapacity(seat, tile)`, so Saar's Floating Factory (space area, 4/5) counts; before: 3 with a planet dock.
+  `capacityHere` stays moving ships only: the dock's own capacity enters through that allowance.
+- **Spare infantry target** (`wantedSpareInfantry`): `max(4, free room at the dock + net room one move away)` minus
+  Genesis's coming infantry, where the net room next door is each system's ship room minus its fighters minus the ground
+  forces waiting there. `planCoreGround` still buys up to 4 at `NEEDED_INFANTRY_VALUE`; the rest is bought in
+  `fillProduction` at filler value before fighters, after triggers and the Fracture fleet, so fighters never take the
+  reserved seats and fleet-token triggers keep their slots. The early minimum stays 2 (lower only if the target is).
+- **Genesis**: Sol's flagship at the dock (on the board or planned) counts as `GameHorizon.roundsLeft` free infantry.
+- **Bellum Gloriosum** (`solbt` unlocked, `Budget.bonusEnabled`): `cargoWorth` and the `presenceShip` score add `0.5 TG`
+  per free slot the candidate ship opens that its own cargo does not already fill and the budget can still pay for;
+  `bellumGloriosum(...)` sizes the free build with the same spare-infantry target, then fighters.
+- **Fracture fleet** (`FractureCampaign`, `StyxFleetOdds`, `StyxBreach.marchFleet`, `planFractureFleet`): war suns and
+  flagships in the Fracture dock's space area (`FractureCampaign.heavyShips`) count as fleet ships, so
+  `dreadnoughts = fleetShips - 1 - heavy ships`. With a heavy ship there, `carriers` is 0 when the heavy ships' and
+  dreadnoughts' room reaches 6 infantry; without one the fleet keeps its carrier. `infantry` and `StyxFleetOdds.carried`
+  add the heavy ships' room, and the odds search starts at 0 dreadnoughts when a heavy ship is there.
+  `FractureCampaign.fleet` (heavy ships, dreadnoughts, carriers) is the march fleet `StyxBreach` scores; the heavy ships
+  are looked up once per call. `STYX_TAKE` and `STYX_FLEET_BY_ODDS` keep working on top. `TacticalPlanner.takingFleetCost`
+  still prices the fixed carrier.
+
+Tested by [CapacityUseProductionTest](/src/test/java/ti4/ai/tactical/CapacityUseProductionTest.java),
+[CapacityUseFractureFleetTest](/src/test/java/ti4/ai/tactical/CapacityUseFractureFleetTest.java) and
+[CapacityUseSolTest](/src/test/java/ti4/ai/sol/CapacityUseSolTest.java); the old-rule cases in `ProductionPlannerTest`
+and `FractureTargetsTest` run with the flag off.
