@@ -264,6 +264,8 @@ public class StrategyCardRules {
         if (card.isEmpty() || CardMessages.done(context, WARFARE_FINISHED)) return Optional.empty();
         Game game = context.game();
         if (!isThundersEdgeWarfare(game, initiative)) return removeTokenWithWarfare(context, card.get());
+        // TODO: in aiab9917a/b r4 Letnev's Warfare turn ended after 3 ticks, its ready Styx fleet unmoved; needs a
+        // replay.
         if (!CardMessages.done(context, "warfarePlan")) {
             CardMessages.markDone(context, "warfarePlan");
             Optional<TacticalPlan> plan = PlannedPrimaries.warfareTarget(context, initiative);

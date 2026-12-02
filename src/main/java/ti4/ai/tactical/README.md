@@ -571,6 +571,15 @@ card (`MovementCard.SILENCE_OF_SPACE`, single-origin plans only); Myru Vos is no
 
 ---
 
+#### Ready Styx strikes (`ReadyStyxStrike`, `STYX_STRIKE_FIRST`)
+
+- `isReady`: an ATTACK plan on a Styx tile the seat does not hold, against a single opponent (neutral or player), whose
+  moves win the space fight at least `MIN_SPACE_WIN` (0.9) of the time (`StrikeEvaluator.estimate` on `Strike.of` the plan's moves).
+- `heldFor`: with `STYX_STRIKE_FIRST` on, the seat has a tactic token and the top ranked plan `isReady`. `CardTiming` then
+  holds strategy cards, and `PlannedPrimaries.warfareTarget` takes a ready `bestForWarfare` strike over its remembered target.
+
+**Tested:** `StyxStrikeFirstTest`.
+
 #### Styx landing cargo and later landings (`laterLanding`, `waitingGround`, `STYX_LANDING_CARGO`)
 
 **Algorithm:** a neutral-Styx strike that wins space but lands nothing earns `laterLanding` = space win × Styx

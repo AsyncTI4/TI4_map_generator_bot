@@ -61,7 +61,8 @@ public class AiExperiments {
         DIPLOMACY_READIED_PLANNING,
         XXCHA_LEADER_READIES,
         FACTION_RESEARCH_PRIORS,
-        AGENDA_DECK_LOOKAHEAD
+        AGENDA_DECK_LOOKAHEAD,
+        STYX_STRIKE_FIRST
     }
 
     public static final String OFF_PROPERTY = "ai.experiments.off";

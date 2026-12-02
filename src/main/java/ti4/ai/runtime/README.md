@@ -968,7 +968,7 @@ descriptions for the classes outside `StandardBrain` belong to their own package
 ### AiExperiments
 
 - **Role:** informs (feature flags).
-- **Algorithm:** 47 experiments (`READY_PUBLIC_POINTS` … `AGENDA_DECK_LOOKAHEAD`). Three split the spending on planets
+- **Algorithm:** 48 experiments (`READY_PUBLIC_POINTS` … `STYX_STRIKE_FIRST`). Three split the spending on planets
   readied again (4b2988f8f6). `TECH_FOLLOW_KEEP` off: `TokenPurchase.technologyFollowToKeep` keeps nothing.
   `STYX_TAKE` off (per seat, `FractureCampaign.takesStyx`): Styx plans like the other Fracture prizes, as before
   92db32a718: three-step staging lead, no gathering credit below the landing gate, no later-landing term, no transport
@@ -998,6 +998,10 @@ descriptions for the classes outside `StandardBrain` belong to their own package
   readied branch, `StrategyCardRules.readiedAgainCovers` and `StructurePolicy.spendableThisRound`) counts no Diplomacy
   readies; the Leadership purchase still counts its own Diplomacy (`ExpectedReadying.afterPaying`). `XXCHA_LEADER_READIES`
   off: `ExpectedReadying.leaderReadies` is 0 and `StructurePolicy` uses raw planet resources instead of pooled values.
+  `STYX_STRIKE_FIRST` off: a strategy card may be played while a ready Styx strike leads the tactical ranking, and
+  Thunder's Edge Warfare follows its remembered target even when `bestForWarfare` is that strike; on, `CardTiming` holds
+  every card but Imperial scoring now while `ReadyStyxStrike.heldFor` (a tactic token, top plan an ATTACK on untaken Styx,
+  space win ≥ 0.9), and `PlannedPrimaries.warfareTarget` takes the strike.
   `AGENDA_DECK_LOOKAHEAD` is off by default, like the three `DESPERATION_*` experiments: `AgendaPrior.deckSpread` is the
   measured `AVERAGE_DECK_SPREAD` (4.1) instead of the full look-ahead over the remaining agenda deck. `enabled(seat, x)` is false when
   `-Dai.experiments.off` lists it (or `all`), or when the seat's stored value `aiExperimentsOff` lists it; a value of

@@ -218,6 +218,7 @@ Every `*Uses` class is an evaluator called from `StrategyCardPlanner.evaluate`. 
   3. Otherwise it refreshes the plans and plays the first card, in initiative order, whose timing is `NOW`. Technology is forced to `FALLBACK` while `TechnologyTiming.heldBack` is true.
 - **Algorithm (`CardTiming.of`), checked in order:**
   1. Construction with an opening-expansion benefit, when the home fleet should move out first (`!OpeningOutlook.producesBeforeMoving`, tactic tokens > 0, a plan moving out of home): `FALLBACK`.
+  1a. `STYX_STRIKE_FIRST`: while `ReadyStyxStrike.heldFor` (at least one tactic token, the top ranked plan an ATTACK on Styx the seat does not hold, space win ≥ 0.9), every card but Imperial that wins now or scores with `IMPERIAL_SCORE` now: `FALLBACK`, so the strike is taken first.
   2. An opening-expansion benefit > 0, or Technology when Gravity Drive is the best research and has an opening gain: `NOW`.
   3. A Peace Accords benefit ≥ max(2.0, best tactical score): `NOW`.
   4. Leadership when it funds wanted follows and `plan.value + funded × 2.4 ≥` the best takeable tactical score (0 with no tactic tokens): `NOW`.
@@ -371,7 +372,7 @@ flowchart TD
 
 - **Role:** executes and decides (plan-driven primaries).
 - **Algorithm:**
-  - `warfareTarget`: takes the remembered plan's main target via `TacticalPlanner.forWarfareTarget`. That target must have a score ≥ 1.0 and be activatable (or hold the seat's token), and is kept unless it is more than `REPLAN_DELTA` (1.0) below `TacticalPlanner.bestForWarfare`.
+  - `warfareTarget`: takes the remembered plan's main target via `TacticalPlanner.forWarfareTarget`. That target must have a score ≥ 1.0 and be activatable (or hold the seat's token), and is kept unless it is more than `REPLAN_DELTA` (1.0) below `TacticalPlanner.bestForWarfare`. With `STYX_STRIKE_FIRST`, a `bestForWarfare` plan that is a ready Styx strike (`ReadyStyxStrike.isReady`) is taken over the remembered target.
   - `lockWithDiplomacy`: PoK only. The target is the planned protect target if it is still protectable, else `bestProtection`, else `bestLockTarget` (max lock exposure, then owned planet value). The last case means it locks even with no threat. It presses `diploSystem`, then the `diplo_<planet>_diploP` button in the target tile, waiting up to 60 s.
   - `peekAgendas`: presses `drawAgenda_2`. Then, for each `topAgenda_<id>`, `AgendaPeek.keepOnTop` decides top or bottom. Bottom placements are handled first, and `AgendaKnowledge` is updated.
   - `produceWithConstruction`: Thunder's Edge only, when the plan's main use is `CONSTRUCTION_PRODUCE` or `OPENING_EXPANSION` and the dock can produce. It presses `constructionPrimary_produce`, then `constructionBuild_<dock>`. It stores a `BuildPlan` that includes `OpeningOutlook.overSupplyCarriers`, and skips the first structure step.

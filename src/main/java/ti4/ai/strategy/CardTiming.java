@@ -6,6 +6,7 @@ import lombok.experimental.UtilityClass;
 import ti4.ai.brain.StrategyCard;
 import ti4.ai.scoring.ObjectivePolicy;
 import ti4.ai.strategy.CardPlan.Benefit;
+import ti4.ai.tactical.ReadyStyxStrike;
 import ti4.ai.tactical.TacticalPlan;
 import ti4.ai.tactical.TacticalPlanner;
 import ti4.game.Game;
@@ -31,6 +32,7 @@ class CardTiming {
 
     static Timing of(PlanInputs in, CardPlan plan) {
         if (movesOutBeforeConstruction(in, plan)) return Timing.FALLBACK;
+        if (waitsForTheStyxStrike(in, plan)) return Timing.FALLBACK;
         if (opensTheRound(in, plan)) return Timing.NOW;
         if (claimsWithPeaceAccords(in, plan)) return Timing.NOW;
         if (plan.card() == StrategyCard.LEADERSHIP
@@ -44,6 +46,16 @@ class CardTiming {
         Optional<Benefit> main = plan.main();
         if (main.isEmpty()) return Timing.FALLBACK;
         return dueNow(in, plan, main.get()) || claimsExpedition(plan) ? Timing.NOW : Timing.FALLBACK;
+    }
+
+    private static boolean waitsForTheStyxStrike(PlanInputs in, CardPlan plan) {
+        return ReadyStyxStrike.heldFor(in.game(), in.seat(), in.ranked()) && !scoresWithImperialNow(in, plan);
+    }
+
+    private static boolean scoresWithImperialNow(PlanInputs in, CardPlan plan) {
+        if (plan.card() != StrategyCard.IMPERIAL) return false;
+        if (winsWithImperialNow(in)) return true;
+        return plan.main().filter(main -> main.use() == CardUse.IMPERIAL_SCORE).isPresent() && imperialScoresNow(in);
     }
 
     private static boolean claimsExpedition(CardPlan plan) {
