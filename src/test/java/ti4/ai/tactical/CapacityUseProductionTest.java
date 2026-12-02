@@ -39,10 +39,10 @@ class CapacityUseProductionTest extends BaseTi4Test {
     }
 
     // A war sun at home holds six ground forces, more than the dock can afford to send out. Without the flag no
-    // carrier means "build one"; with it, the war sun's room covers the expansion.
+    // carrier means "build one"; with it, the war sun carries the expansion to the one free system.
     @Test
     void aWarSunsRoomReplacesTheExpansionCarrier() {
-        test.claimableSystemsBeside(AiTestGame.HOME, 2);
+        test.claimableSystemsBeside(AiTestGame.HOME, 1);
         test.nekro.addOwnedUnitByID("warsun");
         test.units(home, "space", test.nekro, UnitType.Warsun, 1);
 
@@ -50,15 +50,15 @@ class CapacityUseProductionTest extends BaseTi4Test {
         assertThat(planWithoutCapacityUse().units(UnitType.Carrier)).isPositive();
     }
 
-    // Mordai II's 4 resources leave room for two ground forces beside a new carrier; the carrier at home already holds
-    // four, so with the flag no second carrier is bought. The old rule wanted one carrier per ground force.
+    // Room alone is not enough: a transport lands its ground forces in one system per tactical action and then sits
+    // under the command token, so two free systems still want a second transport beside the war sun.
     @Test
-    void aCarrierWithRoomToSpareNeedsNoSecondExpansionCarrier() {
+    void eachClaimableSystemStillWantsItsOwnTransport() {
         test.claimableSystemsBeside(AiTestGame.HOME, 2);
-        test.units(home, "space", test.nekro, UnitType.Carrier, 1);
+        test.nekro.addOwnedUnitByID("warsun");
+        test.units(home, "space", test.nekro, UnitType.Warsun, 1);
 
-        assertThat(plan().units(UnitType.Carrier)).isZero();
-        assertThat(planWithoutCapacityUse().units(UnitType.Carrier)).isEqualTo(1);
+        assertThat(plan().units(UnitType.Carrier)).isEqualTo(1);
     }
 
     // The old rule kept two slots per carrier for ground forces. With the flag every spare ground force at the dock

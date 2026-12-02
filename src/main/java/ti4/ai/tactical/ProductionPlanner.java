@@ -80,6 +80,7 @@ public class ProductionPlanner {
     static final int WANTED_SPARE_INFANTRY = 4;
     private static final int MIN_SPARE_INFANTRY = 2;
     private static final int INFANTRY_ROOM_PER_CARRIER = 2;
+    private static final int MIN_EXPANSION_TRANSPORT_CAPACITY = 2;
     private static final int MIN_CARGO_LOAD = INFANTRY_ROOM_PER_CARRIER;
     private static final double BUILT_CARGO_SHARE = 0.5;
     private static final double PRESENCE_SCORE_TOLERANCE = 1e-9;
@@ -1257,7 +1258,17 @@ public class ProductionPlanner {
 
         private boolean expansionOutgrowsTheRoom() {
             if (!hasCapacityShip()) return true;
-            return count(UnitType.Carrier) < claimableSystemsInReach() && groundForExpansion() > freeRoomHere();
+            int transports = expansionTransports();
+            if (transports >= claimableSystemsInReach()) return false;
+            int ground = groundForExpansion();
+            return ground > transports || ground > freeRoomHere();
+        }
+
+        private int expansionTransports() {
+            return BoardView.MOVING_SHIPS.stream()
+                    .filter(type -> BoardView.capacity(seat, type) >= MIN_EXPANSION_TRANSPORT_CAPACITY)
+                    .mapToInt(this::count)
+                    .sum();
         }
 
         private boolean hasCapacityShip() {

@@ -3026,9 +3026,11 @@ ship (carriers, war suns, flagships, dreadnoughts with capacity) instead of the 
 each rule below behaves as before.
 
 - **Expansion carriers** (`wantsAnExpansionCarrier`, also behind `overSuppliedCarriers`): a carrier is wanted when the
-  seat has no capacity ship at all, or when carriers are still fewer than the claimable systems in reach (the cap) and
-  the ground forces to move (`groundForExpansion`) exceed the free room at the dock (`capacityHere` minus fighters past
-  the dock allowance). Before: one carrier per ground force, counting only carriers.
+  seat has no capacity ship at all, or when its transports (ships of any type with capacity 2 or more,
+  `expansionTransports`) are still fewer than the claimable systems in reach and the ground forces to move
+  (`groundForExpansion`) exceed either the transports (one system per transport each round) or the free room at the
+  dock (`capacityHere` minus fighters past the dock allowance). Before: one carrier per ground force, counting only
+  carriers.
 - **Fighter room** (`rawFighterRoom`): the room kept for ground forces is every capacity ship's room at the dock, up to
   the spare ground forces (`movableGroundForces`) plus planned infantry and mechs. Before: 2 per carrier, counting all
   ground forces on the dock's planets. The free fighters at the dock (`fightersNeedingCapacity`, `rawFighterRoom`) are
