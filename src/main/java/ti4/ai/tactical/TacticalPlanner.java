@@ -3638,8 +3638,9 @@ public class TacticalPlanner {
 
     static double takingFleetCost(Context context) {
         Player seat = context.seat;
-        return FractureCampaign.dreadnoughts(context.game, seat) * cost(seat, UnitType.Dreadnought)
-                + FractureCampaign.CARRIERS * cost(seat, UnitType.Carrier);
+        return FractureCampaign.fleet(context.game, seat).entrySet().stream()
+                .mapToDouble(entry -> entry.getValue() * cost(seat, entry.getKey()))
+                .sum();
     }
 
     static boolean canFetch(Context context) {

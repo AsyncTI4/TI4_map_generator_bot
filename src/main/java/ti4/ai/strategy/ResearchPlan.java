@@ -258,13 +258,14 @@ public record ResearchPlan(
                 GRAVITY_DRIVE,
                 "reach: opening",
                 ResearchPolicy.openingReachValue(game, seat, GRAVITY_DRIVE));
+        String carrierUpgrade = carrierUpgrade(seat);
         addReach(
                 seat,
                 candidates,
-                CARRIER_II,
+                carrierUpgrade,
                 "reach: fracture march",
-                ResearchPolicy.fractureMarchValue(game, seat, CARRIER_II));
-        addReach(seat, candidates, CARRIER_II, "reach: ground secret", groundSecret(game, seat, CARRIER_II));
+                ResearchPolicy.fractureMarchValue(game, seat, carrierUpgrade));
+        addReach(seat, candidates, carrierUpgrade, "reach: ground secret", groundSecret(game, seat, carrierUpgrade));
         addReach(seat, candidates, TRANSIT_DIODES, "reach: ground secret", groundSecret(game, seat, TRANSIT_DIODES));
         addReach(seat, candidates, DESTROYER_II, "reach: barrage secret", barrageSecret(game, seat, DESTROYER_II));
     }
@@ -291,6 +292,13 @@ public record ResearchPlan(
             double value = ResearchPolicy.baseValue(tech) + ResearchPrior.nudge(seat, alias);
             candidates.add(new Candidate(reason, value, route.get(), true));
         }
+    }
+
+    private static String carrierUpgrade(Player seat) {
+        return seat.getFactionTechs().stream()
+                .filter(alias -> !CARRIER_II.equals(alias) && ResearchPolicy.carrierUpgrade(seat, alias))
+                .findFirst()
+                .orElse(CARRIER_II);
     }
 
     private static double groundSecret(Game game, Player seat, String alias) {

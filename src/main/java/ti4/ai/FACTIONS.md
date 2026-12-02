@@ -683,7 +683,8 @@ sequenceDiagram
   [BellumGloriosumPlanningTest](/src/test/java/ti4/ai/sol/BellumGloriosumPlanningTest.java).
 - **BellumGloriosumValue** (evaluates): while `solbt` is held and locked, `value = 0.75 capacity ships a round × carrier
   capacity (6, or 8 with Advanced Carrier II) × 0.5 per freed ground force or fighter slot × GameHorizon.roundsLeft`,
-  else 0; read by `BreakthroughValue`, so Sol pays for its first expedition slice while turns remain. Tested by
+  else 0; with `CAPACITY_USE` it adds a one-time term for the unbuilt Genesis flagship's capacity. Read by
+  `BreakthroughValue`, so Sol pays for its first expedition slice while turns remain. Tested by
   [BellumGloriosumValueTest](/src/test/java/ti4/ai/sol/BellumGloriosumValueTest.java).
 - **Capacity use in Sol production** (`CAPACITY_USE`, on by default): Bellum Gloriosum's free build fills ground forces
   up to the spare-infantry target, which grows with the room at the dock (Genesis 12, Advanced Carrier 6/8) before the
