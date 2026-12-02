@@ -4,6 +4,7 @@ import java.util.List;
 import net.dv8tion.jda.api.components.buttons.Button;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.helpers.ButtonHelperFactionSpecific;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
@@ -30,9 +31,13 @@ public final class NatauDeployButton implements PlanetAbilityButton {
         return player.hasUnit("natau_mech")
                 && position.equals(game.getActiveSystem())
                 && tile != null
-                && (tile.isAnomaly(game, player)
+                && (isAnomalyWithPlayersShips(game, player, tile)
                         || Adjacency.of(game, player).forEffects().from(position).stream()
                                 .map(game::getTileByPosition)
-                                .anyMatch(adjacent -> adjacent != null && adjacent.isAnomaly(game, player)));
+                                .anyMatch(adjacent -> isAnomalyWithPlayersShips(game, player, adjacent)));
+    }
+
+    private static boolean isAnomalyWithPlayersShips(ti4.game.Game game, ti4.game.Player player, ti4.game.Tile tile) {
+        return tile != null && tile.isAnomaly(game, player) && FoWHelper.playerHasActualShipsInSystem(player, tile);
     }
 }
