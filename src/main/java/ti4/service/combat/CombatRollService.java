@@ -748,7 +748,9 @@ public class CombatRollService {
         }
 
         KryxosBreakthroughHandler.refreshPrototypeInnovators(game, player, tile, playerUnitsByQuantity, rollType);
-        playerUnitsByQuantity = splitChoirBreakthroughDamagedShips(player, playerUnitsByQuantity);
+        if (rollType == CombatRollType.combatround) {
+            playerUnitsByQuantity = splitChoirCommanderDamagedShips(game, player, playerUnitsByQuantity);
+        }
 
         if (playerUnitsByQuantity.isEmpty()) {
             String fightingOnUnitHolderName = unitHolderName;
@@ -3661,9 +3663,9 @@ public class CombatRollService {
         return result;
     }
 
-    private static Map<Pair<UnitModel, UnitHolder>, Integer> splitChoirBreakthroughDamagedShips(
-            Player player, Map<Pair<UnitModel, UnitHolder>, Integer> units) {
-        if (!player.hasUnlockedBreakthrough("choirbt")) {
+    private static Map<Pair<UnitModel, UnitHolder>, Integer> splitChoirCommanderDamagedShips(
+            Game game, Player player, Map<Pair<UnitModel, UnitHolder>, Integer> units) {
+        if (!game.playerHasLeaderUnlockedOrAlliance(player, "choircommander")) {
             return units;
         }
         Map<Pair<UnitModel, UnitHolder>, Integer> splitUnits = new LinkedHashMap<>();
@@ -3681,9 +3683,9 @@ public class CombatRollService {
                 splitUnits.merge(entry.getKey(), undamagedCount, Integer::sum);
             }
             UnitModel damagedUnit = UnitModelValueInjectionService.injectValues(
-                    unit, UnitModelValueInjectionService.IntegerValueInjection.create());
-            String notes = damagedUnit.getNotes() == null ? "" : damagedUnit.getNotes();
-            damagedUnit.setNotes(notes + " choirbt_damaged_ship");
+                    unit,
+                    UnitModelValueInjectionService.IntegerValueInjection.create()
+                            .combatHitsOn(-1));
             splitUnits.merge(new ImmutablePair<>(damagedUnit, holder), damagedCount, Integer::sum);
         }
         return splitUnits;

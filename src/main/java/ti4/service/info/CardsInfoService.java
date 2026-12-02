@@ -123,8 +123,9 @@ public class CardsInfoService {
         if (playerCardsInfoThread == null) return;
 
         List<Button> buttons = new ArrayList<>();
-        if (player.hasReadyBreakthrough("choirbt")) {
-            buttons.add(ChoirBreakthroughHandler.getCenotaphCircuitButton(game, player));
+        Button cenotaphCircuitButton = ChoirBreakthroughHandler.getCenotaphCircuitButton(game, player);
+        if (cenotaphCircuitButton != null) {
+            buttons.add(cenotaphCircuitButton);
         }
         Button lyraOfTheCryptButton = ChoirLeadersHandler.getLyraOfTheCryptCardsInfoButton(player);
         if (lyraOfTheCryptButton != null) {

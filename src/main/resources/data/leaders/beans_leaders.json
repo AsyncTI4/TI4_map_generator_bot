@@ -403,8 +403,8 @@
     "type": "commander",
     "name": "Keyn of the Hollow",
     "title": "The Watcher in Silence",
-    "abilityWindow": "After an agenda is revealed:",
-    "abilityText": "You may predict aloud an outcome of that agenda. If your prediction is correct, you may damage or repair one of your units.",
+    "abilityWindow": "Ongoing",
+    "abilityText": "Apply +1 to your damaged ships combat rolls. Your ships gain +1 to their printed capacity value while not damaged.",
     "unlockCondition": "There are 3 damaged ships on the game board.",
     "source": "beans",
     "flavorText": "I have heard ten thousand final breaths. Not one was truly silent."

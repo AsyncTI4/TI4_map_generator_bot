@@ -266,7 +266,7 @@ public class BRTradeStrategyCardService {
             }
         }
         player.addPlanet(station);
-        player.exhaustPlanet(station);
+        player.exhaustPlanet(station, false);
         Planet stationHolder = game.getTileFromPlanet(station).getUnitHolderFromPlanet(station);
         new ArrayList<>(stationHolder.getControlList()).forEach(stationHolder::removeControl);
         String color = player.getColor();

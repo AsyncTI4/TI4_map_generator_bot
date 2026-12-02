@@ -32,12 +32,6 @@ public class ChoirLeadersHandler {
     private static final String SELECT_AGENT_TARGET = "choirAgentTarget_";
     private static final String SELECT_SHIP = "choirAgentShip_";
     private static final String READY_PLANET = "choirAgentReadyPlanet_";
-    private static final String COMMANDER = "choircommander";
-    private static final String COMMANDER_MODE = "choirCommanderMode_";
-    private static final String COMMANDER_SYSTEM = "choirCommanderSystem_";
-    private static final String COMMANDER_UNIT = "choirCommanderUnit_";
-    private static final String COMMANDER_DECLINE = "choirCommanderDecline";
-    private static final String COMMANDER_PENDING = "choirCommanderPending_";
     private static final String HERO = "choirhero";
     private static final String USE_HERO = "choirHeroFuneralProcession_";
 
@@ -94,117 +88,6 @@ public class ChoirLeadersHandler {
                 player.factionButtonChecker() + SELECT_AGENT_TARGET,
                 "Use Lyra of the Crypt on Someone Else",
                 FactionEmojis.choir);
-    }
-
-    public static void offerKeynOfTheHollow(Game game, Player player) {
-        if (!game.playerHasLeaderUnlockedOrAlliance(player, COMMANDER) || isKeynPending(game, player)) {
-            return;
-        }
-        game.setStoredValue(COMMANDER_PENDING + player.getFaction(), game.getCurrentAgendaInfo());
-        List<Button> buttons = List.of(
-                Buttons.green(player.factionButtonChecker() + COMMANDER_MODE + "repair", "Repair Unit"),
-                Buttons.red(player.factionButtonChecker() + COMMANDER_MODE + "damage", "Damage Unit"),
-                Buttons.gray(player.factionButtonChecker() + COMMANDER_DECLINE, "Decline"));
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                player.getRepresentationNoPing()
-                        + ", your prediction was correct. Choose how to resolve **Keyn of the Hollow**.",
-                buttons);
-    }
-
-    @ButtonHandler(COMMANDER_MODE)
-    public static void chooseKeynOfTheHollowMode(
-            ButtonInteractionEvent event, Game game, Player player, String buttonID) {
-        String mode = buttonID.substring(COMMANDER_MODE.length());
-        boolean repair = "repair".equals(mode);
-        boolean damage = "damage".equals(mode);
-        if ((!repair && !damage) || !isKeynPending(game, player)) {
-            ButtonHelper.deleteMessage(event);
-            return;
-        }
-        List<Tile> tiles = getKeynTiles(game, player, repair);
-        if (tiles.isEmpty()) {
-            clearKeynPending(game, player);
-            MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "There are no eligible units for **Keyn of the Hollow**.");
-            ButtonHelper.deleteMessage(event);
-            return;
-        }
-        List<Button> buttons = tiles.stream()
-                .map(tile -> Buttons.green(
-                        player.factionButtonChecker() + COMMANDER_SYSTEM + mode + "|" + tile.getPosition(),
-                        tile.getRepresentationForButtons(game, player)))
-                .toList();
-        MessageHelper.sendMessageToChannelWithButtons(
-                event.getMessageChannel(),
-                player.getRepresentationNoPing() + ", choose a system containing a unit to "
-                        + (repair ? "repair" : "damage") + " with **Keyn of the Hollow**.",
-                buttons);
-        ButtonHelper.deleteMessage(event);
-    }
-
-    @ButtonHandler(COMMANDER_SYSTEM)
-    public static void chooseKeynOfTheHollowSystem(
-            ButtonInteractionEvent event, Game game, Player player, String buttonID) {
-        String[] values = buttonID.substring(COMMANDER_SYSTEM.length()).split("\\|", 2);
-        boolean repair = values.length == 2 && "repair".equals(values[0]);
-        boolean damage = values.length == 2 && "damage".equals(values[0]);
-        Tile tile = values.length == 2 ? game.getTileByPosition(values[1]) : null;
-        if ((!repair && !damage) || !isKeynPending(game, player) || tile == null) {
-            ButtonHelper.deleteMessage(event);
-            return;
-        }
-        List<Button> buttons = getKeynUnitButtons(game, player, tile, repair);
-        if (buttons.isEmpty()) {
-            ButtonHelper.deleteMessage(event);
-            return;
-        }
-        MessageHelper.sendMessageToChannelWithButtons(
-                event.getMessageChannel(),
-                player.getRepresentationNoPing() + ", choose a unit to " + (repair ? "repair" : "damage")
-                        + " with **Keyn of the Hollow**.",
-                NewStuffHelper.paginateWithPinnedButtons(
-                        buttons,
-                        List.of(Buttons.gray(player.factionButtonChecker() + COMMANDER_DECLINE, "Decline")),
-                        player.factionButtonChecker() + COMMANDER_UNIT + (repair ? "repair|" : "damage|"),
-                        25,
-                        0));
-        ButtonHelper.deleteMessage(event);
-    }
-
-    @ButtonHandler(COMMANDER_UNIT)
-    public static void resolveKeynOfTheHollowUnit(
-            ButtonInteractionEvent event, Game game, Player player, String buttonID) {
-        String[] values = buttonID.substring(COMMANDER_UNIT.length()).split("\\|", 5);
-        boolean repair = values.length == 5 && "repair".equals(values[0]);
-        boolean damage = values.length == 5 && "damage".equals(values[0]);
-        Tile tile = values.length == 5 ? game.getTileByPosition(values[1]) : null;
-        UnitHolder holder = tile == null ? null : tile.getUnitHolders().get(values[2]);
-        UnitKey unitKey = holder == null || values.length != 5 ? null : findUnitKey(holder, values[3], values[4]);
-        UnitModel unit = unitKey == null ? null : game.getUnitFromUnitKey(unitKey);
-        if ((!repair && !damage)
-                || !isKeynPending(game, player)
-                || !isKeynUnitEligible(player, holder, unitKey, unit, repair)) {
-            ButtonHelper.deleteMessage(event);
-            return;
-        }
-        if (repair) {
-            holder.removeDamagedUnit(unitKey, 1);
-        } else {
-            holder.addDamagedUnit(unitKey, 1);
-        }
-        clearKeynPending(game, player);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " " + (repair ? "repaired" : "damaged") + " 1 " + unit.getName()
-                        + " with **Keyn of the Hollow**.");
-        ButtonHelper.deleteMessage(event);
-    }
-
-    @ButtonHandler(COMMANDER_DECLINE)
-    public static void declineKeynOfTheHollow(ButtonInteractionEvent event, Game game, Player player) {
-        clearKeynPending(game, player);
-        ButtonHelper.deleteMessage(event);
     }
 
     @ButtonHandler(USE_AGENT)
@@ -318,57 +201,6 @@ public class ChoirLeadersHandler {
                 buttons,
                 List.of(Buttons.gray(target.factionButtonChecker() + "deleteButtons", "Decline")),
                 target.factionButtonChecker() + SELECT_SHIP + choirPlayer.getFaction() + "|");
-    }
-
-    private static List<Tile> getKeynTiles(Game game, Player player, boolean repair) {
-        return game.getTileMap().values().stream()
-                .filter(tile -> tile.getUnitHolders().values().stream()
-                        .anyMatch(holder -> holder.getUnitKeys().stream()
-                                .anyMatch(unitKey -> isKeynUnitEligible(
-                                        player, holder, unitKey, game.getUnitFromUnitKey(unitKey), repair))))
-                .toList();
-    }
-
-    private static List<Button> getKeynUnitButtons(Game game, Player player, Tile tile, boolean repair) {
-        List<Button> buttons = new ArrayList<>();
-        for (var entry : tile.getUnitHolders().entrySet()) {
-            UnitHolder holder = entry.getValue();
-            for (UnitKey unitKey : holder.getUnitKeys()) {
-                UnitModel unit = game.getUnitFromUnitKey(unitKey);
-                if (!isKeynUnitEligible(player, holder, unitKey, unit, repair)) {
-                    continue;
-                }
-                buttons.add(Buttons.green(
-                        player.factionButtonChecker() + COMMANDER_UNIT + (repair ? "repair|" : "damage|")
-                                + tile.getPosition() + "|" + entry.getKey() + "|" + unitKey.asyncID() + "|"
-                                + unitKey.colorID(),
-                        (repair ? "Repair " : "Damage ") + unit.getName() + " in "
-                                + tile.getRepresentationForButtons(game, player)));
-            }
-        }
-        return buttons;
-    }
-
-    private static boolean isKeynUnitEligible(
-            Player player, UnitHolder holder, UnitKey unitKey, UnitModel unit, boolean repair) {
-        return holder != null
-                && player.unitBelongsToPlayer(unitKey)
-                && unit != null
-                && (repair
-                        ? holder.getDamagedUnitCount(unitKey) > 0
-                        : unit.getSustainDamage()
-                                && holder.getUnitCount(unitKey) > holder.getDamagedUnitCount(unitKey));
-    }
-
-    private static boolean isKeynPending(Game game, Player player) {
-        String pendingAgenda = game.getStoredValue(COMMANDER_PENDING + player.getFaction());
-        return game.playerHasLeaderUnlockedOrAlliance(player, COMMANDER)
-                && !pendingAgenda.isBlank()
-                && java.util.Objects.equals(game.getCurrentAgendaInfo(), pendingAgenda);
-    }
-
-    private static void clearKeynPending(Game game, Player player) {
-        game.removeStoredValue(COMMANDER_PENDING + player.getFaction());
     }
 
     private static void sendReadyPlanetButtons(Game game, Player choirPlayer, float shipCost) {

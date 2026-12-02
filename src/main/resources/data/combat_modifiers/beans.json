@@ -154,20 +154,6 @@
         ]
     },
     {
-        "alias": "cenotaph_circuit_damaged_ship_bonus",
-        "type": "mods",
-        "value": "+1",
-        "persistenceType": "CONDITIONAL",
-        "scope": "_choir_damaged_ship_",
-        "forCombatAbility": "combatround",
-        "related": [
-            {
-                "type": "breakthrough",
-                "alias": "choirbt"
-            }
-        ]
-    },
-    {
         "alias": "salvage_bombardment_planet_number",
         "type": "mods",
         "value": "+1",

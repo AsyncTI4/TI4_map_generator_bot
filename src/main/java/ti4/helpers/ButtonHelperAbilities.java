@@ -2317,7 +2317,7 @@ public final class ButtonHelperAbilities {
                     String oceanName = "bannerhall" + x;
                     if (!player.getPlanets().contains(oceanName)) {
                         player.addPlanet(oceanName);
-                        player.exhaustPlanet(oceanName);
+                        player.exhaustPlanet(oceanName, false);
                         MessageHelper.sendMessageToChannel(
                                 player.getCorrectChannel(),
                                 player.getRepresentation() + ", you have gained a Bannerhall.");

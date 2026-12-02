@@ -137,9 +137,9 @@
         "faction": "choir",
         "synergy": [
             "WARFARE",
-            "BIOTIC"
+            "PROPULSION"
         ],
-        "text": "Your ships with a printed capacity value gain SUSTAIN DAMAGE. Apply +1 to your damaged ships combat rolls.\n\nAt any time, you may exhaust this card to either repair 1 of your damaged units, or damage one of your units that has SUSTAIN DAMAGE.",
+        "text": "At any time, you may exhaust this card to either repair up to 2 of your damaged ships, or damage up to 2 of your ships that have SUSTAIN DAMAGE.",
         "source": "beans"
     }
 ]
