@@ -534,6 +534,12 @@ are exempt. Tested: `StyxStrikeForfeitTest`.
 `FractureMarch.record` (from `TacticalRules.remember`) stores `(round, position)` in a static map per game and faction
 when the plan is a march step (STAGE within 3 moves of Styx, every origin farther than the target); it forgets it when a
 plan moves ships out of that position elsewhere; the entry expires after 2 rounds or when no own ships remain there.
+With `STYX_MARCH_PROGRESS`: one-ship boosts (Gravity Drive, Tempesta, Imperator) speed only the slowest ship in
+`styxShare` and one ship in the gather slow filter (`withOneBoostedShip`), except with Gravleash; a Styx STAGE scores
+share × future less `stationedMarch` (what the stack already parked at the staging tile is worth) and needs every
+origin closer to Styx; Styx stagings are chosen by that progress less counter; a remembered march ingress holds back
+only ships whose loss costs more than `marchRelease`; `FractureCampaign.routeShare` also gives 1 to a seat with ships
+on or one activation from an open ingress. Tested: `StyxMarchProgressTest`.
 
 ---
 

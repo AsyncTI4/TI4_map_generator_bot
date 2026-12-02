@@ -66,7 +66,8 @@ public class AiExperiments {
         LAST_ROUND_SCORING,
         STYX_STRIKE_FORFEIT,
         STYX_WEAK_WALL,
-        STYX_WIN_POINT
+        STYX_WIN_POINT,
+        STYX_MARCH_PROGRESS
     }
 
     public static final String OFF_PROPERTY = "ai.experiments.off";

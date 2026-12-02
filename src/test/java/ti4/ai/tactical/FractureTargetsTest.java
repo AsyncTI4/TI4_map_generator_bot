@@ -4,8 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import ti4.ai.AiExperiments;
 import ti4.ai.eval.FractureCampaign;
 import ti4.ai.eval.PlanetStake;
 import ti4.ai.scoring.ObjectiveValue;
@@ -213,10 +215,28 @@ class FractureTargetsTest extends BaseTi4Test {
         assertThat(bestStyxStage()).isPresent();
     }
 
-    // Gravity Drive gives one ship a move of two from frac2 next round, so the dreadnoughts reach Styx in one
-    // activation instead of two: the same step onto frac2 prepares a strike that comes sooner.
+    // With STYX_MARCH_PROGRESS off, Gravity Drive was added to every dreadnought, so all three looked one activation
+    // from Styx and the same step onto frac2 scored more.
     @Test
-    void gravityDriveMakesTheSameStepWorthMore() {
+    void gravityDriveMakesTheSameStepWorthMoreWithoutMarchProgress() {
+        styxFleet(fracture.ingress);
+        fracture.nekro().setFleetCC(5);
+        AiExperiments.disable(fracture.nekro(), Set.of(AiExperiments.Experiment.STYX_MARCH_PROGRESS));
+        double without = stageTo("frac2").orElseThrow().score();
+
+        fracture = new FractureScenario();
+        styxFleet(fracture.ingress);
+        fracture.nekro().setFleetCC(5);
+        fracture.nekro().addTech("gd");
+        AiExperiments.disable(fracture.nekro(), Set.of(AiExperiments.Experiment.STYX_MARCH_PROGRESS));
+
+        assertThat(stageTo("frac2").orElseThrow().score()).isGreaterThan(without);
+    }
+
+    // Gravity Drive speeds one ship per activation, so three dreadnoughts still need two activations from frac2: the
+    // step is worth the same with or without it (STYX_MARCH_PROGRESS on).
+    @Test
+    void gravityDriveDoesNotSpeedAWholeDreadnoughtStack() {
         styxFleet(fracture.ingress);
         fracture.nekro().setFleetCC(5);
         double without = stageTo("frac2").orElseThrow().score();
@@ -226,7 +246,7 @@ class FractureTargetsTest extends BaseTi4Test {
         fracture.nekro().setFleetCC(5);
         fracture.nekro().addTech("gd");
 
-        assertThat(stageTo("frac2").orElseThrow().score()).isGreaterThan(without);
+        assertThat(stageTo("frac2").orElseThrow().score()).isEqualTo(without);
     }
 
     // The same stack without ground forces on two systems: each staging system has its own joiners and its own

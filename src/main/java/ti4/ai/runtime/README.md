@@ -1025,6 +1025,17 @@ descriptions for the classes outside `StandardBrain` belong to their own package
   `FracturePrize.point(game, seat, planet)` is `ScoringStakes.scoreValue` (30), which reaches `FracturePrize.gain`, the
   strike planet value and Styx's `stagePrize` (so the breach cap). No separate rival denial term: `denialWeight` in
   `FractureScreen` and `fractureDenial` already rises with the rival's win threat.
+  `STYX_MARCH_PROGRESS` off: one-ship move boosts (Gravity Drive, Tempesta, Imperator) speed every ship type in
+  `styxShare` and the gather slow filter, a Styx STAGE scores share × future for the whole stack at the staging tile,
+  `holdBack` pins march ships at their own ingress, and `FractureCampaign.routeShare` is 1 only for an ingress in the
+  seat's HOME/LANE/SLICE zone. On (Gravleash keeps the per-type boost): `styxShare` boosts only the slowest ship and
+  counts the ships already stationed at the staging tile; the gather slow filter keeps one ship that needs the boost;
+  a Styx STAGE scores what it adds (minus `stationedMarch`, the parked stack's own march), is dropped unless every
+  origin is closer to Styx, and Styx stagings are picked by that progress less counter; an ingress the seat remembers
+  a march from (`FractureMarch`) holds back only ships whose loss costs more than `marchRelease` (half of Styx's
+  planet prize, 0 in the likely last round), which also comes off the leave cost; Styx stays a stage target while
+  the seat has ships parked on an ingress; and `routeShare` is also 1 when a seat ship is on, or one activation from,
+  an ingress with no other player's ships.
   `AGENDA_DECK_LOOKAHEAD` is off by default, like the three `DESPERATION_*` experiments: `AgendaPrior.deckSpread` is the
   measured `AVERAGE_DECK_SPREAD` (4.1) instead of the full look-ahead over the remaining agenda deck. `enabled(seat, x)` is false when
   `-Dai.experiments.off` lists it (or `all`), or when the seat's stored value `aiExperimentsOff` lists it; a value of
