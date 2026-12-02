@@ -367,10 +367,14 @@ public final class GroundCampaign {
     private int haulRounds(Tile dock, int distance, int need, boolean carrierTwo) {
         Haul haul = haulNear(dock, carrierTwo);
         int onHand = distance == 0 ? haul.here() : haul.near();
-        int built = tripRounds(distance, need, carrierCapacity(carrierTwo), carrierMove(carrierTwo)) + 1;
+        boolean anyCapacityHauls = capacityUse();
+        if (onHand < (anyCapacityHauls ? 1 : HAULER_CAPACITY)) return builtCarrierRounds(distance, need, carrierTwo);
         int hauled = tripRounds(distance, need, onHand, Math.max(1, haul.move()));
-        if (capacityUse()) return onHand > 0 ? Math.min(hauled, built) : built;
-        return onHand < HAULER_CAPACITY ? built : hauled;
+        return anyCapacityHauls ? Math.min(hauled, builtCarrierRounds(distance, need, carrierTwo)) : hauled;
+    }
+
+    private int builtCarrierRounds(int distance, int need, boolean carrierTwo) {
+        return tripRounds(distance, need, carrierCapacity(carrierTwo), carrierMove(carrierTwo)) + 1;
     }
 
     private static int tripRounds(int distance, int need, int capacity, int move) {
@@ -522,15 +526,16 @@ public final class GroundCampaign {
     }
 
     private int carrierCapacity(boolean carrierTwo) {
-        UnitModel upgraded = upgradedCarrier();
         int own = BoardView.capacity(seat, UnitType.Carrier);
-        return carrierTwo && upgraded != null ? Math.max(own, upgraded.getCapacityValue()) : own;
+        if (!carrierTwo) return own;
+        UnitModel upgraded = upgradedCarrier();
+        return upgraded != null ? Math.max(own, upgraded.getCapacityValue()) : own;
     }
 
     private int carrierMove(boolean carrierTwo) {
-        UnitModel upgraded = upgradedCarrier();
         int own = Math.max(1, ShipSpeed.printed(game, seat, UnitType.Carrier));
-        int printed = carrierTwo && upgraded != null ? Math.max(own, upgraded.getMoveValue()) : own;
+        UnitModel upgraded = carrierTwo ? upgradedCarrier() : null;
+        int printed = upgraded != null ? Math.max(own, upgraded.getMoveValue()) : own;
         return moveEachRound(printed);
     }
 
