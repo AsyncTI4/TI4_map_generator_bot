@@ -4664,6 +4664,12 @@ public class ButtonHelper {
                 UnitModel unit = entry.getKey();
                 if ("space".equalsIgnoreCase(capChecker.getName())) {
                     capacity += unit.getCapacityValue() * entry.getValue();
+                    if (game.playerHasLeaderUnlockedOrAlliance(player, "choircommander")
+                            && unit.getIsShip()
+                            && unit.getCapacityValue() > 0) {
+                        UnitKey unitKey = Units.getUnitKey(unit.getUnitType(), player.getColorID());
+                        capacity += Math.max(0, entry.getValue() - capChecker.getDamagedUnitCount(unitKey));
+                    }
                     capacity += TwilightsFallMonumentsButtonHandler.getBlueTfMonumentCapacity(
                                     game, player, unit.getUnitType(), unit.getCapacityValue())
                             * entry.getValue();
@@ -4735,6 +4741,12 @@ public class ButtonHelper {
                         UnitModel unit = entry.getKey();
                         if ("space".equalsIgnoreCase(capChecker.getName())) {
                             capacity += unit.getCapacityValue() * entry.getValue();
+                            if (game.playerHasLeaderUnlockedOrAlliance(p2, "choircommander")
+                                    && unit.getIsShip()
+                                    && unit.getCapacityValue() > 0) {
+                                UnitKey unitKey = Units.getUnitKey(unit.getUnitType(), p2.getColorID());
+                                capacity += Math.max(0, entry.getValue() - capChecker.getDamagedUnitCount(unitKey));
+                            }
                         }
                         if ("spacedock".equalsIgnoreCase(unit.getBaseType())
                                 && !"space".equalsIgnoreCase(capChecker.getName())) {
@@ -5290,8 +5302,9 @@ public class ButtonHelper {
     public static List<Button> getEndOfTurnAbilities(Player player, Game game) {
         List<Button> endButtons = new ArrayList<>();
 
-        if (player.hasReadyBreakthrough("choirbt")) {
-            endButtons.add(ChoirBreakthroughHandler.getCenotaphCircuitButton(game, player));
+        Button cenotaphCircuitButton = ChoirBreakthroughHandler.getCenotaphCircuitButton(game, player);
+        if (cenotaphCircuitButton != null) {
+            endButtons.add(cenotaphCircuitButton);
         }
         Button tomeOfNegotiation = XyrixTomeHandler.getNegotiationEndTurnButton(game, player);
         if (tomeOfNegotiation != null) {

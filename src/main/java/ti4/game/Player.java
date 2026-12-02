@@ -2973,7 +2973,7 @@ public class Player extends PlayerProperties implements StoredValueHelper {
 
     public void gainCustodiaVigilia() {
         addPlanet("custodiavigilia");
-        exhaustPlanet("custodiavigilia");
+        exhaustPlanet("custodiavigilia", false);
 
         if (getPlanets().contains(Constants.MR)) {
             Planet mecatolRex = game.getPlanetsInfo().get(Constants.MR);
@@ -3190,6 +3190,10 @@ public class Player extends PlayerProperties implements StoredValueHelper {
     }
 
     public void exhaustPlanet(String planet) {
+        exhaustPlanet(planet, true);
+    }
+
+    public void exhaustPlanet(String planet, boolean offerSynapticGrafting) {
         if (getPlanets().contains(planet) && !getExhaustedPlanets().contains(planet)) {
             getExhaustedPlanets().add(planet);
             TheodisiOutpostActionCardHandler.offerOutpostEffects(game, this, planet);
@@ -3206,6 +3210,9 @@ public class Player extends PlayerProperties implements StoredValueHelper {
             if (getPlanets().contains(planet)
                     && hasAbility("harvest_green")
                     && !getExhaustedAbilities().contains("harvest_green")
+                    && offerSynapticGrafting
+                    && !"setup".equalsIgnoreCase(game.getPhaseOfGame())
+                    && !"playersetup".equalsIgnoreCase(game.getPhaseOfGame())
                     && planetM != null
                     && !planetM.getTechSpecialities().isEmpty()) {
                 MigoHarvestHandler.offerGreenHarvest(this);
