@@ -64,7 +64,9 @@ public class AiExperiments {
         AGENDA_DECK_LOOKAHEAD,
         STYX_STRIKE_FIRST,
         LAST_ROUND_SCORING,
-        STYX_STRIKE_FORFEIT
+        STYX_STRIKE_FORFEIT,
+        STYX_WEAK_WALL,
+        STYX_WIN_POINT
     }
 
     public static final String OFF_PROPERTY = "ai.experiments.off";

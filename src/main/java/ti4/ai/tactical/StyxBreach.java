@@ -30,6 +30,8 @@ public final class StyxBreach {
 
     static final int FIRST_FIGHT = 1;
     static final int SECOND_FIGHT = 2;
+    private static final Set<UnitType> WEAK_BLOCKERS =
+            EnumSet.of(UnitType.Destroyer, UnitType.Cruiser, UnitType.Carrier);
 
     private StyxBreach() {}
 
@@ -76,9 +78,17 @@ public final class StyxBreach {
     }
 
     static boolean active(TacticalPlanner.Context context) {
-        return AiExperiments.enabled(context.seat, AiExperiments.Experiment.STYX_FIGHT_THROUGH)
+        return (fightsThrough(context.seat) || breaksWeakWalls(context.seat))
                 && FractureCampaign.takesStyx(context.seat)
                 && FractureCampaign.styxToTake(context.game, context.seat);
+    }
+
+    private static boolean fightsThrough(Player seat) {
+        return AiExperiments.enabled(seat, AiExperiments.Experiment.STYX_FIGHT_THROUGH);
+    }
+
+    private static boolean breaksWeakWalls(Player seat) {
+        return AiExperiments.enabled(seat, AiExperiments.Experiment.STYX_WEAK_WALL);
     }
 
     static boolean isBreach(TacticalPlanner.Context context, Tile tile) {
@@ -86,6 +96,87 @@ public final class StyxBreach {
     }
 
     static Map<String, Integer> find(TacticalPlanner.Context context) {
+        Map<String, Integer> found = walled(context);
+        if (found.isEmpty() || fightsThrough(context.seat)) return found;
+        Map<String, Integer> weak = new LinkedHashMap<>();
+        found.forEach((position, level) -> {
+            if (level == FIRST_FIGHT && isWeakWall(context, context.game.getTileByPosition(position))) {
+                weak.put(position, level);
+            }
+        });
+        return weak;
+    }
+
+    static List<Tile> weakWalls(TacticalPlanner.Context context) {
+        if (!breaksWeakWalls(context.seat)) return List.of();
+        List<Tile> weak = new ArrayList<>();
+        context.breaches().forEach((position, level) -> {
+            Tile wall = context.game.getTileByPosition(position);
+            if (level == FIRST_FIGHT && isWeakWall(context, wall)) weak.add(wall);
+        });
+        return weak;
+    }
+
+    private static boolean isWeakWall(TacticalPlanner.Context context, @Nullable Tile wall) {
+        if (wall == null) return false;
+        Player holder = TacticalPlanner.singleOpponent(context.game, context.seat, wall);
+        if (holder == null) return false;
+        Map<UnitType, Integer> ships = BoardView.ships(BoardView.space(wall), holder);
+        int count = ships.values().stream().mapToInt(Integer::intValue).sum();
+        boolean lone = count == 1
+                && ships.entrySet().stream()
+                        .anyMatch(entry -> entry.getValue() > 0 && WEAK_BLOCKERS.contains(entry.getKey()));
+        return lone
+                && wall.getPlanetUnitHolders().stream()
+                        .noneMatch(planet -> BoardView.count(planet, holder, UnitType.Pds) > 0);
+    }
+
+    static double pastWeakWall(
+            TacticalPlanner.Context context, Tile from, Tile styx, List<UnitMove> ships, boolean movesNow) {
+        double best = 0;
+        for (Tile wall : weakWalls(context)) {
+            if (wall == from) continue;
+            Integer systems = context.clearedReach(from, wall).get(styx.getPosition());
+            if (systems == null) continue;
+            double odds = wallOdds(context, wall, from, ships);
+            if (odds <= 0) continue;
+            double share = TacticalPlanner.reachedStyxShare(context, from, styx, ships, movesNow, systems);
+            best = Math.max(best, odds * TacticalPlanner.FRACTURE_STEP_SHARE * share);
+        }
+        return best;
+    }
+
+    static double weakWallCost(TacticalPlanner.Context context, Tile wall) {
+        Player holder = TacticalPlanner.singleOpponent(context.game, context.seat, wall);
+        if (holder == null) return 0;
+        return BoardView.ships(BoardView.space(wall), holder).entrySet().stream()
+                .mapToDouble(entry -> entry.getValue() * TacticalPlanner.cost(holder, entry.getKey()))
+                .sum();
+    }
+
+    private static double wallOdds(TacticalPlanner.Context context, Tile wall, Tile from, List<UnitMove> ships) {
+        Player holder = TacticalPlanner.singleOpponent(context.game, context.seat, wall);
+        if (holder == null) return 0;
+        List<UnitMove> group = new ArrayList<>();
+        ships.stream()
+                .filter(move -> !BoardView.GROUND_FORCES.contains(move.type()))
+                .forEach(move ->
+                        group.add(new UnitMove(from.getPosition(), BoardView.SPACE, move.type(), move.count())));
+        if (group.isEmpty()) {
+            BoardView.ships(BoardView.space(from), context.seat).forEach((type, count) -> {
+                if (count > 0) group.add(new UnitMove(from.getPosition(), BoardView.SPACE, type, count));
+            });
+        }
+        if (group.isEmpty()) return 0;
+        String key = wall.getPosition() + "#" + group;
+        return context.weakWallOdds.computeIfAbsent(key, ignored -> {
+            Strike strike = Strike.of(
+                    context.seat, wall, holder, List.of(), group, TacticalPlanner.rules(context, wall, holder, false));
+            return StrikeEvaluator.estimate(context.game, context.seat, strike).spaceWin();
+        });
+    }
+
+    private static Map<String, Integer> walled(TacticalPlanner.Context context) {
         Optional<Tile> styx = styx(context.game);
         if (styx.isEmpty() || !active(context)) return Map.of();
         String goal = styx.get().getPosition();
@@ -113,6 +204,8 @@ public final class StyxBreach {
         return found;
     }
 
+    // TODO: no tactic-token scarcity charge: progress assumes the onward step comes in a later round, and only
+    // futureScore's noLaterAction gate covers a seat without a follow-up activation in the likely last round.
     static double value(
             TacticalPlanner.Context context,
             Tile target,

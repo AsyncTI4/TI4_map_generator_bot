@@ -2598,7 +2598,10 @@ public class TacticalPlanner {
     }
 
     static double stageFeasibility(Context context, Tile target, Player opponent) {
-        double ours = gatherableFleetCost(context, target, Journey.rounds(stageLead(context, opponent, target) + 1));
+        Journey journey = Journey.rounds(stageLead(context, opponent, target) + 1);
+        double ours = gatherableFleetCost(context, target, journey, Set.of());
+        if (ours <= 0 && isNeutralStyx(context, target, opponent))
+            ours = pastWeakWallFleetCost(context, target, journey);
         double theirs = Math.max(
                         1,
                         context.defense()
@@ -2608,7 +2611,16 @@ public class TacticalPlanner {
         return Math.min(1, ours / theirs);
     }
 
-    private static double gatherableFleetCost(Context context, Tile target, Journey journey) {
+    private static double pastWeakWallFleetCost(Context context, Tile styx, Journey journey) {
+        double best = 0;
+        for (Tile wall : StyxBreach.weakWalls(context)) {
+            double ours = gatherableFleetCost(context, styx, journey, Set.of(wall.getPosition()));
+            best = Math.max(best, ours - StyxBreach.weakWallCost(context, wall));
+        }
+        return best;
+    }
+
+    private static double gatherableFleetCost(Context context, Tile target, Journey journey, Set<String> cleared) {
         Player seat = context.seat;
         Map<String, Tile> origins = new HashMap<>();
         context.origins().forEach(origin -> origins.put(origin.getPosition(), origin));
@@ -2619,7 +2631,9 @@ public class TacticalPlanner {
                 journey,
                 origin -> origins.containsKey(origin.getPosition()),
                 type -> cost(seat, type),
-                FleetLimit.ships(seat));
+                FleetLimit.ships(seat),
+                Set.of(),
+                cleared);
         double ours = 0;
         for (Map.Entry<String, Map<UnitType, Integer>> found : within.entrySet()) {
             Map<UnitType, Integer> stationed = countsOf(context.stageGroup(origins.get(found.getKey())));
@@ -2796,7 +2810,12 @@ public class TacticalPlanner {
 
     static double styxShare(Context context, Tile from, Tile styx, List<UnitMove> ships, boolean movesNow) {
         int systems = systemsTo(context, from, styx);
-        if (systems == Integer.MAX_VALUE) return 0;
+        if (systems == Integer.MAX_VALUE) return StyxBreach.pastWeakWall(context, from, styx, ships, movesNow);
+        return reachedStyxShare(context, from, styx, ships, movesNow, systems);
+    }
+
+    static double reachedStyxShare(
+            Context context, Tile from, Tile styx, List<UnitMove> ships, boolean movesNow, int systems) {
         double activations = 1;
         for (UnitMove ship : ships) {
             activations =
@@ -5119,6 +5138,8 @@ public class TacticalPlanner {
         private final Map<String, Double> marchValues = new HashMap<>();
         private final Map<String, Integer> laterCapacities = new HashMap<>();
         final Map<String, Double> breachProgress = new HashMap<>();
+        final Map<String, Double> weakWallOdds = new HashMap<>();
+        private final Map<String, Map<String, Integer>> clearedReachCache = new HashMap<>();
         final Map<String, Map<String, Map<UnitType, Integer>>> marchWithin = new HashMap<>();
         private Map<String, Integer> breaches;
         private Boolean canFetch;
@@ -5606,6 +5627,13 @@ public class TacticalPlanner {
         Map<String, Integer> breaches() {
             if (breaches == null) breaches = StyxBreach.find(this);
             return breaches;
+        }
+
+        Map<String, Integer> clearedReach(Tile from, Tile wall) {
+            return clearedReachCache.computeIfAbsent(
+                    from.getPosition() + "#" + wall.getPosition(),
+                    key -> MoveEnablers.laterActivation(() -> MovementGraph.distancesClearing(
+                            game, seat, from.getPosition(), STYX_MARCH_HORIZON, Set.of(wall.getPosition()))));
         }
 
         Map<String, Integer> laterReach(Tile from, int budget) {

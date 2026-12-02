@@ -968,7 +968,7 @@ descriptions for the classes outside `StandardBrain` belong to their own package
 ### AiExperiments
 
 - **Role:** informs (feature flags).
-- **Algorithm:** 50 experiments (`READY_PUBLIC_POINTS` … `STYX_STRIKE_FORFEIT`). Three split the spending on planets
+- **Algorithm:** 52 experiments (`READY_PUBLIC_POINTS` … `STYX_WIN_POINT`). Three split the spending on planets
   readied again (4b2988f8f6). `TECH_FOLLOW_KEEP` off: `TokenPurchase.technologyFollowToKeep` keeps nothing.
   `STYX_TAKE` off (per seat, `FractureCampaign.takesStyx`): Styx plans like the other Fracture prizes, as before
   92db32a718: three-step staging lead, no gathering credit below the landing gate, no later-landing term, no transport
@@ -1016,6 +1016,15 @@ descriptions for the classes outside `StandardBrain` belong to their own package
   (`ReadyStyxStrike.isReady`) and charges every other plan max(march value, strike score) × the cost share of the
   strike's ships it moves (taking the larger of that and `styxMarchForfeit`), from any origin including an ingress;
   STAGE plans that move closer to Styx are not charged.
+  `STYX_WEAK_WALL` off: a lone weak ship on the Styx route walls it like any fleet. On, a first-fight breach held by one
+  destroyer, cruiser or carrier (no other ships, no PDS) is a weak wall (`StyxBreach.weakWalls`): a seat with
+  `STYX_FIGHT_THROUGH` off still treats it as a breach, `stageFeasibility` for Styx counts the fleet gathered through
+  it less the wall's cost when nothing else reaches, and `styxShare` through it is the space win against the wall × 0.85
+  (one more activation) × the share through the cleared wall (`StyxBreach.pastWeakWall`).
+  `STYX_WIN_POINT` off: Styx's point is a flat 8 TG. On, for a seat one point short of the goal,
+  `FracturePrize.point(game, seat, planet)` is `ScoringStakes.scoreValue` (30), which reaches `FracturePrize.gain`, the
+  strike planet value and Styx's `stagePrize` (so the breach cap). No separate rival denial term: `denialWeight` in
+  `FractureScreen` and `fractureDenial` already rises with the rival's win threat.
   `AGENDA_DECK_LOOKAHEAD` is off by default, like the three `DESPERATION_*` experiments: `AgendaPrior.deckSpread` is the
   measured `AVERAGE_DECK_SPREAD` (4.1) instead of the full look-ahead over the remaining agenda deck. `enabled(seat, x)` is false when
   `-Dai.experiments.off` lists it (or `all`), or when the seat's stored value `aiExperimentsOff` lists it; a value of

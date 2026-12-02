@@ -575,7 +575,14 @@ lasts one action and covers one system, so it never counts here); a start whose 
 pass a pirate (any-ship passage, or Luminous on a system with own units) is not cut. Silence of Space is a movement
 card (`MovementCard.SILENCE_OF_SPACE`, single-origin plans only); Myru Vos is not valued (TODO in `StyxBreach`).
 
-**Tested:** `StyxBreachTest`, `NeutralUnitCardsTest`, `ShipPassageTest`, `MovementCardPlayTest`.
+Weak walls (`STYX_WEAK_WALL`): `find` is also active with only this flag on, and then keeps only first-fight walls held
+by one destroyer, cruiser or carrier with no PDS (`weakWalls`). For any seat with the flag, a Styx `stageFeasibility` of
+0 falls back to the best `gatherableFleetCost` through one cleared weak wall less that wall's ship cost, and a
+`styxShare` with no route falls back to `pastWeakWall`: max over weak walls whose clearing opens a route of the space
+win against the wall (`Context.weakWallOdds`) × `FRACTURE_STEP_SHARE` × the share over that route
+(`Context.clearedReach`, `MovementGraph.distancesClearing`). Tactic-token scarcity is not priced (TODO in `StyxBreach`).
+
+**Tested:** `StyxBreachTest`, `StyxWeakWallTest`, `NeutralUnitCardsTest`, `ShipPassageTest`, `MovementCardPlayTest`.
 
 ---
 
