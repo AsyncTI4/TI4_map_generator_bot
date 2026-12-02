@@ -2942,7 +2942,7 @@ public class TacticalPlanner {
         List<UnitMove> strikeShips = departingShips(strike.moves());
         double stationed = fleetCost(context.seat, strikeShips);
         if (stationed <= 0) return 0;
-        double leaving = fleetCost(context.seat, shipsTakenFrom(strikeShips, departingShips(plan.moves())));
+        double leaving = fleetCost(context.seat, shipsTakenFrom(context, strikeShips, departingShips(plan.moves())));
         if (leaving <= 0) return 0;
         double march = strikeShips.stream()
                 .map(UnitMove::origin)
@@ -2965,17 +2965,24 @@ public class TacticalPlanner {
                 .allMatch(origin -> origin != null && closerTo(context, styx, target, origin));
     }
 
-    private static List<UnitMove> shipsTakenFrom(List<UnitMove> strikeShips, List<UnitMove> planShips) {
+    private static List<UnitMove> shipsTakenFrom(
+            Context context, List<UnitMove> strikeShips, List<UnitMove> planShips) {
         List<UnitMove> taken = new ArrayList<>();
         for (UnitMove ship : strikeShips) {
             int moved = planShips.stream()
                     .filter(move -> move.origin().equals(ship.origin()) && move.type() == ship.type())
                     .mapToInt(UnitMove::count)
                     .sum();
-            int shared = Math.min(ship.count(), moved);
+            int shared = Math.min(ship.count(), Math.max(0, moved - spareAt(context, ship)));
             if (shared > 0) taken.add(new UnitMove(ship.origin(), ship.holder(), ship.type(), shared));
         }
         return taken;
+    }
+
+    private static int spareAt(Context context, UnitMove ship) {
+        Tile origin = context.game.getTileByPosition(ship.origin());
+        if (origin == null) return 0;
+        return Math.max(0, BoardView.count(BoardView.space(origin), context.seat, ship.type()) - ship.count());
     }
 
     private static double fractureStrikeForfeit(Context context, TacticalPlan plan) {

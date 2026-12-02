@@ -105,9 +105,8 @@ class StyxStrikeForfeitTest extends BaseTi4Test {
     }
 
     // aiab9917a: attacks up to 21.3 above the strike took its fleet. With the flag off it pays only the march value
-    // (about
-    // half the strike here) and still outranks the strike; with the flag on it pays the strike's whole score and drops
-    // below it.
+    // (about half the strike here) and still outranks the strike; with the flag on it pays the strike's whole score and
+    // drops below it.
     @Test
     void aNearlyEqualAttackThatTakesTheFleetLosesToTheStrike() {
         TacticalPlanner.Context context = context();
@@ -145,6 +144,35 @@ class StyxStrikeForfeitTest extends BaseTi4Test {
 
         assertThat(TacticalPlanner.strikeForfeit(context, detachment, strike))
                 .isCloseTo(strike.score() * share, within(1e-6));
+    }
+
+    // The strike holds two of the five dreadnoughts back. Moving those two leaves the strike intact and pays nothing;
+    // moving three takes one of the strike's own dreadnoughts and pays for that one only.
+    @Test
+    void shipsTheStrikeHoldsBackLeaveWithoutCharge() {
+        TacticalPlanner.Context context = context();
+        TacticalPlan strike = new TacticalPlan(
+                Kind.ATTACK,
+                STYX,
+                List.of(ships(BESIDE_STYX, UnitType.Dreadnought, 3), ships(BESIDE_STYX, UnitType.Carrier, 2)),
+                Map.of(),
+                16);
+        TacticalPlan spares = new TacticalPlan(
+                Kind.ATTACK, EGRESS, List.of(ships(BESIDE_STYX, UnitType.Dreadnought, 2)), Map.of(), 10);
+        TacticalPlan oneTooMany = new TacticalPlan(
+                Kind.ATTACK, EGRESS, List.of(ships(BESIDE_STYX, UnitType.Dreadnought, 3)), Map.of(), 10);
+        double dreadnought =
+                TacticalPlanner.fleetCost(test.nekro, List.of(ships(BESIDE_STYX, UnitType.Dreadnought, 1)));
+        double carrier = TacticalPlanner.fleetCost(test.nekro, List.of(ships(BESIDE_STYX, UnitType.Carrier, 1)));
+        double oneShare = dreadnought / (3 * dreadnought + 2 * carrier);
+
+        // Taking the whole stack takes every ship the strike uses, so it pays the full charge.
+        double whole = TacticalPlanner.strikeForfeit(context, wholeFleetAttack(0), strike);
+
+        assertThat(whole).isGreaterThanOrEqualTo(16);
+        assertThat(TacticalPlanner.strikeForfeit(context, spares, strike)).isZero();
+        assertThat(TacticalPlanner.strikeForfeit(context, oneTooMany, strike))
+                .isCloseTo(whole * oneShare, within(1e-6));
     }
 
     @Test
