@@ -2420,7 +2420,8 @@ without the target's enemy fleet (weight w0 = all-in space win) with the current
    a landing, the estimate is also run with the transports guarded (they take hits last, in combat and here) and the
    better take chance is kept. The guarded types are the carriers; with `CAPACITY_USE` they are the ship types the
    cargo fills, roomiest first (`transportTypes`), so cargo on a war sun, flagship, dreadnought, cruiser or destroyer
-   is protected too.
+   is protected too. The flag is the deciding seat's (`estimate(..., decider)`), so a seat reading a rival's strike
+   uses its own rule.
 6. Ground: cargo beyond surviving capacity is dropped (lost). Planets = the opponent's planets held only by them, then
    free planets (claim order, custodians only if payable); skipped entirely in another player's home unless
    `homeLandings`. Per planet: defenders (+ Magen Defense Grid placed infantry, + extra defender ground),

@@ -95,23 +95,24 @@ class StrikeEvaluator {
     static StrikeEstimate estimate(Game game, Player seat, Strike strike, Player decider) {
         try (Thinking.Span timing = Thinking.measure("strike.estimate")) {
             CombatHand hand = decider == seat ? CombatHand.of(game, seat) : CombatHand.NONE;
-            return estimate(game, seat, strike, true, hand);
+            return estimate(game, seat, strike, true, hand, CapacityUse.on(decider));
         }
     }
 
     static StrikeEstimate laterSpaceCombat(Game game, Player seat, Strike strike) {
-        return estimate(game, seat, strike, false, CombatHand.of(game, seat));
+        return estimate(game, seat, strike, false, CombatHand.of(game, seat), CapacityUse.on(seat));
     }
 
     private static StrikeEstimate estimate(
-            Game game, Player seat, Strike strike, boolean openingFire, CombatHand hand) {
+            Game game, Player seat, Strike strike, boolean openingFire, CombatHand hand, boolean anyHullCarries) {
         if (SkippedSpaceCombat.assumedFor(seat)
                 && !strike.target().getPlanetUnitHolders().isEmpty()) {
             return skippingSpaceCombat(game, seat, strike, hand);
         }
-        StrikeEstimate plain = estimate(game, seat, strike, openingFire, hand, false);
-        if (!guardsTransports(game, seat, strike)) return plain;
-        StrikeEstimate guarded = estimate(game, seat, strike, openingFire, hand, true);
+        StrikeEstimate plain = estimate(game, seat, strike, openingFire, hand, Set.of());
+        Set<UnitType> transports = transportTypes(seat, strike, anyHullCarries);
+        if (!guardsTransports(game, seat, strike, transports)) return plain;
+        StrikeEstimate guarded = estimate(game, seat, strike, openingFire, hand, transports);
         return takeChance(guarded) > takeChance(plain) ? guarded : plain;
     }
 
@@ -124,9 +125,8 @@ class StrikeEvaluator {
     }
 
     private static StrikeEstimate estimate(
-            Game game, Player seat, Strike strike, boolean openingFire, CombatHand hand, boolean guardTransports) {
+            Game game, Player seat, Strike strike, boolean openingFire, CombatHand hand, Set<UnitType> guarded) {
         Tile target = strike.target();
-        Set<UnitType> guarded = guardTransports ? transportTypes(seat, strike) : Set.of();
         Player opponent = strike.opponent();
         UnitHolder space = BoardView.space(target);
         Side attacking = new Side(seat, strike.ships());
@@ -390,18 +390,22 @@ class StrikeEvaluator {
                 .toList();
     }
 
-    private static boolean guardsTransports(Game game, Player seat, Strike strike) {
+    private static boolean guardsTransports(Game game, Player seat, Strike strike, Set<UnitType> transports) {
         return count(strike.cargo()) > 0
-                && !transportTypes(seat, strike).isEmpty()
+                && !transports.isEmpty()
                 && !landingPlanets(game, seat, strike).isEmpty();
     }
 
     static Set<UnitType> transportTypes(Player seat, Strike strike) {
-        if (!CapacityUse.on(seat)) {
+        return transportTypes(seat, strike, CapacityUse.on(seat));
+    }
+
+    private static Set<UnitType> transportTypes(Player seat, Strike strike, boolean anyHullCarries) {
+        if (!anyHullCarries) {
             return strike.ships().getOrDefault(UnitType.Carrier, 0) > 0 ? Set.of(UnitType.Carrier) : Set.of();
         }
         List<UnitType> roomiestFirst = strike.ships().keySet().stream()
-                .filter(type -> BoardView.capacity(seat, type) > 0)
+                .filter(type -> strike.ships().get(type) > 0 && BoardView.capacity(seat, type) > 0)
                 .sorted(Comparator.comparingInt((UnitType type) -> BoardView.capacity(seat, type))
                         .reversed())
                 .toList();

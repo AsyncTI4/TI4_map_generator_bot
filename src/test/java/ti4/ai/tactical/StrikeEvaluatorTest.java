@@ -439,4 +439,21 @@ class StrikeEvaluatorTest extends BaseTi4Test {
         AiExperiments.disable(nekro(), EnumSet.of(Experiment.CAPACITY_USE));
         assertThat(StrikeEvaluator.transportTypes(nekro(), strike)).containsExactly(UnitType.Carrier);
     }
+
+    // The guard follows the deciding seat's flag, not the striker's: a control seat reading a rival's strike sees the
+    // same odds whether or not the rival runs CAPACITY_USE.
+    @Test
+    void aControlDeciderReadsARivalStrikeWithTheOldGuard() {
+        nekro().addOwnedUnitByID("warsun");
+        owns(sardakk(), target, "space", UnitType.Cruiser, 2);
+        AiExperiments.disable(sardakk(), EnumSet.of(Experiment.CAPACITY_USE));
+        Strike strike = strikeWith(UnitType.Warsun, 1, UnitType.Cruiser, 2, UnitType.Infantry, 4);
+
+        StrikeEstimate rivalOn = StrikeEvaluator.estimate(board.test.game, nekro(), strike, sardakk());
+        AiExperiments.disable(nekro(), EnumSet.of(Experiment.CAPACITY_USE));
+        StrikeEstimate rivalOff = StrikeEvaluator.estimate(board.test.game, nekro(), strike, sardakk());
+
+        assertThat(rivalOn.ourExpectedLoss()).isEqualTo(rivalOff.ourExpectedLoss());
+        assertThat(rivalOn.groundWins()).isEqualTo(rivalOff.groundWins());
+    }
 }
