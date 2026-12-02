@@ -1,5 +1,7 @@
 package ti4.ai.eval;
 
+import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import lombok.experimental.UtilityClass;
@@ -9,6 +11,7 @@ import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.game.Tile;
+import ti4.game.UnitHolder;
 import ti4.helpers.Units.UnitType;
 
 @UtilityClass
@@ -22,6 +25,7 @@ public class FractureCampaign {
     public static final double FOREIGN_ROUTE_SHARE = 0.5;
     public static final int GATHER_ACTIONS = 2;
     public static final int GATHER_FLEET_MAX = 6;
+    private static final List<UnitType> HEAVY_SHIPS = List.of(UnitType.Warsun, UnitType.Flagship);
 
     public static Optional<Tile> dock(Game game, Player seat) {
         if (!styxToTake(game, seat)) return Optional.empty();
@@ -45,7 +49,9 @@ public class FractureCampaign {
     public static int fleetShips(Game game, Player seat) {
         if (!takesStyx(seat)) return TAKING_SHIPS;
         if (sizesByOdds(game, seat)) {
-            return Math.max(StyxFleetOdds.dreadnoughts(game, seat) + CARRIERS, strongestRivalFleet(game, seat));
+            int byOdds = StyxFleetOdds.dreadnoughts(game, seat) + CARRIERS;
+            if (countsHeavyShips(seat)) byOdds += heavyShipCount(game, seat);
+            return Math.max(byOdds, strongestRivalFleet(game, seat));
         }
         return Math.max(TAKING_SHIPS, strongestRivalFleet(game, seat));
     }
@@ -85,15 +91,58 @@ public class FractureCampaign {
     }
 
     public static int dreadnoughts(Game game, Player seat) {
-        return fleetShips(game, seat) - CARRIERS;
+        int dreadnoughts = fleetShips(game, seat) - CARRIERS;
+        if (!countsHeavyShips(seat)) return dreadnoughts;
+        return Math.max(0, dreadnoughts - heavyShipCount(game, seat));
+    }
+
+    public static int carriers(Game game, Player seat) {
+        if (!countsHeavyShips(seat)) return CARRIERS;
+        return carriersFor(seat, dreadnoughts(game, seat), heavyShips(game, seat));
+    }
+
+    public static int carriersFor(Player seat, int dreadnoughts, Map<UnitType, Integer> heavyShips) {
+        if (!countsHeavyShips(seat) || heavyShips.isEmpty()) return CARRIERS;
+        int room = dreadnoughts * BoardView.capacity(seat, UnitType.Dreadnought) + room(seat, heavyShips);
+        return room >= INFANTRY ? 0 : CARRIERS;
     }
 
     public static int infantry(Game game, Player seat) {
         if (!takesStyx(seat)) return INFANTRY;
         int room = dreadnoughts(game, seat) * BoardView.capacity(seat, UnitType.Dreadnought)
-                + CARRIERS * BoardView.capacity(seat, UnitType.Carrier);
+                + carriers(game, seat) * BoardView.capacity(seat, UnitType.Carrier)
+                + room(seat, heavyShips(game, seat));
         if (sizesByOdds(game, seat)) return room;
         return Math.max(INFANTRY, room);
+    }
+
+    public static Map<UnitType, Integer> heavyShips(Game game, Player seat) {
+        if (!countsHeavyShips(seat)) return Map.of();
+        Optional<Tile> dock = dock(game, seat);
+        if (dock.isEmpty()) return Map.of();
+        UnitHolder space = BoardView.space(dock.get());
+        Map<UnitType, Integer> heavy = new EnumMap<>(UnitType.class);
+        for (UnitType type : HEAVY_SHIPS) {
+            int count = BoardView.count(space, seat, type);
+            if (count > 0) heavy.put(type, count);
+        }
+        return heavy;
+    }
+
+    public static int room(Player seat, Map<UnitType, Integer> ships) {
+        return ships.entrySet().stream()
+                .mapToInt(entry -> entry.getValue() * BoardView.capacity(seat, entry.getKey()))
+                .sum();
+    }
+
+    private static int heavyShipCount(Game game, Player seat) {
+        return heavyShips(game, seat).values().stream()
+                .mapToInt(Integer::intValue)
+                .sum();
+    }
+
+    private static boolean countsHeavyShips(Player seat) {
+        return AiExperiments.enabled(seat, AiExperiments.Experiment.CAPACITY_USE);
     }
 
     private static int strongestRivalFleet(Game game, Player seat) {

@@ -32,7 +32,8 @@ public class StyxFleetOdds {
         Optional<Tile> styx = FractureCampaign.styxTile(game);
         if (styx.isEmpty()) return 1;
         Tile tile = styx.get();
-        return spaceWin(game, seat, tile, dreadnoughts) * groundWin(game, seat, tile, carried(seat, dreadnoughts));
+        return spaceWin(game, seat, tile, dreadnoughts)
+                * groundWin(game, seat, tile, carried(game, seat, dreadnoughts));
     }
 
     public static int carried(Player seat, int dreadnoughts) {
@@ -40,8 +41,17 @@ public class StyxFleetOdds {
                 + FractureCampaign.CARRIERS * BoardView.capacity(seat, UnitType.Carrier);
     }
 
+    public static int carried(Game game, Player seat, int dreadnoughts) {
+        Map<UnitType, Integer> heavyShips = FractureCampaign.heavyShips(game, seat);
+        return dreadnoughts * BoardView.capacity(seat, UnitType.Dreadnought)
+                + FractureCampaign.carriersFor(seat, dreadnoughts, heavyShips)
+                        * BoardView.capacity(seat, UnitType.Carrier)
+                + FractureCampaign.room(seat, heavyShips);
+    }
+
     private static int smallestWinningFleet(Game game, Player seat) {
-        for (int dreadnoughts = 1; dreadnoughts < MAX_DREADNOUGHTS; dreadnoughts++) {
+        int fewest = FractureCampaign.heavyShips(game, seat).isEmpty() ? 1 : 0;
+        for (int dreadnoughts = fewest; dreadnoughts < MAX_DREADNOUGHTS; dreadnoughts++) {
             if (takeChance(game, seat, dreadnoughts) >= WinOdds.MAJORITY) return dreadnoughts;
         }
         return MAX_DREADNOUGHTS;
@@ -53,9 +63,12 @@ public class StyxFleetOdds {
                 .filter(other -> other != seat && !BoardView.ships(space, other).isEmpty())
                 .findFirst();
         if (defender.isEmpty()) return 1;
+        Map<UnitType, Integer> heavyShips = FractureCampaign.heavyShips(game, seat);
         Map<UnitType, Integer> fleet = new EnumMap<>(UnitType.class);
-        fleet.put(UnitType.Dreadnought, dreadnoughts);
-        fleet.put(UnitType.Carrier, FractureCampaign.CARRIERS);
+        fleet.putAll(heavyShips);
+        if (dreadnoughts > 0) fleet.put(UnitType.Dreadnought, dreadnoughts);
+        int carriers = FractureCampaign.carriersFor(seat, dreadnoughts, heavyShips);
+        if (carriers > 0) fleet.put(UnitType.Carrier, carriers);
         Side own = new Side(seat, fleet);
         Side enemy = new Side(defender.get(), BoardView.ships(space, defender.get()));
         Force attack =
