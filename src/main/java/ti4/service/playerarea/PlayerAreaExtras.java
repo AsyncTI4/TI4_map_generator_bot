@@ -15,11 +15,13 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.Constants;
+import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.image.io.ImageResources;
 import ti4.model.GenericCardModel;
 import ti4.model.Mapper;
+import ti4.model.TechnologyModel;
 import ti4.service.emoji.MiscEmojis;
 import ti4.service.emoji.TI4Emoji;
 import ti4.service.emoji.UnitEmojis;
@@ -28,6 +30,7 @@ import ti4.service.map.PlayerAreaSupplies;
 public final class PlayerAreaExtras {
 
     private static final int SLEEPER_TOKENS = 5;
+    private static final String HIDDEN_TARGET_COLOR = "gray";
     private static final List<String> CREUSS_WORMHOLES = List.of("creussalpha", "creussbeta", "creussgamma");
     private static final List<UnitType> CAPTURE_ORDER = List.of(
             UnitType.Flagship,
@@ -57,14 +60,46 @@ public final class PlayerAreaExtras {
 
     private PlayerAreaExtras() {}
 
-    public static List<Extra> of(Game game, Player player) {
+    public static List<Extra> of(Game game, Player player, boolean hidePlotTargets) {
         List<Extra> extras = new ArrayList<>(debt(player));
         captured(player).ifPresent(extras::add);
-        plots(game, player).ifPresent(extras::add);
+        plots(game, player, hidePlotTargets).ifPresent(extras::add);
         sleepers(game, player).ifPresent(extras::add);
         galvanize(game, player).ifPresent(extras::add);
         creussWormholes(game, player).ifPresent(extras::add);
+        genSynthesis(player).ifPresent(extras::add);
+        corsairsCove(player).ifPresent(extras::add);
         return extras;
+    }
+
+    private static Optional<Extra> genSynthesis(Player player) {
+        int infantry = player.getStasisInfantry();
+        if (infantry < 1 || !ownsInfantryII(player)) {
+            return Optional.empty();
+        }
+        return Optional.of(stasis("Gen synthesis", player, UnitType.Infantry, infantry + " to revive"));
+    }
+
+    private static boolean ownsInfantryII(Player player) {
+        return player.getTechs().stream().anyMatch(tech -> {
+            TechnologyModel model = Mapper.getTech(tech);
+            return "inf2".equals(tech)
+                    || model != null && "inf2".equals(model.getBaseUpgrade().orElse(""));
+        });
+    }
+
+    private static Optional<Extra> corsairsCove(Player player) {
+        int fighters = player.getStasisFighters();
+        if (fighters < 1) {
+            return Optional.empty();
+        }
+        return Optional.of(stasis("Corsairs' Cove", player, UnitType.Fighter, fighters + " in stasis"));
+    }
+
+    private static Extra stasis(String caption, Player player, UnitType type, String value) {
+        UnitKey key = Units.getUnitKey(type, player.getColor());
+        Part part = new Part(List.of(new CapturedUnit(key)), "", value, false);
+        return new Extra(caption, List.of(part), false);
     }
 
     private static List<Extra> debt(Player player) {
@@ -116,7 +151,7 @@ public final class PlayerAreaExtras {
         return rank < 0 ? CAPTURE_ORDER.size() : rank;
     }
 
-    private static Optional<Extra> plots(Game game, Player player) {
+    private static Optional<Extra> plots(Game game, Player player, boolean hideTargets) {
         boolean faceUp = player.hasAbility("bladesorchestra");
         if (!faceUp && !player.hasAbility("plotsplots")) {
             return Optional.empty();
@@ -124,17 +159,19 @@ public final class PlayerAreaExtras {
         List<Map.Entry<String, Integer>> plots =
                 new ArrayList<>(player.getPlotCardsRaw().entrySet());
         plots.sort(faceUp ? Map.Entry.comparingByKey() : Map.Entry.comparingByValue());
-        List<Part> parts =
-                plots.stream().map(plot -> plotPart(game, player, plot, faceUp)).toList();
+        List<Part> parts = plots.stream()
+                .map(plot -> plotPart(game, player, plot, faceUp, hideTargets))
+                .toList();
         return parts.isEmpty() ? Optional.empty() : Optional.of(new Extra("Plots", parts, true));
     }
 
-    private static Part plotPart(Game game, Player player, Map.Entry<String, Integer> plot, boolean faceUp) {
+    private static Part plotPart(
+            Game game, Player player, Map.Entry<String, Integer> plot, boolean faceUp, boolean hideTargets) {
         String name = faceUp ? plotName(plot.getKey()) : "Plot " + plot.getValue();
         List<Icon> targets = player.getPlotCardsFactionsRaw().getOrDefault(plot.getKey(), List.of()).stream()
                 .map(game::getPlayerFromColorOrFaction)
                 .filter(Objects::nonNull)
-                .map(target -> (Icon) new ColorToken(target.getColor()))
+                .map(target -> (Icon) new ColorToken(hideTargets ? HIDDEN_TARGET_COLOR : target.getColor()))
                 .toList();
         return new Part(targets, name, "", false);
     }

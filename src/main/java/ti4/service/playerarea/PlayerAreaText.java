@@ -17,6 +17,7 @@ import ti4.helpers.Constants;
 import ti4.model.AbilityModel;
 import ti4.model.BreakthroughModel;
 import ti4.model.ColorModel;
+import ti4.model.ExploreModel;
 import ti4.model.FactionModel;
 import ti4.model.LeaderModel;
 import ti4.model.Mapper;
@@ -37,6 +38,7 @@ import ti4.service.emoji.TI4Emoji;
 import ti4.service.emoji.TechEmojis;
 import ti4.service.emoji.UnitEmojis;
 import ti4.service.franken.FrankenAlternateTextService;
+import ti4.service.playerarea.PlanetDetails.Marker;
 import ti4.service.playerarea.PlayerAreaExtras.CapturedUnit;
 import ti4.service.playerarea.PlayerAreaExtras.ColorToken;
 import ti4.service.playerarea.PlayerAreaExtras.Extra;
@@ -145,18 +147,26 @@ class PlayerAreaText {
 
     private static String fragments(List<String> fragments) {
         return fragments.stream()
-                .map(fragment -> ExploreEmojis.getFragEmoji(fragment.length() > 3 ? fragment.substring(0, 3) : fragment)
-                        .toString())
+                .map(fragment ->
+                        ExploreEmojis.getFragEmoji(fragmentType(fragment)).toString())
                 .collect(Collectors.joining());
     }
 
-    static String list(Game game, Header header, Category category, List<Item> all, List<Item> page) {
-        StringBuilder text = new StringBuilder(intro(header, category, all));
+    private static String fragmentType(String fragmentId) {
+        ExploreModel fragment = Mapper.getExplore(fragmentId);
+        if (fragment == null || fragment.getType() == null) {
+            return fragmentId.substring(0, Math.min(3, fragmentId.length()));
+        }
+        return fragment.getType();
+    }
+
+    static String list(Game game, PlayerAreaFacts facts, Category category, List<Item> all, List<Item> page) {
+        StringBuilder text = new StringBuilder(intro(facts.header(), category, all));
         if (page.isEmpty()) {
             return text.append("\n-# Nothing here yet.").toString();
         }
         for (Item item : page) {
-            text.append('\n').append(line(game, item));
+            text.append('\n').append(line(game, facts, item));
         }
         return text.toString();
     }
@@ -241,15 +251,42 @@ class PlayerAreaText {
     }
 
     static String line(Game game, Item item) {
+        return line(game, PlanetDetails.NONE, item);
+    }
+
+    static String line(Game game, PlayerAreaFacts facts, Item item) {
+        return line(game, facts.planet(item.id()), item);
+    }
+
+    private static String line(Game game, PlanetDetails details, Item item) {
         String text = icon(item) + " " + name(item);
         if (item.kind() == PlayerAreaFacts.Kind.PLANET) {
             text += " " + MiscEmojis.getResourceEmoji(item.resources()) + MiscEmojis.getInfluenceEmoji(item.influence())
-                    + techSkips(game, item.id());
+                    + techSkips(game, item.id()) + planetNotes(details);
+        }
+        if ((item.kind() == PlayerAreaFacts.Kind.LEADER || item.kind() == PlayerAreaFacts.Kind.BREAKTHROUGH)
+                && item.amount() > 0) {
+            text += " · " + item.amount() + " " + MiscEmojis.tg;
+        }
+        if (item.kind() == PlayerAreaFacts.Kind.TECH && item.amount() > 0) {
+            text += " · " + item.amount();
         }
         if (item.state() == State.LOCKED) {
             text = "🔒 " + text;
         }
         return item.isSpent() ? "-# " + text : text;
+    }
+
+    private static String planetNotes(PlanetDetails details) {
+        List<String> notes = new ArrayList<>(
+                details.markers().stream().sorted().map(Marker::label).toList());
+        if (details.commodities() > 0) {
+            notes.add(details.commodities() + " commodities on planet");
+        }
+        if (details.harvest() > 0) {
+            notes.add(details.harvest() + " harvest");
+        }
+        return notes.isEmpty() ? "" : " · " + String.join(", ", notes);
     }
 
     private static String techSkips(Game game, String planetId) {
@@ -277,6 +314,7 @@ class PlayerAreaText {
             case SECRET -> item.isSpent() ? item.name() + " (not scored)" : "(" + item.amount() + ") " + item.name();
             case OWN_PROMISSORY -> item.name() + " (own note)";
             case FACTION_TECH_NOT_RESEARCHED -> item.name() + " (not researched)";
+            case TECH -> item.state() == State.PURGED ? "~~" + item.name() + "~~ (purged)" : item.name();
             default -> item.state() == State.ACTIVE ? "**" + item.name() + "** (active)" : item.name();
         };
     }
@@ -383,6 +421,7 @@ class PlayerAreaText {
             case ACTIVE -> "Active";
             case EXHAUSTED -> "Exhausted";
             case LOCKED -> "Locked";
+            case PURGED -> "Purged";
         };
     }
 

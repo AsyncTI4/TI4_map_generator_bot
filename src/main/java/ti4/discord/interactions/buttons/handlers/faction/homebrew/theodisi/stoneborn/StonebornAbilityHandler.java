@@ -438,7 +438,7 @@ public class StonebornAbilityHandler {
         player.removePlanet("petra");
         player.addPlanet("petraunleashed");
         if (exhausted) {
-            player.exhaustPlanet("petraunleashed");
+            player.exhaustPlanet("petraunleashed", false);
         }
         if (abilityExhausted) {
             player.exhaustPlanetAbility("petraunleashed");

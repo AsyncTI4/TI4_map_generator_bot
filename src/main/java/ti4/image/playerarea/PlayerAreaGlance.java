@@ -5,6 +5,7 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import ti4.game.Game;
@@ -120,7 +121,7 @@ public final class PlayerAreaGlance {
         FactionIcons.draw(g2, seat, x + 18, y + 8, 60, 60);
         drawName(g2, game, seat, x + 90, y);
 
-        stat(g2, x + STRATEGY_COLUMN, y, strategyCards(header), "", "STRATEGY");
+        stat(g2, x + STRATEGY_COLUMN, y, strategyCards(seat, header), "", "STRATEGY");
         int tokensEnd = stat(
                 g2,
                 x + TOKENS_COLUMN,
@@ -145,10 +146,10 @@ public final class PlayerAreaGlance {
         DossierPaint.caption(g2, "TG · COMM", x + TRADE_GOODS_COLUMN, y + CAPTION_BASELINE);
         fragments(g2, header.fragments(), x + FRAGMENTS_COLUMN, y);
         DossierPaint.caption(g2, "FRAGMENTS", x + FRAGMENTS_COLUMN, y + CAPTION_BASELINE);
-        status(g2, x + STATUS_COLUMN, y, header);
+        status(g2, x + STATUS_COLUMN, y, seat, header);
         stat(g2, x + VP_COLUMN, y, String.valueOf(header.victoryPoints()), "/" + header.victoryGoal(), "VP");
         planetBars(g2, facts, x + PLANETS_COLUMN, y);
-        techCounts(g2, facts, x + TECH_COLUMN, y);
+        techCounts(g2, game, facts, x + TECH_COLUMN, y);
         DossierPaint.caption(g2, "TECH READY / OWNED", x + TECH_COLUMN, y + CAPTION_BASELINE);
         leaders(
                 g2,
@@ -181,10 +182,12 @@ public final class PlayerAreaGlance {
         g2.drawString(DossierPaint.fit(g2.getFontMetrics(), details.toUpperCase(Locale.ROOT), 215), x, y + 56);
     }
 
-    private static String strategyCards(Header header) {
-        if (header.strategyCards().isEmpty()) return "-";
-        return String.join(
-                " ", header.strategyCards().stream().map(String::valueOf).toList());
+    private static String strategyCards(Player seat, Header header) {
+        List<String> shown = new ArrayList<>();
+        if (seat.hasTheZeroToken()) shown.add("0");
+        if (seat.hasAbility("patience")) shown.add("9");
+        header.strategyCards().forEach(card -> shown.add(String.valueOf(card)));
+        return shown.isEmpty() ? "-" : String.join(" ", shown);
     }
 
     private static int stat(Graphics2D g2, int x, int y, String value, String suffix, String caption) {
@@ -212,7 +215,7 @@ public final class PlayerAreaGlance {
         }
         int cursor = x;
         for (String fragment : fragments.stream().limit(MAX_FRAGMENT_ICONS).toList()) {
-            EmojiImages.draw(g2, EmojiImages.get(fragmentIcon(fragment), 28), cursor, y + 22, false);
+            EmojiImages.draw(g2, EmojiImages.get(DossierPaint.fragmentIcon(fragment), 28), cursor, y + 22, false);
             cursor += FRAGMENT_STEP;
         }
         if (fragments.size() > MAX_FRAGMENT_ICONS) {
@@ -221,23 +224,15 @@ public final class PlayerAreaGlance {
         }
     }
 
-    private static String fragmentIcon(String fragment) {
-        String prefix = fragment.length() > 3 ? fragment.substring(0, 3) : fragment;
-        return switch (prefix.toLowerCase(Locale.ROOT)) {
-            case "crf" -> "CFrag";
-            case "hrf" -> "HFrag";
-            case "irf" -> "IFrag";
-            default -> "UFrag";
-        };
-    }
-
-    private static void status(Graphics2D g2, int x, int y, Header header) {
+    private static void status(Graphics2D g2, int x, int y, Player seat, Header header) {
         int cursor = x;
         if (header.speaker()) {
             EmojiImages.draw(g2, EmojiImages.get("SpeakerToken", 34), cursor, y + 16, false);
             cursor += SPEAKER_WIDTH;
         }
-        if (header.active()) {
+        if (seat.isEliminated() || seat.isDummy() || seat.isNpc()) {
+            pill(g2, seat.isEliminated() ? "OUT" : seat.isDummy() ? "DUMMY" : "NPC", DossierPaint.WARNING, cursor, y);
+        } else if (header.active()) {
             pill(g2, "ACTIVE", DossierPaint.READY, cursor, y);
         } else if (header.passed()) {
             pill(g2, "PASSED", DossierPaint.MUTED, cursor, y);
@@ -299,15 +294,15 @@ public final class PlayerAreaGlance {
         DossierPaint.text(g2, ready + "/" + total, 14, DossierPaint.TEXT, barX + barWidth + 8, y + 13);
     }
 
-    private static void techCounts(Graphics2D g2, PlayerAreaFacts facts, int x, int y) {
+    private static void techCounts(Graphics2D g2, Game game, PlayerAreaFacts facts, int x, int y) {
         for (int slot = 0; slot < TECH_COLOURS.size(); slot++) {
             TechnologyType type = TECH_COLOURS.get(slot);
             int left = x + slot * TECH_SLOT;
             List<Item> ofType = facts.in(Category.TECH).stream()
-                    .filter(item -> item.kind() == PlayerAreaFacts.Kind.TECH)
+                    .filter(item -> item.kind() == PlayerAreaFacts.Kind.TECH && item.state() != State.PURGED)
                     .filter(item -> {
                         TechnologyModel model = Mapper.getTech(item.id());
-                        return model != null && model.getFirstType() == type;
+                        return model != null && DossierPaint.techType(game, model) == type;
                     })
                     .toList();
             long ready = ofType.stream().filter(item -> !item.isSpent()).count();

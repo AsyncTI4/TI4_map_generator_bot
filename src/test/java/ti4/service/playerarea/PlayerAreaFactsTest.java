@@ -3,6 +3,7 @@ package ti4.service.playerarea;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -13,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import ti4.game.Game;
 import ti4.game.Leader;
 import ti4.game.Player;
+import ti4.game.Tile;
 import ti4.model.Mapper;
 import ti4.service.playerarea.PlayerAreaFacts.Category;
 import ti4.service.playerarea.PlayerAreaFacts.Item;
@@ -90,7 +92,7 @@ class PlayerAreaFactsTest extends BaseTi4Test {
         player.addDebtTokens("green", 1, "Empty");
         player.removeDebtTokens("green", 1, "Empty");
 
-        List<PlayerAreaExtras.Extra> extras = PlayerAreaExtras.of(game, player);
+        List<PlayerAreaExtras.Extra> extras = PlayerAreaExtras.of(game, player, false);
 
         assertThat(extras).extracting(PlayerAreaExtras.Extra::caption).containsExactly("Debt", "Debt · Vault");
         assertThat(extras.getFirst().parts())
@@ -98,6 +100,81 @@ class PlayerAreaFactsTest extends BaseTi4Test {
                 .containsExactly("2");
         assertThat(PlayerAreaText.extras(extras)).contains("**Debt:**", "**Debt · Vault:**", "**2**");
         assertThat(PlayerAreaText.extras(List.of())).contains("Nothing here yet");
+    }
+
+    @Test
+    void planetDetailsPurgedTechsAndPlotTargetsFollowTheClassicArea() {
+        Game game = new Game();
+        game.newGameSetup();
+        game.setTile(new Tile("01", "101"));
+        game.setTile(new Tile("65", "102"));
+        Player sol = game.addPlayer("user0", "User 0");
+        sol.setFaction("sol");
+        sol.setColor("blue");
+        Player hacan = game.addPlayer("user1", "User 1");
+        hacan.setFaction("hacan");
+        hacan.setColor("yellow");
+        sol.getPlanets().addAll(List.of("jord", "primor"));
+        hacan.getPlanets().add("jord");
+        sol.exhaustPlanetAbility("primor");
+        sol.getTechs().add("gd");
+        sol.purgeTech("gd");
+
+        PlayerAreaFacts facts = PlayerAreaFacts.of(game, sol, PlayerAreaFacts.NOTHING_HIDDEN);
+
+        assertThat(facts.planet("jord").homeFaction()).isEqualTo("sol");
+        assertThat(facts.planet("jord").coexistFaction()).isEqualTo("hacan");
+        assertThat(facts.planet("primor").markers()).contains(PlanetDetails.Marker.LEGENDARY_EXHAUSTED);
+        // a planet held by another player too shows as spent, as in the classic planet card
+        assertThat(facts.in(Category.PLANETS))
+                .filteredOn(planet -> "jord".equals(planet.id()))
+                .extracting(Item::state)
+                .containsExactly(State.EXHAUSTED);
+        assertThat(facts.in(Category.TECH))
+                .filteredOn(tech -> "gd".equals(tech.id()))
+                .extracting(Item::state)
+                .containsExactly(State.PURGED);
+        // a hidden sharer never names its faction
+        assertThat(PlayerAreaFacts.of(game, sol, owner -> true).planet("jord").coexistFaction())
+                .isNull();
+
+        sol.addAbility("plotsplots");
+        sol.setPlotCard("plot_a", 1);
+        sol.getPlotCardsFactionsRaw().put("plot_a", new ArrayList<>(List.of("hacan")));
+        // like the classic plot cards in a private fog view: targets become grey tokens
+        assertThat(PlayerAreaExtras.of(game, sol, true)
+                        .getFirst()
+                        .parts()
+                        .getFirst()
+                        .icons())
+                .containsExactly(new PlayerAreaExtras.ColorToken("gray"));
+        assertThat(PlayerAreaExtras.of(game, sol, false)
+                        .getFirst()
+                        .parts()
+                        .getFirst()
+                        .icons())
+                .containsExactly(new PlayerAreaExtras.ColorToken("yellow"));
+    }
+
+    @Test
+    void stasisExtrasShowOnlyWhenSomethingIsWaiting() {
+        Game game = new Game();
+        game.newGameSetup();
+        Player player = game.addPlayer("user0", "User 0");
+        player.setFaction("arborec");
+        player.setColor("green");
+        player.getTechs().add("inf2");
+
+        // the classic Gen Synthesis card shows even at 0; the new look leaves it out until infantry wait
+        assertThat(PlayerAreaExtras.of(game, player, false)).isEmpty();
+
+        player.setStasisInfantry(3);
+        player.setStasisFighters(2);
+        assertThat(PlayerAreaExtras.of(game, player, false))
+                .extracting(
+                        extra -> extra.caption(),
+                        extra -> extra.parts().getFirst().value())
+                .containsExactly(tuple("Gen synthesis", "3 to revive"), tuple("Corsairs' Cove", "2 in stasis"));
     }
 
     @Test
