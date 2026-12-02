@@ -3,6 +3,7 @@ package ti4.ai.eval;
 import java.util.function.DoubleSupplier;
 import lombok.experimental.UtilityClass;
 import ti4.ai.AiExperiments;
+import ti4.ai.brain.Reentry;
 import ti4.ai.scoring.WinOdds;
 import ti4.game.Game;
 import ti4.game.Player;
@@ -19,6 +20,8 @@ public class GameHorizon {
     private static final String STATUS_SCORING_PHASE = "statusScoring";
     private static final String AGENDA_PHASE_PREFIX = "agenda";
     private static final ThreadLocal<Boolean> PRICING_LAST_ROUND = ThreadLocal.withInitial(() -> false);
+    private static final ThreadLocal<Integer> WEIGHING_LAST_ROUND = ThreadLocal.withInitial(() -> 0);
+    private static final String WEIGHING_LAST_ROUND_GUARD = "horizon.lastRoundChance";
 
     public static int goal(Game game) {
         return game.getVp() > 0 ? game.getVp() : DEFAULT_VICTORY_POINTS;
@@ -72,11 +75,19 @@ public class GameHorizon {
     public static double lastRoundChance(Game game, Player viewer) {
         if (viewer == null || game.getVp() <= 0 || statusScoringDone(game)) return 0;
         if (goal(game) - leaderPoints(game) > LAST_ROUND_POINT_GAP) return 0;
-        double nobodyFinishes = 1;
-        for (Player player : game.getRealPlayers()) {
-            nobodyFinishes *= 1 - WinOdds.reachesGoal(game, viewer, player);
+        if (Reentry.cutsShort(WEIGHING_LAST_ROUND_GUARD, WEIGHING_LAST_ROUND.get() > 0)) return 0;
+        WEIGHING_LAST_ROUND.set(WEIGHING_LAST_ROUND.get() + 1);
+        Reentry.enter(WEIGHING_LAST_ROUND_GUARD);
+        try {
+            double nobodyFinishes = 1;
+            for (Player player : game.getRealPlayers()) {
+                nobodyFinishes *= 1 - WinOdds.reachesGoal(game, viewer, player);
+            }
+            return 1 - nobodyFinishes;
+        } finally {
+            WEIGHING_LAST_ROUND.set(WEIGHING_LAST_ROUND.get() - 1);
+            Reentry.exit(WEIGHING_LAST_ROUND_GUARD);
         }
-        return 1 - nobodyFinishes;
     }
 
     public static boolean likelyLastRound(Game game, Player viewer) {
