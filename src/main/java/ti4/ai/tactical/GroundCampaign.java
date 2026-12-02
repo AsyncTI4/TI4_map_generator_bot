@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import ti4.ai.AiExperiments;
 import ti4.ai.eval.BoardView;
 import ti4.ai.eval.GameHorizon;
 import ti4.ai.eval.ImaginedTurn;
@@ -365,14 +366,26 @@ public final class GroundCampaign {
 
     private int haulRounds(Tile dock, int distance, int need, boolean carrierTwo) {
         Haul haul = haulNear(dock, carrierTwo);
-        boolean mustBuild = (distance == 0 ? haul.here() : haul.near()) < HAULER_CAPACITY;
-        int capacity = mustBuild ? carrierCapacity(carrierTwo) : distance == 0 ? haul.here() : haul.near();
-        int move = mustBuild ? carrierMove(carrierTwo) : Math.max(1, haul.move());
+        int onHand = distance == 0 ? haul.here() : haul.near();
+        boolean anyCapacityHauls = capacityUse();
+        if (onHand < (anyCapacityHauls ? 1 : HAULER_CAPACITY)) return builtCarrierRounds(distance, need, carrierTwo);
+        int hauled = tripRounds(distance, need, onHand, Math.max(1, haul.move()));
+        return anyCapacityHauls ? Math.min(hauled, builtCarrierRounds(distance, need, carrierTwo)) : hauled;
+    }
+
+    private int builtCarrierRounds(int distance, int need, boolean carrierTwo) {
+        return tripRounds(distance, need, carrierCapacity(carrierTwo), carrierMove(carrierTwo)) + 1;
+    }
+
+    private static int tripRounds(int distance, int need, int capacity, int move) {
         int trips = ceilDiv(need, Math.max(1, capacity));
-        int build = mustBuild ? 1 : 0;
-        if (distance == 0) return trips + build;
+        if (distance == 0) return trips;
         int legs = ceilDiv(distance, move);
-        return legs + 2 * legs * (trips - 1) + build;
+        return legs + 2 * legs * (trips - 1);
+    }
+
+    private boolean capacityUse() {
+        return AiExperiments.enabled(seat, AiExperiments.Experiment.CAPACITY_USE);
     }
 
     private int stockAt(Tile dock) {
@@ -513,16 +526,25 @@ public final class GroundCampaign {
     }
 
     private int carrierCapacity(boolean carrierTwo) {
-        UnitModel upgraded = Mapper.getUnit(CARRIER_II);
         int own = BoardView.capacity(seat, UnitType.Carrier);
-        return carrierTwo && upgraded != null ? Math.max(own, upgraded.getCapacityValue()) : own;
+        if (!carrierTwo) return own;
+        UnitModel upgraded = upgradedCarrier();
+        return upgraded != null ? Math.max(own, upgraded.getCapacityValue()) : own;
     }
 
     private int carrierMove(boolean carrierTwo) {
-        UnitModel upgraded = Mapper.getUnit(CARRIER_II);
         int own = Math.max(1, ShipSpeed.printed(game, seat, UnitType.Carrier));
-        int printed = carrierTwo && upgraded != null ? Math.max(own, upgraded.getMoveValue()) : own;
+        UnitModel upgraded = carrierTwo ? upgradedCarrier() : null;
+        int printed = upgraded != null ? Math.max(own, upgraded.getMoveValue()) : own;
         return moveEachRound(printed);
+    }
+
+    private UnitModel upgradedCarrier() {
+        if (!capacityUse()) return Mapper.getUnit(CARRIER_II);
+        return BoardView.model(seat, UnitType.Carrier)
+                .flatMap(UnitModel::getUpgradesToUnitId)
+                .map(Mapper::getUnit)
+                .orElseGet(() -> Mapper.getUnit(CARRIER_II));
     }
 
     private int moveEachRound(int printed) {
