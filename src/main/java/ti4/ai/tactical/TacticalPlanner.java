@@ -493,9 +493,10 @@ public class TacticalPlanner {
         try (Thinking.Span ignored = Thinking.enter("tactical.for.flank")) {
             plans.addAll(movementCardPlans(context, activatable));
         }
+        Optional<TacticalPlan> strike = readyStyxStrike(context, plans);
         List<TacticalPlan> adjusted = plans.stream()
                 .filter(plan -> !offLimits(context.game, context.seat, plan))
-                .map(plan -> plan.withScore(plan.score() - marchForfeit(context, plan)))
+                .map(plan -> plan.withScore(plan.score() - marchForfeit(context, plan, strike)))
                 .map(plan -> plan.withScore(plan.score() + heroRoomBonus(context, plan)))
                 .map(plan -> ExtortionPlans.adjust(context.game, context.seat, plan))
                 .toList();
@@ -2914,14 +2915,67 @@ public class TacticalPlanner {
         return needed.stream().findFirst();
     }
 
-    private static double marchForfeit(Context context, TacticalPlan plan) {
+    private static double marchForfeit(Context context, TacticalPlan plan, Optional<TacticalPlan> strike) {
         try (Thinking.Span ignored = Thinking.enter("tactical.for.marchForfeit")) {
-            return marchForfeitOf(context, plan);
+            return marchForfeitOf(context, plan, strike);
         }
     }
 
-    private static double marchForfeitOf(Context context, TacticalPlan plan) {
-        return styxMarchForfeit(context, plan) + fractureStrikeForfeit(context, plan);
+    static double marchForfeitOf(Context context, TacticalPlan plan, Optional<TacticalPlan> strike) {
+        double march = styxMarchForfeit(context, plan);
+        double given = strike.map(found -> strikeForfeit(context, plan, found)).orElse(0.0);
+        return (given > 0 ? Math.max(march, given) : march) + fractureStrikeForfeit(context, plan);
+    }
+
+    static Optional<TacticalPlan> readyStyxStrike(Context context, List<TacticalPlan> plans) {
+        if (!AiExperiments.enabled(context.seat, AiExperiments.Experiment.STYX_STRIKE_FORFEIT)) return Optional.empty();
+        return plans.stream()
+                .filter(plan -> plan.kind() == Kind.ATTACK)
+                .filter(plan -> !offLimits(context.game, context.seat, plan))
+                .filter(plan -> ReadyStyxStrike.isReady(context.game, context.seat, plan))
+                .max(Comparator.comparingDouble(TacticalPlan::score));
+    }
+
+    static double strikeForfeit(Context context, TacticalPlan plan, TacticalPlan strike) {
+        Tile styx = context.game.getTileByPosition(strike.target());
+        if (styx == null || plan.target().equals(strike.target()) || advancesOn(context, plan, styx)) return 0;
+        List<UnitMove> strikeShips = departingShips(strike.moves());
+        double stationed = fleetCost(context.seat, strikeShips);
+        if (stationed <= 0) return 0;
+        double leaving = fleetCost(context.seat, shipsTakenFrom(strikeShips, departingShips(plan.moves())));
+        if (leaving <= 0) return 0;
+        double march = strikeShips.stream()
+                .map(UnitMove::origin)
+                .distinct()
+                .map(context.game::getTileByPosition)
+                .filter(Objects::nonNull)
+                .mapToDouble(origin -> marchValue(context, origin, styx))
+                .max()
+                .orElse(0);
+        return Math.max(march, strike.score()) * Math.min(1, leaving / stationed);
+    }
+
+    private static boolean advancesOn(Context context, TacticalPlan plan, Tile styx) {
+        Tile target = context.game.getTileByPosition(plan.target());
+        if (plan.kind() != Kind.STAGE || target == null) return false;
+        return departingShips(plan.moves()).stream()
+                .map(UnitMove::origin)
+                .distinct()
+                .map(context.game::getTileByPosition)
+                .allMatch(origin -> origin != null && closerTo(context, styx, target, origin));
+    }
+
+    private static List<UnitMove> shipsTakenFrom(List<UnitMove> strikeShips, List<UnitMove> planShips) {
+        List<UnitMove> taken = new ArrayList<>();
+        for (UnitMove ship : strikeShips) {
+            int moved = planShips.stream()
+                    .filter(move -> move.origin().equals(ship.origin()) && move.type() == ship.type())
+                    .mapToInt(UnitMove::count)
+                    .sum();
+            int shared = Math.min(ship.count(), moved);
+            if (shared > 0) taken.add(new UnitMove(ship.origin(), ship.holder(), ship.type(), shared));
+        }
+        return taken;
     }
 
     private static double fractureStrikeForfeit(Context context, TacticalPlan plan) {

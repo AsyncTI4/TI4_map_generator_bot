@@ -968,7 +968,7 @@ descriptions for the classes outside `StandardBrain` belong to their own package
 ### AiExperiments
 
 - **Role:** informs (feature flags).
-- **Algorithm:** 49 experiments (`READY_PUBLIC_POINTS` … `LAST_ROUND_SCORING`). Three split the spending on planets
+- **Algorithm:** 50 experiments (`READY_PUBLIC_POINTS` … `STYX_STRIKE_FORFEIT`). Three split the spending on planets
   readied again (4b2988f8f6). `TECH_FOLLOW_KEEP` off: `TokenPurchase.technologyFollowToKeep` keeps nothing.
   `STYX_TAKE` off (per seat, `FractureCampaign.takesStyx`): Styx plans like the other Fracture prizes, as before
   92db32a718: three-step staging lead, no gathering credit below the landing gate, no later-landing term, no transport
@@ -1011,6 +1011,11 @@ descriptions for the classes outside `StandardBrain` belong to their own package
   `ProductionPlanner` hauler-carrier and Unveil Flagship enabler is 0; and `TacticalPlanner.bestAffordable` takes a
   ready Styx strike (`ReadyStyxStrike.isReady`, score ≥ attack minimum) that is the best non-PRODUCE plan before a top
   PRODUCE elsewhere when another action is affordable.
+  `STYX_STRIKE_FORFEIT` off: a plan that takes ships from a ready Styx strike pays only `styxMarchForfeit` (Fracture or
+  remembered origins, march value). On, `TacticalPlanner.computeRanking` finds the best ready Styx strike
+  (`ReadyStyxStrike.isReady`) and charges every other plan max(march value, strike score) × the cost share of the
+  strike's ships it moves (taking the larger of that and `styxMarchForfeit`), from any origin including an ingress;
+  STAGE plans that move closer to Styx are not charged.
   `AGENDA_DECK_LOOKAHEAD` is off by default, like the three `DESPERATION_*` experiments: `AgendaPrior.deckSpread` is the
   measured `AVERAGE_DECK_SPREAD` (4.1) instead of the full look-ahead over the remaining agenda deck. `enabled(seat, x)` is false when
   `-Dai.experiments.off` lists it (or `all`), or when the seat's stored value `aiExperimentsOff` lists it; a value of

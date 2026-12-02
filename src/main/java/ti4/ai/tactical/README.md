@@ -526,6 +526,10 @@ position, unless the plan targets Styx or is a STAGE that gets closer to Styx, s
 share of the origin's stage group leaving. `fractureStrikeForfeit`: for plans not targeting a Fracture tile, subtract
 the best held Fracture strike from a Fracture origin × departing share. `marchValue` = routeShare × 0.85^(steps−1) ×
 future strike score (0 if below the attack floor).
+With `STYX_STRIKE_FORFEIT` (`strikeForfeit`): when the ranking holds a ready Styx strike (`ReadyStyxStrike.isReady`),
+any other plan moving its ships pays max(march value, strike score) × the cost share of the strike's ships that leave,
+from any origin (an ingress too: hold the door), in place of a smaller `styxMarchForfeit`; STAGE steps closer to Styx
+are exempt. Tested: `StyxStrikeForfeitTest`.
 `FractureMarch.record` (from `TacticalRules.remember`) stores `(round, position)` in a static map per game and faction
 when the plan is a march step (STAGE within 3 moves of Styx, every origin farther than the target); it forgets it when a
 plan moves ships out of that position elsewhere; the entry expires after 2 rounds or when no own ships remain there.
