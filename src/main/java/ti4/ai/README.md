@@ -1493,7 +1493,7 @@ with triggers, choices, selection logic and fallbacks, are in the subsystem sect
 |  | Offer containing an action card between non-card-traders, or free-text details from a human | [Trading, deals, promises and promissory notes](/src/main/java/ti4/ai/trade/README.md) | `OfferResponder.withoutUnsupported` |
 |  | Offer asking for two notes, or illegal | [Trading, deals, promises and promissory notes](/src/main/java/ti4/ai/trade/README.md) | `OfferResponder.verdict` |
 |  | Loan request from a human | [Trading, deals, promises and promissory notes](/src/main/java/ti4/ai/trade/README.md) | `OfferResponder.verdict` |
-|  | Third uneven offer from the same player in one window | [Trading, deals, promises and promissory notes](/src/main/java/ti4/ai/trade/README.md) | `OfferResponder.mayCounter` |
+|  | Third uneven offer from the same player in one round | [Trading, deals, promises and promissory notes](/src/main/java/ti4/ai/trade/README.md) | `Negotiations.mayCounter` |
 |  | Trade follower bill from an AI holder it followed | [Trading, deals, promises and promissory notes](/src/main/java/ti4/ai/trade/README.md) | `TradeCardRules.honours` |
 |  | Debt collection from its creditor | [Trading, deals, promises and promissory notes](/src/main/java/ti4/ai/trade/README.md) | `DebtRules.owedCollection` |
 |  | Its own pending offer is rejected | [Trading, deals, promises and promissory notes](/src/main/java/ti4/ai/trade/README.md) | `OfferRejections.observe`, `PendingOffers.rescindStale` |

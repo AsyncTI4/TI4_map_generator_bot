@@ -19,10 +19,6 @@ import ti4.game.Player;
 @UtilityClass
 class OfferResponder {
 
-    private static final String COUNTERS_KEY = "tradeCounters|";
-    private static final String KEY_SEPARATOR = "|";
-    private static final int MAX_COUNTERS = 2;
-
     private enum Kind {
         ACCEPT,
         COUNTER,
@@ -74,7 +70,7 @@ class OfferResponder {
             }
             if (waitsFor(context, offerer.get())) continue;
             FriendlyTrade.observeOffer(context, offerer.get(), deal);
-            Verdict verdict = verdict(context, offerer.get(), deal);
+            Verdict verdict = verdict(context, offer, offerer.get(), deal);
             if (OfferRejections.answering(context, offerer.get())) {
                 boolean taken = verdict.kind() == Kind.ACCEPT;
                 OfferRejections.answered(context, offerer.get(), taken);
@@ -102,7 +98,7 @@ class OfferResponder {
                         .isPresent();
     }
 
-    private static Verdict verdict(AiTurnContext context, Player offerer, Deal deal) {
+    private static Verdict verdict(AiTurnContext context, IncomingOffer offer, Player offerer, Deal deal) {
         Game game = context.game();
         Player seat = context.seat();
         if (!AiSettings.isTradingEnabled()) return Verdict.rejected();
@@ -137,14 +133,14 @@ class OfferResponder {
         if (deal.hasUnsupported() || (deal.hasDetails() && !AiSeats.isAiSeat(offerer))) {
             return withoutUnsupported(context, offerer, deal);
         }
-        if (!TradeValue.ourSideCovered(context, offerer, deal)) return nearest(context, offerer, deal);
+        if (!TradeValue.ourSideCovered(context, offerer, deal)) return nearest(context, offer, offerer, deal);
         if (isLoan(seat, offerer, deal) && !AiSeats.isAiSeat(offerer) && trust < Trust.LENDING) {
             return Verdict.rejected();
         }
         if (TradeValue.of(game, seat, offerer, deal, trust).clears(TradeValue.margin(offerer))) {
             return Verdict.accepted();
         }
-        return nearest(context, offerer, deal);
+        return nearest(context, offer, offerer, deal);
     }
 
     private static Verdict settleCounter(AiTurnContext context, Player victim, Deal deal) {
@@ -167,7 +163,7 @@ class OfferResponder {
         return DebtRules.payablePart(context, creditor, deal)
                 .filter(part -> !part.sameAs(deal))
                 .filter(part -> TradeValue.commitmentOk(context, creditor, part))
-                .filter(part -> mayCounter(context, creditor))
+                .filter(part -> Negotiations.mayCounter(context, creditor))
                 .map(part -> Verdict.countered(part, Purpose.DEBT_PAYMENT))
                 .orElseGet(Verdict::rejected);
     }
@@ -175,15 +171,15 @@ class OfferResponder {
     private static Verdict withoutUnsupported(AiTurnContext context, Player offerer, Deal deal) {
         Deal supported = CounterOffers.base(context, offerer, deal);
         boolean worth = !supported.isEmpty()
-                && mayCounter(context, offerer)
+                && Negotiations.mayCounter(context, offerer)
                 && TradeValue.acceptable(context.game(), context.seat(), offerer, supported, Trust.of(context, offerer))
                 && Stinginess.partnerGain(context.game(), offerer, context.seat(), supported) >= 0;
         return worth ? Verdict.countered(supported, Purpose.COUNTER) : Verdict.rejected();
     }
 
-    private static Verdict nearest(AiTurnContext context, Player offerer, Deal deal) {
-        if (!mayCounter(context, offerer)) return Verdict.rejected();
-        return CounterOffers.nearest(context, offerer, deal)
+    private static Verdict nearest(AiTurnContext context, IncomingOffer offer, Player offerer, Deal deal) {
+        if (!Negotiations.mayCounter(context, offerer)) return Verdict.rejected();
+        return CounterOffers.nearest(context, offerer, deal, offer.prompt().createdAtMillis())
                 .map(counter -> Verdict.countered(counter, Purpose.COUNTER))
                 .orElseGet(Verdict::rejected);
     }
@@ -191,14 +187,6 @@ class OfferResponder {
     private static boolean isLoan(Player seat, Player offerer, Deal deal) {
         return deal.total(seat.getFaction(), ItemType.TRADE_GOODS) > 0
                 && deal.total(offerer.getFaction(), ItemType.SEND_DEBT) > 0;
-    }
-
-    private static boolean mayCounter(AiTurnContext context, Player offerer) {
-        return TradeMemory.count(context.memory(), countersKey(context, offerer)) < MAX_COUNTERS;
-    }
-
-    private static String countersKey(AiTurnContext context, Player offerer) {
-        return COUNTERS_KEY + TradeLegality.window(context.game()) + KEY_SEPARATOR + offerer.getFaction();
     }
 
     private static Optional<AiDecision> execute(
@@ -222,6 +210,7 @@ class OfferResponder {
         if (honour) TradeCardRules.honoured(context, offerer);
         TechnologyRequest.noteAccepted(context, offerer, deal);
         offer.markAnswered(context);
+        Negotiations.forget(context, offerer);
         return Optional.of(
                 AiDecision.press(offer.prompt(), offer.accept(), "trade: accept offer from " + offerer.getFaction()));
     }
@@ -231,13 +220,14 @@ class OfferResponder {
         Optional<AiDecision> start =
                 OfferBuilder.startCounter(context, offer, offerer, verdict.counter(), verdict.purpose());
         if (start.isEmpty()) return reject(context, offer, offerer);
-        TradeMemory.increment(context.memory(), countersKey(context, offerer));
+        Negotiations.countered(context, offerer);
         offer.markAnswered(context);
         return start;
     }
 
     private static Optional<AiDecision> reject(AiTurnContext context, IncomingOffer offer, Player offerer) {
         offer.markAnswered(context);
+        Negotiations.forget(context, offerer);
         return Optional.of(
                 AiDecision.press(offer.prompt(), offer.reject(), "trade: reject offer from " + offerer.getFaction()));
     }

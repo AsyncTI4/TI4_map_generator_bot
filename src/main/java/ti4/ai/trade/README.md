@@ -251,12 +251,14 @@ flowchart TD
   14. `TradeValue.of(...).clears(margin)` → accept; otherwise nearest counter (or reject).
   When the offerer was asked "what would you want" (`OfferRejections.answering`), a non-accept becomes a reject and
   drops the note deal for the round. A counter is skipped (offer left for later) if a draft is already active. At most
-  2 counters per offerer per window (`MAX_COUNTERS`).
+  2 counters per offerer per round (`Negotiations.MAX_COUNTERS`; each agenda has its own budget), so a haggle cannot
+  run on turn after turn.
 - **Effect on the game:** on accept: window used (unless debt-only), trust `PAID_DEBT` when the offerer pays debt to
   it, for a generic ("any note") ask it records which note it will give (`NoteGiving.owe`, read later by
   `ActionCardResponses.giveForcedNote`), honour and technology bookkeeping.
 - **Evidence:** [OfferResponderTest](/src/test/java/ti4/ai/trade/OfferResponderTest.java)
-  `countersTheSamePlayerAtMostTwicePerWindow`, `refusesToLendToAHumanItDoesNotTrust`.
+  `countersTheSamePlayerAtMostTwicePerRound`, `neverRepeatsOrRaisesItsOwnLastOffer`,
+  `refusesToLendToAHumanItDoesNotTrust`.
 
 #### Diagram: Verdict on an incoming offer (`OfferResponder.verdict`)
 
@@ -810,7 +812,7 @@ components (section 4).
 | Offer containing an action card between non-card-traders, or free-text details from a human | `UNSUPPORTED`/`DETAILS` items | `OfferResponder.withoutUnsupported` | counter without those items, reject | counter only if acceptable and partner gain ≥ 0 | counter or reject |
 | Offer asking for two notes, or illegal | veto `TWO_NOTES`/`ILLEGAL` | `OfferResponder.verdict` | reject | fixed | Reject |
 | Loan request from a human | AI gives TG, human sends debt | `OfferResponder.verdict` | reject / evaluate | trust < 0.6 → reject | reject, or normal valuation |
-| Third uneven offer from the same player in one window | counter count ≥ 2 | `OfferResponder.mayCounter` | reject | cap 2 | Reject |
+| Third uneven offer from the same player in one round | counter count ≥ 2 | `Negotiations.mayCounter` | reject | cap 2 | Reject |
 | Trade follower bill from an AI holder it followed | holder played Trade, AI followed | `TradeCardRules.honours` | accept below margin | fits announced shape | Accept once a round |
 | Debt collection from its creditor | partner clears AI's debt for TG/commodities | `DebtRules.owedCollection` | accept, counter with payable part, reject | `commitmentOk` | Accept or `DEBT_PAYMENT` counter |
 | Its own pending offer is rejected | bot's "has been rejected" notice | `OfferRejections.observe`, `PendingOffers.rescindStale` | rescind | staleness `REJECTED` | Rescind, no trust penalty, no unsolicited offer to that player this round; maybe table-talk question |
@@ -1074,7 +1076,13 @@ accept. The lower own-commodity value without an outlet makes washing more attra
 Moves and costs: each step of ±1 on an amount costs 1 (at most 2 steps per amount); dropping the AI's note costs 1.
 All subsets of moves with total cost ≤ 3 are enumerated depth-first. Candidates are examined by increasing cost; at
 the first cost level with any acceptable candidate (coverable, clears margin + 0.25, partner gain ≥ 0, not empty, not
-the incoming deal), the highest-utility one is chosen.
+the incoming deal), the highest-utility one is chosen. While a bargain of ours (wash, sale, note, fragment or
+purchase deal, or a counter) sent to the partner earlier in the same round or agenda is still open
+(`Negotiations.sent`), a counter to any later offer from that partner must be worth strictly less to the AI than that
+bargain (`Negotiations.concedes`): it never repeats or raises its own ask, so the two sides close in or the AI
+rejects. The bargain stops being open when any deal between the two is accepted, when either side rejects the other's
+offer, when ours expires, can no longer stand or never landed, or when the AI sends that partner a different kind of
+offer; a crossing counter-offer keeps it open.
 
 ### Proposal ordering
 

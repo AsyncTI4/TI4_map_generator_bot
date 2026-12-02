@@ -124,6 +124,7 @@ class PendingOffers {
         if (sent < pending.offerNumber()) {
             if (context.now() - pending.sentAt() > SEND_LANDED_GRACE_MILLIS) {
                 close(context, partner, sent);
+                Negotiations.forget(context, partner);
             }
             return;
         }
@@ -144,6 +145,7 @@ class PendingOffers {
     }
 
     private static void accepted(AiTurnContext context, Player partner, Pending pending) {
+        Negotiations.forget(context, partner);
         if (pending.purpose() == Purpose.EXTORTION) Extortion.accepted(context, partner);
         Trust.record(context, partner, Trust.Event.ACCEPTED_OFFER);
         TradeLegality.useWindow(context, partner);
@@ -242,6 +244,7 @@ class PendingOffers {
         if (ranOutOfTime(partner, stale)) penalise(context, partner, pending);
         if (pending.purpose() == Purpose.EXTORTION && stale != Stale.CROSSED) Extortion.refused(context, partner);
         if (stale == Stale.CROSSED && pending.purpose().settles()) TradeCardRules.countered(context, partner);
+        if (stale != Stale.CROSSED) Negotiations.forget(context, partner);
         close(context, partner, sentNumber(context, partner));
         if (button.isPresent()) return Optional.of(button.get().press(reason));
         return OfferBuilder.startCleanup(context, partner);

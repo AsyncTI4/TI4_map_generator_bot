@@ -409,4 +409,30 @@ class PendingOffersTest extends BaseTi4Test {
         assertThat(PendingOffers.with(context, table.sol)).isFalse();
         assertThat(Trust.of(context, table.sol)).isCloseTo(0.8, within(CLOSE));
     }
+
+    // A rejected offer ends the haggle, so the AI no longer holds its next counters to it. A crossing counter-offer is
+    // the haggle going on: the AI withdraws its own offer but keeps it as the most it may ask next.
+    @Test
+    void aRejectionEndsTheHaggleButACounterOfferDoesNot() {
+        TradeTable crossed = table(true);
+        sent(crossed, Purpose.WASH);
+        Negotiations.sent(at(crossed, NOW), crossed.sol, Purpose.WASH, deal(WASH));
+        AiPrompt mine = TradeButtons.sent("mine", NOW + 1_000L, crossed.sol);
+        AiPrompt counter = solOffers(crossed, NOW + 30_000L);
+        assertThat(pressed(PendingOffers.rescindStale(at(crossed, NOW + 33_000L, mine, counter))))
+                .isEqualTo("rescindOffer_blue");
+        assertThat(crossed.test.memory.get("tradeLastOffer|sol")).isPresent();
+
+        TradeTable rejected = table(false);
+        sent(rejected, Purpose.WASH);
+        Negotiations.sent(at(rejected, NOW), rejected.sol, Purpose.WASH, deal(WASH));
+        AiPrompt offered = TradeButtons.sent("mine", NOW + 1_000L, rejected.sol);
+        String content = rejected.nekro.getRepresentation() + " your offer to "
+                + rejected.sol.getRepresentation(false, false) + " has been rejected.";
+        AiPrompt notice = new AiPrompt("thread", "notice", PromptSource.AI_THREAD, content, List.of(), NOW + 5_000L);
+        AiTurnContext context = at(rejected, NOW + 10_000L, offered, notice);
+        TradeRules.observe(context);
+        assertThat(pressed(TradeRules.rescindStale(context))).isEqualTo("rescindOffer_blue");
+        assertThat(rejected.test.memory.get("tradeLastOffer|sol")).isEmpty();
+    }
 }

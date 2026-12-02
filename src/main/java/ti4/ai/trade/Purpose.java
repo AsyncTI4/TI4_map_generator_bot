@@ -30,6 +30,7 @@ enum Purpose {
             EnumSet.of(SETTLEMENT, SETTLEMENT_FEE, EVEN_WASH, FACILITATED_WASH, FACILITATION_SETTLE);
     private static final Set<Purpose> PROPOSALS =
             EnumSet.of(WASH, SELL, NOTE_DEAL, FRAGMENT_DEAL, DESPERATION, TECHNOLOGY_REQUEST, TECHNOLOGY_HOLD);
+    private static final Set<Purpose> BARGAINS = EnumSet.of(WASH, SELL, NOTE_DEAL, FRAGMENT_DEAL, DESPERATION, COUNTER);
     private static final Set<Purpose> FAVORS = EnumSet.of(TECHNOLOGY_REQUEST, TECHNOLOGY_HOLD);
     private static final Set<Purpose> LONG_HUMAN_REPLY = EnumSet.of(SETTLEMENT, SETTLEMENT_FEE, DEBT_COLLECTION);
 
@@ -55,6 +56,10 @@ enum Purpose {
 
     boolean proposes() {
         return PROPOSALS.contains(this);
+    }
+
+    boolean bargains() {
+        return BARGAINS.contains(this);
     }
 
     boolean asksAFavor() {

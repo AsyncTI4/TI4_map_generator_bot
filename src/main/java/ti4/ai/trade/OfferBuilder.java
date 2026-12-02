@@ -289,6 +289,7 @@ class OfferBuilder {
         Draft draft = build.draft();
         if (draft.purpose() == Purpose.EXTORTION) Extortion.addDetails(build.game(), build.seat(), build.partner());
         PendingOffers.record(build.context(), build.partner(), draft.purpose(), draft.target());
+        Negotiations.sent(build.context(), build.partner(), draft.purpose(), draft.target());
         TradeLegality.useWindow(build.context(), build.partner(), draft.purpose());
         Draft.clear(build.context().memory());
         return Optional.of(AiDecision.press(

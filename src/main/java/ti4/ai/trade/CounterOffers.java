@@ -26,7 +26,7 @@ class CounterOffers {
 
     private record Scored(Deal deal, double utility) {}
 
-    static Optional<Deal> nearest(AiTurnContext context, Player partner, Deal incoming) {
+    static Optional<Deal> nearest(AiTurnContext context, Player partner, Deal incoming, long incomingAt) {
         Deal base = base(context, partner, incoming);
         List<Candidate> candidates = new ArrayList<>();
         combine(moves(context, partner, base), 0, base, 0, candidates);
@@ -38,6 +38,7 @@ class CounterOffers {
                     .filter(deal -> !deal.isEmpty() && !deal.sameAs(incoming))
                     .map(deal -> scored(context, partner, deal))
                     .flatMap(Optional::stream)
+                    .filter(scored -> Negotiations.concedes(context, partner, scored.deal(), incomingAt))
                     .max(Comparator.comparingDouble(Scored::utility))
                     .map(Scored::deal);
             if (best.isPresent()) return best;

@@ -314,9 +314,10 @@ class OfferResponderTest extends BaseTi4Test {
                 .isTrue();
     }
 
-    // At most 2 counter-offers to the same player in one window; the third uneven ask is refused.
+    // At most 2 counter-offers to the same player in a round, however many turns it spans: the cap used to reset each
+    // turn, and two AIs haggled over the same sale for 20 counters each (seed 9303). The third uneven ask is refused.
     @Test
-    void countersTheSamePlayerAtMostTwicePerWindow() {
+    void countersTheSamePlayerAtMostTwicePerRound() {
         TradeTable table = table(false);
         table.stock(table.sol, 0, 4);
         String[] ask = {"sendingnekro_receivingsol_Comms_3", "sendingsol_receivingnekro_TGs_2"};
@@ -325,9 +326,125 @@ class OfferResponderTest extends BaseTi4Test {
             assertThat(pressed(answer(table, offer(table, "ask" + number, number, ask))))
                     .isEqualTo("resetOffer_blue");
             OfferBuilder.abandon(context(table));
+            table.game.updateActivePlayer(number == 1 ? table.sol : table.nekro);
         }
 
         assertThat(pressed(answer(table, offer(table, "ask3", 3, ask)))).isEqualTo("rejectOffer_blue");
+    }
+
+    // Each counter in a haggle must be worth less to the AI than its own last offer. Nekro last asked Sol for 3 trade
+    // goods for its 3 commodities; Sol offers 2. The nearest fair counter would be that same 3-for-3, which only
+    // repeats Nekro's offer, so Nekro concedes instead: it keeps its price but sells 2 commodities for 2. Had Nekro
+    // last asked for no more than Sol offers now, no counter is left below it and Nekro refuses.
+    @Test
+    void neverRepeatsOrRaisesItsOwnLastOffer() {
+        String[] ask = {"sendingnekro_receivingsol_Comms_3", "sendingsol_receivingnekro_TGs_2"};
+
+        TradeTable repeat = table(false);
+        repeat.stock(repeat.sol, 0, 4);
+        Negotiations.sent(
+                sentEarlier(repeat),
+                repeat.sol,
+                Purpose.SELL,
+                deal("sendingnekro_receivingsol_Comms_3", "sendingsol_receivingnekro_TGs_3"));
+        assertThat(pressed(answer(repeat, offer(repeat, "ask", 1, ask)))).isEqualTo("resetOffer_blue");
+        assertThat(counterTarget(repeat)
+                        .sameAs(deal("sendingnekro_receivingsol_Comms_2", "sendingsol_receivingnekro_TGs_2")))
+                .isTrue();
+
+        TradeTable raise = table(false);
+        raise.stock(raise.sol, 0, 4);
+        Negotiations.sent(sentEarlier(raise), raise.sol, Purpose.SELL, deal(ask));
+        assertThat(pressed(answer(raise, offer(raise, "ask", 1, ask)))).isEqualTo("rejectOffer_blue");
+    }
+
+    // Nekro asked 4 trade goods before; Sol offers 2. Countering with 3 meets Sol part way, so the two sides close in.
+    @Test
+    void countersBetweenItsLastOfferAndTheirs() {
+        TradeTable table = table(false);
+        table.stock(table.sol, 0, 4);
+        Negotiations.sent(
+                sentEarlier(table),
+                table.sol,
+                Purpose.SELL,
+                deal("sendingnekro_receivingsol_Comms_3", "sendingsol_receivingnekro_TGs_4"));
+
+        AiPrompt ask = offer(table, "ask", 1, "sendingnekro_receivingsol_Comms_3", "sendingsol_receivingnekro_TGs_2");
+
+        assertThat(pressed(answer(table, ask))).isEqualTo("resetOffer_blue");
+        assertThat(counterTarget(table)
+                        .sameAs(deal("sendingnekro_receivingsol_Comms_3", "sendingsol_receivingnekro_TGs_3")))
+                .isTrue();
+    }
+
+    // Only a bargain is a haggle: a payment such as a Technology fee is worth little to the payer, and a rejected one
+    // must not stop the AI from countering a later sale.
+    @Test
+    void aPaymentIsNoOfferToHaggleFrom() {
+        TradeTable table = table(false);
+        table.stock(table.sol, 0, 4);
+        Negotiations.sent(
+                sentEarlier(table), table.sol, Purpose.TECHNOLOGY_REQUEST, deal("sendingnekro_receivingsol_TGs_1"));
+
+        AiPrompt ask = offer(table, "ask", 1, "sendingnekro_receivingsol_Comms_3", "sendingsol_receivingnekro_TGs_2");
+
+        assertThat(pressed(answer(table, ask))).isEqualTo("resetOffer_blue");
+    }
+
+    // Counters spent in the action phase leave the agenda phase its own budget for vote deals.
+    @Test
+    void theAgendaPhaseHasItsOwnCounterBudget() {
+        TradeTable table = table(false);
+        table.stock(table.sol, 0, 4);
+        Negotiations.countered(context(table), table.sol);
+        Negotiations.countered(context(table), table.sol);
+        assertThat(Negotiations.mayCounter(context(table), table.sol)).isFalse();
+
+        table.game.setPhaseOfGame("agendawaiting");
+        assertThat(Negotiations.mayCounter(context(table), table.sol)).isTrue();
+    }
+
+    // The limit holds only for the open haggle: an offer of ours that ended (accepted, rejected or expired), one from
+    // an earlier round, or one
+    // sent after Sol's offer arrived leaves Nekro free to counter with the nearest fair amount.
+    @Test
+    void anOldOrAcceptedOfferDoesNotLimitTheCounter() {
+        String[] ask = {"sendingnekro_receivingsol_Comms_3", "sendingsol_receivingnekro_TGs_2"};
+
+        TradeTable concluded = table(false);
+        concluded.stock(concluded.sol, 0, 4);
+        Negotiations.sent(sentEarlier(concluded), concluded.sol, Purpose.SELL, deal(ask));
+        Negotiations.forget(context(concluded), concluded.sol);
+        assertThat(pressed(answer(concluded, offer(concluded, "ask", 1, ask)))).isEqualTo("resetOffer_blue");
+
+        TradeTable lastRound = table(false);
+        lastRound.stock(lastRound.sol, 0, 4);
+        Negotiations.sent(sentEarlier(lastRound), lastRound.sol, Purpose.SELL, deal(ask));
+        lastRound.game.setRound(lastRound.game.getRound() + 1);
+        assertThat(pressed(answer(lastRound, offer(lastRound, "ask", 1, ask)))).isEqualTo("resetOffer_blue");
+
+        TradeTable sentLater = table(false);
+        sentLater.stock(sentLater.sol, 0, 4);
+        Negotiations.sent(context(sentLater), sentLater.sol, Purpose.SELL, deal(ask));
+        assertThat(pressed(answer(sentLater, offer(sentLater, "ask", 1, ask)))).isEqualTo("resetOffer_blue");
+    }
+
+    // Rejecting Sol's counter ends the haggle: Nekro's old ask no longer limits its counters to Sol's next offer.
+    @Test
+    void rejectingTheirOfferEndsTheHaggle() {
+        TradeTable table = table(false);
+        table.stock(table.sol, 0, 4);
+        Negotiations.sent(sentEarlier(table), table.sol, Purpose.SELL, deal("sendingnekro_receivingsol_Comms_3"));
+        AiPrompt rejected =
+                offer(table, "ask", 1, "sendingnekro_receivingsol_Comms_3", "sendingsol_receivingnekro_TGs_2");
+        table.test.memory.put("tradeCounters|round|" + table.game.getRound() + "|sol", "2");
+
+        assertThat(pressed(answer(table, rejected))).isEqualTo("rejectOffer_blue");
+        assertThat(table.test.memory.get("tradeLastOffer|sol")).isEmpty();
+    }
+
+    private static AiTurnContext sentEarlier(TradeTable table) {
+        return table.test.contextFor(table.nekro, Set.of(), NOW - 5_000L);
     }
 
     // An Accept whose number is not Sol's latest offer, or whose items are gone (rescinded), would carry out whatever
