@@ -32,6 +32,7 @@ class StyxStrikeFirstTest extends BaseTi4Test {
     private static final String COCYTUS = "frac1";
     private static final int CONSTRUCTION = 4;
     private static final int WARFARE = 6;
+    private static final int IMPERIAL = 8;
 
     private AiTestGame test;
     private long modified = 1;
@@ -122,9 +123,8 @@ class StyxStrikeFirstTest extends BaseTi4Test {
 
     // Warfare remembered an attack on Cocytus from the strategy phase, made by a second fleet on the other egress. A
     // smaller fleet beside Styx (three dreadnoughts, a carrier, two infantry) still wins Styx's space fight nine times
-    // in
-    // ten and scores within a point of Cocytus, so with the flag off Warfare follows its remembered target and Styx
-    // waits. With the flag on it takes the ready strike.
+    // in ten and scores within a point of Cocytus, so with the flag off Warfare follows its remembered target and
+    // Styx waits. With the flag on it takes the ready strike.
     @Test
     void warfareTakesTheStyxStrikeOverItsRememberedTarget() {
         Tile beside = test.game.getTileByPosition(BESIDE_STYX);
@@ -146,6 +146,22 @@ class StyxStrikeFirstTest extends BaseTi4Test {
                 .contains(COCYTUS);
         assertThat(warfareTargetRemembering(COCYTUS, true).map(TacticalPlan::target))
                 .contains(STYX);
+    }
+
+    // Imperial that wins the game at once is never held for the strike: at 9 VP on a safe Mecatol Rex the Imperial
+    // point is the win.
+    @Test
+    void aWinningImperialIsPlayedEvenWhileTheStrikeLeads() {
+        test.game.setVp(10);
+        test.place("18", "000");
+        test.nekro.addPlanet("mr");
+        test.points(test.nekro, 9);
+        changed();
+        PlanInputs in = inputs();
+        assertThat(ReadyStyxStrike.heldFor(test.game, test.nekro, in.ranked())).isTrue();
+
+        assertThat(CardTiming.of(in, StrategyCardPlanner.plan(in, IMPERIAL))).isEqualTo(CardTiming.Timing.NOW);
+        assertThat(CardTiming.of(in, bigProduction())).isEqualTo(CardTiming.Timing.FALLBACK);
     }
 
     private Optional<TacticalPlan> warfareTargetRemembering(String target, boolean flagOn) {
