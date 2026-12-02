@@ -59,7 +59,12 @@ lives for exactly one decision. Outside an open scope (unit tests, offline tools
   - Movement: `moveValue(player, type)` = the unit model's move, plus `MoveBoost.extra(player)` (0 or 1) when the base
     move is above 0. `moveValueWithGravityDrive` adds 1 for tech `gd`. `moveValueWithBoosts` adds `singleShipBoosts` =
     1 for Gravity Drive + 1 when the legendary planet Tempesta's ability is ready (`LegendaryPlanets.abilityReady`).
-  - `capacity(player, type)` from the unit model.
+  - `capacity(player, type)` from the unit model. `dockCapacity(player, tile)` = the seat's space docks in every holder
+    of the tile (Saar's Floating Factory sits in the space area) × the dock model's capacity (3 generic, 4/5 Floating
+    Factory). `FighterWings.dockAllowance(seat, tile)` returns it when `CAPACITY_USE` is on for the seat, otherwise 3
+    for a dock on a planet; `FighterWings.room` / `fleetSlots` / `fitsCapacity` take that allowance as an `int`
+    (`TacticalPlanner`, `BoardCards` Fighter Conscription, `FreelancersRules` fighter room), or a boolean dock that
+    means 3 (`Threats`, `IncomingForces`).
   - Presence: `hasEnemyShips` / `hasEnemyUnits` / `hasOwnShips` delegate to `FoWHelper`;
     `enemyGroundForcesOn` and `enemyStructuresOn` iterate `game.getRealPlayersNNeutral()`, so neutral units count as
     enemies.
@@ -76,7 +81,8 @@ lives for exactly one decision. Outside an open scope (unit tests, offline tools
   - `planetResources` / `planetInfluence` delegate to `Helper.getPlanetResources/Influence` (current values with
     modifiers), unlike `planetValue`, which reads the planet object's own fields.
 - **Constants:** `MOVING_SHIPS` = destroyer, cruiser, carrier, dreadnought, flagship, war sun; `GROUND_FORCES` =
-  infantry, mech; `DOCK_FIGHTER_ALLOWANCE = 3` (used by `BoardCards`, `FreelancersRules`).
+  infantry, mech; `DOCK_FIGHTER_ALLOWANCE = 3` (the control seat's allowance in `FighterWings.dockAllowance`, and the
+  boolean-dock `FighterWings` overloads).
 - **Limitations:** `moveValueWithBoosts` grants Gravity Drive and Tempesta to every ship it is asked about, although
   each applies to a single ship per action in the rules; callers that sum over a fleet (`Threats`) therefore
   over-estimate how many ships get the extra move.
@@ -855,7 +861,7 @@ by" column names the evaluator and the decider that uses it.
 | Ship limit | Any plan that stacks ships | `FleetLimit.ships` | n/a | Fleet pool + Mahact tokens + 2 for Armada; 1000 under Darktalon Treilla or the unlimited scope | Integer |
 | Imagined enemy turn | Defense outlook asks what an enemy would do | `ImaginedTurn.of` inside `EnemyIntent` | The enemy's tactical plans | The AI's own `TacticalPlanner` for the enemy with its secrets and hand hidden | Ranked plans; empty when already inside an imagined turn |
 | Infantry II revival | A revival prompt while infantry are in stasis | `TechRules.reviveInfantry` | Revival buttons | Most infantry, then a dock planet | Pressed; empty without stasis infantry |
-| Yin Spinner | The seat's planned units are placed and the production message still shows "done building", seat has `yso`; or a spinner-only prompt naming the seat after another production | `TechRules.startYinSpinner`, `placeSpinnerInfantry` | Placement buttons | Dock planet 3 > own planet 2 + R/10 > carrier space 1 > other 0 | Two presses per production |
+| Yin Spinner | The seat's planned units are placed and the production message still shows "done building", seat has `yso`; or a spinner-only prompt naming the seat after another production | `TechRules.startYinSpinner`, `placeSpinnerInfantry` | Placement buttons | Dock planet 3 > own planet 2 + R/10 > carrier space 1 (with `CAPACITY_USE`: a space area whose ships have room left) > other 0 | Two presses per production |
 | Self-Assembly Routines | Planned units placed, before "done building", `sar` ready, mech in reinforcements | `TechRules.startSelfAssembly`, `placeSelfAssemblyMech` | Planet buttons | 10 for a dock planet + resources | Pressed |
 | Magen Defense Grid | Its mandatory placement prompt | `TechRules.placeMagenInfantry` | The newest button | No choice | Pressed |
 | Bio-Stims | End of the seat's turn | `TechRules.endOfTurn` | Sling Relay, spent tech-skip planets | Sling Relay refill when the endurance race is contested, else best `ReadyingValue` | Skipped when nothing useful to ready |

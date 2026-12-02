@@ -9,6 +9,7 @@ import org.apache.commons.lang3.StringUtils;
 import ti4.ai.brain.AiDecision;
 import ti4.ai.brain.AiTurnContext;
 import ti4.ai.eval.BoardView;
+import ti4.ai.eval.FighterWings;
 import ti4.ai.perception.AiPrompt;
 import ti4.ai.perception.PromptButton;
 import ti4.ai.scoring.PaymentRules;
@@ -174,7 +175,7 @@ public class FreelancersRules {
         int capacity = BoardView.MOVING_SHIPS.stream()
                 .mapToInt(type -> BoardView.count(space, seat, type) * BoardView.capacity(seat, type))
                 .sum();
-        int allowance = hasDock(seat, tile) ? BoardView.DOCK_FIGHTER_ALLOWANCE : 0;
+        int allowance = FighterWings.dockAllowance(seat, tile);
         return capacity
                 + allowance
                 - BoardView.count(space, seat, UnitType.Fighter)

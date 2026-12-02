@@ -171,6 +171,13 @@ public class TacticalPlanner {
     private static final int MECATOL_GARRISON = 1;
     private static final List<UnitType> TRANSPORT_PREFERENCE =
             List.of(UnitType.Carrier, UnitType.Flagship, UnitType.Dreadnought, UnitType.Warsun);
+    private static final List<UnitType> TRANSPORT_PREFERENCE_WITH_LIGHT_HULLS = List.of(
+            UnitType.Carrier,
+            UnitType.Flagship,
+            UnitType.Dreadnought,
+            UnitType.Warsun,
+            UnitType.Cruiser,
+            UnitType.Destroyer);
     private static final double FOLLOWER_SHARE = 0.25;
     private static final double FORWARD_POSITION_SHARE = 0.15;
     private static final double LOCKED_FORWARD_SHARE = 0.5;
@@ -250,14 +257,16 @@ public class TacticalPlanner {
 
     private static Optional<TacticalPlan> holdForWarfareBuild(Context context, List<TacticalPlan> plans) {
         Tile home = context.seat.getHomeSystemTile();
-        if (home == null || plans.isEmpty() || !leavesWithTransports(plans.getFirst(), home)) return Optional.empty();
+        if (home == null || plans.isEmpty() || !leavesWithTransports(context.seat, plans.getFirst(), home)) {
+            return Optional.empty();
+        }
         if (!OpeningHold.awaitsWarfareBuild(context.game, context.seat)) return Optional.empty();
         Set<String> goals = new HashSet<>();
         context.goals().goals().stream()
                 .filter(RoundGoals.Goal::needsTransport)
                 .forEach(goal -> goals.add(goal.position()));
         return plans.stream()
-                .filter(plan -> !leavesWithTransports(plan, home) && !goals.contains(plan.target()))
+                .filter(plan -> !leavesWithTransports(context.seat, plan, home) && !goals.contains(plan.target()))
                 .findFirst()
                 .or(() -> stepTowardNeighbour(context, home, goals));
     }
@@ -288,18 +297,30 @@ public class TacticalPlanner {
         if (plan.target().equals(home.getPosition())) return false;
         UnitHolder space = BoardView.space(home);
         int transports = 0;
-        for (UnitType type : TRANSPORT_PREFERENCE) {
+        for (UnitType type : transportPreference(context.seat)) {
             if (BoardView.capacity(context.seat, type) <= 0) continue;
-            transports += BoardView.undamaged(space, context.seat, type) - countOf(movesFrom(home, plan.moves()), type);
+            transports += hullsAt(space, context.seat, type) - countOf(movesFrom(home, plan.moves()), type);
         }
         return transports > 0;
     }
 
-    private static boolean leavesWithTransports(TacticalPlan plan, Tile home) {
+    private static List<UnitType> transportPreference(Player seat) {
+        return CapacityUse.on(seat) ? TRANSPORT_PREFERENCE_WITH_LIGHT_HULLS : TRANSPORT_PREFERENCE;
+    }
+
+    private static int hullsAt(UnitHolder space, Player seat, UnitType type) {
+        return CapacityUse.on(seat) ? BoardView.count(space, seat, type) : BoardView.undamaged(space, seat, type);
+    }
+
+    private static boolean leavesWithTransports(Player seat, TacticalPlan plan, Tile home) {
         if (plan.target().equals(home.getPosition())) return true;
         return plan.moves().stream()
                 .anyMatch(move -> move.origin().equals(home.getPosition())
-                        && (move.type() == UnitType.Carrier || BoardView.GROUND_FORCES.contains(move.type())));
+                        && (opensAsTransport(seat, move.type()) || BoardView.GROUND_FORCES.contains(move.type())));
+    }
+
+    static boolean opensAsTransport(Player seat, UnitType type) {
+        return CapacityUse.on(seat) ? CapacityUse.canFerry(seat, type) : type == UnitType.Carrier;
     }
 
     private static Optional<TacticalPlan> stepTowardNeighbour(Context context, Tile home, Set<String> goals) {
@@ -307,7 +328,7 @@ public class TacticalPlanner {
         Player seat = context.seat;
         UnitHolder space = BoardView.space(home);
         List<UnitType> steppers = POSITION_SHIPS.stream()
-                .filter(type -> type != UnitType.Carrier && BoardView.undamaged(space, seat, type) > 0)
+                .filter(type -> !opensAsTransport(seat, type) && BoardView.undamaged(space, seat, type) > 0)
                 .sorted(Comparator.comparingDouble(type -> cost(seat, type)))
                 .toList();
         for (UnitType type : steppers) {
@@ -600,7 +621,7 @@ public class TacticalPlanner {
     private static double unloadedHaulerPenalty(Context context, Follower follower, List<UnitMove> base) {
         boolean loadsWithMainGroup = shipsIn(base).stream()
                 .anyMatch(move -> move.origin().equals(follower.origin().getPosition()));
-        if (loadsWithMainGroup || !CapacityUse.hauler(context.seat, follower.type())) return 0;
+        if (loadsWithMainGroup || !CapacityUse.dedicatedCarrier(context.seat, follower.type())) return 0;
         return CapacityUse.EMPTY_SLOT_VALUE * BoardView.capacity(context.seat, follower.type());
     }
 
@@ -1305,9 +1326,8 @@ public class TacticalPlanner {
         UnitHolder space = BoardView.space(origin);
         List<UnitMove> transports = new ArrayList<>();
         int capacity = 0;
-        for (UnitType type : TRANSPORT_PREFERENCE) {
-            if (BoardView.capacity(seat, type) <= 0 || !context.reachesWithGravityDrive(origin, tile, type)) continue;
-            int ships = BoardView.undamaged(space, seat, type);
+        for (UnitType type : transportOrder(context, origin, tile, wanted)) {
+            int ships = hullsAt(space, seat, type);
             int taken = 0;
             while (taken < ships
                     && (capacity == 0 || capacity < wanted)
@@ -1322,6 +1342,25 @@ public class TacticalPlanner {
             if (taken > 0) transports.add(new UnitMove(origin.getPosition(), BoardView.SPACE, type, taken));
         }
         return transports;
+    }
+
+    private static List<UnitType> transportOrder(Context context, Tile origin, Tile tile, int wanted) {
+        Player seat = context.seat;
+        List<UnitType> usable = transportPreference(seat).stream()
+                .filter(type ->
+                        BoardView.capacity(seat, type) > 0 && context.reachesWithGravityDrive(origin, tile, type))
+                .toList();
+        if (!CapacityUse.on(seat)) return usable;
+        UnitHolder space = BoardView.space(origin);
+        return usable.stream()
+                .sorted(Comparator.comparingInt(type -> hullsToCarryAlone(seat, space, type, wanted)))
+                .toList();
+    }
+
+    private static int hullsToCarryAlone(Player seat, UnitHolder space, UnitType type, int wanted) {
+        int capacity = BoardView.capacity(seat, type);
+        int hulls = Math.max(1, (wanted + capacity - 1) / capacity);
+        return hulls <= hullsAt(space, seat, type) ? hulls : Integer.MAX_VALUE;
     }
 
     private static List<UnitMove> mechsFirstForHazardousPlanets(
@@ -2014,7 +2053,7 @@ public class TacticalPlanner {
         return kept;
     }
 
-    private record SpaceAfter(Map<UnitType, Integer> ships, int ground, boolean dock) {}
+    private record SpaceAfter(Map<UnitType, Integer> ships, int ground, int dockAllowance) {}
 
     private static SpaceAfter spaceAfter(Player seat, Tile target, List<UnitMove> moves) {
         UnitHolder space = BoardView.space(target);
@@ -2028,12 +2067,13 @@ public class TacticalPlanner {
                 ships.merge(move.type(), move.count(), Integer::sum);
             }
         }
-        return new SpaceAfter(ships, ground, hasDock(seat, target));
+        return new SpaceAfter(ships, ground, FighterWings.dockAllowance(seat, target));
     }
 
     static int fleetSlotsAfter(Context context, Tile target, List<UnitMove> moves) {
         SpaceAfter after = spaceAfter(context.seat, target, moves);
-        return FighterWings.fleetSlots(context.game, context.seat, after.ships(), after.ground(), after.dock());
+        return FighterWings.fleetSlots(
+                context.game, context.seat, after.ships(), after.ground(), after.dockAllowance());
     }
 
     private static boolean exceedsFleetAfter(Context context, Tile target, List<UnitMove> moves) {
@@ -2042,7 +2082,8 @@ public class TacticalPlanner {
 
     private static boolean fitsCapacityAfter(Context context, Tile target, List<UnitMove> moves) {
         SpaceAfter after = spaceAfter(context.seat, target, moves);
-        return FighterWings.fitsCapacity(context.game, context.seat, after.ships(), after.ground(), after.dock());
+        return FighterWings.fitsCapacity(
+                context.game, context.seat, after.ships(), after.ground(), after.dockAllowance());
     }
 
     private static List<Planet> freePlanetsIn(Context context, Tile tile) {
@@ -2496,15 +2537,16 @@ public class TacticalPlanner {
 
     private static Optional<UnitMove> cheapestTransport(Context context, Tile origin) {
         Player seat = context.seat;
-        UnitType cheapest = null;
-        for (UnitType type : TRANSPORT_PREFERENCE) {
-            if (BoardView.capacity(seat, type) <= 0 || BoardView.undamaged(BoardView.space(origin), seat, type) == 0) {
-                continue;
-            }
-            if (cheapest == null || cost(seat, type) < cost(seat, cheapest)) cheapest = type;
+        UnitHolder space = BoardView.space(origin);
+        Comparator<UnitType> cheapest = Comparator.comparingDouble(type -> cost(seat, type));
+        if (CapacityUse.on(seat)) {
+            cheapest = Comparator.comparing((UnitType type) -> BoardView.capacity(seat, type) < APPROACH_GROUND_FORCES)
+                    .thenComparing(cheapest);
         }
-        if (cheapest == null) return Optional.empty();
-        return Optional.of(new UnitMove(origin.getPosition(), BoardView.SPACE, cheapest, 1));
+        return transportPreference(seat).stream()
+                .filter(type -> BoardView.capacity(seat, type) > 0 && hullsAt(space, seat, type) > 0)
+                .min(cheapest)
+                .map(type -> new UnitMove(origin.getPosition(), BoardView.SPACE, type, 1));
     }
 
     private record RankedTarget(Tile tile, double worth) {}
@@ -4064,7 +4106,7 @@ public class TacticalPlanner {
         for (Tile origin : context.origins()) {
             if (origin == tile) continue;
             List<UnitMove> haulers = transports(context, origin, tile, 1).stream()
-                    .filter(move -> CapacityUse.hauler(context.seat, move.type()))
+                    .filter(move -> CapacityUse.canFerry(context.seat, move.type()))
                     .toList();
             if (haulers.isEmpty()) continue;
             Optional<List<UnitMove>> legal = legalMoves(context, origin, tile, haulers);
@@ -4102,8 +4144,8 @@ public class TacticalPlanner {
         TacticalPlan best = null;
         for (Tile origin : context.origins()) {
             if (origin == tile) continue;
-            for (UnitType type : TRANSPORT_PREFERENCE) {
-                if (BoardView.undamaged(BoardView.space(origin), seat, type) == 0
+            for (UnitType type : transportPreference(seat)) {
+                if (hullsAt(BoardView.space(origin), seat, type) == 0
                         || BoardView.capacity(seat, type) <= 0
                         || !context.reachesWithEveryActionBoosts(origin, tile, type)) {
                     continue;
@@ -4149,8 +4191,8 @@ public class TacticalPlanner {
         int ground = dock
                 ? unitCount(availableGroundForces(context.game, seat, tile, context.defense(), List.of()))
                 : BoardView.groundForces(space, seat);
-        int fighters = Math.max(
-                0, BoardView.count(space, seat, UnitType.Fighter) - (dock ? BoardView.DOCK_FIGHTER_ALLOWANCE : 0));
+        int fighters =
+                Math.max(0, BoardView.count(space, seat, UnitType.Fighter) - FighterWings.dockAllowance(seat, tile));
         return ground + fighters - capacityOf(seat, shipsAt(seat, tile));
     }
 
@@ -4167,7 +4209,7 @@ public class TacticalPlanner {
         Player seat = context.seat;
         if (movableGroundForces(context.game, seat, origin, context.defense()) > 0) return Optional.empty();
         List<UnitMove> haulers = transports(context, origin, tile, unserved).stream()
-                .filter(move -> CapacityUse.hauler(seat, move.type()))
+                .filter(move -> CapacityUse.canFerry(seat, move.type()))
                 .toList();
         if (haulers.isEmpty()) return Optional.empty();
         Optional<List<UnitMove>> legal = legalMoves(context, origin, tile, haulers);
@@ -4279,7 +4321,7 @@ public class TacticalPlanner {
         for (Tile origin : context.origins()) {
             if (origin == tile) continue;
             for (UnitType type : POSITION_SHIPS) {
-                if (BoardView.undamaged(BoardView.space(origin), seat, type) == 0
+                if (hullsAt(BoardView.space(origin), seat, type) == 0
                         || !context.reachesWithGravityDrive(origin, tile, type)) {
                     continue;
                 }
@@ -4434,7 +4476,7 @@ public class TacticalPlanner {
         for (Tile origin : context.origins()) {
             if (origin == tile) continue;
             for (UnitType type : SCREEN_SHIPS) {
-                if (BoardView.undamaged(BoardView.space(origin), seat, type) == 0
+                if (hullsAt(BoardView.space(origin), seat, type) == 0
                         || !context.reachesWithGravityDrive(origin, tile, type)) {
                     continue;
                 }
@@ -4496,8 +4538,8 @@ public class TacticalPlanner {
     private static Optional<TacticalPlan> groupPosition(Context context, Tile tile, Tile origin) {
         Player seat = context.seat;
         UnitHolder originSpace = BoardView.space(origin);
-        List<UnitMove> ships = reachingShips(
-                context, origin, tile, stock(POSITION_SHIPS, type -> BoardView.undamaged(originSpace, seat, type)));
+        List<UnitMove> ships =
+                reachingShips(context, origin, tile, stock(POSITION_SHIPS, type -> hullsAt(originSpace, seat, type)));
         List<UnitMove> departing = context.defense().holdBack(origin, List.of(), ships);
         if (movedNonFighterShips(departing) < 2 || !context.carriesItsOwnSpeed(origin, tile, departing)) {
             return Optional.empty();
@@ -4608,7 +4650,7 @@ public class TacticalPlanner {
         List<UnitMove> ferry = new ArrayList<>();
         int capacity = 0;
         for (UnitMove candidate : candidates) {
-            if (!CapacityUse.hauler(seat, candidate.type())) continue;
+            if (!CapacityUse.canFerry(seat, candidate.type())) continue;
             int taken = 0;
             while (taken < candidate.count() && capacity < waiting) {
                 taken++;
@@ -4740,8 +4782,7 @@ public class TacticalPlanner {
                 .mapToInt(entry -> Math.max(0, entry.getValue()) * BoardView.capacity(seat, entry.getKey()))
                 .sum();
         int fighters = Math.max(0, staying.getOrDefault(UnitType.Fighter, 0));
-        int allowance =
-                (hasDock(seat, origin) ? BoardView.DOCK_FIGHTER_ALLOWANCE : 0) + selfMovingAllowance(context, staying);
+        int allowance = FighterWings.dockAllowance(seat, origin) + selfMovingAllowance(context, staying);
         int ground = BoardView.groundForces(space, seat) - groundForcesFromSpace(moves);
         return ground + Math.max(0, fighters - allowance) - capacity;
     }
@@ -5582,8 +5623,8 @@ public class TacticalPlanner {
 
         int reservedForOtherTransports(Tile origin, Tile target, List<UnitMove> leaving) {
             Map<UnitType, Integer> staying = new EnumMap<>(UnitType.class);
-            for (UnitType type : TRANSPORT_PREFERENCE) {
-                int left = BoardView.undamaged(BoardView.space(origin), seat, type) - countOf(leaving, type);
+            for (UnitType type : transportPreference(seat)) {
+                int left = hullsAt(BoardView.space(origin), seat, type) - countOf(leaving, type);
                 if (left > 0 && BoardView.capacity(seat, type) > 0) staying.put(type, left);
             }
             int reserved = 0;

@@ -282,7 +282,10 @@ influence `CustodiansRace.cost` asks), ordered by `IconStake.claimOrder`. No ene
      anchor: `GroundCampaign.kept`). Mechs stay first; with *Mechanize the Military* infantry stay first.
   2. `transports` in order Carrier, Flagship, Dreadnought, War Sun (only undamaged ships of types with capacity,
      reaching with boosts and within the held move boosts), adding ships until capacity ≥ min(available, free
-     planets + hazardous planets).
+     planets + hazardous planets). With `CAPACITY_USE` damaged ships count too (damage does not reduce capacity),
+     Cruiser and Destroyer follow for seats whose models have capacity, and the types are re-ordered by how few hulls
+     of that type alone carry the load (a war sun of 6 before three 2-capacity dreadnoughts; ties keep the order
+     above; a type that cannot carry it alone goes last).
   3. `landed = min(capacity, available, free planets)`; load `max(landed, min(capacity, available − reserved))`, where
      `reserved` is the ground forces the staying transports need for another expansion
      (`reservedForOtherTransports`); one more unit (up to the same cap) when approaching Mecatol (custodians race open
@@ -415,18 +418,21 @@ worth the token; `buildsALoneFlagshipThatScoresAnObjective` checks a scoring 1-u
   needed). No enemy ships in the tile. For each origin and each type in Destroyer, Cruiser, Carrier, Dreadnought,
   Flagship, War Sun: move one ship; gain = objective gain + frontier + barrage gain + scar; score = gain − barrage
   exposure − 0.2 × distance − 0.05 × fleet cost − leave cost − empty-hauler penalty (`CapacityUse.emptyHaulerPenalty`:
-  0.5 × capacity for each hauler, capacity ≥ 3 and no sustain, that carries nothing); then `withLandings` lets a
-  hauler land on free planets. `groupPosition` moves every undamaged ship that reaches (held back by defense), at
-  least 2 non-fighter ships, at −0.3 per ship. Contested tiles (enemy cannon or `SeatCover.contests`) go through
+  0.5 × capacity for each dedicated carrier that carries nothing; see CapacityUse); then `withLandings` lets a
+  hauler land on free planets. `groupPosition` moves every undamaged ship that reaches (every ship with
+  `CAPACITY_USE`; held back by defense), at least 2 non-fighter ships, at −0.3 per ship. Contested tiles (enemy cannon or `SeatCover.contests`) go through
   `underCannon` (see Cannon pricing).
 - **`screen`**: Fracture tile without own ships, `FractureScreen.valueOf(tile) > 0`; one undamaged destroyer or
-  cruiser; score = value −
+  cruiser (damaged ones too with `CAPACITY_USE`, as for `position` and `advance`); score = value −
   0.2 distance − 0.05 cost − leave cost + departure loss − exposure; then `afterCannon`.
 - **`advance`**: non-home tile with no enemy units; one transport + cargo up to min(capacity, forwardNeed);
   base = 0.5 × lockShare × `RoundGoals.forwardGain` − 0.2 distance; `withEscorts` adds up to 3 single escorts
   (destroyer, cruiser, fighter) while exposure > 0 and the score improves.
 - **`pickup`**: a tile where available ground forces plus fighters beyond the 3-fighter dock allowance exceed the
-  capacity of ships present; a hauler from an origin with no movable ground forces; score = 0.5 × picked up + secret
+  capacity of ships present; a hauler from an origin with no movable ground forces; with `CAPACITY_USE` the dock
+  allowance is `FighterWings.dockAllowance` (each dock's model capacity, Saar's Floating Factory in the space area
+  included) and any moving ship with capacity can make the pickup (`CapacityUse.canFerry`: a war sun, flagship,
+  dreadnought, Sol's Advanced Carrier II or Genesis), so `transports` no longer counts ships it then drops; score = 0.5 × picked up + secret
   cargo credit (`GroundCampaign.cargoCredit`) − distance − group cost − leave cost + departure loss − exposure.
 - **`garrison`**: `occupy` (send ground forces to the *Occupy the Fringe* anchor, plus `GroundCampaign.ferryPull`) and
   `mechanize` (one spare mech onto each bare planet for *Mechanize the Military*); score = objective gain − distance −
@@ -506,6 +512,9 @@ possible next round.
   the moved arrival and the idle arrival; under `CANNON_COVER_RISK` weighted by cover survival).
 - **Icon marches** (`IconStake.freeTiles` non-empty): cheapest transport + up to 2 ground forces to a tile closer to the
   nearest free icon tile (within 8); gain = 0.6 × 8 × fraction of distance closed.
+- `cheapestTransport` (both): the cheapest undamaged type with capacity from the transport order. With `CAPACITY_USE`
+  damaged ships, cruisers and destroyers with capacity count, and a type that can carry the 2 ground forces comes
+  before a cheaper one that cannot.
 - Common pricing in `stagingPlan`: − counterstrike (stake 0.5 × transport cost) − leave cost + departure loss −
   0.2 × distance.
 
@@ -632,14 +641,16 @@ code above).
 **Role:** decides (overrides the top plan).
 
 **Algorithm:**
-- `holdForWarfareBuild`: if the top plan takes a carrier or ground forces out of home (or targets home) and
+- `holdForWarfareBuild`: if the top plan takes a carrier (with `CAPACITY_USE`, any moving ship with capacity:
+  `opensAsTransport`) or ground forces out of home (or targets home) and
   `OpeningHold.awaitsWarfareBuild` (round 1, first turn, a strategy token, no own Warfare, a rival's Warfare still to
   follow, the seat wants to follow it, carriers held for a home build), pick the best plan that does not, and whose
   target is not a transport goal of `RoundGoals`; else `stepTowardNeighbour`.
 - `holdForGravityDrive`: if Gravity Drive is expected (`OpeningHold.awaitsGravityDrive`: round 1, no Gravity Drive,
   home not locked, technology wanted soon) and the top plan leaves no transport at home, pick the best plan ≥ 1.0 that
   keeps one; else `stepTowardNeighbour`.
-- `stepTowardNeighbour`: cheapest non-carrier ship at home moves one step to an activatable, enterable, enemy-free tile
+- `stepTowardNeighbour`: cheapest non-transport ship (non-carrier; with `CAPACITY_USE` no ship with capacity) at home
+  moves one step to an activatable, enterable, enemy-free tile
   (not a goal), with no ground forces and no leave cost, minimising the distance to the nearest other home (search 6);
   a POSITION plan at score 0.3 after `afterCannon`.
 
@@ -1912,8 +1923,12 @@ used, and buttons `context.alreadyPressed` reports are skipped.
 
 **Role:** evaluates (penalties for the tactical planner).
 
-**Purpose:** a hauler (capacity 3 or more, no sustain damage) moved with empty slots costs `0.5 x capacity` per empty
-ship (`emptyHaulerPenalty`); `loneHaulerPenalty` applies it only when every moving ship is a hauler. `EMPTY_SLOT_VALUE`
+**Purpose:** a dedicated carrier moved with empty slots costs `0.5 x capacity` per empty ship (`emptyHaulerPenalty`);
+`loneHaulerPenalty` applies it only when every moving ship is a dedicated carrier. With `CAPACITY_USE` a dedicated
+carrier (`dedicatedCarrier`) is any Carrier model of capacity 3 or more, sustain or not (Sol's Advanced Carrier II
+included), so warships moving empty are not penalised, and any moving ship with capacity can ferry ground forces
+(`canFerry`: pickup, `nearestHauler` for a ground shift, the defensive ferry). Without it both mean the old hauler
+(capacity 3 or more, no sustain damage). `EMPTY_SLOT_VALUE`
 (0.5) is also the per-slot value in `ProductionPlanner.cargoWorth`. Callers: `TacticalPlanner`, `SharedSystemAttack`,
 `ProductionPlanner`. Evidence: [CapacityUseTest](/src/test/java/ti4/ai/tactical/CapacityUseTest.java).
 
@@ -2056,7 +2071,8 @@ in the current combat at the active system x stake).
 - **Selection logic:** sort by score, then reserve, holds and budget (section 6). A remembered plan for this action
   key is reused without re-ranking.
 - **Constraints:** move values with boosts, fleet pool at the target, capacity and stranded cargo
-  (`legalMoves` refuses moves that leave ground forces or fighters without capacity, auto-loads stranded ones),
+  (`legalMoves` refuses moves that leave ground forces or fighters without capacity, auto-loads stranded ones; the
+  fighters a dock keeps are `FighterWings.dockAllowance`, which with `CAPACITY_USE` is `BoardView.dockCapacity`),
   promises and extortion, enemy space cannon delivery.
 - **Interactions:** the stored `SetupHint`s from `StrategyCardReplanner`; `PlayAreaNotes.adjustedScore` for
   promissory notes returned on activation and Ceasefire.
@@ -2307,7 +2323,7 @@ in the current combat at the active system x stake).
 | zone bonus | lane 1.5, slice 1.0, border 0.3, foreign −1.0 × earlyGameWeight | per planet taken |
 | `HOME_DEFENCE_VALUE` | 6.0 | fighting in its own home |
 | `EXPAND_EXPOSURE_SHARE` | 0.5 | exposure weight for expansions |
-| `CapacityUse.EMPTY_SLOT_VALUE` | 0.5 per empty slot | hauler (capacity ≥ 3, no sustain) arriving empty |
+| `CapacityUse.EMPTY_SLOT_VALUE` | 0.5 per empty slot | dedicated carrier (`CAPACITY_USE`: any carrier with capacity ≥ 3; off: any ship with capacity ≥ 3 and no sustain) arriving empty |
 
 `earlyGameWeight(round) = max(0, 1 − 0.25 × max(0, round − 4))`.
 
@@ -2400,7 +2416,11 @@ without the target's enemy fleet (weight w0 = all-in space win) with the current
    combat technology.
 4. Naalu Foresight escape: opponent with the ability, a strategy token, ships present, our win ≥ 0.5 and an adjacent
    system it can enter that holds no other player's ships → the fight is replaced by cannon only, nothing is killed.
-5. Survivors: remove the cheapest ships whose costs sum to the expected loss-if-win.
+5. Survivors: remove the cheapest ships whose costs sum to the expected loss-if-win. When the strike carries cargo to
+   a landing, the estimate is also run with the transports guarded (they take hits last, in combat and here) and the
+   better take chance is kept. The guarded types are the carriers; with `CAPACITY_USE` they are the ship types the
+   cargo fills, roomiest first (`transportTypes`), so cargo on a war sun, flagship, dreadnought, cruiser or destroyer
+   is protected too.
 6. Ground: cargo beyond surviving capacity is dropped (lost). Planets = the opponent's planets held only by them, then
    free planets (claim order, custodians only if payable); skipped entirely in another player's home unless
    `homeLandings`. Per planet: defenders (+ Magen Defense Grid placed infantry, + extra defender ground),

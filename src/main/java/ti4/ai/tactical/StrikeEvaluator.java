@@ -4,11 +4,13 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import lombok.experimental.UtilityClass;
 import ti4.ai.actioncards.CombatHand;
 import ti4.ai.eval.BoardView;
@@ -124,6 +126,7 @@ class StrikeEvaluator {
     private static StrikeEstimate estimate(
             Game game, Player seat, Strike strike, boolean openingFire, CombatHand hand, boolean guardTransports) {
         Tile target = strike.target();
+        Set<UnitType> guarded = guardTransports ? transportTypes(seat, strike) : Set.of();
         Player opponent = strike.opponent();
         UnitHolder space = BoardView.space(target);
         Side attacking = new Side(seat, strike.ships());
@@ -147,12 +150,12 @@ class StrikeEvaluator {
                         theirCannon,
                         openingFire,
                         afterCannon,
-                        guardTransports)
+                        guarded)
                 : cannonOnly;
         boolean escaped = spaceCombat && escapes(game, strike, fight);
         if (escaped) fight = cannonOnly;
         if (fight.win() == 0) return lost(seat, strike, fight, spaceCombat);
-        Map<UnitType, Integer> survivors = survivors(seat, strike.ships(), fight.ourLossIfWin(), guardTransports);
+        Map<UnitType, Integer> survivors = survivors(seat, strike.ships(), fight.ourLossIfWin(), guarded);
         CombatHand groundHand = spaceCombat && !escaped ? afterCannon.afterSpaceCombat() : afterCannon;
         Ground ground = ground(game, seat, strike, fight, survivors, BoardView.ships(space, seat), groundHand, true);
         double cargoLoss =
@@ -242,7 +245,7 @@ class StrikeEvaluator {
             double[] theirCannon,
             boolean openingFire,
             CombatHand hand,
-            boolean guardTransports) {
+            Set<UnitType> guarded) {
         Tile target = strike.target();
         Player opponent = strike.opponent();
         UnitHolder space = BoardView.space(target);
@@ -251,7 +254,7 @@ class StrikeEvaluator {
                 CombatForces.combatants(game, target, space, defending, attacking, defendersDamaged);
         if (defenders.isEmpty()) return new Space(0, shipCost(seat, strike.ships()), 0, 0, 0, 1, Map.of());
         List<Combatant> attackers = guardingTransports(
-                guardTransports, CombatForces.combatants(game, target, space, attacking, defending, strike.damaged()));
+                guarded, CombatForces.combatants(game, target, space, attacking, defending, strike.damaged()));
         double[] ownCannon = openingFire
                 ? DiceOdds.distribution(BattleMath.ownCannonDice(game, seat, target, strike.origins()))
                 : NO_HITS;
@@ -380,25 +383,44 @@ class StrikeEvaluator {
         return types;
     }
 
-    private static List<Combatant> guardingTransports(boolean guard, List<Combatant> attackers) {
-        if (!guard) return attackers;
+    private static List<Combatant> guardingTransports(Set<UnitType> guarded, List<Combatant> attackers) {
+        if (guarded.isEmpty()) return attackers;
         return attackers.stream()
-                .map(unit -> unit.type() == UnitType.Carrier ? unit.guarding() : unit)
+                .map(unit -> unit.type() != null && guarded.contains(unit.type()) ? unit.guarding() : unit)
                 .toList();
     }
 
     private static boolean guardsTransports(Game game, Player seat, Strike strike) {
         return count(strike.cargo()) > 0
-                && strike.ships().getOrDefault(UnitType.Carrier, 0) > 0
+                && !transportTypes(seat, strike).isEmpty()
                 && !landingPlanets(game, seat, strike).isEmpty();
     }
 
+    static Set<UnitType> transportTypes(Player seat, Strike strike) {
+        if (!CapacityUse.on(seat)) {
+            return strike.ships().getOrDefault(UnitType.Carrier, 0) > 0 ? Set.of(UnitType.Carrier) : Set.of();
+        }
+        List<UnitType> roomiestFirst = strike.ships().keySet().stream()
+                .filter(type -> BoardView.capacity(seat, type) > 0)
+                .sorted(Comparator.comparingInt((UnitType type) -> BoardView.capacity(seat, type))
+                        .reversed())
+                .toList();
+        Set<UnitType> loaded = EnumSet.noneOf(UnitType.class);
+        int cargoLeft = count(strike.cargo());
+        for (UnitType type : roomiestFirst) {
+            if (cargoLeft <= 0) break;
+            loaded.add(type);
+            cargoLeft -= strike.ships().get(type) * BoardView.capacity(seat, type);
+        }
+        return loaded;
+    }
+
     private static Map<UnitType, Integer> survivors(
-            Player seat, Map<UnitType, Integer> ships, double lossIfWin, boolean guardTransports) {
+            Player seat, Map<UnitType, Integer> ships, double lossIfWin, Set<UnitType> guarded) {
         Map<UnitType, Integer> kept = new EnumMap<>(UnitType.class);
         kept.putAll(ships);
         List<UnitType> cheapestFirst = new ArrayList<>(kept.keySet());
-        cheapestFirst.sort(Comparator.comparing((UnitType type) -> guardTransports && type == UnitType.Carrier)
+        cheapestFirst.sort(Comparator.comparing((UnitType type) -> guarded.contains(type))
                 .thenComparingDouble(type -> unitCost(seat, type)));
         double budget = lossIfWin + COST_TOLERANCE;
         for (UnitType type : cheapestFirst) {

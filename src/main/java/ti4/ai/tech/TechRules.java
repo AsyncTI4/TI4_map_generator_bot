@@ -11,6 +11,8 @@ import java.util.function.ToDoubleFunction;
 import java.util.stream.Collectors;
 import lombok.experimental.UtilityClass;
 import org.apache.commons.lang3.StringUtils;
+import ti4.ai.AiExperiments;
+import ti4.ai.AiExperiments.Experiment;
 import ti4.ai.brain.AiDecision;
 import ti4.ai.brain.AiTurnContext;
 import ti4.ai.brain.Prompts;
@@ -39,6 +41,7 @@ import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.game.Tile;
+import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Units.UnitType;
 
@@ -490,7 +493,17 @@ public class TechRules {
         Planet planet = game.getPlanetsInfo().get(target);
         if (planet != null && seat.getPlanets().contains(target)) return 2 + planet.getResources() / 10.0;
         Tile tile = game.getTileByPosition(target.replace("space", ""));
-        return tile != null && BoardView.count(BoardView.space(tile), seat, UnitType.Carrier) > 0 ? 1 : 0;
+        if (tile == null) return 0;
+        if (AiExperiments.enabled(seat, Experiment.CAPACITY_USE)) return roomInSpace(seat, tile) > 0 ? 1 : 0;
+        return BoardView.count(BoardView.space(tile), seat, UnitType.Carrier) > 0 ? 1 : 0;
+    }
+
+    private static int roomInSpace(Player seat, Tile tile) {
+        UnitHolder space = BoardView.space(tile);
+        int capacity = BoardView.MOVING_SHIPS.stream()
+                .mapToInt(type -> BoardView.count(space, seat, type) * BoardView.capacity(seat, type))
+                .sum();
+        return capacity - BoardView.groundForces(space, seat);
     }
 
     private static boolean hasDock(Game game, Player seat, String planetName) {
