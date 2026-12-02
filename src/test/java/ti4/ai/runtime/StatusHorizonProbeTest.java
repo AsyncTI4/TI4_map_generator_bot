@@ -100,6 +100,10 @@ class StatusHorizonProbeTest extends BaseTi4Test {
                                 + " hidden information")
                         .hasSizeLessThanOrEqualTo(1);
             } finally {
+                // The queue deletes its checkout after the run, so the -Dai.selfplay.watch trace goes to the log.
+                synchronized (env) {
+                    env.watched.forEach(line -> System.out.println("WATCHED " + line));
+                }
                 env.decisionOverride = null;
                 AiRuntime.forget(selfPlay.name);
                 GameManager.delete(selfPlay.name);
