@@ -15,6 +15,7 @@ public class GameHorizon {
     private static final int END_GAP = 4;
     private static final int LAST_ROUND_POINT_GAP = 7;
     private static final String STATUS_HOMEWORK_PHASE = "statusHomework";
+    private static final String STATUS_SCORING_PHASE = "statusScoring";
     private static final String AGENDA_PHASE_PREFIX = "agenda";
     private static final ThreadLocal<Boolean> PRICING_LAST_ROUND = ThreadLocal.withInitial(() -> false);
 
@@ -82,7 +83,7 @@ public class GameHorizon {
     }
 
     public static double statusPhaseChance(Game game, Player viewer) {
-        if (viewer == null || game.getVp() <= 0 || statusScoringDone(game)) return 1;
+        if (viewer == null || game.getVp() <= 0 || actionPhaseOver(game)) return 1;
         double nobodyFinishes = 1;
         for (Player rival : game.getRealPlayers()) {
             if (rival == viewer || rival.isNeutral() || rival.isEliminated()) continue;
@@ -112,6 +113,10 @@ public class GameHorizon {
 
     private static boolean gatesFuture(Player viewer) {
         return viewer != null && AiExperiments.enabled(viewer, AiExperiments.Experiment.LAST_ROUND_FUTURE);
+    }
+
+    private static boolean actionPhaseOver(Game game) {
+        return STATUS_SCORING_PHASE.equalsIgnoreCase(game.getPhaseOfGame()) || statusScoringDone(game);
     }
 
     private static boolean statusScoringDone(Game game) {

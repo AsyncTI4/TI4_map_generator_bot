@@ -115,6 +115,16 @@ class LastRoundScoringTest extends BaseTi4Test {
         assertThat(GameHorizon.statusPointShare(game(), nekro())).isEqualTo(1.0);
     }
 
+    // Once the status phase is scoring, the action phase is over: nobody can win before it any more, whatever WinOdds
+    // says about the Imperial holder.
+    @Test
+    void duringStatusScoringTheStatusPhaseIsCertain() {
+        the9914bBoard();
+        game().setPhaseOfGame("statusScoring");
+
+        assertThat(GameHorizon.statusPhaseChance(game(), nekro())).isEqualTo(1.0);
+    }
+
     // Without a rival who can finish in the action phase the status phase comes for sure.
     @Test
     void withNobodyNearTheGoalTheStatusPhaseIsReached() {
