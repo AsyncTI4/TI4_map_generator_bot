@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.tyris.TyrisBreakthroughHandler;
 import ti4.game.Game;
 import ti4.game.Leader;
 import ti4.game.Planet;
@@ -28,7 +29,11 @@ import ti4.model.TechnologyModel;
 import ti4.service.map.PlayerAreaSupplies;
 import ti4.service.map.ReinforcementStock;
 
-public record PlayerAreaFacts(Header header, Map<Category, List<Item>> items) {
+public record PlayerAreaFacts(
+        Header header,
+        Map<Category, List<Item>> items,
+        Map<String, PlanetDetails> planetDetails,
+        boolean hidesSecrets) {
 
     public enum Category {
         TECH("Tech"),
@@ -70,7 +75,8 @@ public record PlayerAreaFacts(Header header, Map<Category, List<Item>> items) {
         READY,
         ACTIVE,
         EXHAUSTED,
-        LOCKED
+        LOCKED,
+        PURGED
     }
 
     public record Item(Kind kind, String id, String name, State state, int amount, int resources, int influence) {
@@ -80,7 +86,7 @@ public record PlayerAreaFacts(Header header, Map<Category, List<Item>> items) {
         }
 
         public boolean isSpent() {
-            return state == State.EXHAUSTED || state == State.LOCKED;
+            return state == State.EXHAUSTED || state == State.LOCKED || state == State.PURGED;
         }
     }
 
@@ -114,6 +120,9 @@ public record PlayerAreaFacts(Header header, Map<Category, List<Item>> items) {
     }
 
     public static final Predicate<Player> NOTHING_HIDDEN = owner -> false;
+    private static final String TYRIS_BREAKTHROUGH = "tyrisbt";
+    private static final String SINGULARITY_PREFIX = "tf-singularity";
+    private static final List<String> DEEPSPACE_LANES = List.of("dslaner", "tf-dslaner");
     public static final String HIDDEN_NOTE_NAME = "Promissory note (owner hidden)";
     private static final String HIDDEN_NOTE_ID = "hiddennote";
     public static final String HIDDEN_COMMANDER_NAME = "Commander (owner hidden)";
@@ -124,6 +133,10 @@ public record PlayerAreaFacts(Header header, Map<Category, List<Item>> items) {
 
     public List<Item> in(Category category) {
         return items.getOrDefault(category, List.of());
+    }
+
+    public PlanetDetails planet(String planetId) {
+        return planetDetails.getOrDefault(planetId, PlanetDetails.NONE);
     }
 
     public static List<Player> seatsVisibleTo(Game game, @Nullable Player viewer, boolean seesAll) {
@@ -150,7 +163,7 @@ public record PlayerAreaFacts(Header header, Map<Category, List<Item>> items) {
 
     public static PlayerAreaFacts of(Game game, Player player, Predicate<Player> hiddenOwners) {
         Map<Category, List<Item>> items = new EnumMap<>(Category.class);
-        List<Item> techs = new ArrayList<>(techs(player));
+        List<Item> techs = new ArrayList<>(techs(game, player));
         techs.addAll(breakthroughs(game, player));
         techs.addAll(factionTechsNotResearched(player));
         items.put(Category.TECH, techs);
@@ -162,7 +175,12 @@ public record PlayerAreaFacts(Header header, Map<Category, List<Item>> items) {
         items.put(Category.SECRETS, secrets(game, player));
         items.put(Category.UNITS, units(game, player));
         items.put(Category.ABILITIES, abilities(player));
-        return new PlayerAreaFacts(header(game, player), items);
+        Map<String, PlanetDetails> planetDetails = new LinkedHashMap<>();
+        for (Item planet : items.get(Category.PLANETS)) {
+            planetDetails.putIfAbsent(planet.id(), PlanetDetails.of(game, player, planet.id(), hiddenOwners));
+        }
+        return new PlayerAreaFacts(
+                header(game, player), items, Map.copyOf(planetDetails), hiddenOwners != NOTHING_HIDDEN);
     }
 
     private static Header header(Game game, Player player) {
@@ -218,7 +236,14 @@ public record PlayerAreaFacts(Header header, Map<Category, List<Item>> items) {
                     && ((game.isThundersEdge() && !game.isTwilightsFallMode())
                             || player.hasUnlockedBreakthrough(model.getID()));
             if (shown) {
-                breakthroughs.add(Item.of(Kind.BREAKTHROUGH, id, model.getName(), breakthroughState(player, id)));
+                breakthroughs.add(new Item(
+                        Kind.BREAKTHROUGH,
+                        id,
+                        model.getName(),
+                        breakthroughState(player, id),
+                        Math.max(0, player.getBreakthroughTGs(id)),
+                        0,
+                        0));
             }
         }
         return breakthroughs;
@@ -266,9 +291,15 @@ public record PlayerAreaFacts(Header header, Map<Category, List<Item>> items) {
                 .toList();
     }
 
-    private static List<Item> techs(Player player) {
+    private static List<Item> techs(Game game, Player player) {
+        List<String> owned = new ArrayList<>(player.getTechs());
+        if (player.hasUnlockedBreakthrough(TYRIS_BREAKTHROUGH)) {
+            TyrisBreakthroughHandler.getTyrisBTTechs(player, game).stream()
+                    .filter(tech -> !owned.contains(tech))
+                    .forEach(owned::add);
+        }
         List<TechnologyModel> models = new ArrayList<>();
-        for (String tech : player.getTechs()) {
+        for (String tech : owned) {
             TechnologyModel model = Mapper.getTech(tech);
             if (model != null) {
                 models.add(model);
@@ -277,13 +308,49 @@ public record PlayerAreaFacts(Header header, Map<Category, List<Item>> items) {
         models.sort(Comparator.comparing(
                         (TechnologyModel model) -> model.getFirstType().ordinal())
                 .thenComparing(TechnologyModel::sortTechsByRequirements));
-        return models.stream()
-                .map(model -> Item.of(
+        List<Item> techs = new ArrayList<>(models.stream()
+                .map(model -> new Item(
                         Kind.TECH,
                         model.getAlias(),
                         model.getName(),
-                        player.getExhaustedTechs().contains(model.getAlias()) ? State.EXHAUSTED : State.READY))
-                .toList();
+                        techExhausted(player, model.getAlias()) ? State.EXHAUSTED : State.READY,
+                        DEEPSPACE_LANES.contains(model.getAlias()) ? Math.max(0, player.getAtsCount()) : 0,
+                        0,
+                        0))
+                .toList());
+        player.getPurgedTechs().stream()
+                .map(Mapper::getTech)
+                .filter(model -> model != null && !owned.contains(model.getAlias()))
+                .sorted(Comparator.comparing(TechnologyModel::getName))
+                .forEach(model -> techs.add(Item.of(Kind.TECH, model.getAlias(), model.getName(), State.PURGED)));
+        return techs;
+    }
+
+    private static boolean techExhausted(Player player, String tech) {
+        List<String> exhausted = player.getExhaustedTechs();
+        if (exhausted.contains(tech)) {
+            return true;
+        }
+        List<String> singularities = player.getSingularityTechs();
+        int index = singularities.indexOf(tech);
+        if (index < 0) {
+            return false;
+        }
+        String letters = singularityLetters(player, singularities.size());
+        return exhausted.contains(SINGULARITY_PREFIX + Character.toLowerCase(letters.charAt(index)));
+    }
+
+    private static String singularityLetters(Player player, int count) {
+        StringBuilder letters = new StringBuilder();
+        for (char letter : new char[] {'x', 'y', 'z'}) {
+            if (player.hasTech(SINGULARITY_PREFIX + letter)) {
+                letters.append(letter);
+            }
+        }
+        while (letters.length() < count) {
+            letters.append('q');
+        }
+        return letters.toString();
     }
 
     private static List<Item> planets(Game game, Player player) {
@@ -292,20 +359,48 @@ public record PlayerAreaFacts(Header header, Map<Category, List<Item>> items) {
             PlanetModel model = Mapper.getPlanet(planetId);
             Planet planet = game.getPlanetsInfo().get(planetId);
             String name = model == null ? planetId : model.getName();
-            State state = player.getExhaustedPlanets().contains(planetId) ? State.EXHAUSTED : State.READY;
+            boolean spent = player.getExhaustedPlanets().contains(planetId) || heldByAnother(game, player, planetId);
+            State state = spent ? State.EXHAUSTED : State.READY;
             int resources = planet != null ? planet.getResources() : model == null ? 0 : model.getResources();
             int influence = planet != null ? planet.getInfluence() : model == null ? 0 : model.getInfluence();
             planets.add(new Item(Kind.PLANET, planetId, name, state, 0, resources, influence));
         }
+        for (String planetId : game.getPlanetsPlayerIsCoexistingOn(player)) {
+            PlanetModel model = Mapper.getPlanet(planetId);
+            Planet planet = game.getPlanetsInfo().get(planetId);
+            if (model == null || planet == null || player.getPlanets().contains(planetId)) {
+                continue;
+            }
+            planets.add(new Item(
+                    Kind.PLANET,
+                    planetId,
+                    model.getName(),
+                    State.EXHAUSTED,
+                    0,
+                    planet.getResources(),
+                    planet.getInfluence()));
+        }
         planets.sort(READY_FIRST);
         return planets;
+    }
+
+    private static boolean heldByAnother(Game game, Player player, String planetId) {
+        return game.getRealPlayers().stream()
+                .anyMatch(other -> other != player && other.getPlanets().contains(planetId));
     }
 
     private static List<Item> leaders(Game game, Player player) {
         return player.getLeaders().stream()
                 .sorted(Comparator.comparingInt(PlayerAreaFacts::leaderRank)
                         .thenComparing(leader -> leader.getName(game), String.CASE_INSENSITIVE_ORDER))
-                .map(leader -> Item.of(Kind.LEADER, leader.getId(), leader.getName(game), leaderState(leader)))
+                .map(leader -> new Item(
+                        Kind.LEADER,
+                        leader.getId(),
+                        leader.getName(game),
+                        leaderState(leader),
+                        Math.max(0, leader.getTgCount()),
+                        0,
+                        0))
                 .toList();
     }
 
@@ -360,9 +455,9 @@ public record PlayerAreaFacts(Header header, Map<Category, List<Item>> items) {
     }
 
     private static State leaderState(Leader leader) {
-        if (leader.isActive()) return State.ACTIVE;
         if (leader.isLocked()) return State.LOCKED;
         if (leader.isExhausted()) return State.EXHAUSTED;
+        if (leader.isActive()) return State.ACTIVE;
         return State.READY;
     }
 

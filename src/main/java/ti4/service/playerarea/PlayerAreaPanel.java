@@ -168,14 +168,14 @@ public class PlayerAreaPanel {
     static List<MessageTopLevelComponent> components(
             Game game, List<Player> seats, Player seat, View view, Predicate<Player> hiddenOwners) {
         PlayerAreaFacts facts = PlayerAreaFacts.of(game, seat, hiddenOwners);
-        List<PlayerAreaExtras.Extra> extras = PlayerAreaExtras.of(game, seat);
+        List<PlayerAreaExtras.Extra> extras = PlayerAreaExtras.of(game, seat, facts.hidesSecrets());
         if (view.category() == Category.EXTRAS) {
             return extrasComponents(game, seats, seat, facts, extras, view);
         }
         List<Item> items = facts.in(view.category());
         List<List<Item>> pages = paginate(
                 items,
-                item -> PlayerAreaText.line(game, item).length() + 1,
+                item -> PlayerAreaText.line(game, facts, item).length() + 1,
                 SelectMenu.OPTIONS_MAX_AMOUNT,
                 PAGE_CHARACTERS);
         int page = Math.clamp(view.page(), 0, pages.size() - 1);
@@ -184,7 +184,7 @@ public class PlayerAreaPanel {
         List<ContainerChildComponent> body = new ArrayList<>();
         body.add(TextDisplay.of(PlayerAreaText.summary(game, facts.header())));
         body.add(Separator.createDivider(Separator.Spacing.SMALL));
-        body.add(TextDisplay.of(PlayerAreaText.list(game, facts.header(), view.category(), items, pages.get(page))));
+        body.add(TextDisplay.of(PlayerAreaText.list(game, facts, view.category(), items, pages.get(page))));
         if (!pages.get(page).isEmpty()) {
             body.add(ActionRow.of(infoMenu(shown, pages.get(page))));
         }
