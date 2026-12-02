@@ -50,6 +50,17 @@ class CapacityUseProductionTest extends BaseTi4Test {
         assertThat(planWithoutCapacityUse().units(UnitType.Carrier)).isPositive();
     }
 
+    // Mordai II's 4 resources leave room for two ground forces beside a new carrier; the carrier at home already holds
+    // four, so with the flag no second carrier is bought. The old rule wanted one carrier per ground force.
+    @Test
+    void aCarrierWithRoomToSpareNeedsNoSecondExpansionCarrier() {
+        test.claimableSystemsBeside(AiTestGame.HOME, 2);
+        test.units(home, "space", test.nekro, UnitType.Carrier, 1);
+
+        assertThat(plan().units(UnitType.Carrier)).isZero();
+        assertThat(planWithoutCapacityUse().units(UnitType.Carrier)).isEqualTo(1);
+    }
+
     // The old rule kept two slots per carrier for ground forces. With the flag every spare ground force at the dock
     // keeps its seat, so with one carrier and seven ground forces only the dock's own three fighters are built.
     @Test

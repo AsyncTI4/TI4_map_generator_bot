@@ -50,6 +50,12 @@ class CapacityUseFractureFleetTest extends BaseTi4Test {
         assertThat(FractureCampaign.carriers(game, nekro)).isZero();
         assertThat(FractureCampaign.infantry(game, nekro))
                 .isEqualTo(StyxFleetOdds.carried(game, nekro, FractureCampaign.dreadnoughts(game, nekro)));
+        // The march fleet StyxBreach scores is the war sun, the remaining dreadnoughts and no carrier.
+        assertThat(FractureCampaign.fleet(game, nekro))
+                .isEqualTo(Map.of(
+                        UnitType.Warsun, 1,
+                        UnitType.Dreadnought, FractureCampaign.dreadnoughts(game, nekro),
+                        UnitType.Carrier, 0));
     }
 
     @Test
@@ -67,6 +73,8 @@ class CapacityUseFractureFleetTest extends BaseTi4Test {
         assertThat(FractureCampaign.heavyShips(game, nekro)).isEmpty();
         assertThat(FractureCampaign.dreadnoughts(game, nekro)).isEqualTo(plain);
         assertThat(FractureCampaign.carriers(game, nekro)).isEqualTo(FractureCampaign.CARRIERS);
+        assertThat(FractureCampaign.fleet(game, nekro))
+                .isEqualTo(Map.of(UnitType.Dreadnought, plain, UnitType.Carrier, FractureCampaign.CARRIERS));
     }
 
     // The dock builds the fleet: with the war sun there it builds fewer dreadnoughts for Styx.

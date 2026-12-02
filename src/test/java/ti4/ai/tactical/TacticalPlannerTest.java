@@ -4,10 +4,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import ti4.ai.AiExperiments;
+import ti4.ai.AiExperiments.Experiment;
 import ti4.ai.AiTestGame;
 import ti4.ai.eval.BoardView;
 import ti4.ai.eval.MecatolStake;
@@ -409,6 +412,9 @@ class TacticalPlannerTest extends BaseTi4Test {
     // worth activating the system, so the seat keeps its token and its resources for a bigger build.
     @Test
     void doesNotActivateADockToBuildFewerThanFourUnits() {
+        // Pins the old carrier-count rule: under CAPACITY_USE the carrier at home already holds the expansion, so the
+        // dock buys infantry and fighters instead of a second carrier (CapacityUseProductionTest).
+        AiExperiments.disable(test.nekro, EnumSet.of(Experiment.CAPACITY_USE));
         test.claimableSystemsBeside(AiTestGame.HOME, 2);
         test.units(home, "space", test.nekro, UnitType.Carrier, 1);
 

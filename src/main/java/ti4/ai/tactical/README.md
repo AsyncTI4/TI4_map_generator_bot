@@ -3026,8 +3026,10 @@ each rule below behaves as before.
   flagships in the Fracture dock's space area (`FractureCampaign.heavyShips`) count as fleet ships, so
   `dreadnoughts = fleetShips - 1 - heavy ships`. With a heavy ship there, `carriers` is 0 when the heavy ships' and
   dreadnoughts' room reaches 6 infantry; without one the fleet keeps its carrier. `infantry` and `StyxFleetOdds.carried`
-  add the heavy ships' room, and the odds search starts at 0 dreadnoughts when a heavy ship is there. `STYX_TAKE` and
-  `STYX_FLEET_BY_ODDS` keep working on top.
+  add the heavy ships' room, and the odds search starts at 0 dreadnoughts when a heavy ship is there.
+  `FractureCampaign.fleet` (heavy ships, dreadnoughts, carriers) is the march fleet `StyxBreach` scores; the heavy ships
+  are looked up once per call. `STYX_TAKE` and `STYX_FLEET_BY_ODDS` keep working on top. `TacticalPlanner.takingFleetCost`
+  still prices the fixed carrier.
 
 Tested by [CapacityUseProductionTest](/src/test/java/ti4/ai/tactical/CapacityUseProductionTest.java),
 [CapacityUseFractureFleetTest](/src/test/java/ti4/ai/tactical/CapacityUseFractureFleetTest.java) and

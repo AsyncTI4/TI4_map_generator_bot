@@ -1256,15 +1256,14 @@ public class ProductionPlanner {
         }
 
         private boolean expansionOutgrowsTheRoom() {
-            if (capacityShips() == 0) return true;
+            if (!hasCapacityShip()) return true;
             return count(UnitType.Carrier) < claimableSystemsInReach() && groundForExpansion() > freeRoomHere();
         }
 
-        private int capacityShips() {
+        private boolean hasCapacityShip() {
             return BoardView.MOVING_SHIPS.stream()
                     .filter(type -> BoardView.capacity(seat, type) > 0)
-                    .mapToInt(this::count)
-                    .sum();
+                    .anyMatch(type -> count(type) > 0);
         }
 
         private int freeRoomHere() {

@@ -206,11 +206,7 @@ public final class StyxBreach {
     }
 
     private static Map<UnitType, Integer> marchFleet(TacticalPlanner.Context context) {
-        Map<UnitType, Integer> fleet = new EnumMap<>(UnitType.class);
-        fleet.putAll(FractureCampaign.heavyShips(context.game, context.seat));
-        fleet.put(UnitType.Dreadnought, FractureCampaign.dreadnoughts(context.game, context.seat));
-        fleet.put(UnitType.Carrier, FractureCampaign.carriers(context.game, context.seat));
-        return fleet;
+        return FractureCampaign.fleet(context.game, context.seat);
     }
 
     private static double mayMoveOn(Game game, Player seat, Tile wall) {
