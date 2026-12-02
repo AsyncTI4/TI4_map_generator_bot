@@ -760,6 +760,8 @@ class FractureTargetsTest extends BaseTi4Test {
 
     @Test
     void aDockNearAnIngressBuildsDreadnoughtsPastTheUsualThree() {
+        // STYX_REACH_FLEET spends the spare money on cruisers that jump to Styx (StyxReachFleetTest).
+        AiExperiments.disable(fracture.nekro(), Set.of(AiExperiments.Experiment.STYX_REACH_FLEET));
         fracture.ships(fracture.board.home, UnitType.Dreadnought, 3);
         fracture.ships(fracture.board.home, UnitType.Carrier, 2);
         fracture.ships(fracture.board.home, UnitType.Flagship, 1);

@@ -1036,6 +1036,15 @@ descriptions for the classes outside `StandardBrain` belong to their own package
   planet prize, 0 in the likely last round), which also comes off the leave cost; Styx stays a stage target while
   the seat has ships parked on an ingress; and `routeShare` is also 1 when a seat ship is on, or one activation from,
   an ingress with no other player's ships.
+  `STYX_REACH_FLEET` off: `styxShare` ignores how many rounds the game has left, a breach (frac2/frac6 wall) carries
+  no ground forces when it has no planet to land on, and the Fracture dock builds only carriers, dreadnoughts and
+  infantry. On, `reachedStyxShare` also multiplies by `GameHorizon.laterRoundsShare` for the later rounds its
+  activations need (ceil(activations), less one when moving now): (1 − `lastRoundChance`) × 0.5 per round past
+  `roundsLeft` − 1, so in a short game a move-1 dreadnought approach from an egress (two rounds) keeps half of what
+  a move-2 approach keeps. A breach departure loads spare cargo, which waits in the wall's space area and counts in the
+  breach term's Styx future. When the seat's dreadnoughts move one system, the dock near an ingress adds move-2 cruisers
+  (else destroyers) until two ships at the dock can jump egress → Styx (one Gravity Drive ship counts), only with money
+  left after the Fracture fleet and infantry, never evicting another order.
   `AGENDA_DECK_LOOKAHEAD` is off by default, like the three `DESPERATION_*` experiments: `AgendaPrior.deckSpread` is the
   measured `AVERAGE_DECK_SPREAD` (4.1) instead of the full look-ahead over the remaining agenda deck. `enabled(seat, x)` is false when
   `-Dai.experiments.off` lists it (or `all`), or when the seat's stored value `aiExperimentsOff` lists it; a value of

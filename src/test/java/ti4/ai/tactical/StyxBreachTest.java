@@ -162,8 +162,9 @@ class StyxBreachTest extends BaseTi4Test {
 
         assertThat(bestOn(context(), "frac2").orElseThrow().terms().breach()).isZero();
 
-        // Same board, with only the last-round gate lifted: the zero above comes from the gate.
-        AiExperiments.disable(nekro(), Set.of(Experiment.LAST_ROUND_FUTURE));
+        // Same board, with only the last-round gates lifted: the zero above comes from the gates. STYX_REACH_FLEET
+        // prices the rounds left to reach Styx, and with Sol on ten no round is left.
+        AiExperiments.disable(nekro(), Set.of(Experiment.LAST_ROUND_FUTURE, Experiment.STYX_REACH_FLEET));
         assertThat(bestOn(context(), "frac2").orElseThrow().terms().breach()).isPositive();
     }
 

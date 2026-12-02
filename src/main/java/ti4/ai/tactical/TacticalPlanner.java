@@ -120,6 +120,7 @@ public class TacticalPlanner {
     private static final double TRANSPORT_SLOT_VALUE = 1.0;
     static final double FRACTURE_STEP_SHARE = 0.85;
     static final int STYX_MARCH_HORIZON = 10;
+    private static final double ACTIVATION_SLACK = 1e-9;
     private static final double MARCH_RELEASE_SHARE = 0.5;
     private static final double MOVEMENT_CARD_COST = 1.5;
     private static final int STAGING_CANDIDATES = 4;
@@ -1992,8 +1993,9 @@ public class TacticalPlanner {
         UnitHolder originSpace = BoardView.space(origin);
         boolean landing = !enemyPlanets(game, seat, tile).isEmpty()
                 || !freePlanetsIn(context, tile).isEmpty();
+        boolean loads = landing || (reachFleet(seat) && StyxBreach.isBreach(context, tile));
         List<UnitMove> groundForces =
-                landing ? availableGroundForces(game, seat, origin, context.defense(), shipsLeaving, blend) : List.of();
+                loads ? availableGroundForces(game, seat, origin, context.defense(), shipsLeaving, blend) : List.of();
         Map<UnitType, Integer> available =
                 stock(BoardView.MOVING_SHIPS, type -> BoardView.count(originSpace, seat, type));
         if (fightersAvailable > 0 && FighterWings.flies(game, seat)) available.put(UnitType.Fighter, fightersAvailable);
@@ -2185,9 +2187,9 @@ public class TacticalPlanner {
     }
 
     private static boolean waitsInStyxSpace(Context context, Tile tile, Strike strike, StrikeEstimate estimate) {
-        return landsStyxCargo(context.seat)
-                && isNeutralStyx(context, tile, strike.opponent())
-                && estimate.landings().isEmpty();
+        if (!estimate.landings().isEmpty()) return false;
+        if (landsStyxCargo(context.seat) && isNeutralStyx(context, tile, strike.opponent())) return true;
+        return reachFleet(context.seat) && StyxBreach.isBreach(context, tile);
     }
 
     private static int waitingCargo(Player seat, Strike strike, StrikeEstimate estimate) {
@@ -2840,7 +2842,18 @@ public class TacticalPlanner {
         double activations = context.boostsOneShip()
                 ? activationsWithOneBoostedShip(context, from, styx, ships, movesNow, systems)
                 : activationsWithEveryShipBoosted(context, from, styx, ships, movesNow, systems);
-        return routeShare(context) * Math.pow(FRACTURE_STEP_SHARE, activations - 1);
+        double share = routeShare(context) * Math.pow(FRACTURE_STEP_SHARE, activations - 1);
+        if (!reachFleet(context.seat)) return share;
+        return share * context.laterRoundsShare(laterRounds(activations, movesNow));
+    }
+
+    private static int laterRounds(double activations, boolean movesNow) {
+        int needed = (int) Math.ceil(activations - ACTIVATION_SLACK);
+        return movesNow ? needed - 1 : needed;
+    }
+
+    static boolean reachFleet(Player seat) {
+        return AiExperiments.enabled(seat, AiExperiments.Experiment.STYX_REACH_FLEET);
     }
 
     private static double activationsWithEveryShipBoosted(
@@ -5275,6 +5288,7 @@ public class TacticalPlanner {
         private Map<String, Integer> breaches;
         private Boolean canFetch;
         private Double routeShare;
+        private Double lastRoundChance;
         private Optional<FractureMarch> march;
         private ExploreOutlook exploreOutlook;
         private final Map<String, Double> exploreValues = new HashMap<>();
@@ -5838,6 +5852,12 @@ public class TacticalPlanner {
 
         boolean boostsOneShip() {
             return marchProgress(seat) && !MoveBudget.hasGravleash(seat);
+        }
+
+        double laterRoundsShare(int laterRounds) {
+            if (laterRounds <= 0) return 1;
+            if (lastRoundChance == null) lastRoundChance = GameHorizon.lastRoundChance(game, seat);
+            return GameHorizon.laterRoundsShare(game, laterRounds, lastRoundChance);
         }
 
         double routeShare() {

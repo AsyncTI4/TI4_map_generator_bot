@@ -14,6 +14,7 @@ public class GameHorizon {
     private static final double LEADER_POINTS_PER_ROUND = 2.0;
     private static final int END_GAP = 4;
     private static final int LAST_ROUND_POINT_GAP = 7;
+    private static final double BEYOND_HORIZON_ROUND_SHARE = 0.5;
     private static final String STATUS_HOMEWORK_PHASE = "statusHomework";
     private static final String STATUS_SCORING_PHASE = "statusScoring";
     private static final String AGENDA_PHASE_PREFIX = "agenda";
@@ -55,6 +56,17 @@ public class GameHorizon {
     public static int roundsLeft(Game game) {
         double pointsToGo = Math.max(0, goal(game) - leaderPoints(game));
         return Math.max(1, (int) Math.ceil(pointsToGo / LEADER_POINTS_PER_ROUND));
+    }
+
+    public static double laterRoundsShare(Game game, Player viewer, int laterRounds) {
+        if (laterRounds <= 0) return 1;
+        return laterRoundsShare(game, laterRounds, lastRoundChance(game, viewer));
+    }
+
+    public static double laterRoundsShare(Game game, int laterRounds, double lastRoundChance) {
+        if (laterRounds <= 0) return 1;
+        int beyond = laterRounds - (roundsLeft(game) - 1);
+        return (1 - lastRoundChance) * Math.pow(BEYOND_HORIZON_ROUND_SHARE, Math.max(0, beyond));
     }
 
     public static double lastRoundChance(Game game, Player viewer) {

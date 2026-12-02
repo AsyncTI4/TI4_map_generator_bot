@@ -540,6 +540,13 @@ share × future less `stationedMarch` (what the stack already parked at the stag
 origin closer to Styx; Styx stagings are chosen by that progress less counter; a remembered march ingress holds back
 only ships whose loss costs more than `marchRelease`; `FractureCampaign.routeShare` also gives 1 to a seat with ships
 on or one activation from an open ingress. Tested: `StyxMarchProgressTest`.
+With `STYX_REACH_FLEET` (`reachFleet`): `reachedStyxShare` × `GameHorizon.laterRoundsShare` for the later rounds the
+activations need, so a breach or stage whose fleet only reaches Styx after the likely end loses value and fleets that
+strike Styx from an egress in one activation (move 2+) are preferred in short games; a breach departure loads spare
+ground forces (`departure` treats a breach like a landing target, `waitsInStyxSpace` keeps them aboard), credited by
+the breach term's Styx future; `ProductionPlanner.fractureJumpShips` adds cruisers or destroyers at the Fracture dock
+when its dreadnoughts move one system. TODO: the round count ignores tactic tokens left this round. Tested:
+`StyxReachFleetTest`.
 
 ---
 
