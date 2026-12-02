@@ -30,7 +30,7 @@ class StatusHorizonOwedDecisionTest extends BaseTi4Test {
             "sendOffer_yellow",
             "resetOffer_yellow"
         }) {
-            assertThat(StatusHorizonProbe.isOwed(test.game, test.sol, handler))
+            assertThat(StatusHorizonProbe.isOwed(test.game, test.sol, false, handler))
                     .as(handler)
                     .isFalse();
         }
@@ -40,22 +40,24 @@ class StatusHorizonOwedDecisionTest extends BaseTi4Test {
     void openOffersAndTokenGainsAreOwed() {
         AiTestGame test = new AiTestGame();
         for (String handler : new String[] {"acceptOffer_red_2", "rejectOffer_red", "increase_tactic_cc", "resetCCs"}) {
-            assertThat(StatusHorizonProbe.isOwed(test.game, test.sol, handler))
+            assertThat(StatusHorizonProbe.isOwed(test.game, test.sol, false, handler))
                     .as(handler)
                     .isTrue();
         }
     }
 
-    // An AI that abandons an empty draft leaves its trade panel up; the panel only blocks while it holds items.
+    // The engine keeps a seat's transaction items after the offer is sent and after it is rejected, so a leftover
+    // panel next to items is no unfinished trade. The panel only blocks while the seat's AI is still building an offer.
     @Test
-    void aTradePanelIsOwedOnlyWhileItHoldsItems() {
+    void aTradePanelIsOwedOnlyWhileTheSeatIsBuildingAnOffer() {
         AiTestGame test = new AiTestGame();
-        assertThat(StatusHorizonProbe.isOwed(test.game, test.sol, "sendOffer_black"))
-                .isFalse();
-
         test.sol.addTransactionItem("sendingsol_receivingnekro_TGs_2");
 
-        assertThat(StatusHorizonProbe.isOwed(test.game, test.sol, "sendOffer_black"))
+        assertThat(StatusHorizonProbe.isOwed(test.game, test.sol, false, "sendOffer_black"))
+                .isFalse();
+        assertThat(StatusHorizonProbe.isOwed(test.game, test.sol, true, "sendOffer_black"))
+                .isTrue();
+        assertThat(StatusHorizonProbe.isOwed(test.game, test.sol, true, "newTransact_TGs_rainbow_black"))
                 .isTrue();
     }
 
@@ -64,12 +66,12 @@ class StatusHorizonOwedDecisionTest extends BaseTi4Test {
         AiTestGame test = new AiTestGame();
         test.game.setActionCards(
                 new ArrayList<>(Mapper.getDeck("action_cards_pok").getNewDeck()));
-        assertThat(StatusHorizonProbe.isOwed(test.game, test.sol, "ac_discard_from_hand_1"))
+        assertThat(StatusHorizonProbe.isOwed(test.game, test.sol, false, "ac_discard_from_hand_1"))
                 .isFalse();
 
         for (int i = 0; i < 9; i++) test.game.drawActionCard(test.sol.getUserID());
 
-        assertThat(StatusHorizonProbe.isOwed(test.game, test.sol, "ac_discard_from_hand_1"))
+        assertThat(StatusHorizonProbe.isOwed(test.game, test.sol, false, "ac_discard_from_hand_1"))
                 .isTrue();
     }
 }

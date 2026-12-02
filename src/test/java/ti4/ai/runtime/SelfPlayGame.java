@@ -421,6 +421,12 @@ final class SelfPlayGame {
 
     private AiLane lane;
 
+    boolean isDraftingATrade(Player player) {
+        return lane != null
+                && ti4.ai.trade.TradeDrafts.inProgress(
+                        lane.seat(player.getUserID()).memory());
+    }
+
     // The first action phase lets the active seat start its turn's deals in the same tick that begins the phase, before
     // a
     // scenario can force its state; this gives every seat back its turn's deal budget and its used trading windows.

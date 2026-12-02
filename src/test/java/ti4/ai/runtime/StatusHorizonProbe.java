@@ -64,7 +64,8 @@ final class StatusHorizonProbe {
     // hidden card. Hand-limit discards only count while the seat is actually over its limit.
     private static final List<String> OWED_DECISION_PREFIXES = List.of(
             "acceptOffer_", "rejectOffer_", "increase_", "decrease_", "resetCCs", "spyStep", "autoProveEndurance_");
-    // A trade panel only counts while the seat has items on it: an AI that abandons an empty draft leaves the panel up.
+    // A trade panel only counts while the seat's AI is still building that offer. Its transaction items are no guide:
+    // the engine keeps them after the offer is sent, and after it is rejected, until the next panel is opened.
     private static final List<String> TRADE_BUILDER_PREFIXES =
             List.of("newTransact_", "transactWith_", "sendOffer_", "resetOffer_");
     private static final String ACTION_CARD_DISCARD = "ac_discard_from_hand_";
@@ -476,13 +477,18 @@ final class StatusHorizonProbe {
         Player seat = game.getPlayerFromColorOrFaction(decider);
         Optional<String> ineligible = HiddenWorld.ineligible(game, seat);
         if (ineligible.isPresent()) return ineligible;
+        // Read before the other seats' AI memories are wiped below: afterwards no seat remembers a draft.
+        Set<String> drafting = HiddenWorld.others(game, seat).stream()
+                .filter(selfPlay::isDraftingATrade)
+                .map(Player::getUserID)
+                .collect(java.util.stream.Collectors.toSet());
         HiddenWorld.determinize(game, seat, new Random(worldSeed));
         GameManager.save(game, "AI status-horizon determinization");
         selfPlay.forgetObservedGame();
         List<Player> others = HiddenWorld.others(game, seat);
         for (Player other : others) selfPlay.forgetPrivateHistory(other.getUserID());
         for (Player other : others) {
-            Optional<String> stuck = repostCardsInfo(game, other);
+            Optional<String> stuck = repostCardsInfo(game, other, drafting.contains(other.getUserID()));
             if (stuck.isPresent()) return stuck;
         }
         RandomHelper.useForThisThread(new Random(worldSeed ^ PLAYOUT_SEED_MIX));
@@ -490,20 +496,18 @@ final class StatusHorizonProbe {
     }
 
     // Clears a seat's cards-info thread and posts its hand again: the old posts name its real cards and carry buttons
-    // for them. A decision the seat still owes (a hand-limit discard, an open trade offer) makes the world unusable
-    // rather than being deleted.
-    // Clears a seat's cards-info thread and posts its hand again: the old posts name its real cards and carry buttons
     // for them. A pending prompt that the repost would not rebuild (a hand-limit discard, a secret to keep) makes the
     // world unusable rather than being deleted.
-    private Optional<String> repostCardsInfo(Game game, Player player) {
+    private Optional<String> repostCardsInfo(Game game, Player player, boolean drafting) {
         FakeChannel thread = env.discord.channel(player.getCardsInfoThread().getIdLong());
         if (thread == null) return Optional.empty();
         List<FakeMessage> old = new ArrayList<>(thread.liveMessages());
         // Every pending button in the thread is named, so one refused run lists all of them at once.
         Set<String> pending = new LinkedHashSet<>();
-        for (FakeMessage message : old) pending.addAll(owedDecisions(game, player, message));
+        for (FakeMessage message : old) pending.addAll(owedDecisions(game, player, drafting, message));
         if (!pending.isEmpty())
-            return Optional.of(player.getFaction() + " has a pending prompt " + String.join(", ", pending));
+            return Optional.of(player.getFaction() + (drafting ? " is building a trade offer and" : "")
+                    + " has a pending prompt " + String.join(", ", pending));
         for (FakeMessage message : old) message.proxy().delete().complete();
         ActionCardHelper.sendActionCardInfo(game, player);
         SecretObjectiveInfoService.sendSecretObjectiveInfo(game, player);
@@ -511,28 +515,22 @@ final class StatusHorizonProbe {
         return Optional.empty();
     }
 
-    private static List<String> owedDecisions(Game game, Player player, FakeMessage message) {
+    private static List<String> owedDecisions(Game game, Player player, boolean drafting, FakeMessage message) {
         List<String> owed = new ArrayList<>();
         for (Button button : message.buttons()) {
             if (button.isDisabled() || button.getCustomId() == null) continue;
             String handler = ComponentIdEnvelope.decode(button.getCustomId()).handlerId();
             String id = handler == null ? button.getCustomId() : handler;
-            if (isOwed(game, player, id)) owed.add(id);
+            if (isOwed(game, player, drafting, id)) owed.add(id);
         }
         return owed;
     }
 
-    static boolean isOwed(Game game, Player player, String handler) {
+    static boolean isOwed(Game game, Player player, boolean drafting, String handler) {
         if (handler.startsWith(ACTION_CARD_DISCARD)) return ButtonHelper.isPlayerOverLimit(game, player);
         if (handler.startsWith(SECRET_DISCARD)) return player.getSo() + player.getSoScored() > player.getMaxSOCount();
-        if (TRADE_BUILDER_PREFIXES.stream().anyMatch(handler::startsWith)) return isBuildingATrade(game, player);
+        if (TRADE_BUILDER_PREFIXES.stream().anyMatch(handler::startsWith)) return drafting;
         return OWED_DECISION_PREFIXES.stream().anyMatch(handler::startsWith);
-    }
-
-    private static boolean isBuildingATrade(Game game, Player player) {
-        return game.getRealPlayers().stream()
-                .filter(other -> other != player)
-                .anyMatch(other -> !player.getTransactionItemsWithPlayer(other).isEmpty());
     }
 
     private boolean isDecidersTurn(AiTurnContext context) {

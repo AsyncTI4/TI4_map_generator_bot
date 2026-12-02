@@ -20,7 +20,7 @@ class BuilderPrompts {
     static final String NEW_ITEM = "newTransact_";
     static final String MODE = "getNewTransaction_";
     static final String RESET = "resetOffer_";
-    static final String DELETE = "deleteButtons";
+    static final String END = "endTransaction_";
     private static final String PLAYER_PICK = "transactWith_";
     private static final String PICK = "offerToTransact_";
     private static final String DEBT_ROW = NEW_ITEM + ItemType.SEND_DEBT.token() + "_";
@@ -94,6 +94,11 @@ class BuilderPrompts {
                 .map(Pick::of)
                 .flatMap(Optional::stream)
                 .toList();
+    }
+
+    static Optional<PromptButton> endButton(Step builder, Player seat, Player partner) {
+        String offerSide = END + seat.getColor() + SEPARATOR + partner.getColor();
+        return builder.prompt().firstEnabled(button -> button.isUnowned() && offerSide.equals(button.handlerId()));
     }
 
     static Optional<PromptButton> partnerButton(Step playerPicker, Player seat, Player partner) {

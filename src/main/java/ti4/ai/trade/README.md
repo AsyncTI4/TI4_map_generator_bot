@@ -142,8 +142,9 @@ all own-turn deals (and the wait for an extortion answer) run before the tactica
     `commitmentOk`; proposals need coverable and `TradeValue.proposable`; counters need `TradeValue.acceptable`;
     others `commitmentOk`. On send it adds extortion details, records the pending offer, marks the window and clears
     the draft.
-  - `abort` marks a settlement as `aborted`, clears the draft and, if items are left, presses the builder's
-    reset then `deleteButtons`; with no builder visible it starts a `CLEANUP` draft (once per round per partner) that
+  - `abort` marks a settlement as `aborted` and clears the draft. If items are left, it presses the builder's
+    reset, then Delete This Transaction (`endTransaction_`) on the fresh builder; an empty draft deletes its builder
+    at once. With no builder visible it starts a `CLEANUP` draft (once per round per partner) that
     opens a fresh transaction to clear the items.
 - **Effect on the game:** engine transaction items and an offer message to the partner.
 - **Fallbacks:** restart once, then abort and clean up.
