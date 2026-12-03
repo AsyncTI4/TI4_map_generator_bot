@@ -67,7 +67,8 @@ The plan takes its **ordering and safety model from the risk-first proposal**. L
 Alternatives considered and rejected:
 - **Translate in the MessageHelper funnel.** Text that reaches `splitAndSentWithAction` is already a finished English sentence built from fragments, so it cannot be translated reliably. About 209 direct JDA sends also bypass the funnel.
 - **Per-user language everywhere (from `getUserLocale()`).** Most output goes to shared channels with 3-8 readers, and several players press the same buttons there. Output would switch language depending on who clicked.
-- **`java.util.ResourceBundle` with `java.text.MessageFormat`, or Spring `MessageSource`.** `ChoiceFormat` cannot express Russian one/few/many plurals and has no `select`. Spring would also push bean lookups into static helpers, models and the renderer.
+- **`java.util.ResourceBundle` with `java.text.MessageFormat`, or Spring `MessageSource` on its own.** Both format with `java.text.MessageFormat`, whose only plural tool is `ChoiceFormat`. It matches number ranges, but Russian picks the form by the last digits (1, 21, 101 → one; 2-4, 22-24 → few; 5-20, 25-30 → many), so plurals could not live in the bundle files. It also has no `select`. Spring is kept for loading and lookup, with ICU doing the formatting (§3.3).
+- **ICU4J with its own bundle loading and a static registry.** This was the first draft. It works, but it sits outside the Spring setup the rest of the bot uses. The `getBean()` lookups that Spring needs are already the codebase's standard pattern (AGENTS.md), so they cost little.
 - **Fluent.** Its Java implementations are immature, translation platforms support it less well, and it would add a second syntax beside the JDA command bundles.
 - **A ThreadLocal locale.** It is lost across 1,084 `.queue(` callbacks, cron jobs, AI turns and the render pipeline, which runs on a `GameSnapshots` copy on another thread. Cut from v1 (see §4).
 - **Translating the data JSON in place.** English names act as keys in saves (custom public objectives), stats, button ids, aliases and autocomplete.
@@ -95,13 +96,29 @@ Rules:
 
 ### 3.3 Library and file format
 
-- **ICU4J** (`com.ibm.icu:icu4j`, pinned to an exact version). It provides CLDR plural rules, `plural`, `select` and `selectordinal` with named arguments, locale-aware number formatting and `Collator`. Crowdin and Weblate validate the same ICU MessageFormat syntax. The jar is about 13-14 MB (open question 9).
-- Bundles are UTF-8 `.properties` files. Java 9+ reads these as UTF-8 by default.
-  - `src/main/resources/i18n/messages/<area>.properties` and `<area>_ru.properties`, one pair per area: `common`, `turn`, `scs`, `tactical`, `combat`, `ac`, `explore`, `status`, `agenda`, `transaction`, `setup`, `fow`, `cron`, `button`.
-  - `src/main/resources/i18n/commands.properties` and `commands_ru.properties` hold slash-command metadata, which JDA reads directly.
-  - `src/main/resources/i18n/image.properties` and `image_ru.properties` hold drawn labels.
-  - `src/main/resources/i18n/data_vocab.properties` and `data_vocab_ru.properties` hold the phase, window, target and type vocabulary.
-- `I18nBundles` caches compiled patterns per language and key, so ICU parsing stays off hot paths.
+**Spring `MessageSource` for loading and lookup, ICU4J for formatting.**
+
+- **Spring does the bundle handling.** `IcuMessageSource` extends Spring's `ResourceBundleMessageSource`. One factory method, `IcuMessageSources.create()`, builds it with:
+  - the one list of basenames (below);
+  - `setDefaultEncoding("UTF-8")`;
+  - `setFallbackToSystemLocale(false)` and no `setDefaultLocale`. A lookup then goes requested locale, then the unsuffixed base file, which holds English. A server whose JVM locale is Russian still falls back to English. English must therefore live only in the unsuffixed files (no `_en` files);
+  - `setBundleClassLoader(IcuMessageSource.class.getClassLoader())`, so the Spring bean and the no-context fallback load bundles the same way;
+  - the default cache setting (bundles cached forever).
+
+  A `@Configuration` class declares it as a bean named `icuMessageSource`. It is deliberately **not** named `messageSource`: that name would make it the `ApplicationContext`'s own message source, and framework code calling `getMessage` would route into the bot's bundles. Spring Boot's `MessageSourceAutoConfiguration` does not activate here anyway, because the repo has no `messages.properties`. Bot code reaches the bundles through the existing static pattern, `Texts.getBean()`.
+- **ICU4J does the formatting** (`com.ibm.icu:icu4j`, pinned to an exact version). `IcuMessageSource.format(code, namedArgs, locale)` reads the raw pattern through Spring's `resolveCodeWithoutArguments(code, locale)` (protected, returns null when no bundle has the key). It formats the pattern with `com.ibm.icu.text.MessageFormat` and a `Map` of named arguments. ICU provides CLDR plural rules, `plural`, `select` and `selectordinal`, locale number formatting and `Collator`. Crowdin and Weblate validate the same ICU syntax.
+- **A missing key** makes `format` log once per key and return the key itself, never throw. `UsedKeysTest` makes this unreachable for keys written in code (§6).
+- **Thread safety.** ICU `MessageFormat` is not thread-safe: it builds its number formatters and plural selectors lazily in mutable fields. `IcuMessageSource` caches one compiled `MessageFormat` per language and key, so ICU parsing stays off hot paths, but never formats on the cached instance. Each call formats on `cached.clone()`, which copies the parsed pattern without re-parsing it. A concurrency test renders plural and number messages from many threads and compares the results with single-threaded output.
+- **Spring's own `getMessage(...)` is not used for bot text.** It formats positional `Object[]` arguments with `java.text.MessageFormat`. All bot text goes through `IcuMessageSource.format`. `MessageSourceUsageTest` fails on any call in `src/main/java` to `MessageSource.getMessage`, `ApplicationContext.getMessage` or `MessageSourceAccessor`.
+- **No Spring locale.** Spring's `LocaleContextHolder` (a ThreadLocal) is not used. `format` always receives the `Locale` of the resolved `SupportedLanguage` (§3.2, §4).
+- **Works without a Spring context.** Plain JUnit tests, static initializers and early startup run before the context exists (`SpringContext.getBean` throws `ApplicationContext not initialized`). `Texts.getBean()` returns the Spring `Texts` bean when `SpringContext.isInitialized()`. Otherwise it returns a single lazily built `Texts` around a source from `IcuMessageSources.create()`, the same factory the bean uses, so the two cannot drift apart. `TextsFallbackParityTest` checks that both render the same text. Tests need no Spring.
+- **The ICU4J jar is about 14 MB** (icu4j 74.2 is 14.3 MB; open question 9).
+- **Bundle files.** All are UTF-8 `.properties` files. Spring reads the message bundles with `setDefaultEncoding("UTF-8")`; JDA reads `commands*.properties` through `java.util.ResourceBundle`, which is UTF-8 by default on Java 9+.
+  - `src/main/resources/i18n/messages/<area>.properties` and `<area>_ru.properties`, one pair per area: `common`, `turn`, `scs`, `tactical`, `combat`, `ac`, `explore`, `status`, `agenda`, `transaction`, `setup`, `fow`, `cron`, `button`. Each area is one basename (`i18n/messages/ac`, ...).
+  - `src/main/resources/i18n/image.properties` and `image_ru.properties` hold drawn labels (basename `i18n/image`).
+  - `src/main/resources/i18n/data_vocab.properties` and `data_vocab_ru.properties` hold the phase, window, target and type vocabulary (basename `i18n/data_vocab`).
+  - `src/main/resources/i18n/commands.properties` and `commands_ru.properties` hold slash-command metadata. JDA reads them directly (§3.8). They are **not** a `MessageSource` basename.
+- **Every key lives in exactly one area.** Spring checks the basenames in order, and each falls back to its own English base file. A key defined in two areas could therefore return English from the first area before the second area's Russian is checked. `BundleIntegrityTest` fails on a key that appears in more than one base file, or whose prefix does not match its area.
 - **ICU escaping is the most common migration bug.** In ICU patterns a single `'` starts a quote, so a literal apostrophe must be written `''`, and literal `{` `}` must be quoted. English text is full of apostrophes ("Dok 'N Pic's", "player's"). `BundleIntegrityTest` checks that every pattern with an apostrophe renders back to the intended text (§6), and the migration guide shows the rule.
 
 ### 3.4 Key naming
@@ -126,7 +143,7 @@ Rules:
 
 ### 3.5 Plurals, grammar and formatting
 
-- `Plural.count(lang, n, nounKey)` uses ICU, e.g. `{count, plural, one{# карта} few{# карты} many{# карт} other{# карты}}`. As each flow migrates, it replaces `StringHelper.pluralize` (188 calls), the 317 hand-written ternaries and the 75 `"(s)"` literals. `pluralize(int, String)` keeps its signature for English callers that have not migrated. `ordinal()` gets an ICU `selectordinal` counterpart.
+- `Plural.count(lang, n, nounKey)` is a thin static helper over `Texts.getBean()`; it formats the key's ICU pattern through `IcuMessageSource.format`, e.g. `{count, plural, one{# карта} few{# карты} many{# карт} other{# карты}}`. As each flow migrates, it replaces `StringHelper.pluralize` (188 calls), the 317 hand-written ternaries and the 75 `"(s)"` literals. `pluralize(int, String)` keeps its signature for English callers that have not migrated. `ordinal()` gets an ICU `selectordinal` counterpart.
 - **Gender-neutral subjects.** A player mention or faction emoji has no grammatical gender, so Russian templates use colon or passive forms: `{player}: сыграна карта действия «{card}».`, not `сыграл/сыграла`.
 - **Names stay nominative.** Card, planet and leader names sit in apposition, in quotes (`карта действия «Саботаж»`), so no declension engine is needed. An optional overlay field `nameAcc` or `gender` is a later extension, not v1.
 - Markdown markers (`_x_`, `**x**`, `-#`) and emoji placeholders live inside the templates, so each language owns its emphasis. Emoji names and ids are never translated.
@@ -224,10 +241,30 @@ public final class Arg {
     public static Object raw(String preEscaped) { ... }
 }
 
-public final class Texts {
-    public static String render(Msg msg, SupportedLanguage lang, Game game) { ... }
+public class IcuMessageSource extends ResourceBundleMessageSource {
+    public String format(String code, Map<String, Object> args, Locale locale) {
+        String pattern = resolveCodeWithoutArguments(code, locale);     // Spring: locale bundle, then English base; null if missing
+        if (pattern == null) {
+            return missingKey(code);                                    // logs once per key, returns the key
+        }
+        return cachedFormat(pattern, locale).clone().format(args);      // ICU on a per-call copy: not thread-safe
+    }
+}
+
+@Configuration
+class I18nConfiguration {
+    @Bean
+    IcuMessageSource icuMessageSource() { return IcuMessageSources.create(); }  // not "messageSource"; same factory as the fallback
+}
+
+@Service
+public class Texts {
+    public static Texts getBean() { ... }                               // Spring bean, or the fallback without a context
+    public String render(Msg msg, SupportedLanguage lang, Game game) { ... }
 }
 ```
+
+Call sites use `Texts.getBean().render(...)` or, more often, the `MessageHelper` and `Buttons` overloads below, which do that call themselves.
 
 `Arg.player` and `Arg.model` are the only ways to put a player or a component into a template. The renderer owns fog safety (`FoWHelper.actorOrAnon`, with the placeholder becoming the key `fow.someone`) and name localization. A call site therefore cannot leak identity in Fog of War or forget to localize a name.
 
@@ -282,13 +319,13 @@ Msg.of("ac.drew").with("player", Arg.player(player)).with("count", Arg.count(n))
 // ac.drew (ru)={player}: взято {count, plural, one{# карта} few{# карты} many{# карт} other{# карты}}.
 ```
 
-**No ThreadLocal locale in v1.** The draft's optional `LocaleContext` is cut. Wired into five entry points, contributors would come to rely on it inside `.queue()` callbacks, where it is lost. The explicit Game/Player/event API is the only contract. If a real need appears later, add it with a propagation test through `ExecutorServiceManager.TimedRunnable`.
+**No ThreadLocal locale in v1.** The draft's optional `LocaleContext` is cut. Wired into five entry points, contributors would come to rely on it inside `.queue()` callbacks, where it is lost. The explicit Game/Player/event API is the only contract. If a real need appears later, add it with a propagation test through `ExecutorServiceManager.TimedRunnable`. Spring's `LocaleContextHolder` is not used either, so adopting Spring brings in no thread-bound locale.
 
 ---
 
 ## 5. Phased rollout
 
-Phases 0A and 0B can run in parallel. Phase 1 depends on both. Phase 0C needs only the ICU dependency and the bundle plumbing from 0B.
+Phases 0A and 0B can run in parallel. Phase 1 depends on both. Phase 0C uses neither ICU nor the `MessageSource`: slash-command text goes through JDA's own `ResourceBundle` (§3.8). From 0B it needs only `SupportedLanguage`, `Lang` and `UserSettings.language`, for `/help`.
 
 ### Phase 0A: Decouple logic from display text (no visible change)
 
@@ -346,7 +383,7 @@ Exit criteria:
 ### Phase 0B: Infrastructure, all English (dark launch)
 
 Tasks:
-1. Add `icu4j` to `pom.xml`. Create the `ti4.i18n` package: `SupportedLanguage`, `Lang`, `Msg`, `Arg`, `Texts`, `Plural`, `I18nBundles`, `DataTranslations`, `LocalizedText`, `DiscordLimits`.
+1. Add `icu4j` to `pom.xml`. Create the `ti4.i18n` package: `SupportedLanguage`, `Lang`, `Msg`, `Arg`, `Texts` (Spring bean with `getBean()`), `IcuMessageSource`, `IcuMessageSources` (the one factory and basename list), `I18nConfiguration`, `Plural`, `DataTranslations`, `LocalizedText`, `DiscordLimits`. The bean is named `icuMessageSource`, not `messageSource`, and no `spring.messages.*` properties are used. Add `TextsFallbackParityTest`, `MessageSourceUsageTest` and the concurrency test (§6).
 2. Add `Game.language` end to end:
    - in `GameProperties.java`, next to `injectRulesLinks` and `outputVerbosity`;
    - a new `Constants` key, written in `GameSaveService` (about :643) and read in `GameLoadService` (about :660), where a missing key means `en`;
@@ -482,12 +519,15 @@ Exit criteria:
 
 ### CI tests
 
-All tests live in `src/test/java` and need no Spring, like `SlashCommandLimitsTest` and `AgentSegregationTest`.
+All tests live in `src/test/java` and need no Spring context, like `SlashCommandLimitsTest` and `AgentSegregationTest`. They reach the bundles through the `Texts.getBean()` fallback (§3.3).
 
 | Test | Enforces | Fails build? |
 |---|---|---|
-| `BundleIntegrityTest` | Every pattern parses as ICU. Every ru key exists in en (no stale or typo keys). Placeholder names match per key. Russian `plural` blocks contain `one`, `few` and `many`. No empty values. **Apostrophes and braces**: a lone `'` next to a letter is flagged, and each pattern rendered with sample args must contain no stray quote characters or lost text | yes |
+| `BundleIntegrityTest` | Every pattern parses as ICU. Every ru key exists in en (no stale or typo keys). Placeholder names match per key. Russian `plural` blocks contain `one`, `few` and `many`. No empty values. **Apostrophes and braces**: a lone `'` next to a letter is flagged, and each pattern rendered with sample args must contain no stray quote characters or lost text. **One area per key**: no key in more than one `MessageSource` base file, and each key's prefix matches its area. `commands*` keys are checked separately | yes |
 | `UsedKeysTest` | Scans source for literal keys in `Msg.of`. Each must exist in the en bundle. Unused en keys are reported | yes for missing, report for unused |
+| `MessageSourceUsageTest` | No call in `src/main/java` to `MessageSource.getMessage`, `ApplicationContext.getMessage` or `MessageSourceAccessor`. All bot text goes through `IcuMessageSource.format` | yes |
+| `TextsFallbackParityTest` | The Spring `Texts` bean and the no-context `Texts.getBean()` fallback use the same basenames and settings, and render the same output for sample keys in every language | yes |
+| `IcuFormatConcurrencyTest` | Plural and number messages rendered from many threads match single-threaded output (each call formats on a clone of the cached `MessageFormat`) | yes |
 | `DiscordLimitsI18nTest` | Renders every suffixed key in every language with long sample arguments (e.g. 40-character names) and checks the §3.4 limits | yes |
 | `SlashCommandLimitsTest` (extended) | Builds every command the way startup does, with the localization function attached. Mirrors Discord's server-side rules: localized descriptions and choice names 100 chars or fewer; any localized name matches `^[-_\p{L}\p{N}]{1,32}$` and is lowercase. Every `commands_ru` key maps to a real command path. Per-command payload stays under 8,000 characters counting all languages, reported for `/game`, `/player` and `/special` | yes |
 | `DataOverlayTest` | Each overlay id exists in Mapper with an official source. Fields belong to that model type. Formatted values fit embed field 1024, button 80 and select 100. Reports coverage per folder | yes, plus a coverage report |
@@ -557,7 +597,10 @@ All tests live in `src/test/java` and need no Spring, like `SlashCommandLimitsTe
 | Phase 1 volume (1,500-3,000 keys) and a reviewer bottleneck | Beta stalls | Two or more reviewers, flow-by-flow PRs, ratchet so English keeps working meanwhile |
 | Partial translation feels broken | Bug reports, lost trust | Closed beta, high-traffic flows first, the leak metric, documented limitations (English art, homebrew, typed commands, long tail) |
 | Migration scale (about 9.8k sends, about 5.6k buttons) while contributors keep adding English | Effort stalls with mixed patterns | Per-package ratchet, no forced Russian, long tail accepted as English |
-| ICU4J size (about 13-14 MB) and parse cost | Larger jar, slower hot paths | Compiled pattern cache. Measure startup time |
+| ICU4J size (about 14 MB) and parse cost | Larger jar, slower hot paths | Compiled pattern cache, formatted on per-call clones. Measure startup time |
+| Text rendered before the Spring context exists (tests, static initializers, startup) | `ApplicationContext not initialized` exceptions, or a second differently configured source | `Texts.getBean()` falls back to one lazily built source from the same factory as the bean; a test compares the two |
+| Someone calls Spring's `getMessage(...)` | Text formatted by `java.text.MessageFormat`, with broken plurals and quoting | All bot text goes through `IcuMessageSource.format`. The bean is not the context `messageSource`. `MessageSourceUsageTest` fails on `MessageSource`/`ApplicationContext` `getMessage` and `MessageSourceAccessor` use |
+| Shared ICU `MessageFormat` used from many threads | Corrupted text or exceptions under load | Format on a clone of the cached instance; `IcuFormatConcurrencyTest` |
 
 ---
 
@@ -571,7 +614,7 @@ All tests live in `src/test/java` and need no Spring, like `SlashCommandLimitsTe
 6. Is a per-user language for private surfaces (cards-info thread, Fog of War private channel, DMs, ephemerals) wanted in v1, or is the game language enough at first?
 7. Which Cyrillic fallback font fits the style (Exo 2, Russo One, Noto Sans Display)? Is commissioning a Cyrillic Slider extension worth it?
 8. Should Russian be blocked in games with AI seats until the AI branch is label-independent, or should the AI read a parallel English rendering?
-9. Is ICU4J acceptable as a dependency at about 13-14 MB, or should we hand-write a CLDR plural rule for ru on top of `java.text.MessageFormat`?
+9. Is ICU4J acceptable as a dependency at about 14 MB? Decided: Spring `MessageSource` for loading and lookup, ICU4J for formatting (§3.3). The size is the only open part. The alternative is plain Spring with a hand-written Russian plural helper in Java, which takes plurals out of the bundle files.
 10. Translation tooling: plain PRs, or Weblate or Crowdin? Who owns the sync?
 11. Should Phase 0A ship now as a standalone refactor series, whether or not localization goes ahead?
 12. Should command and option names ever be localized, or descriptions only, permanently?
