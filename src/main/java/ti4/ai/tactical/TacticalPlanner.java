@@ -3305,7 +3305,7 @@ public class TacticalPlanner {
         Optional<Tile> styx = styxToTake(context);
         Tile target = game.getTileByPosition(plan.target());
         if (styx.isEmpty() || target == null) return false;
-        int systems = systemsTo(context, target, styx.get());
+        int systems = routeSystems(context, target, styx.get());
         if (systems == Integer.MAX_VALUE || !takesStyx(context) && systems > FRACTURE_STAGE_LEAD) return false;
         List<String> origins = departingShips(plan.moves()).stream()
                 .map(UnitMove::origin)
@@ -3326,9 +3326,15 @@ public class TacticalPlanner {
     }
 
     private static boolean closerTo(Context context, Tile goal, Tile next, Tile origin) {
-        if (takesStyx(context)) return systemsTo(context, next, goal) < systemsTo(context, origin, goal);
+        if (takesStyx(context)) return routeSystems(context, next, goal) < routeSystems(context, origin, goal);
         int beyond = FRACTURE_STAGE_LEAD + 2;
         return Math.min(beyond, systemsTo(context, next, goal)) < Math.min(beyond, systemsTo(context, origin, goal));
+    }
+
+    private static int routeSystems(Context context, Tile from, Tile styx) {
+        int systems = systemsTo(context, from, styx);
+        if (systems != Integer.MAX_VALUE || !StyxBreach.plansWallBreaks(context.seat)) return systems;
+        return StyxBreach.systemsPastWeakWall(context, from, styx);
     }
 
     private static double marchValue(Context context, Tile origin, Tile styx) {

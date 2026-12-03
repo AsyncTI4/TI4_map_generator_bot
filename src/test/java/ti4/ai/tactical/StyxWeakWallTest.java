@@ -99,10 +99,13 @@ class StyxWeakWallTest extends BaseTi4Test {
         assertThat(shareFromIngress()).isZero();
     }
 
+    // STYX_WALL_BREAK_PLAN also counts a wall the fleet beats at least 0.7 of the time as weak (StyxWallBreakPlanTest),
+    // and 3 dreadnoughts beat both of these walls, so the strong-wall cases below run with it off.
     @Test
     void aStrongWallStillWallsStyxOff() {
         fleetAt(fracture.ingress);
         strongWalls();
+        AiExperiments.disable(nekro(), Set.of(Experiment.STYX_WALL_BREAK_PLAN));
 
         assertThat(StyxBreach.weakWalls(context())).isEmpty();
         assertThat(feasibility()).isZero();
@@ -130,7 +133,7 @@ class StyxWeakWallTest extends BaseTi4Test {
     void aSeatThatDoesNotFightThroughLeavesStrongWallsAlone() {
         fleetAt(fracture.ingress);
         strongWalls();
-        AiExperiments.disable(nekro(), Set.of(Experiment.STYX_FIGHT_THROUGH));
+        AiExperiments.disable(nekro(), Set.of(Experiment.STYX_FIGHT_THROUGH, Experiment.STYX_WALL_BREAK_PLAN));
 
         assertThat(context().breaches()).isEmpty();
     }

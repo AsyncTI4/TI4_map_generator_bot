@@ -71,7 +71,8 @@ public class AiExperiments {
         STYX_REACH_FLEET,
         STYX_STAGE_BY_STRIKE,
         STYX_LANDING_FOLLOWUP,
-        STYX_FORFEIT_CARGO
+        STYX_FORFEIT_CARGO,
+        STYX_WALL_BREAK_PLAN
     }
 
     public static final String OFF_PROPERTY = "ai.experiments.off";

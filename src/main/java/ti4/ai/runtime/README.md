@@ -968,7 +968,7 @@ descriptions for the classes outside `StandardBrain` belong to their own package
 ### AiExperiments
 
 - **Role:** informs (feature flags).
-- **Algorithm:** 57 experiments (`READY_PUBLIC_POINTS` … `STYX_FORFEIT_CARGO`). Three split the spending on planets
+- **Algorithm:** 58 experiments (`READY_PUBLIC_POINTS` … `STYX_WALL_BREAK_PLAN`). Three split the spending on planets
   readied again (4b2988f8f6). `TECH_FOLLOW_KEEP` off: `TokenPurchase.technologyFollowToKeep` keeps nothing.
   `STYX_TAKE` off (per seat, `FractureCampaign.takesStyx`): Styx plans like the other Fracture prizes, as before
   92db32a718: three-step staging lead, no gathering credit below the landing gate, no later-landing term, no transport
@@ -1067,6 +1067,12 @@ descriptions for the classes outside `StandardBrain` belong to their own package
   included); `bestTokenFree` subtracts the same `marchForfeit` as `computeRanking`; and every plan not on Styx pays at
   least strike score × P(strike gone by the next turn) = clip(`lastRoundChance` + counter / value of the strike, 0, 1)
   (`strikeDelayCost`, one strike re-evaluation per ranking). Needs `STYX_STRIKE_FORFEIT` for the ready strike.
+  `STYX_WALL_BREAK_PLAN` off: "closer to Styx" uses the plain distance, so behind a weak wall every step toward it
+  looks like no progress (the stage toward the wall forfeits the whole march value `STYX_WEAK_WALL` gives the origin),
+  and only lone destroyers, cruisers and carriers are weak walls. On, `closerTo` and `isMarchStep` fall back to the
+  route that clears one weak wall, plus one system for the fight (`StyxBreach.systemsPastWeakWall`), and a lone-holder
+  wall without PDS that one of the seat's stacks able to reach it beats in space at least 0.7 of the time (for example a
+  lone dreadnought) is also weak. Needs `STYX_WEAK_WALL`.
   `AGENDA_DECK_LOOKAHEAD` is off by default, like the three `DESPERATION_*` experiments: `AgendaPrior.deckSpread` is the
   measured `AVERAGE_DECK_SPREAD` (4.1) instead of the full look-ahead over the remaining agenda deck. `enabled(seat, x)` is false when
   `-Dai.experiments.off` lists it (or `all`), or when the seat's stored value `aiExperimentsOff` lists it; a value of

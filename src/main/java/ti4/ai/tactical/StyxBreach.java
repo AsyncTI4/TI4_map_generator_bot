@@ -30,6 +30,8 @@ public final class StyxBreach {
 
     static final int FIRST_FIGHT = 1;
     static final int SECOND_FIGHT = 2;
+    private static final double BEATEN_WALL_WIN = 0.7;
+    private static final int WALL_FIGHT_SYSTEMS = 1;
     private static final Set<UnitType> WEAK_BLOCKERS =
             EnumSet.of(UnitType.Destroyer, UnitType.Cruiser, UnitType.Carrier);
 
@@ -91,6 +93,10 @@ public final class StyxBreach {
         return AiExperiments.enabled(seat, AiExperiments.Experiment.STYX_WEAK_WALL);
     }
 
+    static boolean plansWallBreaks(Player seat) {
+        return AiExperiments.enabled(seat, AiExperiments.Experiment.STYX_WALL_BREAK_PLAN);
+    }
+
     static boolean isBreach(TacticalPlanner.Context context, Tile tile) {
         return context.breaches().containsKey(tile.getPosition());
     }
@@ -126,9 +132,29 @@ public final class StyxBreach {
         boolean lone = count == 1
                 && ships.entrySet().stream()
                         .anyMatch(entry -> entry.getValue() > 0 && WEAK_BLOCKERS.contains(entry.getKey()));
-        return lone
-                && wall.getPlanetUnitHolders().stream()
-                        .noneMatch(planet -> BoardView.count(planet, holder, UnitType.Pds) > 0);
+        boolean noPds = wall.getPlanetUnitHolders().stream()
+                .noneMatch(planet -> BoardView.count(planet, holder, UnitType.Pds) > 0);
+        return noPds && (lone || plansWallBreaks(context.seat) && beatenByAStack(context, wall));
+    }
+
+    private static boolean beatenByAStack(TacticalPlanner.Context context, Tile wall) {
+        for (Tile start : starts(context.game, context.seat)) {
+            if (start == wall || !BoardView.hasOwnShips(context.seat, start)) continue;
+            if (!context.laterReach(start, TacticalPlanner.STYX_MARCH_HORIZON).containsKey(wall.getPosition()))
+                continue;
+            if (wallOdds(context, wall, start, List.of()) >= BEATEN_WALL_WIN) return true;
+        }
+        return false;
+    }
+
+    static int systemsPastWeakWall(TacticalPlanner.Context context, Tile from, Tile styx) {
+        int best = Integer.MAX_VALUE;
+        for (Tile wall : weakWalls(context)) {
+            if (wall == from) continue;
+            Integer systems = context.clearedReach(from, wall).get(styx.getPosition());
+            if (systems != null) best = Math.min(best, systems + WALL_FIGHT_SYSTEMS);
+        }
+        return best;
     }
 
     static double pastWeakWall(

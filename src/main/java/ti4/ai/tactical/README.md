@@ -610,7 +610,15 @@ win against the wall (`Context.weakWallOdds`) × `FRACTURE_STEP_SHARE` × the sh
 (`Context.clearedReach`, `MovementGraph.distancesClearing`). A strike from a walled origin into a breach gets no
 march gain in `styxMarchForfeit` (the breach term already prices it). Tactic-token scarcity is not priced (TODO in `StyxBreach`).
 
-**Tested:** `StyxBreachTest`, `StyxWeakWallTest`, `StyxWeakWallMarchTest`, `NeutralUnitCardsTest`, `ShipPassageTest`, `MovementCardPlayTest`.
+Wall-break plans (`STYX_WALL_BREAK_PLAN`, needs `STYX_WEAK_WALL`): `closerTo` (march forfeit, march steps, Styx
+gatherings) and `isMarchStep` measure a walled origin by `StyxBreach.systemsPastWeakWall`, the shortest
+`clearedReach` to Styx through one weak wall + 1. A STAGE toward the wall is then a march step and forfeits nothing,
+so the stage against the wall (its future already holds the breach progress: survivors or the march fleet onward, capped
+at Styx's `stagePrize`) and the ATTACK on it compete as plans; no extra prize is added, so nothing is counted twice.
+The flag also makes a lone-holder wall without PDS weak when a seat stack that reaches it wins space against it at least
+0.7 of the time (`beatenByAStack`, cached `weakWallOdds`).
+
+**Tested:** `StyxBreachTest`, `StyxWeakWallTest`, `StyxWeakWallMarchTest`, `StyxWallBreakPlanTest`, `NeutralUnitCardsTest`, `ShipPassageTest`, `MovementCardPlayTest`.
 
 ---
 
