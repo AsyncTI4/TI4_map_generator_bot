@@ -855,7 +855,7 @@ public class PlayStrategyCardService {
             return;
         }
 
-        String threadName = getStrategyCardThreadName(game.getName(), playRound, scModel.getName());
+        String threadName = StrategyCardThreads.threadName(game.getName(), playRound, scModel);
         if (scGroups) {
             threadName = MegagameScThreads.threadName(threadName, scToPlay);
         }
@@ -950,10 +950,6 @@ public class PlayStrategyCardService {
                 }
             }
         });
-    }
-
-    private static String getStrategyCardThreadName(String gameName, int round, String strategyCardName) {
-        return gameName + "-round-" + round + "-" + strategyCardName;
     }
 
     private static boolean allowsTitansMechDeploy(Game game, StrategyCardModel scModel) {

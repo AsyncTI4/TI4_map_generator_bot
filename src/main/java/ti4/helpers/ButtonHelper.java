@@ -208,6 +208,7 @@ import ti4.service.megagame.MegagameWarnings;
 import ti4.service.milty.MiltyDraftTile;
 import ti4.service.planet.AddPlanetService;
 import ti4.service.planet.PlanetService;
+import ti4.service.strategycard.StrategyCardThreads;
 import ti4.service.tech.ShowTechDeckService;
 import ti4.service.transaction.SendDebtService;
 import ti4.service.transaction.SendPromissoryService;
@@ -668,68 +669,10 @@ public class ButtonHelper {
     }
 
     public static MessageChannel getSCFollowChannel(Game game, Player player, int scNum) {
-        String threadName = game.getName() + "-round-" + game.getRound() + "-";
-        switch (scNum) {
-            case 1 -> {
-                if (game.isTwilightsFallMode()) {
-                    threadName += "lux";
-                } else {
-                    threadName += "leadership";
-                }
-            }
-            case 2 -> {
-                if (game.isTwilightsFallMode()) {
-                    threadName += "noctis";
-                } else {
-                    threadName += "diplomacy";
-                }
-            }
-            case 3 -> {
-                if (game.isTwilightsFallMode()) {
-                    threadName += "tyrannus";
-                } else {
-                    threadName += "politics";
-                }
-            }
-            case 4 -> {
-                if (game.isTwilightsFallMode()) {
-                    threadName += "civitas";
-                } else {
-                    threadName += "construction";
-                }
-            }
-            case 5 -> {
-                if (game.isTwilightsFallMode()) {
-                    threadName += "amicus";
-                } else {
-                    threadName += "trade";
-                }
-            }
-            case 6 -> {
-                if (game.isTwilightsFallMode()) {
-                    threadName += "calamitas";
-                } else {
-                    threadName += "warfare";
-                }
-            }
-            case 7 -> {
-                if (game.isTwilightsFallMode()) {
-                    threadName += "magus";
-                } else {
-                    threadName += "technology";
-                }
-            }
-            case 8 -> {
-                if (game.isTwilightsFallMode()) {
-                    threadName += "aeterna";
-                } else {
-                    threadName += "imperial";
-                }
-            }
-            default -> {
-                return player.getCorrectChannel();
-            }
+        if (scNum < 1 || scNum > 8) {
+            return player.getCorrectChannel();
         }
+        String threadName = StrategyCardThreads.threadName(game, getStratName(getStratName(scNum), game));
         List<ThreadChannel> threadChannels = game.getMainGameChannel().getThreadChannels();
         for (ThreadChannel threadChannel_ : threadChannels) {
             if (threadChannel_.getName().equalsIgnoreCase(threadName)) {
@@ -9858,7 +9801,7 @@ public class ButtonHelper {
 
     public static ThreadChannel getRightStratThread(Game game, String stratName) {
         List<ThreadChannel> threadChannels = game.getActionsChannel().getThreadChannels();
-        String threadName = game.getName() + "-round-" + game.getRound() + "-" + stratName.toLowerCase();
+        String threadName = StrategyCardThreads.threadName(game, stratName.toLowerCase());
         for (ThreadChannel threadChannel_ : threadChannels) {
             if ((threadChannel_.getName().toLowerCase().startsWith(threadName.toLowerCase())
                             || threadChannel_

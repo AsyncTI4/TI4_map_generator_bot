@@ -35,6 +35,7 @@ import ti4.service.leader.agent.modules.homebrew.frmisc.XyrixAgent;
 import ti4.service.map.SpinService;
 import ti4.service.megagame.MegagameGroupService;
 import ti4.service.player.RefreshCardsService;
+import ti4.service.strategycard.StrategyCardThreads;
 
 @UtilityClass
 public class StatusCleanupService {
@@ -281,7 +282,7 @@ public class StatusCleanupService {
     }
 
     private static void closeRoundThreads(Game game) {
-        String threadName = "-round-" + game.getRound();
+        String threadName = StrategyCardThreads.roundMarker(game.getRound());
         try {
             TextChannel main = game.getMainGameChannel();
             for (ThreadChannel thread : main.getThreadChannels()) {
