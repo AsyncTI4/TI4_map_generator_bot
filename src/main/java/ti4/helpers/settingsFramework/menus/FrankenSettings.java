@@ -298,7 +298,12 @@ public class FrankenSettings extends SettingsMenu {
 
     @Override
     protected void updateTransientSettings() {
-        bannedFactions.setAllValues(getLegalFactionOptions());
+        Map<String, FactionModel> factionOptions = new LinkedHashMap<>(getLegalFactionOptions());
+        for (String faction : bannedFactions.getKeys()) {
+            FactionModel factionModel = Mapper.getFaction(faction);
+            if (factionModel != null) factionOptions.put(faction, factionModel);
+        }
+        bannedFactions.setAllValues(factionOptions);
     }
 
     void applyHomebrewSettings() {
