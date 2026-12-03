@@ -1407,7 +1407,13 @@ combat thread; `CombatRules.rollAllowed` calls `NeutralCombat.barrages`.
     `autoAssignGroundHits_`): pressed, except a round hit while the neutral counter is behind the attacker's, neutral
     units remain and the prompt is younger than 120 s (it waits for the neutral roll first);
   - anti-fighter barrage roll: once per message when the attacker has fighters and a neutral ship has anti-fighter barrage dice, before round 1;
-  - round roll: when neutral units remain and the neutral counter is behind the attacker's.
+  - round roll: when neutral units remain and the neutral counter is behind the attacker's;
+  - forced ship loss (Assault Cannon, Assault Escort: the neutral's stored `latestAssignHits` is `assaultcannoncombat`):
+    the cheapest single-unit `assignHits_` loss (`CombatRules.lossCost`), then the unowned `deleteButtons`
+    (memory key `neutralShipLoss|<messageId>`);
+  - bombardment hits: in a main-channel (`PUBLIC`) prompt, the neutral-owned `autoAssignGroundHits_<planet>_<n>` for a
+    planet of the active system where neutral units remain. Before this, bombardment of a neutral garrison never
+    removed anything, while `StrikeEvaluator` counted the hits.
 - A stand-in (the active seat) presses only after `prompt + 10 s` when no roller exists, otherwise after `prompt + 120 s`.
   The roller itself presses without a grace. `next` does not check fog of war; only `watches` does, so in fog the roller
   is not shown the thread but the active seat can still stand in on prompts it sees.
@@ -1415,7 +1421,7 @@ combat thread; `CombatRules.rollAllowed` calls `NeutralCombat.barrages`.
   the reason is computed, before the stand-in grace check. A stand-in that first sees the anti-fighter barrage button inside its grace
   stores the key without pressing, and on later ticks the key blocks the press.
 
-**Evidence:** [NeutralUnitsTest](/src/test/java/ti4/ai/tactical/NeutralUnitsTest.java) checks neutral unit values
+**Evidence:** [NeutralCombatTest](/src/test/java/ti4/ai/tactical/NeutralCombatTest.java) (forced ship loss, bombardment hits); [NeutralUnitsTest](/src/test/java/ti4/ai/tactical/NeutralUnitsTest.java) checks neutral unit values
 (not the rule's presses); [FractureSelfPlayTest](/src/test/java/ti4/ai/runtime/FractureSelfPlayTest.java) plays a
 self-play game against neutral units end to end (assertions not read in detail).
 

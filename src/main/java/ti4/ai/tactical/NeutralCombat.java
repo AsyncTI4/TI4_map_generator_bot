@@ -1,5 +1,6 @@
 package ti4.ai.tactical;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Matcher;
@@ -29,6 +30,9 @@ public class NeutralCombat {
     private static final String AFB_HITS = "autoAssignAFBHits_";
     private static final int ROUND_ROLL_PARTS = 3;
     private static final int AFB_PARTS = 4;
+    private static final String LATEST_ASSIGN_HITS = "latestAssignHits";
+    private static final String FORCED_SHIP_LOSS = "assaultcannoncombat";
+    private static final String DONE_REMOVING = "deleteButtons";
     private static final Pattern SYSTEM_POSITION = Pattern.compile("-system-([^-]+)-turn-");
     private static final List<String> ASSIGN_PREFIXES = List.of(
             "autoAssignSpaceHits_",
@@ -89,7 +93,13 @@ public class NeutralCombat {
         boolean standIn = seat == active;
         if (!standIn && roller.filter(seat::equals).isEmpty()) return Optional.empty();
         for (AiPrompt prompt : prompts) {
+            if (prompt.source() == PromptSource.PUBLIC) {
+                Optional<AiDecision> bombarded = bombardmentHits(context, prompt, standIn);
+                if (bombarded.isPresent()) return bombarded;
+            }
             if (prompt.source() != PromptSource.COMBAT_THREAD) continue;
+            Optional<AiDecision> loss = forcedShipLoss(context, prompt, standIn);
+            if (loss.isPresent()) return loss;
             Optional<AiDecision> decision = pressFor(context, active, prompt, standIn);
             if (decision.isPresent()) return decision;
         }
@@ -107,6 +117,51 @@ public class NeutralCombat {
             }
         }
         return Optional.empty();
+    }
+
+    private static Optional<AiDecision> bombardmentHits(AiTurnContext context, AiPrompt prompt, boolean standIn) {
+        Game game = context.game();
+        for (PromptButton button : prompt.enabledButtons()) {
+            String id = button.handlerId();
+            if (!button.isOwnedBy(NEUTRAL)
+                    || !id.startsWith(AutoAssignGroundHitsButtonIds.PREFIX)
+                    || context.alreadyPressed(prompt, button)) {
+                continue;
+            }
+            String planet = AutoAssignGroundHitsButtonIds.parse(id).planetName();
+            Tile tile = game.getTileFromPlanet(planet);
+            if (tile == null
+                    || !tile.getPosition().equals(game.getActiveSystem())
+                    || !neutralHasUnits(game, tile.getPosition(), planet)) {
+                continue;
+            }
+            if (standIn && !standInMayPress(context, prompt)) return Optional.empty();
+            return Optional.of(AiDecision.press(prompt, button, "assign the bombardment hits on the neutral units"));
+        }
+        return Optional.empty();
+    }
+
+    private static Optional<AiDecision> forcedShipLoss(AiTurnContext context, AiPrompt prompt, boolean standIn) {
+        Game game = context.game();
+        Player neutral = game.getPlayerFromColorOrFaction(NEUTRAL);
+        if (neutral == null
+                || !FORCED_SHIP_LOSS.equals(game.getStoredValue(neutral.getFaction() + LATEST_ASSIGN_HITS))) {
+            return Optional.empty();
+        }
+        if (standIn && !standInMayPress(context, prompt)) return Optional.empty();
+        String key = "neutralShipLoss|" + prompt.messageId();
+        if (context.memory().has(key)) {
+            return prompt.firstEnabled(button -> button.isUnowned() && DONE_REMOVING.equals(button.handlerId()))
+                    .map(done -> AiDecision.press(prompt, done, "finish the neutral units' forced ship loss"));
+        }
+        Optional<PromptButton> cheapest = prompt.enabledButtons().stream()
+                .filter(button -> button.isOwnedBy(NEUTRAL)
+                        && CombatRules.isSingleUnitLoss(button)
+                        && !context.alreadyPressed(prompt, button))
+                .min(Comparator.comparingDouble(button -> CombatRules.lossCost(neutral, button)));
+        if (cheapest.isEmpty()) return Optional.empty();
+        context.memory().put(key, "destroyed");
+        return Optional.of(AiDecision.press(prompt, cheapest.get(), "destroy the neutral units' cheapest ship"));
     }
 
     private static boolean standInMayPress(AiTurnContext context, AiPrompt prompt) {
