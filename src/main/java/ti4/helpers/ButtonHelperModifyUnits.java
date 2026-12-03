@@ -2949,7 +2949,7 @@ public final class ButtonHelperModifyUnits {
             if (skipbuild.contains("component")) {
                 String message = "Use buttons to end turn or do another action.";
                 List<Button> systemButtons = StartTurnService.getStartOfTurnButtons(player, game, true, event);
-                MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, systemButtons);
+                MessageHelper.sendTurnButtonsToChannel(event.getMessageChannel(), message, systemButtons);
             }
             if (orbitalDrop) {
                 List<Button> orbFollowUp = new ArrayList<>();
@@ -2967,7 +2967,7 @@ public final class ButtonHelperModifyUnits {
                 } else {
                     String message = "Use buttons to end turn or do another action.";
                     List<Button> systemButtons = StartTurnService.getStartOfTurnButtons(player, game, true, event);
-                    MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, systemButtons);
+                    MessageHelper.sendTurnButtonsToChannel(event.getMessageChannel(), message, systemButtons);
                 }
             }
             if (xxchaTEhero && player.getExhaustedPlanets().contains(planetName)) {

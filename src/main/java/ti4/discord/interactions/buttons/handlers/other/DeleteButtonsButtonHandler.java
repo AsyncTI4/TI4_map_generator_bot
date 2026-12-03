@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.Message;
@@ -15,6 +16,7 @@ import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.EmergencyA
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.PriorityRequisitionLLButtonHandler;
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.SharedResourcesLLButtonHandler;
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.WildlifePreservationLLButtonHandler;
+import ti4.discord.interactions.buttons.handlers.commandcounter.CommandTokenChangeMessage;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.choir.ChoirTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.iron.IronBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.MigoHarvestHandler;
@@ -86,23 +88,27 @@ import ti4.spring.service.gameevent.GameSubEvent;
 @UtilityClass
 class DeleteButtonsButtonHandler {
 
+    private static boolean isCommandTokenKind(DoneButtonKind kind) {
+        return kind == DoneButtonKind.GAINING_CC
+                || kind == DoneButtonKind.REDISTRIBUTING_CC
+                || kind == DoneButtonKind.LOSING_CC
+                || kind == DoneButtonKind.LOSING_FLEET;
+    }
+
     @ButtonHandler("deleteButtons")
     public static void deleteButtons(ButtonInteractionEvent event, String buttonID, Game game, Player player) {
         DoneButtonKind kind = DoneButtonKind.resolve(buttonID, event.getButton().getLabel());
         buttonID = DoneButtonKind.toLegacyHandlerId(buttonID).replace("deleteButtons_", "");
         String editedMessage = event.getMessage().getContentRaw();
-        if ((kind == DoneButtonKind.GAINING_CC
-                        || kind == DoneButtonKind.REDISTRIBUTING_CC
-                        || kind == DoneButtonKind.LOSING_CC
-                        || kind == DoneButtonKind.LOSING_FLEET)
-                && editedMessage.contains("command tokens have gone from")) {
+        Optional<CommandTokenChangeMessage.Change> ccChange = isCommandTokenKind(kind)
+                ? CommandTokenChangeMessage.find(game, player, event.getMessageId(), editedMessage)
+                : Optional.empty();
+        if (ccChange.isPresent()) {
 
             String playerRep = player.getRepresentationNoPing();
             String finalCCs = player.getTacticalCC() + "/" + player.getFleetCC() + "/" + player.getStrategicCC();
-            String shortCCs = editedMessage.substring(editedMessage.indexOf("command tokens have gone from "));
-            shortCCs = shortCCs.replace("command tokens have gone from ", "");
-            shortCCs = shortCCs.substring(0, shortCCs.indexOf(' '));
-            if (event.getMessage().getContentRaw().contains("Net gain")) {
+            String shortCCs = ccChange.get().originalCCs();
+            if (ccChange.get().showsNetGain()) {
                 boolean cyber = false;
                 boolean malevolency = ObsidianPromissoryHandler.losesFleetTokenToMalevolency(player);
                 int netGain = ButtonHelper.checkNetGain(player, shortCCs);

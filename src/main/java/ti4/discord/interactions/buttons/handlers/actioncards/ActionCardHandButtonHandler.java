@@ -189,7 +189,7 @@ class ActionCardHandButtonHandler {
                     MessageHelper.sendMessageToChannelWithButtons(channel2, message3, buttons);
                 }
                 List<Button> systemButtons = StartTurnService.getStartOfTurnButtons(player, game, true, event);
-                MessageHelper.sendMessageToChannelWithButtons(channel2, message, systemButtons);
+                MessageHelper.sendTurnButtonsToChannel(channel2, message, systemButtons);
             }
             if (drawReplacement) {
                 ActionCardHelper.drawActionCards(player, 1);

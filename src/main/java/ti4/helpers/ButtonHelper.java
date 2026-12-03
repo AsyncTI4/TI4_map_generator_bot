@@ -3517,7 +3517,7 @@ public class ButtonHelper {
             player.setTacticalCC(player.getTacticalCC() - 1);
             List<Button> conclusionButtons = new ArrayList<>();
             conclusionButtons.add(getEndTurnButton(game, player));
-            MessageHelper.sendMessageToChannelWithButtons(
+            MessageHelper.sendTurnButtonsToChannel(
                     event.getMessageChannel(), "Use the buttons to end turn.", conclusionButtons);
         } else if (!game.isFowMode() || FoWHelper.playerIsInSystem(game, tile, player, false)) {
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);

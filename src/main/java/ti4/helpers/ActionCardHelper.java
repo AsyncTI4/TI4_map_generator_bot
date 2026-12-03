@@ -2503,7 +2503,7 @@ public class ActionCardHelper {
             if ("Action".equalsIgnoreCase(actionCardWindow) && game.getPlayer(activePlayerID) == player) {
                 game.setJustPlayedComponentAC(true);
                 List<Button> systemButtons = StartTurnService.getStartOfTurnButtons(player, game, true, event);
-                MessageHelper.sendMessageToChannelWithButtons(
+                MessageHelper.sendTurnButtonsToChannel(
                         channel2, "Use buttons to end turn or do another action.", systemButtons);
                 if (player.getLeaderIDs().contains("kelerescommander")
                         && !player.hasLeaderUnlocked("kelerescommander")) {

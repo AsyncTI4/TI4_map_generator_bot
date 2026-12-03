@@ -48,7 +48,7 @@ class GamePhaseButtonHandler {
         List<Button> systemButtons = StartTurnService.getStartOfTurnButtons(player, game, true, event);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(), event.getMessage().getContentRaw());
-        MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, systemButtons);
+        MessageHelper.sendTurnButtonsToChannel(event.getMessageChannel(), message, systemButtons);
         ButtonHelper.deleteMessage(event);
     }
 

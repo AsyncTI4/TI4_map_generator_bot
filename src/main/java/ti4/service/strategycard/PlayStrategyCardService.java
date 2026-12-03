@@ -143,7 +143,7 @@ public class PlayStrategyCardService {
                     game.setJustPlayedComponentAC(true);
                     String message =
                             "Use buttons to end turn, or, if _Coup D'etat_ is Sabo'd, play **" + stratCardName + "**.";
-                    MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, systemButtons);
+                    MessageHelper.sendTurnButtonsToChannel(event.getMessageChannel(), message, systemButtons);
                     game.setStoredValue("Coup", "");
                     MessageHelper.sendMessageToChannel(
                             player.getCorrectChannel(),
@@ -588,7 +588,7 @@ public class PlayStrategyCardService {
                 }
             }
         }
-        MessageHelper.sendMessageToChannelWithButtons(
+        MessageHelper.sendTurnButtonsToChannel(
                 event.getMessageChannel(), "Use the buttons to end turn or take another action.", conclusionButtons);
         if (!game.isHomebrewSCMode()
                 && player.hasAbility("grace")

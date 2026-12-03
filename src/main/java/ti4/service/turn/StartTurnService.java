@@ -247,7 +247,7 @@ public class StartTurnService {
             Runnable sendTurnPrompt = () -> {
                 MessageHelper.sendMessageToChannel(player.getPrivateChannel(), finalText);
                 if (!finalGoingToPass) {
-                    MessageHelper.sendMessageToChannelWithButtons(player.getPrivateChannel(), finalButtonText, buttons);
+                    MessageHelper.sendTurnButtonsToChannel(player.getPrivateChannel(), finalButtonText, buttons);
                 }
             };
             if (!postFogMapThen(event, game, player, sendTurnPrompt)) {
@@ -271,7 +271,7 @@ public class StartTurnService {
             }
             reviveInfantryII(player);
             if (!goingToPass) {
-                MessageHelper.sendMessageToChannelWithButtons(gameChannel, buttonText, buttons);
+                MessageHelper.sendTurnButtonsToChannel(gameChannel, buttonText, buttons);
             }
         }
         if (player.hasUnit("ashen_mech")) {

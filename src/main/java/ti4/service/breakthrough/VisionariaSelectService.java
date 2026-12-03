@@ -15,6 +15,7 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperCommanders;
 import ti4.helpers.Helper;
+import ti4.message.GameMessageType;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
@@ -63,7 +64,8 @@ public class VisionariaSelectService {
                 player.factionButtonChecker() + "endTurnAfterVisionaria",
                 "End Turn After All Have Reacted",
                 factionEmoji));
-        MessageHelper.sendMessageToChannelWithFactionReact(game.getMainGameChannel(), message, game, player, buttons);
+        MessageHelper.sendManagedMessageWithFactionReact(
+                game.getMainGameChannel(), message, game, player, buttons, GameMessageType.VISIONARIA);
         for (Player player_ : game.getRealPlayers()) {
             if (!player_.equals(player)) {
                 MessageHelper.sendMessageToChannel(
