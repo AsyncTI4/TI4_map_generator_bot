@@ -1,0 +1,38 @@
+# Known places where src/main/java still compares display text. Checked by ti4.TextAsLogicGuardTest.
+#
+# Format: <category> <path under src/main/java> <count> [note]
+#   category: content    = getContentRaw/Display/Stripped() compared with equals/contains/startsWith/endsWith
+#             label      = getLabel() compared, or passed to StringUtils.* / Objects.equals
+#             embedTitle = a MessageEmbed's getTitle() compared
+#
+# Counts are per file so line drift never breaks the build. Never raise a count for new logic: key it on a
+# custom_id marker, a GameMessageType tag or a stored value. When a count drops, lower or delete the entry.
+
+# Legacy fallbacks: the new id/tag path decides first; the text check only serves messages posted before the change.
+content ti4/service/draft/AndcatReferenceCardsMessageHelper.java 1 legacy fallback (USER_SUMMARY_PREFIX)
+content ti4/service/draft/draftables/MantisTileDraftable.java 1 legacy fallback (MANTIS_TILE_PICKS tag first)
+content ti4/service/franken/AuctionFrankenDraftService.java 1 legacy fallback (FRANKEN_DRAFTED_HEADER tag first)
+content ti4/service/megagame/MegagameTradablesPanel.java 1 legacy fallback (MEGAGAME_TRADABLES tag first)
+
+# Legacy-only handlers: no current producer, only old buttons reach them. Candidates for deletion.
+content ti4/discord/interactions/buttons/handlers/explore/ExploreButtonHandler.java 2 legacy-only, 'fragment' never written
+content ti4/helpers/ButtonHelperStats.java 1 legacy-only convert_N_comms 'explore'
+
+# Deferred in Phase 0A: still real text-as-logic, needs a per-message flag or tagging of many senders first.
+content ti4/discord/interactions/buttons/handlers/other/DeleteButtonsButtonHandler.java 1 deferred 'You have available to you'
+content ti4/helpers/ButtonHelperModifyUnits.java 2 deferred doneLanding 'Moved all units' and place_ 'construction'
+content ti4/discord/interactions/buttons/handlers/faction/homebrew/bluereverie/ToldarTechHandler.java 1 deferred homebrew assignment message
+
+# Not display text: compares a string the same call just built, a fixed marker, or a thread name.
+content ti4/helpers/NewStuffHelper.java 1 same message string just built
+content ti4/service/info/CardsInfoService.java 1 same message string just built
+content ti4/service/megagame/MegagameTradeOverviewService.java 1 thread-created notice equals thread name
+content ti4/discord/interactions/listeners/LazaxMinigameReactionListener.java 1 fixed subscription marker
+
+# Chat typed by players (easter eggs, endofround, LFG ping, [DELETE], fow whisper notices), not bot output.
+content ti4/discord/interactions/listeners/MessageListener.java 7 player-typed chat triggers
+
+# Developer-only testbed.
+content ti4/service/testbed/TestBedScriptRunner.java 1 testbed
+label ti4/service/testbed/TestBedPress.java 1 testbed, press by label or id
+label ti4/service/testbed/TestBedTurnButtons.java 1 testbed, label as staleness check
