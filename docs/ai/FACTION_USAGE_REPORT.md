@@ -496,3 +496,21 @@ Nekro, Hacan, Sardakk, Jol-Nar; six seated per game. Record: `docs/ai/experiment
 * Muaat, Saar, Arborec and Titans have no AI seat yet, so war-sun factions, the Floating Factory and Titans cruisers
   were not exercised.
 * Kept on for now; L1Z1X's play with the flag is the thing to check before trusting it.
+
+## A/B: CAPACITY_USE with balanced capacity (2026-12-03, 275dc9d127, 48 games, 23 complete pairs, base seed 20261121)
+
+Same table and seed as the first CAPACITY_USE run, after undetermined capacity was split about half and half between
+fighters and ground forces and the space dock fighter allowance was applied everywhere. Record:
+`docs/ai/experiments/runs/20261203-0228-capacity-use-balanced`.
+
+* Leader 10.0 VP, table total 45.2, average final round 5.9. 47 games ended on points, 1 looped (its pair excluded).
+* Table: treatment minus control -0.15 +- 0.17 VP (t -0.89); treatment win share 0.46. Together with the first run
+  (-0.14 +- 0.15) the flag leans negative, though neither run is significant.
+* Per faction (paired): Nekro +1.18 (t 2.79), Sardakk +0.18, Jol-Nar -0.12, Sol -0.24, Letnev -0.35, Hacan -0.53,
+  L1Z1X -0.61, Naalu -0.67. Sol's gain from the first run is gone; L1Z1X lost less than before (-1.17).
+* Builds per game, flag on vs off: L1Z1X fighters 4.6 vs 8.1, infantry 19.8 vs 14.8; Sol fighters 10.4 vs 23.6,
+  infantry 30.9 vs 19.1. The balance narrowed the fighter gap only a little.
+* The same fixed sides as run 1 (Sol, Naalu, Nekro, Sardakk vs L1Z1X, Letnev, Hacan, Jol-Nar).
+* The looped game was an infinite recursion (win odds -> Styx take -> combat estimate -> Nekro's copied-tech value ->
+  the Fracture march research term -> "likely last round" -> win odds). It is fixed with a re-entry guard in
+  `GameHorizon.lastRoundChance`.

@@ -1,0 +1,190 @@
+{
+  "id": "20261203-0228-capacity-use-balanced",
+  "kind": "ab",
+  "question": "With fighters and infantry balanced on undetermined capacity and the dock fighter allowance fixed, does CAPACITY_USE still help Sol and no longer cost L1Z1X?",
+  "started": "2026-12-03T07:28:37.252454100Z",
+  "finished": "2026-12-03T18:37:50.472950700Z",
+  "status": "finished",
+  "code": {
+    "commit": "275dc9d1278218eddc0963fa5145a562af94e137",
+    "commitSubject": "Let a nearby dock hold its fighters when production counts the room near the dock",
+    "commitDate": "2026-12-02T22:36:59-05:00",
+    "branch": "HEAD",
+    "worktree": "C:\\Users\\willh\\OneDrive\\Documents\\GitHub\\TI4_map_generator_bot\\.claude\\worktrees\\ab-run-20261202-225149-capacity-use-balanced",
+    "dirty": false,
+    "uncommittedFiles": []
+  },
+  "setup": {
+    "harness": "AiSelfPlayTest#sixAiSeatsPlayFullGames",
+    "games": 48,
+    "threads": 4,
+    "baseSeed": 20261121,
+    "seedFixed": true,
+    "experimentsUnderTest": [
+      "CAPACITY_USE"
+    ],
+    "experimentsKnown": [
+      "READY_PUBLIC_POINTS",
+      "WIN_THREAT_FEASIBLE",
+      "WIN_AWARE_POINTS",
+      "AGENDA_SABOTAGE",
+      "IMPERIAL_POINTS",
+      "CANNON_COVER_RISK",
+      "BLOCKADE_GROUND",
+      "EXPLOIT_GUARDS",
+      "SPEAKER_SALE",
+      "WIN_BREAK_DENIAL",
+      "ATTACK_MEMORY",
+      "PROMISE_DEALS",
+      "AGENDA_VALUE_TABLE",
+      "GALACTIC_THREAT_COST",
+      "AGENDA_HELD_BALLOTS",
+      "CONDITIONAL_VOTE_DEALS",
+      "DISCARD_BOUNTIES",
+      "AGENDA_ABSTAIN_CHOICE",
+      "GALACTIC_THREAT_TIMING",
+      "RIVAL_RIDER_STAKES",
+      "RIDER_EXTORTION",
+      "IMPERIAL_RIDER_HOLD",
+      "GALACTIC_THREAT_BY_VOTERS",
+      "PAY_THE_ANSWERER",
+      "BOAT_FLOAT",
+      "AVOIDANCE_BRIBES",
+      "DESPERATION_PUBLIC",
+      "DESPERATION_STATUS_SECRET",
+      "DESPERATION_ACTION_SECRET",
+      "RELATIONS_ANGER",
+      "VOTE_ANGER",
+      "STRENGTH_WEIGHTED_ANGER",
+      "ANGER_SPREAD",
+      "POOLED_BOOST_RESPLIT",
+      "STYX_TAKE",
+      "STYX_MARCH_VALUE",
+      "LAST_ROUND_FUTURE",
+      "RIFT_PARKING_COST",
+      "STYX_LANDING_CARGO",
+      "STYX_FIGHT_THROUGH",
+      "PIRATE_OWN_ROUTE",
+      "SHIP_PASSAGE",
+      "TECH_FOLLOW_KEEP",
+      "DIPLOMACY_READIED_PLANNING",
+      "XXCHA_LEADER_READIES",
+      "FACTION_RESEARCH_PRIORS",
+      "AGENDA_DECK_LOOKAHEAD",
+      "FACTION_AUDIT_FIXES",
+      "STYX_FLEET_BY_ODDS",
+      "YIN_STYX",
+      "NORR_SUPREMACY_STRIKE",
+      "CAPACITY_USE"
+    ],
+    "experimentsOffByDefault": [
+      "DESPERATION_PUBLIC",
+      "DESPERATION_STATUS_SECRET",
+      "DESPERATION_ACTION_SECRET",
+      "AGENDA_DECK_LOOKAHEAD"
+    ],
+    "experimentsOffEverywhere": "",
+    "properties": {
+      "ai.selfplay.ab": "CAPACITY_USE",
+      "ai.selfplay.factionpool": "sol,l1z1x,naalu,letnev,nekro,hacan,sardakk,jolnar",
+      "ai.selfplay.full": "true",
+      "ai.selfplay.games": "48",
+      "ai.selfplay.queue.id": "20261202-225149-capacity-use-balanced",
+      "ai.selfplay.record.dir": "C:\\Users\\willh\\OneDrive\\Documents\\GitHub\\TI4_map_generator_bot\\.claude\\worktrees\\ai-faction-usage\\docs\\ai\\experiments",
+      "ai.selfplay.record.label": "capacity-use-balanced",
+      "ai.selfplay.record.question": "With fighters and infantry balanced on undetermined capacity and the dock fighter allowance fixed, does CAPACITY_USE still help Sol and no longer cost L1Z1X?",
+      "ai.selfplay.seed": "20261121",
+      "ai.selfplay.threads": "4"
+    },
+    "machine": {
+      "processors": 16,
+      "maxHeapMb": 12080,
+      "java": "26.0.1",
+      "os": "Windows 11 10.0",
+      "jvmArguments": [
+        "-Duser.language=en",
+        "-Duser.country=US"
+      ]
+    }
+  },
+  "batch": {
+    "games": 48,
+    "batchWallSeconds": 40152,
+    "endings": {
+      "LOOPED": 1,
+      "VICTORY_POINTS": 47
+    },
+    "averageFinalRound": 5.917,
+    "averageLeaderPoints": 9.979,
+    "averageTablePoints": 45.208,
+    "averageGameWallSeconds": 3302.521,
+    "wallMillisPerTick": 629.149
+  },
+  "estimate": {
+    "finishedGames": 46,
+    "completePairs": 23,
+    "unfinishedGames": 1,
+    "pointDifference": {
+      "mean": -0.152,
+      "standardError": 0.171,
+      "t": -0.891,
+      "n": 23,
+      "null": 0
+    },
+    "treatmentWinShare": {
+      "mean": 0.457,
+      "standardError": 0.07,
+      "t": -0.624,
+      "n": 23,
+      "null": 0.5
+    },
+    "treatmentAveragePoints": 7.543,
+    "controlAveragePoints": 7.696
+  },
+  "data": "games.csv",
+  "verdict": "pending",
+  "queue": {
+    "id": "20261202-225149-capacity-use-balanced",
+    "submittedBy": "ai-faction-usage-session",
+    "sourceWorktree": "C:/Users/willh/OneDrive/Documents/GitHub/TI4_map_generator_bot/.claude/worktrees/ai-faction-usage",
+    "sourceBranch": "claude/ai-faction-usage",
+    "submittedAt": "2026-12-03T03:51:49.599Z",
+    "approvedAt": "2026-12-03T03:51:49.599Z",
+    "startedAt": "2026-12-03T07:26:50.921Z",
+    "finishedAt": "2026-12-03T18:37:53.009Z",
+    "waitHours": 3.58,
+    "runHours": 11.18,
+    "estimateHours": 11,
+    "exitCode": 1,
+    "status": "failed",
+    "load": {
+      "samples": 135,
+      "cpuPercentAverage": 68,
+      "cpuPercentMax": 94,
+      "samplesWithOtherBuilds": 5,
+      "otherBuildWorktrees": [
+        "c:/users/willh/onedrive/documents/github/ti4_map_generator_bot/.claude/worktrees/ai-styx",
+        "c:/users/willh/onedrive/documents/github/ti4_map_generator_bot/.claude/worktrees/l10n-phase0a",
+        "unknown"
+      ],
+      "otherJavaProcessesMax": 0
+    },
+    "mavenArguments": [
+      "-o",
+      "test",
+      "-Dspotless.skip=true",
+      "-Dtest=AiSelfPlayTest#sixAiSeatsPlayFullGames",
+      "-Dsurefire.failIfNoSpecifiedTests=false",
+      "-Dai.selfplay.full=true",
+      "-Dai.selfplay.games=48",
+      "-Dai.selfplay.threads=4",
+      "-Dai.selfplay.ab=CAPACITY_USE",
+      "-Dai.selfplay.factionpool=sol,l1z1x,naalu,letnev,nekro,hacan,sardakk,jolnar",
+      "-Dai.selfplay.seed=20261121",
+      "-Dai.selfplay.record.dir=C:\\Users\\willh\\OneDrive\\Documents\\GitHub\\TI4_map_generator_bot\\.claude\\worktrees\\ai-faction-usage\\docs\\ai\\experiments",
+      "-Dai.selfplay.record.label=capacity-use-balanced",
+      "-Dai.selfplay.record.question=With fighters and infantry balanced on undetermined capacity and the dock fighter allowance fixed, does CAPACITY_USE still help Sol and no longer cost L1Z1X?",
+      "-Dai.selfplay.queue.id=20261202-225149-capacity-use-balanced"
+    ]
+  }
+}
