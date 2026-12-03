@@ -156,8 +156,7 @@ class LastRoundScoringTest extends BaseTi4Test {
     }
 
     // STYX_FORFEIT_CARGO alone (LAST_ROUND_SCORING off): the production pays for putting the strike off in a likely
-    // last
-    // round and ranks below it.
+    // last round and ranks below it.
     @Test
     void theDelayCostAlonePutsTheStyxStrikeAboveTheFringeProduction() {
         the9914bBoard();
