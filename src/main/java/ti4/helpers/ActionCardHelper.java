@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -49,6 +48,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.obliv
 import ti4.discord.interactions.buttons.handlers.unit.monuments.BeansMonumentHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsBRButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsButtonHandler;
+import ti4.discord.interactions.buttons.ids.SabotageButtonIds;
 import ti4.discord.interactions.commands.CommandHelper;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
@@ -965,7 +965,7 @@ public class ActionCardHelper {
         boolean actionCardIsImmediateCancellation = actionCardIsSabotageOrShatter;
         if (actionCardIsCancelable && !actionCardIsImmediateCancellation) {
             Button sabotageButton = Buttons.red(
-                    "sabotage_ac_" + actionCardTitle + "_" + player.getFaction(),
+                    SabotageButtonIds.format("ac", acID, player.getFaction()),
                     "Cancel Action Card With Sabotage",
                     MiscEmojis.Sabotage);
             buttons.add(sabotageButton);
@@ -973,7 +973,7 @@ public class ActionCardHelper {
         MonumentsButtonHandler.gainKVDTradeGoods(game, player, actionCardTitle);
 
         if (actionCardIsCancelable) {
-            BeansMonumentHandler.offerNetrunnersMonumentCancellation(game, player, actionCardTitle);
+            BeansMonumentHandler.offerNetrunnersMonumentCancellation(game, player, acID, actionCardTitle);
             for (Player empy : game.getRealPlayers()) {
                 if (!empy.hasUnit("empyrean_mech")
                         || !ButtonHelperFactionSpecific.isNextToEmpyMechs(game, player, empy)
@@ -981,7 +981,7 @@ public class ActionCardHelper {
                     continue;
                 }
                 Button empyButton = Buttons.gray(
-                        "sabotage_empy_" + actionCardTitle + "_" + player.getFaction(),
+                        SabotageButtonIds.format("empy", acID, player.getFaction()),
                         "Cancel " + actionCardTitle + " With Watcher",
                         UnitEmojis.mech);
                 List<Button> empyButtons = new ArrayList<>();
@@ -998,7 +998,7 @@ public class ActionCardHelper {
             Player tfTriune = Helper.getPlayerFromUnit(game, "tf-triune");
             if (tfTriune != null && ButtonHelperFactionSpecific.isNextToTriunes(game, player, tfTriune)) {
                 Button tfButton = Buttons.gray(
-                        "sabotage_tf_" + actionCardTitle + "_" + player.getFaction(),
+                        SabotageButtonIds.format("tf", acID, player.getFaction()),
                         "Cancel " + actionCardTitle + " With Triunes",
                         UnitEmojis.fighter);
                 List<Button> tfButtons = new ArrayList<>();
@@ -1020,7 +1020,7 @@ public class ActionCardHelper {
                         && player2.getStrategicCC() > 0) {
                     List<Button> xxchaButtons = new ArrayList<>();
                     xxchaButtons.add(Buttons.gray(
-                            "sabotage_xxcha_" + actionCardTitle + "_" + player.getFaction(),
+                            SabotageButtonIds.format("xxcha", acID, player.getFaction()),
                             "Cancel " + actionCardTitle + " With Instinct Training",
                             FactionEmojis.Xxcha));
                     xxchaButtons.add(Buttons.DELETE_BUTTONS);
@@ -1078,7 +1078,7 @@ public class ActionCardHelper {
                     }
                     buttons.add(Buttons.blue("no_sabotage", "No " + cancelName, MiscEmojis.NoSabo));
                     buttons.add(Buttons.gray(
-                            player.factionButtonChecker() + "moveAlongAfterAllHaveReactedToAC_" + actionCardTitle,
+                            player.factionButtonChecker() + "moveAlongAfterAllHaveReactedToAC_" + acID,
                             "Pause Timer While Waiting For " + cancelName));
                     MessageHelper.sendMessageToChannelWithEmbedsAndFactionReact(
                             mainGameChannel,
@@ -2612,7 +2612,7 @@ public class ActionCardHelper {
             }
             String reversePrefix = Constants.AC_PLAY_FROM_HAND + reverseEngineerValue + "_reverse_";
 
-            Set<String> cardNames = new HashSet<>();
+            Map<String, String> cardIdsByName = new HashMap<>();
             for (String acID : actionCards) {
                 ActionCardModel model = Mapper.getActionCard(acID);
                 if (!model.getWindow().toLowerCase().startsWith("action")) {
@@ -2623,10 +2623,11 @@ public class ActionCardHelper {
                     notInDiscard.add(acID);
                     continue;
                 }
-                cardNames.add(model.getName());
+                cardIdsByName.putIfAbsent(model.getName(), acID);
             }
-            for (String name : cardNames) {
-                String id = reversePrefix + name;
+            for (Map.Entry<String, String> card : cardIdsByName.entrySet()) {
+                String name = card.getKey();
+                String id = reversePrefix + card.getValue();
                 String label = "Reverse Engineer " + name;
                 reverseButtons.add(Buttons.green(id, label, CardEmojis.getACEmoji(game)));
                 if (actionCards.size() == 1) msg.append(name).append(".");
@@ -2667,7 +2668,7 @@ public class ActionCardHelper {
                     continue;
                 }
 
-                String id = twinningPrefix + model.getName();
+                String id = twinningPrefix + acID;
                 String label = "Twin " + model.getName();
                 lastCardName = model.getName();
                 twinningButtons.add(Buttons.green(id, label, CardEmojis.getACEmoji(game)));

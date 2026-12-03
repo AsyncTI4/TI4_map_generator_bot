@@ -17,6 +17,7 @@ import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.apache.commons.lang3.function.Consumers;
 import org.apache.commons.lang3.math.NumberUtils;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.ids.EnvoyRiderIds;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Leader;
@@ -297,7 +298,7 @@ public final class CryypterHelper {
                 if ("hero".equals(leaderModel.getType())) {
                     buttonID = "Keleres Xxcha Hero";
                 } else {
-                    buttonID = factionModel.getShortName() + " Envoy";
+                    buttonID = EnvoyRiderIds.format(leader.getId());
                 }
                 String buttonLabel =
                         leaderModel.getName() + " (" + factionModel.getShortName() + " " + leaderModel.getType() + ")";

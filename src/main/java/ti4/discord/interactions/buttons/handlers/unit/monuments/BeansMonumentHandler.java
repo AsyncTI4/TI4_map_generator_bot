@@ -14,6 +14,7 @@ import org.apache.commons.lang3.math.NumberUtils;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.bloom.BloomAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.deep.DeepUnitHandler;
+import ti4.discord.interactions.buttons.ids.SabotageButtonIds;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Planet;
@@ -205,14 +206,15 @@ public class BeansMonumentHandler {
                 : 0;
     }
 
-    public static void offerNetrunnersMonumentCancellation(Game game, Player actionCardPlayer, String actionCardTitle) {
+    public static void offerNetrunnersMonumentCancellation(
+            Game game, Player actionCardPlayer, String actionCardId, String actionCardTitle) {
         for (Player monumentOwner : game.getRealPlayersExcludingThis(actionCardPlayer)) {
             if (!canUseNetrunnersMonumentCancellation(game, monumentOwner, actionCardPlayer)) {
                 continue;
             }
             List<Button> buttons = List.of(
                     Buttons.gray(
-                            "sabotage_netrunners_" + actionCardTitle + "_" + actionCardPlayer.getFaction(),
+                            SabotageButtonIds.format("netrunners", actionCardId, actionCardPlayer.getFaction()),
                             "Cancel " + actionCardTitle + " With Ghost Protocol"),
                     Buttons.DELETE_BUTTONS);
             MessageHelper.sendMessageToChannelWithButtons(

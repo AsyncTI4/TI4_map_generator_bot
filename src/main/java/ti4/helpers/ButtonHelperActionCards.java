@@ -22,6 +22,7 @@ import ti4.discord.interactions.buttons.handlers.actioncards.ActionCardPingButto
 import ti4.discord.interactions.buttons.handlers.actioncards.bluereverie.EscapeClauseActionCardHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.lunarium.LunariumAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.lunarium.LunariumBreakthroughHandler;
+import ti4.discord.interactions.buttons.ids.ActionCardButtonRefs;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Planet;
@@ -34,7 +35,6 @@ import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
 import ti4.message.MessageHelper;
-import ti4.model.ActionCardModel;
 import ti4.model.ExploreModel;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
@@ -3280,9 +3280,7 @@ public final class ButtonHelperActionCards {
         List<String> acStrings = new ArrayList<>(game.getDiscardActionCards().keySet());
         boolean hideUnplayed = ActionCardHelper.hidesUnplayedDiscards(game, player);
         for (String acStringID : acStrings) {
-            ActionCardModel actionCard = Mapper.getActionCard(acStringID);
-            String actionCardTitle = actionCard.getName();
-            if (acName.equalsIgnoreCase(actionCardTitle)
+            if (ActionCardButtonRefs.namesSameCardAs(acName, acStringID)
                     && ActionCardHelper.isDiscardVisible(game, hideUnplayed, acStringID)) {
                 boolean picked = game.pickActionCard(
                         player.getUserID(), game.getDiscardActionCards().get(acStringID));
@@ -3310,9 +3308,7 @@ public final class ButtonHelperActionCards {
         List<String> acStrings =
                 new ArrayList<>(Mapper.getDeck(game.getAcDeckID()).getCardIDs());
         for (String acStringID : acStrings) {
-            ActionCardModel actionCard = Mapper.getActionCard(acStringID);
-            String actionCardTitle = actionCard.getName();
-            if (acName.equalsIgnoreCase(actionCardTitle)) {
+            if (ActionCardButtonRefs.namesSameCardAs(acName, acStringID)) {
                 ActionCardHelper.resolveActionCard(event, game, player, acStringID, -99, player.getCorrectChannel());
                 break;
             }

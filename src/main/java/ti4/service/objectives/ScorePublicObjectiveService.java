@@ -18,6 +18,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.ButtonHelperCommanders;
+import ti4.helpers.ButtonHelperHeroes;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.StatusHelper;
@@ -182,7 +183,7 @@ public class ScorePublicObjectiveService {
                 break;
             }
         }
-        if (idC.equalsIgnoreCase(game.getStoredValue("toldarHeroObj"))) {
+        if (ButtonHelperHeroes.isToldarHeroObjective(game, idC)) {
             if (!game.getStoredValue("toldarHeroPlayer").equalsIgnoreCase(player.getFaction())) {
                 Player p2 = game.getPlayerFromColorOrFaction(game.getStoredValue("toldarHeroPlayer"));
                 MessageHelper.sendMessageToChannel(

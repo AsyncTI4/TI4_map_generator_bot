@@ -286,14 +286,6 @@ public final class Buttons {
         return null;
     }
 
-    public static Button declineAndEdit(String buttonLabel, String editMessage) {
-        return gray("editMessage_" + editMessage, buttonLabel);
-    }
-
-    public static Button declineAndNotify(String buttonLabel, String notificationMessage) {
-        return gray("deleteMessage_" + notificationMessage, buttonLabel);
-    }
-
     public static List<ActionRow> paginateButtons(
             List<Button> mainButtons, List<Button> persistentButtons, int page, String pageButtonId) {
         Page pagination = paginate(mainButtons, page);

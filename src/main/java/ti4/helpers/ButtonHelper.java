@@ -104,6 +104,7 @@ import ti4.discord.interactions.buttons.handlers.unit.monuments.BeansMonumentHan
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsBRButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsDSButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.TwilightsFallMonumentsButtonHandler;
+import ti4.discord.interactions.buttons.ids.ActionCardButtonRefs;
 import ti4.discord.interactions.buttons.ids.AgentButtonIds;
 import ti4.discord.interactions.buttons.ids.AutoAssignGroundHitsButtonIds;
 import ti4.discord.interactions.buttons.ids.DifferentDestinationIds;
@@ -9399,7 +9400,7 @@ public class ButtonHelper {
 
     @ButtonHandler("moveAlongAfterAllHaveReactedToAC_")
     public static void moveAlonAfterAC(Game game, ButtonInteractionEvent event, String buttonID) {
-        String ac = buttonID.split("_")[1];
+        String ac = moveAlongCardName(buttonID);
         MessageHelper.sendMessageToChannel(
                 game.getMainGameChannel(),
                 game.getPing()
@@ -9407,6 +9408,18 @@ public class ButtonHelper {
                         + ac + "_. Please respond as soon as possible so that the game may progress.");
         game.setTemporaryPingDisable(true);
         deleteButtonAndDeleteMessageIfEmpty(event);
+    }
+
+    private static String moveAlongCardName(String buttonID) {
+        String reference = substringAfter(buttonID, "moveAlongAfterAllHaveReactedToAC_");
+        if (ActionCardButtonRefs.isCardId(reference)) {
+            return ActionCardButtonRefs.cardName(reference);
+        }
+        return legacyTitleFromMoveAlongId(buttonID);
+    }
+
+    private static String legacyTitleFromMoveAlongId(String buttonID) {
+        return buttonID.split("_")[1];
     }
 
     @ButtonHandler("resolveTwilightMirror")

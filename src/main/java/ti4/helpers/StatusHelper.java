@@ -98,9 +98,7 @@ public final class StatusHelper {
                     int threshold = ListPlayerInfoService.getObjectiveThreshold(obbie, game);
                     int playerProgress = ListPlayerInfoService.getPlayerProgressOnObjective(obbie, game, player);
                     boolean toldarHero = false;
-                    if (Mapper.getPublicObjective(obbie)
-                            .getName()
-                            .equalsIgnoreCase(game.getStoredValue("toldarHeroObj"))) {
+                    if (ButtonHelperHeroes.isToldarHeroObjective(game, obbie)) {
                         if (!game.getStoredValue("toldarHeroPlayer").equalsIgnoreCase(player.getFaction())
                                 && AgendaHelper.getPlayersWithLeastPoints(game).contains(player)) {
                             toldarHero = true;
@@ -333,9 +331,7 @@ public final class StatusHelper {
                     int threshold = ListPlayerInfoService.getObjectiveThreshold(obbie, game);
                     int playerProgress = ListPlayerInfoService.getPlayerProgressOnObjective(obbie, game, player);
                     boolean toldarHero = false;
-                    if (Mapper.getPublicObjective(obbie)
-                            .getName()
-                            .equalsIgnoreCase(game.getStoredValue("toldarHeroObj"))) {
+                    if (ButtonHelperHeroes.isToldarHeroObjective(game, obbie)) {
                         if (!game.getStoredValue("toldarHeroPlayer").equalsIgnoreCase(player.getFaction())
                                 && AgendaHelper.getPlayersWithLeastPoints(game).contains(player)) {
                             toldarHero = true;
