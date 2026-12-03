@@ -174,7 +174,11 @@ public final class StyxProbe {
                 .append("/")
                 .append(seat.getStrategicCC())
                 .append(" idealFleet=")
-                .append(ideal.get(ti4.ai.nekro.CommandTokenPolicy.Pool.FLEET));
+                .append(ideal.get(ti4.ai.nekro.CommandTokenPolicy.Pool.FLEET))
+                .append(" tg=")
+                .append(seat.getTg())
+                .append(" tac=")
+                .append(seat.getTacticalCC());
     }
 
     private static void productionLine(Game game, Player seat, StringBuilder line) {
@@ -251,6 +255,8 @@ public final class StyxProbe {
                         .map(move ->
                                 move.origin() + ":" + move.count() + move.type().getValue())
                         .collect(java.util.stream.Collectors.joining(",")));
+        // act=0: the strike looks good but the seat has no tactic token to activate Styx with this turn.
+        line.append(" act=").append(context.seat.getTacticalCC() > 0 ? 1 : 0);
     }
 
     private static void stageLine(
@@ -290,7 +296,13 @@ public final class StyxProbe {
         double bestScore = Double.NEGATIVE_INFINITY;
         String bestAt = "";
         String parts = "";
+        TacticalPlanner.Gathering bestGathering = null;
+        boolean progress = marchProgress(seat) && isNeutralStyx(seat, styx, opponent);
+        List<String> closerDrops = new ArrayList<>();
         for (TacticalPlanner.Gathering gathering : gatherings) {
+            if (progress && !everyOriginCloser(context, styx, gathering)) {
+                closerDrops.add(gathering.staging().getPosition());
+            }
             double future = TacticalPlanner.futureScore(
                     context, styx, opponent, gathering.staging(), gathering.ships(), gathering.cargo());
             if (future > bestFuture) {
@@ -304,6 +316,7 @@ public final class StyxProbe {
                     gathering.withCounter(TacticalPlanner.counterAt(context, gathering, opponent)));
             if (plan.isPresent() && plan.get().score() > bestScore) {
                 bestScore = plan.get().score();
+                bestGathering = gathering;
                 double counter = TacticalPlanner.counterAt(context, gathering, opponent);
                 double leaving = gathering.contributions().stream()
                         .mapToDouble(found -> context.defense().leaveCost(found.origin(), found.moves()))
@@ -335,6 +348,68 @@ public final class StyxProbe {
                 .append(bestScore == Double.NEGATIVE_INFINITY ? "-" : fmt(bestScore))
                 .append(" parts=")
                 .append(parts);
+        // STYX_MARCH_PROGRESS vs STYX_REACH_FLEET: stationedMarch is what the stack already parked at the best plan's
+        // staging tile is worth (subtracted under MARCH_PROGRESS), laterRoundsShare is the factor REACH_FLEET
+        // multiplies
+        // the Styx share by, and closerDrop counts gatherings MARCH_PROGRESS drops because an origin is not farther.
+        if (bestGathering != null) {
+            line.append(" stationedMarch=")
+                    .append(fmt(TacticalPlanner.stationedMarch(context, styx, opponent, bestGathering.staging())))
+                    .append(" laterRoundsShare=")
+                    .append(fmt(laterRoundsShare(context, styx, bestGathering)));
+        }
+        line.append(" closerDrop=").append(closerDrops.size()).append('/').append(gatherings.size());
+        if (!closerDrops.isEmpty()) line.append(':').append(String.join(",", closerDrops));
+    }
+
+    private static boolean marchProgress(Player seat) {
+        return ti4.ai.AiExperiments.enabled(seat, ti4.ai.AiExperiments.Experiment.STYX_MARCH_PROGRESS);
+    }
+
+    private static boolean isNeutralStyx(Player seat, Tile styx, Player opponent) {
+        return opponent.isNeutral()
+                && TacticalPlanner.isStyxSystem(styx)
+                && ti4.ai.eval.FractureCampaign.takesStyx(seat);
+    }
+
+    // Mirrors TacticalPlanner.everyOriginCloser: under STYX_MARCH_PROGRESS a Styx STAGE needs every origin to be
+    // farther from Styx than the staging tile.
+    private static boolean everyOriginCloser(
+            TacticalPlanner.Context context, Tile styx, TacticalPlanner.Gathering gathering) {
+        int stagingSystems = TacticalPlanner.systemsTo(context, gathering.staging(), styx);
+        return gathering.contributions().stream()
+                .allMatch(found -> stagingSystems < TacticalPlanner.systemsTo(context, found.origin(), styx));
+    }
+
+    // The Styx share of the gathering with STYX_REACH_FLEET on divided by the share with it off, so 1.00 means the
+    // flag changes nothing. Toggles the seat's disabled-experiments value around the two reads and restores it.
+    private static double laterRoundsShare(
+            TacticalPlanner.Context context, Tile styx, TacticalPlanner.Gathering gathering) {
+        Player seat = context.seat;
+        List<UnitMove> ships = new ArrayList<>(gathering.ships());
+        if (marchProgress(seat)) ships.addAll(context.stageGroup(gathering.staging()));
+        String key = ti4.ai.AiExperiments.DISABLED_KEY;
+        String original = seat.getStoredValue(key);
+        try {
+            setDisabled(seat, original, false);
+            double on = TacticalPlanner.styxShare(context, gathering.staging(), styx, ships, false);
+            setDisabled(seat, original, true);
+            double off = TacticalPlanner.styxShare(context, gathering.staging(), styx, ships, false);
+            return off <= 0 ? 1 : on / off;
+        } finally {
+            if (original.isEmpty()) seat.removeStoredValue(key);
+            else seat.setStoredValue(key, original);
+        }
+    }
+
+    private static void setDisabled(Player seat, String original, boolean reachFleetOff) {
+        String flag = ti4.ai.AiExperiments.Experiment.STYX_REACH_FLEET.name();
+        List<String> names = new ArrayList<>();
+        for (String name : original.split(",")) {
+            if (!name.isEmpty() && !name.equals(flag)) names.add(name);
+        }
+        if (reachFleetOff) names.add(flag);
+        seat.setStoredValue(ti4.ai.AiExperiments.DISABLED_KEY, names.isEmpty() ? "-" : String.join(",", names));
     }
 
     private static String progressParts(
