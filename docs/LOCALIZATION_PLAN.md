@@ -327,6 +327,75 @@ Msg.of("ac.drew").with("player", Arg.player(player)).with("count", Arg.count(n))
 
 Phases 0A and 0B can run in parallel. Phase 1 depends on both. Phase 0C uses neither ICU nor the `MessageSource`: slash-command text goes through JDA's own `ResourceBundle` (§3.8). From 0B it needs only `SupportedLanguage`, `Lang` and `UserSettings.language`, for `/help`.
 
+### 5.0 PR map
+
+Each row is one PR. Every PR leaves English output unchanged unless its row says otherwise. "After" lists the PRs it must follow. The phase sections below hold the detailed tasks and exit criteria.
+
+**Phase 0A: logic stops reading display text.** No visible change. Old buttons, messages and saves keep working through `legacy…` fallbacks.
+
+| PR | Contents | After |
+|---|---|---|
+| 0A-1 | Done buttons carry their kind in the id (`DoneButtonKind`, `deleteButtons~<token>_<context>`); `DeleteButtonsButtonHandler` reads the id, label as fallback | — |
+| 0A-2 | Data read out of button labels moves into custom ids: the retreat damaged flag, the different-destination origin, the AI Development Algorithm spend mode, the ring number and the production-button filters; the SC follow number is parsed in one helper. Old buttons fall back to the label | 0A-1 |
+| 0A-3 | `GameMessageService` reads an unknown `GameMessageType` as null and skips the row (deploy before any PR that adds a type); bot messages (turn prompts, Visionaria, Mantis tile picks, Megagame tradables, Franken drafted header, Andcat summary) tagged with `GameMessageType` instead of matched by text, old text kept as a legacy fallback; the command-token change is stored, not parsed back | 0A-1 |
+| 0A-4 | Card and leader ids instead of display names in custom ids (`sabotage_ac_`, Reverse Engineer, Twinning, move-along, Toldar hero, VotC envoy rider); handlers still accept old name-based ids. Once the Toldar hero id is stored, its scoring draw (which never fired on master) would start firing, so that dead block is removed to keep behaviour as on master; the fix is https://github.com/AsyncTI4/TI4_map_generator_bot/pull/6286, and whichever merges second keeps its `isToldarHeroObjective` call. Unused `declineAndEdit`/`declineAndNotify` factories removed | — |
+| 0A-5 | Data logic keyed on ids and named model checks (`isComponentAction`, `returnsAtStartOfStatusPhase`); matchmaking select values become stable keys | — |
+| 0A-6 | SC and combat thread names built in one place each; revealed objectives unpinned by stored message id | 0A-3 |
+| 0A-7 | Fog of War round stored as a neutral marker (old "Rnd N" saves still render); player status label from an enum | — |
+| 0A-8 | `TextAsLogicGuardTest` with a shrink-only allowlist; AGENTS.md rule | 0A-1…7 |
+| 0A-9 | Deferred sites, one small PR each, each lowering its allowlist entry: agenda votes out of the `exhaust_` label plus the 'Exhaust stuff'/'Readied' vote-tally checks; custom public objectives saved by id (dual-read); troop-landing and placement content checks in `ButtonHelperModifyUnits`; the "You have available to you" lookup; rider keys in `play_after_`; `resolvePreassignment_<English>` ids; the "Mutated" plot-name check in `PlotCards`; 'Please choose the' in `ButtonHelperRelics`; draft message lookups in `PublicDraftInfoService` and `MiltyDraftDisplayService`; `SavedBotMessagesService` notices; ToldarTech homebrew assignment; remaining `getStrategyCardModelByName` callers to scIDs | 0A-8 |
+
+0A-1 to 0A-8 were first built together on one branch, with this plan, in https://github.com/AsyncTI4/TI4_map_generator_bot/pull/6285: one commit each, plus review commit ad478357ac, whose parts belong to 0A-3, 0A-4 and 0A-8.
+
+**Phase 0B: translation infrastructure, all English.** Dark launch behind a feature flag. Output byte-identical.
+
+| PR | Contents | After |
+|---|---|---|
+| 0B-1a | `icu4j` dependency; `SupportedLanguage` (with `PSEUDO`), `IcuMessageSource`, `IcuMessageSources`, `I18nConfiguration`, `Texts` with the no-context fallback; empty English bundles; `BundleIntegrityTest`, `MessageSourceUsageTest`, `TextsFallbackParityTest`, `IcuFormatConcurrencyTest`, `TranslationCoverageReport` | — |
+| 0B-1b | `Msg`, `Arg`, `Plural`; `UsedKeysTest`; §6 i18n rules added to AGENTS.md and the contributor guide (ICU `''` rule) | 0B-1a |
+| 0B-2 | `Game.language` end to end: `GameProperties`, save and load, `ManagedGame`, new Postgres column `language_tag`, `MAPPING_VERSION` 3; `Lang.of(Game)` (AI-seat games resolve to `en`); `GameLanguagePersistenceTest` | 0B-1a |
+| 0B-3 | Language feature flag (allowlist of games or guilds, default off); behind it: `UserSettings.language`, `/user set_preferred_settings` option, game-creation option, Game Options button (before round 1 only until 0A-9 is done, changes announced in the actions channel); `Lang.of(Player)` and `Lang.of(event, game)` | 0B-2 |
+| 0B-4 | `Msg` overloads on `MessageHelper` and `Buttons` (truncation logs key and language), `DiscordLimits` guards, `DiscordLimitsI18nTest`; golden test that about 20 sends stay byte-identical; `RulesLinkInjector` runs only for English games | 0B-1b, 0B-2 |
+| 0B-5 | Sorting and paging through an ICU `Collator` for the resolved language (56 label and name sorts, the ` (A - M)` paging) | 0B-2 |
+| 0B-6 | Image text: Cyrillic fallback font, `ImageText` helper used by `OutlinedText` and `VerticalText`, the 47 raw `drawString` calls routed through it, explicit `Locale` on case changes; `ImageTextGlyphTest` | — |
+| 0B-7 | Image layout: language passed from `Game` into `RenderContext` and `PlayerAreaContext`; measured widths instead of hard-coded offsets, pixel trimming instead of character cuts; golden fixture render | 0B-6, 0B-2 |
+| 0B-8 | `PSEUDO` locale end to end and the `I18nRatchetTest` baseline | 0B-4 |
+
+**Phase 0C: slash commands and /help, the first Russian players see.**
+
+| PR | Contents | After |
+|---|---|---|
+| 0C-1 | Command registration hardening in `JdaService.startBot`: try per command, alert on a failed bulk update, retry the guild without localizations. Useful on its own | — |
+| 0C-2 | English `commands.properties` generated by a test-scope dumper; localization function attached in `ParentCommand.register` and `ContextCommandManager`; extended `SlashCommandLimitsTest` | 0C-1 |
+| 0C-3 | Russian descriptions and choice names for player commands in `commands_ru.properties`, one translator PR per group (`/game`+`/player`; `/ac`, `/pn`, `/so`; `/status`, `/tech`, `/planet`; `/help`, `/search`, `/user`); the first one adds CODEOWNERS for `i18n/**/*_ru*`, `help/ru/**`, `data/i18n/ru/**`, `alias/ru/**` | 0C-2 |
+| 0C-4 | `/help` looks for `help/<lang>/` first; Russian `NewPlayerIntro`, `HowToPlayTI4` and `help.txt` | 0B-3 |
+
+**Phase 1: core game flows, closed Russian beta.** For each flow, a developer PR moves the call sites onto English keys (no visible change), then a translator PR adds the Russian file, reviewed by a Russian reviewer.
+
+| PR | Contents | After |
+|---|---|---|
+| 1-0 | Shared keys: `common.*` (Done, Decline, Yes/No, paging, errors), `image.*` labels, localized Fog of War placeholder; static `Buttons` constants become factory methods | 0B-4, 0B-7 |
+| 1-0-ru | Russian `common.*` and `image.*` | 1-0, 1-12 |
+| 1-1 … 1-11 | One flow each, split into one PR per file once a flow passes about 100 keys, in this order: turn start, end and pass; cron auto-pings and reminders; strategy card play and follow; tactical action, movement and production; combat; action cards and Sabotage; exploration; status phase and scoring; agenda voting; transactions; cards-info thread headers. Each lowers its package's ratchet floor | 1-0, 0B-8, 0A-8, and the 0A-9 item for that flow (agenda votes before 1-9, `ButtonHelperModifyUnits` checks before 1-4) |
+| 1-1-ru … 1-11-ru | Russian translations for each flow | its flow PR, 1-12 |
+| 1-12 | Russian style appendix to `BOT_MESSAGE_STYLING.md` and `docs/i18n/GLOSSARY_ru.md` | — |
+| 1-13 | Beta switch-on: AI-branch label dependencies re-measured, flag allowlist for volunteer games, games with AI seats forced to English, the "English leak" counter | 1-1…1-11, 1-0-ru, 1-1-ru…1-11-ru, 0A-9, 0B-3 |
+
+**Phase 2: official component names, Cyrillic search.** Gated on the licensing decision (§7).
+
+| PR | Contents | After |
+|---|---|---|
+| 2-1 | Overlay loader: `DataTranslations`, `LocalizedText`, `DataOverlayTest`, `data_vocab` bundle; no Russian content yet | 0B-1a |
+| 2-2 | Russian `name`/`shortName` overlays and `data_vocab_ru.properties`, one PR per group: factions and leaders; action cards, agendas, promissory notes, objectives, relics and explores; technologies, units, planets and systems; vocab | 2-1, 1-12, licensing |
+| 2-3 | Names shown through the overlay: `Arg.model`, `getRepresentation*(Lang)`, embeds, image card strips with shrink-to-fit and two-line split; model Java English (Starflare override, `AgendaModel` type/target format) moved to bundle keys | 2-1, 0B-7 |
+| 2-4 | Cyrillic search: `FindService` normalization, autocomplete and model search over Russian names, `alias/ru/*.properties`, `CyrillicSearchTest` | 2-2 |
+| 2-5 | Remaining help files in Russian | 0C-4 |
+| 2-6 | Language setting opened to all games (still opt-in, English default) | 1-13, 2-3, 2-4 |
+
+**Phase 3: the long tail, ongoing.** One PR per item, in order of the leak counter: official rules-text overlays (licensing permitting); remaining packages (faction handlers, draft and setup, Components V2 panels, other cron messages, modals, ephemerals); Russian term lists for `RulesLinkInjector`; website exports by id; localized image assets if a licensed set exists; Russian in games with AI seats once the AI matches only on ids.
+
+**Separate from localization:** https://github.com/AsyncTI4/TI4_map_generator_bot/pull/6286 fixes the Toldar hero's secret draw, found during 0A.
+
 ### Phase 0A: Decouple logic from display text (no visible change)
 
 This phase is worth doing even if localization stops, because it removes fragile string matching. It also covers homebrew handlers (ToldarTech, Aeterna, XinTech): homebrew is not translated, but the guard has to cover all code.
