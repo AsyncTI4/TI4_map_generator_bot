@@ -80,6 +80,31 @@ class DockAllowanceTest extends BaseTi4Test {
         assertThat(FighterWings.carriedFighters(2, 3)).isZero();
     }
 
+    // A Floating Factory's capacity also holds ground forces: 3 infantry beside it leave room for only 1 more fighter.
+    // A planet dock holds fighters only, but ships there can carry the infantry, so its 3 stay free.
+    @Test
+    void floatingFactoryRoomShrinksWithGroundForcesInSpace() {
+        AiTestGame test = new AiTestGame();
+        test.sol.removeOwnedUnitByID("spacedock");
+        test.sol.addOwnedUnitByID("saar_spacedock");
+        Tile floating = test.place("46", AiTestGame.neighbourOf(AiTestGame.HOME));
+        test.units(floating, "space", test.sol, UnitType.Spacedock, 1);
+        test.units(floating, "space", test.sol, UnitType.Infantry, 3);
+
+        assertThat(FighterWings.unusedDockAllowance(test.sol, test.sol, floating))
+                .isEqualTo(1);
+
+        Tile home = test.nekroHome();
+        test.units(home, "space", test.nekro, UnitType.Carrier, 1);
+        test.units(home, "space", test.nekro, UnitType.Infantry, 4);
+        assertThat(FighterWings.unusedDockAllowance(test.nekro, test.nekro, home))
+                .isEqualTo(3);
+
+        AiExperiments.disable(test.sol, EnumSet.of(Experiment.CAPACITY_USE));
+        assertThat(FighterWings.unusedDockAllowance(test.sol, test.sol, floating))
+                .isZero();
+    }
+
     // Four Fighter IIs fly home on their own with one fleet slot left: the dock takes 3 of them, the slot the 4th.
     // The control seat keeps the old count: only the slot.
     @Test

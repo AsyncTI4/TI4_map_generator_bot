@@ -7,6 +7,7 @@ import ti4.ai.AiExperiments.Experiment;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
+import ti4.game.UnitHolder;
 import ti4.helpers.Units.UnitType;
 import ti4.model.UnitModel;
 
@@ -43,8 +44,12 @@ public class FighterWings {
     }
 
     public static int unusedDockAllowance(Player decider, Player owner, Tile tile) {
-        int fighters = BoardView.count(BoardView.space(tile), owner, UnitType.Fighter);
-        return Math.max(0, capacityUseDockAllowance(decider, owner, tile) - fighters);
+        int allowance = capacityUseDockAllowance(decider, owner, tile);
+        if (allowance <= 0) return 0;
+        UnitHolder space = BoardView.space(tile);
+        Map<UnitType, Integer> ships = BoardView.ships(space, owner);
+        int spare = room(owner, ships, BoardView.groundForces(space, owner), allowance) - fighters(ships);
+        return Math.max(0, Math.min(allowance, spare));
     }
 
     public static int carriedFighters(int fighters, int dockAllowance) {

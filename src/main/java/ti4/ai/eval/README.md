@@ -67,8 +67,9 @@ lives for exactly one decision. Outside an open scope (unit tests, offline tools
     `FighterWings.dockAllowance(seat, tile)` = `dockAllowance(seat, seat, tile)`; `dockAllowance(decider, owner, tile)`
     returns `dockCapacity(owner, tile)` when `CAPACITY_USE` is on for the decider, otherwise 3 for a dock of the owner on
     a planet. `capacityUseDockAllowance(decider, owner, tile)` is the same with `CAPACITY_USE` on and 0 with it off
-    (for callers that ignored the dock before the flag); `unusedDockAllowance` subtracts the owner's fighters already in
-    the space area; `carriedFighters(fighters, allowance)` = fighters beyond the allowance, the ones that need ship
+    (for callers that ignored the dock before the flag); `unusedDockAllowance` is the room left in the space area (resident
+    ship capacity + allowance - ground forces - fighters already there), capped at the allowance, so a Floating Factory
+    already holding ground forces offers less; `carriedFighters(fighters, allowance)` = fighters beyond the allowance, the ones that need ship
     capacity. `FighterWings.room` / `fleetSlots` / `fitsCapacity` take the allowance as an `int` (`TacticalPlanner`,
     `BoardCards` Fighter Conscription, `FreelancersRules` fighter room, `Threats`, `IncomingForces`), or a boolean dock
     that means 3.
