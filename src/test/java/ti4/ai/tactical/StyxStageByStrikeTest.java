@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -175,6 +177,36 @@ class StyxStageByStrikeTest extends BaseTi4Test {
         flagOff();
         assertThat(StyxStageByStrike.fleetTokensWanted(game, nekro)).isZero();
         assertThat(CommandTokenPolicy.poolToGrow(game, nekro)).isNotEqualTo("increase_fleet_cc");
+    }
+
+    // Once the fifth fleet token is in place the stack reaches a ready strike with next round's joiner; the policy must
+    // keep that token rather than move it back out as surplus while it redistributes.
+    @Test
+    void theAddedFleetTokenIsNotRedistributedAway() {
+        parkInTheVoid(2);
+        fracture.ships(VOID, UnitType.Destroyer, 1);
+        fracture.ships(EGRESS, UnitType.Dreadnought, 2);
+        nekro.setFleetCC(5);
+        nekro.setTacticalCC(2);
+        nekro.setStrategicCC(1);
+        game.setPhaseOfGame("status");
+        changed();
+
+        assertThat(CommandTokenPolicy.ideal(game, nekro, 8).get(CommandTokenPolicy.Pool.FLEET))
+                .isGreaterThanOrEqualTo(5);
+        assertThat(CommandTokenPolicy.poolToRedistributeFrom(game, nekro))
+                .isNotEqualTo(Optional.of("decrease_fleet_cc"));
+    }
+
+    // A stack carrying one infantry against Styx three can land later with the rest, so its ground win is never below
+    // the later-landing share a stack carrying nothing gets: carrying ground must not lower the cap.
+    @Test
+    void carryingAFewInfantryNeverLowersTheGroundWin() {
+        StrikeEstimate weakLanding = new StrikeEstimate(
+                0.6, false, true, true, Map.of(), Map.of("styx", 0.05), Map.of(), 0, 0, 0, 0, 0, 0, Map.of());
+        double later = 0.5;
+        assertThat(StyxStageByStrike.groundWin(weakLanding, 1, later)).isEqualTo(later);
+        assertThat(StyxStageByStrike.groundWin(weakLanding, 0, later)).isEqualTo(later);
     }
 
     // With only 3 tokens (all fleet) the seat asks for no Styx fleet token, so the next one goes elsewhere.

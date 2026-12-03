@@ -320,12 +320,12 @@ public class CommandTokenPolicy {
 
     private static List<Level> styxStrikeFleet(Game game, Player seat, int cap, int bonus) {
         if (totalTokens(seat) < STYX_STRIKE_FLEET_MIN_TOKENS) return List.of();
-        int wanted = StyxStageByStrike.fleetTokensWanted(game, seat);
-        if (wanted <= 0) return List.of();
+        int limit = StyxStageByStrike.fleetLimitWanted(game, seat);
+        if (limit <= 0) return List.of();
         return List.of(
                 new Level(Pool.STRATEGY, 1),
                 new Level(Pool.TACTIC, TACTIC_FIRST),
-                new Level(Pool.FLEET, Math.min(cap, seat.getFleetCC() + bonus + wanted) - bonus));
+                new Level(Pool.FLEET, Math.min(cap, limit) - bonus));
     }
 
     private static int fractureFleet(Game game, Player seat, int largest) {

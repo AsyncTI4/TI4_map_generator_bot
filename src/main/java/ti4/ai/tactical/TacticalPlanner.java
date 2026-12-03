@@ -3807,15 +3807,15 @@ public class TacticalPlanner {
         }
         double strength =
                 GatherProgress.strengthShare(shipCost(context.seat, joiners.ships()), takingFleetCost(context));
-        double landing = Math.max(
-                GatherProgress.landingShare(unitCount(strike.cargo()) + joiners.ground(), defenders),
-                GatherProgress.laterLandingShare(
-                        capacityOf(context.seat, joiners.ships()), defenders, canFetch(context)));
+        double later = GatherProgress.laterLandingShare(
+                capacityOf(context.seat, joiners.ships()), defenders, canFetch(context));
+        double landing =
+                Math.max(GatherProgress.landingShare(unitCount(strike.cargo()) + joiners.ground(), defenders), later);
         double progress = GatherProgress.value(prize, spaceWin, gate, strength, styxShareAtGate(context)) * landing;
         if (!byStrike) return progress;
         int ground = unitCount(joined.cargo());
         return Math.min(
-                progress, StyxStageByStrike.cap(prize, spaceWin, StyxStageByStrike.groundWin(grown, ground, landing)));
+                progress, StyxStageByStrike.cap(prize, spaceWin, StyxStageByStrike.groundWin(grown, ground, later)));
     }
 
     private static Map<UnitType, Integer> withJoinedInfantry(Map<UnitType, Integer> cargo, int joinedGround) {

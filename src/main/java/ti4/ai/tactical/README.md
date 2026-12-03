@@ -552,7 +552,9 @@ the Styx gathering credit is capped at prize × min(1, space win after growth / 
 stack is no longer worth the whole prize; `styxReinforcements` adds a STAGE into each own stack there whose space win
 is under 0.9, valued prize × space win gained × ground win × `styxShare` less counter, leave cost and distance
 (`gather` orders by ship cost, so dreadnoughts and flagships come first, and respects the fleet limit); the status
-phase asks for a fleet token when only the fleet limit keeps such a stack under 0.9 (`fleetTokensWanted`, 4+ tokens).
+phase asks for the fleet limit that lifts such a stack to 0.9 when only the fleet limit keeps it short
+(`fleetLimitWanted`, an absolute level so an added token is kept, 4+ tokens); the ground win never drops below the
+later-landing share, so carrying a few infantry cannot lower the cap.
 `stationedMarch` subtracts the capped future and `laterRoundsShare` stays a timing factor inside `styxShare`, so
 neither counts the strike twice. Tested: `StyxStageByStrikeTest`.
 

@@ -161,8 +161,7 @@ class FractureTargetsTest extends BaseTi4Test {
     // the strike it builds toward (user ruling 2026-11-21), so the step toward Styx earns a little: less than the same
     // step by the taking fleet. The small step may still fall below the bar the ranking keeps (MIN_SCORE).
     // From the ingress every step lands next to Styx, where STYX_STAGE_BY_STRIKE caps the future by the strike the
-    // stack
-    // can make (see aSmallFleetEarnsLittleNextToStyx), so this case is the flag-off behaviour.
+    // stack can make (see aSmallFleetEarnsLittleNextToStyx), so this case is the flag-off behaviour.
     @Test
     void aSmallFleetStagesForLessThanTheTakingFleet() {
         stageByStrikeOff();

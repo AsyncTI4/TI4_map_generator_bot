@@ -39,12 +39,13 @@ public class StyxStageByStrike {
         return Math.max(0, prize) * (after.spaceWin() - before.spaceWin()) * after.groundWin();
     }
 
-    static double groundWin(StrikeEstimate estimate, int ground, double landingWithoutGround) {
-        if (ground <= 0) return landingWithoutGround;
-        return estimate.groundWins().values().stream()
+    static double groundWin(StrikeEstimate estimate, int ground, double laterLanding) {
+        if (ground <= 0) return laterLanding;
+        double now = estimate.groundWins().values().stream()
                 .mapToDouble(Double::doubleValue)
                 .max()
                 .orElse(0);
+        return Math.max(now, laterLanding);
     }
 
     static boolean besideStyx(Tile tile, Tile styx) {
@@ -52,6 +53,11 @@ public class StyxStageByStrike {
     }
 
     public static int fleetTokensWanted(Game game, Player seat) {
+        int limit = fleetLimitWanted(game, seat);
+        return limit <= 0 ? 0 : Math.max(0, limit - FleetLimit.ships(seat));
+    }
+
+    public static int fleetLimitWanted(Game game, Player seat) {
         if (!enabled(seat) || !FractureCampaign.takesStyx(seat) || FleetLimit.heroLiftsLimit(seat)) return 0;
         Optional<Tile> styx = untakenStyx(game, seat);
         if (styx.isEmpty()) return 0;
@@ -60,25 +66,35 @@ public class StyxStageByStrike {
         int wanted = 0;
         for (Tile stack : game.getTileMap().values()) {
             if (!besideStyx(stack, styx.get())) continue;
-            wanted = Math.max(wanted, tokensShortAt(game, seat, styx.get(), opponent, stack));
+            wanted = Math.max(wanted, limitNeededAt(game, seat, styx.get(), opponent, stack));
         }
         return wanted;
     }
 
-    private static int tokensShortAt(Game game, Player seat, Tile styx, Player opponent, Tile stack) {
+    private static int limitNeededAt(Game game, Player seat, Tile styx, Player opponent, Tile stack) {
         UnitHolder space = BoardView.space(stack);
         Map<UnitType, Integer> ships = BoardView.ships(space, seat);
         int stationed = BoardView.nonFighterShips(space, seat);
         if (stationed <= 0) return 0;
+        if (reaches(game, seat, styx, opponent, stack, ships, 0)) return 0;
         int room = Math.max(0, FleetLimit.ships(seat) - stationed);
-        if (spaceWin(game, seat, styx, opponent, stack, grown(game, seat, styx, stack, ships, room)) >= SPACE_GATE) {
+        if (reaches(game, seat, styx, opponent, stack, ships, room)) {
+            for (int slots = room - 1; slots >= room - MAX_EXTRA_FLEET_TOKENS; slots--) {
+                if (slots <= 0 || !reaches(game, seat, styx, opponent, stack, ships, slots)) {
+                    return stationed + slots + 1;
+                }
+            }
             return 0;
         }
-        for (int extra = 1; extra <= MAX_EXTRA_FLEET_TOKENS; extra++) {
-            Map<UnitType, Integer> grown = grown(game, seat, styx, stack, ships, room + extra);
-            if (spaceWin(game, seat, styx, opponent, stack, grown) >= SPACE_GATE) return extra;
+        for (int slots = room + 1; slots <= room + MAX_EXTRA_FLEET_TOKENS; slots++) {
+            if (reaches(game, seat, styx, opponent, stack, ships, slots)) return stationed + slots;
         }
         return 0;
+    }
+
+    private static boolean reaches(
+            Game game, Player seat, Tile styx, Player opponent, Tile stack, Map<UnitType, Integer> ships, int slots) {
+        return spaceWin(game, seat, styx, opponent, stack, grown(game, seat, styx, stack, ships, slots)) >= SPACE_GATE;
     }
 
     private static Map<UnitType, Integer> grown(

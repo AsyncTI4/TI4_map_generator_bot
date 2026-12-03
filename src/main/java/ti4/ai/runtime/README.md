@@ -1049,11 +1049,12 @@ descriptions for the classes outside `StandardBrain` belong to their own package
   pays the whole prize once the stack's space win reaches the 0.5 landing gate; no plan reinforces a parked stack for
   the space win it adds; and the status-phase token policy never asks for a fleet token for it. On, that future is
   capped at prize × min(1, space win after growth / 0.9) × ground win (`StyxStageByStrike.cap`; growth = the joiners
-  that fit under the fleet limit next round, their ground counted as infantry; ground win = the later-landing share
-  when nothing can land), `TacticalPlanner.styxReinforcements` adds a STAGE into each own stack beside Styx with space
+  that fit under the fleet limit next round, their ground counted as infantry; ground win = the best planet win, never below the
+  later-landing share), `TacticalPlanner.styxReinforcements` adds a STAGE into each own stack beside Styx with space
   win under 0.9, worth prize × (space win after − before) × ground win after × `styxShare` less the usual stage costs
   (it competes per tile with the other STAGE plans), and `CommandTokenPolicy` asks (after 1 strategy and 2 tactic
-  tokens, only with 4+ tokens) for the 1-2 fleet tokens that let next round's joiners lift such a stack to 0.9.
+  tokens, only with 4+ tokens) for the fleet limit (up to 2 more tokens) that lets next round's joiners lift such a
+  stack to 0.9, and keeps that level once reached so the token is not redistributed away (`fleetLimitWanted`).
   `AGENDA_DECK_LOOKAHEAD` is off by default, like the three `DESPERATION_*` experiments: `AgendaPrior.deckSpread` is the
   measured `AVERAGE_DECK_SPREAD` (4.1) instead of the full look-ahead over the remaining agenda deck. `enabled(seat, x)` is false when
   `-Dai.experiments.off` lists it (or `all`), or when the seat's stored value `aiExperimentsOff` lists it; a value of
