@@ -3,12 +3,16 @@ package ti4.ai.eval;
 import java.util.function.DoubleSupplier;
 import lombok.experimental.UtilityClass;
 import ti4.ai.AiExperiments;
+import ti4.ai.brain.Reentry;
 import ti4.ai.scoring.WinOdds;
 import ti4.game.Game;
 import ti4.game.Player;
 
 @UtilityClass
 public class GameHorizon {
+
+    private static final String LAST_ROUND_GUARD = "gameHorizon.lastRoundChance";
+    private static final ThreadLocal<Boolean> JUDGING_LAST_ROUND = ThreadLocal.withInitial(() -> false);
 
     private static final int DEFAULT_VICTORY_POINTS = 10;
     private static final double LEADER_POINTS_PER_ROUND = 2.0;
@@ -58,11 +62,19 @@ public class GameHorizon {
     public static double lastRoundChance(Game game, Player viewer) {
         if (viewer == null || game.getVp() <= 0 || statusScoringDone(game)) return 0;
         if (goal(game) - leaderPoints(game) > LAST_ROUND_POINT_GAP) return 0;
-        double nobodyFinishes = 1;
-        for (Player player : game.getRealPlayers()) {
-            nobodyFinishes *= 1 - WinOdds.reachesGoal(game, viewer, player);
+        if (Reentry.cutsShort(LAST_ROUND_GUARD, JUDGING_LAST_ROUND.get())) return 0;
+        JUDGING_LAST_ROUND.set(true);
+        Reentry.enter(LAST_ROUND_GUARD);
+        try {
+            double nobodyFinishes = 1;
+            for (Player player : game.getRealPlayers()) {
+                nobodyFinishes *= 1 - WinOdds.reachesGoal(game, viewer, player);
+            }
+            return 1 - nobodyFinishes;
+        } finally {
+            JUDGING_LAST_ROUND.set(false);
+            Reentry.exit(LAST_ROUND_GUARD);
         }
-        return 1 - nobodyFinishes;
     }
 
     public static boolean likelyLastRound(Game game, Player viewer) {
