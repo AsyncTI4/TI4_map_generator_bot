@@ -547,6 +547,14 @@ ground forces (`departure` treats a breach like a landing target, `waitsInStyxSp
 the breach term's Styx future; `ProductionPlanner.fractureJumpShips` adds cruisers or destroyers at the Fracture dock
 when its dreadnoughts move one system. TODO: the round count ignores tactic tokens left this round. Tested:
 `StyxReachFleetTest`.
+With `STYX_STAGE_BY_STRIKE` (`StyxStageByStrike`): for a staging tile beside Styx (a Fracture tile without planets),
+the Styx gathering credit is capped at prize × min(1, space win after growth / 0.9) × ground win, so a weak parked
+stack is no longer worth the whole prize; `styxReinforcements` adds a STAGE into each own stack there whose space win
+is under 0.9, valued prize × space win gained × ground win × `styxShare` less counter, leave cost and distance
+(`gather` orders by ship cost, so dreadnoughts and flagships come first, and respects the fleet limit); the status
+phase asks for a fleet token when only the fleet limit keeps such a stack under 0.9 (`fleetTokensWanted`, 4+ tokens).
+`stationedMarch` subtracts the capped future and `laterRoundsShare` stays a timing factor inside `styxShare`, so
+neither counts the strike twice. Tested: `StyxStageByStrikeTest`.
 
 ---
 

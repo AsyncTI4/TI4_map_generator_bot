@@ -160,13 +160,18 @@ class FractureTargetsTest extends BaseTi4Test {
     // A cruiser and a carrier are far short of the fleet that takes Styx, but every ship gathered raises the chance of
     // the strike it builds toward (user ruling 2026-11-21), so the step toward Styx earns a little: less than the same
     // step by the taking fleet. The small step may still fall below the bar the ranking keeps (MIN_SCORE).
+    // From the ingress every step lands next to Styx, where STYX_STAGE_BY_STRIKE caps the future by the strike the
+    // stack
+    // can make (see aSmallFleetEarnsLittleNextToStyx), so this case is the flag-off behaviour.
     @Test
     void aSmallFleetStagesForLessThanTheTakingFleet() {
+        stageByStrikeOff();
         fracture.ships(fracture.ingress, UnitType.Cruiser, 1);
         fracture.ships(fracture.ingress, UnitType.Carrier, 1);
         Optional<TacticalPlan> small = bestStyxStage();
 
         fracture = new FractureScenario();
+        stageByStrikeOff();
         styxFleet(fracture.ingress);
         Optional<TacticalPlan> taking = bestStyxStage();
 
@@ -174,6 +179,25 @@ class FractureTargetsTest extends BaseTi4Test {
         assertThat(small.get().score())
                 .isPositive()
                 .isLessThan(taking.orElseThrow().score());
+    }
+
+    // With STYX_STAGE_BY_STRIKE a cruiser and a carrier that win almost no Styx space earn at most a sliver for parking
+    // next to Styx, far below the taking fleet's step.
+    @Test
+    void aSmallFleetEarnsLittleNextToStyx() {
+        fracture.ships(fracture.ingress, UnitType.Cruiser, 1);
+        fracture.ships(fracture.ingress, UnitType.Carrier, 1);
+        double small = bestStyxStage().map(TacticalPlan::score).orElse(0.0);
+
+        fracture = new FractureScenario();
+        styxFleet(fracture.ingress);
+        double taking = bestStyxStage().orElseThrow().score();
+
+        assertThat(small).isLessThan(taking * 0.25);
+    }
+
+    private void stageByStrikeOff() {
+        AiExperiments.disable(fracture.nekro(), Set.of(AiExperiments.Experiment.STYX_STAGE_BY_STRIKE));
     }
 
     private Optional<TacticalPlan> bestStyxStage() {

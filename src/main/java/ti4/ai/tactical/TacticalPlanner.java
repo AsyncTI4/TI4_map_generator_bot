@@ -2407,7 +2407,68 @@ public class TacticalPlanner {
             TacticalPlan known = best.get(plan.target());
             if (known == null || plan.score() > known.score()) best.put(plan.target(), plan);
         }
+        for (TacticalPlan plan : styxReinforcements(context, activatable)) {
+            TacticalPlan known = best.get(plan.target());
+            if (known == null || plan.score() > known.score()) best.put(plan.target(), plan);
+        }
         return new ArrayList<>(best.values());
+    }
+
+    static List<TacticalPlan> styxReinforcements(Context context, Predicate<Tile> activatable) {
+        if (!StyxStageByStrike.enabled(context.seat) || !takesStyx(context)) return List.of();
+        Optional<Tile> styx = styxToTake(context);
+        if (styx.isEmpty()) return List.of();
+        Player opponent = singleOpponent(context.game, context.seat, styx.get());
+        if (opponent == null || !isNeutralStyx(context, styx.get(), opponent)) return List.of();
+        double prize = stagePrize(context, styx.get(), opponent);
+        if (prize <= 0) return List.of();
+        List<TacticalPlan> plans = new ArrayList<>();
+        for (Tile stack : context.game.getTileMap().values()) {
+            if (!StyxStageByStrike.besideStyx(stack, styx.get()) || !activatable.test(stack)) continue;
+            if (BoardView.nonFighterShips(BoardView.space(stack), context.seat) <= 0) continue;
+            if (BoardView.hasEnemyShips(context.game, context.seat, stack)) continue;
+            reinforcePlan(context, styx.get(), opponent, stack, prize).ifPresent(plans::add);
+        }
+        return plans;
+    }
+
+    private static Optional<TacticalPlan> reinforcePlan(
+            Context context, Tile styx, Player opponent, Tile stack, double prize) {
+        StyxStageByStrike.Odds before = styxStackOdds(context, styx, opponent, stack, List.of(), List.of());
+        if (before.spaceWin() >= StyxStageByStrike.SPACE_GATE) return Optional.empty();
+        Optional<Gathering> found = gather(context, styx, stack, stageLead(context, opponent, styx));
+        if (found.isEmpty()) return Optional.empty();
+        Gathering gathering = found.get().withCounter(counterAt(context, found.get(), opponent));
+        StyxStageByStrike.Odds after =
+                styxStackOdds(context, styx, opponent, stack, gathering.ships(), gathering.cargo());
+        double gain = StyxStageByStrike.reinforcement(prize, before, after);
+        if (gain <= 0) return Optional.empty();
+        List<UnitMove> moves = merge(gathering.contributions().stream()
+                .flatMap(contribution -> contribution.moves().stream())
+                .toList());
+        double share = styxShare(context, stack, styx, concat(gathering.ships(), context.stageGroup(stack)), false);
+        double leaving = gathering.contributions().stream()
+                .mapToDouble(contribution -> context.defense().leaveCost(contribution.origin(), contribution.moves()))
+                .sum();
+        int farthest = gathering.contributions().stream()
+                .flatMap(contribution -> contribution.ships().stream()
+                        .filter(move -> move.type() != UnitType.Fighter)
+                        .map(move -> context.distance(contribution.origin(), stack, move.type())))
+                .mapToInt(Integer::intValue)
+                .max()
+                .orElse(0);
+        double score = share * gain
+                - gathering.counter()
+                - leaving
+                + context.departureLoss(stack, moves)
+                - DISTANCE_COST * farthest;
+        TacticalPlan plan =
+                riftPriced(context, new TacticalPlan(Kind.STAGE, stack.getPosition(), moves, Map.of(), score));
+        return afterCannon(
+                context,
+                stack,
+                plan.withScore(PlayAreaNotes.adjustedScore(context.game, context.seat, stack, plan)
+                        + SetupHint.bonusFor(context.hints, plan)));
     }
 
     private static List<TacticalPlan> approachPlans(Context context, Predicate<Tile> activatable) {
@@ -3720,6 +3781,9 @@ public class TacticalPlanner {
         Joined joiners = styx
                 ? styxJoiners(context, strike.target(), staging, group, cargo, strike.ships(), departed)
                 : new Joined(withJoiners(context, strike.target(), staging, group, strike.ships()), 0);
+        boolean byStrike = styx
+                && StyxStageByStrike.enabled(context.seat)
+                && StyxStageByStrike.besideStyx(staging, strike.target());
         Strike joined = new Strike(
                 strike.target(),
                 strike.opponent(),
@@ -3727,13 +3791,13 @@ public class TacticalPlanner {
                 List.of(),
                 joiners.ships(),
                 Map.of(),
-                strike.cargo(),
+                byStrike ? withJoinedInfantry(strike.cargo(), joiners.ground()) : strike.cargo(),
                 strike.extraDefenderShips(),
                 strike.extraDefenderGround(),
                 strike.rules(),
                 Map.of());
-        double spaceWin =
-                StrikeEvaluator.estimate(context.game, context.seat, joined).spaceWin();
+        StrikeEstimate grown = StrikeEvaluator.estimate(context.game, context.seat, joined);
+        double spaceWin = grown.spaceWin();
         double prize = stagePrize(context, strike.target(), strike.opponent());
         int defenders = defendingGround(strike);
         double gate = strike.rules().landMinWin();
@@ -3747,7 +3811,69 @@ public class TacticalPlanner {
                 GatherProgress.landingShare(unitCount(strike.cargo()) + joiners.ground(), defenders),
                 GatherProgress.laterLandingShare(
                         capacityOf(context.seat, joiners.ships()), defenders, canFetch(context)));
-        return GatherProgress.value(prize, spaceWin, gate, strength, styxShareAtGate(context)) * landing;
+        double progress = GatherProgress.value(prize, spaceWin, gate, strength, styxShareAtGate(context)) * landing;
+        if (!byStrike) return progress;
+        int ground = unitCount(joined.cargo());
+        return Math.min(
+                progress, StyxStageByStrike.cap(prize, spaceWin, StyxStageByStrike.groundWin(grown, ground, landing)));
+    }
+
+    private static Map<UnitType, Integer> withJoinedInfantry(Map<UnitType, Integer> cargo, int joinedGround) {
+        if (joinedGround <= 0) return cargo;
+        Map<UnitType, Integer> total = new EnumMap<>(UnitType.class);
+        total.putAll(cargo);
+        total.merge(UnitType.Infantry, joinedGround, Integer::sum);
+        return total;
+    }
+
+    static StyxStageByStrike.Odds styxStackOdds(
+            Context context, Tile styx, Player opponent, Tile stack, List<UnitMove> group, List<UnitMove> cargo) {
+        Map<UnitType, Integer> ships = new EnumMap<>(UnitType.class);
+        ships.putAll(BoardView.ships(BoardView.space(stack), context.seat));
+        group.stream()
+                .filter(move -> !BoardView.GROUND_FORCES.contains(move.type()))
+                .forEach(move -> ships.merge(move.type(), move.count(), Integer::sum));
+        Map<UnitType, Integer> ground = groundWithStaging(context, stack, cargo);
+        Strike strike = new Strike(
+                styx,
+                opponent,
+                List.of(),
+                List.of(),
+                ships,
+                Map.of(),
+                ground,
+                Map.of(),
+                Map.of(),
+                rules(context, styx, opponent, true),
+                Map.of());
+        StrikeEstimate estimate = StrikeEvaluator.estimate(context.game, context.seat, strike);
+        double later = GatherProgress.laterLandingShare(
+                capacityOf(context.seat, ships), defendingGround(strike), canFetch(context));
+        return new StyxStageByStrike.Odds(
+                estimate.spaceWin(), StyxStageByStrike.groundWin(estimate, unitCount(ground), later));
+    }
+
+    static double styxSpaceWinAfterGrowth(
+            Context context, Tile styx, Player opponent, Tile staging, List<UnitMove> group, List<UnitMove> cargo) {
+        Map<UnitType, Integer> ships = new EnumMap<>(UnitType.class);
+        ships.putAll(BoardView.ships(BoardView.space(staging), context.seat));
+        group.stream()
+                .filter(move -> !BoardView.GROUND_FORCES.contains(move.type()))
+                .forEach(move -> ships.merge(move.type(), move.count(), Integer::sum));
+        Joined joiners = styxJoiners(context, styx, staging, group, cargo, ships);
+        Strike joined = new Strike(
+                styx,
+                opponent,
+                List.of(),
+                List.of(),
+                joiners.ships(),
+                Map.of(),
+                withJoinedInfantry(groundWithStaging(context, staging, cargo), joiners.ground()),
+                Map.of(),
+                Map.of(),
+                rules(context, styx, opponent, true),
+                Map.of());
+        return StrikeEvaluator.estimate(context.game, context.seat, joined).spaceWin();
     }
 
     private static double styxShareAtGate(Context context) {

@@ -322,7 +322,10 @@ public final class StyxProbe {
                         .mapToDouble(found -> context.defense().leaveCost(found.origin(), found.moves()))
                         .sum();
                 parts = "fut=" + fmt(future) + ",ctr=" + fmt(counter) + ",leave=" + fmt(leaving) + ","
-                        + progressParts(context, styx, gathering) + "@"
+                        + progressParts(context, styx, gathering) + ",sWinGrow="
+                        + fmt(TacticalPlanner.styxSpaceWinAfterGrowth(
+                                context, styx, opponent, gathering.staging(), gathering.ships(), gathering.cargo()))
+                        + "@"
                         + gathering.staging().getPosition();
             }
         }

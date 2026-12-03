@@ -968,7 +968,7 @@ descriptions for the classes outside `StandardBrain` belong to their own package
 ### AiExperiments
 
 - **Role:** informs (feature flags).
-- **Algorithm:** 54 experiments (`READY_PUBLIC_POINTS` … `STYX_REACH_FLEET`). Three split the spending on planets
+- **Algorithm:** 55 experiments (`READY_PUBLIC_POINTS` … `STYX_STAGE_BY_STRIKE`). Three split the spending on planets
   readied again (4b2988f8f6). `TECH_FOLLOW_KEEP` off: `TokenPurchase.technologyFollowToKeep` keeps nothing.
   `STYX_TAKE` off (per seat, `FractureCampaign.takesStyx`): Styx plans like the other Fracture prizes, as before
   92db32a718: three-step staging lead, no gathering credit below the landing gate, no later-landing term, no transport
@@ -1045,6 +1045,15 @@ descriptions for the classes outside `StandardBrain` belong to their own package
   breach term's Styx future. When the seat's dreadnoughts move one system, the dock near an ingress adds move-2 cruisers
   (else destroyers) until two ships at the dock can jump egress → Styx (one Gravity Drive ship counts), only with money
   left after the Fracture fleet and infantry, never evicting another order.
+  `STYX_STAGE_BY_STRIKE` off: a Styx stage future next to Styx (a void or egress) is the gathering credit alone, which
+  pays the whole prize once the stack's space win reaches the 0.5 landing gate; no plan reinforces a parked stack for
+  the space win it adds; and the status-phase token policy never asks for a fleet token for it. On, that future is
+  capped at prize × min(1, space win after growth / 0.9) × ground win (`StyxStageByStrike.cap`; growth = the joiners
+  that fit under the fleet limit next round, their ground counted as infantry; ground win = the later-landing share
+  when nothing can land), `TacticalPlanner.styxReinforcements` adds a STAGE into each own stack beside Styx with space
+  win under 0.9, worth prize × (space win after − before) × ground win after × `styxShare` less the usual stage costs
+  (it competes per tile with the other STAGE plans), and `CommandTokenPolicy` asks (after 1 strategy and 2 tactic
+  tokens, only with 4+ tokens) for the 1-2 fleet tokens that let next round's joiners lift such a stack to 0.9.
   `AGENDA_DECK_LOOKAHEAD` is off by default, like the three `DESPERATION_*` experiments: `AgendaPrior.deckSpread` is the
   measured `AVERAGE_DECK_SPREAD` (4.1) instead of the full look-ahead over the remaining agenda deck. `enabled(seat, x)` is false when
   `-Dai.experiments.off` lists it (or `all`), or when the seat's stored value `aiExperimentsOff` lists it; a value of
