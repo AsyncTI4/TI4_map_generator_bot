@@ -20,6 +20,7 @@ import javax.annotation.Nullable;
 import lombok.experimental.UtilityClass;
 import ti4.ai.AiExperiments;
 import ti4.ai.eval.BoardView;
+import ti4.ai.eval.FighterWings;
 import ti4.ai.eval.FlagshipRating;
 import ti4.ai.eval.FleetLimit;
 import ti4.ai.eval.FractureCampaign;
@@ -1482,13 +1483,18 @@ public class ProductionPlanner {
                 Tile system = game.getTileByPosition(position);
                 if (system == null || system == tile) continue;
                 UnitHolder space = BoardView.space(system);
-                int room = Math.max(0, shipRoom(space) - BoardView.count(space, seat, UnitType.Fighter));
+                int room = Math.max(0, shipRoom(space) - seatedFighters(system, space));
                 int waiting = hasGroundForcesOnPlanets(system)
                         ? TacticalPlanner.movableGroundForces(game, seat, system, defense)
                         : BoardView.groundForces(space, seat);
                 net += room - waiting;
             }
             return net;
+        }
+
+        private int seatedFighters(Tile system, UnitHolder space) {
+            int fighters = BoardView.count(space, seat, UnitType.Fighter);
+            return Math.max(0, fighters - FighterWings.capacityUseDockAllowance(seat, seat, system));
         }
 
         private int shipRoom(UnitHolder space) {
@@ -1512,11 +1518,7 @@ public class ProductionPlanner {
                 Tile system = game.getTileByPosition(position);
                 if (system == null || system == tile || !hasGroundForcesOnPlanets(system)) continue;
                 UnitHolder space = BoardView.space(system);
-                int room = 0;
-                for (UnitType type : BoardView.MOVING_SHIPS) {
-                    room += BoardView.count(space, seat, type) * BoardView.capacity(seat, type);
-                }
-                room = Math.max(0, room - BoardView.count(space, seat, UnitType.Fighter));
+                int room = Math.max(0, shipRoom(space) - seatedFighters(system, space));
                 int spare = TacticalPlanner.movableGroundForces(game, seat, system, defense);
                 waiting += Math.max(0, spare - room);
             }

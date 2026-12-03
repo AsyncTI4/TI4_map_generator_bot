@@ -3089,3 +3089,5 @@ The engine's capacity check (`ButtonHelper.checkFleetAndCapacity`, read by `Flee
 `TacticalRules.fighterRoom`) applies the same numbers, so excess removal never removes fighters the dock covers.
 Tested by [DockAllowanceRoomTest](/src/test/java/ti4/ai/tactical/DockAllowanceRoomTest.java) and
 [DockAllowanceTest](/src/test/java/ti4/ai/eval/DockAllowanceTest.java).
+- **Nearby room** (`countNearbyNetRoom`, `countGroundToPickUp`): with `CAPACITY_USE`, fighters in a nearby system with the
+  seat's space dock take ship seats only past that dock's allowance (`FighterWings.capacityUseDockAllowance`).
