@@ -107,6 +107,7 @@ final class MoveAllocation {
     private final int supplySlots;
     private final int sharedBoosts;
     private final List<Stock> stocks;
+    private final int dockRoom;
     private final List<List<Pick>> options = new ArrayList<>();
     private Pick[] chosen;
     private Map<String, Map<UnitType, Integer>> best = Map.of();
@@ -119,13 +120,15 @@ final class MoveAllocation {
             ToDoubleFunction<UnitType> value,
             int supplySlots,
             int sharedBoosts,
-            List<Stock> stocks) {
+            List<Stock> stocks,
+            int dockRoom) {
         this.game = game;
         this.seat = seat;
         this.value = value;
         this.supplySlots = supplySlots;
         this.sharedBoosts = sharedBoosts;
         this.stocks = stocks;
+        this.dockRoom = dockRoom;
     }
 
     Map<String, Map<UnitType, Integer>> best() {
@@ -417,7 +420,7 @@ final class MoveAllocation {
         }
 
         void fly(int slotsLeft) {
-            int room = spareCapacity + Math.max(0, slotsLeft) * FighterWings.perFleetSlot(seat) - flown();
+            int room = spareCapacity + dockRoom + Math.max(0, slotsLeft) * FighterWings.perFleetSlot(seat) - flown();
             List<Flight> wings = new ArrayList<>();
             for (int index = 0; index < stocks.size(); index++) {
                 Stock stock = stocks.get(index);

@@ -3058,3 +3058,23 @@ Tested by [CapacityUseProductionTest](/src/test/java/ti4/ai/tactical/CapacityUse
 [CapacityUseFractureFleetTest](/src/test/java/ti4/ai/tactical/CapacityUseFractureFleetTest.java) and
 [CapacityUseSolTest](/src/test/java/ti4/ai/sol/CapacityUseSolTest.java); the old-rule cases in `ProductionPlannerTest`
 and `FractureTargetsTest` run with the flag off.
+
+#### Space dock fighter allowance (CAPACITY_USE)
+
+A space dock lets up to 3 fighters in its system skip ship capacity (Dimensional Tear 6/12, Floating Factory a plain
+capacity of 4/5; per dock, `BoardView.dockCapacity`). Fighters transported during movement still need capacity until
+the movement ends (LRR space dock note II), so `TacticalPlanner.legalMoves` / `stranded` apply the origin dock only to
+fighters that stay behind, and `fitsCapacityAfter` / `fleetSlotsAfter` apply the target dock after arrival. With the
+flag on (deciding seat), these also count the seat's own dock:
+
+- `StrikeEvaluator.dropExcessCargo`: after winning a space combat in a system holding the seat's dock, surviving
+  fighters up to the allowance stay without capacity, leaving the room to the cargo (before: every fighter filled it).
+- `GroundDrops.transportRoom` (staging infantry for pickup) and `RetreatRules.spareCapacity` (evacuating ground forces
+  to the retreat system): only fighters beyond the dock's allowance fill the ships there.
+- `IncomingForces.fleetSupply`: the enemy's resident Fighter IIs under its dock follow the enemy's `dockCapacity`
+  (before: 3 for a planet dock, nothing for a Floating Factory, 3 for a Dimensional Tear).
+
+The engine's capacity check (`ButtonHelper.checkFleetAndCapacity`, read by `FleetSupplyRules` and the build placement in
+`TacticalRules.fighterRoom`) applies the same numbers, so excess removal never removes fighters the dock covers.
+Tested by [DockAllowanceRoomTest](/src/test/java/ti4/ai/tactical/DockAllowanceRoomTest.java) and
+[DockAllowanceTest](/src/test/java/ti4/ai/eval/DockAllowanceTest.java).

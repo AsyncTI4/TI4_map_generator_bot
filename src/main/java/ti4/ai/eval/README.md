@@ -60,11 +60,26 @@ lives for exactly one decision. Outside an open scope (unit tests, offline tools
     move is above 0. `moveValueWithGravityDrive` adds 1 for tech `gd`. `moveValueWithBoosts` adds `singleShipBoosts` =
     1 for Gravity Drive + 1 when the legendary planet Tempesta's ability is ready (`LegendaryPlanets.abilityReady`).
   - `capacity(player, type)` from the unit model. `dockCapacity(player, tile)` = the seat's space docks in every holder
-    of the tile (Saar's Floating Factory sits in the space area) × the dock model's capacity (3 generic, 4/5 Floating
-    Factory). `FighterWings.dockAllowance(seat, tile)` returns it when `CAPACITY_USE` is on for the seat, otherwise 3
-    for a dock on a planet; `FighterWings.room` / `fleetSlots` / `fitsCapacity` take that allowance as an `int`
-    (`TacticalPlanner`, `BoardCards` Fighter Conscription, `FreelancersRules` fighter room), or a boolean dock that
-    means 3 (`Threats`, `IncomingForces`).
+    of the tile (Saar's Floating Factory sits in the space area) × the fighters each dock holds: the dock model's
+    capacity (3 generic, 4/5 Floating Factory), except the Vuil'Raith Dimensional Tear, whose model has no capacity
+    and which holds 6 (12 upgraded). Counted per dock, as the engine's `ButtonHelper.checkFleetAndCapacity` does
+    (planet docks: fighters ignored; Floating Factory: plain capacity in the space area).
+    `FighterWings.dockAllowance(seat, tile)` = `dockAllowance(seat, seat, tile)`; `dockAllowance(decider, owner, tile)`
+    returns `dockCapacity(owner, tile)` when `CAPACITY_USE` is on for the decider, otherwise 3 for a dock of the owner on
+    a planet. `capacityUseDockAllowance(decider, owner, tile)` is the same with `CAPACITY_USE` on and 0 with it off
+    (for callers that ignored the dock before the flag); `unusedDockAllowance` subtracts the owner's fighters already in
+    the space area; `carriedFighters(fighters, allowance)` = fighters beyond the allowance, the ones that need ship
+    capacity. `FighterWings.room` / `fleetSlots` / `fitsCapacity` take the allowance as an `int` (`TacticalPlanner`,
+    `BoardCards` Fighter Conscription, `FreelancersRules` fighter room, `Threats`, `IncomingForces`), or a boolean dock
+    that means 3.
+  - Dock allowance with `CAPACITY_USE` (the deciding seat's flag, `DecidingSeat.orSelf`): `Threats.incomingFleetCost`
+    no longer charges fleet slots for the mover's Fighter IIs resting under its dock at the target (before: no dock);
+    `IncomingForces.fleetSupply` uses the enemy's `dockCapacity` (Floating Factory, Dimensional Tear) instead of 3;
+    `MoveBudget.allocate` / `shipsWithin` let Fighter IIs fly into the target up to the seat's unused dock allowance
+    there on top of spare capacity and fleet slots (`MoveAllocation.fly`, `dockRoom`); `StrikeEvaluator.dropExcessCargo`,
+    `GroundDrops.transportRoom`, `RetreatRules.spareCapacity` and `LegendaryOutlook.capacityRoom` (Mirage Flight
+    Academy, Nucleus) let fighters under the seat's own dock leave ship capacity free. Transported fighters still need
+    capacity while they move (LRR space dock note II), so origin and in-transit checks are unchanged.
   - Presence: `hasEnemyShips` / `hasEnemyUnits` / `hasOwnShips` delegate to `FoWHelper`;
     `enemyGroundForcesOn` and `enemyStructuresOn` iterate `game.getRealPlayersNNeutral()`, so neutral units count as
     enemies.

@@ -534,7 +534,11 @@ public class MoveBudget {
             stock(game, seat, origin, target, ships, speeds, 0, shared, Set.of(), Set.of(), 0)
                     .ifPresent(stocks::add);
         });
-        return new MoveAllocation(game, seat, value, supplySlots, shared, stocks).best();
+        return new MoveAllocation(game, seat, value, supplySlots, shared, stocks, dockRoom(game, seat, target)).best();
+    }
+
+    private static int dockRoom(Game game, Player seat, Tile target) {
+        return FighterWings.unusedDockAllowance(DecidingSeat.orSelf(game, seat), seat, target);
     }
 
     public static Map<String, Map<UnitType, Integer>> shipsWithin(
@@ -607,7 +611,7 @@ public class MoveBudget {
             stock(game, seat, origin, target, ships, speeds, localBoosts, shared, screened, cleared, lift)
                     .ifPresent(stocks::add);
         }
-        return new MoveAllocation(game, seat, value, supplySlots, shared, stocks).best();
+        return new MoveAllocation(game, seat, value, supplySlots, shared, stocks, dockRoom(game, seat, target)).best();
     }
 
     private static boolean firstLegCanStart(Game game, Player seat, Tile origin, Tile target, Journey journey) {
