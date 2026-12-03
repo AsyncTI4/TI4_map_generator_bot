@@ -3031,20 +3031,31 @@ each rule below behaves as before.
   (`groundForExpansion`) exceed either the transports (one system per transport each round) or the free room at the
   dock (`capacityHere` minus fighters past the dock allowance). Before: one carrier per ground force, counting only
   carriers.
-- **Fighter room** (`rawFighterRoom`): the room kept for ground forces is every capacity ship's room at the dock, up to
-  the spare ground forces (`movableGroundForces`) plus planned infantry and mechs. Before: 2 per carrier, counting all
-  ground forces on the dock's planets. The free fighters at the dock (`fightersNeedingCapacity`, `rawFighterRoom`) are
+- **Ground/fighter balance** (`groundSeats`): room is split by what it is known to be for, then balanced. The known
+  ground need (`knownGroundNeed`: ground forces waiting next door to be picked up, one landing per claimable system in
+  reach, and the Fracture fleet's infantry at the Fracture dock) takes the room first; the rest is undetermined and
+  `GROUND_SHARE_OF_OPEN_ROOM` (0.5, ground rounded up) of it goes to ground forces, the other half to fighters. There
+  is no known fighter need yet. The dock's own fighter allowance stays outside this split.
+- **Fighter room** (`rawFighterRoom`): the room kept for ground forces is `groundSeats` of every capacity ship's room
+  at the dock, up to the ground forces awaiting seats (spare `movableGroundForces`, ground to pick up, Genesis's
+  coming infantry) plus planned infantry and mechs; ground forces already in space always keep their seats. So two
+  L1Z1X Super-Dreadnoughts (4 room, no known need) leave fighters 3 + 2 = 5 instead of 3, and two Sol carriers (12)
+  leave 3 + 6. Before: 2 per carrier, counting all ground forces on the dock's planets; the first version of this flag
+  kept every seat for boardable ground forces. The free fighters at the dock (`fightersNeedingCapacity`, `rawFighterRoom`) are
   `BoardView.dockCapacity(seat, tile)`, so Saar's Floating Factory (space area, 4/5) counts; before: 3 with a planet dock.
   `capacityHere` stays moving ships only: the dock's own capacity enters through that allowance.
-- **Spare infantry target** (`wantedSpareInfantry`): `max(4, free room at the dock + net room one move away)` minus
-  Genesis's coming infantry, where the net room next door is each system's ship room minus its fighters minus the ground
-  forces waiting there. `planCoreGround` still buys up to 4 at `NEEDED_INFANTRY_VALUE`; the rest is bought in
+- **Spare infantry target** (`wantedSpareInfantry`): `max(4, groundSeats(free room at the dock + net room one move
+  away) - ground to pick up)` minus Genesis's coming infantry, where the net room next door is each system's ship room
+  minus its fighters minus the ground forces waiting there. Only the ground share of undetermined room raises it (three
+  Nekro carriers, 12 room: target 6, not 12). `planCoreGround` still buys up to 4 at `NEEDED_INFANTRY_VALUE`; the rest is bought in
   `fillProduction` at filler value before fighters, after triggers and the Fracture fleet, so fighters never take the
   reserved seats and fleet-token triggers keep their slots. The early minimum stays 2 (lower only if the target is).
 - **Genesis**: Sol's flagship at the dock (on the board or planned) counts as `GameHorizon.roundsLeft` free infantry.
 - **Bellum Gloriosum** (`solbt` unlocked, `Budget.bonusEnabled`): `cargoWorth` and the `presenceShip` score add `0.5 TG`
   per free slot the candidate ship opens that its own cargo does not already fill and the budget can still pay for;
-  `bellumGloriosum(...)` sizes the free build with the same spare-infantry target, then fighters.
+  `bellumGloriosum(...)` sizes the free build with the same spare-infantry target, then fighters up to the fighter
+  room, then infantry for any free slots left (with Genesis at home and 12 free units: 9 fighters, 3 infantry; flag
+  off: 12 fighters).
 - **Fracture fleet** (`FractureCampaign`, `StyxFleetOdds`, `StyxBreach.marchFleet`, `planFractureFleet`): war suns and
   flagships in the Fracture dock's space area (`FractureCampaign.heavyShips`) count as fleet ships, so
   `dreadnoughts = fleetShips - 1 - heavy ships`. With a heavy ship there, `carriers` is 0 when the heavy ships' and

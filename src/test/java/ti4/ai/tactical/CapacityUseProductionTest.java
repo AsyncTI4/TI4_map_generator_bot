@@ -61,25 +61,24 @@ class CapacityUseProductionTest extends BaseTi4Test {
         assertThat(plan().units(UnitType.Carrier)).isEqualTo(1);
     }
 
-    // The old rule kept two slots per carrier for ground forces. With the flag every spare ground force at the dock
-    // keeps its seat, so with one carrier and seven ground forces only the dock's own three fighters are built.
+    // Seven ground forces wait beside one carrier (capacity 4) and nothing says where they will go. The undetermined
+    // room is split: half the carrier stays for ground forces, half for fighters, on top of the dock's own three.
     @Test
-    void fightersLeaveRoomForEveryBoardableGroundForce() {
+    void spareGroundForcesKeepOnlyTheGroundShareOfTheRoom() {
         test.nekro.setFleetCC(1);
         test.units(home, "space", test.nekro, UnitType.Carrier, 1);
         test.units(home, "mordaiii", test.nekro, UnitType.Infantry, 5);
         test.units(home, "mordaiii", test.nekro, UnitType.Mech, 2);
         test.nekro.setTg(20);
 
-        assertThat(plan().units(UnitType.Fighter)).isEqualTo(BoardView.DOCK_FIGHTER_ALLOWANCE);
-        assertThat(planWithoutCapacityUse().units(UnitType.Fighter))
-                .isEqualTo(BoardView.DOCK_FIGHTER_ALLOWANCE + BoardView.capacity(test.nekro, UnitType.Carrier) - 2);
+        int carrier = BoardView.capacity(test.nekro, UnitType.Carrier);
+        assertThat(plan().units(UnitType.Fighter)).isEqualTo(BoardView.DOCK_FIGHTER_ALLOWANCE + carrier / 2);
     }
 
-    // Three carriers at home hold twelve and only two mechs wait to board: the spare infantry target grows past four
-    // to fill them, so the six slots go to infantry instead of two infantry and four fighters.
+    // Three carriers at home hold twelve and only two mechs wait to board. The spare infantry target grows past four
+    // by the ground share of that room (six), not by all of it, so the six slots split between infantry and fighters.
     @Test
-    void theSpareInfantryTargetGrowsWithTheRoomAtTheDock() {
+    void theSpareInfantryTargetGrowsByTheGroundShareOfTheRoom() {
         test.nekro.setFleetCC(3);
         test.units(home, "space", test.nekro, UnitType.Carrier, 3);
         test.units(home, "mordaiii", test.nekro, UnitType.Mech, 2);
@@ -89,6 +88,43 @@ class CapacityUseProductionTest extends BaseTi4Test {
         BuildPlan without = planWithoutCapacityUse();
 
         assertThat(with.units(UnitType.Infantry)).isGreaterThan(without.units(UnitType.Infantry));
-        assertThat(with.units(UnitType.Fighter)).isLessThan(without.units(UnitType.Fighter));
+        assertThat(with.units(UnitType.Infantry)).isEqualTo(4);
+        assertThat(with.units(UnitType.Fighter)).isEqualTo(2);
+    }
+
+    // An L1Z1X-like seat: two Super-Dreadnoughts (capacity 2 each) at the dock, four infantry already home and no
+    // claimable system or waiting ground force to say what the room is for. Two seats stay for ground forces and two
+    // go to fighters, so fighter room is five (three on the dock, two aboard). Two defensive mechs take two of the six
+    // slots and the other four become fighters; the old all-ground rule gave fighters only the dock's three.
+    @Test
+    void capacityDreadnoughtsCarryABalanceWithoutAKnownGroundNeed() {
+        superDreadnoughtsAtHome();
+
+        BuildPlan plan = plan();
+
+        assertThat(plan.units(UnitType.Fighter)).isEqualTo(BoardView.DOCK_FIGHTER_ALLOWANCE + 1);
+        assertThat(plan.units(UnitType.Infantry)).isZero();
+    }
+
+    // The same seat with four free systems in reach: those landings are a known ground need, so ground forces keep
+    // all four seats first and fighters get only the dock's three; the slot left over becomes an infantry.
+    @Test
+    void aKnownGroundNeedTakesTheRoomFirst() {
+        superDreadnoughtsAtHome();
+        test.claimableSystemsBeside(AiTestGame.HOME, 4);
+
+        BuildPlan plan = plan();
+
+        assertThat(plan.units(UnitType.Fighter)).isEqualTo(BoardView.DOCK_FIGHTER_ALLOWANCE);
+        assertThat(plan.units(UnitType.Infantry)).isEqualTo(1);
+    }
+
+    private void superDreadnoughtsAtHome() {
+        test.nekro.removeOwnedUnitByID("dreadnought");
+        test.nekro.addOwnedUnitByID("l1z1x_dreadnought");
+        test.nekro.setFleetCC(2);
+        test.units(home, "space", test.nekro, UnitType.Dreadnought, 2);
+        test.units(home, "mordaiii", test.nekro, UnitType.Infantry, 4);
+        test.nekro.setTg(20);
     }
 }

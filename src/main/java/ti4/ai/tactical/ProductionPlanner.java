@@ -80,6 +80,7 @@ public class ProductionPlanner {
     static final int WANTED_SPARE_INFANTRY = 4;
     private static final int MIN_SPARE_INFANTRY = 2;
     private static final int INFANTRY_ROOM_PER_CARRIER = 2;
+    private static final double GROUND_SHARE_OF_OPEN_ROOM = 0.5;
     private static final int MIN_EXPANSION_TRANSPORT_CAPACITY = 2;
     private static final int MIN_CARGO_LOAD = INFANTRY_ROOM_PER_CARRIER;
     private static final double BUILT_CARGO_SHARE = 0.5;
@@ -411,6 +412,7 @@ public class ProductionPlanner {
         int spare = TacticalPlanner.movableGroundForces(game, seat, tile, defense);
         builder.infantry(builder.wantedSpareInfantry() - spare, NEEDED_INFANTRY_VALUE);
         builder.fighters(builder.fillerValue(UnitType.Fighter));
+        if (builder.capacityUse) builder.infantry(builder.budget.slots(), builder.fillerValue(UnitType.Infantry));
         return new BuildPlan(builder.orders);
     }
 
@@ -1001,6 +1003,7 @@ public class ProductionPlanner {
         private Integer groundToPickUp;
         private Integer claimableSystems;
         private Integer nearbyNetRoom;
+        private Integer fractureInfantry;
 
         Builder(Game game, Player seat, Tile tile, Budget budget) {
             this(game, seat, tile, budget, null, new DefenseOutlook(game, seat));
@@ -1434,8 +1437,25 @@ public class ProductionPlanner {
 
         int wantedSpareInfantry() {
             if (!capacityUse) return WANTED_SPARE_INFANTRY;
-            int room = Math.max(WANTED_SPARE_INFANTRY, freeRoomHere() + nearbyNetRoom());
-            return Math.max(0, room - genesisInfantry());
+            int seats = groundSeats(freeRoomHere() + nearbyNetRoom()) - groundToPickUp();
+            return Math.max(0, Math.max(WANTED_SPARE_INFANTRY, seats) - genesisInfantry());
+        }
+
+        private int groundSeats(int room) {
+            int open = Math.max(0, room);
+            int known = Math.min(open, knownGroundNeed());
+            return known + (int) Math.ceil((open - known) * GROUND_SHARE_OF_OPEN_ROOM);
+        }
+
+        private int knownGroundNeed() {
+            return groundToPickUp() + claimableSystemsInReach() + fractureInfantry();
+        }
+
+        private int fractureInfantry() {
+            if (fractureInfantry == null)
+                fractureInfantry =
+                        FractureCampaign.isDock(game, seat, tile) ? FractureCampaign.infantry(game, seat) : 0;
+            return fractureInfantry;
         }
 
         int minSpareInfantry() {
@@ -1652,11 +1672,15 @@ public class ProductionPlanner {
                 if (type == UnitType.Carrier) carriers = ships;
             }
             int planned = planned(UnitType.Infantry) + planned(UnitType.Mech);
-            int boardable = (capacityUse ? spareGroundForces() : groundOnPlanets()) + planned;
-            int groundRoom = capacityUse ? shipCapacity : INFANTRY_ROOM_PER_CARRIER * carriers;
+            int boardable = (capacityUse ? groundForcesAwaitingSeats() : groundOnPlanets()) + planned;
+            int groundRoom = capacityUse ? groundSeats(shipCapacity) : INFANTRY_ROOM_PER_CARRIER * carriers;
             int keptForGroundForces = Math.max(Math.min(groundRoom, boardable), BoardView.groundForces(space, seat));
             int fighters = BoardView.count(space, seat, UnitType.Fighter) + planned(UnitType.Fighter);
             return dockFighterAllowance() + Math.max(0, shipCapacity - keptForGroundForces) - fighters;
+        }
+
+        private int groundForcesAwaitingSeats() {
+            return spareGroundForces() + groundToPickUp() + genesisInfantry();
         }
 
         private int groundOnPlanets() {

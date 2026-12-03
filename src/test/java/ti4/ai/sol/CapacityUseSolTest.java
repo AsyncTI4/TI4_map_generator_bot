@@ -50,12 +50,12 @@ class CapacityUseSolTest extends BaseTi4Test {
     }
 
     // Early in the game Genesis has many status phases left to place infantry, so the dock buys fewer of them than
-    // when the game is about to end (a rival on 9 of 10 points leaves one round). Eight infantry already sit on Jord,
-    // so the early plan expects Genesis to fill the rest of its seats and buys none.
+    // when the game is about to end (a rival on 9 of 10 points leaves one round). Genesis's ground share is six of its
+    // twelve seats; four infantry already sit on Jord, so the early plan expects Genesis to fill the rest and buys
+    // none.
     @Test
     void genesisInfantryStillToComeLowerTheInfantryBought() {
         genesisAtHome();
-        test.units(home, "jord", sol, UnitType.Infantry, 4);
         sol.setTg(2);
         int early = ProductionPlanner.plan(test.game, sol, home).units(UnitType.Infantry);
 
@@ -65,10 +65,11 @@ class CapacityUseSolTest extends BaseTi4Test {
         assertThat(early).isLessThan(late);
     }
 
-    // The Bellum Gloriosum build after Genesis is placed: the old rule stopped at four spare infantry and gave the
-    // rest to fighters; with the flag, infantry fill the room Genesis brings.
+    // The Bellum Gloriosum build after Genesis is placed. Without the flag every free slot went to fighters. With it,
+    // half of Genesis's twelve seats stay for ground forces (the infantry on Jord and those Genesis still places), so
+    // fighters stop at the dock's three plus the other six seats and the last free slots become infantry.
     @Test
-    void theBellumBuildFillsTheProducedShipWithGroundForces() {
+    void theBellumBuildBalancesFightersAndGroundForces() {
         unlockBellumGloriosum();
         genesisAtHome();
         sol.setTg(20);
@@ -77,8 +78,9 @@ class CapacityUseSolTest extends BaseTi4Test {
         capacityUseOff();
         BuildPlan without = BellumGloriosumRules.plan(test.game, sol, home, 12);
 
-        assertThat(with.units(UnitType.Infantry)).isGreaterThan(without.units(UnitType.Infantry));
-        assertThat(with.units()).isLessThanOrEqualTo(12);
+        assertThat(without.units(UnitType.Fighter)).isEqualTo(12);
+        assertThat(with.units(UnitType.Fighter)).isEqualTo(9);
+        assertThat(with.units(UnitType.Infantry)).isEqualTo(3);
     }
 
     // With the breakthrough, Genesis's twelve seats are twelve extra production slots for ground forces and fighters,

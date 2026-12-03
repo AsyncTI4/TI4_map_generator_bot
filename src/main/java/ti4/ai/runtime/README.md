@@ -1009,7 +1009,9 @@ descriptions for the classes outside `StandardBrain` belong to their own package
   (`StrikeEvaluator.transportTypes`); the dock fighter allowance is `BoardView.dockCapacity` (each dock's model
   capacity, Saar's Floating Factory in the space area included) via `FighterWings.dockAllowance`, also for Fighter
   Conscription and Freelancers; the Yin Spinner space target is any space area whose ships have room. Production:
-  cargo, infantry and fighter room count every ship's capacity and the dock allowance, expansion carriers, Bellum
+  cargo, infantry and fighter room count every ship's capacity and the dock allowance; room goes first to a known
+  ground need (pickups, landings in claimable systems, the Fracture fleet's infantry) and the rest is split about half
+  ground forces, half fighters (`GROUND_SHARE_OF_OPEN_ROOM`), also for the Bellum Gloriosum free build; expansion carriers, Bellum
   Gloriosum slots, the Sol Genesis infantry and the Fracture fleet use the seat's real capacities. Research: faction
   carrier upgrades (Advanced Carrier II and the like) are valued for their capacity, and `GroundCampaign` uses the
   upgraded carrier and the same hauler rule as the tactical planner.  `AGENDA_DECK_LOOKAHEAD` is off by default, like the three `DESPERATION_*` experiments: `AgendaPrior.deckSpread` is the
