@@ -35,6 +35,7 @@ import ti4.discord.interactions.buttons.handlers.planet.IxthLegendaryButtonHandl
 import ti4.discord.interactions.buttons.handlers.planet.SvartalfheimLegendaryButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsDSButtonHandler;
+import ti4.discord.interactions.buttons.ids.ExhaustTechIds;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
@@ -314,7 +315,8 @@ class DeleteButtonsButtonHandler {
                         && !"muaatagent".equalsIgnoreCase(buttonID)
                         && !"arboHeroBuild".equalsIgnoreCase(buttonID)
                         && !"solBtBuild".equalsIgnoreCase(buttonID)) {
-                    buttons.add(Buttons.red("exhaustTech_htp", "Exhaust Hegemonic Trade Policy", FactionEmojis.Winnu));
+                    buttons.add(Buttons.red(
+                            ExhaustTechIds.plain("htp"), "Exhaust Hegemonic Trade Policy", FactionEmojis.Winnu));
                 }
                 if ((game.playerHasLeaderUnlockedOrAlliance(player, "titanscommander")
                                 || player.hasTech("tf-abundance"))
@@ -339,7 +341,7 @@ class DeleteButtonsButtonHandler {
                         && !"solBtBuild".equalsIgnoreCase(buttonID)
                         && !buttonID.contains("integrated")) {
                     buttons.add(Buttons.red(
-                            "exhaustTech_aida",
+                            ExhaustTechIds.countingResources("aida"),
                             "Exhaust AI Development Algorithm (" + ButtonHelper.getNumberOfUnitUpgrades(player) + "r)",
                             TechEmojis.WarfareTech));
                 }

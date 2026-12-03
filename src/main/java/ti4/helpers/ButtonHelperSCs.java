@@ -5,6 +5,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.OptionalInt;
 import java.util.Set;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
@@ -1703,22 +1704,31 @@ public final class ButtonHelperSCs {
         return contains;
     }
 
+    static OptionalInt followedScNumber(String buttonID, String label) {
+        OptionalInt fromId = parseScNumber(StringUtils.substringAfterLast(buttonID, "_"));
+        return fromId.isPresent() ? fromId : legacyScNumberFromLabel(label);
+    }
+
+    private static OptionalInt legacyScNumberFromLabel(String label) {
+        if (label == null) return OptionalInt.empty();
+        return parseScNumber(StringUtils.right(label, 2).replace("#", ""));
+    }
+
+    private static OptionalInt parseScNumber(String text) {
+        try {
+            return OptionalInt.of(Integer.parseInt(text));
+        } catch (NumberFormatException e) {
+            return OptionalInt.empty();
+        }
+    }
+
     @ButtonHandler("scepterE_follow_")
     @ButtonHandler("thardentiag_follow_")
     public static void scepterAndCognitiveParallaxFollow(
             Game game, Player player, ButtonInteractionEvent event, String buttonID) {
-        String lastChar = StringUtils.right(event.getButton().getLabel(), 2).replace("#", "");
-        boolean setStatus = true;
-        int scNum = 1;
-        try {
-            scNum = Integer.parseInt(StringUtils.substringAfterLast(buttonID, "_"));
-        } catch (NumberFormatException e) {
-            try {
-                scNum = Integer.parseInt(lastChar);
-            } catch (NumberFormatException e2) {
-                setStatus = false;
-            }
-        }
+        OptionalInt followedSc = followedScNumber(buttonID, event.getButton().getLabel());
+        boolean setStatus = followedSc.isPresent();
+        int scNum = followedSc.orElse(1);
         if (setStatus) {
             if (!player.getFollowedSCs().contains(scNum)) {
                 ButtonHelperFactionSpecific.resolveVadenSCDebt(player, scNum, game, event);
@@ -1904,19 +1914,10 @@ public final class ButtonHelperSCs {
     @ButtonHandler("sc_no_follow_")
     public static void scNoFollow(Game game, Player player, @NotNull ButtonInteractionEvent event, String buttonID) {
         String messageID = event.getMessageId();
-        String lastchar = StringUtils.right(event.getButton().getLabel(), 2).replace("#", "");
-        int scNum = 1;
-        boolean setStatus = true;
         String suffix = "";
-        try {
-            scNum = Integer.parseInt(StringUtils.substringAfterLast(buttonID, "_"));
-        } catch (NumberFormatException e) {
-            try {
-                scNum = Integer.parseInt(lastchar);
-            } catch (NumberFormatException e2) {
-                setStatus = false;
-            }
-        }
+        OptionalInt followedSc = followedScNumber(buttonID, event.getButton().getLabel());
+        boolean setStatus = followedSc.isPresent();
+        int scNum = followedSc.orElse(1);
         if (setStatus && MegagameFollowGuard.refusesCard(event, game, player, scNum)) {
             return;
         }
@@ -1976,18 +1977,9 @@ public final class ButtonHelperSCs {
     @ButtonHandler("sc_follow_")
     public static void scFollow(Game game, Player player, @NotNull ButtonInteractionEvent event, String buttonID) {
         String messageID = event.getMessageId();
-        String lastChar = StringUtils.right(event.getButton().getLabel(), 2).replace("#", "");
-        int scNum = 1;
-        boolean setStatus = true;
-        try {
-            scNum = Integer.parseInt(StringUtils.substringAfterLast(buttonID, "_"));
-        } catch (NumberFormatException e) {
-            try {
-                scNum = Integer.parseInt(lastChar);
-            } catch (NumberFormatException e2) {
-                setStatus = false;
-            }
-        }
+        OptionalInt followedSc = followedScNumber(buttonID, event.getButton().getLabel());
+        boolean setStatus = followedSc.isPresent();
+        int scNum = followedSc.orElse(1);
         if (setStatus && MegagameFollowGuard.refusesCard(event, game, player, scNum)) {
             return;
         }

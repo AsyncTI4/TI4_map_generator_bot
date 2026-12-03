@@ -45,6 +45,7 @@ import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsButtonH
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsPoKButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsTEButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.TwilightsFallMonumentsButtonHandler;
+import ti4.discord.interactions.buttons.ids.RetreatGroundUnitsIds;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Planet;
@@ -1550,8 +1551,8 @@ public final class ButtonHelperModifyUnits {
                     if (x > 2) {
                         break;
                     }
-                    String id = factionChecker + "retreatGroundUnits_" + pos1 + "_" + pos2 + "_" + x + "_infantry_"
-                            + unitHolder.getName();
+                    String id = factionChecker
+                            + RetreatGroundUnitsIds.format(pos1, pos2, x, "infantry", unitHolder.getName(), false);
                     String label = "Retreat " + x + " Infantry on "
                             + Helper.getPlanetRepresentation(unitHolder.getName(), game);
                     buttons.add(Buttons.green(id, label, UnitEmojis.infantry));
@@ -1561,8 +1562,8 @@ public final class ButtonHelperModifyUnits {
                     if (x > 2) {
                         break;
                     }
-                    String id = factionChecker + "retreatGroundUnits_" + pos1 + "_" + pos2 + "_" + x + "_mech_"
-                            + unitHolder.getName();
+                    String id = factionChecker
+                            + RetreatGroundUnitsIds.format(pos1, pos2, x, "mech", unitHolder.getName(), false);
                     String label = "Retreat " + StringHelper.pluralize(x, "Mech") + " on "
                             + Helper.getPlanetRepresentation(unitHolder.getName(), game);
                     buttons.add(Buttons.green(id, label, UnitEmojis.mech));
@@ -1573,8 +1574,8 @@ public final class ButtonHelperModifyUnits {
                         if (x > 2) {
                             break;
                         }
-                        String id = factionChecker + "retreatGroundUnits_" + pos1 + "_" + pos2 + "_" + x + "_pds_"
-                                + unitHolder.getName();
+                        String id = factionChecker
+                                + RetreatGroundUnitsIds.format(pos1, pos2, x, "pds", unitHolder.getName(), false);
                         String label = "Retreat " + StringHelper.pluralize(x, "PDS") + " on "
                                 + Helper.getPlanetRepresentation(unitHolder.getName(), game);
                         buttons.add(Buttons.green(id, label, UnitEmojis.pds));
@@ -1584,8 +1585,8 @@ public final class ButtonHelperModifyUnits {
                         if (x > 2) {
                             break;
                         }
-                        String id = factionChecker + "retreatGroundUnits_" + pos1 + "_" + pos2 + "_" + x + "_spacedock_"
-                                + unitHolder.getName();
+                        String id = factionChecker
+                                + RetreatGroundUnitsIds.format(pos1, pos2, x, "spacedock", unitHolder.getName(), false);
                         String label = "Retreat " + StringHelper.pluralize(x, "Spacedock") + " on "
                                 + Helper.getPlanetRepresentation(unitHolder.getName(), game);
                         buttons.add(Buttons.green(id, label, UnitEmojis.spacedock));
@@ -2102,8 +2103,6 @@ public final class ButtonHelperModifyUnits {
 
     @ButtonHandler("retreatGroundUnits_")
     public static void retreatGroundUnits(String buttonID, ButtonInteractionEvent event, Game game, Player player) {
-        String buttonLabel = event.getButton().getLabel();
-
         String pos1 = buttonID.split("_")[1];
         String pos2 = buttonID.split("_")[2];
         int amount = Integer.parseInt(buttonID.split("_")[3]);
@@ -2114,7 +2113,8 @@ public final class ButtonHelperModifyUnits {
         Tile dest = game.getTileByPosition(pos2);
         UnitHolder sourceHolder = src.getUnitHolderFromPlanet(planet);
         Map<UnitKey, List<Integer>> beforeRetreat = GameEventDraft.snapshotRetreatUnits(player, sourceHolder);
-        boolean damaged = buttonLabel.toLowerCase().contains("damaged");
+        boolean damaged = RetreatGroundUnitsIds.retreatsDamagedUnits(
+                buttonID, event.getButton().getLabel());
         MoveUnitService.moveUnits(
                 event, src, game, player.getColor(), amount + " " + unitType + " " + planet, dest, "space", damaged);
         GameEventDraft.stageRetreat(game, player, pos1, planet, pos2, Constants.SPACE, beforeRetreat, sourceHolder);

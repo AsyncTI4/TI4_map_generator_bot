@@ -2485,9 +2485,7 @@ public final class ButtonHelperFactionSpecific {
                         + ", please choose which planet to relocate the Saar ground forces to.",
                 buttons);
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
-        if (event.getButton().getLabel().toLowerCase().contains("please choose which planet to")) {
-            ButtonHelper.deleteMessage(event);
-        }
+        // TODO: a never-matching label check stood here; maybe the whole prompt message should be deleted.
     }
 
     @ButtonHandler("hacanMechTradeStepOne_")

@@ -22,6 +22,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.scrap
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.xytheris.XytherisLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.BeansMonumentHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsDSButtonHandler;
+import ti4.discord.interactions.buttons.ids.DifferentDestinationIds;
 import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
@@ -407,7 +408,8 @@ public class TacticalActionService {
         buttons.add(
                 Buttons.red(player.factionButtonChecker() + "concludeMove_" + game.getActiveSystem(), "Done moving"));
         buttons.add(Buttons.blue(
-                player.factionButtonChecker() + "ChooseDifferentDestination", "Activate a different system"));
+                player.factionButtonChecker() + DifferentDestinationIds.FROM_ACTIVATED_SYSTEM,
+                "Activate a different system"));
         buttons.add(Buttons.red(player.factionButtonChecker() + "resetTacticalMovement", "Reset all unit movement"));
 
         // Open desktop web UI at the active system (BETA)

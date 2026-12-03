@@ -9,6 +9,7 @@ import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.DoneButtonKind;
+import ti4.discord.interactions.buttons.ids.PlaceUnitButtonIds;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Planet;
@@ -446,11 +447,10 @@ public class MonumentsPoKButtonHandler {
         List<Button> productionButtons =
                 new ArrayList<>(Helper.getPlaceUnitButtons(event, player, game, lodestarTile, "lodestar", "place"));
         productionButtons.removeIf(button -> {
-            String label = button.getLabel();
-            return label == null
-                    || (!label.startsWith("Produce Flagship")
-                            && !DoneButtonKind.PRODUCING.isKindOf(button.getCustomId())
-                            && !"Reset Build".equals(label));
+            String id = button.getCustomId();
+            return !PlaceUnitButtonIds.isFlagship(id, "place")
+                    && !DoneButtonKind.PRODUCING.isKindOf(id)
+                    && !PlaceUnitButtonIds.isResetBuild(id);
         });
 
         MessageHelper.sendMessageToChannelWithButtons(

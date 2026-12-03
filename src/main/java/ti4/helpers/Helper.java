@@ -83,6 +83,7 @@ import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsDSButto
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsPoKButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsTEButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.TwilightsFallMonumentsButtonHandler;
+import ti4.discord.interactions.buttons.ids.PlaceUnitButtonIds;
 import ti4.discord.utility.DiscordChannelUtility;
 import ti4.game.Game;
 import ti4.game.Leader;
@@ -3391,7 +3392,8 @@ public final class Helper {
             Button DoneProducingUnits = DoneButtonKind.PRODUCING.red(
                     player.factionButtonChecker(), warfareNOtherstuff + "_" + tile.getPosition());
             unitButtons.add(DoneProducingUnits);
-            unitButtons.add(Buttons.gray(player.factionButtonChecker() + "resetProducedThings", "Reset Build"));
+            unitButtons.add(
+                    Buttons.gray(player.factionButtonChecker() + PlaceUnitButtonIds.RESET_BUILD, "Reset Build"));
         }
         if (player.hasTech("yso")) {
             if ("sling".equalsIgnoreCase(warfareNOtherstuff)

@@ -106,6 +106,8 @@ import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsDSButto
 import ti4.discord.interactions.buttons.handlers.unit.monuments.TwilightsFallMonumentsButtonHandler;
 import ti4.discord.interactions.buttons.ids.AgentButtonIds;
 import ti4.discord.interactions.buttons.ids.AutoAssignGroundHitsButtonIds;
+import ti4.discord.interactions.buttons.ids.DifferentDestinationIds;
+import ti4.discord.interactions.buttons.ids.RingButtonIds;
 import ti4.discord.interactions.commands.tokens.AddTokenCommand;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.discord.interactions.selections.selectmenus.SelectFaction;
@@ -5969,7 +5971,7 @@ public class ButtonHelper {
         }
         boolean smartPicker = SystemPickerService.isEnabled(game);
         for (int x = 1; x < rings + 1 && !smartPicker; x++) {
-            Button ringX = Buttons.green(factionChecker + "ring_" + x, "Ring #" + x);
+            Button ringX = Buttons.green(factionChecker + RingButtonIds.numberedRingId(x), "Ring #" + x);
             ringButtons.add(ringX);
         }
         String cornerStr = "Corners";
@@ -6122,7 +6124,7 @@ public class ButtonHelper {
                 }
             }
         }
-        ringButtons.add(Buttons.red("ChooseDifferentDestination", "Get a Different Ring"));
+        ringButtons.add(Buttons.red(DifferentDestinationIds.FROM_RING_PICKER, "Get a Different Ring"));
         ringButtons.add(Buttons.red("resetTacticalMovement", "Reset all unit movement"));
         return ringButtons;
     }

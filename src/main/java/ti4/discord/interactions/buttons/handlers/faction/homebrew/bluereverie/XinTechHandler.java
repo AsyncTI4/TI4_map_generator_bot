@@ -7,6 +7,7 @@ import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.DoneButtonKind;
+import ti4.discord.interactions.buttons.ids.PlaceUnitButtonIds;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
@@ -118,7 +119,7 @@ public class XinTechHandler {
                 Helper.getPlaceUnitButtons(event, player, game, destination, context[1], context[2]).stream()
                         .filter(button -> isShipProductionButton(player, button, destination, context[2])
                                 || DoneButtonKind.PRODUCING.isKindOf(button.getCustomId())
-                                || "Reset Build".equals(button.getLabel()))
+                                || PlaceUnitButtonIds.isResetBuild(button.getCustomId()))
                         .toList();
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),

@@ -6,6 +6,7 @@ import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.ids.PlaceUnitButtonIds;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
@@ -394,9 +395,7 @@ public class AeternaUnitsHandler {
     private static void sendGraveyardProductionButtons(
             ButtonInteractionEvent event, Game game, Player player, Tile dockTile, UnitHolder dockHolder) {
         List<Button> buttons = Helper.getPlaceUnitButtons(event, player, game, dockTile, "graveyard", "place");
-        buttons.removeIf(button -> button.getLabel() != null
-                && (button.getLabel().startsWith("Produce 2 Fighter")
-                        || button.getLabel().startsWith("Produce 2 Infantry")));
+        buttons.removeIf(button -> PlaceUnitButtonIds.isTwoUnitProduction(button.getCustomId(), "place"));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 player.getRepresentationNoPing() + ", please choose a unit to produce with _Graveyard_ at "

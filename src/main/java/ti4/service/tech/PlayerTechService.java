@@ -41,6 +41,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.tyris.Tyr
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.vyserix.VyserixLeaderHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.zephyrion.ZephyrionBountyHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsTEButtonHandler;
+import ti4.discord.interactions.buttons.ids.ExhaustTechIds;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Planet;
@@ -257,7 +258,9 @@ public class PlayerTechService {
     }
 
     public static void exhaustTechAndResolve(
-            GenericInteractionCreateEvent event, Game game, Player player, String tech) {
+            GenericInteractionCreateEvent event, Game game, Player player, String techWithMarker) {
+        ExhaustTechIds.Parsed exhaustId = ExhaustTechIds.parse(techWithMarker);
+        String tech = exhaustId.tech();
         String pos = "";
         String hyphalMigrationTarget = "";
         String wardstoneLatticeContext = "";
@@ -529,7 +532,7 @@ public class PlayerTechService {
                 if (event instanceof ButtonInteractionEvent buttonEvent) {
                     tech = tech.replace("absol_", "");
                     ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(buttonEvent);
-                    if (buttonEvent.getButton().getLabel().contains("(")) {
+                    if (exhaustId.countsResources(buttonEvent.getButton().getLabel())) {
                         player.addSpentThing(tech + "_");
                     } else {
                         player.addSpentThing(tech);
@@ -1239,7 +1242,7 @@ public class PlayerTechService {
                         p1.getFactionEmoji()))
                 .toList();
         if (techM.isUnitUpgrade() && player.hasTechReady("aida")) {
-            Button aiDEVButton = Buttons.red("exhaustTech_aida", "Exhaust AI Development Algorithm");
+            Button aiDEVButton = Buttons.red(ExhaustTechIds.plain("aida"), "Exhaust AI Development Algorithm");
             buttons.add(aiDEVButton);
         }
         if (techM.isUnitUpgrade() && player.hasTechReady("absol_aida")) {
@@ -1247,7 +1250,8 @@ public class PlayerTechService {
             if ("inf".equalsIgnoreCase(payType)) {
                 inf = "_inf";
             }
-            Button aiDEVButton = Buttons.red("exhaustTech_absol_aida" + inf, "Exhaust AI Development Algorithm");
+            Button aiDEVButton =
+                    Buttons.red(ExhaustTechIds.plain("absol_aida" + inf), "Exhaust AI Development Algorithm");
             buttons.add(aiDEVButton);
         }
         if (NetrunnersPromissoryHandler.canUseSharedNetworkAccess(player, techM)) {
