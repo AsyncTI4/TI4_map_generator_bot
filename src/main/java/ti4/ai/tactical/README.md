@@ -631,7 +631,12 @@ waiting in Styx's space are pulled into every neutral-Styx strike (`pulledForces
 survivors (`StrikeEvaluator.cargoLeft`) so it waits in space, falling back to the landed count if those moves are
 illegal.
 
-**Tested:** `StyxLandingCargoTest`.
+With `STYX_LANDING_FOLLOWUP` the later landing counts only when `laterGround` is positive and that ground, landing
+after the survivors bombard, wins the planet at least 0.6 of the time (`StyxLandingFollowup`). While the seat holds
+Styx space with neutral ground left on the planet, a PICKUP also earns prize × `styxShare` × that ground win
+(`styxFollowupCredit`).
+
+**Tested:** `StyxLandingCargoTest`, `StyxLandingFollowupTest`.
 
 ---
 

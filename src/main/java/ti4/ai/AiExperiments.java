@@ -69,7 +69,8 @@ public class AiExperiments {
         STYX_WIN_POINT,
         STYX_MARCH_PROGRESS,
         STYX_REACH_FLEET,
-        STYX_STAGE_BY_STRIKE
+        STYX_STAGE_BY_STRIKE,
+        STYX_LANDING_FOLLOWUP
     }
 
     public static final String OFF_PROPERTY = "ai.experiments.off";

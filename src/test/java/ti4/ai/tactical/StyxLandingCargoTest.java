@@ -51,8 +51,14 @@ class StyxLandingCargoTest extends BaseTi4Test {
         return TacticalPlanner.candidatePool(context(), styx(), game().getNeutral());
     }
 
+    // These cases pin the cargo count, so STYX_LANDING_FOLLOWUP (which also asks whether that cargo would win the
+    // planet) stays off for them; StyxLandingFollowupTest covers it.
+    private void followupOff() {
+        AiExperiments.disable(nekro(), Set.of(Experiment.STYX_LANDING_FOLLOWUP));
+    }
+
     private void cargoOff() {
-        AiExperiments.disable(nekro(), Set.of(Experiment.STYX_LANDING_CARGO));
+        AiExperiments.disable(nekro(), Set.of(Experiment.STYX_LANDING_CARGO, Experiment.STYX_LANDING_FOLLOWUP));
     }
 
     private static boolean moves(TacticalPlanner.Candidate candidate, String origin, UnitType type) {
@@ -81,6 +87,7 @@ class StyxLandingCargoTest extends BaseTi4Test {
     // capacity as if it were full.
     @Test
     void anEmptyCarrierNextToStyxEarnsNoLaterLanding() {
+        followupOff();
         fracture.ships("frac3", UnitType.Dreadnought, 4);
         fracture.ships("frac5", UnitType.Carrier, 1);
 
@@ -126,6 +133,7 @@ class StyxLandingCargoTest extends BaseTi4Test {
     // board cannot show because no system next to Styx has a planet.)
     @Test
     void cargoThatCannotLandYetWaitsInStyxSpace() {
+        followupOff();
         fracture.ships("frac3", UnitType.Dreadnought, 4);
         fracture.ships("frac3", UnitType.Carrier, 1);
         fracture.ships("frac3", UnitType.Infantry, 1);

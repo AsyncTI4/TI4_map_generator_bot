@@ -2286,8 +2286,16 @@ public class TacticalPlanner {
             return 0;
         }
         if (!canFetch(context)) return 0;
+        if (StyxLandingFollowup.enabled(context.seat) && !followupLands(context, tile, strike, estimate)) return 0;
         return GameHorizon.applyFutureBonus(
                 context.game, context.seat, () -> laterLandingValue(context, tile, strike, estimate));
+    }
+
+    private static boolean followupLands(Context context, Tile tile, Strike strike, StrikeEstimate estimate) {
+        int occupied =
+                nonFighterCount(estimate.survivors()) + BoardView.nonFighterShips(BoardView.space(tile), context.seat);
+        int ground = laterGround(context, tile, strike, occupied);
+        return StyxLandingFollowup.landsLater(context.game, context.seat, strike, estimate.survivors(), ground);
     }
 
     private static double laterLandingValue(Context context, Tile tile, Strike strike, StrikeEstimate estimate) {
@@ -4558,9 +4566,49 @@ public class TacticalPlanner {
                 - GROUP_MOVE_COST * (movedNonFighterShips(legal.get()) - 1)
                 - context.defense().leaveCost(origin, legal.get())
                 + context.departureLoss(tile, legal.get())
-                - context.exposure(tile, legal.get(), List.of());
+                - context.exposure(tile, legal.get(), List.of())
+                + styxFollowupCredit(context, tile, haulers, pickedUp);
         return afterCannon(
                 context, tile, new TacticalPlan(Kind.PICKUP, tile.getPosition(), legal.get(), Map.of(), score));
+    }
+
+    static double styxFollowupCredit(Context context, Tile tile, List<UnitMove> haulers, int pickedUp) {
+        if (!StyxLandingFollowup.enabled(context.seat) || !takesStyx(context)) return 0;
+        Optional<Tile> styx = styxToTake(context);
+        if (styx.isEmpty()) return 0;
+        Player keeper = singleOpponent(context.game, context.seat, styx.get());
+        if (keeper == null || !StyxLandingFollowup.spaceHeld(context.game, context.seat, styx.get(), keeper)) {
+            return 0;
+        }
+        int ground = Math.min(pickedUp, groundToLoad(context, tile));
+        double prize = stagePrize(context, styx.get(), keeper);
+        if (ground <= 0 || prize <= 0) return 0;
+        List<UnitMove> loaded = haulers.stream()
+                .map(move -> new UnitMove(tile.getPosition(), BoardView.SPACE, move.type(), move.count()))
+                .toList();
+        double share = styxShare(context, tile, styx.get(), loaded, false);
+        if (share <= 0) return 0;
+        Strike landing = new Strike(
+                styx.get(),
+                keeper,
+                List.of(),
+                List.of(),
+                Map.of(),
+                Map.of(),
+                Map.of(),
+                Map.of(),
+                Map.of(),
+                rules(context, styx.get(), keeper, true),
+                Map.of());
+        double win = StyxLandingFollowup.groundWin(context.game, context.seat, landing, Map.of(), ground);
+        if (win < StyxLandingFollowup.MIN_GROUND_WIN) return 0;
+        return GameHorizon.applyFutureBonus(context.game, context.seat, () -> prize * share * win);
+    }
+
+    private static int groundToLoad(Context context, Tile tile) {
+        return hasDock(context.seat, tile)
+                ? unitCount(availableGroundForces(context.game, context.seat, tile, context.defense(), List.of()))
+                : BoardView.groundForces(BoardView.space(tile), context.seat);
     }
 
     private static double secretCargoCredit(Context context, Tile tile, int pickedUp) {
