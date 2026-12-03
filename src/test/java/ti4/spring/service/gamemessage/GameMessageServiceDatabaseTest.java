@@ -12,6 +12,8 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.function.IntConsumer;
+import javax.sql.DataSource;
+import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
@@ -25,6 +27,7 @@ import org.springframework.boot.transaction.autoconfigure.TransactionAutoConfigu
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
+import org.springframework.jdbc.core.JdbcTemplate;
 import ti4.message.GameMessage;
 import ti4.message.GameMessageType;
 import ti4.test.PostgresDatabaseTest;
@@ -47,6 +50,9 @@ class GameMessageServiceDatabaseTest extends PostgresDatabaseTest {
 
     @Autowired
     private GameMessageEntityRepository repository;
+
+    @Autowired
+    private DataSource dataSource;
 
     @BeforeEach
     void clearTable() {
@@ -182,6 +188,37 @@ class GameMessageServiceDatabaseTest extends PostgresDatabaseTest {
 
         assertThat(turns).containsOnlyKeys(GAME, "pbd2000");
         assertThat(turns.get(GAME)).extracting(GameMessage::messageId).containsExactly("m1");
+    }
+
+    @Test
+    void rowsOfATypeFromANewerBuildAreSkippedAndLeftUntouched() {
+        // A rollback lands on a build that does not know a type a newer build wrote. Those rows must not break the
+        // rest of the game's messages, and must keep their stored type for when the newer build comes back.
+        JdbcTemplate jdbc = new JdbcTemplate(dataSource);
+        jdbc.update(
+                "INSERT INTO game_message (game_name, message_id, type, game_save_time, factions_that_reacted)"
+                        + " VALUES (?, ?, ?, ?, ?)",
+                GAME,
+                "future",
+                "FROM_A_NEWER_BUILD",
+                10L,
+                "");
+
+        service.add(GAME, new GameMessage("m1", GameMessageType.TURN, 10L));
+        service.addReaction(GAME, "sol", "future");
+        service.addReaction(GAME, "sol", "m1");
+
+        assertThat(service.getOne(GAME, "future")).isEmpty();
+        assertThat(service.getOne(GAME, "m1"))
+                .get()
+                .extracting(GameMessage::factionsThatReacted)
+                .asInstanceOf(InstanceOfAssertFactories.ITERABLE)
+                .containsExactly("sol");
+        assertThat(jdbc.queryForObject(
+                        "SELECT type || '|' || factions_that_reacted FROM game_message WHERE message_id = ?",
+                        String.class,
+                        "future"))
+                .isEqualTo("FROM_A_NEWER_BUILD|");
     }
 
     private static void runConcurrently(int threads, IntConsumer work) throws InterruptedException {

@@ -37,6 +37,7 @@ class TextAsLogicGuardTest {
 
     private static final Path MAIN_SOURCES = Path.of("src", "main", "java");
     private static final String ALLOWLIST_RESOURCE = "/text_as_logic_allowlist.txt";
+    private static final int LOCAL_WINDOW_LINES = 12;
 
     // A text comparison made on the value: .equals(...), .contains(...), with optional case folding or trimming first.
     private static final String NORMALISE = "(?:\\s*\\.(?:toLowerCase|toUpperCase|trim|strip)\\([^()]*\\))*";
@@ -55,6 +56,8 @@ class TextAsLogicGuardTest {
 
         private final String key;
         private final List<Pattern> patterns;
+        // The accessor stored in a local first: String label = event.getButton().getLabel();
+        private final Pattern localDeclaration;
 
         Category(String key, String accessor) {
             this.key = key;
@@ -63,6 +66,8 @@ class TextAsLogicGuardTest {
                     Pattern.compile("(?<!Objects)\\.(?:equals|equalsIgnoreCase|contains|startsWith|endsWith)\\("
                             + RECEIVER_CHAIN + accessor),
                     Pattern.compile("\\b(?:StringUtils|Objects)\\.\\w+\\(" + ARGUMENTS_BEFORE + accessor));
+            this.localDeclaration =
+                    Pattern.compile("\\b(?:String|var)\\s+(\\w+)\\s*=\\s*[^;{}=]*?" + accessor + NORMALISE + "\\s*;");
         }
 
         int countIn(String source) {
@@ -72,6 +77,39 @@ class TextAsLogicGuardTest {
                 while (matcher.find()) {
                     count++;
                 }
+            }
+            return count + countThroughLocals(source);
+        }
+
+        // Comparisons on a local that holds the accessor, within the next few lines of its declaration.
+        private int countThroughLocals(String source) {
+            int count = 0;
+            Matcher declaration = localDeclaration.matcher(source);
+            while (declaration.find()) {
+                String window = linesAfter(source, declaration.end(), LOCAL_WINDOW_LINES);
+                Pattern use =
+                        Pattern.compile("(?<![\\w.])" + Pattern.quote(declaration.group(1)) + NORMALISE + COMPARE);
+                Pattern useAsArgument =
+                        Pattern.compile("(?<!Objects)\\.(?:equals|equalsIgnoreCase|contains|startsWith|endsWith)\\(\\s*"
+                                + Pattern.quote(declaration.group(1)) + "\\s*\\)");
+                count += countMatches(use, window) + countMatches(useAsArgument, window);
+            }
+            return count;
+        }
+
+        private static String linesAfter(String source, int start, int lines) {
+            int end = start;
+            for (int i = 0; i < lines && end >= 0 && end < source.length(); i++) {
+                end = source.indexOf('\n', end + 1);
+            }
+            return source.substring(start, end < 0 ? source.length() : end);
+        }
+
+        private static int countMatches(Pattern pattern, String text) {
+            int count = 0;
+            Matcher matcher = pattern.matcher(text);
+            while (matcher.find()) {
+                count++;
             }
             return count;
         }
@@ -140,6 +178,18 @@ class TextAsLogicGuardTest {
         assertThat(Category.LABEL.countIn("Objects.equals(b.getLabel(), \"x\")"))
                 .isEqualTo(1);
         assertThat(Category.LABEL.countIn("String message = \"Pressed \" + button.getLabel();"))
+                .isZero();
+
+        // The accessor stored in a local first, then compared a few lines later (also inside a lambda).
+        assertThat(Category.LABEL.countIn("String label = event.getButton().getLabel();\n"
+                        + "if (label.contains(\"inf\") && label.contains(\"mech\")) {"))
+                .isEqualTo(2);
+        assertThat(Category.CONTENT.countIn("String content = message.getContentRaw();\n"
+                        + "return content.toLowerCase().contains(\"x\") || \"y\".equals(content);"))
+                .isEqualTo(2);
+        assertThat(Category.LABEL.countIn("String label = button.getLabel();\nreturn \"Pressed \" + label;"))
+                .isZero();
+        assertThat(Category.LABEL.countIn("String label = button.getLabel();\nif (other.label.equals(\"x\")) {"))
                 .isZero();
 
         assertThat(Category.EMBED_TITLE.countIn("embed.getTitle().startsWith(\"Agenda\")"))
