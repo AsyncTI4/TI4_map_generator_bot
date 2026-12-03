@@ -47,6 +47,19 @@ class WarfareUses {
         options.add(new Benefit(
                 CardUse.OPENING_EXPANSION,
                 OpeningOutlook.gain(in.game(), in.seat(), OpeningOutlook.Boost.EXTRA_ACTION)));
+        return withToken(in, thundersEdge, options);
+    }
+
+    static List<Benefit> resolvedNow(PlanInputs in, int initiative) {
+        boolean thundersEdge = CardVariant.of(in.game(), initiative) == CardVariant.THUNDERS_EDGE;
+        List<Benefit> options = new ArrayList<>();
+        options.add(farReach(in));
+        unblock(in).ifPresent(options::add);
+        if (thundersEdge) extraAction(in).ifPresent(options::add);
+        return withToken(in, thundersEdge, options);
+    }
+
+    private static List<Benefit> withToken(PlanInputs in, boolean thundersEdge, List<Benefit> options) {
         Benefit best =
                 options.stream().max(Comparator.comparingDouble(Benefit::value)).orElseThrow();
         if (thundersEdge) return List.of(best);

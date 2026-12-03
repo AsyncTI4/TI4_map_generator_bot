@@ -18,7 +18,7 @@ public class TechnologyFollowReserve {
     }
 
     private static SpendCost measured(Game game, Player seat) {
-        return pending(game, seat) ? SpendCost.resources(StrategyCardRules.FOLLOW_TECH_COST) : SpendCost.NONE;
+        return pending(game, seat) ? SpendCost.resources(StrategyCardRules.followTechCost(seat)) : SpendCost.NONE;
     }
 
     private static boolean pending(Game game, Player seat) {

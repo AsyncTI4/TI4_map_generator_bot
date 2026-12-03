@@ -11,6 +11,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.experimental.UtilityClass;
 import org.apache.commons.lang3.StringUtils;
+import ti4.ai.AiExperiments;
 import ti4.ai.actioncards.ActionCardRules;
 import ti4.ai.actioncards.ProductionCards;
 import ti4.ai.brain.AiDecision;
@@ -24,6 +25,7 @@ import ti4.ai.eval.ImaginedTurn;
 import ti4.ai.eval.MoveBudget;
 import ti4.ai.eval.TurnState;
 import ti4.ai.explore.ExplorationRules;
+import ti4.ai.l1z1x.AssimilateRules;
 import ti4.ai.legendary.TempestaRules;
 import ti4.ai.naalu.MatriarchRules;
 import ti4.ai.perception.AiPrompt;
@@ -56,8 +58,13 @@ import ti4.helpers.Units.UnitType;
 @UtilityClass
 public class TacticalRules {
 
+    private static final String START_COMBAT_PREFIX = "startCombatOn_";
+
     static final String PLAN_KEY = "tacticalPlan|";
     static final String BUILD_KEY = "buildPlan|";
+    private static final String BUILD_PRESSED_KEY = "buildPressedAt|";
+    private static final String BUILD_DONE_KEY = "buildDone|";
+    private static final long BUILD_PROMPT_GRACE_MILLIS = 45_000L;
     static final String WAR_MACHINE_KEY = "warMachineBase|";
     static final String PICKER_PRESSES_KEY = "pickerPresses|";
     static final String EXHAUSTED_ORIGIN_KEY = "exhaustedOrigin|";
@@ -279,7 +286,9 @@ public class TacticalRules {
         }
         Optional<AiDecision> landing = landing(context, turn, tile, plan);
         if (landing.isPresent()) return landing;
-        if (groundCombatOngoing(game, seat, tile)) return waitForCombat(context, turn);
+        if (groundCombatOngoing(game, seat, tile)) {
+            return engageCoexisting(context, turn, tile).or(() -> waitForCombat(context, turn));
+        }
         Optional<AiDecision> explore = ExplorationRules.explore(context, turn);
         if (explore.isPresent()) return explore;
         Optional<Match> relic = Prompts.owned(turn, context.faction(), "drawRelic"::equals);
@@ -292,7 +301,13 @@ public class TacticalRules {
                 context.memory().get(BUILD_KEY + actionKey(context)).flatMap(BuildPlan::decode);
         Optional<AiDecision> place = placeUnits(context, turn, TACTICAL_SOURCE, target, buildPlan);
         if (place.isPresent()) return place;
+        Optional<AiDecision> assimilate = AssimilateRules.holdProduction(context, turn, tile);
+        if (assimilate.isPresent()) return assimilate;
         return build(context, turn, tile);
+    }
+
+    public static boolean builtThisAction(AiTurnContext context) {
+        return context.memory().has(BUILD_KEY + actionKey(context));
     }
 
     public static Optional<TacticalPlan> rememberedPlan(AiTurnContext context) {
@@ -449,7 +464,12 @@ public class TacticalRules {
 
     static boolean inRange(Game game, Player seat, TacticalPlan plan) {
         Tile target = game.getTileByPosition(plan.target());
-        return target != null && MoveBudget.feasible(game, seat, target, departures(plan));
+        return target != null
+                && (helmsmanMove(game, seat) || MoveBudget.feasible(game, seat, target, departures(plan)));
+    }
+
+    private static boolean helmsmanMove(Game game, Player seat) {
+        return game.isL1Hero() && AiExperiments.auditFixes(seat);
     }
 
     private static Optional<AiDecision> resetOutOfRangeMoves(
@@ -681,6 +701,28 @@ public class TacticalRules {
         return prompt.enabledHandler(id);
     }
 
+    private static Optional<AiDecision> engageCoexisting(AiTurnContext context, List<AiPrompt> turn, Tile tile) {
+        Game game = context.game();
+        Player seat = context.seat();
+        for (Planet planet : tile.getPlanetUnitHolders()) {
+            if (BoardView.groundForces(planet, seat) == 0 || !BoardView.enemyGroundForcesOn(game, seat, planet))
+                continue;
+            String handler = START_COMBAT_PREFIX + planet.getName();
+            Optional<AiDecision> engage = turn.stream()
+                    .filter(prompt -> Prompts.mentions(prompt, seat))
+                    .flatMap(prompt -> prompt
+                            .firstEnabled(button -> handler.equals(button.handlerId())
+                                    && (button.isUnowned() || button.isOwnedBy(context.faction()))
+                                    && !context.alreadyPressed(prompt, button))
+                            .map(button -> AiDecision.press(
+                                    prompt, button, "fight the ground forces coexisting on " + planet.getName()))
+                            .stream())
+                    .findFirst();
+            if (engage.isPresent()) return engage;
+        }
+        return Optional.empty();
+    }
+
     private static boolean groundCombatOngoing(Game game, Player seat, Tile tile) {
         return tile.getPlanetUnitHolders().stream()
                 .anyMatch(planet ->
@@ -709,12 +751,17 @@ public class TacticalRules {
         String faction = context.faction();
         Optional<Match> build = Prompts.owned(turn, faction, ("tacticalActionBuild_" + tile.getPosition())::equals);
         Optional<Match> conclude = Prompts.owned(turn, faction, "doneWithTacticalAction"::equals);
-        if (build.isPresent()) {
+        if (build.isPresent() && builtThisAction(context)) {
+            Optional<AiDecision> pending = awaitPlacePrompt(context);
+            if (pending.isPresent()) return pending;
+        }
+        if (build.isPresent() && !builtThisAction(context)) {
             DefenseOutlook defense = new DefenseOutlook(context.game(), context.seat());
             Optional<BuildPlan> free = ProductionPlanner.freeBuild(context.game(), context.seat(), tile, defense);
             BuildPlan plan = free.orElseGet(() -> plannedBuild(context, tile, defense));
             if (!plan.isEmpty()) {
                 context.memory().put(BUILD_KEY + actionKey(context), plan.encode());
+                context.memory().put(BUILD_PRESSED_KEY + actionKey(context), String.valueOf(context.now()));
                 if (free.isPresent()) {
                     context.memory().put(FREE_BUILD_KEY + actionKey(context), FREE_BUILD_PLANNED);
                     return Optional.of(build.get().press("build units for free with Harrugh Gefhara"));
@@ -723,6 +770,17 @@ public class TacticalRules {
             }
         }
         return conclude.map(match -> match.press("conclude the tactical action"));
+    }
+
+    private static Optional<AiDecision> awaitPlacePrompt(AiTurnContext context) {
+        String scope = actionKey(context);
+        if (context.memory().has(BUILD_DONE_KEY + scope)) return Optional.empty();
+        Optional<Long> pressedAt =
+                context.memory().get(BUILD_PRESSED_KEY + scope).map(Long::parseLong);
+        if (pressedAt.isEmpty() || context.now() - pressedAt.get() >= BUILD_PROMPT_GRACE_MILLIS) {
+            return Optional.empty();
+        }
+        return Optional.of(new AiDecision.Wait(pressedAt.get() + BUILD_PROMPT_GRACE_MILLIS, "its production buttons"));
     }
 
     private static BuildPlan plannedBuild(AiTurnContext context, Tile tile, DefenseOutlook defense) {
@@ -789,6 +847,7 @@ public class TacticalRules {
         Optional<AiDecision> assembly =
                 TechRules.startSelfAssembly(context, done.get().prompt());
         if (assembly.isPresent()) return assembly;
+        if (TACTICAL_SOURCE.equals(source)) context.memory().put(BUILD_DONE_KEY + actionKey(context), "yes");
         return Optional.of(done.get().press("done building"));
     }
 

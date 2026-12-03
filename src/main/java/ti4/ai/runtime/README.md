@@ -464,7 +464,9 @@ flowchart TD
 - **What is read (`read`):**
   1. For each active AI seat, its cards info thread (`seat.getCardsInfoThreadID()` from the JDA cache, else
      `getCardsInfoThread()`), as source `AI_THREAD`.
-  2. The main actions channel (`PUBLIC`). If it is missing, nothing else is read.
+  2. The actions channel (`PUBLIC`). If it is missing, nothing else is read. For each current-round strategy card an
+     AI seat has yet to follow or decline, the AI retrieves the saved actions-channel message by ID if it has fallen
+     out of recent history.
   3. Strategy card threads of played cards (`ButtonHelper.getRightStratThread`), unarchived, whose latest message is
      at most 15 minutes old (`PUBLIC`).
   4. Combat threads of the actions channel: name starts with `<game>-round-` and contains `-vs-`, unarchived; per key
@@ -497,7 +499,7 @@ flowchart TD
 - **Effect on the game:** none (read only).
 - **Fallbacks:** a channel that cannot be read logs a warning and yields no prompts; a missing strategy thread lookup
   logs and yields none.
-- **Limitations:** only the last 50 (or 100) messages of each channel are seen; select menus and modals are not
+- **Limitations:** channel history is limited to the last 50 (or 100) messages; select menus and modals are not
   perceived (only `Button` components); the seat never reads another player's private thread; Fog of War private
   channels are not read (AI seats cannot join Fog of War games, `AiGameSupport`).
 - **Tested:** `AiPerceptionTest` (thread relevance, owned/window filtering, delegation messages ignored, combat thread
@@ -968,12 +970,14 @@ descriptions for the classes outside `StandardBrain` belong to their own package
 ### AiExperiments
 
 - **Role:** informs (feature flags).
-- **Algorithm:** 58 experiments (`READY_PUBLIC_POINTS` … `STYX_WALL_BREAK_PLAN`). Three split the spending on planets
+- **Algorithm:** 62 experiments (`READY_PUBLIC_POINTS` … `NORR_SUPREMACY_STRIKE`). Three split the spending on planets
   readied again (4b2988f8f6). `TECH_FOLLOW_KEEP` off: `TokenPurchase.technologyFollowToKeep` keeps nothing.
   `STYX_TAKE` off (per seat, `FractureCampaign.takesStyx`): Styx plans like the other Fracture prizes, as before
   92db32a718: three-step staging lead, no gathering credit below the landing gate, no later-landing term, no transport
   parts toward Styx, the fixed three-dreadnought fleet and six infantry, and no gathering or early Styx fleet tokens.
   The other Fracture prizes keep the new planning either way.
+  `STYX_FLEET_BY_ODDS` off (per seat, `FractureCampaign.sizesByOdds`): the Styx fleet is the fixed three dreadnoughts
+  and a carrier (or the strongest rival stack) with at least six infantry; on, it is sized by `StyxFleetOdds`.
   `STYX_MARCH_VALUE` off: a Styx gathering at the landing gate earns half the Styx prize (`GatherProgress.SHARE_AT_GATE`)
   instead of all of it, in the march, its forfeit and the later-landing term.
   `LAST_ROUND_FUTURE` off: `GameHorizon.applyFutureBonus` always pays the bonus, so the Styx later landing, stage

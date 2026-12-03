@@ -1,0 +1,179 @@
+{
+  "id": "20261130-2149-norr-supremacy-strike",
+  "kind": "ab",
+  "question": "Does counting N'orr Supremacy rewards (a unit upgrade or command token per combat won) in the strike value make Sardakk score more?",
+  "started": "2026-12-01T02:49:26.393188900Z",
+  "finished": "2026-12-01T13:03:06.397575400Z",
+  "status": "finished",
+  "code": {
+    "commit": "25c81f22a1bc898db79b4979ba10fa5330e2474b",
+    "commitSubject": "Count N'orr Supremacy rewards in the strike value",
+    "commitDate": "2026-11-30T16:14:41-05:00",
+    "branch": "HEAD",
+    "worktree": "C:\\Users\\willh\\OneDrive\\Documents\\GitHub\\TI4_map_generator_bot\\.claude\\worktrees\\ab-run-20261130-161532-norr-supremacy-strike",
+    "dirty": false,
+    "uncommittedFiles": []
+  },
+  "setup": {
+    "harness": "AiSelfPlayTest#sixAiSeatsPlayFullGames",
+    "games": 48,
+    "threads": 4,
+    "baseSeed": 20261121,
+    "seedFixed": true,
+    "experimentsUnderTest": [
+      "NORR_SUPREMACY_STRIKE"
+    ],
+    "experimentsKnown": [
+      "READY_PUBLIC_POINTS",
+      "WIN_THREAT_FEASIBLE",
+      "WIN_AWARE_POINTS",
+      "AGENDA_SABOTAGE",
+      "IMPERIAL_POINTS",
+      "CANNON_COVER_RISK",
+      "BLOCKADE_GROUND",
+      "EXPLOIT_GUARDS",
+      "SPEAKER_SALE",
+      "WIN_BREAK_DENIAL",
+      "ATTACK_MEMORY",
+      "PROMISE_DEALS",
+      "AGENDA_VALUE_TABLE",
+      "GALACTIC_THREAT_COST",
+      "AGENDA_HELD_BALLOTS",
+      "CONDITIONAL_VOTE_DEALS",
+      "DISCARD_BOUNTIES",
+      "AGENDA_ABSTAIN_CHOICE",
+      "GALACTIC_THREAT_TIMING",
+      "RIVAL_RIDER_STAKES",
+      "RIDER_EXTORTION",
+      "IMPERIAL_RIDER_HOLD",
+      "GALACTIC_THREAT_BY_VOTERS",
+      "PAY_THE_ANSWERER",
+      "BOAT_FLOAT",
+      "AVOIDANCE_BRIBES",
+      "DESPERATION_PUBLIC",
+      "DESPERATION_STATUS_SECRET",
+      "DESPERATION_ACTION_SECRET",
+      "RELATIONS_ANGER",
+      "VOTE_ANGER",
+      "STRENGTH_WEIGHTED_ANGER",
+      "ANGER_SPREAD",
+      "POOLED_BOOST_RESPLIT",
+      "STYX_TAKE",
+      "TECH_FOLLOW_KEEP",
+      "DIPLOMACY_READIED_PLANNING",
+      "XXCHA_LEADER_READIES",
+      "FACTION_RESEARCH_PRIORS",
+      "AGENDA_DECK_LOOKAHEAD",
+      "FACTION_AUDIT_FIXES",
+      "STYX_FLEET_BY_ODDS",
+      "YIN_STYX",
+      "NORR_SUPREMACY_STRIKE"
+    ],
+    "experimentsOffByDefault": [
+      "DESPERATION_PUBLIC",
+      "DESPERATION_STATUS_SECRET",
+      "DESPERATION_ACTION_SECRET",
+      "AGENDA_DECK_LOOKAHEAD"
+    ],
+    "experimentsOffEverywhere": "",
+    "properties": {
+      "ai.selfplay.ab": "NORR_SUPREMACY_STRIKE",
+      "ai.selfplay.factionpool": "sardakk,letnev,l1z1x,sol,nekro,hacan",
+      "ai.selfplay.full": "true",
+      "ai.selfplay.games": "48",
+      "ai.selfplay.queue.id": "20261130-161532-norr-supremacy-strike",
+      "ai.selfplay.record.dir": "C:\\Users\\willh\\OneDrive\\Documents\\GitHub\\TI4_map_generator_bot\\.claude\\worktrees\\ai-faction-usage\\docs\\ai\\experiments",
+      "ai.selfplay.record.label": "norr-supremacy-strike",
+      "ai.selfplay.record.question": "Does counting N'orr Supremacy rewards (a unit upgrade or command token per combat won) in the strike value make Sardakk score more?",
+      "ai.selfplay.seed": "20261121",
+      "ai.selfplay.threads": "4"
+    },
+    "machine": {
+      "processors": 16,
+      "maxHeapMb": 12080,
+      "java": "26.0.1",
+      "os": "Windows 11 10.0",
+      "jvmArguments": [
+        "-Duser.language=en",
+        "-Duser.country=US"
+      ]
+    }
+  },
+  "batch": {
+    "games": 48,
+    "batchWallSeconds": 36819,
+    "endings": {
+      "VICTORY_POINTS": 48
+    },
+    "averageFinalRound": 6.125,
+    "averageLeaderPoints": 10.146,
+    "averageTablePoints": 46.188,
+    "averageGameWallSeconds": 3018.333,
+    "wallMillisPerTick": 549.94
+  },
+  "estimate": {
+    "finishedGames": 48,
+    "completePairs": 24,
+    "unfinishedGames": 0,
+    "pointDifference": {
+      "mean": 0.035,
+      "standardError": 0.161,
+      "t": 0.215,
+      "n": 24,
+      "null": 0
+    },
+    "treatmentWinShare": {
+      "mean": 0.542,
+      "standardError": 0.067,
+      "t": 0.624,
+      "n": 24,
+      "null": 0.5
+    },
+    "treatmentAveragePoints": 7.715,
+    "controlAveragePoints": 7.681
+  },
+  "data": "games.csv",
+  "verdict": "pending",
+  "queue": {
+    "id": "20261130-161532-norr-supremacy-strike",
+    "submittedBy": "ai-faction-usage-session",
+    "sourceWorktree": "C:/Users/willh/OneDrive/Documents/GitHub/TI4_map_generator_bot/.claude/worktrees/ai-faction-usage",
+    "sourceBranch": "claude/ai-faction-usage",
+    "submittedAt": "2026-11-30T21:15:32.575Z",
+    "approvedAt": "2026-11-30T21:15:32.575Z",
+    "startedAt": "2026-12-01T02:47:49.494Z",
+    "finishedAt": "2026-12-01T13:03:09.909Z",
+    "waitHours": 5.54,
+    "runHours": 10.26,
+    "estimateHours": 10,
+    "exitCode": 0,
+    "status": "done",
+    "load": {
+      "samples": 124,
+      "cpuPercentAverage": 59,
+      "cpuPercentMax": 79,
+      "samplesWithOtherBuilds": 3,
+      "otherBuildWorktrees": [
+        "c:/users/willh/onedrive/documents/github/ti4_map_generator_bot/.claude/worktrees/ai-faction-usage"
+      ],
+      "otherJavaProcessesMax": 0
+    },
+    "mavenArguments": [
+      "-o",
+      "test",
+      "-Dspotless.skip=true",
+      "-Dtest=AiSelfPlayTest#sixAiSeatsPlayFullGames",
+      "-Dsurefire.failIfNoSpecifiedTests=false",
+      "-Dai.selfplay.full=true",
+      "-Dai.selfplay.games=48",
+      "-Dai.selfplay.threads=4",
+      "-Dai.selfplay.ab=NORR_SUPREMACY_STRIKE",
+      "-Dai.selfplay.factionpool=sardakk,letnev,l1z1x,sol,nekro,hacan",
+      "-Dai.selfplay.seed=20261121",
+      "-Dai.selfplay.record.dir=C:\\Users\\willh\\OneDrive\\Documents\\GitHub\\TI4_map_generator_bot\\.claude\\worktrees\\ai-faction-usage\\docs\\ai\\experiments",
+      "-Dai.selfplay.record.label=norr-supremacy-strike",
+      "-Dai.selfplay.record.question=Does counting N'orr Supremacy rewards (a unit upgrade or command token per combat won) in the strike value make Sardakk score more?",
+      "-Dai.selfplay.queue.id=20261130-161532-norr-supremacy-strike"
+    ]
+  }
+}

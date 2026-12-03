@@ -1,11 +1,11 @@
 # Faction packages
 
-Part of the [AI player architecture docs](/src/main/java/ti4/ai/README.md): a living document kept next to the code (packages: nekro, yin, letnev, sol, sardakk, winnu, naalu, xxcha, hacan). The code is the source of truth; when you change behavior here, update this file.
+Part of the [AI player architecture docs](/src/main/java/ti4/ai/README.md): a living document kept next to the code (packages: nekro, yin, letnev, sol, sardakk, winnu, naalu, xxcha, hacan, l1z1x, jolnar). The code is the source of truth; when you change behavior here, update this file.
 
 ## Components and responsibilities
 
 Scope: `ti4.ai.nekro`, `ti4.ai.yin`, `ti4.ai.letnev`, `ti4.ai.sol`, `ti4.ai.sardakk`, `ti4.ai.winnu`,
-`ti4.ai.naalu`, `ti4.ai.xxcha`, `ti4.ai.hacan` (60 production files, about 7,660 lines, all added on this branch).
+`ti4.ai.naalu`, `ti4.ai.xxcha`, `ti4.ai.hacan`, `ti4.ai.l1z1x`, `ti4.ai.jolnar` (all added on this branch).
 
 Common vocabulary used below:
 
@@ -37,14 +37,14 @@ Common vocabulary used below:
   created). `AiTickRunner.decide` then calls `StandardBrain.decide` inside the thinking
   budget (`AiSettings.thinkingLimits()`), catching `ThinkingAborted`, `StackOverflowError` and `RuntimeException`.
 - **Inputs:** `AiTurnContext` (game, seat, profile, visible prompts, already-pressed keys, memory, now).
-- **Outputs / decisions:** the first non-empty result of an ordered list of 144 rules
+- **Outputs / decisions:** the first non-empty result of an ordered list of 148 rules
   (`StandardBrain.firstRuleDecision`), or `AiDecision.idle()` when none answers.
 - **Algorithm:**
   1. `StandardBrain.decide` wraps the evaluation in `DecidingSeat.of(seat, ...)` and iterates `namedRules` in list order,
      timing each with `Thinking.measure` and recording the winner with `TimingReport.decidedBy`.
   2. Faction rules are **not** selected by faction id. Every faction rule is in the list for every seat and gates itself
      on the component the seat holds: `Player.hasAbility` (Propagation, Devotion, Indoctrination, Orbital Drop, Foresight,
-     Munitions Reserves, Quash, Peace Accords via `PeaceAccords.applies`), `hasLeaderUnlocked` / `hasUnexhaustedLeader` /
+     Munitions Reserves, Quash, Assimilate, Peace Accords via `PeaceAccords.applies`), `hasLeaderUnlocked` / `hasUnexhaustedLeader` /
      `hasLeader` (agents, heroes), `Game.playerHasLeaderUnlockedOrAlliance` (Brother Omar, G'hom Sek'kus, so alliances
      count), `hasUnit` (flagships and mechs by unit id), `hasTech` / `hasTechReady` (Yin Spinner `yso`, Quantum Datahub
      Node `qdn`, Lazax Gate Folding `lgf`, Hegemonic Trade Policy `htp`), `hasUnlockedBreakthrough` (`solbt`,
@@ -56,18 +56,19 @@ Common vocabulary used below:
      leader continuations (most faction flows), action card and promissory continuations, trading, Sabotage, combat
      follow-ups, the combat rule (with the faction round-start hook), agenda rules, strategy phase pick, own-turn agent
      starters and holds, `takeTurn`, strategy-card follows, status scoring. The faction rules registered directly in the list, in order:
-     `BrotherOmarRules::returnInfantry`, `NekroLeaderRules::payAgentCost`, `OracleRules::play`,
+     `BrotherOmarRules::returnInfantry`, `DoctorSucabanRules::next`, `NekroLeaderRules::payAgentCost`, `OracleRules::play`,
      `NekroRules::propagationTokens`, `NekroRules::commanderDraw`, `NekroRules::dacxiveAnimators`,
      `YinSpinnerRules::afterOtherProduction`, `IconoclastRules::deploy`, `MatriarchRules::returnFighters`,
      `DatahubRules::next`, `StartingTechRules::choose`, `PeaceAccordsRules::resolve`, `BellumGloriosumRules::next`,
      `XxchaAgentRules::next`, `XxekirGromRules::next`, `NorrSupremacyRules::next`, `ReclaimerRules::next`,
      `DarktalonTreillaRules::next`, `RearAdmiralFarranRules::gainTradeGood`, `MathisMathinusRules::next`,
-     `LazaxGateFolding::next`, `OrbitalDropRules::next`, `SolHeroRules::next`, `DannelRules::next`,
-     `NekroLeaderRules::chooseAgentTarget`, `CarthAgentRules::chooseTarget`, `SolAgentRules::chooseTarget`,
+     `LazaxGateFolding::next`, `OrbitalDropRules::next`, `SolHeroRules::next`, `RinRules::next`, `DannelRules::next`,
+     `HelmsmanRules::next`, `I48sRules::next`, `NekroLeaderRules::chooseAgentTarget`, `CarthAgentRules::chooseTarget`, `SolAgentRules::chooseTarget`,
      `ZeuAgentRules::next`, `NekroLeaderRules::continueHero`, `WrathOfKenaraRules::next`, `SardakkHeroRules::next`,
      `SardakkCommanderRules::next`, `ForesightRules::next`, `SolCommanderRules::next`, `BrotherMilorRules::next`,
-     `IndoctrinationRules::next`, `DevotionRules::next`, `ViscountUnlennSale::answer`, `ViscountUnlennSale::holdRoll`,
-     `ViscountUnlennSale::offer`, `MatriarchRules::continueHits`, then the combat rule, then (agenda)
+     `IndoctrinationRules::next`, `DevotionRules::next`, `AssimilateRules::next`, `HarrowRules::next`, `ViscountUnlennSale::answer`, `CombatNoteSale::answer`,
+     `ViscountUnlennSale::holdRoll`, `CombatNoteSale::holdRoll`, `ViscountUnlennSale::offer`, `CombatNoteSale::offer`,
+     `MatriarchRules::continueHits`, then the combat rule, then (agenda)
      `QuashRules` inside `declineWhens`, then `NekroLeaderRules::startAgent`, `CarthAgentRules::start`,
      `NekroLeaderRules::startHero`, `DannelRules::holdTurn`, `takeTurn`.
   4. Faction hooks inside other rules: `StandardBrain.atRoundStart` (passed to `CombatRules.next`) chains
@@ -123,13 +124,14 @@ Common vocabulary used below:
      then in this order: `MathisMathinusRules.insteadOfTacticalAction`, `LazaxGateFolding.insteadOfTacticalAction`,
      `XxekirGromRules.insteadOfTacticalAction`, `XxchaAgentRules.insteadOfTacticalAction`,
      `SolHeroRules.insteadOfTacticalAction`, `DannelRules.insteadOfTacticalAction`,
-     `OrbitalDropRules.insteadOfTacticalAction`.
+     `HelmsmanRules.insteadOfTacticalAction`, `OrbitalDropRules.insteadOfTacticalAction`.
   7. `SardakkHeroRules.planTacticalAction` (side effect only: may replace the remembered tactical plan), then
      `TacticalRules.start`.
   8. Play an unplayed own strategy card (unless it yields to Overrule).
   9. Before passing, in order: action cards, `MathisMathinusRules.beforePassing`, `LazaxGateFolding.beforePassing`, relic,
      expedition, `DarktalonTreillaRules.beforePassing`, `XxekirGromRules.beforePassing`, `XxchaAgentRules.beforePassing`,
-     `SolHeroRules.beforePassing`, `DannelRules.beforePassing`, `OrbitalDropRules.beforePassing`, Convoys, technology,
+     `SolHeroRules.beforePassing`, `DannelRules.beforePassing`, `HelmsmanRules.beforePassing`, `RinRules.beforePassing`,
+     `OrbitalDropRules.beforePassing`, Convoys, technology,
      endurance stall, secret redraw, legendary, Avernus, then `passForRound` / `passingAbilities`.
 - **Limitations:** the order is a fixed priority list; there is no comparison between two faction hooks. If two heroes
   both qualify (possible only for a seat holding several, e.g. through copies), the earlier one in the list is used.
@@ -308,7 +310,9 @@ flowchart TD
 
 Other Nekro-specific behaviour lives outside scope and is only referenced here: `SingularityRules` (Technological
 Singularity copy, registered in the list), `GalacticThreatRules` (agenda), `CopiedTechPolicy` (`vax`/`vay` Valefar
-Assimilators), `FlagshipRating`/`MechRating` entries, `CombatRules` (`nekro_flagship`).
+Assimilators), `FlagshipRating`/`MechRating` entries, `CombatRules` (`nekro_flagship`). `BreakthroughValue` prices
+Nekro's breakthrough (Valefar Assimilator Z, flagship text only) at the least any breakthrough is worth, `0.75 × timing`,
+so Nekro takes a slice only when it is nearly free.
 
 ---
 
@@ -318,21 +322,36 @@ Assimilators), `FlagshipRating`/`MechRating` entries, `CombatRules` (`nekro_flag
 
 - **Role:** decides (rules), informs (budget).
 - **Invoked when:** rule `IndoctrinationRules::next` (after `BrotherMilorRules::next`, before `DevotionRules::next`, all
-  before the combat rule). `IndoctrinationBudget` is read only by `DannelPlan.best`.
+  before the combat rule). `IndoctrinationBudget` is read by `DannelPlan.best` and `DannelReserve`.
 - **Algorithm:**
   - Needs ability `indoctrination`. Scans `COMBAT_THREAD` prompts.
   - `start`: an owned `initialIndoctrination_<planet>` button; decided once per (message, planet) key; skipped when the
     seat's ground combat round tracker for that planet is > 0 (already rolled). `best` evaluates infantry (2 influence)
     and, if the seat has unit `yin_mech` (Moyin's Ashes), mech (3 influence): each option exists only if
-    `ScoringReserve.planAfterReserve(influence)` finds a payment and `CombatForecast.conversionGain(...).gain() > 0`;
+    `ScoringReserve.planAfterReserve(influence)` finds a payment (`planForHeroPlay` when the planet is one of
+    `DannelReserve`'s point targets) and `CombatForecast.conversionGain(...).gain() > 0`;
     net = gain + `BrotherOmar.unlockBonus` (1.0 while the Yin commander is not unlocked) − influence × 0.8. Highest net
     ≥ 0 wins. It presses start and stores `indoctrinationChoice|<planet> = unit~now`.
   - `choose`: waits up to 30 s for the unowned `indoctrinate_<planet>_<unit>` button; falls back to the infantry button
-    when the planned unit is not offered; then `resolve`: recomputes the payment, registers it with
+    when the planned unit is not offered; declines (unowned "Decline") when the combat has moved on (`combatMovedOn`:
+    the seat has no ground forces left on the planet or has rolled a round there); then `resolve`: recomputes the payment, registers it with
     `PaymentRules.expect(..., "deleteButtons")` and presses; when it cannot pay, presses the unowned "Decline" button.
-  - `IndoctrinationBudget.conversions`: how many conversions (≤ 3) are affordable after the scoring reserve at 3
-    influence each when a mech replacement is available (`yin_mech`, `GroundDrops.mechAvailable`, 3 affordable), else 2.
-- **Tested:** [IndoctrinationRulesTest](/src/test/java/ti4/ai/yin/IndoctrinationRulesTest.java),
+  - `IndoctrinationBudget.conversions`: how many conversions (≤ 3) are affordable after the scoring reserve without the
+    hero's own part (`ScoringReserve.planForHeroPlay`) at 3 influence each when a mech replacement is available
+    (`yin_mech`, `GroundDrops.mechAvailable`, 3 affordable), else 2; `cost` is that unit price (used by
+    `DannelReserve`).
+  - While Dannel of the Tenth waits, `DannelReserve` is part of `ScoringReserve.of`, so an ordinary Indoctrination on a
+    planet that is not one of its point targets (`DannelReserve.isPointTarget`) and would eat the held influence is
+    declined; one on a point target (Styx, say) plans with `planForHeroPlay`, since that conversion is what the
+    influence is held for. Once the hero is played it is purged and the reserve is gone, so the hero's own
+    Indoctrinations pay from it.
+  - `IndoctrinationOdds` (YIN_STYX): the strike planner's ground odds count one conversion when the seat can pay it
+    and it clears `MIN_NET`
+    (see tactical/README.md, StrikeEvaluator). `DannelPlan.styxLandingWin` (hero landing of 3 infantry on Styx when any landing slot is left,
+    with the conversion when affordable) lets rivals count an unused Dannel as a Styx threat in `WinRace`/`WinOdds`.
+- **Tested:** [StrikeIndoctrinationTest](/src/test/java/ti4/ai/tactical/StrikeIndoctrinationTest.java),
+  [DannelStyxThreatTest](/src/test/java/ti4/ai/yin/DannelStyxThreatTest.java),
+  [IndoctrinationRulesTest](/src/test/java/ti4/ai/yin/IndoctrinationRulesTest.java),
   [YinBrainTest](/src/test/java/ti4/ai/yin/YinBrainTest.java) (`indoctrinatesBeforeRollingTheFirstRound`).
 
 #### DevotionRules
@@ -395,18 +414,33 @@ Assimilators), `FlagshipRating`/`MechRating` entries, `CombatRules` (`nekro_flag
 - **Invoked when:** `StandardBrain.takeTurn` → `DannelRules.insteadOfTacticalAction` / `DannelRules.beforePassing`; rules
   `DannelRules::next` and `DannelRules::holdTurn`.
 - **Algorithm (`DannelPlan.best`):**
-  - Needs `yinhero` unlocked. Budget = `min(3, infantry in reinforcements)` (3 when the cap is unknown).
+  - Needs `yinhero` unlocked. Budget = 3 infantry. Infantry tokens are unlimited (LRR 46), so only plastic pieces
+    limit it: each landing needs one, and `landingSlots` = infantry cap − planets and space areas already holding Yin
+    infantry (3 when the cap is unknown). At most `min(3, landingSlots)` landings; none when no plastic is left.
   - Candidates: every planet outside home systems that is not a space station, not Mallice, not carrying a `dmz` token,
     not the seat's own, and either has enemy ground forces or no enemy structures; Mecatol under the custodians only when
     `ScoringReserve.planForCustodians` finds a payment. Stake = `BoardView.planetValue` + own objective gain from
     gaining it (≥ 0) + denial of the holder's public objective progress (clamped 0..8, 0 for neutral) + Fracture value
     (`FracturePrize.relic` when unowned or neutral + `FracturePrize.point`) + Mecatol value (`MecatolStake.holdValue` + 8
     for custodians + `imperialPoint`: 8 when holding an unplayed Imperial or an Overrule, +2 with Fleet Logistics).
-  - Point plays (stake ≥ 8) sorted by stake get up to `IndoctrinationBudget.conversions` planned conversions.
+  - Point plays (stake ≥ 8) with enemy infantry on them (Indoctrination needs an infantry to replace), sorted by stake,
+    get up to `IndoctrinationBudget.conversions` planned conversions.
   - For each candidate and infantry count 1..budget: value = `CombatForecast.landingWinWithConversion(...)` × stake,
-    stopping at a certain win. A grouped knapsack (rooms budget..1, each candidate at most once) maximises total value.
-  - Net = total − `holdValue`, where `holdValue = 0.25 × 8 = 2` when more than one round is left and no landing is worth
-    ≥ 8 × `WinOdds.MAJORITY`; else 0.
+    stopping at a certain win. A grouped knapsack over (infantry room, landings used), each candidate at most once,
+    maximises total value.
+  - Net = total − `holdValue`, where `holdValue = 0.25 × 8 = 2` when more than one round is left, the end is not in
+    sight (`GameHorizon.endInSight`: round ≥ 5 at 10 points, or someone at 6+) and no landing is worth
+    ≥ 8 × `WinOdds.MAJORITY`; else 0. So from the late game the hero is played on its best target before passing at the
+    latest, every game.
+  - With The Fracture in play the usual plan is the table play: one infantry on Styx (3 neutral infantry) with the
+    planned mech conversion, the other two infantry on other planets. Without the conversion Styx is a poor bet and drops
+    out of the plan.
+- **Indoctrination reserve (`DannelReserve`):** while the hero is unlocked and the seat has Indoctrination,
+  `ScoringReserve.of` also holds `cost × targets` influence (`IndoctrinationBudget.cost`: 3 when a Moyin's Ashes is in
+  reinforcements and 3 is affordable, else 2), where targets (capped at `IndoctrinationBudget.conversions`, the
+  conversions the seat can actually pay for on top of `beforeHeroes`, so an unpayable reserve never blocks other
+  spends) are the point planets the seat does not hold that carry enemy infantry: Styx, and Mecatol Rex while `imperialPoint > 0`. Other spending (production, research, ordinary Indoctrination...)
+  therefore leaves it, and the hero's own plan reads its conversions through `ScoringReserve.planForHeroPlay`.
 - **Decision (`DannelRules`):** start only when the hero is unlocked, own action turn, no tactical action in progress or
   taken, no flow this turn. `insteadOfTacticalAction`: net > 0 and greater than the best tactical plan's score
   (remembered or computed). `beforePassing`: net > 0. Opens `componentAction`, then walks MENU (`componentActionRes_leader_
@@ -415,7 +449,8 @@ Assimilators), `FlagshipRating`/`MechRating` entries, `CombatRules` (`nekro_flag
   waits up to 60 s. After each landing it presses the unowned `startCombatOn_<planet>` once per planet when contested.
   `holdTurn` (only while the seat is the active player and the flow is DONE) returns `Wait(now + 10 s)` while any
   planned planet is still contested, for up to 15 minutes from the start.
-- **Tested:** [DannelRulesTest](/src/test/java/ti4/ai/yin/DannelRulesTest.java).
+- **Tested:** [DannelRulesTest](/src/test/java/ti4/ai/yin/DannelRulesTest.java),
+  [DannelStyxTest](/src/test/java/ti4/ai/yin/DannelStyxTest.java) (Styx plan shape, reserve, end-in-sight, plastic).
 
 ##### Diagram: A multi-step leader flow (Dannel of the Tenth)
 
@@ -458,6 +493,12 @@ sequenceDiagram
   `startYinSpinner`, and only when no owned `placeOneNDone_dontskip*` build button is still open since that prompt, it
   delegates to `TechRules.startYinSpinner`. Tested by
   [YinSpinnerRulesTest](/src/test/java/ti4/ai/yin/YinSpinnerRulesTest.java).
+- **Researching Yin Spinner** (`ti4.ai.strategy.ResearchPlan`): `yso` (GG) is a routed faction technology, so the plan
+  always holds a route to it and its next step earns the plan bonus. Yin starts with only Sarween Tools, so the route
+  is two green fillers and the Spinner. Yin Ascendant's yellow-green synergy (Sarween Tools counts as green) and an
+  unlocked Brother Omar (one green prerequisite) each cut one filler; with both the Spinner is researchable at once.
+  Unlocking Omar re-plans (`brother omar` signature part). Tested by
+  [FactionTechRouteTest](/src/test/java/ti4/ai/strategy/FactionTechRouteTest.java).
 
 ---
 
@@ -505,6 +546,32 @@ sequenceDiagram
     `HumanAiDealRunner`. Decline removes only that buyer's buttons.
 - **Tested:** [ViscountUnlennSaleTest](/src/test/java/ti4/ai/letnev/ViscountUnlennSaleTest.java),
   [ViscountUnlennSaleButtonsTest](/src/test/java/ti4/ai/letnev/ViscountUnlennSaleButtonsTest.java).
+
+#### War Funding sale (`ti4.ai.promissory.CombatNoteSale`)
+
+- **Role:** decides (`offer`, `answer`, `holdRoll`, `observe` via `PromissoryRules.observe`), executes
+  (`CombatNoteSaleButtons`, `noteSaleBuy_` / `noteSaleNo_`). Shared with Sardakk's Tekklar Legion; the code lives in
+  `ti4.ai.promissory`.
+- **Why:** the table sells War Funding for 1 TG to the active player in a space combat Letnev does not care about,
+  only in the window where it is used at once (after both sides rolled, on the buyer's misses), so nobody holds the
+  note all game.
+- **Algorithm:** the owner holding `war_funding` sees the unowned `combatRoll_<active>_space` of a combat with exactly
+  two fleets, neither its own, the active player one of them, both having rolled the same round (≥ 1). Indifferent =
+  it controls no planet in the system and neither fighter has ≥ goal − 2 VP. The sale is a transaction (LRR 94): the
+  buyer must be the active player, a legal partner (`TradeRules.canTransact`: neighbours, space stations, ...) and this
+  turn's trade window with it unused. Offered once per (system, game round), when the active player has ≥ 1 TG,
+  misses in `warFundingRolls<faction>` and an unsettled fight (`CombatForecast.lossChance`: win in [0.05, 0.95)).
+  Offer ids carry note, system, holder, game round, combat round, active player and buyer. Buy = `HumanAiDeal`: the
+  note to the buyer, 1 TG to Letnev; the handler (and an AI buyer before pressing) re-checks game round, active
+  player, combat round, misses, buyer in the fight, seller out of it and indifferent, and legality, else deletes the
+  buttons ("no longer on offer"). A completed sale is stored (`combatNoteSold<code>`) and both AI sides mark the turn's
+  trade window with each other used. Seats in the combat hold (no hits assigned, no next roll) up to 5 min while the
+  offer is open, and up to 5 min after the sale while the bought note is unplayed. An AI buyer plays it at once
+  through `CombatNotes.warFunding` (see [trade/README.md](/src/main/java/ti4/ai/trade/README.md)).
+- **Outside the window:** `NoteGiving.withheld` and an infinite `NotesForTrade.giveCost` keep the owner's copy out of
+  every other deal and forced give.
+- **Tested:** [CombatNoteSaleTest](/src/test/java/ti4/ai/promissory/CombatNoteSaleTest.java),
+  [CombatNoteSaleButtonsTest](/src/test/java/ti4/ai/promissory/CombatNoteSaleButtonsTest.java).
 
 #### MunitionsReservesRules
 
@@ -614,6 +681,10 @@ sequenceDiagram
   `TacticalRules.placeUnits` and pays with `TacticalRules.payForUnits` (Bellum source), polling every 3 s and giving up 20 s
   after the last step. Tested by [BellumGloriosumRulesTest](/src/test/java/ti4/ai/sol/BellumGloriosumRulesTest.java) and
   [BellumGloriosumPlanningTest](/src/test/java/ti4/ai/sol/BellumGloriosumPlanningTest.java).
+- **BellumGloriosumValue** (evaluates): while `solbt` is held and locked, `value = 0.75 capacity ships a round × carrier
+  capacity (6, or 8 with Advanced Carrier II) × 0.5 per freed ground force or fighter slot × GameHorizon.roundsLeft`,
+  else 0; read by `BreakthroughValue`, so Sol pays for its first expedition slice while turns remain. Tested by
+  [BellumGloriosumValueTest](/src/test/java/ti4/ai/sol/BellumGloriosumValueTest.java).
 
 ---
 
@@ -670,6 +741,21 @@ sequenceDiagram
   `CommandTokenValue.tactic(1)`, ×2 when tactic + strategy ≤ 1. Research when > 0 and ≥ token; else token when > 0; else the
   unowned "neither". The token is gained through `NekroRules.gainTokens` (target min(1, room)). Tested by
   [NorrSupremacyRulesTest](/src/test/java/ti4/ai/sardakk/NorrSupremacyRulesTest.java).
+- **NorrSupremacyRules.rewardWorth** (evaluates, `NORR_SUPREMACY_STRIKE`): once unlocked, the better of the unit upgrade
+  and the command token (0 without reinforcement room); the strike planner's `combatRewards` adds it once per combat
+  the attack expects to win (the space combat and each defended planet landed on). Tested by `OffenseTest`.
+- **NorrSupremacyValue** (evaluates): while `sardakkbt` is held and locked, `value = 0.75 combats won a round × held token
+  2.4 (CardValueScale.HELD_TOKEN, the lesser of the two rewards) × GameHorizon.roundsLeft`, else 0; read by
+  `BreakthroughValue`, so Sardakk pays for its first expedition slice while turns remain. Tested by
+  [NorrSupremacyValueTest](/src/test/java/ti4/ai/sardakk/NorrSupremacyValueTest.java).
+
+#### Tekklar Legion sale (`ti4.ai.promissory.CombatNoteSale`)
+
+- Same rules as the Letnev War Funding sale, for a ground combat: the owner holding `tekklar` offers it for 1 TG as a
+  ground combat it is not part of starts (both sides on round 0; the note is played "at the start of an invasion
+  combat"), to the active player only (a transaction, LRR 94: legal partner, trade window unused), when it has
+  ≥ 1 TG, the fight is unsettled and it does not already have 3× the other side's ground forces (`CombatNotes.tekklarHelps`, the same test the holder uses to play it). The buyer plays it
+  through `CombatNotes.tekklar` before the first roll. The owner never gives it away otherwise.
 
 ---
 
@@ -678,11 +764,18 @@ sequenceDiagram
 - **StartingTechRules** (decides; any faction with `startingTechOptions`): in round 1 while fewer than
   `startingTechAmount` options are owned, presses the owned `getTech_<alias>__noPay__comp` button that
   `ResearchPolicy.best` ranks first. Tested by [StartingTechRulesTest](/src/test/java/ti4/ai/winnu/StartingTechRulesTest.java).
-- **MathisMathinusRules** (decides, hero): `imperialPoints` = 1 for controlling Mecatol + 1 when
-  `ObjectivePolicy.scorablePublics` count exceeds `ScoringReserve.scoringChances`. `insteadOfTacticalAction` when points
-  ≥ 2 or points reach the game's VP target; `beforePassing` when points ≥ 1; requires an Imperial card in the game's
-  strategy-card list. Flow: `componentAction` → `componentActionRes_leader_winnuhero` → unowned
-  `winnuHero_<imperialInitiative>` (calls `StrategyCardRules.beginOverruledPrimary`) → on the owned
+- **MathisMathinusRules** (decides, hero; meant to be used every game it is unlocked): `imperialPoints` = 1 for
+  controlling Mecatol + the VP of the best scorable public beyond the `ScoringReserve.scoringChances` best (non-spend
+  publics plus the best spend one, as `ScoringStakes.overrulePlay`), so a stage II counts 2. `winsNow` = Mecatol + best
+  scorable public reaches the VP target. `insteadOfTacticalAction` (Imperial) when points ≥ 2 or `winsNow`.
+  `beforePassing`: Imperial when points ≥ 1 or `winsNow`; otherwise the best of Imperial / Technology / Warfare by what
+  each resolves to now (`values`; Imperial wins ties): Imperial = `imperialPoints` × 8 TG + `SecretDrawValue.of` when
+  not holding Mecatol and `SecretDraws.worthDrawing`; Technology and Warfare by `PrimaryValues.now` (Warfare without the
+  holder-sequencing double build / build then move / opening expansion). Played when its value ≥ 1 VP (8 TG, e.g.
+  research for a stage II or a Warfare reach to the Styx) or on `lastChance` (the leader within 3 VP of the goal, the
+  round ≥ `GameHorizon.lateRound`, or the Winnu itself a `ScoringStakes.contender`), so the hero is not left unused. The chosen initiative is
+  kept in memory for the pick step. Flow: `componentAction` → `componentActionRes_leader_winnuhero` → unowned
+  `winnuHero_<chosen initiative>` (calls `StrategyCardRules.beginOverruledPrimary`) → on the owned
   `winnuHeroAllowFollow_*` prompt, presses `deleteButtons` without allowing anyone. Tested by
   [MathisMathinusRulesTest](/src/test/java/ti4/ai/winnu/MathisMathinusRulesTest.java).
 - **LazaxGateFolding** (informs + decides): `movementLinks` (read by `ti4.ai.eval.Adjacency`) adds Mecatol as a movement
@@ -806,6 +899,10 @@ sequenceDiagram
   (3 × 1.0 + 1.0 + 1.5 if the token costs a planned follow). Best gain > 0.5 → press start, write the card plan
   (`CardPlanMemory`), then press `selectBeforeSwapSCs_<faction>_qdn` and `swapSCs_<faction>_qdn_<theirs>_<mine>`; else
   `deleteButtons`. Tested by [DatahubRulesTest](/src/test/java/ti4/ai/hacan/DatahubRulesTest.java).
+- **Researching Quantum Datahub Node** (`ti4.ai.strategy`): not forced. It keeps the expert list value 1.0 in
+  `ResearchPolicy.FACTION_VALUE` and no `ResearchPlan` route; Auto-Factories (`hacanbt`) gives a red-yellow synergy, which
+  the bot applies to its prerequisites, so red technologies count toward its YYY. Tested by
+  [FactionTechRouteTest](/src/test/java/ti4/ai/strategy/FactionTechRouteTest.java).
 - **WrathOfKenaraRules** (decides, flagship `hacan_flagship`): on a visible prompt containing "Wrath of Kenara" with owned
   `hacanFlagship_<pos>_<a>_<b>` and/or unowned `hacanFlagshipFinish_<pos>_<hits>` buttons: wanted hits =
   min(largest spare TG count that keeps the scoring reserve payable, capped by eligible dice and TG; enemy hit points in
@@ -819,17 +916,237 @@ sequenceDiagram
 
 ---
 
-### Supported factions without a package: L1Z1X Mindnet and Universities of Jol-Nar
+### L1Z1X Mindnet (`ti4.ai.l1z1x`)
 
-`AiSettings.FACTION_NAMES` lists `l1z1x` and `jolnar`, so `/ai add` offers them and `AiGameSupport.refusalReason`
-accepts them; neither is in `DEFAULT_FACTIONS` (`nekro, sardakk, hacan, letnev, sol, xxcha`) or `WIP_FACTIONS`
-(`naalu, winnu, yin`). They run the same `StandardBrain` rule list with no rule that gates on their abilities, leaders,
-flagship or mech. What the AI does know about them is in shared tables outside scope: `FlagshipRating`, `MechRating`,
-`AllianceValue`, `FactionAggression` (both listed), `ExpertLawValues` (`l1z1x` likes Conscription), `ExpertElectionValues`/
-`ExpertDirectiveValues` (`jolnar`), and `CommandTokenPolicy.statusPhaseGain`, which counts L1Z1X's Cybernetic
-Enhancements note (`ce`) when another player holds it. Their component actions or leader prompts have no AI rule; such
-prompts reach the runtime fallback (outside scope). No code in scope implements Harrow, Assimilate, Fragile, Brilliant,
-Analytical or their leaders.
+Added after the 2026-11-29 audit (I48S offered 1,866 times and never pressed, The Helmsman unlocked in 47 of 48
+games and never played, Assimilate offered in 18 games and never pressed). `l1z1x` is in `AiSettings.FACTION_NAMES` but
+in neither `DEFAULT_FACTIONS` nor `WIP_FACTIONS`. Card text: `leaders/pok.json`, `abilities/base.json`; rulings:
+[docs/rules/factions/l1z1x.md](/docs/rules/factions/l1z1x.md).
+
+#### I48sRules (agent I48S)
+
+- **Role:** decides. Rule `I48sRules::next`, before `takeTurn`, so it runs before the movement step of the activation.
+- **Bot flow:** after any activation by the holder, `ButtonHelperTacticalAction` posts `L1z1xAgent.buttons`: one owned
+  `exhaustAgent_l1z1xagent_<pos>_<planet>` per controlled planet with own infantry in the active system (no decline
+  button; an unpressed offer is harmless). Pressing it exhausts the agent and swaps 1 infantry for 1 mech.
+- **Algorithm:** needs `l1z1xagent` unexhausted, the seat active in the action phase and mech room (cap from
+  `getUnitCap`, 4 when unset, minus mechs on the board). Offers for a system other than `game.getActiveSystem()` are
+  ignored (tirules2 I48S I: only infantry present at activation). Spare infantry per planet = own infantry minus the
+  infantry the remembered tactical plan moves off that planet; the best offer with spare infantry by planet value,
+  then spare count, then name is pressed. It is always used when possible: the agent refreshes every round and a mech
+  (cost 2, sustain, Annihilator bombardment) beats an infantry. Using it on other players is not considered.
+- **Tested:** [I48sRulesTest](/src/test/java/ti4/ai/l1z1x/I48sRulesTest.java).
+
+#### AssimilateRules (ability)
+
+- **Role:** decides. Rule `AssimilateRules::next`, among the combat follow-ups (after `DevotionRules::next`).
+- **Bot flow:** `StartCombatService` adds the owned `assimilate_<planet>` button to the ground-combat start message
+  (combat thread) when another player has a PDS or space dock on the planet; `L1Z1XButtonHandler` calls
+  `ButtonHelperModifyUnits.infiltratePlanet`, which swaps every foreign PDS and dock for the presser's.
+- **Algorithm:** gated on `hasAbility("assimilate")`. Presses the newest unpressed button whose planet the seat has won:
+  own ground forces there, no other player's (or neutral) ground forces, at least one foreign structure, and room in
+  reinforcements for every swapped dock (cap 3) and PDS (cap 6). It never presses mid-combat (the swap would happen
+  before control changes) and leaves the button when reinforcements are short of any swapped type. The rules let L1Z1X
+  move one of its own structures from a system without its command token instead (tirules2 Assimilate III), but the
+  engine's button swaps every structure at once from reinforcements and offers no such move, so pressing would
+  overfill them.
+- **Defender race:** the losing defender gets an owned `removeAllStructures_<planet>` button at the same time.
+  `CombatRules` (an AI defender) holds it for up to 120 s while another real player with Assimilate passes
+  `wonWithStructuresLeft` there, so the swap is not pre-empted; once assimilated or impossible it removes as before.
+- **Production with an assimilated dock (tirules2 Assimilate I):** after the swap `infiltratePlanet` posts an owned
+  `tacticalActionBuild_<pos>` button to the combat thread when the presser is active and has production there.
+  Landing on a planet with only enemy structures also starts a ground combat (`finishLanding` →
+  `startGroundCombat`), so the Assimilate button is offered then too. `AssimilateRules.holdProduction`, called by
+  `TacticalRules.continueAction` just before it builds or concludes, makes the seat wait (up to `GRACE_MILLIS`,
+  90 s) while a planet in the active system still has structures to assimilate, and after the press until the new
+  build button arrives; `TacticalRules.build` then presses it and `ProductionPlanner` plans from the board with the
+  new dock. `build` never presses a second build button once a build was planned this action
+  (`TacticalRules.builtThisAction`), so the older button left from `finishLanding` is not pressed again.
+- **Planning (`AssimilateRules.gainedStructures`):** the strike value (`OffenseOutlook.evaluate`, term
+  `assimilation`) adds, per landed planet, space win × ground win × the foreign structures there at their
+  `PlanetStake` values (space dock 4, PDS 3 TG), under the same all-or-nothing reinforcement check as the press. The rival's loss stays in the
+  kill and anger terms as before. Before this, an undefended dock and PDS were valued only as a planet plus the
+  rival's loss at the kill share (0.25). In the real-engine scenario beside the L1Z1X home the strike (carrier,
+  dreadnought, fighters, 2 infantry) scored 6.5 in round 1 and lost to claiming two free planets (8.5); in round 2
+  the rival had landed a mech there and L1Z1X sold it a no-attack deal (`ExtortionPlans`) instead. Now the strike
+  scores about 7 more and comes first. A lone carrier, which the planet's PDS shoots down half the time, still
+  falls just short of the attack minimum (3.98 against 4).
+- **Tested:** [AssimilateRulesTest](/src/test/java/ti4/ai/l1z1x/AssimilateRulesTest.java),
+  [AssimilateRaceTest](/src/test/java/ti4/ai/l1z1x/AssimilateRaceTest.java),
+  [AssimilateProductionTest](/src/test/java/ti4/ai/l1z1x/AssimilateProductionTest.java),
+  [AssimilateTargetTest](/src/test/java/ti4/ai/l1z1x/AssimilateTargetTest.java), real engine
+  [AssimilateSelfPlayTest](/src/test/java/ti4/ai/runtime/AssimilateSelfPlayTest.java) (`@Tag("selfplay")`, about
+  3.5 min; before the fix it ran to the 1,500-tick limit without an invasion, after it L1Z1X assimilated the dock
+  and PDS in round 2).
+- **Not handled:** with the strike ranked first, `Extortion` may still sell the rival a "no attack this round" deal
+  worth more than the strike's lead over the next plan (round 1 of the scenario: a promissory note), so the
+  invasion can slip a round; the rival may reinforce meanwhile.
+
+#### HelmsmanPlan + HelmsmanRules (hero The Helmsman, Dark Space Navigation)
+
+- **Role:** HelmsmanPlan evaluates; HelmsmanRules decides (`insteadOfTacticalAction`, `beforePassing` from `takeTurn`,
+  after Dannel) and drives the flow (rule `HelmsmanRules::next`, after `DannelRules::next`).
+- **Bot flow:** `componentAction` → `componentActionRes_leader_l1z1xhero` → `PlayHeroService` sets `Game.isL1Hero` and
+  posts the normal system picker; the movement buttons then ignore range and command tokens, no token is placed, landing
+  is skipped and the bot goes straight to the production step ("Conclude Tactical Action").
+- **Destinations (`HelmsmanPlan.candidates`):** goals are the Styx system (while `FractureCampaign.styxToTake`), Mecatol
+  Rex (unless controlled), the two systems whose planets add most to `ObjectiveValue` and every rival home system. For
+  each goal up to 2 movement neighbours (fewest planets held by others first) that `receives` the fleet: not a hyperlane,
+  nebula or supernova, enterable (`MovementGraph.canEnter`: asteroid fields need Antimass Deflectors), no other player's
+  or neutral ships, no own command token (so it can be activated next turn) and no own space dock. At most 6. The goal
+  itself is not a destination: the tactical planner lands ground forces carried in from another system, not ones
+  already in the target, so staging beside the goal is what the next tactical action can use.
+- **Fleet (`fleetMoves`):** every flagship and dreadnought in space outside the destination (gravity-rift origins that
+  roll are skipped); one dreadnought stays home when the home system would be left without ships and an enemy can
+  reach it. From origins without the seat's command token (tirules2 Helmsman II) it also carries, up to the moved ships'
+  capacity, mechs then infantry from space, then mechs then infantry from planets keeping one ground force on each,
+  then fighters. Fewer than 2 moved ships: no plan.
+- **Valuation (`best`):** for each destination, a `GameSnapshots.copy` with the fleet moved is ranked with
+  `TacticalPlanner.ranked` (in an isolated `DecisionMemo` and a fresh `SearchMemo`); `after` = best score of a plan that
+  targets the destination or moves out of it. `before` = best ranked score on an unmodified copy. Gain = after −
+  max(0, before); the highest gain wins. Before passing (`nextRound`), both copies get the seat's command tokens removed
+  from the board and at least 3 tactic tokens, standing in for the next round.
+- **Decision (`worthIt`):** after ≥ 4 (half a point) and gain ≥ max(2, keep), keep = 1 × max(0, 5 − round) (0 before
+  passing). Checked once per turn per hook (`checked~` / `checkedBeforePassing~<turnKey>`).
+- **Flow (`next`):** MENU → press the hero within 60 s → HERO: when a system picker newer than the press appears, the
+  fleet plan (kind POSITION) is stored with `TacticalRules.remember` → PICK: the rule itself walks the picker with
+  `TacticalRules.start` (ring, then system) while `TacticalRules.pickingSystem`, because the bot also posts the
+  start-of-turn buttons with End Turn (`endOfTurnAbilities`) and `takeTurn` would otherwise end the turn; it steps aside
+  (DONE) once `TacticalRules.activatedThisTurn`. `TacticalRules.continueAction` then moves the listed units
+  (`TacticalRules.inRange` is true while `Game.isL1Hero`, so the moves are not trimmed to printed range). Each wait
+  (hero button, picker, picker gone without activation) times out after 60 s.
+- **Tested:** [HelmsmanPlanTest](/src/test/java/ti4/ai/l1z1x/HelmsmanPlanTest.java),
+  [HelmsmanRulesTest](/src/test/java/ti4/ai/l1z1x/HelmsmanRulesTest.java),
+  [HelmsmanRangeTest](/src/test/java/ti4/ai/tactical/HelmsmanRangeTest.java).
+
+#### HarrowRules (ability)
+
+- **Role:** decides. Rule `HarrowRules::next`, among the combat follow-ups (after `AssimilateRules::next`, before the
+  combat rule).
+- **Bot flow:** `StartCombatService.getGeneralCombatButtons` puts an unowned "Roll BOMBARDMENT" button
+  (`combatRoll_<pos>_space_bombardment`, or `bombardConfirm_combatRoll_...` when the tile has more than one planet) on
+  the ground-combat message next to the round roll. The plain button clears any stored assignment and auto-assigns
+  every bombard unit in the system, except those on the target planet, to the first bombardable planet with another
+  real player's ground forces; `bombardConfirm_` does the same and then posts a "Done Assigning" roll
+  (`..._bombardment_deleteTheseButtons`). The defender assigns the hits with the same `autoAssignGroundHits_<planet>_`
+  button as a combat round.
+- **Algorithm:** gated on `hasAbility("harrow")`, the seat being the active player (tirules2 Harrow II) and the
+  active system. A ground-combat round on a planet is finished when both round trackers
+  (`combatRoundTracker<faction><pos><planet>`) equal N ≥ 1 and no `autoAssignGroundHits_<planet>_` button from this
+  turn is enabled. Then, once per (action, planet, N) (memory `harrow|`), it presses the button from a prompt of this
+  turn, preferring the one that also holds the planet's round roll, when: the seat's bombard units in space plus mechs
+  on the system's other planets (tirules2 Harrow IV α) roll at least one die (`BombardmentRules.dice`), the planet is
+  not shielded (`BombardmentRules.shielded`: a War Sun or other shield-disabling unit lifts it, tirules2 Harrow I, and
+  an unlocked 2RAM `l1z1xcommander` ignores shields for every bombardment of the seat), the
+  tile is not an entropic scar, and the bot's auto-assignment would pick that planet. After `bombardConfirm_` it presses
+  "Done Assigning" (waits up to 30 s). The next round waits on the bombardment hits because `CombatRules` already
+  treats a pending `autoAssignGroundHits_<planet>_` as hits pending.
+- **Last ground force (tirules2 Harrow III):** the rule records `harrowFight|` while the seat has ground forces in a
+  combat on the planet this action; without them it still bombards the round that just ended if that marker exists, so
+  stale round trackers from an older combat do nothing.
+- **Automation:** `CombatRules.confirmAutomation` does not confirm an opponent's "Automate Combat" while
+  `HarrowRules.keepsGroundCombatManual` (Harrow usable on that planet), since the bot's automated ground combat skips
+  every Harrow window; the seat rolls round by round instead. The declined `_confirmed` button stays enabled, so
+  `CombatRules.automationUnderWay` ignores the seat's own one while Harrow applies, keeping ready-for-dice and the
+  round-start card hook running.
+- **Make an Example of Their World:** `ActionSecretRules.watchHarrow` queues `mew` when the defender's last ground force
+  dies to the Harrow roll (tirules2 objectives IV); a miss followed by combat dice, or a partial kill, drops the watch.
+- **Odds (`HarrowOdds`):** the planners' ground-combat odds count Harrow. `HarrowOdds.hitsPerRound` is the bombardment
+  hit distribution (`BombardmentRules.hitDistribution`: X-89 doubling and Plasma Scoring included) of the invader's
+  ships in space plus its mechs on the system's other planets; none when the invader lacks `harrow` or its
+  `FACTION_AUDIT_FIXES` flag, the tile is an entropic scar, the planet is not the engine's bombardment target
+  (`HarrowRules.engineTarget`: the first defended bombardable planet, the only one the rule presses Harrow on), no
+  unit bombards or the planet is shielded (`BombardmentRules.shielded`: a War Sun or 2RAM lifts it). `HarrowOdds.supporting` puts it on the attacking `Force` as
+  `hitsAfterEachRound` (capped at the defenders' hit points); `CombatOdds` lands those hits after every round while the
+  defender has ground forces, also in the round the attacker's last ground force died (Harrow III: a draw when they
+  finish the defender). Used by `StrikeEvaluator.groundFight` (ships = each surviving-fleet state of the plan plus
+  ships already there; fight cache keyed by the distribution), `CombatForecast.landingWin` (no L1Z1X caller yet),
+  `CombatForces.garrisonHoldChance`, `DefenseOutlook.landedChance` (a rival L1Z1X invading the seat, on the rival's
+  flag) and `CombatForces.current` for the active player's side of a ground combat under way (every `CombatForecast`
+  duel: extra die, first-round swings, loss chance, and the Singularity copy swing), for the L1Z1X seat and for a seat
+  defending against one. The invader is assumed to be the active player. The pre-landing bombardment step stays separate
+  (`StrikeEvaluator.planetOdds`). Tested by [HarrowOddsTest](/src/test/java/ti4/ai/l1z1x/HarrowOddsTest.java),
+  [StrikeHarrowTest](/src/test/java/ti4/ai/tactical/StrikeHarrowTest.java) (3 infantry and 2 dreadnoughts against 4
+  infantry: landing win 0.42 → 0.80, the planner attacks only with Harrow, Planetary Shield blocks and 2RAM lifts it,
+  only the engine's target of two defended planets gains) and
+  [CombatOddsHitsAfterRoundsTest](/src/test/java/ti4/ai/eval/CombatOddsHitsAfterRoundsTest.java).
+- **Not modelled:** in a system with several defended planets, Harrow is counted and pressed only on the engine's
+  target; when the bot would assign the dice elsewhere, the rule skips Harrow (reassigning through
+  `assignBombardUnit_`/`unassignBombardUnit_` is not done). A human opponent who rolls the next round before the
+  seat's tick closes that round's window.
+- **Tested:** [HarrowRulesTest](/src/test/java/ti4/ai/l1z1x/HarrowRulesTest.java) (unit tests on prompts; no
+  real-engine scenario).
+
+#### Not handled
+
+- **[0.0.1] (flagship), Annihilator (mech), 2RAM (commander):** passive in the bot (hit assignment, bombardment, shields
+  ignored); no decision. `BombardmentRules.shielded` reads 2RAM, so bombardment and Harrow targets ignore shields. Annihilator bombardment while not in ground combat is whatever `BombardmentRules` does; during
+  ground combat it joins Harrow from the system's other planets, in the rule and in the odds (`HarrowOdds`).
+- Inheritance Systems is outside this package. Cybernetic Enhancements (`ce`) is sold and bought at the table price of
+  2 TG by `ti4.ai.trade.CyberneticEnhancements` (worth 3 to a buyer, costs its owner 1, not traded in the likely last
+  round).
+
+### Universities of Jol-Nar (`ti4.ai.jolnar`)
+
+- **DoctorSucaban** (informs, agent `jolnaragent`: "When a player spends resources to research: exhaust this card to
+  allow that player to remove any number of their infantry from the game board. For each unit removed, reduce the
+  resources spent by 1."). `spareInfantry(game, seat, cost)`, only while the seat holds the agent unexhausted and the cost
+  is > 0: each planet the seat has infantry on keeps 1 infantry, +1 in a system in `Threats.reachableByEnemies`, +1 in the
+  home system; the rest are spare. Infantry in space (cargo for an invasion) are never spent. Spare infantry are taken
+  from planets outside the home system first, then from the largest surplus, capped at the cost. Every spare infantry is
+  spent, since one saves a resource (0.8 TG) and costs half a resource to rebuild.
+- **DoctorSucabanRules** (decides). `StrategyCardRules.chooseTechnology` asks `spareInfantry` before planning the payment,
+  plans the payment for `cost − removals`, and calls `expect` (key `doctorSucaban|<round>`, 10 min). `next` (rule, right
+  before `PaymentRules::pay` so the agent is pressed before the payment closes) presses the owned
+  `exhaustAgent_jolnaragent` on the research payment prompt (the one with the unowned `deleteButtons_technology`), then on
+  the agent's removal prompt presses the owned `jolNarAgentRemoval_<pos>_<planet>` once per planned infantry (the same
+  button again for a second infantry on that planet), then the owned `deleteButtons`. Only research planned through
+  `chooseTechnology` uses the agent; uses on other players' research (`getAgentSelection_jolnaragent` in the cards-info
+  thread) are not made.
+- **RinPlan** (informs, hero `jolnarhero`: "ACTION: For each non-unit upgrade technology you own, you may replace that
+  technology with any technology of the same color from the deck. Then, purge this card."). For each owned non-unit-upgrade
+  technology, the replacements are the bot's own list (`ListTechService.getAllTechOfAType` for each of its colours, unit
+  upgrades dropped); gain = `ResearchPolicy.heldValue(in) − heldValue(out)`, kept when ≥ 0.5. The best gains are taken
+  greedily with each technology swapped out once and each replacement taken once.
+- **RinRules** (decides). `beforePassing` (in `takeTurn`, after Dannel) plays the hero when the seat holds it unlocked, has
+  taken no action this turn, and the plan's total gain is ≥ 2.0 when `GameHorizon.roundsLeft ≤ 2`, else ≥ 6.0; it presses
+  `componentAction` and remembers the planned pairs (key `rinHero|<turnKey>`). `next` (rule, after `SolHeroRules::next`)
+  presses `componentActionRes_leader_jolnarhero`, then for each planned pair the owned `jnHeroSwapOut_<out>` and, on the
+  bot's follow-up, the owned `swapTechs__<out>__<in>` (the planned one; if the bot does not offer it, the highest held
+  value that is not a technology being swapped out), and finally the swap-out message's `deleteButtons`. While a swap is
+  pending it returns `Wait` (60 s from the hero press) so the turn is not ended mid-swap.
+- **Analytical** (informs, ability `analytical`: ignore 1 prerequisite when researching a non-unit-upgrade technology).
+  `PrerequisiteSkips.missing` runs `afterWaiver`, which drops one missing prerequisite (from the colour with the most
+  missing), so research planning no longer exhausts a specialty planet the ability already covers.
+- **Brilliant** (informs, ability `brilliant`: following Technology with a token may resolve the primary instead).
+  `StrategyCardRules.followTechCost` is 0 instead of 4 for the seat, in `wantsToFollow`, `followTechnology` (the expected
+  research cost), `TechnologyFollowReserve`, `TechnologyTiming` (`followsNow`, `followsLaterAfterPaying`,
+  `followSurplus`, `awaitsTradeWash`), `OpeningNeeds.canFollowTechnology`, `OpeningHold.gravityDriveReserve`, the
+  Propagation follow and `DiplomacyUse`'s research cost. So the seat follows as soon as it has a strategy token: it is
+  never deniable, never pays a holder to wait, and production holds back no resources for its follow. The optional
+  second research of the primary (6 resources) is not taken.
+- **Fragile** (−1 to every combat roll) and the mech Shield Paling (its planet's infantry ignore Fragile) need no rule:
+  `CombatModifiers` reads the engine's `minus1_always_all` / `has_ability_fragile` modifiers. The commander Agnlan Oln
+  (reroll unit-ability dice) is applied by the engine's roll code with no button.
+- **J.N.S. Hylarim** (flagship `jolnar_flagship`: "each result of 9 or 10, before applying modifiers, produces 2
+  additional hits"; the engine adds them in `CombatRollService`). `CombatForces.combatants` gives every flagship with
+  that ability (`ValefarZService.hasFlagshipAbility`, so a Valefar Z copy too) `extraHitsOnNineOrTen` 2, and
+  `CombatOdds` (and `Exposure`'s hit distribution) roll its dice over the ten natural faces: Fragile still raises the
+  normal hit check to 7, the 9-10 trigger ignores it. Per die: 1-6 miss, 7-8 one hit, 9-10 three hits, so 0.8 hits a
+  die and 1.6 a round against 0.8 for a plain 2-dice flagship with Fragile (two Fragile dreadnoughts: 1.0), on a
+  sustaining ship with capacity 3. `FlagshipRating` is A tier (was B), so the production planner's surplus-ship pass
+  wants 1.5 spare resources before building it instead of 3 and `shipWorth` rates it ×1.8.
+- **Not modelled:** Analytical in `ResearchPolicy` stepping stones and `TechPath` routes; Brilliant in
+  `ResearchPolicy.WORTH_FOLLOWING_FOR` (the follow threshold still assumes 4 resources); the Research Agreement note.
+  Tested by [DoctorSucabanTest](/src/test/java/ti4/ai/jolnar/DoctorSucabanTest.java),
+  [RinRulesTest](/src/test/java/ti4/ai/jolnar/RinRulesTest.java),
+  [JolNarAbilitiesTest](/src/test/java/ti4/ai/jolnar/JolNarAbilitiesTest.java),
+  [HylarimRatingTest](/src/test/java/ti4/ai/jolnar/HylarimRatingTest.java) and
+  [JolNarFlagshipCombatForcesTest](/src/test/java/ti4/ai/tactical/JolNarFlagshipCombatForcesTest.java), with Brilliant timing in
+  [TechnologyTimingTest](/src/test/java/ti4/ai/strategy/TechnologyTimingTest.java) and
+  [GravityDriveReserveTest](/src/test/java/ti4/ai/trade/GravityDriveReserveTest.java).
+
+
 
 ## Scenarios
 
@@ -849,6 +1166,8 @@ Analytical or their leaders.
 | Space combat round start, Letnev | Same hook, space combat | `ViscountUnlennRules`, `MunitionsReservesRules` | agent; 2 TG reroll | agent: always while ready; Munitions: gain ≥ 2.5 (+8 if it breaks a scoring reserve), win ≥ 0.1 | roll pressed by the combat rule when both decline |
 | Ground combat round start, Letnev mech | Same hook, ground combat with `letnevMechRes_<planet>_mech` | `DunlainReaperRules` | swap an infantry for the mech for 2 resources | `mechSwapGain ≥ 2.0` and a payment after the reserve | asked once per round |
 | Another player's close space fight (Letnev outsider) | Unowned `combatRoll_<active>_space`, two other fleets, both 40-60% | `ViscountUnlennSale.offer` | offer to buyers with ≥ 1 TG | fixed price 1 TG, both sides | buyers' AI seats buy at once; roll held up to 5 min |
+| Another player's space combat (Letnev holds War Funding) | Unowned `combatRoll_<active>_space`, two other fleets, both rolled the round, active player missed, Letnev indifferent | `CombatNoteSale.offer` | offer War Funding to the active player | 1 TG, unsettled fight (win 5-95%), legal partner, trade window unused | AI buyer buys and plays `resolveWarfunding` at once; fighters hold hits meanwhile |
+| Another player's ground combat start (Sardakk holds Tekklar Legion) | Unowned `combatRoll_<active>_<planet>`, round 0, Sardakk indifferent | `CombatNoteSale.offer` | offer Tekklar Legion to the active player (legal partner, trade window unused) | 1 TG, unsettled and not 3× outnumbering | AI buyer buys and plays it before the first roll |
 | Letnev hero (Darktalon Treilla) | Own action turn, `letnevhero` unlocked, no action taken (checked once a turn), not Fog of War; or before passing | `DarktalonTreillaRules` | play instead of a tactical action, as a stall before passing, or not | Mecatol assault (unplayed Imperial, or Warfare with `letnevbt`, and more ships can reach than fleet supply allows) or unlimited attack score − max(0, best plan) ≥ 4.0; before passing only while others act and a rival can win this round | `next` presses `componentActionRes_leader_letnevhero`; gives up after 60 s |
 | Letnev commander (Rear Admiral Farran) | Visible prompt mentioning the seat with the unowned `gain1tgFromLetnevCommander` | `RearAdmiralFarranRules.gainTradeGood` | press or not | always presses, once per button | none |
 | Yin ground combat start | `initialIndoctrination_<planet>` before any roll | `IndoctrinationRules` | infantry (2 inf.), mech (3 inf.), none | max net = conversion gain + Omar unlock − influence × 0.8, ≥ 0 | 30 s for the choice; infantry fallback; Decline when unpayable |
@@ -866,7 +1185,7 @@ Analytical or their leaders.
 | Sardakk agent | `exhaustAgent_sardakkagent_` offers after a tactical action | `TroAgentRules` | own planets offered | max `special`; use at ≥ 0.5 or in the last windows | decline otherwise |
 | N'orr Supremacy | `sardakkbtRes` reminder and a won combat in the active system | `NorrSupremacyRules` | unit upgrade, token, neither | research worth ≥ token worth > 0 → research | 60 s wait for the choice |
 | Winnu starting technology | Round 1, owned free starting tech buttons | `StartingTechRules` | offered options | `ResearchPolicy.best` | none |
-| Winnu hero | Own action turn, Imperial in the card list | `MathisMathinusRules` | play now / before passing / not | points ≥ 2 or winning; ≥ 1 before passing | lets nobody follow |
+| Winnu hero | Own action turn, hero unlocked | `MathisMathinusRules` | Imperial / Technology / Warfare primary, now / before passing / not | Imperial: points ≥ 2 or winning; ≥ 1 before passing. Else best primary before passing when ≥ 1 VP or last chance | lets nobody follow |
 | Lazax Gate Folding action | Own action turn, Mecatol held, `lgf` ready | `LazaxGateFolding` | 1 infantry on Mecatol | tactical score < 1.0 + stall; always before passing | none |
 | Reclaimer | Unowned `winnuStructure_` offers on own planet | `ReclaimerRules` | dock or PDS | dock if no own dock in system, else PDS (< 2) | closes the offer |
 | Production payment (Winnu) | Production payment prompt with something owed | `WinnuProduction.discount` | agent −2, HTP swap | agent when owed ≥ 2; HTP when owed ≥ resources + 2 and gain ≥ 2 | regular planet payment |
@@ -884,7 +1203,9 @@ Analytical or their leaders.
 | Carth of Golden Sands | Own action turn, agent ready | `CarthAgentRules` | self, AI partner, human partner | wait for Trade; partner from `TradeRules.carthTarget`; self when room ≥ 2 or last to act | human partner gets a proposal |
 | Quantum Datahub Node | Visible prompt naming Quantum Datahub Node and the seat, with the unowned `startQDN` | `DatahubRules` | every (their card, my card) pair | max gain − cost > 0.5, never helping the points leader | declines |
 | Wrath of Kenara | Prompt with "Wrath of Kenara" buttons | `WrathOfKenaraRules` | number of hits to buy | min(affordable after reserve, enemy hit points) | decline |
-| L1Z1X / Jol-Nar seat | Any | shared rules only | — | — | no faction-specific rule; fallback for their prompts |
+| Doctor Sucaban | Research payment prompt, agent ready | `DoctorSucabanRules` (planned in `chooseTechnology`) | spare infantry per planet | keep 1 per planet, +1 exposed, +1 home; capped at the cost | pay the full cost |
+| Rin, the Master's Legacy | Own action turn, before passing | `RinRules` | same-colour swaps from the bot's list | total held-value gain ≥ 2.0 late (≤ 2 rounds left), else ≥ 6.0 | keep the hero |
+| L1Z1X seat | Any | shared rules only | — | — | no faction-specific rule; fallback for their prompts |
 
 #### Why the same leader is used in some situations and not others
 
@@ -1017,12 +1338,14 @@ Analytical or their leaders.
 - `stake = planetValue + max(0, ownObjectiveGain) + clamp(holderObjectiveLoss, 0, 8) + fracture + mecatol`, with
   `mecatol = MecatolStake.holdValue + 8·custodians + (8 + 2·FleetLogistics if unplayed Imperial or Overrule held)`.
 - `value(planet, n) = landingWinWithConversion(n infantry, conversion?) × stake`.
-- Grouped 0/1 knapsack, capacity `min(3, reinforcements)`; `net = best total − holdValue`,
-  `holdValue = 2.0` if `roundsLeft > 1` and no chosen landing ≥ `8 × WinOdds.MAJORITY`, else 0.
+- Grouped 0/1 knapsack, capacity 3 infantry and `min(3, landingSlots)` landings; `net = best total − holdValue`,
+  `holdValue = 2.0` if `roundsLeft > 1`, not `endInSight` and no chosen landing ≥ `8 × WinOdds.MAJORITY`, else 0.
+- `DannelReserve = cost × min(conversions, #(Styx, or Mecatol with imperialPoint > 0, not held, with enemy
+  infantry))` influence, added to `ScoringReserve.of` while the hero is unlocked.
 - Decision: `net > 0` and (`net > tacticalScore` or passing).
 
 **Indoctrination budget** (`IndoctrinationBudget.conversions`): largest `k ≤ 3` with `k × (3 or 2)` influence payable
-after the reserve.
+after the reserve without the hero's own part (`ScoringReserve.planForHeroPlay`).
 
 **Yin Ascendant** (`YinAscendant.value`): `1.5 × (1 + roundsLeft)` while locked.
 
@@ -1064,8 +1387,10 @@ after the reserve.
   tactic + strategy ≤ 1)`; research if > 0 and ≥ token, else token if > 0, else neither.
 
 **Winnu**:
-- Mathis Mathinus: `points = [controls Mecatol] + [scorable publics > scoring chances]`; play instead of a tactical action
-  when `points ≥ 2` or it reaches the VP target, before passing when `points ≥ 1`.
+- Mathis Mathinus: `points = [controls Mecatol] + VP of the public beyond the scoring chances`; play Imperial instead of a
+  tactical action when `points ≥ 2` or it wins now, before passing when `points ≥ 1`. Otherwise before passing, the best
+  primary of Imperial / Technology / Warfare when its value resolved now ≥ 8 TG (1 VP), or any value once the leader is
+  within 3 VP of the goal, the round ≥ `lateRound`, or the Winnu itself is a contender.
 - Lazax Gate Folding action: instead of a tactical action when `tacticalScore < 1.0 + stall`.
 - HTP: swap gain = `influence − resources ≥ 2`, exhaust when `owed ≥ resources + 2`; Berekar when `owed ≥ 2`.
 - Reclamation capture bonus: `PlanetStake.SPACE_DOCK + PlanetStake.PDS` for those in reinforcements.
@@ -1159,8 +1484,8 @@ every rule below it until its button appears or the timeout passes.
   influence is gone; `DunlainReaperRules` and `MunitionsReservesRules` return empty (the roll proceeds);
   `OrbitalDropRules.payForMech` returns empty (see section 10 for the resulting wait).
 - Reinforcement limits: `TroAgentRules` declines with no infantry room; `IconoclastRules` declines when no mech is in
-  reinforcements; `ReclaimerRules` closes the offer when neither structure fits; `DannelPlan` caps the budget by
-  reinforcements; `LazaxGateFolding.mayUse` requires infantry in reinforcements.
+  reinforcements; `ReclaimerRules` closes the offer when neither structure fits; `DannelPlan` caps the landings by
+  free plastic infantry (tokens are unlimited); `LazaxGateFolding.mayUse` requires infantry in reinforcements.
 - Token room: `NekroRules.propagationTarget` and `NorrSupremacyRules.gainToken` cap the gain at
   `CommandTokenPolicy.gainWithinReinforcements`; `gainTokens` presses Done when the planned grow button is missing.
 - `NorrSupremacyRules.answerChoice` with `NEITHER` and no "neither" button returns empty and waits out the 60 s.
@@ -1206,9 +1531,8 @@ missing handlers and approximations visible in the code.
 
 ### Faction coverage
 
-- **L1Z1X and Jol-Nar have no rules.** They are in `AiSettings.FACTION_NAMES` (so seatable through `/ai add` and accepted
-  by `AiGameSupport.refusalReason`) but not in `DEFAULT_FACTIONS` or `WIP_FACTIONS`, and no rule in the brain gates on their
-  abilities, leaders, flagships or mechs. Only shared value tables mention them (see section 4).
+- **Jol-Nar and L1Z1X** have packages since 2026-11-29 (`ti4.ai.jolnar`, `ti4.ai.l1z1x`). Harrow is used
+  (`HarrowRules`) and Jol-Nar's flagship is counted in the combat odds.
 - **WIP factions** (`AiSettings.WIP_FACTIONS = naalu, winnu, yin`): the flag is used only by
   `AiGameSupportTest` (asserting DEFAULT and WIP are disjoint). The code paths that pick AI factions automatically
   (`AiGameSupport.firstFreeFaction`, `SelfPlaySetup.pickFactions`, `SelfPlaySetup.pickOpponentFactions`) draw from
@@ -1234,13 +1558,17 @@ missing handlers and approximations visible in the code.
   components therefore price a strategy token differently.
 - `SolHeroRules`, `XxekirGromRules` (spend-objective path and the readying ≥ 4.0 path) and `MathisMathinusRules` do not
   compare with the best tactical plan; they pre-empt the tactical action when their own condition holds.
-- `MathisMathinusRules.imperialPoints` counts at most 2 points (Mecatol + one extra public) and does not consider a
-  secret objective drawn by Imperial.
+- `MathisMathinusRules.imperialPoints` counts Mecatol + one extra public and does not consider a secret objective drawn
+  by Imperial; the secret only enters through the planner value on the non-points path.
+- `MathisMathinusRules` Technology and Warfare picks resolve through the generic `StrategyCardRules.resolvePrimary` from
+  the hero's card message; only the Imperial path has a resolution test.
 - `DevotionRules.worthIt` uses the first opponent with ships in the system; in a multi-player system only that opponent is
   considered.
 - `CommanderReach.pulls` uses `FoWHelper.getAdjacentTiles`, which AGENTS.md lists as deprecated in favour of
   `ti4.helpers.adjacency.Adjacency`; one-way adjacency may be treated as two-way here.
 - `IndoctrinationBudget` assumes every conversion costs the mech price when a mech is available.
+- `DannelReserve` only holds influence during the action phase (`ScoringReserve.of`); agenda votes can still exhaust
+  the planets it would have kept.
 - `TroAgentRules.exposure` treats "an enemy can reach" as binary (`Threats.anyEnemyCanReach`).
 - `ForesightRules` uses the minimum lock loss over all destinations for the decision, but the destination chosen later
   is the best by `RetreatRules.skilledDestinationValue`, which may not be the minimum-lock-loss one.
@@ -1302,12 +1630,12 @@ missing handlers and approximations visible in the code.
 | `StrategyCardRules` | `BrotherOmarRules.expect`; `MindsieveFollow.covers`, `pending`, `giveNoteFirst`, `remember` |
 | `ScepterFollow` | `Acquiescence.playButton` |
 | `NotesForTrade` | `Acquiescence.NOTE`, `HELD_VALUE`, `GIVE_COST`; `GiftOfPrescience.ALIAS`, `giveCost` |
-| `BreakthroughValue` | `YinAscendant.value` |
+| `BreakthroughValue` | `YinAscendant.value`, `MindsieveFollow.breakthroughValue`, `BellumGloriosumValue.value`, `NorrSupremacyValue.value` |
 | `CustodiansRace` | `BloodTies.waivesCustodiansInfluence` |
 | `ti4.ai.eval.Adjacency` | `LazaxGateFolding.movementLinks` |
 | `DiscardBountyDeals` | `QuashRules.bountyNeeded`, `QuashRules::canQuash` |
 | `TechRules`, `ThundersEdgeRules` | `Beneficiary.leastThreatening` |
-| Discord button routing (`@ButtonHandler`) | `ViscountUnlennSaleButtons.buy` (`unlennBuy_`), `decline` (`unlennNo_`) |
+| Discord button routing (`@ButtonHandler`) | `ViscountUnlennSaleButtons.buy` (`unlennBuy_`), `decline` (`unlennNo_`); `CombatNoteSaleButtons.buy` (`noteSaleBuy_`), `decline` (`noteSaleNo_`) |
 
 ### Calls from scope → outside (main ones)
 

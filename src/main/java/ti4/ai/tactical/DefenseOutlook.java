@@ -27,6 +27,7 @@ import ti4.ai.eval.MecatolStake;
 import ti4.ai.eval.MoveBudget;
 import ti4.ai.eval.PlanetStake;
 import ti4.ai.eval.ShipSpeed;
+import ti4.ai.l1z1x.HarrowOdds;
 import ti4.ai.letnev.L4Disruptors;
 import ti4.ai.scoring.ObjectiveValue;
 import ti4.ai.tactical.IncomingForces.Exclusion;
@@ -1078,8 +1079,15 @@ public final class DefenseOutlook {
                         CombatForces.combatants(game, tile, planet, defending, attacking, ours.damaged()),
                         bombardmentHits(force, planet)),
                 true);
-        Force attack = CombatForces.force(
-                enemy, CombatForces.combatants(game, tile, planet, attacking, defending, Map.of()), true);
+        Force attack = HarrowOdds.supporting(
+                game,
+                enemy,
+                tile,
+                planet,
+                force.ships(),
+                CombatForces.force(
+                        enemy, CombatForces.combatants(game, tile, planet, attacking, defending, Map.of()), true),
+                defence);
         return CombatOdds.resolve(attack, defence).attackerWins();
     }
 

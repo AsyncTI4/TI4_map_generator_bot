@@ -10,6 +10,7 @@ import ti4.ai.brain.AiDecision;
 import ti4.ai.brain.AiTurnContext;
 import ti4.ai.brain.Prompts;
 import ti4.ai.brain.Prompts.Match;
+import ti4.ai.eval.BoardView;
 import ti4.ai.eval.ValueScale;
 import ti4.ai.perception.AiPrompt;
 import ti4.ai.perception.AiPrompt.PromptSource;
@@ -22,6 +23,7 @@ import ti4.ai.tactical.CombatRules;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
+import ti4.game.UnitHolder;
 import ti4.helpers.Units.UnitType;
 
 @UtilityClass
@@ -107,6 +109,8 @@ public class IndoctrinationRules {
             }
             context.memory().remove(key);
             Match choice = wanted.or(() -> infantry).orElseThrow();
+            if (combatMovedOn(context.game(), context.seat(), planet))
+                return decline(choice, "decline Indoctrination after the combat moved on");
             return resolve(context, choice, planet, wanted.isPresent() ? fields[0] : INFANTRY);
         }
         return Optional.empty();
@@ -114,17 +118,27 @@ public class IndoctrinationRules {
 
     private static Optional<AiDecision> resolve(AiTurnContext context, Match choice, String planet, String unit) {
         int influence = MECH_UNIT.equals(unit) ? MECH_INFLUENCE : INFANTRY_INFLUENCE;
-        Optional<Wallet.Payment> payment = payment(context.game(), context.seat(), influence);
-        if (payment.isEmpty()) {
-            return choice.prompt()
-                    .firstEnabled(button -> button.isUnowned()
-                            && DONE_PAYING.equals(button.handlerId())
-                            && DECLINE_LABEL.equals(button.label()))
-                    .map(button ->
-                            AiDecision.press(choice.prompt(), button, "decline Indoctrination it cannot pay for"));
-        }
+        Optional<Wallet.Payment> payment = payment(context.game(), context.seat(), planet, influence);
+        if (payment.isEmpty()) return decline(choice, "decline Indoctrination it cannot pay for");
         PaymentRules.expect(context, "Indoctrination", payment.get(), DONE_PAYING);
         return Optional.of(choice.press("replace an enemy infantry on " + planet + " with its " + unit));
+    }
+
+    private static Optional<AiDecision> decline(Match choice, String reason) {
+        return choice.prompt()
+                .firstEnabled(button -> button.isUnowned()
+                        && DONE_PAYING.equals(button.handlerId())
+                        && DECLINE_LABEL.equals(button.label()))
+                .map(button -> AiDecision.press(choice.prompt(), button, reason));
+    }
+
+    static boolean combatMovedOn(Game game, Player seat, String planet) {
+        Tile tile = game.getTileFromPlanet(planet);
+        if (tile == null) return true;
+        UnitHolder holder = tile.getUnitHolders().get(planet);
+        return holder == null
+                || BoardView.groundForces(holder, seat) == 0
+                || CombatRules.tracker(game, seat.getFaction(), tile.getPosition(), planet) > 0;
     }
 
     private static Optional<Match> choiceButton(List<AiPrompt> prompts, String planet, String unit) {
@@ -153,15 +167,17 @@ public class IndoctrinationRules {
             String unit,
             int influence,
             double unlock) {
-        if (payment(game, seat, influence).isEmpty()) return Optional.empty();
+        if (payment(game, seat, planet, influence).isEmpty()) return Optional.empty();
         double gain = CombatForecast.conversionGain(game, seat, position, planet, type)
                 .gain();
         if (gain <= 0) return Optional.empty();
         return Optional.of(new Option(unit, gain + unlock - influence * ValueScale.INFLUENCE));
     }
 
-    private static Optional<Wallet.Payment> payment(Game game, Player seat, int influence) {
-        return ScoringReserve.planAfterReserve(game, seat, SpendCost.influence(influence));
+    static Optional<Wallet.Payment> payment(Game game, Player seat, String planet, int influence) {
+        SpendCost cost = SpendCost.influence(influence);
+        if (DannelReserve.isPointTarget(game, seat, planet)) return ScoringReserve.planForHeroPlay(game, seat, cost);
+        return ScoringReserve.planAfterReserve(game, seat, cost);
     }
 
     private static List<AiPrompt> combatPrompts(AiTurnContext context) {

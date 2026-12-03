@@ -83,7 +83,7 @@ class ThroneSale {
                 .filter(id -> SecretPhase.of(id) == SecretPhase.ACTION)
                 .mapToDouble(id -> ActionSecretOdds.perRound(game, seat, id))
                 .sum();
-        int styx = WinRace.weighsFeasibility(seat) ? WinRace.styxTakePoint(game, seat) : styx(game, seat);
+        int styx = WinRace.weighsFeasibility(seat) ? WinRace.styxTakePoint(game, seat, seat) : styx(game, seat);
         return (int) Math.floor(secrets) + styx;
     }
 

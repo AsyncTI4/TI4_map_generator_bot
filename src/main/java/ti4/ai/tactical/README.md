@@ -852,7 +852,17 @@ clamp(1 + 0.25 × (points − mean of others) + 0.25 if sole leader + 0.25 × gr
 spaceCombat, groundCombat, landings (planet → total after), groundWins, groundSent, our and their expected losses (in
 resource cost), loss if win, kill chances, survivors.
 
-**Tested:** `StrikeEvaluatorTest`, `TacticalPlannerTest` (`countsItsOwnSpaceCannonWhenAttacking`,
+Indoctrination (YIN_STYX, the invader's flag) is decided once per planet: `ti4.ai.yin.IndoctrinationOdds.offer` holds
+an offer when the invader has Indoctrination and can pay `IndoctrinationBudget.cost` (same payment check as
+`IndoctrinationRules`), memoised in `DecisionMemo` by planet and spend state. Each ground fight where the defenders keep
+an infantry after bombardment (neutral ones too) is then resolved with and without one defending infantry turned into
+the invader's infantry or mech, and the converted fight is used only when it clears `IndoctrinationRules.MIN_NET`
+(win swing × (fight stake + planet stake) + cost swing + both units' cost + Brother Omar unlock − influence × 0.8),
+as the live choice does. The converted infantry counts as a defender loss. `PlanetTake.chance` (and so `StyxTake`)
+reads it through `StrikeEvaluator`. Dannel's hero landing models its own conversion in
+`CombatForecast.landingWinWithConversion` and does not go through here.
+
+**Tested:** `StrikeIndoctrinationTest`, `StrikeEvaluatorTest`, `TacticalPlannerTest` (`countsItsOwnSpaceCannonWhenAttacking`,
 `countsAntiFighterBarrageBeforeTheSpaceCombat`, `countsAssaultCannonBeforeTheSpaceCombat`,
 `refusesAttacksWithPoorOdds` — read by name; `refusesAttacksWithPoorOdds` body read: 1 infantry vs 3 defenders yields no
 ATTACK).
@@ -1012,7 +1022,9 @@ Gravity Drive. `bonusFor` sums matching hints; added in `bestFor` and `stagePlan
 **Purpose:** turn the remembered plan into button presses on the bot's own prompts, one press per tick.
 
 **Invoked when:** `StandardBrain.takeTurn`: `TacticalRules.inProgress(context)` → `continueAction`; otherwise
-`secondAction`, `pickingSystem` → `start`, the main `start` call, and `stall` before passing. Also
+`secondAction`, `pickingSystem` → `start` (a press here comes before the end-of-turn uses and the End Turn button,
+which component actions such as The Helmsman post beside the picker; an `Unsure` waits until after them), the main
+`start` call, and `stall` before passing. Also
 `StrategyCardRules` (Warfare), `BellumGloriosumRules`, `PlannedPrimaries`, `IntegratedEconomyRules`
 (`placeUnits`/`payForUnits`).
 
@@ -1137,7 +1149,9 @@ faction and card rules.
    ("roll its dice before taking hits"). Otherwise `MatriarchRules.assignHitsByHand` may take over (Naalu), else it
    presses the auto-assign button. The actual choice of which units die is the engine's auto-assign routine
    (`ButtonHelperModifyUnits.autoAssignSpaceCombatHits`, pre-existing; it uses sustain damage first).
-5. Owned `removeAllStructures_` - pressed at once.
+5. Owned `removeAllStructures_<planet>` - pressed at once, unless another real player with the `assimilate` ability
+   could still take the structures (`AssimilateRules.wonWithStructuresLeft`) and the button is under 120 s old
+   (`ROLL_GRACE_MILLIS`); once assimilated, impossible or past the grace, it is pressed as before.
 6. `hitOpposingGroundForce` - among the seat's `hitOpponentGround_` buttons, the highest `groundHitValue`: damaged mech
    3, infantry 2, undamaged mech 1, anything else 0.
 7. `magenDefenseGrid` - presses the first owned `magenHit_` button once per message and handler id. The engine handler
@@ -1499,7 +1513,8 @@ defender, planned-planet rule with two defenders).
   (`CombatStatsService.getCombatRoundProfile`) minus standing modifiers (`CombatModifiers.hitModifiers`, memoised per
   decision; only modifiers with persistence `ALWAYS` or `CONDITIONAL`; on any exception the modifiers are dropped);
   dice from the profile, adjusted by `SalaiSaiCorian.dice` (Winnu). One `Combatant(hitsOn, dice, sustain, cost, type)` per
-  unit; sustain only for undamaged units of a sustaining type. The Sardakk mech (`sardakk_mech`) retaliates on sustain
+  unit; sustain only for undamaged units of a sustaining type. A flagship with the J.N.S. Hylarim ability
+  (`ValefarZService.hasFlagshipAbility(..., "jolnar_flagship")`) gets `extraHitsOnNineOrTen` 2. The Sardakk mech (`sardakk_mech`) retaliates on sustain
   unless Articles of War is in play. Non-Euclidean Shielding (`nes`) appends one never-hitting zero-cost phantom
   (`hitsOn` 11, no dice) per sustaining unit. The phantoms add one hit point per sustain and, costing 0, are the first
   units the model loses once sustains are used up; this approximates each sustain absorbing two hits.
@@ -1790,8 +1805,12 @@ still to be built) + 0.5 if the carrier can sustain.
    2 moves (`frontlineInterest > 0`), each only while the rest of the production can still be filled.
 5. `planShipVariety` (Gravleash breakthrough only): one of each missing destroyer/cruiser/carrier/dreadnought type at
    filler + `GravleashPlan.SHIP_TYPE_VALUE`.
-6. `planFractureFleet` (Fracture dock only): up to 1 carrier (locked), 3 dreadnoughts and 6 infantry in that system at
-   `0.75 x FractureCampaign.routeShare` per resource.
+6. `planFractureFleet` (Fracture dock only): up to 1 carrier (locked), `FractureCampaign.dreadnoughts` (3 by default)
+   and `FractureCampaign.infantry` (6 by default) in that system at `0.75 x FractureCampaign.routeShare` per resource.
+   With `STYX_FLEET_BY_ODDS` on, `StyxFleetOdds` picks the fewest dreadnoughts (1 to 5, plus the carrier) whose space
+   win against the Styx defenders (neutral garrison or holder) times the landing win of the infantry they carry
+   (`CombatForecast.landingWin`) is at least `WinOdds.MAJORITY`, using the seat's own units and modifiers; 5 when
+   none reaches it. The strongest rival stack stays a floor. Memoized per seat and round (`DecisionMemo`).
 7. `planSurplusShips`: `frontline = 1 + 0.5 x max(frontlineInterest, fractureInterest)`; flagship up to 1 (needs
    `FlagshipRating.spareResourcesNeeded` on top), war sun up to 1, dreadnoughts up to 4 (5 with fracture interest), each
    upgraded cruiser/destroyer type up to 4, plain cruisers up to 2 at 0.6 x frontline. Counts are board-wide
@@ -1882,7 +1901,10 @@ landing: exploration, relic draw, `payForUnits`, War Machine, `placeUnits`, `bui
 - `build`: with the owned `tacticalActionBuild_<pos>` button, the plan is the free build if available, else
   `plannedBuild` (War Machine variant only when the seat holds War Machine and the boosted plan wins); a non-empty
   plan is encoded into memory (`BUILD_KEY + actionKey`) and the build button is pressed; otherwise it concludes the
-  tactical action.
+  tactical action. Once a plan is stored (`builtThisAction`) no further build button is pressed that action; while a
+  build button is still visible and "Done Producing Units" has not been pressed, `awaitPlacePrompt` waits up to 45 s
+  from the build press (the engine's place prompt and delete arrive as queued sends) before concluding. Before
+  `build`, `AssimilateRules.holdProduction` (L1Z1X) waits for Assimilate and the assimilated dock's build button.
 - `placeUnits`: with the owned "Done Producing" button, `nextPlacement` presses `place_<unitId>_<location>` for each
   order (fighters last), falling back to the single-unit handler; it skips units already produced, limits fighters to
   the engine's capacity slack plus unused dock allowance (`ButtonHelper.fleetCheck`), and skips any order whose cost
@@ -2472,7 +2494,16 @@ harm        = heldValue + 0.3·hurt·heldValue + objectiveDenial + homeBlock + 0
               + blockade(1.0·hurt·w if their dock survives) + mecatolDenial + fractureDenial
 cappedHarm  = min(harm, 8 × (0.9 + 2 × winThreat(opponent)))
 value       = ownObjective + (planets − heldValue) + territory + mecatolHold + cappedHarm + winBreak
-              + imperial + nekroGain + defenseRelief + existing(secrets, home defence 6.0, retake lock)
+              + imperial + combatRewards + assimilation + defenseRelief + existing(secrets, home defence 6.0, retake lock)
+combatRewards = singularity + norrSupremacy
+singularity = Technological Singularity holders vs a player: best copyable tech × P(kill in space) + second best ×
+              P(kill on the ground) (only the best × P(kill on the ground) without a space combat)
+norrSupremacy = N'orr Supremacy unlocked, NORR_SUPREMACY_STRIKE: (w if a space combat + Σ_L w g_p over planets
+              the opponent defends) × max(best unit upgrade worth, command token worth if reinforcements have one)
+              (NorrSupremacyRules.rewardWorth, once per outlook)
+assimilation= Σ_L w g_p (4 per foreign space dock + 3 per foreign PDS), Assimilate seats with FACTION_AUDIT_FIXES,
+              only when the AI would press Assimilate there: reinforcements hold every swapped dock and PDS, since
+              the engine swaps them all at once and has no Assimilate III move (AssimilateRules.gainedStructures)
 losses      = our expected loss (resource cost)
 extra       = 0.5 × (origins − 1)
 if full and value − losses − extra ≥ floor:
@@ -2677,6 +2708,7 @@ variant uses `ScoringReserve.planAfterReserve`. Trade goods are pressed only aft
 | Production finished | `placeUnits` | after the planned orders, Yin Spinner and Self-Assembly prompts (`TechRules`) are handled before `done building` |
 | Combat thread open | `waitForCombat` | `Wait` 60 s, repeated indefinitely while the thread exists (`keepsWaitingWhileTheCombatThreadIsOpen`, read) |
 | Ground forces on a planet with enemy ground forces | `groundCombatOngoing` | same wait logic |
+| Coexisting ground forces, the bot asks whether to fight (`startCombatOn_<planet>`, unowned or owned) | `engageCoexisting` | presses it for a planet where the seat and an enemy both have ground forces, before waiting for the combat thread |
 | Landing on custodians without payment | `landing` | the landing is filtered out; if it is the first missing planet in the plan, no other planet of that plan is landed either and `doneLanding` follows |
 | Landing button missing | `landButton` | tries 2 then 1 per type; none → Matriarch check → `doneLanding` |
 | War Machine played, response pending | `warMachine` | `Wait` 10 s; if it was not spent, the base plan replaces the boosted one |

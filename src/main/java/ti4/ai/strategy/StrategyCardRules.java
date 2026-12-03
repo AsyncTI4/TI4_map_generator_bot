@@ -19,6 +19,9 @@ import ti4.ai.brain.Prompts;
 import ti4.ai.brain.Prompts.Match;
 import ti4.ai.brain.StrategyCard;
 import ti4.ai.explore.ExploreValues;
+import ti4.ai.jolnar.Brilliant;
+import ti4.ai.jolnar.DoctorSucaban;
+import ti4.ai.jolnar.DoctorSucabanRules;
 import ti4.ai.naalu.MindsieveFollow;
 import ti4.ai.nekro.CommandTokenPolicy;
 import ti4.ai.perception.AiPrompt;
@@ -481,12 +484,13 @@ public class StrategyCardRules {
             case TECHNOLOGY ->
                 cannotResearch(seat)
                         ? propagationWorthFollowing(game, seat)
-                                && ScoringReserve.planAfterReserve(game, seat, SpendCost.resources(FOLLOW_TECH_COST))
+                                && ScoringReserve.planAfterReserve(
+                                                game, seat, SpendCost.resources(followTechCost(seat)))
                                         .isPresent()
                         : worthPayingForResearch(
                                         game,
                                         seat,
-                                        FOLLOW_TECH_COST,
+                                        followTechCost(seat),
                                         ResearchPolicy.WORTH_FOLLOWING_FOR,
                                         Wallet.of(game, seat))
                                 || OpeningHold.awaitsGravityDrive(game, seat);
@@ -722,11 +726,14 @@ public class StrategyCardRules {
         if (skips.returnsInfantry()) BrotherOmarRules.expect(context);
         rememberProphetsTears(context, skips);
         Wallet wallet = withoutPlanets(Wallet.of(game, seat), skips.planets());
-        Optional<Wallet.Payment> payment = cost > 0
-                ? ScoringReserve.planAfterReserve(wallet, ScoringReserve.of(game, seat), SpendCost.resources(cost))
-                        .or(() -> wallet.plan(SpendCost.resources(cost)))
+        List<DoctorSucaban.Removal> sucaban = DoctorSucaban.spareInfantry(game, seat, cost);
+        int toPay = cost - sucaban.size();
+        Optional<Wallet.Payment> payment = toPay > 0
+                ? ScoringReserve.planAfterReserve(wallet, ScoringReserve.of(game, seat), SpendCost.resources(toPay))
+                        .or(() -> wallet.plan(SpendCost.resources(toPay)))
                 : Optional.of(new Wallet.Payment(List.of(), List.of(), 0, 0));
         if (payment.isEmpty()) return Optional.empty();
+        DoctorSucabanRules.expect(context, sucaban);
         PaymentRules.expect(
                 context, "a technology", withSkipPlanets(payment.get(), skips), PaymentRules.TECHNOLOGY_DONE);
         return Optional.of(options.get(best.get()).press("research " + best.get()));
@@ -1238,13 +1245,18 @@ public class StrategyCardRules {
     private static Optional<AiDecision> followTechnology(AiTurnContext context, AiPrompt card) {
         if (cannotResearch(context.seat())) return followPropagation(context, card);
         if (!hasSpareStrategyToken(context, StrategyCard.TECHNOLOGY)
-                || !worthPayingForResearch(context, FOLLOW_TECH_COST, ResearchPolicy.WORTH_FOLLOWING_FOR)) {
+                || !worthPayingForResearch(
+                        context, followTechCost(context.seat()), ResearchPolicy.WORTH_FOLLOWING_FOR)) {
             return Optional.empty();
         }
         Optional<PromptButton> button = card.enabledHandler(RESEARCH_BUTTON);
         if (button.isEmpty() || context.alreadyPressed(card, button.get())) return Optional.empty();
-        context.memory().put(requestKey(context, RESEARCH_KEY), context.now() + "|" + FOLLOW_TECH_COST);
+        context.memory().put(requestKey(context, RESEARCH_KEY), context.now() + "|" + followTechCost(context.seat()));
         return Optional.of(AiDecision.press(card, button.get(), "follow Technology to research"));
+    }
+
+    public static int followTechCost(Player seat) {
+        return Brilliant.resolvesPrimary(seat) ? 0 : FOLLOW_TECH_COST;
     }
 
     private static Optional<AiDecision> followPropagation(AiTurnContext context, AiPrompt card) {
@@ -1255,8 +1267,8 @@ public class StrategyCardRules {
         Optional<PromptButton> button = card.firstEnabled(candidate ->
                 candidate.isOwnedBy(context.faction()) && PROPAGATION_BUTTON.equals(candidate.handlerId()));
         if (button.isEmpty() || context.alreadyPressed(card, button.get())) return Optional.empty();
-        Optional<Wallet.Payment> payment =
-                ScoringReserve.planAfterReserve(context.game(), context.seat(), SpendCost.resources(FOLLOW_TECH_COST));
+        Optional<Wallet.Payment> payment = ScoringReserve.planAfterReserve(
+                context.game(), context.seat(), SpendCost.resources(followTechCost(context.seat())));
         if (payment.isEmpty()) return Optional.empty();
         requestTokens(context, 0, gain);
         PaymentRules.expect(context, "Propagation", payment.get(), PaymentRules.TECHNOLOGY_DONE);

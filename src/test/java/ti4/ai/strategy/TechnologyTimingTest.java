@@ -219,6 +219,35 @@ class TechnologyTimingTest extends BaseTi4Test {
                 .isFalse();
     }
 
+    // Brilliant (Jol-Nar): following Technology with a token resolves the primary instead, researching for free. The
+    // same rival short of resources follows as soon as it has a token, so playing early denies it nothing, and the
+    // holder takes the planet first.
+    @Test
+    void aBrilliantRivalFollowsNowAndCannotBeDenied() {
+        planetToTake();
+        Player hacan = rivalShortOfResources();
+        hacan.addAbility("brilliant");
+        changed();
+
+        assertThat(TechnologyTiming.followsNow(test.game, hacan)).isTrue();
+        assertThat(OpeningNeeds.canFollowTechnology(test.game, hacan, 0, 0)).isTrue();
+        assertThat(TechnologyTiming.deniable(test.game, hacan)).isFalse();
+        assertThat(TechnologyTiming.denialGain(test.game, sol)).isZero();
+        assertThat(solTurn()).isEmpty();
+    }
+
+    // A Brilliant payer never waits on a hold: the holder plays Technology even after granting one.
+    @Test
+    void aHoldForABrilliantPayerEndsAtOnce() {
+        Player hacan = rivalShortOfResources();
+        hacan.addAbility("brilliant");
+        TechnologyTiming.grantHold(test.game, test.memoryOf(sol), hacan);
+        changed();
+
+        assertThat(TechnologyTiming.heldBack(test.game, sol, test.memoryOf(sol)))
+                .isFalse();
+    }
+
     // A seat without a strategy token can still follow later when it holds Leadership, whose primary gives tokens.
     @Test
     void countsLeadershipTokensAsALaterFollow() {

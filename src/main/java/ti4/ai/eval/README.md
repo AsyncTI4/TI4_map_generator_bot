@@ -262,8 +262,10 @@ flowchart TD
   `CombatForces.win/garrisonHoldChance`; the `Combatant`/`Force` records are built by `CombatForces`, `BattleMath`,
   `Exposure`, `PresenceReach`, `ExtraDieTarget`, `LetnevSpaceCombat`, `VanHauge`.
 - **Inputs:** two `Force`s (attacker, defender), optionally different first-round forces and hits already absorbed.
-  A `Combatant` is `(hitsOn, dice, sustain, cost, type, retaliates)`. A `Force` is `(units, hitMultiplier, repairs,
-  afterOpponentLoss, weaves, rerollRounds, detonates)`.
+  A `Combatant` is `(hitsOn, dice, sustain, cost, type, retaliates, guarded, extraHitsOnNineOrTen)`. A `Force` is `(units, hitMultiplier, repairs,
+  afterOpponentLoss, weaves, rerollRounds, detonates, hitsAfterEachRound)`; `hitsAfterEachRound` is a hit distribution
+  (index = hits, default `[1.0]` = none) the side lands on the opponent after every round (`hittingAfterEachRound`, L1Z1X
+  Harrow through `ti4.ai.l1z1x.HarrowOdds`).
 - **Outputs:** `Outcome(attackerWins, defenderWins, bothDestroyed)`; `Detailed` adds expected cost lost by each side,
   the attacker's expected cost lost conditional on winning, and the probability that each side loses at least one unit
   of non-zero cost.
@@ -274,7 +276,10 @@ flowchart TD
   2. State = (hits absorbed by A, hits absorbed by D) with a probability; start at `(absorbedA, absorbedD)` with 1.0.
   3. Each round, for each state, each side's hit distribution is computed from its surviving units: per die
      `p = clamp((11 - hitsOn) / 10, 0, 1)`, or `1 - (1 - p)^2` in rounds `< rerollRounds` (Munitions Reserves),
-     combined by the same convolution as `DiceOdds`. Round 0 uses the first-round forces. When the opponent has
+     combined by the same convolution as `DiceOdds`. A unit with `extraHitsOnNineOrTen > 0` (J.N.S. Hylarim) rolls
+     each die over the ten natural faces instead (`dieWithExtraHits`): a face `>= hitsOn` is 1 hit and a natural 9 or
+     10 adds the extra hits whatever `hitsOn` is, since modifiers (Fragile) do not touch the trigger; a rerolled miss
+     takes the reroll's outcome. `expectedHitsPerRoll` gives the mean per roll. Round 0 uses the first-round forces. When the opponent has
      already lost a unit and the force has `afterOpponentLoss`, the improved units roll instead (same loss order).
      Distributions are cached per side per absorbed count.
   4. For every pair (x hits by A, y hits by D): `weaves` adds 1 hit to a side when the opponent scored at least one
@@ -284,7 +289,10 @@ flowchart TD
   5. A side whose absorbed count reaches its hit points is destroyed. `detonates`: when that side is destroyed the
      opponent is destroyed too (Van Hauge). Both destroyed → `bothDestroyed`; only the defender → `attackerWins`;
      only the attacker → `defenderWins`; neither → continue, after `repairs` (Duranium Armor model) removes one
-     absorbed hit when the side had taken sustain damage before this round and has not yet lost a unit.
+     absorbed hit when the side had taken sustain damage before this round and has not yet lost a unit. Before that
+     classification, each side with `hitsAfterEachRound` adds those hits to the opponent unless the opponent was
+     already destroyed this round, even when the side itself just lost its last unit (Harrow III: that ends in
+     `bothDestroyed` when the extra hits finish the defender).
   6. States below `NEGLIGIBLE = 1e-7` are dropped each round. After `MAX_ROUNDS = 60` rounds the remaining mass is
      added to `defenderWins`.
 - **Example:** two cruisers that hit on 7 (p = 0.4): per round A-only 0.24, D-only 0.24, both 0.16, neither 0.36, so
@@ -296,7 +304,7 @@ flowchart TD
 - **Randomness:** none.
 - **Tested:** `CombatOddsTest` (closed form, sustain, rerolls, doubling, repairs, weave, retaliation, upgrade after
   first kill), `CombatOddsDetailedTest` (expected losses), `CombatOddsFirstRoundTest` (first-round forces, starting
-  from absorbed hits).
+  from absorbed hits), `CombatOddsHitsAfterRoundsTest` (hits after each round, draw after the last unit died).
 
 #### CombatModifiers
 
@@ -423,9 +431,12 @@ flowchart TD
   ingress token; the dock with the strictly smallest distance wins (ties: the first in tile-map iteration order); no
   dock within 2 → empty. `routeShare` = 1 when any ingress tile lies in the seat's `HOME`, `LANE` or `SLICE` zone
   (`Territory`), else `FOREIGN_ROUTE_SHARE = 0.5`. Fleet constants: `FLEET_SHIPS = 3`, `DREADNOUGHTS = 3`,
-  `CARRIERS = 1`, `INFANTRY = 6`.
+  `CARRIERS = 1`, `INFANTRY = 6`. With `STYX_TAKE` on, `fleetShips` is the larger of `TAKING_SHIPS` and the strongest
+  rival stack, and `infantry` is the larger of 6 and what the fleet carries. With `STYX_FLEET_BY_ODDS` also on (seat's
+  flag, and a Styx tile on the board) the `TAKING_SHIPS` floor is replaced by `StyxFleetOdds.dreadnoughts` + 1
+  carrier, and `infantry` is exactly what that fleet carries.
 - **Tested:** `FractureTargetsTest`, `StyxWinThreatTest`, `ThroneSaleTest` use it (not read in detail for this
-  fragment).
+  fragment); `StyxFleetOddsTest` covers the odds sizing.
 
 #### MecatolStake
 
@@ -567,7 +578,7 @@ flowchart TD
 - **Invoked when:** `ProductionPlanner.planSurplusShips/presenceShip` (`spareResourcesNeeded`), `ProductionPlanner.shipWorth`
   and `AllianceValue.nomadBonus` (`of`).
 - **Algorithm:** S 1.0 (nekro, ghost, nomad ×2, l1z1x, deepwrought, crimson, xxcha), A 0.8 (yin, sol, naalu, yssaril,
-  empyrean, keleres, naaz, mahact), B 0.6 (jolnar, winnu, letnev, mentak, cabal), C 0.4 (muaat, saar, titans), D 0.2
+  empyrean, keleres, naaz, mahact, jolnar), B 0.6 (winnu, letnev, mentak, cabal), C 0.4 (muaat, saar, titans), D 0.2
   (argent, arborec, ralnel, sardakk, hacan); an unlisted flagship 0.5; no flagship 0. `spareResourcesNeeded =
   max(0, 1 − rating) / 0.2 × 1.5`: S 0, A 1.5, B 3, C 4.5, D 6, unlisted 3.75.
 

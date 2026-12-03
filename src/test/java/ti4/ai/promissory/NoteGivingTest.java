@@ -50,6 +50,22 @@ class NoteGivingTest extends BaseTi4Test {
                 .contains("black_ps");
     }
 
+    // War Funding and Tekklar Legion are only sold in the combat they are used in (CombatNoteSale); the owner never
+    // lets them go as an ordinary or forced give, so nobody holds them all game. A holder can still pass them on.
+    @Test
+    void ownersWithholdTheirCombatWindowNotes() {
+        test.nekro.addOwnedPromissoryNoteByID("war_funding");
+        test.nekro.setPromissoryNote("war_funding", 1);
+        test.nekro.addOwnedPromissoryNoteByID("tekklar");
+        test.nekro.setPromissoryNote("tekklar", 2);
+
+        assertThat(NoteGiving.withheld(test.nekro, "war_funding")).isTrue();
+        assertThat(NoteGiving.withheld(test.nekro, "tekklar")).isTrue();
+        assertThat(NoteGiving.leastHarmful(test.game, test.nekro, test.sol, true))
+                .isEmpty();
+        assertThat(NoteGiving.withheld(test.sol, "war_funding")).isFalse();
+    }
+
     // After accepting a deal that owes Sol a "TBD" note, the AI remembers which note it priced, once.
     @Test
     void remembersTheNoteItOwes() {

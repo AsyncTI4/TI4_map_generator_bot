@@ -306,4 +306,27 @@ class ExpeditionOutlookTest extends BaseTi4Test {
         assertThat(ExpeditionOutlook.claimNow(test.game, hacan)).isPresent();
         assertThat(ExpeditionOutlook.claimNow(test.game, test.nekro)).isEmpty();
     }
+
+    // Bellum Gloriosum and N'orr Supremacy pay off every round, so early on Sol and Sardakk spend seven resources on
+    // the slice while turns remain, as Hacan does, where a faction priced only by the win-rate table waits.
+    @Test
+    void solAndSardakkPayForTheirBreakthroughsWhileTurnsRemain() {
+        Player sardakk = test.addSeat("200000000000000011", "sardakk", "orange");
+        sardakk.addBreakthrough("sardakkbt");
+        test.sol.addBreakthrough("solbt");
+        sevenResources(sardakk);
+        sevenResources(test.sol);
+        sevenResources(mahact);
+
+        assertThat(ExpeditionOutlook.best(test.game, sardakk)).isPresent();
+        assertThat(ExpeditionOutlook.best(test.game, test.sol)).isPresent();
+        assertThat(ExpeditionOutlook.best(test.game, mahact)).isEmpty();
+    }
+
+    // Valefar Assimilator Z only adds another flagship's text to the Nekro flagship: Nekro values it at the least any
+    // breakthrough is worth, below what the win-rate table would give it.
+    @Test
+    void nekroValuesItsBreakthroughAtTheLeast() {
+        assertThat(BreakthroughValue.of(test.game, test.nekro)).isEqualTo(BreakthroughValue.LEAST);
+    }
 }

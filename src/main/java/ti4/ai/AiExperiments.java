@@ -72,7 +72,11 @@ public class AiExperiments {
         STYX_STAGE_BY_STRIKE,
         STYX_LANDING_FOLLOWUP,
         STYX_FORFEIT_CARGO,
-        STYX_WALL_BREAK_PLAN
+        STYX_WALL_BREAK_PLAN,
+        FACTION_AUDIT_FIXES,
+        STYX_FLEET_BY_ODDS,
+        YIN_STYX,
+        NORR_SUPREMACY_STRIKE
     }
 
     public static final String OFF_PROPERTY = "ai.experiments.off";
@@ -91,6 +95,10 @@ public class AiExperiments {
         if (OFF_EVERYWHERE.contains(experiment)) return false;
         if (OFF_BY_DEFAULT.contains(experiment) && !switchedOn(seat, experiment)) return false;
         return !listed(seat.getStoredValue(DISABLED_KEY), experiment);
+    }
+
+    public static boolean auditFixes(Player seat) {
+        return enabled(seat, Experiment.FACTION_AUDIT_FIXES);
     }
 
     public static void enable(Player seat, Set<Experiment> experiments) {

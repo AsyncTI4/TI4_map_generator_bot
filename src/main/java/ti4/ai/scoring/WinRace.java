@@ -14,6 +14,7 @@ import ti4.ai.secrets.SecretOdds;
 import ti4.ai.secrets.SecretValue;
 import ti4.ai.tactical.StyxTake;
 import ti4.ai.trace.Thinking;
+import ti4.ai.yin.DannelPlan;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Helper;
@@ -112,7 +113,7 @@ public class WinRace {
 
     public static Boost feared(Game game, Player viewer, Player rival, int immediatePoints) {
         int actionPoints = weighsFeasibility(viewer)
-                ? styxTakePoint(game, rival)
+                ? styxTakePoint(game, viewer, rival)
                 : (int) Math.round(SecretOdds.chanceReady(game, viewer, rival)) + styxPoint(game, rival);
         return new Boost(immediatePoints, actionPoints, 0, ScoringPaths.imperialAwaitsMecatol(game, rival));
     }
@@ -121,8 +122,16 @@ public class WinRace {
         return FractureCampaign.dock(game, rival).isPresent() ? STYX_POINT : 0;
     }
 
-    public static int styxTakePoint(Game game, Player player) {
-        return StyxTake.thisRound(game, player) >= WinOdds.MAJORITY ? STYX_POINT : 0;
+    public static int styxTakePoint(Game game, Player viewer, Player player) {
+        double take = Math.max(StyxTake.thisRound(game, player), heroStyxTake(game, viewer, player));
+        return take >= WinOdds.MAJORITY ? STYX_POINT : 0;
+    }
+
+    static double heroStyxTake(Game game, Player viewer, Player rival) {
+        if (!AiExperiments.enabled(viewer, AiExperiments.Experiment.YIN_STYX)) return 0;
+        double win = DecisionMemo.remember(
+                () -> DannelPlan.styxLandingWin(game, rival), "styx.hero", rival, game.getRound());
+        return win >= WinOdds.MAJORITY ? win : 0;
     }
 
     public static boolean weighsFeasibility(Player seat) {

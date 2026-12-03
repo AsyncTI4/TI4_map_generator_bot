@@ -35,6 +35,20 @@ class FractureSpawningSeatTest extends BaseTi4Test {
         assertThat(seats).hasSizeGreaterThanOrEqualTo(4);
     }
 
+    // The games.csv Styx columns read the final board: no Fracture tiles means Styx was not in the game, the neutral
+    // garrison counts as no holder, and the seat whose planets include Styx is the holder.
+    @Test
+    void styxAtTheEndIsReadOffTheBoard() {
+        AiTestGame test = table();
+        assertThat(FractureTracker.StyxAtEnd.of(test.game)).isEqualTo(FractureTracker.StyxAtEnd.NONE);
+
+        ti4.service.map.FractureService.spawnFracture(null, test.game);
+        assertThat(FractureTracker.StyxAtEnd.of(test.game)).isEqualTo(new FractureTracker.StyxAtEnd(true, ""));
+
+        test.game.getPlayerFromColorOrFaction("letnev").addPlanet(ti4.ai.eval.FracturePrize.STYX);
+        assertThat(FractureTracker.StyxAtEnd.of(test.game)).isEqualTo(new FractureTracker.StyxAtEnd(true, "letnev"));
+    }
+
     @Test
     void aSeedAlwaysPicksTheSameSeat() {
         AiTestGame test = table();

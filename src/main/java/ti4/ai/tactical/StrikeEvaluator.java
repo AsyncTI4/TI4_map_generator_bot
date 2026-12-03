@@ -1,6 +1,7 @@
 package ti4.ai.tactical;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -24,8 +25,10 @@ import ti4.ai.eval.FleetLimit;
 import ti4.ai.eval.IconStake;
 import ti4.ai.eval.MovementGraph;
 import ti4.ai.eval.PlanetStake;
+import ti4.ai.l1z1x.HarrowOdds;
 import ti4.ai.letnev.L4Disruptors;
 import ti4.ai.trace.Thinking;
+import ti4.ai.yin.IndoctrinationOdds;
 import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
@@ -79,7 +82,8 @@ class StrikeEvaluator {
             Player seat,
             Player opponent,
             Map<UnitType, Integer> defenders,
-            CombatHand hand) {}
+            CombatHand hand,
+            Optional<IndoctrinationOdds.Offer> conversion) {}
 
     // TODO: Mentak Ambush, L4 Disruptors and Titans' planetary PDS are not in the odds
     static StrikeEstimate estimate(Game game, Player seat, Strike strike) {
@@ -463,7 +467,9 @@ class StrikeEvaluator {
                     && bombardment
                             .filter(found -> found.planet().equals(planet.getName()))
                             .isPresent();
-            Invasion invasion = new Invasion(game, target, planet, seat, opponent, defenderGround, hand);
+            Optional<IndoctrinationOdds.Offer> conversion =
+                    defenders == 0 ? Optional.empty() : IndoctrinationOdds.offer(game, seat, opponent, planet);
+            Invasion invasion = new Invasion(game, target, planet, seat, opponent, defenderGround, hand, conversion);
             double[] cannon = DiceOdds.distribution(cannonDice);
             if (hand.cancelsAny(cannon)) cannon = hand.cancellingCannon(cannon);
             PlanetOdds odds = planetOdds(invasion, fights, arrivals, sent, cannon, bombarded);
@@ -541,6 +547,8 @@ class StrikeEvaluator {
                     ? DiceOdds.pruned(
                             DiceOdds.capped(BombardmentRules.hitDistribution(seat, arrival.ships()), 2 * defenders))
                     : NO_HITS;
+            double[] harrow =
+                    HarrowOdds.hitsPerRound(invasion.game(), seat, invasion.tile(), invasion.planet(), arrival.ships());
             for (int shot = 0; shot < shots.length; shot++) {
                 if (shots[shot] == 0) continue;
                 Map<UnitType, Integer> landed = new EnumMap<>(UnitType.class);
@@ -553,7 +561,7 @@ class StrikeEvaluator {
                     if (count(landed) == 0) continue;
                     GroundFight fight = defenders == 0
                             ? new GroundFight(UNDEFENDED, 0)
-                            : fight(invasion, fights, landed, bombarding);
+                            : fight(invasion, fights, landed, bombarding, harrow);
                     Detailed detailed = fight.detailed();
                     win += chance * detailed.outcome().attackerWins();
                     ourLoss += chance * detailed.attackerCostLost();
@@ -566,9 +574,14 @@ class StrikeEvaluator {
     }
 
     private static GroundFight fight(
-            Invasion invasion, Map<String, GroundFight> fights, Map<UnitType, Integer> landed, int bombardmentHits) {
-        String key = invasion.planet().getName() + "|" + landed + "|" + bombardmentHits;
-        return fights.computeIfAbsent(key, ignored -> groundFight(invasion, landed, bombardmentHits));
+            Invasion invasion,
+            Map<String, GroundFight> fights,
+            Map<UnitType, Integer> landed,
+            int bombardmentHits,
+            double[] harrow) {
+        String key = invasion.planet().getName() + "|" + landed + "|" + bombardmentHits
+                + (harrow.length > 1 ? "|" + Arrays.toString(harrow) : "");
+        return fights.computeIfAbsent(key, ignored -> groundFight(invasion, landed, bombardmentHits, harrow));
     }
 
     private static List<Planet> freePlanets(
@@ -669,15 +682,50 @@ class StrikeEvaluator {
         return bombarding;
     }
 
-    private static GroundFight groundFight(Invasion invasion, Map<UnitType, Integer> sent, int bombardmentHits) {
+    private static GroundFight groundFight(
+            Invasion invasion, Map<UnitType, Integer> sent, int bombardmentHits, double[] harrow) {
+        Map<UnitType, Integer> defenders = invasion.defenders();
+        Resolved plain = resolveGround(invasion, sent, defenders, bombardmentHits, harrow);
+        if (invasion.conversion().isEmpty()) return plain.fight();
+        IndoctrinationOdds.Offer offer = invasion.conversion().get();
+        Optional<IndoctrinationOdds.Sides> sides = offer.apply(sent, defenders, bombardmentHits);
+        if (sides.isEmpty()) return plain.fight();
+        Resolved converted =
+                resolveGround(invasion, sides.get().attackers(), sides.get().defenders(), bombardmentHits, harrow);
+        double winSwing = converted.win() - plain.win();
+        double costSwing =
+                netLoss(plain.fight().detailed()) - netLoss(converted.fight().detailed());
+        if (!offer.worth(winSwing, plain.stake(), costSwing)) return plain.fight();
+        double removed = shipCost(invasion.opponent(), defenders)
+                - shipCost(invasion.opponent(), sides.get().defenders());
+        GroundFight fight = converted.fight();
+        return new GroundFight(fight.detailed(), fight.bombardedCost() + removed);
+    }
+
+    private record Resolved(GroundFight fight, double stake) {
+        double win() {
+            return fight.detailed().outcome().attackerWins();
+        }
+    }
+
+    private static double netLoss(Detailed detailed) {
+        return detailed.attackerCostLost() - detailed.defenderCostLost();
+    }
+
+    private static Resolved resolveGround(
+            Invasion invasion,
+            Map<UnitType, Integer> attackerUnits,
+            Map<UnitType, Integer> defenderUnits,
+            int bombardmentHits,
+            double[] harrow) {
         Game game = invasion.game();
         Tile tile = invasion.tile();
         Planet planet = invasion.planet();
         Player seat = invasion.seat();
         Player opponent = invasion.opponent();
         int magenHits = MagenDefenseGrid.startOfCombatHits(opponent, planet);
-        Side attacking = new Side(seat, sent);
-        Side defending = new Side(opponent, invasion.defenders());
+        Side attacking = new Side(seat, attackerUnits);
+        Side defending = new Side(opponent, defenderUnits);
         Map<UnitType, Integer> defendersDamaged = BattleMath.damagedAmong(planet, opponent, defending.units());
         List<Combatant> defenders = CombatForces.combatants(game, tile, planet, defending, attacking, defendersDamaged);
         List<Combatant> bombarded = BattleMath.afterCannonFire(defenders, bombardmentHits);
@@ -686,18 +734,23 @@ class StrikeEvaluator {
                 game,
                 seat,
                 opponent,
-                CombatForces.force(
-                        seat,
-                        BattleMath.afterCannonFire(
-                                CombatForces.combatants(game, tile, planet, attacking, defending, Map.of()), magenHits),
-                        true),
+                HarrowOdds.supporting(
+                        CombatForces.force(
+                                seat,
+                                BattleMath.afterCannonFire(
+                                        CombatForces.combatants(game, tile, planet, attacking, defending, Map.of()),
+                                        magenHits),
+                                true),
+                        defence,
+                        harrow),
                 defence,
                 true,
                 true);
         Force firstAttack = firstRound(attack, invasion.hand().firstGroundRound(attack.units()));
-        return new GroundFight(
+        GroundFight fight = new GroundFight(
                 CombatOdds.resolveDetailed(attack, defence, firstAttack, defence, 0, 0),
                 costOf(defenders) - costOf(bombarded));
+        return new Resolved(fight, CombatForces.stake(attack, defence));
     }
 
     private static Map<UnitType, Integer> groundOn(UnitHolder planet, Player player) {

@@ -2,6 +2,7 @@ package ti4.ai.eval;
 
 import java.util.Map;
 import lombok.experimental.UtilityClass;
+import ti4.ai.AiExperiments;
 import ti4.game.Player;
 import ti4.helpers.Units.UnitType;
 import ti4.model.UnitModel;
@@ -17,6 +18,8 @@ public class FlagshipRating {
     private static final double UNKNOWN = 0.5;
     private static final double TIER_STEP = 0.2;
     private static final double SPARE_RESOURCES_PER_TIER = 1.5;
+    private static final String JOLNAR_FLAGSHIP = "jolnar_flagship";
+    private static final double JOLNAR_BEFORE_AUDIT = B_TIER;
     private static final Map<String, Double> RATINGS = Map.ofEntries(
             Map.entry("nekro_flagship", S_TIER),
             Map.entry("ghost_flagship", S_TIER),
@@ -34,7 +37,7 @@ public class FlagshipRating {
             Map.entry("keleres_flagship", A_TIER),
             Map.entry("naaz_flagship", A_TIER),
             Map.entry("mahact_flagship", A_TIER),
-            Map.entry("jolnar_flagship", B_TIER),
+            Map.entry("jolnar_flagship", A_TIER),
             Map.entry("winnu_flagship", B_TIER),
             Map.entry("letnev_flagship", B_TIER),
             Map.entry("mentak_flagship", B_TIER),
@@ -50,7 +53,9 @@ public class FlagshipRating {
 
     public static double of(Player seat) {
         UnitModel flagship = seat.getUnitByType(UnitType.Flagship);
-        return flagship == null ? 0 : RATINGS.getOrDefault(flagship.getId(), UNKNOWN);
+        if (flagship == null) return 0;
+        if (JOLNAR_FLAGSHIP.equals(flagship.getId()) && !AiExperiments.auditFixes(seat)) return JOLNAR_BEFORE_AUDIT;
+        return RATINGS.getOrDefault(flagship.getId(), UNKNOWN);
     }
 
     public static double spareResourcesNeeded(Player seat) {

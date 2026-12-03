@@ -290,3 +290,190 @@ Letnev keep theirs on both sides). Run after merging the AI PR at 11-28.
 * Naalu is the only faction past |t| 2, and with six factions tested one such line is expected about a quarter of
   the time by chance. The flag stays on; Naalu's table (Hybrid Crystal Fighter II and Neuroglaive pushed hard) is
   the one to watch.
+
+## Audit: all 11 factions (2026-11-29)
+
+From the tracker blocks of the two latest batches, no new games:
+
+* Nekro, L1Z1X, Naalu, Jol-Nar, Yin and Winnu: run `20261128-1639-faction-research-priors` (d7d07b0c6a, 48 games;
+  half the seats had their research table off).
+* Sol, Hacan, Xxcha, Sardakk and Letnev: run `20261126-2149-styx-batch-tracker-memo` (92289cc6a4, 32 games).
+
+Cells are games used / games seated (unlocked first where a leader must unlock). Passive components show 0 even when
+they work; they are marked (p).
+
+### Leaders
+
+| Faction | Agent | Commander (unlocked, used) | Hero (unlocked, used) |
+| --- | --- | --- | --- |
+| Nekro | 48/48 | 47, (p) | 47, 46 |
+| Naalu | 48/48 | 47, (p) | 45, 43 |
+| Hacan | 32/32 | 32, 4 | 32, 28 |
+| Xxcha | 32/32 | 28, (p) | 31, 23 |
+| Sardakk | 32/32 | 32, 23 | 32, 19 |
+| Letnev | 31/32 | 20, (p) | 32, 18 |
+| Sol | 23/32 | 28, 20 | 32, 20 |
+| Yin | 34/48 | 43, 6 | 48, 28 |
+| Winnu | 48/48 | 17, (p) | 47, 20 |
+| Jol-Nar | **0/48** (offered 1910 times) | 28, (p) | 48, **0** |
+| L1Z1X | **0/48** (offered 1866 times) | 22, (p) | 47, **0** |
+
+### Promissory note given to another seat
+
+| Good | Low | Never |
+| --- | --- | --- |
+| Sol Military Support 32/32, Winnu Acquiescence 43/48, Yin Greyfire Mutagen 39/48, Jol-Nar Research Agreement 37/48 | Nekro Antivirus 13/48, Hacan Trade Convoys 9/32, L1Z1X Cybernetic Enhancements 7/48 | Naalu Gift of Prescience 1/48, Sardakk Tekklar Legion 1/32, Letnev War Funding 0/32, Xxcha Political Favor 0/32 |
+
+### Faction techs researched (AI games / human games)
+
+| Faction | Tech | AI | Human |
+| --- | --- | --- | --- |
+| Sol | Advanced Carrier II | 94% | 94% |
+| Sol | Spec Ops II | 13% | 42% |
+| Letnev | Non-Euclidean Shielding | 81% | 86% |
+| Letnev | L4 Disruptors | 9% | 10% |
+| L1Z1X | Super Dreadnought II | 27% | 85% |
+| L1Z1X | Inheritance Systems | 2% | 15% |
+| Jol-Nar | E-Res Siphons | 21% | 85% |
+| Jol-Nar | Spatial Conduit Cylinder | 8% | 17% |
+| Naalu | Hybrid Crystal Fighter II | 17% | 89% |
+| Naalu | Neuroglaive | 8% | 63% |
+| Yin | Yin Spinner | 19% | 87% |
+| Yin | Impulse Core | 21% | 15% |
+| Sardakk | Exotrireme II | 16% | 82% |
+| Sardakk | Valkyrie Particle Weave | 6% | 60% |
+| Hacan | Quantum Datahub Node | 0% | 69% |
+| Hacan | Production Biomes | 3% | 17% |
+| Winnu | Hegemonic Trade Policy | 0% | 18% |
+| Winnu | Lazax Gate Folding | 0% | 16% |
+| Xxcha | Instinct Training / Nullification Field | 6% / 3% | rare |
+
+Only Sol and Letnev, whose faction techs have their own rules, research them at human rates. The research-table
+nudge (at most 0.5 TG) does not lift the rest. Use after research is mostly passive; Instinct Training was exhausted
+once.
+
+### Faction abilities with a decision
+
+* Used: Nekro Galactic Threat 48/48, Xxcha Peace Accords 32/32, Yin Indoctrination 43/48, Naalu Foresight 32/48.
+* Low: Xxcha Quash 14/32, Yin Devotion 12/48, Sol Orbital Drop 7/32, Letnev Munitions Reserves 5/32.
+* Never: L1Z1X Assimilate 0/48 (offered in 18 games).
+* Passive (not measured): Jol-Nar Analytical, Brilliant, Fragile; L1Z1X Harrow; Naalu Telepathic; Hacan's three;
+  Sardakk Unrelenting; Sol Versatile; Letnev Armada; Winnu's two; Nekro Propagation and Technological Singularity.
+
+### Expeditions and breakthroughs
+
+| Faction | Breakthrough gained | Slices per game | Used (active ones) |
+| --- | --- | --- | --- |
+| Naalu | 48/48 | 1.8 | Mindsieve 48/48 |
+| Letnev | 32/32 | 1.5 | (p) Gravleash 29 presses |
+| Hacan | 31/32 | 1.3 | Auto-Factories 20/31 |
+| Yin | 45/48 | 1.2 | (p) Yin Ascendant 25 |
+| Xxcha | 29/32 | 1.7 | (p) Archon's Gift 19 |
+| L1Z1X | 39/48 | 0.8 | (p) Fealty Uplink 15 |
+| Winnu | 39/48 | 1.1 | (p) Imperator 21 |
+| Jol-Nar | 33/48 | 0.7 | Specialized Compounds 13/33 |
+| Sol | 20/32 | 0.5 | Bellum Gloriosum 9/20 |
+| Sardakk | 18/32 | 0.6 | N'orr Supremacy 17/18 |
+| Nekro | 22/48 | 0.3 | Valefar Assimilator Z 6/22 |
+
+### Gaps, biggest first
+
+1. **Jol-Nar and L1Z1X have no faction rules.** Agents and heroes are never used, and Assimilate is never pressed.
+   They need packages like the other nine (FACTIONS.md, "Supported factions without a package").
+2. **Faction techs are under-researched** for nine of eleven factions, by 50 to 70 points against human games
+   (Naalu, Yin, Jol-Nar, Sardakk, Hacan, L1Z1X worst). Needs a faction-tech value, not just the table nudge.
+3. **Four notes are never traded**: War Funding, Political Favor, Tekklar Legion and Gift of Prescience.
+4. **Late breakthroughs**: Nekro, Sardakk and Sol gain theirs in 46 to 63% of games, against 90%+ for most others.
+5. **Lower leader use**: Winnu hero 20/47, Yin hero 28/48 and commander 6/43, Hacan commander 4/32, Sol agent 23/32.
+
+### Changes after the audit (2026-11-29, not yet measured in self-play)
+
+From the developer's review of the gaps above:
+
+* **L1Z1X** (new `ti4.ai.l1z1x`): I48S swaps an infantry for a mech in the activated system (always, it readies every
+  round); Assimilate is pressed once the planet is won, and AI defenders hold `removeAllStructures` for up to 2 min so it
+  can resolve; The Helmsman stages the flagship and dreadnoughts beside Styx, Mecatol, a rival home or a scoring system,
+  picked by running the tactical planner on a copied board for each candidate.
+* **Jol-Nar** (new `ti4.ai.jolnar`): Doctor Sucaban spends spare infantry on research; Rin swaps techs late (gain >= 2
+  TG with <= 2 rounds left, or >= 6 earlier); Analytical waives one prerequisite; Brilliant makes the Technology follow
+  free everywhere the AI prices it.
+* **Winnu hero**: Imperial valued as what it scores right now; played before passing at the last chance (leader within
+  3 VP, the late round, or Winnu itself in reach), so it is used every game.
+* **Yin hero**: plans Styx (1 infantry plus an Indoctrination mech), holds the Indoctrination influence while waiting
+  (only what Yin can pay), and plays from round 5 or 6+ VP whatever the target.
+* **Notes**: Cybernetic Enhancements sold for 2 TG (not in the likely last round); War Funding sold by Letnev for 1 TG to
+  the active player after both sides rolled and the buyer has misses, and played at once; Tekklar Legion sold by Sardakk
+  to the active player at the start of an invasion it doesn't care about. Both obey the transaction rules and are never
+  given away outside that window.
+* **Research**: Yin Spinner routed toward,
+  with Yin Ascendant's synergy and Brother Omar's skip shortening the route.
+* **Breakthroughs**: Bellum Gloriosum and N'orr Supremacy valued from their card text (about 11 and 9 TG with 5 rounds
+  left); Valefar Assimilator Z lowered to the minimum.
+
+An assimilated space dock now produces in the same tactical action: the bot already re-offered the build button in
+the combat thread after the swap; the AI concluded too early and now waits for Assimilate and that button.
+
+* **Follow-up (developer, 2026-11-29)**: Quantum Datahub Node is not forced: back to the expert list value 1.0 with no
+  route (Auto-Factories' red-yellow synergy counts toward its prerequisites). Exotrireme II and Hybrid Crystal Fighter II
+  stay at their list values, not routed. Harrow is used once per finished ground-combat round (`HarrowRules`; 2RAM
+  ignores Planetary Shield). J.N.S. Hylarim's extra hits on natural 9-10 are in the combat odds, and it is rated A tier.
+  Tactical builds wait for the place prompt after pressing build (for every faction).
+
+* **Harrow odds**: Harrow dice are in the planners' ground-combat odds (`HarrowOdds` → `CombatOdds` hits after each
+  round: strike planner, landing forecast, garrison hold, rival invasions, live ground-combat duels), gated on the
+  attacker's `FACTION_AUDIT_FIXES` flag, and only on the planet the engine bombards (the first defended one).
+* **Assimilate targets**: an undefended rival dock and PDS beside the L1Z1X home were not invaded because the planner
+  counted the structures only as the rival's loss. The strike value now adds the dock and PDS L1Z1X gains (4 and 3 TG)
+  when Assimilate can take them, so the invasion outranks a planet grab.
+
+Still open: `Extortion` can still sell the rival a "no attack this round" deal that delays such an invasion a round; the
+same-action production from an assimilated dock is not valued by the planner.
+
+## A/B: FACTION_AUDIT_FIXES (2026-11-30, 80c32a0a82, 48 games, 24 pairs, base seed 20261121)
+
+Everything in "Changes after the audit" above, behind one flag. Faction pool L1Z1X, Jol-Nar, Winnu, Yin, Letnev,
+Sardakk, Sol, Nekro. Record: `docs/ai/experiments/runs/20261130-0215-faction-audit-fixes`.
+
+* Leader 10.1 VP, table total 43.9, average final round 5.9. All 48 games ended on points.
+* Table: treatment minus control +0.32 +- 0.20 VP (t 1.63); treatment win share 0.60 (wins 29 / 19). Positive, not
+  significant.
+* Per faction (treatment minus control, paired, 18 pairs each): Jol-Nar +1.06 (t 2.41), Sol +0.67, Winnu +0.50,
+  Yin +0.50, L1Z1X +0.44, Letnev +0.28, Nekro -0.17, Sardakk -0.72 (t -1.35).
+* Wins (treatment / control): Letnev 9/6, Jol-Nar 5/1, Yin 4/1, Sol 3/2, L1Z1X 2/2, Winnu 2/1, Sardakk 2/1, Nekro 2/5.
+* The flag stays on. Jol-Nar's gain (Sucaban, Rin, Analytical, Brilliant, Hylarim odds) is the only line past |t| 2.
+  Sardakk is the one to watch: its only changes are selling Tekklar Legion and the N'orr Supremacy breakthrough value.
+
+## A/B: STYX_FLEET_BY_ODDS + YIN_STYX (2026-11-30, 9014b06f62, 40 games, 19 complete pairs, base seed 20261130)
+
+The Styx fleet sized by win odds, and Yin's Indoctrination in the strike odds with a rival Dannel counted as a Styx
+threat, tested together. The Fracture is in every game. Faction pool Yin, Letnev, Sardakk, Hacan, Sol, Xxcha, Nekro,
+L1Z1X. Record: `docs/ai/experiments/runs/20261130-0955-styx-fleet-yin-ab`.
+
+* Leader 10.0 VP, table total 44.6, average final round 5.85. 39 games ended on points, 1 stalled (its pair excluded).
+* Table: treatment minus control -0.08 +- 0.18 VP (t -0.45); treatment win share 0.45. Neutral.
+* Per faction (treatment minus control, paired): Letnev +0.36, Xxcha +0.43, Yin +0.07, Sardakk -0.07, Nekro -0.13,
+  Hacan -0.33, Sol -0.43, L1Z1X -0.50. None past |t| 1.
+* Styx: held at the end in 31 of 40 games (78%); the holder won 10 (32%; human games 43%). Holders: Yin 11, Letnev 9,
+  L1Z1X 5, Sol 4, Nekro 2. Treatment seats held it in 14 games, control seats in 17; Yin 4 as treatment, 7 as control.
+* Both flags stay on for now, but neither shows a Styx or point gain. Yin holding Styx less often with YIN_STYX is the
+  line to check with more games, or by splitting the two flags.
+* The stall: Letnev activated a system where Yin had ground forces on Zohbat, and the engine asked whether to fight
+  or coexist. The AI answers that prompt only in the Dannel flow, so the fallback pressed Tactical Action again and
+  looped.
+
+## A/B: NORR_SUPREMACY_STRIKE (2026-12-01, 25c81f22a1, 48 games, 24 pairs, base seed 20261121)
+
+The strike value counts one N'orr Supremacy reward (the better of a unit upgrade and a command token) per combat the
+attack expects to win, once the breakthrough is unlocked. The same six factions in every game: Sardakk, Letnev, L1Z1X,
+Sol, Nekro, Hacan. Record: `docs/ai/experiments/runs/20261130-2149-norr-supremacy-strike`.
+
+* Leader 10.1 VP, table total 46.2, average final round 6.1. All 48 games ended on points.
+* Table: treatment minus control +0.04 +- 0.16 VP (t 0.22); treatment win share 0.54. Neutral.
+* Per faction (paired, 24 each): Sardakk +0.83 (t 1.79), L1Z1X +0.88 (t 1.97), Hacan +0.04, Letnev -0.21, Sol -0.33,
+  Nekro -1.00 (t -3.54).
+* Wins (treatment / control): Letnev 7/6, Sardakk 5/2, Hacan 5/3, L1Z1X 4/1, Sol 3/4, Nekro 2/6.
+* Only Sardakk can hold N'orr Supremacy, so the other lines are side effects. With a fixed six-faction table the seat
+  split always put Sardakk, L1Z1X and Nekro on one side and Letnev, Sol and Hacan on the other, so Nekro's loss and
+  L1Z1X's gain are what a treated Sardakk did to its neighbours, not their own flags. A future run should mix the
+  table or rotate seats so each faction meets the treatment from both sides. Sardakk scores 7.4 as treatment against 6.6 as control.
+* The flag stays on.

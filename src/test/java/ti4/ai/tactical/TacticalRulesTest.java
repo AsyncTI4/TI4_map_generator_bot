@@ -613,6 +613,19 @@ class TacticalRulesTest extends BaseTi4Test {
         assertThat(((AiDecision.Unsure) later).prompt()).isEqualTo(conclude);
     }
 
+    // Ground forces left coexisting on a planet make the bot ask the active player whether to fight. Waiting for a
+    // combat thread nobody starts stalled a self-play game (2026-11-30), so the AI starts the ground combat itself.
+    @Test
+    void fightsGroundForcesItIsAskedAboutCoexistingWith() {
+        activateWithGroundCombat();
+        AiPrompt unsure = AiTestGame.withContent(
+                prompt("unsure", PromptSource.PUBLIC, NOW, "startCombatOn_lodor", "deleteButtons"),
+                test.nekro.getRepresentation() + " the game is unsure if a combat should occur on Lodor");
+
+        assertThat(pressedId(TacticalRules.continueAction(test.context(unsure)).orElseThrow()))
+                .isEqualTo("startCombatOn_lodor");
+    }
+
     @Test
     void keepsWaitingWhileTheCombatThreadIsOpen() {
         activateWithGroundCombat();

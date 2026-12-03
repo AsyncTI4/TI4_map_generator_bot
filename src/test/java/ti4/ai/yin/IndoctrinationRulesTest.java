@@ -115,6 +115,19 @@ class IndoctrinationRulesTest extends BaseTi4Test {
         assertThat(PaymentRules.isPending(second)).isTrue();
     }
 
+    // The choice buttons can still be up after the combat has rolled on, or after the Yin ground forces died. Pressing
+    // then put a Yin unit on the planet beside the defender's structures with no combat left (a self-play stall,
+    // 2026-11-30), so the seat declines instead.
+    @Test
+    void declinesTheChoiceOnceTheCombatHasMovedOn() {
+        groundForces(3, 3);
+        decide(board.context(NOW, start()));
+        board.rounds(board.yin, PLANET, 1);
+
+        assertThat(decide(board.context(NOW + 2000, choice("infantry", "mech"))).map(AiTestGame::pressedId))
+                .contains("deleteButtons");
+    }
+
     @Test
     void fallsBackToInfantryWhenTheMechIsNotOffered() {
         groundForces(3, 3);
