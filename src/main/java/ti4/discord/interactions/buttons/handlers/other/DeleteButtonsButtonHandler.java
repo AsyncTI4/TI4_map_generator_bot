@@ -10,6 +10,7 @@ import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.DoneButtonKind;
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.EmergencyAppropriationsLLButtonHandler;
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.PriorityRequisitionLLButtonHandler;
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.SharedResourcesLLButtonHandler;
@@ -86,13 +87,13 @@ class DeleteButtonsButtonHandler {
 
     @ButtonHandler("deleteButtons")
     public static void deleteButtons(ButtonInteractionEvent event, String buttonID, Game game, Player player) {
-        String buttonLabel = event.getButton().getLabel();
-        buttonID = buttonID.replace("deleteButtons_", "");
+        DoneButtonKind kind = DoneButtonKind.resolve(buttonID, event.getButton().getLabel());
+        buttonID = DoneButtonKind.toLegacyHandlerId(buttonID).replace("deleteButtons_", "");
         String editedMessage = event.getMessage().getContentRaw();
-        if (("Done Gaining Command Tokens".equalsIgnoreCase(buttonLabel)
-                        || "Done Redistributing Command Tokens".equalsIgnoreCase(buttonLabel)
-                        || "Done Losing Command Tokens".equalsIgnoreCase(buttonLabel)
-                        || "Done Losing Fleet Tokens".equalsIgnoreCase(buttonLabel))
+        if ((kind == DoneButtonKind.GAINING_CC
+                        || kind == DoneButtonKind.REDISTRIBUTING_CC
+                        || kind == DoneButtonKind.LOSING_CC
+                        || kind == DoneButtonKind.LOSING_FLEET)
                 && editedMessage.contains("command tokens have gone from")) {
 
             String playerRep = player.getRepresentationNoPing();
@@ -172,7 +173,7 @@ class DeleteButtonsButtonHandler {
                 player.setTotalExpenses(player.getTotalExpenses() + netGain * 3);
             }
 
-            if ("Done Redistributing Command Tokens".equalsIgnoreCase(buttonLabel)) {
+            if (kind == DoneButtonKind.REDISTRIBUTING_CC) {
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
                         playerRep + ", your initial command token allocation was " + shortCCs
@@ -192,18 +193,17 @@ class DeleteButtonsButtonHandler {
             }
             ButtonHelper.checkFleetInEveryTile(player, game);
         }
-        if ("Done Gaining Command Tokens".equalsIgnoreCase(buttonLabel) && "leadership".equalsIgnoreCase(buttonID)) {
+        if (kind == DoneButtonKind.GAINING_CC && "leadership".equalsIgnoreCase(buttonID)) {
             MonumentsDSButtonHandler.offerFreeSystemsMonumentPromissoryReveal(game, player);
         }
-        if ("Done Producing Units".equalsIgnoreCase(buttonLabel) && buttonID.startsWith("florzenMonument_")) {
+        if (kind == DoneButtonKind.PRODUCING && buttonID.startsWith("florzenMonument_")) {
             MonumentsDSButtonHandler.resolveFlorzenStasisProduction(game, player, buttonID);
             ButtonHelper.deleteMessage(event);
             return;
         }
-        if (("Done Exhausting Planets".equalsIgnoreCase(buttonLabel)
-                || "Done Producing Units".equalsIgnoreCase(buttonLabel))) {
+        if ((kind == DoneButtonKind.EXHAUSTING || kind == DoneButtonKind.PRODUCING)) {
             Tile tile = null;
-            if ("Done Producing Units".equalsIgnoreCase(buttonLabel) && buttonID.contains("_")) {
+            if (kind == DoneButtonKind.PRODUCING && buttonID.contains("_")) {
                 String pos = buttonID.split("_")[1];
                 buttonID = buttonID.split("_")[0];
                 tile = game.getTileByPosition(pos);
@@ -217,27 +217,26 @@ class DeleteButtonsButtonHandler {
                 }
                 BlueReverieTechHelper.offerProductionBiomes(game, player);
             }
-            if ("Done Exhausting Planets".equalsIgnoreCase(buttonLabel)
+            if (kind == DoneButtonKind.EXHAUSTING
                     && player.hasAbility("amalgamation")
                     && !game.getStoredValue("amalgAmount").isEmpty()) {
                 editedMessage = Helper.buildSpentThingsMessage(player, game, "res");
             }
-            if (!"Done Producing Units".equalsIgnoreCase(buttonLabel)) {
+            if (kind != DoneButtonKind.PRODUCING) {
                 ButtonHelper.sendMessageToRightStratThread(player, game, editedMessage, buttonID);
             }
             if ("skarnathBuild".equalsIgnoreCase(buttonID)) {
                 ThronesThroneHandler.clearSkarnathDiscount(game, player);
             }
-            if ("Done Producing Units".equalsIgnoreCase(buttonLabel)
-                    && buttonID.startsWith("thurvialiHeroPlacement_")) {
+            if (kind == DoneButtonKind.PRODUCING && buttonID.startsWith("thurvialiHeroPlacement_")) {
                 ThurvialiLeadersHandler.finishThurvialiHeroPlacement(event, game, player);
                 ButtonHelper.deleteMessage(event);
                 return;
             }
-            if ("Done Producing Units".equalsIgnoreCase(buttonLabel) && "valdyrjurHero".equalsIgnoreCase(buttonID)) {
+            if (kind == DoneButtonKind.PRODUCING && "valdyrjurHero".equalsIgnoreCase(buttonID)) {
                 ValdyrjurLeadersHandler.offerHeroProductionOrHallow(game, player);
             }
-            if ("Done Producing Units".equalsIgnoreCase(buttonLabel)) {
+            if (kind == DoneButtonKind.PRODUCING) {
                 CommanderUnlockCheckService.checkPlayer(player, "revenantponthous");
                 RevenantLeadersHandler.offerRevPonthousCommander(game, player, tile);
                 SvartalfheimLegendaryButtonHandler.offerAndvarisArtificing(event, game, player);
@@ -413,7 +412,7 @@ class DeleteButtonsButtonHandler {
                 }
                 Button doneExhausting;
                 if (!buttonID.contains("deleteButtons")) {
-                    doneExhausting = Buttons.red("deleteButtons_" + buttonID, "Done Exhausting Planets");
+                    doneExhausting = DoneButtonKind.EXHAUSTING.red(buttonID);
                 } else {
                     doneExhausting = Buttons.DONE_EXHAUSTING_PLANETS_DELETE_BUTTONS;
                 }
@@ -472,13 +471,13 @@ class DeleteButtonsButtonHandler {
                 }
             }
         }
-        if ("Done Producing Units".equalsIgnoreCase(buttonLabel) && "myrrBt".equalsIgnoreCase(buttonID)) {
+        if (kind == DoneButtonKind.PRODUCING && "myrrBt".equalsIgnoreCase(buttonID)) {
             game.removeStoredValue(MyrrBreakthroughHandler.REMOTE_WORKFORCE_KEY + player.getFaction());
         }
-        if ("Done Producing Units".equalsIgnoreCase(buttonLabel) && "lazarusPods".equalsIgnoreCase(buttonID)) {
+        if (kind == DoneButtonKind.PRODUCING && "lazarusPods".equalsIgnoreCase(buttonID)) {
             RevenantTechHandler.clearLazarusProduction(game, player);
         }
-        if ("Done Exhausting Planets".equalsIgnoreCase(buttonLabel)) {
+        if (kind == DoneButtonKind.EXHAUSTING) {
             MyrrAbilitiesHandler.resolveEchoOfTheAnvil(player);
             EmergencyAppropriationsLLButtonHandler.clear(game, player);
             PriorityRequisitionLLButtonHandler.clear(game, player);
@@ -563,7 +562,7 @@ class DeleteButtonsButtonHandler {
         if ("diplomacy".equalsIgnoreCase(buttonID)) {
             ButtonHelper.sendMessageToRightStratThread(player, game, editedMessage, "diplomacy", null);
         }
-        if ("spitItOut".equalsIgnoreCase(buttonID) && !"Done Exhausting Planets".equalsIgnoreCase(buttonLabel)) {
+        if ("spitItOut".equalsIgnoreCase(buttonID) && kind != DoneButtonKind.EXHAUSTING) {
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), editedMessage);
         }
         ButtonHelper.deleteMessage(event);

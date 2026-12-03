@@ -8,6 +8,7 @@ import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.DoneButtonKind;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.lunarium.LunariumAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.thundersedge.firmament.ObsidianPromissoryHandler;
 import ti4.discord.interactions.routing.ButtonHandler;
@@ -128,7 +129,7 @@ public class CommandCounterButtonHandler {
         Button loseTactic = Buttons.red(factionChecker + "decrease_tactic_cc", "Lose 1 Tactic Token");
         Button loseFleet = Buttons.red(factionChecker + "decrease_fleet_cc", "Lose 1 Fleet Token");
         Button loseStrat = Buttons.red(factionChecker + "decrease_strategy_cc", "Lose 1 Strategy Token");
-        Button doneGainingCC = Buttons.blue(factionChecker + "deleteButtons", "Done Redistributing Command Tokens");
+        Button doneGainingCC = DoneButtonKind.REDISTRIBUTING_CC.bareBlue(factionChecker);
         Button resetCC = Buttons.gray(factionChecker + "resetCCs", "Reset Command Tokens");
 
         List<Button> buttons =

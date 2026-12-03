@@ -53,6 +53,7 @@ import org.apache.commons.lang3.function.Consumers;
 import org.springframework.util.StringUtils;
 import ti4.ResourceHelper;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.DoneButtonKind;
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.TransitRiderLLButtonHandler;
 import ti4.discord.interactions.buttons.handlers.agenda.resolver.TheodisiAgendaResolver;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.BeansRelicHandler;
@@ -4244,7 +4245,7 @@ public class ButtonHelper {
         boolean hasRealButton = updatedTree.findAll(Button.class).stream()
                 .map(Button::getCustomId)
                 .filter(Objects::nonNull)
-                .anyMatch(id -> !"deleteButtons".equalsIgnoreCase(id)
+                .anyMatch(id -> !"deleteButtons".equalsIgnoreCase(DoneButtonKind.toLegacyHandlerId(id))
                         && !id.contains("ultimateUndo")
                         && !id.contains("cabalHeroAll"));
 
@@ -8259,7 +8260,7 @@ public class ButtonHelper {
     public static List<Button> getGainAndLoseCCButtons(Player player) {
         List<Button> buttons = getGainCCButtons(player);
         buttons.removeIf(b -> !b.getCustomId().startsWith("increase_")); // remove the wiring buttons
-        buttons.addAll(getLoseCCButtons(player, "Done Gaining Command Tokens", false)); // add the redistro buttons
+        buttons.addAll(getLoseCCButtons(player, DoneButtonKind.GAINING_CC, false)); // add the redistro buttons
         return buttons;
     }
 
@@ -8268,17 +8269,17 @@ public class ButtonHelper {
         buttons.add(Buttons.green(player.factionButtonChecker() + "increase_tactic_cc", "Gain 1 Tactic Token"));
         buttons.add(Buttons.green(player.factionButtonChecker() + "increase_fleet_cc", "Gain 1 Fleet Token"));
         buttons.add(Buttons.green(player.factionButtonChecker() + "increase_strategy_cc", "Gain 1 Strategy Token"));
-        buttons.add(Buttons.red(player.factionButtonChecker() + "deleteButtons", "Done Gaining Command Tokens"));
+        buttons.add(DoneButtonKind.GAINING_CC.bareRed(player.factionButtonChecker()));
         buttons.add(Buttons.gray(player.factionButtonChecker() + "resetCCs", "Reset Tokens"));
         player.getGame().setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
         return buttons;
     }
 
     public static List<Button> getLoseCCButtons(Player player) {
-        return getLoseCCButtons(player, "Done Losing Command Tokens", true);
+        return getLoseCCButtons(player, DoneButtonKind.LOSING_CC, true);
     }
 
-    private static List<Button> getLoseCCButtons(Player player, String doneText, boolean includeMahact) {
+    private static List<Button> getLoseCCButtons(Player player, DoneButtonKind doneKind, boolean includeMahact) {
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.red(player.factionButtonChecker() + "decrease_tactic_cc", "Lose 1 Tactic Token"));
         buttons.add(Buttons.red(player.factionButtonChecker() + "decrease_fleet_cc", "Lose 1 Fleet Token"));
@@ -8286,7 +8287,7 @@ public class ButtonHelper {
             buttons.addAll(MahactTokenService.removeFleetTokenOptions(player.getGame(), player, false, true));
         }
         buttons.add(Buttons.red(player.factionButtonChecker() + "decrease_strategy_cc", "Lose 1 Strategy Token"));
-        buttons.add(Buttons.red(player.factionButtonChecker() + "deleteButtons", doneText));
+        buttons.add(doneKind.bareRed(player.factionButtonChecker()));
         buttons.add(Buttons.gray(player.factionButtonChecker() + "resetCCs", "Reset Tokens"));
         player.getGame().setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
         return buttons;
@@ -8296,7 +8297,7 @@ public class ButtonHelper {
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.red(player.factionButtonChecker() + "decrease_fleet_cc", "Lose 1 Fleet Token"));
         buttons.addAll(MahactTokenService.removeFleetTokenOptions(player.getGame(), player, false, true));
-        buttons.add(Buttons.red(player.factionButtonChecker() + "deleteButtons", "Done Losing Fleet Tokens"));
+        buttons.add(DoneButtonKind.LOSING_FLEET.bareRed(player.factionButtonChecker()));
         return buttons;
     }
 

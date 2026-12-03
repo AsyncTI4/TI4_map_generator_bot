@@ -9,6 +9,7 @@ import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.DoneButtonKind;
 import ti4.discord.interactions.buttons.ids.AutoAssignGroundHitsButtonIds;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
@@ -890,9 +891,7 @@ public class ArcanumPrimordialTechHandler {
                 Buttons.blue(
                         player.factionButtonChecker() + FABRICATE_SELECT_SYSTEM + source.getPosition() + "|choose",
                         "Choose Another System"),
-                Buttons.red(
-                        player.factionButtonChecker() + "deleteButtons_" + source.getPosition(),
-                        "Done Producing Units"),
+                DoneButtonKind.PRODUCING.red(player.factionButtonChecker(), source.getPosition()),
                 Buttons.gray(player.factionButtonChecker() + "resetProducedThings", "Reset Build"));
         String message = player.getRepresentation() + ", use the normal production buttons to produce in "
                 + destination.getRepresentationForButtons(game, player) + ". Your shared **Mass Production** limit is "

@@ -8,6 +8,7 @@ import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.DoneButtonKind;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Planet;
@@ -448,7 +449,7 @@ public class MonumentsPoKButtonHandler {
             String label = button.getLabel();
             return label == null
                     || (!label.startsWith("Produce Flagship")
-                            && !"Done Producing Units".equals(label)
+                            && !DoneButtonKind.PRODUCING.isKindOf(button.getCustomId())
                             && !"Reset Build".equals(label));
         });
 

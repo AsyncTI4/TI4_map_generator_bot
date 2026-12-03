@@ -22,6 +22,7 @@ import org.apache.commons.lang3.function.Consumers;
 import software.amazon.awssdk.utils.StringUtils;
 import ti4.contest.replay.service.CombatReplayService;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.DoneButtonKind;
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.PrecisionTargetingLLButtonHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ashen.AshenUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.MigoBreakthroughHandler;
@@ -2900,7 +2901,7 @@ public final class ButtonHelperModifyUnits {
         }
         Button DoneExhausting;
         if (!buttonID.contains("deleteButtons")) {
-            DoneExhausting = Buttons.red("deleteButtons_" + buttonID, "Done Exhausting Planets");
+            DoneExhausting = DoneButtonKind.EXHAUSTING.red(buttonID);
         } else {
             DoneExhausting = Buttons.DONE_EXHAUSTING_PLANETS_DELETE_BUTTONS;
         }

@@ -16,6 +16,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.function.Consumers;
 import org.jetbrains.annotations.NotNull;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.DoneButtonKind;
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.AdministrativeExemptionLLButtonHandler;
 import ti4.discord.interactions.buttons.handlers.agenda.resolver.TheodisiAgendaResolver;
 import ti4.discord.interactions.buttons.handlers.commandcounter.CommandCounterButtonHandler;
@@ -324,7 +325,7 @@ public final class ButtonHelperSCs {
         Button getFleet = Buttons.green("increase_fleet_cc", "Gain 1 Fleet Token");
         Button getStrat = Buttons.green("increase_strategy_cc", "Gain 1 Strategy Token");
         Button exhaust = Buttons.red("nekroTechExhaust", "Exhaust Planets");
-        Button doneGainingCC = Buttons.red("deleteButtons_technology", "Done Gaining Command Tokens");
+        Button doneGainingCC = DoneButtonKind.GAINING_CC.red("technology");
         game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
         String message = player.getRepresentationUnfogged() + ", your current command tokens are "
                 + player.getCCRepresentation() + ". Use buttons to gain command tokens.";
@@ -1652,7 +1653,7 @@ public final class ButtonHelperSCs {
         } else {
             game.setStoredValue("ledSpend" + player.getFaction(), "Yes");
         }
-        Button doneExhausting = Buttons.red("deleteButtons_leadership", "Done Exhausting Planets");
+        Button doneExhausting = DoneButtonKind.EXHAUSTING.red("leadership");
         buttons.add(doneExhausting);
         if (player.hasPlayablePromissoryInHand("thpnardentia")) {
             buttons.add(ArdentiaPromissoryHandler.getUsurpersLeaseButton(player));
@@ -1684,8 +1685,7 @@ public final class ButtonHelperSCs {
         Button getFleet = Buttons.green(player.factionButtonChecker() + "increase_fleet_cc", "Gain 1 Fleet Token");
         Button getStrat =
                 Buttons.green(player.factionButtonChecker() + "increase_strategy_cc", "Gain 1 Strategy Token");
-        Button doneGainingCC =
-                Buttons.red(player.factionButtonChecker() + "deleteButtons_leadership", "Done Gaining Command Tokens");
+        Button doneGainingCC = DoneButtonKind.GAINING_CC.red(player.factionButtonChecker(), "leadership");
         Button resetCC = Buttons.gray(player.factionButtonChecker() + "resetCCs", "Reset Command Tokens");
         List<Button> buttons2 = Arrays.asList(getTactic, getFleet, getStrat, doneGainingCC, resetCC);
         // MessageHelper.sendMessageToEventChannelWithEphemeralButtons(event, message, buttons2);
