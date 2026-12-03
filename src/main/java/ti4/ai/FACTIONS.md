@@ -686,7 +686,7 @@ sequenceDiagram
   else 0; with `CAPACITY_USE` it adds a one-time term for the unbuilt Genesis flagship's capacity. Read by
   `BreakthroughValue`, so Sol pays for its first expedition slice while turns remain. Tested by
   [BellumGloriosumValueTest](/src/test/java/ti4/ai/sol/BellumGloriosumValueTest.java).
-- **Capacity use in Sol production** (`CAPACITY_USE`, on by default): Bellum Gloriosum's free build fills ground forces
+- **Capacity use in Sol production** (`CAPACITY_USE`, off by default since 2026-12-03): Bellum Gloriosum's free build fills ground forces
   up to the spare-infantry target, which grows with the room at the dock (Genesis 12, Advanced Carrier 6/8) before the
   rest goes to fighters, instead of stopping at 4 spare infantry. While `solbt` is unlocked, a candidate ship's own
   capacity is worth `0.5 TG` per free slot it opens that the budget can still fill (in `cargoWorth` and the presence-ship

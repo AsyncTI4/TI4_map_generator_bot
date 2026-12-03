@@ -64,6 +64,7 @@ class FighterWingsTest extends BaseTi4Test {
     // so Saar's Floating Factory, which sits in the space area, gives 4.
     @Test
     void dockAllowanceFollowsTheDockModel() {
+        AiExperiments.enable(seat, EnumSet.of(Experiment.CAPACITY_USE));
         Tile home = test.nekroHome();
 
         assertThat(FighterWings.dockAllowance(seat, home)).isEqualTo(3);

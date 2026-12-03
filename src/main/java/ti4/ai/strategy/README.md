@@ -1061,7 +1061,7 @@ Engine:
 
 ## Capacity use in the ground campaign and Bellum Gloriosum
 
-`CAPACITY_USE` (on by default) changes two helpers that research and production read:
+`CAPACITY_USE` (off by default since 2026-12-03) changes two helpers that research and production read:
 
 - **`ti4.ai.tactical.GroundCampaign`** (the ETA behind `groundSecretValue`):
   - The hypothetical upgraded carrier is the seat's own: the carrier model's `upgradesToUnitId` (Sol's

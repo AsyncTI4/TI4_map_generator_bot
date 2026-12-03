@@ -29,6 +29,7 @@ class BellumGloriosumValueTest extends BaseTi4Test {
         test = AiTestGame.withSolAi();
         sol = test.sol;
         sol.addBreakthrough(BellumGloriosumValue.BREAKTHROUGH);
+        test.game.getRealPlayers().forEach(seat -> AiExperiments.enable(seat, Set.of(Experiment.CAPACITY_USE)));
     }
 
     // CAPACITY_USE adds the Genesis flagship (capacity 12), built once, on top of the carriers.

@@ -30,6 +30,7 @@ class CapacityUseFractureFleetTest extends BaseTi4Test {
         game = fracture.board.test.game;
         nekro = fracture.nekro();
         nekro.addOwnedUnitByID("warsun");
+        game.getRealPlayers().forEach(seat -> AiExperiments.enable(seat, Set.of(Experiment.CAPACITY_USE)));
     }
 
     private void warSunAtTheDock() {

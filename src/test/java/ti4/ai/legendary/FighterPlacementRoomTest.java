@@ -18,6 +18,7 @@ class FighterPlacementRoomTest extends BaseTi4Test {
     @Test
     void theDockHoldsPlacedFighters() {
         AiTestGame test = new AiTestGame();
+        AiExperiments.enable(test.nekro, EnumSet.of(Experiment.CAPACITY_USE));
         Tile home = test.nekroHome();
         test.units(home, "space", test.nekro, UnitType.Destroyer, 1);
         test.units(home, "space", test.nekro, UnitType.Fighter, 1);

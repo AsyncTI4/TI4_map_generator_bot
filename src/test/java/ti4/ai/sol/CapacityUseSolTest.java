@@ -34,6 +34,7 @@ class CapacityUseSolTest extends BaseTi4Test {
         test.units(home, "jord", sol, UnitType.Spacedock, 1);
         test.units(home, "jord", sol, UnitType.Infantry, 4);
         sol.setFleetCC(5);
+        test.game.getRealPlayers().forEach(seat -> AiExperiments.enable(seat, Set.of(Experiment.CAPACITY_USE)));
     }
 
     private void genesisAtHome() {

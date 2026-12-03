@@ -78,7 +78,8 @@ public class AiExperiments {
             Experiment.DESPERATION_PUBLIC,
             Experiment.DESPERATION_STATUS_SECRET,
             Experiment.DESPERATION_ACTION_SECRET,
-            Experiment.AGENDA_DECK_LOOKAHEAD);
+            Experiment.AGENDA_DECK_LOOKAHEAD,
+            Experiment.CAPACITY_USE);
     private static final Set<Experiment> UNDER_TEST = abExperiments().orElse(EnumSet.noneOf(Experiment.class));
 
     public static boolean enabled(Player seat, Experiment experiment) {

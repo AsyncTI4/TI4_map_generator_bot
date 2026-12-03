@@ -35,6 +35,10 @@ class StrikeEvaluatorTest extends BaseTi4Test {
         target = board.test.place("26", board.otherNeighbourOfHome());
         lodor = target.getPlanetUnitHolders().getFirst();
         board.sardakk.addPlanet("lodor");
+        board.test
+                .game
+                .getRealPlayers()
+                .forEach(seat -> AiExperiments.enable(seat, EnumSet.of(Experiment.CAPACITY_USE)));
     }
 
     private Player nekro() {

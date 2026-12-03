@@ -28,11 +28,18 @@ class DockAllowanceTest extends BaseTi4Test {
         default -> 1;
     };
 
+    private static void capacityUseOn(AiTestGame test) {
+        AiExperiments.enable(test.nekro, EnumSet.of(Experiment.CAPACITY_USE));
+        AiExperiments.enable(test.sol, EnumSet.of(Experiment.CAPACITY_USE));
+    }
+
     // The Dimensional Tear has no capacity value on its unit model, so reading the model alone gave Vuil'Raith 0.
     @Test
     void dimensionalTearHoldsSixAndTwelve() {
         AiTestGame test = new AiTestGame();
+        capacityUseOn(test);
         Player cabal = test.addSeat("300000000000000003", "cabal", "red");
+        AiExperiments.enable(cabal, EnumSet.of(Experiment.CAPACITY_USE));
         Tile home = test.place("08", AiTestGame.HOME);
         test.units(home, "mordaiii", cabal, UnitType.Spacedock, 1);
 
@@ -52,6 +59,7 @@ class DockAllowanceTest extends BaseTi4Test {
     @Test
     void deciderPicksTheRuleForAnotherSeatsDock() {
         AiTestGame test = new AiTestGame();
+        capacityUseOn(test);
         test.sol.removeOwnedUnitByID("spacedock");
         test.sol.addOwnedUnitByID("saar_spacedock");
         Tile floating = test.place("46", AiTestGame.neighbourOf(AiTestGame.HOME));
@@ -71,6 +79,7 @@ class DockAllowanceTest extends BaseTi4Test {
     @Test
     void unusedAllowanceSubtractsParkedFighters() {
         AiTestGame test = new AiTestGame();
+        capacityUseOn(test);
         Tile home = test.nekroHome();
         test.units(home, "space", test.nekro, UnitType.Fighter, 2);
 
@@ -85,6 +94,7 @@ class DockAllowanceTest extends BaseTi4Test {
     @Test
     void floatingFactoryRoomShrinksWithGroundForcesInSpace() {
         AiTestGame test = new AiTestGame();
+        capacityUseOn(test);
         test.sol.removeOwnedUnitByID("spacedock");
         test.sol.addOwnedUnitByID("saar_spacedock");
         Tile floating = test.place("46", AiTestGame.neighbourOf(AiTestGame.HOME));
@@ -110,6 +120,7 @@ class DockAllowanceTest extends BaseTi4Test {
     @Test
     void fighterIIsFlyingHomeRestUnderTheDock() {
         MoveLine line = new MoveLine(2);
+        capacityUseOn(line.test);
         Game game = line.test.game;
         Player seat = line.test.nekro;
         seat.removeOwnedUnitByID("fighter");
@@ -132,6 +143,7 @@ class DockAllowanceTest extends BaseTi4Test {
     @Test
     void residentFightersUnderTheMoversDockLeaveTheFleetFree() {
         AiTestGame test = new AiTestGame();
+        capacityUseOn(test);
         Player sol = test.sol;
         sol.removeOwnedUnitByID("fighter");
         sol.addOwnedUnitByID("fighter2");

@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import ti4.ai.AiExperiments;
 import ti4.ai.AiExperiments.Experiment;
@@ -25,6 +26,14 @@ class CapacityUseTest extends BaseTi4Test {
     private static final String HOME_PLANET = "mordaiii";
 
     private final DefenseScenario board = new DefenseScenario();
+
+    @BeforeEach
+    void setUp() {
+        board.test
+                .game
+                .getRealPlayers()
+                .forEach(seat -> AiExperiments.enable(seat, EnumSet.of(Experiment.CAPACITY_USE)));
+    }
 
     private Player nekro() {
         return board.test.nekro;

@@ -26,6 +26,7 @@ class GroundCampaignCapacityUseTest extends BaseTi4Test {
     void setUp() {
         test = AiTestGame.withSolAi();
         test.game.setPhaseOfGame("action");
+        test.game.getRealPlayers().forEach(seat -> AiExperiments.enable(seat, Set.of(Experiment.CAPACITY_USE)));
     }
 
     private static void capacityUseOff(Player seat) {

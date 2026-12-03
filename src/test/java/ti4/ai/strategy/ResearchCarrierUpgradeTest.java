@@ -29,6 +29,7 @@ class ResearchCarrierUpgradeTest extends BaseTi4Test {
         ResearchPlan.forgetAll();
         test = AiTestGame.withSolAi();
         sol = test.sol;
+        test.game.getRealPlayers().forEach(seat -> AiExperiments.enable(seat, Set.of(Experiment.CAPACITY_USE)));
     }
 
     @AfterEach

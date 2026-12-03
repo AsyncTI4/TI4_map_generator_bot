@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.Map;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import ti4.ai.AiExperiments;
 import ti4.ai.AiExperiments.Experiment;
@@ -19,6 +20,11 @@ class DockAllowanceRoomTest extends BaseTi4Test {
 
     private final AiTestGame test = new AiTestGame();
     private final Tile home = test.nekroHome();
+
+    @BeforeEach
+    void setUp() {
+        test.game.getRealPlayers().forEach(seat -> AiExperiments.enable(seat, EnumSet.of(Experiment.CAPACITY_USE)));
+    }
 
     private void carrierWithFighters(int fighters) {
         test.units(home, "space", test.nekro, UnitType.Carrier, 1);

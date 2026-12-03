@@ -27,6 +27,7 @@ class CapacityUseProductionTest extends BaseTi4Test {
         test.game.setRound(4);
         home = test.nekroHome();
         test.nekro.setFleetCC(5);
+        test.game.getRealPlayers().forEach(seat -> AiExperiments.enable(seat, Set.of(Experiment.CAPACITY_USE)));
     }
 
     private BuildPlan plan() {

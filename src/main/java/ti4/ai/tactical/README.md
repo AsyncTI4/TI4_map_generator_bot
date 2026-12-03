@@ -3021,7 +3021,7 @@ Each item cites the code that shows it.
 
 #### Capacity use in production (CAPACITY_USE)
 
-`AiExperiments.Experiment.CAPACITY_USE` (on by default) makes `ProductionPlanner` count the room of every capacity
+`AiExperiments.Experiment.CAPACITY_USE` (off by default since 2026-12-03) makes `ProductionPlanner` count the room of every capacity
 ship (carriers, war suns, flagships, dreadnoughts with capacity) instead of the number of carriers. With the flag off
 each rule below behaves as before.
 
