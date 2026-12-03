@@ -4,8 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import ti4.ai.AiExperiments;
 import ti4.ai.AiTestGame;
 import ti4.ai.eval.DecidingSeat;
 import ti4.game.Player;
@@ -96,6 +98,18 @@ class ScoringWindowsTest extends BaseTi4Test {
         test.nekro.setTg(15);
 
         assertThat(ScoringPaths.readyPoints(test.game, test.nekro)).isEqualTo(2);
+        assertThat(WinRace.finish(test.game, test.nekro, WinRace.Boost.NONE)).isEmpty();
+        assertThat(oddsSeenBy(test.sol).byStatusScoring()).isZero();
+    }
+
+    // Control seats in the A/B keep the old view: only the most valuable spend objective counts, so 15 trade goods
+    // look like 2 points.
+    @Test
+    void withoutTheExperimentOnlyTheBestSpendObjectiveCounts() {
+        test.nekro.setTg(15);
+        AiExperiments.disable(test.nekro, Set.of(AiExperiments.Experiment.SCORING_WINDOWS));
+        AiExperiments.disable(test.sol, Set.of(AiExperiments.Experiment.SCORING_WINDOWS));
+
         assertThat(WinRace.finish(test.game, test.nekro, WinRace.Boost.NONE)).isEmpty();
         assertThat(oddsSeenBy(test.sol).byStatusScoring()).isZero();
     }

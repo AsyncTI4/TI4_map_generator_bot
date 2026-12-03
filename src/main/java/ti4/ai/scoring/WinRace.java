@@ -95,14 +95,15 @@ public class WinRace {
     private static OptionalInt finish(Game game, Player player, Boost boost, String reservedId) {
         int missing = game.getVp() - player.getTotalVictoryPoints() - boost.immediatePoints();
         if (missing <= 0) return OptionalInt.of(boost.immediatePoints() > 0 ? IMMEDIATELY : DURING_ACTION_PHASE);
-        PublicScoringPlan.Ready ready = readyPublics(game, player, reservedId);
+        Player decider = DecidingSeat.orSelf(game, player);
+        PublicScoringPlan.Ready ready = PublicScoringPlan.forRace(readyPublics(game, player, reservedId), decider);
         if (boost.extraPublic() > 0) ready = ready.withFree(boost.extraPublic());
         boolean imperial = ScoringStakes.holdsUnplayedImperial(game, player);
         boolean mecatol = player.controlsMecatol(true) || boost.takesMecatol();
         int actionBonus = boost.actionPoints() + (imperial && mecatol ? MECATOL_POINT : 0);
         int statusBonus = Math.min(1, boost.statusSecret());
         List<PublicScoringPlan.Finish> finishes = PublicScoringPlan.finishes(
-                projectedWallet(game, player), ready, PublicScoringPlan.windows(game, player));
+                projectedWallet(game, player), ready, PublicScoringPlan.windows(game, player, decider));
         if (finishes.stream().anyMatch(publics -> actionBonus + publics.duringAction() >= missing)) {
             return OptionalInt.of(DURING_ACTION_PHASE);
         }

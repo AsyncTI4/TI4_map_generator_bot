@@ -252,7 +252,7 @@ public class WinOdds {
         boolean imperial = ScoringStakes.holdsUnplayedImperial(game, rival);
         boolean mecatol = takes.isPresent() || (rival.controlsMecatol(true) && !losesMecatol(game, loss));
         Grid grid = Grid.start(missing);
-        grid = grid.with(publics(game, rival, missing, board));
+        grid = grid.with(publics(game, viewer, rival, missing, board));
         grid = grid.with(secrets(game, viewer, rival, missing, acts, board));
         if (imperial && mecatol) grid = grid.with(Grid.certain(missing, ONE_POINT, 0));
         if (acts) {
@@ -392,11 +392,12 @@ public class WinOdds {
         static final Candidates NONE = new Candidates(List.of(), List.of());
     }
 
-    private static Grid publics(Game game, Player rival, int missing, Board board) {
+    private static Grid publics(Game game, Player viewer, Player rival, int missing, Board board) {
         Candidates candidates = board.homeLost ? Candidates.NONE : publicCandidates(game, rival, board);
         Wallet wallet = board.wallet(WinRace.projectedWallet(game, rival));
-        PublicScoringPlan.Windows windows = PublicScoringPlan.windows(game, rival);
-        PublicScoringPlan.Ready spends = new PublicScoringPlan.Ready(List.of(), candidates.spends());
+        PublicScoringPlan.Windows windows = PublicScoringPlan.windows(game, rival, viewer);
+        PublicScoringPlan.Ready spends =
+                PublicScoringPlan.forRace(new PublicScoringPlan.Ready(List.of(), candidates.spends()), viewer);
         Grid grid = Grid.empty(missing);
         readyFree(candidates.free(), windows.slots()).forEach((free, chance) -> {
             var finishes = PublicScoringPlan.finishes(wallet, spends.withFree(free), windows);
