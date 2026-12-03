@@ -1955,6 +1955,16 @@ public class ButtonHelperHeroes {
                 player.getCorrectChannel(), player.getRepresentation() + " successfully attached hero to " + obj + ".");
     }
 
+    public static boolean isToldarHeroObjective(Game game, String publicObjectiveId) {
+        String attached = game.getStoredValue("toldarHeroObj");
+        if (attached.isEmpty() || publicObjectiveId == null) {
+            return false;
+        }
+        PublicObjectiveModel objective = Mapper.getPublicObjective(publicObjectiveId);
+        boolean attachedByName = objective != null && attached.equalsIgnoreCase(objective.getName());
+        return attachedByName || attached.equalsIgnoreCase(publicObjectiveId);
+    }
+
     public static List<Button> getWinnuHeroSCButtons(Game game) {
         List<Button> scButtons = new ArrayList<>();
         for (Integer sc : game.getSCList()) {
