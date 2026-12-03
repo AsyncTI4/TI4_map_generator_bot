@@ -582,9 +582,7 @@ public final class StatusHelper {
                     continue;
                 }
                 PromissoryNoteModel pnModel = Mapper.getPromissoryNotes().get(pn);
-                if (pnModel.getText().contains("eturn this card")
-                        && (pnModel.getText().contains("start of the status phase")
-                                || pnModel.getText().contains("beginning of the status phase"))) {
+                if (pnModel.returnsAtStartOfStatusPhase()) {
                     player.removePromissoryNote(pn);
                     pnOwner.setPromissoryNote(pn);
                     PromissoryNoteHelper.sendPromissoryNoteInfo(game, pnOwner, false);

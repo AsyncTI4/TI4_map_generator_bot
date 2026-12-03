@@ -215,7 +215,7 @@ public final class ButtonHelperSCs {
             scModel = MegagameGroupService.strategyCardByName(game, player, "diplomacy");
         }
         if (scModel == null) {
-            scModel = game.getStrategyCardModelByName("noctis").orElse(null);
+            scModel = game.getStrategyCardModelByAnyId("tf2").orElse(null);
         }
         if (!used
                 && scModel != null
@@ -414,7 +414,7 @@ public final class ButtonHelperSCs {
             scModel = MegagameGroupService.strategyCardByName(game, player, "trade");
         }
         if (scModel == null) {
-            scModel = game.getStrategyCardModelByName("amicus").orElse(null);
+            scModel = game.getStrategyCardModelByAnyId("tf5").orElse(null);
         }
         int scNum = scModel.getInitiative();
         if ((used || player.getFollowedSCs().contains(scNum))
@@ -460,7 +460,7 @@ public final class ButtonHelperSCs {
             scModel = MegagameGroupService.strategyCardByName(game, player, "imperial");
         }
         if (scModel == null) {
-            scModel = game.getStrategyCardModelByName("aeterna").orElse(null);
+            scModel = game.getStrategyCardModelByAnyId("tf8").orElse(null);
         }
         if (!game.getPhaseOfGame().contains("agenda")
                 && !used
@@ -554,7 +554,7 @@ public final class ButtonHelperSCs {
             scModel = MegagameGroupService.strategyCardByName(game, player, "trade");
         }
         if (scModel == null) {
-            scModel = game.getStrategyCardModelByName("amicus").orElse(null);
+            scModel = game.getStrategyCardModelByAnyId("tf5").orElse(null);
         }
         if (scModel == null) {
             MessageHelper.sendMessageToChannel(
@@ -650,7 +650,7 @@ public final class ButtonHelperSCs {
             scModel = MegagameGroupService.strategyCardByName(game, player, "trade");
         }
         if (scModel == null) {
-            scModel = game.getStrategyCardModelByName("amicus").orElse(null);
+            scModel = game.getStrategyCardModelByAnyId("tf5").orElse(null);
         }
         if (scModel == null) {
             MessageHelper.sendMessageToChannel(
@@ -1094,7 +1094,7 @@ public final class ButtonHelperSCs {
             scModel = MegagameGroupService.strategyCardByName(game, player, "warfare");
         }
         if (scModel == null) {
-            scModel = game.getStrategyCardModelByName("calamitas").orElse(null);
+            scModel = game.getStrategyCardModelByAnyId("tf6").orElse(null);
         }
         if (!used
                 && scModel != null
@@ -1167,7 +1167,7 @@ public final class ButtonHelperSCs {
             scModel = MegagameGroupService.strategyCardByName(game, player, "construction");
         }
         if (scModel == null) {
-            scModel = game.getStrategyCardModelByName("civitas").orElse(null);
+            scModel = game.getStrategyCardModelByAnyId("tf4", "monumentstf4").orElse(null);
         }
         int scNum = scModel.getInitiative();
         boolean automationExists = scModel.usesAutomationForSCID("pok4construction")
@@ -2097,7 +2097,7 @@ public final class ButtonHelperSCs {
             scModel = MegagameGroupService.strategyCardByName(game, player, "politics");
         }
         if (scModel == null) {
-            scModel = game.getStrategyCardModelByName("Tyrannus").orElse(null);
+            scModel = game.getStrategyCardModelByAnyId("tf3").orElse(null);
         }
         boolean followedPolitics = !used
                 && scModel != null

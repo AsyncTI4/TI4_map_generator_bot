@@ -4942,6 +4942,10 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         return getStrategyCardSet().getStrategyCardModelByInitiative(scInitiative);
     }
 
+    public Optional<StrategyCardModel> getStrategyCardModelByAnyId(String... candidateIds) {
+        return getStrategyCardSet().getStrategyCardModelByAnyId(candidateIds);
+    }
+
     public Optional<StrategyCardModel> getStrategyCardModelByName(String name) {
         return getStrategyCardSet().getStrategyCardModelByName(name);
     }

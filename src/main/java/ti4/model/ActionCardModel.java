@@ -1,5 +1,6 @@
 package ti4.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
@@ -88,6 +89,21 @@ public class ActionCardModel implements ModelInterface, EmbeddableModel {
     public String getAutomationID() {
         if (automationID == null) return alias;
         return automationID;
+    }
+
+    @JsonIgnore
+    public boolean isActionWindow() {
+        return "action".equalsIgnoreCase(window);
+    }
+
+    @JsonIgnore
+    public boolean hasWindowStartingWithAction() {
+        return window.toLowerCase().startsWith("action");
+    }
+
+    @JsonIgnore
+    public boolean isCancelable() {
+        return !text.contains("cannot be canceled");
     }
 
     public PlayTiming getPlayTiming() {

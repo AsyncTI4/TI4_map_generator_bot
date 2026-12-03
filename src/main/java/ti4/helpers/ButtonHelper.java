@@ -2337,8 +2337,7 @@ public class ButtonHelper {
                     continue;
                 }
                 PromissoryNoteModel pnModel = Mapper.getPromissoryNotes().get(pn);
-                if (pnModel.getText().contains("return this card")
-                        && pnModel.getText().contains("you activate a system that contains")
+                if (pnModel.returnsWhenActivatingSystemWithOwnerUnits()
                         && FoWHelper.playerHasUnitsInSystem(pnOwner, activeSystem)) {
                     if (justChecking) {
                         if (!game.isFowMode()) {

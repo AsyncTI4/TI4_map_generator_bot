@@ -1,5 +1,6 @@
 package ti4.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
@@ -53,6 +54,11 @@ public class RelicModel implements ModelInterface, EmbeddableModel {
      */
     public boolean isFakeRelic() {
         return getIsFakeRelic();
+    }
+
+    @JsonIgnore
+    public boolean hasActionAbility() {
+        return getText().contains("Action:") || getText().contains("ACTION:");
     }
 
     public String getShortName() {

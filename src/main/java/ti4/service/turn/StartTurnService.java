@@ -796,10 +796,9 @@ public class StartTurnService {
                         continue;
                     }
                     String leaderName = leaderModel.getName();
-                    String leaderAbilityWindow = leaderModel.getAbilityWindow();
                     TI4Emoji leaderEmoji = LeaderEmojis.getLeaderEmoji(leader);
-                    if ("ACTION:".equalsIgnoreCase(leaderAbilityWindow) || leaderName.contains("Ssruu")) {
-                        if (leaderName.contains("Ssruu")) {
+                    if (leaderModel.hasActionWindow() || leaderModel.isSsruu()) {
+                        if (leaderModel.isSsruu()) {
                             String led = "naaluagent";
                             if (player.hasExternalAccessToLeader(led)) {
                                 Button lButton = Buttons.gray(

@@ -177,7 +177,7 @@ public class ComponentActionHelper {
         }
 
         for (BreakthroughModel bt : p1.getBreakthroughModels()) {
-            if (bt != null && bt.getText().contains("ACTION:")) {
+            if (bt != null && bt.hasActionAbility()) {
                 if (p1.hasReadyBreakthrough(bt.getAlias())) {
                     boolean validAction = switch (bt.getAlias()) {
                         case "arborecbt" ->
@@ -236,11 +236,10 @@ public class ComponentActionHelper {
                 }
 
                 String leaderName = leaderModel.getName();
-                String leaderAbilityWindow = leaderModel.getAbilityWindow();
 
                 TI4Emoji factionEmoji = LeaderEmojis.getLeaderEmoji(leader);
-                if ("ACTION:".equalsIgnoreCase(leaderAbilityWindow) || leaderName.contains("Ssruu")) {
-                    if (leaderName.contains("Ssruu")) {
+                if (leaderModel.hasActionWindow() || leaderModel.isSsruu()) {
+                    if (leaderModel.isSsruu()) {
                         String led = "muaatagent";
                         if (p1.hasExternalAccessToLeader(led)) {
                             Button lButton = Buttons.gray(
@@ -411,8 +410,7 @@ public class ComponentActionHelper {
                     || (!relic.contains("starchart")
                             && !MutagenService.isMutagen(relic)
                             && !"volatile_mutagenics".equals(relic)
-                            && (relicData.getText().contains("Action:")
-                                    || relicData.getText().contains("ACTION:")))) {
+                            && relicData.hasActionAbility())) {
                 Button rButton;
                 if (Constants.ENIGMATIC_DEVICE.equalsIgnoreCase(relic)) {
                     if (enigmaticSeen) {

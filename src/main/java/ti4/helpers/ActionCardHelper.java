@@ -110,6 +110,8 @@ public class ActionCardHelper {
             "war_machine3_acd2",
             "war_machine4_acd2");
     private static final Set<String> MORALE_BOOST_IDS = Set.of("mb1", "mb2", "mb3", "mb4", "morale_boost_ds");
+    private static final Set<String> WILD_MORALE_BOOST_IDS =
+            Set.of("mb1", "mb2", "mb3", "mb4", "mbll", "morale_boost_ds");
     private static final Set<String> SHIELDS_HOLDING_IDS = Set.of("sh1", "sh2", "sh3", "sh4", "shields_holding_ds");
 
     public enum ACStatus {
@@ -574,8 +576,7 @@ public class ActionCardHelper {
                 String key = ac.getKey();
                 String acName = Mapper.getActionCard(key).getName();
                 ActionCardModel actionCard = Mapper.getActionCard(key);
-                String actionCardWindow = actionCard.getWindow();
-                if ("action".equalsIgnoreCase(actionCardWindow)) {
+                if (actionCard.isActionWindow()) {
                     acButtons.add(Buttons.red(
                             Constants.AC_PLAY_FROM_HAND + value,
                             "(" + value + ") " + acName,
@@ -587,7 +588,7 @@ public class ActionCardHelper {
     }
 
     private static boolean isPlayedAsComponentAction(Game game, Player player, ActionCardModel actionCard) {
-        return "action".equalsIgnoreCase(actionCard.getWindow())
+        return actionCard.isActionWindow()
                 && "action".equalsIgnoreCase(game.getPhaseOfGame())
                 && player.isActivePlayer();
     }
@@ -605,8 +606,7 @@ public class ActionCardHelper {
                 String key = ac.getKey();
                 String acName = Mapper.getActionCard(key).getName();
                 ActionCardModel actionCard = Mapper.getActionCard(key);
-                String actionCardWindow = actionCard.getWindow();
-                if ("action".equalsIgnoreCase(actionCardWindow)) {
+                if (actionCard.isActionWindow()) {
                     acButtons.add(Buttons.red(
                             Constants.AC_PLAY_FROM_HAND + value,
                             "(" + value + ") " + acName,
@@ -880,9 +880,7 @@ public class ActionCardHelper {
             return "You cannot make transactions during the agenda phase in Hidden Agenda mode. Cancelling this action card automatically";
         }
 
-        if ("Action".equalsIgnoreCase(actionCardWindow)
-                && game.getPlayer(activePlayerID) != player
-                && !game.isTwilightsFallMode()) {
+        if (actionCard.isActionWindow() && game.getPlayer(activePlayerID) != player && !game.isTwilightsFallMode()) {
             return "You are trying to play an action card with a component action, and the game does not think you are the active player."
                     + " You may fix this with `/player turn_start`. Until then, you are #denied.";
         }
@@ -908,7 +906,7 @@ public class ActionCardHelper {
         // }
 
         CryypterHelper.checkForAssigningYssarilEnvoy(event, game, player, acID);
-        if (game.isWildWildGalaxyMode() && actionCard.getName().toLowerCase().contains("morale boost")) {
+        if (game.isWildWildGalaxyMode() && isAnyMoraleBoost(actionCard)) {
             game.setStoredValue("wildMB" + player.getFaction(), "yes");
         }
 
@@ -2500,7 +2498,7 @@ public class ActionCardHelper {
                 AutoPingMetadataManager.delayPing(game.getName());
             }
 
-            if ("Action".equalsIgnoreCase(actionCardWindow) && game.getPlayer(activePlayerID) == player) {
+            if (actionCard.isActionWindow() && game.getPlayer(activePlayerID) == player) {
                 game.setJustPlayedComponentAC(true);
                 List<Button> systemButtons = StartTurnService.getStartOfTurnButtons(player, game, true, event);
                 MessageHelper.sendTurnButtonsToChannel(
@@ -2562,8 +2560,12 @@ public class ActionCardHelper {
         return !player.getPlayableActionCards().isEmpty();
     }
 
+    public static boolean isAnyMoraleBoost(ActionCardModel actionCard) {
+        return WILD_MORALE_BOOST_IDS.contains(actionCard.getAlias());
+    }
+
     private static boolean isActionCardCancelable(ActionCardModel actionCard) {
-        return !actionCard.getText().contains("cannot be canceled");
+        return actionCard.isCancelable();
     }
 
     public static boolean cannotBeSabotaged(ActionCardModel actionCard) {
@@ -2615,7 +2617,7 @@ public class ActionCardHelper {
             Map<String, String> cardIdsByName = new HashMap<>();
             for (String acID : actionCards) {
                 ActionCardModel model = Mapper.getActionCard(acID);
-                if (!model.getWindow().toLowerCase().startsWith("action")) {
+                if (!model.hasWindowStartingWithAction()) {
                     continue;
                 }
                 ACStatus discardStatus = game.getDiscardACStatus().get(acID);
@@ -2664,7 +2666,7 @@ public class ActionCardHelper {
             String lastCardName = null;
             for (String acID : actionCards) {
                 ActionCardModel model = Mapper.getActionCard(acID);
-                if (!model.getWindow().toLowerCase().startsWith("action")) {
+                if (!model.hasWindowStartingWithAction()) {
                     continue;
                 }
 
@@ -3133,7 +3135,7 @@ public class ActionCardHelper {
         if (SHIELDS_HOLDING_IDS.contains(alias)) return CombatReplayTrackedEvent.SHIELDS_HOLDING;
         if ("direct_hit".equalsIgnoreCase(automationId)) return CombatReplayTrackedEvent.DIRECT_HIT;
         if ("f_prototype".equalsIgnoreCase(automationId)) return CombatReplayTrackedEvent.FIGHTER_PROTOTYPE;
-        if ("Rout".equalsIgnoreCase(actionCard.getName()) || alias.startsWith("rout")) {
+        if (alias.startsWith("rout")) {
             return CombatReplayTrackedEvent.ROUT;
         }
         return CombatReplayTrackedEvent.NONE;

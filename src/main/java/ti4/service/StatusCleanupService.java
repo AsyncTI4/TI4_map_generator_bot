@@ -246,8 +246,7 @@ public class StatusCleanupService {
                     continue;
                 }
                 PromissoryNoteModel pnModel = Mapper.getPromissoryNotes().get(pn);
-                if ((pnModel.getText().toLowerCase().contains("return this card")
-                        && pnModel.getText().toLowerCase().contains("end of the status phase"))) {
+                if (pnModel.returnsAtEndOfStatusPhase()) {
                     player.removePromissoryNote(pn);
                     pnOwner.setPromissoryNote(pn);
                     PromissoryNoteHelper.sendPromissoryNoteInfo(game, pnOwner, false);
