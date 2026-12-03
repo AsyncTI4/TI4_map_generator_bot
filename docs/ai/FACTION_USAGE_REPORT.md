@@ -477,3 +477,22 @@ Sol, Nekro, Hacan. Record: `docs/ai/experiments/runs/20261130-2149-norr-supremac
   L1Z1X's gain are what a treated Sardakk did to its neighbours, not their own flags. A future run should mix the
   table or rotate seats so each faction meets the treatment from both sides. Sardakk scores 7.4 as treatment against 6.6 as control.
 * The flag stays on.
+
+## A/B: CAPACITY_USE (2026-12-02, ae0da43ed3, 48 games, 24 pairs, base seed 20261121)
+
+Every ship's capacity in transport, pickup, combat guarding, production and research (Sol's Advanced Carrier, Genesis
+and Bellum Gloriosum; war suns, flagships, L1Z1X dreadnoughts, damaged ships). Faction pool Sol, L1Z1X, Naalu, Letnev,
+Nekro, Hacan, Sardakk, Jol-Nar; six seated per game. Record: `docs/ai/experiments/runs/20261202-1026-capacity-use`.
+
+* Leader 10.1 VP, table total 45.0, average final round 5.85. All 48 games ended on points.
+* Table: treatment minus control -0.14 +- 0.15 VP (t -0.94); treatment win share 0.50. Neutral.
+* Per faction (paired, 18 each): Sol +0.83 (t 2.24), Jol-Nar +0.61 (t 1.45), Sardakk 0.00, Hacan -0.17, Nekro -0.28,
+  Naalu -0.44, Letnev -0.50, L1Z1X -1.17 (t -2.04).
+* Wins (treatment / control): Sol 7/1, Letnev 7/4, Jol-Nar 4/2, Sardakk 3/3, Hacan 0/3, Nekro 1/4, Naalu 1/4,
+  L1Z1X 1/3.
+* The seat split again fixed the sides: Sol, Naalu, Nekro and Sardakk were always on one side, L1Z1X, Letnev, Hacan
+  and Jol-Nar on the other. A treated Sol therefore always met a control L1Z1X, so Sol's gain and L1Z1X's loss may be
+  the same effect. L1Z1X's own dreadnoughts (capacity 2) now count as transports, so its loss could also be its own.
+* Muaat, Saar, Arborec and Titans have no AI seat yet, so war-sun factions, the Floating Factory and Titans cruisers
+  were not exercised.
+* Kept on for now; L1Z1X's play with the flag is the thing to check before trusting it.
