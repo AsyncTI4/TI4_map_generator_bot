@@ -531,6 +531,10 @@ any other plan moving its ships pays max(march value, strike score) × the cost 
 (ships the strike holds back at an origin move free),
 from any origin (an ingress too: hold the door), in place of a smaller `styxMarchForfeit`; STAGE steps closer to Styx
 are exempt. Tested: `StyxStrikeForfeitTest`.
+With `STYX_FORFEIT_CARGO` the share is max(ship cost share, share of the strike's ground forces carried off, from the
+origin's planets too; spare ground moves free), and every plan not on Styx pays at least `strikeDelayCost` = strike
+score × clip(`lastRoundChance` + counter / value of the re-evaluated strike, 0, 1), cached per strike in the context.
+Tested: `StyxForfeitCargoTest`.
 `FractureMarch.record` (from `TacticalRules.remember`) stores `(round, position)` in a static map per game and faction
 when the plan is a march step (STAGE within 3 moves of Styx, every origin farther than the target); it forgets it when a
 plan moves ships out of that position elsewhere; the entry expires after 2 rounds or when no own ships remain there.
@@ -707,7 +711,8 @@ plan moves the destroyer to the empty neighbour and the carrier stays.
 
 **Algorithm:** a `Context.tokenFree` context (lockShare 1.0, `offers` always true); tiles holding the seat's token are
 activatable. Max over `bestFor` plans plus Fracture-tile stage plans with score ≥ 0 and not off limits; else
-`freeStep` (a `stepTowardNeighbour` from any origin). No reserve, holds or budget apply.
+`freeStep` (a `stepTowardNeighbour` from any origin). No reserve, holds or budget apply. With `STYX_FORFEIT_CARGO`
+each plan first pays `marchForfeit` (`withForfeits`), as in `computeRanking`.
 
 ---
 

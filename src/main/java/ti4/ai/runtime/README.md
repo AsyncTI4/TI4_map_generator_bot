@@ -968,7 +968,7 @@ descriptions for the classes outside `StandardBrain` belong to their own package
 ### AiExperiments
 
 - **Role:** informs (feature flags).
-- **Algorithm:** 56 experiments (`READY_PUBLIC_POINTS` … `STYX_LANDING_FOLLOWUP`). Three split the spending on planets
+- **Algorithm:** 57 experiments (`READY_PUBLIC_POINTS` … `STYX_FORFEIT_CARGO`). Three split the spending on planets
   readied again (4b2988f8f6). `TECH_FOLLOW_KEEP` off: `TokenPurchase.technologyFollowToKeep` keeps nothing.
   `STYX_TAKE` off (per seat, `FractureCampaign.takesStyx`): Styx plans like the other Fracture prizes, as before
   92db32a718: three-step staging lead, no gathering credit below the landing gate, no later-landing term, no transport
@@ -1061,6 +1061,12 @@ descriptions for the classes outside `StandardBrain` belong to their own package
   the planet at least 0.6 of the time (`StyxLandingFollowup.groundWin`); and while the seat holds Styx space (own
   non-fighter ships there, no other ships, neutral ground on the planet) a PICKUP adds prize × `styxShare` from the
   pickup system × that ground win (`TacticalPlanner.styxFollowupCredit`, under `applyFutureBonus`).
+  `STYX_FORFEIT_CARGO` off: the `STYX_STRIKE_FORFEIT` charge prices only the strike ships a plan moves, Warfare's
+  `bestForWarfare` pays no march or strike forfeit, and a plan that leaves a ready Styx strike intact pays nothing. On,
+  the share is max(ship cost share, share of the strike's ground forces the plan carries off, planets of the origin
+  included); `bestTokenFree` subtracts the same `marchForfeit` as `computeRanking`; and every plan not on Styx pays at
+  least strike score × P(strike gone by the next turn) = clip(`lastRoundChance` + counter / value of the strike, 0, 1)
+  (`strikeDelayCost`, one strike re-evaluation per ranking). Needs `STYX_STRIKE_FORFEIT` for the ready strike.
   `AGENDA_DECK_LOOKAHEAD` is off by default, like the three `DESPERATION_*` experiments: `AgendaPrior.deckSpread` is the
   measured `AVERAGE_DECK_SPREAD` (4.1) instead of the full look-ahead over the remaining agenda deck. `enabled(seat, x)` is false when
   `-Dai.experiments.off` lists it (or `all`), or when the seat's stored value `aiExperimentsOff` lists it; a value of

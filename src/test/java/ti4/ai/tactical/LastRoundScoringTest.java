@@ -136,13 +136,15 @@ class LastRoundScoringTest extends BaseTi4Test {
 
     // The 9914b case: with the flag off the Fringe production ranks above the Styx strike and is taken; with it on the
     // strike ranks first.
+    // STYX_FORFEIT_CARGO is switched off with it in the off arm: its delay cost (the strike's score times the chance it
+    // is gone by the next turn, about 1 here) also drops the production below the strike on its own.
     @Test
     void theStyxStrikeNowRanksAboveTheFringeProduction() {
         the9914bBoard();
         String dockPosition = dock.getPosition();
         List<TacticalPlan> on = TacticalPlanner.ranked(game(), nekro());
         Optional<TacticalPlan> bestOn = TacticalPlanner.best(game(), nekro());
-        scoringOff();
+        AiExperiments.disable(nekro(), Set.of(Experiment.LAST_ROUND_SCORING, Experiment.STYX_FORFEIT_CARGO));
         List<TacticalPlan> off = TacticalPlanner.ranked(game(), nekro());
         Optional<TacticalPlan> bestOff = TacticalPlanner.best(game(), nekro());
 
@@ -151,6 +153,20 @@ class LastRoundScoringTest extends BaseTi4Test {
         assertThat(rankOf(on, Kind.ATTACK, FractureScenario.STYX)).isLessThan(rankOf(on, Kind.PRODUCE, dockPosition));
         assertThat(bestOn.orElseThrow().kind()).isEqualTo(Kind.ATTACK);
         assertThat(bestOn.orElseThrow().target()).isEqualTo(FractureScenario.STYX);
+    }
+
+    // STYX_FORFEIT_CARGO alone (LAST_ROUND_SCORING off): the production pays for putting the strike off in a likely
+    // last
+    // round and ranks below it.
+    @Test
+    void theDelayCostAlonePutsTheStyxStrikeAboveTheFringeProduction() {
+        the9914bBoard();
+        String dockPosition = dock.getPosition();
+        scoringOff();
+        List<TacticalPlan> ranked = TacticalPlanner.ranked(game(), nekro());
+
+        assertThat(rankOf(ranked, Kind.ATTACK, FractureScenario.STYX))
+                .isLessThan(rankOf(ranked, Kind.PRODUCE, dockPosition));
     }
 
     // Partial Fringe progress onto the anchor is worth nothing in the likely last round (the stack's system is
