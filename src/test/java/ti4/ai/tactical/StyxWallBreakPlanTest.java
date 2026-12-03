@@ -15,15 +15,12 @@ import ti4.helpers.Units.UnitType;
 import ti4.testUtils.BaseTi4Test;
 
 // STYX_WALL_BREAK_PLAN. Under STYX_WEAK_WALL a fleet at home behind a weak wall has a Styx march value through that
-// wall (pastWeakWall), but "closer to Styx" still used the plain (walled) distance: every step toward the wall looked
-// like
-// no progress, so the stage onto the ingress was charged the whole home march value as a forfeit and never ranked.
-// With the flag, distances to Styx fall back to the route that clears one weak wall (plus one system for the fight), so
-// that stage is a march step and the stage against the wall (whose future already carries the breach progress, capped
-// at
-// Styx's stage prize) ranks. The flag also counts as weak any lone-holder wall without PDS that one of the seat's
-// stacks
-// beats in space at least 0.7 of the time, such as a lone dreadnought.
+// wall (pastWeakWall), but "closer to Styx" still used the plain (walled) distance: every step toward the wall
+// looked like no progress, so the stage onto the ingress was charged the whole home march value as a forfeit and
+// never ranked. With the flag, distances to Styx fall back to the route that clears one weak wall (plus one system
+// for the fight), so that stage is a march step and the stage against the wall (whose future already carries the
+// breach progress, capped at Styx's stage prize) ranks. The flag also counts as weak any lone-holder wall without
+// PDS that one of the seat's stacks beats in space at least 0.7 of the time, such as a lone dreadnought.
 class StyxWallBreakPlanTest extends BaseTi4Test {
 
     private static FractureScenario board(boolean wallBreakPlan, boolean loneDreadnoughts) {
