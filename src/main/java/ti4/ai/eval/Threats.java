@@ -17,7 +17,11 @@ public class Threats {
         UnitHolder space = BoardView.space(target);
         int supply = FleetLimit.ships(mover)
                 - FighterWings.fleetSlots(
-                        game, mover, BoardView.ships(space, mover), BoardView.groundForces(space, mover), false);
+                        game,
+                        mover,
+                        BoardView.ships(space, mover),
+                        BoardView.groundForces(space, mover),
+                        FighterWings.capacityUseDockAllowance(DecidingSeat.orSelf(game, mover), mover, target));
         return MoveBudget.shipsWithin(
                         game, mover, target, Journey.thisAction(), origin -> true, type -> cost(mover, type), supply)
                 .values()

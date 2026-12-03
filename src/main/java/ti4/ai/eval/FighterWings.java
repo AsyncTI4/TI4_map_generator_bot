@@ -7,6 +7,7 @@ import ti4.ai.AiExperiments.Experiment;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
+import ti4.game.UnitHolder;
 import ti4.helpers.Units.UnitType;
 import ti4.model.UnitModel;
 
@@ -29,8 +30,30 @@ public class FighterWings {
     }
 
     public static int dockAllowance(Player seat, Tile tile) {
-        if (AiExperiments.enabled(seat, Experiment.CAPACITY_USE)) return BoardView.dockCapacity(seat, tile);
-        return hasPlanetDock(seat, tile) ? BoardView.DOCK_FIGHTER_ALLOWANCE : 0;
+        return dockAllowance(seat, seat, tile);
+    }
+
+    public static int dockAllowance(Player decider, Player owner, Tile tile) {
+        if (AiExperiments.enabled(decider, Experiment.CAPACITY_USE)) return BoardView.dockCapacity(owner, tile);
+        return hasPlanetDock(owner, tile) ? BoardView.DOCK_FIGHTER_ALLOWANCE : 0;
+    }
+
+    public static int capacityUseDockAllowance(Player decider, Player owner, Tile tile) {
+        if (!AiExperiments.enabled(decider, Experiment.CAPACITY_USE)) return 0;
+        return BoardView.dockCapacity(owner, tile);
+    }
+
+    public static int unusedDockAllowance(Player decider, Player owner, Tile tile) {
+        int allowance = capacityUseDockAllowance(decider, owner, tile);
+        if (allowance <= 0) return 0;
+        UnitHolder space = BoardView.space(tile);
+        Map<UnitType, Integer> ships = BoardView.ships(space, owner);
+        int spare = room(owner, ships, BoardView.groundForces(space, owner), allowance) - fighters(ships);
+        return Math.max(0, Math.min(allowance, spare));
+    }
+
+    public static int carriedFighters(int fighters, int dockAllowance) {
+        return Math.max(0, fighters - Math.max(0, dockAllowance));
     }
 
     private static boolean hasPlanetDock(Player seat, Tile tile) {

@@ -21,6 +21,7 @@ import ti4.ai.eval.CombatOdds.Combatant;
 import ti4.ai.eval.CombatOdds.Detailed;
 import ti4.ai.eval.CombatOdds.Force;
 import ti4.ai.eval.CombatOdds.Outcome;
+import ti4.ai.eval.DecidingSeat;
 import ti4.ai.eval.DiceOdds;
 import ti4.ai.eval.FighterWings;
 import ti4.ai.eval.FleetLimit;
@@ -458,9 +459,11 @@ class StrikeEvaluator {
                 : Optional.empty();
         Map<UnitType, Integer> remaining = new EnumMap<>(UnitType.class);
         remaining.putAll(strike.cargo());
-        Map<UnitType, Integer> dropped = dropExcessCargo(seat, remaining, survivors, landing, nonFighterCount(present));
+        int dockAllowance = FighterWings.capacityUseDockAllowance(DecidingSeat.orSelf(game, seat), seat, target);
+        Map<UnitType, Integer> dropped =
+                dropExcessCargo(seat, remaining, survivors, landing, nonFighterCount(present), dockAllowance);
         strike.pulled().forEach((type, count) -> remaining.merge(type, count, Integer::sum));
-        List<Arrival> arrivals = arrivals(seat, strike, fight, survivors, present, landing);
+        List<Arrival> arrivals = arrivals(seat, strike, fight, survivors, present, landing, dockAllowance);
         Map<String, GroundFight> fights = new HashMap<>();
         Map<String, Integer> landings = new LinkedHashMap<>();
         Map<String, Double> wins = new LinkedHashMap<>();
@@ -532,7 +535,8 @@ class StrikeEvaluator {
             Space fight,
             Map<UnitType, Integer> survivors,
             Map<UnitType, Integer> present,
-            boolean landing) {
+            boolean landing,
+            int dockAllowance) {
         Map<Map<UnitType, Integer>, Double> wonWith = fight.wonWith();
         double total =
                 wonWith.values().stream().mapToDouble(Double::doubleValue).sum();
@@ -544,7 +548,7 @@ class StrikeEvaluator {
         for (Map.Entry<Map<UnitType, Integer>, Double> state : wonWith.entrySet()) {
             Map<UnitType, Integer> ground = new EnumMap<>(UnitType.class);
             ground.putAll(strike.cargo());
-            dropExcessCargo(seat, ground, state.getKey(), landing, nonFighterCount(present));
+            dropExcessCargo(seat, ground, state.getKey(), landing, nonFighterCount(present), dockAllowance);
             strike.pulled().forEach((type, count) -> ground.merge(type, count, Integer::sum));
             arrivals.add(new Arrival(state.getValue() / total, merged(present, state.getKey()), ground));
         }
@@ -621,17 +625,18 @@ class StrikeEvaluator {
                 .toList();
     }
 
-    private static Map<UnitType, Integer> dropExcessCargo(
+    static Map<UnitType, Integer> dropExcessCargo(
             Player seat,
             Map<UnitType, Integer> cargo,
             Map<UnitType, Integer> survivors,
             boolean landing,
-            int residentNonFighters) {
+            int residentNonFighters,
+            int dockAllowance) {
         int capacity = 0;
         for (Map.Entry<UnitType, Integer> ship : survivors.entrySet()) {
             capacity += ship.getValue() * BoardView.capacity(seat, ship.getKey());
         }
-        int fighters = survivors.getOrDefault(UnitType.Fighter, 0);
+        int fighters = FighterWings.carriedFighters(survivors.getOrDefault(UnitType.Fighter, 0), dockAllowance);
         boolean fightersFree = fightersMoveThemselves(seat);
         int room = landing || fightersFree ? capacity : Math.max(0, capacity - fighters);
         Map<UnitType, Integer> dropped = new EnumMap<>(UnitType.class);
@@ -900,7 +905,8 @@ class StrikeEvaluator {
                 left,
                 estimate.survivors(),
                 !estimate.landings().isEmpty(),
-                BoardView.nonFighterShips(BoardView.space(strike.target()), seat));
+                BoardView.nonFighterShips(BoardView.space(strike.target()), seat),
+                FighterWings.capacityUseDockAllowance(seat, seat, strike.target()));
         strike.pulled().forEach((type, count) -> left.merge(type, count, Integer::sum));
         takeUnits(
                 left,

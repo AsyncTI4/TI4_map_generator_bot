@@ -36,6 +36,8 @@ public class BoardView {
             UnitType.Warsun);
     public static final Set<UnitType> GROUND_FORCES = EnumSet.of(UnitType.Infantry, UnitType.Mech);
     public static final int DOCK_FIGHTER_ALLOWANCE = 3;
+    private static final Map<String, Integer> DIMENSIONAL_TEAR_FIGHTERS =
+            Map.of("cabal_spacedock", 6, "cabal_spacedock2", 12);
     public static final double LEGENDARY_VALUE = 2;
     public static final double TECH_SPECIALTY_VALUE = 0.3;
 
@@ -97,10 +99,15 @@ public class BoardView {
     }
 
     public static int dockCapacity(Player player, Tile tile) {
-        int perDock = capacity(player, UnitType.Spacedock);
+        int perDock =
+                model(player, UnitType.Spacedock).map(BoardView::fightersHeld).orElse(0);
         return tile.getUnitHolders().values().stream()
                 .mapToInt(holder -> count(holder, player, UnitType.Spacedock) * perDock)
                 .sum();
+    }
+
+    private static int fightersHeld(UnitModel dock) {
+        return DIMENSIONAL_TEAR_FIGHTERS.getOrDefault(dock.getId(), dock.getCapacityValue());
     }
 
     public static boolean hasEnemyShips(Game game, Player player, Tile tile) {

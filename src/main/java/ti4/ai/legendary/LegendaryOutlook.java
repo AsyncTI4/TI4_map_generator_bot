@@ -9,6 +9,7 @@ import lombok.experimental.UtilityClass;
 import org.apache.commons.lang3.StringUtils;
 import ti4.ai.brain.AiTurnContext;
 import ti4.ai.eval.BoardView;
+import ti4.ai.eval.FighterWings;
 import ti4.ai.eval.FleetLimit;
 import ti4.ai.explore.ExploreValues;
 import ti4.ai.perception.PromptButton;
@@ -135,7 +136,7 @@ class LegendaryOutlook {
             capacity += BoardView.count(space, seat, type) * BoardView.capacity(seat, type);
         }
         int carried = BoardView.count(space, seat, UnitType.Fighter) + BoardView.groundForces(space, seat);
-        return capacity - carried;
+        return capacity + FighterWings.capacityUseDockAllowance(seat, seat, tile) - carried;
     }
 
     static Optional<Seizure> faunus(Game game, Player seat) {
