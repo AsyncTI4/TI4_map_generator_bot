@@ -174,9 +174,6 @@ public class ScorePublicObjectiveService {
                 BreakthroughHelper.resolveYinBreakthroughAbility(game, player);
             }
         }
-        // TODO: Toldar hero (homebrew) secret draw on scoring never fired: it compared the PO id to the stored English
-        //  name. Restoring it is a behaviour change: use ButtonHelperHeroes.isToldarHeroObjective and null-check the
-        // player.
         if (game.isOmegaPhaseMode()) {
             // Omega Phase objectives require you to have, not spend. Skip all the spending checks.
             return;

@@ -16,7 +16,7 @@ content ti4/service/draft/draftables/MantisTileDraftable.java 1 legacy fallback 
 content ti4/service/franken/AuctionFrankenDraftService.java 1 legacy fallback (FRANKEN_DRAFTED_HEADER tag first)
 content ti4/service/megagame/MegagameTradablesPanel.java 1 legacy fallback (MEGAGAME_TRADABLES tag first)
 
-# Legacy-only handlers: no current producer, only old buttons reach them. Candidates for deletion.
+# Legacy-only handlers: no current producer, only old buttons reach them.
 content ti4/discord/interactions/buttons/handlers/explore/ExploreButtonHandler.java 2 legacy-only, 'fragment' never written
 content ti4/helpers/ButtonHelperStats.java 1 legacy-only convert_N_comms 'explore'
 label ti4/discord/interactions/buttons/handlers/other/TradeGoodButtonHandler.java 2 legacy-only gain_1_tg 'inf'+'mech', never produced
