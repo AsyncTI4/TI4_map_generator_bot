@@ -3045,8 +3045,8 @@ each rule below behaves as before.
   `BoardView.dockCapacity(seat, tile)`, so Saar's Floating Factory (space area, 4/5) counts; before: 3 with a planet dock.
   `capacityHere` stays moving ships only: the dock's own capacity enters through that allowance.
 - **Spare infantry target** (`wantedSpareInfantry`): `max(4, groundSeats(free room at the dock + net room one move
-  away) - ground to pick up)` minus Genesis's coming infantry, where the net room next door is each system's ship room
-  minus its fighters minus the ground forces waiting there. Only the ground share of undetermined room raises it (three
+  away + ground to pick up) - ground to pick up)` minus Genesis's coming infantry, where the net room next door is each system's ship room
+  minus its fighters minus the ground forces waiting there (the pickups are added back so they count once, as known need). Only the ground share of undetermined room raises it (three
   Nekro carriers, 12 room: target 6, not 12). `planCoreGround` still buys up to 4 at `NEEDED_INFANTRY_VALUE`; the rest is bought in
   `fillProduction` at filler value before fighters, after triggers and the Fracture fleet, so fighters never take the
   reserved seats and fleet-token triggers keep their slots. The early minimum stays 2 (lower only if the target is).

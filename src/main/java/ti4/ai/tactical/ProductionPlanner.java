@@ -1437,7 +1437,7 @@ public class ProductionPlanner {
 
         int wantedSpareInfantry() {
             if (!capacityUse) return WANTED_SPARE_INFANTRY;
-            int seats = groundSeats(freeRoomHere() + nearbyNetRoom()) - groundToPickUp();
+            int seats = groundSeats(freeRoomHere() + nearbyNetRoom() + groundToPickUp()) - groundToPickUp();
             return Math.max(0, Math.max(WANTED_SPARE_INFANTRY, seats) - genesisInfantry());
         }
 

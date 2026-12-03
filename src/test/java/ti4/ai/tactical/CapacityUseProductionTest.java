@@ -119,6 +119,26 @@ class CapacityUseProductionTest extends BaseTi4Test {
         assertThat(plan.units(UnitType.Infantry)).isEqualTo(1);
     }
 
+    // Three carriers at home (twelve seats) and three infantry on Lodor next door with no ship to carry them. Those
+    // three are a known ground need and take their seats first; the other nine are split, five for ground forces and
+    // four for fighters. The waiting infantry must be counted once: the room next door already nets them out, so the
+    // infantry target is 3 + 5 - 3 = 5, not the 4 floor a second subtraction would leave.
+    @Test
+    void groundWaitingNextDoorIsCountedOnce() {
+        test.nekro.setFleetCC(3);
+        test.units(home, "space", test.nekro, UnitType.Carrier, 3);
+        test.units(home, "mordaiii", test.nekro, UnitType.Mech, 2);
+        Tile lodor = test.place("26", AiTestGame.neighbourOf(AiTestGame.HOME));
+        test.nekro.addPlanet("lodor");
+        test.units(lodor, "lodor", test.nekro, UnitType.Infantry, 3);
+        test.nekro.setTg(20);
+
+        BuildPlan plan = plan();
+
+        assertThat(plan.units(UnitType.Infantry)).isEqualTo(3);
+        assertThat(plan.units(UnitType.Fighter)).isEqualTo(3);
+    }
+
     private void superDreadnoughtsAtHome() {
         test.nekro.removeOwnedUnitByID("dreadnought");
         test.nekro.addOwnedUnitByID("l1z1x_dreadnought");
