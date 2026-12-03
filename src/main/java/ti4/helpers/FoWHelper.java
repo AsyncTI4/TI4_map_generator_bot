@@ -42,6 +42,7 @@ import ti4.model.TileModel;
 import ti4.model.WormholeModel.Wormhole;
 import ti4.service.combat.StartCombatService;
 import ti4.service.fow.FOWPlusService;
+import ti4.service.fow.FogMemoryLabel;
 import ti4.service.fow.TacticalFogService;
 import ti4.service.game.GameNameService;
 import ti4.service.option.FOWOptionService.FOWOption;
@@ -520,7 +521,7 @@ public final class FoWHelper {
             }
             if (!tileToUpdate.hasFog(player)
                     || tileToUpdate.isSupernova() && game.getFowOption(FOWOption.BRIGHT_NOVAS)) {
-                player.updateFogTile(tileToUpdate, "Rnd " + game.getRound());
+                player.updateFogTile(tileToUpdate, FogMemoryLabel.roundSeen(game.getRound()));
             }
         }
     }

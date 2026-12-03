@@ -77,29 +77,15 @@ final class IdentityBlock {
     }
 
     static void drawStatus(PlayerAreaContext ctx, Player player, int x, int y) {
-        String label = statusLabel(ctx.game(), player);
+        PlayerStatusStamp stamp = PlayerStatusStamp.of(ctx.game(), player);
         Graphics2D g2 = ctx.g2();
         AffineTransform transform = g2.getTransform();
         g2.translate(x + 47 - 3, y + 47 - 6);
         g2.rotate(-Math.PI / 4);
         g2.setFont(Fonts.ti(20));
-        if (label != null) {
-            Color color = "PASSED".equals(label)
-                    ? ColorUtil.PassedColor
-                    : "ACTIVE".equals(label) ? ColorUtil.ActiveColor : ColorUtil.EliminatedColor;
-            OutlinedText.drawCentered(g2, label, 0, 0, color, Strokes.STROKE_4, Color.BLACK);
+        if (stamp != null) {
+            OutlinedText.drawCentered(g2, stamp.label(), 0, 0, stamp.color(), Strokes.STROKE_4, Color.BLACK);
         }
         g2.setTransform(transform);
-    }
-
-    private static String statusLabel(Game game, Player player) {
-        if (player.isEliminated()) return "ELIMINATED";
-        if (player.isDummy()) return "DUMMY";
-        if (player.isNpc()) return "NPC";
-        if (player.isPassed()) return "PASSED";
-        if (player.getUserID().equals(game.getActivePlayerID()) && "action".equals(game.getPhaseOfGame())) {
-            return "ACTIVE";
-        }
-        return null;
     }
 }
