@@ -180,6 +180,19 @@ A single action row can hold **either** up to 5 buttons **or** one select menu â
   Nothing else needs touching. Optional: a nicer caption in `ClassicBlocks.CAPTIONS`, or a method name in
   `ClassicBlocks.REDRAWN_BY_V2` when V2 gets its own look for it. Renaming a method listed there fails
   `ClassicBlocksTest`. Things drawn outside those lists (header line, planet cards, unit sheet) do not reach V2.
+- **Localization (i18n).** The translation layer in `ti4.i18n` is dark (English only) until a flow is migrated.
+  - Bot text for a migrated flow goes in `src/main/resources/i18n/messages/<area>.properties`, keyed
+    `<area>.<flow>.<sentence>`: one whole sentence per key, never a fragment, and English text is never a key.
+  - Render through `Msg` / `Arg` / `Texts` (`Texts.getBean().render(msg, lang, game)`), never Spring `getMessage`.
+    Use `Plural` for counts in migrated code; `#` groups digits (1,000), so counts that can reach 1000 need
+    `{count, number, ::group-off}`.
+  - In patterns write a literal apostrophe as `''` and quote literal braces (`'{'`); a leading space needs `\u0020`.
+  - Never edit `*_ru` or any other non-English bundle: missing keys fall back to English. The maintainer supplies
+    translations.
+  - Never put display text in a `custom_id` or select value. Channel and thread names stay English, built from
+    English model names. Never localize `Constants` or slash option names.
+  - Pass `Game`/`Player` explicitly, also inside `.queue()` callbacks and cron jobs; there is no ThreadLocal locale.
+  - Never call `Locale.setDefault`; pass `Locale.ROOT` (or the target `Locale`) to case changes of output text.
 
 ### Testing of new functionality and/or bug fixes
 The repo includes a testbed: a developer-only feature for testing on a live Discord dev bot
