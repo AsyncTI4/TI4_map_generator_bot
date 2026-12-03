@@ -18,6 +18,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.ButtonHelperCommanders;
+import ti4.helpers.ButtonHelperHeroes;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.StatusHelper;
@@ -182,9 +183,9 @@ public class ScorePublicObjectiveService {
                 break;
             }
         }
-        if (idC.equalsIgnoreCase(game.getStoredValue("toldarHeroObj"))) {
-            if (!game.getStoredValue("toldarHeroPlayer").equalsIgnoreCase(player.getFaction())) {
-                Player p2 = game.getPlayerFromColorOrFaction(game.getStoredValue("toldarHeroPlayer"));
+        if (ButtonHelperHeroes.isToldarHeroObjective(game, idC)) {
+            Player p2 = game.getPlayerFromColorOrFaction(game.getStoredValue("toldarHeroPlayer"));
+            if (p2 != null && !p2.getFaction().equalsIgnoreCase(player.getFaction())) {
                 MessageHelper.sendMessageToChannel(
                         p2.getCorrectChannel(),
                         p2.getRepresentation() + " draws 1 secret objective due to their Toldar hero ability.");
