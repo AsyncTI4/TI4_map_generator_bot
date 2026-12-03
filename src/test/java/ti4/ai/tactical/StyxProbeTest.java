@@ -77,12 +77,22 @@ class StyxProbeTest extends BaseTi4Test {
     void stagingFieldsAppearWhenTheSeatGathers() {
         String line = report();
 
-        if (line.contains(" gathers=")) {
-            assertThat(line).containsPattern(" closerDrop=\\d+/\\d+");
-            if (line.contains(" stageSc=") && !line.contains(" stageSc=-")) {
-                assertThat(line).containsPattern(" stationedMarch=-?\\d+\\.\\d{2} laterRoundsShare=\\d+\\.\\d{2}");
-            }
-        }
+        // The ingress fleet gathers on an egress, so a best stage plan exists and every staging field prints.
+        assertThat(line)
+                .containsPattern(" gathers=[1-9]")
+                .containsPattern(" closerDrop=\\d+/\\d+")
+                .containsPattern(" stationedMarch=-?\\d+\\.\\d{2} laterRoundsShare=1\\.00");
+    }
+
+    @Test
+    void laterRoundsShareFallsWhenARivalIsNearTheEnd() {
+        // Sol on seven of ten leaves about two rounds, so a march that needs later rounds is discounted by
+        // STYX_REACH_FLEET and the on/off ratio drops below one.
+        game.scorePublicObjective(fracture.board.test.sol.getUserID(), game.addCustomPO("Nearly there", 7));
+
+        String line = report();
+
+        assertThat(line).containsPattern(" laterRoundsShare=0\\.\\d{2}");
     }
 
     @Test

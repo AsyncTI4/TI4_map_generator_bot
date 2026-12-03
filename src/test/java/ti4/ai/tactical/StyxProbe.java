@@ -350,8 +350,8 @@ public final class StyxProbe {
                 .append(parts);
         // STYX_MARCH_PROGRESS vs STYX_REACH_FLEET: stationedMarch is what the stack already parked at the best plan's
         // staging tile is worth (subtracted under MARCH_PROGRESS), laterRoundsShare is the factor REACH_FLEET
-        // multiplies
-        // the Styx share by, and closerDrop counts gatherings MARCH_PROGRESS drops because an origin is not farther.
+        // multiplies the Styx share by, and closerDrop counts gatherings MARCH_PROGRESS drops because an origin is
+        // not farther.
         if (bestGathering != null) {
             line.append(" stationedMarch=")
                     .append(fmt(TacticalPlanner.stationedMarch(context, styx, opponent, bestGathering.staging())))
