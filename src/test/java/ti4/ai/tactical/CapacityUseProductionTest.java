@@ -14,7 +14,8 @@ import ti4.game.Tile;
 import ti4.helpers.Units.UnitType;
 import ti4.testUtils.BaseTi4Test;
 
-// CAPACITY_USE in production: every capacity ship's room counts, not the number of carriers. Each case plans the same
+// CAPACITY_TRANSPORT and CAPACITY_PRODUCTION in production: every capacity ship's room counts, not the number of
+// carriers. Each case plans the same
 // dock with the flag on and off. Mordai II gives the Nekro home dock production 6.
 class CapacityUseProductionTest extends BaseTi4Test {
 
@@ -27,7 +28,10 @@ class CapacityUseProductionTest extends BaseTi4Test {
         test.game.setRound(4);
         home = test.nekroHome();
         test.nekro.setFleetCC(5);
-        test.game.getRealPlayers().forEach(seat -> AiExperiments.enable(seat, Set.of(Experiment.CAPACITY_USE)));
+        test.game
+                .getRealPlayers()
+                .forEach(seat -> AiExperiments.enable(
+                        seat, Set.of(Experiment.CAPACITY_TRANSPORT, Experiment.CAPACITY_PRODUCTION)));
     }
 
     private BuildPlan plan() {
@@ -35,7 +39,7 @@ class CapacityUseProductionTest extends BaseTi4Test {
     }
 
     private BuildPlan planWithoutCapacityUse() {
-        AiExperiments.disable(test.nekro, Set.of(Experiment.CAPACITY_USE));
+        AiExperiments.disable(test.nekro, Set.of(Experiment.CAPACITY_TRANSPORT, Experiment.CAPACITY_PRODUCTION));
         return plan();
     }
 

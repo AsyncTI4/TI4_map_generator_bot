@@ -636,7 +636,7 @@ cards), `KindPricingKeepValuesTest`.
   - `MindsieveFollow.breakthroughValue` = 1.2 follows a round x (held token 2.4 - note 1.0) x rounds left.
   - `BellumGloriosumValue.value` (Sol `solbt`) = 0.75 capacity ships a round x carrier capacity (6, or 8 with
     Advanced Carrier II) x 0.5 per freed ground force / fighter slot x rounds left (11.25 with 5 rounds left); with
-    `CAPACITY_USE`, plus a one-time term for the unbuilt Genesis flagship's capacity.
+    `CAPACITY_PRODUCTION`, plus a one-time term for the unbuilt Genesis flagship's capacity.
   - `NorrSupremacyValue.value` (Sardakk `sardakkbt`) = 0.75 combats won a round x held token 2.4 x rounds left (9.0
     with 5 rounds left).
   The win-rate lift alone priced Sol at about 2.5 and Sardakk at about 2.3, below the 3 to 7 a slice costs while turns

@@ -26,7 +26,7 @@ public class BellumGloriosumValue {
     }
 
     static double flagshipBuild(Game game, Player seat, int roundsLeft) {
-        if (roundsLeft <= 0 || !AiExperiments.enabled(seat, AiExperiments.Experiment.CAPACITY_USE)) return 0;
+        if (roundsLeft <= 0 || !AiExperiments.enabled(seat, AiExperiments.Experiment.CAPACITY_PRODUCTION)) return 0;
         if (flagshipOnBoard(game, seat)) return 0;
         return BoardView.capacity(seat, UnitType.Flagship) * PER_FREED_SLOT;
     }

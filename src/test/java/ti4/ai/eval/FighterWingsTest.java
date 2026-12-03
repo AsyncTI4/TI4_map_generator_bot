@@ -60,11 +60,12 @@ class FighterWingsTest extends BaseTi4Test {
         assertThat(FighterWings.fitsCapacity(game, seat, space, 0, true)).isTrue();
     }
 
-    // A space dock lets 3 fighters stay without capacity; with CAPACITY_USE the allowance follows the dock model,
+    // A space dock lets 3 fighters stay without capacity; with CAPACITY_TRANSPORT and CAPACITY_PRODUCTION the allowance
+    // follows the dock model,
     // so Saar's Floating Factory, which sits in the space area, gives 4.
     @Test
     void dockAllowanceFollowsTheDockModel() {
-        AiExperiments.enable(seat, EnumSet.of(Experiment.CAPACITY_USE));
+        AiExperiments.enable(seat, EnumSet.of(Experiment.CAPACITY_TRANSPORT, Experiment.CAPACITY_PRODUCTION));
         Tile home = test.nekroHome();
 
         assertThat(FighterWings.dockAllowance(seat, home)).isEqualTo(3);
@@ -82,7 +83,7 @@ class FighterWingsTest extends BaseTi4Test {
     // The control seat keeps the old rule: 3 for a dock on a planet, nothing for a dock in the space area.
     @Test
     void controlSeatCountsOnlyAPlanetDock() {
-        AiExperiments.disable(seat, EnumSet.of(Experiment.CAPACITY_USE));
+        AiExperiments.disable(seat, EnumSet.of(Experiment.CAPACITY_TRANSPORT, Experiment.CAPACITY_PRODUCTION));
         seat.removeOwnedUnitByID("spacedock");
         seat.addOwnedUnitByID("saar_spacedock");
         Tile home = test.nekroHome();

@@ -15,7 +15,8 @@ import ti4.helpers.Units.UnitType;
 import ti4.model.Mapper;
 import ti4.testUtils.BaseTi4Test;
 
-// CAPACITY_USE: the board-aware Carrier II terms (fracture march, ground secret) also price a faction's own carrier
+// CAPACITY_TRANSPORT and CAPACITY_PRODUCTION: the board-aware Carrier II terms (fracture march, ground secret) also
+// price a faction's own carrier
 // upgrade, such as Sol's Advanced Carrier II, whose base upgrade is Carrier II.
 class ResearchCarrierUpgradeTest extends BaseTi4Test {
 
@@ -29,7 +30,10 @@ class ResearchCarrierUpgradeTest extends BaseTi4Test {
         ResearchPlan.forgetAll();
         test = AiTestGame.withSolAi();
         sol = test.sol;
-        test.game.getRealPlayers().forEach(seat -> AiExperiments.enable(seat, Set.of(Experiment.CAPACITY_USE)));
+        test.game
+                .getRealPlayers()
+                .forEach(seat -> AiExperiments.enable(
+                        seat, Set.of(Experiment.CAPACITY_TRANSPORT, Experiment.CAPACITY_PRODUCTION)));
     }
 
     @AfterEach
@@ -43,7 +47,7 @@ class ResearchCarrierUpgradeTest extends BaseTi4Test {
         assertThat(ResearchPolicy.carrierUpgrade(sol, ADVANCED_CARRIER_II)).isTrue();
         assertThat(ResearchPolicy.carrierUpgrade(sol, "dd2")).isFalse();
 
-        AiExperiments.disable(sol, Set.of(Experiment.CAPACITY_USE));
+        AiExperiments.disable(sol, Set.of(Experiment.CAPACITY_TRANSPORT, Experiment.CAPACITY_PRODUCTION));
 
         assertThat(ResearchPolicy.carrierUpgrade(sol, "cv2")).isTrue();
         assertThat(ResearchPolicy.carrierUpgrade(sol, ADVANCED_CARRIER_II)).isFalse();
@@ -70,7 +74,7 @@ class ResearchCarrierUpgradeTest extends BaseTi4Test {
         assertThat(ResearchPolicy.groundSecretValue(test.game, sol, Mapper.getTech(ADVANCED_CARRIER_II)))
                 .isPositive();
 
-        AiExperiments.disable(sol, Set.of(Experiment.CAPACITY_USE));
+        AiExperiments.disable(sol, Set.of(Experiment.CAPACITY_TRANSPORT, Experiment.CAPACITY_PRODUCTION));
 
         assertThat(ResearchPolicy.groundSecretValue(test.game, sol, Mapper.getTech(ADVANCED_CARRIER_II)))
                 .isZero();

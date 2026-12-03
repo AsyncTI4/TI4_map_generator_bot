@@ -1000,21 +1000,23 @@ descriptions for the classes outside `StandardBrain` belong to their own package
   readied branch, `StrategyCardRules.readiedAgainCovers` and `StructurePolicy.spendableThisRound`) counts no Diplomacy
   readies; the Leadership purchase still counts its own Diplomacy (`ExpectedReadying.afterPaying`). `XXCHA_LEADER_READIES`
   off: `ExpectedReadying.leaderReadies` is 0 and `StructurePolicy` uses raw planet resources instead of pooled values.
-  `CAPACITY_USE` (off by default since 2026-12-03 after two neutral-to-negative A/Bs; read for the deciding seat) makes the AI use every ship's capacity; off, it plans as
-  before. Tactical: any moving ship with capacity ferries ground forces (`CapacityUse.canFerry`: pickups, ground
+  `CAPACITY_TRANSPORT` and `CAPACITY_PRODUCTION` (both off by default; split on 2026-12-03 from `CAPACITY_USE` after
+  two neutral-to-negative A/Bs of the whole bundle; each read for the deciding seat) make the AI use every ship's
+  capacity; off, it plans as before. `CAPACITY_TRANSPORT`, tactical: any moving ship with capacity ferries ground forces (`CapacityUse.canFerry`: pickups, ground
   shifts, the defensive ferry), while the empty- and lone-hauler penalties apply only to carriers of capacity 3 or
   more, sustain or not (`CapacityUse.dedicatedCarrier`); transports count damaged ships, add cruisers and destroyers
   with capacity after the bigger ships and prefer the fewest hulls that carry the load; opening holds treat any ship
   with capacity as a transport; a strike guards whichever ship types hold its cargo, not only carriers
   (`StrikeEvaluator.transportTypes`); the dock fighter allowance is `BoardView.dockCapacity` (each dock's model
   capacity, Saar's Floating Factory in the space area included) via `FighterWings.dockAllowance`, also for Fighter
-  Conscription and Freelancers; the Yin Spinner space target is any space area whose ships have room. Production:
+  Conscription and Freelancers; the Yin Spinner space target is any space area whose ships have room; `GroundCampaign`
+  uses the same hauler rule as the tactical planner. `CAPACITY_PRODUCTION`, production:
   cargo, infantry and fighter room count every ship's capacity and the dock allowance; room goes first to a known
   ground need (pickups, landings in claimable systems, the Fracture fleet's infantry) and the rest is split about half
   ground forces, half fighters (`GROUND_SHARE_OF_OPEN_ROOM`), also for the Bellum Gloriosum free build; expansion carriers, Bellum
-  Gloriosum slots, the Sol Genesis infantry and the Fracture fleet use the seat's real capacities. Research: faction
-  carrier upgrades (Advanced Carrier II and the like) are valued for their capacity, and `GroundCampaign` uses the
-  upgraded carrier and the same hauler rule as the tactical planner.  `AGENDA_DECK_LOOKAHEAD` is off by default, like the three `DESPERATION_*` experiments and `CAPACITY_USE`: `AgendaPrior.deckSpread` is the
+  Gloriosum slots, the Sol Genesis infantry and the Fracture fleet use the seat's real capacities; research: faction
+  carrier upgrades (Advanced Carrier II and the like) get the board-aware carrier terms, `GroundCampaign` uses the
+  faction's upgraded carrier, and the Bellum Gloriosum value counts Genesis.  `AGENDA_DECK_LOOKAHEAD` is off by default, like the three `DESPERATION_*` experiments and the two `CAPACITY_*` ones: `AgendaPrior.deckSpread` is the
   measured `AVERAGE_DECK_SPREAD` (4.1) instead of the full look-ahead over the remaining agenda deck. `enabled(seat, x)` is false when
   `-Dai.experiments.off` lists it (or `all`), or when the seat's stored value `aiExperimentsOff` lists it; a value of
   `-` marks a control seat with nothing listed. Everything is on by default. `disable` and `abExperiments`

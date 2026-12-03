@@ -32,7 +32,8 @@ class CapacityUseTest extends BaseTi4Test {
         board.test
                 .game
                 .getRealPlayers()
-                .forEach(seat -> AiExperiments.enable(seat, EnumSet.of(Experiment.CAPACITY_USE)));
+                .forEach(seat -> AiExperiments.enable(
+                        seat, EnumSet.of(Experiment.CAPACITY_TRANSPORT, Experiment.CAPACITY_PRODUCTION)));
     }
 
     private Player nekro() {
@@ -73,7 +74,7 @@ class CapacityUseTest extends BaseTi4Test {
     }
 
     private void controlSeat() {
-        AiExperiments.disable(nekro(), EnumSet.of(Experiment.CAPACITY_USE));
+        AiExperiments.disable(nekro(), EnumSet.of(Experiment.CAPACITY_TRANSPORT, Experiment.CAPACITY_PRODUCTION));
     }
 
     private void solAdvancedCarrierII() {
@@ -101,7 +102,8 @@ class CapacityUseTest extends BaseTi4Test {
         }
     }
 
-    // Without CAPACITY_USE the old rule holds for both: a hauler is a ship of capacity 3 or more without sustain.
+    // Without CAPACITY_TRANSPORT and CAPACITY_PRODUCTION the old rule holds for both: a hauler is a ship of capacity 3
+    // or more without sustain.
     @Test
     void controlSeatKeepsTheOldHaulerRule() {
         controlSeat();

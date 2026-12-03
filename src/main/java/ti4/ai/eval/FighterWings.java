@@ -34,12 +34,12 @@ public class FighterWings {
     }
 
     public static int dockAllowance(Player decider, Player owner, Tile tile) {
-        if (AiExperiments.enabled(decider, Experiment.CAPACITY_USE)) return BoardView.dockCapacity(owner, tile);
+        if (AiExperiments.enabled(decider, Experiment.CAPACITY_TRANSPORT)) return BoardView.dockCapacity(owner, tile);
         return hasPlanetDock(owner, tile) ? BoardView.DOCK_FIGHTER_ALLOWANCE : 0;
     }
 
     public static int capacityUseDockAllowance(Player decider, Player owner, Tile tile) {
-        if (!AiExperiments.enabled(decider, Experiment.CAPACITY_USE)) return 0;
+        if (!AiExperiments.enabled(decider, Experiment.CAPACITY_TRANSPORT)) return 0;
         return BoardView.dockCapacity(owner, tile);
     }
 

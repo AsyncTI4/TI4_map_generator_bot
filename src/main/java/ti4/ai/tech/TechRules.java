@@ -494,7 +494,7 @@ public class TechRules {
         if (planet != null && seat.getPlanets().contains(target)) return 2 + planet.getResources() / 10.0;
         Tile tile = game.getTileByPosition(target.replace("space", ""));
         if (tile == null) return 0;
-        if (AiExperiments.enabled(seat, Experiment.CAPACITY_USE)) return roomInSpace(seat, tile) > 0 ? 1 : 0;
+        if (AiExperiments.enabled(seat, Experiment.CAPACITY_TRANSPORT)) return roomInSpace(seat, tile) > 0 ? 1 : 0;
         return BoardView.count(BoardView.space(tile), seat, UnitType.Carrier) > 0 ? 1 : 0;
     }
 

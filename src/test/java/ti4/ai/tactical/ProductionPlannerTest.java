@@ -343,9 +343,10 @@ class ProductionPlannerTest extends BaseTi4Test {
                 .orElseThrow();
     }
 
-    // These cases pin the pre-CAPACITY_USE rules; CapacityUseProductionTest covers the same docks with the flag on.
+    // These cases pin the pre-CAPACITY_TRANSPORT and CAPACITY_PRODUCTION rules; CapacityUseProductionTest covers the
+    // same docks with the flag on.
     private void capacityUseOff() {
-        AiExperiments.disable(test.nekro, Set.of(Experiment.CAPACITY_USE));
+        AiExperiments.disable(test.nekro, Set.of(Experiment.CAPACITY_TRANSPORT, Experiment.CAPACITY_PRODUCTION));
     }
 
     private BuildPlan plan() {

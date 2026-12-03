@@ -160,7 +160,7 @@ public class FractureCampaign {
     }
 
     private static boolean countsHeavyShips(Player seat) {
-        return AiExperiments.enabled(seat, AiExperiments.Experiment.CAPACITY_USE);
+        return AiExperiments.enabled(seat, AiExperiments.Experiment.CAPACITY_PRODUCTION);
     }
 
     private static int strongestRivalFleet(Game game, Player seat) {

@@ -15,7 +15,8 @@ import ti4.helpers.Units.UnitType;
 import ti4.testUtils.BaseTi4Test;
 
 // Fighters resting under the seat's space dock (up to 3) do not fill ship capacity, so the room left for ground
-// forces counts only the fighters beyond the dock. With CAPACITY_USE off every fighter still fills capacity.
+// forces counts only the fighters beyond the dock. With CAPACITY_TRANSPORT and CAPACITY_PRODUCTION off every fighter
+// still fills capacity.
 class DockAllowanceRoomTest extends BaseTi4Test {
 
     private final AiTestGame test = new AiTestGame();
@@ -23,7 +24,10 @@ class DockAllowanceRoomTest extends BaseTi4Test {
 
     @BeforeEach
     void setUp() {
-        test.game.getRealPlayers().forEach(seat -> AiExperiments.enable(seat, EnumSet.of(Experiment.CAPACITY_USE)));
+        test.game
+                .getRealPlayers()
+                .forEach(seat -> AiExperiments.enable(
+                        seat, EnumSet.of(Experiment.CAPACITY_TRANSPORT, Experiment.CAPACITY_PRODUCTION)));
     }
 
     private void carrierWithFighters(int fighters) {
@@ -32,7 +36,7 @@ class DockAllowanceRoomTest extends BaseTi4Test {
     }
 
     private void controlSeat() {
-        AiExperiments.disable(test.nekro, EnumSet.of(Experiment.CAPACITY_USE));
+        AiExperiments.disable(test.nekro, EnumSet.of(Experiment.CAPACITY_TRANSPORT, Experiment.CAPACITY_PRODUCTION));
     }
 
     // A carrier (4) and 3 fighters at home: the dock holds the fighters, so 4 infantry still fit aboard.

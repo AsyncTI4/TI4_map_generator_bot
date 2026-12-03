@@ -683,10 +683,10 @@ sequenceDiagram
   [BellumGloriosumPlanningTest](/src/test/java/ti4/ai/sol/BellumGloriosumPlanningTest.java).
 - **BellumGloriosumValue** (evaluates): while `solbt` is held and locked, `value = 0.75 capacity ships a round × carrier
   capacity (6, or 8 with Advanced Carrier II) × 0.5 per freed ground force or fighter slot × GameHorizon.roundsLeft`,
-  else 0; with `CAPACITY_USE` it adds a one-time term for the unbuilt Genesis flagship's capacity. Read by
+  else 0; with `CAPACITY_PRODUCTION` it adds a one-time term for the unbuilt Genesis flagship's capacity. Read by
   `BreakthroughValue`, so Sol pays for its first expedition slice while turns remain. Tested by
   [BellumGloriosumValueTest](/src/test/java/ti4/ai/sol/BellumGloriosumValueTest.java).
-- **Capacity use in Sol production** (`CAPACITY_USE`, off by default since 2026-12-03): Bellum Gloriosum's free build fills ground forces
+- **Capacity use in Sol production** (`CAPACITY_PRODUCTION`, off by default since 2026-12-03): Bellum Gloriosum's free build fills ground forces
   up to the spare-infantry target, which grows with the room at the dock (Genesis 12, Advanced Carrier 6/8) before the
   rest goes to fighters, instead of stopping at 4 spare infantry. While `solbt` is unlocked, a candidate ship's own
   capacity is worth `0.5 TG` per free slot it opens that the budget can still fill (in `cargoWorth` and the presence-ship
@@ -694,7 +694,7 @@ sequenceDiagram
   `GameHorizon.roundsLeft` free infantry against the spare-infantry target (it places 1 infantry in its system each
   status phase), so the dock buys fewer. Flag off: the old fixed 4 / 2 spare infantry and no slot value. Tested by
   [CapacityUseSolTest](/src/test/java/ti4/ai/sol/CapacityUseSolTest.java); production details in the tactical README
-  section "Capacity use in production (CAPACITY_USE)".
+  section "Capacity use in production (CAPACITY_PRODUCTION)".
 
 ---
 

@@ -356,7 +356,7 @@ public class ResearchPolicy {
 
     static boolean carrierUpgrade(Player seat, String alias) {
         if (CARRIER_II.equals(alias)) return true;
-        if (!AiExperiments.enabled(seat, AiExperiments.Experiment.CAPACITY_USE)) return false;
+        if (!AiExperiments.enabled(seat, AiExperiments.Experiment.CAPACITY_PRODUCTION)) return false;
         TechnologyModel tech = Mapper.getTech(alias);
         return tech != null && tech.getBaseUpgrade().filter(CARRIER_II::equals).isPresent();
     }

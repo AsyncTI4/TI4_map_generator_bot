@@ -29,8 +29,8 @@ class DockAllowanceTest extends BaseTi4Test {
     };
 
     private static void capacityUseOn(AiTestGame test) {
-        AiExperiments.enable(test.nekro, EnumSet.of(Experiment.CAPACITY_USE));
-        AiExperiments.enable(test.sol, EnumSet.of(Experiment.CAPACITY_USE));
+        AiExperiments.enable(test.nekro, EnumSet.of(Experiment.CAPACITY_TRANSPORT, Experiment.CAPACITY_PRODUCTION));
+        AiExperiments.enable(test.sol, EnumSet.of(Experiment.CAPACITY_TRANSPORT, Experiment.CAPACITY_PRODUCTION));
     }
 
     // The Dimensional Tear has no capacity value on its unit model, so reading the model alone gave Vuil'Raith 0.
@@ -39,7 +39,7 @@ class DockAllowanceTest extends BaseTi4Test {
         AiTestGame test = new AiTestGame();
         capacityUseOn(test);
         Player cabal = test.addSeat("300000000000000003", "cabal", "red");
-        AiExperiments.enable(cabal, EnumSet.of(Experiment.CAPACITY_USE));
+        AiExperiments.enable(cabal, EnumSet.of(Experiment.CAPACITY_TRANSPORT, Experiment.CAPACITY_PRODUCTION));
         Tile home = test.place("08", AiTestGame.HOME);
         test.units(home, "mordaiii", cabal, UnitType.Spacedock, 1);
 
@@ -50,7 +50,7 @@ class DockAllowanceTest extends BaseTi4Test {
         cabal.addOwnedUnitByID("cabal_spacedock2");
         assertThat(FighterWings.dockAllowance(cabal, home)).isEqualTo(12);
 
-        AiExperiments.disable(cabal, EnumSet.of(Experiment.CAPACITY_USE));
+        AiExperiments.disable(cabal, EnumSet.of(Experiment.CAPACITY_TRANSPORT, Experiment.CAPACITY_PRODUCTION));
         assertThat(FighterWings.dockAllowance(cabal, home)).isEqualTo(BoardView.DOCK_FIGHTER_ALLOWANCE);
         assertThat(FighterWings.capacityUseDockAllowance(cabal, cabal, home)).isZero();
     }
@@ -69,7 +69,7 @@ class DockAllowanceTest extends BaseTi4Test {
         assertThat(FighterWings.capacityUseDockAllowance(test.nekro, test.sol, floating))
                 .isEqualTo(4);
 
-        AiExperiments.disable(test.nekro, EnumSet.of(Experiment.CAPACITY_USE));
+        AiExperiments.disable(test.nekro, EnumSet.of(Experiment.CAPACITY_TRANSPORT, Experiment.CAPACITY_PRODUCTION));
         assertThat(FighterWings.dockAllowance(test.nekro, test.sol, floating)).isZero();
         assertThat(FighterWings.capacityUseDockAllowance(test.nekro, test.sol, floating))
                 .isZero();
@@ -110,7 +110,7 @@ class DockAllowanceTest extends BaseTi4Test {
         assertThat(FighterWings.unusedDockAllowance(test.nekro, test.nekro, home))
                 .isEqualTo(3);
 
-        AiExperiments.disable(test.sol, EnumSet.of(Experiment.CAPACITY_USE));
+        AiExperiments.disable(test.sol, EnumSet.of(Experiment.CAPACITY_TRANSPORT, Experiment.CAPACITY_PRODUCTION));
         assertThat(FighterWings.unusedDockAllowance(test.sol, test.sol, floating))
                 .isZero();
     }
@@ -132,14 +132,15 @@ class DockAllowanceTest extends BaseTi4Test {
                         .get(line.positions.get(1)))
                 .containsEntry(UnitType.Fighter, 4);
 
-        AiExperiments.disable(seat, EnumSet.of(Experiment.CAPACITY_USE));
+        AiExperiments.disable(seat, EnumSet.of(Experiment.CAPACITY_TRANSPORT, Experiment.CAPACITY_PRODUCTION));
         assertThat(MoveBudget.allocate(game, seat, line.home, available, COST, 1)
                         .get(line.positions.get(1)))
                 .containsEntry(UnitType.Fighter, 1);
     }
 
     // Sol's three Fighter IIs parked at its own dock take no fleet slot, so its dreadnought next door can still come.
-    // Without CAPACITY_USE the threat read counts them as three slots and Sol's fleet of 3 is full.
+    // Without CAPACITY_TRANSPORT and CAPACITY_PRODUCTION the threat read counts them as three slots and Sol's fleet of
+    // 3 is full.
     @Test
     void residentFightersUnderTheMoversDockLeaveTheFleetFree() {
         AiTestGame test = new AiTestGame();
@@ -156,7 +157,7 @@ class DockAllowanceTest extends BaseTi4Test {
 
         assertThat(Threats.incomingFleetCost(test.game, sol, lodor)).isCloseTo(4.0, Offset.offset(1e-9));
 
-        AiExperiments.disable(sol, EnumSet.of(Experiment.CAPACITY_USE));
+        AiExperiments.disable(sol, EnumSet.of(Experiment.CAPACITY_TRANSPORT, Experiment.CAPACITY_PRODUCTION));
         assertThat(Threats.incomingFleetCost(test.game, sol, lodor)).isZero();
     }
 }

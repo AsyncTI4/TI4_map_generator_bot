@@ -15,7 +15,8 @@ import ti4.game.Player;
 import ti4.helpers.Units.UnitType;
 import ti4.testUtils.BaseTi4Test;
 
-// CAPACITY_USE for the Styx fleet: a war sun at the Fracture dock is strength and room. It stands in for a
+// CAPACITY_TRANSPORT and CAPACITY_PRODUCTION for the Styx fleet: a war sun at the Fracture dock is strength and room.
+// It stands in for a
 // dreadnought, and its six seats hold the landing, so no carrier is needed. Without a war sun or flagship at the dock
 // the fleet keeps its carrier.
 class CapacityUseFractureFleetTest extends BaseTi4Test {
@@ -30,7 +31,9 @@ class CapacityUseFractureFleetTest extends BaseTi4Test {
         game = fracture.board.test.game;
         nekro = fracture.nekro();
         nekro.addOwnedUnitByID("warsun");
-        game.getRealPlayers().forEach(seat -> AiExperiments.enable(seat, Set.of(Experiment.CAPACITY_USE)));
+        game.getRealPlayers()
+                .forEach(seat -> AiExperiments.enable(
+                        seat, Set.of(Experiment.CAPACITY_TRANSPORT, Experiment.CAPACITY_PRODUCTION)));
     }
 
     private void warSunAtTheDock() {
@@ -38,7 +41,7 @@ class CapacityUseFractureFleetTest extends BaseTi4Test {
     }
 
     private void capacityUseOff() {
-        AiExperiments.disable(nekro, Set.of(Experiment.CAPACITY_USE));
+        AiExperiments.disable(nekro, Set.of(Experiment.CAPACITY_TRANSPORT, Experiment.CAPACITY_PRODUCTION));
     }
 
     @Test

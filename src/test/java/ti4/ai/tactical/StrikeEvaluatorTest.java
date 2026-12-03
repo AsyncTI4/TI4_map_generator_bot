@@ -38,7 +38,8 @@ class StrikeEvaluatorTest extends BaseTi4Test {
         board.test
                 .game
                 .getRealPlayers()
-                .forEach(seat -> AiExperiments.enable(seat, EnumSet.of(Experiment.CAPACITY_USE)));
+                .forEach(seat -> AiExperiments.enable(
+                        seat, EnumSet.of(Experiment.CAPACITY_TRANSPORT, Experiment.CAPACITY_PRODUCTION)));
     }
 
     private Player nekro() {
@@ -426,7 +427,7 @@ class StrikeEvaluatorTest extends BaseTi4Test {
 
         assertThat(StrikeEvaluator.transportTypes(nekro(), strike)).containsExactly(UnitType.Warsun);
 
-        AiExperiments.disable(nekro(), EnumSet.of(Experiment.CAPACITY_USE));
+        AiExperiments.disable(nekro(), EnumSet.of(Experiment.CAPACITY_TRANSPORT, Experiment.CAPACITY_PRODUCTION));
         assertThat(StrikeEvaluator.transportTypes(nekro(), strike)).isEmpty();
     }
 
@@ -440,21 +441,21 @@ class StrikeEvaluatorTest extends BaseTi4Test {
         assertThat(StrikeEvaluator.transportTypes(nekro(), strike))
                 .containsExactlyInAnyOrder(UnitType.Carrier, UnitType.Dreadnought);
 
-        AiExperiments.disable(nekro(), EnumSet.of(Experiment.CAPACITY_USE));
+        AiExperiments.disable(nekro(), EnumSet.of(Experiment.CAPACITY_TRANSPORT, Experiment.CAPACITY_PRODUCTION));
         assertThat(StrikeEvaluator.transportTypes(nekro(), strike)).containsExactly(UnitType.Carrier);
     }
 
     // The guard follows the deciding seat's flag, not the striker's: a control seat reading a rival's strike sees the
-    // same odds whether or not the rival runs CAPACITY_USE.
+    // same odds whether or not the rival runs CAPACITY_TRANSPORT and CAPACITY_PRODUCTION.
     @Test
     void aControlDeciderReadsARivalStrikeWithTheOldGuard() {
         nekro().addOwnedUnitByID("warsun");
         owns(sardakk(), target, "space", UnitType.Cruiser, 2);
-        AiExperiments.disable(sardakk(), EnumSet.of(Experiment.CAPACITY_USE));
+        AiExperiments.disable(sardakk(), EnumSet.of(Experiment.CAPACITY_TRANSPORT, Experiment.CAPACITY_PRODUCTION));
         Strike strike = strikeWith(UnitType.Warsun, 1, UnitType.Cruiser, 2, UnitType.Infantry, 4);
 
         StrikeEstimate rivalOn = StrikeEvaluator.estimate(board.test.game, nekro(), strike, sardakk());
-        AiExperiments.disable(nekro(), EnumSet.of(Experiment.CAPACITY_USE));
+        AiExperiments.disable(nekro(), EnumSet.of(Experiment.CAPACITY_TRANSPORT, Experiment.CAPACITY_PRODUCTION));
         StrikeEstimate rivalOff = StrikeEvaluator.estimate(board.test.game, nekro(), strike, sardakk());
 
         assertThat(rivalOn.ourExpectedLoss()).isEqualTo(rivalOff.ourExpectedLoss());

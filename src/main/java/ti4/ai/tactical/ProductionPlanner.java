@@ -20,7 +20,6 @@ import javax.annotation.Nullable;
 import lombok.experimental.UtilityClass;
 import ti4.ai.AiExperiments;
 import ti4.ai.eval.BoardView;
-import ti4.ai.eval.FighterWings;
 import ti4.ai.eval.FlagshipRating;
 import ti4.ai.eval.FleetLimit;
 import ti4.ai.eval.FractureCampaign;
@@ -1043,7 +1042,7 @@ public class ProductionPlanner {
             this.groundPlanet = groundPlanet;
             this.defense = defense;
             this.groundOnly = groundOnly;
-            this.capacityUse = AiExperiments.enabled(seat, AiExperiments.Experiment.CAPACITY_USE);
+            this.capacityUse = AiExperiments.enabled(seat, AiExperiments.Experiment.CAPACITY_PRODUCTION);
         }
 
         GroundCampaign campaign() {
@@ -1494,7 +1493,7 @@ public class ProductionPlanner {
 
         private int seatedFighters(Tile system, UnitHolder space) {
             int fighters = BoardView.count(space, seat, UnitType.Fighter);
-            return Math.max(0, fighters - FighterWings.capacityUseDockAllowance(seat, seat, system));
+            return Math.max(0, fighters - (capacityUse ? BoardView.dockCapacity(seat, system) : 0));
         }
 
         private int shipRoom(UnitHolder space) {

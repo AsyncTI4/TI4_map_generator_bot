@@ -13,7 +13,8 @@ import ti4.game.Tile;
 import ti4.helpers.Units.UnitType;
 import ti4.testUtils.BaseTi4Test;
 
-// CAPACITY_USE in the ground campaign: any ship with capacity can ferry ground forces (as the tactical planner now
+// CAPACITY_TRANSPORT and CAPACITY_PRODUCTION in the ground campaign: any ship with capacity can ferry ground forces (as
+// the tactical planner now
 // lets it), and the hypothetical upgraded carrier is the seat's own upgrade (Sol's Advanced Carrier II, capacity 8),
 // not the generic Carrier II.
 class GroundCampaignCapacityUseTest extends BaseTi4Test {
@@ -26,11 +27,14 @@ class GroundCampaignCapacityUseTest extends BaseTi4Test {
     void setUp() {
         test = AiTestGame.withSolAi();
         test.game.setPhaseOfGame("action");
-        test.game.getRealPlayers().forEach(seat -> AiExperiments.enable(seat, Set.of(Experiment.CAPACITY_USE)));
+        test.game
+                .getRealPlayers()
+                .forEach(seat -> AiExperiments.enable(
+                        seat, Set.of(Experiment.CAPACITY_TRANSPORT, Experiment.CAPACITY_PRODUCTION)));
     }
 
     private static void capacityUseOff(Player seat) {
-        AiExperiments.disable(seat, Set.of(Experiment.CAPACITY_USE));
+        AiExperiments.disable(seat, Set.of(Experiment.CAPACITY_TRANSPORT, Experiment.CAPACITY_PRODUCTION));
     }
 
     private int eta(Player seat, boolean carrierTwo) {

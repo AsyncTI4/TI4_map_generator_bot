@@ -750,8 +750,10 @@ class FractureTargetsTest extends BaseTi4Test {
 
     @Test
     void aDockNearAnIngressBuildsDreadnoughtsPastTheUsualThree() {
-        // The flagship at home would stand in for a dreadnought under CAPACITY_USE; this pins the plain count.
-        AiExperiments.disable(fracture.nekro(), EnumSet.of(Experiment.CAPACITY_USE));
+        // The flagship at home would stand in for a dreadnought under CAPACITY_TRANSPORT and CAPACITY_PRODUCTION; this
+        // pins the plain count.
+        AiExperiments.disable(
+                fracture.nekro(), EnumSet.of(Experiment.CAPACITY_TRANSPORT, Experiment.CAPACITY_PRODUCTION));
         fracture.ships(fracture.board.home, UnitType.Dreadnought, 3);
         fracture.ships(fracture.board.home, UnitType.Carrier, 2);
         fracture.ships(fracture.board.home, UnitType.Flagship, 1);

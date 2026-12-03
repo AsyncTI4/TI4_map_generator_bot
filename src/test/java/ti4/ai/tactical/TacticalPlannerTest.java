@@ -412,9 +412,10 @@ class TacticalPlannerTest extends BaseTi4Test {
     // worth activating the system, so the seat keeps its token and its resources for a bigger build.
     @Test
     void doesNotActivateADockToBuildFewerThanFourUnits() {
-        // Pins the old carrier-count rule: under CAPACITY_USE the carrier at home already holds the expansion, so the
+        // Pins the old carrier-count rule: under CAPACITY_TRANSPORT and CAPACITY_PRODUCTION the carrier at home already
+        // holds the expansion, so the
         // dock buys infantry and fighters instead of a second carrier (CapacityUseProductionTest).
-        AiExperiments.disable(test.nekro, EnumSet.of(Experiment.CAPACITY_USE));
+        AiExperiments.disable(test.nekro, EnumSet.of(Experiment.CAPACITY_TRANSPORT, Experiment.CAPACITY_PRODUCTION));
         test.claimableSystemsBeside(AiTestGame.HOME, 2);
         test.units(home, "space", test.nekro, UnitType.Carrier, 1);
 

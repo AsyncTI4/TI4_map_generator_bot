@@ -16,7 +16,8 @@ import ti4.game.Tile;
 import ti4.helpers.Units.UnitType;
 import ti4.testUtils.BaseTi4Test;
 
-// CAPACITY_USE for Sol: Genesis (capacity 12) places an infantry in its system at the end of every status phase, and
+// CAPACITY_TRANSPORT and CAPACITY_PRODUCTION for Sol: Genesis (capacity 12) places an infantry in its system at the end
+// of every status phase, and
 // Bellum Gloriosum lets every ship built bring as many ground forces and fighters as it holds.
 class CapacityUseSolTest extends BaseTi4Test {
 
@@ -34,7 +35,10 @@ class CapacityUseSolTest extends BaseTi4Test {
         test.units(home, "jord", sol, UnitType.Spacedock, 1);
         test.units(home, "jord", sol, UnitType.Infantry, 4);
         sol.setFleetCC(5);
-        test.game.getRealPlayers().forEach(seat -> AiExperiments.enable(seat, Set.of(Experiment.CAPACITY_USE)));
+        test.game
+                .getRealPlayers()
+                .forEach(seat -> AiExperiments.enable(
+                        seat, Set.of(Experiment.CAPACITY_TRANSPORT, Experiment.CAPACITY_PRODUCTION)));
     }
 
     private void genesisAtHome() {
@@ -47,7 +51,7 @@ class CapacityUseSolTest extends BaseTi4Test {
     }
 
     private void capacityUseOff() {
-        AiExperiments.disable(sol, Set.of(Experiment.CAPACITY_USE));
+        AiExperiments.disable(sol, Set.of(Experiment.CAPACITY_TRANSPORT, Experiment.CAPACITY_PRODUCTION));
     }
 
     // Early in the game Genesis has many status phases left to place infantry, so the dock buys fewer of them than

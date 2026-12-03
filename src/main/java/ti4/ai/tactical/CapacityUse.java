@@ -16,7 +16,7 @@ class CapacityUse {
     private static final int HAULER_CAPACITY = 3;
 
     static boolean on(Player seat) {
-        return AiExperiments.enabled(seat, Experiment.CAPACITY_USE);
+        return AiExperiments.enabled(seat, Experiment.CAPACITY_TRANSPORT);
     }
 
     static boolean canFerry(Player seat, UnitType type) {

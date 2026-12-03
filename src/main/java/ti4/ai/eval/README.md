@@ -65,15 +65,15 @@ lives for exactly one decision. Outside an open scope (unit tests, offline tools
     and which holds 6 (12 upgraded). Counted per dock, as the engine's `ButtonHelper.checkFleetAndCapacity` does
     (planet docks: fighters ignored; Floating Factory: plain capacity in the space area).
     `FighterWings.dockAllowance(seat, tile)` = `dockAllowance(seat, seat, tile)`; `dockAllowance(decider, owner, tile)`
-    returns `dockCapacity(owner, tile)` when `CAPACITY_USE` is on for the decider, otherwise 3 for a dock of the owner on
-    a planet. `capacityUseDockAllowance(decider, owner, tile)` is the same with `CAPACITY_USE` on and 0 with it off
+    returns `dockCapacity(owner, tile)` when `CAPACITY_TRANSPORT` is on for the decider, otherwise 3 for a dock of the owner on
+    a planet. `capacityUseDockAllowance(decider, owner, tile)` is the same with `CAPACITY_TRANSPORT` on and 0 with it off
     (for callers that ignored the dock before the flag); `unusedDockAllowance` is the room left in the space area (resident
     ship capacity + allowance - ground forces - fighters already there), capped at the allowance, so a Floating Factory
     already holding ground forces offers less; `carriedFighters(fighters, allowance)` = fighters beyond the allowance, the ones that need ship
     capacity. `FighterWings.room` / `fleetSlots` / `fitsCapacity` take the allowance as an `int` (`TacticalPlanner`,
     `BoardCards` Fighter Conscription, `FreelancersRules` fighter room, `Threats`, `IncomingForces`), or a boolean dock
     that means 3.
-  - Dock allowance with `CAPACITY_USE` (the deciding seat's flag, `DecidingSeat.orSelf`): `Threats.incomingFleetCost`
+  - Dock allowance with `CAPACITY_TRANSPORT` (the deciding seat's flag, `DecidingSeat.orSelf`): `Threats.incomingFleetCost`
     no longer charges fleet slots for the mover's Fighter IIs resting under its dock at the target (before: no dock);
     `IncomingForces.fleetSupply` uses the enemy's `dockCapacity` (Floating Factory, Dimensional Tear) instead of 3;
     `MoveBudget.allocate` / `shipsWithin` let Fighter IIs fly into the target up to the seat's unused dock allowance
@@ -877,7 +877,7 @@ by" column names the evaluator and the decider that uses it.
 | Ship limit | Any plan that stacks ships | `FleetLimit.ships` | n/a | Fleet pool + Mahact tokens + 2 for Armada; 1000 under Darktalon Treilla or the unlimited scope | Integer |
 | Imagined enemy turn | Defense outlook asks what an enemy would do | `ImaginedTurn.of` inside `EnemyIntent` | The enemy's tactical plans | The AI's own `TacticalPlanner` for the enemy with its secrets and hand hidden | Ranked plans; empty when already inside an imagined turn |
 | Infantry II revival | A revival prompt while infantry are in stasis | `TechRules.reviveInfantry` | Revival buttons | Most infantry, then a dock planet | Pressed; empty without stasis infantry |
-| Yin Spinner | The seat's planned units are placed and the production message still shows "done building", seat has `yso`; or a spinner-only prompt naming the seat after another production | `TechRules.startYinSpinner`, `placeSpinnerInfantry` | Placement buttons | Dock planet 3 > own planet 2 + R/10 > carrier space 1 (with `CAPACITY_USE`: a space area whose ships have room left) > other 0 | Two presses per production |
+| Yin Spinner | The seat's planned units are placed and the production message still shows "done building", seat has `yso`; or a spinner-only prompt naming the seat after another production | `TechRules.startYinSpinner`, `placeSpinnerInfantry` | Placement buttons | Dock planet 3 > own planet 2 + R/10 > carrier space 1 (with `CAPACITY_TRANSPORT`: a space area whose ships have room left) > other 0 | Two presses per production |
 | Self-Assembly Routines | Planned units placed, before "done building", `sar` ready, mech in reinforcements | `TechRules.startSelfAssembly`, `placeSelfAssemblyMech` | Planet buttons | 10 for a dock planet + resources | Pressed |
 | Magen Defense Grid | Its mandatory placement prompt | `TechRules.placeMagenInfantry` | The newest button | No choice | Pressed |
 | Bio-Stims | End of the seat's turn | `TechRules.endOfTurn` | Sling Relay, spent tech-skip planets | Sling Relay refill when the endurance race is contested, else best `ReadyingValue` | Skipped when nothing useful to ready |

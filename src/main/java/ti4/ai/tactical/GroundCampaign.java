@@ -385,7 +385,11 @@ public final class GroundCampaign {
     }
 
     private boolean capacityUse() {
-        return AiExperiments.enabled(seat, AiExperiments.Experiment.CAPACITY_USE);
+        return AiExperiments.enabled(seat, AiExperiments.Experiment.CAPACITY_TRANSPORT);
+    }
+
+    private boolean capacityProduction() {
+        return AiExperiments.enabled(seat, AiExperiments.Experiment.CAPACITY_PRODUCTION);
     }
 
     private int stockAt(Tile dock) {
@@ -540,7 +544,7 @@ public final class GroundCampaign {
     }
 
     private UnitModel upgradedCarrier() {
-        if (!capacityUse()) return Mapper.getUnit(CARRIER_II);
+        if (!capacityProduction()) return Mapper.getUnit(CARRIER_II);
         return BoardView.model(seat, UnitType.Carrier)
                 .flatMap(UnitModel::getUpgradesToUnitId)
                 .map(Mapper::getUnit)

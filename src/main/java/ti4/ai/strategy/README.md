@@ -433,7 +433,7 @@ flowchart TD
     - `fractureMarchValue` (Carrier II: 1.5 × route share, with ≥ 3 rounds left and a fracture dock);
     - `frontierTapValue` (Dark Energy Tap);
     - `groundSecretValue` (Transit Diodes or Carrier II for *Mechanize the Military* / *Occupy the Fringe*: 0.4 × speed-up × `scoreValue(1)`);
-    - with `CAPACITY_USE`, "Carrier II" in these two terms means `carrierUpgrade`: `cv2` or any tech whose base upgrade is `cv2` (Sol's Advanced Carrier II `ac2`), so a faction carrier upgrade earns them too on top of its `FACTION_VALUE` entry;
+    - with `CAPACITY_PRODUCTION`, "Carrier II" in these two terms means `carrierUpgrade`: `cv2` or any tech whose base upgrade is `cv2` (Sol's Advanced Carrier II `ac2`), so a faction carrier upgrade earns them too on top of its `FACTION_VALUE` entry;
     - `barrageSecretValue` (Destroyer II with *Fight with Precision*: 0.3 × `scoreValue(1)`);
     - `Endurance.researchValue` and `GravleashPlan.driveBonus`.
   - Base values are hand-set tables. `GENERIC_VALUE` covers 34 aliases: `hm` 5.5, `gd` 5.0, `cv2` 4.5, … `dxa` 0.5, with a default of 1.5. `FACTION_VALUE` covers 56 faction techs: `ac2` 4.5, `nes` 4.0, …, with a default of 2.0.
@@ -1061,7 +1061,7 @@ Engine:
 
 ## Capacity use in the ground campaign and Bellum Gloriosum
 
-`CAPACITY_USE` (off by default since 2026-12-03) changes two helpers that research and production read:
+`CAPACITY_PRODUCTION` (off by default since 2026-12-03) changes two helpers that research and production read:
 
 - **`ti4.ai.tactical.GroundCampaign`** (the ETA behind `groundSecretValue`):
   - The hypothetical upgraded carrier is the seat's own: the carrier model's `upgradesToUnitId` (Sol's

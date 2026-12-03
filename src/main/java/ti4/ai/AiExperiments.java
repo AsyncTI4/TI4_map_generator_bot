@@ -66,7 +66,8 @@ public class AiExperiments {
         STYX_FLEET_BY_ODDS,
         YIN_STYX,
         NORR_SUPREMACY_STRIKE,
-        CAPACITY_USE
+        CAPACITY_TRANSPORT,
+        CAPACITY_PRODUCTION
     }
 
     public static final String OFF_PROPERTY = "ai.experiments.off";
@@ -79,7 +80,8 @@ public class AiExperiments {
             Experiment.DESPERATION_STATUS_SECRET,
             Experiment.DESPERATION_ACTION_SECRET,
             Experiment.AGENDA_DECK_LOOKAHEAD,
-            Experiment.CAPACITY_USE);
+            Experiment.CAPACITY_TRANSPORT,
+            Experiment.CAPACITY_PRODUCTION);
     private static final Set<Experiment> UNDER_TEST = abExperiments().orElse(EnumSet.noneOf(Experiment.class));
 
     public static boolean enabled(Player seat, Experiment experiment) {

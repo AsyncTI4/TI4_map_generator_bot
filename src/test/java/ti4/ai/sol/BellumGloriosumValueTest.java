@@ -29,10 +29,14 @@ class BellumGloriosumValueTest extends BaseTi4Test {
         test = AiTestGame.withSolAi();
         sol = test.sol;
         sol.addBreakthrough(BellumGloriosumValue.BREAKTHROUGH);
-        test.game.getRealPlayers().forEach(seat -> AiExperiments.enable(seat, Set.of(Experiment.CAPACITY_USE)));
+        test.game
+                .getRealPlayers()
+                .forEach(seat -> AiExperiments.enable(
+                        seat, Set.of(Experiment.CAPACITY_TRANSPORT, Experiment.CAPACITY_PRODUCTION)));
     }
 
-    // CAPACITY_USE adds the Genesis flagship (capacity 12), built once, on top of the carriers.
+    // CAPACITY_TRANSPORT and CAPACITY_PRODUCTION adds the Genesis flagship (capacity 12), built once, on top of the
+    // carriers.
     @Test
     void isWorthTheFreedCarrierSlotsForEachRoundLeftPlusTheFlagshipNotYetBuilt() {
         double perRound = BellumGloriosumValue.CARRIERS_PER_ROUND * 6 * BellumGloriosumValue.PER_FREED_SLOT;
@@ -44,7 +48,7 @@ class BellumGloriosumValueTest extends BaseTi4Test {
 
     @Test
     void withoutTheExperimentOnlyTheCarriersCount() {
-        AiExperiments.disable(sol, Set.of(Experiment.CAPACITY_USE));
+        AiExperiments.disable(sol, Set.of(Experiment.CAPACITY_TRANSPORT, Experiment.CAPACITY_PRODUCTION));
         double perRound = BellumGloriosumValue.CARRIERS_PER_ROUND * 6 * BellumGloriosumValue.PER_FREED_SLOT;
 
         assertThat(BellumGloriosumValue.value(test.game, sol))
