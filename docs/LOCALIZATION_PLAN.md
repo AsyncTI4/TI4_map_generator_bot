@@ -345,7 +345,7 @@ Each row is one PR. Every PR leaves English output unchanged unless its row says
 | 0A-8 | `TextAsLogicGuardTest` with a shrink-only allowlist; AGENTS.md rule | 0A-1…7 |
 | 0A-9 | Deferred sites, one small PR each, each lowering its allowlist entry: agenda votes out of the `exhaust_` label plus the 'Exhaust stuff'/'Readied' vote-tally checks; custom public objectives saved by id (dual-read); troop-landing and placement content checks in `ButtonHelperModifyUnits`; the "You have available to you" lookup; rider keys in `play_after_`; `resolvePreassignment_<English>` ids; the "Mutated" plot-name check in `PlotCards`; 'Please choose the' in `ButtonHelperRelics`; draft message lookups in `PublicDraftInfoService` and `MiltyDraftDisplayService`; `SavedBotMessagesService` notices; ToldarTech homebrew assignment; remaining `getStrategyCardModelByName` callers to scIDs | 0A-8 |
 
-0A-1 to 0A-8 were first built together on one branch, with this plan, in https://github.com/AsyncTI4/TI4_map_generator_bot/pull/6285: one commit each, plus review commit ad478357ac, whose parts belong to 0A-3, 0A-4 and 0A-8.
+0A-1 to 0A-8 ship together as one PR, with this plan: https://github.com/AsyncTI4/TI4_map_generator_bot/pull/6285. Each row is one commit there, plus review commit ad478357ac, whose parts belong to 0A-3, 0A-4 and 0A-8. Later phases follow the map row by row.
 
 **Phase 0B: translation infrastructure, all English.** Dark launch behind a feature flag. Output byte-identical.
 
