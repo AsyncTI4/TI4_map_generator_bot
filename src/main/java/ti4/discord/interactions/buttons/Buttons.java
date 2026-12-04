@@ -259,6 +259,10 @@ public final class Buttons {
     }
 
     public static Button blue(String buttonID, Msg label, SupportedLanguage lang, TI4Emoji emoji) {
+        return makeLocalizedButton(ButtonStyle.PRIMARY, buttonID, label, lang, emojiText(emoji));
+    }
+
+    public static Button blue(String buttonID, Msg label, SupportedLanguage lang, String emoji) {
         return makeLocalizedButton(ButtonStyle.PRIMARY, buttonID, label, lang, emoji);
     }
 
@@ -267,6 +271,10 @@ public final class Buttons {
     }
 
     public static Button gray(String buttonID, Msg label, SupportedLanguage lang, TI4Emoji emoji) {
+        return makeLocalizedButton(ButtonStyle.SECONDARY, buttonID, label, lang, emojiText(emoji));
+    }
+
+    public static Button gray(String buttonID, Msg label, SupportedLanguage lang, String emoji) {
         return makeLocalizedButton(ButtonStyle.SECONDARY, buttonID, label, lang, emoji);
     }
 
@@ -275,6 +283,10 @@ public final class Buttons {
     }
 
     public static Button green(String buttonID, Msg label, SupportedLanguage lang, TI4Emoji emoji) {
+        return makeLocalizedButton(ButtonStyle.SUCCESS, buttonID, label, lang, emojiText(emoji));
+    }
+
+    public static Button green(String buttonID, Msg label, SupportedLanguage lang, String emoji) {
         return makeLocalizedButton(ButtonStyle.SUCCESS, buttonID, label, lang, emoji);
     }
 
@@ -283,6 +295,10 @@ public final class Buttons {
     }
 
     public static Button red(String buttonID, Msg label, SupportedLanguage lang, TI4Emoji emoji) {
+        return makeLocalizedButton(ButtonStyle.DANGER, buttonID, label, lang, emojiText(emoji));
+    }
+
+    public static Button red(String buttonID, Msg label, SupportedLanguage lang, String emoji) {
         return makeLocalizedButton(ButtonStyle.DANGER, buttonID, label, lang, emoji);
     }
 
@@ -291,11 +307,15 @@ public final class Buttons {
         return green(buttonID, "Enable " + buttonLabel, emoji);
     }
 
+    @Nullable
+    private static String emojiText(@Nullable TI4Emoji emoji) {
+        return emoji == null ? null : emoji.toString();
+    }
+
     private static Button makeLocalizedButton(
-            ButtonStyle style, String id, Msg label, SupportedLanguage lang, @Nullable TI4Emoji emoji) {
+            ButtonStyle style, String id, Msg label, SupportedLanguage lang, @Nullable String emoji) {
         String text = Texts.getBean().render(label, lang, null);
-        String emojiText = emoji == null ? null : emoji.toString();
-        return makeButton(style, id, text, emojiText, "label key [" + label.key() + "] (" + lang.tag() + ")");
+        return makeButton(style, id, text, emoji, "label key [" + label.key() + "] (" + lang.tag() + ")");
     }
 
     private static Button makeButton(ButtonStyle style, String id, String label, String emoji) {

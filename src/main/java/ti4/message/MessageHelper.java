@@ -115,6 +115,34 @@ public class MessageHelper {
         sendMessageToChannelWithButtons(channel, renderForGame(message, game), buttons);
     }
 
+    public static void sendMessageToChannel(
+            MessageChannel channel, Msg message, SupportedLanguage lang, @Nullable Game game) {
+        sendMessageToChannel(channel, render(message, lang, game));
+    }
+
+    public static void sendMessageToChannelWithButtons(
+            MessageChannel channel, Msg message, SupportedLanguage lang, @Nullable Game game, List<Button> buttons) {
+        sendMessageToChannelWithButtons(channel, render(message, lang, game), buttons);
+    }
+
+    public static void sendMessageToChannelWithButtonsAndNoUndo(
+            MessageChannel channel, Msg message, SupportedLanguage lang, @Nullable Game game, List<Button> buttons) {
+        sendMessageToChannelWithButtonsAndNoUndo(channel, render(message, lang, game), buttons);
+    }
+
+    public static void sendTurnButtonsToChannel(
+            MessageChannel channel, Msg message, SupportedLanguage lang, @Nullable Game game, List<Button> buttons) {
+        sendTurnButtonsToChannel(channel, render(message, lang, game), buttons);
+    }
+
+    public static void sendMessageToCorrectChannel(Player player, Msg message) {
+        sendMessageToChannel(player.getCorrectChannel(), renderForCorrectChannel(message, player));
+    }
+
+    public static void sendMessageToCorrectChannelWithButtons(Player player, Msg message, List<Button> buttons) {
+        sendMessageToChannelWithButtons(player.getCorrectChannel(), renderForCorrectChannel(message, player), buttons);
+    }
+
     public static void sendMessageToEventChannel(
             GenericInteractionCreateEvent event, Msg message, @Nullable Game game) {
         sendMessageToEventChannel(event, renderForGame(message, game));
@@ -146,6 +174,10 @@ public class MessageHelper {
 
     private static String renderForPlayer(Msg message, Player player) {
         return render(message, Lang.of(player), player.getGame());
+    }
+
+    private static String renderForCorrectChannel(Msg message, Player player) {
+        return render(message, Lang.forCorrectChannel(player), player.getGame());
     }
 
     private static String render(Msg message, SupportedLanguage lang, @Nullable Game game) {

@@ -246,4 +246,60 @@ class LangTest extends BaseTi4Test {
             assertThat(Lang.of(event(DiscordLocale.ENGLISH_US, GUILD_ID), game)).isEqualTo(SupportedLanguage.EN);
         }
     }
+
+    @Test
+    void correctChannelUsesTheGameLanguageInANormalGame() {
+        enableForGame();
+        Game game = game("ru");
+        Player player = game.addPlayer(USER_ID, "Player");
+
+        // The shared actions channel is read by everyone, so the player preference does not apply.
+        try (MockedStatic<UserSettingsManager> manager = userPreference("en")) {
+            assertThat(Lang.forCorrectChannel(player)).isEqualTo(SupportedLanguage.RU);
+            manager.verifyNoInteractions();
+        }
+    }
+
+    @Test
+    void correctChannelUsesThePlayerLanguageInFog() {
+        enableForGame();
+        Game game = game("en");
+        game.setFowMode(true);
+        Player player = game.addPlayer(USER_ID, "Player");
+
+        // In Fog of War the correct channel is the player's private channel, read by that player only.
+        try (MockedStatic<UserSettingsManager> ignored = userPreference("ru")) {
+            assertThat(Lang.forCorrectChannel(player)).isEqualTo(SupportedLanguage.RU);
+        }
+        try (MockedStatic<UserSettingsManager> ignored = userPreference(null)) {
+            assertThat(Lang.forCorrectChannel(player)).isEqualTo(SupportedLanguage.EN);
+        }
+    }
+
+    @Test
+    void correctChannelIsEnglishWhileTheFlagIsOff() {
+        for (boolean fog : new boolean[] {false, true}) {
+            Game game = game("ru");
+            game.setFowMode(fog);
+            Player player = game.addPlayer(USER_ID, "Player");
+
+            try (MockedStatic<UserSettingsManager> manager = userPreference("ru")) {
+                assertThat(Lang.forCorrectChannel(player)).isEqualTo(SupportedLanguage.EN);
+                manager.verifyNoInteractions();
+            }
+        }
+        assertThat(Lang.forCorrectChannel(null)).isEqualTo(SupportedLanguage.EN);
+    }
+
+    @Test
+    void correctChannelNeverReturnsPseudoFromAPreference() {
+        enableForGame();
+        Game game = game("en");
+        game.setFowMode(true);
+        Player player = game.addPlayer(USER_ID, "Player");
+
+        try (MockedStatic<UserSettingsManager> ignored = userPreference("en-XA")) {
+            assertThat(Lang.forCorrectChannel(player)).isEqualTo(SupportedLanguage.EN);
+        }
+    }
 }

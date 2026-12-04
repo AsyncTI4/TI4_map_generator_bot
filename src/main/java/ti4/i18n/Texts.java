@@ -11,8 +11,6 @@ import ti4.spring.context.SpringContext;
 @Service
 public class Texts {
 
-    static final String FOG_SOMEONE_KEY = "fow.someone";
-
     private final IcuMessageSource source;
 
     public Texts(IcuMessageSource icuMessageSource) {
@@ -63,9 +61,23 @@ public class Texts {
 
     private String playerText(Arg.PlayerName playerName, SupportedLanguage lang, @Nullable Game game) {
         Player player = playerName.player();
+        return switch (playerName.form()) {
+            case ACTOR_OR_ANON -> actorOrAnon(playerName, lang, game);
+            case REPRESENTATION -> player.getRepresentation();
+            case REPRESENTATION_NO_PING -> player.getRepresentationNoPing();
+            case UNFOGGED -> player.getRepresentationUnfogged();
+            case UNFOGGED_NO_PING -> player.getRepresentation(true, false);
+            case FACTION_EMOJI -> player.getFactionEmoji();
+            case FACTION_EMOJI_OR_COLOR -> player.getFactionEmojiOrColor();
+        };
+    }
+
+    private String actorOrAnon(Arg.PlayerName playerName, SupportedLanguage lang, @Nullable Game game) {
+        Player player = playerName.player();
         Game playerGame = game != null ? game : player.getGame();
         if (playerGame != null && playerGame.isFowMode()) {
-            return format(FOG_SOMEONE_KEY, null, lang);
+            String fogKey = playerName.fogKey() != null ? playerName.fogKey() : Arg.FOG_SOMEONE;
+            return format(fogKey, null, lang);
         }
         return playerName.ping() ? player.getRepresentation() : player.getRepresentationNoPing();
     }
