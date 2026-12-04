@@ -122,7 +122,14 @@ public class MessageHelper {
 
     public static void sendEphemeralMessageToEventChannel(
             GenericInteractionCreateEvent event, Msg message, @Nullable Game game) {
-        sendEphemeralMessageToEventChannel(event, render(message, Lang.of(event, game), game));
+        sendEphemeralMessageToEventChannel(event, render(message, ephemeralLanguage(event, game), game));
+    }
+
+    static SupportedLanguage ephemeralLanguage(GenericInteractionCreateEvent event, @Nullable Game game) {
+        if (event instanceof GenericComponentInteractionCreateEvent) {
+            return Lang.of(event, game);
+        }
+        return Lang.of(game);
     }
 
     public static void sendMessageToPlayerCardsInfoThread(@NotNull Player player, Msg message) {
