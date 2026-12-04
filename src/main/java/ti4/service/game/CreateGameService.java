@@ -1,8 +1,6 @@
 package ti4.service.game;
 
 import java.awt.image.BufferedImage;
-import java.nio.file.Files;
-import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -33,10 +31,10 @@ import net.dv8tion.jda.api.requests.restaction.ChannelAction;
 import net.dv8tion.jda.api.utils.FileUpload;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.function.Consumers;
-import ti4.ResourceHelper;
 import ti4.discord.JdaService;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.commands.CommandHelper;
+import ti4.discord.interactions.commands.help.HelpFiles;
 import ti4.discord.utility.DiscordRoleUtility;
 import ti4.game.Game;
 import ti4.game.Player;
@@ -806,12 +804,12 @@ public class CreateGameService {
     }
 
     public static String getNewPlayerInfoText() {
-        String path = ResourceHelper.getHelpFile("NewPlayerIntro.txt");
-        try {
-            return Files.readString(Paths.get(path));
-        } catch (Exception e) {
-            return "NewPlayerIntro HELP FILE IS BLANK";
-        }
+        return getNewPlayerInfoText(SupportedLanguage.EN);
+    }
+
+    public static String getNewPlayerInfoText(SupportedLanguage language) {
+        String text = HelpFiles.read("NewPlayerIntro.txt", language);
+        return text == null ? "NewPlayerIntro HELP FILE IS BLANK" : text;
     }
 
     public static boolean isLockedFromCreatingGames(GenericInteractionCreateEvent event) {
