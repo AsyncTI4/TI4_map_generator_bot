@@ -95,6 +95,7 @@ import ti4.service.tech.ListTechService;
 import ti4.service.tech.PlayerTechService;
 import ti4.service.transaction.SendDebtService;
 import ti4.service.turn.StartTurnService;
+import ti4.service.turn.TurnMessages;
 import ti4.service.unit.AddUnitService;
 import ti4.service.unit.CheckUnitContainmentService;
 import ti4.service.unit.RemoveUnitService;
@@ -1803,9 +1804,9 @@ public final class ButtonHelperFactionSpecific {
                 "Use buttons to decide on whom to use Clever Clever JR-XS455-O, the Relic/Yssaril agent.",
                 buttons2);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
-        String message = "Use buttons to end turn or do another action.";
         List<Button> systemButtons = StartTurnService.getStartOfTurnButtons(player, game, true, event);
-        MessageHelper.sendTurnButtonsToChannel(event.getMessageChannel(), message, systemButtons);
+        TurnMessages.sendEndTurnPrompt(
+                event.getMessageChannel(), player, TurnMessages.endTurnPromptAnotherAction(), systemButtons);
     }
 
     @ButtonHandler("titansConstructionMechDeployStep1")

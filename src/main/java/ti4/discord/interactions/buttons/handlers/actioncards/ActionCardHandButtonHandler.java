@@ -34,6 +34,7 @@ import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.leader.agent.modules.homebrew.CymiaeAgent;
 import ti4.service.leader.agent.modules.homebrew.wftv.ArvaxiAgent;
 import ti4.service.turn.StartTurnService;
+import ti4.service.turn.TurnMessages;
 
 @UtilityClass
 class ActionCardHandButtonHandler {
@@ -178,7 +179,6 @@ class ActionCardHandButtonHandler {
             if (arvaxiCommander) {
                 CommanderUnlockCheckService.checkPlayer(player, "arvaxi");
             }
-            String message = "Use buttons to end turn or do another action.";
             if (stalling) {
                 if (player.hasUnit("yssaril_mech")
                         && !ButtonHelper.isLawInPlay(game, "articles_war")
@@ -190,7 +190,8 @@ class ActionCardHandButtonHandler {
                     MessageHelper.sendMessageToChannelWithButtons(channel2, message3, buttons);
                 }
                 List<Button> systemButtons = StartTurnService.getStartOfTurnButtons(player, game, true, event);
-                MessageHelper.sendTurnButtonsToChannel(channel2, message, systemButtons);
+                TurnMessages.sendEndTurnPrompt(
+                        channel2, player, TurnMessages.endTurnPromptAnotherAction(), systemButtons);
             }
             if (drawReplacement) {
                 ActionCardHelper.drawActionCards(player, 1);

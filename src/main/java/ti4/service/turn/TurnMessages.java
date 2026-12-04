@@ -4,14 +4,19 @@ import java.util.List;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import lombok.experimental.UtilityClass;
+import net.dv8tion.jda.api.components.buttons.Button;
+import net.dv8tion.jda.api.entities.channel.ChannelType;
+import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
 import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.i18n.Texts;
+import ti4.message.MessageHelper;
 
 @UtilityClass
 public class TurnMessages {
@@ -261,6 +266,34 @@ public class TurnMessages {
 
     public static Msg flaahOrbitals(Player player) {
         return Msg.of("turn.pass.flaahOrbitals").with("player", Arg.player(player, PlayerForm.REPRESENTATION));
+    }
+
+    public static Msg endTurnPromptAnotherAction() {
+        return Msg.of("turn.end.prompt.anotherAction");
+    }
+
+    public static Msg endTurnPromptAnotherActionNoPeriod() {
+        return Msg.of("turn.end.prompt.anotherActionNoPeriod");
+    }
+
+    public static Msg endTurnPromptAnAction() {
+        return Msg.of("turn.end.prompt.anAction");
+    }
+
+    public static Msg endTurnPromptEndTurn() {
+        return Msg.of("turn.end.prompt.endTurn");
+    }
+
+    public static void sendEndTurnPrompt(MessageChannel channel, Player player, Msg prompt, List<Button> buttons) {
+        MessageHelper.sendTurnButtonsToChannel(
+                channel, prompt, promptLanguage(channel, player), player.getGame(), buttons);
+    }
+
+    static SupportedLanguage promptLanguage(MessageChannel channel, Player player) {
+        if (channel.getType() == ChannelType.GUILD_PRIVATE_THREAD) {
+            return Lang.of(player);
+        }
+        return Lang.forCorrectChannel(player);
     }
 
     public static String render(List<Msg> lines, SupportedLanguage lang, @Nullable Game game) {

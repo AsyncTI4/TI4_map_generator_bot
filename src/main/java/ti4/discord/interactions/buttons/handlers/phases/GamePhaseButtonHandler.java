@@ -47,11 +47,11 @@ class GamePhaseButtonHandler {
 
     @ButtonHandler("finishComponentAction_")
     public static void finishComponentAction(ButtonInteractionEvent event, Player player, Game game) {
-        String message = "Use buttons to end turn or do another action.";
         List<Button> systemButtons = StartTurnService.getStartOfTurnButtons(player, game, true, event);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(), event.getMessage().getContentRaw());
-        MessageHelper.sendTurnButtonsToChannel(event.getMessageChannel(), message, systemButtons);
+        TurnMessages.sendEndTurnPrompt(
+                event.getMessageChannel(), player, TurnMessages.endTurnPromptAnotherAction(), systemButtons);
         ButtonHelper.deleteMessage(event);
     }
 

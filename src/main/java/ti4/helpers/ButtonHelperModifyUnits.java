@@ -91,6 +91,7 @@ import ti4.service.planet.FlipTileService;
 import ti4.service.planet.PlanetService;
 import ti4.service.tactical.TacticalActionService;
 import ti4.service.turn.StartTurnService;
+import ti4.service.turn.TurnMessages;
 import ti4.service.unit.AddUnitService;
 import ti4.service.unit.CaptureUnitService;
 import ti4.service.unit.CheckUnitContainmentService;
@@ -2951,9 +2952,9 @@ public final class ButtonHelperModifyUnits {
             }
         } else {
             if (skipbuild.contains("component")) {
-                String message = "Use buttons to end turn or do another action.";
                 List<Button> systemButtons = StartTurnService.getStartOfTurnButtons(player, game, true, event);
-                MessageHelper.sendTurnButtonsToChannel(event.getMessageChannel(), message, systemButtons);
+                TurnMessages.sendEndTurnPrompt(
+                        event.getMessageChannel(), player, TurnMessages.endTurnPromptAnotherAction(), systemButtons);
             }
             if (orbitalDrop) {
                 List<Button> orbFollowUp = new ArrayList<>();
@@ -2969,9 +2970,12 @@ public final class ButtonHelperModifyUnits {
                                     + ", you may pay 3 resources to DEPLOY a mech on the planet too (if applicable).",
                             orbFollowUp);
                 } else {
-                    String message = "Use buttons to end turn or do another action.";
                     List<Button> systemButtons = StartTurnService.getStartOfTurnButtons(player, game, true, event);
-                    MessageHelper.sendTurnButtonsToChannel(event.getMessageChannel(), message, systemButtons);
+                    TurnMessages.sendEndTurnPrompt(
+                            event.getMessageChannel(),
+                            player,
+                            TurnMessages.endTurnPromptAnotherAction(),
+                            systemButtons);
                 }
             }
             if (xxchaTEhero && player.getExhaustedPlanets().contains(planetName)) {

@@ -941,7 +941,7 @@ public class MessageHelper {
         if (SpendSummaries.shouldTag(managedType, sentAsOneMessage)) {
             SpendSummaries.tag(gameName, message, managedGame.getLastModifiedDate());
         }
-        boolean turnMessage = isTurnMessage(text, managedType);
+        boolean turnMessage = isTurnMessage(managedType);
         if (managedGame.isFowMode()) {
             replaceFogTurnMessage(turnMessage, message, managedGame);
             return;
@@ -962,15 +962,8 @@ public class MessageHelper {
         }
     }
 
-    static boolean isTurnMessage(String text, @Nullable GameMessageType managedType) {
-        return managedType == GameMessageType.TURN || isUntaggedTurnMessageText(text);
-    }
-
-    // TODO: drop once every turn-button sender calls sendTurnButtonsToChannel; English text only.
-    private static boolean isUntaggedTurnMessageText(String text) {
-        return text.contains("Use buttons to do your turn")
-                || text.contains("Use buttons to end turn")
-                || text.contains("Use the buttons to end turn");
+    static boolean isTurnMessage(@Nullable GameMessageType managedType) {
+        return managedType == GameMessageType.TURN;
     }
 
     private static void replaceFogTurnMessage(boolean isTurnMessage, Message message, ManagedGame managedGame) {

@@ -61,6 +61,7 @@ import ti4.service.planet.FlipTileService;
 import ti4.service.tactical.TacticalActionService;
 import ti4.service.transaction.SendDebtService;
 import ti4.service.turn.StartTurnService;
+import ti4.service.turn.TurnMessages;
 import ti4.service.unit.AddUnitService;
 import ti4.service.unit.DestroyUnitService;
 import ti4.service.unit.MoveUnitService;
@@ -2163,8 +2164,8 @@ public final class ButtonHelperAbilities {
         }
         ButtonHelperAgents.resolveArtunoCheck(player, 4);
         List<Button> buttons = StartTurnService.getStartOfTurnButtons(player, game, true, event);
-        String message = "Use buttons to end turn or do another action";
-        MessageHelper.sendTurnButtonsToChannel(event.getChannel(), message, buttons);
+        TurnMessages.sendEndTurnPrompt(
+                event.getChannel(), player, TurnMessages.endTurnPromptAnotherActionNoPeriod(), buttons);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
@@ -2543,8 +2544,8 @@ public final class ButtonHelperAbilities {
         }
 
         MessageHelper.sendMessageToChannel(event.getChannel(), successMessage);
-        String message = "Use buttons to end turn or do another action";
-        MessageHelper.sendTurnButtonsToChannel(event.getChannel(), message, buttons);
+        TurnMessages.sendEndTurnPrompt(
+                event.getChannel(), player, TurnMessages.endTurnPromptAnotherActionNoPeriod(), buttons);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
