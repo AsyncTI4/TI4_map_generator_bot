@@ -37,6 +37,7 @@ import ti4.discord.interactions.commands.ParentCommand;
 import ti4.discord.interactions.commands.SlashCommandManager;
 import ti4.discord.interactions.context.ContextCommand;
 import ti4.discord.interactions.context.ContextCommandManager;
+import ti4.i18n.LanguageAllowlist;
 import ti4.logging.BotLogger;
 
 class GuildCommandRegistrationTest {
@@ -57,6 +58,26 @@ class GuildCommandRegistrationTest {
         assertThat(alerts.messages).isEmpty();
         assertArrayEquals(json(masterPathThroughRegister()), json(built));
         assertArrayEquals(json(legacyInlineChain()), json(built));
+    }
+
+    /** With the language feature on everywhere, the only gate left is the missing translated bundle. */
+    @Test
+    void productionGuildPayloadIsUnchangedWithTheLanguageFeatureOnEverywhere() {
+        LanguageAllowlist allowlist = LanguageAllowlist.capture();
+        try {
+            allowlist.set("*");
+            Guild guild = mock(Guild.class);
+            CommandListUpdateAction action = mock(CommandListUpdateAction.class);
+            when(guild.getId()).thenReturn("333333333333333333");
+            when(guild.updateCommands()).thenReturn(action);
+
+            GuildCommandRegistration.register(guild);
+
+            assertArrayEquals(json(masterPathThroughRegister()), json(addedCommands(action)));
+            verify(guild, times(1)).updateCommands();
+        } finally {
+            allowlist.restore();
+        }
     }
 
     @Test

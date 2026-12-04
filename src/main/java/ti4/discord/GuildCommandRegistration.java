@@ -17,6 +17,7 @@ import ti4.discord.interactions.commands.ParentCommand;
 import ti4.discord.interactions.commands.SlashCommandManager;
 import ti4.discord.interactions.context.ContextCommand;
 import ti4.discord.interactions.context.ContextCommandManager;
+import ti4.i18n.CommandLocalization;
 import ti4.logging.BotLogger;
 
 @UtilityClass
@@ -44,7 +45,7 @@ public class GuildCommandRegistration {
 
     public static void register(Guild guild) {
         try {
-            register(guild, productionSources(), null, BotLogger::critical);
+            register(guild, productionSources(), CommandLocalization.forGuild(guild.getId()), BotLogger::critical);
         } catch (Throwable t) {
             BotLogger.critical("Command registration failed for " + describe(guild), t);
         }
