@@ -26,9 +26,6 @@ content ti4/discord/interactions/buttons/handlers/other/DeleteButtonsButtonHandl
 content ti4/helpers/ButtonHelperModifyUnits.java 4 deferred doneLanding 'Moved all units', place_ 'construction', 'Produced', 'place 2 infantry'
 content ti4/discord/interactions/buttons/handlers/faction/homebrew/bluereverie/ToldarTechHandler.java 1 deferred homebrew assignment message
 label ti4/discord/interactions/buttons/handlers/faction/homebrew/bluereverie/ToldarTechHandler.java 2 deferred homebrew assignment message, after the autoAssign id check
-content ti4/discord/interactions/buttons/handlers/planet/PlanetExhaustButtonHandler.java 1 deferred vote tally 'Readied'
-content ti4/helpers/AgendaHelper.java 1 deferred vote tally 'Exhaust stuff'
-content ti4/helpers/ButtonHelperRelics.java 1 deferred 'Please choose the'
 content ti4/service/draft/PublicDraftInfoService.java 3 deferred finds own draft messages by summary/header text
 content ti4/service/milty/MiltyDraftDisplayService.java 4 deferred finds own draft messages by summary/header text
 content ti4/spring/service/messagecache/SavedBotMessagesService.java 3 deferred private-command and command-string notices, '```sus' marker

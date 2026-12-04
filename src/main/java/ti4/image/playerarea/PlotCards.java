@@ -55,12 +55,16 @@ final class PlotCards {
         return xDeltaFromRight;
     }
 
+    static boolean isMutatedPlot(String alias) {
+        return alias.startsWith("mutated_");
+    }
+
     private static void drawPlot(
             PlayerAreaContext ctx, Player player, Entry<String, Integer> plot, boolean faceup, int x, int plotY) {
         Graphics2D g2 = ctx.g2();
         String alias = plot.getKey();
         String name = faceup ? Mapper.getPlot(alias).getName() : "Plot " + plot.getValue();
-        boolean mutated = name.contains("Mutated ");
+        boolean mutated = faceup && isMutatedPlot(alias);
         if (mutated) name = name.replace("Mutated ", "");
 
         OutlinedText.draw(g2, name, x, plotY, Color.white, HorizontalAlign.Left, null, null, null);

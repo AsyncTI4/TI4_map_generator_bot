@@ -56,16 +56,15 @@ public class ButtonHelperRelics {
             ActionCardHelper.drawActionCards(player, 1);
             ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         } else {
-            String msg = " exhausted _The Prophet's Tears_.";
-            String exhaustedMessage = event.getMessage().getContentRaw();
-            if (!exhaustedMessage.contains("Please choose the")) {
-                exhaustedMessage += ", " + msg;
-            } else {
-                exhaustedMessage = player.getRepresentation() + msg;
-            }
+            String exhaustedMessage =
+                    withProphetsTearsExhausted(event.getMessage().getContentRaw());
             event.getMessage().editMessage(exhaustedMessage).queue(Consumers.nop(), BotLogger::catchRestError);
             ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         }
+    }
+
+    static String withProphetsTearsExhausted(String currentContent) {
+        return currentContent + ", " + " exhausted _The Prophet's Tears_.";
     }
 
     public static void offerNanoforgeButtons(Player player, Game game, GenericInteractionCreateEvent event) {
