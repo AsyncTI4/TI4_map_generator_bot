@@ -2,7 +2,6 @@ package ti4.discord;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.mockito.Answers.RETURNS_DEEP_STUBS;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
@@ -31,30 +30,22 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.MockedStatic;
 import org.mockito.invocation.Invocation;
-import ti4.contest.replay.core.CombatContestSettings;
 import ti4.discord.GuildCommandRegistration.AlertSink;
 import ti4.discord.GuildCommandRegistration.CommandSource;
+import ti4.discord.interactions.commands.CommandTreeFixture;
 import ti4.discord.interactions.commands.ParentCommand;
 import ti4.discord.interactions.commands.SlashCommandManager;
 import ti4.discord.interactions.context.ContextCommand;
 import ti4.discord.interactions.context.ContextCommandManager;
 import ti4.logging.BotLogger;
-import ti4.spring.context.SpringContext;
 
 class GuildCommandRegistrationTest {
 
     private static final String PLACEHOLDER = "RU PLACEHOLDER description";
 
-    /** Same setup as SlashCommandLimitsTest: CombatCommand asks Spring for its settings while the tree is built. */
     @BeforeAll
     static void buildCommandsWithoutSpring() {
-        CombatContestSettings settings = mock(CombatContestSettings.class, RETURNS_DEEP_STUBS);
-        try (MockedStatic<SpringContext> spring = mockStatic(SpringContext.class)) {
-            spring.when(() -> SpringContext.getBean(CombatContestSettings.class))
-                    .thenReturn(settings);
-            SlashCommandManager.getCommands();
-            ContextCommandManager.getCommands();
-        }
+        CommandTreeFixture.slashCommands();
     }
 
     @Test

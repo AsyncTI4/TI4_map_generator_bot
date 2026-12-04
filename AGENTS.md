@@ -116,6 +116,11 @@ A single action row can hold **either** up to 5 buttons **or** one select menu â
   keeps failing the build first. Before adding a subcommand, check
   the parent's current count â€” if it is full, put the command under a different parent
   rather than freeing a slot.
+- **Regenerate the command catalogue after changing slash-command text.** After adding, removing or renaming a
+  slash command, subcommand or option, or changing any description or choice name, regenerate
+  `src/main/resources/i18n/commands.properties` with
+  `mvn -q -B test -Dtest=CommandsBundleDumper -Dcommands.bundle.write=true -Dsurefire.failIfNoSpecifiedTests=false`;
+  `CommandsBundleDriftTest` fails the build until you do.
 - **Reach Spring beans through a static `getBean()` on the bean's own class.** Non-Spring
   code (static helpers, listeners, commands) should call `MyService.getBean()`, not
   `SpringContext.getBean(MyService.class)` directly. Give the service

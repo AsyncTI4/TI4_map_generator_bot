@@ -2,18 +2,13 @@ package ti4.discord.interactions.commands;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Answers.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.mockStatic;
 
 import java.util.ArrayList;
 import java.util.List;
 import net.dv8tion.jda.api.requests.restaction.CommandListUpdateAction;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import ti4.contest.replay.core.CombatContestSettings;
-import ti4.spring.context.SpringContext;
 
 /**
  * Discord's per-command limits are enforced by JDA client-side, while the command is being built. On 2026-09-20 a
@@ -31,18 +26,9 @@ class SlashCommandLimitsTest {
 
     private static List<ParentCommand> commands;
 
-    /**
-     * Building the command list instantiates every command, and CombatCommand asks Spring whether replay debugging is
-     * on. Stub that to the production answer (off) so the tree can be built without an application context.
-     */
     @BeforeAll
     static void buildCommandsWithoutSpring() {
-        CombatContestSettings settings = mock(CombatContestSettings.class, RETURNS_DEEP_STUBS);
-        try (MockedStatic<SpringContext> spring = mockStatic(SpringContext.class)) {
-            spring.when(() -> SpringContext.getBean(CombatContestSettings.class))
-                    .thenReturn(settings);
-            commands = List.copyOf(SlashCommandManager.getCommands());
-        }
+        commands = CommandTreeFixture.slashCommands();
     }
 
     @Test
