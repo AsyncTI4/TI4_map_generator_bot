@@ -22,18 +22,20 @@ content ti4/helpers/ButtonHelperStats.java 1 legacy-only convert_N_comms 'explor
 label ti4/discord/interactions/buttons/handlers/other/TradeGoodButtonHandler.java 2 legacy-only gain_1_tg 'inf'+'mech', never produced
 
 # Deferred in Phase 0A: still real text-as-logic, needs a per-message flag or tagging of many senders first.
+# Other 0A-9 items are not text comparisons and have no line here: custom public objectives by name (needs an id
+# registry and a save migration), getStrategyCardModelByName (English model names), play_after_<rider> and
+# resolvePreassignment_<name> ids (persisted keys). See LOCALIZATION_PLAN.md, 0A-9 status.
 content ti4/helpers/ButtonHelperModifyUnits.java 1 deferred place_ 'construction': Xan Quantum Fabrication still needs it; SC and rider use place_construction_
-content ti4/discord/interactions/buttons/handlers/faction/homebrew/bluereverie/ToldarTechHandler.java 1 deferred homebrew assignment message
-label ti4/discord/interactions/buttons/handlers/faction/homebrew/bluereverie/ToldarTechHandler.java 2 deferred homebrew assignment message, after the autoAssign id check
-content ti4/service/draft/PublicDraftInfoService.java 3 deferred finds own draft messages by summary/header text
-content ti4/service/milty/MiltyDraftDisplayService.java 4 deferred finds own draft messages by summary/header text
-content ti4/spring/service/messagecache/SavedBotMessagesService.java 3 deferred private-command and command-string notices, '```sus' marker
+content ti4/discord/interactions/buttons/handlers/faction/homebrew/bluereverie/ToldarTechHandler.java 1 player representation match after id check (homebrew)
+content ti4/service/draft/PublicDraftInfoService.java 3 deferred finds own draft messages by summary/header text; tag with TaggedMessages when setup output migrates
+content ti4/service/milty/MiltyDraftDisplayService.java 4 deferred finds own draft messages by summary/header text; tag with TaggedMessages when setup output migrates
 
 # Not display text: compares a string the same call just built, a fixed marker, or a thread name.
 content ti4/helpers/NewStuffHelper.java 1 same message string just built
 content ti4/service/info/CardsInfoService.java 1 same message string just built
 content ti4/service/megagame/MegagameTradeOverviewService.java 1 thread-created notice equals thread name
 content ti4/discord/interactions/listeners/LazaxMinigameReactionListener.java 1 fixed subscription marker
+content ti4/spring/service/messagecache/SavedBotMessagesService.java 1 fixed code-fence marker ```sus
 content ti4/helpers/ButtonHelper.java 1 empty-message check
 label ti4/message/MessageHelper.java 2 page range text, first label equals last label
 label ti4/message/componentsV2/ComponentPanel.java 2 page range text, first label equals last label
