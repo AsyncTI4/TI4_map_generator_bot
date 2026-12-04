@@ -5,6 +5,7 @@ import java.awt.Point;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
@@ -37,8 +38,8 @@ final class TraitHighlights implements OffBoardHighlights {
                     }
                 } else if (traits.size() == 1) {
                     String t = planetReal.getPlanetType().getFirst();
-                    traitFile = ImageResources.general(
-                            ("" + t.charAt(0)).toUpperCase() + t.substring(1).toLowerCase() + ".png");
+                    traitFile = ImageResources.general(("" + t.charAt(0)).toUpperCase(Locale.ROOT)
+                            + t.substring(1).toLowerCase() + ".png");
                 } else if (!traits.isEmpty()) {
                     String t = "";
                     t += traits.contains("cultural") ? "C" : "";

@@ -10,6 +10,7 @@ import java.awt.Shape;
 import java.awt.geom.RoundRectangle2D;
 import java.util.Locale;
 import ti4.game.Game;
+import ti4.image.draw.ImageText;
 import ti4.image.io.Fonts;
 import ti4.model.ExploreModel;
 import ti4.model.Mapper;
@@ -108,19 +109,19 @@ final class DossierPaint {
     static void caption(Graphics2D g2, String text, int x, int baseline) {
         g2.setFont(Fonts.ti(14));
         g2.setColor(MUTED);
-        g2.drawString(text, x, baseline);
+        ImageText.drawString(g2, text, x, baseline);
     }
 
     static int text(Graphics2D g2, String text, int size, Color color, int x, int baseline) {
         g2.setFont(Fonts.ti(size));
         g2.setColor(color);
-        g2.drawString(text, x, baseline);
-        return x + g2.getFontMetrics().stringWidth(text);
+        ImageText.drawString(g2, text, x, baseline);
+        return x + ImageText.stringWidth(g2, text);
     }
 
     static int width(Graphics2D g2, String text, int size) {
         g2.setFont(Fonts.ti(size));
-        return g2.getFontMetrics().stringWidth(text);
+        return ImageText.stringWidth(g2, text);
     }
 
     static TechnologyType techType(Game game, TechnologyModel model) {

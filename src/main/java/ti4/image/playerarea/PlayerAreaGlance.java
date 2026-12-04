@@ -12,6 +12,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.image.draw.ColorUtil;
 import ti4.image.draw.FactionIcons;
+import ti4.image.draw.ImageText;
 import ti4.image.io.Fonts;
 import ti4.image.io.ImageHelper;
 import ti4.image.io.ImageResources;
@@ -173,13 +174,14 @@ public final class PlayerAreaGlance {
         String name = game.hideUserNames() ? faction : PlayerNames.discordName(game, seat, seat.getUserID());
         g2.setFont(Fonts.ti(22));
         g2.setColor(DossierPaint.TEXT);
-        g2.drawString(DossierPaint.fit(g2.getFontMetrics(), name.toUpperCase(Locale.ROOT), 215), x, y + 34);
+        ImageText.drawString(g2, DossierPaint.fit(g2.getFontMetrics(), name.toUpperCase(Locale.ROOT), 215), x, y + 34);
         ColorModel colour = Mapper.getColor(seat.getColor());
         String colourName = colour == null ? seat.getColor() : colour.getDisplayName();
         String details = game.hideUserNames() ? colourName : faction + " · " + colourName;
         g2.setFont(Fonts.ti(13));
         g2.setColor(DossierPaint.MUTED);
-        g2.drawString(DossierPaint.fit(g2.getFontMetrics(), details.toUpperCase(Locale.ROOT), 215), x, y + 56);
+        ImageText.drawString(
+                g2, DossierPaint.fit(g2.getFontMetrics(), details.toUpperCase(Locale.ROOT), 215), x, y + 56);
     }
 
     private static String strategyCards(Player seat, Header header) {
@@ -340,7 +342,7 @@ public final class PlayerAreaGlance {
             String letter = leaderLetter(leader);
             g2.setFont(Fonts.ti(20));
             g2.setColor(colour);
-            g2.drawString(letter, cursor + (36 - g2.getFontMetrics().stringWidth(letter)) / 2, y + 41);
+            ImageText.drawString(g2, letter, cursor + (36 - ImageText.stringWidth(g2, letter)) / 2, y + 41);
             cursor += LEADER_STEP;
         }
     }

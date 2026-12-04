@@ -13,6 +13,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.image.draw.ColorUtil;
 import ti4.image.draw.FactionIcons;
+import ti4.image.draw.ImageText;
 import ti4.image.io.Fonts;
 
 final class TurnOrderTracker {
@@ -79,10 +80,10 @@ final class TurnOrderTracker {
         }
         g2.setFont(Fonts.ti(20));
         g2.setColor(ColorUtil.ActiveColor);
-        g2.drawString("ACTIVE", x + 10, y + 35);
+        ImageText.drawString(g2, "ACTIVE", x + 10, y + 35);
         g2.setFont(Fonts.ti(16));
         g2.setColor(Color.LIGHT_GRAY);
-        g2.drawString("NEXT UP", x + 112, y + 34);
+        ImageText.drawString(g2, "NEXT UP", x + 112, y + 34);
 
         for (Icon icon : order.upNext()) {
             g2.drawImage(icon.image(), x, y - 70, null);
@@ -96,7 +97,7 @@ final class TurnOrderTracker {
             BufferedImage grayscale = GRAYSCALE_CONVERT_OP.filter(icon.image(), null);
             g2.drawImage(grayscale, x, y - 70, null);
             g2.setColor(Color.RED);
-            g2.drawString("PASSED", x + 10, y + 34);
+            ImageText.drawString(g2, "PASSED", x + 10, y + 34);
             x += ICON_STEP;
         }
     }

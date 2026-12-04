@@ -25,6 +25,7 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.image.draw.ColorUtil;
 import ti4.image.draw.FactionIcons;
+import ti4.image.draw.ImageText;
 import ti4.image.io.Fonts;
 import ti4.image.io.ImageHelper;
 import ti4.image.io.ImageResources;
@@ -537,21 +538,24 @@ final class Dossier {
                 : PlayerNames.discordName(game, player, player.getUserID());
         g2.setColor(DossierPaint.TEXT);
         int textWidth = identityWidth - IDENTITY_TEXT_INSET;
-        g2.drawString(
-                fitShrinking(g2, name.toUpperCase(Locale.ROOT), textWidth, NAME_SIZE, MIN_NAME_SIZE), x, baseline);
+        ImageText.drawString(
+                g2, fitShrinking(g2, name.toUpperCase(Locale.ROOT), textWidth, NAME_SIZE, MIN_NAME_SIZE), x, baseline);
         String faction = player.getFactionModel() == null
                 ? player.getFaction()
                 : player.getFactionModel().getFactionName();
         g2.setFont(Fonts.ti(14));
         g2.setColor(DossierPaint.MUTED);
-        g2.drawString(
-                DossierPaint.fit(g2.getFontMetrics(), faction.toUpperCase(Locale.ROOT), textWidth), x, baseline + 20);
+        ImageText.drawString(
+                g2,
+                DossierPaint.fit(g2.getFontMetrics(), faction.toUpperCase(Locale.ROOT), textWidth),
+                x,
+                baseline + 20);
         ColorModel colour = Mapper.getColor(player.getColor());
         g2.setColor(ColorUtil.getPlayerMainColor(player));
         g2.fillOval(x, baseline + 28, 12, 12);
         g2.setColor(DossierPaint.MUTED);
         String colourName = colour == null ? player.getColor() : colour.getDisplayName();
-        g2.drawString(colourName.toUpperCase(Locale.ROOT), x + 18, baseline + 39);
+        ImageText.drawString(g2, colourName.toUpperCase(Locale.ROOT), x + 18, baseline + 39);
     }
 
     private void drawCaption(Graphics2D g2, boolean captions, String caption, int x, int y) {
@@ -587,7 +591,8 @@ final class Dossier {
                         .orElse("");
                 g2.setFont(Fonts.ti(16));
                 g2.setColor(played ? DossierPaint.DIM : DossierPaint.MUTED);
-                g2.drawString(DossierPaint.fit(g2.getFontMetrics(), name, x + maxWidth - cursor), cursor, baseline - 4);
+                ImageText.drawString(
+                        g2, DossierPaint.fit(g2.getFontMetrics(), name, x + maxWidth - cursor), cursor, baseline - 4);
             }
             cursor += 10;
         }
@@ -937,10 +942,10 @@ final class Dossier {
                 : item.name();
         String label = shrinkToFit(g2, name.toUpperCase(Locale.ROOT), x + rowWidth - textX - reserve);
         int baseline = y + rowHeight / 2 + 7;
-        g2.drawString(label, textX, baseline);
+        ImageText.drawString(g2, label, textX, baseline);
         if (item.state() == State.PURGED) {
             int strikeY = baseline - g2.getFontMetrics().getAscent() / 3;
-            g2.drawLine(textX, strikeY, textX + g2.getFontMetrics().stringWidth(label), strikeY);
+            g2.drawLine(textX, strikeY, textX + ImageText.stringWidth(g2, label), strikeY);
         }
         drawRightSide(g2, item, x + rowWidth - 4, y, markersShown);
     }
@@ -973,7 +978,7 @@ final class Dossier {
     private static String fitShrinking(Graphics2D g2, String text, int maxWidth, int largest, int smallest) {
         for (int size = largest; size >= smallest; size--) {
             g2.setFont(Fonts.ti(size));
-            if (g2.getFontMetrics().stringWidth(text) <= maxWidth) {
+            if (ImageText.stringWidth(g2, text) <= maxWidth) {
                 return text;
             }
         }
@@ -1138,7 +1143,7 @@ final class Dossier {
             g2.setFont(Fonts.ti(count > 9 ? 12 : 15));
             g2.setColor(Color.BLACK);
             String text = String.valueOf(count);
-            g2.drawString(text, (SMALL_ICON - g2.getFontMetrics().stringWidth(text)) / 2, 17);
+            ImageText.drawString(g2, text, (SMALL_ICON - ImageText.stringWidth(g2, text)) / 2, 17);
         } finally {
             g2.dispose();
         }
@@ -1173,7 +1178,7 @@ final class Dossier {
         g2.setFont(Fonts.ti(14));
         g2.setColor(Color.BLACK);
         String text = String.valueOf(value);
-        g2.drawString(text, x + (SMALL_ICON - g2.getFontMetrics().stringWidth(text)) / 2, y + 16);
+        ImageText.drawString(g2, text, x + (SMALL_ICON - ImageText.stringWidth(g2, text)) / 2, y + 16);
     }
 
     @Nullable
