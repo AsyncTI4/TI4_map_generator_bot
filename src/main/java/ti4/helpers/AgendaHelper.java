@@ -103,6 +103,10 @@ import tools.jackson.core.type.TypeReference;
 @UtilityClass
 public final class AgendaHelper {
     private static final String AGENDA_START_VOTE_COUNTS = "agendaStartVoteCounts";
+    private static final Set<String> EMERGENCY_SESSION_IDS =
+            Set.of("absol_emergency1", "absol_emergency2", "absol_emergency3", "absol_emergency4");
+    private static final Set<String> COVERT_LEGISLATION_IDS =
+            Set.of("covert", "absol_covert", "baldrick_covert_legislation");
 
     private static void pingAboutDebt(Game game) {
         if (game.isHiddenAgendaMode() || !game.getStoredValue("executiveOrder").isEmpty()) {
@@ -2907,7 +2911,7 @@ public final class AgendaHelper {
         String agendaName = agendaModel.getName();
         boolean cov = false;
 
-        if ("Emergency Session".equalsIgnoreCase(agendaName)) {
+        if (isEmergencySession(agendaID)) {
             MessageHelper.sendMessageToChannel(
                     channel,
                     game.getPing()
@@ -2945,13 +2949,14 @@ public final class AgendaHelper {
             revealAgenda(event, revealFromBottom, game, channel);
             return;
         }
-        if (agendaName != null && !"Covert Legislation".equalsIgnoreCase(agendaName)) {
+        if (agendaName != null && !isCovertLegislation(agendaID)) {
             game.setCurrentAgendaInfo(agendaInfoFor(game, agendaID));
         } else {
             boolean notEmergency = false;
             String agendaName2 = agendaName;
+            String agendaId2 = agendaID;
             while (!notEmergency) {
-                if ("Emergency Session".equalsIgnoreCase(agendaName2)) {
+                if (isEmergencySession(agendaId2)) {
                     String emergencySession = game.revealAgenda(revealFromBottom);
                     AgendaEvents.discardedOnReveal(
                             game, emergencySession, aCount, revealFromBottom, action, AgendaEvents.EMERGENCY_SESSION);
@@ -2965,7 +2970,8 @@ public final class AgendaHelper {
                 agendaTarget = agendaDetails2.getTarget();
                 agendaType = agendaDetails2.getType();
                 agendaName2 = agendaDetails2.getName();
-                notEmergency = !"Emergency Session".equalsIgnoreCase(agendaName2);
+                agendaId2 = id2;
+                notEmergency = !isEmergencySession(agendaId2);
                 game.setCurrentAgendaInfo(agendaType + "_" + agendaTarget + "_CL_covert");
                 if (isElectLawWithoutLaws(game, id2, agendaTarget)) {
                     notEmergency = false;
@@ -3613,6 +3619,14 @@ public final class AgendaHelper {
                     "# The hidden agenda was " + agendaName + "! You may find it in the discard.");
         }
         flipAgenda(event, game);
+    }
+
+    public static boolean isEmergencySession(String agendaID) {
+        return EMERGENCY_SESSION_IDS.contains(agendaID);
+    }
+
+    public static boolean isCovertLegislation(String agendaID) {
+        return COVERT_LEGISLATION_IDS.contains(agendaID);
     }
 
     public static boolean isElectLawWithoutLaws(Game game, String agendaID, String agendaTarget) {

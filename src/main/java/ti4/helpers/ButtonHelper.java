@@ -53,6 +53,7 @@ import org.apache.commons.lang3.function.Consumers;
 import org.springframework.util.StringUtils;
 import ti4.ResourceHelper;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.DoneButtonKind;
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.TransitRiderLLButtonHandler;
 import ti4.discord.interactions.buttons.handlers.agenda.resolver.TheodisiAgendaResolver;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.BeansRelicHandler;
@@ -103,8 +104,11 @@ import ti4.discord.interactions.buttons.handlers.unit.monuments.BeansMonumentHan
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsBRButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsDSButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.TwilightsFallMonumentsButtonHandler;
+import ti4.discord.interactions.buttons.ids.ActionCardButtonRefs;
 import ti4.discord.interactions.buttons.ids.AgentButtonIds;
 import ti4.discord.interactions.buttons.ids.AutoAssignGroundHitsButtonIds;
+import ti4.discord.interactions.buttons.ids.DifferentDestinationIds;
+import ti4.discord.interactions.buttons.ids.RingButtonIds;
 import ti4.discord.interactions.commands.tokens.AddTokenCommand;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.discord.interactions.selections.selectmenus.SelectFaction;
@@ -204,6 +208,7 @@ import ti4.service.megagame.MegagameWarnings;
 import ti4.service.milty.MiltyDraftTile;
 import ti4.service.planet.AddPlanetService;
 import ti4.service.planet.PlanetService;
+import ti4.service.strategycard.StrategyCardThreads;
 import ti4.service.tech.ShowTechDeckService;
 import ti4.service.transaction.SendDebtService;
 import ti4.service.transaction.SendPromissoryService;
@@ -664,68 +669,10 @@ public class ButtonHelper {
     }
 
     public static MessageChannel getSCFollowChannel(Game game, Player player, int scNum) {
-        String threadName = game.getName() + "-round-" + game.getRound() + "-";
-        switch (scNum) {
-            case 1 -> {
-                if (game.isTwilightsFallMode()) {
-                    threadName += "lux";
-                } else {
-                    threadName += "leadership";
-                }
-            }
-            case 2 -> {
-                if (game.isTwilightsFallMode()) {
-                    threadName += "noctis";
-                } else {
-                    threadName += "diplomacy";
-                }
-            }
-            case 3 -> {
-                if (game.isTwilightsFallMode()) {
-                    threadName += "tyrannus";
-                } else {
-                    threadName += "politics";
-                }
-            }
-            case 4 -> {
-                if (game.isTwilightsFallMode()) {
-                    threadName += "civitas";
-                } else {
-                    threadName += "construction";
-                }
-            }
-            case 5 -> {
-                if (game.isTwilightsFallMode()) {
-                    threadName += "amicus";
-                } else {
-                    threadName += "trade";
-                }
-            }
-            case 6 -> {
-                if (game.isTwilightsFallMode()) {
-                    threadName += "calamitas";
-                } else {
-                    threadName += "warfare";
-                }
-            }
-            case 7 -> {
-                if (game.isTwilightsFallMode()) {
-                    threadName += "magus";
-                } else {
-                    threadName += "technology";
-                }
-            }
-            case 8 -> {
-                if (game.isTwilightsFallMode()) {
-                    threadName += "aeterna";
-                } else {
-                    threadName += "imperial";
-                }
-            }
-            default -> {
-                return player.getCorrectChannel();
-            }
+        if (scNum < 1 || scNum > 8) {
+            return player.getCorrectChannel();
         }
+        String threadName = StrategyCardThreads.threadName(game, getStratName(getStratName(scNum), game));
         List<ThreadChannel> threadChannels = game.getMainGameChannel().getThreadChannels();
         for (ThreadChannel threadChannel_ : threadChannels) {
             if (threadChannel_.getName().equalsIgnoreCase(threadName)) {
@@ -2333,8 +2280,7 @@ public class ButtonHelper {
                     continue;
                 }
                 PromissoryNoteModel pnModel = Mapper.getPromissoryNotes().get(pn);
-                if (pnModel.getText().contains("return this card")
-                        && pnModel.getText().contains("you activate a system that contains")
+                if (pnModel.returnsWhenActivatingSystemWithOwnerUnits()
                         && FoWHelper.playerHasUnitsInSystem(pnOwner, activeSystem)) {
                     if (justChecking) {
                         if (!game.isFowMode()) {
@@ -3514,7 +3460,7 @@ public class ButtonHelper {
             player.setTacticalCC(player.getTacticalCC() - 1);
             List<Button> conclusionButtons = new ArrayList<>();
             conclusionButtons.add(getEndTurnButton(game, player));
-            MessageHelper.sendMessageToChannelWithButtons(
+            MessageHelper.sendTurnButtonsToChannel(
                     event.getMessageChannel(), "Use the buttons to end turn.", conclusionButtons);
         } else if (!game.isFowMode() || FoWHelper.playerIsInSystem(game, tile, player, false)) {
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
@@ -4244,7 +4190,7 @@ public class ButtonHelper {
         boolean hasRealButton = updatedTree.findAll(Button.class).stream()
                 .map(Button::getCustomId)
                 .filter(Objects::nonNull)
-                .anyMatch(id -> !"deleteButtons".equalsIgnoreCase(id)
+                .anyMatch(id -> !"deleteButtons".equalsIgnoreCase(DoneButtonKind.toLegacyHandlerId(id))
                         && !id.contains("ultimateUndo")
                         && !id.contains("cabalHeroAll"));
 
@@ -5968,7 +5914,7 @@ public class ButtonHelper {
         }
         boolean smartPicker = SystemPickerService.isEnabled(game);
         for (int x = 1; x < rings + 1 && !smartPicker; x++) {
-            Button ringX = Buttons.green(factionChecker + "ring_" + x, "Ring #" + x);
+            Button ringX = Buttons.green(factionChecker + RingButtonIds.numberedRingId(x), "Ring #" + x);
             ringButtons.add(ringX);
         }
         String cornerStr = "Corners";
@@ -6121,7 +6067,7 @@ public class ButtonHelper {
                 }
             }
         }
-        ringButtons.add(Buttons.red("ChooseDifferentDestination", "Get a Different Ring"));
+        ringButtons.add(Buttons.red(DifferentDestinationIds.FROM_RING_PICKER, "Get a Different Ring"));
         ringButtons.add(Buttons.red("resetTacticalMovement", "Reset all unit movement"));
         return ringButtons;
     }
@@ -8259,7 +8205,7 @@ public class ButtonHelper {
     public static List<Button> getGainAndLoseCCButtons(Player player) {
         List<Button> buttons = getGainCCButtons(player);
         buttons.removeIf(b -> !b.getCustomId().startsWith("increase_")); // remove the wiring buttons
-        buttons.addAll(getLoseCCButtons(player, "Done Gaining Command Tokens", false)); // add the redistro buttons
+        buttons.addAll(getLoseCCButtons(player, DoneButtonKind.GAINING_CC, false)); // add the redistro buttons
         return buttons;
     }
 
@@ -8268,17 +8214,17 @@ public class ButtonHelper {
         buttons.add(Buttons.green(player.factionButtonChecker() + "increase_tactic_cc", "Gain 1 Tactic Token"));
         buttons.add(Buttons.green(player.factionButtonChecker() + "increase_fleet_cc", "Gain 1 Fleet Token"));
         buttons.add(Buttons.green(player.factionButtonChecker() + "increase_strategy_cc", "Gain 1 Strategy Token"));
-        buttons.add(Buttons.red(player.factionButtonChecker() + "deleteButtons", "Done Gaining Command Tokens"));
+        buttons.add(DoneButtonKind.GAINING_CC.bareRed(player.factionButtonChecker()));
         buttons.add(Buttons.gray(player.factionButtonChecker() + "resetCCs", "Reset Tokens"));
         player.getGame().setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
         return buttons;
     }
 
     public static List<Button> getLoseCCButtons(Player player) {
-        return getLoseCCButtons(player, "Done Losing Command Tokens", true);
+        return getLoseCCButtons(player, DoneButtonKind.LOSING_CC, true);
     }
 
-    private static List<Button> getLoseCCButtons(Player player, String doneText, boolean includeMahact) {
+    private static List<Button> getLoseCCButtons(Player player, DoneButtonKind doneKind, boolean includeMahact) {
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.red(player.factionButtonChecker() + "decrease_tactic_cc", "Lose 1 Tactic Token"));
         buttons.add(Buttons.red(player.factionButtonChecker() + "decrease_fleet_cc", "Lose 1 Fleet Token"));
@@ -8286,7 +8232,7 @@ public class ButtonHelper {
             buttons.addAll(MahactTokenService.removeFleetTokenOptions(player.getGame(), player, false, true));
         }
         buttons.add(Buttons.red(player.factionButtonChecker() + "decrease_strategy_cc", "Lose 1 Strategy Token"));
-        buttons.add(Buttons.red(player.factionButtonChecker() + "deleteButtons", doneText));
+        buttons.add(doneKind.bareRed(player.factionButtonChecker()));
         buttons.add(Buttons.gray(player.factionButtonChecker() + "resetCCs", "Reset Tokens"));
         player.getGame().setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
         return buttons;
@@ -8296,7 +8242,7 @@ public class ButtonHelper {
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.red(player.factionButtonChecker() + "decrease_fleet_cc", "Lose 1 Fleet Token"));
         buttons.addAll(MahactTokenService.removeFleetTokenOptions(player.getGame(), player, false, true));
-        buttons.add(Buttons.red(player.factionButtonChecker() + "deleteButtons", "Done Losing Fleet Tokens"));
+        buttons.add(DoneButtonKind.LOSING_FLEET.bareRed(player.factionButtonChecker()));
         return buttons;
     }
 
@@ -9396,7 +9342,7 @@ public class ButtonHelper {
 
     @ButtonHandler("moveAlongAfterAllHaveReactedToAC_")
     public static void moveAlonAfterAC(Game game, ButtonInteractionEvent event, String buttonID) {
-        String ac = buttonID.split("_")[1];
+        String ac = moveAlongCardName(buttonID);
         MessageHelper.sendMessageToChannel(
                 game.getMainGameChannel(),
                 game.getPing()
@@ -9404,6 +9350,18 @@ public class ButtonHelper {
                         + ac + "_. Please respond as soon as possible so that the game may progress.");
         game.setTemporaryPingDisable(true);
         deleteButtonAndDeleteMessageIfEmpty(event);
+    }
+
+    private static String moveAlongCardName(String buttonID) {
+        String reference = substringAfter(buttonID, "moveAlongAfterAllHaveReactedToAC_");
+        if (ActionCardButtonRefs.isCardId(reference)) {
+            return ActionCardButtonRefs.cardName(reference);
+        }
+        return legacyTitleFromMoveAlongId(buttonID);
+    }
+
+    private static String legacyTitleFromMoveAlongId(String buttonID) {
+        return buttonID.split("_")[1];
     }
 
     @ButtonHandler("resolveTwilightMirror")
@@ -9843,7 +9801,7 @@ public class ButtonHelper {
 
     public static ThreadChannel getRightStratThread(Game game, String stratName) {
         List<ThreadChannel> threadChannels = game.getActionsChannel().getThreadChannels();
-        String threadName = game.getName() + "-round-" + game.getRound() + "-" + stratName.toLowerCase();
+        String threadName = StrategyCardThreads.threadName(game, stratName.toLowerCase());
         for (ThreadChannel threadChannel_ : threadChannels) {
             if ((threadChannel_.getName().toLowerCase().startsWith(threadName.toLowerCase())
                             || threadChannel_

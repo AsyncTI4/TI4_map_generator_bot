@@ -6,6 +6,8 @@ import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.DoneButtonKind;
+import ti4.discord.interactions.buttons.ids.PlaceUnitButtonIds;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
@@ -116,8 +118,8 @@ public class XinTechHandler {
         List<Button> buttons =
                 Helper.getPlaceUnitButtons(event, player, game, destination, context[1], context[2]).stream()
                         .filter(button -> isShipProductionButton(player, button, destination, context[2])
-                                || "Done Producing Units".equals(button.getLabel())
-                                || "Reset Build".equals(button.getLabel()))
+                                || DoneButtonKind.PRODUCING.isKindOf(button.getCustomId())
+                                || PlaceUnitButtonIds.isResetBuild(button.getCustomId()))
                         .toList();
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),

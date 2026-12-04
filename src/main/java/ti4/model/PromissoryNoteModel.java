@@ -1,5 +1,6 @@
 package ti4.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
@@ -123,6 +124,24 @@ public class PromissoryNoteModel implements ColorableModelInterface<PromissoryNo
 
     public boolean getPlayArea() {
         return Optional.ofNullable(playArea).orElse(false);
+    }
+
+    @JsonIgnore
+    public boolean returnsAtStartOfStatusPhase() {
+        return getText().contains("eturn this card")
+                && (getText().contains("start of the status phase")
+                        || getText().contains("beginning of the status phase"));
+    }
+
+    @JsonIgnore
+    public boolean returnsAtEndOfStatusPhase() {
+        return getText().toLowerCase().contains("return this card")
+                && getText().toLowerCase().contains("end of the status phase");
+    }
+
+    @JsonIgnore
+    public boolean returnsWhenActivatingSystemWithOwnerUnits() {
+        return getText().contains("return this card") && getText().contains("you activate a system that contains");
     }
 
     public boolean isPlayedDirectlyToPlayArea() {

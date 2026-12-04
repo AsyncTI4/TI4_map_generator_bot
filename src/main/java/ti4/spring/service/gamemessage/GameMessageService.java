@@ -122,7 +122,9 @@ public class GameMessageService {
                 .collect(Collectors.groupingBy(
                         GameMessageEntity::getGameName,
                         LinkedHashMap::new,
-                        Collectors.mapping(GameMessageEntity::toGameMessage, Collectors.toList())));
+                        Collectors.filtering(
+                                GameMessageService::hasKnownType,
+                                Collectors.mapping(GameMessageEntity::toGameMessage, Collectors.toList()))));
 
         List<String> inactiveGames = new ArrayList<>();
         messagesByGame.forEach((gameName, messages) -> {
@@ -188,7 +190,13 @@ public class GameMessageService {
     }
 
     private List<GameMessageEntity> load(String gameName) {
-        return repository.findByGameNameOrderByIdAsc(gameName);
+        return repository.findByGameNameOrderByIdAsc(gameName).stream()
+                .filter(GameMessageService::hasKnownType)
+                .toList();
+    }
+
+    private static boolean hasKnownType(GameMessageEntity message) {
+        return message.getType() != null;
     }
 
     private Optional<GameMessage> findFirst(String gameName, Predicate<GameMessageEntity> filter) {

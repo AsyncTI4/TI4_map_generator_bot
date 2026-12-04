@@ -43,9 +43,8 @@ public final class Buttons {
     public static final Button DONE_RED_DELETE_BUTTONS = red("deleteButtons", "Done");
     public static final Button DELETE_BUTTONS = red("deleteButtons", "Delete Buttons");
     public static final Button CANCEL_DELETE_BUTTONS = red("deleteButtons", "Cancel");
-    public static final Button DONE_EXHAUSTING_PLANETS_DELETE_BUTTONS = red("deleteButtons", "Done Exhausting Planets");
-    public static final Button DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT =
-            red("deleteButtons_spitItOut", "Done Exhausting Planets");
+    public static final Button DONE_EXHAUSTING_PLANETS_DELETE_BUTTONS = DoneButtonKind.EXHAUSTING.bareRed("");
+    public static final Button DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT = DoneButtonKind.EXHAUSTING.red("spitItOut");
     public static final Button DONE_EXHAUSTING_PLANETS_FINISH_COMPONENT_ACTION =
             red("finishComponentAction_spitItOut", "Done Exhausting Planets");
     public static final Button DECLINE_DELETE_BUTTONS_GRAY = gray("deleteButtons", "Decline");
@@ -285,14 +284,6 @@ public final class Buttons {
             BotLogger.error("Failed to load emoji [" + emoji + "]", e);
         }
         return null;
-    }
-
-    public static Button declineAndEdit(String buttonLabel, String editMessage) {
-        return gray("editMessage_" + editMessage, buttonLabel);
-    }
-
-    public static Button declineAndNotify(String buttonLabel, String notificationMessage) {
-        return gray("deleteMessage_" + notificationMessage, buttonLabel);
     }
 
     public static List<ActionRow> paginateButtons(

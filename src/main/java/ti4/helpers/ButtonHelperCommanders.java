@@ -869,7 +869,7 @@ public class ButtonHelperCommanders {
         CommanderUnlockCheckService.checkPlayer(player, "pharadn");
         String message = "Use buttons to end turn or do another action.";
         List<Button> systemButtons = StartTurnService.getStartOfTurnButtons(player, game, true, event);
-        MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, systemButtons);
+        MessageHelper.sendTurnButtonsToChannel(event.getMessageChannel(), message, systemButtons);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 player.getRepresentation()

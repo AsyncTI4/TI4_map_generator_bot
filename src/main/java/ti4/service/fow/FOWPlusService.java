@@ -6,6 +6,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import javax.annotation.Nullable;
 import net.dv8tion.jda.api.components.buttons.Button;
@@ -20,6 +21,8 @@ import net.dv8tion.jda.api.modals.Modal;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.ids.DifferentDestinationIds;
+import ti4.discord.interactions.buttons.ids.RingButtonIds;
 import ti4.discord.interactions.commands.tokens.AddTokenCommand;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.discord.interactions.routing.ModalHandler;
@@ -208,7 +211,7 @@ public final class FOWPlusService {
         List<Button> chooseTileButtons = new ArrayList<>();
         chooseTileButtons.add(Buttons.green(
                 factionChecker + "ringTile_" + targetPosition, tile.getRepresentationForButtons(game, player)));
-        chooseTileButtons.add(Buttons.red("ChooseDifferentDestination", "Get a Different Ring"));
+        chooseTileButtons.add(Buttons.red(DifferentDestinationIds.FROM_RING_PICKER, "Get a Different Ring"));
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(), "Please choose the system that you wish to activate.", chooseTileButtons);
 
@@ -231,8 +234,9 @@ public final class FOWPlusService {
             ringButtons.removeIf(b -> b.getCustomId().contains("ring_corners"));
         }
         for (Button button : new ArrayList<>(ringButtons)) {
-            if (button.getLabel().startsWith("Ring #")) {
-                String ring = button.getLabel().replace("Ring #", "");
+            Optional<String> ringNumber = RingButtonIds.ringNumber(button.getCustomId());
+            if (ringNumber.isPresent()) {
+                String ring = ringNumber.get();
                 int leftSize = ButtonHelper.getTileInARing(player, game, "ring_" + ring + "_left", visiblePositions)
                         .size();
                 int rightSize = ButtonHelper.getTileInARing(player, game, "ring_" + ring + "_right", visiblePositions)

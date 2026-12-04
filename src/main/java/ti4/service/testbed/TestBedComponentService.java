@@ -24,6 +24,7 @@ import ti4.model.TestBedPreset;
 import ti4.model.TestBedPreset.Seat;
 import ti4.model.TileHelper;
 import ti4.service.fow.FOWPlusService;
+import ti4.service.fow.FogMemoryLabel;
 import ti4.service.fow.FogPreset;
 import ti4.service.fow.FogPresetService;
 import ti4.service.fow.LoreService;
@@ -236,7 +237,7 @@ public class TestBedComponentService {
                 warnings.add(player.getFaction() + ": no tile at `" + position + "` to remember.");
                 continue;
             }
-            player.addFogTile(tile.getTileID(), tile.getPosition(), "Rnd " + game.getRound());
+            player.addFogTile(tile.getTileID(), tile.getPosition(), FogMemoryLabel.roundSeen(game.getRound()));
         }
     }
 

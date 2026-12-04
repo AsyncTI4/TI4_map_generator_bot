@@ -7,6 +7,7 @@ import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.handlers.actioncards.bluereverie.EscapeClauseActionCardHandler;
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.RelitigateLLButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.BeansMonumentHandler;
+import ti4.discord.interactions.buttons.ids.SabotageButtonIds;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
@@ -67,14 +68,13 @@ class ActionCardButtonHandler {
 
     @ButtonHandler("sabotage_")
     public static void sabotage(ButtonInteractionEvent event, Player player, String buttonID, Game game) {
-        String typeNNameNTarget = buttonID.replace("sabotage_", "");
-        String type = typeNNameNTarget.split("_")[0];
-        String acName = typeNNameNTarget.split("_")[1];
+        SabotageButtonIds.Parsed sabotageId = SabotageButtonIds.parse(buttonID);
+        String type = sabotageId.method();
+        String acName = sabotageId.cardName();
         String target = "somebody";
         Player targetPlayer = null;
-        if (typeNNameNTarget.split("_").length > 2) {
-            String faction = typeNNameNTarget.split("_")[2];
-            Player p2 = game.getPlayerFromColorOrFaction(faction);
+        if (sabotageId.targetFaction() != null) {
+            Player p2 = game.getPlayerFromColorOrFaction(sabotageId.targetFaction());
             if (p2 != null) {
                 targetPlayer = p2;
                 target = p2.getRepresentationUnfogged();

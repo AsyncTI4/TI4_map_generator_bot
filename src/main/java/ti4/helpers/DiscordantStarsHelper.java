@@ -32,6 +32,9 @@ import ti4.service.unit.RemoveUnitService;
 
 public final class DiscordantStarsHelper {
 
+    static final String MINEFIELDS_TRAP_ID = "dshc_3_lizho";
+    static final String ACCOUNT_SIPHON_TRAP_ID = "dshc_2_lizho";
+
     public static void checkGardenWorlds(Game game) {
         Player player = Helper.getPlayerFromAbility(game, "garden_worlds");
         if (player == null) {
@@ -467,7 +470,7 @@ public final class DiscordantStarsHelper {
                     String sb = trapCard.getRepresentation() + "\n" + "__**" + "Has been revealed on planet: "
                             + representation + "**__";
                     MessageHelper.sendMessageToChannel(player.getCorrectChannel(), sb);
-                    if ("Minefields".equalsIgnoreCase(trapCard.getName())) {
+                    if (MINEFIELDS_TRAP_ID.equals(trapCard.getAlias())) {
                         for (Player p2 : game.getRealPlayers()) {
                             if (p2 == player) {
                                 continue;
@@ -478,7 +481,7 @@ public final class DiscordantStarsHelper {
                         MessageHelper.sendMessageToChannel(
                                 player.getCorrectChannel(), "Destroyed up to 2 enemy infantry from " + representation);
                     }
-                    if ("Account Siphon".equalsIgnoreCase(trapCard.getName())) {
+                    if (ACCOUNT_SIPHON_TRAP_ID.equals(trapCard.getAlias())) {
                         for (Player p2 : game.getRealPlayers()) {
                             if (p2 == player) {
                                 continue;

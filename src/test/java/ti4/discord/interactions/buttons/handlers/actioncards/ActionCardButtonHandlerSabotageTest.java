@@ -18,6 +18,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentMatchers;
 import org.mockito.MockedStatic;
+import ti4.discord.interactions.buttons.ids.SabotageButtonIds;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ActionCardHelper;
@@ -197,5 +198,28 @@ class ActionCardButtonHandlerSabotageTest extends BaseTi4Test {
 
         assertThat(game.getStoredValue("flankspeedBoost")).isEqualTo("1");
         assertThat(sol.getSpentThingsThisWindow()).contains("warmachine");
+    }
+
+    // Buttons posted since the change carry the card id; the handler resolves the title from it.
+    @Test
+    void cancelsACardNamedByItsIdInTheNewButtonId() {
+        game.getGameStats().recordAcPlay("Mining Initiative", sol);
+
+        ActionCardButtonHandler.sabotage(
+                event, nekro, SabotageButtonIds.format("ac", "mining_initiative", "sol"), game);
+
+        cards.verify(() -> ActionCardHelper.playAC(any(), any(), any(), anyString(), any()));
+        assertThat(playWasCanceled(0)).isTrue();
+    }
+
+    @Test
+    void erasesTheRiderNamedByItsIdInTheNewButtonId() {
+        game.getGameStats().recordAcPlay("Imperial Rider", sol);
+        game.setCurrentAgendaVote("for", "sol_Imperial Rider");
+
+        ActionCardButtonHandler.sabotage(event, nekro, SabotageButtonIds.format("ac", "imp_rider", "sol"), game);
+
+        assertThat(game.getCurrentAgendaVotes().get("for")).isEmpty();
+        assertThat(playWasCanceled(0)).isTrue();
     }
 }

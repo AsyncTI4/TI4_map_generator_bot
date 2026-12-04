@@ -810,11 +810,12 @@ class MatchmakingButtonHandler {
             boolean requireSelection) {
         CheckboxGroup.Builder builder = CheckboxGroup.create(id);
         for (String option : options) {
-            builder.addOption(option, option);
+            builder.addOption(option, MatchmakingSelectValues.keyFor(option));
         }
         return builder.setRequired(requireSelection)
                 .setRequiredRange(requireSelection ? 1 : 0, options.size())
-                .setSelectedValues(normalizeSelectedValues(selectedValues, options, defaultValues))
+                .setSelectedValues(MatchmakingSelectValues.keysFor(
+                        normalizeSelectedValues(selectedValues, options, defaultValues)))
                 .build();
     }
 
@@ -822,9 +823,10 @@ class MatchmakingButtonHandler {
             String id, Collection<String> options, List<String> selectedValues, List<String> defaultValues) {
         StringSelectMenu.Builder builder = StringSelectMenu.create(id);
         for (String option : options) {
-            builder.addOptions(SelectOption.of(option, option));
+            builder.addOptions(SelectOption.of(option, MatchmakingSelectValues.keyFor(option)));
         }
-        List<String> normalized = normalizeSelectedValues(selectedValues, options, defaultValues);
+        List<String> normalized =
+                MatchmakingSelectValues.keysFor(normalizeSelectedValues(selectedValues, options, defaultValues));
         return builder.setDefaultValues(normalized.isEmpty() ? normalized : List.of(normalized.getFirst()))
                 .setRequiredRange(1, 1)
                 .build();
@@ -832,7 +834,7 @@ class MatchmakingButtonHandler {
 
     private static List<String> getSelectedValues(ModalInteraction event, String modalValueId) {
         ModalMapping modalMapping = event.getValue(modalValueId);
-        return modalMapping == null ? List.of() : modalMapping.getAsStringList();
+        return modalMapping == null ? List.of() : MatchmakingSelectValues.optionsFor(modalMapping.getAsStringList());
     }
 
     private static List<String> getSelectedUserIds(ModalInteraction event, String modalValueId) {

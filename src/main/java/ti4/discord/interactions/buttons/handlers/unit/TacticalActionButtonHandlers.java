@@ -11,6 +11,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.bloom.Bl
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.valhavn.ValhavnPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumTechHandler;
+import ti4.discord.interactions.buttons.ids.DifferentDestinationIds;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
@@ -143,8 +144,9 @@ class TacticalActionButtonHandlers {
         ButtonHelper.deleteMessage(event);
     }
 
-    @ButtonHandler("ChooseDifferentDestination")
-    public static void chooseDifferentDestination(ButtonInteractionEvent event, Player player, Game game) {
+    @ButtonHandler(DifferentDestinationIds.PREFIX)
+    public static void chooseDifferentDestination(
+            ButtonInteractionEvent event, Player player, Game game, String buttonID) {
         ArcanumTechHandler.resetSigilOfTransmutationForNewDestination(game, player);
         // start over movement
         if (!game.getTacticalActionDisplacement().isEmpty()) {
@@ -154,7 +156,8 @@ class TacticalActionButtonHandlers {
         if (activeTile != null
                 && CommandCounterHelper.hasCC(event, player.getColor(), activeTile)
                 && !TacticalActionService.shouldSkipPlacingAbilities(game, player)
-                && !event.getButton().getLabel().toLowerCase().contains("ring")) {
+                && !DifferentDestinationIds.pressedBeforeActivation(
+                        buttonID, event.getButton().getLabel())) {
             RemoveCommandCounterService.fromTile(player.getColor(), activeTile, game);
             player.setTacticalCC(player.getTacticalCC() + 1);
         }

@@ -97,7 +97,6 @@ import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsDSButto
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsPoKButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsTEButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.TwilightsFallMonumentsButtonHandler;
-import ti4.discord.utility.DiscordThreadUtility;
 import ti4.game.Game;
 import ti4.game.Leader;
 import ti4.game.Planet;
@@ -3254,29 +3253,6 @@ public class StartCombatService {
 
     private static String combatThreadName(
             Game game, Player player1, @Nullable Player player2, Tile tile, String specialCombatTitle) {
-        StringBuilder sb = new StringBuilder();
-        sb.append(game.getName())
-                .append("-round-")
-                .append(game.getRound())
-                .append("-system-")
-                .append(tile.getPosition())
-                .append("-turn-")
-                .append(player1.getInRoundTurnCount())
-                .append("-");
-        if (game.isFowMode()) {
-            sb.append(player1.getColor());
-            if (player2 != null) {
-                sb.append("-vs-").append(player2.getColor());
-            }
-            sb.append(specialCombatTitle != null ? specialCombatTitle : "");
-            sb.append("-private");
-        } else {
-            sb.append(player1.getFaction());
-            if (player2 != null) {
-                sb.append("-vs-").append(player2.getFaction());
-            }
-            sb.append(specialCombatTitle != null ? specialCombatTitle : "");
-        }
-        return DiscordThreadUtility.fitThreadName(sb.toString());
+        return CombatThreadNames.of(game, player1, player2, tile, specialCombatTitle);
     }
 }

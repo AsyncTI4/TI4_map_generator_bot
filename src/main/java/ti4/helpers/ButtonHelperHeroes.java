@@ -1938,8 +1938,7 @@ public class ButtonHelperHeroes {
         for (String obj : game.getRevealedPublicObjectives().keySet()) {
             if (Mapper.getPublicObjective(obj) != null) {
                 buttons.add(Buttons.gray(
-                        player.factionButtonChecker() + "toldarHero_"
-                                + Mapper.getPublicObjective(obj).getName(),
+                        player.factionButtonChecker() + "toldarHero_" + obj,
                         Mapper.getPublicObjective(obj).getName()));
             }
         }
@@ -1952,7 +1951,13 @@ public class ButtonHelperHeroes {
         game.setStoredValue("toldarHeroObj", obj);
         game.setStoredValue("toldarHeroPlayer", player.getFaction());
         MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(), player.getRepresentation() + " successfully attached hero to " + obj + ".");
+                player.getCorrectChannel(),
+                player.getRepresentation() + " successfully attached hero to " + toldarHeroObjectiveName(obj) + ".");
+    }
+
+    private static String toldarHeroObjectiveName(String objectiveReference) {
+        PublicObjectiveModel objective = Mapper.getPublicObjective(objectiveReference);
+        return objective == null ? objectiveReference : objective.getName();
     }
 
     public static boolean isToldarHeroObjective(Game game, String publicObjectiveId) {
@@ -1960,9 +1965,12 @@ public class ButtonHelperHeroes {
         if (attached.isEmpty() || publicObjectiveId == null) {
             return false;
         }
+        return attached.equalsIgnoreCase(publicObjectiveId) || legacyAttachedByName(attached, publicObjectiveId);
+    }
+
+    private static boolean legacyAttachedByName(String attachedName, String publicObjectiveId) {
         PublicObjectiveModel objective = Mapper.getPublicObjective(publicObjectiveId);
-        boolean attachedByName = objective != null && attached.equalsIgnoreCase(objective.getName());
-        return attachedByName || attached.equalsIgnoreCase(publicObjectiveId);
+        return objective != null && attachedName.equalsIgnoreCase(objective.getName());
     }
 
     public static List<Button> getWinnuHeroSCButtons(Game game) {

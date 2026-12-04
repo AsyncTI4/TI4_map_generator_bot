@@ -5,6 +5,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.OptionalInt;
 import java.util.Set;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
@@ -16,6 +17,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.function.Consumers;
 import org.jetbrains.annotations.NotNull;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.DoneButtonKind;
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.AdministrativeExemptionLLButtonHandler;
 import ti4.discord.interactions.buttons.handlers.agenda.resolver.TheodisiAgendaResolver;
 import ti4.discord.interactions.buttons.handlers.commandcounter.CommandCounterButtonHandler;
@@ -213,7 +215,7 @@ public final class ButtonHelperSCs {
             scModel = MegagameGroupService.strategyCardByName(game, player, "diplomacy");
         }
         if (scModel == null) {
-            scModel = game.getStrategyCardModelByName("noctis").orElse(null);
+            scModel = game.getStrategyCardModelByAnyId("tf2").orElse(null);
         }
         if (!used
                 && scModel != null
@@ -324,7 +326,7 @@ public final class ButtonHelperSCs {
         Button getFleet = Buttons.green("increase_fleet_cc", "Gain 1 Fleet Token");
         Button getStrat = Buttons.green("increase_strategy_cc", "Gain 1 Strategy Token");
         Button exhaust = Buttons.red("nekroTechExhaust", "Exhaust Planets");
-        Button doneGainingCC = Buttons.red("deleteButtons_technology", "Done Gaining Command Tokens");
+        Button doneGainingCC = DoneButtonKind.GAINING_CC.red("technology");
         game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
         String message = player.getRepresentationUnfogged() + ", your current command tokens are "
                 + player.getCCRepresentation() + ". Use buttons to gain command tokens.";
@@ -412,7 +414,7 @@ public final class ButtonHelperSCs {
             scModel = MegagameGroupService.strategyCardByName(game, player, "trade");
         }
         if (scModel == null) {
-            scModel = game.getStrategyCardModelByName("amicus").orElse(null);
+            scModel = game.getStrategyCardModelByAnyId("tf5").orElse(null);
         }
         int scNum = scModel.getInitiative();
         if ((used || player.getFollowedSCs().contains(scNum))
@@ -458,7 +460,7 @@ public final class ButtonHelperSCs {
             scModel = MegagameGroupService.strategyCardByName(game, player, "imperial");
         }
         if (scModel == null) {
-            scModel = game.getStrategyCardModelByName("aeterna").orElse(null);
+            scModel = game.getStrategyCardModelByAnyId("tf8").orElse(null);
         }
         if (!game.getPhaseOfGame().contains("agenda")
                 && !used
@@ -552,7 +554,7 @@ public final class ButtonHelperSCs {
             scModel = MegagameGroupService.strategyCardByName(game, player, "trade");
         }
         if (scModel == null) {
-            scModel = game.getStrategyCardModelByName("amicus").orElse(null);
+            scModel = game.getStrategyCardModelByAnyId("tf5").orElse(null);
         }
         if (scModel == null) {
             MessageHelper.sendMessageToChannel(
@@ -648,7 +650,7 @@ public final class ButtonHelperSCs {
             scModel = MegagameGroupService.strategyCardByName(game, player, "trade");
         }
         if (scModel == null) {
-            scModel = game.getStrategyCardModelByName("amicus").orElse(null);
+            scModel = game.getStrategyCardModelByAnyId("tf5").orElse(null);
         }
         if (scModel == null) {
             MessageHelper.sendMessageToChannel(
@@ -1092,7 +1094,7 @@ public final class ButtonHelperSCs {
             scModel = MegagameGroupService.strategyCardByName(game, player, "warfare");
         }
         if (scModel == null) {
-            scModel = game.getStrategyCardModelByName("calamitas").orElse(null);
+            scModel = game.getStrategyCardModelByAnyId("tf6").orElse(null);
         }
         if (!used
                 && scModel != null
@@ -1165,7 +1167,7 @@ public final class ButtonHelperSCs {
             scModel = MegagameGroupService.strategyCardByName(game, player, "construction");
         }
         if (scModel == null) {
-            scModel = game.getStrategyCardModelByName("civitas").orElse(null);
+            scModel = game.getStrategyCardModelByAnyId("tf4", "monumentstf4").orElse(null);
         }
         int scNum = scModel.getInitiative();
         boolean automationExists = scModel.usesAutomationForSCID("pok4construction")
@@ -1652,7 +1654,7 @@ public final class ButtonHelperSCs {
         } else {
             game.setStoredValue("ledSpend" + player.getFaction(), "Yes");
         }
-        Button doneExhausting = Buttons.red("deleteButtons_leadership", "Done Exhausting Planets");
+        Button doneExhausting = DoneButtonKind.EXHAUSTING.red("leadership");
         buttons.add(doneExhausting);
         if (player.hasPlayablePromissoryInHand("thpnardentia")) {
             buttons.add(ArdentiaPromissoryHandler.getUsurpersLeaseButton(player));
@@ -1684,8 +1686,7 @@ public final class ButtonHelperSCs {
         Button getFleet = Buttons.green(player.factionButtonChecker() + "increase_fleet_cc", "Gain 1 Fleet Token");
         Button getStrat =
                 Buttons.green(player.factionButtonChecker() + "increase_strategy_cc", "Gain 1 Strategy Token");
-        Button doneGainingCC =
-                Buttons.red(player.factionButtonChecker() + "deleteButtons_leadership", "Done Gaining Command Tokens");
+        Button doneGainingCC = DoneButtonKind.GAINING_CC.red(player.factionButtonChecker(), "leadership");
         Button resetCC = Buttons.gray(player.factionButtonChecker() + "resetCCs", "Reset Command Tokens");
         List<Button> buttons2 = Arrays.asList(getTactic, getFleet, getStrat, doneGainingCC, resetCC);
         // MessageHelper.sendMessageToEventChannelWithEphemeralButtons(event, message, buttons2);
@@ -1703,22 +1704,31 @@ public final class ButtonHelperSCs {
         return contains;
     }
 
+    static OptionalInt followedScNumber(String buttonID, String label) {
+        OptionalInt fromId = parseScNumber(StringUtils.substringAfterLast(buttonID, "_"));
+        return fromId.isPresent() ? fromId : legacyScNumberFromLabel(label);
+    }
+
+    private static OptionalInt legacyScNumberFromLabel(String label) {
+        if (label == null) return OptionalInt.empty();
+        return parseScNumber(StringUtils.right(label, 2).replace("#", ""));
+    }
+
+    private static OptionalInt parseScNumber(String text) {
+        try {
+            return OptionalInt.of(Integer.parseInt(text));
+        } catch (NumberFormatException e) {
+            return OptionalInt.empty();
+        }
+    }
+
     @ButtonHandler("scepterE_follow_")
     @ButtonHandler("thardentiag_follow_")
     public static void scepterAndCognitiveParallaxFollow(
             Game game, Player player, ButtonInteractionEvent event, String buttonID) {
-        String lastChar = StringUtils.right(event.getButton().getLabel(), 2).replace("#", "");
-        boolean setStatus = true;
-        int scNum = 1;
-        try {
-            scNum = Integer.parseInt(StringUtils.substringAfterLast(buttonID, "_"));
-        } catch (NumberFormatException e) {
-            try {
-                scNum = Integer.parseInt(lastChar);
-            } catch (NumberFormatException e2) {
-                setStatus = false;
-            }
-        }
+        OptionalInt followedSc = followedScNumber(buttonID, event.getButton().getLabel());
+        boolean setStatus = followedSc.isPresent();
+        int scNum = followedSc.orElse(1);
         if (setStatus) {
             if (!player.getFollowedSCs().contains(scNum)) {
                 ButtonHelperFactionSpecific.resolveVadenSCDebt(player, scNum, game, event);
@@ -1904,19 +1914,10 @@ public final class ButtonHelperSCs {
     @ButtonHandler("sc_no_follow_")
     public static void scNoFollow(Game game, Player player, @NotNull ButtonInteractionEvent event, String buttonID) {
         String messageID = event.getMessageId();
-        String lastchar = StringUtils.right(event.getButton().getLabel(), 2).replace("#", "");
-        int scNum = 1;
-        boolean setStatus = true;
         String suffix = "";
-        try {
-            scNum = Integer.parseInt(StringUtils.substringAfterLast(buttonID, "_"));
-        } catch (NumberFormatException e) {
-            try {
-                scNum = Integer.parseInt(lastchar);
-            } catch (NumberFormatException e2) {
-                setStatus = false;
-            }
-        }
+        OptionalInt followedSc = followedScNumber(buttonID, event.getButton().getLabel());
+        boolean setStatus = followedSc.isPresent();
+        int scNum = followedSc.orElse(1);
         if (setStatus && MegagameFollowGuard.refusesCard(event, game, player, scNum)) {
             return;
         }
@@ -1976,18 +1977,9 @@ public final class ButtonHelperSCs {
     @ButtonHandler("sc_follow_")
     public static void scFollow(Game game, Player player, @NotNull ButtonInteractionEvent event, String buttonID) {
         String messageID = event.getMessageId();
-        String lastChar = StringUtils.right(event.getButton().getLabel(), 2).replace("#", "");
-        int scNum = 1;
-        boolean setStatus = true;
-        try {
-            scNum = Integer.parseInt(StringUtils.substringAfterLast(buttonID, "_"));
-        } catch (NumberFormatException e) {
-            try {
-                scNum = Integer.parseInt(lastChar);
-            } catch (NumberFormatException e2) {
-                setStatus = false;
-            }
-        }
+        OptionalInt followedSc = followedScNumber(buttonID, event.getButton().getLabel());
+        boolean setStatus = followedSc.isPresent();
+        int scNum = followedSc.orElse(1);
         if (setStatus && MegagameFollowGuard.refusesCard(event, game, player, scNum)) {
             return;
         }
@@ -2105,7 +2097,7 @@ public final class ButtonHelperSCs {
             scModel = MegagameGroupService.strategyCardByName(game, player, "politics");
         }
         if (scModel == null) {
-            scModel = game.getStrategyCardModelByName("Tyrannus").orElse(null);
+            scModel = game.getStrategyCardModelByAnyId("tf3").orElse(null);
         }
         boolean followedPolitics = !used
                 && scModel != null

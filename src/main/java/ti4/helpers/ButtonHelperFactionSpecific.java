@@ -1804,7 +1804,7 @@ public final class ButtonHelperFactionSpecific {
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
         String message = "Use buttons to end turn or do another action.";
         List<Button> systemButtons = StartTurnService.getStartOfTurnButtons(player, game, true, event);
-        MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, systemButtons);
+        MessageHelper.sendTurnButtonsToChannel(event.getMessageChannel(), message, systemButtons);
     }
 
     @ButtonHandler("titansConstructionMechDeployStep1")
@@ -2485,9 +2485,6 @@ public final class ButtonHelperFactionSpecific {
                         + ", please choose which planet to relocate the Saar ground forces to.",
                 buttons);
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
-        if (event.getButton().getLabel().toLowerCase().contains("please choose which planet to")) {
-            ButtonHelper.deleteMessage(event);
-        }
     }
 
     @ButtonHandler("hacanMechTradeStepOne_")

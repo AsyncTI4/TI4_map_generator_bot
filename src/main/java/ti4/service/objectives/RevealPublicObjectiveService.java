@@ -57,22 +57,7 @@ public class RevealPublicObjectiveService {
     }
 
     public static void unpinRevealedObjective(Game game, String objectiveKey) {
-        String embedTitleName = "__**" + revealedObjectiveName(objectiveKey) + "**__";
-        game.getActionsChannel()
-                .retrievePinnedMessages()
-                .queue(
-                        pins -> pins.stream()
-                                .map(pin -> pin.getMessage())
-                                .filter(message -> message.getEmbeds().stream()
-                                        .anyMatch(embed -> embed.getTitle() != null
-                                                && embed.getTitle().contains(embedTitleName)))
-                                .forEach(message -> message.unpin().queue(Consumers.nop(), BotLogger::catchRestError)),
-                        BotLogger::catchRestError);
-    }
-
-    private static String revealedObjectiveName(String objectiveKey) {
-        PublicObjectiveModel publicObjective = Mapper.getPublicObjective(objectiveKey);
-        return publicObjective == null ? objectiveKey : publicObjective.getName();
+        PinnedObjectiveMessages.unpin(game, objectiveKey);
     }
 
     public static void revealS2(Game game, GenericInteractionCreateEvent event) {
@@ -124,16 +109,16 @@ public class RevealPublicObjectiveService {
                 control.setDescription("Control Ordinian.");
                 control.setColor(WHITE_COLOR);
                 channel.sendMessageEmbeds(List.of(po.getRepresentationEmbed(), control.build()))
-                        .queue(m -> m.pin().queue(Consumers.nop(), BotLogger::catchRestError));
+                        .queue(PinnedObjectiveMessages.pinAndRemember(game, objective.getKey()));
             } else {
                 MessageHelper.sendMessageToChannel(
                         channel, "### " + game.getPing() + ", a stage 2 public objective has been revealed.");
                 channel.sendMessageEmbeds(po.getRepresentationEmbed())
-                        .queue(m -> m.pin().queue(Consumers.nop(), BotLogger::catchRestError));
+                        .queue(PinnedObjectiveMessages.pinAndRemember(game, objective.getKey()));
             }
         } else {
             channel.sendMessageEmbeds(po.getRepresentationEmbed())
-                    .queue(m -> m.pin().queue(Consumers.nop(), BotLogger::catchRestError));
+                    .queue(PinnedObjectiveMessages.pinAndRemember(game, objective.getKey()));
         }
 
         if (!"status".equalsIgnoreCase(game.getPhaseOfGame())) {
@@ -189,7 +174,7 @@ public class RevealPublicObjectiveService {
         MessageHelper.sendMessageToChannel(
                 channel, game.getPing() + ", two stage 2 public objectives has been revealed.");
         channel.sendMessageEmbeds(List.of(po1.getRepresentationEmbed(), po2.getRepresentationEmbed()))
-                .queue(m -> m.pin().queue(Consumers.nop(), BotLogger::catchRestError));
+                .queue(PinnedObjectiveMessages.pinAndRemember(game, objective1.getKey(), objective2.getKey()));
 
         int maxSCsPerPlayer;
         if (game.getRealPlayers().isEmpty()) {
@@ -258,7 +243,7 @@ public class RevealPublicObjectiveService {
         MessageHelper.sendMessageToChannel(
                 channel, "### " + game.getPing() + ", a stage 1 public objective has been revealed.");
         channel.sendMessageEmbeds(po.getRepresentationEmbed())
-                .queue(m -> m.pin().queue(Consumers.nop(), BotLogger::catchRestError));
+                .queue(PinnedObjectiveMessages.pinAndRemember(game, objective.getKey()));
         NeuraloopService.offerInitialNeuraloopChoice(game, objective.getKey());
         for (Player player : game.getRealPlayers()) {
             if (player.hasAbility("rewrite_destiny")) {
@@ -328,12 +313,12 @@ public class RevealPublicObjectiveService {
             liberate.setColor(WHITE_COLOR);
             channel.sendMessageEmbeds(
                             List.of(po1.getRepresentationEmbed(), po2.getRepresentationEmbed(), liberate.build()))
-                    .queue(m -> m.pin().queue(Consumers.nop(), BotLogger::catchRestError));
+                    .queue(PinnedObjectiveMessages.pinAndRemember(game, objective1.getKey(), objective2.getKey()));
         } else {
             MessageHelper.sendMessageToChannel(
                     channel, game.getPing() + ", two stage 1 public objectives have been revealed.");
             channel.sendMessageEmbeds(List.of(po1.getRepresentationEmbed(), po2.getRepresentationEmbed()))
-                    .queue(m -> m.pin().queue(Consumers.nop(), BotLogger::catchRestError));
+                    .queue(PinnedObjectiveMessages.pinAndRemember(game, objective1.getKey(), objective2.getKey()));
         }
 
         int maxSCsPerPlayer;

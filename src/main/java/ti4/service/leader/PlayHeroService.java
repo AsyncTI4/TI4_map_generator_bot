@@ -929,8 +929,7 @@ public class PlayHeroService {
             }
             ActionCardModel actionCard = Mapper.getActionCard(acKey);
             String acName = actionCard.getName();
-            String acWindow = actionCard.getWindow();
-            if ("Action".equalsIgnoreCase(acWindow)) {
+            if (actionCard.isActionWindow()) {
                 acDrawMessage
                         .append("> `")
                         .append(String.format("%02d", index))
@@ -971,8 +970,7 @@ public class PlayHeroService {
                 }
                 ActionCardModel actionCard = Mapper.getActionCard(acKey);
                 String acName = actionCard.getName();
-                String acWindow = actionCard.getWindow();
-                if ("Action".equalsIgnoreCase(acWindow)) {
+                if (actionCard.isActionWindow()) {
                     acDrawMessage
                             .append("> `")
                             .append(String.format("%02d", index))

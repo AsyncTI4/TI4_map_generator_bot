@@ -11,6 +11,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.XinTechHandler;
+import ti4.discord.interactions.buttons.ids.ActionCardButtonRefs;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
@@ -189,7 +190,7 @@ class ActionCardHandButtonHandler {
                     MessageHelper.sendMessageToChannelWithButtons(channel2, message3, buttons);
                 }
                 List<Button> systemButtons = StartTurnService.getStartOfTurnButtons(player, game, true, event);
-                MessageHelper.sendMessageToChannelWithButtons(channel2, message, systemButtons);
+                MessageHelper.sendTurnButtonsToChannel(channel2, message, systemButtons);
             }
             if (drawReplacement) {
                 ActionCardHelper.drawActionCards(player, 1);
@@ -251,10 +252,11 @@ class ActionCardHandButtonHandler {
         }
 
         if (acID.contains("reverse_")) {
-            String actionCardTitle = acID.split("_")[2];
+            String actionCardReference = acID.split("_", 3)[2];
+            String actionCardTitle = ActionCardButtonRefs.cardName(actionCardReference);
             acID = acID.split("_")[0];
             Button button = Buttons.green(
-                    "resolveReverse_" + actionCardTitle, "Pick Up " + actionCardTitle + " From The Discard");
+                    "resolveReverse_" + actionCardReference, "Pick Up " + actionCardTitle + " From The Discard");
             MessageHelper.sendMessageToChannelWithButton(
                     player.getCorrectChannel(),
                     player.getRepresentation()
@@ -262,9 +264,11 @@ class ActionCardHandButtonHandler {
                     button);
         }
         if (acID.contains("twinning_")) {
-            String actionCardTitle = acID.split("_")[2];
+            String actionCardReference = acID.split("_", 3)[2];
+            String actionCardTitle = ActionCardButtonRefs.cardName(actionCardReference);
             acID = acID.split("_")[0];
-            Button button = Buttons.green("resolveTwin_" + actionCardTitle, "Play " + actionCardTitle + " Immediately");
+            Button button =
+                    Buttons.green("resolveTwin_" + actionCardReference, "Play " + actionCardTitle + " Immediately");
             MessageHelper.sendMessageToChannelWithButton(
                     player.getCorrectChannel(),
                     player.getRepresentation() + ", after checking for Sabos, use the button to resolve _Twinning_.",

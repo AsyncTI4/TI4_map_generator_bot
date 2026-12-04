@@ -15,6 +15,7 @@ import ti4.cron.AutoPingCron;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.BeansRelicHandler;
 import ti4.discord.interactions.buttons.handlers.relics.bluereverie.BlueReverieArtifactRelicHandler;
+import ti4.discord.interactions.buttons.ids.EnvoyRiderIds;
 import ti4.discord.interactions.commands.planet.PlanetExhaustAbility;
 import ti4.discord.interactions.listeners.context.ButtonContext;
 import ti4.discord.interactions.routing.ButtonHandler;
@@ -718,6 +719,7 @@ public final class AgendaWhensAftersHelper {
                                 }
                             }
                             case "leader" -> {
+                                after = EnvoyRiderIds.riderName(after);
                                 if (after.toLowerCase().contains("keleres")) {
                                     Leader playerLeader = player.getLeader("keleresheroodlynn")
                                             .orElse(null);
@@ -1212,7 +1214,7 @@ public final class AgendaWhensAftersHelper {
 
     @ButtonHandler("play_after_")
     public static void playAfter(ButtonInteractionEvent event, Game game, Player player, String buttonID) {
-        String riderName = buttonID.replace("play_after_", "");
+        String riderName = EnvoyRiderIds.riderName(buttonID.replace("play_after_", ""));
         List<Button> riderButtons = AgendaRiderHelper.getAgendaButtons(riderName, game, player.factionButtonChecker());
         MessageChannel mainGameChannel = game.getMainGameChannel();
         String pnKey = "fin";

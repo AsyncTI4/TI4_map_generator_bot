@@ -10,6 +10,7 @@ import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.DoneButtonKind;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
@@ -206,9 +207,8 @@ public class ThronesThroneHandler {
                 productionButtons.add(button.withCustomId(customId.replace("place_", PLACE_SKARNATH)));
             }
         }
-        productionButtons.add(Buttons.red(
-                player.factionButtonChecker() + "deleteButtons_skarnathBuild_" + tile.getPosition(),
-                "Done Producing Units"));
+        productionButtons.add(
+                DoneButtonKind.PRODUCING.red(player.factionButtonChecker(), "skarnathBuild_" + tile.getPosition()));
         productionButtons.add(Buttons.gray(player.factionButtonChecker() + "resetProducedThings", "Reset Build"));
 
         MessageHelper.sendMessageToChannelWithButtons(

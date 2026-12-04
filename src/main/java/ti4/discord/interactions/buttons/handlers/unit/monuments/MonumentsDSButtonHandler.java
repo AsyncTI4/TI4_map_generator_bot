@@ -11,6 +11,7 @@ import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.apache.commons.lang3.StringUtils;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.DoneButtonKind;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Planet;
@@ -1487,9 +1488,8 @@ public class MonumentsDSButtonHandler {
                         player.factionButtonChecker() + RELEASE_FLORZEN_STASIS_FIGHTER + monumentTile.getPosition(),
                         "Produce 1 Fighter",
                         UnitEmojis.fighter),
-                Buttons.red(
-                        player.factionButtonChecker() + "deleteButtons_florzenMonument_" + monumentTile.getPosition(),
-                        "Done Producing Units"));
+                DoneButtonKind.PRODUCING.red(
+                        player.factionButtonChecker(), "florzenMonument_" + monumentTile.getPosition()));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 player.getRepresentationNoPing()
@@ -1529,9 +1529,8 @@ public class MonumentsDSButtonHandler {
                         + player.getStasisFighters()
                         + " fighters from _Corsairs' Cove_.");
         if (totalProduced == player.getStasisFighters()) {
-            message.setComponents(ButtonHelper.turnButtonListIntoActionRowList(List.of(Buttons.red(
-                    player.factionButtonChecker() + "deleteButtons_florzenMonument_" + tilePosition,
-                    "Done Producing Units"))));
+            message.setComponents(ButtonHelper.turnButtonListIntoActionRowList(List.of(
+                    DoneButtonKind.PRODUCING.red(player.factionButtonChecker(), "florzenMonument_" + tilePosition))));
         }
         message.queue();
     }

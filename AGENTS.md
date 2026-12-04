@@ -153,6 +153,13 @@ A single action row can hold **either** up to 5 buttons **or** one select menu â
   that player's `getCorrectChannel()` instead (the actions channel, or their private channel in Fog of War). Agent
   modules get this from `AgentLifecycle.deliver`; elsewhere, check
   `event.getMessageChannel().getType() == ChannelType.GUILD_PRIVATE_THREAD`.
+- **Logic never reads display text.** The bot is being localized, so button labels, message content,
+  embed titles and display names put in custom ids will not stay English. Decide behaviour from a
+  custom_id marker, a `GameMessageType` tag or a stored value, never from the text a player sees. When
+  you change an existing text check, keep the old one only as a small named legacy fallback for buttons and
+  messages already posted in live games. `TextAsLogicGuardTest` fails the build when a file gains a new
+  label, message-content or embed-title comparison; its allowlist is
+  `src/test/resources/text_as_logic_allowlist.txt`.
 - **Domain vocabulary lives in [GLOSSARY.md](GLOSSARY.md).** Use its terms in code, messages and
   PR text, and check it for TI4 rules, table slang (wash, plastic, guac, X-1) and Discord surface
   names. Add new terms there when you introduce a domain concept.

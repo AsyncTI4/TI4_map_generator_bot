@@ -13,6 +13,7 @@ import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.DoneButtonKind;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Planet;
@@ -183,7 +184,7 @@ public class OblivionLeadersHandler {
                         + " using Deyra the Voidborn, the Oblivion commander.");
 
         List<Button> paymentButtons = new ArrayList<>(ButtonHelper.getExhaustButtonsWithTG(game, player, "res"));
-        paymentButtons.add(Buttons.red("deleteButtons_oblivionCommander", "Done Exhausting Planets"));
+        paymentButtons.add(DoneButtonKind.EXHAUSTING.red("oblivionCommander"));
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 player.getRepresentation() + ", please choose the planets to exhaust to pay " + cost + ".\n"

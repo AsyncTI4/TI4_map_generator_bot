@@ -98,9 +98,7 @@ public final class StatusHelper {
                     int threshold = ListPlayerInfoService.getObjectiveThreshold(obbie, game);
                     int playerProgress = ListPlayerInfoService.getPlayerProgressOnObjective(obbie, game, player);
                     boolean toldarHero = false;
-                    if (Mapper.getPublicObjective(obbie)
-                            .getName()
-                            .equalsIgnoreCase(game.getStoredValue("toldarHeroObj"))) {
+                    if (ButtonHelperHeroes.isToldarHeroObjective(game, obbie)) {
                         if (!game.getStoredValue("toldarHeroPlayer").equalsIgnoreCase(player.getFaction())
                                 && AgendaHelper.getPlayersWithLeastPoints(game).contains(player)) {
                             toldarHero = true;
@@ -333,9 +331,7 @@ public final class StatusHelper {
                     int threshold = ListPlayerInfoService.getObjectiveThreshold(obbie, game);
                     int playerProgress = ListPlayerInfoService.getPlayerProgressOnObjective(obbie, game, player);
                     boolean toldarHero = false;
-                    if (Mapper.getPublicObjective(obbie)
-                            .getName()
-                            .equalsIgnoreCase(game.getStoredValue("toldarHeroObj"))) {
+                    if (ButtonHelperHeroes.isToldarHeroObjective(game, obbie)) {
                         if (!game.getStoredValue("toldarHeroPlayer").equalsIgnoreCase(player.getFaction())
                                 && AgendaHelper.getPlayersWithLeastPoints(game).contains(player)) {
                             toldarHero = true;
@@ -586,9 +582,7 @@ public final class StatusHelper {
                     continue;
                 }
                 PromissoryNoteModel pnModel = Mapper.getPromissoryNotes().get(pn);
-                if (pnModel.getText().contains("eturn this card")
-                        && (pnModel.getText().contains("start of the status phase")
-                                || pnModel.getText().contains("beginning of the status phase"))) {
+                if (pnModel.returnsAtStartOfStatusPhase()) {
                     player.removePromissoryNote(pn);
                     pnOwner.setPromissoryNote(pn);
                     PromissoryNoteHelper.sendPromissoryNoteInfo(game, pnOwner, false);
