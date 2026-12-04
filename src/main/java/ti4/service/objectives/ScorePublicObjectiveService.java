@@ -3,6 +3,7 @@ package ti4.service.objectives;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
@@ -17,6 +18,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.ButtonHelperCommanders;
+import ti4.helpers.ButtonHelperHeroes;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.StatusHelper;
@@ -172,6 +174,22 @@ public class ScorePublicObjectiveService {
             }
             if (Mapper.getPublicObjective(id) != null || Mapper.getSecretObjective(id) != null || soToPo) {
                 BreakthroughHelper.resolveYinBreakthroughAbility(game, player);
+            }
+        }
+        String idC = "";
+        for (Entry<String, Integer> po : game.getRevealedPublicObjectives().entrySet()) {
+            if (po.getValue().equals(poID)) {
+                idC = po.getKey();
+                break;
+            }
+        }
+        if (ButtonHelperHeroes.isToldarHeroObjective(game, idC)) {
+            Player p2 = game.getPlayerFromColorOrFaction(game.getStoredValue("toldarHeroPlayer"));
+            if (p2 != null && !p2.getFaction().equalsIgnoreCase(player.getFaction())) {
+                MessageHelper.sendMessageToChannel(
+                        p2.getCorrectChannel(),
+                        p2.getRepresentation() + " draws 1 secret objective due to their Toldar hero ability.");
+                DrawSecretService.drawSO(event, game, p2);
             }
         }
         if (game.isOmegaPhaseMode()) {

@@ -8,6 +8,7 @@ import ti4.testUtils.BaseTi4Test;
 
 class ToldarHeroObjectiveTest extends BaseTi4Test {
 
+    // The attach button now stores the objective id.
     @Test
     void matchesTheObjectiveIdTheHeroWasAttachedTo() {
         Game game = new Game();
@@ -19,7 +20,8 @@ class ToldarHeroObjectiveTest extends BaseTi4Test {
                 .isFalse();
     }
 
-    // Saves written before the change hold the objective's English name.
+    // Saves and buttons from before the change hold the objective's English name,
+    // while scoring looks it up by objective id.
     @Test
     void stillMatchesALegacyStoredName() {
         Game game = new Game();
@@ -38,5 +40,6 @@ class ToldarHeroObjectiveTest extends BaseTi4Test {
         assertThat(ButtonHelperHeroes.isToldarHeroObjective(game, "expand_borders"))
                 .isFalse();
         assertThat(ButtonHelperHeroes.isToldarHeroObjective(game, "")).isFalse();
+        assertThat(ButtonHelperHeroes.isToldarHeroObjective(game, null)).isFalse();
     }
 }
