@@ -52,6 +52,7 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.omega_phase.PriorityTrackHelper.PriorityTrackMode;
+import ti4.i18n.SupportedLanguage;
 import ti4.json.JsonMapperManager;
 import ti4.json.UnitKeyMapKeyDeserializer;
 import ti4.json.UnitKeyMapKeySerializer;
@@ -658,6 +659,8 @@ class GameLoadService {
                 case Constants.OMEGA_PHASE_MODE -> game.setOmegaPhaseMode(parseBooleanOrDefault(info, false));
                 case Constants.HOMEBREW_SC_MODE -> game.setHomebrewSCMode(parseBooleanOrDefault(info, false));
                 case Constants.INJECT_RULES_LINKS -> game.setInjectRulesLinks(parseBooleanOrDefault(info, false));
+                case Constants.LANGUAGE_TAG ->
+                    game.setLanguage(SupportedLanguage.fromTag(info).tag());
                 case Constants.SPIN_MODE -> {
                     String value = "false".equalsIgnoreCase(info) ? "OFF" : info;
                     game.setSpinMode(value);

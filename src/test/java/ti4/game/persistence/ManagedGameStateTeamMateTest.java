@@ -53,6 +53,7 @@ class ManagedGameStateTeamMateTest {
                 null,
                 null,
                 java.util.List.of(),
-                teamMates);
+                teamMates,
+                "en");
     }
 }

@@ -356,7 +356,8 @@ class GameManagerDatabaseSyncTest extends BaseTi4Test {
                 null,
                 null,
                 List.of(new ManagedGameState.Participant(userId, "Warmup User", true, false, false)),
-                Map.of());
+                Map.of(),
+                "en");
     }
 
     private static Game newGame(String prefix) {

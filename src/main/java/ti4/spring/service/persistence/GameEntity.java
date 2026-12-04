@@ -154,6 +154,9 @@ public class GameEntity {
     @Column(name = "team_mate_primary_user_ids", columnDefinition = "TEXT")
     private String teamMatePrimaryUserIds;
 
+    @Column(name = "language_tag", nullable = false, columnDefinition = "VARCHAR(16) DEFAULT 'en'")
+    private String languageTag = "en";
+
     @OneToMany(mappedBy = "game", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<PlayerEntity> players = new ArrayList<>();
 
