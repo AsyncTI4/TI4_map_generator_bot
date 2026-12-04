@@ -266,6 +266,7 @@ class DeleteButtonsButtonHandler {
                     Message previousMessage = messageHistory.get(1);
                     if (SpendSummaries.isSpendSummary(game, previousMessage)) {
                         previousMessage.delete().queue(Consumers.nop(), BotLogger::catchRestError);
+                        SpendSummaries.untag(game, previousMessage);
                     }
                 });
                 AutoFactoriesService.resolveAutoFactories(game, player, buttonID);

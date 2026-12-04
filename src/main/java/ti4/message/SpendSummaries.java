@@ -18,6 +18,10 @@ public class SpendSummaries {
                 new GameMessage(message.getId(), GameMessageType.SPEND_SUMMARY, gameSaveTime, message.getId()));
     }
 
+    public static void untag(Game game, Message message) {
+        GameMessageManager.remove(game.getName(), message.getId());
+    }
+
     public static boolean isSpendSummary(Game game, Message message) {
         return GameMessageManager.getOne(game.getName(), GameMessageType.SPEND_SUMMARY, message.getId())
                 .isPresent();
