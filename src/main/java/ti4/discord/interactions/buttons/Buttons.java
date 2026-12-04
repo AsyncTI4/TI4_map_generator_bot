@@ -40,17 +40,33 @@ public final class Buttons {
             green("acquireAUnitTechWithInf", "Get a Unit Upgrade Technology");
     public static final Button GET_A_FREE_TECH = green("acquireAFreeTech", "Get a Technology");
     public static final Button REDISTRIBUTE_CCs = green("redistributeCCButtons", "Redistribute Command Tokens");
+
+    @Deprecated
     public static final Button DONE_DELETE_BUTTONS = gray("deleteButtons", "Done");
+
+    @Deprecated
     public static final Button CANCEL = gray("deleteButtons", "Cancel");
+
+    @Deprecated
     public static final Button DECLINE_DELETE_BUTTONS = red("deleteButtons", "Decline");
+
+    @Deprecated
     public static final Button DONE_RED_DELETE_BUTTONS = red("deleteButtons", "Done");
+
+    @Deprecated
     public static final Button DELETE_BUTTONS = red("deleteButtons", "Delete Buttons");
+
+    @Deprecated
     public static final Button CANCEL_DELETE_BUTTONS = red("deleteButtons", "Cancel");
+
     public static final Button DONE_EXHAUSTING_PLANETS_DELETE_BUTTONS = DoneButtonKind.EXHAUSTING.bareRed("");
     public static final Button DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT = DoneButtonKind.EXHAUSTING.red("spitItOut");
     public static final Button DONE_EXHAUSTING_PLANETS_FINISH_COMPONENT_ACTION =
             red("finishComponentAction_spitItOut", "Done Exhausting Planets");
+
+    @Deprecated
     public static final Button DECLINE_DELETE_BUTTONS_GRAY = gray("deleteButtons", "Decline");
+
     public static final Button WARFARE_BUILD_AT_HOME = green("warfareBuild", "Build At Home");
     public static final Button WARFARE_TE_BUILD_AT_HOME = green("warfareTeBuild", "Build At Home");
     public static final Button SPEND_AND_GAIN_COMMAND_TOKENS =
@@ -300,6 +316,34 @@ public final class Buttons {
 
     public static Button red(String buttonID, Msg label, SupportedLanguage lang, String emoji) {
         return makeLocalizedButton(ButtonStyle.DANGER, buttonID, label, lang, emoji);
+    }
+
+    public static Button doneDeleteButtons(SupportedLanguage lang) {
+        return gray("deleteButtons", Msg.of("common.done.button"), lang);
+    }
+
+    public static Button cancel(SupportedLanguage lang) {
+        return gray("deleteButtons", Msg.of("common.cancel.button"), lang);
+    }
+
+    public static Button declineDeleteButtons(SupportedLanguage lang) {
+        return red("deleteButtons", Msg.of("common.decline.button"), lang);
+    }
+
+    public static Button doneRedDeleteButtons(SupportedLanguage lang) {
+        return red("deleteButtons", Msg.of("common.done.button"), lang);
+    }
+
+    public static Button deleteButtons(SupportedLanguage lang) {
+        return red("deleteButtons", Msg.of("common.deleteButtons.button"), lang);
+    }
+
+    public static Button cancelDeleteButtons(SupportedLanguage lang) {
+        return red("deleteButtons", Msg.of("common.cancel.button"), lang);
+    }
+
+    public static Button declineDeleteButtonsGray(SupportedLanguage lang) {
+        return gray("deleteButtons", Msg.of("common.decline.button"), lang);
     }
 
     public static Button rgToggle(boolean isDisable, String buttonID, String buttonLabel, TI4Emoji emoji) {

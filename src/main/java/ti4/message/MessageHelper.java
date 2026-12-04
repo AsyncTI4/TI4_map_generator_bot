@@ -717,6 +717,11 @@ public class MessageHelper {
      */
     public static void sendPagedSelectMenus(
             MessageChannel channel, String menuId, List<SelectOption> options, String prompt) {
+        sendPagedSelectMenus(channel, menuId, options, prompt, SupportedLanguage.EN);
+    }
+
+    public static void sendPagedSelectMenus(
+            MessageChannel channel, String menuId, List<SelectOption> options, String prompt, SupportedLanguage lang) {
         if (channel == null || options.isEmpty()) return;
         List<List<SelectOption>> pages = ListUtils.partition(options, SelectMenu.OPTIONS_MAX_AMOUNT);
         for (List<SelectOption> page : pages) {
@@ -724,7 +729,7 @@ public class MessageHelper {
                     .addOptions(page)
                     .setRequiredRange(1, 1)
                     .build();
-            String pagePrompt = prompt + (pages.size() > 1 ? pageRangeLabel(page) : "");
+            String pagePrompt = prompt + (pages.size() > 1 ? pageRangeLabel(page, lang) : "");
             channel.sendMessage(pagePrompt)
                     .addComponents(ActionRow.of(menu))
                     .queue(Consumers.nop(), BotLogger::catchRestError);
@@ -732,10 +737,19 @@ public class MessageHelper {
     }
 
     /** " (A - M)" style suffix describing the range of labels on one select-menu page. */
-    private static String pageRangeLabel(List<SelectOption> page) {
+    private static String pageRangeLabel(List<SelectOption> page, SupportedLanguage lang) {
         String first = page.getFirst().getLabel();
         String last = page.getLast().getLabel();
-        return first.equals(last) ? " (" + first + ")" : " (" + first + " - " + last + ")";
+        return first.equals(last) ? pageLabel(first, lang) : pageRangeLabel(first, last, lang);
+    }
+
+    public static String pageLabel(String label, SupportedLanguage lang) {
+        return Texts.getBean().render(Msg.of("common.paging.single").with("label", label), lang, null);
+    }
+
+    public static String pageRangeLabel(String first, String last, SupportedLanguage lang) {
+        return Texts.getBean()
+                .render(Msg.of("common.paging.range").with("first", first).with("last", last), lang, null);
     }
 
     private static void replyToMessage(
