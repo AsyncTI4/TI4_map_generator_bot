@@ -6,6 +6,7 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.Subcommand;
 import ti4.helpers.Constants;
+import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.model.HyperlaneStyle;
 import ti4.settings.users.RefreshMapStyle;
@@ -15,6 +16,7 @@ class SetPreferredSettings extends Subcommand {
 
     private static final String CUSTOM_HYPERLANE_STYLE = "custom_hyperlane_style";
     private static final String GAME_DEFAULT = "GAME_DEFAULT";
+    private static final String LANGUAGE = "language";
 
     public SetPreferredSettings() {
         super("set_preferred_settings", "Set your preferred settings to various questions");
@@ -67,6 +69,15 @@ class SetPreferredSettings extends Subcommand {
             hyperlaneStyle.addChoice(style.getLabel(), style.name());
         }
         addOptions(hyperlaneStyle);
+        OptionData language = new OptionData(
+                OptionType.STRING,
+                LANGUAGE,
+                "Your language for messages only you see, where language support is enabled");
+        language.addChoice("Game default", GAME_DEFAULT);
+        for (SupportedLanguage supported : SupportedLanguage.playerSelectable()) {
+            language.addChoice(supported.englishName(), supported.tag());
+        }
+        addOptions(language);
     }
 
     @Override
@@ -126,6 +137,13 @@ class SetPreferredSettings extends Subcommand {
         if (hyperlaneStyle != null) {
             userSettings.setCustomHyperlaneStyle(
                     HyperlaneStyle.fromName(hyperlaneStyle).orElse(null));
+        }
+
+        String language = event.getOption(LANGUAGE, null, OptionMapping::getAsString);
+        if (language != null) {
+            userSettings.setLanguage(SupportedLanguage.parse(language)
+                    .map(SupportedLanguage::tag)
+                    .orElse(null));
         }
 
         Integer sabo = event.getOption("sabo_decline_median", null, OptionMapping::getAsInt);

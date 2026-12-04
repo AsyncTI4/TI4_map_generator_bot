@@ -47,6 +47,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.RandomHelper;
 import ti4.helpers.TIGLHelper;
 import ti4.helpers.ThreadArchiveHelper;
+import ti4.i18n.SupportedLanguage;
 import ti4.image.io.ImageHelper;
 import ti4.image.io.ImageResources;
 import ti4.image.io.ImageUploads;
@@ -111,7 +112,19 @@ public class CreateGameService {
             Member gameOwner,
             Category categoryChannel) {
         return createGameChannels(
-                members, event.getMessageChannel(), gameFunName, gameName, gameOwner, categoryChannel, true);
+                members, event, gameFunName, gameName, gameOwner, categoryChannel, SupportedLanguage.EN);
+    }
+
+    public static Game createGameChannels(
+            List<Member> members,
+            GenericInteractionCreateEvent event,
+            String gameFunName,
+            String gameName,
+            Member gameOwner,
+            Category categoryChannel,
+            SupportedLanguage language) {
+        return createGameChannels(
+                members, event.getMessageChannel(), gameFunName, gameName, gameOwner, categoryChannel, true, language);
     }
 
     public static Game createGameChannels(
@@ -122,6 +135,26 @@ public class CreateGameService {
             Member gameOwner,
             Category categoryChannel,
             boolean offerSetupChoices) {
+        return createGameChannels(
+                members,
+                reportChannel,
+                gameFunName,
+                gameName,
+                gameOwner,
+                categoryChannel,
+                offerSetupChoices,
+                SupportedLanguage.EN);
+    }
+
+    public static Game createGameChannels(
+            List<Member> members,
+            MessageChannel reportChannel,
+            String gameFunName,
+            String gameName,
+            Member gameOwner,
+            Category categoryChannel,
+            boolean offerSetupChoices,
+            SupportedLanguage language) {
         // SET GUILD BASED ON CATEGORY SELECTED
         Guild guild = categoryChannel.getGuild();
 
@@ -157,6 +190,7 @@ public class CreateGameService {
 
         // CREATE GAME
         Game newGame = createNewGame(gameName, gameOwner);
+        newGame.setLanguage(language.tag());
         boolean isTiglGame = TiglSetupService.looksLikeTiglGame(gameFunName);
         if (reportChannel instanceof ThreadChannel thread) {
             isTiglGame = isTiglGame
