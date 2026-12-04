@@ -1,6 +1,7 @@
 package ti4.service.fow;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -26,6 +27,8 @@ import ti4.helpers.NewStuffHelper;
 import ti4.helpers.RandomHelper;
 import ti4.helpers.RegexHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Collation;
+import ti4.i18n.Lang;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -282,7 +285,7 @@ public class PlanetTargetService {
                         isSpace ? tile.getRepresentationForButtons(game, actor) : label.apply(holder.getName())));
             }
         }
-        buttons.sort((a, b) -> a.getLabel().compareToIgnoreCase(b.getLabel()));
+        buttons.sort(Comparator.comparing(Button::getLabel, Collation.ignoringCase(Lang.of(game))));
         return buttons;
     }
 
@@ -525,7 +528,7 @@ public class PlanetTargetService {
             buttons.add(Buttons.gray(spec.targetButtonId(planetId), label.apply(planetId)));
         }
         // Sort by label so ordering carries no signal about why a planet is in the list.
-        buttons.sort((a, b) -> a.getLabel().compareToIgnoreCase(b.getLabel()));
+        buttons.sort(Comparator.comparing(Button::getLabel, Collation.ignoringCase(Lang.of(game))));
         return buttons;
     }
 

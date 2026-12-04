@@ -2,6 +2,7 @@ package ti4.helpers;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -21,6 +22,8 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.thirtyk.ThirtyKActionCardHooks;
+import ti4.i18n.Collation;
+import ti4.i18n.Lang;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.MessageHelper;
@@ -197,7 +200,7 @@ public class AgendaRiderHelper {
                     : Buttons.gray(prefix + "rider_planet;" + planet + "_" + rider, label);
             planetOutcomeButtons.add(button);
         }
-        planetOutcomeButtons.sort((a, b) -> a.getLabel().compareToIgnoreCase(b.getLabel()));
+        planetOutcomeButtons.sort(Comparator.comparing(Button::getLabel, Collation.ignoringCase(Lang.of(game))));
         return planetOutcomeButtons;
     }
 

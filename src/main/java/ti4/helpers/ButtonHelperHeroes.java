@@ -31,6 +31,7 @@ import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
 import ti4.helpers.thundersedge.DSHelperBreakthroughs;
+import ti4.i18n.Lang;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
@@ -1372,7 +1373,7 @@ public class ButtonHelperHeroes {
                     factionChecker + "cabalHeroTile_" + tile.getPosition(),
                     "Roll For Units In " + tile.getRepresentationForButtons(game, player)));
         }
-        SortHelper.sortButtonsByTitle(empties);
+        SortHelper.sortButtonsByTitle(empties, Lang.of(game));
         return empties;
     }
 
