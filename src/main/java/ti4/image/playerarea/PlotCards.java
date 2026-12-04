@@ -8,6 +8,7 @@ import java.util.Map.Entry;
 import ti4.game.Player;
 import ti4.image.draw.ColorUtil;
 import ti4.image.draw.HorizontalAlign;
+import ti4.image.draw.ImageLabels;
 import ti4.image.draw.OutlinedText;
 import ti4.image.draw.PlayerTokens;
 import ti4.image.draw.ShapeDrawing;
@@ -63,7 +64,8 @@ final class PlotCards {
             PlayerAreaContext ctx, Player player, Entry<String, Integer> plot, boolean faceup, int x, int plotY) {
         Graphics2D g2 = ctx.g2();
         String alias = plot.getKey();
-        String name = faceup ? Mapper.getPlot(alias).getName() : "Plot " + plot.getValue();
+        String name =
+                faceup ? Mapper.getPlot(alias).getName() : ImageLabels.faceDownPlot(ctx.language(), plot.getValue());
         boolean mutated = faceup && isMutatedPlot(alias);
         if (mutated) name = name.replace("Mutated ", "");
 

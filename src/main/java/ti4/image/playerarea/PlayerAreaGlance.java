@@ -10,8 +10,11 @@ import java.util.List;
 import java.util.Locale;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Lang;
+import ti4.i18n.SupportedLanguage;
 import ti4.image.draw.ColorUtil;
 import ti4.image.draw.FactionIcons;
+import ti4.image.draw.ImageLabels;
 import ti4.image.draw.ImageText;
 import ti4.image.io.Fonts;
 import ti4.image.io.ImageHelper;
@@ -121,6 +124,7 @@ public final class PlayerAreaGlance {
         g2.fillRoundRect(x, y, 8, ROW_HEIGHT, 8, 8);
         FactionIcons.draw(g2, seat, x + 18, y + 8, 60, 60);
         drawName(g2, game, seat, x + 90, y);
+        SupportedLanguage language = Lang.of(game);
 
         stat(g2, x + STRATEGY_COLUMN, y, strategyCards(seat, header), "", "STRATEGY");
         int tokensEnd = stat(
@@ -147,8 +151,14 @@ public final class PlayerAreaGlance {
         DossierPaint.caption(g2, "TG · COMM", x + TRADE_GOODS_COLUMN, y + CAPTION_BASELINE);
         fragments(g2, header.fragments(), x + FRAGMENTS_COLUMN, y);
         DossierPaint.caption(g2, "FRAGMENTS", x + FRAGMENTS_COLUMN, y + CAPTION_BASELINE);
-        status(g2, x + STATUS_COLUMN, y, seat, header);
-        stat(g2, x + VP_COLUMN, y, String.valueOf(header.victoryPoints()), "/" + header.victoryGoal(), "VP");
+        status(g2, language, x + STATUS_COLUMN, y, seat, header);
+        stat(
+                g2,
+                x + VP_COLUMN,
+                y,
+                String.valueOf(header.victoryPoints()),
+                "/" + header.victoryGoal(),
+                ImageLabels.victoryPoints(language));
         planetBars(g2, facts, x + PLANETS_COLUMN, y);
         techCounts(g2, game, facts, x + TECH_COLUMN, y);
         DossierPaint.caption(g2, "TECH READY / OWNED", x + TECH_COLUMN, y + CAPTION_BASELINE);
@@ -226,18 +236,18 @@ public final class PlayerAreaGlance {
         }
     }
 
-    private static void status(Graphics2D g2, int x, int y, Player seat, Header header) {
+    private static void status(Graphics2D g2, SupportedLanguage language, int x, int y, Player seat, Header header) {
         int cursor = x;
         if (header.speaker()) {
             EmojiImages.draw(g2, EmojiImages.get("SpeakerToken", 34), cursor, y + 16, false);
             cursor += SPEAKER_WIDTH;
         }
         if (seat.isEliminated() || seat.isDummy() || seat.isNpc()) {
-            pill(g2, seat.isEliminated() ? "OUT" : seat.isDummy() ? "DUMMY" : "NPC", DossierPaint.WARNING, cursor, y);
+            pill(g2, seatLabel(language, seat), DossierPaint.WARNING, cursor, y);
         } else if (header.active()) {
-            pill(g2, "ACTIVE", DossierPaint.READY, cursor, y);
+            pill(g2, ImageLabels.active(language), DossierPaint.READY, cursor, y);
         } else if (header.passed()) {
-            pill(g2, "PASSED", DossierPaint.MUTED, cursor, y);
+            pill(g2, ImageLabels.passed(language), DossierPaint.MUTED, cursor, y);
         } else if (cursor == x) {
             DossierPaint.text(g2, "-", 24, DossierPaint.DIM, x, y + 44);
         }
@@ -254,6 +264,11 @@ public final class PlayerAreaGlance {
         g2.setFont(Fonts.ti(size));
         String fitted = DossierPaint.fit(g2.getFontMetrics(), follow, maxWidth);
         DossierPaint.text(g2, fitted, size, DossierPaint.WARNING, x, y + CAPTION_BASELINE);
+    }
+
+    private static String seatLabel(SupportedLanguage language, Player seat) {
+        if (seat.isEliminated()) return ImageLabels.out(language);
+        return seat.isDummy() ? ImageLabels.dummy(language) : ImageLabels.npc(language);
     }
 
     private static void pill(Graphics2D g2, String label, Color colour, int x, int y) {

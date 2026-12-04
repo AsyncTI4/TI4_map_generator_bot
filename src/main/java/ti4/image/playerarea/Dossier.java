@@ -23,8 +23,10 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
+import ti4.i18n.SupportedLanguage;
 import ti4.image.draw.ColorUtil;
 import ti4.image.draw.FactionIcons;
+import ti4.image.draw.ImageLabels;
 import ti4.image.draw.ImageText;
 import ti4.image.io.Fonts;
 import ti4.image.io.ImageHelper;
@@ -115,6 +117,7 @@ final class Dossier {
     private static final int COLUMNS = WEIGHTS.size();
 
     private final Game game;
+    private final SupportedLanguage language;
     private final Player player;
     private final PlayerAreaFacts facts;
     private final Predicate<Player> hiddenOwners;
@@ -146,6 +149,7 @@ final class Dossier {
 
     private Dossier(PlayerAreaContext ctx, Player player, PlayerAreaStyle style, int width) {
         this.game = ctx.game();
+        this.language = ctx.language();
         this.player = player;
         this.hiddenOwners = owner -> ctx.hidesStatsInArea(player, owner);
         this.facts = PlayerAreaFacts.of(game, player, hiddenOwners);
@@ -608,9 +612,9 @@ final class Dossier {
 
     @Nullable
     private String seatLabel() {
-        if (player.isEliminated()) return "ELIMINATED";
-        if (player.isDummy()) return "DUMMY";
-        if (player.isNpc()) return "NPC";
+        if (player.isEliminated()) return ImageLabels.eliminated(language);
+        if (player.isDummy()) return ImageLabels.dummy(language);
+        if (player.isNpc()) return ImageLabels.npc(language);
         return null;
     }
 
@@ -621,10 +625,10 @@ final class Dossier {
             cursor = pill(g2, seatLabel, DossierPaint.WARNING, cursor, baseline);
         }
         if (header.active()) {
-            cursor = pill(g2, "ACTIVE", DossierPaint.READY, cursor, baseline);
+            cursor = pill(g2, ImageLabels.active(language), DossierPaint.READY, cursor, baseline);
         }
         if (header.passed()) {
-            cursor = pill(g2, "PASSED", DossierPaint.MUTED, cursor, baseline);
+            cursor = pill(g2, ImageLabels.passed(language), DossierPaint.MUTED, cursor, baseline);
         }
         if (header.speaker()) {
             cursor += EmojiImages.draw(g2, EmojiImages.get("SpeakerToken", 54), cursor, baseline - 42, false) + 8;

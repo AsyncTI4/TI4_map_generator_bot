@@ -1,27 +1,30 @@
 package ti4.image.playerarea;
 
 import java.awt.Color;
+import java.util.function.Function;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.SupportedLanguage;
 import ti4.image.draw.ColorUtil;
+import ti4.image.draw.ImageLabels;
 
 enum PlayerStatusStamp {
-    ELIMINATED("ELIMINATED", ColorUtil.EliminatedColor),
-    DUMMY("DUMMY", ColorUtil.EliminatedColor),
-    NPC("NPC", ColorUtil.EliminatedColor),
-    PASSED("PASSED", ColorUtil.PassedColor),
-    ACTIVE("ACTIVE", ColorUtil.ActiveColor);
+    ELIMINATED(ImageLabels::eliminated, ColorUtil.EliminatedColor),
+    DUMMY(ImageLabels::dummy, ColorUtil.EliminatedColor),
+    NPC(ImageLabels::npc, ColorUtil.EliminatedColor),
+    PASSED(ImageLabels::passed, ColorUtil.PassedColor),
+    ACTIVE(ImageLabels::active, ColorUtil.ActiveColor);
 
-    private final String englishLabel;
+    private final Function<SupportedLanguage, String> label;
     private final Color color;
 
-    PlayerStatusStamp(String englishLabel, Color color) {
-        this.englishLabel = englishLabel;
+    PlayerStatusStamp(Function<SupportedLanguage, String> label, Color color) {
+        this.label = label;
         this.color = color;
     }
 
-    String label() {
-        return englishLabel;
+    String label(SupportedLanguage language) {
+        return label.apply(language);
     }
 
     Color color() {
