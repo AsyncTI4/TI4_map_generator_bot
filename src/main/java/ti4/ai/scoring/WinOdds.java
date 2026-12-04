@@ -47,6 +47,7 @@ public class WinOdds {
     private static final String CROWN_OF_EMPHIDIA = "emphidia";
     private static final String TOMB_OF_EMPHIDIA = "attachment_tombofemphidia.png";
     private static final String TICK_MEMO = "win.odds";
+    private static final double SAME = 1e-9;
     private static final ThreadLocal<Boolean> PRICING_MECATOL_TAKE = ThreadLocal.withInitial(() -> false);
 
     public record Odds(double duringAction, double byStatusScoring, double byStatusEnd) {
@@ -165,6 +166,7 @@ public class WinOdds {
     }
 
     private static Odds compute(Game game, Player viewer, Player rival, int immediatePoints, Loss loss) {
+        if (ScoringWindowsShadow.watching()) return counted(game, viewer, rival, immediatePoints, loss);
         List<Object> key = List.of(
                 viewer.getFaction(),
                 rival.getFaction(),
@@ -175,7 +177,8 @@ public class WinOdds {
                 ImaginedTurn.seatFaction(),
                 MovementAssumptions.key(),
                 SkippedSpaceCombat.assumedFaction(),
-                PRICING_MECATOL_TAKE.get());
+                PRICING_MECATOL_TAKE.get(),
+                PublicScoringPlan.scoresByWindow(viewer));
         Map<List<Object>, Odds> memo = TickMemo.mapFor(game, TICK_MEMO);
         Odds found = memo.get(key);
         if (found != null) {
@@ -198,6 +201,7 @@ public class WinOdds {
                         loss,
                         WinRace.weighsFeasibility(viewer),
                         AiExperiments.enabled(viewer, AiExperiments.Experiment.CANNON_COVER_RISK),
+                        PublicScoringPlan.scoresByWindow(viewer),
                         secretView(viewer, rival)),
                 () -> computeOdds(game, viewer, rival, immediatePoints, loss));
     }
@@ -395,9 +399,20 @@ public class WinOdds {
     private static Grid publics(Game game, Player viewer, Player rival, int missing, Board board) {
         Candidates candidates = board.homeLost ? Candidates.NONE : publicCandidates(game, rival, board);
         Wallet wallet = board.wallet(WinRace.projectedWallet(game, rival));
-        PublicScoringPlan.Windows windows = PublicScoringPlan.windows(game, rival, viewer);
+        boolean byWindow = PublicScoringPlan.scoresByWindow(viewer);
+        Grid grid = publics(game, rival, missing, candidates, wallet, byWindow);
+        if (ScoringWindowsShadow.watching()) {
+            Grid other = publics(game, rival, missing, candidates, wallet, !byWindow);
+            ScoringWindowsShadow.compared("WinOdds.publics", grid.differs(other));
+        }
+        return grid;
+    }
+
+    private static Grid publics(
+            Game game, Player rival, int missing, Candidates candidates, Wallet wallet, boolean byWindow) {
+        PublicScoringPlan.Windows windows = PublicScoringPlan.windows(game, rival, byWindow);
         PublicScoringPlan.Ready spends =
-                PublicScoringPlan.forRace(new PublicScoringPlan.Ready(List.of(), candidates.spends()), viewer);
+                PublicScoringPlan.forRace(new PublicScoringPlan.Ready(List.of(), candidates.spends()), byWindow);
         Grid grid = Grid.empty(missing);
         readyFree(candidates.free(), windows.slots()).forEach((free, chance) -> {
             var finishes = PublicScoringPlan.finishes(wallet, spends.withFree(free), windows);
@@ -552,6 +567,15 @@ public class WinOdds {
                 }
             }
             return combined;
+        }
+
+        boolean differs(Grid other) {
+            for (int action = 0; action <= missing; action++) {
+                for (int status = 0; status <= missing; status++) {
+                    if (Math.abs(chances[action][status] - other.chances[action][status]) > SAME) return true;
+                }
+            }
+            return false;
         }
 
         double actionAtLeast(int points) {

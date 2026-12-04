@@ -93,17 +93,26 @@ public class WinRace {
     }
 
     private static OptionalInt finish(Game game, Player player, Boost boost, String reservedId) {
+        boolean byWindow = PublicScoringPlan.scoresByWindow(DecidingSeat.orSelf(game, player));
+        OptionalInt finish = finish(game, player, boost, reservedId, byWindow);
+        if (ScoringWindowsShadow.watching()) {
+            boolean differs = !finish.equals(finish(game, player, boost, reservedId, !byWindow));
+            ScoringWindowsShadow.compared("WinRace.finish", differs);
+        }
+        return finish;
+    }
+
+    private static OptionalInt finish(Game game, Player player, Boost boost, String reservedId, boolean byWindow) {
         int missing = game.getVp() - player.getTotalVictoryPoints() - boost.immediatePoints();
         if (missing <= 0) return OptionalInt.of(boost.immediatePoints() > 0 ? IMMEDIATELY : DURING_ACTION_PHASE);
-        Player decider = DecidingSeat.orSelf(game, player);
-        PublicScoringPlan.Ready ready = PublicScoringPlan.forRace(readyPublics(game, player, reservedId), decider);
+        PublicScoringPlan.Ready ready = PublicScoringPlan.forRace(readyPublics(game, player, reservedId), byWindow);
         if (boost.extraPublic() > 0) ready = ready.withFree(boost.extraPublic());
         boolean imperial = ScoringStakes.holdsUnplayedImperial(game, player);
         boolean mecatol = player.controlsMecatol(true) || boost.takesMecatol();
         int actionBonus = boost.actionPoints() + (imperial && mecatol ? MECATOL_POINT : 0);
         int statusBonus = Math.min(1, boost.statusSecret());
         List<PublicScoringPlan.Finish> finishes = PublicScoringPlan.finishes(
-                projectedWallet(game, player), ready, PublicScoringPlan.windows(game, player, decider));
+                projectedWallet(game, player), ready, PublicScoringPlan.windows(game, player, byWindow));
         if (finishes.stream().anyMatch(publics -> actionBonus + publics.duringAction() >= missing)) {
             return OptionalInt.of(DURING_ACTION_PHASE);
         }

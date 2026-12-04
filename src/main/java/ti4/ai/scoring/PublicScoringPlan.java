@@ -64,22 +64,22 @@ class PublicScoringPlan {
         return ScoringReserve.scoringChances(game, player) + (imperialThroughWinnuHero(game, player) ? 1 : 0);
     }
 
-    static Windows windows(Game game, Player player, Player decider) {
+    static Windows windows(Game game, Player player, boolean byWindow) {
         int imperial = ScoringStakes.holdsUnplayedImperial(game, player) ? IMPERIAL_SCORES : 0;
-        boolean winnu = scoresByWindow(decider) && imperialThroughWinnuHero(game, player);
+        boolean winnu = byWindow && imperialThroughWinnuHero(game, player);
         return new Windows(imperial + (winnu ? IMPERIAL_SCORES : 0), STATUS_SCORES);
     }
 
-    static Ready forRace(Ready ready, Player decider) {
-        if (scoresByWindow(decider) || ready.spends().size() <= 1) return ready;
+    static Ready forRace(Ready ready, boolean byWindow) {
+        if (byWindow || ready.spends().size() <= 1) return ready;
         Spend best = ready.spends().stream()
                 .max(Comparator.comparingInt(Spend::points))
                 .orElseThrow();
         return new Ready(ready.free(), List.of(best));
     }
 
-    private static boolean scoresByWindow(Player decider) {
-        return AiExperiments.enabled(decider, AiExperiments.Experiment.SCORING_WINDOWS);
+    static boolean scoresByWindow(Player decider) {
+        return ScoringWindowsShadow.rule(AiExperiments.enabled(decider, AiExperiments.Experiment.SCORING_WINDOWS));
     }
 
     private static boolean imperialThroughWinnuHero(Game game, Player player) {

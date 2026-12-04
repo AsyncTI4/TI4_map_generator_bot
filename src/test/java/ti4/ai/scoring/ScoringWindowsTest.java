@@ -114,6 +114,46 @@ class ScoringWindowsTest extends BaseTi4Test {
         assertThat(oddsSeenBy(test.sol).byStatusScoring()).isZero();
     }
 
+    // The self-play log (-Dai.selfplay.windowsflips) works each forecast out under both rules and notes where they
+    // part.
+    @Test
+    void aWatchedForecastNotesWhereTheRulesDisagree() {
+        test.nekro.setTg(15);
+        ScoringWindowsShadow.Watch watch = ScoringWindowsShadow.watch();
+        try {
+            WinRace.finish(test.game, test.nekro, WinRace.Boost.NONE);
+            oddsSeenBy(test.sol);
+        } finally {
+            ScoringWindowsShadow.stopWatching();
+        }
+        assertThat(watch.sites()).containsExactly("WinOdds.publics", "WinRace.finish");
+    }
+
+    @Test
+    void forcingTheOldRuleGivesTheOldForecast() {
+        test.nekro.setTg(15);
+
+        var finish =
+                ScoringWindowsShadow.forced(false, () -> WinRace.finish(test.game, test.nekro, WinRace.Boost.NONE));
+        assertThat(finish).isEmpty();
+    }
+
+    // With one spend objective the rules agree, so nothing is noted.
+    @Test
+    void oneSpendObjectiveIsNoDisagreement() {
+        test.game.getRevealedPublicObjectives().remove("trade_routes");
+        test.nekro.setTg(15);
+        ScoringWindowsShadow.Watch watch = ScoringWindowsShadow.watch();
+        try {
+            WinRace.finish(test.game, test.nekro, WinRace.Boost.NONE);
+            oddsSeenBy(test.sol);
+        } finally {
+            ScoringWindowsShadow.stopWatching();
+        }
+        assertThat(watch.diverged()).isFalse();
+        assertThat(watch.calls()).isEqualTo(2);
+    }
+
     @Test
     void searchKeepsTheFastestFinishForTheMissingPoints() {
         var finishes = PublicScoringPlan.finishes(
