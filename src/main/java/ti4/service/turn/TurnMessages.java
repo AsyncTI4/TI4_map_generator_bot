@@ -284,13 +284,17 @@ public class TurnMessages {
         return Msg.of("turn.end.prompt.endTurn");
     }
 
-    public static void sendEndTurnPrompt(MessageChannel channel, Player player, Msg prompt, List<Button> buttons) {
+    public static void sendEndTurnPrompt(
+            @Nullable MessageChannel channel, Player player, Msg prompt, List<Button> buttons) {
+        if (channel == null) {
+            return;
+        }
         MessageHelper.sendTurnButtonsToChannel(
                 channel, prompt, promptLanguage(channel, player), player.getGame(), buttons);
     }
 
-    public static SupportedLanguage promptLanguage(MessageChannel channel, Player player) {
-        if (channel.getType() == ChannelType.GUILD_PRIVATE_THREAD) {
+    public static SupportedLanguage promptLanguage(@Nullable MessageChannel channel, Player player) {
+        if (channel != null && channel.getType() == ChannelType.GUILD_PRIVATE_THREAD) {
             return Lang.of(player);
         }
         return Lang.forCorrectChannel(player);

@@ -173,6 +173,19 @@ class EndTurnPromptTest extends BaseTi4Test {
         }
     }
 
+    @Test
+    void nullChannelIsASilentNoOpLikeTheOldStringSend() {
+        // player.getCorrectChannel() / getPrivateChannel() / getMainGameChannel() can be null; the old String path
+        // returned early in MessageHelper, so the migrated helper must not throw either.
+        int before = discord.allMessages().size();
+        MessageHelper.sendTurnButtonsToChannel(null, "Use the buttons to end turn.", buttons());
+
+        TurnMessages.sendEndTurnPrompt(null, player, TurnMessages.endTurnPromptEndTurn(), buttons());
+
+        assertThat(discord.allMessages()).hasSize(before);
+        assertThat(TurnMessages.promptLanguage(null, player)).isEqualTo(Lang.forCorrectChannel(player));
+    }
+
     /** The String send the call sites used before the migration, as the reference for content and tagging. */
     private FakeMessage sendOldStyle(String literal) {
         MessageHelper.sendTurnButtonsToChannel(channel, literal, buttons());
