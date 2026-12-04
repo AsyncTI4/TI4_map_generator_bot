@@ -53,6 +53,24 @@ public final class ImageText {
         return Math.round(layout(g2, runs.getIterator()).getAdvance());
     }
 
+    public static int stringWidth(Graphics2D g2, Font font, String text) {
+        Font previous = g2.getFont();
+        g2.setFont(font);
+        try {
+            return stringWidth(g2, text);
+        } finally {
+            g2.setFont(previous);
+        }
+    }
+
+    public static String trimToWidth(Graphics2D g2, String text, int maxPixels) {
+        String trimmed = text;
+        while (!trimmed.isEmpty() && stringWidth(g2, trimmed) > maxPixels) {
+            trimmed = trimmed.substring(0, trimmed.offsetByCodePoints(trimmed.length(), -1));
+        }
+        return trimmed;
+    }
+
     public static Shape outline(Graphics2D g2, String text) {
         AttributedString runs = fallbackRuns(g2.getFont(), text);
         if (runs == null) {

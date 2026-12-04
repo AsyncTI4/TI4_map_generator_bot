@@ -59,7 +59,7 @@ final class HeaderSection {
                 stripEdge(canvas) - LABEL_RIGHT_MARGIN,
                 roundLen,
                 stripEdge(canvas) - roundLen - 100 * game.getRealPlayers().size(),
-                TurnOrderTracker.width(turnOrder),
+                TurnOrderTracker.width(ctx.language(), g2, turnOrder),
                 CardDeckRow.width(game),
                 stripEdge(canvas) - HeaderLayout.RIGHT_MARGIN,
                 ExpeditionTracker.isShown(game),

@@ -18,6 +18,7 @@ import ti4.image.draw.ColorUtil;
 import ti4.image.draw.FactionIcons;
 import ti4.image.draw.HexOverlays;
 import ti4.image.draw.HorizontalAlign;
+import ti4.image.draw.ImageLayout;
 import ti4.image.draw.OutlinedText;
 import ti4.image.draw.PaImage;
 import ti4.image.draw.PlayerTokens;
@@ -26,12 +27,17 @@ import ti4.image.draw.VerticalAlign;
 import ti4.image.io.Fonts;
 import ti4.image.io.ImageHelper;
 import ti4.image.io.ImageResources;
+import ti4.image.tile.TileGeometry;
 import ti4.model.ColorModel;
 import ti4.model.MapPositionMapper;
 import ti4.model.Mapper;
 import ti4.model.StrategyCardModel;
 
 final class HexTileStats {
+
+    private static final int USERNAME_MAX_CHARS = 15;
+    private static final int USERNAME_SIDE_MARGIN = 30;
+    private static final int USERNAME_MAX_PIXELS = TileGeometry.TILE_WIDTH - 2 * USERNAME_SIDE_MARGIN;
 
     private final Game game;
     private final RenderContext ctx;
@@ -119,7 +125,8 @@ final class HexTileStats {
         String userName = player.getUserName();
         point = MapPositionMapper.getPlayerStats("newuserName");
         if (!game.hideUserNames()) {
-            String name = userName.substring(0, Math.min(userName.length(), 15));
+            String name =
+                    ImageLayout.cutToLength(ctx.language(), g2, userName, USERNAME_MAX_CHARS, USERNAME_MAX_PIXELS);
             OutlinedText.draw(
                     g2,
                     name,
