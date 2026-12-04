@@ -94,12 +94,15 @@ class SlashCommandLimitsTest {
      */
     @Test
     void commandPayloadStaysUnderDiscordsBudget() {
-        Map<String, Integer> real = assertUnderBudget(productionLocalization(), "the real translation bundles");
+        Map<String, Integer> english = assertUnderBudget(null, "no localization");
+        assertUnderBudget(productionLocalization(), "the real translation bundles");
         Map<String, Integer> withTestBundle =
                 assertUnderBudget(CommandBundleChecks.localization(TEST_BUNDLE), TEST_BUNDLE);
 
+        // Compared with the unlocalized build, not the real bundles, so a real translation that lengthens /help
+        // more than the placeholders do cannot fail this check.
         assertTrue(
-                withTestBundle.get("/help") > real.get("/help"),
+                withTestBundle.get("/help") > english.get("/help"),
                 "The test bundle should lengthen /help, so the longest-localization path is exercised");
     }
 
