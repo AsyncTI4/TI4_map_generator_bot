@@ -104,11 +104,16 @@ class IcuFormatConcurrencyTest {
     }
 
     @Test
-    void pseudoBehavesAsEnglishForNow() {
+    void pseudoUsesTheEnglishBaseWithEnglishPluralRules() {
         IcuMessageSource source = IcuMessageSources.create(TEST_BASENAMES);
         Texts texts = new Texts(source);
 
+        // PSEUDO accents the English base pattern; the plural category still follows English (21 is "other").
+        assertThat(texts.format("sample.count", Map.of("n", 3), SupportedLanguage.EN))
+                .isEqualTo("3 items");
         assertThat(texts.format("sample.count", Map.of("n", 3), SupportedLanguage.PSEUDO))
-                .isEqualTo(texts.format("sample.count", Map.of("n", 3), SupportedLanguage.EN));
+                .isEqualTo("3 ítéms");
+        assertThat(texts.format("sample.count", Map.of("n", 21), SupportedLanguage.PSEUDO))
+                .isEqualTo("21 ítéms");
     }
 }

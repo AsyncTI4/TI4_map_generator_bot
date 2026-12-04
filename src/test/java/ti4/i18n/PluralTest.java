@@ -45,6 +45,9 @@ class PluralTest {
     @Test
     void untranslatedLanguagesFallBackToEnglishOrdinals() {
         assertThat(Plural.ordinal(SupportedLanguage.RU, 22)).isEqualTo("22nd");
-        assertThat(Plural.ordinal(SupportedLanguage.PSEUDO, 13)).isEqualTo("13th");
+        // PSEUDO keeps English ordinal rules but, like every rendered PSEUDO text, comes back bracketed and padded.
+        assertThat(Plural.ordinal(SupportedLanguage.PSEUDO, 13))
+                .isEqualTo(PseudoLocalizer.decorate("13th"))
+                .startsWith("[13th ");
     }
 }

@@ -15,7 +15,7 @@ public class IcuMessageSource extends ResourceBundleMessageSource {
 
     private record Key(String localeTag, String code) {}
 
-    private record Resolved(String pattern, Locale formatLocale) {}
+    private record Resolved(String pattern, Locale formatLocale, String cacheTag, boolean pseudo) {}
 
     private final Map<Key, MessageFormat> compiled = new ConcurrentHashMap<>();
     private final Set<String> reportedProblems = ConcurrentHashMap.newKeySet();
@@ -28,8 +28,8 @@ public class IcuMessageSource extends ResourceBundleMessageSource {
         Map<String, Object> namedArgs = args == null ? Map.of() : new HashMap<>(args);
         try {
             MessageFormat cached = compiled.computeIfAbsent(
-                    new Key(resolved.formatLocale().toLanguageTag(), code),
-                    key -> new MessageFormat(resolved.pattern(), ULocale.forLocale(resolved.formatLocale())));
+                    new Key(resolved.cacheTag(), code),
+                    key -> new MessageFormat(compilablePattern(resolved), ULocale.forLocale(resolved.formatLocale())));
             return ((MessageFormat) cached.clone()).format(namedArgs);
         } catch (IllegalArgumentException e) {
             reportOnce("format:" + code, "Could not format i18n key `" + code + "`", e);
@@ -44,7 +44,11 @@ public class IcuMessageSource extends ResourceBundleMessageSource {
     @Nullable
     String patternFor(String code, Locale locale) {
         Resolved resolved = resolve(code, locale);
-        return resolved == null ? null : resolved.pattern();
+        return resolved == null ? null : compilablePattern(resolved);
+    }
+
+    private static String compilablePattern(Resolved resolved) {
+        return resolved.pseudo() ? PseudoLocalizer.transformPattern(resolved.pattern()) : resolved.pattern();
     }
 
     @Nullable
@@ -53,12 +57,23 @@ public class IcuMessageSource extends ResourceBundleMessageSource {
         if (base == null) {
             return null;
         }
+        if (isPseudo(locale)) {
+            return new Resolved(base, Locale.ENGLISH, SupportedLanguage.PSEUDO.tag(), true);
+        }
         if (isEnglish(locale)) {
-            return new Resolved(base, Locale.ENGLISH);
+            return english(base);
         }
         String localized = resolveCodeWithoutArguments(code, locale);
         boolean translated = localized != null && !localized.equals(base);
-        return translated ? new Resolved(localized, locale) : new Resolved(base, Locale.ENGLISH);
+        return translated ? new Resolved(localized, locale, locale.toLanguageTag(), false) : english(base);
+    }
+
+    private static Resolved english(String base) {
+        return new Resolved(base, Locale.ENGLISH, Locale.ENGLISH.toLanguageTag(), false);
+    }
+
+    private static boolean isPseudo(Locale locale) {
+        return SupportedLanguage.PSEUDO.locale().equals(locale);
     }
 
     private static boolean isEnglish(Locale locale) {

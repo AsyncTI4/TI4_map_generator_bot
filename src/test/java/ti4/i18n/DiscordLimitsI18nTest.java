@@ -19,7 +19,8 @@ import org.junit.jupiter.api.Test;
  * Every key whose suffix names a Discord surface (.button, .select, .placeholder, .modalTitle, .modalLabel,
  * .embedField, .embedTitle) must render within that surface's limit, in English and Russian, with long sample
  * arguments: 40-character strings for text arguments and the counts 1, 2, 5, 21 and 1000 for numeric ones. A key with
- * no translation renders the English text, so this also guards the fallback. PSEUDO joins as report-only in 0B-8.
+ * no translation renders the English text, so this also guards the fallback. PSEUDO (en-XA) is report-only: its
+ * stretched, bracketed text is printed when it overflows, so overflow-prone keys are visible early, but it never fails.
  */
 class DiscordLimitsI18nTest {
 
@@ -55,7 +56,55 @@ class DiscordLimitsI18nTest {
                 .noneSatisfy(v -> assertThat(v).contains("limits.body"));
     }
 
+    @Test
+    void pseudoOverflowsAreReportedOnly() throws IOException {
+        Report real = checkPseudo(MAIN_RESOURCES, "i18n", IcuMessageSources.BASENAMES, IcuMessageSources.create());
+        System.out.println("DiscordLimitsI18nTest: PSEUDO checked " + real.checkedKeys() + " limited keys, "
+                + real.violations().size() + " overflow(s) (report only)");
+        real.violations().forEach(v -> System.out.println("  PSEUDO overflow: " + v));
+
+        List<String> basenames = List.of("i18n/limits/limits");
+        Report sample = checkPseudo(TEST_RESOURCES, "i18n/limits", basenames, IcuMessageSources.create(basenames));
+        sample.violations().forEach(v -> System.out.println("  PSEUDO sample overflow: " + v));
+
+        // The report itself must work: the overlong sample key overflows in PSEUDO too, and a short key does not.
+        assertThat(sample.violations())
+                .anySatisfy(v -> assertThat(v).contains("limits.overlong.button"))
+                .noneSatisfy(v -> assertThat(v).contains("limits.fits"));
+    }
+
     record Report(int checkedKeys, List<String> violations) {}
+
+    static Report checkPseudo(Path root, String scanDir, List<String> basenames, IcuMessageSource source)
+            throws IOException {
+        BundleChecks.Result bundles = BundleChecks.check(root, scanDir, basenames, "");
+        Set<String> checked = new LinkedHashSet<>();
+        List<String> violations = new ArrayList<>();
+        Locale pseudo = SupportedLanguage.PSEUDO.locale();
+        for (BundleChecks.BundleFile file : bundles.files()) {
+            if (!file.isBase()) {
+                continue;
+            }
+            for (Map.Entry<String, String> entry : file.entries().entrySet()) {
+                String key = entry.getKey();
+                OptionalInt limit = DiscordLimits.limitForKey(key);
+                if (limit.isEmpty() || !checked.add(key)) {
+                    continue;
+                }
+                Set<String> numeric = numericArguments(entry.getValue());
+                Set<String> names = BundleChecks.argumentNames(entry.getValue());
+                for (long count : COUNTS) {
+                    String rendered =
+                            PseudoLocalizer.decorate(source.format(key, sampleArgs(names, numeric, count), pseudo));
+                    if (rendered.length() > limit.getAsInt()) {
+                        violations.add(key + " (count " + count + "): " + rendered.length() + " > " + limit.getAsInt()
+                                + ": " + rendered);
+                    }
+                }
+            }
+        }
+        return new Report(checked.size(), violations);
+    }
 
     static Report check(Path root, String scanDir, List<String> basenames, IcuMessageSource source) throws IOException {
         BundleChecks.Result bundles = BundleChecks.check(root, scanDir, basenames, "");

@@ -34,7 +34,8 @@ public class Texts {
     public String render(Msg msg, SupportedLanguage lang, @Nullable Game game) {
         Map<String, Object> resolved = new LinkedHashMap<>();
         msg.args().forEach((name, value) -> resolved.put(name, resolve(value, lang, game)));
-        return source.format(msg.key(), resolved, lang.locale());
+        String rendered = source.format(msg.key(), resolved, lang.locale());
+        return lang == SupportedLanguage.PSEUDO ? PseudoLocalizer.decorate(rendered) : rendered;
     }
 
     public boolean hasKey(String key) {
