@@ -1,0 +1,145 @@
+package ti4.i18n;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.ibm.icu.text.MessagePattern;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.OptionalInt;
+import java.util.Set;
+import org.junit.jupiter.api.Test;
+
+/**
+ * Every key whose suffix names a Discord surface (.button, .select, .placeholder, .modalTitle, .modalLabel,
+ * .embedField, .embedTitle) must render within that surface's limit, in English and Russian, with long sample
+ * arguments: 40-character strings for text arguments and the counts 1, 2, 5, 21 and 1000 for numeric ones. A key with
+ * no translation renders the English text, so this also guards the fallback. PSEUDO joins as report-only in 0B-8.
+ */
+class DiscordLimitsI18nTest {
+
+    private static final Path MAIN_RESOURCES = Path.of("src", "main", "resources");
+    private static final Path TEST_RESOURCES = Path.of("src", "test", "resources");
+    private static final String LONG_TEXT = "W".repeat(40);
+    private static final long[] COUNTS = {1, 2, 5, 21, 1000};
+    private static final List<SupportedLanguage> LANGUAGES = List.of(SupportedLanguage.EN, SupportedLanguage.RU);
+
+    @Test
+    void realBundlesFitDiscordLimits() throws IOException {
+        Report report = check(MAIN_RESOURCES, "i18n", IcuMessageSources.BASENAMES, IcuMessageSources.create());
+        System.out.println("DiscordLimitsI18nTest: checked " + report.checkedKeys() + " limited keys");
+
+        assertThat(report.violations()).isEmpty();
+    }
+
+    @Test
+    void selfTestCatchesOverlongKeys() throws IOException {
+        List<String> basenames = List.of("i18n/limits/limits");
+        Report report = check(TEST_RESOURCES, "i18n/limits", basenames, IcuMessageSources.create(basenames));
+        report.violations().forEach(System.out::println);
+
+        assertThat(report.checkedKeys()).isEqualTo(4);
+        assertThat(report.violations())
+                .anySatisfy(
+                        v -> assertThat(v).contains("limits.overlong.button").contains("(en"))
+                .anySatisfy(
+                        v -> assertThat(v).contains("limits.overlong.button").contains("(ru"))
+                // Only the 40-character sample arguments push this one past 80.
+                .anySatisfy(v -> assertThat(v).contains("limits.longArgs.button"))
+                .noneSatisfy(v -> assertThat(v).contains("limits.fits"))
+                .noneSatisfy(v -> assertThat(v).contains("limits.body"));
+    }
+
+    record Report(int checkedKeys, List<String> violations) {}
+
+    static Report check(Path root, String scanDir, List<String> basenames, IcuMessageSource source) throws IOException {
+        BundleChecks.Result bundles = BundleChecks.check(root, scanDir, basenames, "");
+        Set<String> checked = new LinkedHashSet<>();
+        List<String> violations = new ArrayList<>();
+        for (BundleChecks.BundleFile file : bundles.files()) {
+            for (Map.Entry<String, String> entry : file.entries().entrySet()) {
+                String key = entry.getKey();
+                OptionalInt limit = DiscordLimits.limitForKey(key);
+                if (limit.isEmpty()) {
+                    continue;
+                }
+                checked.add(key);
+                Set<String> numeric = numericArguments(entry.getValue());
+                Set<String> names = BundleChecks.argumentNames(entry.getValue());
+                for (Locale locale : locales(file)) {
+                    for (long count : COUNTS) {
+                        String rendered = source.format(key, sampleArgs(names, numeric, count), locale);
+                        if (rendered.length() > limit.getAsInt()) {
+                            violations.add(key + " (" + locale.toLanguageTag() + ", count " + count + ") in "
+                                    + file.path() + ": " + rendered.length() + " > " + limit.getAsInt() + ": "
+                                    + rendered);
+                        }
+                    }
+                }
+            }
+        }
+        return new Report(checked.size(), violations);
+    }
+
+    private static List<Locale> locales(BundleChecks.BundleFile file) {
+        Set<Locale> locales = new LinkedHashSet<>();
+        LANGUAGES.forEach(language -> locales.add(language.locale()));
+        if (!file.isBase()) {
+            locales.add(file.locale().toLocale());
+        }
+        return List.copyOf(locales);
+    }
+
+    private static Map<String, Object> sampleArgs(Set<String> names, Set<String> numeric, long count) {
+        Map<String, Object> args = new LinkedHashMap<>();
+        if (names == null) {
+            return args;
+        }
+        for (String name : names) {
+            args.put(name, numeric.contains(name) ? (Object) count : LONG_TEXT);
+        }
+        return args;
+    }
+
+    /** Arguments used as plural, selectordinal, choice or number: they need a number, not a string. */
+    private static Set<String> numericArguments(String value) {
+        Set<String> numeric = new LinkedHashSet<>();
+        MessagePattern pattern;
+        try {
+            pattern = new MessagePattern(value);
+        } catch (IllegalArgumentException e) {
+            return numeric;
+        }
+        for (int i = 0; i < pattern.countParts(); i++) {
+            MessagePattern.Part part = pattern.getPart(i);
+            if (part.getType() != MessagePattern.Part.Type.ARG_START) {
+                continue;
+            }
+            String name = pattern.getSubstring(pattern.getPart(i + 1));
+            if (isNumeric(pattern, part, i)) {
+                numeric.add(name);
+            }
+        }
+        return numeric;
+    }
+
+    private static boolean isNumeric(MessagePattern pattern, MessagePattern.Part start, int index) {
+        MessagePattern.ArgType type = start.getArgType();
+        if (type == MessagePattern.ArgType.PLURAL
+                || type == MessagePattern.ArgType.SELECTORDINAL
+                || type == MessagePattern.ArgType.CHOICE) {
+            return true;
+        }
+        if (type != MessagePattern.ArgType.SIMPLE) {
+            return false;
+        }
+        MessagePattern.Part typePart = pattern.getPart(index + 2);
+        return typePart.getType() == MessagePattern.Part.Type.ARG_TYPE
+                && "number".equals(pattern.getSubstring(typePart));
+    }
+}

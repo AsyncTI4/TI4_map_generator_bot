@@ -11,7 +11,7 @@ import ti4.settings.GlobalSettings.ImplementedSettings;
  * before the test is removed from the backing map directly. setSetting also rewrites global_settings.json; the build
  * instructions restore that file with git afterwards.
  */
-final class LanguageAllowlist {
+public final class LanguageAllowlist {
 
     private static final String KEY = ImplementedSettings.LANGUAGE_ALLOWLIST.toString();
     private static final String DEBUG = ImplementedSettings.DEBUG.toString();
@@ -22,23 +22,23 @@ final class LanguageAllowlist {
     private final boolean hadDebug = settings.containsKey(DEBUG);
     private final Object previousDebug = settings.get(DEBUG);
 
-    static LanguageAllowlist capture() {
+    public static LanguageAllowlist capture() {
         return new LanguageAllowlist();
     }
 
-    void set(Object value) {
+    public void set(Object value) {
         GlobalSettings.setSetting(KEY, value);
     }
 
-    void clear() {
+    public void clear() {
         backingMap().remove(KEY);
     }
 
-    void setDebug(boolean value) {
+    public void setDebug(boolean value) {
         GlobalSettings.setSetting(DEBUG, value);
     }
 
-    void restore() {
+    public void restore() {
         Map<String, Object> current = backingMap();
         if (hadAllowlist) current.put(KEY, previousAllowlist);
         else current.remove(KEY);

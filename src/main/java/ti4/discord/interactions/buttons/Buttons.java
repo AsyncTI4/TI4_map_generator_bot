@@ -10,6 +10,9 @@ import net.dv8tion.jda.api.entities.emoji.Emoji;
 import org.apache.commons.lang3.StringUtils;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.emoji.ExploreEmojis;
@@ -251,12 +254,55 @@ public final class Buttons {
         return makeButton(ButtonStyle.DANGER, buttonID, buttonLabel, emoji == null ? null : emoji.toString());
     }
 
+    public static Button blue(String buttonID, Msg label, SupportedLanguage lang) {
+        return makeLocalizedButton(ButtonStyle.PRIMARY, buttonID, label, lang, null);
+    }
+
+    public static Button blue(String buttonID, Msg label, SupportedLanguage lang, TI4Emoji emoji) {
+        return makeLocalizedButton(ButtonStyle.PRIMARY, buttonID, label, lang, emoji);
+    }
+
+    public static Button gray(String buttonID, Msg label, SupportedLanguage lang) {
+        return makeLocalizedButton(ButtonStyle.SECONDARY, buttonID, label, lang, null);
+    }
+
+    public static Button gray(String buttonID, Msg label, SupportedLanguage lang, TI4Emoji emoji) {
+        return makeLocalizedButton(ButtonStyle.SECONDARY, buttonID, label, lang, emoji);
+    }
+
+    public static Button green(String buttonID, Msg label, SupportedLanguage lang) {
+        return makeLocalizedButton(ButtonStyle.SUCCESS, buttonID, label, lang, null);
+    }
+
+    public static Button green(String buttonID, Msg label, SupportedLanguage lang, TI4Emoji emoji) {
+        return makeLocalizedButton(ButtonStyle.SUCCESS, buttonID, label, lang, emoji);
+    }
+
+    public static Button red(String buttonID, Msg label, SupportedLanguage lang) {
+        return makeLocalizedButton(ButtonStyle.DANGER, buttonID, label, lang, null);
+    }
+
+    public static Button red(String buttonID, Msg label, SupportedLanguage lang, TI4Emoji emoji) {
+        return makeLocalizedButton(ButtonStyle.DANGER, buttonID, label, lang, emoji);
+    }
+
     public static Button rgToggle(boolean isDisable, String buttonID, String buttonLabel, TI4Emoji emoji) {
         if (isDisable) return red(buttonID, "Disable " + buttonLabel, emoji);
         return green(buttonID, "Enable " + buttonLabel, emoji);
     }
 
+    private static Button makeLocalizedButton(
+            ButtonStyle style, String id, Msg label, SupportedLanguage lang, @Nullable TI4Emoji emoji) {
+        String text = Texts.getBean().render(label, lang, null);
+        String emojiText = emoji == null ? null : emoji.toString();
+        return makeButton(style, id, text, emojiText, "label key [" + label.key() + "] (" + lang.tag() + ")");
+    }
+
     private static Button makeButton(ButtonStyle style, String id, String label, String emoji) {
+        return makeButton(style, id, label, emoji, "label");
+    }
+
+    private static Button makeButton(ButtonStyle style, String id, String label, String emoji, String labelSource) {
         Emoji e = getEmoji(emoji);
         if (id == null || id.isBlank()) {
             BotLogger.error("Illegal button attempt", new Throwable("Illegal button attempt"));
@@ -270,7 +316,8 @@ public final class Buttons {
             label = label.replace("Mez Lo Orz Fei Zsha/Rep Lo Orz Qet", "Mez Lo O.F.Z./Rep Lo O.Q.");
         }
         if (label != null && label.length() > 80) {
-            BotLogger.info("Button [" + id + "] label too long (" + label.length() + "), truncating: " + label);
+            BotLogger.info(
+                    "Button [" + id + "] " + labelSource + " too long (" + label.length() + "), truncating: " + label);
             label = label.substring(0, 77) + "...";
         }
         return Button.of(style, id, label, e);
