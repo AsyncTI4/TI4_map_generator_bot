@@ -49,14 +49,13 @@ class GameMessageServiceDatabaseTest extends PostgresDatabaseTest {
     private GameMessageService service;
 
     @Autowired
-    private GameMessageEntityRepository repository;
-
-    @Autowired
     private DataSource dataSource;
 
+    // Plain SQL: repository.deleteAll() loads each row first, and a row whose type comes from a newer
+    // build loads with a null type that Hibernate refuses to delete.
     @BeforeEach
     void clearTable() {
-        repository.deleteAll();
+        new JdbcTemplate(dataSource).update("DELETE FROM game_message");
     }
 
     @Test
@@ -190,6 +189,32 @@ class GameMessageServiceDatabaseTest extends PostgresDatabaseTest {
         assertThat(turns.get(GAME)).extracting(GameMessage::messageId).containsExactly("m1");
     }
 
+    // Hibernate creates a CHECK constraint listing the enum values it knows, and ddl-auto=update never
+    // widens it. Production's table was created before newer GameMessageType values existed, so inserts of
+    // those values would fail. The startup step drops the constraint; this asserts it is gone.
+    @Test
+    void typeColumnHasNoCheckConstraintAfterStartup() {
+        JdbcTemplate jdbc = new JdbcTemplate(dataSource);
+        Integer typeChecks = jdbc.queryForObject(
+                "SELECT count(*) FROM pg_constraint WHERE conrelid = to_regclass('game_message')"
+                        + " AND contype = 'c' AND pg_get_constraintdef(oid) ILIKE '%type%'",
+                Integer.class);
+
+        assertThat(typeChecks).isZero();
+    }
+
+    // A database created by an older build still has the constraint; running the step again removes it.
+    @Test
+    void startupStepDropsAConstraintLeftByAnOlderSchema() {
+        JdbcTemplate jdbc = new JdbcTemplate(dataSource);
+        jdbc.execute("ALTER TABLE game_message ADD CONSTRAINT game_message_type_check CHECK (type IN ('TURN'))");
+
+        new GameMessageTypeConstraint(dataSource, null).dropTypeCheckConstraints();
+
+        service.add(GAME, new GameMessage("m1", GameMessageType.PUBLIC_OBJECTIVE_PIN, 10L));
+        assertThat(service.getOne(GAME, "m1")).isPresent();
+    }
+
     @Test
     void rowsOfATypeFromANewerBuildAreSkippedAndLeftUntouched() {
         // A rollback lands on a build that does not know a type a newer build wrote. Those rows must not break the
@@ -248,6 +273,6 @@ class GameMessageServiceDatabaseTest extends PostgresDatabaseTest {
     })
     @EntityScan(basePackageClasses = GameMessageEntity.class)
     @EnableJpaRepositories(basePackageClasses = GameMessageEntityRepository.class)
-    @Import(GameMessageService.class)
+    @Import({GameMessageService.class, GameMessageTypeConstraint.class})
     static class TestConfig {}
 }
