@@ -16,10 +16,11 @@ import ti4.contest.replay.core.CombatContestSettings;
 import ti4.spring.context.SpringContext;
 
 /**
- * Discord's per-command limits are enforced by JDA client-side, while the command is being built. A violation
- * therefore throws inside JdaService.startBot, which aborts registration of every command for that guild and skips
- * adding the guild to the whitelist. On 2026-09-20 a 26th /bothelper subcommand did exactly that in production and
- * the bot left every server it was in. These limits are checked here so the build fails first.
+ * Discord's per-command limits are enforced by JDA client-side, while the command is being built. On 2026-09-20 a
+ * 26th /bothelper subcommand threw inside JdaService.startBot, which aborted registration and emptied the whitelist,
+ * so the bot left every server it was in. GuildCommandRegistration now skips only the broken command with a critical
+ * alert and keeps the guild, but that command still disappears from Discord, so the limits are checked here and the
+ * build fails first.
  */
 class SlashCommandLimitsTest {
 
