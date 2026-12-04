@@ -6,6 +6,7 @@ import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.ids.DoneLandingIds;
 import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
@@ -45,7 +46,10 @@ public final class AtokeraHeroButton implements PostMovementAbilityButton {
         }
         PurgeHeroService.purgeHeroPreamble(event, player, game, "atokerahero", "Kapoko Vui, the Atokera hero");
         game.setStoredValue(ACTIVE_HERO_KEY + player.getFaction(), tile.getPosition());
-        MessageHelper.editMessageButtons(event, TacticalActionService.getLandingTroopsButtons(game, player, tile));
+        MessageHelper.editMessageButtons(
+                event,
+                TacticalActionService.getLandingTroopsButtons(
+                        game, player, tile, DoneLandingIds.onMovedAllUnitsPrompt(event.getMessage())));
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 player.getRepresentationNoPing() + " may now commit non-fighter ships from the active system.");

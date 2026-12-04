@@ -224,6 +224,15 @@ public class MessageHelper {
         sendMessageToChannelWithButtons(channel, messageText, buttons, GameMessageType.TURN);
     }
 
+    public static void sendSpendSummaryToChannel(MessageChannel channel, String messageText) {
+        splitAndSentWithAction(messageText, channel, null, null, null, GameMessageType.SPEND_SUMMARY);
+    }
+
+    public static void sendSpendSummaryToChannelWithButtons(
+            MessageChannel channel, String messageText, List<Button> buttons) {
+        sendMessageToChannelWithButtons(channel, messageText, buttons, GameMessageType.SPEND_SUMMARY);
+    }
+
     private static void sendMessageToChannelWithButtons(
             MessageChannel channel, String messageText, List<Button> buttons, @Nullable GameMessageType managedType) {
         if (channel == null) return;
@@ -861,11 +870,12 @@ public class MessageHelper {
 
         String finalMessageText = messageText;
         List<MessageCreateData> objects = getMessageCreateDataObjects(finalMessageText, sanitizedEmbeds, buttons);
+        boolean sentAsOneMessage = objects.size() == 1;
         sendMessagesWithRetry(
                 channel,
                 objects,
                 message -> {
-                    updateManagedMessages(finalMessageText, message, gameName, managedType);
+                    updateManagedMessages(finalMessageText, message, gameName, managedType, sentAsOneMessage);
                     if (restAction != null) {
                         restAction.accept(message);
                     }
@@ -875,9 +885,16 @@ public class MessageHelper {
     }
 
     private static void updateManagedMessages(
-            String text, Message message, String gameName, @Nullable GameMessageType managedType) {
+            String text,
+            Message message,
+            String gameName,
+            @Nullable GameMessageType managedType,
+            boolean sentAsOneMessage) {
         ManagedGame managedGame = GameManager.getManagedGame(gameName);
         if (text == null || message == null || managedGame == null) return;
+        if (SpendSummaries.shouldTag(managedType, sentAsOneMessage)) {
+            SpendSummaries.tag(gameName, message, managedGame.getLastModifiedDate());
+        }
         boolean turnMessage = isTurnMessage(text, managedType);
         if (managedGame.isFowMode()) {
             replaceFogTurnMessage(turnMessage, message, managedGame);

@@ -59,6 +59,7 @@ import ti4.helpers.thirtyk.ThirtyKExploreHooks;
 import ti4.helpers.thirtyk.ThirtyKRelicHooks;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
+import ti4.message.SpendSummaries;
 import ti4.model.Mapper;
 import ti4.model.UnitModel;
 import ti4.service.abilities.MahactTokenService;
@@ -263,7 +264,7 @@ class DeleteButtonsButtonHandler {
                 }
                 event.getChannel().getHistory().retrievePast(2).queue(messageHistory -> {
                     Message previousMessage = messageHistory.get(1);
-                    if (previousMessage.getContentRaw().contains("You have available to you")) {
+                    if (SpendSummaries.isSpendSummary(game, previousMessage)) {
                         previousMessage.delete().queue(Consumers.nop(), BotLogger::catchRestError);
                     }
                 });

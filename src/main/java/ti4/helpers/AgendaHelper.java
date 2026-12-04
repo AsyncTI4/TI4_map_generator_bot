@@ -50,6 +50,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.xan.XanAb
 import ti4.discord.interactions.buttons.handlers.planet.IxthLegendaryButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsBRButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsButtonHandler;
+import ti4.discord.interactions.buttons.ids.ConstructionPlacementIds;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Planet;
@@ -1088,7 +1089,8 @@ public final class AgendaHelper {
                         if (specificVote.contains("Construction Rider")) {
                             String message = identity
                                     + ", you have a _Construction Rider_ to resolve. Please choose the planet you wish to place your space dock on.";
-                            List<Button> buttons = Helper.getPlanetPlaceUnitButtons(winningR, game, "sd", "place");
+                            List<Button> buttons = ConstructionPlacementIds.forConstructionPrompt(
+                                    Helper.getPlanetPlaceUnitButtons(winningR, game, "sd", "place"));
                             MessageHelper.sendMessageToChannelWithButtons(channel, message, buttons);
                         }
                         if (specificVote.contains("Warfare Rider")) {

@@ -344,8 +344,8 @@ public final class ButtonHelperAbilities {
                 + ButtonHelper.getListOfStuffAvailableToSpend(player, game);
         String message2 = player.getRepresentation() + " Use the buttons to produce the second of potentially 2 ships. "
                 + ButtonHelper.getListOfStuffAvailableToSpend(player, game);
-        MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, buttons);
-        MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message2, buttons);
+        MessageHelper.sendSpendSummaryToChannelWithButtons(event.getChannel(), message, buttons);
+        MessageHelper.sendSpendSummaryToChannelWithButtons(event.getChannel(), message2, buttons);
         if (player.ownsUnit("freesystems_mech")
                 && !ButtonHelper.isLawInPlay(game, "articles_war")
                 && ButtonHelper.getNumberOfUnitsOnTheBoard(game, player, "mech", true) < 4) {
@@ -2656,7 +2656,7 @@ public final class ButtonHelperAbilities {
                 event, player, game, game.getTileByPosition(pos), type, "placeOneNDone_dontskip");
         String message = player.getRepresentation() + " Use the buttons to produce a ship. "
                 + ButtonHelper.getListOfStuffAvailableToSpend(player, game);
-        MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
+        MessageHelper.sendSpendSummaryToChannelWithButtons(player.getCorrectChannel(), message, buttons);
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
     }
 

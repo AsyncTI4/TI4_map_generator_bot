@@ -45,6 +45,8 @@ import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsButtonH
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsPoKButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsTEButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.TwilightsFallMonumentsButtonHandler;
+import ti4.discord.interactions.buttons.ids.ConstructionPlacementIds;
+import ti4.discord.interactions.buttons.ids.DoneLandingIds;
 import ti4.discord.interactions.buttons.ids.RetreatGroundUnitsIds;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
@@ -1602,7 +1604,7 @@ public final class ButtonHelperModifyUnits {
 
     @ButtonHandler("doneLanding")
     public static void finishLanding(String buttonID, ButtonInteractionEvent event, Game game, Player player) {
-        if (!event.getMessage().getContentRaw().contains("Moved all units to the space area.")) {
+        if (DoneLandingIds.echoesPrompt(buttonID)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(), event.getMessage().getContentRaw());
         }
@@ -2195,6 +2197,21 @@ public final class ButtonHelperModifyUnits {
      */
     @ButtonHandler("place_")
     public static void genericPlaceUnit(String buttonID, ButtonInteractionEvent event, Game game, Player player) {
+        placeUnit(buttonID, event, game, player, legacyPromptMentionsConstruction(event));
+    }
+
+    @ButtonHandler(ConstructionPlacementIds.PREFIX)
+    public static void placeUnitForConstruction(
+            String buttonID, ButtonInteractionEvent event, Game game, Player player) {
+        placeUnit(ConstructionPlacementIds.toPlaceId(buttonID), event, game, player, true);
+    }
+
+    private static boolean legacyPromptMentionsConstruction(ButtonInteractionEvent event) {
+        return event.getMessage().getContentRaw().toLowerCase().contains("construction");
+    }
+
+    private static void placeUnit(
+            String buttonID, ButtonInteractionEvent event, Game game, Player player, boolean forConstruction) {
         String unitNPlanet = buttonID.replace("place_", "");
         boolean placingParturitionMonument = unitNPlanet.startsWith("parturitionMonument_");
         String unitLong = placingParturitionMonument ? "monument" : unitNPlanet.substring(0, unitNPlanet.indexOf('_'));
@@ -2454,7 +2471,7 @@ public final class ButtonHelperModifyUnits {
             }
         }
         if (("sd".equalsIgnoreCase(unitID) || "pds".equalsIgnoreCase(unitLong) || "monument".equalsIgnoreCase(unitLong))
-                && event.getMessage().getContentRaw().toLowerCase().contains("construction")) {
+                && forConstruction) {
             if (game.isFowMode()
                     || (!"action".equalsIgnoreCase(game.getPhaseOfGame())
                             && !"statusScoring".equalsIgnoreCase(game.getPhaseOfGame()))) {
@@ -2558,31 +2575,18 @@ public final class ButtonHelperModifyUnits {
                 String producedInput = unitID + "_" + tile.getPosition() + "_" + planetName;
                 player.produceUnit(producedInput);
             }
-            String editedMessage = event.getMessage().getContentRaw();
-            if (editedMessage.contains("Produced")) {
-                editedMessage += "\n " + successMessage;
-            } else {
-                editedMessage = playerRep + " " + successMessage;
-            }
-
-            if (editedMessage.contains("place 2 infantry")) {
-                successMessage = "Placed 2 infantry on " + Helper.getPlanetRepresentation(planetName, game) + ".";
-                MessageHelper.sendMessageToChannel(event.getMessageChannel(), successMessage);
-                event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
-            } else {
-                event.getMessage()
-                        .editMessage(Helper.buildProducedUnitsMessage(player, game))
-                        .queue(null, error -> {
-                            if (isIgnorableError(error)) {
-                                return;
-                            }
-                            BotLogger.error(
-                                    new LogOrigin(event, player),
-                                    MessageHelper.getRestActionFailureMessage(
-                                            event.getMessageChannel(), "Failed to edit message", null, error),
-                                    error);
-                        });
-            }
+            event.getMessage()
+                    .editMessage(Helper.buildProducedUnitsMessage(player, game))
+                    .queue(null, error -> {
+                        if (isIgnorableError(error)) {
+                            return;
+                        }
+                        BotLogger.error(
+                                new LogOrigin(event, player),
+                                MessageHelper.getRestActionFailureMessage(
+                                        event.getMessageChannel(), "Failed to edit message", null, error),
+                                error);
+                    });
         }
         if (unitKey != null) {
             UnitModel producedUnit = player.getUnitFromUnitKey(unitKey);

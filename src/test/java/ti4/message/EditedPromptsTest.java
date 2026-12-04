@@ -117,9 +117,9 @@ class EditedPromptsTest {
     }
 
     @Test
-    void editedPromptIsAppendedLastBecauseTheTypeIsStoredByName() {
-        GameMessageType[] types = GameMessageType.values();
-        assertThat(types[types.length - 1]).isEqualTo(GameMessageType.EDITED_PROMPT);
+    void editedPromptWasAppendedAtTheEndBecauseTheTypeIsStoredByName() {
+        // SPEND_SUMMARY was appended after it later; nothing may be inserted in between.
+        assertThat(GameMessageType.values()).endsWith(GameMessageType.EDITED_PROMPT, GameMessageType.SPEND_SUMMARY);
     }
 
     private static Game game(String name) {

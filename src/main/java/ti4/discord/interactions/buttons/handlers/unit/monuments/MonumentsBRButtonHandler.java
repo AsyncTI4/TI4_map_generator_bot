@@ -463,7 +463,7 @@ public class MonumentsBRButtonHandler {
                 + ButtonHelper.getListOfStuffAvailableToSpend(player, game)
                 + "\nYou have " + productionValue + " PRODUCTION value in this system.";
 
-        MessageHelper.sendMessageToChannel(event.getMessageChannel(), message);
+        MessageHelper.sendSpendSummaryToChannel(event.getMessageChannel(), message);
         MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), "__Produce Units__", buttons);
 
         ButtonHelper.deleteMessage(event);

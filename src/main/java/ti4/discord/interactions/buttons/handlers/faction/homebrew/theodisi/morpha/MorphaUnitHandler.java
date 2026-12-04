@@ -160,7 +160,7 @@ public class MorphaUnitHandler {
             return;
         }
         game.setStoredValue(CYTOPLASMIC_STATE + player.getFaction(), "used");
-        MessageHelper.sendMessageToChannelWithButtons(
+        MessageHelper.sendSpendSummaryToChannelWithButtons(
                 event.getMessageChannel(),
                 player.getRepresentation() + " used _Cytoplasmic Transports_ to produce 1 carrier in "
                         + tile.getRepresentationForButtons(game, player)

@@ -22,8 +22,7 @@ content ti4/helpers/ButtonHelperStats.java 1 legacy-only convert_N_comms 'explor
 label ti4/discord/interactions/buttons/handlers/other/TradeGoodButtonHandler.java 2 legacy-only gain_1_tg 'inf'+'mech', never produced
 
 # Deferred in Phase 0A: still real text-as-logic, needs a per-message flag or tagging of many senders first.
-content ti4/discord/interactions/buttons/handlers/other/DeleteButtonsButtonHandler.java 1 deferred 'You have available to you'
-content ti4/helpers/ButtonHelperModifyUnits.java 4 deferred doneLanding 'Moved all units', place_ 'construction', 'Produced', 'place 2 infantry'
+content ti4/helpers/ButtonHelperModifyUnits.java 1 deferred place_ 'construction': Xan Quantum Fabrication still needs it; SC and rider use place_construction_
 content ti4/discord/interactions/buttons/handlers/faction/homebrew/bluereverie/ToldarTechHandler.java 1 deferred homebrew assignment message
 label ti4/discord/interactions/buttons/handlers/faction/homebrew/bluereverie/ToldarTechHandler.java 2 deferred homebrew assignment message, after the autoAssign id check
 content ti4/service/draft/PublicDraftInfoService.java 3 deferred finds own draft messages by summary/header text

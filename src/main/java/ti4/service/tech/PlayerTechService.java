@@ -1075,7 +1075,7 @@ public class PlayerTechService {
                             ". And reminder that you have _Prophecy of Ixth_ and should produce 2 fighters if you wish to keep it. Its removal is not automated.";
                 }
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), generalMsg);
-                MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message2 + ".");
+                MessageHelper.sendSpendSummaryToChannel(player.getCorrectChannel(), message2 + ".");
                 MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), "Produce Units", buttons);
             }
         }
