@@ -289,7 +289,7 @@ public class TurnMessages {
                 channel, prompt, promptLanguage(channel, player), player.getGame(), buttons);
     }
 
-    static SupportedLanguage promptLanguage(MessageChannel channel, Player player) {
+    public static SupportedLanguage promptLanguage(MessageChannel channel, Player player) {
         if (channel.getType() == ChannelType.GUILD_PRIVATE_THREAD) {
             return Lang.of(player);
         }

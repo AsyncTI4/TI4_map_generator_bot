@@ -66,6 +66,7 @@ import ti4.helpers.thundersedge.TeHelperTechs;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.image.card.BannerGenerator;
 import ti4.image.map.MapRenderPipeline;
 import ti4.logging.BotLogger;
@@ -204,7 +205,7 @@ public class StartTurnService {
             initiative = player.getSCs().toArray()[0];
         }
         Msg buttonText = TurnMessages.turnButtonsPrompt(initiative);
-        List<Button> buttons = getStartOfTurnButtons(player, game, false, event);
+        List<Button> buttons = getStartOfTurnButtons(player, game, false, event, Lang.forCorrectChannel(player));
         MessageChannel gameChannel =
                 game.getMainGameChannel() == null ? event.getMessageChannel() : game.getMainGameChannel();
 
@@ -248,20 +249,14 @@ public class StartTurnService {
             if (!goingToPass) {
                 FowCommunicationThreadService.checkNewCommPartners(game, player);
             }
-            if (getMissedSCFollowsText(game, player) != null
-                    && !"".equalsIgnoreCase(getMissedSCFollowsText(game, player))) {
-                MessageHelper.sendMessageToChannel(player.getPrivateChannel(), getMissedSCFollowsText(game, player));
-            }
+            sendMissedSCFollows(player.getPrivateChannel(), game, player, Lang.of(player));
             reviveInfantryII(player);
             game.resetListOfTilesPinged();
 
         } else {
             SupportedLanguage lang = Lang.of(game);
             MessageHelper.sendMessageToChannel(gameChannel, TurnMessages.render(text, lang, game));
-            if (getMissedSCFollowsText(game, player) != null
-                    && !"".equalsIgnoreCase(getMissedSCFollowsText(game, player))) {
-                MessageHelper.sendMessageToChannel(gameChannel, getMissedSCFollowsText(game, player));
-            }
+            sendMissedSCFollows(gameChannel, game, player, lang);
             reviveInfantryII(player);
             if (!goingToPass) {
                 MessageHelper.sendTurnButtonsToChannel(gameChannel, buttonText, lang, game, buttons);
@@ -284,19 +279,22 @@ public class StartTurnService {
             TyrisLeaderHandler.offerHeroAtStartOfTurn(game, player);
         }
         if (!game.getStoredValue("futureMessageFor" + player.getFaction()).isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(),
-                    player.getRepresentationUnfogged() + " you left yourself the following message: \n"
-                            + game.getStoredValue("futureMessageFor" + player.getFaction()));
+            MessageHelper.sendMessageToPlayerCardsInfoThread(
+                    player,
+                    StartTurnMessages.futureMessageToSelf(
+                            player, game.getStoredValue("futureMessageFor" + player.getFaction())));
             game.setStoredValue("futureMessageFor" + player.getFaction(), "");
         }
         for (Player p2 : game.getRealPlayers()) {
             if (!game.getStoredValue("futureMessageFor_" + player.getFaction() + "_" + p2.getFaction())
                     .isEmpty()) {
-                String msg2 = "This is a message sent from the past:\n"
-                        + game.getStoredValue("futureMessageFor_" + player.getFaction() + "_" + p2.getFaction());
-                MessageHelper.sendMessageToChannel(
-                        p2.getCardsInfoThread(), p2.getRepresentationUnfogged() + " your future message got delivered");
+                String msg2 = Texts.getBean()
+                        .render(
+                                StartTurnMessages.futureMessageFromThePast(game.getStoredValue(
+                                        "futureMessageFor_" + player.getFaction() + "_" + p2.getFaction())),
+                                Lang.of(player),
+                                game);
+                MessageHelper.sendMessageToPlayerCardsInfoThread(p2, StartTurnMessages.futureMessageDelivered(p2));
                 WhisperService.sendWhisper(game, p2, player, msg2, "n", p2.getCardsInfoThread(), event.getGuild());
                 game.setStoredValue("futureMessageFor_" + player.getFaction() + "_" + p2.getFaction(), "");
             }
@@ -313,24 +311,21 @@ public class StartTurnService {
                                 || game.playerHasLeaderUnlockedOrAlliance(p2, "crimsoncommander"))
                         && p2.getCommodities() > 0
                         && player.getNeighbouringPlayers(true).contains(p2)) {
+                    SupportedLanguage washLang = Lang.forCorrectChannel(player);
                     List<Button> buttonsRedCreuss = new ArrayList<>();
                     buttonsRedCreuss.add(Buttons.green(
                             player.factionButtonChecker() + "redCreussWashFull_" + p2.getUserID(),
-                            "Full Wash",
+                            StartTurnMessages.fullWashButton(),
+                            washLang,
                             MiscEmojis.Wash));
                     buttonsRedCreuss.add(Buttons.blue(
                             player.factionButtonChecker() + "redCreussWashPartial_" + p2.getUserID(),
-                            "Partial Wash",
+                            StartTurnMessages.partialWashButton(),
+                            washLang,
                             MiscEmojis.Wash));
-                    buttonsRedCreuss.add(Buttons.DECLINE_DELETE_BUTTONS);
-                    MessageHelper.sendMessageToChannelWithButtons(
-                            player.getCorrectChannel(),
-                            player.getRepresentationUnfogged() + ", both you and " + p2.getRepresentationNoPing()
-                                    + " have commodities."
-                                    + " You may use these buttons to wash them, should you both agree."
-                                    + "\n-# \"Partial Wash\" will only swap commodities for an equal number of commodities. \"Full Wash\" will also swap trade goods, to wash as many commodities as possible."
-                                    + " If both player have the same number of commodities, the buttons are identical.",
-                            buttonsRedCreuss);
+                    buttonsRedCreuss.add(Buttons.declineDeleteButtons(washLang));
+                    MessageHelper.sendMessageToCorrectChannelWithButtons(
+                            player, StartTurnMessages.redCreussWashPrompt(player, p2), buttonsRedCreuss);
                 }
             }
         }
@@ -356,43 +351,50 @@ public class StartTurnService {
         if (player.getStasisInfantry() > 0 && !player.hasUnit("tf-yinclone") && player.hasInf2Tech()) {
             if (!ButtonHelper.getPlaceStatusInfButtons(game, player).isEmpty()) {
                 List<Button> buttons = ButtonHelper.getPlaceStatusInfButtons(game, player);
-                String msg = "Use buttons to revive infantry. You have " + player.getStasisInfantry()
-                        + " infantry left to revive.";
-                MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
+                MessageHelper.sendMessageToCorrectChannelWithButtons(
+                        player, StartTurnMessages.reviveInfantryPrompt(player.getStasisInfantry()), buttons);
             } else {
-                String msg = player.getRepresentation() + ", you had infantry II to be revived, but";
-                String placement = player.hasTech("dsqhetinf")
-                        ? " a planet containing your space dock"
-                        : " any planets you control in your home system";
-                msg += " the bot couldn't find" + placement + " to place them on";
-                msg += ", so per the rules they now disappear into the ether.";
-                MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
+                MessageHelper.sendMessageToCorrectChannel(
+                        player, StartTurnMessages.reviveInfantryLost(player, player.hasTech("dsqhetinf")));
                 player.setStasisInfantry(0);
             }
         }
 
         if (!game.getStoredValue("pathOf" + player.getFaction()).isEmpty()) {
-            String msg1 = player.getRepresentation() + "The Starlit path points you towards a "
-                    + game.getStoredValue("pathOf" + player.getFaction()) + ".";
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg1);
-            String msg = player.getRepresentation() + " use buttons to either accept or refuse the path";
+            SupportedLanguage lang = Lang.forCorrectChannel(player);
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
+                    StartTurnMessages.pathPointsTowards(player, game.getStoredValue("pathOf" + player.getFaction())));
             List<Button> buttons = new ArrayList<>();
             game.removeStoredValue("pathOf" + player.getFaction());
-            buttons.add(Buttons.green(player.factionButtonChecker() + "acceptPath", "Accept Path"));
-            buttons.add(Buttons.red(player.factionButtonChecker() + "declinePath", "Refuse Path"));
-            MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
+            buttons.add(Buttons.green(
+                    player.factionButtonChecker() + "acceptPath", StartTurnMessages.acceptPathButton(), lang));
+            buttons.add(Buttons.red(
+                    player.factionButtonChecker() + "declinePath", StartTurnMessages.refusePathButton(), lang));
+            MessageHelper.sendMessageToCorrectChannelWithButtons(player, StartTurnMessages.pathPrompt(player), buttons);
+        }
+    }
+
+    private static void sendMissedSCFollows(MessageChannel channel, Game game, Player player, SupportedLanguage lang) {
+        String missedFollows = getMissedSCFollowsText(game, player, lang);
+        if (missedFollows != null && !missedFollows.isEmpty()) {
+            MessageHelper.sendMessageToChannel(channel, missedFollows);
         }
     }
 
     public static String getMissedSCFollowsText(Game game, Player player) {
+        return getMissedSCFollowsText(game, player, Lang.forCorrectChannel(player));
+    }
+
+    public static String getMissedSCFollowsText(Game game, Player player, SupportedLanguage lang) {
         if (!game.isStratPings()) return null;
         boolean sendReminder = false;
 
         if (!player.isRealPlayer()) return "";
 
         StringBuilder sb = new StringBuilder();
-        sb.append(player.getRepresentationNoPing());
-        sb.append(" Please resolve these before doing anything else:\n");
+        sb.append(Texts.getBean().render(StartTurnMessages.missedFollowsHeader(player), lang, game));
+        sb.append('\n');
 
         Map<Long, String> thingsToFollow = new LinkedHashMap<>();
         for (int sc : game.getPlayedSCsInOrder(player)) {
@@ -459,7 +461,7 @@ public class StartTurnService {
                 .sorted(Entry.comparingByKey())
                 .map(Entry::getValue)
                 .forEach(sb::append);
-        appendStrategyPoolReminderIfHelpful(sb, game, player);
+        appendStrategyPoolReminderIfHelpful(sb, game, player, lang);
         return sendReminder ? sb.toString() : null;
     }
 
@@ -468,15 +470,16 @@ public class StartTurnService {
                 || !"".equals(game.getStoredValue("autoProveEndurance_" + player.getFaction()))) {
             return;
         }
+        SupportedLanguage lang = Lang.of(player);
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.green("autoProveEndurance_yes", "Queue Prove Endurance", CardEmojis.SecretObjectiveAlt));
-        buttons.add(Buttons.red("autoProveEndurance_no", "Decline Prove Endurance", "🙅"));
+        buttons.add(Buttons.green(
+                "autoProveEndurance_yes",
+                StartTurnMessages.proveEnduranceQueueButton(),
+                lang,
+                CardEmojis.SecretObjectiveAlt));
+        buttons.add(Buttons.red("autoProveEndurance_no", StartTurnMessages.proveEnduranceDeclineButton(), lang, "🙅"));
         MessageHelper.sendMessageToChannelWithButtons(
-                player.getCardsInfoThread(),
-                player.getRepresentation()
-                        + " All other players have passed. As such, when you pass, you could score _Prove Endurance_."
-                        + " You may use these buttons to queue scoring this when you pass (or not).",
-                buttons);
+                player.getCardsInfoThread(), StartTurnMessages.proveEnduranceQueuePrompt(player), lang, game, buttons);
     }
 
     private static boolean postFogMapThen(
@@ -517,29 +520,42 @@ public class StartTurnService {
                 sent += "," + token;
                 game.setStoredValue(FOW_FOLLOW_REMINDERS, sent);
 
-                StringBuilder sb = new StringBuilder(p2.getRepresentationUnfogged())
-                        .append(" Reminder: **")
-                        .append(Helper.getSCName(sc, game))
-                        .append("** has been played and you haven't reacted yet.");
-                StrategyCardMessageService.getStrategyCardMessage(game.getName(), game.getRound(), sc)
-                        .ifPresent(scMessage -> sb.append(" Message link is: ")
-                                .append(scMessage.asJumpLink(game.getMainGameChannel()))
-                                .append(".\n"));
-                appendStrategyPoolReminderIfHelpful(sb, game, p2);
+                SupportedLanguage lang = Lang.of(p2);
+                StringBuilder sb = new StringBuilder(
+                        render(StartTurnMessages.followReminder(p2, Helper.getSCName(sc, game)), lang, game));
+                appendMessageLink(sb, game, sc, lang);
+                appendStrategyPoolReminderIfHelpful(sb, game, p2, lang);
                 MessageHelper.sendMessageToChannel(p2.getCardsInfoThread(), sb.toString());
             }
         }
     }
 
+    private static void appendMessageLink(StringBuilder sb, Game game, int sc, SupportedLanguage lang) {
+        StrategyCardMessageService.getStrategyCardMessage(game.getName(), game.getRound(), sc)
+                .ifPresent(scMessage -> appendMessageLink(sb, game, scMessage, lang));
+    }
+
+    private static void appendMessageLink(StringBuilder sb, Game game, GameMessage message, SupportedLanguage lang) {
+        sb.append(' ')
+                .append(render(
+                        StartTurnMessages.messageLink(message.asJumpLink(game.getMainGameChannel())), lang, game))
+                .append('\n');
+    }
+
+    private static String render(Msg msg, SupportedLanguage lang, Game game) {
+        return Texts.getBean().render(msg, lang, game);
+    }
+
     public static void appendStrategyPoolReminderIfHelpful(StringBuilder sb, Game game, Player player) {
+        appendStrategyPoolReminderIfHelpful(sb, game, player, SupportedLanguage.EN);
+    }
+
+    public static void appendStrategyPoolReminderIfHelpful(
+            StringBuilder sb, Game game, Player player, SupportedLanguage lang) {
         if (shouldSkipStrategyPoolReminder(game, player)) {
             return;
         }
-        sb.append("You currently have ")
-                .append(player.getStrategicCC())
-                .append(" command token")
-                .append(player.getStrategicCC() == 1 ? "" : "s")
-                .append(" in your strategy pool.");
+        sb.append(render(StartTurnMessages.strategyPoolReminder(player.getStrategicCC()), lang, game));
     }
 
     private static boolean shouldSkipStrategyPoolReminder(Game game, Player player) {
@@ -553,7 +569,16 @@ public class StartTurnService {
 
     public static List<Button> getStartOfTurnButtons(
             Player player, Game game, boolean doneActionThisTurn, GenericInteractionCreateEvent event) {
-        return getStartOfTurnButtons(player, game, doneActionThisTurn, event, false);
+        return getStartOfTurnButtons(player, game, doneActionThisTurn, event, false, Lang.forCorrectChannel(player));
+    }
+
+    public static List<Button> getStartOfTurnButtons(
+            Player player,
+            Game game,
+            boolean doneActionThisTurn,
+            GenericInteractionCreateEvent event,
+            SupportedLanguage lang) {
+        return getStartOfTurnButtons(player, game, doneActionThisTurn, event, false, lang);
     }
 
     public static List<Button> getStartOfTurnButtons(
@@ -562,6 +587,17 @@ public class StartTurnService {
             boolean doneActionThisTurn,
             GenericInteractionCreateEvent event,
             boolean confirmed2ndAction) {
+        return getStartOfTurnButtons(
+                player, game, doneActionThisTurn, event, confirmed2ndAction, Lang.forCorrectChannel(player));
+    }
+
+    public static List<Button> getStartOfTurnButtons(
+            Player player,
+            Game game,
+            boolean doneActionThisTurn,
+            GenericInteractionCreateEvent event,
+            boolean confirmed2ndAction,
+            SupportedLanguage lang) {
         if (doneActionThisTurn) {
             RevenantLeadersHandler.clearPurpleLeaderActionState(game);
             TwilightsFallMonumentsButtonHandler.clearOrangeTfMonumentMechs(game);
@@ -724,7 +760,9 @@ public class StartTurnService {
         }
         if (!doneActionThisTurn || confirmed2ndAction) {
             Button tacticalAction = Buttons.green(
-                    factionChecker + "tacticalAction", "Tactical Action (" + player.getTacticalCC() + ")");
+                    factionChecker + "tacticalAction",
+                    StartTurnMessages.tacticalActionButton(player.getTacticalCC()),
+                    lang);
             List<Button> acButtons = ActionCardHelper.getActionPlayActionCardButtons(player);
             int numOfComponentActions = ComponentActionHelper.getAllPossibleCompButtons(game, player, event)
                             .size()
@@ -755,7 +793,9 @@ public class StartTurnService {
             }
 
             Button componentAction = Buttons.green(
-                    factionChecker + "componentAction", "Component Action (" + numOfComponentActions + ")");
+                    factionChecker + "componentAction",
+                    StartTurnMessages.componentActionButton(numOfComponentActions),
+                    lang);
 
             startButtons.add(tacticalAction);
             startButtons.add(componentAction);
@@ -764,12 +804,13 @@ public class StartTurnService {
                 if (!game.getPlayedSCs().contains(SC)) {
                     hadAnyUnplayedSCs = true;
                     String name = Helper.getSCName(SC, game);
-                    if ("pbd1000".equalsIgnoreCase(game.getName())) {
-                        name += "(" + SC + ")";
-                    }
+                    Msg playLabel = "pbd1000".equalsIgnoreCase(game.getName())
+                            ? StartTurnMessages.playNumberedStrategyCardButton(name, SC)
+                            : StartTurnMessages.playStrategyCardButton(name);
                     Button strategicAction = Buttons.green(
                             factionChecker + "strategicAction_" + SC,
-                            "Play " + name,
+                            playLabel,
+                            lang,
                             CardEmojis.getSCFrontFromInteger(SC));
                     startButtons.add(strategicAction);
                 }
@@ -788,7 +829,6 @@ public class StartTurnService {
                     if (leaderModel == null) {
                         continue;
                     }
-                    String leaderName = leaderModel.getName();
                     TI4Emoji leaderEmoji = LeaderEmojis.getLeaderEmoji(leader);
                     if (leaderModel.hasActionWindow() || leaderModel.isSsruu()) {
                         if (leaderModel.isSsruu()) {
@@ -796,7 +836,8 @@ public class StartTurnService {
                             if (player.hasExternalAccessToLeader(led)) {
                                 Button lButton = Buttons.gray(
                                         factionChecker + prefix + "leader_" + led,
-                                        "Use " + leaderName + " as Naalu Agent",
+                                        StartTurnMessages.useLeaderAsNaaluAgentButton(leaderID),
+                                        lang,
                                         leaderEmoji);
                                 startButtons.add(lButton);
                             }
@@ -804,7 +845,8 @@ public class StartTurnService {
                             if ("naaluagent".equalsIgnoreCase(leaderID)) {
                                 Button lButton = Buttons.gray(
                                         factionChecker + prefix + "leader_" + leaderID,
-                                        "Use " + leaderName,
+                                        StartTurnMessages.useLeaderButton(leaderID),
+                                        lang,
                                         leaderEmoji);
                                 startButtons.add(lButton);
                             }
@@ -814,8 +856,11 @@ public class StartTurnService {
                             && player.getTacticalCC() > 0
                             && !ButtonHelper.getTilesWithYourCC(player, game, event)
                                     .isEmpty()) {
-                        Button lButton =
-                                Buttons.gray(factionChecker + "mahactCommander", "Use Mahact Commander", leaderEmoji);
+                        Button lButton = Buttons.gray(
+                                factionChecker + "mahactCommander",
+                                StartTurnMessages.mahactCommanderButton(),
+                                lang,
+                                leaderEmoji);
                         startButtons.add(lButton);
                     }
                 }
@@ -825,28 +870,36 @@ public class StartTurnService {
         if (!hadAnyUnplayedSCs && !doneActionThisTurn) {
             if (player.hasLeaderUnlocked("ralnelhero")) {
                 if (game.getStoredValue("ralnelHero").isEmpty()) {
-                    String presetRalnelHero =
-                            "You have Director Nel, the Ral Nel hero, unlocked. If you're not about to pass, you can ignore this message."
-                                    + " Otherwise, you can use the preset button to automatically use your hero when the last player passes."
-                                    + " Don't worry, you can always unset the preset later if you decide you don't want to use it.";
-
+                    SupportedLanguage cardsInfoLang = Lang.of(player);
                     List<Button> ralnelHeroButtons = new ArrayList<>();
-                    ralnelHeroButtons.add(Buttons.blue("resolvePreassignment_ralnelHero", "Preset Ral Nel Hero"));
-                    ralnelHeroButtons.add(Buttons.DELETE_BUTTONS);
+                    ralnelHeroButtons.add(Buttons.blue(
+                            "resolvePreassignment_ralnelHero",
+                            StartTurnMessages.ralNelHeroPresetButton(),
+                            cardsInfoLang));
+                    ralnelHeroButtons.add(Buttons.deleteButtons(cardsInfoLang));
                     MessageHelper.sendMessageToChannelWithButtons(
-                            player.getCardsInfoThread(), presetRalnelHero, ralnelHeroButtons);
+                            player.getCardsInfoThread(),
+                            StartTurnMessages.ralNelHeroPrompt(),
+                            cardsInfoLang,
+                            game,
+                            ralnelHeroButtons);
                 }
             }
 
             if (player.getPlayableActionCards().contains("puppetsonastring")) {
-                String msg =
-                        "You have _Puppets On A String_ in your hand. If you're not about to pass, you can ignore this message."
-                                + " Otherwise, you can use the preset button to automatically use it when the last player passes."
-                                + " Don't worry, you can always unset the preset later if you decide you don't want to use it.";
+                SupportedLanguage cardsInfoLang = Lang.of(player);
                 List<Button> buttons = new ArrayList<>();
-                buttons.add(Buttons.green("resolvePreassignment_Puppets On A String", "Pre-Play Puppets On A String"));
-                buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
-                MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);
+                buttons.add(Buttons.green(
+                        "resolvePreassignment_Puppets On A String",
+                        StartTurnMessages.puppetsPrePlayButton(),
+                        cardsInfoLang));
+                buttons.add(Buttons.declineDeleteButtons(cardsInfoLang));
+                MessageHelper.sendMessageToChannelWithButtons(
+                        player.getCardsInfoThread(),
+                        StartTurnMessages.puppetsPrePlayPrompt(),
+                        cardsInfoLang,
+                        game,
+                        buttons);
             }
 
             startButtons.add(ButtonHelper.getPassButton(game, player));
@@ -858,33 +911,24 @@ public class StartTurnService {
                 for (int sc : player.getSCs()) {
                     if (!player.getExhaustedSCs().contains(sc) || p2.hasFollowedSC(sc)) continue;
 
-                    StringBuilder sb = new StringBuilder();
-                    sb.append(p2.getRepresentationUnfogged());
-                    sb.append(" You are getting this ping because **")
-                            .append(Helper.getSCName(sc, game))
-                            .append("** has been played and now it is their turn again and you haven't reacted.")
-                            .append(" If you already reacted, check if your reaction got undone.");
-
-                    StrategyCardMessageService.getStrategyCardMessage(game.getName(), game.getRound(), sc)
-                            .ifPresent(scMessage -> sb.append(" Message link is: ")
-                                    .append(scMessage.asJumpLink(game.getMainGameChannel()))
-                                    .append(".\n"));
-                    appendStrategyPoolReminderIfHelpful(sb, game, p2);
+                    SupportedLanguage pingLang = Lang.of(p2);
+                    StringBuilder sb = new StringBuilder(render(
+                            StartTurnMessages.exhaustedStrategyCardPing(p2, Helper.getSCName(sc, game)),
+                            pingLang,
+                            game));
+                    appendMessageLink(sb, game, sc, pingLang);
+                    appendStrategyPoolReminderIfHelpful(sb, game, p2, pingLang);
                     MessageHelper.sendMessageToChannel(p2.getCardsInfoThread(), sb.toString());
                 }
                 if (player.hasBreakthrough("deepwroughtbt") && player.isBreakthroughExhausted("deepwroughtbt")) {
-                    StringBuilder sb = new StringBuilder();
-                    sb.append(p2.getRepresentationUnfogged());
-                    sb.append(" You are getting this ping because ")
-                            .append(VisionariaSelectService.visionariaRep())
-                            .append(" has been played and now it is their turn again and you haven't reacted.")
-                            .append(" If you already reacted, check if your reaction got undone.");
-
+                    SupportedLanguage pingLang = Lang.of(p2);
+                    StringBuilder sb = new StringBuilder(render(
+                            StartTurnMessages.visionariaPing(p2, VisionariaSelectService.visionariaRep()),
+                            pingLang,
+                            game));
                     GameMessageManager.getOne(game.getName(), GameMessageType.VISIONARIA)
-                            .ifPresent(gm -> sb.append(" Message link is: ")
-                                    .append(gm.asJumpLink(game.getMainGameChannel()))
-                                    .append(".\n"));
-                    sb.append("You currently have ").append(p2.getTg()).append(" trade goods.");
+                            .ifPresent(gm -> appendMessageLink(sb, game, gm, pingLang));
+                    sb.append(render(StartTurnMessages.visionariaPingTradeGoods(p2.getTg()), pingLang, game));
                     if (!VisionariaSelectService.hasRespondedToVisionaria(game, p2)) {
                         MessageHelper.sendMessageToChannel(p2.getCardsInfoThread(), sb.toString());
                     }
@@ -901,7 +945,8 @@ public class StartTurnService {
             ButtonHelperFactionSpecific.checkBlockadeStatusOfEverything(player, game, event);
             startButtons.add(ButtonHelper.getEndTurnButton(game, player));
             if (IsPlayerElectedService.isPlayerElected(game, player, "minister_war")) {
-                startButtons.add(Buttons.gray(factionChecker + "ministerOfWar", "Use Minister of War"));
+                startButtons.add(
+                        Buttons.gray(factionChecker + "ministerOfWar", StartTurnMessages.ministerOfWarButton(), lang));
             }
             if (!game.isJustPlayedComponentAC()) {
                 AutoPingMetadataManager.setupQuickPing(game.getName());
@@ -915,30 +960,42 @@ public class StartTurnService {
             game.setJustPlayedComponentAC(false);
             Player nomad = Helper.getPlayerFromUnlockedBreakthrough(game, "nomadbt");
             if (nomad != null && (!game.isFowMode() || player.hasUnlockedBreakthrough("nomadbt"))) {
-                String label = (player == nomad ? "Use" : "Use/Request") + " Thunder's Paradox";
-                startButtons.add(Buttons.gray("startThundersParadox", label, FactionEmojis.Nomad));
+                startButtons.add(Buttons.gray(
+                        "startThundersParadox",
+                        StartTurnMessages.thundersParadoxButton(player == nomad),
+                        lang,
+                        FactionEmojis.Nomad));
             }
             if (player.hasTech("parasite-obs") || player.hasTech("tf-neuralparasite")) {
                 if (!TeHelperTechs.neuralParasiteButtons(game, player).isEmpty()) {
                     startButtons.add(Buttons.gray(
-                            "startNeuralParasite", "Use Neural Parasite (Mandatory)", FactionEmojis.Obsidian));
+                            "startNeuralParasite",
+                            StartTurnMessages.neuralParasiteButton(),
+                            lang,
+                            FactionEmojis.Obsidian));
                 }
             }
 
             if (player.hasTech("cm") || player.hasTech("tf-chaos")) {
-                startButtons.add(
-                        Buttons.gray(factionChecker + "startChaosMapping", "Use Chaos Mapping", FactionEmojis.Saar));
+                startButtons.add(Buttons.gray(
+                        factionChecker + "startChaosMapping",
+                        StartTurnMessages.chaosMappingButton(),
+                        lang,
+                        FactionEmojis.Saar));
             }
 
             if (player.ownsUnit("tf-ahksylfier")
                     && ButtonHelper.getNumberOfUnitsOnTheBoard(game, player, "cruiser", false) > 0) {
-                startButtons.add(
-                        Buttons.gray("creussTFCruiserStep1_", "Use Ahk Syl Fier Ability", CardEmojis.MixedWormhole));
+                startButtons.add(Buttons.gray(
+                        "creussTFCruiserStep1_", StartTurnMessages.ahkSylFierButton(), lang, CardEmojis.MixedWormhole));
             }
             if (player.hasUnit("redtf_flagship")
                     && ButtonHelper.getNumberOfUnitsOnTheBoard(game, player, "flagship", true) < 1) {
-                startButtons.add(
-                        Buttons.gray(factionChecker + "startRedTFDeploy", "Deploy Flagship", FactionEmojis.redtf));
+                startButtons.add(Buttons.gray(
+                        factionChecker + "startRedTFDeploy",
+                        StartTurnMessages.deployFlagshipButton(),
+                        lang,
+                        FactionEmojis.redtf));
             }
             if (game.isOrdinianC1Mode()
                     && !ButtonHelper.isCoatlHealed(game)
@@ -957,7 +1014,8 @@ public class StartTurnService {
                             .isEmpty()) {
                 startButtons.add(Buttons.gray(
                         factionChecker + "startVortexerRevive",
-                        "Release Vortexer Infantry/Fighters",
+                        StartTurnMessages.releaseVortexerButton(),
+                        lang,
                         FactionEmojis.Cabal));
             }
             if (player.hasTech("dscymiy") && !player.getExhaustedTechs().contains("dscymiy")) {
@@ -972,13 +1030,19 @@ public class StartTurnService {
             }
             if (player.hasAbility("laws_order") && !game.getLaws().isEmpty()) {
                 startButtons.add(Buttons.gray(
-                        player.factionButtonChecker() + "useLawsOrder", "Pay To Ignore Laws", FactionEmojis.Keleres));
+                        player.factionButtonChecker() + "useLawsOrder",
+                        StartTurnMessages.payToIgnoreLawsButton(),
+                        lang,
+                        FactionEmojis.Keleres));
             }
             if ((player.hasTech("td") && !player.getExhaustedTechs().contains("td"))
                     || (player.hasTech("absol_td")
                             && !player.getExhaustedTechs().contains("absol_td"))) {
                 startButtons.add(Buttons.gray(
-                        factionChecker + "exhaustTech_td", "Exhaust Transit Diodes", TechEmojis.CyberneticTech));
+                        factionChecker + "exhaustTech_td",
+                        StartTurnMessages.transitDiodesButton(),
+                        lang,
+                        TechEmojis.CyberneticTech));
             }
             if (player.hasTech("batyriy") && !player.getExhaustedTechs().contains("batyriy")) {
                 startButtons.add(Buttons.gray(
@@ -1011,8 +1075,11 @@ public class StartTurnService {
         }
         if (player.hasTech("pa")
                 && ButtonHelper.getPsychoTechPlanets(game, player).size() > 1) {
-            startButtons.add(
-                    Buttons.green(factionChecker + "getPsychoButtons", "Use Psychoarcheology", TechEmojis.BioticTech));
+            startButtons.add(Buttons.green(
+                    factionChecker + "getPsychoButtons",
+                    StartTurnMessages.psychoarcheologyButton(),
+                    lang,
+                    TechEmojis.BioticTech));
         }
         if (player.hasTech("tf-predictivecommand")
                 && !player.getExhaustedTechs().contains("tf-predictivecommand")) {
@@ -1032,13 +1099,14 @@ public class StartTurnService {
 
         Button transaction = Buttons.TRANSACTION;
         startButtons.add(transaction);
-        Button modify = Buttons.gray("getModifyTiles", "Modify Units");
+        Button modify = Buttons.gray("getModifyTiles", StartTurnMessages.modifyUnitsButton(), lang);
         startButtons.add(modify);
         if (player.hasUnexhaustedLeader("hacanagent")) {
             startButtons.add(HacanAgent.button(player));
         }
         if (player.hasUnlockedBreakthrough("titansbt")) {
-            startButtons.add(Buttons.gray("selectPlayerToSleeper", "Add a sleeper token", MiscEmojis.Sleeper));
+            startButtons.add(Buttons.gray(
+                    "selectPlayerToSleeper", StartTurnMessages.sleeperTokenButton(), lang, MiscEmojis.Sleeper));
         }
         if (player.hasRelicReady("superweaponavailyn")) {
             startButtons.add(Buttons.gray(
@@ -1068,7 +1136,7 @@ public class StartTurnService {
         }
         if (player.hasUnexhaustedLeader("hyperagent")) {
             startButtons.add(Buttons.gray(
-                    "getAgentSelection_hyperagent", "Use Hyper Genome on Someone Else", FactionEmojis.Mentak));
+                    "getAgentSelection_hyperagent", StartTurnMessages.hyperGenomeButton(), lang, FactionEmojis.Mentak));
         }
         if (player.hasTechReady("l4_br")) {
             startButtons.add(Buttons.gray("repairUnitsL4", "Repair All Your Damaged Units", FactionEmojis.Letnev));
@@ -1084,15 +1152,15 @@ public class StartTurnService {
                         .deleteMessageById(messageId)
                         .queue(Consumers.nop(), BotLogger::catchRestError));
         if (game.isFowMode()) {
-            startButtons.add(Buttons.gray("showGameAgain", "Refresh Map"));
+            startButtons.add(Buttons.gray("showGameAgain", StartTurnMessages.refreshMapButton(), lang));
         } else {
-            startButtons.add(Buttons.gray("showMap", "Show Map"));
-            startButtons.add(Buttons.gray("showPlayerAreas", "Show Player Areas"));
+            startButtons.add(Buttons.gray("showMap", StartTurnMessages.showMapButton(), lang));
+            startButtons.add(Buttons.gray("showPlayerAreas", StartTurnMessages.showPlayerAreasButton(), lang));
         }
 
         if (!confirmed2ndAction && doneActionThisTurn) {
-
-            startButtons.add(Buttons.red(factionChecker + "confirmSecondAction", "Use Ability To Do Another Action"));
+            startButtons.add(
+                    Buttons.red(factionChecker + "confirmSecondAction", StartTurnMessages.anotherActionButton(), lang));
         }
         return startButtons;
     }
