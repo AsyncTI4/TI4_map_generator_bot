@@ -33,6 +33,9 @@ import ti4.helpers.StatusHelper;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.omega_phase.PriorityTrackHelper;
 import ti4.helpers.thirtyk.ThirtyKSecretHooks;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.game.MonumentsService;
@@ -50,7 +53,9 @@ public class PassService {
         if (game.isFowMode() && !player.isActivePlayer() && !autoPass) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "You are not the active player. If you need to, you can force pass with `/player stats passed:y`.");
+                    TurnMessages.notActivePlayerToPass(),
+                    Lang.forCorrectChannel(player),
+                    game);
             return;
         }
         UydaiUnitHandler.offerDeathCommandosPlacement(event, game, player);
@@ -74,59 +79,52 @@ public class PassService {
         ButtonHelperActionCards.checkForPlayingStrategicFocus(game, player);
         if (player.getPlanets().contains("petra")
                 && !player.getExhaustedPlanetsAbilities().contains("petra")) {
+            SupportedLanguage lang = Lang.forCorrectChannel(player);
             List<Button> buttons = new ArrayList<>();
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "planetAbilityExhaust_petra",
-                    "Use " + Mapper.getPlanet("petra").getLegendaryAbilityName()));
-            buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+                    TurnMessages.petraButton(Mapper.getPlanet("petra").getLegendaryAbilityName()),
+                    lang));
+            buttons.add(Buttons.declineDeleteButtons(lang));
 
-            MessageHelper.sendMessageToChannelWithButtons(
-                    player.getCorrectChannel(),
-                    player.getRepresentation() + ", you may exhaust _Petra_ to explore 1 planet you control.",
-                    buttons);
+            MessageHelper.sendMessageToCorrectChannelWithButtons(player, TurnMessages.petraPrompt(player), buttons);
         }
         game.setStoredValue(
                 "currentActionSummary" + player.getFaction(),
                 game.getStoredValue("currentActionSummary" + player.getFaction()) + " Passed.");
 
-        String text = player.getRepresentation(true, false) + " has passed" + (autoPass ? " (preset)." : ".");
-
+        List<Msg> text = new ArrayList<>();
+        text.add(TurnMessages.passed(player, autoPass));
         if (autoPass
                 && player.getPlanets().contains("ordinian")
                 && !player.getExhaustedPlanetsAbilities().contains("ordinian")) {
-            text += "\n# They did not use the Ordinian ability. If this was a mistake, let them do so now.";
+            text.add(TurnMessages.ordinianUnused());
         }
 
-        MessageHelper.sendMessageToChannel(player.getCorrectChannel(), text);
+        MessageHelper.sendMessageToChannel(
+                player.getCorrectChannel(), TurnMessages.render(text, Lang.forCorrectChannel(player), game));
         if (player.hasTech("absol_aida")) {
-            String msg = player.getRepresentation()
-                    + " since you have _AI Development Algorithm_, you may research 1 unit upgrade now for 6 influence.";
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
+            MessageHelper.sendMessageToCorrectChannel(player, TurnMessages.aiDevelopmentAlgorithmOffer(player));
             if (!player.hasAbility("propagation")) {
-                MessageHelper.sendMessageToChannelWithButtons(
-                        player.getCorrectChannel(),
-                        player.getRepresentationUnfogged()
-                                + " you may use the button to get your unit upgrade technology.",
+                MessageHelper.sendMessageToCorrectChannelWithButtons(
+                        player,
+                        TurnMessages.aiDevelopmentAlgorithmButtonPrompt(player),
                         Collections.singletonList(Buttons.GET_A_UNIT_TECH_WITH_INF));
             } else {
                 List<Button> buttons = ButtonHelper.getGainCCButtons(player);
-                String message2 = player.getRepresentation()
-                        + ", you would research a unit upgrade technology, but because of **Propagation**, you instead gain 3 command tokens."
-                        + " Your current command tokens are " + player.getCCRepresentation()
-                        + ". Use buttons to gain command tokens.";
-                MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message2, buttons);
+                MessageHelper.sendMessageToCorrectChannelWithButtons(
+                        player,
+                        TurnMessages.aiDevelopmentAlgorithmPropagation(player, player.getCCRepresentation()),
+                        buttons);
                 game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
             }
         }
         if (player.hasAbility("deliberate_action")
                 && (player.getTacticalCC() == 0 || player.getStrategicCC() == 0 || player.getFleetCC() == 0)) {
-            String msg = player.getRepresentation() + ", since you have the **Deliberate Action** ability,"
-                    + " and passed while one of your command pools contained no tokens, you may gain 1 command token to that pool.";
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
+            MessageHelper.sendMessageToCorrectChannel(player, TurnMessages.deliberateActionOffer(player));
             List<Button> buttons = ButtonHelper.getGainCCButtons(player);
-            String message2 = player.getRepresentationUnfogged() + "! Your current command tokens are "
-                    + player.getCCRepresentation() + ". Use buttons to gain a command token.";
-            MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message2, buttons);
+            MessageHelper.sendMessageToCorrectChannelWithButtons(
+                    player, TurnMessages.deliberateActionTokens(player, player.getCCRepresentation()), buttons);
         }
         if (player.hasTech("lgf_br")) {
             String mecatol = game.mecatols().stream()
@@ -146,14 +144,9 @@ public class PassService {
                     AddUnitService.addUnits(
                             event, game.getTileFromPlanet(mecatol), game, player.getColor(), "2 infantry " + mecatol);
                     if (planetHolder.getUnitCount(UnitType.Infantry, player.getColor()) == infantryBefore + 2) {
-                        MessageHelper.sendMessageToChannel(
-                                player.getCorrectChannel(),
-                                player.getRepresentation()
-                                        + " placed 2 infantry into coexistence on Mecatol Rex using _Lazax Gate Folding_.");
+                        MessageHelper.sendMessageToCorrectChannel(player, TurnMessages.lazaxGateFoldingPlaced(player));
                     } else {
-                        MessageHelper.sendMessageToChannel(
-                                player.getCorrectChannel(),
-                                player.getRepresentation() + " could not place infantry using _Lazax Gate Folding_.");
+                        MessageHelper.sendMessageToCorrectChannel(player, TurnMessages.lazaxGateFoldingFailed(player));
                     }
                 } finally {
                     if (priorCoexistenceFlag.isEmpty()) {
@@ -163,10 +156,7 @@ public class PassService {
                     }
                 }
             } else {
-                MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(),
-                        player.getRepresentation()
-                                + " could not place infantry using _Lazax Gate Folding_ because no other player's units are on Mecatol Rex.");
+                MessageHelper.sendMessageToCorrectChannel(player, TurnMessages.lazaxGateFoldingNoOtherUnits(player));
             }
         }
         // if (player.hasAbility("bestow")) {
@@ -191,22 +181,15 @@ public class PassService {
                 }
             }
             if (player.getCommodities() > oldComm) {
-                String msg = player.getRepresentation()
-                        + " since you have _Applied Biothermics_, you gained 1 commodity for each passed player"
-                        + " (commodities went from " + oldComm + " -> " + player.getCommodities() + ").";
-                MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
+                MessageHelper.sendMessageToCorrectChannel(
+                        player, TurnMessages.appliedBiothermics(player, oldComm, player.getCommodities()));
             }
         }
         if (game.isMonumentsMode() && MonumentsService.isMonumentOnBoard(game, player, "arborec_monument")) {
             List<Button> buttons = MonumentsButtonHandler.getArborecMonumentPlacementButtons(game, player);
             if (!buttons.isEmpty()) {
-                MessageHelper.sendMessageToChannelWithButtons(
-                        player.getCorrectChannel(),
-                        player.getRepresentation()
-                                + ", choose a non-Mecatol planet in or adjacent to your Monument's system "
-                                + "to place 1 infantry with **Flaah Orbitals**. If it contains another player's units, "
-                                + "the infantry will enter coexistence.",
-                        buttons);
+                MessageHelper.sendMessageToCorrectChannelWithButtons(
+                        player, TurnMessages.flaahOrbitals(player), buttons);
             }
         }
         MonumentsDSButtonHandler.offerKolumeMonumentButton(game, player);
@@ -245,9 +228,6 @@ public class PassService {
             StatusHelper.offerPreScoringButtons(game, player);
         }
         ButtonHelper.updateMap(
-                game,
-                event,
-                "End of Turn (PASS) " + player.getInRoundTurnCount() + ", Round " + game.getRound() + " for "
-                        + player.getFactionEmoji());
+                game, event, TurnMessages.passMapCaption(player, player.getInRoundTurnCount(), game.getRound()));
     }
 }

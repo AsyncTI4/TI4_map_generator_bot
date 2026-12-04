@@ -9,6 +9,7 @@ import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.message.MessageHelper;
 import ti4.service.turn.PassService;
+import ti4.service.turn.TurnMessages;
 
 class Pass extends GameStateSubcommand {
 
@@ -25,7 +26,7 @@ class Pass extends GameStateSubcommand {
         Player player = getPlayer();
 
         if (!game.getPlayedSCs().containsAll(player.getSCs())) {
-            MessageHelper.sendMessageToEventChannel(event, "You have not played your strategy cards, you cannot pass.");
+            MessageHelper.sendMessageToEventChannel(event, TurnMessages.strategyCardsNotPlayed(), game);
             return;
         }
 

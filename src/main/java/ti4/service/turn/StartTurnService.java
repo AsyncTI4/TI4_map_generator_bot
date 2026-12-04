@@ -58,12 +58,14 @@ import ti4.helpers.ComponentActionHelper;
 import ti4.helpers.DisplayType;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
-import ti4.helpers.StringHelper;
 import ti4.helpers.thirtyk.ThirtyKExploreHooks;
 import ti4.helpers.thirtyk.ThirtyKRelicHooks;
 import ti4.helpers.thirtyk.ThirtyKSecretHooks;
 import ti4.helpers.thundersedge.TeHelperActionCards;
 import ti4.helpers.thundersedge.TeHelperTechs;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.image.card.BannerGenerator;
 import ti4.image.map.MapRenderPipeline;
 import ti4.logging.BotLogger;
@@ -174,43 +176,34 @@ public class StartTurnService {
             }
         }
 
-        String text = player.getRepresentationUnfogged() + ", it is now your turn (your "
-                + StringHelper.ordinal(player.getInRoundTurnCount()) + " turn of round " + game.getRound() + ").";
+        List<Msg> text = new ArrayList<>();
+        text.add(TurnMessages.turnStartHeader(player, player.getInRoundTurnCount(), game.getRound()));
         Player nextPlayer = EndTurnService.findNextUnpassedPlayer(game, player);
         if (nextPlayer == player && FoWHelper.isFogQol01(game)) {
             offerProveEnduranceQueue(game, player);
         }
         if (nextPlayer != null && !game.isFowMode()) {
             if (nextPlayer == player) {
-                text +=
-                        "\n-# All other players are passed; you will take consecutive turns until you pass, ending the Action Phase.";
+                text.add(TurnMessages.allOthersPassed());
                 offerProveEnduranceQueue(game, player);
             } else {
-                String ping = UserSettingsManager.get(nextPlayer.getUserID()).isPingOnNextTurn()
-                        ? nextPlayer.getRepresentationUnfogged()
-                        : nextPlayer.getRepresentationNoPing();
+                boolean pingNext =
+                        UserSettingsManager.get(nextPlayer.getUserID()).isPingOnNextTurn();
                 int numUnpassed = -2;
                 boolean anyPassed = false;
                 for (Player p2 : game.getRealPlayers()) {
                     numUnpassed += p2.isPassed() || p2.isEliminated() ? 0 : 1;
                     anyPassed |= p2.isPassed() || p2.isEliminated();
                 }
-                text += "\n-# " + ping + " will start their turn once you've ended yours. ";
-                if (!anyPassed) {
-                    text += "All players are yet to pass.";
-                } else if (numUnpassed == 0) {
-                    text += "No other players are unpassed.";
-                } else {
-                    text += numUnpassed + " other player" + (numUnpassed == 1 ? " is" : "s are") + " still unpassed.";
-                }
+                text.add(TurnMessages.nextPlayerNote(nextPlayer, pingNext, anyPassed, numUnpassed));
             }
         }
 
-        String buttonText = "Use buttons to do your turn. ";
+        Object initiative = null;
         if ("pbd1000".equalsIgnoreCase(game.getName()) || "pbd100two".equalsIgnoreCase(game.getName())) {
-            buttonText +=
-                    "Your strategy card initiative number is " + player.getSCs().toArray()[0] + ".";
+            initiative = player.getSCs().toArray()[0];
         }
+        Msg buttonText = TurnMessages.turnButtonsPrompt(initiative);
         List<Button> buttons = getStartOfTurnButtons(player, game, false, event);
         MessageChannel gameChannel =
                 game.getMainGameChannel() == null ? event.getMessageChannel() : game.getMainGameChannel();
@@ -231,7 +224,7 @@ public class StartTurnService {
         }
         game.removeStoredValue("violatedSystems");
         if (isFowPrivateGame) {
-            FoWHelper.pingAllPlayersWithFullStats(game, event, player, "started turn");
+            FoWHelper.pingAllPlayersWithFullStats(game, event, player, TurnMessages.statsChangedStartedTurn(player));
             if (FoWHelper.isFogQol01(game)) {
                 remindOtherPlayersOfUnfollowedSCs(game, player);
                 GMService.logPlayerActivity(
@@ -242,12 +235,11 @@ public class StartTurnService {
             }
 
             boolean finalGoingToPass = goingToPass;
-            String finalText = text;
-            String finalButtonText = buttonText;
             Runnable sendTurnPrompt = () -> {
-                MessageHelper.sendMessageToChannel(player.getPrivateChannel(), finalText);
+                SupportedLanguage lang = Lang.of(player);
+                MessageHelper.sendMessageToChannel(player.getPrivateChannel(), TurnMessages.render(text, lang, game));
                 if (!finalGoingToPass) {
-                    MessageHelper.sendTurnButtonsToChannel(player.getPrivateChannel(), finalButtonText, buttons);
+                    MessageHelper.sendTurnButtonsToChannel(player.getPrivateChannel(), buttonText, lang, game, buttons);
                 }
             };
             if (!postFogMapThen(event, game, player, sendTurnPrompt)) {
@@ -264,14 +256,15 @@ public class StartTurnService {
             game.resetListOfTilesPinged();
 
         } else {
-            MessageHelper.sendMessageToChannel(gameChannel, text);
+            SupportedLanguage lang = Lang.of(game);
+            MessageHelper.sendMessageToChannel(gameChannel, TurnMessages.render(text, lang, game));
             if (getMissedSCFollowsText(game, player) != null
                     && !"".equalsIgnoreCase(getMissedSCFollowsText(game, player))) {
                 MessageHelper.sendMessageToChannel(gameChannel, getMissedSCFollowsText(game, player));
             }
             reviveInfantryII(player);
             if (!goingToPass) {
-                MessageHelper.sendTurnButtonsToChannel(gameChannel, buttonText, buttons);
+                MessageHelper.sendTurnButtonsToChannel(gameChannel, buttonText, lang, game, buttons);
             }
         }
         if (player.hasUnit("ashen_mech")) {
