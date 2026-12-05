@@ -6,6 +6,8 @@
 
 **Verdict:** inconclusive, leaning negative (points t -1.44, win share t -1.45); not pushed to the AI PR. The change only alters a forecast when two spend objectives are payable across two scoring windows (or a Winnu hero), which should be rare, so an effect this size is suspect; no count of changed decisions was taken. One game (slot 12, seed 20261127) looped in round 4 with nobody above 5 points; its pair is excluded and the loop is not obviously tied to the flag. Follow-up: log how often SCORING_WINDOWS changes a forecast or decision before rerunning.
 
+**Update 2026-12-05:** the change-frequency log (20261205-0718-scoring-windows-flips) found 0 changed forecasts in 1.58 million comparisons, with games identical to this run. The difference here is seat noise, not an effect of the rule.
+
 ## Code
 
 - Commit `9f69fb316813998200c320c0573ca3e35176456f` on `HEAD`: Gate the scoring window search behind SCORING_WINDOWS for an A/B
