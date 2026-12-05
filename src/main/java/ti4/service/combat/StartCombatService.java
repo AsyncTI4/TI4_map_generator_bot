@@ -1241,6 +1241,12 @@ public class StartCombatService {
                                 + ", a reminder that you could potentially score _Destroy Their Greatest Ship_ in this combat.",
                         buttons2);
             }
+            if (player.hasAbility("phoenixstandard")) {
+                MessageHelper.sendMessageToChannel(
+                        player.getCardsInfoThread(),
+                        player.getRepresentation()
+                                + ", a reminder that at the end of this combat, you may galvanize 1 of your units that participated.");
+            }
             if (player.getSecretsUnscored().containsKey("sar")
                     && otherPlayer.getTotalVictoryPoints() == game.getHighestScore()) {
                 MessageHelper.sendMessageToChannel(

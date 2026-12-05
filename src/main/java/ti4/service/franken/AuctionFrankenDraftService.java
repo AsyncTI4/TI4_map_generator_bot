@@ -124,6 +124,7 @@ public class AuctionFrankenDraftService {
         set(game, "nominator", player.getFaction());
         set(game, "phase", "review");
         ButtonHelper.deleteMessage(event);
+        MessageHelper.sendMessageToChannel(auctionLogChannel(game), remainingCategoriesSummary(game, category));
         if (category == DraftCategory.DRAFTORDER
                 || (number(game, playerKey("bans", player)) == 0
                         && number(game, playerKey("mulligans", player)) == 0)) {
@@ -1178,6 +1179,18 @@ public class AuctionFrankenDraftService {
     private String nominationCategoryLabel(Game game, DraftCategory category) {
         int remainingAuctions = remainingNominations(game, category);
         return categoryLabel(category) + " (" + remainingAuctions + " Remaining)";
+    }
+
+    private String remainingCategoriesSummary(Game game, DraftCategory nominated) {
+        StringBuilder summary = new StringBuilder("__Remaining Auctions__\n");
+        for (DraftCategory category : auctionCategories(game)) {
+            int remaining = remainingNominations(game, category);
+            if (remaining == 0) continue;
+            summary.append("- ").append(categoryLabel(category)).append(": ").append(remaining);
+            if (category == nominated) summary.append(" (current auction included)");
+            summary.append('\n');
+        }
+        return summary.toString();
     }
 
     private String auctionCategoryTitle(Game game) {
