@@ -37,6 +37,7 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.SortHelper;
 import ti4.helpers.adjacency.GridRule;
+import ti4.i18n.Lang;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.HyperlaneStyle;
@@ -133,7 +134,7 @@ public class CustomHyperlaneService {
         for (String position : HyperlaneBridges.all(game).keySet()) {
             hyperlaneTileButtons.add(Buttons.gray("hlBridgeEdit_" + position + "~MDL", position, "🌉"));
         }
-        SortHelper.sortButtonsByTitle(hyperlaneTileButtons);
+        SortHelper.sortButtonsByTitle(hyperlaneTileButtons, Lang.of(game));
         return hyperlaneTileButtons;
     }
 

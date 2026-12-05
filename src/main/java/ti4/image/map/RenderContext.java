@@ -6,6 +6,8 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.DisplayType;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.SupportedLanguage;
 import ti4.image.draw.WebsiteOverlays;
 import ti4.image.playerarea.NeighbourMap;
 import ti4.service.fow.FogViewer;
@@ -25,6 +27,7 @@ final class RenderContext {
     private final MapCanvasLayout canvas;
     private final MapFocus focus;
     private final Player areaPrefsOwner;
+    private final SupportedLanguage language;
 
     private RenderContext(
             Game game,
@@ -51,6 +54,7 @@ final class RenderContext {
         this.board = board;
         this.canvas = canvas;
         this.focus = focus;
+        this.language = Lang.of(game);
     }
 
     static RenderContext build(MapRenderRequest request, FogViewer viewer) {
@@ -122,6 +126,10 @@ final class RenderContext {
 
     Game game() {
         return game;
+    }
+
+    SupportedLanguage language() {
+        return language;
     }
 
     DisplayType displayType() {

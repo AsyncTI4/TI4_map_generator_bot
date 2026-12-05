@@ -10,6 +10,7 @@ import java.awt.geom.Arc2D;
 import java.awt.geom.Path2D;
 import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
+import ti4.image.draw.ImageText;
 import ti4.image.io.ImageHelper;
 import ti4.image.io.ImageResources;
 import ti4.model.TokenModel;
@@ -104,7 +105,7 @@ final class OneWayWormholeIcon {
     private static void drawBadge(Graphics2D g, String text, Color color) {
         g.setFont(BADGE_FONT);
         FontMetrics metrics = g.getFontMetrics();
-        int width = metrics.stringWidth(text) + 8;
+        int width = ImageText.stringWidth(g, text) + 8;
         int height = metrics.getAscent() + 2;
         double x = SIZE - width - 1;
         double y = SIZE - height - 1;
@@ -115,6 +116,6 @@ final class OneWayWormholeIcon {
         g.setStroke(new BasicStroke(1.5f));
         g.draw(badge);
         g.setColor(Color.WHITE);
-        g.drawString(text, (float) x + 4, (float) y + metrics.getAscent());
+        ImageText.drawString(g, text, (float) x + 4, (float) y + metrics.getAscent());
     }
 }

@@ -13,6 +13,7 @@ import java.util.Locale;
 import javax.annotation.Nullable;
 import ti4.game.Player;
 import ti4.image.draw.FactionIcons;
+import ti4.image.draw.ImageText;
 import ti4.image.io.Fonts;
 import ti4.image.io.ImageHelper;
 import ti4.image.io.ImageResources;
@@ -123,14 +124,14 @@ public final class LawsBand {
         g2.setColor(DossierPaint.TEXT);
         List<String> title = titleLines(g2, card, box.width);
         for (int line = 0; line < title.size(); line++) {
-            g2.drawString(title.get(line), box.x + INSET, baseline + line * TITLE_LINE);
+            ImageText.drawString(g2, title.get(line), box.x + INSET, baseline + line * TITLE_LINE);
         }
         baseline += (title.size() - 1) * TITLE_LINE + BODY_GAP;
         g2.setFont(Fonts.ti(BODY_SIZE));
         g2.setColor(DossierPaint.MUTED);
         for (String line : bodyLines(g2, card, box.width)) {
             baseline += BODY_LINE;
-            g2.drawString(line, box.x + INSET, baseline);
+            ImageText.drawString(g2, line, box.x + INSET, baseline);
         }
         drawTokens(g2, card, box, baseline + BODY_GAP);
     }

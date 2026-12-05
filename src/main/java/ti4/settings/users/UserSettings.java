@@ -71,6 +71,7 @@ public class UserSettings {
     private String matchmakingMaxQueueTime;
     private List<String> matchmakingAvoidList;
     private List<String> matchmakingTiglRanks;
+    private String language;
 
     UserSettings(String userId) {
         this.userId = userId;

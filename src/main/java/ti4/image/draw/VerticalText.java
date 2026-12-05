@@ -8,6 +8,7 @@ import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.geom.AffineTransform;
+import java.util.Locale;
 
 public final class VerticalText {
 
@@ -25,7 +26,7 @@ public final class VerticalText {
         g2.rotate(NEGATIVE_NINETY_DEGREES_RADIANS);
         g2.setFont(font);
         if (rightAlign) {
-            y += g2.getFontMetrics().stringWidth(text);
+            y += ImageText.stringWidth(g2, text);
         }
         int baseline = x + g2.getFontMetrics().getHeight() / 2;
 
@@ -33,11 +34,11 @@ public final class VerticalText {
         g2.setColor(Color.BLACK);
         for (int dx = -1; dx <= 1; dx++) {
             for (int dy = -1; dy <= 1; dy++) {
-                g2.drawString(text, -(y + dy), baseline + dx);
+                ImageText.drawString(g2, text, -(y + dy), baseline + dx);
             }
         }
         g2.setColor(originalColor);
-        g2.drawString(text, -y, baseline);
+        ImageText.drawString(g2, text, -y, baseline);
         g2.setTransform(originalTransform);
     }
 
@@ -54,7 +55,7 @@ public final class VerticalText {
             drawTwoLines(g2, text, x, y, maxWidth, rightAlign);
             return;
         }
-        String upper = text.toUpperCase();
+        String upper = text.toUpperCase(Locale.ROOT);
         FontMetrics metrics = g2.getFontMetrics();
         if (upper.equals(TextWrap.trimToWidth(upper, metrics, maxWidth))) {
             draw(g2, upper, x + lineSpacing(metrics) / 2, y, g2.getFont(), rightAlign);
@@ -66,7 +67,7 @@ public final class VerticalText {
     public static void drawWrappedColumns(Graphics2D g2, String text, int x, int y, int maxWidth) {
         FontMetrics metrics = g2.getFontMetrics();
         int spacing = lineSpacing(metrics);
-        String remaining = text.toUpperCase();
+        String remaining = text.toUpperCase(Locale.ROOT);
         for (int column = 0; column < MAX_WRAPPED_COLUMNS; column++) {
             String fitting = TextWrap.trimToWidth(remaining, metrics, maxWidth);
             if (remaining.equals(fitting)) {
@@ -87,7 +88,7 @@ public final class VerticalText {
 
     private static void drawTwoLines(Graphics2D g2, String text, int x, int y, int maxWidth, boolean rightAlign) {
         FontMetrics metrics = g2.getFontMetrics();
-        String upper = text.toUpperCase();
+        String upper = text.toUpperCase(Locale.ROOT);
         String firstRow = TextWrap.trimToWidth(substringBefore(upper, "\n"), metrics, maxWidth);
         String secondRow =
                 TextWrap.trimToWidth(upper.substring(firstRow.length()).replace("\n", ""), metrics, maxWidth);

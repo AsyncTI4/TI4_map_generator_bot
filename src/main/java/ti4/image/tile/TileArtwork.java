@@ -4,6 +4,7 @@ import static ti4.image.tile.TileGeometry.TILE_PADDING;
 
 import java.awt.image.BufferedImage;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import javax.annotation.Nullable;
 import ti4.game.Game;
@@ -31,7 +32,7 @@ final class TileArtwork {
         ShipPosition shipPositions = layer.shipPositions();
         if (tile.isAnomaly(game, null) && shipPositions != null) {
             BufferedImage anomalyImage = ImageHelper.read(ImageResources.tile("tile_anomaly.png"));
-            if (OFFSET_ANOMALY_BORDER_LAYOUTS.contains(shipPositions.toString().toUpperCase())) {
+            if (OFFSET_ANOMALY_BORDER_LAYOUTS.contains(shipPositions.toString().toUpperCase(Locale.ROOT))) {
                 layer.drawOnHex(anomalyImage, TileLayer.SPIRAL_OFFSET_X, TileLayer.SPIRAL_OFFSET_Y);
             } else {
                 layer.drawOnHex(anomalyImage, 0, 0);

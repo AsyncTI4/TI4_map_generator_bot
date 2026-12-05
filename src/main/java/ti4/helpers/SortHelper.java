@@ -8,6 +8,8 @@ import java.util.Map;
 import java.util.stream.Collectors;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
+import ti4.i18n.Collation;
+import ti4.i18n.SupportedLanguage;
 
 @UtilityClass
 public class SortHelper {
@@ -37,6 +39,10 @@ public class SortHelper {
     }
 
     public static void sortButtonsByTitle(List<Button> buttons) {
-        buttons.sort(Comparator.comparing(Button::getLabel, String.CASE_INSENSITIVE_ORDER));
+        sortButtonsByTitle(buttons, SupportedLanguage.EN);
+    }
+
+    public static void sortButtonsByTitle(List<Button> buttons, SupportedLanguage lang) {
+        buttons.sort(Comparator.comparing(Button::getLabel, Collation.ignoringCase(lang)));
     }
 }

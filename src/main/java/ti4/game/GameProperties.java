@@ -124,6 +124,7 @@ public class GameProperties {
     private String hexBorderStyle = "off"; // values are off/dash/solid
     private String textSize = "medium";
     private String outputVerbosity = Constants.VERBOSITY_VERBOSE;
+    private String language = "en";
     private int autoPingSpacer;
     private List<String> tags = new ArrayList<>();
 

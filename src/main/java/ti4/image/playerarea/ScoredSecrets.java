@@ -11,6 +11,7 @@ import java.util.Set;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.image.draw.ColorUtil;
+import ti4.image.draw.ImageText;
 import ti4.image.draw.PlayerTokens;
 import ti4.image.draw.Strokes;
 import ti4.image.io.Fonts;
@@ -81,7 +82,7 @@ public final class ScoredSecrets {
             if (!secretObjectiveNames.containsKey(key) || secret.getValue() == null) {
                 continue;
             }
-            g2.drawString("(" + secret.getValue() + ") " + secretObjectiveNames.get(key), x, y + 23);
+            ImageText.drawString(g2, "(" + secret.getValue() + ") " + secretObjectiveNames.get(key), x, y + 23);
             if (scoredIds.contains(key)) {
                 drawScoreMarker(ctx, player, x + MARKER_OFFSET, y);
             }

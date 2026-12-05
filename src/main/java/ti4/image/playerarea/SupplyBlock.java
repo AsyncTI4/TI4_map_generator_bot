@@ -10,6 +10,7 @@ import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.HydromorphicHelper;
 import ti4.image.draw.FactionIcons;
+import ti4.image.draw.ImageText;
 import ti4.image.draw.OutlinedText;
 import ti4.image.draw.PaImage;
 import ti4.image.draw.ShapeDrawing;
@@ -63,8 +64,8 @@ final class SupplyBlock {
     private static void drawCommandCounters(Graphics2D g2, Player player, int x, int y) {
         g2.setFont(Fonts.ti(32));
         g2.setColor(Color.WHITE);
-        g2.drawString(player.getCCRepresentation(), x + 40, y + 75);
-        g2.drawString("T/F/S", x + 40, y + 35);
+        ImageText.drawString(g2, player.getCCRepresentation(), x + 40, y + 75);
+        ImageText.drawString(g2, "T/F/S", x + 40, y + 35);
 
         int additionalFleetSupply = 0;
         if (player.hasAbility("edict") || player.hasAbility("edict_y")) {
@@ -74,7 +75,7 @@ final class SupplyBlock {
             additionalFleetSupply += 2;
         }
         if (additionalFleetSupply > 0) {
-            g2.drawString("+" + additionalFleetSupply + " FS", x + 40, y + 105);
+            ImageText.drawString(g2, "+" + additionalFleetSupply + " FS", x + 40, y + 105);
         }
     }
 

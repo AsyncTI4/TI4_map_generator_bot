@@ -12,7 +12,10 @@ import org.apache.commons.lang3.StringUtils;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.SupportedLanguage;
 import ti4.image.draw.ColorUtil;
+import ti4.image.draw.ImageLayout;
+import ti4.image.draw.ImageText;
 import ti4.image.draw.PaImage;
 import ti4.image.draw.PlayerTokens;
 import ti4.image.io.Fonts;
@@ -24,16 +27,25 @@ import ti4.model.Mapper;
 
 final class AnchorStats {
 
+    private static final int USERNAME_MAX_CHARS = 11;
+    private static final int USERNAME_MAX_PIXELS = 200;
+    private static final int ACTIVE_LABEL_X = 4;
+    private static final int AFK_LABEL_X = 124;
+    private static final int AFK_LABEL_GAP = 2;
+    private static final String ACTIVE_LABEL = "ACTIVE";
+
     private final Game game;
     private final Graphics2D g2;
     private final FogView fog;
     private final BoardLayout board;
+    private final SupportedLanguage language;
 
     AnchorStats(RenderContext ctx, Graphics2D g2) {
         this.game = ctx.game();
         this.g2 = g2;
         this.fog = ctx.fog();
         this.board = ctx.board();
+        this.language = ctx.language();
     }
 
     void paintPlayerInfoOld(Player player, int ringCount) {
@@ -100,7 +112,8 @@ final class AnchorStats {
 
         Point point = MapPositionMapper.getPlayerStats(Constants.STATS_USERNAME);
         if (!game.hideUserNames()) {
-            g2.drawString(userName.substring(0, Math.min(userName.length(), 11)), point.x + deltaX, point.y + deltaY);
+            String name = ImageLayout.cutToLength(language, g2, userName, USERNAME_MAX_CHARS, USERNAME_MAX_PIXELS);
+            ImageText.drawString(g2, name, point.x + deltaX, point.y + deltaY);
         }
 
         point = MapPositionMapper.getPlayerStats(Constants.STATS_FACTION);
@@ -108,14 +121,14 @@ final class AnchorStats {
         if (player.getDisplayName() != null && !"null".equals(player.getDisplayName())) {
             factionText = player.getDisplayName();
         }
-        g2.drawString(StringUtils.capitalize(factionText), point.x + deltaX, point.y + deltaY);
+        ImageText.drawString(g2, StringUtils.capitalize(factionText), point.x + deltaX, point.y + deltaY);
 
         point = MapPositionMapper.getPlayerStats(Constants.STATS_COLOR);
-        g2.drawString(player.getColor(), point.x + deltaX, point.y + deltaY);
+        ImageText.drawString(g2, player.getColor(), point.x + deltaX, point.y + deltaY);
 
         int vpCount = player.getTotalVictoryPoints();
         point = MapPositionMapper.getPlayerStats(Constants.STATS_VP);
-        g2.drawString("VP: " + vpCount, point.x + deltaX, point.y + deltaY);
+        ImageText.drawString(g2, "VP: " + vpCount, point.x + deltaX, point.y + deltaY);
 
         int totalSecrets = player.getSecrets().size();
         Set<String> soSet = player.getSecretsScored().keySet();
@@ -145,7 +158,7 @@ final class AnchorStats {
             g2.setFont(Fonts.ti(64));
             point = MapPositionMapper.getPlayerStats(Constants.STATS_SC);
             if (sc != 0) {
-                g2.drawString(scText, point.x + deltaX + 64 * count, point.y + deltaY);
+                ImageText.drawString(g2, scText, point.x + deltaX + 64 * count, point.y + deltaY);
             }
             count++;
         }
@@ -203,27 +216,32 @@ final class AnchorStats {
         if (player.isPassed()) {
             point = MapPositionMapper.getPlayerStats(Constants.STATS_PASSED);
             g2.setColor(ColorUtil.PassedColor);
-            g2.drawString("PASSED", point.x + deltaX, point.y + deltaY);
+            ImageText.drawString(g2, "PASSED", point.x + deltaX, point.y + deltaY);
             g2.setColor(Color.WHITE);
         } else if (player.getUserID().equals(activePlayerID) && "action".equals(phase)) {
             point = MapPositionMapper.getPlayerStats(Constants.STATS_PASSED);
             g2.setColor(ColorUtil.ActiveColor);
-            g2.drawString("ACTIVE", point.x + deltaX + 4, point.y + deltaY);
+            ImageText.drawString(g2, ACTIVE_LABEL, point.x + deltaX + ACTIVE_LABEL_X, point.y + deltaY);
 
             if (player.isAFK()) {
                 g2.setColor(Color.GRAY);
-                g2.drawString("(AFK)", point.x + deltaX + 124, point.y + deltaY);
+                ImageText.drawString(g2, "(AFK)", point.x + deltaX + afkOffset(language, g2), point.y + deltaY);
             }
             g2.setColor(Color.WHITE);
         } else if (player.isAFK()) {
             point = MapPositionMapper.getPlayerStats(Constants.STATS_PASSED);
             g2.setColor(Color.GRAY);
-            g2.drawString("AFK", point.x + deltaX + 4, point.y + deltaY);
+            ImageText.drawString(g2, "AFK", point.x + deltaX + 4, point.y + deltaY);
             g2.setColor(Color.WHITE);
         }
     }
 
     private void drawPAImage(int x, int y, String resourceName) {
         PaImage.draw(g2, x, y, resourceName);
+    }
+
+    static int afkOffset(SupportedLanguage language, Graphics2D g2) {
+        return ImageLayout.atLeast(
+                language, AFK_LABEL_X, g2, g2.getFont(), ACTIVE_LABEL, ACTIVE_LABEL_X + AFK_LABEL_GAP);
     }
 }

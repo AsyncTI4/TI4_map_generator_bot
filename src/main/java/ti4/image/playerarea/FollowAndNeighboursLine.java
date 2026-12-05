@@ -4,8 +4,10 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.util.Set;
 import ti4.game.Player;
+import ti4.i18n.SupportedLanguage;
 import ti4.image.draw.ColorUtil;
 import ti4.image.draw.FactionIcons;
+import ti4.image.draw.ImageLayout;
 import ti4.image.draw.OutlinedText;
 import ti4.image.draw.Strokes;
 import ti4.image.io.Fonts;
@@ -17,6 +19,9 @@ final class FollowAndNeighboursLine {
     private static final int ICON_SIZE = 26;
     private static final int ICON_STEP = 27;
     private static final int LABEL_WIDTH = 115;
+    private static final int LABEL_GAP = 4;
+    private static final int FOLLOW_LABEL_WIDTH = 165;
+    private static final String FOLLOW_LABEL = "Needs to Follow: ";
 
     private FollowAndNeighboursLine() {}
 
@@ -39,8 +44,8 @@ final class FollowAndNeighboursLine {
         g2.setFont(Fonts.ti(20));
         int drawX = x + TEXT_INDENT;
         int drawY = y + BASELINE;
-        int xSpacer = 165;
-        drawLabel(g2, "Needs to Follow: ", drawX, drawY, Color.red);
+        int xSpacer = followLabelWidth(ctx.language(), g2);
+        drawLabel(g2, FOLLOW_LABEL, drawX, drawY, Color.red);
         for (int sc : player.getUnfollowedSCs()) {
             String drawText = String.valueOf(sc);
             int len = g2.getFontMetrics().stringWidth(drawText);
@@ -57,8 +62,9 @@ final class FollowAndNeighboursLine {
         int drawY = y + BASELINE;
         Set<Player> neighbours = ctx.neighbours().withEquivalents(player);
         Set<Player> guildShips = GuildShipPartners.of(ctx.game(), player, neighbours);
-        drawLabel(g2, neighbours.isEmpty() ? "No Neighbors" : "Neighbors: ", drawX + xSpacer, drawY, Color.red);
-        xSpacer += LABEL_WIDTH;
+        String label = neighbourLabel(neighbours);
+        drawLabel(g2, label, drawX + xSpacer, drawY, Color.red);
+        xSpacer += neighbourLabelWidth(ctx.language(), g2, label);
         xSpacer = drawIcons(g2, neighbours, x + xSpacer, y) - x;
         if (guildShips.isEmpty()) {
             return;
@@ -69,6 +75,18 @@ final class FollowAndNeighboursLine {
         xSpacer += 20;
         xSpacer = drawIcons(g2, guildShips, x + xSpacer, y) - x;
         drawLabel(g2, ")", drawX + xSpacer - 8, drawY + 2, Color.red);
+    }
+
+    static String neighbourLabel(Set<Player> neighbours) {
+        return neighbours.isEmpty() ? "No Neighbors" : "Neighbors: ";
+    }
+
+    static int neighbourLabelWidth(SupportedLanguage language, Graphics2D g2, String label) {
+        return ImageLayout.atLeast(language, LABEL_WIDTH, g2, Fonts.ti(20), label, LABEL_GAP);
+    }
+
+    static int followLabelWidth(SupportedLanguage language, Graphics2D g2) {
+        return ImageLayout.atLeast(language, FOLLOW_LABEL_WIDTH, g2, Fonts.ti(20), FOLLOW_LABEL, 0);
     }
 
     private static int drawIcons(Graphics2D g2, Set<Player> players, int x, int y) {

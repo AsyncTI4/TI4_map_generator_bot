@@ -57,6 +57,8 @@ public class ManagedGame {
 
     private final Map<String, String> teamMateToPrimaryId;
 
+    private final String languageTag;
+
     public ManagedGame(Game game) {
         this(ManagedGameState.of(game));
     }
@@ -97,6 +99,7 @@ public class ManagedGame {
                         participant -> getPlayer(participant.userId()),
                         participant -> Status.of(participant, hasEnded)));
         teamMateToPrimaryId = state.teamMateToPrimaryId();
+        languageTag = state.languageTag();
     }
 
     private static <T> T findById(String id, Function<String, T> lookup) {

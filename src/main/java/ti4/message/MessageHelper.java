@@ -62,6 +62,10 @@ import ti4.game.persistence.ManagedGame;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.StringHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.service.actioncard.SabotageService;
@@ -95,6 +99,57 @@ public class MessageHelper {
 
     public static void sendMessageToEventChannel(GenericInteractionCreateEvent event, String messageText) {
         sendMessageToChannel(event.getMessageChannel(), messageText);
+    }
+
+    public static void sendMessageToChannel(MessageChannel channel, Msg message, @Nullable Game game) {
+        sendMessageToChannel(channel, renderForGame(message, game));
+    }
+
+    public static void sendMessageToChannel(
+            MessageChannel channel, Msg message, @Nullable Game game, List<Button> buttons) {
+        sendMessageToChannel(channel, renderForGame(message, game), buttons);
+    }
+
+    public static void sendMessageToChannelWithButtons(
+            MessageChannel channel, Msg message, @Nullable Game game, List<Button> buttons) {
+        sendMessageToChannelWithButtons(channel, renderForGame(message, game), buttons);
+    }
+
+    public static void sendMessageToEventChannel(
+            GenericInteractionCreateEvent event, Msg message, @Nullable Game game) {
+        sendMessageToEventChannel(event, renderForGame(message, game));
+    }
+
+    public static void sendEphemeralMessageToEventChannel(
+            GenericInteractionCreateEvent event, Msg message, @Nullable Game game) {
+        sendEphemeralMessageToEventChannel(event, render(message, ephemeralLanguage(event, game), game));
+    }
+
+    static SupportedLanguage ephemeralLanguage(GenericInteractionCreateEvent event, @Nullable Game game) {
+        if (event instanceof GenericComponentInteractionCreateEvent) {
+            return Lang.of(event, game);
+        }
+        return Lang.of(game);
+    }
+
+    public static void sendMessageToPlayerCardsInfoThread(@NotNull Player player, Msg message) {
+        sendMessageToPlayerCardsInfoThread(player, renderForPlayer(message, player));
+    }
+
+    public static boolean sendPrivateMessageToPlayer(Player player, Game game, Msg message) {
+        return sendPrivateMessageToPlayer(player, game, render(message, Lang.of(player), game));
+    }
+
+    private static String renderForGame(Msg message, @Nullable Game game) {
+        return render(message, Lang.of(game), game);
+    }
+
+    private static String renderForPlayer(Msg message, Player player) {
+        return render(message, Lang.of(player), player.getGame());
+    }
+
+    private static String render(Msg message, SupportedLanguage lang, @Nullable Game game) {
+        return Texts.getBean().render(message, lang, game);
     }
 
     public static void sendMessageToEventChannelWithButtons(
@@ -1587,6 +1642,9 @@ public class MessageHelper {
     }
 
     static boolean shouldInjectRules(ManagedGame managedGame) {
-        return managedGame != null && managedGame.isInjectRules() && !managedGame.isFowMode();
+        return managedGame != null
+                && managedGame.isInjectRules()
+                && !managedGame.isFowMode()
+                && Lang.of(managedGame).isEnglish();
     }
 }

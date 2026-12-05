@@ -11,8 +11,11 @@ import java.util.List;
 import javax.annotation.Nullable;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.SupportedLanguage;
 import ti4.image.draw.ColorUtil;
 import ti4.image.draw.FactionIcons;
+import ti4.image.draw.ImageLayout;
+import ti4.image.draw.ImageText;
 import ti4.image.io.Fonts;
 
 final class TurnOrderTracker {
@@ -21,17 +24,23 @@ final class TurnOrderTracker {
             new ColorConvertOp(ColorSpace.getInstance(ColorSpace.CS_GRAY), null);
     private static final int ICON_STEP = 100;
     private static final int LABELS_WIDTH = 190;
+    private static final int ACTIVE_LABEL_X = 10;
+    private static final int NEXT_UP_LABEL_X = 112;
+    private static final int LABEL_GAP = 24;
+    private static final int LABELS_TRAILING_GAP = 2;
+    private static final String ACTIVE_LABEL = "ACTIVE";
+    private static final String NEXT_UP_LABEL = "NEXT UP";
 
     record Icon(Player player, BufferedImage image) {}
 
     record Order(List<Icon> upNext, List<Icon> passed) {
 
-        int width() {
+        int iconsWidth() {
             int icons = ICON_STEP * upNext.size();
             if (!passed.isEmpty()) {
                 icons += ICON_STEP + ICON_STEP * passed.size();
             }
-            return Math.max(icons, LABELS_WIDTH);
+            return icons;
         }
     }
 
@@ -69,8 +78,23 @@ final class TurnOrderTracker {
         }
     }
 
-    static int width(@Nullable Order order) {
-        return order == null ? 0 : order.width();
+    static int width(SupportedLanguage language, Graphics2D g2, @Nullable Order order) {
+        return order == null ? 0 : Math.max(order.iconsWidth(), labelsWidth(language, g2));
+    }
+
+    static int nextUpOffset(SupportedLanguage language, Graphics2D g2) {
+        return ImageLayout.atLeast(
+                language, NEXT_UP_LABEL_X, g2, Fonts.ti(20), ACTIVE_LABEL, ACTIVE_LABEL_X + LABEL_GAP);
+    }
+
+    static int labelsWidth(SupportedLanguage language, Graphics2D g2) {
+        return ImageLayout.atLeast(
+                language,
+                LABELS_WIDTH,
+                g2,
+                Fonts.ti(16),
+                NEXT_UP_LABEL,
+                nextUpOffset(language, g2) + LABELS_TRAILING_GAP);
     }
 
     static void draw(RenderContext ctx, Graphics2D g2, @Nullable Order order, int x, int y) {
@@ -79,10 +103,10 @@ final class TurnOrderTracker {
         }
         g2.setFont(Fonts.ti(20));
         g2.setColor(ColorUtil.ActiveColor);
-        g2.drawString("ACTIVE", x + 10, y + 35);
+        ImageText.drawString(g2, ACTIVE_LABEL, x + ACTIVE_LABEL_X, y + 35);
         g2.setFont(Fonts.ti(16));
         g2.setColor(Color.LIGHT_GRAY);
-        g2.drawString("NEXT UP", x + 112, y + 34);
+        ImageText.drawString(g2, NEXT_UP_LABEL, x + nextUpOffset(ctx.language(), g2), y + 34);
 
         for (Icon icon : order.upNext()) {
             g2.drawImage(icon.image(), x, y - 70, null);
@@ -96,7 +120,7 @@ final class TurnOrderTracker {
             BufferedImage grayscale = GRAYSCALE_CONVERT_OP.filter(icon.image(), null);
             g2.drawImage(grayscale, x, y - 70, null);
             g2.setColor(Color.RED);
-            g2.drawString("PASSED", x + 10, y + 34);
+            ImageText.drawString(g2, "PASSED", x + 10, y + 34);
             x += ICON_STEP;
         }
     }

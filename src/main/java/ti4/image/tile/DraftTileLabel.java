@@ -7,6 +7,7 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.image.BufferedImage;
+import java.util.Locale;
 import java.util.regex.Pattern;
 import ti4.helpers.PatternHelper;
 import ti4.image.draw.HorizontalAlign;
@@ -71,6 +72,6 @@ final class DraftTileLabel {
         return PatternHelper.BLANK_WORD_PATTERN
                 .matcher(DIGIT_PATTERN.matcher(tileID).replaceAll(""))
                 .replaceAll("")
-                .toUpperCase();
+                .toUpperCase(Locale.ROOT);
     }
 }

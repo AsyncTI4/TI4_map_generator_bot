@@ -1,0 +1,9 @@
+# Localization ratchet floors, read by ti4.i18n.I18nRatchetTest.
+#
+# One line per migrated package: <package> <max>
+#   <max> is the most calls to MessageHelper.send*(...) or Buttons.blue|gray|green|red(...) with a String-literal
+#   display argument that the package may still contain. A count above the floor fails the build; send a Msg instead.
+#   When a PR lowers a package's count, lower its floor to match so it cannot grow back.
+#
+# A Phase 1 PR that migrates a package adds its line here, with the count the test prints in its per-package table.
+# No package is migrated yet, so there are no entries.

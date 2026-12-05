@@ -14,6 +14,7 @@ import java.util.Locale;
 import java.util.Map;
 import javax.annotation.Nullable;
 import ti4.game.Player;
+import ti4.image.draw.ImageText;
 import ti4.image.draw.PlayerTokens;
 import ti4.image.io.Fonts;
 import ti4.image.io.ImageHelper;
@@ -267,7 +268,7 @@ public final class ScoringBand {
         FontMetrics metrics = g2.getFontMetrics();
         List<String> lines = wrap(metrics, card.title().toUpperCase(Locale.ROOT), maxWidth);
         for (int line = 0; line < lines.size(); line++) {
-            g2.drawString(lines.get(line), x, baseline + line * 22);
+            ImageText.drawString(g2, lines.get(line), x, baseline + line * 22);
         }
     }
 

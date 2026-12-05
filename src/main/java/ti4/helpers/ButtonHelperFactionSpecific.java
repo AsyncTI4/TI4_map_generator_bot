@@ -51,6 +51,7 @@ import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
 import ti4.helpers.thundersedge.DSHelperBreakthroughs;
+import ti4.i18n.Lang;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.AgendaModel;
@@ -4953,7 +4954,7 @@ public final class ButtonHelperFactionSpecific {
                         tile.getRepresentationForButtons(game, player)));
             }
         }
-        SortHelper.sortButtonsByTitle(buttons);
+        SortHelper.sortButtonsByTitle(buttons, Lang.of(game));
         if (game.isFowMode()) {
             buttons.add(Buttons.red("blindIFFSelection_" + type + "~MDL", "Blind Tile"));
         }
@@ -4968,7 +4969,7 @@ public final class ButtonHelperFactionSpecific {
                         "severResolve_" + tile.getPosition(), tile.getRepresentationForButtons(game, player)));
             }
         }
-        SortHelper.sortButtonsByTitle(buttons);
+        SortHelper.sortButtonsByTitle(buttons, Lang.of(game));
 
         return buttons;
     }

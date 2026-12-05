@@ -17,6 +17,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.DateTimeHelper;
 import ti4.helpers.FoWHelper;
+import ti4.image.draw.ImageText;
 import ti4.image.io.Fonts;
 import ti4.image.io.ImageUploads;
 import ti4.logging.BotLogger;
@@ -90,7 +91,7 @@ public final class SystemContextImage {
             graphics.setFont(Fonts.ti(32));
             graphics.setColor(Color.WHITE);
             String timeStamp = DateTimeHelper.getFormattedTimestampWithMillis();
-            graphics.drawString(game.getName() + " " + timeStamp, 0, 34);
+            ImageText.drawString(graphics, game.getName() + " " + timeStamp, 0, 34);
         } catch (Exception e) {
             BotLogger.error(game.getName() + ": Could not save generated system info image", e);
         }

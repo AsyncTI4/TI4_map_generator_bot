@@ -8,6 +8,9 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.LanguageChangePolicy;
+import ti4.i18n.LanguageFeature;
+import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.option.GameOptionService;
@@ -89,6 +92,30 @@ final class GameOptionButtonHandler {
     public static void injectRulesLinks_turnOFF(ButtonInteractionEvent event, Game game) {
         game.setInjectRulesLinks(false);
         event.editButton(GameOptionService.rulesLinks_OFF).queue(Consumers.nop(), BotLogger::catchRestError);
+    }
+
+    @ButtonHandler(GameOptionService.GAME_LANGUAGE_PREFIX)
+    public static void setGameLanguage(ButtonInteractionEvent event, Game game, String buttonID) {
+        if (!LanguageFeature.isEnabled(game)) {
+            return;
+        }
+        SupportedLanguage language =
+                SupportedLanguage.fromTag(buttonID.substring(GameOptionService.GAME_LANGUAGE_PREFIX.length()));
+        if (language == SupportedLanguage.PSEUDO && !LanguageFeature.pseudoAllowed()) {
+            return;
+        }
+        if (!LanguageChangePolicy.canChange(game)) {
+            MessageHelper.sendEphemeralMessageToEventChannel(
+                    event,
+                    "The game language can only be changed in round 1, before anyone has picked a strategy card.");
+            return;
+        }
+        game.setLanguage(language.tag());
+        event.editComponents(ButtonHelper.turnButtonListIntoActionRowList(GameOptionService.languageButtons(game)))
+                .queue(Consumers.nop(), BotLogger::catchRestError);
+        MessageChannel announceChannel =
+                game.getActionsChannel() != null ? game.getActionsChannel() : event.getMessageChannel();
+        MessageHelper.sendMessageToChannel(announceChannel, "Game language changed to " + language.englishName() + ".");
     }
 
     @ButtonHandler("anonDeclare_")
