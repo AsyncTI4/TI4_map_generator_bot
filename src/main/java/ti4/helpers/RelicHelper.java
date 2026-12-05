@@ -19,6 +19,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.tfbr.WhiteTfUn
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.kairn.KairnBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.lunarium.LunariumAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.lunarium.LunariumBreakthroughHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.onyxxa.OnyxxaBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.onyxxa.OnyxxaLeaderHandler;
 import ti4.discord.interactions.buttons.handlers.relics.theodisi.BlueReverieRelicHandler;
 import ti4.game.Game;
@@ -167,9 +168,10 @@ public class RelicHelper {
         resolveRelicEffects(event, game, player, relicID);
         WhiteTfUnitHandler.resolveMonumentRelicDraw(event, game, player);
         TeHelperUnits.serveIconoclastDeployAbility(game, player);
-        if (game.playerHasLeaderUnlockedOrAlliance(player, "onyxxacommander")) {
+        if (game.playerHasLeaderUnlockedOrAlliance(player, OnyxxaLeaderHandler.KREEL_LEGACY)) {
             OnyxxaLeaderHandler.onDrawRelic(player);
         }
+        OnyxxaBreakthroughHandler.onDrawRelic(game, player);
     }
 
     public static void resolveRelicEffects(

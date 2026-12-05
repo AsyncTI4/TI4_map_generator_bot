@@ -405,9 +405,7 @@ public class StartCombatService {
             }
         }
         for (Player p : List.of(player, player2)) {
-            if (p.hasUnlockedBreakthrough("onyxxabt")) {
-                OnyxxaBreakthroughHandler.offerGroundCombatMechButtons(game, p, unitHolder, tile);
-            }
+            OnyxxaBreakthroughHandler.offerGroundCombatMechButtons(game, p, unitHolder, tile);
         }
     }
 
@@ -1360,7 +1358,7 @@ public class StartCombatService {
                 KaloraLeaderHandler.offerKaloraAgentButtons(player, msg);
             }
             if ("space".equalsIgnoreCase(type) && OnyxxaUnitHandler.isFlagshipInOrAdjacentSystem(game, player, tile)) {
-                OnyxxaUnitHandler.offerFlagshipWinButton(player, msg);
+                OnyxxaUnitHandler.offerFlagshipButton(player, msg);
             }
             if (player.hasLeader("arvaxicommander")
                     || game.playerHasLeaderUnlockedOrAlliance(player, "arvaxicommander")) {
@@ -1670,6 +1668,9 @@ public class StartCombatService {
             String message = mentakOpponent.getRepresentation()
                     + ", a reminder that if you win this combat you can claim a bounty with this button. (bounty is represented via a galvanize token)";
             MessageHelper.sendMessageToChannelWithButton(mentakOpponent.getCardsInfoThread(), message, steal);
+        }
+        if ("space".equalsIgnoreCase(type)) {
+            OnyxxaUnitHandler.offerFlagshipToNearbyOwners(game, tile, combatPlayers);
         }
     }
 
