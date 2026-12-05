@@ -349,7 +349,7 @@
         "id": "tf-justicerrail",
         "baseType": "pds",
         "asyncId": "pd",
-        "name": "Justicer Rail",
+        "name": "Justicier Rail",
         "source": "twilights_fall",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/unit_upgrade/tf-justicerrail.png?raw=true",
         "faction": "winnu",
