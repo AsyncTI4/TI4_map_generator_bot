@@ -155,7 +155,7 @@
         "abilityWindow": "During the action phase:",
         "abilityText": "You may exhaust this card to gain 2 commodities or replenish another player's commodities.",
         "unlockCondition": "Always Unlocked",
-        "flavourText": "Responsible for all matters concerning the entire Kenara system, Carth is constantly immeshed in a tangled web of trade deals, clan negotiations, and resource allocation pacts. To give her authority over the trading clans, she answers only to the Quieron.",
+        "flavourText": "Responsible for all matters concerning the entire Kenara system, Carth is constantly enmeshed in a tangled web of trade deals, clan negotiations, and resource allocation pacts. To give her authority over the trading clans, she answers only to the Quieron.",
         "source": "pok",
         "shrinkName": true,
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/pok/agents/hacanagent.png?raw=true",
