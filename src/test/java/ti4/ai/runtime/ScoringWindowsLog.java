@@ -1,34 +1,26 @@
 package ti4.ai.runtime;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Random;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
-import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Function;
 import ti4.ai.AiExperiments;
 import ti4.ai.brain.AiDecision;
 import ti4.ai.brain.AiTurnContext;
-import ti4.ai.brain.DecisionMemo;
 import ti4.ai.scoring.ScoringWindowsShadow;
-import ti4.helpers.RandomHelper;
 
 // How often SCORING_WINDOWS matters in self-play (-Dai.selfplay.windowsflips=true).
 //
 // While a seat decides, every WinRace finish and WinOdds public-scoring grid is also worked out under the other rule
 // (the window search vs only the best spend objective). A decision where any of them differed is decided again under
-// the other rule, from the same AI memory, a copy of the seeded random and an isolated decision memo, so the game
-// played on is the one without the log. A flip is a different button; a plan change is the same button with different
+// the other rule on a copy of the game, as it stood before the played decision (ShadowReplay), so the game played on is
+// the one without the log. A flip is a different button; a plan change is the same button with different
 // AI memory afterwards.
 final class ScoringWindowsLog {
 
@@ -71,7 +63,7 @@ final class ScoringWindowsLog {
 
     static AiDecision decide(AiTurnContext context, Function<AiTurnContext, AiDecision> brain) {
         if (!enabled()) return brain.apply(context);
-        Map<String, String> memoryBefore = context.memory().snapshot();
+        ShadowReplay.Before before = ShadowReplay.before(context);
         ScoringWindowsShadow.Watch watch = ScoringWindowsShadow.watch();
         AiDecision decision;
         try {
@@ -80,7 +72,7 @@ final class ScoringWindowsLog {
             ScoringWindowsShadow.stopWatching();
         }
         count(watch);
-        if (watch.diverged()) replayUnderTheOtherRule(context, brain, memoryBefore, watch, decision);
+        if (watch.diverged()) replayUnderTheOtherRule(context, brain, before, watch, decision);
         return decision;
     }
 
@@ -96,26 +88,20 @@ final class ScoringWindowsLog {
     private static void replayUnderTheOtherRule(
             AiTurnContext context,
             Function<AiTurnContext, AiDecision> brain,
-            Map<String, String> memoryBefore,
+            ShadowReplay.Before before,
             ScoringWindowsShadow.Watch watch,
             AiDecision decision) {
         boolean playedWindows = AiExperiments.enabled(context.seat(), AiExperiments.Experiment.SCORING_WINDOWS);
         Map<String, String> memoryAfter = context.memory().snapshot();
-        Random random = RandomHelper.current();
-        AiDecision other = null;
-        Map<String, String> otherMemory = memoryAfter;
-        context.memory().restore(memoryBefore);
-        if (!(random instanceof ThreadLocalRandom)) RandomHelper.useForThisThread(copyOf(random));
-        try (DecisionMemo.Open ignored = DecisionMemo.openIsolated()) {
-            other = ScoringWindowsShadow.forced(!playedWindows, () -> brain.apply(context));
-            otherMemory = context.memory().snapshot();
+        Optional<ShadowReplay.Outcome> other = Optional.empty();
+        try {
+            other = ShadowReplay.replay(
+                    context, before, decide -> ScoringWindowsShadow.forced(!playedWindows, decide), brain);
         } catch (RuntimeException | StackOverflowError e) {
             noteFailedReplay();
-        } finally {
-            if (!(random instanceof ThreadLocalRandom)) RandomHelper.useForThisThread(random);
-            context.memory().restore(memoryAfter);
         }
-        if (other != null) record(context, playedWindows, watch, decision, other, memoryAfter, otherMemory);
+        other.ifPresent(outcome ->
+                record(context, playedWindows, watch, decision, outcome.decision(), memoryAfter, outcome.memory()));
     }
 
     private static synchronized void noteFailedReplay() {
@@ -185,20 +171,6 @@ final class ScoringWindowsLog {
             case AiDecision.Propose propose -> "propose " + propose.deal().purpose();
             case AiDecision.Post post -> "post " + post.text();
         };
-    }
-
-    private static Random copyOf(Random random) {
-        try {
-            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-            try (ObjectOutputStream out = new ObjectOutputStream(bytes)) {
-                out.writeObject(random);
-            }
-            try (ObjectInputStream in = new ObjectInputStream(new ByteArrayInputStream(bytes.toByteArray()))) {
-                return (Random) in.readObject();
-            }
-        } catch (IOException | ClassNotFoundException e) {
-            throw new IllegalStateException("cannot copy the seeded random", e);
-        }
     }
 
     static synchronized List<String> lines() {
