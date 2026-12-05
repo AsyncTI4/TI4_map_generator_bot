@@ -1,8 +1,10 @@
 package ti4.helpers.thundersedge;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
 import lombok.experimental.UtilityClass;
@@ -12,6 +14,7 @@ import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.onyxxa.OnyxxaAbilityHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.onyxxa.OnyxxaTechHandler;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Planet;
@@ -513,6 +516,16 @@ public class TeHelperActionCards {
         return buttons;
     }
 
+    private static Set<Player> readiedStrategyCardHolders(Game game, Player player) {
+        Set<Player> holders = new HashSet<>();
+        for (int cardNumber = 1; cardNumber <= 8; cardNumber++) {
+            if (!isReadiedForStrategize(game, player, cardNumber)) continue;
+            Player holder = game.getPlayerFromSC(MegagameGroupService.groupCardFor(game, player, cardNumber));
+            if (holder != null) holders.add(holder);
+        }
+        return holders;
+    }
+
     private static boolean isReadiedForStrategize(Game game, Player player, int cardNumber) {
         int sc = MegagameGroupService.groupCardFor(game, player, cardNumber);
         return game.getScPlayed().get(sc) == null || !game.getScPlayed().get(sc);
@@ -530,6 +543,8 @@ public class TeHelperActionCards {
 
             player.setStrategicCC(player.getStrategicCC() - 1);
             ButtonHelperCommanders.resolveMuaatCommanderCheck(player, game, event);
+            OnyxxaTechHandler.offerSacrificialCommandRefundForStrategize(
+                    game, player, readiedStrategyCardHolders(game, player));
         } else {
             msg2 = player.getRepresentation()
                     + ", you have no strategy tokens to deduct, so the bot did not deduct one. You should probably only resolve leadership.";

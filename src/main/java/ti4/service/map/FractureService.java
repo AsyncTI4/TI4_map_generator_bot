@@ -15,6 +15,7 @@ import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.apache.commons.lang3.function.Consumers;
 import org.jetbrains.annotations.NotNull;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.onyxxa.OnyxxaBreakthroughHandler;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
@@ -143,7 +144,7 @@ public class FractureService {
             diceDisplay = DiceEmojis.getDieEmoji(dieColor, result);
         }
 
-        if ("onyxxabt".equals(bt)) {
+        if (OnyxxaBreakthroughHandler.entersFractureWithoutRoll(bt)) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     player.getRepresentation(false, false)

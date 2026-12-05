@@ -22,6 +22,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.kairn
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.oblivion.OblivionBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.revenant.RevenantBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.thrones.ThronesUnitHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.onyxxa.OnyxxaBreakthroughHandler;
 import ti4.discord.interactions.commands.CommandHelper;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
@@ -244,7 +245,7 @@ public final class BreakthroughCommandHelper {
                     }
                 }
             }
-            if ("onyxxabt".equalsIgnoreCase(bt.getID()) && btIDs.size() == 1) {
+            if (OnyxxaBreakthroughHandler.entersFractureWithoutRoll(bt.getID()) && btIDs.size() == 1) {
                 if (FractureService.enterPlayOrExplain(null, game, player, bt.getID())) {
                     MessageHelper.sendMessageToChannel(
                             player.getCorrectChannel(),
@@ -299,7 +300,7 @@ public final class BreakthroughCommandHelper {
             message =
                     "You can roll for other breakthroughs first and then spawn The Fracture with _Al'raith Ix Ianovar_.";
         }
-        if ("onyxxabt".equals(btID)) {
+        if (OnyxxaBreakthroughHandler.entersFractureWithoutRoll(btID)) {
             rollFracture = rollFracture.withLabel("Spawn Fracture").withEmoji(FactionEmojis.onyxxa.asEmoji());
             message = "You can roll for other breakthroughs first and then spawn The Fracture with _Styx and Stones_.";
         }

@@ -342,7 +342,8 @@ public class PlayHeroService {
             case "xinhero" -> XinHeroHandler.startXinHero(game, player);
             case "veylorhero" -> VeylorLeadersHandler.startVeylorHero(game, player);
             case "xyrixhero" -> XyrixLeadersHandler.startHero(game, player);
-            case "onyxxahero" -> OnyxxaLeaderHandler.postHeroMoveShipButtons(game, player);
+            case "onyxxahero" -> OnyxxaLeaderHandler.startHero(game, player);
+            case "onyxxahero_legacy" -> OnyxxaLeaderHandler.postLegacyHeroMoveShipButtons(game, player);
             case "xanhero" -> XanHeroHandler.postInitialButtons(game, player);
             case "ashenhero" -> AshenLeadersHandler.postHeroButtons(event, game, player);
             case "brynfolkhero" -> BrynfolkLeadersHandler.resolveHero(game, player);
