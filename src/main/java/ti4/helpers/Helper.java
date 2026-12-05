@@ -10,6 +10,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -1088,6 +1089,7 @@ public final class Helper {
                 if (!uh.getTechSpecialities().isEmpty()) {
                     planetTypes.add("TECH_SPECIALTY");
                 }
+                uh.getTechSpecialities().forEach(spec -> planetTypes.add(spec.toUpperCase(Locale.ROOT)));
                 if (uh.isLegendary()) {
                     planetTypes.add("LEGENDARY");
                 }
@@ -1334,6 +1336,12 @@ public final class Helper {
                             .append(".\n");
                 case "letnevMonument" ->
                     msg.append("Used **Palatine Obelisk** for ")
+                            .append(count)
+                            .append(" vote")
+                            .append(count == 1 ? "" : "s")
+                            .append(".\n");
+                case "arvaxiMonument" ->
+                    msg.append("Used _Rostrum of Dues_ for ")
                             .append(count)
                             .append(" vote")
                             .append(count == 1 ? "" : "s")

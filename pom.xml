@@ -6,7 +6,7 @@
   <parent>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-parent</artifactId>
-    <version>4.1.1</version>
+    <version>4.2.0</version>
   </parent>
 
   <groupId>me.terterro</groupId>
@@ -18,13 +18,13 @@
     <lombok.version>1.18.48</lombok.version>
     <jda.version>6.7.0</jda.version>
     <trove4j.version>3.0.3</trove4j.version>
-    <aws.sdk.version>2.57.6</aws.sdk.version>
+    <aws.sdk.version>2.59.11</aws.sdk.version>
     <reflections.version>0.10.2</reflections.version>
     <jskills.version>1.1</jskills.version>
     <webp-imageio.version>0.11.0</webp-imageio.version>
     <jemoji.version>2.1.0</jemoji.version>
     <icu4j.version>74.2</icu4j.version>
-    <spotless.version>3.10.4</spotless.version>
+    <spotless.version>3.12.0</spotless.version>
     <spotless.skip>false</spotless.skip>
     <spotbugs.version>4.10.5</spotbugs.version>
     <spotbugs-maven-plugin.version>4.10.5.0</spotbugs-maven-plugin.version>

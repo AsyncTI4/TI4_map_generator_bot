@@ -443,7 +443,7 @@ public class PlayStrategyCardService {
 
         if (!scModel.usesAutomationForSCID("pok1leadership") && !winnuHero && !isOverrule) {
             for (Player sacrificialPlayer : playersToFollow) {
-                if (sacrificialPlayer.hasTech(OnyxxaTechHandler.SACRIFICIAL_COMMAND)) {
+                if (OnyxxaTechHandler.hasSacrificialCommand(sacrificialPlayer)) {
                     OnyxxaTechHandler.serveSacrificialCommandButtons(game, sacrificialPlayer, scToPlay);
                 }
             }
@@ -1006,7 +1006,7 @@ public class PlayStrategyCardService {
                 && !p2.hasUnexhaustedLeader("yssarilagent")
                 && !AdministrativeExemptionLLButtonHandler.hasExemption(game, p2)
                 && !MindsieveService.canUseMindsieve(p2, primary, scModel)
-                && !p2.hasTech(OnyxxaTechHandler.SACRIFICIAL_COMMAND)
+                && !OnyxxaTechHandler.hasSacrificialCommand(p2)
                 && !StoneEmbraceService.canUseStoneEmbrace(p2, primary, scModel)
                 && scToPlay != 1;
     }

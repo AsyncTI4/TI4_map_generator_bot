@@ -41,6 +41,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.tyris.Tyr
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.vyserix.VyserixLeaderHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.zephyrion.ZephyrionBountyHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsTEButtonHandler;
+import ti4.discord.interactions.buttons.handlers.unit.monuments.WftvMonumentsHandler;
 import ti4.discord.interactions.buttons.ids.ExhaustTechIds;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
@@ -982,6 +983,7 @@ public class PlayerTechService {
         NetrunnersUnitHandler.offerNimdaDeploy(game, player);
         if (isResearch) {
             MonumentsTEButtonHandler.offerEpiphanyResearchButtons(game, player, techM);
+            WftvMonumentsHandler.offerGnawedSchematics(game, player, techM);
             VyserixLeaderHandler.resolveCommanderOnResearch(game, player, techM);
             MigoAbilityHandler.offerCerebralArchive(game, player, techM);
         }

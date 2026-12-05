@@ -37,9 +37,9 @@ import ti4.service.leader.HeroUnlockCheckService;
 import ti4.service.planet.AddPlanetService;
 
 @UtilityClass
-public class PuppetSoftHeBladeService {
+public class PuppetsOfTheBladeService {
 
-    @ButtonHandler("componentActionRes_ability_puppetsoftheblade") // puppet soft he blade
+    @ButtonHandler("componentActionRes_ability_puppetsoftheblade") // puppets of the blade
     private static void convertFactionToObsidian(ButtonInteractionEvent event, Game game, Player player) {
         if (!player.hasAbility("puppetsoftheblade")) return;
 

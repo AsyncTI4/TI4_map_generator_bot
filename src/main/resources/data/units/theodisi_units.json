@@ -979,7 +979,7 @@
     "name": "Cytoplasmic Transports II",
     "source": "theodisi",
     "faction": "morpha",
-    "moveValue": 1,
+    "moveValue": 2,
     "capacityValue": 6,
     "capacityUsed": 1,
     "cost": 3,

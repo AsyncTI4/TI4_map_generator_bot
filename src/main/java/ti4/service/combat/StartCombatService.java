@@ -405,9 +405,7 @@ public class StartCombatService {
             }
         }
         for (Player p : List.of(player, player2)) {
-            if (p.hasUnlockedBreakthrough("onyxxabt")) {
-                OnyxxaBreakthroughHandler.offerGroundCombatMechButtons(game, p, unitHolder, tile);
-            }
+            OnyxxaBreakthroughHandler.offerGroundCombatMechButtons(game, p, unitHolder, tile);
         }
     }
 
@@ -1241,6 +1239,12 @@ public class StartCombatService {
                                 + ", a reminder that you could potentially score _Destroy Their Greatest Ship_ in this combat.",
                         buttons2);
             }
+            if (player.hasAbility("phoenixstandard")) {
+                MessageHelper.sendMessageToChannel(
+                        player.getCardsInfoThread(),
+                        player.getRepresentation()
+                                + ", a reminder that at the end of this combat, you may galvanize 1 of your units that participated.");
+            }
             if (player.getSecretsUnscored().containsKey("sar")
                     && otherPlayer.getTotalVictoryPoints() == game.getHighestScore()) {
                 MessageHelper.sendMessageToChannel(
@@ -1354,7 +1358,7 @@ public class StartCombatService {
                 KaloraLeaderHandler.offerKaloraAgentButtons(player, msg);
             }
             if ("space".equalsIgnoreCase(type) && OnyxxaUnitHandler.isFlagshipInOrAdjacentSystem(game, player, tile)) {
-                OnyxxaUnitHandler.offerFlagshipWinButton(player, msg);
+                OnyxxaUnitHandler.offerFlagshipButton(player, msg);
             }
             if (player.hasLeader("arvaxicommander")
                     || game.playerHasLeaderUnlockedOrAlliance(player, "arvaxicommander")) {
@@ -1664,6 +1668,9 @@ public class StartCombatService {
             String message = mentakOpponent.getRepresentation()
                     + ", a reminder that if you win this combat you can claim a bounty with this button. (bounty is represented via a galvanize token)";
             MessageHelper.sendMessageToChannelWithButton(mentakOpponent.getCardsInfoThread(), message, steal);
+        }
+        if ("space".equalsIgnoreCase(type)) {
+            OnyxxaUnitHandler.offerFlagshipToNearbyOwners(game, tile, combatPlayers);
         }
     }
 

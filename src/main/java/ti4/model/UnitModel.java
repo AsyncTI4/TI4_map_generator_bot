@@ -100,6 +100,10 @@ public class UnitModel implements ModelInterface, EmbeddableModel {
                                 "HAZARDOUS",
                                 "INDUSTRIAL",
                                 "TECH_SPECIALTY",
+                                "BIOTIC",
+                                "CYBERNETIC",
+                                "WARFARE",
+                                "PROPULSION",
                                 "LEGENDARY",
                                 "LIGHTNING",
                                 "SUPERNOVA",
@@ -115,6 +119,10 @@ public class UnitModel implements ModelInterface, EmbeddableModel {
                                 "HAZARDOUS",
                                 "INDUSTRIAL",
                                 "TECH_SPECIALTY",
+                                "BIOTIC",
+                                "CYBERNETIC",
+                                "WARFARE",
+                                "PROPULSION",
                                 "LEGENDARY",
                                 "LIGHTNING",
                                 "SUPERNOVA",
@@ -770,6 +778,8 @@ public class UnitModel implements ModelInterface, EmbeddableModel {
             case "home_planet" -> getFactionEmoji();
             case "empty", "empty_nonanomaly" -> ExploreEmojis.Frontier.toString();
             case "tech_specialty" -> TechEmojis.NonUnitTechSkip.toString();
+            case "biotic", "cybernetic", "warfare", "propulsion" ->
+                TechEmojis.getBasicTechEmoji(planetType).toString();
             case "mecatol_rex" -> PlanetEmojis.Mecatol.toString();
             default -> TI4Emoji.getRandomGoodDog().toString();
         };

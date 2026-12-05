@@ -2553,9 +2553,9 @@ public class Player extends PlayerProperties implements StoredValueHelper {
 
         getFollowedSCs().add(sc);
         if (game != null) {
-            BloomAbilityHandler.offerSporefall(game, this, sc);
-            ThurvialiAbilityHandler.offerCelestialEnvoys(game, this, sc);
             if (editSCFollow) {
+                BloomAbilityHandler.offerSporefall(game, this, sc);
+                ThurvialiAbilityHandler.offerCelestialEnvoys(game, this, sc);
                 XyrixBreakthroughHandler.resolveSecondaryOfAnotherPlayersStrategyCard(game, this, sc);
             }
         }

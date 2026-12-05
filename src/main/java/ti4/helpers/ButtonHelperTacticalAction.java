@@ -82,6 +82,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.xythe
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.arvaxi.ArvaxiLeaderHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.arvaxi.ArvaxiUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.lunarium.LunariumAbilityHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.onyxxa.OnyxxaBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.zephyrion.ZephyrionAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.planet.IxthLegendaryButtonHandler;
 import ti4.discord.interactions.buttons.handlers.planet.TheodisiLegendaryButtonHandler;
@@ -185,6 +186,7 @@ public final class ButtonHelperTacticalAction {
         OblivionAbilityHandler.offerReflectionExplore(event, game);
         TheodisiLegendaryButtonHandler.offerEndOfTacticalActionAbilities(game, player);
         JotunnBreakthroughHandler.offerGlacialDrift(game, player);
+        OnyxxaBreakthroughHandler.drawRelicsForFracturePlanetsTaken(event, game);
         BrynfolkAgent.offerAtEndOfTacticalAction(game, player);
         VaettirAgent.offerAtEndOfTacticalAction(game, player);
         VaettirAbilityHandler.offerTakeRoot(game);

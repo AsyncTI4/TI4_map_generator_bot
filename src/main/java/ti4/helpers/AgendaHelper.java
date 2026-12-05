@@ -50,6 +50,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.xan.XanAb
 import ti4.discord.interactions.buttons.handlers.planet.IxthLegendaryButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsBRButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsButtonHandler;
+import ti4.discord.interactions.buttons.handlers.unit.monuments.WftvMonumentsHandler;
 import ti4.discord.interactions.buttons.ids.ConstructionPlacementIds;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
@@ -2007,6 +2008,7 @@ public final class AgendaHelper {
                     planetButtons.add(xanTransformButton);
                 }
             }
+            planetButtons.addAll(WftvMonumentsHandler.getRostrumOfDuesVoteButtons(game, player));
         }
         planetButtons.addAll(BrynfolkPromissoryHandler.getAgendaVotingButtons(player, game));
         planetButtons.add(Buttons.gray(
@@ -2995,6 +2997,7 @@ public final class AgendaHelper {
             return;
         }
         KaltrimUnitHandler.offerJewelOfTheRose(game, agendaID);
+        WftvMonumentsHandler.clearRostrumOfDuesVotes(game);
         if (!action && aCount == 1) {
             VeylorAbilitiesHandler.offerTightScheduling(game);
         }

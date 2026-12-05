@@ -18,6 +18,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.Mig
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ta.TaAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.brynfolk.BrynfolkAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.verydith.VerydithLeadersHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.onyxxa.OnyxxaBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.onyxxa.OnyxxaLeaderHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.vyserix.VyserixAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.xan.XanLeaderHandler;
@@ -517,12 +518,15 @@ public class AddPlanetService {
             VerydithLeadersHandler.checkVerydithCommander(game);
         }
 
-        if (game.playerHasLeaderUnlockedOrAlliance(player, "onyxxacommander")
+        if (game.playerHasLeaderUnlockedOrAlliance(player, OnyxxaLeaderHandler.KREEL_LEGACY)
                 && alreadyOwned
                 && !setup
                 && tile != null
                 && tile.isFracture()) {
             OnyxxaLeaderHandler.onGainFracturePlanet(event, player, game, previousOwner);
+        }
+        if (!setup) {
+            OnyxxaBreakthroughHandler.recordFracturePlanetTaken(game, player, previousOwner, tile, planet);
         }
         if (game.playerHasLeaderUnlockedOrAlliance(player, "naazcommander") && !setup) {
             if (alreadyOwned && "mirage".equalsIgnoreCase(planet)) {

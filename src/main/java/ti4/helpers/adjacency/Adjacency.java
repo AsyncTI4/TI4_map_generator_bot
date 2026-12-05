@@ -25,6 +25,7 @@ public final class Adjacency {
             new GheminaMonumentRule(),
             new NivynMonumentRule(),
             new GhotiCommanderRule(),
+            new OnyxxaCommanderRule(),
             new ObsidianMirrorRule(),
             new UydaiHeroRule(),
             new XyrixFlagshipRule(),

@@ -8,6 +8,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -45,6 +46,7 @@ import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsButtonH
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsPoKButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsTEButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.TwilightsFallMonumentsButtonHandler;
+import ti4.discord.interactions.buttons.handlers.unit.monuments.WftvMonumentsHandler;
 import ti4.discord.interactions.buttons.ids.ConstructionPlacementIds;
 import ti4.discord.interactions.buttons.ids.DoneLandingIds;
 import ti4.discord.interactions.buttons.ids.RetreatGroundUnitsIds;
@@ -1474,6 +1476,35 @@ public final class ButtonHelperModifyUnits {
         if (feint) {
             skilledS += "feint";
         }
+        Set<String> positions = getRetreatPositions(player, game, pos1);
+        for (String pos2 : positions) {
+            Tile tile = game.getTileByPosition(pos2);
+            if (tile == null) {
+                continue;
+            }
+            boolean skipNonFrontierEmptySystem = !Mapper.getFrontierTileIds().contains(tile.getTileID())
+                    && tile.getPlanetUnitHolders().isEmpty()
+                    && tile.getUnitHolders().size() != 2;
+            if (pos1.equalsIgnoreCase(pos2) || skipNonFrontierEmptySystem) {
+                continue; // skip empty systems like hyperlanes
+            }
+            if (canRetreatTo(game, player, tile, skilled, feint)) {
+                buttons.add(Buttons.gray(
+                        factionChecker + "retreatUnitsFrom_" + pos1 + "_" + pos2 + skilledS,
+                        "Retreat to " + tile.getRepresentationForButtons(game, player)));
+            }
+        }
+        Tile queensMemoryTile = WftvMonumentsHandler.getQueensMemoryRetreatTile(game, player, pos1, positions);
+        if (queensMemoryTile != null && canRetreatTo(game, player, queensMemoryTile, skilled, feint)) {
+            buttons.add(Buttons.gray(
+                    factionChecker + "retreatUnitsFrom_" + pos1 + "_" + queensMemoryTile.getPosition() + skilledS,
+                    "Retreat to " + queensMemoryTile.getRepresentationForButtons(game, player)
+                            + " (Exhausts Queen's Memory)"));
+        }
+        return buttons;
+    }
+
+    public static Set<String> getRetreatPositions(Player player, Game game, String pos1) {
         Set<String> positions = Adjacency.of(game, player).forMovement().from(pos1);
         if (pos1.equals(game.getActiveSystem())
                 && game.playerHasLeaderUnlockedOrAlliance(player, "brynfolkcommander")) {
@@ -1498,24 +1529,7 @@ public final class ButtonHelperModifyUnits {
                     .map(Tile::getPosition)
                     .collect(Collectors.toSet()));
         }
-        for (String pos2 : positions) {
-            Tile tile = game.getTileByPosition(pos2);
-            if (tile == null) {
-                continue;
-            }
-            boolean skipNonFrontierEmptySystem = !Mapper.getFrontierTileIds().contains(tile.getTileID())
-                    && tile.getPlanetUnitHolders().isEmpty()
-                    && tile.getUnitHolders().size() != 2;
-            if (pos1.equalsIgnoreCase(pos2) || skipNonFrontierEmptySystem) {
-                continue; // skip empty systems like hyperlanes
-            }
-            if (canRetreatTo(game, player, tile, skilled, feint)) {
-                buttons.add(Buttons.gray(
-                        factionChecker + "retreatUnitsFrom_" + pos1 + "_" + pos2 + skilledS,
-                        "Retreat to " + tile.getRepresentationForButtons(game, player)));
-            }
-        }
-        return buttons;
+        return positions;
     }
 
     private static boolean canRetreatTo(Game game, Player player, Tile tile, boolean skilledRetreat, boolean feint) {
@@ -2247,6 +2261,7 @@ public final class ButtonHelperModifyUnits {
             }
             if (planet != null && !planet.getTechSpecialities().isEmpty()) {
                 planetTypes.add("TECH_SPECIALTY");
+                planet.getTechSpecialities().forEach(spec -> planetTypes.add(spec.toUpperCase(Locale.ROOT)));
             }
             if (planet != null && planet.isLegendary()) {
                 planetTypes.add("LEGENDARY");
