@@ -12,3 +12,5 @@ ti4.service.turn 33
 ti4.cron 0
 # ti4.service.strategycard: PlayStrategyCardService messages and the official strategy card buttons migrated; the rest is homebrew labels and other services in the package (1-3b and later).
 ti4.service.strategycard 66
+# ti4.helpers.ButtonHelperSCs: the official follow, production, pre-decline, Imperial queue and Trade wash texts migrated (1-3b); the rest is homebrew strategy card sets (anarchy, lumi, monuments, facilities, Iterative Indexing).
+ti4.helpers.ButtonHelperSCs 69
