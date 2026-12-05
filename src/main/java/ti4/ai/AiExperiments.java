@@ -80,7 +80,6 @@ public class AiExperiments {
             Experiment.DESPERATION_STATUS_SECRET,
             Experiment.DESPERATION_ACTION_SECRET,
             Experiment.AGENDA_DECK_LOOKAHEAD,
-            Experiment.CAPACITY_TRANSPORT,
             Experiment.CAPACITY_PRODUCTION);
     private static final Set<Experiment> UNDER_TEST = abExperiments().orElse(EnumSet.noneOf(Experiment.class));
 
