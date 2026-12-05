@@ -32,6 +32,7 @@ import net.dv8tion.jda.api.components.textdisplay.TextDisplay;
 import net.dv8tion.jda.api.components.thumbnail.Thumbnail;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Member;
+import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.entities.Role;
 import net.dv8tion.jda.api.entities.User;
@@ -3820,7 +3821,7 @@ public class Player extends PlayerProperties implements StoredValueHelper {
     private String getContainerTitle() {
         FactionModel model = getFactionModel();
 
-        String displayName = getDisplayName();
+        String displayName = StringUtils.abbreviate(getDisplayName(), Message.MAX_CONTENT_LENGTH);
         String faction = model == null ? "No Faction" : model.getFactionNameWithSourceEmoji();
         String name = !"null".equals(displayName) ? displayName + " " + faction : faction;
 

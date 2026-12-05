@@ -181,10 +181,14 @@ public final class GMService {
 
     /** Posts a components-V2 component to the FoW activity-log thread (inside the GM channel). No-op outside FoW. */
     public static void postToActivityThread(Game game, MessageTopLevelComponent component) {
+        postToActivityThread(game, List.of(component));
+    }
+
+    public static void postToActivityThread(Game game, List<? extends MessageTopLevelComponent> components) {
         if (!game.isFowMode()) return;
         withActivityThread(game, threadChannel -> {
             MessageV2Builder builder = new MessageV2Builder(threadChannel);
-            builder.append(component);
+            components.forEach(builder::append);
             builder.send();
         });
     }
