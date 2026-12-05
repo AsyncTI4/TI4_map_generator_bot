@@ -514,3 +514,20 @@ fighters and ground forces and the space dock fighter allowance was applied ever
 * The looped game was an infinite recursion (win odds -> Styx take -> combat estimate -> Nekro's copied-tech value ->
   the Fracture march research term -> "likely last round" -> win odds). It is fixed with a re-entry guard in
   `GameHorizon.lastRoundChance`.
+
+## A/B: CAPACITY_TRANSPORT alone (2026-12-05, 0f43fdd463, 48 games, 24 pairs, base seed 20261121)
+
+The transport and combat half of the split capacity flag: any capacity ship ferries ground forces, damaged ships and
+cruisers/destroyers with capacity are transports, the fewest hulls carry a load, ships with cargo are guarded in combat,
+and the dock fighter allowance applies in movement and threat estimates. Production is unchanged. Same table and seed
+as the two CAPACITY_USE runs. Record: `docs/ai/experiments/runs/20261204-1919-capacity-transport`.
+
+* Leader 10.1 VP, table total 46.3, average final round 6.2. All 48 games ended on points.
+* Table: treatment minus control +0.19 +- 0.18 VP (t 1.02); treatment win share 0.54. Positive, not significant.
+* Per faction (paired, 18 each): Sol +0.89 (t 1.70), Sardakk +0.56, Hacan +0.50, Naalu +0.39, Letnev +0.11,
+  Jol-Nar 0.00, Nekro -0.33, L1Z1X -0.61 (t -1.31).
+* Wins (treatment / control): Sol 8/4, Hacan 4/2, Letnev 4/2, Naalu 3/4, Nekro 3/4, Jol-Nar 3/4, Sardakk 1/1,
+  L1Z1X 0/1.
+* Compared with the whole bundle (-0.14 and -0.15), the transport half alone leans positive, so the production half
+  is the likely source of those losses. The sides were fixed as before, so Sol's gain and L1Z1X's loss still come
+  together.
