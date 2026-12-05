@@ -32,7 +32,7 @@ class IntegratedEconomyButtonHandler {
                 + ". Use the buttons to produce units with a combined cost up to the planet (" + resources
                 + ") resources.\n"
                 + ButtonHelper.getListOfStuffAvailableToSpend(player, game);
-        MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
+        MessageHelper.sendSpendSummaryToChannel(player.getCorrectChannel(), message);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), "Produce Units", buttons);
         ButtonHelper.deleteMessage(event);
     }

@@ -12,27 +12,12 @@ import org.junit.jupiter.api.Test;
 class ManagedMessageTagTest {
 
     @Test
-    void turnTagMarksATurnMessageWhateverItsText() {
-        // A translated prompt has none of the English phrases; the tag alone must be enough.
-        assertThat(MessageHelper.isTurnMessage("Используйте кнопки, чтобы закончить ход.", GameMessageType.TURN))
-                .isTrue();
-    }
-
-    @Test
-    void untaggedEnglishTurnTextStillCounts() {
-        assertThat(MessageHelper.isTurnMessage("Use buttons to do your turn. ", null))
-                .isTrue();
-        assertThat(MessageHelper.isTurnMessage("Use buttons to end turn or do another action.", null))
-                .isTrue();
-        assertThat(MessageHelper.isTurnMessage("Use the buttons to end turn.", null))
-                .isTrue();
-    }
-
-    @Test
-    void otherMessagesAreNotTurnMessages() {
-        assertThat(MessageHelper.isTurnMessage("Please choose a planet.", null)).isFalse();
-        assertThat(MessageHelper.isTurnMessage("Please choose a planet.", GameMessageType.VISIONARIA))
-                .isFalse();
+    void onlyTheTurnTagMarksATurnMessage() {
+        // The text is never read: a translated prompt is a turn message through its tag alone, and every sender
+        // of the English end-turn prompts now passes the tag (TurnMessages.sendEndTurnPrompt).
+        assertThat(MessageHelper.isTurnMessage(GameMessageType.TURN)).isTrue();
+        assertThat(MessageHelper.isTurnMessage(null)).isFalse();
+        assertThat(MessageHelper.isTurnMessage(GameMessageType.VISIONARIA)).isFalse();
     }
 
     @Test

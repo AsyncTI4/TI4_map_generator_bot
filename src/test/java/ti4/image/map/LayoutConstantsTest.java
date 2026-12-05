@@ -23,13 +23,16 @@ class LayoutConstantsTest extends BaseTi4Test {
     private static final List<SupportedLanguage> ENGLISH_LABEL_LANGUAGES =
             List.of(SupportedLanguage.EN, SupportedLanguage.PSEUDO);
 
+    // The drawn ACTIVE label is localized; the English word is passed in so PSEUDO still measures the English text.
+    private static final String ENGLISH_ACTIVE = "ACTIVE";
+
     @ParameterizedTest
     @ValueSource(booleans = {false, true})
     void turnOrderLabelsKeepTheirOldOffsets(boolean antialiased) {
         Graphics2D g2 = graphics(antialiased);
         for (SupportedLanguage language : ENGLISH_LABEL_LANGUAGES) {
-            assertEquals(112, TurnOrderTracker.nextUpOffset(language, g2), language.tag());
-            assertEquals(190, TurnOrderTracker.labelsWidth(language, g2), language.tag());
+            assertEquals(112, TurnOrderTracker.nextUpOffset(language, g2, ENGLISH_ACTIVE), language.tag());
+            assertEquals(190, TurnOrderTracker.labelsWidth(language, g2, ENGLISH_ACTIVE), language.tag());
         }
         g2.dispose();
     }
@@ -40,7 +43,7 @@ class LayoutConstantsTest extends BaseTi4Test {
         Graphics2D g2 = graphics(antialiased);
         g2.setFont(Fonts.ti(32));
         for (SupportedLanguage language : ENGLISH_LABEL_LANGUAGES) {
-            assertEquals(124, AnchorStats.afkOffset(language, g2), language.tag());
+            assertEquals(124, AnchorStats.afkOffset(language, g2, ENGLISH_ACTIVE), language.tag());
         }
         assertEquals(Fonts.ti(32), g2.getFont(), "measuring must not change the font");
         g2.dispose();

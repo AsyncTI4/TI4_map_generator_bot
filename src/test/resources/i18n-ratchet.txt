@@ -6,4 +6,5 @@
 #   When a PR lowers a package's count, lower its floor to match so it cannot grow back.
 #
 # A Phase 1 PR that migrates a package adds its line here, with the count the test prints in its per-package table.
-# No package is migrated yet, so there are no entries.
+# ti4.service.turn: turn start, end and pass texts and the official start-of-turn buttons migrated; the rest is mostly homebrew labels.
+ti4.service.turn 33

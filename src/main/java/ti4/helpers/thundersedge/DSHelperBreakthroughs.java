@@ -215,8 +215,8 @@ public final class DSHelperBreakthroughs {
                         event.getChannel(),
                         p1.getFactionEmoji()
                                 + " is using _Exodus Engineering_ to produce 1 or 2 non-fighter ships (they may do this once per combat).");
-                MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message2, buttons);
-                MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message2, buttons);
+                MessageHelper.sendSpendSummaryToChannelWithButtons(event.getChannel(), message2, buttons);
+                MessageHelper.sendSpendSummaryToChannelWithButtons(event.getChannel(), message2, buttons);
             }
         }
     }

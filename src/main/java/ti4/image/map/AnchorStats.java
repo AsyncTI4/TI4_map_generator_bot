@@ -14,6 +14,7 @@ import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.i18n.SupportedLanguage;
 import ti4.image.draw.ColorUtil;
+import ti4.image.draw.ImageLabels;
 import ti4.image.draw.ImageLayout;
 import ti4.image.draw.ImageText;
 import ti4.image.draw.PaImage;
@@ -32,7 +33,6 @@ final class AnchorStats {
     private static final int ACTIVE_LABEL_X = 4;
     private static final int AFK_LABEL_X = 124;
     private static final int AFK_LABEL_GAP = 2;
-    private static final String ACTIVE_LABEL = "ACTIVE";
 
     private final Game game;
     private final Graphics2D g2;
@@ -216,22 +216,27 @@ final class AnchorStats {
         if (player.isPassed()) {
             point = MapPositionMapper.getPlayerStats(Constants.STATS_PASSED);
             g2.setColor(ColorUtil.PassedColor);
-            ImageText.drawString(g2, "PASSED", point.x + deltaX, point.y + deltaY);
+            ImageText.drawString(g2, ImageLabels.passed(language), point.x + deltaX, point.y + deltaY);
             g2.setColor(Color.WHITE);
         } else if (player.getUserID().equals(activePlayerID) && "action".equals(phase)) {
             point = MapPositionMapper.getPlayerStats(Constants.STATS_PASSED);
             g2.setColor(ColorUtil.ActiveColor);
-            ImageText.drawString(g2, ACTIVE_LABEL, point.x + deltaX + ACTIVE_LABEL_X, point.y + deltaY);
+            String activeLabel = ImageLabels.active(language);
+            ImageText.drawString(g2, activeLabel, point.x + deltaX + ACTIVE_LABEL_X, point.y + deltaY);
 
             if (player.isAFK()) {
                 g2.setColor(Color.GRAY);
-                ImageText.drawString(g2, "(AFK)", point.x + deltaX + afkOffset(language, g2), point.y + deltaY);
+                ImageText.drawString(
+                        g2,
+                        ImageLabels.afkAside(language),
+                        point.x + deltaX + afkOffset(language, g2, activeLabel),
+                        point.y + deltaY);
             }
             g2.setColor(Color.WHITE);
         } else if (player.isAFK()) {
             point = MapPositionMapper.getPlayerStats(Constants.STATS_PASSED);
             g2.setColor(Color.GRAY);
-            ImageText.drawString(g2, "AFK", point.x + deltaX + 4, point.y + deltaY);
+            ImageText.drawString(g2, ImageLabels.afk(language), point.x + deltaX + 4, point.y + deltaY);
             g2.setColor(Color.WHITE);
         }
     }
@@ -240,8 +245,8 @@ final class AnchorStats {
         PaImage.draw(g2, x, y, resourceName);
     }
 
-    static int afkOffset(SupportedLanguage language, Graphics2D g2) {
+    static int afkOffset(SupportedLanguage language, Graphics2D g2, String activeLabel) {
         return ImageLayout.atLeast(
-                language, AFK_LABEL_X, g2, g2.getFont(), ACTIVE_LABEL, ACTIVE_LABEL_X + AFK_LABEL_GAP);
+                language, AFK_LABEL_X, g2, g2.getFont(), activeLabel, ACTIVE_LABEL_X + AFK_LABEL_GAP);
     }
 }

@@ -84,7 +84,8 @@ final class IdentityBlock {
         g2.rotate(-Math.PI / 4);
         g2.setFont(Fonts.ti(20));
         if (stamp != null) {
-            OutlinedText.drawCentered(g2, stamp.label(), 0, 0, stamp.color(), Strokes.STROKE_4, Color.BLACK);
+            OutlinedText.drawCentered(
+                    g2, stamp.label(ctx.language()), 0, 0, stamp.color(), Strokes.STROKE_4, Color.BLACK);
         }
         g2.setTransform(transform);
     }

@@ -1,6 +1,7 @@
 package ti4.i18n;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
@@ -49,7 +50,8 @@ import ti4.testUtils.discord.FakeMessage;
  */
 class I18nGoldenSendsTest extends BaseTi4Test {
 
-    private static final Texts GOLDEN = new Texts(IcuMessageSources.create(List.of("i18n/golden/golden")));
+    private static final Texts GOLDEN = new Texts(
+            IcuMessageSources.create(List.of("i18n/golden/golden", IcuMessageSources.messageBasename("fow"))));
 
     private final AtomicLong clock = new AtomicLong(1_800_000_000_000L);
     private FakeDiscord discord;
@@ -207,6 +209,167 @@ class I18nGoldenSendsTest extends BaseTi4Test {
 
         assertThat(contents(localized)).containsExactlyElementsOf(contents(legacy));
         assertThat(buttonSummaries(localized)).containsExactlyElementsOf(buttonSummaries(legacy));
+    }
+
+    @Test
+    void turnButtonsOverloadSendsTheSameTextAndKeepsTheTurnTag() {
+        String legacyText = "Use buttons to end turn or do another action.";
+        Msg msg = Msg.of("golden.endTurnOrAction");
+        List<Button> legacyButtons = new ArrayList<>(List.of(Buttons.red("turnEnd", "End Turn")));
+        List<Button> localizedButtons = new ArrayList<>(List.of(Buttons.red("turnEnd", "End Turn")));
+
+        List<FakeMessage> legacy =
+                sentMessages(channel, () -> MessageHelper.sendTurnButtonsToChannel(channel, legacyText, legacyButtons));
+        List<FakeMessage> localized;
+        // The Msg overload must hand the rendered text to the String overload, which is the one that tags TURN.
+        try (MockedStatic<MessageHelper> helper = mockStatic(MessageHelper.class, CALLS_REAL_METHODS)) {
+            localized = sentMessages(
+                    channel,
+                    () -> MessageHelper.sendTurnButtonsToChannel(
+                            channel, msg, SupportedLanguage.EN, game, localizedButtons));
+            helper.verify(() -> MessageHelper.sendTurnButtonsToChannel(channel, legacyText, localizedButtons));
+        }
+
+        assertThat(contents(localized)).containsExactlyElementsOf(contents(legacy));
+        assertThat(buttonSummaries(localized)).containsExactlyElementsOf(buttonSummaries(legacy));
+    }
+
+    @Test
+    void explicitLanguageChannelOverloadsSendTheSameText() {
+        Game fogGame = new Game();
+        fogGame.setName("goldenfog");
+        fogGame.setFowMode(true);
+        Player fogPlayer = new Player("sol-user", "sol", fogGame);
+        fogPlayer.setFaction("sol");
+        fogPlayer.setColor("blue");
+
+        for (Player actor : List.of(player, fogPlayer)) {
+            Game actorGame = actor.getGame();
+            // ThirtyKAgendaAcButtonHandler
+            String legacyText = FoWHelper.actorOrAnon(actorGame, actor, "A player")
+                    + " invokes an obscure clause and follows the text" + " of a _" + "Leadership Rider" + "_ on \""
+                    + "For" + "\".";
+            Msg msg = Msg.of("golden.obscureClause")
+                    .with("actor", Arg.playerOrFog(actor, Arg.FOG_A_PLAYER_CAPITAL))
+                    .with("rider", Arg.raw("Leadership Rider"))
+                    .with("outcome", Arg.raw("For"));
+            List<Button> buttons = List.of(Buttons.gray("goldenGray", "Gray"));
+
+            assertThat(sent(
+                            channel,
+                            () -> MessageHelper.sendMessageToChannel(channel, msg, SupportedLanguage.EN, actorGame)))
+                    .containsExactlyElementsOf(
+                            sent(channel, () -> MessageHelper.sendMessageToChannel(channel, legacyText)));
+            assertThat(summaries(sentMessages(
+                            channel,
+                            () -> MessageHelper.sendMessageToChannelWithButtons(
+                                    channel, msg, SupportedLanguage.EN, actorGame, buttons))))
+                    .containsExactlyElementsOf(summaries(sentMessages(
+                            channel,
+                            () -> MessageHelper.sendMessageToChannelWithButtons(channel, legacyText, buttons))));
+            assertThat(summaries(sentMessages(
+                            channel,
+                            () -> MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
+                                    channel, msg, SupportedLanguage.EN, actorGame, buttons))))
+                    .containsExactlyElementsOf(summaries(sentMessages(
+                            channel,
+                            () -> MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
+                                    channel, legacyText, buttons))));
+        }
+        assertThat(sent(
+                        channel,
+                        () -> MessageHelper.sendMessageToChannel(
+                                channel,
+                                Msg.of("golden.obscureClause")
+                                        .with("actor", Arg.playerOrFog(fogPlayer, Arg.FOG_A_PLAYER_CAPITAL))
+                                        .with("rider", Arg.raw("Leadership Rider"))
+                                        .with("outcome", Arg.raw("For")),
+                                SupportedLanguage.EN,
+                                fogGame)))
+                .containsExactly(
+                        "A player invokes an obscure clause and follows the text of a _Leadership Rider_ on \"For\".");
+    }
+
+    @Test
+    void correctChannelOverloadsSendTheSameText() {
+        game.setMainChannelID(channel.getId());
+        assertThat(player.getCorrectChannel()).isEqualTo(channel);
+        // CoreFactoryButtonHandler
+        String legacyText =
+                player.getRepresentation() + ", please choose the facility you wish to replace the Core Factory.";
+        Msg msg = Msg.of("golden.chooseFacility").with("player", Arg.player(player, Arg.PlayerForm.REPRESENTATION));
+        List<Button> buttons = List.of(Buttons.green("goldenFacility", "Facility"));
+
+        assertThat(sent(channel, () -> MessageHelper.sendMessageToCorrectChannel(player, msg)))
+                .containsExactlyElementsOf(sent(
+                        channel, () -> MessageHelper.sendMessageToChannel(player.getCorrectChannel(), legacyText)));
+        assertThat(summaries(sentMessages(
+                        channel, () -> MessageHelper.sendMessageToCorrectChannelWithButtons(player, msg, buttons))))
+                .containsExactlyElementsOf(summaries(sentMessages(
+                        channel,
+                        () -> MessageHelper.sendMessageToChannelWithButtons(
+                                player.getCorrectChannel(), legacyText, buttons))));
+    }
+
+    @Test
+    void correctChannelOverloadsInFogUseThePrivateChannel() {
+        TextChannel privateChannel = discord.createTextChannel("goldenfog-sol-private");
+        Game fogGame = new Game();
+        fogGame.setName("goldenfog");
+        fogGame.setFowMode(true);
+        Player fogPlayer = spy(new Player("sol-user", "sol", fogGame));
+        fogPlayer.setFaction("sol");
+        fogPlayer.setColor("blue");
+        doReturn(privateChannel).when(fogPlayer).getCorrectChannel();
+        // NiflheimLegendaryButtonHandler, with the owner shown through the fog placeholder
+        String legacyText = fogPlayer.getRepresentationUnfogged() + ", discard 1 action card due to "
+                + FoWHelper.actorOrAnon(fogGame, fogPlayer, "another player") + "'s _Hvergelmir's Haze_.";
+        Msg msg = Msg.of("golden.hvergelmir")
+                .with("target", Arg.player(fogPlayer, Arg.PlayerForm.UNFOGGED))
+                .with("owner", Arg.playerOrFog(fogPlayer, Arg.FOG_ANOTHER_PLAYER));
+        List<Button> buttons = List.of(Buttons.red("goldenDiscard", "Discard"));
+
+        List<String> legacy =
+                sent(privateChannel, () -> MessageHelper.sendMessageToChannel(privateChannel, legacyText));
+        assertThat(legacy.getFirst()).contains("another player's");
+        assertThat(sent(privateChannel, () -> MessageHelper.sendMessageToCorrectChannel(fogPlayer, msg)))
+                .containsExactlyElementsOf(legacy);
+        assertThat(summaries(sentMessages(
+                        privateChannel,
+                        () -> MessageHelper.sendMessageToCorrectChannelWithButtons(fogPlayer, msg, buttons))))
+                .containsExactlyElementsOf(summaries(sentMessages(
+                        privateChannel,
+                        () -> MessageHelper.sendMessageToChannelWithButtons(privateChannel, legacyText, buttons))));
+    }
+
+    @Test
+    void stringEmojiButtonMatchesTheStringFactory() {
+        // StartTurnService.offerProveEnduranceQueue
+        Button legacy = Buttons.red("autoProveEndurance_no", "Decline Prove Endurance", "🙅");
+        Button localized = Buttons.red(
+                "autoProveEndurance_no", Msg.of("golden.declineProveEndurance.button"), SupportedLanguage.EN, "🙅");
+
+        assertThat(summary(localized)).isEqualTo(summary(legacy));
+        assertThat(summary(
+                        Buttons.blue("b", Msg.of("golden.declineProveEndurance.button"), SupportedLanguage.EN, "🙅")))
+                .isEqualTo(summary(Buttons.blue("b", "Decline Prove Endurance", "🙅")));
+        assertThat(summary(
+                        Buttons.gray("b", Msg.of("golden.declineProveEndurance.button"), SupportedLanguage.EN, "🙅")))
+                .isEqualTo(summary(Buttons.gray("b", "Decline Prove Endurance", "🙅")));
+        assertThat(summary(
+                        Buttons.green("b", Msg.of("golden.declineProveEndurance.button"), SupportedLanguage.EN, "🙅")))
+                .isEqualTo(summary(Buttons.green("b", "Decline Prove Endurance", "🙅")));
+    }
+
+    private static List<String> summaries(List<FakeMessage> messages) {
+        List<String> result = new ArrayList<>(contents(messages));
+        result.addAll(buttonSummaries(messages));
+        return result;
+    }
+
+    private static String summary(Button button) {
+        return button.getStyle() + "|" + button.getCustomId() + "|" + button.getLabel() + "|"
+                + (button.getEmoji() == null ? "" : button.getEmoji().getFormatted());
     }
 
     private record Case(String name, Supplier<String> legacy, Msg msg) {}

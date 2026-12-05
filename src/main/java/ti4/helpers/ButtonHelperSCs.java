@@ -32,6 +32,7 @@ import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsBRButto
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsPoKButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsTEButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.TwilightsFallMonumentsButtonHandler;
+import ti4.discord.interactions.buttons.ids.ConstructionPlacementIds;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Leader;
@@ -112,7 +113,7 @@ public final class ButtonHelperSCs {
                     "\nA reminder that you have _Prophecy of Ixth_ and should produce at least 2 fighters if you wish to keep it. Its removal is not automated.";
 
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
+        MessageHelper.sendSpendSummaryToChannel(player.getCorrectChannel(), message);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), "Produce Units", buttons);
 
         if (player.hasUnit("tf-productionbiomes")
@@ -180,10 +181,10 @@ public final class ButtonHelperSCs {
                     "\nA reminder that you have _Prophecy of Ixth_ and should produce at least 2 fighters if you wish to keep it. Its removal is not automated.";
         }
         if (!game.isFowMode()) {
-            MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), message);
+            MessageHelper.sendSpendSummaryToChannel(player.getCardsInfoThread(), message);
             MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), "Produce Units", buttons);
         } else {
-            MessageHelper.sendMessageToChannel(player.getPrivateChannel(), message);
+            MessageHelper.sendSpendSummaryToChannel(player.getPrivateChannel(), message);
             MessageHelper.sendMessageToChannelWithButtons(player.getPrivateChannel(), "Produce Units", buttons);
         }
         if (player.hasUnit("tf-productionbiomes")
@@ -1127,7 +1128,7 @@ public final class ButtonHelperSCs {
                     "Reminder that you have _Prophecy of Ixth_ and should produce at least 2 fighters if you wish to keep it. Its removal is not automated.";
         }
 
-        MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), message);
+        MessageHelper.sendSpendSummaryToChannel(player.getCardsInfoThread(), message);
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), "Produce Units", buttons);
     }
 
@@ -1365,7 +1366,8 @@ public final class ButtonHelperSCs {
                                         && !"monumentstf4".equals(scModel.getBotSCAutomationID())))) {
                     message += "\n-# It will place a command token in the system as well.";
                 }
-                List<Button> buttons = Helper.getPlanetPlaceUnitButtons(player, game, unit, "place");
+                List<Button> buttons = ConstructionPlacementIds.forConstructionPrompt(
+                        Helper.getPlanetPlaceUnitButtons(player, game, unit, "place"));
                 if (buttons.isEmpty()) {
                     MessageHelper.sendEphemeralMessageToEventChannel(
                             event, "You have no eligible planet on which to place that unit.");

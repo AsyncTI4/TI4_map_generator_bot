@@ -12,6 +12,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.valhavn.
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumTechHandler;
 import ti4.discord.interactions.buttons.ids.DifferentDestinationIds;
+import ti4.discord.interactions.buttons.ids.DoneLandingIds;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
@@ -246,7 +247,8 @@ class TacticalActionButtonHandlers {
                                         .sum());
                     }
 
-                    List<Button> systemButtons = TacticalActionService.getLandingTroopsButtons(game, player, tile);
+                    List<Button> systemButtons = TacticalActionService.getLandingTroopsButtons(
+                            game, player, tile, DoneLandingIds.onMovedAllUnitsPrompt(event.getMessage()));
 
                     String planetName = Mapper.getPlanet(planet).getNameNullSafe();
                     String undidMsg = player.getFactionEmojiOrColor() + " undid landing of " + amount + colorMsg + " "
@@ -343,7 +345,8 @@ class TacticalActionButtonHandlers {
                                 "Landing failed for an unknown reason. Regenerated buttons, please ping bothelper if the problem persists.");
                     }
 
-                    List<Button> systemButtons = TacticalActionService.getLandingTroopsButtons(game, player, tile);
+                    List<Button> systemButtons = TacticalActionService.getLandingTroopsButtons(
+                            game, player, tile, DoneLandingIds.onMovedAllUnitsPrompt(event.getMessage()));
                     event.getMessage()
                             .editMessage(event.getMessage().getContentRaw())
                             .setComponents(ButtonHelper.turnButtonListIntoActionRowList(systemButtons))

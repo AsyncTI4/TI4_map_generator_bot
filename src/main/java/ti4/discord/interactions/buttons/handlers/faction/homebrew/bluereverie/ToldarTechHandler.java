@@ -2,6 +2,7 @@ package ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.Message;
@@ -28,6 +29,8 @@ public class ToldarTechHandler {
     private static final String HITS = "virTrainingHits_";
     private static final String ASSIGNMENT = "virTrainingAssignment_";
     private static final String USED = "virTrainingUsed_";
+    private static final List<String> MANUAL_ASSIGNMENT_SUFFIXES =
+            List.of("deleteThis_groundcombat", "deleteThis_spacecombat", "deleteThis_pds");
 
     public static void addVirTrainingButton(List<Button> buttons, Player player) {
         if (player.hasTech(VIR_TRAINING)) {
@@ -305,19 +308,32 @@ public class ToldarTechHandler {
     }
 
     private static boolean isAssignmentMessageFor(Message message, Player target) {
-        return message.getComponentTree().findAll(Button.class).stream().anyMatch(button -> {
-                    String id = button.getCustomId();
-                    return id != null
-                            && (id.startsWith(target.factionButtonChecker() + "autoAssign")
-                                    || id.startsWith(target.dummyPlayerSpoof() + "autoAssign"));
-                })
-                || message.getContentRaw().contains(target.getRepresentationNoPing())
-                        && message.getComponentTree().findAll(Button.class).stream()
-                                .anyMatch(button -> {
-                                    String label = button.getLabel();
-                                    return label != null
-                                            && (label.startsWith("Auto-assign") || label.startsWith("Manually Assign"));
-                                });
+        List<String> buttonIds = message.getComponentTree().findAll(Button.class).stream()
+                .map(Button::getCustomId)
+                .filter(Objects::nonNull)
+                .toList();
+        return isAssignmentMessageFor(
+                buttonIds,
+                message.getContentRaw().contains(target.getRepresentationNoPing()),
+                target.factionButtonChecker(),
+                target.dummyPlayerSpoof());
+    }
+
+    static boolean isAssignmentMessageFor(
+            List<String> buttonIds, boolean mentionsTarget, String targetFactionChecker, String targetDummySpoof) {
+        boolean ownsAutoAssign = buttonIds.stream()
+                .anyMatch(id -> id.startsWith(targetFactionChecker + "autoAssign")
+                        || id.startsWith(targetDummySpoof + "autoAssign"));
+        return ownsAutoAssign
+                || (mentionsTarget && buttonIds.stream().anyMatch(ToldarTechHandler::isHitAssignmentButtonId));
+    }
+
+    static boolean isHitAssignmentButtonId(String buttonId) {
+        if (buttonId.contains("autoAssign")) {
+            return true;
+        }
+        return buttonId.contains("getDamageButtons_")
+                && MANUAL_ASSIGNMENT_SUFFIXES.stream().anyMatch(buttonId::endsWith);
     }
 
     private static String hitKey(Player player, Tile tile, UnitHolder unitHolder) {

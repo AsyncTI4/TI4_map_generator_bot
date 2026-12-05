@@ -470,7 +470,7 @@ public final class ButtonHelperTacticalAction {
             message3 +=
                     "Reminder that you have _Prophecy of Ixth_ and should produce at least 2 fighters if you wish to keep it. Its removal is not automated.\n";
         }
-        MessageHelper.sendMessageToChannel(
+        MessageHelper.sendSpendSummaryToChannel(
                 event.getChannel(), message3 + ButtonHelper.getListOfStuffAvailableToSpend(player, game, true));
 
         MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, buttons);
