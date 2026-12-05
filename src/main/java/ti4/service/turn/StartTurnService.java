@@ -595,7 +595,7 @@ public class StartTurnService {
             startButtons.add(Buttons.gray(
                     factionChecker + "refractureDemeterDoubleCapacity", "Use Demeter II", MiscEmojis.LegendaryPlanet));
         }
-        if (RefractureRulesService.canUseMaahes(game, player)) {
+        if (RefractureRulesService.canOfferMaahes(game, player)) {
             startButtons.add(
                     Buttons.gray(factionChecker + "refractureMaahesStart", "Use Maahes", MiscEmojis.LegendaryPlanet));
         }

@@ -173,6 +173,11 @@ public final class PdsCoverageHelper {
                     diceCount.addFirst(diceCount.getFirst());
                 }
 
+                // Apply Starfall Array (duplicate best die)
+                if (player.hasRelic("starfall_array")) {
+                    diceCount.addFirst(diceCount.getFirst());
+                }
+
                 pdsDiceByPlayer.put(player.getUserID(), diceCount);
             }
         }

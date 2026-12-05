@@ -47,8 +47,11 @@ public class RefractureRulesService {
     }
 
     public static boolean canUseMaahes(Game game, Player player) {
+        return player == game.getActivePlayer() && canOfferMaahes(game, player);
+    }
+
+    public static boolean canOfferMaahes(Game game, Player player) {
         return game.isRefractureMode()
-                && player == game.getActivePlayer()
                 && player.getPlanets().contains("maahes")
                 && !player.getExhaustedPlanetsAbilities().contains("maahes")
                 && !getEligibleMaahesTiles(game).isEmpty();

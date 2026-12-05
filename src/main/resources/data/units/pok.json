@@ -829,7 +829,7 @@
         "baseType": "flagship",
         "asyncId": "fs",
         "name": "Memoria I",
-        "upgradesToUnitId": "nomad_flagship",
+        "upgradesToUnitId": "nomad_flagship2",
         "source": "pok",
         "faction": "nomad",
         "moveValue": 1,

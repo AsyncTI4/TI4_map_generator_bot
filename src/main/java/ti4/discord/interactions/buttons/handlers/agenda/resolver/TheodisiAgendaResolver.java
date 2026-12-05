@@ -2,7 +2,9 @@ package ti4.discord.interactions.buttons.handlers.agenda.resolver;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
@@ -19,6 +21,7 @@ import ti4.helpers.DiceHelper.Die;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
+import ti4.helpers.RandomHelper;
 import ti4.helpers.SecretObjectiveHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
@@ -812,7 +815,7 @@ public class TheodisiAgendaResolver implements AgendaResolver {
 
     private static void resolveOpenSourceRobotics(Game game, String unitType) {
         List<FactionModel> factions = new ArrayList<>(Mapper.getFactionsValues());
-        Collections.shuffle(factions);
+        Collections.shuffle(factions, RandomHelper.current());
         FactionModel faction = null;
         UnitModel profile = null;
         for (FactionModel candidate : factions) {
@@ -852,7 +855,8 @@ public class TheodisiAgendaResolver implements AgendaResolver {
 
     private static UnitModel getHighestUnitUpgrade(UnitModel unit, String faction) {
         UnitModel highest = unit;
-        while (true) {
+        Set<String> visited = new HashSet<>();
+        while (visited.add(highest.getId())) {
             UnitModel upgrade =
                     highest.getUpgradesToUnitId().map(Mapper::getUnit).orElse(null);
             if (upgrade == null || !faction.equals(upgrade.getFaction().orElse(null))) {
@@ -860,6 +864,7 @@ public class TheodisiAgendaResolver implements AgendaResolver {
             }
             highest = upgrade;
         }
+        return highest;
     }
 
     private static boolean isMatchingUnitType(ti4.model.UnitModel unit, String unitType) {
