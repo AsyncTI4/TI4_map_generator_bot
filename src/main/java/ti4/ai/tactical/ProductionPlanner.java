@@ -72,6 +72,10 @@ public class ProductionPlanner {
     private static final int FRACTURE_RANGE = 2;
     private static final int FRACTURE_DREADNOUGHTS = 5;
     private static final double FRACTURE_FLEET_VALUE_PER_RESOURCE = 0.75;
+    private static final int STYX_JUMP_SYSTEMS = 2;
+    private static final int STYX_JUMP_SHIPS = 2;
+    private static final List<UnitType> JUMP_SHIP_CHOICES = List.of(UnitType.Cruiser, UnitType.Destroyer);
+    private static final String GRAVITY_DRIVE = "gd";
     private static final double MAX_HURT_WEIGHT = 1.5;
     private static final double OUTLYING_SHARE = 0.5;
     private static final int WANTED_UPGRADED_LIGHT_SHIPS = 4;
@@ -600,10 +604,10 @@ public class ProductionPlanner {
     private static void planScoringUnits(Builder builder) {
         Player seat = builder.seat;
         if (builder.campaign().haulerWanted(builder.tile)) {
-            builder.ship(UnitType.Carrier, builder.scoringValue(UnitType.Carrier) + ENABLER_VALUE, true);
+            builder.ship(UnitType.Carrier, builder.scoringValue(UnitType.Carrier) + enablerValue(builder), true);
         }
         for (UnitType type : heavyShipsWanted(builder)) {
-            double enabler = type == UnitType.Flagship && wantsFlagshipForSecret(builder) ? ENABLER_VALUE : 0;
+            double enabler = type == UnitType.Flagship && wantsFlagshipForSecret(builder) ? enablerValue(builder) : 0;
             if (builder.ship(type, builder.scoringValue(type) + enabler, true)) break;
         }
         int fleetShips = fleetShipsWanted(builder.game, seat, builder.tile, builder.budget.units);
@@ -735,6 +739,45 @@ public class ProductionPlanner {
         builder.infantry(
                 FractureCampaign.infantry(builder.game, builder.seat) - spare,
                 fractureValuePerResource(builder) * builder.cost(UnitType.Infantry));
+        fractureJumpShips(builder);
+    }
+
+    private static void fractureJumpShips(Builder builder) {
+        Player seat = builder.seat;
+        if (!TacticalPlanner.reachFleet(seat) || jumpsToStyx(seat, UnitType.Dreadnought)) return;
+        Optional<UnitType> jumper = JUMP_SHIP_CHOICES.stream()
+                .filter(type -> jumpsToStyx(seat, type))
+                .findFirst();
+        if (jumper.isEmpty()) return;
+        UnitType type = jumper.get();
+        double value = fractureValuePerResource(builder) * builder.cost(type);
+        while (styxJumpers(builder) < STYX_JUMP_SHIPS) {
+            if (!builder.affords(type) || !builder.evictableShip(type, () -> value)) return;
+        }
+    }
+
+    private static int styxJumpers(Builder builder) {
+        Player seat = builder.seat;
+        UnitHolder space = BoardView.space(builder.tile);
+        int jumpers = 0;
+        int others = 0;
+        for (UnitType type : BoardView.MOVING_SHIPS) {
+            if (type == UnitType.Fighter) continue;
+            int count = BoardView.count(space, seat, type) + builder.planned(type);
+            if (jumpsToStyx(seat, type)) {
+                jumpers += count;
+            } else {
+                others += count;
+            }
+        }
+        boolean boostsOne = seat.hasTech(GRAVITY_DRIVE) && others > 0;
+        return jumpers + (boostsOne ? 1 : 0);
+    }
+
+    private static boolean jumpsToStyx(Player seat, UnitType type) {
+        return BoardView.model(seat, type)
+                .map(model -> model.getMoveValue() >= STYX_JUMP_SYSTEMS)
+                .orElse(false);
     }
 
     private static void planFractureFighters(Builder builder) {
@@ -845,6 +888,10 @@ public class ProductionPlanner {
 
     public static double fillerValuePerResource(Game game) {
         return FILLER_VALUE_PER_RESOURCE - EARLY_FILLER_DISCOUNT * TacticalPlanner.earlyGameWeight(game);
+    }
+
+    private static double enablerValue(Builder builder) {
+        return GameHorizon.lastRoundScoring(builder.game, builder.seat) ? 0 : ENABLER_VALUE;
     }
 
     private static List<UnitType> heavyShipsWanted(Builder builder) {
@@ -1067,6 +1114,10 @@ public class ProductionPlanner {
 
         boolean rankedShip(UnitType type, DoubleSupplier value, double fillReserve) {
             return ship(type, new Claim(value, false, false, true, null, Math.max(0, fillReserve)));
+        }
+
+        boolean affords(UnitType type) {
+            return budget.allows(1, cost(type), true);
         }
 
         boolean lockedShip(UnitType type, DoubleSupplier value) {

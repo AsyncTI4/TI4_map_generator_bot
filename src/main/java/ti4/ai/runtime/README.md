@@ -464,7 +464,9 @@ flowchart TD
 - **What is read (`read`):**
   1. For each active AI seat, its cards info thread (`seat.getCardsInfoThreadID()` from the JDA cache, else
      `getCardsInfoThread()`), as source `AI_THREAD`.
-  2. The main actions channel (`PUBLIC`). If it is missing, nothing else is read.
+  2. The actions channel (`PUBLIC`). If it is missing, nothing else is read. For each current-round strategy card an
+     AI seat has yet to follow or decline, the AI retrieves the saved actions-channel message by ID if it has fallen
+     out of recent history.
   3. Strategy card threads of played cards (`ButtonHelper.getRightStratThread`), unarchived, whose latest message is
      at most 15 minutes old (`PUBLIC`).
   4. Combat threads of the actions channel: name starts with `<game>-round-` and contains `-vs-`, unarchived; per key
@@ -497,7 +499,7 @@ flowchart TD
 - **Effect on the game:** none (read only).
 - **Fallbacks:** a channel that cannot be read logs a warning and yields no prompts; a missing strategy thread lookup
   logs and yields none.
-- **Limitations:** only the last 50 (or 100) messages of each channel are seen; select menus and modals are not
+- **Limitations:** channel history is limited to the last 50 (or 100) messages; select menus and modals are not
   perceived (only `Button` components); the seat never reads another player's private thread; Fog of War private
   channels are not read (AI seats cannot join Fog of War games, `AiGameSupport`).
 - **Tested:** `AiPerceptionTest` (thread relevance, owned/window filtering, delegation messages ignored, combat thread
@@ -968,7 +970,7 @@ descriptions for the classes outside `StandardBrain` belong to their own package
 ### AiExperiments
 
 - **Role:** informs (feature flags).
-- **Algorithm:** 47 experiments (`READY_PUBLIC_POINTS` … `AGENDA_DECK_LOOKAHEAD`). Three split the spending on planets
+- **Algorithm:** 63 experiments (`READY_PUBLIC_POINTS` … `SCORING_WINDOWS`). Three split the spending on planets
   readied again (4b2988f8f6). `TECH_FOLLOW_KEEP` off: `TokenPurchase.technologyFollowToKeep` keeps nothing.
   `STYX_TAKE` off (per seat, `FractureCampaign.takesStyx`): Styx plans like the other Fracture prizes, as before
   92db32a718: three-step staging lead, no gathering credit below the landing gate, no later-landing term, no transport
@@ -1018,6 +1020,82 @@ descriptions for the classes outside `StandardBrain` belong to their own package
   Gloriosum slots, the Sol Genesis infantry and the Fracture fleet use the seat's real capacities; research: faction
   carrier upgrades (Advanced Carrier II and the like) get the board-aware carrier terms, `GroundCampaign` uses the
   faction's upgraded carrier, and the Bellum Gloriosum value counts Genesis.  `AGENDA_DECK_LOOKAHEAD` is off by default, like the three `DESPERATION_*` experiments and `CAPACITY_PRODUCTION`: `AgendaPrior.deckSpread` is the
+  `STYX_STRIKE_FIRST` off: a strategy card may be played while a ready Styx strike leads the tactical ranking, and
+  Thunder's Edge Warfare follows its remembered target even when `bestForWarfare` is that strike; on, `CardTiming` holds
+  every card but Imperial scoring now while `ReadyStyxStrike.heldFor` (a tactic token, top plan an ATTACK on untaken Styx,
+  space win ≥ 0.9), and `PlannedPrimaries.warfareTarget` takes the strike.
+  `LAST_ROUND_SCORING` off: points scored at the status phase count in full in the likely last round. On, while
+  `GameHorizon.lastRoundScoring` (flag on and `likelyLastRound`): `ObjectiveValue` prices public and non-action secret
+  points × `GameHorizon.statusPhaseChance` (Π over rivals of 1 − `WinOdds` during-action odds) and drops leftover
+  (next-round) points; partial progress counts only when the seat has another tactical action and the target is not a
+  single-stack objective (Occupy the Fringe, Raise a Fleet, Command an Armada) and is at most 2 steps per remaining
+  action short; `GroundCampaign.fringeDropValue/ferryPull/cargoCredit` keep only completion × that chance; the
+  `ProductionPlanner` hauler-carrier and Unveil Flagship enabler is 0; and `TacticalPlanner.bestAffordable` takes a
+  ready Styx strike (`ReadyStyxStrike.isReady`, score ≥ attack minimum) that is the best non-PRODUCE plan before a top
+  PRODUCE elsewhere when another action is affordable.
+  `STYX_STRIKE_FORFEIT` off: a plan that takes ships from a ready Styx strike pays only `styxMarchForfeit` (Fracture or
+  remembered origins, march value). On, `TacticalPlanner.computeRanking` finds the best ready Styx strike
+  (`ReadyStyxStrike.isReady`) and charges every other plan max(march value, strike score) × the cost share of the
+  strike's ships it moves (taking the larger of that and `styxMarchForfeit`), from any origin including an ingress;
+  STAGE plans that move closer to Styx are not charged.
+  `STYX_WEAK_WALL` off: a lone weak ship on the Styx route walls it like any fleet. On, a first-fight breach held by one
+  destroyer, cruiser or carrier (no other ships, no PDS) is a weak wall (`StyxBreach.weakWalls`): a seat with
+  `STYX_FIGHT_THROUGH` off still treats it as a breach, `stageFeasibility` for Styx counts the fleet gathered through
+  it less the wall's cost when nothing else reaches, and `styxShare` through it is the space win against the wall × 0.85
+  (one more activation) × the share through the cleared wall (`StyxBreach.pastWeakWall`).
+  `STYX_WIN_POINT` off: Styx's point is a flat 8 TG. On, for a seat one point short of the goal,
+  `FracturePrize.point(game, seat, planet)` is `ScoringStakes.scoreValue` (30), which reaches `FracturePrize.gain`, the
+  strike planet value and Styx's `stagePrize` (so the breach cap). No separate rival denial term: `denialWeight` in
+  `FractureScreen` and `fractureDenial` already rises with the rival's win threat.
+  `STYX_MARCH_PROGRESS` off: one-ship move boosts (Gravity Drive, Tempesta, Imperator) speed every ship type in
+  `styxShare` and the gather slow filter, a Styx STAGE scores share × future for the whole stack at the staging tile,
+  `holdBack` pins march ships at their own ingress, and `FractureCampaign.routeShare` is 1 only for an ingress in the
+  seat's HOME/LANE/SLICE zone. On (Gravleash keeps the per-type boost): `styxShare` boosts only the slowest ship and
+  counts the ships already stationed at the staging tile; the gather slow filter keeps one ship that needs the boost;
+  a Styx STAGE scores what it adds (minus `stationedMarch`, the parked stack's own march), is dropped unless every
+  origin is closer to Styx, and Styx stagings are picked by that progress less counter; an ingress the seat remembers
+  a march from (`FractureMarch`) holds back only ships whose loss costs more than `marchRelease` (half of Styx's
+  planet prize, 0 in the likely last round), which also comes off the leave cost; Styx stays a stage target while
+  the seat has ships parked on an ingress; and `routeShare` is also 1 when a seat ship is on, or one activation from,
+  an ingress with no other player's ships.
+  `STYX_REACH_FLEET` off: `styxShare` ignores how many rounds the game has left, a breach (frac2/frac6 wall) carries
+  no ground forces when it has no planet to land on, and the Fracture dock builds only carriers, dreadnoughts and
+  infantry. On, `reachedStyxShare` also multiplies by `GameHorizon.laterRoundsShare` for the later rounds its
+  activations need (ceil(activations), less one when moving now): (1 − `lastRoundChance`) × 0.5 per round past
+  `roundsLeft` − 1, so in a short game a move-1 dreadnought approach from an egress (two rounds) keeps half of what
+  a move-2 approach keeps. A breach departure loads spare cargo, which waits in the wall's space area and counts in the
+  breach term's Styx future. When the seat's dreadnoughts move one system, the dock near an ingress adds move-2 cruisers
+  (else destroyers) until two ships at the dock can jump egress → Styx (one Gravity Drive ship counts), only with money
+  left after the Fracture fleet and infantry, never evicting another order.
+  `STYX_STAGE_BY_STRIKE` off: a Styx stage future next to Styx (a void or egress) is the gathering credit alone, which
+  pays the whole prize once the stack's space win reaches the 0.5 landing gate; no plan reinforces a parked stack for
+  the space win it adds; and the status-phase token policy never asks for a fleet token for it. On, that future is
+  capped at prize × min(1, space win after growth / 0.9) × ground win (`StyxStageByStrike.cap`; growth = the joiners
+  that fit under the fleet limit next round, their ground counted as infantry; ground win = the best planet win, never below the
+  later-landing share), `TacticalPlanner.styxReinforcements` adds a STAGE into each own stack beside Styx with space
+  win under 0.9, worth prize × (space win after − before) × ground win after × `styxShare` less the usual stage costs
+  (it competes per tile with the other STAGE plans), and `CommandTokenPolicy` asks (after 1 strategy and 2 tactic
+  tokens, only with 4+ tokens) for the fleet limit (up to 2 more tokens) that lets next round's joiners lift such a
+  stack to 0.9, and keeps that level once reached so the token is not redistributed away (`fleetLimitWanted`).
+  `STYX_LANDING_FOLLOWUP` off: a neutral-Styx strike that wins space but lands nothing earns the later-landing
+  credit from capacity or ground count alone, and a pickup is worth only its forward ground forces. On, that credit
+  needs ground forces that can be in Styx next round (`laterGround`) whose landing, after the survivors bombard, wins
+  the planet at least 0.6 of the time (`StyxLandingFollowup.groundWin`); and while the seat holds Styx space (own
+  non-fighter ships there, no other ships, neutral ground on the planet) a PICKUP adds prize × `styxShare` from the
+  pickup system × that ground win (`TacticalPlanner.styxFollowupCredit`, under `applyFutureBonus`).
+  `STYX_FORFEIT_CARGO` off: the `STYX_STRIKE_FORFEIT` charge prices only the strike ships a plan moves, Warfare's
+  `bestForWarfare` pays no march or strike forfeit, and a plan that leaves a ready Styx strike intact pays nothing. On,
+  the share is max(ship cost share, share of the strike's ground forces the plan carries off, planets of the origin
+  included); `bestTokenFree` subtracts the same `marchForfeit` as `computeRanking`; and every plan not on Styx pays at
+  least strike score × P(strike gone by the next turn) = clip(`lastRoundChance` + counter / value of the strike, 0, 1)
+  (`strikeDelayCost`, one strike re-evaluation per ranking). Needs `STYX_STRIKE_FORFEIT` for the ready strike.
+  `STYX_WALL_BREAK_PLAN` off: "closer to Styx" uses the plain distance, so behind a weak wall every step toward it
+  looks like no progress (the stage toward the wall forfeits the whole march value `STYX_WEAK_WALL` gives the origin),
+  and only lone destroyers, cruisers and carriers are weak walls. On, `closerTo` and `isMarchStep` fall back to the
+  route that clears one weak wall, plus one system for the fight (`StyxBreach.systemsPastWeakWall`), and a lone-holder
+  wall without PDS that one of the seat's stacks able to reach it beats in space at least 0.7 of the time (for example a
+  lone dreadnought) is also weak. Needs `STYX_WEAK_WALL`.
+  `AGENDA_DECK_LOOKAHEAD` is off by default, like the three `DESPERATION_*` experiments: `AgendaPrior.deckSpread` is the
   measured `AVERAGE_DECK_SPREAD` (4.1) instead of the full look-ahead over the remaining agenda deck. `enabled(seat, x)` is false when
   `-Dai.experiments.off` lists it (or `all`), or when the seat's stored value `aiExperimentsOff` lists it; a value of
   `-` marks a control seat with nothing listed. Everything is on by default. `disable` and `abExperiments`

@@ -120,6 +120,8 @@ public class TacticalPlanner {
     private static final double TRANSPORT_SLOT_VALUE = 1.0;
     static final double FRACTURE_STEP_SHARE = 0.85;
     static final int STYX_MARCH_HORIZON = 10;
+    private static final double ACTIVATION_SLACK = 1e-9;
+    private static final double MARCH_RELEASE_SHARE = 0.5;
     private static final double MOVEMENT_CARD_COST = 1.5;
     private static final int STAGING_CANDIDATES = 4;
     private static final int STAGING_TILES_PER_TARGET = 2;
@@ -230,12 +232,40 @@ public class TacticalPlanner {
         boolean anotherActionAfter =
                 seat.getTacticalCC() >= 2 && seat.getTacticalCC() + seat.getStrategicCC() - 2 >= reservedTokens;
         if (top.kind() != Kind.PRODUCE || !anotherActionAfter) return Optional.of(top);
+        Optional<TacticalPlan> pointFirst = immediatePointBeforeProduction(context, plans, top);
+        if (pointFirst.isPresent()) return pointFirst;
         return plans.stream()
                 .filter(plan -> plan.kind() != Kind.PRODUCE)
                 .filter(plan ->
                         plan.moves().stream().anyMatch(move -> move.origin().equals(top.target())))
                 .findFirst()
                 .or(() -> Optional.of(top));
+    }
+
+    static Optional<TacticalPlan> immediatePointBeforeProduction(
+            Context context, List<TacticalPlan> plans, TacticalPlan production) {
+        if (!GameHorizon.lastRoundScoring(context.game, context.seat)) return Optional.empty();
+        return plans.stream()
+                .filter(plan -> plan.kind() != Kind.PRODUCE)
+                .findFirst()
+                .filter(plan -> scoresStyxNow(context, plan))
+                .filter(plan -> productionSurvives(production, plan));
+    }
+
+    private static boolean scoresStyxNow(Context context, TacticalPlan plan) {
+        if (!ReadyStyxStrike.isReady(context.game, context.seat, plan)) return false;
+        Tile tile = context.game.getTileByPosition(plan.target());
+        Player opponent = singleOpponent(context.game, context.seat, tile);
+        return opponent != null && plan.score() >= attackMinScore(opponent);
+    }
+
+    private static boolean productionSurvives(TacticalPlan production, TacticalPlan strike) {
+        if (strike.target().equals(production.target())) return false;
+        Set<String> productionOrigins = production.moves().stream()
+                .map(UnitMove::origin)
+                .filter(origin -> !origin.equals(production.target()))
+                .collect(Collectors.toSet());
+        return strike.moves().stream().noneMatch(move -> productionOrigins.contains(move.origin()));
     }
 
     private static List<TacticalPlan> outweighingTheReserve(Game game, Player seat, List<TacticalPlan> plans) {
@@ -486,9 +516,10 @@ public class TacticalPlanner {
         try (Thinking.Span ignored = Thinking.enter("tactical.for.flank")) {
             plans.addAll(movementCardPlans(context, activatable));
         }
+        Optional<TacticalPlan> strike = readyStyxStrike(context, plans);
         List<TacticalPlan> adjusted = plans.stream()
                 .filter(plan -> !offLimits(context.game, context.seat, plan))
-                .map(plan -> plan.withScore(plan.score() - marchForfeit(context, plan)))
+                .map(plan -> plan.withScore(plan.score() - marchForfeit(context, plan, strike)))
                 .map(plan -> plan.withScore(plan.score() + heroRoomBonus(context, plan)))
                 .map(plan -> ExtortionPlans.adjust(context.game, context.seat, plan))
                 .toList();
@@ -508,16 +539,22 @@ public class TacticalPlanner {
         Predicate<Tile> activatable = tile -> tile.hasPlayerCC(seat) || ButtonHelper.canActivateTile(game, seat, tile);
         Stream<TacticalPlan> marches =
                 stage(context, activatable).stream().filter(plan -> isFractureTile(game, plan.target()));
-        return Stream.concat(
-                        game.getTileMap().values().stream()
-                                .filter(activatable)
-                                .map(tile -> bestFor(context, tile))
-                                .flatMap(Optional::stream),
-                        marches)
+        Stream<TacticalPlan> plans = Stream.concat(
+                game.getTileMap().values().stream()
+                        .filter(activatable)
+                        .map(tile -> bestFor(context, tile))
+                        .flatMap(Optional::stream),
+                marches);
+        return (forfeitsCargo(context) ? withForfeits(context, plans.toList()) : plans)
                 .filter(plan -> plan.score() >= 0)
                 .filter(plan -> !offLimits(game, seat, plan))
                 .max(Comparator.comparingDouble(TacticalPlan::score))
                 .or(() -> freeStep(context));
+    }
+
+    static Stream<TacticalPlan> withForfeits(Context context, List<TacticalPlan> plans) {
+        Optional<TacticalPlan> strike = readyStyxStrike(context, plans);
+        return plans.stream().map(plan -> plan.withScore(plan.score() - marchForfeit(context, plan, strike)));
     }
 
     private static Optional<TacticalPlan> freeStep(Context context) {
@@ -2001,8 +2038,9 @@ public class TacticalPlanner {
         UnitHolder originSpace = BoardView.space(origin);
         boolean landing = !enemyPlanets(game, seat, tile).isEmpty()
                 || !freePlanetsIn(context, tile).isEmpty();
+        boolean loads = landing || (reachFleet(seat) && StyxBreach.isBreach(context, tile));
         List<UnitMove> groundForces =
-                landing ? availableGroundForces(game, seat, origin, context.defense(), shipsLeaving, blend) : List.of();
+                loads ? availableGroundForces(game, seat, origin, context.defense(), shipsLeaving, blend) : List.of();
         Map<UnitType, Integer> available =
                 stock(BoardView.MOVING_SHIPS, type -> BoardView.count(originSpace, seat, type));
         if (fightersAvailable > 0 && FighterWings.flies(game, seat)) available.put(UnitType.Fighter, fightersAvailable);
@@ -2196,9 +2234,9 @@ public class TacticalPlanner {
     }
 
     private static boolean waitsInStyxSpace(Context context, Tile tile, Strike strike, StrikeEstimate estimate) {
-        return landsStyxCargo(context.seat)
-                && isNeutralStyx(context, tile, strike.opponent())
-                && estimate.landings().isEmpty();
+        if (!estimate.landings().isEmpty()) return false;
+        if (landsStyxCargo(context.seat) && isNeutralStyx(context, tile, strike.opponent())) return true;
+        return reachFleet(context.seat) && StyxBreach.isBreach(context, tile);
     }
 
     private static int waitingCargo(Player seat, Strike strike, StrikeEstimate estimate) {
@@ -2295,8 +2333,16 @@ public class TacticalPlanner {
             return 0;
         }
         if (!canFetch(context)) return 0;
+        if (StyxLandingFollowup.enabled(context.seat) && !followupLands(context, tile, strike, estimate)) return 0;
         return GameHorizon.applyFutureBonus(
                 context.game, context.seat, () -> laterLandingValue(context, tile, strike, estimate));
+    }
+
+    private static boolean followupLands(Context context, Tile tile, Strike strike, StrikeEstimate estimate) {
+        int occupied =
+                nonFighterCount(estimate.survivors()) + BoardView.nonFighterShips(BoardView.space(tile), context.seat);
+        int ground = laterGround(context, tile, strike, occupied);
+        return StyxLandingFollowup.landsLater(context.game, context.seat, strike, estimate.survivors(), ground);
     }
 
     private static double laterLandingValue(Context context, Tile tile, Strike strike, StrikeEstimate estimate) {
@@ -2416,7 +2462,68 @@ public class TacticalPlanner {
             TacticalPlan known = best.get(plan.target());
             if (known == null || plan.score() > known.score()) best.put(plan.target(), plan);
         }
+        for (TacticalPlan plan : styxReinforcements(context, activatable)) {
+            TacticalPlan known = best.get(plan.target());
+            if (known == null || plan.score() > known.score()) best.put(plan.target(), plan);
+        }
         return new ArrayList<>(best.values());
+    }
+
+    static List<TacticalPlan> styxReinforcements(Context context, Predicate<Tile> activatable) {
+        if (!StyxStageByStrike.enabled(context.seat) || !takesStyx(context)) return List.of();
+        Optional<Tile> styx = styxToTake(context);
+        if (styx.isEmpty()) return List.of();
+        Player opponent = singleOpponent(context.game, context.seat, styx.get());
+        if (opponent == null || !isNeutralStyx(context, styx.get(), opponent)) return List.of();
+        double prize = stagePrize(context, styx.get(), opponent);
+        if (prize <= 0) return List.of();
+        List<TacticalPlan> plans = new ArrayList<>();
+        for (Tile stack : context.game.getTileMap().values()) {
+            if (!StyxStageByStrike.besideStyx(stack, styx.get()) || !activatable.test(stack)) continue;
+            if (BoardView.nonFighterShips(BoardView.space(stack), context.seat) <= 0) continue;
+            if (BoardView.hasEnemyShips(context.game, context.seat, stack)) continue;
+            reinforcePlan(context, styx.get(), opponent, stack, prize).ifPresent(plans::add);
+        }
+        return plans;
+    }
+
+    private static Optional<TacticalPlan> reinforcePlan(
+            Context context, Tile styx, Player opponent, Tile stack, double prize) {
+        StyxStageByStrike.Odds before = styxStackOdds(context, styx, opponent, stack, List.of(), List.of());
+        if (before.spaceWin() >= StyxStageByStrike.SPACE_GATE) return Optional.empty();
+        Optional<Gathering> found = gather(context, styx, stack, stageLead(context, opponent, styx));
+        if (found.isEmpty()) return Optional.empty();
+        Gathering gathering = found.get().withCounter(counterAt(context, found.get(), opponent));
+        StyxStageByStrike.Odds after =
+                styxStackOdds(context, styx, opponent, stack, gathering.ships(), gathering.cargo());
+        double gain = StyxStageByStrike.reinforcement(prize, before, after);
+        if (gain <= 0) return Optional.empty();
+        List<UnitMove> moves = merge(gathering.contributions().stream()
+                .flatMap(contribution -> contribution.moves().stream())
+                .toList());
+        double share = styxShare(context, stack, styx, concat(gathering.ships(), context.stageGroup(stack)), false);
+        double leaving = gathering.contributions().stream()
+                .mapToDouble(contribution -> context.defense().leaveCost(contribution.origin(), contribution.moves()))
+                .sum();
+        int farthest = gathering.contributions().stream()
+                .flatMap(contribution -> contribution.ships().stream()
+                        .filter(move -> move.type() != UnitType.Fighter)
+                        .map(move -> context.distance(contribution.origin(), stack, move.type())))
+                .mapToInt(Integer::intValue)
+                .max()
+                .orElse(0);
+        double score = share * gain
+                - gathering.counter()
+                - leaving
+                + context.departureLoss(stack, moves)
+                - DISTANCE_COST * farthest;
+        TacticalPlan plan =
+                riftPriced(context, new TacticalPlan(Kind.STAGE, stack.getPosition(), moves, Map.of(), score));
+        return afterCannon(
+                context,
+                stack,
+                plan.withScore(PlayAreaNotes.adjustedScore(context.game, context.seat, stack, plan)
+                        + SetupHint.bonusFor(context.hints, plan)));
     }
 
     private static List<TacticalPlan> approachPlans(Context context, Predicate<Tile> activatable) {
@@ -2561,14 +2668,24 @@ public class TacticalPlanner {
             double feasibility = stageFeasibility(context, tile, opponent);
             if (tooFarToStage(context, feasibility, tile, opponent)
                     || context.attackPlan(tile).isPresent()) continue;
-            ranked.add(new RankedTarget(tile, stagePrize(context, tile, opponent) * feasibility));
+            double worth =
+                    feasibility <= 0 && isNeutralStyx(context, tile, opponent) ? STAGE_MIN_FEASIBILITY : feasibility;
+            ranked.add(new RankedTarget(tile, stagePrize(context, tile, opponent) * worth));
         }
         ranked.sort(Comparator.comparingDouble(RankedTarget::worth).reversed());
         return ranked.stream().limit(STAGE_TARGETS).map(RankedTarget::tile).toList();
     }
 
     private static boolean tooFarToStage(Context context, double feasibility, Tile tile, Player opponent) {
-        return isNeutralStyx(context, tile, opponent) ? feasibility <= 0 : feasibility < STAGE_MIN_FEASIBILITY;
+        if (!isNeutralStyx(context, tile, opponent)) return feasibility < STAGE_MIN_FEASIBILITY;
+        return feasibility <= 0 && !parkedAtIngress(context);
+    }
+
+    private static boolean parkedAtIngress(Context context) {
+        return marchProgress(context.seat)
+                && context.game.getTileMap().values().stream()
+                        .filter(FracturePrize::hasIngress)
+                        .anyMatch(tile -> BoardView.nonFighterShips(BoardView.space(tile), context.seat) > 0);
     }
 
     private static boolean belowStageBar(Context context, double future, Tile target, Player opponent) {
@@ -2611,7 +2728,10 @@ public class TacticalPlanner {
     }
 
     static double stageFeasibility(Context context, Tile target, Player opponent) {
-        double ours = gatherableFleetCost(context, target, Journey.rounds(stageLead(context, opponent, target) + 1));
+        Journey journey = Journey.rounds(stageLead(context, opponent, target) + 1);
+        double ours = gatherableFleetCost(context, target, journey, Set.of());
+        if (ours <= 0 && isNeutralStyx(context, target, opponent))
+            ours = pastWeakWallFleetCost(context, target, journey);
         double theirs = Math.max(
                         1,
                         context.defense()
@@ -2621,7 +2741,16 @@ public class TacticalPlanner {
         return Math.min(1, ours / theirs);
     }
 
-    private static double gatherableFleetCost(Context context, Tile target, Journey journey) {
+    private static double pastWeakWallFleetCost(Context context, Tile styx, Journey journey) {
+        double best = 0;
+        for (Tile wall : StyxBreach.weakWalls(context)) {
+            double ours = gatherableFleetCost(context, styx, journey, Set.of(wall.getPosition()));
+            best = Math.max(best, ours - StyxBreach.weakWallCost(context, wall));
+        }
+        return best;
+    }
+
+    private static double gatherableFleetCost(Context context, Tile target, Journey journey, Set<String> cleared) {
         Player seat = context.seat;
         Map<String, Tile> origins = new HashMap<>();
         context.origins().forEach(origin -> origins.put(origin.getPosition(), origin));
@@ -2632,7 +2761,9 @@ public class TacticalPlanner {
                 journey,
                 origin -> origins.containsKey(origin.getPosition()),
                 type -> cost(seat, type),
-                FleetLimit.ships(seat));
+                FleetLimit.ships(seat),
+                Set.of(),
+                cleared);
         double ours = 0;
         for (Map.Entry<String, Map<UnitType, Integer>> found : within.entrySet()) {
             Map<UnitType, Integer> stationed = countsOf(context.stageGroup(origins.get(found.getKey())));
@@ -2752,7 +2883,13 @@ public class TacticalPlanner {
         for (Gathering gathering : gatherings.subList(0, Math.min(STAGING_CANDIDATES, gatherings.size()))) {
             candidates.add(gathering.withCounter(counterAt(context, gathering, opponent)));
         }
-        candidates.sort(Comparator.comparingDouble(Gathering::counter));
+        if (marchProgress(seat) && isNeutralStyx(context, target, opponent)) {
+            candidates.sort(Comparator.comparingDouble((Gathering gathering) ->
+                            styxProgress(context, target, opponent, gathering) - gathering.counter())
+                    .reversed());
+        } else {
+            candidates.sort(Comparator.comparingDouble(Gathering::counter));
+        }
         List<TacticalPlan> plans = new ArrayList<>();
         for (Gathering gathering : candidates.subList(0, Math.min(STAGING_TILES_PER_TARGET, candidates.size()))) {
             stagePlan(context, target, opponent, gathering).ifPresent(plans::add);
@@ -2764,14 +2901,18 @@ public class TacticalPlanner {
             Context context, Tile target, Player opponent, List<Gathering> byCost) {
         List<Gathering> top = new ArrayList<>(byCost.subList(0, Math.min(STYX_GATHERINGS_RANKED, byCost.size())));
         Map<Gathering, Double> progress = new IdentityHashMap<>();
-        top.forEach(gathering -> progress.put(
-                gathering,
-                stageShare(context, target, opponent, gathering)
-                        * futureScore(
-                                context, target, opponent, gathering.staging(), gathering.ships(), gathering.cargo())));
+        top.forEach(gathering -> progress.put(gathering, styxProgress(context, target, opponent, gathering)));
         top.sort(Comparator.comparingDouble((Gathering gathering) -> progress.get(gathering))
                 .reversed());
         return top;
+    }
+
+    private static double styxProgress(Context context, Tile target, Player opponent, Gathering gathering) {
+        double reached = stageShare(context, target, opponent, gathering)
+                * futureScore(context, target, opponent, gathering.staging(), gathering.ships(), gathering.cargo());
+        return marchProgress(context.seat)
+                ? reached - stationedMarch(context, target, opponent, gathering.staging())
+                : reached;
     }
 
     static int stageLead(Player opponent) {
@@ -2809,28 +2950,87 @@ public class TacticalPlanner {
 
     static double styxShare(Context context, Tile from, Tile styx, List<UnitMove> ships, boolean movesNow) {
         int systems = systemsTo(context, from, styx);
-        if (systems == Integer.MAX_VALUE) return 0;
+        if (systems == Integer.MAX_VALUE) return StyxBreach.pastWeakWall(context, from, styx, ships, movesNow);
+        return reachedStyxShare(context, from, styx, ships, movesNow, systems);
+    }
+
+    static double reachedStyxShare(
+            Context context, Tile from, Tile styx, List<UnitMove> ships, boolean movesNow, int systems) {
+        double activations = context.boostsOneShip()
+                ? activationsWithOneBoostedShip(context, from, styx, ships, movesNow, systems)
+                : activationsWithEveryShipBoosted(context, from, styx, ships, movesNow, systems);
+        double share = routeShare(context) * Math.pow(FRACTURE_STEP_SHARE, activations - 1);
+        if (!reachFleet(context.seat)) return share;
+        return share * context.laterRoundsShare(laterRounds(activations, movesNow));
+    }
+
+    private static int laterRounds(double activations, boolean movesNow) {
+        int needed = (int) Math.ceil(activations - ACTIVATION_SLACK);
+        return movesNow ? needed - 1 : needed;
+    }
+
+    static boolean reachFleet(Player seat) {
+        return AiExperiments.enabled(seat, AiExperiments.Experiment.STYX_REACH_FLEET);
+    }
+
+    private static double activationsWithEveryShipBoosted(
+            Context context, Tile from, Tile styx, List<UnitMove> ships, boolean movesNow, int systems) {
         double activations = 1;
         for (UnitMove ship : ships) {
-            activations =
-                    Math.max(activations, activationsToCover(context, from, styx, ship.type(), systems, movesNow));
+            activations = Math.max(
+                    activations, activationsToCover(context, from, styx, ship.type(), systems, movesNow, true));
         }
-        return routeShare(context) * Math.pow(FRACTURE_STEP_SHARE, activations - 1);
+        return activations;
+    }
+
+    private static double activationsWithOneBoostedShip(
+            Context context, Tile from, Tile styx, List<UnitMove> ships, boolean movesNow, int systems) {
+        double slowest = 0;
+        double boostedSlowest = 0;
+        double rest = 1;
+        for (UnitMove ship : ships) {
+            if (ship.count() <= 0) continue;
+            double unboosted = activationsToCover(context, from, styx, ship.type(), systems, movesNow, false);
+            if (unboosted <= 0) continue;
+            if (unboosted > slowest) {
+                rest = Math.max(rest, slowest);
+                slowest = unboosted;
+                boostedSlowest = activationsToCover(context, from, styx, ship.type(), systems, movesNow, true);
+                if (ship.count() > 1) rest = Math.max(rest, unboosted);
+            } else {
+                rest = Math.max(rest, unboosted);
+            }
+        }
+        return Math.max(rest, boostedSlowest);
     }
 
     private static double activationsToCover(
-            Context context, Tile from, Tile goal, UnitType type, int systems, boolean movesNow) {
-        int first = movesNow ? context.rangeNow(from, goal, type) : context.onwardRange(from, goal, type, 1);
+            Context context, Tile from, Tile goal, UnitType type, int systems, boolean movesNow, boolean boosted) {
+        int first =
+                movesNow ? rangeNow(context, from, goal, type, boosted) : onward(context, from, goal, type, 1, boosted);
         if (first <= 0) return 0;
         if (systems <= first) return (double) systems / first;
-        int later = context.onwardRange(from, goal, type, 2) - context.onwardRange(from, goal, type, 1);
+        int later = onward(context, from, goal, type, 2, boosted) - onward(context, from, goal, type, 1, boosted);
         return later <= 0 ? 0 : 1 + (double) (systems - first) / later;
+    }
+
+    private static int rangeNow(Context context, Tile from, Tile goal, UnitType type, boolean boosted) {
+        return boosted ? context.rangeNow(from, goal, type) : context.unboostedRangeNow(from, goal, type);
+    }
+
+    private static int onward(Context context, Tile from, Tile goal, UnitType type, int legs, boolean boosted) {
+        return boosted
+                ? context.onwardRange(from, goal, type, legs)
+                : context.unboostedOnwardRange(from, goal, type, legs);
     }
 
     private static double stageShare(Context context, Tile target, Player opponent, Gathering gathering) {
         if (!opponent.isNeutral()) return STAGE_SHARE;
         if (takesStyx(context, target)) {
-            return styxShare(context, gathering.staging(), target, gathering.ships(), false);
+            List<UnitMove> ships = marchProgress(context.seat)
+                    ? concat(gathering.ships(), context.stageGroup(gathering.staging()))
+                    : gathering.ships();
+            return styxShare(context, gathering.staging(), target, ships, false);
         }
         List<UnitMove> ships = gathering.ships().stream()
                 .filter(move -> move.type() != UnitType.Fighter)
@@ -2847,7 +3047,11 @@ public class TacticalPlanner {
     }
 
     private static double routeShare(Context context) {
-        return FractureCampaign.routeShare(context.game, context.territory());
+        return context.routeShare();
+    }
+
+    private static boolean marchProgress(Player seat) {
+        return AiExperiments.enabled(seat, AiExperiments.Experiment.STYX_MARCH_PROGRESS);
     }
 
     private static List<TacticalPlan> movementCardPlans(Context context, Predicate<Tile> activatable) {
@@ -2928,14 +3132,138 @@ public class TacticalPlanner {
         return needed.stream().findFirst();
     }
 
-    private static double marchForfeit(Context context, TacticalPlan plan) {
+    private static double marchForfeit(Context context, TacticalPlan plan, Optional<TacticalPlan> strike) {
         try (Thinking.Span ignored = Thinking.enter("tactical.for.marchForfeit")) {
-            return marchForfeitOf(context, plan);
+            return marchForfeitOf(context, plan, strike);
         }
     }
 
-    private static double marchForfeitOf(Context context, TacticalPlan plan) {
-        return styxMarchForfeit(context, plan) + fractureStrikeForfeit(context, plan);
+    static double marchForfeitOf(Context context, TacticalPlan plan, Optional<TacticalPlan> strike) {
+        double march = styxMarchForfeit(context, plan);
+        double given = strike.map(found -> strikeCharge(context, plan, found)).orElse(0.0);
+        return (given > 0 ? Math.max(march, given) : march) + fractureStrikeForfeit(context, plan);
+    }
+
+    static boolean forfeitsCargo(Context context) {
+        return AiExperiments.enabled(context.seat, AiExperiments.Experiment.STYX_FORFEIT_CARGO);
+    }
+
+    private static double strikeCharge(Context context, TacticalPlan plan, TacticalPlan strike) {
+        double forfeit = strikeForfeit(context, plan, strike);
+        if (!forfeitsCargo(context)) return forfeit;
+        return Math.max(forfeit, strikeDelayCost(context, plan, strike));
+    }
+
+    static double strikeDelayCost(Context context, TacticalPlan plan, TacticalPlan strike) {
+        if (plan.target().equals(strike.target()) || strike.score() <= 0) return 0;
+        return strike.score() * strikeGoneChance(context, strike);
+    }
+
+    static double strikeGoneChance(Context context, TacticalPlan strike) {
+        return context.strikeGoneChances.computeIfAbsent(strike, found -> {
+            double counterShare = strikeValue(context, found)
+                    .filter(value -> value.value() > 0)
+                    .map(value -> Math.max(0, value.counter()) / value.value())
+                    .orElse(0.0);
+            return Math.clamp(context.lastRoundChance() + counterShare, 0.0, 1.0);
+        });
+    }
+
+    private static Optional<StrikeValue> strikeValue(Context context, TacticalPlan strike) {
+        Tile tile = context.game.getTileByPosition(strike.target());
+        if (tile == null) return Optional.empty();
+        Player opponent = singleOpponent(context.game, context.seat, tile);
+        if (opponent == null) return Optional.empty();
+        List<Tile> origins = originsOf(context, strike.moves());
+        Strike planned = Strike.of(context.seat, tile, opponent, origins, strike.moves(), PlanetTake.RULES);
+        StrikeEstimate estimate = StrikeEvaluator.estimate(context.game, context.seat, planned);
+        return Optional.of(
+                context.offense().evaluate(planned, estimate, terms(context, tile, planned, estimate), true));
+    }
+
+    static Optional<TacticalPlan> readyStyxStrike(Context context, List<TacticalPlan> plans) {
+        if (!AiExperiments.enabled(context.seat, AiExperiments.Experiment.STYX_STRIKE_FORFEIT)) return Optional.empty();
+        return plans.stream()
+                .filter(plan -> plan.kind() == Kind.ATTACK)
+                .filter(plan -> !offLimits(context.game, context.seat, plan))
+                .filter(plan -> ReadyStyxStrike.isReady(context.game, context.seat, plan))
+                .max(Comparator.comparingDouble(TacticalPlan::score));
+    }
+
+    static double strikeForfeit(Context context, TacticalPlan plan, TacticalPlan strike) {
+        Tile styx = context.game.getTileByPosition(strike.target());
+        if (styx == null || plan.target().equals(strike.target()) || advancesOn(context, plan, styx)) return 0;
+        List<UnitMove> strikeShips = departingShips(strike.moves());
+        double stationed = fleetCost(context.seat, strikeShips);
+        if (stationed <= 0) return 0;
+        double leaving = fleetCost(context.seat, shipsTakenFrom(context, strikeShips, departingShips(plan.moves())));
+        double share = Math.min(1, leaving / stationed);
+        if (forfeitsCargo(context)) share = Math.max(share, groundShareTaken(context, strike, plan));
+        if (share <= 0) return 0;
+        double march = strikeShips.stream()
+                .map(UnitMove::origin)
+                .distinct()
+                .map(context.game::getTileByPosition)
+                .filter(Objects::nonNull)
+                .mapToDouble(origin -> marchValue(context, origin, styx))
+                .max()
+                .orElse(0);
+        return Math.max(march, strike.score()) * share;
+    }
+
+    private static double groundShareTaken(Context context, TacticalPlan strike, TacticalPlan plan) {
+        List<UnitMove> carried = groundIn(strike.moves());
+        int total = unitCount(carried);
+        if (total <= 0) return 0;
+        List<UnitMove> leaving = groundIn(plan.moves());
+        int taken = 0;
+        for (UnitMove ground : carried) {
+            int moved = leaving.stream()
+                    .filter(move -> move.origin().equals(ground.origin())
+                            && move.holder().equals(ground.holder())
+                            && move.type() == ground.type())
+                    .mapToInt(UnitMove::count)
+                    .sum();
+            taken += Math.min(ground.count(), Math.max(0, moved - spareOn(context, ground)));
+        }
+        return Math.min(1, (double) taken / total);
+    }
+
+    private static int spareOn(Context context, UnitMove move) {
+        Tile origin = context.game.getTileByPosition(move.origin());
+        if (origin == null) return 0;
+        UnitHolder holder = origin.getUnitHolders().get(move.holder());
+        return Math.max(0, BoardView.count(holder, context.seat, move.type()) - move.count());
+    }
+
+    private static boolean advancesOn(Context context, TacticalPlan plan, Tile styx) {
+        Tile target = context.game.getTileByPosition(plan.target());
+        if (plan.kind() != Kind.STAGE || target == null) return false;
+        return departingShips(plan.moves()).stream()
+                .map(UnitMove::origin)
+                .distinct()
+                .map(context.game::getTileByPosition)
+                .allMatch(origin -> origin != null && closerTo(context, styx, target, origin));
+    }
+
+    private static List<UnitMove> shipsTakenFrom(
+            Context context, List<UnitMove> strikeShips, List<UnitMove> planShips) {
+        List<UnitMove> taken = new ArrayList<>();
+        for (UnitMove ship : strikeShips) {
+            int moved = planShips.stream()
+                    .filter(move -> move.origin().equals(ship.origin()) && move.type() == ship.type())
+                    .mapToInt(UnitMove::count)
+                    .sum();
+            int shared = Math.min(ship.count(), Math.max(0, moved - spareAt(context, ship)));
+            if (shared > 0) taken.add(new UnitMove(ship.origin(), ship.holder(), ship.type(), shared));
+        }
+        return taken;
+    }
+
+    private static int spareAt(Context context, UnitMove ship) {
+        Tile origin = context.game.getTileByPosition(ship.origin());
+        if (origin == null) return 0;
+        return Math.max(0, BoardView.count(BoardView.space(origin), context.seat, ship.type()) - ship.count());
     }
 
     private static double fractureStrikeForfeit(Context context, TacticalPlan plan) {
@@ -3007,6 +3335,8 @@ public class TacticalPlanner {
     }
 
     private static double marchGain(Context context, Tile origin, Tile destination, Tile styx, List<UnitMove> ships) {
+        if (StyxBreach.isBreach(context, destination) && systemsTo(context, origin, styx) == Integer.MAX_VALUE)
+            return 0;
         double before = styxShare(context, origin, styx, ships, true);
         return before <= 0 ? 0 : styxShare(context, destination, styx, ships, false) / before - 1;
     }
@@ -3017,7 +3347,7 @@ public class TacticalPlanner {
         Optional<Tile> styx = styxToTake(context);
         Tile target = game.getTileByPosition(plan.target());
         if (styx.isEmpty() || target == null) return false;
-        int systems = systemsTo(context, target, styx.get());
+        int systems = routeSystems(context, target, styx.get());
         if (systems == Integer.MAX_VALUE || !takesStyx(context) && systems > FRACTURE_STAGE_LEAD) return false;
         List<String> origins = departingShips(plan.moves()).stream()
                 .map(UnitMove::origin)
@@ -3038,9 +3368,15 @@ public class TacticalPlanner {
     }
 
     private static boolean closerTo(Context context, Tile goal, Tile next, Tile origin) {
-        if (takesStyx(context)) return systemsTo(context, next, goal) < systemsTo(context, origin, goal);
+        if (takesStyx(context)) return routeSystems(context, next, goal) < routeSystems(context, origin, goal);
         int beyond = FRACTURE_STAGE_LEAD + 2;
         return Math.min(beyond, systemsTo(context, next, goal)) < Math.min(beyond, systemsTo(context, origin, goal));
+    }
+
+    private static int routeSystems(Context context, Tile from, Tile styx) {
+        int systems = systemsTo(context, from, styx);
+        if (systems != Integer.MAX_VALUE || !StyxBreach.plansWallBreaks(context.seat)) return systems;
+        return StyxBreach.systemsPastWeakWall(context, from, styx);
     }
 
     private static double marchValue(Context context, Tile origin, Tile styx) {
@@ -3210,6 +3546,7 @@ public class TacticalPlanner {
                 .filter(move -> !context.reaches(origin, target, move.type()))
                 .filter(move -> advances(context, staging, origin, target, move.type(), lead))
                 .toList();
+        if (context.boostsOneShip()) slow = withOneBoostedShip(context, staging, target, slow, lead);
         if (slow.isEmpty()) return Optional.empty();
         List<UnitMove> gathered = new ArrayList<>(slow);
         if (lead > 1) gathered.addAll(escorts(context, staging, target, arriving, slow, lead));
@@ -3243,6 +3580,22 @@ public class TacticalPlanner {
                 .map(moves -> new Contribution(origin, group, cargo, moves));
     }
 
+    // TODO: the one boosted ship is allowed per origin, not per gathering
+    private static List<UnitMove> withOneBoostedShip(
+            Context context, Tile staging, Tile target, List<UnitMove> ships, int lead) {
+        List<UnitMove> kept = new ArrayList<>();
+        UnitMove boosted = null;
+        for (UnitMove move : ships) {
+            if (context.reachesOnwardUnboosted(staging, target, move.type(), lead)) {
+                kept.add(move);
+            } else if (boosted == null || cost(context.seat, move.type()) > cost(context.seat, boosted.type())) {
+                boosted = move;
+            }
+        }
+        if (boosted != null) kept.add(new UnitMove(boosted.origin(), boosted.holder(), boosted.type(), 1));
+        return kept;
+    }
+
     private static boolean advances(Context context, Tile staging, Tile origin, Tile target, UnitType type, int lead) {
         if (lead == 1) return true;
         if (takesStyx(context, target)) return closerTo(context, target, staging, origin);
@@ -3255,7 +3608,9 @@ public class TacticalPlanner {
         return arriving.stream()
                 .filter(move -> !slow.contains(move))
                 .filter(move -> move.type() != UnitType.Fighter)
-                .filter(move -> context.reachesOnward(staging, target, move.type(), lead))
+                .filter(move -> context.boostsOneShip()
+                        ? context.reachesOnwardUnboosted(staging, target, move.type(), lead)
+                        : context.reachesOnward(staging, target, move.type(), lead))
                 .toList();
     }
 
@@ -3285,6 +3640,8 @@ public class TacticalPlanner {
     static Optional<TacticalPlan> stagePlan(Context context, Tile target, Player opponent, Gathering gathering) {
         Player seat = context.seat;
         Tile staging = gathering.staging();
+        boolean progress = marchProgress(seat) && isNeutralStyx(context, target, opponent);
+        if (progress && !everyOriginCloser(context, target, gathering)) return Optional.empty();
         double future = futureScore(context, target, opponent, staging, gathering.ships(), gathering.cargo());
         if (belowStageBar(context, future, target, opponent)) return Optional.empty();
         boolean diplomacy = context.defense().standings().holdsUnplayedDiplomacy(opponent)
@@ -3302,9 +3659,12 @@ public class TacticalPlanner {
                 .max()
                 .orElse(0);
         double leaving = gathering.contributions().stream()
-                .mapToDouble(found -> context.defense().leaveCost(found.origin(), found.moves()))
+                .mapToDouble(found -> progress
+                        ? releasedLeaveCost(context, found)
+                        : context.defense().leaveCost(found.origin(), found.moves()))
                 .sum();
         double score = stageShare(context, target, opponent, gathering) * future * (diplomacy ? DIPLOMACY_DISCOUNT : 1)
+                - (progress ? stationedMarch(context, target, opponent, staging) : 0)
                 - gathering.counter()
                 - leaving
                 + context.departureLoss(staging, moves)
@@ -3318,6 +3678,43 @@ public class TacticalPlanner {
                 staging,
                 plan.withScore(PlayAreaNotes.adjustedScore(context.game, seat, staging, plan)
                         + SetupHint.bonusFor(context.hints, plan)));
+    }
+
+    private static boolean everyOriginCloser(Context context, Tile styx, Gathering gathering) {
+        return gathering.contributions().stream()
+                .allMatch(found -> closerTo(context, styx, gathering.staging(), found.origin()));
+    }
+
+    private static double releasedLeaveCost(Context context, Contribution found) {
+        double cost = context.defense().leaveCost(found.origin(), found.moves());
+        return Math.max(0, cost - marchRelease(context, found.origin()));
+    }
+
+    static double stationedMarch(Context context, Tile styx, Player opponent, Tile staging) {
+        List<UnitMove> stationed = context.stageGroup(staging);
+        if (stationed.isEmpty()) return 0;
+        double future = futureScore(context, styx, opponent, staging, List.of(), List.of());
+        if (future <= 0) return 0;
+        return styxShare(context, staging, styx, stationed, false) * future;
+    }
+
+    static double marchRelease(Context context, Tile origin) {
+        if (!marchProgress(context.seat)
+                || !takesStyx(context)
+                || !FracturePrize.hasIngress(origin)
+                || !context.marchesFrom(origin.getPosition())
+                || GameHorizon.likelyLastRound(context.game, context.seat)) return 0;
+        return styxToTake(context)
+                .map(styx -> MARCH_RELEASE_SHARE * styxPlanetsPrize(context, styx))
+                .orElse(0.0);
+    }
+
+    private static double styxPlanetsPrize(Context context, Tile styx) {
+        return styx.getPlanetUnitHolders().stream()
+                .filter(planet -> !context.seat.getPlanets().contains(planet.getName()))
+                .mapToDouble(planet ->
+                        BoardView.planetValue(planet) + FracturePrize.gain(context.game, context.seat, planet))
+                .sum();
     }
 
     private static double groupMoveCost(Player opponent, List<UnitMove> moves) {
@@ -3510,6 +3907,9 @@ public class TacticalPlanner {
         Joined joiners = styx
                 ? styxJoiners(context, strike.target(), staging, group, cargo, strike.ships(), departed)
                 : new Joined(withJoiners(context, strike.target(), staging, group, strike.ships()), 0);
+        boolean byStrike = styx
+                && StyxStageByStrike.enabled(context.seat)
+                && StyxStageByStrike.besideStyx(staging, strike.target());
         Strike joined = new Strike(
                 strike.target(),
                 strike.opponent(),
@@ -3517,13 +3917,13 @@ public class TacticalPlanner {
                 List.of(),
                 joiners.ships(),
                 Map.of(),
-                strike.cargo(),
+                byStrike ? withJoinedInfantry(strike.cargo(), joiners.ground()) : strike.cargo(),
                 strike.extraDefenderShips(),
                 strike.extraDefenderGround(),
                 strike.rules(),
                 Map.of());
-        double spaceWin =
-                StrikeEvaluator.estimate(context.game, context.seat, joined).spaceWin();
+        StrikeEstimate grown = StrikeEvaluator.estimate(context.game, context.seat, joined);
+        double spaceWin = grown.spaceWin();
         double prize = stagePrize(context, strike.target(), strike.opponent());
         int defenders = defendingGround(strike);
         double gate = strike.rules().landMinWin();
@@ -3533,11 +3933,73 @@ public class TacticalPlanner {
         }
         double strength =
                 GatherProgress.strengthShare(shipCost(context.seat, joiners.ships()), takingFleetCost(context));
-        double landing = Math.max(
-                GatherProgress.landingShare(unitCount(strike.cargo()) + joiners.ground(), defenders),
-                GatherProgress.laterLandingShare(
-                        capacityOf(context.seat, joiners.ships()), defenders, canFetch(context)));
-        return GatherProgress.value(prize, spaceWin, gate, strength, styxShareAtGate(context)) * landing;
+        double later = GatherProgress.laterLandingShare(
+                capacityOf(context.seat, joiners.ships()), defenders, canFetch(context));
+        double landing =
+                Math.max(GatherProgress.landingShare(unitCount(strike.cargo()) + joiners.ground(), defenders), later);
+        double progress = GatherProgress.value(prize, spaceWin, gate, strength, styxShareAtGate(context)) * landing;
+        if (!byStrike) return progress;
+        int ground = unitCount(joined.cargo());
+        return Math.min(
+                progress, StyxStageByStrike.cap(prize, spaceWin, StyxStageByStrike.groundWin(grown, ground, later)));
+    }
+
+    private static Map<UnitType, Integer> withJoinedInfantry(Map<UnitType, Integer> cargo, int joinedGround) {
+        if (joinedGround <= 0) return cargo;
+        Map<UnitType, Integer> total = new EnumMap<>(UnitType.class);
+        total.putAll(cargo);
+        total.merge(UnitType.Infantry, joinedGround, Integer::sum);
+        return total;
+    }
+
+    static StyxStageByStrike.Odds styxStackOdds(
+            Context context, Tile styx, Player opponent, Tile stack, List<UnitMove> group, List<UnitMove> cargo) {
+        Map<UnitType, Integer> ships = new EnumMap<>(UnitType.class);
+        ships.putAll(BoardView.ships(BoardView.space(stack), context.seat));
+        group.stream()
+                .filter(move -> !BoardView.GROUND_FORCES.contains(move.type()))
+                .forEach(move -> ships.merge(move.type(), move.count(), Integer::sum));
+        Map<UnitType, Integer> ground = groundWithStaging(context, stack, cargo);
+        Strike strike = new Strike(
+                styx,
+                opponent,
+                List.of(),
+                List.of(),
+                ships,
+                Map.of(),
+                ground,
+                Map.of(),
+                Map.of(),
+                rules(context, styx, opponent, true),
+                Map.of());
+        StrikeEstimate estimate = StrikeEvaluator.estimate(context.game, context.seat, strike);
+        double later = GatherProgress.laterLandingShare(
+                capacityOf(context.seat, ships), defendingGround(strike), canFetch(context));
+        return new StyxStageByStrike.Odds(
+                estimate.spaceWin(), StyxStageByStrike.groundWin(estimate, unitCount(ground), later));
+    }
+
+    static double styxSpaceWinAfterGrowth(
+            Context context, Tile styx, Player opponent, Tile staging, List<UnitMove> group, List<UnitMove> cargo) {
+        Map<UnitType, Integer> ships = new EnumMap<>(UnitType.class);
+        ships.putAll(BoardView.ships(BoardView.space(staging), context.seat));
+        group.stream()
+                .filter(move -> !BoardView.GROUND_FORCES.contains(move.type()))
+                .forEach(move -> ships.merge(move.type(), move.count(), Integer::sum));
+        Joined joiners = styxJoiners(context, styx, staging, group, cargo, ships);
+        Strike joined = new Strike(
+                styx,
+                opponent,
+                List.of(),
+                List.of(),
+                joiners.ships(),
+                Map.of(),
+                withJoinedInfantry(groundWithStaging(context, staging, cargo), joiners.ground()),
+                Map.of(),
+                Map.of(),
+                rules(context, styx, opponent, true),
+                Map.of());
+        return StrikeEvaluator.estimate(context.game, context.seat, joined).spaceWin();
     }
 
     private static double styxShareAtGate(Context context) {
@@ -4223,9 +4685,49 @@ public class TacticalPlanner {
                 - GROUP_MOVE_COST * (movedNonFighterShips(legal.get()) - 1)
                 - context.defense().leaveCost(origin, legal.get())
                 + context.departureLoss(tile, legal.get())
-                - context.exposure(tile, legal.get(), List.of());
+                - context.exposure(tile, legal.get(), List.of())
+                + styxFollowupCredit(context, tile, haulers, pickedUp);
         return afterCannon(
                 context, tile, new TacticalPlan(Kind.PICKUP, tile.getPosition(), legal.get(), Map.of(), score));
+    }
+
+    static double styxFollowupCredit(Context context, Tile tile, List<UnitMove> haulers, int pickedUp) {
+        if (!StyxLandingFollowup.enabled(context.seat) || !takesStyx(context)) return 0;
+        Optional<Tile> styx = styxToTake(context);
+        if (styx.isEmpty()) return 0;
+        Player keeper = singleOpponent(context.game, context.seat, styx.get());
+        if (keeper == null || !StyxLandingFollowup.spaceHeld(context.game, context.seat, styx.get(), keeper)) {
+            return 0;
+        }
+        int ground = Math.min(pickedUp, groundToLoad(context, tile));
+        double prize = stagePrize(context, styx.get(), keeper);
+        if (ground <= 0 || prize <= 0) return 0;
+        List<UnitMove> loaded = haulers.stream()
+                .map(move -> new UnitMove(tile.getPosition(), BoardView.SPACE, move.type(), move.count()))
+                .toList();
+        double share = styxShare(context, tile, styx.get(), loaded, false);
+        if (share <= 0) return 0;
+        Strike landing = new Strike(
+                styx.get(),
+                keeper,
+                List.of(),
+                List.of(),
+                Map.of(),
+                Map.of(),
+                Map.of(),
+                Map.of(),
+                Map.of(),
+                rules(context, styx.get(), keeper, true),
+                Map.of());
+        double win = StyxLandingFollowup.groundWin(context.game, context.seat, landing, Map.of(), ground);
+        if (win < StyxLandingFollowup.MIN_GROUND_WIN) return 0;
+        return GameHorizon.applyFutureBonus(context.game, context.seat, () -> prize * share * win);
+    }
+
+    private static int groundToLoad(Context context, Tile tile) {
+        return hasDock(context.seat, tile)
+                ? unitCount(availableGroundForces(context.game, context.seat, tile, context.defense(), List.of()))
+                : BoardView.groundForces(BoardView.space(tile), context.seat);
     }
 
     private static double secretCargoCredit(Context context, Tile tile, int pickedUp) {
@@ -5072,9 +5574,14 @@ public class TacticalPlanner {
         private final Map<String, Double> marchValues = new HashMap<>();
         private final Map<String, Integer> laterCapacities = new HashMap<>();
         final Map<String, Double> breachProgress = new HashMap<>();
+        final Map<String, Double> weakWallOdds = new HashMap<>();
+        private final Map<String, Map<String, Integer>> clearedReachCache = new HashMap<>();
         final Map<String, Map<String, Map<UnitType, Integer>>> marchWithin = new HashMap<>();
         private Map<String, Integer> breaches;
         private Boolean canFetch;
+        private Double routeShare;
+        private Double lastRoundChance;
+        private final Map<TacticalPlan, Double> strikeGoneChances = new HashMap<>();
         private Optional<FractureMarch> march;
         private ExploreOutlook exploreOutlook;
         private final Map<String, Double> exploreValues = new HashMap<>();
@@ -5128,15 +5635,21 @@ public class TacticalPlanner {
         }
 
         List<UnitMove> stageGroup(Tile origin) {
-            return stageGroups.computeIfAbsent(origin.getPosition(), position -> {
-                UnitHolder space = BoardView.space(origin);
-                List<UnitMove> ships = new ArrayList<>();
-                for (UnitType type : BoardView.MOVING_SHIPS) {
-                    int count = BoardView.count(space, seat, type);
-                    if (count > 0) ships.add(new UnitMove(position, BoardView.SPACE, type, count));
-                }
-                return defense().holdBack(origin, List.of(), ships);
-            });
+            List<UnitMove> known = stageGroups.get(origin.getPosition());
+            if (known != null) return known;
+            double release = marchRelease(this, origin);
+            String position = origin.getPosition();
+            UnitHolder space = BoardView.space(origin);
+            List<UnitMove> ships = new ArrayList<>();
+            for (UnitType type : BoardView.MOVING_SHIPS) {
+                int count = BoardView.count(space, seat, type);
+                if (count > 0) ships.add(new UnitMove(position, BoardView.SPACE, type, count));
+            }
+            List<UnitMove> group = release > 0
+                    ? defense().holdBack(origin, List.of(), ships, null, release)
+                    : defense().holdBack(origin, List.of(), ships);
+            stageGroups.put(position, group);
+            return group;
         }
 
         CustodiansRace.Snapshot race() {
@@ -5561,6 +6074,13 @@ public class TacticalPlanner {
             return breaches;
         }
 
+        Map<String, Integer> clearedReach(Tile from, Tile wall) {
+            return clearedReachCache.computeIfAbsent(
+                    from.getPosition() + "#" + wall.getPosition(),
+                    key -> MoveEnablers.laterActivation(() -> MovementGraph.distancesClearing(
+                            game, seat, from.getPosition(), STYX_MARCH_HORIZON, Set.of(wall.getPosition()))));
+        }
+
         Map<String, Integer> laterReach(Tile from, int budget) {
             return laterReachCache.computeIfAbsent(
                     from.getPosition() + "#" + budget,
@@ -5607,6 +6127,39 @@ public class TacticalPlanner {
         boolean reachesOnward(Tile staging, Tile target, UnitType type, int legs) {
             int range = onwardRange(staging, target, type, legs);
             return range > 0 && laterReach(staging, range).containsKey(target.getPosition());
+        }
+
+        int unboostedRangeNow(Tile origin, Tile target, UnitType type) {
+            return MoveBudget.legBudget(game, seat, type, origin, target, true);
+        }
+
+        int unboostedOnwardRange(Tile staging, Tile target, UnitType type, int legs) {
+            return MoveEnablers.laterActivation(
+                    () -> MoveBudget.unboostedLaterRoundBudget(game, seat, type, staging, target, legs));
+        }
+
+        boolean reachesOnwardUnboosted(Tile staging, Tile target, UnitType type, int legs) {
+            int range = unboostedOnwardRange(staging, target, type, legs);
+            return range > 0 && laterReach(staging, range).containsKey(target.getPosition());
+        }
+
+        boolean boostsOneShip() {
+            return marchProgress(seat) && !MoveBudget.hasGravleash(seat);
+        }
+
+        double laterRoundsShare(int laterRounds) {
+            if (laterRounds <= 0) return 1;
+            return GameHorizon.laterRoundsShare(game, laterRounds, lastRoundChance());
+        }
+
+        double lastRoundChance() {
+            if (lastRoundChance == null) lastRoundChance = GameHorizon.lastRoundChance(game, seat);
+            return lastRoundChance;
+        }
+
+        double routeShare() {
+            if (routeShare == null) routeShare = FractureCampaign.routeShare(game, seat, territory());
+            return routeShare;
         }
 
         int forwardNeed(Tile tile, UnitType transport) {

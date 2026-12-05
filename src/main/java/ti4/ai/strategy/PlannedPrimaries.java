@@ -9,6 +9,8 @@ import java.util.Optional;
 import java.util.Set;
 import lombok.experimental.UtilityClass;
 import org.apache.commons.lang3.StringUtils;
+import ti4.ai.AiExperiments;
+import ti4.ai.AiExperiments.Experiment;
 import ti4.ai.agenda.AgendaKnowledge;
 import ti4.ai.agenda.AgendaPeek;
 import ti4.ai.brain.AiDecision;
@@ -21,6 +23,7 @@ import ti4.ai.strategy.CardPlan.Benefit;
 import ti4.ai.tactical.DefenseOutlook;
 import ti4.ai.tactical.ProductionPlanner;
 import ti4.ai.tactical.ProductionPlanner.BuildPlan;
+import ti4.ai.tactical.ReadyStyxStrike;
 import ti4.ai.tactical.TacticalPlan;
 import ti4.ai.tactical.TacticalPlanner;
 import ti4.ai.tactical.TacticalRules;
@@ -59,6 +62,7 @@ class PlannedPrimaries {
         Game game = context.game();
         Player seat = context.seat();
         Optional<TacticalPlan> best = TacticalPlanner.bestForWarfare(game, seat);
+        if (takesTheStyxStrike(game, seat, best)) return best;
         Optional<TacticalPlan> planned = CardPlanMemory.read(context, initiative)
                 .flatMap(CardPlan::main)
                 .filter(Benefit::hasTarget)
@@ -68,6 +72,12 @@ class PlannedPrimaries {
         double bestScore = best.map(TacticalPlan::score).orElse(0.0);
         if (planned.get().score() < bestScore - CardValueScale.REPLAN_DELTA) return best;
         return planned;
+    }
+
+    private static boolean takesTheStyxStrike(Game game, Player seat, Optional<TacticalPlan> best) {
+        return AiExperiments.enabled(seat, Experiment.STYX_STRIKE_FIRST)
+                && best.filter(plan -> ReadyStyxStrike.isReady(game, seat, plan))
+                        .isPresent();
     }
 
     private static boolean activatableByWarfare(Game game, Player seat, TacticalPlan plan) {

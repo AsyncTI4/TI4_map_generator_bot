@@ -62,12 +62,24 @@ public class AiExperiments {
         XXCHA_LEADER_READIES,
         FACTION_RESEARCH_PRIORS,
         AGENDA_DECK_LOOKAHEAD,
+        STYX_STRIKE_FIRST,
+        LAST_ROUND_SCORING,
+        STYX_STRIKE_FORFEIT,
+        STYX_WEAK_WALL,
+        STYX_WIN_POINT,
+        STYX_MARCH_PROGRESS,
+        STYX_REACH_FLEET,
+        STYX_STAGE_BY_STRIKE,
+        STYX_LANDING_FOLLOWUP,
+        STYX_FORFEIT_CARGO,
+        STYX_WALL_BREAK_PLAN,
         FACTION_AUDIT_FIXES,
         STYX_FLEET_BY_ODDS,
         YIN_STYX,
         NORR_SUPREMACY_STRIKE,
         CAPACITY_TRANSPORT,
-        CAPACITY_PRODUCTION
+        CAPACITY_PRODUCTION,
+        SCORING_WINDOWS
     }
 
     public static final String OFF_PROPERTY = "ai.experiments.off";

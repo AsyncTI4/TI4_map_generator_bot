@@ -18,6 +18,7 @@ import ti4.ai.scoring.Wallet;
 import ti4.ai.strategy.TechPath;
 import ti4.ai.strategy.TokenPlan;
 import ti4.ai.tactical.ProductionPlanner;
+import ti4.ai.tactical.StyxStageByStrike;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
@@ -52,6 +53,7 @@ public class CommandTokenPolicy {
     private static final int FIRST_ROUND_PULLED_TO_FLEET = 2;
     private static final int FULL_FLEET_ROUND = 3;
     private static final int FRACTURE_FLEET_SHIPS = 3;
+    private static final int STYX_STRIKE_FLEET_MIN_TOKENS = 4;
 
     public enum Pool {
         TACTIC("tactic"),
@@ -224,6 +226,7 @@ public class CommandTokenPolicy {
                 new Level(Pool.FLEET, Math.min(cap, heroFleet) - bonus),
                 new Level(Pool.FLEET, Math.min(cap, fleetForAnOpenSlot(game, seat, largest, cap)) - bonus)));
         levels.addAll(styxTakingFleet(game, seat, largest, cap, bonus));
+        levels.addAll(styxStrikeFleet(game, seat, cap, bonus));
         levels.addAll(fearsAStall(game, seat) ? TWO_TACTICS_PER_STRATEGY : FOLLOWS_FIRST);
         levels.add(new Level(Pool.FLEET, Math.min(cap, FractureCampaign.gatheringFleet(game, seat)) - bonus));
         levels.add(new Level(Pool.FLEET, Math.min(cap, SPARE_FLEET)));
@@ -313,6 +316,16 @@ public class CommandTokenPolicy {
                 new Level(Pool.STRATEGY, 1),
                 new Level(Pool.TACTIC, TACTIC_FIRST),
                 new Level(Pool.FLEET, Math.min(cap, taking) - bonus));
+    }
+
+    private static List<Level> styxStrikeFleet(Game game, Player seat, int cap, int bonus) {
+        if (totalTokens(seat) < STYX_STRIKE_FLEET_MIN_TOKENS) return List.of();
+        int limit = StyxStageByStrike.fleetLimitWanted(game, seat);
+        if (limit <= 0) return List.of();
+        return List.of(
+                new Level(Pool.STRATEGY, 1),
+                new Level(Pool.TACTIC, TACTIC_FIRST),
+                new Level(Pool.FLEET, Math.min(cap, limit) - bonus));
     }
 
     private static int fractureFleet(Game game, Player seat, int largest) {

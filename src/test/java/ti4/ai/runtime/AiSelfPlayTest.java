@@ -127,6 +127,7 @@ class AiSelfPlayTest extends BaseTi4Test {
         ti4.ai.trace.TimingReport.reset();
         ti4.ai.brain.TickMemo.resetVerification();
         ti4.ai.trace.ShadowCheck.reset();
+        ScoringWindowsLog.reset();
         FactionComponentTracker.BATCH.clear();
         java.util.Optional<AbRecord> record = AbRecord.start("AiSelfPlayTest#sixAiSeatsPlayFullGames", games, threads);
         SpendingTracker.BATCH.clear();
@@ -316,6 +317,7 @@ class AiSelfPlayTest extends BaseTi4Test {
             ti4.ai.brain.TickMemo.verificationLines().forEach(System.out::println);
         }
         // -Dai.shadow=true: the seats played the current answer; this counts the decisions a candidate would change.
+        ScoringWindowsLog.lines().forEach(System.out::println);
         if (ti4.ai.trace.ShadowCheck.enabled()) {
             ti4.ai.trace.ShadowCheck.lines().forEach(System.out::println);
         }

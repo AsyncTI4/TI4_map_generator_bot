@@ -87,6 +87,13 @@ public class MovementGraph {
                         .within(budget));
     }
 
+    public static Map<String, Integer> distancesClearing(
+            Game game, Player player, String origin, int budget, Set<String> cleared) {
+        String key = searchKey(game, player, origin, Set.of(), Passage.NONE, cleared);
+        return searched(game, player, origin, budget, Set.of(), Passage.NONE, cleared, key)
+                .within(budget);
+    }
+
     public static Map<String, Integer> riftingDistances(Game game, Player player, String origin, int budget) {
         Searched searched = searched(
                 game,

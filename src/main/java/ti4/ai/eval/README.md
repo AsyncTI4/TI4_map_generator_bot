@@ -433,7 +433,8 @@ flowchart TD
   `StyxTake`, `FractureScreen`, `FreedPlays`, `ReachLever`, `StructurePolicy`, `DannelPlan`, `WinOdds`, `PlanetStake`,
   `FractureCampaign` (full list in section 7).
 - **Algorithm:** `point(planet)` = 8 for Styx, else 0. `relic(seat, planet)` = `RelicValue.draw` when the planet has
-  `token_relictoken.png`, else 0. `gain = relic + point`. `interest(seat)` = 1.0 as soon as a Styx not controlled by
+  `token_relictoken.png`, else 0. `point(game, seat, planet)` = `point(planet)`, or `ScoringStakes.scoreValue` (30) for
+  Styx when `STYX_WIN_POINT` is on for the seat and the point reaches the goal. `gain = relic + point(game, seat, planet)`. `interest(seat)` = 1.0 as soon as a Styx not controlled by
   the seat exists; otherwise 0.5 when some Fracture planet not controlled by the seat has no controller; otherwise 0.
   `hasIngress(tile)` = the space area holds `Constants.TOKEN_INGRESS`. `tiles(game)` = tiles holding a Fracture planet.
   `holdsStyx(tile, owner)`.
@@ -564,6 +565,10 @@ flowchart TD
   `TacticalPlanner.futureScore` (when the seat has no later tactical action or no staged ship reaches the target from
   the staging tile this round), `ProductionPlanner.fractureValuePerResource/fractureInterest` and
   `ResearchPolicy.fractureMarchValue`. Not memoized itself: it rides on the `WinOdds` decision memo.
+  `lastRoundScoring(game, seat)` = `LAST_ROUND_SCORING` on for the seat and `likelyLastRound` (guarded against
+  re-entry). `statusPhaseChance(game, seat)` = Π over the other real players of (1 − `WinOdds.of(...).duringAction()`),
+  the chance nobody wins during the action phase; `statusPointShare` is that chance under `lastRoundScoring`, else 1.
+  Used by `ObjectiveValue`, `GroundCampaign`, `ProductionPlanner` and `TacticalPlanner.bestAffordable`.
 - **Tested:** `GameHorizonTest`.
 
 ---

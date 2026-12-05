@@ -285,6 +285,15 @@ public final class DefenseOutlook {
 
     List<UnitMove> holdBack(
             Tile origin, List<UnitMove> leavingRegardless, List<UnitMove> candidates, @Nullable Blend blend) {
+        return holdBack(origin, leavingRegardless, candidates, blend, GARRISON_TOLERANCE);
+    }
+
+    List<UnitMove> holdBack(
+            Tile origin,
+            List<UnitMove> leavingRegardless,
+            List<UnitMove> candidates,
+            @Nullable Blend blend,
+            double tolerance) {
         if (candidates.isEmpty() || !isGuarded(origin)) return candidates;
         Defenders current = defendersAt(origin);
         Defenders afterRegardless = current.minus(movesFrom(origin, leavingRegardless));
@@ -292,7 +301,7 @@ public final class DefenseOutlook {
         List<UnitMove> leaving = new ArrayList<>(candidates);
         while (!leaving.isEmpty()) {
             double now = blendedCost(origin, afterRegardless.minus(movesFrom(origin, leaving)), blend);
-            if (now - base <= GARRISON_TOLERANCE) break;
+            if (now - base <= tolerance) break;
             Bundle best = bestKeptBundle(origin, afterRegardless, leaving, now, blend);
             if (best == null || best.gain() < HOLD_MIN_GAIN) break;
             leaving = new ArrayList<>(best.remaining());

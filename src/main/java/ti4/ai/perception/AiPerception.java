@@ -7,6 +7,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.regex.Matcher;
@@ -22,6 +23,7 @@ import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import net.dv8tion.jda.api.utils.TimeUtil;
 import org.apache.commons.lang3.StringUtils;
 import ti4.ai.AiSettings;
+import ti4.ai.actuation.AiActuator;
 import ti4.ai.perception.AiPrompt.PromptSource;
 import ti4.ai.tactical.NeutralCombat;
 import ti4.discord.JdaService;
@@ -32,6 +34,8 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.GameClock;
 import ti4.logging.BotLogger;
+import ti4.message.GameMessage;
+import ti4.service.strategycard.StrategyCardMessageService;
 
 @UtilityClass
 public class AiPerception {
@@ -113,7 +117,9 @@ public class AiPerception {
         }
         TextChannel main = game.getMainGameChannel();
         if (main == null) return snapshot;
-        snapshot.main.addAll(read(main, botId, PromptSource.PUBLIC));
+        List<Message> mainHistory = readHistory(main, PromptSource.PUBLIC);
+        snapshot.main.addAll(promptsIn(mainHistory, botId, PromptSource.PUBLIC));
+        snapshot.main.addAll(pendingStrategyCardPrompts(game, seats, main, mainHistory, botId));
         for (ThreadChannel strategyThread : recentStrategyThreads(game)) {
             snapshot.strategyThreads.addAll(read(strategyThread, botId, PromptSource.PUBLIC));
         }
@@ -124,6 +130,27 @@ public class AiPerception {
                     read(combat, botId, PromptSource.COMBAT_THREAD)));
         }
         return snapshot;
+    }
+
+    private static List<AiPrompt> pendingStrategyCardPrompts(
+            Game game, List<Player> seats, TextChannel main, List<Message> mainHistory, String botId) {
+        List<AiPrompt> prompts = new ArrayList<>();
+        for (int initiative : game.getPlayedSCs()) {
+            if (seats.stream()
+                    .noneMatch(seat -> !seat.getSCs().contains(initiative) && !seat.hasFollowedSC(initiative))) {
+                continue;
+            }
+            StrategyCardMessageService.getStrategyCardMessage(game.getName(), game.getRound(), initiative)
+                    .map(GameMessage::messageId)
+                    .filter(id -> mainHistory.stream().noneMatch(message -> id.equals(message.getId())))
+                    .flatMap(id -> AiActuator.retrieve(main, id))
+                    .flatMap(message -> promptOf(message, botId, PromptSource.PUBLIC))
+                    .filter(prompt ->
+                            prompt.enabledHandler("sc_no_follow_" + initiative).isPresent())
+                    .ifPresent(prompts::add);
+        }
+        prompts.sort(Comparator.comparingLong(AiPrompt::createdAtMillis).reversed());
+        return prompts;
     }
 
     static List<ThreadChannel> recentStrategyThreads(Game game) {
@@ -191,29 +218,39 @@ public class AiPerception {
     }
 
     private static List<AiPrompt> read(MessageChannel channel, String botId, PromptSource source) {
-        List<Message> history;
+        return promptsIn(readHistory(channel, source), botId, source);
+    }
+
+    private static List<Message> readHistory(MessageChannel channel, PromptSource source) {
         try {
             int size = source == PromptSource.COMBAT_THREAD ? AiSettings.COMBAT_HISTORY_SIZE : AiSettings.HISTORY_SIZE;
-            history = channel.getHistory().retrievePast(size).complete();
+            return channel.getHistory().retrievePast(size).complete();
         } catch (RuntimeException e) {
             BotLogger.warning("AI players could not read " + channel.getName() + ": " + e.getMessage());
             return List.of();
         }
-        List<AiPrompt> prompts = new ArrayList<>();
-        for (Message message : history) {
-            boolean fromBot = botId.equals(message.getAuthor().getId());
-            if (!fromBot && source != PromptSource.COMBAT_THREAD) continue;
-            List<PromptButton> buttons = fromBot ? buttonsOf(message) : List.of();
-            if (buttons.isEmpty() && !kept(source, buttons, fromBot ? message.getContentRaw() : "")) continue;
-            prompts.add(new AiPrompt(
-                    channel.getId(),
-                    message.getId(),
-                    source,
-                    fromBot ? message.getContentRaw() : "",
-                    buttons,
-                    message.getTimeCreated().toInstant().toEpochMilli()));
-        }
-        return prompts;
+    }
+
+    private static List<AiPrompt> promptsIn(List<Message> history, String botId, PromptSource source) {
+        return history.stream()
+                .map(message -> promptOf(message, botId, source))
+                .flatMap(Optional::stream)
+                .toList();
+    }
+
+    private static Optional<AiPrompt> promptOf(Message message, String botId, PromptSource source) {
+        boolean fromBot = botId.equals(message.getAuthor().getId());
+        if (!fromBot && source != PromptSource.COMBAT_THREAD) return Optional.empty();
+        List<PromptButton> buttons = fromBot ? buttonsOf(message) : List.of();
+        String content = fromBot ? message.getContentRaw() : "";
+        if (buttons.isEmpty() && !kept(source, buttons, content)) return Optional.empty();
+        return Optional.of(new AiPrompt(
+                message.getChannelId(),
+                message.getId(),
+                source,
+                content,
+                buttons,
+                message.getTimeCreated().toInstant().toEpochMilli()));
     }
 
     static List<PromptButton> buttonsOf(Message message) {

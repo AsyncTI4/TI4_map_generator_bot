@@ -137,7 +137,10 @@ others.
    remains.
 8. Take the first (highest) plan. If it is PRODUCE and another action is affordable afterwards
    (tactic ≥ 2 and tactic + strategic − 2 ≥ reserve), take instead the highest non-PRODUCE plan that moves units
-   **out of** the produce target ("move out before producing there"); otherwise the PRODUCE plan.
+   **out of** the produce target ("move out before producing there"); otherwise the PRODUCE plan. Before that, with
+   `LAST_ROUND_SCORING` in the likely last round (`immediatePointBeforeProduction`), the best non-PRODUCE plan is taken
+   when it is a ready Styx strike (`ReadyStyxStrike.isReady`, score ≥ `attackMinScore`) on another system that uses no
+   origin of the PRODUCE plan's moves: the Styx point is immediate, the production keeps its value later in the round.
 
 **Ranking pipeline (`computeRanking`):**
 1. For every activatable tile: `bestFor(context, tile)` (one plan per tile, the best kind, see below).
@@ -532,9 +535,41 @@ position, unless the plan targets Styx or is a STAGE that gets closer to Styx, s
 share of the origin's stage group leaving. `fractureStrikeForfeit`: for plans not targeting a Fracture tile, subtract
 the best held Fracture strike from a Fracture origin × departing share. `marchValue` = routeShare × 0.85^(steps−1) ×
 future strike score (0 if below the attack floor).
+With `STYX_STRIKE_FORFEIT` (`strikeForfeit`): when the ranking holds a ready Styx strike (`ReadyStyxStrike.isReady`),
+any other plan moving its ships pays max(march value, strike score) × the cost share of the strike's ships that leave
+(ships the strike holds back at an origin move free),
+from any origin (an ingress too: hold the door), in place of a smaller `styxMarchForfeit`; STAGE steps closer to Styx
+are exempt. Tested: `StyxStrikeForfeitTest`.
+With `STYX_FORFEIT_CARGO` the share is max(ship cost share, share of the strike's ground forces carried off, from the
+origin's planets too; spare ground moves free), and every plan not on Styx pays at least `strikeDelayCost` = strike
+score × clip(`lastRoundChance` + counter / value of the re-evaluated strike, 0, 1), cached per strike in the context.
+Tested: `StyxForfeitCargoTest`.
 `FractureMarch.record` (from `TacticalRules.remember`) stores `(round, position)` in a static map per game and faction
 when the plan is a march step (STAGE within 3 moves of Styx, every origin farther than the target); it forgets it when a
 plan moves ships out of that position elsewhere; the entry expires after 2 rounds or when no own ships remain there.
+With `STYX_MARCH_PROGRESS`: one-ship boosts (Gravity Drive, Tempesta, Imperator) speed only the slowest ship in
+`styxShare` and one ship in the gather slow filter (`withOneBoostedShip`), except with Gravleash; a Styx STAGE scores
+share × future less `stationedMarch` (what the stack already parked at the staging tile is worth) and needs every
+origin closer to Styx; Styx stagings are chosen by that progress less counter; a remembered march ingress holds back
+only ships whose loss costs more than `marchRelease`; `FractureCampaign.routeShare` also gives 1 to a seat with ships
+on or one activation from an open ingress. Tested: `StyxMarchProgressTest`.
+With `STYX_REACH_FLEET` (`reachFleet`): `reachedStyxShare` × `GameHorizon.laterRoundsShare` for the later rounds the
+activations need, so a breach or stage whose fleet only reaches Styx after the likely end loses value and fleets that
+strike Styx from an egress in one activation (move 2+) are preferred in short games; a breach departure loads spare
+ground forces (`departure` treats a breach like a landing target, `waitsInStyxSpace` keeps them aboard), credited by
+the breach term's Styx future; `ProductionPlanner.fractureJumpShips` adds cruisers or destroyers at the Fracture dock
+when its dreadnoughts move one system. TODO: the round count ignores tactic tokens left this round. Tested:
+`StyxReachFleetTest`.
+With `STYX_STAGE_BY_STRIKE` (`StyxStageByStrike`): for a staging tile beside Styx (a Fracture tile without planets),
+the Styx gathering credit is capped at prize × min(1, space win after growth / 0.9) × ground win, so a weak parked
+stack is no longer worth the whole prize; `styxReinforcements` adds a STAGE into each own stack there whose space win
+is under 0.9, valued prize × space win gained × ground win × `styxShare` less counter, leave cost and distance
+(`gather` orders by ship cost, so dreadnoughts and flagships come first, and respects the fleet limit); the status
+phase asks for the fleet limit that lifts such a stack to 0.9 when only the fleet limit keeps it short
+(`fleetLimitWanted`, an absolute level so an added token is kept, 4+ tokens); the ground win never drops below the
+later-landing share, so carrying a few infantry cannot lower the cap.
+`stationedMarch` subtracts the capped future and `laterRoundsShare` stays a timing factor inside `styxShare`, so
+neither counts the strike twice. Tested: `StyxStageByStrikeTest`.
 
 ---
 
@@ -576,9 +611,34 @@ lasts one action and covers one system, so it never counts here); a start whose 
 pass a pirate (any-ship passage, or Luminous on a system with own units) is not cut. Silence of Space is a movement
 card (`MovementCard.SILENCE_OF_SPACE`, single-origin plans only); Myru Vos is not valued (TODO in `StyxBreach`).
 
-**Tested:** `StyxBreachTest`, `NeutralUnitCardsTest`, `ShipPassageTest`, `MovementCardPlayTest`.
+Weak walls (`STYX_WEAK_WALL`): `find` is also active with only this flag on, and then keeps only first-fight walls held
+by one destroyer, cruiser or carrier with no PDS (`weakWalls`). For any seat with the flag, a Styx `stageFeasibility` of
+0 falls back to the best `gatherableFleetCost` through one cleared weak wall less that wall's ship cost, and a
+`styxShare` with no route falls back to `pastWeakWall`: max over weak walls whose clearing opens a route of the space
+win against the wall (`Context.weakWallOdds`) × `FRACTURE_STEP_SHARE` × the share over that route
+(`Context.clearedReach`, `MovementGraph.distancesClearing`). A strike from a walled origin into a breach gets no
+march gain in `styxMarchForfeit` (the breach term already prices it). Tactic-token scarcity is not priced (TODO in `StyxBreach`).
+
+Wall-break plans (`STYX_WALL_BREAK_PLAN`, needs `STYX_WEAK_WALL`): `closerTo` (march forfeit, march steps, Styx
+gatherings) and `isMarchStep` measure a walled origin by `StyxBreach.systemsPastWeakWall`, the shortest
+`clearedReach` to Styx through one weak wall + 1. A STAGE toward the wall is then a march step and forfeits nothing,
+so the stage against the wall (its future already holds the breach progress: survivors or the march fleet onward, capped
+at Styx's `stagePrize`) and the ATTACK on it compete as plans; no extra prize is added, so nothing is counted twice.
+The flag also makes a lone-holder wall without PDS weak when a seat stack that reaches it wins space against it at least
+0.7 of the time (`beatenByAStack`, cached `weakWallOdds`).
+
+**Tested:** `StyxBreachTest`, `StyxWeakWallTest`, `StyxWeakWallMarchTest`, `StyxWallBreakPlanTest`, `NeutralUnitCardsTest`, `ShipPassageTest`, `MovementCardPlayTest`.
 
 ---
+
+#### Ready Styx strikes (`ReadyStyxStrike`, `STYX_STRIKE_FIRST`)
+
+- `isReady`: an ATTACK plan on a Styx tile the seat does not hold, against a single opponent (neutral or player), whose
+  moves win the space fight at least `MIN_SPACE_WIN` (0.9) of the time (`StrikeEvaluator.estimate` on `Strike.of` the plan's moves).
+- `heldFor`: with `STYX_STRIKE_FIRST` on, the seat has a tactic token and the top ranked plan `isReady`. `CardTiming` then
+  holds strategy cards, and `PlannedPrimaries.warfareTarget` takes a ready `bestForWarfare` strike over its remembered target.
+
+**Tested:** `StyxStrikeFirstTest`.
 
 #### Styx landing cargo and later landings (`laterLanding`, `waitingGround`, `STYX_LANDING_CARGO`)
 
@@ -592,7 +652,12 @@ waiting in Styx's space are pulled into every neutral-Styx strike (`pulledForces
 survivors (`StrikeEvaluator.cargoLeft`) so it waits in space, falling back to the landed count if those moves are
 illegal.
 
-**Tested:** `StyxLandingCargoTest`.
+With `STYX_LANDING_FOLLOWUP` the later landing counts only when `laterGround` is positive and that ground, landing
+after the survivors bombard, wins the planet at least 0.6 of the time (`StyxLandingFollowup`). While the seat holds
+Styx space with neutral ground left on the planet, a PICKUP also earns prize × `styxShare` × that ground win
+(`styxFollowupCredit`).
+
+**Tested:** `StyxLandingCargoTest`, `StyxLandingFollowupTest`.
 
 ---
 
@@ -665,7 +730,8 @@ plan moves the destroyer to the empty neighbour and the carrier stays.
 
 **Algorithm:** a `Context.tokenFree` context (lockShare 1.0, `offers` always true); tiles holding the seat's token are
 activatable. Max over `bestFor` plans plus Fracture-tile stage plans with score ≥ 0 and not off limits; else
-`freeStep` (a `stepTowardNeighbour` from any origin). No reserve, holds or budget apply.
+`freeStep` (a `stepTowardNeighbour` from any origin). No reserve, holds or budget apply. With `STYX_FORFEIT_CARGO`
+each plan first pays `marchForfeit` (`withForfeits`), as in `computeRanking`.
 
 ---
 
@@ -1384,7 +1450,13 @@ combat thread; `CombatRules.rollAllowed` calls `NeutralCombat.barrages`.
     `autoAssignGroundHits_`): pressed, except a round hit while the neutral counter is behind the attacker's, neutral
     units remain and the prompt is younger than 120 s (it waits for the neutral roll first);
   - anti-fighter barrage roll: once per message when the attacker has fighters and a neutral ship has anti-fighter barrage dice, before round 1;
-  - round roll: when neutral units remain and the neutral counter is behind the attacker's.
+  - round roll: when neutral units remain and the neutral counter is behind the attacker's;
+  - forced ship loss (Assault Cannon, Assault Escort: the neutral's stored `latestAssignHits` is `assaultcannoncombat`):
+    the cheapest single-unit `assignHits_` loss (`CombatRules.lossCost`), then the unowned `deleteButtons`
+    (memory key `neutralShipLoss|<messageId>`);
+  - bombardment hits: in a main-channel (`PUBLIC`) prompt, the neutral-owned `autoAssignGroundHits_<planet>_<n>` for a
+    planet of the active system where neutral units remain. Before this, bombardment of a neutral garrison never
+    removed anything, while `StrikeEvaluator` counted the hits.
 - A stand-in (the active seat) presses only after `prompt + 10 s` when no roller exists, otherwise after `prompt + 120 s`.
   The roller itself presses without a grace. `next` does not check fog of war; only `watches` does, so in fog the roller
   is not shown the thread but the active seat can still stand in on prompts it sees.
@@ -1392,7 +1464,7 @@ combat thread; `CombatRules.rollAllowed` calls `NeutralCombat.barrages`.
   the reason is computed, before the stand-in grace check. A stand-in that first sees the anti-fighter barrage button inside its grace
   stores the key without pressing, and on later ticks the key blocks the press.
 
-**Evidence:** [NeutralUnitsTest](/src/test/java/ti4/ai/tactical/NeutralUnitsTest.java) checks neutral unit values
+**Evidence:** [NeutralCombatTest](/src/test/java/ti4/ai/tactical/NeutralCombatTest.java) (forced ship loss, bombardment hits); [NeutralUnitsTest](/src/test/java/ti4/ai/tactical/NeutralUnitsTest.java) checks neutral unit values
 (not the rule's presses); [FractureSelfPlayTest](/src/test/java/ti4/ai/runtime/FractureSelfPlayTest.java) plays a
 self-play game against neutral units end to end (assertions not read in detail).
 

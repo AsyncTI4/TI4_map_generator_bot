@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import ti4.ai.AiExperiments;
@@ -161,13 +162,17 @@ class FractureTargetsTest extends BaseTi4Test {
     // A cruiser and a carrier are far short of the fleet that takes Styx, but every ship gathered raises the chance of
     // the strike it builds toward (user ruling 2026-11-21), so the step toward Styx earns a little: less than the same
     // step by the taking fleet. The small step may still fall below the bar the ranking keeps (MIN_SCORE).
+    // From the ingress every step lands next to Styx, where STYX_STAGE_BY_STRIKE caps the future by the strike the
+    // stack can make (see aSmallFleetEarnsLittleNextToStyx), so this case is the flag-off behaviour.
     @Test
     void aSmallFleetStagesForLessThanTheTakingFleet() {
+        stageByStrikeOff();
         fracture.ships(fracture.ingress, UnitType.Cruiser, 1);
         fracture.ships(fracture.ingress, UnitType.Carrier, 1);
         Optional<TacticalPlan> small = bestStyxStage();
 
         fracture = new FractureScenario();
+        stageByStrikeOff();
         styxFleet(fracture.ingress);
         Optional<TacticalPlan> taking = bestStyxStage();
 
@@ -175,6 +180,25 @@ class FractureTargetsTest extends BaseTi4Test {
         assertThat(small.get().score())
                 .isPositive()
                 .isLessThan(taking.orElseThrow().score());
+    }
+
+    // With STYX_STAGE_BY_STRIKE a cruiser and a carrier that win almost no Styx space earn at most a sliver for parking
+    // next to Styx, far below the taking fleet's step.
+    @Test
+    void aSmallFleetEarnsLittleNextToStyx() {
+        fracture.ships(fracture.ingress, UnitType.Cruiser, 1);
+        fracture.ships(fracture.ingress, UnitType.Carrier, 1);
+        double small = bestStyxStage().map(TacticalPlan::score).orElse(0.0);
+
+        fracture = new FractureScenario();
+        styxFleet(fracture.ingress);
+        double taking = bestStyxStage().orElseThrow().score();
+
+        assertThat(small).isLessThan(taking * 0.25);
+    }
+
+    private void stageByStrikeOff() {
+        AiExperiments.disable(fracture.nekro(), Set.of(AiExperiments.Experiment.STYX_STAGE_BY_STRIKE));
     }
 
     private Optional<TacticalPlan> bestStyxStage() {
@@ -216,10 +240,28 @@ class FractureTargetsTest extends BaseTi4Test {
         assertThat(bestStyxStage()).isPresent();
     }
 
-    // Gravity Drive gives one ship a move of two from frac2 next round, so the dreadnoughts reach Styx in one
-    // activation instead of two: the same step onto frac2 prepares a strike that comes sooner.
+    // With STYX_MARCH_PROGRESS off, Gravity Drive was added to every dreadnought, so all three looked one activation
+    // from Styx and the same step onto frac2 scored more.
     @Test
-    void gravityDriveMakesTheSameStepWorthMore() {
+    void gravityDriveMakesTheSameStepWorthMoreWithoutMarchProgress() {
+        styxFleet(fracture.ingress);
+        fracture.nekro().setFleetCC(5);
+        AiExperiments.disable(fracture.nekro(), Set.of(AiExperiments.Experiment.STYX_MARCH_PROGRESS));
+        double without = stageTo("frac2").orElseThrow().score();
+
+        fracture = new FractureScenario();
+        styxFleet(fracture.ingress);
+        fracture.nekro().setFleetCC(5);
+        fracture.nekro().addTech("gd");
+        AiExperiments.disable(fracture.nekro(), Set.of(AiExperiments.Experiment.STYX_MARCH_PROGRESS));
+
+        assertThat(stageTo("frac2").orElseThrow().score()).isGreaterThan(without);
+    }
+
+    // Gravity Drive speeds one ship per activation, so three dreadnoughts still need two activations from frac2: the
+    // step is worth the same with or without it (STYX_MARCH_PROGRESS on).
+    @Test
+    void gravityDriveDoesNotSpeedAWholeDreadnoughtStack() {
         styxFleet(fracture.ingress);
         fracture.nekro().setFleetCC(5);
         double without = stageTo("frac2").orElseThrow().score();
@@ -229,7 +271,7 @@ class FractureTargetsTest extends BaseTi4Test {
         fracture.nekro().setFleetCC(5);
         fracture.nekro().addTech("gd");
 
-        assertThat(stageTo("frac2").orElseThrow().score()).isGreaterThan(without);
+        assertThat(stageTo("frac2").orElseThrow().score()).isEqualTo(without);
     }
 
     // The same stack without ground forces on two systems: each staging system has its own joiners and its own
@@ -750,10 +792,12 @@ class FractureTargetsTest extends BaseTi4Test {
 
     @Test
     void aDockNearAnIngressBuildsDreadnoughtsPastTheUsualThree() {
-        // The flagship at home would stand in for a dreadnought under CAPACITY_TRANSPORT and CAPACITY_PRODUCTION; this
-        // pins the plain count.
+        // The flagship at home would stand in for a dreadnought under CAPACITY_TRANSPORT and CAPACITY_PRODUCTION, and
+        // STYX_REACH_FLEET spends the spare money on cruisers that jump to Styx (StyxReachFleetTest); this pins the
+        // plain count.
         AiExperiments.disable(
-                fracture.nekro(), EnumSet.of(Experiment.CAPACITY_TRANSPORT, Experiment.CAPACITY_PRODUCTION));
+                fracture.nekro(),
+                EnumSet.of(Experiment.CAPACITY_TRANSPORT, Experiment.CAPACITY_PRODUCTION, Experiment.STYX_REACH_FLEET));
         fracture.ships(fracture.board.home, UnitType.Dreadnought, 3);
         fracture.ships(fracture.board.home, UnitType.Carrier, 2);
         fracture.ships(fracture.board.home, UnitType.Flagship, 1);

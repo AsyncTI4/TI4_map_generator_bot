@@ -175,16 +175,39 @@ public class FractureCampaign {
     }
 
     public static double routeShare(Game game, Player seat) {
-        return routeShare(game, Territory.of(game, seat));
+        return routeShare(game, seat, Territory.of(game, seat));
     }
 
-    public static double routeShare(Game game, Territory territory) {
-        boolean ownIngress = game.getTileMap().values().stream()
+    public static double routeShare(Game game, Player seat, Territory territory) {
+        if (ownsAnIngress(game, territory)) return 1;
+        boolean reachable = AiExperiments.enabled(seat, AiExperiments.Experiment.STYX_MARCH_PROGRESS)
+                && reachesAnOpenIngress(game, seat);
+        return reachable ? 1 : FOREIGN_ROUTE_SHARE;
+    }
+
+    private static boolean ownsAnIngress(Game game, Territory territory) {
+        return game.getTileMap().values().stream()
                 .filter(FracturePrize::hasIngress)
                 .map(territory::zone)
                 .anyMatch(zone ->
                         zone == Territory.Zone.HOME || zone == Territory.Zone.LANE || zone == Territory.Zone.SLICE);
-        return ownIngress ? 1 : FOREIGN_ROUTE_SHARE;
+    }
+
+    private static boolean reachesAnOpenIngress(Game game, Player seat) {
+        List<Tile> open = game.getTileMap().values().stream()
+                .filter(FracturePrize::hasIngress)
+                .filter(tile -> MovementGraph.canEnter(game, seat, tile) && !BoardView.hasEnemyShips(game, seat, tile))
+                .toList();
+        if (open.isEmpty()) return false;
+        for (Tile tile : game.getTileMap().values()) {
+            if (BoardView.nonFighterShips(BoardView.space(tile), seat) <= 0) continue;
+            if (open.contains(tile)) return true;
+            int budget = MoveBudget.searchBudget(game, seat, tile);
+            if (budget <= 0) continue;
+            Map<String, Integer> reach = MovementGraph.distances(game, seat, tile.getPosition(), budget);
+            if (open.stream().anyMatch(ingress -> reach.containsKey(ingress.getPosition()))) return true;
+        }
+        return false;
     }
 
     public static boolean isDock(Game game, Player seat, Tile tile) {

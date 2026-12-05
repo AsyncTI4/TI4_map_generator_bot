@@ -11,15 +11,17 @@ import ti4.game.Player;
 @UtilityClass
 public class GameHorizon {
 
-    private static final String LAST_ROUND_GUARD = "gameHorizon.lastRoundChance";
-    private static final ThreadLocal<Boolean> JUDGING_LAST_ROUND = ThreadLocal.withInitial(() -> false);
-
     private static final int DEFAULT_VICTORY_POINTS = 10;
     private static final double LEADER_POINTS_PER_ROUND = 2.0;
     private static final int END_GAP = 4;
     private static final int LAST_ROUND_POINT_GAP = 7;
+    private static final double BEYOND_HORIZON_ROUND_SHARE = 0.5;
     private static final String STATUS_HOMEWORK_PHASE = "statusHomework";
+    private static final String STATUS_SCORING_PHASE = "statusScoring";
     private static final String AGENDA_PHASE_PREFIX = "agenda";
+    private static final ThreadLocal<Boolean> PRICING_LAST_ROUND = ThreadLocal.withInitial(() -> false);
+    private static final ThreadLocal<Integer> WEIGHING_LAST_ROUND = ThreadLocal.withInitial(() -> 0);
+    private static final String WEIGHING_LAST_ROUND_GUARD = "horizon.lastRoundChance";
 
     public static int goal(Game game) {
         return game.getVp() > 0 ? game.getVp() : DEFAULT_VICTORY_POINTS;
@@ -59,12 +61,23 @@ public class GameHorizon {
         return Math.max(1, (int) Math.ceil(pointsToGo / LEADER_POINTS_PER_ROUND));
     }
 
+    public static double laterRoundsShare(Game game, Player viewer, int laterRounds) {
+        if (laterRounds <= 0) return 1;
+        return laterRoundsShare(game, laterRounds, lastRoundChance(game, viewer));
+    }
+
+    public static double laterRoundsShare(Game game, int laterRounds, double lastRoundChance) {
+        if (laterRounds <= 0) return 1;
+        int beyond = laterRounds - (roundsLeft(game) - 1);
+        return (1 - lastRoundChance) * Math.pow(BEYOND_HORIZON_ROUND_SHARE, Math.max(0, beyond));
+    }
+
     public static double lastRoundChance(Game game, Player viewer) {
         if (viewer == null || game.getVp() <= 0 || statusScoringDone(game)) return 0;
         if (goal(game) - leaderPoints(game) > LAST_ROUND_POINT_GAP) return 0;
-        if (Reentry.cutsShort(LAST_ROUND_GUARD, JUDGING_LAST_ROUND.get())) return 0;
-        JUDGING_LAST_ROUND.set(true);
-        Reentry.enter(LAST_ROUND_GUARD);
+        if (Reentry.cutsShort(WEIGHING_LAST_ROUND_GUARD, WEIGHING_LAST_ROUND.get() > 0)) return 0;
+        WEIGHING_LAST_ROUND.set(WEIGHING_LAST_ROUND.get() + 1);
+        Reentry.enter(WEIGHING_LAST_ROUND_GUARD);
         try {
             double nobodyFinishes = 1;
             for (Player player : game.getRealPlayers()) {
@@ -72,13 +85,44 @@ public class GameHorizon {
             }
             return 1 - nobodyFinishes;
         } finally {
-            JUDGING_LAST_ROUND.set(false);
-            Reentry.exit(LAST_ROUND_GUARD);
+            WEIGHING_LAST_ROUND.set(WEIGHING_LAST_ROUND.get() - 1);
+            Reentry.exit(WEIGHING_LAST_ROUND_GUARD);
         }
     }
 
     public static boolean likelyLastRound(Game game, Player viewer) {
         return lastRoundChance(game, viewer) >= WinOdds.MAJORITY;
+    }
+
+    public static boolean lastRoundScoring(Game game, Player viewer) {
+        if (viewer == null || !AiExperiments.enabled(viewer, AiExperiments.Experiment.LAST_ROUND_SCORING)) return false;
+        if (PRICING_LAST_ROUND.get()) return false;
+        PRICING_LAST_ROUND.set(true);
+        try {
+            return likelyLastRound(game, viewer);
+        } finally {
+            PRICING_LAST_ROUND.set(false);
+        }
+    }
+
+    public static double statusPhaseChance(Game game, Player viewer) {
+        if (viewer == null || game.getVp() <= 0 || actionPhaseOver(game)) return 1;
+        double nobodyFinishes = 1;
+        for (Player rival : game.getRealPlayers()) {
+            if (rival == viewer || rival.isNeutral() || rival.isEliminated()) continue;
+            nobodyFinishes *= 1 - WinOdds.of(game, viewer, rival).duringAction();
+        }
+        return nobodyFinishes;
+    }
+
+    public static double statusPointShare(Game game, Player viewer) {
+        if (!lastRoundScoring(game, viewer)) return 1;
+        PRICING_LAST_ROUND.set(true);
+        try {
+            return statusPhaseChance(game, viewer);
+        } finally {
+            PRICING_LAST_ROUND.set(false);
+        }
     }
 
     public static double applyFutureBonus(Game game, Player viewer, DoubleSupplier bonus) {
@@ -92,6 +136,10 @@ public class GameHorizon {
 
     private static boolean gatesFuture(Player viewer) {
         return viewer != null && AiExperiments.enabled(viewer, AiExperiments.Experiment.LAST_ROUND_FUTURE);
+    }
+
+    private static boolean actionPhaseOver(Game game) {
+        return STATUS_SCORING_PHASE.equalsIgnoreCase(game.getPhaseOfGame()) || statusScoringDone(game);
     }
 
     private static boolean statusScoringDone(Game game) {

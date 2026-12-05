@@ -114,7 +114,7 @@ class StyxBreachTest extends BaseTi4Test {
     void withTheExperimentOffNothingIsABreach() {
         fleetAt(fracture.ingress);
         wallBothEgresses();
-        AiExperiments.disable(nekro(), Set.of(Experiment.STYX_FIGHT_THROUGH));
+        AiExperiments.disable(nekro(), Set.of(Experiment.STYX_FIGHT_THROUGH, Experiment.STYX_WEAK_WALL));
         TacticalPlanner.Context context = context();
 
         assertThat(context.breaches()).isEmpty();
@@ -162,8 +162,9 @@ class StyxBreachTest extends BaseTi4Test {
 
         assertThat(bestOn(context(), "frac2").orElseThrow().terms().breach()).isZero();
 
-        // Same board, with only the last-round gate lifted: the zero above comes from the gate.
-        AiExperiments.disable(nekro(), Set.of(Experiment.LAST_ROUND_FUTURE));
+        // Same board, with only the last-round gates lifted: the zero above comes from the gates. STYX_REACH_FLEET
+        // prices the rounds left to reach Styx, and with Sol on ten no round is left.
+        AiExperiments.disable(nekro(), Set.of(Experiment.LAST_ROUND_FUTURE, Experiment.STYX_REACH_FLEET));
         assertThat(bestOn(context(), "frac2").orElseThrow().terms().breach()).isPositive();
     }
 
@@ -221,7 +222,7 @@ class StyxBreachTest extends BaseTi4Test {
         assertThat(TacticalPlanner.stageTargets(context).stream().map(Tile::getPosition))
                 .containsAnyOf("frac2", "frac6");
 
-        AiExperiments.disable(nekro(), Set.of(Experiment.STYX_FIGHT_THROUGH));
+        AiExperiments.disable(nekro(), Set.of(Experiment.STYX_FIGHT_THROUGH, Experiment.STYX_WEAK_WALL));
         assertThat(TacticalPlanner.stageTargets(context()).stream().map(Tile::getPosition))
                 .doesNotContain("frac2", "frac6");
     }
@@ -271,7 +272,7 @@ class StyxBreachTest extends BaseTi4Test {
         assertThat(StyxBreach.cutsRoute(game(), nekro(), fracture.fracture("frac1")))
                 .isFalse();
 
-        AiExperiments.disable(nekro(), Set.of(Experiment.STYX_FIGHT_THROUGH));
+        AiExperiments.disable(nekro(), Set.of(Experiment.STYX_FIGHT_THROUGH, Experiment.STYX_WEAK_WALL));
         assertThat(StyxBreach.cutsRoute(game(), nekro(), fracture.fracture("frac6")))
                 .isFalse();
     }
@@ -541,7 +542,7 @@ class StyxBreachTest extends BaseTi4Test {
     void withTheExperimentOffNoWallIsCleared() {
         fleetAt(fracture.ingress);
         wallBothEgresses();
-        AiExperiments.disable(nekro(), Set.of(Experiment.STYX_FIGHT_THROUGH));
+        AiExperiments.disable(nekro(), Set.of(Experiment.STYX_FIGHT_THROUGH, Experiment.STYX_WEAK_WALL));
 
         assertThat(StyxBreach.cleared(context(), fracture.fracture("frac2"))).isEmpty();
         assertThat(StyxBreach.stagePrize(context(), fracture.fracture("frac2"))).isZero();

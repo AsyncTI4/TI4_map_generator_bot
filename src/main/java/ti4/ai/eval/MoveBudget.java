@@ -68,6 +68,15 @@ public class MoveBudget {
         return departing == 0 ? 0 : departing + laterRoundArrival(game, seat, target);
     }
 
+    public static int unboostedLaterRoundBudget(
+            Game game, Player seat, UnitType type, Tile origin, @Nullable Tile target, int legs) {
+        int departing = legBudget(game, seat, type, origin, null, false);
+        if (departing == 0 || legs <= 0) return 0;
+        return departing
+                + (legs - 1) * ShipSpeed.printed(game, seat, type)
+                + ShipSpeed.arrivalBonus(game, seat, target);
+    }
+
     public static int laterRoundCeiling(Game game, Player seat, UnitType type, Tile origin, int legs) {
         int departing = laterRoundDeparture(game, seat, type, origin, legs);
         return departing == 0 ? 0 : departing + laterRoundArrivalCeiling(game, seat);
