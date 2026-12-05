@@ -22,6 +22,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.scrap
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.xytheris.XytherisLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.BeansMonumentHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsDSButtonHandler;
+import ti4.discord.interactions.buttons.handlers.unit.monuments.WftvMonumentsHandler;
 import ti4.discord.interactions.buttons.ids.DifferentDestinationIds;
 import ti4.game.Game;
 import ti4.game.Planet;
@@ -448,6 +449,8 @@ public class TacticalActionService {
                         player.factionButtonChecker() + "tacticalMoveFrom_" + tileEntry.getKey(),
                         tile.getRepresentationForButtons(game, player),
                         tile.getTileEmoji(player)));
+            } else if (hasUnits && WftvMonumentsHandler.canTransportFromAnachronSallyport(game, player, tile)) {
+                out.add(WftvMonumentsHandler.getAnachronSallyportMoveFromButton(game, player, tile));
             }
         }
         return out;

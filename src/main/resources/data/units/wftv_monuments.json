@@ -8,11 +8,12 @@
         "source": "monuments",
         "faction": "vyserix",
         "eligiblePlanetTypes": [
-            "TECH_SPECIALTY"
+            "BIOTIC",
+            "CYBERNETIC",
+            "WARFARE"
         ],
         "isStructure": true,
         "isMonument": true,
-        "notes": "Can only be placed on a planet with a Biotic, Cybernetic or Warfare technology specialty. The bot allows any technology specialty, so check the colour yourself.",
         "ability": "Apply +1 to this planet's resource value for each of your other structures on it."
     },
     {
