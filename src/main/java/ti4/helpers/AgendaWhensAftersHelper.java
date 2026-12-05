@@ -15,6 +15,7 @@ import ti4.cron.AutoPingCron;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.BeansRelicHandler;
 import ti4.discord.interactions.buttons.handlers.relics.bluereverie.BlueReverieArtifactRelicHandler;
+import ti4.discord.interactions.buttons.handlers.unit.monuments.WftvMonumentsHandler;
 import ti4.discord.interactions.buttons.ids.EnvoyRiderIds;
 import ti4.discord.interactions.commands.planet.PlanetExhaustAbility;
 import ti4.discord.interactions.listeners.context.ButtonContext;
@@ -407,6 +408,9 @@ public final class AgendaWhensAftersHelper {
         if (player.hasTechReady("thveylory")) {
             names.add("Kleptocratic Politics");
         }
+        if (WftvMonumentsHandler.canQueueRostrumOfDues(player)) {
+            names.add("Rostrum of Dues");
+        }
         return names;
     }
 
@@ -471,6 +475,9 @@ public final class AgendaWhensAftersHelper {
             buttons.add(Buttons.red("queueAfter_tech_thveylory", "Kleptocratic Politics"));
         }
         CryypterHelper.addVotCRiderQueueButtons(player, buttons);
+        if (WftvMonumentsHandler.canQueueRostrumOfDues(player)) {
+            buttons.add(WftvMonumentsHandler.getRostrumOfDuesAfterButton());
+        }
 
         return buttons;
     }
@@ -753,6 +760,7 @@ public final class AgendaWhensAftersHelper {
                             case "ac" -> ActionCardHelper.playAC(event, game, player, after, game.getMainGameChannel());
                             case "agenda" ->
                                 AgendaHelper.autoResolve(event, player, "autoresolve_manualcommittee", game);
+                            case "monument" -> WftvMonumentsHandler.resolveQueuedMonumentAfter(game, player, after);
                         }
                         for (Player p2 : game.getRealPlayers()) {
                             if (!game.getStoredValue("preVoting" + p2.getFaction())

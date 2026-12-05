@@ -17,6 +17,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.thron
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.veylor.VeylorUnitHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.TwilightsFallMonumentsButtonHandler;
+import ti4.discord.interactions.buttons.handlers.unit.monuments.WftvMonumentsHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
@@ -281,6 +282,9 @@ public class AddUnitService {
         if (unitKey.unitType() == UnitType.Monument) {
             MonumentsService.syncKyroReliquaryAttachment(game, player);
             MonumentsService.syncZelianAsteroidFieldToken(game);
+        }
+        if (WftvMonumentsHandler.isStructure(player, unitKey)) {
+            WftvMonumentsHandler.syncVaxelDeepworks(game);
         }
 
         if (!(event instanceof ButtonInteractionEvent buttonEvent)
