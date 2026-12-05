@@ -388,6 +388,8 @@ Each row is one PR. Every PR leaves English output unchanged unless its row says
 | 1-12 | Russian style appendix to `BOT_MESSAGE_STYLING.md` and `docs/i18n/GLOSSARY_ru.md` | — |
 | 1-13 | Beta switch-on: AI-branch label dependencies re-measured, flag allowlist for volunteer games, games with AI seats forced to English, the "English leak" counter | 1-1…1-11, 1-0-ru, 1-1-ru…1-11-ru, 0A-9, 0B-3 |
 
+Phase 1 status. 1-0 and 1-1 shipped in the pilot (https://github.com/AsyncTI4/TI4_map_generator_bot/pull/6289). 1-2 moves every send in `ti4.cron` onto `cron.*` keys (ratchet floor 0): the autoping reminders, including the 42 rotating ping lines (`cron.autoping.ping.<n>`), the status and agenda phase reminders, the strategy card follow deadlines and the tech summary. `EndOldGamesCron` sends no player text. The `PASS_ON_WHENS`, `PASS_ON_AFTERS` and pre-vote buttons on the agenda reminders stay shared English constants until 1-9.
+
 **Phase 2: official component names, Cyrillic search.** Gated on the licensing decision (§7).
 
 | PR | Contents | After |
