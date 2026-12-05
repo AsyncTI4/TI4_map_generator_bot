@@ -20,6 +20,8 @@ class NewPlayerInfo extends Subcommand {
 
     private static void sendNewPlayerInfoText(GenericInteractionCreateEvent event) {
         MessageHelper.sendMessageToThread(
-                event.getMessageChannel(), Constants.NEW_PLAYER_THREAD_NAME, CreateGameService.getNewPlayerInfoText());
+                event.getMessageChannel(),
+                Constants.NEW_PLAYER_THREAD_NAME,
+                CreateGameService.getNewPlayerInfoText(HelpFiles.languageFor(event, "NewPlayerIntro.txt")));
     }
 }

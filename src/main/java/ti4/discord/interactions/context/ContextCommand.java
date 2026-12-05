@@ -5,6 +5,7 @@ import net.dv8tion.jda.api.Permission;
 import net.dv8tion.jda.api.events.interaction.command.GenericContextInteractionEvent;
 import net.dv8tion.jda.api.interactions.commands.Command.Type;
 import net.dv8tion.jda.api.interactions.commands.DefaultMemberPermissions;
+import net.dv8tion.jda.api.interactions.commands.build.CommandData;
 import net.dv8tion.jda.api.interactions.commands.build.Commands;
 import net.dv8tion.jda.api.requests.restaction.CommandListUpdateAction;
 import ti4.discord.interactions.commands.Command;
@@ -23,8 +24,11 @@ public interface ContextCommand extends Command<GenericContextInteractionEvent<?
     }
 
     default void register(CommandListUpdateAction commands) {
-        var command = Commands.context(getType(), getName())
+        commands.addCommands(buildCommandData());
+    }
+
+    default CommandData buildCommandData() {
+        return Commands.context(getType(), getName())
                 .setDefaultPermissions(DefaultMemberPermissions.enabledFor(getPermissions()));
-        commands.addCommands(command);
     }
 }

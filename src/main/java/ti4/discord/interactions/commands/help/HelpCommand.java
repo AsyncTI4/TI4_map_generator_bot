@@ -1,12 +1,9 @@
 package ti4.discord.interactions.commands.help;
 
-import java.nio.file.Files;
-import java.nio.file.Paths;
 import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
-import ti4.ResourceHelper;
 import ti4.discord.interactions.commands.ParentCommand;
 import ti4.discord.interactions.commands.Subcommand;
 import ti4.helpers.Constants;
@@ -45,12 +42,11 @@ public class HelpCommand implements ParentCommand {
     }
 
     static void showHelpText(GenericInteractionCreateEvent event, String helpFileName) {
-        String path = ResourceHelper.getHelpFile(helpFileName);
-        try {
-            String message = Files.readString(Paths.get(path));
-            MessageHelper.sendMessageToEventChannel(event, message);
-        } catch (Exception e) {
+        String message = HelpFiles.read(helpFileName, HelpFiles.languageFor(event, helpFileName));
+        if (message == null) {
             MessageHelper.sendMessageToEventChannel(event, "HELP FILE " + helpFileName + " IS BLANK");
+            return;
         }
+        MessageHelper.sendMessageToEventChannel(event, message);
     }
 }

@@ -105,14 +105,22 @@ A single action row can hold **either** up to 5 buttons **or** one select menu �
   not auto-truncated and an over-length id will fail the send.
 - **Parent commands are capped at 25 subcommands, and several sit exactly at the cap.**
   Adding a 26th makes JDA throw `Cannot have more than 25 subcommands for a command!` from
-  [ParentCommand.register](src/main/java/ti4/discord/interactions/commands/ParentCommand.java)
-  — client-side, while building the command, before any request reaches Discord. That throw
-  lands inside the `try` in `JdaService.startBot`, which aborts registration of *every*
-  command for that guild and skips `guilds.add(guild)`, so the guild never enters the
-  whitelist. On 2026-09-20 that emptied the whitelist and the bot left every server it was
-  in. `SlashCommandLimitsTest` now fails the build first. Before adding a subcommand, check
+  [ParentCommand.buildCommandData](src/main/java/ti4/discord/interactions/commands/ParentCommand.java)
+  — client-side, while building the command, before any request reaches Discord. On
+  2026-09-20 that throw aborted registration of every command and skipped `guilds.add(guild)`,
+  which emptied the whitelist, and the bot left every server it was in. Registration now runs
+  through [GuildCommandRegistration](src/main/java/ti4/discord/GuildCommandRegistration.java):
+  a command that fails to build is skipped with a critical alert, the others still register,
+  a rejected bulk update alerts too, and `JdaService.startBot` always keeps the guild
+  whitelisted. The skipped command still vanishes from Discord, so `SlashCommandLimitsTest`
+  keeps failing the build first. Before adding a subcommand, check
   the parent's current count — if it is full, put the command under a different parent
   rather than freeing a slot.
+- **Regenerate the command catalogue after changing slash-command text.** After adding, removing or renaming a
+  slash command, subcommand or option, or changing any description or choice name, regenerate
+  `src/main/resources/i18n/commands.properties` with
+  `mvn -q -B test -Dtest=CommandsBundleDumper -Dcommands.bundle.write=true -Dsurefire.failIfNoSpecifiedTests=false`;
+  `CommandsBundleDriftTest` fails the build until you do.
 - **Reach Spring beans through a static `getBean()` on the bean's own class.** Non-Spring
   code (static helpers, listeners, commands) should call `MyService.getBean()`, not
   `SpringContext.getBean(MyService.class)` directly. Give the service
