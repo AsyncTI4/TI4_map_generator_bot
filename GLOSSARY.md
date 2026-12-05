@@ -306,6 +306,10 @@ _Avoid_: Pack draft
 **Draft orchestrator**:
 The configured flow that sequences the drafting steps of one Game's setup.
 
+**Pick queue**:
+In a public snake draft or Milty draft, an ordered list of picks a Player sets up in their cards-info thread before their turn. When their turn comes, the bot makes the first queued pick that is still available.
+_Avoid_: pre-pick, auto-draft
+
 ### Game modes
 
 **Fog of War**:
