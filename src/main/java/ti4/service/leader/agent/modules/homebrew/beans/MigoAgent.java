@@ -20,6 +20,7 @@ import ti4.service.leader.agent.AgentOutcome;
 import ti4.service.leader.agent.AgentOutcome.Message;
 import ti4.service.leader.agent.AgentUse;
 import ti4.service.leader.agent.TargetedAgent;
+import ti4.service.tech.ListTechService;
 
 public final class MigoAgent extends TargetedAgent {
 
@@ -61,7 +62,7 @@ public final class MigoAgent extends TargetedAgent {
         }
 
         player.exhaustPlanet(planetName);
-        List<Button> buttons = new ArrayList<>(researchButtons(player, planet));
+        List<Button> buttons = new ArrayList<>(researchButtons(game, player, planet));
         buttons.add(Buttons.DONE_DELETE_BUTTONS);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
@@ -120,21 +121,13 @@ public final class MigoAgent extends TargetedAgent {
                 && TechnologyType.mainFour.stream().anyMatch(planet::hasTechSpecialty);
     }
 
-    private static List<Button> researchButtons(Player player, Planet planet) {
+    private static List<Button> researchButtons(Game game, Player player, Planet planet) {
         return TechnologyType.mainFour.stream()
                 .filter(planet::hasTechSpecialty)
-                .map(type -> researchButton(player, type))
-                .toList();
-    }
-
-    private static Button researchButton(Player player, TechnologyType type) {
-        String id = player.factionButtonChecker() + "getAllTechOfType_" + type + "_noPay";
-        String label = "Research a " + type.readableName() + " Technology";
-        return switch (type) {
-            case PROPULSION -> Buttons.blue(id, label, type.emoji());
-            case BIOTIC -> Buttons.green(id, label, type.emoji());
-            case WARFARE -> Buttons.red(id, label, type.emoji());
-            default -> Buttons.gray(id, label, type.emoji());
-        };
+                .flatMap(type -> ListTechService.getAllTechOfAType(game, type.toString(), player, false, true).stream())
+                .distinct()
+                .collect(java.util.stream.Collectors.collectingAndThen(
+                        java.util.stream.Collectors.toList(),
+                        techs -> ListTechService.getTechButtons(techs, player, "noPay")));
     }
 }
