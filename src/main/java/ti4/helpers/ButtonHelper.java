@@ -5148,6 +5148,9 @@ public class ButtonHelper {
     public static List<Button> getPassingAbilities(Player player, Game game) {
         String factionChecker = player.factionButtonChecker();
         List<Button> passButtons = new ArrayList<>();
+        if (player.hasAbility("heroism")) {
+            passButtons.add(Buttons.gray(factionChecker + "resolveHeroism", "Return Captured Units"));
+        }
         List<String> implementedLegendaryPlanets = List.of(
                 "ordinianc4", // Codex 4
                 "garbozia", // Thunders Edge
@@ -5184,6 +5187,23 @@ public class ButtonHelper {
 
         passButtons.addAll(getEndOfTurnAbilities(player, game));
         return passButtons;
+    }
+
+    @ButtonHandler("resolveHeroism")
+    public static void resolveHeroism(Game game, Player player, ButtonInteractionEvent event) {
+        if (!player.hasAbility("heroism")) return;
+        int gloryTokens = 3 - ButtonHelperAgents.getGloryTokensLeft(game).size();
+        MessageHelper.sendMessageToChannelWithButtons(
+                event.getMessageChannel(),
+                player.getRepresentation() + ", there are " + gloryTokens
+                        + " **Glory** tokens on the board. For each token, you may return 4 of your captured units to gain 1 command token, up to "
+                        + gloryTokens + " command tokens.",
+                ButtonHelperFactionSpecific.getReleaseButtons(player, game));
+        MessageHelper.sendMessageToChannelWithButtons(
+                event.getMessageChannel(),
+                player.getRepresentation() + ", choose where to gain command tokens from **Heroism**.",
+                getGainCCButtons(player));
+        deleteButtonAndDeleteMessageIfEmpty(event);
     }
 
     @ButtonHandler("veldyrBTExplore")

@@ -94,7 +94,10 @@ class ThirtyKActionCardsTest extends BaseTi4Test {
     }
 
     private static boolean isPreviousCombatWindow(String window) {
-        return window.contains("combat") || window.contains("roll") || window.contains("hit");
+        return window.contains("combat")
+                || window.contains("roll")
+                || window.contains("hit")
+                || window.contains("commits");
     }
 
     private Player addPlayer(String userId, String faction, String color) {

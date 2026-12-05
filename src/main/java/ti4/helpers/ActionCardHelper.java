@@ -643,7 +643,8 @@ public class ActionCardHelper {
         return window.contains("combat")
                 || window.contains("roll")
                 || window.contains("hit")
-                || window.toLowerCase().contains("sustain damage");
+                || window.toLowerCase().contains("sustain damage")
+                || window.contains("commits");
     }
 
     public static List<Button> getCombatActionCardButtons(Player player) {
