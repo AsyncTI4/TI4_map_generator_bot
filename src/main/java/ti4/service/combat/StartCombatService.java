@@ -217,6 +217,30 @@ public class StartCombatService {
                 .ifPresent(enemyPlayer -> startSpaceCombat(game, player, enemyPlayer, tile, event));
     }
 
+    public static boolean onlyStructuresLeft(Player defender, UnitHolder unitHolder) {
+        String color = defender.getColor();
+        boolean pdsFights = unitHolder.getUnitCount(Units.UnitType.Pds, color) > 0
+                && defender.hasAnyUnit("titans_pds", "titans_pds2", "jotunn_pds", "jotunn_pds2");
+        boolean groundForces = unitHolder.getUnitCount(Units.UnitType.Mech, color) > 0
+                || unitHolder.getUnitCount(Units.UnitType.Infantry, color) > 0;
+        boolean structures = unitHolder.getUnitCount(Units.UnitType.Pds, color) > 0
+                || unitHolder.getUnitCount(Units.UnitType.Spacedock, color) > 0
+                || unitHolder.getUnitCount(Units.UnitType.Monument, color) > 0;
+        return !pdsFights && !groundForces && structures;
+    }
+
+    public static void offerStructureRemoval(
+            Game game, Player defender, Player invader, Tile tile, UnitHolder unitHolder) {
+        String msg = defender.getRepresentation() + ", you may wish to remove structures on " + unitHolder.getName()
+                + " if your opponent is not playing _Infiltrate_ or using **Assimilate**. Use buttons to resolve.";
+        List<Button> buttons = new ArrayList<>();
+        buttons.add(Buttons.red(
+                defender.factionButtonChecker() + "removeAllStructures_" + unitHolder.getName(), "Remove Structures"));
+        MonumentsPoKButtonHandler.addSheConsumesWorldsButton(buttons, game, invader, tile, (Planet) unitHolder);
+        buttons.add(Buttons.gray("deleteButtons", "Don't Remove Structures"));
+        MessageHelper.sendMessageToChannelWithButtons(defender.getCorrectChannel(), msg, buttons);
+    }
+
     public static boolean groundCombatCheck(
             Game game, UnitHolder unitHolder, Tile tile, GenericInteractionCreateEvent event) {
         List<Player> playersWithUnitsOnPlanet = ButtonHelper.getPlayersWithUnitsOnAPlanet(game, unitHolder);
@@ -351,23 +375,8 @@ public class StartCombatService {
                     "ground",
                     unitHolder.getName(),
                     true);
-            if ((unitHolder.getUnitCount(Units.UnitType.Pds, player2.getColor()) < 1
-                            || !player2.hasAnyUnit("titans_pds", "titans_pds2", "jotunn_pds", "jotunn_pds2"))
-                    && unitHolder.getUnitCount(Units.UnitType.Mech, player2.getColor()) < 1
-                    && unitHolder.getUnitCount(Units.UnitType.Infantry, player2.getColor()) < 1
-                    && (unitHolder.getUnitCount(Units.UnitType.Pds, player2.getColor()) > 0
-                            || unitHolder.getUnitCount(Units.UnitType.Spacedock, player2.getColor()) > 0
-                            || unitHolder.getUnitCount(Units.UnitType.Monument, player2.getColor()) > 0)) {
-                String msg2 =
-                        player2.getRepresentation() + ", you may wish to remove structures on " + unitHolder.getName()
-                                + " if your opponent is not playing _Infiltrate_ or using **Assimilate**. Use buttons to resolve.";
-                List<Button> buttons = new ArrayList<>();
-                buttons.add(Buttons.red(
-                        player2.factionButtonChecker() + "removeAllStructures_" + unitHolder.getName(),
-                        "Remove Structures"));
-                MonumentsPoKButtonHandler.addSheConsumesWorldsButton(buttons, game, player, tile, (Planet) unitHolder);
-                buttons.add(Buttons.gray("deleteButtons", "Don't Remove Structures"));
-                MessageHelper.sendMessageToChannelWithButtons(player2.getCorrectChannel(), msg2, buttons);
+            if (onlyStructuresLeft(player2, unitHolder)) {
+                offerStructureRemoval(game, player2, player, tile, unitHolder);
             }
         } else {
             findOrCreateCombatThread(
