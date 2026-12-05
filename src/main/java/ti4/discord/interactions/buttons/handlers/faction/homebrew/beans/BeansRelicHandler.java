@@ -36,6 +36,7 @@ import ti4.service.planet.AddPlanetService;
 import ti4.service.player.PlayerStatsService;
 import ti4.service.strategycard.PickStrategyCardService;
 import ti4.service.strategycard.PlayStrategyCardService;
+import ti4.service.strategycard.StrategyCardPlayKind;
 import ti4.service.unit.AddUnitService;
 
 @UtilityClass
@@ -454,7 +455,7 @@ public class BeansRelicHandler {
                 player,
                 true,
                 true,
-                "resolved via Temporal Dissidence");
+                StrategyCardPlayKind.TEMPORAL_DISSIDENCE);
         ButtonHelper.deleteMessage(event);
     }
 
