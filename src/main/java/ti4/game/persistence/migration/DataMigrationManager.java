@@ -16,7 +16,6 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.experimental.UtilityClass;
 import ti4.game.Game;
-import ti4.game.Leader;
 import ti4.game.Player;
 import ti4.game.persistence.GameManager;
 import ti4.game.persistence.ManagedGame;
@@ -53,46 +52,6 @@ public class DataMigrationManager {
     static {
         migrations = new HashMap<>();
         migrations.put("applyBreakthroughFlipSides_241126", DataMigrationManager::applyBreakthroughFlipSides_241126);
-        migrations.put("keepLegacyOnyxxa_051226", DataMigrationManager::keepLegacyOnyxxa_051226);
-    }
-
-    public static Boolean keepLegacyOnyxxa_051226(Game game) {
-        boolean changed = false;
-        for (Player player : game.getPlayers().values()) {
-            changed |= player.changeBreakthrough("onyxxabt", "onyxxabt_legacy");
-            changed |= replaceLeader(player, "onyxxacommander", "onyxxacommander_legacy");
-            changed |= replaceLeader(player, "onyxxahero", "onyxxahero_legacy");
-            for (List<String> techs : List.of(
-                    player.getTechs(), player.getExhaustedTechs(), player.getFactionTechs(), player.getPurgedTechs())) {
-                changed |= replaceInList(techs, "baconcy", "baconcy_legacy");
-            }
-            if (player.removeOwnedUnitByID("onyxxa_flagship")) {
-                player.addOwnedUnitByID("onyxxa_flagship_legacy");
-                changed = true;
-            }
-        }
-        return changed;
-    }
-
-    private static boolean replaceInList(List<String> list, String oldId, String newId) {
-        int index = list.indexOf(oldId);
-        if (index < 0) return false;
-        list.set(index, newId);
-        return true;
-    }
-
-    private static boolean replaceLeader(Player player, String oldId, String newId) {
-        List<Leader> leaders = player.getLeaders();
-        for (int i = 0; i < leaders.size(); i++) {
-            Leader old = leaders.get(i);
-            if (!oldId.equals(old.getId())) continue;
-            leaders.set(
-                    i,
-                    new Leader(
-                            newId, old.getType(), old.getTgCount(), old.isExhausted(), old.isLocked(), old.isActive()));
-            return true;
-        }
-        return false;
     }
 
     public static Boolean applyBreakthroughFlipSides_241126(Game game) {
