@@ -51,7 +51,7 @@ import ti4.discord.interactions.buttons.handlers.planet.IxthLegendaryButtonHandl
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsBRButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.WftvMonumentsHandler;
-import ti4.discord.interactions.commands.planet.PlanetExhaust;
+import ti4.discord.interactions.buttons.ids.ConstructionPlacementIds;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Planet;
@@ -78,7 +78,6 @@ import ti4.model.metadata.AutoPingMetadataManager;
 import ti4.service.abilities.MahactTokenService;
 import ti4.service.actioncard.LieInWaitService;
 import ti4.service.agenda.IsPlayerElectedService;
-import ti4.service.button.ReactionService;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.emoji.ExploreEmojis;
 import ti4.service.emoji.FactionEmojis;
@@ -237,66 +236,6 @@ public final class AgendaHelper {
                 buttons2.add(Buttons.DECLINE_DELETE_BUTTONS);
                 MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons2);
             }
-        }
-    }
-
-    @ButtonHandler("exhaust_")
-    public static void exhaustStuffForVoting(String buttonID, ButtonInteractionEvent event, Game game, Player player) {
-        String buttonLabel = event.getButton().getLabel();
-        String planetName = StringUtils.substringAfter(buttonID, "_");
-        String votes = StringUtils.substringBetween(buttonLabel, "(", ")");
-        if (!buttonID.contains("argent")
-                && !buttonID.contains("blood")
-                && !buttonID.contains("predictive")
-                && !buttonID.contains("everything")) {
-            PlanetExhaust.doAction(player, planetName, game, false);
-        }
-        if (buttonID.contains("everything")) {
-            for (String planet : player.getPlanets()) {
-                player.exhaustPlanet(planet);
-            }
-        }
-        String totalVotesSoFar = event.getMessage().getContentRaw();
-        if (!buttonID.contains("argent")
-                && !buttonID.contains("blood")
-                && !buttonID.contains("predictive")
-                && !buttonID.contains("everything")) {
-
-            if ("Exhaust stuff".equalsIgnoreCase(totalVotesSoFar)) {
-                totalVotesSoFar = "Total votes exhausted so far: " + votes + "\n Planets exhausted so far are: "
-                        + Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game);
-            } else {
-                int totalVotes = Integer.parseInt(totalVotesSoFar.substring(
-                                totalVotesSoFar.indexOf(':') + 2, totalVotesSoFar.indexOf('\n')))
-                        + Integer.parseInt(votes);
-                totalVotesSoFar = totalVotesSoFar.substring(0, totalVotesSoFar.indexOf(':') + 2)
-                        + totalVotes
-                        + totalVotesSoFar.substring(totalVotesSoFar.indexOf('\n'))
-                        + Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game);
-            }
-            event.getMessage().editMessage(totalVotesSoFar).queue(Consumers.nop(), BotLogger::catchRestError);
-            ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
-        } else {
-            if ("Exhaust stuff".equalsIgnoreCase(totalVotesSoFar)) {
-                totalVotesSoFar =
-                        "Total votes exhausted so far: " + votes + "\n Planets exhausted so far are: all planets";
-            } else {
-                int totalVotes = Integer.parseInt(totalVotesSoFar.substring(
-                                totalVotesSoFar.indexOf(':') + 2, totalVotesSoFar.indexOf('\n')))
-                        + Integer.parseInt(votes);
-                totalVotesSoFar = totalVotesSoFar.substring(0, totalVotesSoFar.indexOf(':') + 2)
-                        + totalVotes
-                        + totalVotesSoFar.substring(totalVotesSoFar.indexOf('\n'));
-            }
-            event.getMessage().editMessage(totalVotesSoFar).queue(Consumers.nop(), BotLogger::catchRestError);
-            ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
-            String message;
-            if (buttonID.contains("everything")) {
-                message = "Exhausted all planets for " + votes + " vote" + ("1".equals(votes) ? "" : "s");
-            } else {
-                message = "Used ability for " + votes + " vote" + ("1".equals(votes) ? "" : "s");
-            }
-            ReactionService.addReaction(event, game, player, true, false, message);
         }
     }
 
@@ -1151,7 +1090,8 @@ public final class AgendaHelper {
                         if (specificVote.contains("Construction Rider")) {
                             String message = identity
                                     + ", you have a _Construction Rider_ to resolve. Please choose the planet you wish to place your space dock on.";
-                            List<Button> buttons = Helper.getPlanetPlaceUnitButtons(winningR, game, "sd", "place");
+                            List<Button> buttons = ConstructionPlacementIds.forConstructionPrompt(
+                                    Helper.getPlanetPlaceUnitButtons(winningR, game, "sd", "place"));
                             MessageHelper.sendMessageToChannelWithButtons(channel, message, buttons);
                         }
                         if (specificVote.contains("Warfare Rider")) {

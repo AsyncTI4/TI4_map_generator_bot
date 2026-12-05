@@ -347,6 +347,13 @@ Each row is one PR. Every PR leaves English output unchanged unless its row says
 
 0A-1 to 0A-8 ship together as one PR, with this plan: https://github.com/AsyncTI4/TI4_map_generator_bot/pull/6285. Each row is one commit there, plus review commit ad478357ac, whose parts belong to 0A-3, 0A-4 and 0A-8. Later phases follow the map row by row.
 
+0A-9 status. Done on the phase 1 branch: the edited prompts (`exhaust_` handler removed, the Readied tally and 'Please choose the' tracked by message id with `EDITED_PROMPT`, the PlotCards alias check), the production and landing checks (`SPEND_SUMMARY` tag, place and landing prompts by id; the Xan Quantum Fabrication 'construction' check is still open, see row 1-4), the `SavedBotMessagesService` notices (cached by message id when they are sent; only the fixed ` ```sus ` code-fence marker of the slash-command log is still matched) and the ToldarTech button-label fallback (now decided by button id; the player-representation match stays, homebrew). Deferred on purpose, with no allowlist change:
+- **Custom public objectives by id.** About 50 `Game.addCustomPO(String name, int vp)` producers. The names are the keys of `Game.customPublicVP`, stored in saves and read by name in logic (Political Censure, `Constants.CUSTODIAN`, `IMPERIAL_RIDER`, `VOICE_OF_THE_COUNCIL_PO`, `SOVEREIGN_CROWN`, Styx Win and others), in stats and on the website. This needs an id registry and a save migration: its own PR series, before row 1-8.
+- **Draft message lookups** in `PublicDraftInfoService` (`SUMMARY_START`, `getSectionHeader`, 'is up to draft') and `MiltyDraftDisplayService`. They find long-lived draft messages in the channel history by their text. Draft and setup output is not in Phase 1, so this waits until setup migrates. That PR tags those messages with `TaggedMessages` and keeps a text fallback for old drafts (the `MantisTileDraftable` precedent).
+- **`getStrategyCardModelByName` callers** (`Game`, `StrategyCardSetModel`, `MegagameGroupService.strategyCardByName` with its 10 uses in `ButtonHelperSCs`, `ButtonHelperFactionSpecific`, `Helper`, `ListTechService`). They compare with the model's `getName()`, which stays English (§3.6: models are never changed), so localization does not break them. Moving them to scIDs would change homebrew SC sets that reuse names. Optional cleanup, not blocking.
+- **`play_after_<rider>` ids** (`AgendaWhensAftersHelper`, `CryypterHelper`). They are internal English constants kept in the agenda vote map (`AgendaHelper` checks `specificVote.contains("Keleres Rider")`). Envoy riders already use `EnvoyRiderIds`. The ids stay. Only the 'playing ' + rider name echo moves to a `Msg`, in row 1-9.
+- **`resolvePreassignment_<name>` suffixes.** They are game stored-value keys (`ButtonHelper.resolvePreAssignment` stores them; they are read back as 'Pre Pass <faction>', 'Puppets On A String', 'Pass On Shenanigans' and others), so renaming them would need a save migration. The ids stay. The 'successfully preset ' + key echo maps each key to a `Msg` in its flow PR.
+
 **Phase 0B: translation infrastructure, all English.** Dark launch behind a feature flag. Output byte-identical.
 
 | PR | Contents | After |
@@ -380,6 +387,8 @@ Each row is one PR. Every PR leaves English output unchanged unless its row says
 | 1-1-ru … 1-11-ru | Russian translations for each flow | its flow PR, 1-12 |
 | 1-12 | Russian style appendix to `BOT_MESSAGE_STYLING.md` and `docs/i18n/GLOSSARY_ru.md` | — |
 | 1-13 | Beta switch-on: AI-branch label dependencies re-measured, flag allowlist for volunteer games, games with AI seats forced to English, the "English leak" counter | 1-1…1-11, 1-0-ru, 1-1-ru…1-11-ru, 0A-9, 0B-3 |
+
+Phase 1 status. 1-0 and 1-1 shipped in the pilot (https://github.com/AsyncTI4/TI4_map_generator_bot/pull/6289). 1-2 moves every send in `ti4.cron` onto `cron.*` keys (ratchet floor 0): the autoping reminders, including the 42 rotating ping lines (`cron.autoping.ping.<n>`), the status and agenda phase reminders, the strategy card follow deadlines and the tech summary. `EndOldGamesCron` sends no player text. The `PASS_ON_WHENS`, `PASS_ON_AFTERS` and pre-vote buttons on the agenda reminders stay shared English constants until 1-9.
 
 **Phase 2: official component names, Cyrillic search.** Gated on the licensing decision (§7).
 

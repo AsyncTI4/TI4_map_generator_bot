@@ -42,6 +42,14 @@ public final class Lang {
         return preferredLanguage(player.getUserID()).orElseGet(() -> of(game));
     }
 
+    public static SupportedLanguage forCorrectChannel(@Nullable Player player) {
+        if (player == null) {
+            return SupportedLanguage.EN;
+        }
+        Game game = player.getGame();
+        return game != null && game.isFowMode() ? of(player) : of(game);
+    }
+
     public static SupportedLanguage of(GenericInteractionCreateEvent event, @Nullable Game game) {
         if (!isEnabledFor(event, game) || (game != null && hasAiSeat(game))) {
             return of(game);

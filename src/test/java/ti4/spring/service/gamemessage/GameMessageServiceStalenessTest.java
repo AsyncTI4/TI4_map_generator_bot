@@ -35,8 +35,36 @@ class GameMessageServiceStalenessTest {
         assertThat(GameMessageService.isStale(message(5_000L), 0, STALE_BEFORE)).isFalse();
     }
 
+    // Spend summaries and edited-prompt markers are written for a large share of all messages,
+    // so they use the shorter cutoff; every other type keeps the long one.
+    @Test
+    void shortLivedTypesUseTheShorterCutoff() {
+        long shortLivedStaleBefore = 4_000L;
+        GameMessage spendSummary = message(GameMessageType.SPEND_SUMMARY, 3_000L);
+        GameMessage editedPrompt = message(GameMessageType.EDITED_PROMPT, 3_000L);
+        GameMessage actionCard = message(GameMessageType.ACTION_CARD, 3_000L);
+
+        assertThat(GameMessageService.isStale(spendSummary, 3, STALE_BEFORE, shortLivedStaleBefore))
+                .isTrue();
+        assertThat(GameMessageService.isStale(editedPrompt, 3, STALE_BEFORE, shortLivedStaleBefore))
+                .isTrue();
+        assertThat(GameMessageService.isStale(actionCard, 3, STALE_BEFORE, shortLivedStaleBefore))
+                .isFalse();
+    }
+
+    @Test
+    void shortLivedTypeNewerThanTheShorterCutoffIsKept() {
+        GameMessage spendSummary = message(GameMessageType.SPEND_SUMMARY, 5_000L);
+
+        assertThat(GameMessageService.isStale(spendSummary, 3, STALE_BEFORE, 4_000L))
+                .isFalse();
+    }
+
     private static GameMessage message(long gameSaveTime, String... factions) {
-        return new GameMessage(
-                "123", GameMessageType.ACTION_CARD, new LinkedHashSet<>(List.of(factions)), gameSaveTime, null);
+        return message(GameMessageType.ACTION_CARD, gameSaveTime, factions);
+    }
+
+    private static GameMessage message(GameMessageType type, long gameSaveTime, String... factions) {
+        return new GameMessage("123", type, new LinkedHashSet<>(List.of(factions)), gameSaveTime, null);
     }
 }

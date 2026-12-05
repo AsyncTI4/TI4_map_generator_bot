@@ -17,6 +17,7 @@ import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.XinTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.thundersedge.firmament.PlotCardsService;
+import ti4.discord.interactions.buttons.ids.DoneLandingIds;
 import ti4.discord.interactions.commands.planet.PlanetExhaust;
 import ti4.discord.interactions.listeners.context.ButtonContext;
 import ti4.discord.interactions.routing.ButtonHandler;
@@ -52,6 +53,7 @@ import ti4.service.planet.FlipTileService;
 import ti4.service.tactical.TacticalActionService;
 import ti4.service.tech.PlayerTechService;
 import ti4.service.turn.StartTurnService;
+import ti4.service.turn.TurnMessages;
 import ti4.service.unit.AddUnitService;
 import ti4.service.unit.CheckUnitContainmentService;
 import ti4.service.unit.DestroyUnitService;
@@ -505,7 +507,8 @@ public class ButtonHelperCommanders {
                 player.getCorrectChannel(),
                 player.getFactionEmoji() + " placed 1 infantry in " + tile.getRepresentation()
                         + " using Hkot Tokal, the Khrask Commander.");
-        List<Button> systemButtons = TacticalActionService.getLandingTroopsButtons(game, player, tile);
+        List<Button> systemButtons = TacticalActionService.getLandingTroopsButtons(
+                game, player, tile, DoneLandingIds.onMovedAllUnitsPrompt(event.getMessage()));
         event.getMessage()
                 .editMessage(event.getMessage().getContentRaw())
                 .setComponents(ButtonHelper.turnButtonListIntoActionRowList(systemButtons))
@@ -867,9 +870,9 @@ public class ButtonHelperCommanders {
     @ButtonHandler("unlockPharadnCommander")
     public static void unlockPharadnCommander(Player player, Game game, ButtonInteractionEvent event) {
         CommanderUnlockCheckService.checkPlayer(player, "pharadn");
-        String message = "Use buttons to end turn or do another action.";
         List<Button> systemButtons = StartTurnService.getStartOfTurnButtons(player, game, true, event);
-        MessageHelper.sendTurnButtonsToChannel(event.getMessageChannel(), message, systemButtons);
+        TurnMessages.sendEndTurnPrompt(
+                event.getMessageChannel(), player, TurnMessages.endTurnPromptAnotherAction(), systemButtons);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 player.getRepresentation()

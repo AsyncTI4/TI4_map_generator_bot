@@ -17,27 +17,48 @@ public class SavedBotMessagesService {
 
     private static final long RETENTION_MILLIS = Duration.ofHours(12).toMillis();
 
+    private static final String SUS_COMMAND_LOG_MARKER = "```sus";
+
     private final BotDiscordMessageEntityRepository botDiscordMessageEntityRepository;
 
     public void cache(Message message) {
+        if (message == null || !hasSusCommandLogMarker(message)) return;
+        store(message);
+    }
+
+    public void cacheImportant(Message message) {
+        if (message == null) return;
+        store(message);
+    }
+
+    private void store(Message message) {
         if (DatabasePersistenceGate.isDisabled()) return;
-        if (!isImportantMessage(message)) return;
+        if (!isRecentBotMessage(message)) return;
 
         long createdAtEpochMillis = message.getTimeCreated().toInstant().toEpochMilli();
         var record = new BotDiscordMessageEntity(message.getIdLong(), message.getContentRaw(), createdAtEpochMillis);
         botDiscordMessageEntityRepository.save(record);
     }
 
-    public static boolean isImportantMessage(Message message) {
+    public boolean isImportantMessage(Message message) {
+        if (!isRecentBotMessage(message)) return false;
+        return hasSusCommandLogMarker(message) || isCached(message.getIdLong());
+    }
+
+    private boolean isCached(long messageId) {
+        if (DatabasePersistenceGate.isDisabled()) return false;
+        return botDiscordMessageEntityRepository.existsById(messageId);
+    }
+
+    private static boolean isRecentBotMessage(Message message) {
         if (message == null || message.isEphemeral() || !message.getAuthor().isBot()) return false;
 
         long cutoff = System.currentTimeMillis() - RETENTION_MILLIS;
-        if (message.getTimeCreated().toInstant().toEpochMilli() < cutoff) return false;
+        return message.getTimeCreated().toInstant().toEpochMilli() >= cutoff;
+    }
 
-        String content = message.getContentRaw();
-        return content.contains("privately used the command:")
-                || content.contains("A command string message was deleted.")
-                || content.contains("```sus");
+    private static boolean hasSusCommandLogMarker(Message message) {
+        return message.getContentRaw().contains(SUS_COMMAND_LOG_MARKER);
     }
 
     @Nullable

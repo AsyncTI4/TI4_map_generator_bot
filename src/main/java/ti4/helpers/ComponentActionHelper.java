@@ -75,6 +75,7 @@ import ti4.service.relic.MutagenService;
 import ti4.service.relic.QuantumEntanglerService;
 import ti4.service.relic.SilverFlameService;
 import ti4.service.turn.StartTurnService;
+import ti4.service.turn.TurnMessages;
 import ti4.service.unit.AddUnitService;
 import ti4.service.unit.CheckUnitContainmentService;
 import ti4.service.unit.DestroyUnitService;
@@ -842,8 +843,8 @@ public class ComponentActionHelper {
                     successMessage += "Produced 1 " + UnitEmojis.cruiser + " in tile "
                             + tile.getRepresentationForButtons(game, p1) + ".";
                     MessageHelper.sendMessageToChannel(event.getChannel(), successMessage);
-                    String message = "Use buttons to end turn or do another action";
-                    MessageHelper.sendTurnButtonsToChannel(event.getChannel(), message, buttons);
+                    TurnMessages.sendEndTurnPrompt(
+                            event.getChannel(), p1, TurnMessages.endTurnPromptAnotherActionNoPeriod(), buttons);
                     ButtonHelper.deleteMessage(event);
                 } else if ("muaatFSsigma".equalsIgnoreCase(buttonID)) {
                     String successMessage =
@@ -859,8 +860,8 @@ public class ComponentActionHelper {
                     List<Button> buttons = StartTurnService.getStartOfTurnButtons(p1, game, true, event);
                     successMessage += "Please add units manually.";
                     MessageHelper.sendMessageToChannel(event.getChannel(), successMessage);
-                    String message = "Use buttons to end turn or do another action";
-                    MessageHelper.sendTurnButtonsToChannel(event.getChannel(), message, buttons);
+                    TurnMessages.sendEndTurnPrompt(
+                            event.getChannel(), p1, TurnMessages.endTurnPromptAnotherActionNoPeriod(), buttons);
                     ButtonHelper.deleteMessage(event);
                 } else if ("lanefirMech".equalsIgnoreCase(buttonID)) {
                     String message3 = "Use buttons to drop 1 mech on a planet";
@@ -895,9 +896,9 @@ public class ComponentActionHelper {
                     purgeFragButtons.add(transact3);
                     MessageHelper.sendMessageToChannelWithButtons(
                             event.getMessageChannel(), message2, purgeFragButtons);
-                    String message = "Use buttons to end turn or do an action";
                     List<Button> systemButtons = StartTurnService.getStartOfTurnButtons(p1, game, true, event);
-                    MessageHelper.sendTurnButtonsToChannel(event.getChannel(), message, systemButtons);
+                    TurnMessages.sendEndTurnPrompt(
+                            event.getChannel(), p1, TurnMessages.endTurnPromptAnAction(), systemButtons);
                 } else if ("fabrication".equalsIgnoreCase(buttonID)) {
                     String message = "Please choose the fragment you wish to purge. ";
                     List<Button> purgeFragButtons = new ArrayList<>();
@@ -969,8 +970,8 @@ public class ComponentActionHelper {
                     MessageHelper.sendMessageToChannelWithButtons(
                             event.getMessageChannel(), message, ButtonHelper.getAllTechsToReady(p1));
                     List<Button> buttons = StartTurnService.getStartOfTurnButtons(p1, game, true, event);
-                    String message2 = "Use buttons to end turn or do another action.";
-                    MessageHelper.sendTurnButtonsToChannel(event.getChannel(), message2, buttons);
+                    TurnMessages.sendEndTurnPrompt(
+                            event.getChannel(), p1, TurnMessages.endTurnPromptAnotherAction(), buttons);
                 }
             }
             case "getRelic" -> {
@@ -1564,8 +1565,8 @@ public class ComponentActionHelper {
     }
 
     public static void serveNextComponentActionButtons(GenericInteractionCreateEvent event, Game game, Player player) {
-        String message = "Use buttons to end turn or do another action.";
         List<Button> systemButtons = StartTurnService.getStartOfTurnButtons(player, game, true, event);
-        MessageHelper.sendTurnButtonsToChannel(player.getCorrectChannel(), message, systemButtons);
+        TurnMessages.sendEndTurnPrompt(
+                player.getCorrectChannel(), player, TurnMessages.endTurnPromptAnotherAction(), systemButtons);
     }
 }

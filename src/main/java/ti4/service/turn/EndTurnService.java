@@ -45,6 +45,8 @@ import ti4.helpers.RegexHelper;
 import ti4.helpers.bluereverie.BlueReverieTechHelper;
 import ti4.helpers.thirtyk.ThirtyKTurnState;
 import ti4.helpers.thundersedge.TeHelperGeneral;
+import ti4.i18n.Lang;
+import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.message.GameMessageManager;
 import ti4.message.GameMessageType;
@@ -94,7 +96,8 @@ public class EndTurnService {
         if (summary.isEmpty()) return;
         String turn = "(Turn " + player.getInRoundTurnCount() + ", Round " + game.getRound() + ") ";
         GMService.postToActivityThread(game, turn + player.getRepresentationNoPing() + summary);
-        MessageHelper.sendPrivateMessageToPlayer(player, game, "Your turn summary " + turn + summary);
+        MessageHelper.sendPrivateMessageToPlayer(
+                player, game, TurnMessages.fogTurnSummary(player.getInRoundTurnCount(), game.getRound(), summary));
         game.removeStoredValue("currentActionSummary" + player.getFaction());
     }
 
@@ -131,8 +134,7 @@ public class EndTurnService {
             ButtonHelper.updateMap(
                     game,
                     event,
-                    "End of Turn " + player.getInRoundTurnCount() + ", Round " + game.getRound() + " for "
-                            + player.getRepresentationNoPing() + ".");
+                    TurnMessages.endOfTurnMapCaption(player, player.getInRoundTurnCount(), game.getRound()));
         } else if (game.getFowOption(FOWOption.GM_TURN_MAP)) {
             GMService.refreshMapInActivityThread(game);
         }
@@ -196,19 +198,17 @@ public class EndTurnService {
         var userSettings = UserSettingsManager.get(mainPlayer.getUserID());
 
         if ("No Preference".equalsIgnoreCase(userSettings.getSandbagPref())) {
-            String msg = mainPlayer.getRepresentation() + " the bot could auto pass on scoring secrets for you in the "
-                    + "status phase if you cannot score any secrets. This might speed up the game as people won't be waiting on you in the cases "
-                    + "where you can score nothing. Do you want to enable this feature? Once you answer, you will not be asked again. ";
+            SupportedLanguage lang = Lang.of(mainPlayer);
             List<Button> buttons = new ArrayList<>();
-            buttons.add(Buttons.green("sandbagPref_bot", "Allow the bot"));
-            buttons.add(Buttons.red("sandbagPref_manual", "Always manual"));
-            MessageHelper.sendMessageToChannel(mainPlayer.getCardsInfoThread(), msg, buttons);
+            buttons.add(Buttons.green("sandbagPref_bot", TurnMessages.sandbagAllowButton(), lang));
+            buttons.add(Buttons.red("sandbagPref_manual", TurnMessages.sandbagManualButton(), lang));
+            MessageHelper.sendMessageToChannelWithButtons(
+                    mainPlayer.getCardsInfoThread(), TurnMessages.sandbagPrompt(mainPlayer), lang, game, buttons);
         }
 
         if (mainPlayer.hasTech("tf-treasurehunters")) {
             game.shuffleExplores();
-            MessageHelper.sendMessageToChannel(
-                    mainPlayer.getCorrectChannel(), "Shuffled the explore decks due to the treasure hunter ability");
+            MessageHelper.sendMessageToCorrectChannel(mainPlayer, TurnMessages.treasureHuntersShuffled());
         }
 
         if (mainPlayer.hasAbility("scattered_legions")) {
@@ -231,11 +231,11 @@ public class EndTurnService {
             FowCommunicationThreadService.checkNewCommPartners(game, mainPlayer);
             MessageHelper.sendMessageToChannel(
                     mainPlayer.getPrivateChannel(),
-                    "# End of Turn " + mainPlayer.getInRoundTurnCount() + ", Round " + game.getRound() + " for "
-                            + mainPlayer.getRepresentation());
+                    TurnMessages.fogEndOfTurnHeader(mainPlayer, mainPlayer.getInRoundTurnCount(), game.getRound()),
+                    Lang.of(mainPlayer),
+                    game);
         } else {
-            MessageHelper.sendMessageToChannel(
-                    game.getMainGameChannel(), mainPlayer.getRepresentation(true, false) + " ended turn.");
+            MessageHelper.sendMessageToChannel(game.getMainGameChannel(), TurnMessages.endedTurn(mainPlayer), game);
             if ("statushomework".equalsIgnoreCase(game.getPhaseOfGame())) {
                 return;
             }
@@ -271,9 +271,7 @@ public class EndTurnService {
                     if (game.getStoredValue("styxHolderMM").contains(player.getFaction())) {
                         Integer poIndex = game.addCustomPO("Styx Win", 20);
                         game.scorePublicObjective(player.getUserID(), poIndex);
-                        MessageHelper.sendMessageToChannel(
-                                player.getCorrectChannel(),
-                                player.getRepresentation() + " won by holding styx for a round.");
+                        MessageHelper.sendMessageToCorrectChannel(player, TurnMessages.styxWin(player));
                         Helper.checkEndGame(game, mainPlayer);
                         return;
                     } else {
@@ -291,13 +289,11 @@ public class EndTurnService {
             if (puppeteer != null && puppeteer.getPlayableActionCards().contains("puppetsonastring")) {
                 game.removeStoredValue("Puppets On A String");
                 ActionCardHelper.playAC(event, game, puppeteer, "puppetsonastring", game.getMainGameChannel());
+                SupportedLanguage lang = Lang.forCorrectChannel(puppeteer);
                 List<Button> buttons = new ArrayList<>();
-                buttons.add(Buttons.red("startScoring", "Puppets On A String Sabo'd - Start Status Phase"));
-                buttons.add(Buttons.gray("deleteButtons", "Was Not Sabo'd"));
-                MessageHelper.sendMessageToChannel(
-                        puppeteer.getCorrectChannel(),
-                        "If _Puppets On A String_ is sabo'd, please use these buttons to start the status phase.",
-                        buttons);
+                buttons.add(Buttons.red("startScoring", TurnMessages.puppetsSabotagedButton(), lang));
+                buttons.add(Buttons.gray("deleteButtons", TurnMessages.puppetsNotSabotagedButton(), lang));
+                MessageHelper.sendMessageToCorrectChannelWithButtons(puppeteer, TurnMessages.puppetsPrompt(), buttons);
                 return;
             }
         }
@@ -308,9 +304,7 @@ public class EndTurnService {
         Player nextPlayer = findNextUnpassedPlayer(game, mainPlayer);
         if (nextPlayer == null) {
             if (mainPlayer.getSecretsUnscored().containsKey("pe")) {
-                MessageHelper.sendMessageToChannel(
-                        mainPlayer.getCardsInfoThread(),
-                        "You were the last player to pass, and so you may score _Prove Endurance_.");
+                MessageHelper.sendMessageToPlayerCardsInfoThread(mainPlayer, TurnMessages.proveEnduranceLastPass());
             }
             CommanderUnlockCheckService.checkPlayer(mainPlayer, "ralnel");
             if (!EdynAgent.triggerPresetOnPass(game, mainPlayer, mainPlayer, event)) {
@@ -330,7 +324,8 @@ public class EndTurnService {
         boolean isFowPrivateGame = FoWHelper.isPrivateGame(game);
         if (isFowPrivateGame) {
             game.removeStoredValue("ghostagent_active");
-            FoWHelper.pingAllPlayersWithFullStats(game, event, mainPlayer, "ended turn");
+            FoWHelper.pingAllPlayersWithFullStats(
+                    game, event, mainPlayer, TurnMessages.statsChangedEndedTurn(mainPlayer));
         }
         ButtonHelper.checkFleetInEveryTile(mainPlayer, game);
         if (mainPlayer != nextPlayer) {
@@ -344,8 +339,11 @@ public class EndTurnService {
                 if ("Turn Summary".equalsIgnoreCase(summary.getName())) {
                     MessageHelper.sendMessageToChannel(
                             summary,
-                            "(Turn " + mainPlayer.getInRoundTurnCount() + ") " + mainPlayer.getFactionEmoji()
-                                    + game.getStoredValue("currentActionSummary" + mainPlayer.getFaction()));
+                            TurnMessages.turnSummaryLine(
+                                    mainPlayer,
+                                    mainPlayer.getInRoundTurnCount(),
+                                    game.getStoredValue("currentActionSummary" + mainPlayer.getFaction())),
+                            game);
                     game.removeStoredValue("currentActionSummary" + mainPlayer.getFaction());
                 }
             }

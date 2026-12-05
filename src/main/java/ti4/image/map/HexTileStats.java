@@ -18,6 +18,7 @@ import ti4.image.draw.ColorUtil;
 import ti4.image.draw.FactionIcons;
 import ti4.image.draw.HexOverlays;
 import ti4.image.draw.HorizontalAlign;
+import ti4.image.draw.ImageLabels;
 import ti4.image.draw.ImageLayout;
 import ti4.image.draw.OutlinedText;
 import ti4.image.draw.PaImage;
@@ -296,17 +297,42 @@ final class HexTileStats {
             point = MapPositionMapper.getPlayerStats("newpassed");
             point.translate(miscTile.x, miscTile.y);
             OutlinedText.draw(
-                    g2, "PASSED", point.x, point.y, ColorUtil.PassedColor, center, null, Strokes.STROKE_4, Color.BLACK);
+                    g2,
+                    ImageLabels.passed(ctx.language()),
+                    point.x,
+                    point.y,
+                    ColorUtil.PassedColor,
+                    center,
+                    null,
+                    Strokes.STROKE_4,
+                    Color.BLACK);
         } else if (player.getUserID().equals(activePlayerID) && "action".equals(phase)) {
             point = MapPositionMapper.getPlayerStats("newpassed");
             point.translate(miscTile.x, miscTile.y);
             OutlinedText.draw(
-                    g2, "ACTIVE", point.x, point.y, ColorUtil.ActiveColor, center, null, Strokes.STROKE_4, Color.BLACK);
+                    g2,
+                    ImageLabels.active(ctx.language()),
+                    point.x,
+                    point.y,
+                    ColorUtil.ActiveColor,
+                    center,
+                    null,
+                    Strokes.STROKE_4,
+                    Color.BLACK);
         }
         if (player.isAFK()) {
             point = MapPositionMapper.getPlayerStats("newafk");
             point.translate(miscTile.x, miscTile.y);
-            OutlinedText.draw(g2, "AFK", point.x, point.y, Color.gray, center, null, Strokes.STROKE_4, Color.BLACK);
+            OutlinedText.draw(
+                    g2,
+                    ImageLabels.afk(ctx.language()),
+                    point.x,
+                    point.y,
+                    Color.gray,
+                    center,
+                    null,
+                    Strokes.STROKE_4,
+                    Color.BLACK);
         }
         g2.setColor(Color.WHITE);
     }

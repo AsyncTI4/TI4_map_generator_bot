@@ -24,6 +24,7 @@ import ti4.discord.interactions.buttons.handlers.unit.monuments.BeansMonumentHan
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsDSButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.WftvMonumentsHandler;
 import ti4.discord.interactions.buttons.ids.DifferentDestinationIds;
+import ti4.discord.interactions.buttons.ids.DoneLandingIds;
 import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
@@ -322,10 +323,18 @@ public class TacticalActionService {
     }
 
     private String buildFinishMovementMessage(Game game, Player player, FinishMovementContext ctx) {
-        if (!ctx.unitsWereMoved && !ctx.hasGfsInRange) {
+        return finishMovementMessage(movedAllUnits(ctx));
+    }
+
+    static String finishMovementMessage(boolean movedAllUnits) {
+        if (!movedAllUnits) {
             return "Nothing moved. Use buttons to decide if you wish to build (if you can), or finish the activation.";
         }
         return "Moved all units to the space area.";
+    }
+
+    private static boolean movedAllUnits(FinishMovementContext ctx) {
+        return ctx.unitsWereMoved || ctx.hasGfsInRange;
     }
 
     private List<Button> buildFinishMovementButtons(
@@ -336,7 +345,7 @@ public class TacticalActionService {
                 && !ButtonHelper.getTilesOfUnitsWithBombard(player, game).contains(ctx.tile)) {
             systemButtons = getBuildButtons(event, game, player, ctx.tile);
         } else {
-            systemButtons = getLandingTroopsButtons(game, player, ctx.tile);
+            systemButtons = getLandingTroopsButtons(game, player, ctx.tile, movedAllUnits(ctx));
         }
 
         int landingButtons = 1;
@@ -348,11 +357,16 @@ public class TacticalActionService {
     }
 
     public List<Button> getLandingTroopsButtons(Game game, Player player, Tile tile) {
+        return getLandingTroopsButtons(game, player, tile, false);
+    }
+
+    public List<Button> getLandingTroopsButtons(Game game, Player player, Tile tile, boolean onMovedAllUnitsPrompt) {
         List<Button> buttons = getLandingUnitsButtons(game, player, tile);
         if ((game.isNaaluAgent() || player == game.getActivePlayer())
                 && tile.getPosition().equalsIgnoreCase(game.getActiveSystem())) {
             buttons.add(Buttons.red(
-                    player.factionButtonChecker() + "doneLanding_" + tile.getPosition(), "Done Landing Troops"));
+                    player.factionButtonChecker() + DoneLandingIds.of(tile.getPosition(), onMovedAllUnitsPrompt),
+                    "Done Landing Troops"));
         } else {
             buttons.add(Buttons.red(player.factionButtonChecker() + "deleteButtons", "Done"));
         }

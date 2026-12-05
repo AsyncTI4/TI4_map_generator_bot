@@ -34,6 +34,7 @@ import ti4.helpers.adjacency.Adjacency;
 import ti4.helpers.adjacency.AdjacencyPurpose;
 import ti4.helpers.adjacency.GridRule;
 import ti4.helpers.adjacency.WormholeRule;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -1010,6 +1011,16 @@ public final class FoWHelper {
         String playerMessage = playerWithChange.getRepresentation() + " stats changed: " + message;
         for (Player player_ : playersToPing) {
             MessageHelper.sendPrivateMessageToPlayer(player_, game, playerMessage);
+        }
+    }
+
+    public static void pingAllPlayersWithFullStats(
+            Game game, GenericInteractionCreateEvent event, Player playerWithChange, Msg message) {
+        var playersToPing = game.getRealPlayers().stream()
+                .filter(viewer -> initializeAndCheckStatVisibility(game, playerWithChange, viewer))
+                .collect(Collectors.toSet());
+        for (Player viewer : playersToPing) {
+            MessageHelper.sendPrivateMessageToPlayer(viewer, game, message);
         }
     }
 

@@ -30,6 +30,7 @@ import ti4.spring.context.SpringContext;
 public class GameMessageService {
 
     private static final long STALE_AFTER_MILLIS = TimeUnit.DAYS.toMillis(14);
+    private static final long SHORT_LIVED_STALE_AFTER_MILLIS = TimeUnit.DAYS.toMillis(2);
     private static final int GAME_LOCK_EXPIRE_AFTER_ACCESS_MINUTES = 20;
 
     private final GameMessageEntityRepository repository;
@@ -117,7 +118,9 @@ public class GameMessageService {
     }
 
     public void cleanupStaleEntries() {
-        long staleBefore = System.currentTimeMillis() - STALE_AFTER_MILLIS;
+        long now = System.currentTimeMillis();
+        long staleBefore = now - STALE_AFTER_MILLIS;
+        long shortLivedStaleBefore = now - SHORT_LIVED_STALE_AFTER_MILLIS;
         Map<String, List<GameMessage>> messagesByGame = repository.findAll().stream()
                 .collect(Collectors.groupingBy(
                         GameMessageEntity::getGameName,
@@ -134,10 +137,12 @@ public class GameMessageService {
                 return;
             }
             int playerCount = game.getRealPlayers().size();
-            if (messages.stream().noneMatch(message -> isStale(message, playerCount, staleBefore))) {
+            if (messages.stream()
+                    .noneMatch(message -> isStale(message, playerCount, staleBefore, shortLivedStaleBefore))) {
                 return;
             }
-            int removed = writeGameAndGet(gameName, () -> removeStale(gameName, playerCount, staleBefore));
+            int removed = writeGameAndGet(
+                    gameName, () -> removeStale(gameName, playerCount, staleBefore, shortLivedStaleBefore));
             if (removed > 0) {
                 BotLogger.info("GameMessageCleanupCron removed GameMessages for " + gameName);
             }
@@ -150,14 +155,23 @@ public class GameMessageService {
     }
 
     static boolean isStale(GameMessage message, int playerCount, long staleBefore) {
-        boolean everyoneReacted =
-                playerCount > 0 && message.factionsThatReacted().size() >= playerCount;
-        return everyoneReacted || message.gameSaveTime() <= staleBefore;
+        return isStale(message, playerCount, staleBefore, staleBefore);
     }
 
-    private int removeStale(String gameName, int playerCount, long staleBefore) {
+    static boolean isStale(GameMessage message, int playerCount, long staleBefore, long shortLivedStaleBefore) {
+        boolean everyoneReacted =
+                playerCount > 0 && message.factionsThatReacted().size() >= playerCount;
+        long cutoff = isShortLived(message.type()) ? shortLivedStaleBefore : staleBefore;
+        return everyoneReacted || message.gameSaveTime() <= cutoff;
+    }
+
+    static boolean isShortLived(GameMessageType type) {
+        return type == GameMessageType.SPEND_SUMMARY || type == GameMessageType.EDITED_PROMPT;
+    }
+
+    private int removeStale(String gameName, int playerCount, long staleBefore, long shortLivedStaleBefore) {
         List<GameMessageEntity> staleMessages = load(gameName).stream()
-                .filter(message -> isStale(message.toGameMessage(), playerCount, staleBefore))
+                .filter(message -> isStale(message.toGameMessage(), playerCount, staleBefore, shortLivedStaleBefore))
                 .toList();
         repository.deleteAllInBatch(staleMessages);
         return staleMessages.size();

@@ -4,9 +4,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
 import org.junit.jupiter.api.Test;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.helpers.FoWHelper;
 import ti4.model.Mapper;
 import ti4.testUtils.BaseTi4Test;
 
@@ -41,6 +44,94 @@ class ArgRenderTest extends BaseTi4Test {
         assertThat(resolve(texts, Arg.player(player), game)).isEqualTo(player.getRepresentationNoPing());
         assertThat(resolve(texts, Arg.playerPing(player), game)).isEqualTo(player.getRepresentation());
         assertThat(resolve(texts, Arg.player(player), null)).isEqualTo(player.getRepresentationNoPing());
+    }
+
+    /** Each non-default form must print exactly what the legacy call site printed by calling the Player method. */
+    private static final Map<Arg.PlayerForm, Function<Player, String>> LEGACY_FORMS = Map.of(
+            Arg.PlayerForm.REPRESENTATION, Player::getRepresentation,
+            Arg.PlayerForm.REPRESENTATION_NO_PING, Player::getRepresentationNoPing,
+            Arg.PlayerForm.UNFOGGED, Player::getRepresentationUnfogged,
+            Arg.PlayerForm.UNFOGGED_NO_PING, p -> p.getRepresentation(true, false),
+            Arg.PlayerForm.FACTION_EMOJI, Player::getFactionEmoji,
+            Arg.PlayerForm.FACTION_EMOJI_OR_COLOR, Player::getFactionEmojiOrColor);
+
+    @Test
+    void everyPlayerFormMatchesItsLegacyPlayerMethod() {
+        assertThat(LEGACY_FORMS.keySet()).hasSize(Arg.PlayerForm.values().length - 1);
+        Texts texts = texts();
+        for (boolean fog : new boolean[] {false, true}) {
+            Game game = game(fog);
+            Player player = player(game);
+            // FoWHelper.isPrivateGame(game) without a channel follows the fog flag, so both branches of
+            // Player.getRepresentation are covered by these two games.
+            assertThat(FoWHelper.isPrivateGame(game)).isEqualTo(fog);
+            LEGACY_FORMS.forEach((form, legacy) -> {
+                String expected = legacy.apply(player);
+                assertThat(resolve(texts, Arg.player(player, form), game))
+                        .as("%s fog=%s", form, fog)
+                        .isEqualTo(expected);
+                assertThat(resolve(texts, Arg.player(player, form), null))
+                        .as("%s fog=%s without explicit game", form, fog)
+                        .isEqualTo(expected);
+            });
+        }
+    }
+
+    @Test
+    void actorOrAnonFormIsTheDefault() {
+        Texts texts = texts();
+        for (boolean fog : new boolean[] {false, true}) {
+            Game game = game(fog);
+            Player player = player(game);
+            assertThat(resolve(texts, Arg.player(player, Arg.PlayerForm.ACTOR_OR_ANON), game))
+                    .isEqualTo(resolve(texts, Arg.player(player), game))
+                    .isEqualTo(FoWHelper.actorOrAnon(game, player, "someone"));
+        }
+    }
+
+    @Test
+    void playerFormsInACommunityGame() {
+        Game game = game(false);
+        game.setCommunityMode(true);
+        Player player = player(game);
+        Texts texts = texts();
+
+        LEGACY_FORMS.forEach((form, legacy) -> assertThat(resolve(texts, Arg.player(player, form), game))
+                .as("%s", form)
+                .isEqualTo(legacy.apply(player)));
+    }
+
+    @Test
+    void playerOrFogMatchesActorOrAnonForEachPlaceholder() {
+        Map<String, String> placeholders = Map.of(
+                Arg.FOG_SOMEONE, "someone",
+                Arg.FOG_SOMEONE_CAPITAL, "Someone",
+                Arg.FOG_A_PLAYER, "a player",
+                Arg.FOG_A_PLAYER_CAPITAL, "A player",
+                Arg.FOG_ANOTHER_PLAYER, "another player");
+        Texts texts = texts();
+        for (boolean fog : new boolean[] {false, true}) {
+            Game game = game(fog);
+            Player player = player(game);
+            placeholders.forEach((key, phrase) -> {
+                String expected = FoWHelper.actorOrAnon(game, player, phrase);
+                assertThat(resolve(texts, Arg.playerOrFog(player, key), game))
+                        .as("%s fog=%s", key, fog)
+                        .isEqualTo(expected);
+                assertThat(resolve(texts, Arg.playerOrFog(player, key), null))
+                        .as("%s fog=%s without explicit game", key, fog)
+                        .isEqualTo(expected);
+            });
+        }
+    }
+
+    @Test
+    void existingPlayerNameConstructorKeepsTheDefaultForm() {
+        Game game = game(false);
+        Player player = player(game);
+
+        assertThat(new Arg.PlayerName(player, true))
+                .isEqualTo(new Arg.PlayerName(player, true, Arg.PlayerForm.ACTOR_OR_ANON, null));
     }
 
     @Test

@@ -6,6 +6,9 @@ import lombok.experimental.UtilityClass;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.persistence.GameManager;
+import ti4.i18n.Lang;
+import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -59,14 +62,17 @@ public class TechSummaryCron {
 
     private static void postTechSummary(
             Game game, List<TechSummariesMetadataManager.FactionTechSummary> techSummaries) {
-        StringBuilder msg = new StringBuilder("**__Tech Summary For Round " + game.getRound() + "__**\n");
+        SupportedLanguage lang = Lang.of(game);
+        Texts texts = Texts.getBean();
+        StringBuilder msg = new StringBuilder(texts.render(CronMessages.techSummaryHeader(game.getRound()), lang, game))
+                .append('\n');
         for (var techSummary : techSummaries) {
             Player player = game.getPlayerFromColorOrFaction(techSummary.getFaction());
             if (player == null) continue;
 
             msg.append(player.getFactionEmoji()).append(":");
             if (techSummary.getResearchAgreementTech() != null) {
-                msg.append(" (from _Research Agreement_:");
+                msg.append(' ').append(texts.render(CronMessages.techSummaryResearchAgreement(), lang, game));
                 for (String tech : techSummary.getResearchAgreementTech()) {
                     msg.append(' ').append(Mapper.getTech(tech).getNameRepresentation());
                 }
@@ -77,7 +83,7 @@ public class TechSummaryCron {
                     msg.append(' ').append(Mapper.getTech(tech).getNameRepresentation());
                 }
             } else {
-                msg.append(" Did not resolve **Technology** ability");
+                msg.append(' ').append(texts.render(CronMessages.techSummaryNoTechnology(), lang, game));
             }
             msg.append('\n');
         }

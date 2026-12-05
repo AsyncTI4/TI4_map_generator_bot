@@ -132,6 +132,9 @@ import ti4.helpers.thundersedge.BreakthroughCommandHelper;
 import ti4.helpers.thundersedge.TeHelperAbilities;
 import ti4.helpers.thundersedge.TeHelperTechs;
 import ti4.helpers.thundersedge.TeHelperUnits;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.image.io.ImageResources;
 import ti4.image.map.MapRenderPipeline;
 import ti4.image.tile.SystemContextImage;
@@ -214,6 +217,7 @@ import ti4.service.transaction.SendDebtService;
 import ti4.service.transaction.SendPromissoryService;
 import ti4.service.turn.EndTurnService;
 import ti4.service.turn.StartTurnService;
+import ti4.service.turn.TurnMessages;
 import ti4.service.unit.AddUnitService;
 import ti4.service.unit.CheckUnitContainmentService;
 import ti4.service.unit.RemoveUnitService;
@@ -2611,6 +2615,10 @@ public class ButtonHelper {
         updateMap(game, event, "");
     }
 
+    public static void updateMap(Game game, GenericInteractionCreateEvent event, Msg message) {
+        updateMap(game, event, Texts.getBean().render(message, Lang.of(game), game));
+    }
+
     public static void updateMap(Game game, GenericInteractionCreateEvent event, String message) {
         String threadName = game.getName() + "-bot-map-updates";
         List<ThreadChannel> threadChannels = game.getActionsChannel().getThreadChannels();
@@ -3460,8 +3468,8 @@ public class ButtonHelper {
             player.setTacticalCC(player.getTacticalCC() - 1);
             List<Button> conclusionButtons = new ArrayList<>();
             conclusionButtons.add(getEndTurnButton(game, player));
-            MessageHelper.sendTurnButtonsToChannel(
-                    event.getMessageChannel(), "Use the buttons to end turn.", conclusionButtons);
+            TurnMessages.sendEndTurnPrompt(
+                    event.getMessageChannel(), player, TurnMessages.endTurnPromptEndTurn(), conclusionButtons);
         } else if (!game.isFowMode() || FoWHelper.playerIsInSystem(game, tile, player, false)) {
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
         }
@@ -5138,11 +5146,11 @@ public class ButtonHelper {
 
     public static Button getPassButton(Game game, Player player) {
         int passingAbilities = getPassingAbilities(player, game).size();
-        if (passingAbilities > 0) {
-            String abilities = " (+" + passingAbilities + (passingAbilities > 1 ? " abilities)" : " ability)");
-            return Buttons.red(player.factionButtonChecker() + "passingAbilities", "Pass" + abilities);
-        }
-        return Buttons.red(player.factionButtonChecker() + "passForRound", "Pass");
+        String buttonId = passingAbilities > 0 ? "passingAbilities" : "passForRound";
+        return Buttons.red(
+                player.factionButtonChecker() + buttonId,
+                TurnMessages.passButton(passingAbilities),
+                Lang.forCorrectChannel(player));
     }
 
     public static List<Button> getPassingAbilities(Player player, Game game) {
@@ -5258,11 +5266,10 @@ public class ButtonHelper {
 
     public static Button getEndTurnButton(Game game, Player player) {
         int abilities = getEndOfTurnAbilities(player, game).size();
-        if (abilities > 0) {
-            String text = " (+" + abilities + (abilities > 1 ? " abilities)" : " ability)");
-            return Buttons.red(player.factionButtonChecker() + "endOfTurnAbilities", "End Turn" + text);
-        }
-        return Buttons.red(player.factionButtonChecker() + "endOfTurnAbilities", "End Turn");
+        return Buttons.red(
+                player.factionButtonChecker() + "endOfTurnAbilities",
+                TurnMessages.endTurnButton(abilities),
+                Lang.forCorrectChannel(player));
     }
 
     public static List<Button> getEndOfTurnAbilities(Player player, Game game) {

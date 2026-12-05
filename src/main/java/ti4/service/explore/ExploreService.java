@@ -1251,7 +1251,8 @@ public class ExploreService {
                         + ButtonHelper.getListOfStuffAvailableToSpend(player, game, false));
                 Button gainTG = Buttons.green("freelancersBuild_" + planetID, "Produce 1 Unit");
                 List<Button> buttons = List.of(gainTG, decline);
-                MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message.toString(), buttons);
+                MessageHelper.sendSpendSummaryToChannelWithButtons(
+                        event.getMessageChannel(), message.toString(), buttons);
             }
             case "cm1", "cm2", "cm3" -> {
                 message = new StringBuilder(player.getRepresentation() + ", please resolve _Core Mine_:\n-# You have ");

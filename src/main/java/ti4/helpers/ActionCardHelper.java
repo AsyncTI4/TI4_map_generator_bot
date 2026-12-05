@@ -88,6 +88,7 @@ import ti4.service.megagame.MegagameActionCardRules;
 import ti4.service.megagame.MegagameGroupService;
 import ti4.service.option.FOWOptionService.FOWOption;
 import ti4.service.turn.StartTurnService;
+import ti4.service.turn.TurnMessages;
 import ti4.service.unit.AddUnitService;
 import ti4.spring.context.SpringContext;
 import ti4.spring.service.gameevent.GameEventDraft;
@@ -2502,8 +2503,8 @@ public class ActionCardHelper {
             if (actionCard.isActionWindow() && game.getPlayer(activePlayerID) == player) {
                 game.setJustPlayedComponentAC(true);
                 List<Button> systemButtons = StartTurnService.getStartOfTurnButtons(player, game, true, event);
-                MessageHelper.sendTurnButtonsToChannel(
-                        channel2, "Use buttons to end turn or do another action.", systemButtons);
+                TurnMessages.sendEndTurnPrompt(
+                        channel2, player, TurnMessages.endTurnPromptAnotherAction(), systemButtons);
                 if (player.getLeaderIDs().contains("kelerescommander")
                         && !player.hasLeaderUnlocked("kelerescommander")) {
                     String message2 = player.getRepresentationUnfogged()

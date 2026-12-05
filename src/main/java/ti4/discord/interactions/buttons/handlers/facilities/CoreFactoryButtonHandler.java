@@ -16,6 +16,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperSCs;
 import ti4.message.MessageHelper;
 import ti4.service.turn.StartTurnService;
+import ti4.service.turn.TurnMessages;
 
 @UtilityClass
 class CoreFactoryButtonHandler {
@@ -96,8 +97,8 @@ class CoreFactoryButtonHandler {
                 player.getRepresentation() + ", please choose the facility you wish to replace the Core Factory.",
                 facilities);
 
-        String message = "Use buttons to end turn or do another action.";
         List<Button> systemButtons = StartTurnService.getStartOfTurnButtons(player, game, true, event);
-        MessageHelper.sendTurnButtonsToChannel(event.getMessageChannel(), message, systemButtons);
+        TurnMessages.sendEndTurnPrompt(
+                event.getMessageChannel(), player, TurnMessages.endTurnPromptAnotherAction(), systemButtons);
     }
 }
