@@ -265,6 +265,18 @@ public class Hostility {
         LAST_HANDS.remove(gameName);
     }
 
+    public record Observed(Map<String, Holdings> assets, Map<String, Set<String>> hands) {}
+
+    public static Observed observed(String gameName) {
+        return new Observed(LAST_ASSETS.get(gameName), LAST_HANDS.get(gameName));
+    }
+
+    public static void restore(String gameName, Observed observed) {
+        forget(gameName);
+        if (observed.assets() != null) LAST_ASSETS.put(gameName, observed.assets());
+        if (observed.hands() != null) LAST_HANDS.put(gameName, observed.hands());
+    }
+
     private static Optional<Double> settle(
             Game game, Pending open, Map<String, Holdings> assets, Map<String, Set<String>> hands) {
         return switch (open.kind()) {

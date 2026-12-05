@@ -970,7 +970,7 @@ descriptions for the classes outside `StandardBrain` belong to their own package
 ### AiExperiments
 
 - **Role:** informs (feature flags).
-- **Algorithm:** 62 experiments (`READY_PUBLIC_POINTS` … `NORR_SUPREMACY_STRIKE`). Three split the spending on planets
+- **Algorithm:** 63 experiments (`READY_PUBLIC_POINTS` … `SCORING_WINDOWS`). Three split the spending on planets
   readied again (4b2988f8f6). `TECH_FOLLOW_KEEP` off: `TokenPurchase.technologyFollowToKeep` keeps nothing.
   `STYX_TAKE` off (per seat, `FractureCampaign.takesStyx`): Styx plans like the other Fracture prizes, as before
   92db32a718: three-step staging lead, no gathering credit below the landing gate, no later-landing term, no transport

@@ -76,7 +76,8 @@ public class AiExperiments {
         FACTION_AUDIT_FIXES,
         STYX_FLEET_BY_ODDS,
         YIN_STYX,
-        NORR_SUPREMACY_STRIKE
+        NORR_SUPREMACY_STRIKE,
+        SCORING_WINDOWS
     }
 
     public static final String OFF_PROPERTY = "ai.experiments.off";
