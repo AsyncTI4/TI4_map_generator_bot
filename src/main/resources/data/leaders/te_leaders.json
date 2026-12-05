@@ -164,7 +164,7 @@
         "abilityWindow": "ACTION:",
         "abilityText": "Exhaust this card to draw 2 action cards; give 1 of those cards to another player.",
         "unlockCondition": "Always Unlocked",
-        "flavourText": "\"Yes sir, yes sir! From Jord to Elysium in the shortest time and insured to boot. Your parcels are par-ticularly safe with us! No hassle, no worry! Just a one-time very reasonable shipment fee, convenience fee, regional tax, insurance premium...oh and a pittance just in case we have to pay off the Coalition...\"",
+        "flavourText": "\"Yes sir, yes sir! From Jord to Elysium in the shortest time and insured to boot. Your parcels are particularly safe with us! No hassle, no worry! Just a one-time very reasonable shipment fee, convenience fee, regional tax, insurance premium...oh and a pittance just in case we have to pay off the Coalition...\"",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/te/ralnelagent.png?raw=true",
         "imageBackURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/leaders/te/ralnelagent.png?raw=true",
         "tfImageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/twilights_fall/genome/courier_genome.png?raw=true",
