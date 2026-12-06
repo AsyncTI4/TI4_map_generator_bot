@@ -24,6 +24,10 @@ public class Reentry {
         HELD.get().computeIfPresent(guard, (held, depth) -> depth > 1 ? depth - 1 : null);
     }
 
+    public static boolean holdsNone() {
+        return HELD.get().isEmpty();
+    }
+
     public static boolean cutsShort(Object guard, boolean held) {
         Trace innermost = TRACES.get().peek();
         if (innermost != null) innermost.consult(guard, held);
