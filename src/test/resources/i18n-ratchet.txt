@@ -19,3 +19,4 @@ ti4.service.tactical.movement 19
 ti4.service.tactical.planet 1
 ti4.service.tactical.postmovement 20
 ti4.discord.interactions.buttons.handlers.unit.TacticalActionButtonHandlers 0
+ti4.helpers.ButtonHelperTacticalAction 56

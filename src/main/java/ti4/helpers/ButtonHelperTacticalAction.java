@@ -111,6 +111,9 @@ import ti4.helpers.thundersedge.TeHelperAbilities;
 import ti4.helpers.thundersedge.TeHelperGeneral;
 import ti4.helpers.thundersedge.TeHelperPromissories;
 import ti4.helpers.thundersedge.TeHelperTechs;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.image.tile.SystemContextImage;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -148,6 +151,7 @@ import ti4.service.map.RefractureRulesService;
 import ti4.service.objectives.fog.FogSecretHooks;
 import ti4.service.relic.AlluringThroneService;
 import ti4.service.tactical.TacticalActionService;
+import ti4.service.tactical.TacticalMessages;
 import ti4.service.tactical.movement.RealityFieldImpactorService;
 import ti4.service.turn.StartTurnService;
 import ti4.service.unit.AddUnitService;
@@ -162,6 +166,14 @@ import ti4.spring.service.gameevent.TurnActionLog;
 public final class ButtonHelperTacticalAction {
 
     public static final String TACTICAL_ACTION_LOGGED = "gameEventTacticalLogged";
+
+    private static String text(Msg msg, Player player, Game game) {
+        return TacticalMessages.render(msg, player, game);
+    }
+
+    private static Button noThanksButton(Player player) {
+        return Buttons.DONE_DELETE_BUTTONS.withLabel(text(Msg.of("common.noThanks.button"), player, player.getGame()));
+    }
 
     public static void endOfTacticalActionThings(Player player, Game game, ButtonInteractionEvent event) {
         logTacticalAction(game, player);
@@ -248,8 +260,8 @@ public final class ButtonHelperTacticalAction {
             if (player.hasAbility("miniaturization")
                     || player.hasUnit("tk-keshnu")
                     || player.hasAbility("radiant_grafting_flight")) {
-                String msg = player.getRepresentation()
-                        + ", you may use _Miniaturization_ to land any of your structures in the space area onto planets you control in this system.";
+                String msg = text(
+                        TacticalActionMessages.representation("tactical.end.miniaturization", player), player, game);
                 if (player.hasAbility("radiant_grafting_flight")) {
                     msg = player.getRepresentation()
                             + ", you may use _Radiant Grafting: Flight_ to land any of your structures in space areas onto planets you control in their respective systems.";
@@ -273,8 +285,8 @@ public final class ButtonHelperTacticalAction {
             if (player.hasUnlockedBreakthrough("argentbt")
                     && !game.getStoredValue("argentBTUse").isEmpty()) {
                 game.removeStoredValue("argentBTUse");
-                String msg = player.getRepresentation()
-                        + ", you may use _Wing Transfer_ to move ships (and things they transport) between the active system and any adjacent system with only your units and your command tokens.";
+                String msg =
+                        text(TacticalActionMessages.representation("tactical.end.wingTransfer", player), player, game);
                 List<Button> buttons = ButtonHelperHeroes.argentBreakthroughStep1(
                         game, player, game.getTileByPosition(game.getActiveSystem()));
                 if (buttons.size() > 2) {
@@ -337,10 +349,13 @@ public final class ButtonHelperTacticalAction {
                     && player.getRelics().contains("emphidia")
                     && !player.getExhaustedRelics().contains("emphidia")
                     && !ButtonHelper.getButtonsToExploreAllPlanets(player, game).isEmpty()) {
-                String message = player.getRepresentation()
-                        + ", you may use the button to explore a planet using _The Crown of Emphidia_.";
+                String message =
+                        text(TacticalActionMessages.representation("tactical.end.emphidia", player), player, game);
                 List<Button> systemButtons2 = new ArrayList<>();
-                systemButtons2.add(Buttons.green("crownofemphidiaexplore", "Use Crown of Emphidia To Explore"));
+                systemButtons2.add(Buttons.green(
+                        "crownofemphidiaexplore",
+                        Msg.of("tactical.end.emphidia.button"),
+                        TacticalMessages.lang(player)));
                 systemButtons2.add(Buttons.DECLINE_DELETE_BUTTONS);
                 MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, systemButtons2);
             }
@@ -348,9 +363,10 @@ public final class ButtonHelperTacticalAction {
                     && game.getStoredValue("ardentiaSubjugate").isEmpty()) {
                 Button redistro = Buttons.blue(
                         player.factionButtonChecker() + "redistributeCCButtons_deleteThisButton",
-                        "Redistribute Command Tokens");
-                String warfareDone = player.getRepresentationUnfogged()
-                        + ", your **Warfare** action is finished, you may redistribute your command tokens again.";
+                        Msg.of("tactical.end.redistribute.button"),
+                        TacticalMessages.lang(player));
+                String warfareDone =
+                        text(TacticalActionMessages.unfogged("tactical.end.warfareDone", player), player, game);
                 MessageHelper.sendMessageToChannelWithButton(player.getCorrectChannel(), warfareDone, redistro);
                 if ("evenfall_sc".equalsIgnoreCase(game.getScSetID())
                         && ButtonHelper.doesPlayerControlRexOrOpponentHS(player, game)) {
@@ -431,7 +447,7 @@ public final class ButtonHelperTacticalAction {
         }
 
         game.removeStoredValue("producedUnitCostFor" + player.getFaction());
-        String message = player.getRepresentationUnfogged() + ", use buttons to end turn, or do another action.";
+        String message = text(TacticalActionMessages.unfogged("tactical.end.endTurn", player), player, game);
         List<Button> systemButtons = StartTurnService.getStartOfTurnButtons(player, game, true, event);
         MessageChannel channel = event.getMessageChannel();
         LoreService.showSpaceBattleLore(player, game, game.getActiveSystem());
@@ -450,10 +466,17 @@ public final class ButtonHelperTacticalAction {
         String pos = buttonID.replace("tacticalActionBuild_", "");
         List<Button> buttons =
                 Helper.getPlaceUnitButtons(event, player, game, game.getTileByPosition(pos), "tacticalAction", "place");
-        String message = player.getRepresentation() + " Use the buttons to produce units. ";
-        String message3 = "You have "
-                + Helper.getProductionValue(player, game, game.getTileByPosition(pos), false)
-                + " PRODUCTION value in this system.\n";
+        String message =
+                text(TacticalActionMessages.representation("scs.production.promptUnits", player), player, game);
+        String message3 = text(
+                        Msg.of("scs.production.value")
+                                .with(
+                                        "value",
+                                        String.valueOf(Helper.getProductionValue(
+                                                player, game, game.getTileByPosition(pos), false))),
+                        player,
+                        game)
+                + "\n";
         String fleetSummary = ButtonHelper.fleetAndCapacitySummary(player, game, game.getTileByPosition(pos));
         if (!fleetSummary.isEmpty()) {
             message3 += fleetSummary + "\n";
@@ -464,13 +487,16 @@ public final class ButtonHelperTacticalAction {
         if (Helper.getProductionValue(player, game, game.getTileByPosition(pos), false) > 0
                 && game.playerHasLeaderUnlockedOrAlliance(player, "cabalcommander")) {
             message3 = message3
-                    + "You also have That Which Molds Flesh, the Vuil'raith commander, which allows you to produce 2 "
-                    + UnitEmojis.fighter + "/" + UnitEmojis.infantry + " that don't count towards PRODUCTION limit.\n";
+                    + text(
+                            TacticalActionMessages.cabalCommander(
+                                    UnitEmojis.fighter.toString(), UnitEmojis.infantry.toString()),
+                            player,
+                            game)
+                    + "\n";
         }
         if (Helper.getProductionValue(player, game, game.getTileByPosition(pos), false) > 0
                 && IsPlayerElectedService.isPlayerElected(game, player, "prophecy")) {
-            message3 +=
-                    "Reminder that you have _Prophecy of Ixth_ and should produce at least 2 fighters if you wish to keep it. Its removal is not automated.\n";
+            message3 += text(Msg.of("tactical.build.prophecy"), player, game) + "\n";
         }
         MessageHelper.sendSpendSummaryToChannel(
                 event.getChannel(), message3 + ButtonHelper.getListOfStuffAvailableToSpend(player, game, true));
@@ -479,9 +505,8 @@ public final class ButtonHelperTacticalAction {
         if (player.hasUnit("tf-productionbiomes")
                 && ButtonHelper.getTilesOfPlayersSpecificUnits(game, player, UnitType.Spacedock)
                         .contains(game.getTileByPosition(pos))) {
-            String msg = player.getRepresentation()
-                    + ", you have the Production Biomes spacedock unit upgrade, and so may spend a command counter to gain 4 trade goods that you can spend on this build."
-                    + " If you do, you will also choose another player, who will gain 2 trade goods.";
+            String msg = text(
+                    TacticalActionMessages.representation("scs.production.productionBiomes", player), player, game);
             List<Button> buttons2 = new ArrayList<>();
             buttons2.add(Buttons.USE_PRODUCTION_BIOMES);
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons2);
@@ -508,10 +533,10 @@ public final class ButtonHelperTacticalAction {
             empyButtons.add(Buttons.DELETE_BUTTONS);
             MessageHelper.sendMessageToChannelWithButtons(
                     event.getMessageChannel(),
-                    player.getRepresentationUnfogged() + ", use button to exhaust "
-                            + (player.hasUnexhaustedLeader("yssarilagent") ? "Clever Clever " : "")
-                            + "Acamar, the Empyrean" + (player.hasUnexhaustedLeader("yssarilagent") ? "/Yssaril" : "")
-                            + " agent.",
+                    text(
+                            TacticalActionMessages.empyreanAgent(player, player.hasUnexhaustedLeader("yssarilagent")),
+                            player,
+                            game),
                     empyButtons);
         }
         boolean infMoved = game.getTacticalActionDisplacement().values().stream()
@@ -528,11 +553,14 @@ public final class ButtonHelperTacticalAction {
                     List<Button> buttons = new ArrayList<>();
                     buttons.add(Buttons.green(
                             player.factionButtonChecker() + "getACFrom_" + p2.getFaction(),
-                            "Take AC from " + p2.getColor()));
+                            TacticalActionMessages.takeActionCardButton(p2.getColor()),
+                            TacticalMessages.lang(player)));
                     MessageHelper.sendMessageToChannel(
                             player.getCorrectChannel(),
-                            player.getRepresentation()
-                                    + " use this button to resolve the ability of your Guild Agents.",
+                            text(
+                                    TacticalActionMessages.representation("tactical.afterMove.guildAgents", player),
+                                    player,
+                                    game),
                             buttons);
                 }
             }
@@ -627,25 +655,32 @@ public final class ButtonHelperTacticalAction {
                     if (game.isFowMode()) {
                         MessageHelper.sendMessageToChannel(
                                 nonActivePlayer.getCorrectChannel(),
-                                nonActivePlayer.getRepresentation() + ", your _Voidwatch_ has been triggered.");
+                                text(
+                                        TacticalActionMessages.representation(
+                                                "tactical.afterMove.voidwatchTriggered", nonActivePlayer),
+                                        nonActivePlayer,
+                                        game));
                     }
                     List<Button> stuffToTransButtons =
                             ButtonHelper.getForcedPNSendButtons(game, nonActivePlayer, player);
-                    String message2 = player.getRepresentationUnfogged()
-                            + ", you have triggered _Voidwatch_. Please choose the promissory note you wish to send.";
+                    String message2 = TacticalMessages.render(
+                            TacticalActionMessages.unfogged("tactical.afterMove.voidwatchChoose", player),
+                            Lang.of(player),
+                            game);
                     MessageHelper.sendMessageToChannelWithButtons(
                             player.getCardsInfoThread(), message2, stuffToTransButtons);
                     if (game.isFowMode()) {
                         MessageHelper.sendMessageToChannel(
                                 player.getCorrectChannel(),
-                                player.getRepresentation()
-                                        + ", you owe a promissory note to the player with units here.");
+                                text(
+                                        TacticalActionMessages.representation(
+                                                "tactical.afterMove.voidwatchOweUnknown", player),
+                                        player,
+                                        game));
                     } else {
                         MessageHelper.sendMessageToChannel(
                                 player.getCorrectChannel(),
-                                player.getRepresentation()
-                                        + ", you owe a promissory note to " + nonActivePlayer.getRepresentation()
-                                        + " from triggering _Voidwatch_.");
+                                text(TacticalActionMessages.voidwatchOwe(player, nonActivePlayer), player, game));
                     }
                 }
             }
@@ -671,28 +706,33 @@ public final class ButtonHelperTacticalAction {
             Game game, Player player, List<Player> playersWithPds2, Tile tile) {
         if (game.isFowMode()) {
             ZephyrionAbilityHandler.offerMercenaryShipCount(game, playersWithPds2);
-            String title = "### Space Cannon Offence " + UnitEmojis.pds + "\n";
             if (playersWithPds2.size() > 1 || !playersWithPds2.contains(player)) {
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        title
-                                + "There " + (playersWithPds2.size() == 1 ? "is " : "are ")
-                                + StringHelper.pluralize(playersWithPds2.size(), "player")
-                                + " with Space Cannon Offence coverage in this system.\n"
-                                + "Please resolve those before continuing, or float the window if irrelevant.");
+                        spaceCannonTitle(player, game)
+                                + text(
+                                        TacticalActionMessages.spaceCannonPlayerCount(playersWithPds2.size()),
+                                        player,
+                                        game));
             }
             for (Player playerWithPds : playersWithPds2) {
                 if (playerWithPds.isDummy() || playerWithPds.isNpc()) {
-                    offerDummySpaceCannonOffence(player, playerWithPds, tile, title);
+                    offerDummySpaceCannonOffence(game, player, playerWithPds, tile);
                     continue;
                 }
                 List<Button> spaceCannonButtons = StartCombatService.getSpaceCannonButtons(game, player, tile);
-                spaceCannonButtons.add(
-                        Buttons.red("declinePDS_" + tile.getTileID() + "_" + player.getFaction(), "Decline PDS"));
+                spaceCannonButtons.add(Buttons.red(
+                        "declinePDS_" + tile.getTileID() + "_" + player.getFaction(),
+                        Msg.of("tactical.spaceCannon.decline.button"),
+                        TacticalMessages.lang(playerWithPds)));
                 MessageHelper.sendMessageToChannelWithButtons(
                         playerWithPds.getCorrectChannel(),
-                        title + playerWithPds.getRepresentationUnfogged() + ", you have SPACE CANNON coverage in "
-                                + tile.getRepresentation() + "(" + tile.getPosition() + "), use buttons to resolve:",
+                        spaceCannonTitle(playerWithPds, game)
+                                + text(
+                                        TacticalActionMessages.spaceCannonCoverage(
+                                                playerWithPds, tile.getRepresentation(), tile.getPosition()),
+                                        playerWithPds,
+                                        game),
                         spaceCannonButtons);
             }
         } else {
@@ -700,16 +740,24 @@ public final class ButtonHelperTacticalAction {
         }
     }
 
-    private static void offerDummySpaceCannonOffence(Player activePlayer, Player dummy, Tile tile, String title) {
+    private static String spaceCannonTitle(Player recipient, Game game) {
+        return text(TacticalActionMessages.spaceCannonTitle(UnitEmojis.pds.toString()), recipient, game) + "\n";
+    }
+
+    private static void offerDummySpaceCannonOffence(Game game, Player activePlayer, Player dummy, Tile tile) {
         String rollId = "combatRoll_" + tile.getPosition() + "_space_spacecannonoffence";
         List<Button> buttons = List.of(
-                StartCombatService.rollForDummyButton(dummy, rollId, "Roll SPACE CANNON Offence"),
+                StartCombatService.rollForDummyButton(
+                        dummy, rollId, text(Msg.of("tactical.spaceCannon.roll.button"), activePlayer, game)),
                 Buttons.DECLINE_DELETE_BUTTONS);
-        String owner = dummy.isNeutral() ? "The neutral units have" : "A dummy player has";
         MessageHelper.sendMessageToChannelWithButtons(
                 activePlayer.getCorrectChannel(),
-                title + owner + " SPACE CANNON coverage in " + tile.getRepresentation() + " (" + tile.getPosition()
-                        + "). Use the button to roll for them:",
+                spaceCannonTitle(activePlayer, game)
+                        + text(
+                                TacticalActionMessages.dummySpaceCannonCoverage(
+                                        dummy.isNeutral(), tile.getRepresentation(), tile.getPosition()),
+                                activePlayer,
+                                game),
                 buttons);
     }
 
@@ -750,13 +798,14 @@ public final class ButtonHelperTacticalAction {
     public static void selectRingThatActiveSystemIsIn(Player player, Game game, ButtonInteractionEvent event) {
         if (!player.isActivePlayer() && game.isFowMode()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "## " + player.getFactionEmoji() + " is not the active player.");
+                    event.getMessageChannel(),
+                    text(TacticalActionMessages.factionEmoji("tactical.start.notActive", player), player, game));
             return;
         }
         if (player.getTacticalCC() < 1) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    player.getFactionEmoji() + " does not have any command tokens in their tactic pool.");
+                    text(TacticalActionMessages.factionEmoji("tactical.start.noTacticTokens", player), player, game));
             return;
         }
         resetStoredValuesForTacticalAction(game);
@@ -868,11 +917,9 @@ public final class ButtonHelperTacticalAction {
         if (!game.isFowMode() && game.getRingCount() < 5 && prefersDistanceBasedTacticalActions) {
             alternateWayOfOfferingTiles(player, game);
         } else {
-            String message =
-                    "Doing a tactical action. Please choose the ring of the map that the system you wish to activate is located in.";
+            String message = text(Msg.of("tactical.start.chooseRing"), player, game);
             if (!game.isFowMode()) {
-                message +=
-                        " Reminder that a normal 6 player map is 3 rings, with ring 1 being adjacent to Mecatol Rex. The Wormhole Nexus is in the corner.";
+                message += " " + text(Msg.of("tactical.activate.ringReminder"), player, game);
             }
             if (player.hasTech("fsd")) {
                 message +=
@@ -890,18 +937,17 @@ public final class ButtonHelperTacticalAction {
                 new ArrayList<>(CheckDistanceHelper.getAllTilesACertainDistanceAway(game, player, distances, 0));
         int maxDistance = 0;
         List<Button> buttons = new ArrayList<>();
-        String message =
-                "Doing a tactical action. Please choose the system you wish to activate. Right now showing tiles ";
+        String messageKey = "tactical.start.chooseNearbySystem";
         if (initialOffering.size()
                         + CheckDistanceHelper.getAllTilesACertainDistanceAway(game, player, distances, 1)
                                 .size()
                 < 6) {
             initialOffering.addAll(CheckDistanceHelper.getAllTilesACertainDistanceAway(game, player, distances, 1));
             maxDistance = 1;
-            message += "0-1 tiles away.";
-        } else {
-            message += "0 tiles away.";
+            messageKey = "tactical.start.chooseNearbyOrAdjacentSystem";
         }
+        String message = text(Msg.of(messageKey), player, game);
+        SupportedLanguage lang = TacticalMessages.lang(player);
         for (String pos : initialOffering) {
             Tile tile = game.getTileByPosition(pos);
             if (ButtonHelper.canActivateTile(game, player, tile)) {
@@ -910,7 +956,9 @@ public final class ButtonHelperTacticalAction {
             }
         }
         buttons.add(Buttons.gray(
-                "getTilesThisFarAway_" + (maxDistance + 1), "Get Tiles " + (maxDistance + 1) + " Spaces Away"));
+                "getTilesThisFarAway_" + (maxDistance + 1),
+                TacticalActionMessages.tilesAwayButton(maxDistance + 1),
+                lang));
         if (Constants.prisonerOneId.equals(player.getUserID()))
             buttons.addAll(ButtonHelper.getPossibleRings(player, game)); // TODO: Add option for this
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
@@ -922,6 +970,7 @@ public final class ButtonHelperTacticalAction {
         Map<String, Integer> distances =
                 CheckDistanceHelper.getTileDistancesRelativeToAllYourUnlockedTiles(game, player);
         List<Button> buttons = new ArrayList<>();
+        SupportedLanguage lang = TacticalMessages.lang(player);
 
         List<Integer> allDistances =
                 (new HashSet<>(distances.values())).stream().sorted().toList();
@@ -931,7 +980,8 @@ public final class ButtonHelperTacticalAction {
         int nextDistIndx = distIndx + 1;
         if (prevDistIndx >= 0) {
             Integer prevDist = allDistances.get(prevDistIndx);
-            buttons.add(Buttons.gray("getTilesThisFarAway_" + prevDist, "Get Tiles " + prevDist + " Spaces Away"));
+            buttons.add(Buttons.gray(
+                    "getTilesThisFarAway_" + prevDist, TacticalActionMessages.tilesAwayButton(prevDist), lang));
         }
         for (String pos :
                 CheckDistanceHelper.getAllTilesACertainDistanceAway(game, player, distances, desiredDistance)) {
@@ -945,14 +995,16 @@ public final class ButtonHelperTacticalAction {
         if (nextDistIndx >= 0 && nextDistIndx < allDistances.size()) {
             Integer nextDist = allDistances.get(nextDistIndx);
             if (nextDist < 100) {
-                buttons.add(Buttons.gray("getTilesThisFarAway_" + nextDist, "Get Tiles " + nextDist + " Spaces Away"));
+                buttons.add(Buttons.gray(
+                        "getTilesThisFarAway_" + nextDist, TacticalActionMessages.tilesAwayButton(nextDist), lang));
             }
             if (desiredDistance >= 3 && allDistances.stream().anyMatch(i -> i.equals(100))) {
-                buttons.add(Buttons.red("getTilesThisFarAway_" + 100, "Get Tiles Far Far Away", "⚠️"));
+                buttons.add(
+                        Buttons.red("getTilesThisFarAway_" + 100, Msg.of("tactical.start.farAway.button"), lang, "⚠️"));
             }
         }
 
-        String message = "Doing a tactical action. Please choose the system you wish to activate.";
+        String message = text(Msg.of("tactical.start.chooseSystem"), player, game);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -1211,8 +1263,10 @@ public final class ButtonHelperTacticalAction {
         }
         FileUpload file = SystemContextImage.upload(game, event, 1, tile.getPosition(), player);
 
-        StringBuilder message = new StringBuilder(player.getRepresentationNoPing() + " activated "
-                + tile.getRepresentationForButtons(game, player) + ".");
+        StringBuilder message = new StringBuilder(text(
+                TacticalActionMessages.activated(player, tile.getRepresentationForButtons(game, player)),
+                player,
+                game));
 
         LoreService.showSystemLore(player, game, pos, LoreService.TRIGGER.ACTIVATED);
         if (!game.isFowMode()) {
@@ -1221,7 +1275,11 @@ public final class ButtonHelperTacticalAction {
                         && !player.getFaction().equalsIgnoreCase(player_.getFaction())
                         && !player_.isPlayerMemberOfAlliance(player)
                         && FoWHelper.playerHasUnitsInSystem(player_, tile)) {
-                    message.append('\n').append(player_.getRepresentation()).append(" has units in the system.");
+                    message.append('\n')
+                            .append(text(
+                                    TacticalActionMessages.representation("tactical.activation.unitsPresent", player_),
+                                    player,
+                                    game));
                 }
             }
             for (UnitHolder planet : tile.getPlanetUnitHolders()) {
@@ -1241,9 +1299,11 @@ public final class ButtonHelperTacticalAction {
                         || !FoWHelper.getTilePositionsToShow(game, player_).contains(pos)) {
                     continue;
                 }
-                String playerMessage = player_.getRepresentationUnfogged() + " - System "
-                        + tile.getRepresentationForButtons(game, player_)
-                        + " has been activated by " + player.getFactionEmojiOrColor() + ".";
+                String playerMessage = TacticalMessages.render(
+                        TacticalActionMessages.activationFogNotice(
+                                player_, tile.getRepresentationForButtons(game, player_), player),
+                        Lang.of(player_),
+                        game);
                 MessageHelper.sendPrivateMessageToPlayer(player_, game, playerMessage);
             }
             ButtonHelper.resolveOnActivationEnemyAbilities(game, tile, player, false, event);
@@ -1281,18 +1341,18 @@ public final class ButtonHelperTacticalAction {
                     continue;
                 }
                 totalDice += coverage.getCount();
-                mentions.add(playerWithPds.getRepresentationNoPing() + " (" + coverage.getCount()
-                        + (coverage.getCount() == 1 ? " die)" : " dice)"));
+                mentions.add(
+                        text(TacticalActionMessages.spaceCannonDice(playerWithPds, coverage.getCount()), player, game));
             }
             if (!mentions.isEmpty()) {
+                String total = mentions.size() > 1 && totalDice > 0
+                        ? text(TacticalActionMessages.spaceCannonTotal(totalDice), player, game)
+                        : "";
                 message.append('\n')
-                        .append(player.getRepresentationNoPing())
-                        .append(" the activated system is in range of SPACE CANNON units owned by ")
-                        .append(String.join(", ", mentions));
-                if (mentions.size() > 1 && totalDice > 0) {
-                    message.append(", for a total of ").append(totalDice).append(totalDice == 1 ? " die" : " dice");
-                }
-                message.append(".");
+                        .append(text(
+                                TacticalActionMessages.spaceCannonRange(player, String.join(", ", mentions), total),
+                                player,
+                                game));
             }
         }
 
@@ -1309,30 +1369,37 @@ public final class ButtonHelperTacticalAction {
 
         List<Button> button3 = L1z1xAgent.buttons(game, tile, player);
         if (player.hasUnexhaustedLeader("l1z1xagent") && !button3.isEmpty() && !game.isL1Hero()) {
-            String msg = player.getRepresentationUnfogged() + ", you can use buttons to resolve "
-                    + AgentLifecycle.agentNameForHolder(game, player, "l1z1xagent") + ", if you so wish.";
+            String msg = text(
+                    TacticalActionMessages.l1z1xAgent(
+                            player, AgentLifecycle.agentNameForHolder(game, player, "l1z1xagent")),
+                    player,
+                    game);
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, button3);
         }
 
         List<Button> button4 = ButtonHelperAgents.getTFAwakenButtons(game, tile, player);
         if (player.hasTech("tf-awaken") && !button3.isEmpty() && !game.isL1Hero()) {
-            String msg = player.getRepresentationUnfogged()
-                    + ", you can use these buttons to change an infantry into a PDS using _Awaken_.";
+            String msg = text(TacticalActionMessages.unfogged("tactical.activation.awaken", player), player, game);
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, button4);
         }
 
         if (tile.isAnomaly() && player.getPlayableActionCards().contains("harness")) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    player.getRepresentation() + ", you activated an anomaly, and so could now play _Harness Energy_.");
+                    TacticalMessages.render(
+                            TacticalActionMessages.representation("tactical.activation.harnessEnergy", player),
+                            Lang.of(player),
+                            game));
         }
 
         if (FoWHelper.otherPlayersHaveShipsInSystem(player, tile, game)
                 && player.getPlayableActionCards().contains("rally")) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    player.getRepresentation()
-                            + ", you activated another players ships, and so could now play _Rally_.");
+                    TacticalMessages.render(
+                            TacticalActionMessages.representation("tactical.activation.rally", player),
+                            Lang.of(player),
+                            game));
         }
 
         if (player.hasUnlockedBreakthrough("argentbt")
@@ -1343,8 +1410,10 @@ public final class ButtonHelperTacticalAction {
             if (ButtonHelper.argentBreakthroughResolution(player, tile, game).size() > 1) {
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        player.getRepresentation()
-                                + ", you can use this button to place command tokens down via _Wing Transfer_.",
+                        text(
+                                TacticalActionMessages.representation("tactical.activation.wingTransfer", player),
+                                player,
+                                game),
                         button2);
             }
         }
@@ -1358,12 +1427,18 @@ public final class ButtonHelperTacticalAction {
             if (game.isTwilightsFallMode()) {
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        player.getRepresentation() + ", please resolve a _Wavelength_ exploration.",
+                        text(
+                                TacticalActionMessages.representation("tactical.activation.wavelength", player),
+                                player,
+                                game),
                         button2);
             } else {
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        player.getRepresentation() + ", please resolve _Scanlink Drone Network_.",
+                        text(
+                                TacticalActionMessages.representation("tactical.activation.scanlink", player),
+                                player,
+                                game),
                         button2);
             }
         }
@@ -1434,23 +1509,31 @@ public final class ButtonHelperTacticalAction {
             if (player.hasAbility("incursion")
                     && (tokens.contains(Constants.TOKEN_BREACH_ACTIVE)
                             || tokens.contains(Constants.TOKEN_BREACH_INACTIVE))) {
-                String label = tokens.contains(Constants.TOKEN_BREACH_ACTIVE) ? "inactive" : "active";
                 List<Button> buttons = new ArrayList<>();
-                buttons.add(
-                        Buttons.green(player.factionButtonChecker() + "flipBreach_" + pos, "Flip breach to " + label));
-                buttons.add(Buttons.DONE_DELETE_BUTTONS.withLabel("No Thanks"));
-                String msg = player.getRepresentation()
-                        + ", you may use the buttons to flip the Breach in the active system.";
+                buttons.add(Buttons.green(
+                        player.factionButtonChecker() + "flipBreach_" + pos,
+                        TacticalActionMessages.flipBreachButton(tokens.contains(Constants.TOKEN_BREACH_ACTIVE)),
+                        TacticalMessages.lang(player)));
+                buttons.add(noThanksButton(player));
+                String msg = text(
+                        TacticalActionMessages.representation("tactical.activation.flipBreach", player), player, game);
                 MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
             }
             if (player.hasPlayablePromissoryInHand("nanolink")
                     && !activeSystem.getPlanetUnitHolders().isEmpty()
                     && FoWHelper.playerHasPlanetsInSystem(player, activeSystem)) {
-                String msg = player.getRepresentation()
-                        + ", you may use _Nano-Link Permit_ to move your structures from adjacent systems that do not contain your command tokens onto planets you control in this system.";
+                SupportedLanguage cardsInfoLang = Lang.of(player);
+                String msg = TacticalMessages.render(
+                        TacticalActionMessages.representation("tactical.activation.nanoLink", player),
+                        cardsInfoLang,
+                        game);
                 List<Button> buttons = List.of(
-                        Buttons.green("startCourierTransport_" + pos, "Play Nano-Link Permit"),
-                        Buttons.DONE_DELETE_BUTTONS.withLabel("No Thanks"));
+                        Buttons.green(
+                                "startCourierTransport_" + pos,
+                                Msg.of("tactical.activation.nanoLink.button"),
+                                cardsInfoLang),
+                        Buttons.DONE_DELETE_BUTTONS.withLabel(
+                                TacticalMessages.render(Msg.of("common.noThanks.button"), cardsInfoLang, game)));
                 if (TeHelperPromissories.getCourierTransportButtons(game, player, pos)
                                 .size()
                         > 1) {
@@ -1460,11 +1543,18 @@ public final class ButtonHelperTacticalAction {
             if (player.hasTech("tf-couriertransport")
                     && !activeSystem.getPlanetUnitHolders().isEmpty()
                     && FoWHelper.playerHasPlanetsInSystem(player, activeSystem)) {
-                String msg = player.getRepresentation()
-                        + ", you may use _Courier Transport_ to move your structures from adjacent systems that do not contain your command tokens onto planets you control in this system.";
+                SupportedLanguage cardsInfoLang = Lang.of(player);
+                String msg = TacticalMessages.render(
+                        TacticalActionMessages.representation("tactical.activation.courierTransport", player),
+                        cardsInfoLang,
+                        game);
                 List<Button> buttons = List.of(
-                        Buttons.green("startCourierTransport_" + pos, "Use Courier Transport"),
-                        Buttons.DONE_DELETE_BUTTONS.withLabel("No Thanks"));
+                        Buttons.green(
+                                "startCourierTransport_" + pos,
+                                Msg.of("tactical.activation.courierTransport.button"),
+                                cardsInfoLang),
+                        Buttons.DONE_DELETE_BUTTONS.withLabel(
+                                TacticalMessages.render(Msg.of("common.noThanks.button"), cardsInfoLang, game)));
                 if (TeHelperPromissories.getCourierTransportButtons(game, player, pos)
                                 .size()
                         > 1) {
@@ -1522,10 +1612,11 @@ public final class ButtonHelperTacticalAction {
             MessageHelper.sendEphemeralFileInResponseToButtonPressComplete(file, event);
         }
         String moveFromMessage =
-                player.getRepresentationNoPing() + ", please choose the first system you wish to move from.";
+                text(TacticalActionMessages.noPing("tactical.activation.chooseFirstSystem", player), player, game);
         String activeSystemFleetSummary = ButtonHelper.fleetAndCapacitySummary(player, game, tile);
         if (!activeSystemFleetSummary.isEmpty()) {
-            moveFromMessage += "\n-# Active system: " + activeSystemFleetSummary;
+            moveFromMessage +=
+                    "\n" + text(TacticalActionMessages.activeSystemFleet(activeSystemFleetSummary), player, game);
         }
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), moveFromMessage, systemButtons);
 
@@ -1596,6 +1687,7 @@ public final class ButtonHelperTacticalAction {
 
     public static List<Button> getButtonsForAllUnitsInSystem(Player player, Game game, Tile tile, String moveOrRemove) {
         String factionChecker = player.factionButtonChecker();
+        SupportedLanguage lang = TacticalMessages.lang(player);
         List<Button> buttons = new ArrayList<>();
         List<UnitType> movableFromPlanets = new ArrayList<>(List.of(UnitType.Infantry, UnitType.Mech));
         if (player.hasTech("ffac2") || player.hasUnit("tf-floatingfactory") || player.hasUnit("saar_spacedock")) {
@@ -1663,10 +1755,14 @@ public final class ButtonHelperTacticalAction {
         if ("Remove".equalsIgnoreCase(moveOrRemove)) {
             buttons.add(Buttons.gray(
                     factionChecker + "unitTacticalRemove_" + tile.getPosition() + "_removeAllShips",
-                    "Remove All Ships"));
+                    Msg.of("tactical.units.removeAllShips.button"),
+                    lang));
             buttons.add(Buttons.gray(
-                    factionChecker + "unitTacticalRemove_" + tile.getPosition() + "_removeAll", "Remove All Units"));
-            buttons.add(Buttons.blue(factionChecker + "doneRemoving", "Done removing units"));
+                    factionChecker + "unitTacticalRemove_" + tile.getPosition() + "_removeAll",
+                    Msg.of("tactical.units.removeAll.button"),
+                    lang));
+            buttons.add(
+                    Buttons.blue(factionChecker + "doneRemoving", Msg.of("tactical.units.doneRemoving.button"), lang));
             return buttons;
         } else {
             if (game.playerHasLeaderUnlockedOrAlliance(player, "tneliscommander")
@@ -1678,10 +1774,14 @@ public final class ButtonHelperTacticalAction {
 
             if (!PirateHordeBrActionCardHandler.isActive(game, player)) {
                 buttons.add(Buttons.gray(
-                        factionChecker + "unitTacticalMove_" + tile.getPosition() + "_moveAll", "Move All Units"));
+                        factionChecker + "unitTacticalMove_" + tile.getPosition() + "_moveAll",
+                        Msg.of("tactical.units.moveAll.button"),
+                        lang));
             }
             buttons.add(Buttons.blue(
-                    factionChecker + "doneWithOneSystem_" + tile.getPosition(), "Done Moving Units From This System"));
+                    factionChecker + "doneWithOneSystem_" + tile.getPosition(),
+                    Msg.of("tactical.units.doneWithSystem.button"),
+                    lang));
         }
 
         Map<String, Map<UnitKey, List<Integer>>> displacedUnits = game.getTacticalActionDisplacement();
@@ -1705,7 +1805,9 @@ public final class ButtonHelperTacticalAction {
         }
         if (!displacedUnits.isEmpty()) {
             Button validTile2 = Buttons.green(
-                    factionChecker + "unitTacticalMove_" + tile.getPosition() + "_reverseAll", "Undo All");
+                    factionChecker + "unitTacticalMove_" + tile.getPosition() + "_reverseAll",
+                    Msg.of("tactical.units.undoAll.button"),
+                    lang);
             buttons.add(validTile2);
         }
         return buttons;
