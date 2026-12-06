@@ -43,6 +43,8 @@ import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.thundersedge.TeHelperGeneral;
 import ti4.helpers.twilight_kart.TkHelperStarflare;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.combat.StartCombatService;
@@ -69,12 +71,11 @@ public class TacticalActionService {
 
         // Handle output
         MessageHelper.sendMessageToEventChannel(
-                event, player.fogSafeEmoji() + " put all units back where they started.");
+                event, TacticalMessages.render(TacticalMessages.reversedAll(player.fogSafeEmoji()), player, game));
         if (unkEncountered)
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    player.fogSafeEmoji()
-                            + " some units could not be put back... You can put them back manually after movement.");
+                    TacticalMessages.render(TacticalMessages.reverseIncomplete(player.fogSafeEmoji()), player, game));
         TacticalActionOutputService.refreshButtonsAndMessageForChoosingTile(event, game, player);
     }
 
@@ -208,7 +209,7 @@ public class TacticalActionService {
             tile = FlipTileService.flipTileIfNeeded(event, tile, game);
             if (tile == null) {
                 MessageHelper.sendMessageToChannel(
-                        event.getMessageChannel(), "Failed to flip the Wormhole Nexus. Please yell at Jazzxhands");
+                        event.getMessageChannel(), Msg.of("tactical.move.nexusFlipFailed"), game);
                 return false;
             }
         }
@@ -224,10 +225,11 @@ public class TacticalActionService {
         // Pre-check: The Void
         if (FOWPlusService.isVoid(game, tile.getPosition())) {
             FOWPlusService.resolveVoidActivation(player, game);
-            Button conclude =
-                    Buttons.red(player.factionButtonChecker() + "doneWithTacticalAction", "Conclude Tactical Action");
+            Button conclude = concludeButton(player);
             MessageHelper.sendMessageToChannelWithButton(
-                    player.getCorrectChannel(), "All units were lost to The Void.", conclude);
+                    player.getCorrectChannel(),
+                    TacticalMessages.render(Msg.of("tactical.move.lostToTheVoid"), player, game),
+                    conclude);
             ButtonHelper.deleteAllButtons(event);
             return;
         }
@@ -323,14 +325,18 @@ public class TacticalActionService {
     }
 
     private String buildFinishMovementMessage(Game game, Player player, FinishMovementContext ctx) {
-        return finishMovementMessage(movedAllUnits(ctx));
+        return TacticalMessages.render(finishMovementMessage(movedAllUnits(ctx)), player, game);
     }
 
-    static String finishMovementMessage(boolean movedAllUnits) {
-        if (!movedAllUnits) {
-            return "Nothing moved. Use buttons to decide if you wish to build (if you can), or finish the activation.";
-        }
-        return "Moved all units to the space area.";
+    static Msg finishMovementMessage(boolean movedAllUnits) {
+        return TacticalMessages.movementFinished(movedAllUnits);
+    }
+
+    private Button concludeButton(Player player) {
+        return Buttons.red(
+                player.factionButtonChecker() + "doneWithTacticalAction",
+                Msg.of("tactical.move.conclude.button"),
+                TacticalMessages.lang(player));
     }
 
     private static boolean movedAllUnits(FinishMovementContext ctx) {
@@ -366,9 +372,13 @@ public class TacticalActionService {
                 && tile.getPosition().equalsIgnoreCase(game.getActiveSystem())) {
             buttons.add(Buttons.red(
                     player.factionButtonChecker() + DoneLandingIds.of(tile.getPosition(), onMovedAllUnitsPrompt),
-                    "Done Landing Troops"));
+                    Msg.of("tactical.landing.doneLanding.button"),
+                    TacticalMessages.lang(player)));
         } else {
-            buttons.add(Buttons.red(player.factionButtonChecker() + "deleteButtons", "Done"));
+            buttons.add(Buttons.red(
+                    player.factionButtonChecker() + "deleteButtons",
+                    Msg.of("common.done.button"),
+                    TacticalMessages.lang(player)));
         }
         return buttons;
     }
@@ -386,7 +396,8 @@ public class TacticalActionService {
         if (!game.getStoredValue("possiblyUsedRift").isEmpty()) {
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "getRiftButtons_" + tile.getPosition(),
-                    "Units Travelled Through Gravity Rift",
+                    Msg.of("tactical.move.gravityRift.button"),
+                    TacticalMessages.lang(player),
                     MiscEmojis.GravityRift));
         }
         if (game.isWeirdWormholesMode()) {
@@ -405,7 +416,7 @@ public class TacticalActionService {
                         > 1) {
             buttons.add(Buttons.blue("shroudOfLithStart", "Use Shroud of Lith", FactionEmojis.kollecc));
         }
-        buttons.add(Buttons.red(player.factionButtonChecker() + "doneWithTacticalAction", "Conclude Tactical Action"));
+        buttons.add(concludeButton(player));
         return buttons;
     }
 
@@ -420,12 +431,19 @@ public class TacticalActionService {
             if (ability.enabled(pubCtx)) buttons.addAll(ability.build(pubCtx));
         }
         // Finish movement controls
-        buttons.add(
-                Buttons.red(player.factionButtonChecker() + "concludeMove_" + game.getActiveSystem(), "Done moving"));
+        SupportedLanguage lang = TacticalMessages.lang(player);
+        buttons.add(Buttons.red(
+                player.factionButtonChecker() + "concludeMove_" + game.getActiveSystem(),
+                Msg.of("tactical.move.doneMoving.button"),
+                lang));
         buttons.add(Buttons.blue(
                 player.factionButtonChecker() + DifferentDestinationIds.FROM_ACTIVATED_SYSTEM,
-                "Activate a different system"));
-        buttons.add(Buttons.red(player.factionButtonChecker() + "resetTacticalMovement", "Reset all unit movement"));
+                Msg.of("tactical.move.differentSystem.button"),
+                lang));
+        buttons.add(Buttons.red(
+                player.factionButtonChecker() + "resetTacticalMovement",
+                Msg.of("tactical.move.resetAll.button"),
+                lang));
 
         // Open desktop web UI at the active system (BETA)
         if (!game.isFowMode()) {
@@ -435,7 +453,7 @@ public class TacticalActionService {
             if (target != null && !target.isEmpty()) {
                 url += "?targetPositionId=" + target;
             }
-            buttons.add(Button.link(url, "Move on Map (Desktop Only, BETA)"));
+            buttons.add(Button.link(url, TacticalMessages.render(Msg.of("tactical.move.openMap.button"), lang, game)));
         }
 
         return buttons;
@@ -530,8 +548,7 @@ public class TacticalActionService {
 
     private Button createBuildButton(Player player, Tile tile, int productionVal) {
         String id = player.factionButtonChecker() + "tacticalActionBuild_" + tile.getPosition();
-        String label = "Build in This System (" + productionVal + " PRODUCTION value)";
-        return Buttons.green(id, label);
+        return Buttons.green(id, TacticalMessages.buildButton(productionVal), TacticalMessages.lang(player));
     }
 
     private boolean hasUnitsOrAlliedUnitsWithoutCC(
@@ -592,15 +609,15 @@ public class TacticalActionService {
             LandingContext ctx, Player unitOwner, UnitType unitType, UnitState state, int count, List<Button> buttons) {
         if (!ctx.hasSpaceUnits(unitOwner, unitType, state, count)) return;
         String id = ctx.buildLandButtonId(count, unitType, unitOwner);
-        String label = ctx.buildLandLabel(count, unitOwner, state, unitType);
-        buttons.add(Buttons.red(id, label, unitType.getUnitTypeEmoji()));
+        Msg label = ctx.buildLandLabel(count, unitOwner, state, unitType);
+        buttons.add(Buttons.red(id, label, TacticalMessages.lang(ctx.mainPlayer), unitType.getUnitTypeEmoji()));
     }
 
     private void maybeAddUnlandButton(
             LandingContext ctx, Player unitOwner, UnitType unitType, UnitState state, int count, List<Button> unland) {
         if (!ctx.hasPlanetUnits(unitOwner, unitType, state, count)) return;
         String id = ctx.buildUnlandButtonId(count, unitType, unitOwner);
-        String label = ctx.buildUnlandLabel(count, unitOwner, state, unitType);
-        unland.add(Buttons.gray(id, label, unitType.getUnitTypeEmoji()));
+        Msg label = ctx.buildUnlandLabel(count, unitOwner, state, unitType);
+        unland.add(Buttons.gray(id, label, TacticalMessages.lang(ctx.mainPlayer), unitType.getUnitTypeEmoji()));
     }
 }

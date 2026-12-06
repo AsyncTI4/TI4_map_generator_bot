@@ -14,3 +14,9 @@ ti4.cron 0
 ti4.service.strategycard 66
 # ti4.helpers.ButtonHelperSCs: the official follow, production, pre-decline, Imperial queue and Trade wash texts migrated (1-3b); the rest is homebrew strategy card sets (anarchy, lumi, monuments, facilities, Iterative Indexing).
 ti4.helpers.ButtonHelperSCs 69
+ti4.service.tactical 5
+ti4.service.tactical.movement 19
+ti4.service.tactical.planet 1
+ti4.service.tactical.postmovement 20
+ti4.discord.interactions.buttons.handlers.unit.TacticalActionButtonHandlers 0
+ti4.helpers.ButtonHelperTacticalAction 56
