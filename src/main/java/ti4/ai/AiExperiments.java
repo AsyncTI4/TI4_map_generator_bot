@@ -79,7 +79,8 @@ public class AiExperiments {
         NORR_SUPREMACY_STRIKE,
         CAPACITY_TRANSPORT,
         CAPACITY_PRODUCTION,
-        SCORING_WINDOWS
+        SCORING_WINDOWS,
+        WRATH_OF_KENARA_ODDS
     }
 
     public static final String OFF_PROPERTY = "ai.experiments.off";
