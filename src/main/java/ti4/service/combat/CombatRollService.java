@@ -119,6 +119,8 @@ import ti4.helpers.bluereverie.BlueReverieTechHelper;
 import ti4.helpers.thirtyk.ThirtyKActionCardHooks;
 import ti4.helpers.thirtyk.ThirtyKExploreHooks;
 import ti4.helpers.thundersedge.TeHelperUnits;
+import ti4.i18n.Lang;
+import ti4.i18n.SupportedLanguage;
 import ti4.json.JsonMapperManager;
 import ti4.message.MessageHelper;
 import ti4.model.CombatModifierModel;
@@ -886,6 +888,7 @@ public class CombatRollService {
         String combatSummary = heading.line();
         String rollNotes = powerWordWishCombatNote.toString() + unitUpgradeRollNote;
         String totalLine = rollResult.totalLine();
+        SupportedLanguage rollLang = Lang.forCorrectChannel(player);
         StringBuilder afterTotal = new StringBuilder(rollResult.afterTotal());
         CombatRollPayload.RollHeader rollHeader =
                 buildRollHeader(game, player, opponent, tile, combatOnHolder, rollType, heading.name());
@@ -905,7 +908,7 @@ public class CombatRollService {
 
         if (massHypnosisHits > 0) {
             h = Math.max(0, h - massHypnosisHits);
-            totalLine = CombatMessageHelper.displayHitResults(h);
+            totalLine = CombatMessageHelper.displayHitResults(h, rollLang);
             if (payload.total() != null) {
                 CombatRollPayload.RollTotal total = payload.total();
                 payload = new CombatRollPayload(
@@ -923,7 +926,7 @@ public class CombatRollService {
                     SarcosaHeroHandler.consumeLeviathanCancellations(game, opponent, tile, combatOnHolder, h);
             if (cancelledHits > 0) {
                 h -= cancelledHits;
-                totalLine = CombatMessageHelper.displayHitResults(h);
+                totalLine = CombatMessageHelper.displayHitResults(h, rollLang);
                 if (payload.total() != null) {
                     CombatRollPayload.RollTotal total = payload.total();
                     payload = new CombatRollPayload(
@@ -1720,7 +1723,8 @@ public class CombatRollService {
         List<NamedCombatModifierModel> uniqueList = new ArrayList<>(set);
         Map<UnitModel, Integer> playerUnitsFlat = new LinkedHashMap<>();
         playerUnits.forEach((k, v) -> playerUnitsFlat.merge(k.getLeft(), v, Integer::sum));
-        String modifierLines = CombatMessageHelper.displayModifiers("", playerUnitsFlat, uniqueList);
+        SupportedLanguage lang = Lang.forCorrectChannel(player);
+        String modifierLines = CombatMessageHelper.displayModifiers("", playerUnitsFlat, uniqueList, lang);
         payloadBuilder.addModifierDisplays(
                 uniqueList, playerUnitsFlat, player, opponent, game, rollType, activeSystem, unitHolder);
 
@@ -2382,7 +2386,8 @@ public class CombatRollService {
                         resultRolls,
                         hitRolls,
                         holderLabel,
-                        modifiersByDie);
+                        modifiersByDie,
+                        lang);
                 resultBuilder.append(unitRoll);
                 payloadBuilder.addUnitRoll(
                         unitModel,
@@ -2423,7 +2428,8 @@ public class CombatRollService {
                                     numRollsPerUnit,
                                     extraRollsForUnit,
                                     resultRolls2,
-                                    hitRolls2);
+                                    hitRolls2,
+                                    lang);
                             payloadBuilder.addUnitRoll(
                                     unitModel,
                                     toHit,
@@ -2463,7 +2469,8 @@ public class CombatRollService {
                                     numRollsPerUnit,
                                     0,
                                     resultRolls2,
-                                    hitRolls2);
+                                    hitRolls2,
+                                    lang);
                             payloadBuilder.addUnitRoll(
                                     unitModel,
                                     toHit,
@@ -2563,7 +2570,8 @@ public class CombatRollService {
                                 numRollsPerUnit,
                                 0,
                                 resultRolls2,
-                                hitRolls2);
+                                hitRolls2,
+                                lang);
                         payloadBuilder.addUnitRoll(
                                 unitModel,
                                 toHit,
@@ -2613,7 +2621,15 @@ public class CombatRollService {
                     }
                     totalHits += hitRolls2;
                     String unitRoll2 = CombatMessageHelper.displayUnitRoll(
-                            unitModel, toHit, modifierToHit, numOfUnit, numRollsPerUnit, 0, resultRolls2, hitRolls2);
+                            unitModel,
+                            toHit,
+                            modifierToHit,
+                            numOfUnit,
+                            numRollsPerUnit,
+                            0,
+                            resultRolls2,
+                            hitRolls2,
+                            lang);
                     payloadBuilder.addUnitRoll(
                             unitModel,
                             toHit,
@@ -2661,7 +2677,8 @@ public class CombatRollService {
                                 numRollsPerUnit,
                                 0,
                                 resultRolls2,
-                                hitRolls2);
+                                hitRolls2,
+                                lang);
                         resultBuilder
                                 .append("Rerolling ")
                                 .append(num1s)
@@ -2753,7 +2770,8 @@ public class CombatRollService {
                     toldarRerollDiceCount,
                     0,
                     reroll,
-                    rerollHits);
+                    rerollHits,
+                    lang);
             payloadBuilder.addUnitRoll(
                     toldarRerollUnit,
                     toldarRerollToHit,
@@ -2820,7 +2838,7 @@ public class CombatRollService {
             result += "\n" + player.getFactionEmoji()
                     + " produced 1 additional hit from _Zythrix_ the Xytheris Commander.";
         }
-        String totalLine = CombatMessageHelper.displayHitResults(totalHits, useDoubleBoomEmoji);
+        String totalLine = CombatMessageHelper.displayHitResults(totalHits, useDoubleBoomEmoji, lang);
         String afterTotal = "";
         boolean thalnosRerollOffered = false;
 
@@ -2867,7 +2885,16 @@ public class CombatRollService {
         }
         CombatRollPayload payload = payloadBuilder.build(totalHits, totalMisses, maximumHits);
         return new CombatRollResult(
-                modifierLines, result, totalLine, afterTotal, totalHits, whiff, slam, thalnosRerollOffered, payload);
+                CombatMessageHelper.modifiersHeader(lang),
+                modifierLines,
+                result,
+                totalLine,
+                afterTotal,
+                totalHits,
+                whiff,
+                slam,
+                thalnosRerollOffered,
+                payload);
     }
 
     /** Builds a button with ID {@code FFCC_hacanFlagshipThalnos_<unittype>_X} where {@code X} is the number of units that can score a hit given a +1 */
@@ -3085,6 +3112,7 @@ public class CombatRollService {
     }
 
     public record CombatRollResult(
+            String modifiersHeader,
             String modifierLines,
             String body,
             String totalLine,
@@ -3101,7 +3129,7 @@ public class CombatRollService {
 
         String message(String notes, String shownTotalLine, String shownAfterTotal) {
             String modifiers = notes + modifierLines;
-            String modifierBlock = modifiers.isEmpty() ? "" : "With modifiers: \n" + modifiers;
+            String modifierBlock = modifiers.isEmpty() ? "" : modifiersHeader + modifiers;
             return modifierBlock + body + shownTotalLine + shownAfterTotal;
         }
     }
@@ -3823,11 +3851,13 @@ public class CombatRollService {
                 .filter(unit -> player.getUnitsByAsyncID(unit.toLowerCase()).isEmpty())
                 .collect(Collectors.toList());
 
+        SupportedLanguage lang = Lang.forCorrectChannel(player);
         if (!dupes.isEmpty()) {
-            CombatMessageHelper.displayDuplicateUnits(event, missing);
+            // TODO: passes missing, not dupes, so the duplicate-units notice never lists the duplicates.
+            CombatMessageHelper.displayDuplicateUnits(event, missing, lang);
         }
         if (!missing.isEmpty()) {
-            CombatMessageHelper.displayMissingUnits(event, missing);
+            CombatMessageHelper.displayMissingUnits(event, missing, lang);
         }
     }
 

@@ -27,7 +27,8 @@ class CombatRollResultTest extends BaseTi4Test {
     private static final String AFTER = "\nsomething after the total";
 
     private static CombatRollService.CombatRollResult result(String modifierLines) {
-        return new CombatRollService.CombatRollResult(modifierLines, BODY, TOTAL, AFTER, 1, false, false, false, null);
+        return new CombatRollService.CombatRollResult(
+                "With modifiers: \n", modifierLines, BODY, TOTAL, AFTER, 1, false, false, false, null);
     }
 
     /** The message before notes were spliced in, exactly as rollForUnitsWithResult used to build it. */

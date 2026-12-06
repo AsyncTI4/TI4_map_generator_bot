@@ -26,3 +26,5 @@ ti4.helpers.Helper 34
 ti4.discord.interactions.buttons.handlers.other.DeleteButtonsButtonHandler 6
 # ti4.service.combat.StartCombatService: combat start, thread intro, Space Cannon, ANTI-FIGHTER BARRAGE and official cards-info reminders migrated (1-5a), the official general combat buttons (1-5b); homebrew remains.
 ti4.service.combat.StartCombatService 170
+# ti4.helpers.CombatMessageHelper: the combat roll output (heading, unit roll lines, modifiers, totals) moved to combat.roll.* (1-5d).
+ti4.helpers.CombatMessageHelper 0
