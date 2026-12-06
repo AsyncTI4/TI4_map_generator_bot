@@ -11,6 +11,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcan
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.thrones.ThronesThroneHandler;
 import ti4.discord.interactions.buttons.handlers.planet.AlfheimLegendaryButtonHandler;
 import ti4.discord.interactions.buttons.handlers.planet.IxthLegendaryButtonHandler;
+import ti4.discord.interactions.buttons.handlers.planet.MnemosyneLegendaryButtonHandler;
 import ti4.discord.interactions.buttons.handlers.planet.TheodisiLegendaryButtonHandler;
 import ti4.discord.interactions.buttons.handlers.planet.VanaheimLegendaryButtonHandler;
 import ti4.game.Game;
@@ -321,6 +322,7 @@ public class PlanetExhaustAbility extends PlanetAddRemove {
                 buttons.addAll(ButtonHelper.getButtonsToExploreAllPlanets(player, game));
             }
             case "libertalia" -> BeansRelicHandler.chooseRiverOfParadisePlanet(game, player);
+            case MnemosyneLegendaryButtonHandler.MNEMOSYNE -> MnemosyneLegendaryButtonHandler.offerPurge(player);
             default -> {
                 if (ButtonHelper.getUnitHolderFromPlanetName(planet, game) != null
                         && game.isAbsolMode()
