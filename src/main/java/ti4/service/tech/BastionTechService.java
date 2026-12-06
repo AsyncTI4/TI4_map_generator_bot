@@ -1,7 +1,5 @@
 package ti4.service.tech;
 
-import static org.apache.commons.lang3.StringUtils.substringAfter;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -180,11 +178,10 @@ public class BastionTechService {
                     p2, tile.getTileModel(), planet, true, CombatRollType.bombardment));
 
             String message = CombatMessageHelper.displayCombatSummary(p1, tile, planet, CombatRollType.bombardment);
-            message += CombatRollService.rollForUnits(
+            CombatRollService.CombatRollResult roll = CombatRollService.rollForUnitsResult(
                     units, rollMods, flatMods, tempMods, p1, p2, game, CombatRollType.bombardment, event, tile, planet);
-            String hits = substringAfter(message, "Total hits ");
-            hits = hits.split(" ")[0].replace("*", "");
-            int h = Integer.parseInt(hits);
+            message += roll.message();
+            int h = roll.totalHits();
             if (message.endsWith(";\n")) {
                 message = message.substring(0, message.length() - 2);
             }
@@ -202,11 +199,10 @@ public class BastionTechService {
                 MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), msg, buttons);
             }
             message = CombatMessageHelper.displayCombatSummary(p1, tile, planet, CombatRollType.bombardment);
-            message += CombatRollService.rollForUnits(
+            roll = CombatRollService.rollForUnitsResult(
                     units, rollMods, flatMods, tempMods, p1, p1, game, CombatRollType.bombardment, event, tile, planet);
-            hits = substringAfter(message, "Total hits ");
-            hits = hits.split(" ")[0].replace("*", "");
-            h = Integer.parseInt(hits);
+            message += roll.message();
+            h = roll.totalHits();
             if (message.endsWith(";\n")) {
                 message = message.substring(0, message.length() - 2);
             }
