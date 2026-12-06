@@ -690,6 +690,7 @@ class GameLoadService {
                 case Constants.AGE_OF_COMMERCE_MODE -> game.setAgeOfCommerceMode(parseBooleanOrDefault(info, false));
                 case Constants.TOTAL_WAR_MODE -> game.setTotalWarMode(parseBooleanOrDefault(info, false));
                 case Constants.STELLAR_ATOMICS_MODE -> game.setStellarAtomicsMode(parseBooleanOrDefault(info, false));
+                case Constants.PLAYERS_CHOICE_MODE -> game.setPlayersChoiceMode(parseBooleanOrDefault(info, false));
                 case Constants.DANGEROUS_WILDS_MODE -> game.setDangerousWildsMode(parseBooleanOrDefault(info, false));
                 case Constants.AGE_OF_FIGHTERS_MODE -> game.setAgeOfFightersMode(parseBooleanOrDefault(info, false));
                 case Constants.ZEALOUS_ORTHODOXY_MODE ->

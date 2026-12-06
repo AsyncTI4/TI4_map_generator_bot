@@ -16,6 +16,7 @@ import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
+import ti4.service.option.PlayersChoiceEventService;
 import ti4.service.option.TEOptionService;
 
 @UtilityClass
@@ -167,7 +168,16 @@ class GalacticEventButtonHandler {
             }
             message += "Stellar Atomics Mode. Nothing more needs to be done.";
         }
+        if ("PlayersChoice".equalsIgnoreCase(mode)) {
+            message += "Players' Choice Mode.";
+            if (enable) {
+                game.setPlayersChoiceMode(true);
+            } else {
+                PlayersChoiceEventService.disable(game);
+            }
+        }
         MessageHelper.sendMessageToChannel(event.getChannel(), message);
+        if ("PlayersChoice".equalsIgnoreCase(mode) && enable) PlayersChoiceEventService.offerPicks(game);
         List<Button> buttons = TEOptionService.getGalacticEventButtons(game);
         event.getMessage()
                 .editMessage(event.getMessage().getContentRaw())
