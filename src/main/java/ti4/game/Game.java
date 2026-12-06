@@ -1094,6 +1094,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         gameModes.put("Total War", isTotalWarMode());
         gameModes.put("Dangerous Wilds", isDangerousWildsMode());
         gameModes.put("Stellar Atomics", isStellarAtomicsMode());
+        gameModes.put("Players' Choice", isPlayersChoiceMode());
         gameModes.put("Civilized Society", isCivilizedSocietyMode());
         gameModes.put("Age Of Fighters", isAgeOfFightersMode());
         gameModes.put("Advent of the Warsun", isAdventOfTheWarsunMode());
@@ -1171,6 +1172,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
                 && !isTotalWarMode()
                 && !isDangerousWildsMode()
                 && !isStellarAtomicsMode()
+                && !isPlayersChoiceMode()
                 && !isCivilizedSocietyMode()
                 && !isAgeOfFightersMode()
                 && !isAdventOfTheWarsunMode()

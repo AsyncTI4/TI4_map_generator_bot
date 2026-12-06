@@ -1417,6 +1417,7 @@ public final class Constants {
     public static final String SECRETS_ONLY_MODE = "secrets_only_mode";
     public static final String TACTICAL_FOG_MODE = "tactical_fog_mode";
     public static final String STELLAR_ATOMICS_MODE = "stellar_atomics_mode";
+    public static final String PLAYERS_CHOICE_MODE = "players_choice_mode";
     public static final String NO_SWAP_MODE = "no_swap_mode";
     public static final String VEILED_HEART_MODE = "veiled_heart_mode";
     public static final String LORE_MODE = "lore_mode";

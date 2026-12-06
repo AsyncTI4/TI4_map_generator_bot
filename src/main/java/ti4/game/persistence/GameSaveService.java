@@ -566,6 +566,8 @@ class GameSaveService {
         writer.write(System.lineSeparator());
         writer.write(Constants.STELLAR_ATOMICS_MODE + " " + game.isStellarAtomicsMode());
         writer.write(System.lineSeparator());
+        writer.write(Constants.PLAYERS_CHOICE_MODE + " " + game.isPlayersChoiceMode());
+        writer.write(System.lineSeparator());
         writer.write(Constants.AGE_OF_FIGHTERS_MODE + " " + game.isAgeOfFightersMode());
         writer.write(System.lineSeparator());
         writer.write(Constants.ZEALOUS_ORTHODOXY_MODE + " " + game.isZealousOrthodoxyMode());
