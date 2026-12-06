@@ -289,12 +289,20 @@ public final class BreakthroughCommandHelper {
         unlockBreakthroughs(game, player, Arrays.asList(btIDs));
     }
 
+    private static String rollFractureMessage(Game game) {
+        String hits = DiceEmojis.d10blue_1 + " or a " + DiceEmojis.d10blue_0;
+        if (game.isCosmicConvergenceMode()) {
+            return "_Cosmic Convergence_: use the button to roll 2 dice. If either is a " + hits
+                    + ", The Fracture expands.";
+        }
+        return "It looks like The Fracture isn't in play yet. Use the button to roll for The Fracture!"
+                + "\n If you roll a " + hits + ", The Fracture will appear.";
+    }
+
     private static void serveRollFractureButtons(Player player, String btID) {
         String id = player.factionButtonChecker() + "rollFracture_" + btID;
         Button rollFracture = Buttons.green(id, "Roll For The Fracture", MiscEmojis.RollDice);
-        String message = "It looks like The Fracture isn't in play yet. Use the button to roll for The Fracture!"
-                + "\n If you roll a " + DiceEmojis.d10blue_1 + " or a"
-                + DiceEmojis.d10blue_0 + ", The Fracture will appear.";
+        String message = rollFractureMessage(player.getGame());
         if ("cabalbt".equals(btID)) {
             rollFracture = rollFracture.withLabel("Spawn Fracture").withEmoji(FactionEmojis.Cabal.asEmoji());
             message =

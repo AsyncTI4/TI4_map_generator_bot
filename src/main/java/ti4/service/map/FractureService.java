@@ -40,6 +40,8 @@ import ti4.service.unit.AddUnitService;
 @UtilityClass
 public class FractureService {
 
+    private static final String PERSEPHONE_TILE = "ef1";
+
     private static final String PENDING_ROLLS_KEY = "pendingFractureRolls";
 
     /**
@@ -71,6 +73,10 @@ public class FractureService {
 
     public static boolean isRefractureTopLayout(Game game) {
         return game.isRefractureMode() && "TOP".equals(game.getStoredValue(RefractureLayoutRegistry.LAYOUT_EDGE_KEY));
+    }
+
+    private static boolean hasMonuments(Game game) {
+        return game.isMonumentsMode() || game.isMonumentToTheAgesMode();
     }
 
     public static boolean canFractureEnterPlay(Game game) {
@@ -164,7 +170,7 @@ public class FractureService {
                     MessageHelper.sendMessageToChannel(
                             player.getCorrectChannel(),
                             player.getRepresentation(false, false) + " rolled " + diceDisplay
-                                    + "! The Fracture is entering play. A new fracture tile will be drawn.");
+                                    + "! The Fracture expands. A new fracture tile will be drawn.");
 
                     int countPer = 1;
                     boolean goneThrough = false;
@@ -209,6 +215,14 @@ public class FractureService {
                     redTilesToPullFrom.removeAll(game.getTileMap().values().stream()
                             .map(Tile::getTileID)
                             .toList());
+                    if (!hasMonuments(game)) redTilesToPullFrom.remove(PERSEPHONE_TILE);
+                    if (redTilesToPullFrom.isEmpty()) {
+                        MessageHelper.sendMessageToChannel(
+                                player.getCorrectChannel(),
+                                "Every Fracture system tile is already in play, so there is no new tile to draw.");
+                        ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
+                        return;
+                    }
                     List<String> tileToPullFromUnshuffled = new ArrayList<>(redTilesToPullFrom);
                     Collections.shuffle(redTilesToPullFrom, RandomHelper.current());
                     List<MessageEmbed> tileEmbeds = new ArrayList<>();
