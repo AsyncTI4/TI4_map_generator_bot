@@ -60,6 +60,11 @@ public abstract class DraftOrchestrator extends DraftLifecycleHooks {
             DraftChoice choice,
             CommandSource source);
 
+    public void onDraftPickApplied(
+            GenericInteractionCreateEvent event, DraftManager draftManager, DraftChoice choice, CommandSource source) {}
+
+    public void onUndoDuringDraft(DraftManager draftManager) {}
+
     // Persistence
 
     public static final String SAVE_SEPARATOR = ",";
