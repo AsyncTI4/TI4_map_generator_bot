@@ -12,7 +12,7 @@ import ti4.service.info.FactionComponentExtras;
 
 public final class RevenantComponentExtras implements FactionComponentExtras {
 
-    private static final String ANCHOR = DraftCategory.HERO + ":revenanthero";
+    private static final String ANCHOR = DraftCategory.BREAKTHROUGH + ":revenantbt";
 
     @Override
     public String faction() {

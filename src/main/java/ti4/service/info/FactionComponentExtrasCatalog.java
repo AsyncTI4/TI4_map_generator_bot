@@ -5,6 +5,7 @@ import ti4.discord.interactions.buttons.handlers.faction.discordantstars.axis.Ax
 import ti4.discord.interactions.buttons.handlers.faction.discordantstars.lizho.LizhoComponentExtras;
 import ti4.discord.interactions.buttons.handlers.faction.discordantstars.olradin.OlradinComponentExtras;
 import ti4.discord.interactions.buttons.handlers.faction.discordantstars.toldar.ToldarComponentExtras;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.zealots.ZealotsComponentExtras;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.admins.AdminsComponentExtras;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.bloom.BloomComponentExtras;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.choir.ChoirComponentExtras;
@@ -51,5 +52,6 @@ public final class FactionComponentExtrasCatalog {
             new ToldarComponentExtras(),
             new VaettirComponentExtras(),
             new XinComponentExtras(),
-            new XyrixComponentExtras());
+            new XyrixComponentExtras(),
+            new ZealotsComponentExtras());
 }

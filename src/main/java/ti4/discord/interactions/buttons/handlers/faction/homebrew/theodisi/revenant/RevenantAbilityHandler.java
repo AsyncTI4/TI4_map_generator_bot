@@ -9,6 +9,7 @@ import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
+import ti4.game.Leader;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.message.MessageHelper;
@@ -72,6 +73,13 @@ public class RevenantAbilityHandler {
         }
         sendCallOfTheHauntedButtons(player);
         return true;
+    }
+
+    public static List<Leader> pantheonLeaders(Player player) {
+        return player.getLeaders().stream()
+                .filter(leader -> ALL_OPTIONAL_LEADERS.contains(leader.getId())
+                        || RETIRED_OPTIONAL_LEADERS.contains(leader.getId()))
+                .toList();
     }
 
     public static List<String> getCurrentPantheonAgentIds() {

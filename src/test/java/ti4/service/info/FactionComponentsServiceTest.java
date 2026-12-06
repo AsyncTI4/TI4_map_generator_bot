@@ -40,14 +40,26 @@ class FactionComponentsServiceTest extends BaseTi4Test {
         assertThat(failures).isEmpty();
     }
 
+    // Xin's Intrigue cards live in code, not card data, so they come from the extras.
+    @Test
+    void xinShowsEveryIntrigueCard() {
+        String text = shownText("xin");
+
+        assertThat(text).contains("Levy", "Intervention", "Omen", "Recruit", "Gambit");
+        assertThat(text).contains("Commission", "Legislation", "Cosmos", "Secure", "Mandate");
+    }
+
+    // Both monuments flip, so both sides are shown.
+    @Test
+    void flippingMonumentsShowBothSides() {
+        assertThat(shownText("toldar", true)).contains("The People's Temple", "Charnel Fane");
+        assertThat(shownText("zealots", true)).contains("Vault Of New Phrad", "Reliquat Unleashed");
+    }
+
     // Call of the Haunted's Pantheon leaders aren't on the Revenant faction sheet, so they come from the extras.
     @Test
     void revenantShowsEveryPantheonAndItsLeaders() {
-        String text = FactionComponentsService.cards("revenant", false).stream()
-                .flatMap(List::stream)
-                .filter(TextDisplay.class::isInstance)
-                .map(component -> ((TextDisplay) component).getContent())
-                .reduce("", (a, b) -> a + "\n" + b);
+        String text = shownText("revenant");
 
         assertThat(text)
                 .contains(
@@ -59,5 +71,17 @@ class FactionComponentsServiceTest extends BaseTi4Test {
         for (String leader : List.of("revenantstonebornagent", "revenantveylorcommander", "revenantthurvialihero")) {
             assertThat(text).contains(Mapper.getLeader(leader).getName());
         }
+    }
+
+    private static String shownText(String faction) {
+        return shownText(faction, false);
+    }
+
+    private static String shownText(String faction, boolean showMonument) {
+        return FactionComponentsService.cards(faction, showMonument).stream()
+                .flatMap(List::stream)
+                .filter(TextDisplay.class::isInstance)
+                .map(component -> ((TextDisplay) component).getContent())
+                .reduce("", (a, b) -> a + "\n" + b);
     }
 }
