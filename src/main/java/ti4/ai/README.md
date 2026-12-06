@@ -319,7 +319,8 @@ Notes on the diagram:
   `HumanAiDealMessage.post`, and `Post` messages through `MessageHelper.sendMessageToChannelWithButtons`. These are
   folded into the fallback and Discord edges above.
 - The engine's button router reaches the AI deal handlers (`HumanAiDealButtons`, `PromiseDealButtons`,
-  `SpeakerSaleButtons`, `ViscountUnlennSaleButtons`) and `AiSeatPickButtonHandler` through its `@ButtonHandler`
+  `SpeakerSaleButtons`, `ViscountUnlennSaleButtons`, `CombatNoteSaleButtons`) and `AiSeatPickButtonHandler` through
+  its `@ButtonHandler`
   class-path scan. It needs no import of `ti4.ai`.
 - A save through either `ButtonContext.save()` or `AiGameWrites.persist` changes `lastModifiedDate`. That is what
   makes the next poll schedule another tick.
@@ -1051,7 +1052,8 @@ How those steps get pressed depends on the game:
   3. announce a planned attack (`SlayIntent.announce`);
   4. resolve its strategy card's primary, or give way (return empty) while its played card awaits secondaries;
   5. Tro's agent after a tactical action, Master Plan, then a second action;
-  6. use end-of-turn components, then press the owned end-of-turn button;
+  6. pick the system on a visible system picker when nothing is activated yet, then use end-of-turn components and
+     press the owned end-of-turn button;
   7. start a tactical action or one of about fifteen alternatives;
   8. play a strategy card;
   9. use the pre-pass components, including a Prove Endurance stall;
@@ -1419,7 +1421,8 @@ with triggers, choices, selection logic and fallbacks, are in the subsystem sect
 |  | Carth of Golden Sands | [Faction packages](/src/main/java/ti4/ai/FACTIONS.md) | `CarthAgentRules` |
 |  | Quantum Datahub Node | [Faction packages](/src/main/java/ti4/ai/FACTIONS.md) | `DatahubRules` |
 |  | Wrath of Kenara | [Faction packages](/src/main/java/ti4/ai/FACTIONS.md) | `WrathOfKenaraRules` |
-|  | L1Z1X / Jol-Nar seat | [Faction packages](/src/main/java/ti4/ai/FACTIONS.md) | shared rules only |
+|  | L1Z1X seat | [Faction packages](/src/main/java/ti4/ai/FACTIONS.md) | shared rules only |
+|  | Doctor Sucaban, Rin | [Faction packages](/src/main/java/ti4/ai/FACTIONS.md) | `DoctorSucabanRules`, `RinRules` |
 |  | Combat earns an action secret | [Scoring and secret objectives](/src/main/java/ti4/ai/scoring/README.md) | `ActionSecretRules.observe` / `next` |
 |  | Space cannon kills an invader's last ships | [Scoring and secret objectives](/src/main/java/ti4/ai/scoring/README.md) | `ActionSecretRules.watchCannonResult` |
 |  | Enemy flagship / war sun destroyed | [Scoring and secret objectives](/src/main/java/ti4/ai/scoring/README.md) | `ActionSecretRules.resolve` / `watchHeavyCannonResult` |
@@ -1554,7 +1557,7 @@ with triggers, choices, selection logic and fallbacks, are in the subsystem sect
 |  | Kill switch off | [Engine changes and AI data](/src/main/java/ti4/ai/ENGINE_CHANGES.md) | `AiSettings.isEnabled` |
 |  | Seeded self-play game | [Engine changes and AI data](/src/main/java/ti4/ai/ENGINE_CHANGES.md) | `RandomHelper.current` at every converted call site |
 |  | AI seat over fleet pool or capacity | [Engine changes and AI data](/src/main/java/ti4/ai/ENGINE_CHANGES.md) | `FleetSupplyRules`, `TacticalRules.fighterRoom` via `ButtonHelper.fleetCheck` |
-|  | Human accepts an AI deal or sale | [Engine changes and AI data](/src/main/java/ti4/ai/ENGINE_CHANGES.md) | `HumanAiDealButtons`, `ViscountUnlennSaleButtons`, `SpeakerSaleButtons` or `PromiseDealButtons` -> `HumanAiDealRunner.run` -> `transferAll` -> `TransactionHelper.acceptTransactionOffer` |
+|  | Human accepts an AI deal or sale | [Engine changes and AI data](/src/main/java/ti4/ai/ENGINE_CHANGES.md) | `HumanAiDealButtons`, `ViscountUnlennSaleButtons`, `CombatNoteSaleButtons`, `SpeakerSaleButtons` or `PromiseDealButtons` -> `HumanAiDealRunner.run` -> `transferAll` -> `TransactionHelper.acceptTransactionOffer` |
 |  | A covering player fires with _Experimental Battlestation_ | [Engine changes and AI data](/src/main/java/ti4/ai/ENGINE_CHANGES.md) | `ButtonHelperActionCards.resolveEBSStep1` -> `ButtonHelper.resolveCombatRoll` |
 
 Per-subsystem detail for this section lives in the subsystem documents listed under [Subsystem documents](#subsystem-documents).
@@ -1892,7 +1895,7 @@ calls callee, and this is what passes between them".
 | 17 deciders (production, research, cards, leaders, trade) | `PaymentRules.expect` / `isPending` / `wasPaid` | the payment a press is expected to open, so the next tick pays it |
 | `StandardBrain` rules | `TradeRules` (`observe`, `answerOffers`, `settleTrade`, ...) | verdicts on incoming offers, new offers and counter-offers (`Post`, `Propose`) |
 | `AiTickRunner` | `HumanAiDealMessage.post` | an AI deal offered to a human, with accept and deny buttons |
-| `HumanAiDealButtons`, `SpeakerSaleButtons`, `ViscountUnlennSaleButtons`, `PromiseDealButtons` | `HumanAiDealRunner.run` → `TransactionHelper.acceptTransactionOffer` | the items of an accepted deal, transferred by the engine |
+| `HumanAiDealButtons`, `SpeakerSaleButtons`, `ViscountUnlennSaleButtons`, `CombatNoteSaleButtons`, `PromiseDealButtons` | `HumanAiDealRunner.run` → `TransactionHelper.acceptTransactionOffer` | the items of an accepted deal, transferred by the engine |
 | `StandardBrain` rules | `AgendaVoting.next`, `GalacticThreatRules.next`, `BoatFloat.arrange` | the ballot (outcome and vote count), Galactic Threat presses, Articles of War floats |
 | `AgendaVoting` | `AgendaForecast.of` (with `AgendaHelper.getVotingOrder`), `BallotPlanner.choose` | the other voters' predicted votes, outcome chances, and the seat's best ballot |
 | `AgendaCardRules`, `ShenaniganCards`, `SabotagePolicy` | `AgendaForecast`, `AgendaSwing`, `AgendaPolicy` | whether a Veto, Deadly Plot, rider or Sabotage changes the agenda's result |
@@ -2312,9 +2315,9 @@ These points were read from the code but not confirmed by running it or by a tes
 - `BrotherOmar.ignoresPrerequisites` relies on `ButtonHelperCommanders.getVeldyrCommanderTechs(seat, game, true)`; that this
   list equals "technologies another player owns, not faction technologies" is taken from `AI_PLAYER.md` and the test name
   `anInfantryIgnoresThePrerequisitesOfATechnologyAnotherPlayerOwns`, not from reading the helper.
-- Whether the engine's combat model applies Jol-Nar's Fragile or L1Z1X's Harrow (outside `ti4.ai`) was not checked.
+- Jol-Nar's Fragile is applied: `CombatModifiers` reads the engine's `minus1_always_all` modifier (`JolNarAbilitiesTest`). Whether L1Z1X's Harrow is modelled was not checked.
 - What the runtime fallback (`AiTickRunner.handleIdle`, `ti4.ai.fallback`) does with a leader prompt no rule answers (relevant
-  for L1Z1X and Jol-Nar) was not traced.
+  for L1Z1X) was not traced.
 - `Technological Singularity` gating: `CombatForces` and `OffenseOutlook` test the string `technological_singularity`
   (an ability id), which suggests ability gating rather than faction gating, but `SingularityRules` itself was not read.
 - `GroundDrops.drops` ("planets the seat controls, alliance mode included") and `StrategyTokenCost.canSpare` internals
@@ -2407,7 +2410,7 @@ These connect the AI to the engine without any engine file naming `ti4.ai`, so `
   checks `AiSettings.isEnabled()` before acting.
 - **Button handler scan.** [AnnotationHandler](/src/main/java/ti4/discord/interactions/routing/AnnotationHandler.java)
   scans the class path for classes whose package starts with `ti4`, so the AI's own `@ButtonHandler`s
-  (`HumanAiDealButtons`, `AiSeatPickButtonHandler`, `ViscountUnlennSaleButtons`, `SpeakerSaleButtons`,
+  (`HumanAiDealButtons`, `AiSeatPickButtonHandler`, `ViscountUnlennSaleButtons`, `CombatNoteSaleButtons`, `SpeakerSaleButtons`,
   `PromiseDealButtons`) are routed like engine handlers.
 - **Button presses.** [AiActuator](/src/main/java/ti4/ai/actuation/AiActuator.java)`.press` builds a stand-in
   `ButtonInteractionEvent` with `TestBedPress.standInEvent` and runs it through the pre-existing
@@ -2699,8 +2702,9 @@ are JSON data and 2,500 are test code. 113 production Java files change.
   `utilizeSolCommander_`, `startYinSpinner`, `xxchaHeroTEStep2_`, `khraskHeroStep4Ready_`, `winnuPNPlay_`,
   `returnFFToSpace_`, `dacxive_`, `nekroHeroStep2_`, `retreat_`, `startCombatOn_`, `yinagent_`) exists in engine code at
   the merge base, and no added line outside `ti4.ai` introduces one.
-- The only new player-facing UI in scope is the Viscount Unlenn sale (`ViscountUnlennSale.offer` posts buy/decline buttons;
-  `ViscountUnlennSaleButtons` handles `unlennBuy_` / `unlennNo_` and settles through `HumanAiDealRunner`).
+- The new player-facing UI in scope is the Viscount Unlenn sale (`ViscountUnlennSale.offer` posts buy/decline buttons;
+  `ViscountUnlennSaleButtons` handles `unlennBuy_` / `unlennNo_` and settles through `HumanAiDealRunner`) and the War
+  Funding / Tekklar Legion sale (`CombatNoteSale.offer`; `CombatNoteSaleButtons` handles `noteSaleBuy_` / `noteSaleNo_`).
 - The branch also changes 66 engine files under `ti4.helpers` and `ti4.service` (482 insertions, 220 deletions); those
   changes were not analysed here.
 

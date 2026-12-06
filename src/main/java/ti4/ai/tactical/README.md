@@ -137,7 +137,10 @@ others.
    remains.
 8. Take the first (highest) plan. If it is PRODUCE and another action is affordable afterwards
    (tactic ≥ 2 and tactic + strategic − 2 ≥ reserve), take instead the highest non-PRODUCE plan that moves units
-   **out of** the produce target ("move out before producing there"); otherwise the PRODUCE plan.
+   **out of** the produce target ("move out before producing there"); otherwise the PRODUCE plan. Before that, with
+   `LAST_ROUND_SCORING` in the likely last round (`immediatePointBeforeProduction`), the best non-PRODUCE plan is taken
+   when it is a ready Styx strike (`ReadyStyxStrike.isReady`, score ≥ `attackMinScore`) on another system that uses no
+   origin of the PRODUCE plan's moves: the Styx point is immediate, the production keeps its value later in the round.
 
 **Ranking pipeline (`computeRanking`):**
 1. For every activatable tile: `bestFor(context, tile)` (one plan per tile, the best kind, see below).
@@ -179,7 +182,7 @@ best scoring plan elsewhere).
 fleet pool exceeded); a tile then contributes nothing.
 
 **Limitations:** see section 10. Notably: one origin per DEFEND plan; origins exclude systems holding the seat's
-command token (unless "freed") and gravity rifts (`Context.origins`).
+command token (unless "freed") (`Context.origins`).
 
 ---
 
@@ -233,7 +236,8 @@ flowchart TD
 **Role:** informs (per-decision cache and shared measurements).
 
 **Purpose:** holds everything a ranking reuses. Key methods:
-- `origins()`: tiles without the seat's token (or freed), with own ships, not a gravity rift.
+- `origins()`: tiles without the seat's token (or freed), with own ships (gravity rifts included; leaving one is
+  priced by `riftPriced`).
 - `distance(origin, target, type)`: BFS distance from `MovementGraph.reach` with the boosted move
   (`moveValueWithBoosts` = move + Gravity Drive + ready Tempesta); `reaches` compares against the plain move,
   `reachesWithGravityDrive` against the boosted one; `moveBoostsNeeded` counts the extra moves (per ship, or per
@@ -281,7 +285,10 @@ influence `CustodiansRace.cost` asks), ordered by `IconStake.claimOrder`. No ene
      anchor: `GroundCampaign.kept`). Mechs stay first; with *Mechanize the Military* infantry stay first.
   2. `transports` in order Carrier, Flagship, Dreadnought, War Sun (only undamaged ships of types with capacity,
      reaching with boosts and within the held move boosts), adding ships until capacity ≥ min(available, free
-     planets + hazardous planets).
+     planets + hazardous planets). With `CAPACITY_TRANSPORT` damaged ships count too (damage does not reduce capacity),
+     Cruiser and Destroyer follow for seats whose models have capacity, and the types are re-ordered by how few hulls
+     of that type alone carry the load (a war sun of 6 before three 2-capacity dreadnoughts; ties keep the order
+     above; a type that cannot carry it alone goes last).
   3. `landed = min(capacity, available, free planets)`; load `max(landed, min(capacity, available − reserved))`, where
      `reserved` is the ground forces the staying transports need for another expansion
      (`reservedForOtherTransports`); one more unit (up to the same cap) when approaching Mecatol (custodians race open
@@ -330,7 +337,8 @@ not staged for), `EnemyIntent.attackWorth`, `TraitRaid.gateFor`.
    where the target's enemy fleet is gone).
 3. `combinations`: from the best candidate per origin, add other origins in descending fleet cost while the quick score
    improves, up to `MAX_ORIGINS` = 3 parts and within move boosts.
-4. `commanderOnly`: a Sardakk commander landing with no ships when no enemy ships are present.
+4. `commanderOnly`: a Sardakk commander landing with no ships when no enemy ships are present, or (with
+   `STYX_LANDING_CARGO`) a neutral-Styx landing of the seat's ground forces already waiting in Styx's space area.
 5. `evaluated`: builds a `Strike` (ships, damaged ships, cargo, commander pulls, `StrikeRules`), runs
    `StrikeEvaluator.estimate`; rejects spaceWin ≤ 0, rejects if the executed moves are illegal (fleet pool unless
    the Occupy-the-Seat overflow applies), builds `ContextTerms` (objective gain, explore values of free planets, combat
@@ -413,18 +421,21 @@ worth the token; `buildsALoneFlagshipThatScoresAnObjective` checks a scoring 1-u
   needed). No enemy ships in the tile. For each origin and each type in Destroyer, Cruiser, Carrier, Dreadnought,
   Flagship, War Sun: move one ship; gain = objective gain + frontier + barrage gain + scar; score = gain − barrage
   exposure − 0.2 × distance − 0.05 × fleet cost − leave cost − empty-hauler penalty (`CapacityUse.emptyHaulerPenalty`:
-  0.5 × capacity for each hauler, capacity ≥ 3 and no sustain, that carries nothing); then `withLandings` lets a
-  hauler land on free planets. `groupPosition` moves every undamaged ship that reaches (held back by defense), at
-  least 2 non-fighter ships, at −0.3 per ship. Contested tiles (enemy cannon or `SeatCover.contests`) go through
+  0.5 × capacity for each dedicated carrier that carries nothing; see CapacityUse); then `withLandings` lets a
+  hauler land on free planets. `groupPosition` moves every undamaged ship that reaches (every ship with
+  `CAPACITY_TRANSPORT`; held back by defense), at least 2 non-fighter ships, at −0.3 per ship. Contested tiles (enemy cannon or `SeatCover.contests`) go through
   `underCannon` (see Cannon pricing).
 - **`screen`**: Fracture tile without own ships, `FractureScreen.valueOf(tile) > 0`; one undamaged destroyer or
-  cruiser; score = value −
+  cruiser (damaged ones too with `CAPACITY_TRANSPORT`, as for `position` and `advance`); score = value −
   0.2 distance − 0.05 cost − leave cost + departure loss − exposure; then `afterCannon`.
 - **`advance`**: non-home tile with no enemy units; one transport + cargo up to min(capacity, forwardNeed);
   base = 0.5 × lockShare × `RoundGoals.forwardGain` − 0.2 distance; `withEscorts` adds up to 3 single escorts
   (destroyer, cruiser, fighter) while exposure > 0 and the score improves.
 - **`pickup`**: a tile where available ground forces plus fighters beyond the 3-fighter dock allowance exceed the
-  capacity of ships present; a hauler from an origin with no movable ground forces; score = 0.5 × picked up + secret
+  capacity of ships present; a hauler from an origin with no movable ground forces; with `CAPACITY_TRANSPORT` the dock
+  allowance is `FighterWings.dockAllowance` (each dock's model capacity, Saar's Floating Factory in the space area
+  included) and any moving ship with capacity can make the pickup (`CapacityUse.canFerry`: a war sun, flagship,
+  dreadnought, Sol's Advanced Carrier II or Genesis), so `transports` no longer counts ships it then drops; score = 0.5 × picked up + secret
   cargo credit (`GroundCampaign.cargoCredit`) − distance − group cost − leave cost + departure loss − exposure.
 - **`garrison`**: `occupy` (send ground forces to the *Occupy the Fringe* anchor, plus `GroundCampaign.ferryPull`) and
   `mechanize` (one spare mech onto each bare planet for *Mechanize the Military*); score = objective gain − distance −
@@ -473,11 +484,13 @@ lockShare × `RoundGoals.forwardGain(origin, target, move, hasCapacity)`. Greedy
 possible next round.
 
 **Algorithm (staging against a player or the neutral):**
-1. `stageTargets`: every tile with a single opponent that `worthStagingFor` (neutral: a Fracture planet; holds Styx;
-   opponent's denial weight ≥ 0.5; the opponent's home; Mecatol; an icon tile; or a planet whose loss denies the
-   opponent objectives), with no attack available now, and `stageFeasibility` ≥ 0.5. Feasibility = min(1, cost of own
-   ships whose move × (lead + 1) reaches the target / max(1, opponent's NEXT_ROUND fleet cost) + PDS count). Lead is 1
-   for players, `FRACTURE_STAGE_LEAD` = 3 for the neutral. Rank by `stagePrize` × feasibility; keep 3.
+1. `stageTargets`: every tile with a single opponent that `worthStagingFor` (a Styx breach under
+   `STYX_FIGHT_THROUGH`; neutral: a Fracture planet; holds Styx; opponent's denial weight ≥ 0.5; the opponent's home;
+   Mecatol; an icon tile; or a planet whose loss denies the opponent objectives), with no attack available now, and
+   `stageFeasibility` ≥ 0.5. Feasibility = min(1, cost of own ships whose move × (lead + 1) reaches the target /
+   max(1, opponent's NEXT_ROUND fleet cost) + PDS count). Lead (`stageLead`) is 1 for players,
+   `FRACTURE_STAGE_LEAD` = 3 for the neutral and for a Styx breach, `STYX_MARCH_HORIZON` = 10 for neutral Styx.
+   Rank by `stagePrize` (+ `StyxBreach.stagePrize` on a breach) × feasibility; keep 3.
 2. For each target, every staging tile (not target, not own home, activatable, enterable, no enemy ships):
    `gather` up to 3 origins whose ships reach the staging tile now and the target within `lead` moves from it but not
    directly now (for lead > 1 each step must get closer), within fleet pool; cargo only if there are planets to take
@@ -486,7 +499,13 @@ possible next round.
    ships at a stake of 0.5 × cost), keep the 2 with the lowest counter.
 4. `stagePlan`: `futureScore` = a full `OffenseOutlook.evaluate` of the strike from the staging tile next round
    against the opponent's resident units plus NEXT_ROUND reinforcements (home landings tried first, then ships only if
-   unjustified); reject below `attackMinScore`. Score = stageShare × future × (0.5 if the opponent holds an unplayed
+   unjustified); reject below `attackMinScore`. Under `LAST_ROUND_FUTURE`, in the likely last round
+   (`GameHorizon.likelyLastRound`) the future is 0 unless the seat has another tactical action (not passed, ≥ 2 tactic
+   tokens) and a staged non-fighter ship reaches the target from the staging tile this round
+   (`Context.reachesOnward(staging, target, type, 1)`). Under `RIFT_PARKING_COST` a staging tile that is a gravity
+   rift strikes with `RiftRisk.expectedSurvivors` (round(0.3 × rolling ships) lost, their stranded cargo dropped); when
+   that rounds to no loss the positive future is scaled by the 0.7 survival share. On a breach the future strike also
+   carries `StyxBreach.value` (`ContextTerms.breach`). Score = stageShare × future × (0.5 if the opponent holds an unplayed
    Diplomacy and the target has a non-Mecatol planet of theirs) − counter − leave costs + departure loss − 0.2 ×
    farthest − 0.3 × (ships − 1) (not vs neutral) − empty-hauler penalty; then promissory/hint adjustment and
    `afterCannon`. stageShare = `STAGE_SHARE` 0.35 for players; for the neutral
@@ -496,6 +515,9 @@ possible next round.
   the moved arrival and the idle arrival; under `CANNON_COVER_RISK` weighted by cover survival).
 - **Icon marches** (`IconStake.freeTiles` non-empty): cheapest transport + up to 2 ground forces to a tile closer to the
   nearest free icon tile (within 8); gain = 0.6 × 8 × fraction of distance closed.
+- `cheapestTransport` (both): the cheapest undamaged type with capacity from the transport order. With `CAPACITY_TRANSPORT`
+  damaged ships, cruisers and destroyers with capacity count, and a type that can carry the 2 ground forces comes
+  before a cheaper one that cannot.
 - Common pricing in `stagingPlan`: − counterstrike (stake 0.5 × transport cost) − leave cost + departure loss −
   0.2 × distance.
 
@@ -513,9 +535,143 @@ position, unless the plan targets Styx or is a STAGE that gets closer to Styx, s
 share of the origin's stage group leaving. `fractureStrikeForfeit`: for plans not targeting a Fracture tile, subtract
 the best held Fracture strike from a Fracture origin × departing share. `marchValue` = routeShare × 0.85^(steps−1) ×
 future strike score (0 if below the attack floor).
+With `STYX_STRIKE_FORFEIT` (`strikeForfeit`): when the ranking holds a ready Styx strike (`ReadyStyxStrike.isReady`),
+any other plan moving its ships pays max(march value, strike score) × the cost share of the strike's ships that leave
+(ships the strike holds back at an origin move free),
+from any origin (an ingress too: hold the door), in place of a smaller `styxMarchForfeit`; STAGE steps closer to Styx
+are exempt. Tested: `StyxStrikeForfeitTest`.
+With `STYX_FORFEIT_CARGO` the share is max(ship cost share, share of the strike's ground forces carried off, from the
+origin's planets too; spare ground moves free), and every plan not on Styx pays at least `strikeDelayCost` = strike
+score × clip(`lastRoundChance` + counter / value of the re-evaluated strike, 0, 1), cached per strike in the context.
+Tested: `StyxForfeitCargoTest`.
 `FractureMarch.record` (from `TacticalRules.remember`) stores `(round, position)` in a static map per game and faction
 when the plan is a march step (STAGE within 3 moves of Styx, every origin farther than the target); it forgets it when a
 plan moves ships out of that position elsewhere; the entry expires after 2 rounds or when no own ships remain there.
+With `STYX_MARCH_PROGRESS`: one-ship boosts (Gravity Drive, Tempesta, Imperator) speed only the slowest ship in
+`styxShare` and one ship in the gather slow filter (`withOneBoostedShip`), except with Gravleash; a Styx STAGE scores
+share × future less `stationedMarch` (what the stack already parked at the staging tile is worth) and needs every
+origin closer to Styx; Styx stagings are chosen by that progress less counter; a remembered march ingress holds back
+only ships whose loss costs more than `marchRelease`; `FractureCampaign.routeShare` also gives 1 to a seat with ships
+on or one activation from an open ingress. Tested: `StyxMarchProgressTest`.
+With `STYX_REACH_FLEET` (`reachFleet`): `reachedStyxShare` × `GameHorizon.laterRoundsShare` for the later rounds the
+activations need, so a breach or stage whose fleet only reaches Styx after the likely end loses value and fleets that
+strike Styx from an egress in one activation (move 2+) are preferred in short games; a breach departure loads spare
+ground forces (`departure` treats a breach like a landing target, `waitsInStyxSpace` keeps them aboard), credited by
+the breach term's Styx future; `ProductionPlanner.fractureJumpShips` adds cruisers or destroyers at the Fracture dock
+when its dreadnoughts move one system. TODO: the round count ignores tactic tokens left this round. Tested:
+`StyxReachFleetTest`.
+With `STYX_STAGE_BY_STRIKE` (`StyxStageByStrike`): for a staging tile beside Styx (a Fracture tile without planets),
+the Styx gathering credit is capped at prize × min(1, space win after growth / 0.9) × ground win, so a weak parked
+stack is no longer worth the whole prize; `styxReinforcements` adds a STAGE into each own stack there whose space win
+is under 0.9, valued prize × space win gained × ground win × `styxShare` less counter, leave cost and distance
+(`gather` orders by ship cost, so dreadnoughts and flagships come first, and respects the fleet limit); the status
+phase asks for the fleet limit that lifts such a stack to 0.9 when only the fleet limit keeps it short
+(`fleetLimitWanted`, an absolute level so an added token is kept, 4+ tokens); the ground win never drops below the
+later-landing share, so carrying a few infantry cannot lower the cap.
+`stationedMarch` subtracts the capped future and `laterRoundsShare` stays a timing factor inside `styxShare`, so
+neither counts the strike twice. Tested: `StyxStageByStrikeTest`.
+
+---
+
+#### Styx breaches (`StyxBreach`, `STYX_FIGHT_THROUGH`)
+
+**Role:** evaluates (strike term, stage prize) and informs (pirate placement).
+
+**Algorithm:** `find` (active when the flag is on, the seat takes Styx and Styx is still to take): from every start
+(systems with own ships, plus home) that cannot reach Styx within `STYX_MARCH_HORIZON`, collect what it reaches; a
+beatable wall (not Styx, not a home, ships of exactly one other owner, enterable) from which Styx is reachable is a
+`FIRST_FIGHT` breach; a reached wall next to a first-fight breach that no start already reaches as an end point is a
+`SECOND_FIGHT` breach.
+`value(target, origins, estimate, cargo, departed)` = space win × progress, only when every departing origin is walled
+(no origin reaches Styx). First fight: progress is the larger of styxShare × the Styx future of the survivors at the
+wall, and march share × that future for the fixed Fracture fleet at the wall. Both treat the wall as cleared
+(`cleared`: its ships no longer block the seat's own routes), so ships behind it join through it: the survivors'
+Styx future counts next-round joiners (`styxJoiners`), and march share = (survivor cost + cost of the seat's other
+ships that reach Styx through the cleared wall within `FRACTURE_STAGE_LEAD`, less the attack's own `departed` ships)
+/ `takingFleetCost`, capped at 1. Only origins the breach unlocks join the march (`reachesStyxUnbroken` drops those
+that already reach Styx), the allocation gets the fleet-limit room left after the survivors and skips origins with
+nothing left idle, and it is cached per wall, room and origin set (`Context.marchWithin`). `departed` is every unit
+that left with the attack: a stage future on a breach passes the gathering plus the ships already at the staging
+system, and `styxJoiners` takes departed ships, fighters and ground forces off their origins. Second fight: 0.85 × the best space win × first-fight progress of the survivors at
+the next wall (the breach part only, not that attack's planets or kills). A wall held by another player (not the
+neutral) is × 0.85, since its lone ship may move on by itself. Capped at Styx's `stagePrize`; one route counts. It feeds `ContextTerms.breach` (via
+`TacticalPlanner.breachTerm`, gated by `GameHorizon.applyFutureBonus`) and stage futures on a breach. `stagePrize`
+prices the progress of the fixed Fracture fleet. `cutsRoute(game, seat, tile)` (for `PIRATE_OWN_ROUTE`): true for
+Styx, for the last plain lane every Styx-reaching start depends on, and, when no start reaches Styx at all, for a
+breach (a pirate there gives the wall a second owner and ends the breach).
+
+Ship passage (`SHIP_PASSAGE`): a start whose take ships (non-fighter moving ships) all reach Styx with their own
+passage (`ShipPassage.of`: Yssaril flagship through any ships, Corsair into an occupied Styx within one later-round
+move, D.W.S. Luminous through systems holding own units) is open (`passesToStyx`), so it seeds no breach and an attack
+from it earns none. A mixed start stays walled for the ships that cannot pass, and `value` prices progress only for
+survivors that cannot pass from any origin (zero when no non-fighter is left): the passers' own march is already priced
+by the Styx march terms through `MoveBudget` type routes, and the rest of the fleet still needs the fight. With
+Light/Wave Deflector nothing is walled by ships, and `cutsRoute` is true only for Styx itself (In The Silence Of Space
+lasts one action and covers one system, so it never counts here); a start whose ships all
+pass a pirate (any-ship passage, or Luminous on a system with own units) is not cut. Silence of Space is a movement
+card (`MovementCard.SILENCE_OF_SPACE`, single-origin plans only); Myru Vos is not valued (TODO in `StyxBreach`).
+
+Weak walls (`STYX_WEAK_WALL`): `find` is also active with only this flag on, and then keeps only first-fight walls held
+by one destroyer, cruiser or carrier with no PDS (`weakWalls`). For any seat with the flag, a Styx `stageFeasibility` of
+0 falls back to the best `gatherableFleetCost` through one cleared weak wall less that wall's ship cost, and a
+`styxShare` with no route falls back to `pastWeakWall`: max over weak walls whose clearing opens a route of the space
+win against the wall (`Context.weakWallOdds`) × `FRACTURE_STEP_SHARE` × the share over that route
+(`Context.clearedReach`, `MovementGraph.distancesClearing`). A strike from a walled origin into a breach gets no
+march gain in `styxMarchForfeit` (the breach term already prices it). Tactic-token scarcity is not priced (TODO in `StyxBreach`).
+
+Wall-break plans (`STYX_WALL_BREAK_PLAN`, needs `STYX_WEAK_WALL`): `closerTo` (march forfeit, march steps, Styx
+gatherings) and `isMarchStep` measure a walled origin by `StyxBreach.systemsPastWeakWall`, the shortest
+`clearedReach` to Styx through one weak wall + 1. A STAGE toward the wall is then a march step and forfeits nothing,
+so the stage against the wall (its future already holds the breach progress: survivors or the march fleet onward, capped
+at Styx's `stagePrize`) and the ATTACK on it compete as plans; no extra prize is added, so nothing is counted twice.
+The flag also makes a lone-holder wall without PDS weak when a seat stack that reaches it wins space against it at least
+0.7 of the time (`beatenByAStack`, cached `weakWallOdds`).
+
+**Tested:** `StyxBreachTest`, `StyxWeakWallTest`, `StyxWeakWallMarchTest`, `StyxWallBreakPlanTest`, `NeutralUnitCardsTest`, `ShipPassageTest`, `MovementCardPlayTest`.
+
+---
+
+#### Ready Styx strikes (`ReadyStyxStrike`, `STYX_STRIKE_FIRST`)
+
+- `isReady`: an ATTACK plan on a Styx tile the seat does not hold, against a single opponent (neutral or player), whose
+  moves win the space fight at least `MIN_SPACE_WIN` (0.9) of the time (`StrikeEvaluator.estimate` on `Strike.of` the plan's moves).
+- `heldFor`: with `STYX_STRIKE_FIRST` on, the seat has a tactic token and the top ranked plan `isReady`. `CardTiming` then
+  holds strategy cards, and `PlannedPrimaries.warfareTarget` takes a ready `bestForWarfare` strike over its remembered target.
+
+**Tested:** `StyxStrikeFirstTest`.
+
+#### Styx landing cargo and later landings (`laterLanding`, `waitingGround`, `STYX_LANDING_CARGO`)
+
+**Algorithm:** a neutral-Styx strike that wins space but lands nothing earns `laterLanding` = space win × Styx
+`stagePrize` × `styxShareAtGate` × `GatherProgress.laterLandingShare(ground, defenders)` (gated by
+`applyFutureBonus`). With the flag the ground counted is: ground forces already in Styx's space area, ground forces
+the strike carries in, and `Context.laterGround` (ground aboard or loadable by ships reaching Styx next round, within
+the fleet-pool room left after the strike's survivors and the seat's ships already in Styx's space). Ground forces
+waiting in Styx's space are pulled into every neutral-Styx strike (`pulledForces`, LRR 49.2), so they land with it;
+`executedMoves` never takes them from part cargo. A strike that lands nothing keeps the carried cargo that fits the
+survivors (`StrikeEvaluator.cargoLeft`) so it waits in space, falling back to the landed count if those moves are
+illegal.
+
+With `STYX_LANDING_FOLLOWUP` the later landing counts only when `laterGround` is positive and that ground, landing
+after the survivors bombard, wins the planet at least 0.6 of the time (`StyxLandingFollowup`). While the seat holds
+Styx space with neutral ground left on the planet, a PICKUP also earns prize × `styxShare` × that ground win
+(`styxFollowupCredit`).
+
+**Tested:** `StyxLandingCargoTest`, `StyxLandingFollowupTest`.
+
+---
+
+#### Gravity rift pricing (`riftPriced`, `riftPricedScore`, `riftParkingCost`, `RIFT_PARKING_COST`)
+
+**Algorithm:** a move leaving a gravity rift (`MoveBudget.riftExits`) pays `RiftRisk.expectedLoss` (0.3 × each
+rolling ship's cost plus cargo without calm capacity) and scales a positive score by `RiftRisk.arrivingShare` (fleet
+cost share expected to arrive; flag off: 0.7 per rolling ship). A plan whose target is a rift also pays
+`riftExitShare(kind)` × `RiftRisk.parkingLoss` (0.3 × cost of the ships parked there) for their later exit roll:
+1.0 for STAGE, a parked share for POSITION/PICKUP, a held share for ATTACK/EXPAND/DEFEND/GARRISON, 0 for RAID and
+PRODUCE. The parking charge is skipped when the target is not a rift and is 0 in the likely last round
+(`applyFutureBonus`).
+
+**Tested:** `RiftParkingTest`, `LastRoundFutureTest`.
 
 ---
 
@@ -550,14 +706,16 @@ code above).
 **Role:** decides (overrides the top plan).
 
 **Algorithm:**
-- `holdForWarfareBuild`: if the top plan takes a carrier or ground forces out of home (or targets home) and
+- `holdForWarfareBuild`: if the top plan takes a carrier (with `CAPACITY_TRANSPORT`, any moving ship with capacity:
+  `opensAsTransport`) or ground forces out of home (or targets home) and
   `OpeningHold.awaitsWarfareBuild` (round 1, first turn, a strategy token, no own Warfare, a rival's Warfare still to
   follow, the seat wants to follow it, carriers held for a home build), pick the best plan that does not, and whose
   target is not a transport goal of `RoundGoals`; else `stepTowardNeighbour`.
 - `holdForGravityDrive`: if Gravity Drive is expected (`OpeningHold.awaitsGravityDrive`: round 1, no Gravity Drive,
   home not locked, technology wanted soon) and the top plan leaves no transport at home, pick the best plan ≥ 1.0 that
   keeps one; else `stepTowardNeighbour`.
-- `stepTowardNeighbour`: cheapest non-carrier ship at home moves one step to an activatable, enterable, enemy-free tile
+- `stepTowardNeighbour`: cheapest non-transport ship (non-carrier; with `CAPACITY_TRANSPORT` no ship with capacity) at home
+  moves one step to an activatable, enterable, enemy-free tile
   (not a goal), with no ground forces and no leave cost, minimising the distance to the nearest other home (search 6);
   a POSITION plan at score 0.3 after `afterCannon`.
 
@@ -572,7 +730,8 @@ plan moves the destroyer to the empty neighbour and the carrier stays.
 
 **Algorithm:** a `Context.tokenFree` context (lockShare 1.0, `offers` always true); tiles holding the seat's token are
 activatable. Max over `bestFor` plans plus Fracture-tile stage plans with score ≥ 0 and not off limits; else
-`freeStep` (a `stepTowardNeighbour` from any origin). No reserve, holds or budget apply.
+`freeStep` (a `stepTowardNeighbour` from any origin). No reserve, holds or budget apply. With `STYX_FORFEIT_CARGO`
+each plan first pays `marchForfeit` (`withForfeits`), as in `computeRanking`.
 
 ---
 
@@ -704,7 +863,17 @@ clamp(1 + 0.25 × (points − mean of others) + 0.25 if sole leader + 0.25 × gr
 spaceCombat, groundCombat, landings (planet → total after), groundWins, groundSent, our and their expected losses (in
 resource cost), loss if win, kill chances, survivors.
 
-**Tested:** `StrikeEvaluatorTest`, `TacticalPlannerTest` (`countsItsOwnSpaceCannonWhenAttacking`,
+Indoctrination (YIN_STYX, the invader's flag) is decided once per planet: `ti4.ai.yin.IndoctrinationOdds.offer` holds
+an offer when the invader has Indoctrination and can pay `IndoctrinationBudget.cost` (same payment check as
+`IndoctrinationRules`), memoised in `DecisionMemo` by planet and spend state. Each ground fight where the defenders keep
+an infantry after bombardment (neutral ones too) is then resolved with and without one defending infantry turned into
+the invader's infantry or mech, and the converted fight is used only when it clears `IndoctrinationRules.MIN_NET`
+(win swing × (fight stake + planet stake) + cost swing + both units' cost + Brother Omar unlock − influence × 0.8),
+as the live choice does. The converted infantry counts as a defender loss. `PlanetTake.chance` (and so `StyxTake`)
+reads it through `StrikeEvaluator`. Dannel's hero landing models its own conversion in
+`CombatForecast.landingWinWithConversion` and does not go through here.
+
+**Tested:** `StrikeIndoctrinationTest`, `StrikeEvaluatorTest`, `TacticalPlannerTest` (`countsItsOwnSpaceCannonWhenAttacking`,
 `countsAntiFighterBarrageBeforeTheSpaceCombat`, `countsAssaultCannonBeforeTheSpaceCombat`,
 `refusesAttacksWithPoorOdds` — read by name; `refusesAttacksWithPoorOdds` body read: 1 infantry vs 3 defenders yields no
 ATTACK).
@@ -864,7 +1033,9 @@ Gravity Drive. `bonusFor` sums matching hints; added in `bestFor` and `stagePlan
 **Purpose:** turn the remembered plan into button presses on the bot's own prompts, one press per tick.
 
 **Invoked when:** `StandardBrain.takeTurn`: `TacticalRules.inProgress(context)` → `continueAction`; otherwise
-`secondAction`, `pickingSystem` → `start`, the main `start` call, and `stall` before passing. Also
+`secondAction`, `pickingSystem` → `start` (a press here comes before the end-of-turn uses and the End Turn button,
+which component actions such as The Helmsman post beside the picker; an `Unsure` waits until after them), the main
+`start` call, and `stall` before passing. Also
 `StrategyCardRules` (Warfare), `BellumGloriosumRules`, `PlannedPrimaries`, `IntegratedEconomyRules`
 (`placeUnits`/`payForUnits`).
 
@@ -989,7 +1160,9 @@ faction and card rules.
    ("roll its dice before taking hits"). Otherwise `MatriarchRules.assignHitsByHand` may take over (Naalu), else it
    presses the auto-assign button. The actual choice of which units die is the engine's auto-assign routine
    (`ButtonHelperModifyUnits.autoAssignSpaceCombatHits`, pre-existing; it uses sustain damage first).
-5. Owned `removeAllStructures_` - pressed at once.
+5. Owned `removeAllStructures_<planet>` - pressed at once, unless another real player with the `assimilate` ability
+   could still take the structures (`AssimilateRules.wonWithStructuresLeft`) and the button is under 120 s old
+   (`ROLL_GRACE_MILLIS`); once assimilated, impossible or past the grace, it is pressed as before.
 6. `hitOpposingGroundForce` - among the seat's `hitOpponentGround_` buttons, the highest `groundHitValue`: damaged mech
    3, infantry 2, undamaged mech 1, anything else 0.
 7. `magenDefenseGrid` - presses the first owned `magenHit_` button once per message and handler id. The engine handler
@@ -1277,7 +1450,13 @@ combat thread; `CombatRules.rollAllowed` calls `NeutralCombat.barrages`.
     `autoAssignGroundHits_`): pressed, except a round hit while the neutral counter is behind the attacker's, neutral
     units remain and the prompt is younger than 120 s (it waits for the neutral roll first);
   - anti-fighter barrage roll: once per message when the attacker has fighters and a neutral ship has anti-fighter barrage dice, before round 1;
-  - round roll: when neutral units remain and the neutral counter is behind the attacker's.
+  - round roll: when neutral units remain and the neutral counter is behind the attacker's;
+  - forced ship loss (Assault Cannon, Assault Escort: the neutral's stored `latestAssignHits` is `assaultcannoncombat`):
+    the cheapest single-unit `assignHits_` loss (`CombatRules.lossCost`), then the unowned `deleteButtons`
+    (memory key `neutralShipLoss|<messageId>`);
+  - bombardment hits: in a main-channel (`PUBLIC`) prompt, the neutral-owned `autoAssignGroundHits_<planet>_<n>` for a
+    planet of the active system where neutral units remain. Before this, bombardment of a neutral garrison never
+    removed anything, while `StrikeEvaluator` counted the hits.
 - A stand-in (the active seat) presses only after `prompt + 10 s` when no roller exists, otherwise after `prompt + 120 s`.
   The roller itself presses without a grace. `next` does not check fog of war; only `watches` does, so in fog the roller
   is not shown the thread but the active seat can still stand in on prompts it sees.
@@ -1285,7 +1464,7 @@ combat thread; `CombatRules.rollAllowed` calls `NeutralCombat.barrages`.
   the reason is computed, before the stand-in grace check. A stand-in that first sees the anti-fighter barrage button inside its grace
   stores the key without pressing, and on later ticks the key blocks the press.
 
-**Evidence:** [NeutralUnitsTest](/src/test/java/ti4/ai/tactical/NeutralUnitsTest.java) checks neutral unit values
+**Evidence:** [NeutralCombatTest](/src/test/java/ti4/ai/tactical/NeutralCombatTest.java) (forced ship loss, bombardment hits); [NeutralUnitsTest](/src/test/java/ti4/ai/tactical/NeutralUnitsTest.java) checks neutral unit values
 (not the rule's presses); [FractureSelfPlayTest](/src/test/java/ti4/ai/runtime/FractureSelfPlayTest.java) plays a
 self-play game against neutral units end to end (assertions not read in detail).
 
@@ -1345,7 +1524,8 @@ defender, planned-planet rule with two defenders).
   (`CombatStatsService.getCombatRoundProfile`) minus standing modifiers (`CombatModifiers.hitModifiers`, memoised per
   decision; only modifiers with persistence `ALWAYS` or `CONDITIONAL`; on any exception the modifiers are dropped);
   dice from the profile, adjusted by `SalaiSaiCorian.dice` (Winnu). One `Combatant(hitsOn, dice, sustain, cost, type)` per
-  unit; sustain only for undamaged units of a sustaining type. The Sardakk mech (`sardakk_mech`) retaliates on sustain
+  unit; sustain only for undamaged units of a sustaining type. A flagship with the J.N.S. Hylarim ability
+  (`ValefarZService.hasFlagshipAbility(..., "jolnar_flagship")`) gets `extraHitsOnNineOrTen` 2. The Sardakk mech (`sardakk_mech`) retaliates on sustain
   unless Articles of War is in play. Non-Euclidean Shielding (`nes`) appends one never-hitting zero-cost phantom
   (`hitsOn` 11, no dice) per sustaining unit. The phantoms add one hit point per sustain and, costing 0, are the first
   units the model loses once sustains are used up; this approximates each sustain absorbing two hits.
@@ -1636,8 +1816,12 @@ still to be built) + 0.5 if the carrier can sustain.
    2 moves (`frontlineInterest > 0`), each only while the rest of the production can still be filled.
 5. `planShipVariety` (Gravleash breakthrough only): one of each missing destroyer/cruiser/carrier/dreadnought type at
    filler + `GravleashPlan.SHIP_TYPE_VALUE`.
-6. `planFractureFleet` (Fracture dock only): up to 1 carrier (locked), 3 dreadnoughts and 6 infantry in that system at
-   `0.75 x FractureCampaign.routeShare` per resource.
+6. `planFractureFleet` (Fracture dock only): up to 1 carrier (locked), `FractureCampaign.dreadnoughts` (3 by default)
+   and `FractureCampaign.infantry` (6 by default) in that system at `0.75 x FractureCampaign.routeShare` per resource.
+   With `STYX_FLEET_BY_ODDS` on, `StyxFleetOdds` picks the fewest dreadnoughts (1 to 5, plus the carrier) whose space
+   win against the Styx defenders (neutral garrison or holder) times the landing win of the infantry they carry
+   (`CombatForecast.landingWin`) is at least `WinOdds.MAJORITY`, using the seat's own units and modifiers; 5 when
+   none reaches it. The strongest rival stack stays a floor. Memoized per seat and round (`DecisionMemo`).
 7. `planSurplusShips`: `frontline = 1 + 0.5 x max(frontlineInterest, fractureInterest)`; flagship up to 1 (needs
    `FlagshipRating.spareResourcesNeeded` on top), war sun up to 1, dreadnoughts up to 4 (5 with fracture interest), each
    upgraded cruiser/destroyer type up to 4, plain cruisers up to 2 at 0.6 x frontline. Counts are board-wide
@@ -1728,7 +1912,10 @@ landing: exploration, relic draw, `payForUnits`, War Machine, `placeUnits`, `bui
 - `build`: with the owned `tacticalActionBuild_<pos>` button, the plan is the free build if available, else
   `plannedBuild` (War Machine variant only when the seat holds War Machine and the boosted plan wins); a non-empty
   plan is encoded into memory (`BUILD_KEY + actionKey`) and the build button is pressed; otherwise it concludes the
-  tactical action.
+  tactical action. Once a plan is stored (`builtThisAction`) no further build button is pressed that action; while a
+  build button is still visible and "Done Producing Units" has not been pressed, `awaitPlacePrompt` waits up to 45 s
+  from the build press (the engine's place prompt and delete arrive as queued sends) before concluding. Before
+  `build`, `AssimilateRules.holdProduction` (L1Z1X) waits for Assimilate and the assimilated dock's build button.
 - `placeUnits`: with the owned "Done Producing" button, `nextPlacement` presses `place_<unitId>_<location>` for each
   order (fighters last), falling back to the single-unit handler; it skips units already produced, limits fighters to
   the engine's capacity slack plus unused dock allowance (`ButtonHelper.fleetCheck`), and skips any order whose cost
@@ -1808,8 +1995,12 @@ used, and buttons `context.alreadyPressed` reports are skipped.
 
 **Role:** evaluates (penalties for the tactical planner).
 
-**Purpose:** a hauler (capacity 3 or more, no sustain damage) moved with empty slots costs `0.5 x capacity` per empty
-ship (`emptyHaulerPenalty`); `loneHaulerPenalty` applies it only when every moving ship is a hauler. `EMPTY_SLOT_VALUE`
+**Purpose:** a dedicated carrier moved with empty slots costs `0.5 x capacity` per empty ship (`emptyHaulerPenalty`);
+`loneHaulerPenalty` applies it only when every moving ship is a dedicated carrier. With `CAPACITY_TRANSPORT` a dedicated
+carrier (`dedicatedCarrier`) is any Carrier model of capacity 3 or more, sustain or not (Sol's Advanced Carrier II
+included), so warships moving empty are not penalised, and any moving ship with capacity can ferry ground forces
+(`canFerry`: pickup, `nearestHauler` for a ground shift, the defensive ferry). Without it both mean the old hauler
+(capacity 3 or more, no sustain damage). `EMPTY_SLOT_VALUE`
 (0.5) is also the per-slot value in `ProductionPlanner.cargoWorth`. Callers: `TacticalPlanner`, `SharedSystemAttack`,
 `ProductionPlanner`. Evidence: [CapacityUseTest](/src/test/java/ti4/ai/tactical/CapacityUseTest.java).
 
@@ -1952,7 +2143,8 @@ in the current combat at the active system x stake).
 - **Selection logic:** sort by score, then reserve, holds and budget (section 6). A remembered plan for this action
   key is reused without re-ranking.
 - **Constraints:** move values with boosts, fleet pool at the target, capacity and stranded cargo
-  (`legalMoves` refuses moves that leave ground forces or fighters without capacity, auto-loads stranded ones),
+  (`legalMoves` refuses moves that leave ground forces or fighters without capacity, auto-loads stranded ones; the
+  fighters a dock keeps are `FighterWings.dockAllowance`, which with `CAPACITY_TRANSPORT` is `BoardView.dockCapacity`),
   promises and extortion, enemy space cannon delivery.
 - **Interactions:** the stored `SetupHint`s from `StrategyCardReplanner`; `PlayAreaNotes.adjustedScore` for
   promissory notes returned on activation and Ceasefire.
@@ -2203,7 +2395,7 @@ in the current combat at the active system x stake).
 | zone bonus | lane 1.5, slice 1.0, border 0.3, foreign −1.0 × earlyGameWeight | per planet taken |
 | `HOME_DEFENCE_VALUE` | 6.0 | fighting in its own home |
 | `EXPAND_EXPOSURE_SHARE` | 0.5 | exposure weight for expansions |
-| `CapacityUse.EMPTY_SLOT_VALUE` | 0.5 per empty slot | hauler (capacity ≥ 3, no sustain) arriving empty |
+| `CapacityUse.EMPTY_SLOT_VALUE` | 0.5 per empty slot | dedicated carrier (`CAPACITY_TRANSPORT`: any carrier with capacity ≥ 3; off: any ship with capacity ≥ 3 and no sustain) arriving empty |
 
 `earlyGameWeight(round) = max(0, 1 − 0.25 × max(0, round − 4))`.
 
@@ -2296,7 +2488,12 @@ without the target's enemy fleet (weight w0 = all-in space win) with the current
    combat technology.
 4. Naalu Foresight escape: opponent with the ability, a strategy token, ships present, our win ≥ 0.5 and an adjacent
    system it can enter that holds no other player's ships → the fight is replaced by cannon only, nothing is killed.
-5. Survivors: remove the cheapest ships whose costs sum to the expected loss-if-win.
+5. Survivors: remove the cheapest ships whose costs sum to the expected loss-if-win. When the strike carries cargo to
+   a landing, the estimate is also run with the transports guarded (they take hits last, in combat and here) and the
+   better take chance is kept. The guarded types are the carriers; with `CAPACITY_TRANSPORT` they are the ship types the
+   cargo fills, roomiest first (`transportTypes`), so cargo on a war sun, flagship, dreadnought, cruiser or destroyer
+   is protected too. The flag is the deciding seat's (`estimate(..., decider)`), so a seat reading a rival's strike
+   uses its own rule.
 6. Ground: cargo beyond surviving capacity is dropped (lost). Planets = the opponent's planets held only by them, then
    free planets (claim order, custodians only if payable); skipped entirely in another player's home unless
    `homeLandings`. Per planet: defenders (+ Magen Defense Grid placed infantry, + extra defender ground),
@@ -2318,7 +2515,16 @@ harm        = heldValue + 0.3·hurt·heldValue + objectiveDenial + homeBlock + 0
               + blockade(1.0·hurt·w if their dock survives) + mecatolDenial + fractureDenial
 cappedHarm  = min(harm, 8 × (0.9 + 2 × winThreat(opponent)))
 value       = ownObjective + (planets − heldValue) + territory + mecatolHold + cappedHarm + winBreak
-              + imperial + nekroGain + defenseRelief + existing(secrets, home defence 6.0, retake lock)
+              + imperial + combatRewards + assimilation + defenseRelief + existing(secrets, home defence 6.0, retake lock)
+combatRewards = singularity + norrSupremacy
+singularity = Technological Singularity holders vs a player: best copyable tech × P(kill in space) + second best ×
+              P(kill on the ground) (only the best × P(kill on the ground) without a space combat)
+norrSupremacy = N'orr Supremacy unlocked, NORR_SUPREMACY_STRIKE: (w if a space combat + Σ_L w g_p over planets
+              the opponent defends) × max(best unit upgrade worth, command token worth if reinforcements have one)
+              (NorrSupremacyRules.rewardWorth, once per outlook)
+assimilation= Σ_L w g_p (4 per foreign space dock + 3 per foreign PDS), Assimilate seats with FACTION_AUDIT_FIXES,
+              only when the AI would press Assimilate there: reinforcements hold every swapped dock and PDS, since
+              the engine swaps them all at once and has no Assimilate III move (AssimilateRules.gainedStructures)
 losses      = our expected loss (resource cost)
 extra       = 0.5 × (origins − 1)
 if full and value − losses − extra ≥ floor:
@@ -2494,7 +2700,7 @@ variant uses `ScoringReserve.planAfterReserve`. Trade goods are pressed only aft
 | Move needs more boosts than held | `Context.withinMoveBoosts` | plan dropped |
 | Illegal move (fleet pool, stranded cargo) | `legalMoves` | returns empty; `legalMoves` auto-adds infantry, mechs and fighters left without capacity at the origin and fails if any remain stranded |
 | Fleet pool at the target | `legalMoves`, `executedMoves`, `withFollowers`, `withEscort`, `gather` | plan or addition dropped; *Occupy the Seat* landing allows overflow (`SeatStrike.landsOnSeat`) |
-| Ships in a gravity rift | `Context.origins` | rift tiles are never origins (seat's ships parked in a rift cannot be planned) |
+| Ships in a gravity rift | `riftPriced` | leaving a rift is charged the expected exit loss; parking in one is charged its later exit roll (`RIFT_PARKING_COST`) |
 | Custodians cannot be paid | `freePlanetsIn`, `expand`, `StrikeRules.canPayCustodians` | Mecatol with custodians not a target; commander pulls ignored on custodians tiles |
 | Enemy cannon too strong | `afterCannon` | with `CANNON_COVER_RISK` (on by default) the plan is never dropped, only scaled by delivery and charged the expected loss, escorts added while that helps; control seats add up to 3 cheapest escorts and drop the plan when delivery stays < 0.5 |
 | Two other parties with ships, or a non-player party | `SharedSystemAttack.best` | > 2 fleets or a dummy/non-real party → no attack |
@@ -2523,6 +2729,7 @@ variant uses `ScoringReserve.planAfterReserve`. Trade goods are pressed only aft
 | Production finished | `placeUnits` | after the planned orders, Yin Spinner and Self-Assembly prompts (`TechRules`) are handled before `done building` |
 | Combat thread open | `waitForCombat` | `Wait` 60 s, repeated indefinitely while the thread exists (`keepsWaitingWhileTheCombatThreadIsOpen`, read) |
 | Ground forces on a planet with enemy ground forces | `groundCombatOngoing` | same wait logic |
+| Coexisting ground forces, the bot asks whether to fight (`startCombatOn_<planet>`, unowned or owned) | `engageCoexisting` | presses it for a planet where the seat and an enemy both have ground forces, before waiting for the combat thread |
 | Landing on custodians without payment | `landing` | the landing is filtered out; if it is the first missing planet in the plan, no other planet of that plan is landed either and `doneLanding` follows |
 | Landing button missing | `landButton` | tries 2 then 1 per type; none → Matriarch check → `doneLanding` |
 | War Machine played, response pending | `warMachine` | `Wait` 10 s; if it was not spent, the base plan replaces the boosted one |
@@ -2680,7 +2887,7 @@ variant uses `ScoringReserve.planAfterReserve`. Trade goods are pressed only aft
   `flankSpeedPlans` adds its own variants, so a system can appear more than once in the ranking only through those.
 - **Staging targets:** only the top 3 targets and 2 staging systems each; stage plans are not built for `forTarget` or
   `forWarfareTarget` (only the Fracture marches for Warfare in `bestTokenFree`).
-- **Gravity rifts as origins** are excluded (`Context.origins`), so ships in a rift are never planned to move.
+- **Gravity rifts** are priced on expected losses (`riftPriced`), not on the exit roll's distribution.
 - **Shared systems:** more than two fleets, or any party that is neither a real nor the neutral player, yields no
   attack (`SharedSystemAttack.best`).
 - **Enemy behaviour:** the threat is the single worst enemy (`max`), not a combination; the enemy commits every ship
@@ -2883,3 +3090,76 @@ Each item cites the code that shows it.
   `Helper.getProductionValue` / `getPlayerResourcesAvailable`; `CombatStatsService.getCombatRoundProfile`;
   `BombardmentService.getBombardablePlanets`; `SpaceCannonOffenceWindow.resolvedBy` (new); `FoWHelper.getAdjacentTiles`
   (deprecated); `Mapper`; `Tile.playerCanRetreatHere`.
+
+#### Capacity use in production (CAPACITY_PRODUCTION)
+
+`AiExperiments.Experiment.CAPACITY_PRODUCTION` (off by default since 2026-12-03) makes `ProductionPlanner` count the room of every capacity
+ship (carriers, war suns, flagships, dreadnoughts with capacity) instead of the number of carriers. With the flag off
+each rule below behaves as before.
+
+- **Expansion carriers** (`wantsAnExpansionCarrier`, also behind `overSuppliedCarriers`): a carrier is wanted when the
+  seat has no capacity ship at all, or when its transports (ships of any type with capacity 2 or more,
+  `expansionTransports`) are still fewer than the claimable systems in reach and the ground forces to move
+  (`groundForExpansion`) exceed either the transports (one system per transport each round) or the free room at the
+  dock (`capacityHere` minus fighters past the dock allowance). Before: one carrier per ground force, counting only
+  carriers.
+- **Ground/fighter balance** (`groundSeats`): room is split by what it is known to be for, then balanced. The known
+  ground need (`knownGroundNeed`: ground forces waiting next door to be picked up, one landing per claimable system in
+  reach, and the Fracture fleet's infantry at the Fracture dock) takes the room first; the rest is undetermined and
+  `GROUND_SHARE_OF_OPEN_ROOM` (0.5, ground rounded up) of it goes to ground forces, the other half to fighters. There
+  is no known fighter need yet. The dock's own fighter allowance stays outside this split.
+- **Fighter room** (`rawFighterRoom`): the room kept for ground forces is `groundSeats` of every capacity ship's room
+  at the dock, up to the ground forces awaiting seats (spare `movableGroundForces`, ground to pick up, Genesis's
+  coming infantry) plus planned infantry and mechs; ground forces already in space always keep their seats. So two
+  L1Z1X Super-Dreadnoughts (4 room, no known need) leave fighters 3 + 2 = 5 instead of 3, and two Sol carriers (12)
+  leave 3 + 6. Before: 2 per carrier, counting all ground forces on the dock's planets; the first version of this flag
+  kept every seat for boardable ground forces. The free fighters at the dock (`fightersNeedingCapacity`, `rawFighterRoom`) are
+  `BoardView.dockCapacity(seat, tile)`, so Saar's Floating Factory (space area, 4/5) counts; before: 3 with a planet dock.
+  `capacityHere` stays moving ships only: the dock's own capacity enters through that allowance.
+- **Spare infantry target** (`wantedSpareInfantry`): `max(4, groundSeats(free room at the dock + net room one move
+  away + ground to pick up) - ground to pick up)` minus Genesis's coming infantry, where the net room next door is each system's ship room
+  minus its fighters minus the ground forces waiting there (the pickups are added back so they count once, as known need). Only the ground share of undetermined room raises it (three
+  Nekro carriers, 12 room: target 6, not 12). `planCoreGround` still buys up to 4 at `NEEDED_INFANTRY_VALUE`; the rest is bought in
+  `fillProduction` at filler value before fighters, after triggers and the Fracture fleet, so fighters never take the
+  reserved seats and fleet-token triggers keep their slots. The early minimum stays 2 (lower only if the target is).
+- **Genesis**: Sol's flagship at the dock (on the board or planned) counts as `GameHorizon.roundsLeft` free infantry.
+- **Bellum Gloriosum** (`solbt` unlocked, `Budget.bonusEnabled`): `cargoWorth` and the `presenceShip` score add `0.5 TG`
+  per free slot the candidate ship opens that its own cargo does not already fill and the budget can still pay for;
+  `bellumGloriosum(...)` sizes the free build with the same spare-infantry target, then fighters up to the fighter
+  room, then infantry for any free slots left (with Genesis at home and 12 free units: 9 fighters, 3 infantry; flag
+  off: 12 fighters).
+- **Fracture fleet** (`FractureCampaign`, `StyxFleetOdds`, `StyxBreach.marchFleet`, `planFractureFleet`): war suns and
+  flagships in the Fracture dock's space area (`FractureCampaign.heavyShips`) count as fleet ships, so
+  `dreadnoughts = fleetShips - 1 - heavy ships`. With a heavy ship there, `carriers` is 0 when the heavy ships' and
+  dreadnoughts' room reaches 6 infantry; without one the fleet keeps its carrier. `infantry` and `StyxFleetOdds.carried`
+  add the heavy ships' room, and the odds search starts at 0 dreadnoughts when a heavy ship is there.
+  `FractureCampaign.fleet` (heavy ships, dreadnoughts, carriers) is the march fleet `StyxBreach` scores; the heavy ships
+  are looked up once per call. `STYX_TAKE` and `STYX_FLEET_BY_ODDS` keep working on top. `TacticalPlanner.takingFleetCost`
+  still prices the fixed carrier.
+
+Tested by [CapacityUseProductionTest](/src/test/java/ti4/ai/tactical/CapacityUseProductionTest.java),
+[CapacityUseFractureFleetTest](/src/test/java/ti4/ai/tactical/CapacityUseFractureFleetTest.java) and
+[CapacityUseSolTest](/src/test/java/ti4/ai/sol/CapacityUseSolTest.java); the old-rule cases in `ProductionPlannerTest`
+and `FractureTargetsTest` run with the flag off.
+
+#### Space dock fighter allowance (CAPACITY_TRANSPORT)
+
+A space dock lets up to 3 fighters in its system skip ship capacity (Dimensional Tear 6/12, Floating Factory a plain
+capacity of 4/5; per dock, `BoardView.dockCapacity`). Fighters transported during movement still need capacity until
+the movement ends (LRR space dock note II), so `TacticalPlanner.legalMoves` / `stranded` apply the origin dock only to
+fighters that stay behind, and `fitsCapacityAfter` / `fleetSlotsAfter` apply the target dock after arrival. With the
+flag on (deciding seat), these also count the seat's own dock:
+
+- `StrikeEvaluator.dropExcessCargo`: after winning a space combat in a system holding the seat's dock, surviving
+  fighters up to the allowance stay without capacity, leaving the room to the cargo (before: every fighter filled it).
+- `GroundDrops.transportRoom` (staging infantry for pickup) and `RetreatRules.spareCapacity` (evacuating ground forces
+  to the retreat system): only fighters beyond the dock's allowance fill the ships there.
+- `IncomingForces.fleetSupply`: the enemy's resident Fighter IIs under its dock follow the enemy's `dockCapacity`
+  (before: 3 for a planet dock, nothing for a Floating Factory, 3 for a Dimensional Tear).
+
+The engine's capacity check (`ButtonHelper.checkFleetAndCapacity`, read by `FleetSupplyRules` and the build placement in
+`TacticalRules.fighterRoom`) applies the same numbers, so excess removal never removes fighters the dock covers.
+Tested by [DockAllowanceRoomTest](/src/test/java/ti4/ai/tactical/DockAllowanceRoomTest.java) and
+[DockAllowanceTest](/src/test/java/ti4/ai/eval/DockAllowanceTest.java).
+- **Nearby room** (`countNearbyNetRoom`, `countGroundToPickUp`): with `CAPACITY_PRODUCTION`, fighters in a nearby system with the
+  seat's space dock take ship seats only past that dock's allowance (`FighterWings.capacityUseDockAllowance`).

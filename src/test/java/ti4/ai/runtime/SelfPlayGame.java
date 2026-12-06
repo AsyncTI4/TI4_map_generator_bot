@@ -84,7 +84,12 @@ final class SelfPlayGame {
             long wallSeconds,
             int slot,
             java.util.Set<String> controlSeats,
-            AgendaTracker.Summary agendas) {
+            AgendaTracker.Summary agendas,
+            FractureTracker.StyxAtEnd styx) {
+
+        FractureTracker.StyxAtEnd styxAtEnd() {
+            return styx == null ? FractureTracker.StyxAtEnd.NONE : styx;
+        }
 
         // Per seat, for each round the game reached: how many presses of this kind the AI made.
         List<Double> perSeat(java.util.function.Predicate<String> kinds) {
@@ -900,7 +905,8 @@ final class SelfPlayGame {
                 (System.nanoTime() - wallStart) / 1_000_000_000L,
                 slot,
                 java.util.Set.copyOf(controlSeats),
-                agendaSummary(game));
+                agendaSummary(game),
+                FractureTracker.StyxAtEnd.of(game));
     }
 
     private AgendaTracker.Summary agendaSummary(Game game) {

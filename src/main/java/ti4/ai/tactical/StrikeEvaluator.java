@@ -1,13 +1,16 @@
 package ti4.ai.tactical;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import lombok.experimental.UtilityClass;
 import ti4.ai.actioncards.CombatHand;
 import ti4.ai.eval.BoardView;
@@ -18,14 +21,17 @@ import ti4.ai.eval.CombatOdds.Combatant;
 import ti4.ai.eval.CombatOdds.Detailed;
 import ti4.ai.eval.CombatOdds.Force;
 import ti4.ai.eval.CombatOdds.Outcome;
+import ti4.ai.eval.DecidingSeat;
 import ti4.ai.eval.DiceOdds;
 import ti4.ai.eval.FighterWings;
 import ti4.ai.eval.FleetLimit;
 import ti4.ai.eval.IconStake;
 import ti4.ai.eval.MovementGraph;
 import ti4.ai.eval.PlanetStake;
+import ti4.ai.l1z1x.HarrowOdds;
 import ti4.ai.letnev.L4Disruptors;
 import ti4.ai.trace.Thinking;
+import ti4.ai.yin.IndoctrinationOdds;
 import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
@@ -79,7 +85,8 @@ class StrikeEvaluator {
             Player seat,
             Player opponent,
             Map<UnitType, Integer> defenders,
-            CombatHand hand) {}
+            CombatHand hand,
+            Optional<IndoctrinationOdds.Offer> conversion) {}
 
     // TODO: Mentak Ambush, L4 Disruptors and Titans' planetary PDS are not in the odds
     static StrikeEstimate estimate(Game game, Player seat, Strike strike) {
@@ -89,23 +96,24 @@ class StrikeEvaluator {
     static StrikeEstimate estimate(Game game, Player seat, Strike strike, Player decider) {
         try (Thinking.Span timing = Thinking.measure("strike.estimate")) {
             CombatHand hand = decider == seat ? CombatHand.of(game, seat) : CombatHand.NONE;
-            return estimate(game, seat, strike, true, hand);
+            return estimate(game, seat, strike, true, hand, CapacityUse.on(decider));
         }
     }
 
     static StrikeEstimate laterSpaceCombat(Game game, Player seat, Strike strike) {
-        return estimate(game, seat, strike, false, CombatHand.of(game, seat));
+        return estimate(game, seat, strike, false, CombatHand.of(game, seat), CapacityUse.on(seat));
     }
 
     private static StrikeEstimate estimate(
-            Game game, Player seat, Strike strike, boolean openingFire, CombatHand hand) {
+            Game game, Player seat, Strike strike, boolean openingFire, CombatHand hand, boolean anyHullCarries) {
         if (SkippedSpaceCombat.assumedFor(seat)
                 && !strike.target().getPlanetUnitHolders().isEmpty()) {
             return skippingSpaceCombat(game, seat, strike, hand);
         }
-        StrikeEstimate plain = estimate(game, seat, strike, openingFire, hand, false);
-        if (!guardsTransports(game, seat, strike)) return plain;
-        StrikeEstimate guarded = estimate(game, seat, strike, openingFire, hand, true);
+        StrikeEstimate plain = estimate(game, seat, strike, openingFire, hand, Set.of());
+        Set<UnitType> transports = transportTypes(seat, strike, anyHullCarries);
+        if (!guardsTransports(game, seat, strike, transports)) return plain;
+        StrikeEstimate guarded = estimate(game, seat, strike, openingFire, hand, transports);
         return takeChance(guarded) > takeChance(plain) ? guarded : plain;
     }
 
@@ -118,7 +126,7 @@ class StrikeEvaluator {
     }
 
     private static StrikeEstimate estimate(
-            Game game, Player seat, Strike strike, boolean openingFire, CombatHand hand, boolean guardTransports) {
+            Game game, Player seat, Strike strike, boolean openingFire, CombatHand hand, Set<UnitType> guarded) {
         Tile target = strike.target();
         Player opponent = strike.opponent();
         UnitHolder space = BoardView.space(target);
@@ -143,12 +151,12 @@ class StrikeEvaluator {
                         theirCannon,
                         openingFire,
                         afterCannon,
-                        guardTransports)
+                        guarded)
                 : cannonOnly;
         boolean escaped = spaceCombat && escapes(game, strike, fight);
         if (escaped) fight = cannonOnly;
         if (fight.win() == 0) return lost(seat, strike, fight, spaceCombat);
-        Map<UnitType, Integer> survivors = survivors(seat, strike.ships(), fight.ourLossIfWin(), guardTransports);
+        Map<UnitType, Integer> survivors = survivors(seat, strike.ships(), fight.ourLossIfWin(), guarded);
         CombatHand groundHand = spaceCombat && !escaped ? afterCannon.afterSpaceCombat() : afterCannon;
         Ground ground = ground(game, seat, strike, fight, survivors, BoardView.ships(space, seat), groundHand, true);
         double cargoLoss =
@@ -238,7 +246,7 @@ class StrikeEvaluator {
             double[] theirCannon,
             boolean openingFire,
             CombatHand hand,
-            boolean guardTransports) {
+            Set<UnitType> guarded) {
         Tile target = strike.target();
         Player opponent = strike.opponent();
         UnitHolder space = BoardView.space(target);
@@ -247,7 +255,7 @@ class StrikeEvaluator {
                 CombatForces.combatants(game, target, space, defending, attacking, defendersDamaged);
         if (defenders.isEmpty()) return new Space(0, shipCost(seat, strike.ships()), 0, 0, 0, 1, Map.of());
         List<Combatant> attackers = guardingTransports(
-                guardTransports, CombatForces.combatants(game, target, space, attacking, defending, strike.damaged()));
+                guarded, CombatForces.combatants(game, target, space, attacking, defending, strike.damaged()));
         double[] ownCannon = openingFire
                 ? DiceOdds.distribution(BattleMath.ownCannonDice(game, seat, target, strike.origins()))
                 : NO_HITS;
@@ -376,25 +384,48 @@ class StrikeEvaluator {
         return types;
     }
 
-    private static List<Combatant> guardingTransports(boolean guard, List<Combatant> attackers) {
-        if (!guard) return attackers;
+    private static List<Combatant> guardingTransports(Set<UnitType> guarded, List<Combatant> attackers) {
+        if (guarded.isEmpty()) return attackers;
         return attackers.stream()
-                .map(unit -> unit.type() == UnitType.Carrier ? unit.guarding() : unit)
+                .map(unit -> unit.type() != null && guarded.contains(unit.type()) ? unit.guarding() : unit)
                 .toList();
     }
 
-    private static boolean guardsTransports(Game game, Player seat, Strike strike) {
+    private static boolean guardsTransports(Game game, Player seat, Strike strike, Set<UnitType> transports) {
         return count(strike.cargo()) > 0
-                && strike.ships().getOrDefault(UnitType.Carrier, 0) > 0
+                && !transports.isEmpty()
                 && !landingPlanets(game, seat, strike).isEmpty();
     }
 
+    static Set<UnitType> transportTypes(Player seat, Strike strike) {
+        return transportTypes(seat, strike, CapacityUse.on(seat));
+    }
+
+    private static Set<UnitType> transportTypes(Player seat, Strike strike, boolean anyHullCarries) {
+        if (!anyHullCarries) {
+            return strike.ships().getOrDefault(UnitType.Carrier, 0) > 0 ? Set.of(UnitType.Carrier) : Set.of();
+        }
+        List<UnitType> roomiestFirst = strike.ships().keySet().stream()
+                .filter(type -> strike.ships().get(type) > 0 && BoardView.capacity(seat, type) > 0)
+                .sorted(Comparator.comparingInt((UnitType type) -> BoardView.capacity(seat, type))
+                        .reversed())
+                .toList();
+        Set<UnitType> loaded = EnumSet.noneOf(UnitType.class);
+        int cargoLeft = count(strike.cargo());
+        for (UnitType type : roomiestFirst) {
+            if (cargoLeft <= 0) break;
+            loaded.add(type);
+            cargoLeft -= strike.ships().get(type) * BoardView.capacity(seat, type);
+        }
+        return loaded;
+    }
+
     private static Map<UnitType, Integer> survivors(
-            Player seat, Map<UnitType, Integer> ships, double lossIfWin, boolean guardTransports) {
+            Player seat, Map<UnitType, Integer> ships, double lossIfWin, Set<UnitType> guarded) {
         Map<UnitType, Integer> kept = new EnumMap<>(UnitType.class);
         kept.putAll(ships);
         List<UnitType> cheapestFirst = new ArrayList<>(kept.keySet());
-        cheapestFirst.sort(Comparator.comparing((UnitType type) -> guardTransports && type == UnitType.Carrier)
+        cheapestFirst.sort(Comparator.comparing((UnitType type) -> guarded.contains(type))
                 .thenComparingDouble(type -> unitCost(seat, type)));
         double budget = lossIfWin + COST_TOLERANCE;
         for (UnitType type : cheapestFirst) {
@@ -428,9 +459,11 @@ class StrikeEvaluator {
                 : Optional.empty();
         Map<UnitType, Integer> remaining = new EnumMap<>(UnitType.class);
         remaining.putAll(strike.cargo());
-        Map<UnitType, Integer> dropped = dropExcessCargo(seat, remaining, survivors, landing, nonFighterCount(present));
+        int dockAllowance = FighterWings.capacityUseDockAllowance(DecidingSeat.orSelf(game, seat), seat, target);
+        Map<UnitType, Integer> dropped =
+                dropExcessCargo(seat, remaining, survivors, landing, nonFighterCount(present), dockAllowance);
         strike.pulled().forEach((type, count) -> remaining.merge(type, count, Integer::sum));
-        List<Arrival> arrivals = arrivals(seat, strike, fight, survivors, present, landing);
+        List<Arrival> arrivals = arrivals(seat, strike, fight, survivors, present, landing, dockAllowance);
         Map<String, GroundFight> fights = new HashMap<>();
         Map<String, Integer> landings = new LinkedHashMap<>();
         Map<String, Double> wins = new LinkedHashMap<>();
@@ -463,7 +496,9 @@ class StrikeEvaluator {
                     && bombardment
                             .filter(found -> found.planet().equals(planet.getName()))
                             .isPresent();
-            Invasion invasion = new Invasion(game, target, planet, seat, opponent, defenderGround, hand);
+            Optional<IndoctrinationOdds.Offer> conversion =
+                    defenders == 0 ? Optional.empty() : IndoctrinationOdds.offer(game, seat, opponent, planet);
+            Invasion invasion = new Invasion(game, target, planet, seat, opponent, defenderGround, hand, conversion);
             double[] cannon = DiceOdds.distribution(cannonDice);
             if (hand.cancelsAny(cannon)) cannon = hand.cancellingCannon(cannon);
             PlanetOdds odds = planetOdds(invasion, fights, arrivals, sent, cannon, bombarded);
@@ -500,7 +535,8 @@ class StrikeEvaluator {
             Space fight,
             Map<UnitType, Integer> survivors,
             Map<UnitType, Integer> present,
-            boolean landing) {
+            boolean landing,
+            int dockAllowance) {
         Map<Map<UnitType, Integer>, Double> wonWith = fight.wonWith();
         double total =
                 wonWith.values().stream().mapToDouble(Double::doubleValue).sum();
@@ -512,7 +548,7 @@ class StrikeEvaluator {
         for (Map.Entry<Map<UnitType, Integer>, Double> state : wonWith.entrySet()) {
             Map<UnitType, Integer> ground = new EnumMap<>(UnitType.class);
             ground.putAll(strike.cargo());
-            dropExcessCargo(seat, ground, state.getKey(), landing, nonFighterCount(present));
+            dropExcessCargo(seat, ground, state.getKey(), landing, nonFighterCount(present), dockAllowance);
             strike.pulled().forEach((type, count) -> ground.merge(type, count, Integer::sum));
             arrivals.add(new Arrival(state.getValue() / total, merged(present, state.getKey()), ground));
         }
@@ -541,6 +577,8 @@ class StrikeEvaluator {
                     ? DiceOdds.pruned(
                             DiceOdds.capped(BombardmentRules.hitDistribution(seat, arrival.ships()), 2 * defenders))
                     : NO_HITS;
+            double[] harrow =
+                    HarrowOdds.hitsPerRound(invasion.game(), seat, invasion.tile(), invasion.planet(), arrival.ships());
             for (int shot = 0; shot < shots.length; shot++) {
                 if (shots[shot] == 0) continue;
                 Map<UnitType, Integer> landed = new EnumMap<>(UnitType.class);
@@ -553,7 +591,7 @@ class StrikeEvaluator {
                     if (count(landed) == 0) continue;
                     GroundFight fight = defenders == 0
                             ? new GroundFight(UNDEFENDED, 0)
-                            : fight(invasion, fights, landed, bombarding);
+                            : fight(invasion, fights, landed, bombarding, harrow);
                     Detailed detailed = fight.detailed();
                     win += chance * detailed.outcome().attackerWins();
                     ourLoss += chance * detailed.attackerCostLost();
@@ -566,9 +604,14 @@ class StrikeEvaluator {
     }
 
     private static GroundFight fight(
-            Invasion invasion, Map<String, GroundFight> fights, Map<UnitType, Integer> landed, int bombardmentHits) {
-        String key = invasion.planet().getName() + "|" + landed + "|" + bombardmentHits;
-        return fights.computeIfAbsent(key, ignored -> groundFight(invasion, landed, bombardmentHits));
+            Invasion invasion,
+            Map<String, GroundFight> fights,
+            Map<UnitType, Integer> landed,
+            int bombardmentHits,
+            double[] harrow) {
+        String key = invasion.planet().getName() + "|" + landed + "|" + bombardmentHits
+                + (harrow.length > 1 ? "|" + Arrays.toString(harrow) : "");
+        return fights.computeIfAbsent(key, ignored -> groundFight(invasion, landed, bombardmentHits, harrow));
     }
 
     private static List<Planet> freePlanets(
@@ -582,17 +625,18 @@ class StrikeEvaluator {
                 .toList();
     }
 
-    private static Map<UnitType, Integer> dropExcessCargo(
+    static Map<UnitType, Integer> dropExcessCargo(
             Player seat,
             Map<UnitType, Integer> cargo,
             Map<UnitType, Integer> survivors,
             boolean landing,
-            int residentNonFighters) {
+            int residentNonFighters,
+            int dockAllowance) {
         int capacity = 0;
         for (Map.Entry<UnitType, Integer> ship : survivors.entrySet()) {
             capacity += ship.getValue() * BoardView.capacity(seat, ship.getKey());
         }
-        int fighters = survivors.getOrDefault(UnitType.Fighter, 0);
+        int fighters = FighterWings.carriedFighters(survivors.getOrDefault(UnitType.Fighter, 0), dockAllowance);
         boolean fightersFree = fightersMoveThemselves(seat);
         int room = landing || fightersFree ? capacity : Math.max(0, capacity - fighters);
         Map<UnitType, Integer> dropped = new EnumMap<>(UnitType.class);
@@ -669,15 +713,50 @@ class StrikeEvaluator {
         return bombarding;
     }
 
-    private static GroundFight groundFight(Invasion invasion, Map<UnitType, Integer> sent, int bombardmentHits) {
+    private static GroundFight groundFight(
+            Invasion invasion, Map<UnitType, Integer> sent, int bombardmentHits, double[] harrow) {
+        Map<UnitType, Integer> defenders = invasion.defenders();
+        Resolved plain = resolveGround(invasion, sent, defenders, bombardmentHits, harrow);
+        if (invasion.conversion().isEmpty()) return plain.fight();
+        IndoctrinationOdds.Offer offer = invasion.conversion().get();
+        Optional<IndoctrinationOdds.Sides> sides = offer.apply(sent, defenders, bombardmentHits);
+        if (sides.isEmpty()) return plain.fight();
+        Resolved converted =
+                resolveGround(invasion, sides.get().attackers(), sides.get().defenders(), bombardmentHits, harrow);
+        double winSwing = converted.win() - plain.win();
+        double costSwing =
+                netLoss(plain.fight().detailed()) - netLoss(converted.fight().detailed());
+        if (!offer.worth(winSwing, plain.stake(), costSwing)) return plain.fight();
+        double removed = shipCost(invasion.opponent(), defenders)
+                - shipCost(invasion.opponent(), sides.get().defenders());
+        GroundFight fight = converted.fight();
+        return new GroundFight(fight.detailed(), fight.bombardedCost() + removed);
+    }
+
+    private record Resolved(GroundFight fight, double stake) {
+        double win() {
+            return fight.detailed().outcome().attackerWins();
+        }
+    }
+
+    private static double netLoss(Detailed detailed) {
+        return detailed.attackerCostLost() - detailed.defenderCostLost();
+    }
+
+    private static Resolved resolveGround(
+            Invasion invasion,
+            Map<UnitType, Integer> attackerUnits,
+            Map<UnitType, Integer> defenderUnits,
+            int bombardmentHits,
+            double[] harrow) {
         Game game = invasion.game();
         Tile tile = invasion.tile();
         Planet planet = invasion.planet();
         Player seat = invasion.seat();
         Player opponent = invasion.opponent();
         int magenHits = MagenDefenseGrid.startOfCombatHits(opponent, planet);
-        Side attacking = new Side(seat, sent);
-        Side defending = new Side(opponent, invasion.defenders());
+        Side attacking = new Side(seat, attackerUnits);
+        Side defending = new Side(opponent, defenderUnits);
         Map<UnitType, Integer> defendersDamaged = BattleMath.damagedAmong(planet, opponent, defending.units());
         List<Combatant> defenders = CombatForces.combatants(game, tile, planet, defending, attacking, defendersDamaged);
         List<Combatant> bombarded = BattleMath.afterCannonFire(defenders, bombardmentHits);
@@ -686,18 +765,23 @@ class StrikeEvaluator {
                 game,
                 seat,
                 opponent,
-                CombatForces.force(
-                        seat,
-                        BattleMath.afterCannonFire(
-                                CombatForces.combatants(game, tile, planet, attacking, defending, Map.of()), magenHits),
-                        true),
+                HarrowOdds.supporting(
+                        CombatForces.force(
+                                seat,
+                                BattleMath.afterCannonFire(
+                                        CombatForces.combatants(game, tile, planet, attacking, defending, Map.of()),
+                                        magenHits),
+                                true),
+                        defence,
+                        harrow),
                 defence,
                 true,
                 true);
         Force firstAttack = firstRound(attack, invasion.hand().firstGroundRound(attack.units()));
-        return new GroundFight(
+        GroundFight fight = new GroundFight(
                 CombatOdds.resolveDetailed(attack, defence, firstAttack, defence, 0, 0),
                 costOf(defenders) - costOf(bombarded));
+        return new Resolved(fight, CombatForces.stake(attack, defence));
     }
 
     private static Map<UnitType, Integer> groundOn(UnitHolder planet, Player player) {
@@ -821,7 +905,8 @@ class StrikeEvaluator {
                 left,
                 estimate.survivors(),
                 !estimate.landings().isEmpty(),
-                BoardView.nonFighterShips(BoardView.space(strike.target()), seat));
+                BoardView.nonFighterShips(BoardView.space(strike.target()), seat),
+                FighterWings.capacityUseDockAllowance(seat, seat, strike.target()));
         strike.pulled().forEach((type, count) -> left.merge(type, count, Integer::sum));
         takeUnits(
                 left,

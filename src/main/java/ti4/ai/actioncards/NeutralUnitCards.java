@@ -4,9 +4,11 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import lombok.experimental.UtilityClass;
+import ti4.ai.AiExperiments;
 import ti4.ai.actioncards.CardChains.Source;
 import ti4.ai.brain.AiTurnContext;
 import ti4.ai.eval.BoardView;
+import ti4.ai.eval.FractureCampaign;
 import ti4.ai.scoring.Footprint;
 import ti4.ai.scoring.ObjectiveValue;
 import ti4.ai.scoring.PaymentRules;
@@ -16,6 +18,7 @@ import ti4.ai.scoring.SpendCost;
 import ti4.ai.scoring.Wallet;
 import ti4.ai.tactical.NeutralSetups;
 import ti4.ai.tactical.NeutralSetups.Pirates;
+import ti4.ai.tactical.StyxBreach;
 import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
@@ -142,11 +145,12 @@ class NeutralUnitCards {
                 .toList();
     }
 
-    private static double contractValue(Game game, Player seat, String position, PlayMoment moment) {
+    static double contractValue(Game game, Player seat, String position, PlayMoment moment) {
         Tile tile = game.getTileByPosition(position);
         if (tile == null || !TeHelperActionCards.legalPirateTarget(game, tile, CONTRACT)) {
             return Double.NEGATIVE_INFINITY;
         }
+        if (cutsOwnStyxRoute(game, seat, tile)) return Double.NEGATIVE_INFINITY;
         double blocking = onOwnRoutes(game, seat, tile)
                 ? Double.NEGATIVE_INFINITY
                 : Math.min(BLOCK_CAP, blockedRivals(game, seat, tile, false));
@@ -156,15 +160,23 @@ class NeutralUnitCards {
         return best > 0 ? Math.max(blocking, best) : blocking;
     }
 
-    private static double fleetValue(Game game, Player seat, String position, PlayMoment moment) {
+    static double fleetValue(Game game, Player seat, String position, PlayMoment moment) {
         Tile tile = game.getTileByPosition(position);
         if (tile == null || !TeHelperActionCards.legalPirateTarget(game, tile, FLEET)) {
             return Double.NEGATIVE_INFINITY;
         }
+        if (cutsOwnStyxRoute(game, seat, tile)) return Double.NEGATIVE_INFINITY;
         double denial = onOwnRoutes(game, seat, tile) ? 0 : FLEET_BLOCK * contenderPresence(game, seat, tile);
         double blocking = denial > 0 ? denial - PIRATE_FLEET_RESOURCES : Double.NEGATIVE_INFINITY;
         double setup = setupValue(game, seat, tile, Pirates.FLEET, moment);
         return setup > 0 ? Math.max(blocking, setup - PIRATE_FLEET_RESOURCES) : blocking;
+    }
+
+    private static boolean cutsOwnStyxRoute(Game game, Player seat, Tile tile) {
+        return AiExperiments.enabled(seat, AiExperiments.Experiment.PIRATE_OWN_ROUTE)
+                && FractureCampaign.takesStyx(seat)
+                && FractureCampaign.styxToTake(game, seat)
+                && StyxBreach.cutsRoute(game, seat, tile);
     }
 
     private static double setupValue(Game game, Player seat, Tile tile, Pirates pirates, PlayMoment moment) {

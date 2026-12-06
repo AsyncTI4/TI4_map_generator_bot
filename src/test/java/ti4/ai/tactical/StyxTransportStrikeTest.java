@@ -153,16 +153,33 @@ class StyxTransportStrikeTest extends BaseTi4Test {
     // Warships that clear Styx's space this action leave the planet for next round: ground forces can be built at
     // the home dock and brought in then. That later landing is worth something, not nothing.
     // Ships that clear Styx's space stay in Styx and cannot fetch ground forces (LRR 95.1), so a clear earns a later
-    // landing only from ships elsewhere that can arrive next round, here a carrier at frac5.
+    // landing only from ships elsewhere that can arrive next round, here a carrier with two infantry at frac5.
     @Test
     void aSpaceClearEarnsALaterLandingOnlyFromShipsThatCanArriveNextRound() {
         fracture.ships("frac3", UnitType.Dreadnought, 4);
         assertThat(clearWithoutFrac5(pool(context())).terms().laterLanding()).isZero();
 
         fracture.ships("frac5", UnitType.Carrier, 1);
+        fracture.ships("frac5", UnitType.Infantry, 2);
         TacticalPlanner.Candidate clear = clearWithoutFrac5(pool(context()));
         assertThat(clear.terms().laterLanding()).isPositive();
         assertThat(clear.quick().score()).isPositive();
+    }
+
+    // LAST_ROUND_FUTURE: Sol already holds the ten points the game needs, so the game ends at this round's status
+    // phase and a landing next round is worth nothing. With the experiment off the later landing still counts.
+    @Test
+    void inTheLikelyLastRoundASpaceClearEarnsNoLaterLanding() {
+        fracture.ships("frac3", UnitType.Dreadnought, 4);
+        fracture.ships("frac5", UnitType.Carrier, 1);
+        fracture.ships("frac5", UnitType.Infantry, 2);
+        game().setVp(10);
+        fracture.board.test.points(fracture.board.test.sol, 10);
+
+        assertThat(clearWithoutFrac5(pool(context())).terms().laterLanding()).isZero();
+
+        ti4.ai.AiExperiments.disable(nekro(), java.util.Set.of(ti4.ai.AiExperiments.Experiment.LAST_ROUND_FUTURE));
+        assertThat(clearWithoutFrac5(pool(context())).terms().laterLanding()).isPositive();
     }
 
     private static TacticalPlanner.Candidate clearWithoutFrac5(List<TacticalPlanner.Candidate> pool) {

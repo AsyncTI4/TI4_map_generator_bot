@@ -2,11 +2,15 @@ package ti4.ai.eval;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.EnumSet;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import ti4.ai.AiExperiments;
+import ti4.ai.AiExperiments.Experiment;
 import ti4.ai.AiTestGame;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.game.Tile;
 import ti4.helpers.Units.UnitType;
 import ti4.testUtils.BaseTi4Test;
 
@@ -54,5 +58,39 @@ class FighterWingsTest extends BaseTi4Test {
         assertThat(FighterWings.fitsCapacity(game, seat, space, 0, false)).isFalse();
         assertThat(FighterWings.fleetSlots(game, seat, space, 0, false)).isEqualTo(1);
         assertThat(FighterWings.fitsCapacity(game, seat, space, 0, true)).isTrue();
+    }
+
+    // A space dock lets 3 fighters stay without capacity; with CAPACITY_TRANSPORT and CAPACITY_PRODUCTION the allowance
+    // follows the dock model,
+    // so Saar's Floating Factory, which sits in the space area, gives 4.
+    @Test
+    void dockAllowanceFollowsTheDockModel() {
+        AiExperiments.enable(seat, EnumSet.of(Experiment.CAPACITY_TRANSPORT, Experiment.CAPACITY_PRODUCTION));
+        Tile home = test.nekroHome();
+
+        assertThat(FighterWings.dockAllowance(seat, home)).isEqualTo(3);
+
+        seat.removeOwnedUnitByID("spacedock");
+        seat.addOwnedUnitByID("saar_spacedock");
+        Tile floating = test.place("46", AiTestGame.neighbourOf(AiTestGame.HOME));
+        test.units(floating, "space", seat, UnitType.Spacedock, 1);
+
+        assertThat(FighterWings.dockAllowance(seat, floating)).isEqualTo(4);
+        assertThat(FighterWings.room(seat, Map.of(), 0, FighterWings.dockAllowance(seat, floating)))
+                .isEqualTo(4);
+    }
+
+    // The control seat keeps the old rule: 3 for a dock on a planet, nothing for a dock in the space area.
+    @Test
+    void controlSeatCountsOnlyAPlanetDock() {
+        AiExperiments.disable(seat, EnumSet.of(Experiment.CAPACITY_TRANSPORT, Experiment.CAPACITY_PRODUCTION));
+        seat.removeOwnedUnitByID("spacedock");
+        seat.addOwnedUnitByID("saar_spacedock");
+        Tile home = test.nekroHome();
+        Tile floating = test.place("46", AiTestGame.neighbourOf(AiTestGame.HOME));
+        test.units(floating, "space", seat, UnitType.Spacedock, 1);
+
+        assertThat(FighterWings.dockAllowance(seat, home)).isEqualTo(BoardView.DOCK_FIGHTER_ALLOWANCE);
+        assertThat(FighterWings.dockAllowance(seat, floating)).isZero();
     }
 }

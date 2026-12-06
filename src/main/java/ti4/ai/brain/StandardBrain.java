@@ -7,6 +7,7 @@ import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import ti4.ai.AiExperiments;
 import ti4.ai.Hostility;
 import ti4.ai.actioncards.ActionCardResponses;
 import ti4.ai.actioncards.ActionCardRules;
@@ -30,6 +31,12 @@ import ti4.ai.explore.RelicActionRules;
 import ti4.ai.hacan.CarthAgentRules;
 import ti4.ai.hacan.DatahubRules;
 import ti4.ai.hacan.WrathOfKenaraRules;
+import ti4.ai.jolnar.DoctorSucabanRules;
+import ti4.ai.jolnar.RinRules;
+import ti4.ai.l1z1x.AssimilateRules;
+import ti4.ai.l1z1x.HarrowRules;
+import ti4.ai.l1z1x.HelmsmanRules;
+import ti4.ai.l1z1x.I48sRules;
 import ti4.ai.legendary.AvernusRules;
 import ti4.ai.legendary.LegendaryRules;
 import ti4.ai.letnev.DarktalonTreillaRules;
@@ -46,6 +53,7 @@ import ti4.ai.nekro.NekroLeaderRules;
 import ti4.ai.nekro.NekroRules;
 import ti4.ai.perception.AiPrompt;
 import ti4.ai.perception.PromptButton;
+import ti4.ai.promissory.CombatNoteSale;
 import ti4.ai.promissory.ConvoysRules;
 import ti4.ai.promissory.PromissoryRules;
 import ti4.ai.sardakk.CommanderReach;
@@ -214,6 +222,7 @@ public class StandardBrain implements FactionBrain {
             StrategyCardRules::exhaustAiDevelopmentForResearch,
             StrategyCardRules::exhaustProphetsTearsForResearch,
             BrotherOmarRules::returnInfantry,
+            DoctorSucabanRules::next,
             PaymentRules::pay,
             SecretCostRules::pay,
             NekroLeaderRules::payAgentCost,
@@ -267,7 +276,10 @@ public class StandardBrain implements FactionBrain {
             LazaxGateFolding::next,
             OrbitalDropRules::next,
             SolHeroRules::next,
+            RinRules::next,
             DannelRules::next,
+            HelmsmanRules::next,
+            I48sRules::next,
             NekroLeaderRules::chooseAgentTarget,
             CarthAgentRules::chooseTarget,
             SolAgentRules::chooseTarget,
@@ -305,11 +317,16 @@ public class StandardBrain implements FactionBrain {
             BrotherMilorRules::next,
             IndoctrinationRules::next,
             DevotionRules::next,
+            AssimilateRules::next,
+            HarrowRules::next,
             ViscountUnlennSale::answer,
+            CombatNoteSale::answer,
             SpeakerSale::answer,
             TradeRules::answerPromises,
             ViscountUnlennSale::holdRoll,
+            CombatNoteSale::holdRoll,
             ViscountUnlennSale::offer,
+            CombatNoteSale::offer,
             MatriarchRules::continueHits,
             context -> CombatRules.next(context, StandardBrain::atRoundStart),
             ActionSecretRules::next,
@@ -629,6 +646,10 @@ public class StandardBrain implements FactionBrain {
             Optional<AiDecision> secondAction = secondActionByCascade(context, thisTurn);
             if (secondAction.isPresent()) return secondAction;
         }
+        boolean earlyPick = AiExperiments.auditFixes(context.seat());
+        Optional<AiDecision> pick =
+                earlyPick && TacticalRules.pickingSystem(context) ? TacticalRules.start(context) : Optional.empty();
+        if (pick.isPresent() && pick.get() instanceof AiDecision.Press) return pick;
         Optional<AiDecision> expedition = ExpeditionRules.endOfTurn(context, thisTurn);
         if (expedition.isPresent()) return expedition;
         Optional<AiDecision> endOfTurnTech = TechRules.endOfTurn(context, thisTurn);
@@ -641,7 +662,8 @@ public class StandardBrain implements FactionBrain {
             Optional<AiDecision> end = ownedHandler(context, thisTurn, handler, "end the turn");
             if (end.isPresent()) return end;
         }
-        if (TacticalRules.pickingSystem(context)) return TacticalRules.start(context);
+        if (pick.isPresent()) return pick;
+        if (!earlyPick && TacticalRules.pickingSystem(context)) return TacticalRules.start(context);
         if (TacticalRules.actionTaken(context)) return Optional.empty();
         Optional<TurnShadow.Ranked> shadow = ranked ? Optional.empty() : TurnShadow.rankBefore(context, thisTurn);
         Optional<AiDecision> firstAction =
@@ -662,6 +684,8 @@ public class StandardBrain implements FactionBrain {
         if (diodes.isPresent()) return diodes;
         Optional<AiDecision> hero = DarktalonTreillaRules.insteadOfTacticalAction(context, thisTurn);
         if (hero.isPresent()) return hero;
+        Optional<AiDecision> helmsman = HelmsmanRules.insteadOfTacticalAction(context, thisTurn);
+        if (helmsman.isPresent()) return helmsman;
         return TurnActionChooser.first(context, thisTurn);
     }
 
@@ -696,6 +720,8 @@ public class StandardBrain implements FactionBrain {
         if (solHero.isPresent()) return solHero;
         Optional<AiDecision> yinHero = DannelRules.insteadOfTacticalAction(context, thisTurn);
         if (yinHero.isPresent()) return yinHero;
+        Optional<AiDecision> l1z1xHero = HelmsmanRules.insteadOfTacticalAction(context, thisTurn);
+        if (l1z1xHero.isPresent()) return l1z1xHero;
         Optional<AiDecision> orbitalDrop = OrbitalDropRules.insteadOfTacticalAction(context, thisTurn);
         if (orbitalDrop.isPresent()) return orbitalDrop;
         SardakkHeroRules.planTacticalAction(context);
@@ -733,6 +759,10 @@ public class StandardBrain implements FactionBrain {
         if (solHeroBeforePassing.isPresent()) return solHeroBeforePassing;
         Optional<AiDecision> yinHeroBeforePassing = DannelRules.beforePassing(context, thisTurn);
         if (yinHeroBeforePassing.isPresent()) return yinHeroBeforePassing;
+        Optional<AiDecision> l1z1xHeroBeforePassing = HelmsmanRules.beforePassing(context, thisTurn);
+        if (l1z1xHeroBeforePassing.isPresent()) return l1z1xHeroBeforePassing;
+        Optional<AiDecision> jolNarHero = RinRules.beforePassing(context, thisTurn);
+        if (jolNarHero.isPresent()) return jolNarHero;
         Optional<AiDecision> orbitalDropBeforePassing = OrbitalDropRules.beforePassing(context, thisTurn);
         if (orbitalDropBeforePassing.isPresent()) return orbitalDropBeforePassing;
         Optional<AiDecision> convoysBeforePassing = ConvoysRules.beforePassing(context, thisTurn);

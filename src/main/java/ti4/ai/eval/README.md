@@ -59,7 +59,28 @@ lives for exactly one decision. Outside an open scope (unit tests, offline tools
   - Movement: `moveValue(player, type)` = the unit model's move, plus `MoveBoost.extra(player)` (0 or 1) when the base
     move is above 0. `moveValueWithGravityDrive` adds 1 for tech `gd`. `moveValueWithBoosts` adds `singleShipBoosts` =
     1 for Gravity Drive + 1 when the legendary planet Tempesta's ability is ready (`LegendaryPlanets.abilityReady`).
-  - `capacity(player, type)` from the unit model.
+  - `capacity(player, type)` from the unit model. `dockCapacity(player, tile)` = the seat's space docks in every holder
+    of the tile (Saar's Floating Factory sits in the space area) × the fighters each dock holds: the dock model's
+    capacity (3 generic, 4/5 Floating Factory), except the Vuil'Raith Dimensional Tear, whose model has no capacity
+    and which holds 6 (12 upgraded). Counted per dock, as the engine's `ButtonHelper.checkFleetAndCapacity` does
+    (planet docks: fighters ignored; Floating Factory: plain capacity in the space area).
+    `FighterWings.dockAllowance(seat, tile)` = `dockAllowance(seat, seat, tile)`; `dockAllowance(decider, owner, tile)`
+    returns `dockCapacity(owner, tile)` when `CAPACITY_TRANSPORT` is on for the decider, otherwise 3 for a dock of the owner on
+    a planet. `capacityUseDockAllowance(decider, owner, tile)` is the same with `CAPACITY_TRANSPORT` on and 0 with it off
+    (for callers that ignored the dock before the flag); `unusedDockAllowance` is the room left in the space area (resident
+    ship capacity + allowance - ground forces - fighters already there), capped at the allowance, so a Floating Factory
+    already holding ground forces offers less; `carriedFighters(fighters, allowance)` = fighters beyond the allowance, the ones that need ship
+    capacity. `FighterWings.room` / `fleetSlots` / `fitsCapacity` take the allowance as an `int` (`TacticalPlanner`,
+    `BoardCards` Fighter Conscription, `FreelancersRules` fighter room, `Threats`, `IncomingForces`), or a boolean dock
+    that means 3.
+  - Dock allowance with `CAPACITY_TRANSPORT` (the deciding seat's flag, `DecidingSeat.orSelf`): `Threats.incomingFleetCost`
+    no longer charges fleet slots for the mover's Fighter IIs resting under its dock at the target (before: no dock);
+    `IncomingForces.fleetSupply` uses the enemy's `dockCapacity` (Floating Factory, Dimensional Tear) instead of 3;
+    `MoveBudget.allocate` / `shipsWithin` let Fighter IIs fly into the target up to the seat's unused dock allowance
+    there on top of spare capacity and fleet slots (`MoveAllocation.fly`, `dockRoom`); `StrikeEvaluator.dropExcessCargo`,
+    `GroundDrops.transportRoom`, `RetreatRules.spareCapacity` and `LegendaryOutlook.capacityRoom` (Mirage Flight
+    Academy, Nucleus) let fighters under the seat's own dock leave ship capacity free. Transported fighters still need
+    capacity while they move (LRR space dock note II), so origin and in-transit checks are unchanged.
   - Presence: `hasEnemyShips` / `hasEnemyUnits` / `hasOwnShips` delegate to `FoWHelper`;
     `enemyGroundForcesOn` and `enemyStructuresOn` iterate `game.getRealPlayersNNeutral()`, so neutral units count as
     enemies.
@@ -76,7 +97,8 @@ lives for exactly one decision. Outside an open scope (unit tests, offline tools
   - `planetResources` / `planetInfluence` delegate to `Helper.getPlanetResources/Influence` (current values with
     modifiers), unlike `planetValue`, which reads the planet object's own fields.
 - **Constants:** `MOVING_SHIPS` = destroyer, cruiser, carrier, dreadnought, flagship, war sun; `GROUND_FORCES` =
-  infantry, mech; `DOCK_FIGHTER_ALLOWANCE = 3` (used by `BoardCards`, `FreelancersRules`).
+  infantry, mech; `DOCK_FIGHTER_ALLOWANCE = 3` (the control seat's allowance in `FighterWings.dockAllowance`, and the
+  boolean-dock `FighterWings` overloads).
 - **Limitations:** `moveValueWithBoosts` grants Gravity Drive and Tempesta to every ship it is asked about, although
   each applies to a single ship per action in the rules; callers that sum over a fleet (`Threats`) therefore
   over-estimate how many ships get the extra move.
@@ -125,7 +147,21 @@ lives for exactly one decision. Outside an open scope (unit tests, offline tools
   3. Pop positions in FIFO order. A position at distance ≥ budget is not expanded. A position other than the origin is
      not expanded when it is in `screened` or `blocksPassage` is true: the tile is missing, a nebula, a gravity rift,
      or holds another player's ships (`FoWHelper.otherPlayersHaveShipsInSystem`) while the player lacks Light/Wave
-     Deflector (`lwd` or `absol_lwd`).
+     Deflector (`lwd` or `absol_lwd`). With `SHIP_PASSAGE` (read for the deciding seat), In The Silence Of Space lets ships from one
+     origin pass too (`ShipPassage.silencedFrom`): any origin while assumed (the planner keeps only single-origin plans),
+     and once played only the origin stored in `silenceOfSpaceSystem`, which the AI sets to its plan's single origin
+     when it plays the card (empty, e.g. a human's play: no origin passes). The silenced flag is part of the memo key.
+     A search with a
+     `MovementGraph.Passage` (from `ShipPassage.of(game, seat, type, target)`) skips the ships block for that unit type:
+     `THROUGH_SHIPS` (Yssaril flagship; Corsair when the target holds another player's non-fighter ships) or
+     `THROUGH_OWN_UNITS` (D.W.S. Luminous, only systems holding the seat's units; leaving such a system on the way
+     costs no move, the card's +1 move per system). The passage is part of the memo key;
+     nebula, supernova, asteroid and Aerie rules still apply. `MoveBudget` adds these per-type routes to
+     `MoveAllocation.Stock.typeRoutes` (beside Memoria), to `canJoin`, and to the per-ship routes of `feasible`/rift
+     exits (not the Gravleash pace).
+     A route search may also take a `cleared` set: positions whose other players' ships no longer block (a wall the
+     seat is valued as having beaten; terrain still applies). It is part of the memo key and reaches
+     `MoveBudget.shipsWithin(..., screened, cleared)` for plain and per-type routes; only `StyxBreach` sets it.
   4. For each neighbour from `Adjacency.forMovement` not yet seen, record distance + 1 if `canEnter`: the tile and its
      model exist, it is not a hyperlane tile, not a supernova, and not an asteroid field unless the player has
      Antimass Deflectors (`amd`, `absol_amd`) or the `withAntimassDeflectors` scope is on.
@@ -141,7 +177,8 @@ lives for exactly one decision. Outside an open scope (unit tests, offline tools
     empty map.
   - No command-token check: the origin or destination holding the player's own token is not considered here
     (callers such as `Threats.incomingFleetCost` skip such origins themselves).
-  - Only ships' move value; no fleet capacity, no fleet pool, no per-ship differences. `reach` itself is not
+  - Only ships' move value; no fleet capacity, no fleet pool; per-ship passage only through `Passage` searches
+    (Luminous's +1 move per own-unit system, Myru Vos and Aetherpassage are not modelled). `reach` itself is not
     memoized; `CustodiansRace` keeps its own cache.
 - **Tested:** `MovementGraphTest` checks that a system with another player's ships stops movement and that `lwd` lets
   it pass. `MovementGraphFractureTest` checks Fracture ingress/egress distances and screening.
@@ -247,8 +284,10 @@ flowchart TD
   `CombatForces.win/garrisonHoldChance`; the `Combatant`/`Force` records are built by `CombatForces`, `BattleMath`,
   `Exposure`, `PresenceReach`, `ExtraDieTarget`, `LetnevSpaceCombat`, `VanHauge`.
 - **Inputs:** two `Force`s (attacker, defender), optionally different first-round forces and hits already absorbed.
-  A `Combatant` is `(hitsOn, dice, sustain, cost, type, retaliates)`. A `Force` is `(units, hitMultiplier, repairs,
-  afterOpponentLoss, weaves, rerollRounds, detonates)`.
+  A `Combatant` is `(hitsOn, dice, sustain, cost, type, retaliates, guarded, extraHitsOnNineOrTen)`. A `Force` is `(units, hitMultiplier, repairs,
+  afterOpponentLoss, weaves, rerollRounds, detonates, hitsAfterEachRound)`; `hitsAfterEachRound` is a hit distribution
+  (index = hits, default `[1.0]` = none) the side lands on the opponent after every round (`hittingAfterEachRound`, L1Z1X
+  Harrow through `ti4.ai.l1z1x.HarrowOdds`).
 - **Outputs:** `Outcome(attackerWins, defenderWins, bothDestroyed)`; `Detailed` adds expected cost lost by each side,
   the attacker's expected cost lost conditional on winning, and the probability that each side loses at least one unit
   of non-zero cost.
@@ -259,7 +298,10 @@ flowchart TD
   2. State = (hits absorbed by A, hits absorbed by D) with a probability; start at `(absorbedA, absorbedD)` with 1.0.
   3. Each round, for each state, each side's hit distribution is computed from its surviving units: per die
      `p = clamp((11 - hitsOn) / 10, 0, 1)`, or `1 - (1 - p)^2` in rounds `< rerollRounds` (Munitions Reserves),
-     combined by the same convolution as `DiceOdds`. Round 0 uses the first-round forces. When the opponent has
+     combined by the same convolution as `DiceOdds`. A unit with `extraHitsOnNineOrTen > 0` (J.N.S. Hylarim) rolls
+     each die over the ten natural faces instead (`dieWithExtraHits`): a face `>= hitsOn` is 1 hit and a natural 9 or
+     10 adds the extra hits whatever `hitsOn` is, since modifiers (Fragile) do not touch the trigger; a rerolled miss
+     takes the reroll's outcome. `expectedHitsPerRoll` gives the mean per roll. Round 0 uses the first-round forces. When the opponent has
      already lost a unit and the force has `afterOpponentLoss`, the improved units roll instead (same loss order).
      Distributions are cached per side per absorbed count.
   4. For every pair (x hits by A, y hits by D): `weaves` adds 1 hit to a side when the opponent scored at least one
@@ -269,7 +311,10 @@ flowchart TD
   5. A side whose absorbed count reaches its hit points is destroyed. `detonates`: when that side is destroyed the
      opponent is destroyed too (Van Hauge). Both destroyed → `bothDestroyed`; only the defender → `attackerWins`;
      only the attacker → `defenderWins`; neither → continue, after `repairs` (Duranium Armor model) removes one
-     absorbed hit when the side had taken sustain damage before this round and has not yet lost a unit.
+     absorbed hit when the side had taken sustain damage before this round and has not yet lost a unit. Before that
+     classification, each side with `hitsAfterEachRound` adds those hits to the opponent unless the opponent was
+     already destroyed this round, even when the side itself just lost its last unit (Harrow III: that ends in
+     `bothDestroyed` when the extra hits finish the defender).
   6. States below `NEGLIGIBLE = 1e-7` are dropped each round. After `MAX_ROUNDS = 60` rounds the remaining mass is
      added to `defenderWins`.
 - **Example:** two cruisers that hit on 7 (p = 0.4): per round A-only 0.24, D-only 0.24, both 0.16, neither 0.36, so
@@ -281,7 +326,7 @@ flowchart TD
 - **Randomness:** none.
 - **Tested:** `CombatOddsTest` (closed form, sustain, rerolls, doubling, repairs, weave, retaliation, upgrade after
   first kill), `CombatOddsDetailedTest` (expected losses), `CombatOddsFirstRoundTest` (first-round forces, starting
-  from absorbed hits).
+  from absorbed hits), `CombatOddsHitsAfterRoundsTest` (hits after each round, draw after the last unit died).
 
 #### CombatModifiers
 
@@ -388,7 +433,8 @@ flowchart TD
   `StyxTake`, `FractureScreen`, `FreedPlays`, `ReachLever`, `StructurePolicy`, `DannelPlan`, `WinOdds`, `PlanetStake`,
   `FractureCampaign` (full list in section 7).
 - **Algorithm:** `point(planet)` = 8 for Styx, else 0. `relic(seat, planet)` = `RelicValue.draw` when the planet has
-  `token_relictoken.png`, else 0. `gain = relic + point`. `interest(seat)` = 1.0 as soon as a Styx not controlled by
+  `token_relictoken.png`, else 0. `point(game, seat, planet)` = `point(planet)`, or `ScoringStakes.scoreValue` (30) for
+  Styx when `STYX_WIN_POINT` is on for the seat and the point reaches the goal. `gain = relic + point(game, seat, planet)`. `interest(seat)` = 1.0 as soon as a Styx not controlled by
   the seat exists; otherwise 0.5 when some Fracture planet not controlled by the seat has no controller; otherwise 0.
   `hasIngress(tile)` = the space area holds `Constants.TOKEN_INGRESS`. `tiles(game)` = tiles holding a Fracture planet.
   `holdsStyx(tile, owner)`.
@@ -407,9 +453,12 @@ flowchart TD
   ingress token; the dock with the strictly smallest distance wins (ties: the first in tile-map iteration order); no
   dock within 2 → empty. `routeShare` = 1 when any ingress tile lies in the seat's `HOME`, `LANE` or `SLICE` zone
   (`Territory`), else `FOREIGN_ROUTE_SHARE = 0.5`. Fleet constants: `FLEET_SHIPS = 3`, `DREADNOUGHTS = 3`,
-  `CARRIERS = 1`, `INFANTRY = 6`.
+  `CARRIERS = 1`, `INFANTRY = 6`. With `STYX_TAKE` on, `fleetShips` is the larger of `TAKING_SHIPS` and the strongest
+  rival stack, and `infantry` is the larger of 6 and what the fleet carries. With `STYX_FLEET_BY_ODDS` also on (seat's
+  flag, and a Styx tile on the board) the `TAKING_SHIPS` floor is replaced by `StyxFleetOdds.dreadnoughts` + 1
+  carrier, and `infantry` is exactly what that fleet carries.
 - **Tested:** `FractureTargetsTest`, `StyxWinThreatTest`, `ThroneSaleTest` use it (not read in detail for this
-  fragment).
+  fragment); `StyxFleetOddsTest` covers the odds sizing.
 
 #### MecatolStake
 
@@ -505,7 +554,21 @@ flowchart TD
 - **Algorithm:** `goal` = `game.getVp()` or 10 when not set. `leaderPoints` = highest total VP. `lateRound =
   ceil(goal / 2)`. `endInSight` = round ≥ lateRound or leader ≥ goal − 4. `roundsBeforeEnd = max(0, min(lateRound −
   round, ceil((goal − 4 − leader) / 2)))`. `roundsLeft = max(1, ceil(max(0, goal − leader) / 2))`, i.e. the leader is
-  assumed to score 2 points a round (`LEADER_POINTS_PER_ROUND = 2.0`).
+  assumed to score 2 points a round (`LEADER_POINTS_PER_ROUND = 2.0`). `lastRoundChance(game, viewer)` = 1 − Π over
+  the real players of (1 − `WinOdds.reachesGoal(game, viewer, p)`), the seat included; it treats the players as
+  independent, so it overstates the chance when several rivals hang on the same custodians or Styx take. It is 0 once
+  this round’s status scoring is done (`statusHomework`, `agenda*` phases), and 0 without consulting `WinOdds` when
+  the leader is more than 7 points short (`LAST_ROUND_POINT_GAP`, a heuristic cut-off, not a bound). `likelyLastRound`
+  = chance ≥ `WinOdds.MAJORITY`. `applyFutureBonus(game, seat, bonus)` returns 0 without evaluating the supplier when
+  `LAST_ROUND_FUTURE` is on for the seat and it is likely the last round, else the bonus. Used by
+  `TacticalPlanner.laterLanding`, `TacticalPlanner.breachTerm`, `TacticalPlanner.riftParkingCost`,
+  `TacticalPlanner.futureScore` (when the seat has no later tactical action or no staged ship reaches the target from
+  the staging tile this round), `ProductionPlanner.fractureValuePerResource/fractureInterest` and
+  `ResearchPolicy.fractureMarchValue`. Not memoized itself: it rides on the `WinOdds` decision memo.
+  `lastRoundScoring(game, seat)` = `LAST_ROUND_SCORING` on for the seat and `likelyLastRound` (guarded against
+  re-entry). `statusPhaseChance(game, seat)` = Π over the other real players of (1 − `WinOdds.of(...).duringAction()`),
+  the chance nobody wins during the action phase; `statusPointShare` is that chance under `lastRoundScoring`, else 1.
+  Used by `ObjectiveValue`, `GroundCampaign`, `ProductionPlanner` and `TacticalPlanner.bestAffordable`.
 - **Tested:** `GameHorizonTest`.
 
 ---
@@ -537,7 +600,7 @@ flowchart TD
 - **Invoked when:** `ProductionPlanner.planSurplusShips/presenceShip` (`spareResourcesNeeded`), `ProductionPlanner.shipWorth`
   and `AllianceValue.nomadBonus` (`of`).
 - **Algorithm:** S 1.0 (nekro, ghost, nomad ×2, l1z1x, deepwrought, crimson, xxcha), A 0.8 (yin, sol, naalu, yssaril,
-  empyrean, keleres, naaz, mahact), B 0.6 (jolnar, winnu, letnev, mentak, cabal), C 0.4 (muaat, saar, titans), D 0.2
+  empyrean, keleres, naaz, mahact, jolnar), B 0.6 (winnu, letnev, mentak, cabal), C 0.4 (muaat, saar, titans), D 0.2
   (argent, arborec, ralnel, sardakk, hacan); an unlisted flagship 0.5; no flagship 0. `spareResourcesNeeded =
   max(0, 1 − rating) / 0.2 × 1.5`: S 0, A 1.5, B 3, C 4.5, D 6, unlisted 3.75.
 
@@ -819,7 +882,7 @@ by" column names the evaluator and the decider that uses it.
 | Ship limit | Any plan that stacks ships | `FleetLimit.ships` | n/a | Fleet pool + Mahact tokens + 2 for Armada; 1000 under Darktalon Treilla or the unlimited scope | Integer |
 | Imagined enemy turn | Defense outlook asks what an enemy would do | `ImaginedTurn.of` inside `EnemyIntent` | The enemy's tactical plans | The AI's own `TacticalPlanner` for the enemy with its secrets and hand hidden | Ranked plans; empty when already inside an imagined turn |
 | Infantry II revival | A revival prompt while infantry are in stasis | `TechRules.reviveInfantry` | Revival buttons | Most infantry, then a dock planet | Pressed; empty without stasis infantry |
-| Yin Spinner | The seat's planned units are placed and the production message still shows "done building", seat has `yso`; or a spinner-only prompt naming the seat after another production | `TechRules.startYinSpinner`, `placeSpinnerInfantry` | Placement buttons | Dock planet 3 > own planet 2 + R/10 > carrier space 1 > other 0 | Two presses per production |
+| Yin Spinner | The seat's planned units are placed and the production message still shows "done building", seat has `yso`; or a spinner-only prompt naming the seat after another production | `TechRules.startYinSpinner`, `placeSpinnerInfantry` | Placement buttons | Dock planet 3 > own planet 2 + R/10 > carrier space 1 (with `CAPACITY_TRANSPORT`: a space area whose ships have room left) > other 0 | Two presses per production |
 | Self-Assembly Routines | Planned units placed, before "done building", `sar` ready, mech in reinforcements | `TechRules.startSelfAssembly`, `placeSelfAssemblyMech` | Planet buttons | 10 for a dock planet + resources | Pressed |
 | Magen Defense Grid | Its mandatory placement prompt | `TechRules.placeMagenInfantry` | The newest button | No choice | Pressed |
 | Bio-Stims | End of the seat's turn | `TechRules.endOfTurn` | Sling Relay, spent tech-skip planets | Sling Relay refill when the endurance race is contested, else best `ReadyingValue` | Skipped when nothing useful to ready |

@@ -1,0 +1,178 @@
+{
+  "id": "20261130-0215-faction-audit-fixes",
+  "kind": "ab",
+  "question": "Do the post-audit faction changes (L1Z1X/Jol-Nar rules, Harrow incl. odds, Assimilate targets, Hylarim, Winnu/Yin heroes, note sales, Cybernetic Enhancements, Sol/Sardakk breakthrough values) make those factions score more?",
+  "started": "2026-11-30T07:15:48.163487700Z",
+  "finished": "2026-11-30T14:54:07.881486700Z",
+  "status": "finished",
+  "code": {
+    "commit": "80c32a0a82c65d7a8811d7d813bb8e362d92ae97",
+    "commitSubject": "Merge branch 'claude/ai-l1z1x-undefended-structures-fix' into claude/ai-faction-usage",
+    "commitDate": "2026-11-29T20:32:39-05:00",
+    "branch": "HEAD",
+    "worktree": "C:\\Users\\willh\\OneDrive\\Documents\\GitHub\\TI4_map_generator_bot\\.claude\\worktrees\\ab-run-20261129-204527-faction-audit-fixes",
+    "dirty": false,
+    "uncommittedFiles": []
+  },
+  "setup": {
+    "harness": "AiSelfPlayTest#sixAiSeatsPlayFullGames",
+    "games": 48,
+    "threads": 4,
+    "baseSeed": 20261121,
+    "seedFixed": true,
+    "experimentsUnderTest": [
+      "FACTION_AUDIT_FIXES"
+    ],
+    "experimentsKnown": [
+      "READY_PUBLIC_POINTS",
+      "WIN_THREAT_FEASIBLE",
+      "WIN_AWARE_POINTS",
+      "AGENDA_SABOTAGE",
+      "IMPERIAL_POINTS",
+      "CANNON_COVER_RISK",
+      "BLOCKADE_GROUND",
+      "EXPLOIT_GUARDS",
+      "SPEAKER_SALE",
+      "WIN_BREAK_DENIAL",
+      "ATTACK_MEMORY",
+      "PROMISE_DEALS",
+      "AGENDA_VALUE_TABLE",
+      "GALACTIC_THREAT_COST",
+      "AGENDA_HELD_BALLOTS",
+      "CONDITIONAL_VOTE_DEALS",
+      "DISCARD_BOUNTIES",
+      "AGENDA_ABSTAIN_CHOICE",
+      "GALACTIC_THREAT_TIMING",
+      "RIVAL_RIDER_STAKES",
+      "RIDER_EXTORTION",
+      "IMPERIAL_RIDER_HOLD",
+      "GALACTIC_THREAT_BY_VOTERS",
+      "PAY_THE_ANSWERER",
+      "BOAT_FLOAT",
+      "AVOIDANCE_BRIBES",
+      "DESPERATION_PUBLIC",
+      "DESPERATION_STATUS_SECRET",
+      "DESPERATION_ACTION_SECRET",
+      "RELATIONS_ANGER",
+      "VOTE_ANGER",
+      "STRENGTH_WEIGHTED_ANGER",
+      "ANGER_SPREAD",
+      "POOLED_BOOST_RESPLIT",
+      "STYX_TAKE",
+      "TECH_FOLLOW_KEEP",
+      "DIPLOMACY_READIED_PLANNING",
+      "XXCHA_LEADER_READIES",
+      "FACTION_RESEARCH_PRIORS",
+      "AGENDA_DECK_LOOKAHEAD",
+      "FACTION_AUDIT_FIXES"
+    ],
+    "experimentsOffByDefault": [
+      "DESPERATION_PUBLIC",
+      "DESPERATION_STATUS_SECRET",
+      "DESPERATION_ACTION_SECRET",
+      "AGENDA_DECK_LOOKAHEAD"
+    ],
+    "experimentsOffEverywhere": "",
+    "properties": {
+      "ai.selfplay.ab": "FACTION_AUDIT_FIXES",
+      "ai.selfplay.factionpool": "l1z1x,jolnar,winnu,yin,letnev,sardakk,sol,nekro",
+      "ai.selfplay.full": "true",
+      "ai.selfplay.games": "48",
+      "ai.selfplay.queue.id": "20261129-204527-faction-audit-fixes",
+      "ai.selfplay.record.dir": "C:\\Users\\willh\\OneDrive\\Documents\\GitHub\\TI4_map_generator_bot\\.claude\\worktrees\\ai-faction-usage\\docs\\ai\\experiments",
+      "ai.selfplay.record.label": "faction-audit-fixes",
+      "ai.selfplay.record.question": "Do the post-audit faction changes (L1Z1X/Jol-Nar rules, Harrow incl. odds, Assimilate targets, Hylarim, Winnu/Yin heroes, note sales, Cybernetic Enhancements, Sol/Sardakk breakthrough values) make those factions score more?",
+      "ai.selfplay.seed": "20261121",
+      "ai.selfplay.threads": "4"
+    },
+    "machine": {
+      "processors": 16,
+      "maxHeapMb": 12080,
+      "java": "26.0.1",
+      "os": "Windows 11 10.0",
+      "jvmArguments": [
+        "-Duser.language=en",
+        "-Duser.country=US"
+      ]
+    }
+  },
+  "batch": {
+    "games": 48,
+    "batchWallSeconds": 27499,
+    "endings": {
+      "VICTORY_POINTS": 48
+    },
+    "averageFinalRound": 5.938,
+    "averageLeaderPoints": 10.083,
+    "averageTablePoints": 43.917,
+    "averageGameWallSeconds": 2260.208,
+    "wallMillisPerTick": 464.98
+  },
+  "estimate": {
+    "finishedGames": 48,
+    "completePairs": 24,
+    "unfinishedGames": 0,
+    "pointDifference": {
+      "mean": 0.319,
+      "standardError": 0.196,
+      "t": 1.627,
+      "n": 24,
+      "null": 0
+    },
+    "treatmentWinShare": {
+      "mean": 0.604,
+      "standardError": 0.074,
+      "t": 1.415,
+      "n": 24,
+      "null": 0.5
+    },
+    "treatmentAveragePoints": 7.479,
+    "controlAveragePoints": 7.16
+  },
+  "data": "games.csv",
+  "verdict": "pending",
+  "queue": {
+    "id": "20261129-204527-faction-audit-fixes",
+    "submittedBy": "ai-faction-usage-session",
+    "sourceWorktree": "C:/Users/willh/OneDrive/Documents/GitHub/TI4_map_generator_bot/.claude/worktrees/ai-faction-usage",
+    "sourceBranch": "claude/ai-faction-usage",
+    "submittedAt": "2026-11-30T01:45:27.384Z",
+    "approvedAt": "2026-11-30T01:45:27.384Z",
+    "startedAt": "2026-11-30T07:14:07.477Z",
+    "finishedAt": "2026-11-30T14:54:10.971Z",
+    "waitHours": 5.48,
+    "runHours": 7.67,
+    "estimateHours": 10,
+    "exitCode": 0,
+    "status": "done",
+    "load": {
+      "samples": 92,
+      "cpuPercentAverage": 59,
+      "cpuPercentMax": 100,
+      "samplesWithOtherBuilds": 5,
+      "otherBuildWorktrees": [
+        "c:/users/willh/onedrive/documents/github/ti4_map_generator_bot/.claude/worktrees/ai-agenda",
+        "c:/users/willh/onedrive/documents/github/ti4_map_generator_bot/.claude/worktrees/ai-styx",
+        "c:/users/willh/onedrive/documents/github/ti4_map_generator_bot/.claude/worktrees/styx-replay"
+      ],
+      "otherJavaProcessesMax": 0
+    },
+    "mavenArguments": [
+      "-o",
+      "test",
+      "-Dspotless.skip=true",
+      "-Dtest=AiSelfPlayTest#sixAiSeatsPlayFullGames",
+      "-Dsurefire.failIfNoSpecifiedTests=false",
+      "-Dai.selfplay.full=true",
+      "-Dai.selfplay.games=48",
+      "-Dai.selfplay.threads=4",
+      "-Dai.selfplay.ab=FACTION_AUDIT_FIXES",
+      "-Dai.selfplay.factionpool=l1z1x,jolnar,winnu,yin,letnev,sardakk,sol,nekro",
+      "-Dai.selfplay.seed=20261121",
+      "-Dai.selfplay.record.dir=C:\\Users\\willh\\OneDrive\\Documents\\GitHub\\TI4_map_generator_bot\\.claude\\worktrees\\ai-faction-usage\\docs\\ai\\experiments",
+      "-Dai.selfplay.record.label=faction-audit-fixes",
+      "-Dai.selfplay.record.question=Do the post-audit faction changes (L1Z1X/Jol-Nar rules, Harrow incl. odds, Assimilate targets, Hylarim, Winnu/Yin heroes, note sales, Cybernetic Enhancements, Sol/Sardakk breakthrough values) make those factions score more?",
+      "-Dai.selfplay.queue.id=20261129-204527-faction-audit-fixes"
+    ]
+  }
+}

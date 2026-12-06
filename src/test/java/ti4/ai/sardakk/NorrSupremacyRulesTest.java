@@ -197,6 +197,34 @@ class NorrSupremacyRulesTest extends BaseTi4Test {
         assertThat(NorrSupremacyRules.choose(test.game, sardakk, true, false)).isEqualTo(Choice.RESEARCH);
     }
 
+    // The tactical planner prices each combat won at the better reward; a locked breakthrough is worth nothing there.
+    @Test
+    void rewardWorthIsTheBetterRewardOnceUnlocked() {
+        unitUpgradeWithinReach();
+        double reward = NorrSupremacyRules.rewardWorth(test.game, sardakk);
+
+        assertThat(reward).isPositive();
+        assertThat(reward)
+                .isEqualTo(Math.max(
+                        NorrSupremacyRules.bestUpgradeWorth(test.game, sardakk),
+                        NorrSupremacyRules.tokenWorth(test.game, sardakk)));
+        sardakk.getBreakthroughUnlocked().put("sardakkbt", false);
+        assertThat(NorrSupremacyRules.rewardWorth(test.game, sardakk)).isZero();
+    }
+
+    // With no command tokens left in reinforcements only the unit upgrade can be taken.
+    @Test
+    void rewardWorthDropsTheTokenWithoutRoomForIt() {
+        assertThat(NorrSupremacyRules.tokenWorth(test.game, sardakk))
+                .isGreaterThan(NorrSupremacyRules.bestUpgradeWorth(test.game, sardakk));
+        sardakk.setTacticalCC(8);
+        sardakk.setFleetCC(8);
+        sardakk.setStrategicCC(8);
+
+        assertThat(NorrSupremacyRules.rewardWorth(test.game, sardakk))
+                .isEqualTo(NorrSupremacyRules.bestUpgradeWorth(test.game, sardakk));
+    }
+
     @Test
     void tokensAreWorthMoreWhenTheSeatIsOutOfThem() {
         double stocked = NorrSupremacyRules.tokenWorth(test.game, sardakk);

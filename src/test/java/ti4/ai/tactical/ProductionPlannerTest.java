@@ -3,8 +3,11 @@ package ti4.ai.tactical;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Map;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import ti4.ai.AiExperiments;
+import ti4.ai.AiExperiments.Experiment;
 import ti4.ai.AiTestGame;
 import ti4.ai.eval.BoardView;
 import ti4.ai.scoring.ObjectiveValue;
@@ -34,6 +37,7 @@ class ProductionPlannerTest extends BaseTi4Test {
     // two mechs and the S-tier Alastor, then three fighters for the last three slots.
     @Test
     void usesTheWholeProductionOfTheDock() {
+        capacityUseOff();
         test.units(home, "space", test.nekro, UnitType.Carrier, 2);
         test.units(home, "mordaiii", test.nekro, UnitType.Infantry, 5);
         test.nekro.setTg(10);
@@ -79,6 +83,7 @@ class ProductionPlannerTest extends BaseTi4Test {
     // 2 spare slots take 5 fighters, and the last slot goes to an infantry.
     @Test
     void leavesEachCarrierRoomForInfantry() {
+        capacityUseOff();
         test.nekro.setFleetCC(1);
         test.units(home, "space", test.nekro, UnitType.Carrier, 1);
         test.units(home, "mordaiii", test.nekro, UnitType.Infantry, 5);
@@ -256,6 +261,7 @@ class ProductionPlannerTest extends BaseTi4Test {
     // that has to be removed for it.
     @Test
     void buildsACarrierPastTheFleetLimitOnlyWhenAsked() {
+        capacityUseOff();
         test.claimableSystemsBeside(AiTestGame.HOME, 2);
         test.nekro.setFleetCC(3);
         test.nekro.setTg(3);
@@ -337,6 +343,12 @@ class ProductionPlannerTest extends BaseTi4Test {
                 .orElseThrow();
     }
 
+    // These cases pin the pre-CAPACITY_TRANSPORT and CAPACITY_PRODUCTION rules; CapacityUseProductionTest covers the
+    // same docks with the flag on.
+    private void capacityUseOff() {
+        AiExperiments.disable(test.nekro, Set.of(Experiment.CAPACITY_TRANSPORT, Experiment.CAPACITY_PRODUCTION));
+    }
+
     private BuildPlan plan() {
         return ProductionPlanner.plan(test.game, test.nekro, home);
     }
@@ -348,6 +360,7 @@ class ProductionPlannerTest extends BaseTi4Test {
     // Fighters are not limited by the plastic in the box (LRR 23.4): a dock with room for more keeps building them.
     @Test
     void buildsFightersPastTheTenOnTheBoard() {
+        capacityUseOff();
         test.units(home, "space", test.nekro, UnitType.Carrier, 3);
         test.units(home, "space", test.nekro, UnitType.Fighter, 10);
         test.units(home, "mordaiii", test.nekro, UnitType.Infantry, 5);

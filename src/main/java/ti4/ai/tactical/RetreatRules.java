@@ -11,6 +11,7 @@ import ti4.ai.brain.AiTurnContext;
 import ti4.ai.brain.Prompts.Match;
 import ti4.ai.eval.AnomalyRules;
 import ti4.ai.eval.BoardView;
+import ti4.ai.eval.FighterWings;
 import ti4.ai.eval.PlanetStake;
 import ti4.ai.eval.RiftRisk;
 import ti4.ai.eval.Threats;
@@ -138,12 +139,14 @@ public class RetreatRules {
         return hold < garrison / (garrison + PlanetStake.of(game, seat, planet));
     }
 
-    private static int spareCapacity(Player seat, Tile to) {
+    static int spareCapacity(Player seat, Tile to) {
         UnitHolder space = BoardView.space(to);
         int capacity = BoardView.MOVING_SHIPS.stream()
                 .mapToInt(type -> BoardView.count(space, seat, type) * BoardView.capacity(seat, type))
                 .sum();
-        return capacity - BoardView.count(space, seat, UnitType.Fighter) - BoardView.groundForces(space, seat);
+        int fighters = FighterWings.carriedFighters(
+                BoardView.count(space, seat, UnitType.Fighter), FighterWings.capacityUseDockAllowance(seat, seat, to));
+        return capacity - fighters - BoardView.groundForces(space, seat);
     }
 
     private static String partOf(PromptButton button, int index) {

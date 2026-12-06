@@ -364,7 +364,8 @@ class ComponentValuesTest extends BaseTi4Test {
         assertThat(giveCost("antivirus")).isCloseTo(1.5, within(EXACT));
     }
 
-    // Notes the AI knows how to play are worth what playing them brings; any other note 0.3.
+    // Notes the AI knows how to play are worth what playing them brings (Cybernetic Enhancements: the table price of
+    // 2 trade goods sits between its worth of 3 and its owner's cost of 1); any other note 0.3.
     @Test
     void notesItPlays() {
         assertThat(receiveValue("ra")).isCloseTo(1.5, within(EXACT));
@@ -373,7 +374,8 @@ class ComponentValuesTest extends BaseTi4Test {
         assertThat(receiveValue("antivirus")).isCloseTo(0.5, within(EXACT));
         assertThat(receiveValue("greyfire")).isCloseTo(0.5, within(EXACT));
         assertThat(receiveValue("favor")).isCloseTo(0.5, within(EXACT));
-        assertThat(receiveValue("war_funding")).isCloseTo(0.3, within(EXACT));
+        assertThat(receiveValue("war_funding")).isCloseTo(1.0, within(EXACT));
+        assertThat(receiveValue("ce")).isCloseTo(3.0, within(EXACT));
     }
 
     // Passing on another player's note costs what it is worth to the AI; handing it back to its owner a little less.

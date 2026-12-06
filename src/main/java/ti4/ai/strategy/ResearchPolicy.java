@@ -14,6 +14,7 @@ import java.util.function.ToDoubleFunction;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import lombok.experimental.UtilityClass;
+import ti4.ai.AiExperiments;
 import ti4.ai.brain.SearchMemo;
 import ti4.ai.endurance.Endurance;
 import ti4.ai.eval.BoardView;
@@ -326,9 +327,10 @@ public class ResearchPolicy {
     }
 
     static double fractureMarchValue(Game game, Player seat, String alias) {
-        if (!CARRIER_II.equals(alias) || GameHorizon.roundsLeft(game) < FRACTURE_MARCH_ROUNDS) return 0;
+        if (!carrierUpgrade(seat, alias) || GameHorizon.roundsLeft(game) < FRACTURE_MARCH_ROUNDS) return 0;
         if (FractureCampaign.dock(game, seat).isEmpty()) return 0;
-        return FRACTURE_MARCH_VALUE * FractureCampaign.routeShare(game, seat);
+        return GameHorizon.applyFutureBonus(
+                game, seat, () -> FRACTURE_MARCH_VALUE * FractureCampaign.routeShare(game, seat));
     }
 
     static double barrageSecretValue(Game game, Player seat, TechnologyModel tech) {
@@ -342,13 +344,21 @@ public class ResearchPolicy {
 
     static double groundSecretValue(Game game, Player seat, TechnologyModel tech) {
         boolean diodes = TRANSIT_DIODES.contains(tech.getAlias());
-        if (!diodes && !CARRIER_II.equals(tech.getAlias()) || !ListTechService.isTechResearchable(tech, seat)) return 0;
+        if (!diodes && !carrierUpgrade(seat, tech.getAlias()) || !ListTechService.isTechResearchable(tech, seat))
+            return 0;
         GroundCampaign campaign = GroundCampaign.of(game, seat);
         double speedUp = GROUND_SECRETS.stream()
                 .filter(ImaginedTurn.unscoredSecrets(seat)::containsKey)
                 .mapToDouble(secret -> groundSpeedUp(campaign, secret, diodes))
                 .sum();
         return speedUp * GROUND_SECRET_SHARE * ScoringStakes.scoreValue(game, seat, 1);
+    }
+
+    static boolean carrierUpgrade(Player seat, String alias) {
+        if (CARRIER_II.equals(alias)) return true;
+        if (!AiExperiments.enabled(seat, AiExperiments.Experiment.CAPACITY_PRODUCTION)) return false;
+        TechnologyModel tech = Mapper.getTech(alias);
+        return tech != null && tech.getBaseUpgrade().filter(CARRIER_II::equals).isPresent();
     }
 
     private static double groundSpeedUp(GroundCampaign campaign, String secret, boolean diodes) {

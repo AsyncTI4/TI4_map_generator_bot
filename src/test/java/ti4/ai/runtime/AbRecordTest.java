@@ -22,6 +22,10 @@ class AbRecordTest {
     Path catalog;
 
     private static SelfPlayGame.Outcome outcome(int slot, Map<String, Integer> points) {
+        return outcome(slot, points, null);
+    }
+
+    private static SelfPlayGame.Outcome outcome(int slot, Map<String, Integer> points, FractureTracker.StyxAtEnd styx) {
         return new SelfPlayGame.Outcome(
                 SelfPlayGame.Ending.VICTORY_POINTS,
                 5,
@@ -46,7 +50,34 @@ class AbRecordTest {
                 120L,
                 slot,
                 Set.of(),
-                null);
+                null,
+                styx);
+    }
+
+    // Styx at the end of the game goes on every seat row of that game, appended after the old columns so readers that
+    // index by position still work, and the README gets one line comparable with the human rate.
+    @Test
+    void recordsWhoHeldStyxAtTheEndAndWhetherTheyWon() {
+        List<SelfPlayGame.Outcome> outcomes = List.of(
+                outcome(0, Map.of("sol", 10, "hacan", 7), new FractureTracker.StyxAtEnd(true, "sol")),
+                outcome(1, Map.of("sol", 6, "hacan", 10), new FractureTracker.StyxAtEnd(true, "sol")),
+                outcome(2, Map.of("sol", 10, "hacan", 8), new FractureTracker.StyxAtEnd(true, "")),
+                outcome(3, Map.of("sol", 10, "hacan", 8)));
+
+        List<String> rows = List.of(
+                AbRecord.gamesCsv(outcomes, SelfPlayGame.Ending::finished).split("\n"));
+        assertThat(rows.getFirst())
+                .isEqualTo("slot,seed,pair,ending,complete,round,ticks,wall_seconds,faction,role,points,won,"
+                        + "styx_in_game,styx_holder,styx_holder_won");
+        assertThat(rows).anyMatch(row -> row.startsWith("0,") && row.contains(",hacan,none,7,false,true,sol,true"));
+        assertThat(rows).anyMatch(row -> row.startsWith("1,") && row.contains(",sol,none,6,false,true,sol,false"));
+        assertThat(rows).anyMatch(row -> row.startsWith("2,") && row.endsWith(",true,,false"));
+        assertThat(rows).anyMatch(row -> row.startsWith("3,") && row.endsWith(",false,,false"));
+        assertThat(rows.subList(1, rows.size())).allMatch(row -> row.split(",", -1).length == 15);
+
+        assertThat(AbRecord.styxLine(outcomes))
+                .contains("Styx: in 3 games, held at end in 2 (67%), holder won 1 (50%); holders by faction: sol 2");
+        assertThat(AbRecord.styxLine(List.of(outcome(0, Map.of("sol", 10))))).isEmpty();
     }
 
     @Test

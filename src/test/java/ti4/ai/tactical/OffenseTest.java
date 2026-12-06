@@ -4,10 +4,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
+import ti4.ai.AiExperiments;
+import ti4.ai.AiExperiments.Experiment;
 import ti4.ai.AiTestGame;
 import ti4.ai.scoring.ObjectiveValue;
 import ti4.ai.tactical.TacticalPlan.Kind;
@@ -389,12 +392,55 @@ class OffenseTest extends BaseTi4Test {
         board.test.sol.addTech("ff2");
         board.test.sol.addTech("dd2");
 
-        double with = breakdown(target).nekroGain();
+        double with = breakdown(target).combatRewards();
         nekro().removeAbility("technological_singularity");
-        double without = breakdown(target).nekroGain();
+        double without = breakdown(target).combatRewards();
 
         assertThat(with).isPositive();
         assertThat(without).isZero();
+    }
+
+    // N'orr Supremacy pays a command token or a unit upgrade for each combat won, so a won fight is worth more.
+    // The test seat is Nekro, so Technological Singularity is removed to leave only the breakthrough's share.
+    @Test
+    void norrSupremacyCountsTheRewardForEachCombatWon() {
+        fleetAtHome(1, 2, 0);
+        String target = board.otherNeighbourOfHome();
+        Tile system = board.test.place("47", target);
+        board.test.units(system, "space", board.test.sol, UnitType.Cruiser, 1);
+        nekro().removeAbility("technological_singularity");
+        nekro().setTacticalCC(1);
+        nekro().setStrategicCC(0);
+
+        double without = breakdown(target).combatRewards();
+        nekro().addBreakthrough("sardakkbt");
+        nekro().getBreakthroughUnlocked().put("sardakkbt", true);
+        double with = breakdown(target).combatRewards();
+        AiExperiments.disable(nekro(), EnumSet.of(Experiment.NORR_SUPREMACY_STRIKE));
+        double flagOff = breakdown(target).combatRewards();
+
+        assertThat(without).isZero();
+        assertThat(with).isPositive();
+        assertThat(flagOff).isZero();
+    }
+
+    // Each ground combat is another combat won, so a defended planet adds a second reward; an undefended one does not.
+    @Test
+    void norrSupremacyCountsADefendedPlanetAsASecondCombat() {
+        fleetAtHome(1, 2, 4);
+        String target = board.otherNeighbourOfHome();
+        Tile lodor = board.test.place("26", target);
+        board.test.units(lodor, "space", board.test.sol, UnitType.Cruiser, 1);
+        nekro().removeAbility("technological_singularity");
+        nekro().addBreakthrough("sardakkbt");
+        nekro().getBreakthroughUnlocked().put("sardakkbt", true);
+
+        double spaceOnly = breakdown(target).combatRewards();
+        board.test.units(lodor, "lodor", board.test.sol, UnitType.Infantry, 1);
+        double withGround = breakdown(target).combatRewards();
+
+        assertThat(spaceOnly).isPositive();
+        assertThat(withGround).isGreaterThan(spaceOnly);
     }
 
     @Test

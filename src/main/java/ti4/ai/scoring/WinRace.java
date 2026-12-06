@@ -1,7 +1,5 @@
 package ti4.ai.scoring;
 
-import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.OptionalInt;
 import lombok.experimental.UtilityClass;
@@ -14,6 +12,7 @@ import ti4.ai.secrets.SecretOdds;
 import ti4.ai.secrets.SecretValue;
 import ti4.ai.tactical.StyxTake;
 import ti4.ai.trace.Thinking;
+import ti4.ai.yin.DannelPlan;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Helper;
@@ -67,7 +66,7 @@ public class WinRace {
     }
 
     public static boolean winsWithReserve(Game game, Player seat, String reservedId) {
-        OptionalInt mine = finish(game, seat, ownSecret(game, seat), readyPublics(game, seat, reservedId));
+        OptionalInt mine = finish(game, seat, ownSecret(game, seat), reservedId);
         return winnersBefore(game, seat).stream().noneMatch(rival -> likelyFirst(game, seat, rival, mine));
     }
 
@@ -93,26 +92,38 @@ public class WinRace {
         return finish(game, player, boost, null);
     }
 
-    private static OptionalInt finish(Game game, Player player, Boost boost, List<Integer> ready) {
+    private static OptionalInt finish(Game game, Player player, Boost boost, String reservedId) {
+        boolean byWindow = PublicScoringPlan.scoresByWindow(DecidingSeat.orSelf(game, player));
+        OptionalInt finish = finish(game, player, boost, reservedId, byWindow);
+        if (ScoringWindowsShadow.watching()) {
+            boolean differs = !finish.equals(finish(game, player, boost, reservedId, !byWindow));
+            ScoringWindowsShadow.compared("WinRace.finish", differs);
+        }
+        return finish;
+    }
+
+    private static OptionalInt finish(Game game, Player player, Boost boost, String reservedId, boolean byWindow) {
         int missing = game.getVp() - player.getTotalVictoryPoints() - boost.immediatePoints();
         if (missing <= 0) return OptionalInt.of(boost.immediatePoints() > 0 ? IMMEDIATELY : DURING_ACTION_PHASE);
-        List<Integer> publics = new ArrayList<>(ready != null ? ready : readyPublics(game, player));
-        if (boost.extraPublic() > 0) {
-            publics.add(boost.extraPublic());
-            publics.sort(Comparator.reverseOrder());
-        }
+        PublicScoringPlan.Ready ready = PublicScoringPlan.forRace(readyPublics(game, player, reservedId), byWindow);
+        if (boost.extraPublic() > 0) ready = ready.withFree(boost.extraPublic());
         boolean imperial = ScoringStakes.holdsUnplayedImperial(game, player);
         boolean mecatol = player.controlsMecatol(true) || boost.takesMecatol();
-        int duringAction = boost.actionPoints();
-        if (imperial) duringAction += best(publics, 0) + (mecatol ? MECATOL_POINT : 0);
-        if (duringAction >= missing) return OptionalInt.of(DURING_ACTION_PHASE);
-        int byStatus = duringAction + best(publics, imperial ? 1 : 0) + Math.min(1, boost.statusSecret());
-        return byStatus >= missing ? OptionalInt.of(statusFinish(player)) : OptionalInt.empty();
+        int actionBonus = boost.actionPoints() + (imperial && mecatol ? MECATOL_POINT : 0);
+        int statusBonus = Math.min(1, boost.statusSecret());
+        List<PublicScoringPlan.Finish> finishes = PublicScoringPlan.finishes(
+                projectedWallet(game, player), ready, PublicScoringPlan.windows(game, player, byWindow));
+        if (finishes.stream().anyMatch(publics -> actionBonus + publics.duringAction() >= missing)) {
+            return OptionalInt.of(DURING_ACTION_PHASE);
+        }
+        boolean byStatus =
+                finishes.stream().anyMatch(publics -> actionBonus + publics.total() + statusBonus >= missing);
+        return byStatus ? OptionalInt.of(statusFinish(player)) : OptionalInt.empty();
     }
 
     public static Boost feared(Game game, Player viewer, Player rival, int immediatePoints) {
         int actionPoints = weighsFeasibility(viewer)
-                ? styxTakePoint(game, rival)
+                ? styxTakePoint(game, viewer, rival)
                 : (int) Math.round(SecretOdds.chanceReady(game, viewer, rival)) + styxPoint(game, rival);
         return new Boost(immediatePoints, actionPoints, 0, ScoringPaths.imperialAwaitsMecatol(game, rival));
     }
@@ -121,8 +132,16 @@ public class WinRace {
         return FractureCampaign.dock(game, rival).isPresent() ? STYX_POINT : 0;
     }
 
-    public static int styxTakePoint(Game game, Player player) {
-        return StyxTake.thisRound(game, player) >= WinOdds.MAJORITY ? STYX_POINT : 0;
+    public static int styxTakePoint(Game game, Player viewer, Player player) {
+        double take = Math.max(StyxTake.thisRound(game, player), heroStyxTake(game, viewer, player));
+        return take >= WinOdds.MAJORITY ? STYX_POINT : 0;
+    }
+
+    static double heroStyxTake(Game game, Player viewer, Player rival) {
+        if (!AiExperiments.enabled(viewer, AiExperiments.Experiment.YIN_STYX)) return 0;
+        double win = DecisionMemo.remember(
+                () -> DannelPlan.styxLandingWin(game, rival), "styx.hero", rival, game.getRound());
+        return win >= WinOdds.MAJORITY ? win : 0;
     }
 
     public static boolean weighsFeasibility(Player seat) {
@@ -144,44 +163,12 @@ public class WinRace {
         return mine.isPresent() && (theirs.isEmpty() || mine.getAsInt() < theirs.getAsInt());
     }
 
-    private static int best(List<Integer> descending, int index) {
-        return descending.size() > index ? descending.get(index) : 0;
-    }
-
-    static List<Integer> readyPublics(Game game, Player player) {
-        return readyPublics(game, player, null);
-    }
-
-    private static List<Integer> readyPublics(Game game, Player player, String reservedId) {
-        if (!Helper.canPlayerScorePOs(game, player)) return List.of();
-        Wallet wallet = projectedWallet(game, player);
-        List<Integer> points = new ArrayList<>();
-        int bestSpend = 0;
-        for (String id : game.getRevealedPublicObjectives().keySet()) {
-            if (ObjectivePolicy.hasScored(game, player, id)) continue;
-            int value = ObjectivePolicy.victoryPoints(id);
-            boolean spend = ObjectiveCatalog.isSpend(id);
-            if (reservedId != null && spend) {
-                if (id.equals(reservedId)) bestSpend = value;
-                continue;
-            }
-            if (!qualifies(game, player, wallet, id)) continue;
-            if (spend) bestSpend = Math.max(bestSpend, value);
-            else points.add(value);
-        }
-        if (bestSpend > 0) points.add(bestSpend);
-        points.sort(Comparator.reverseOrder());
-        return points;
-    }
-
-    static boolean qualifies(Game game, Player player, Wallet wallet, String id) {
-        SpendCost cost = ObjectiveCatalog.spendCost(id).orElse(SpendCost.NONE);
-        if (isTokenSpend(cost)) return wallet.tokens() >= cost.tokens();
-        return ObjectivePolicy.qualifies(game, player, wallet, id);
-    }
-
-    private static boolean isTokenSpend(SpendCost cost) {
-        return cost.tokens() > 0 && cost.resources() == 0 && cost.influence() == 0 && cost.tradeGoods() == 0;
+    private static PublicScoringPlan.Ready readyPublics(Game game, Player player, String reservedId) {
+        PublicScoringPlan.Ready ready = PublicScoringPlan.ready(game, player, projectedWallet(game, player));
+        if (reservedId == null || !Helper.canPlayerScorePOs(game, player)) return ready;
+        PublicScoringPlan.Ready unreserved = new PublicScoringPlan.Ready(ready.free(), List.of());
+        if (ObjectivePolicy.hasScored(game, player, reservedId)) return unreserved;
+        return unreserved.withFree(ObjectivePolicy.victoryPoints(reservedId));
     }
 
     static Wallet projectedWallet(Game game, Player player) {

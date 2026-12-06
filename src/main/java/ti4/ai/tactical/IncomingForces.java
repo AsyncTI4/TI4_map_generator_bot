@@ -245,13 +245,8 @@ final class IncomingForces {
                 enemy,
                 BoardView.ships(space, enemy),
                 BoardView.groundForces(space, enemy),
-                hasDock(enemy, target));
+                FighterWings.dockAllowance(DecidingSeat.orSelf(game, enemy), enemy, target));
         return FleetLimit.ships(enemy) - resident;
-    }
-
-    private static boolean hasDock(Player enemy, Tile tile) {
-        return tile.getPlanetUnitHolders().stream()
-                .anyMatch(planet -> BoardView.count(planet, enemy, UnitType.Spacedock) > 0);
     }
 
     // TODO: the enemy is assumed to commit everything that reaches; ground forces survive the space combat

@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import ti4.ai.AiExperiments;
 import ti4.ai.eval.BoardView;
 import ti4.ai.eval.GameHorizon;
 import ti4.ai.eval.ImaginedTurn;
@@ -84,6 +85,8 @@ public final class GroundCampaign {
     private List<Tile> docks;
     private Integer roundsLeft;
     private Integer mechPlanets;
+    private Boolean lastRound;
+    private Double statusShare;
     private final Map<String, Eta> etas = new HashMap<>();
     private final Map<String, Map<String, Integer>> distances = new HashMap<>();
 
@@ -203,6 +206,7 @@ public final class GroundCampaign {
     }
 
     public double cargoCredit(ObjectiveValue value, int mechCargo, int groundCargo, int pickedUp) {
+        if (lastRound()) return lastRoundCargoCredit(value, mechCargo, groundCargo, pickedUp);
         double total = 0;
         if (mechActive()) total += cargoShare(value, MECHANIZE_THE_MILITARY, MECHANIZED_PLANETS, mechCargo, pickedUp);
         if (fringeActive()) total += cargoShare(value, OCCUPY_THE_FRINGE, FRINGE_GROUND_FORCES, groundCargo, pickedUp);
@@ -213,7 +217,8 @@ public final class GroundCampaign {
         boolean toTheAnchor = anchor().filter(found -> found.getName().equals(planet.getName()))
                 .isPresent();
         if (!toTheAnchor) return 0;
-        if (arriving >= fringeDemand()) return COMPLETING_FERRY_PULL * arriving;
+        if (arriving >= fringeDemand()) return statusShareIfLastRound() * (COMPLETING_FERRY_PULL * arriving);
+        if (lastRound()) return 0;
         return fringeActive() ? FERRY_PULL * arriving : 0;
     }
 
@@ -221,7 +226,9 @@ public final class GroundCampaign {
         if (!fringe || BoardView.count(planet, seat, UnitType.Spacedock) > 0) return 0;
         if (anchor().filter(found -> found.getName().equals(planet.getName())).isEmpty()) return 0;
         int stacked = BoardView.groundForces(planet, seat);
-        if (stacked + infantry >= FRINGE_GROUND_FORCES) return COMPLETION_SHARE * ObjectiveValue.VICTORY_POINT_VALUE;
+        if (stacked + infantry >= FRINGE_GROUND_FORCES)
+            return statusShareIfLastRound() * (COMPLETION_SHARE * ObjectiveValue.VICTORY_POINT_VALUE);
+        if (lastRound()) return 0;
         double nearness = FringeStack.nearHome(game, seat, planet.getName()) ? 1.0 : FAR_STACK_SHARE;
         double perForce = FRINGE_PROGRESS_SHARE * ObjectiveValue.VICTORY_POINT_VALUE / (FRINGE_GROUND_FORCES - stacked);
         return nearness * perForce * infantry;
@@ -232,6 +239,30 @@ public final class GroundCampaign {
         if (mtmTargets().stream().noneMatch(target -> target.getName().equals(planet.getName()))) return 0;
         double share = mechPlanets() + 1 >= MECHANIZED_PLANETS ? COMPLETION_SHARE : MECH_PROGRESS_SHARE;
         return share * ObjectiveValue.VICTORY_POINT_VALUE;
+    }
+
+    private double lastRoundCargoCredit(ObjectiveValue value, int mechCargo, int groundCargo, int pickedUp) {
+        if (seat.getTacticalCC() <= 1) return 0;
+        double total = 0;
+        if (mechActive())
+            total += completingCargo(value, MECHANIZE_THE_MILITARY, MECHANIZED_PLANETS, mechCargo, pickedUp);
+        if (fringeActive())
+            total += completingCargo(value, OCCUPY_THE_FRINGE, FRINGE_GROUND_FORCES, groundCargo, pickedUp);
+        return statusShare() * total;
+    }
+
+    private boolean lastRound() {
+        if (lastRound == null) lastRound = !ImaginedTurn.imagines(seat) && GameHorizon.lastRoundScoring(game, seat);
+        return lastRound;
+    }
+
+    private double statusShare() {
+        if (statusShare == null) statusShare = GameHorizon.statusPhaseChance(game, seat);
+        return statusShare;
+    }
+
+    private double statusShareIfLastRound() {
+        return lastRound() ? statusShare() : 1.0;
     }
 
     private boolean active(Eta eta) {
@@ -365,14 +396,30 @@ public final class GroundCampaign {
 
     private int haulRounds(Tile dock, int distance, int need, boolean carrierTwo) {
         Haul haul = haulNear(dock, carrierTwo);
-        boolean mustBuild = (distance == 0 ? haul.here() : haul.near()) < HAULER_CAPACITY;
-        int capacity = mustBuild ? carrierCapacity(carrierTwo) : distance == 0 ? haul.here() : haul.near();
-        int move = mustBuild ? carrierMove(carrierTwo) : Math.max(1, haul.move());
+        int onHand = distance == 0 ? haul.here() : haul.near();
+        boolean anyCapacityHauls = capacityUse();
+        if (onHand < (anyCapacityHauls ? 1 : HAULER_CAPACITY)) return builtCarrierRounds(distance, need, carrierTwo);
+        int hauled = tripRounds(distance, need, onHand, Math.max(1, haul.move()));
+        return anyCapacityHauls ? Math.min(hauled, builtCarrierRounds(distance, need, carrierTwo)) : hauled;
+    }
+
+    private int builtCarrierRounds(int distance, int need, boolean carrierTwo) {
+        return tripRounds(distance, need, carrierCapacity(carrierTwo), carrierMove(carrierTwo)) + 1;
+    }
+
+    private static int tripRounds(int distance, int need, int capacity, int move) {
         int trips = ceilDiv(need, Math.max(1, capacity));
-        int build = mustBuild ? 1 : 0;
-        if (distance == 0) return trips + build;
+        if (distance == 0) return trips;
         int legs = ceilDiv(distance, move);
-        return legs + 2 * legs * (trips - 1) + build;
+        return legs + 2 * legs * (trips - 1);
+    }
+
+    private boolean capacityUse() {
+        return AiExperiments.enabled(seat, AiExperiments.Experiment.CAPACITY_TRANSPORT);
+    }
+
+    private boolean capacityProduction() {
+        return AiExperiments.enabled(seat, AiExperiments.Experiment.CAPACITY_PRODUCTION);
     }
 
     private int stockAt(Tile dock) {
@@ -513,16 +560,25 @@ public final class GroundCampaign {
     }
 
     private int carrierCapacity(boolean carrierTwo) {
-        UnitModel upgraded = Mapper.getUnit(CARRIER_II);
         int own = BoardView.capacity(seat, UnitType.Carrier);
-        return carrierTwo && upgraded != null ? Math.max(own, upgraded.getCapacityValue()) : own;
+        if (!carrierTwo) return own;
+        UnitModel upgraded = upgradedCarrier();
+        return upgraded != null ? Math.max(own, upgraded.getCapacityValue()) : own;
     }
 
     private int carrierMove(boolean carrierTwo) {
-        UnitModel upgraded = Mapper.getUnit(CARRIER_II);
         int own = Math.max(1, ShipSpeed.printed(game, seat, UnitType.Carrier));
-        int printed = carrierTwo && upgraded != null ? Math.max(own, upgraded.getMoveValue()) : own;
+        UnitModel upgraded = carrierTwo ? upgradedCarrier() : null;
+        int printed = upgraded != null ? Math.max(own, upgraded.getMoveValue()) : own;
         return moveEachRound(printed);
+    }
+
+    private UnitModel upgradedCarrier() {
+        if (!capacityProduction()) return Mapper.getUnit(CARRIER_II);
+        return BoardView.model(seat, UnitType.Carrier)
+                .flatMap(UnitModel::getUpgradesToUnitId)
+                .map(Mapper::getUnit)
+                .orElseGet(() -> Mapper.getUnit(CARRIER_II));
     }
 
     private int moveEachRound(int printed) {
@@ -531,6 +587,13 @@ public final class GroundCampaign {
 
     private static int ceilDiv(int numerator, int denominator) {
         return (numerator + denominator - 1) / denominator;
+    }
+
+    private static double completingCargo(ObjectiveValue value, String secret, int threshold, int cargo, int pickedUp) {
+        int progress = value.progress(secret, value.before());
+        int toGo = threshold - progress;
+        if (progress == ObjectiveValue.NOT_MODELLED || toGo <= 0) return 0;
+        return Math.min(cargo, pickedUp) >= toGo ? ObjectiveValue.VICTORY_POINT_VALUE * COMPLETING_CARGO_SHARE : 0;
     }
 
     private static double cargoShare(ObjectiveValue value, String secret, int threshold, int cargo, int pickedUp) {

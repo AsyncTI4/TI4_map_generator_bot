@@ -2,14 +2,19 @@ package ti4.ai.tactical;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import ti4.ai.AiExperiments;
+import ti4.ai.AiExperiments.Experiment;
 import ti4.ai.AiTestGame;
 import ti4.ai.tactical.TacticalPlan.Kind;
 import ti4.ai.tactical.TacticalPlan.UnitMove;
 import ti4.game.Player;
 import ti4.game.Tile;
+import ti4.helpers.Units;
 import ti4.helpers.Units.UnitType;
 import ti4.model.MapPositionMapper;
 import ti4.testUtils.BaseTi4Test;
@@ -21,6 +26,15 @@ class CapacityUseTest extends BaseTi4Test {
     private static final String HOME_PLANET = "mordaiii";
 
     private final DefenseScenario board = new DefenseScenario();
+
+    @BeforeEach
+    void setUp() {
+        board.test
+                .game
+                .getRealPlayers()
+                .forEach(seat -> AiExperiments.enable(
+                        seat, EnumSet.of(Experiment.CAPACITY_TRANSPORT, Experiment.CAPACITY_PRODUCTION)));
+    }
 
     private Player nekro() {
         return board.test.nekro;
@@ -59,16 +73,138 @@ class CapacityUseTest extends BaseTi4Test {
                 .orElseThrow();
     }
 
-    // Only a ship that is mostly capacity counts as a hauler: warships that also carry (a dreadnought, a war sun, a
-    // flagship) are sent for their guns, and a cruiser or destroyer has no room to speak of.
+    private void controlSeat() {
+        AiExperiments.disable(nekro(), EnumSet.of(Experiment.CAPACITY_TRANSPORT, Experiment.CAPACITY_PRODUCTION));
+    }
+
+    private void solAdvancedCarrierII() {
+        nekro().removeOwnedUnitByID("carrier");
+        nekro().addOwnedUnitByID("sol_carrier2");
+    }
+
+    // Any moving ship with capacity can ferry ground forces (a dreadnought, a war sun, the flagship), but only a
+    // carrier is a dedicated carrier whose empty trip is penalised. A Nekro cruiser and destroyer have no capacity.
     @Test
-    void onlyAShipThatIsMostlyCapacityIsAHauler() {
-        assertThat(CapacityUse.hauler(nekro(), UnitType.Carrier)).isTrue();
-        assertThat(CapacityUse.hauler(nekro(), UnitType.Dreadnought)).isFalse();
-        assertThat(CapacityUse.hauler(nekro(), UnitType.Warsun)).isFalse();
-        assertThat(CapacityUse.hauler(nekro(), UnitType.Flagship)).isFalse();
-        assertThat(CapacityUse.hauler(nekro(), UnitType.Cruiser)).isFalse();
-        assertThat(CapacityUse.hauler(nekro(), UnitType.Destroyer)).isFalse();
+    void anyShipWithCapacityFerriesButOnlyCarriersAreDedicated() {
+        nekro().addOwnedUnitByID("warsun");
+        for (UnitType type : List.of(UnitType.Carrier, UnitType.Dreadnought, UnitType.Warsun, UnitType.Flagship)) {
+            assertThat(CapacityUse.canFerry(nekro(), type)).as(type.name()).isTrue();
+        }
+        assertThat(CapacityUse.canFerry(nekro(), UnitType.Cruiser)).isFalse();
+        assertThat(CapacityUse.canFerry(nekro(), UnitType.Destroyer)).isFalse();
+        assertThat(CapacityUse.canFerry(nekro(), UnitType.Spacedock)).isFalse();
+
+        assertThat(CapacityUse.dedicatedCarrier(nekro(), UnitType.Carrier)).isTrue();
+        for (UnitType type : List.of(UnitType.Dreadnought, UnitType.Warsun, UnitType.Flagship, UnitType.Cruiser)) {
+            assertThat(CapacityUse.dedicatedCarrier(nekro(), type))
+                    .as(type.name())
+                    .isFalse();
+        }
+    }
+
+    // Without CAPACITY_TRANSPORT and CAPACITY_PRODUCTION the old rule holds for both: a hauler is a ship of capacity 3
+    // or more without sustain.
+    @Test
+    void controlSeatKeepsTheOldHaulerRule() {
+        controlSeat();
+        nekro().addOwnedUnitByID("warsun");
+
+        assertThat(CapacityUse.canFerry(nekro(), UnitType.Carrier)).isTrue();
+        assertThat(CapacityUse.dedicatedCarrier(nekro(), UnitType.Carrier)).isTrue();
+        for (UnitType type : List.of(UnitType.Dreadnought, UnitType.Warsun, UnitType.Flagship)) {
+            assertThat(CapacityUse.canFerry(nekro(), type)).as(type.name()).isFalse();
+            assertThat(CapacityUse.dedicatedCarrier(nekro(), type))
+                    .as(type.name())
+                    .isFalse();
+        }
+    }
+
+    // Sol's Advanced Carrier II sustains damage but is still a carrier: it ferries, and an empty trip is penalised.
+    // The old rule skipped it because of sustain.
+    @Test
+    void solAdvancedCarrierIIIsACarrier() {
+        solAdvancedCarrierII();
+
+        assertThat(CapacityUse.canFerry(nekro(), UnitType.Carrier)).isTrue();
+        assertThat(CapacityUse.emptyHaulerPenalty(nekro(), carrierFrom("301")))
+                .isEqualTo(CapacityUse.EMPTY_SLOT_VALUE * 8);
+
+        controlSeat();
+        assertThat(CapacityUse.canFerry(nekro(), UnitType.Carrier)).isFalse();
+        assertThat(CapacityUse.emptyHaulerPenalty(nekro(), carrierFrom("301"))).isZero();
+    }
+
+    // A war sun moving alone and empty is a warship move, not a wasted carrier.
+    @Test
+    void aWarSunMovingEmptyIsNotPenalised() {
+        nekro().addOwnedUnitByID("warsun");
+        List<UnitMove> warSun = List.of(new UnitMove("301", "space", UnitType.Warsun, 1));
+
+        assertThat(CapacityUse.emptyHaulerPenalty(nekro(), warSun)).isZero();
+        assertThat(CapacityUse.loneHaulerPenalty(nekro(), warSun)).isZero();
+    }
+
+    // Opening holds treat any moving ship with capacity as a transport; the control seat only a carrier.
+    @Test
+    void anyShipWithCapacityOpensAsATransport() {
+        assertThat(TacticalPlanner.opensAsTransport(nekro(), UnitType.Carrier)).isTrue();
+        assertThat(TacticalPlanner.opensAsTransport(nekro(), UnitType.Dreadnought))
+                .isTrue();
+        assertThat(TacticalPlanner.opensAsTransport(nekro(), UnitType.Destroyer))
+                .isFalse();
+
+        controlSeat();
+        assertThat(TacticalPlanner.opensAsTransport(nekro(), UnitType.Carrier)).isTrue();
+        assertThat(TacticalPlanner.opensAsTransport(nekro(), UnitType.Dreadnought))
+                .isFalse();
+    }
+
+    private Tile warSunAwayWithInfantryAtHome(int infantry) {
+        nekro().addOwnedUnitByID("warsun");
+        board.test.units(board.home, HOME_PLANET, nekro(), UnitType.Infantry, infantry);
+        board.test.nekro.exhaustPlanet(HOME_PLANET);
+        Tile away = board.test.place("49", emptySystemBeside(AiTestGame.HOME, board.stagingPosition));
+        board.test.units(away, "space", nekro(), UnitType.Warsun, 1);
+        return away;
+    }
+
+    private Optional<TacticalPlan> pickupAtHome() {
+        return TacticalPlanner.forTarget(board.test.game, nekro(), AiTestGame.HOME)
+                .filter(plan -> plan.kind() == Kind.PICKUP);
+    }
+
+    // Infantry wait at the dock and the only ship with room is a war sun one system away: it is sent for them. The
+    // control seat never used a war sun to pick up.
+    @Test
+    void aWarSunIsSentToPickUpWaitingInfantry() {
+        Tile away = warSunAwayWithInfantryAtHome(4);
+
+        TacticalPlan plan = pickupAtHome().orElseThrow();
+        assertThat(plan.moves()).containsExactly(new UnitMove(away.getPosition(), "space", UnitType.Warsun, 1));
+
+        controlSeat();
+        assertThat(pickupAtHome()).isEmpty();
+    }
+
+    // Damage does not reduce capacity: a damaged war sun still makes the pickup.
+    @Test
+    void aDamagedWarSunStillPicksUp() {
+        Tile away = warSunAwayWithInfantryAtHome(4);
+        away.addUnitDamage("space", Units.getUnitKey(UnitType.Warsun, nekro().getColor()), 1);
+
+        assertThat(pickupAtHome()).isPresent();
+    }
+
+    // Five infantry wait; one war sun (capacity 6) carries them all, three dreadnoughts (capacity 1 each) do not. The
+    // pickup sends the single war sun rather than a stack of dreadnoughts plus the war sun.
+    @Test
+    void thePickupPrefersFewerShips() {
+        Tile away = warSunAwayWithInfantryAtHome(5);
+        board.test.units(away, "space", nekro(), UnitType.Dreadnought, 3);
+
+        TacticalPlan plan = pickupAtHome().orElseThrow();
+
+        assertThat(plan.moves()).containsExactly(new UnitMove(away.getPosition(), "space", UnitType.Warsun, 1));
     }
 
     // Two carriers and one infantry: the first carrier is in use, so only the second is wasted. A carrier with room

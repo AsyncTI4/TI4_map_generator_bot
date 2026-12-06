@@ -19,6 +19,7 @@ import ti4.ai.eval.CombatOdds.Combatant;
 import ti4.ai.eval.CombatOdds.Detailed;
 import ti4.ai.eval.CombatOdds.Force;
 import ti4.ai.eval.PlanetStake;
+import ti4.ai.l1z1x.HarrowOdds;
 import ti4.ai.scoring.ScoringStakes;
 import ti4.ai.scoring.SystemStake;
 import ti4.game.Game;
@@ -177,8 +178,15 @@ public class CombatForecast {
         Map<UnitType, Integer> hurt = BattleMath.damagedAmong(planet, opponent, defending.units());
         Force defence = CombatForces.force(
                 opponent, CombatForces.combatants(game, tile, planet, defending, attacking, hurt), true);
-        Force attack = CombatForces.force(
-                seat, CombatForces.combatants(game, tile, planet, attacking, defending, Map.of()), true);
+        Force attack = HarrowOdds.supporting(
+                game,
+                seat,
+                tile,
+                planet,
+                BoardView.ships(BoardView.space(tile), seat),
+                CombatForces.force(
+                        seat, CombatForces.combatants(game, tile, planet, attacking, defending, Map.of()), true),
+                defence);
         return CombatOdds.resolve(attack, defence).attackerWins();
     }
 

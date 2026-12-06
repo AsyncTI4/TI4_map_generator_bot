@@ -47,6 +47,96 @@ public class RiftRisk {
         return lost;
     }
 
+    public static double arrivingShare(double loss, List<Departure> moves, ToDoubleFunction<UnitType> cost) {
+        double fleet = costOf(moves, cost);
+        return fleet <= 0 ? 1 : Math.clamp(1 - loss / fleet, 0, 1);
+    }
+
+    public static double parkingLoss(
+            Game game, Player seat, Tile destination, List<Departure> arriving, ToDoubleFunction<UnitType> cost) {
+        if (!AnomalyRules.rollsLeaving(game, seat, destination)) return 0;
+        List<Departure> parked = arriving.stream()
+                .filter(move -> !move.origin().equals(destination.getPosition()))
+                .toList();
+        return (1 - SURVIVAL) * costOf(parked, cost);
+    }
+
+    public record Survivors(Map<UnitType, Integer> ships, Map<UnitType, Integer> ground, double share) {
+
+        public Survivors(Map<UnitType, Integer> ships, Map<UnitType, Integer> ground) {
+            this(ships, ground, 1);
+        }
+    }
+
+    public static Survivors expectedSurvivors(
+            Player seat, Map<UnitType, Integer> ships, Map<UnitType, Integer> ground, ToDoubleFunction<UnitType> cost) {
+        boolean fightersFly = FighterWings.flies(seat);
+        Map<UnitType, Integer> rolling = new EnumMap<>(UnitType.class);
+        ships.forEach((type, count) -> {
+            if (count > 0 && (BoardView.MOVING_SHIPS.contains(type) || fightersFly && type == UnitType.Fighter)) {
+                rolling.put(type, count);
+            }
+        });
+        Map<UnitType, Integer> lost = expectedLosses(rolling, cost);
+        double share = lost.isEmpty() && !rolling.isEmpty() ? SURVIVAL : 1;
+        Map<UnitType, Integer> survivors = minus(ships, lost);
+        int carriedFighters = fightersFly ? 0 : ships.getOrDefault(UnitType.Fighter, 0);
+        int cargo = carriedFighters
+                + ground.values().stream().mapToInt(Integer::intValue).sum();
+        int stranded = Math.max(0, cargo - capacityOf(seat, survivors)) - Math.max(0, cargo - capacityOf(seat, ships));
+        Map<UnitType, Integer> keptGround = new EnumMap<>(UnitType.class);
+        keptGround.putAll(ground);
+        List<UnitType> dearestFirst = new ArrayList<>(BoardView.GROUND_FORCES);
+        if (!fightersFly) dearestFirst.add(UnitType.Fighter);
+        dearestFirst.sort(Comparator.comparingDouble(cost::applyAsDouble).reversed());
+        for (UnitType type : dearestFirst) {
+            Map<UnitType, Integer> holder = type == UnitType.Fighter ? survivors : keptGround;
+            int cut = Math.min(stranded, holder.getOrDefault(type, 0));
+            if (cut <= 0) continue;
+            holder.merge(type, -cut, Integer::sum);
+            stranded -= cut;
+        }
+        survivors.values().removeIf(count -> count <= 0);
+        keptGround.values().removeIf(count -> count <= 0);
+        return new Survivors(survivors, keptGround, share);
+    }
+
+    private static Map<UnitType, Integer> expectedLosses(
+            Map<UnitType, Integer> rolling, ToDoubleFunction<UnitType> cost) {
+        int total = rolling.values().stream().mapToInt(Integer::intValue).sum();
+        int toRemove = (int) Math.round((1 - SURVIVAL) * total);
+        Map<UnitType, Integer> lost = new EnumMap<>(UnitType.class);
+        for (int each = 0; each < toRemove; each++) {
+            UnitType next = rolling.keySet().stream()
+                    .filter(type -> lost.getOrDefault(type, 0) < rolling.get(type))
+                    .max(Comparator.comparingDouble(
+                                    (UnitType type) -> (1 - SURVIVAL) * rolling.get(type) - lost.getOrDefault(type, 0))
+                            .thenComparingDouble(cost::applyAsDouble))
+                    .orElseThrow();
+            lost.merge(next, 1, Integer::sum);
+        }
+        return lost;
+    }
+
+    private static Map<UnitType, Integer> minus(Map<UnitType, Integer> ships, Map<UnitType, Integer> lost) {
+        Map<UnitType, Integer> left = new EnumMap<>(UnitType.class);
+        ships.forEach((type, count) -> left.put(type, count - lost.getOrDefault(type, 0)));
+        return left;
+    }
+
+    private static int capacityOf(Player seat, Map<UnitType, Integer> ships) {
+        return ships.entrySet().stream()
+                .filter(entry -> entry.getKey() != UnitType.Fighter)
+                .mapToInt(entry -> Math.max(0, entry.getValue()) * BoardView.capacity(seat, entry.getKey()))
+                .sum();
+    }
+
+    private static double costOf(List<Departure> moves, ToDoubleFunction<UnitType> cost) {
+        return moves.stream()
+                .mapToDouble(move -> move.count() * cost.applyAsDouble(move.type()))
+                .sum();
+    }
+
     public static int rollingShips(Game game, Player seat, Tile target, List<Departure> moves) {
         return count(MoveBudget.riftExits(game, seat, target, moves));
     }

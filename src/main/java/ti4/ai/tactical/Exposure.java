@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import ti4.ai.eval.BoardView;
 import ti4.ai.eval.CombatModifiers.Side;
+import ti4.ai.eval.CombatOdds;
 import ti4.ai.eval.CombatOdds.Combatant;
 import ti4.ai.tactical.IncomingForces.Horizon;
 import ti4.ai.tactical.IncomingForces.IncomingForce;
@@ -148,16 +149,22 @@ final class Exposure {
         double[] distribution = {1};
         for (Combatant unit : attackers) {
             double hit = BattleMath.hitChance(unit.hitsOn());
-            for (int die = 0; die < unit.dice(); die++) {
-                double[] next = new double[distribution.length + 1];
-                for (int count = 0; count < distribution.length; count++) {
-                    next[count] += distribution[count] * (1 - hit);
-                    next[count + 1] += distribution[count] * hit;
-                }
-                distribution = next;
-            }
+            double[] perDie = unit.extraHitsOnNineOrTen() > 0
+                    ? CombatOdds.dieWithExtraHits(unit, false)
+                    : new double[] {1 - hit, hit};
+            for (int die = 0; die < unit.dice(); die++) distribution = withDie(distribution, perDie);
         }
         return distribution;
+    }
+
+    private static double[] withDie(double[] distribution, double[] perDie) {
+        double[] next = new double[distribution.length + perDie.length - 1];
+        for (int count = 0; count < distribution.length; count++) {
+            for (int rolled = 0; rolled < perDie.length; rolled++) {
+                next[count + rolled] += distribution[count] * perDie[rolled];
+            }
+        }
+        return next;
     }
 
     private double lossAfter(Defenders group, int hits) {

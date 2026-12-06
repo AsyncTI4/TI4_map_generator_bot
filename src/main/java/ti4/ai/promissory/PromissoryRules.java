@@ -14,6 +14,7 @@ public class PromissoryRules {
         NoteHand.rememberPlayButtons(context);
         CeasefireRules.observe(context);
         PlayAreaNotes.observe(context);
+        CombatNoteSale.observe(context);
         return Optional.empty();
     }
 

@@ -25,20 +25,22 @@ class IndoctrinationBudget {
         return mechReplacement(game, seat) ? UnitType.Mech : UnitType.Infantry;
     }
 
-    private static int cost(Game game, Player seat) {
+    static int cost(Game game, Player seat) {
         return mechReplacement(game, seat)
                 ? IndoctrinationRules.MECH_INFLUENCE
                 : IndoctrinationRules.INFANTRY_INFLUENCE;
     }
 
     private static boolean mechReplacement(Game game, Player seat) {
-        return seat.hasUnit(IndoctrinationRules.MECH)
-                && GroundDrops.mechAvailable(game, seat)
-                && affordable(game, seat, IndoctrinationRules.MECH_INFLUENCE);
+        return mechOnHand(game, seat) && affordable(game, seat, IndoctrinationRules.MECH_INFLUENCE);
+    }
+
+    private static boolean mechOnHand(Game game, Player seat) {
+        return seat.hasUnit(IndoctrinationRules.MECH) && GroundDrops.mechAvailable(game, seat);
     }
 
     private static boolean affordable(Game game, Player seat, int influence) {
-        return ScoringReserve.planAfterReserve(game, seat, SpendCost.influence(influence))
+        return ScoringReserve.planForHeroPlay(game, seat, SpendCost.influence(influence))
                 .isPresent();
     }
 }

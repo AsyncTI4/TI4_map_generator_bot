@@ -301,6 +301,13 @@ use of the ranking.
 - 2026-11-29: the copied-tech memo and the Franken reorder (2591ef34c2) against 9e9afb59dd, seed 7700 (jobs
   20261128-124636/124637): all 4 games identical, 8,671 against 11,128 CPU-s (-22%). The slowest game fell from
   4,112 to 3,047 CPU-s (52 min wall), the fastest is 920 s.
+- 2026-11-29: one-pass Mecatol and home lookups plus the decoded promise cache (f05c69b292) against 2591ef34c2,
+  seed 7700 (jobs 20261129-021915): all 4 games identical, 8,035 against 8,585 CPU-s (-6%), the slowest game
+  2,862 to 2,629 CPU-s (44 min wall). The baseline side repeated the previous run's new side within 1%.
+- 2026-11-30: an agenda forecast memo per decision and save (cf456a32b7, dropped) against 8a26049aac, seed 7700
+  (jobs 20261129-182603/182605): all 4 games identical, but 8,510 against 8,070 CPU-s (+5%, nearly all game 4).
+  The forecast never ranks among the top spans of a slow tick; the 3,740 s census figure counted nested time. Not
+  worth its key upkeep. The baseline repeated the previous check within 1%.
 
 ## Unknowns
 

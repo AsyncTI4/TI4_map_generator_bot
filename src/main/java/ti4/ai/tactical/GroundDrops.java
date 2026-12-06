@@ -7,6 +7,7 @@ import java.util.Optional;
 import java.util.OptionalDouble;
 import lombok.experimental.UtilityClass;
 import ti4.ai.eval.BoardView;
+import ti4.ai.eval.FighterWings;
 import ti4.ai.tactical.TacticalPlan.Kind;
 import ti4.game.Game;
 import ti4.game.Planet;
@@ -118,14 +119,16 @@ public class GroundDrops {
         return invades && plan.moves().stream().anyMatch(move -> move.origin().equals(tile.getPosition()));
     }
 
-    private static int transportRoom(Player seat, Tile tile) {
+    static int transportRoom(Player seat, Tile tile) {
         UnitHolder space = BoardView.space(tile);
         int capacity = 0;
         for (UnitType type : BoardView.MOVING_SHIPS) {
             capacity += BoardView.count(space, seat, type) * BoardView.capacity(seat, type);
         }
-        int carried = BoardView.count(space, seat, UnitType.Fighter) + BoardView.groundForces(space, seat);
-        return capacity - carried;
+        int fighters = FighterWings.carriedFighters(
+                BoardView.count(space, seat, UnitType.Fighter),
+                FighterWings.capacityUseDockAllowance(seat, seat, tile));
+        return capacity - fighters - BoardView.groundForces(space, seat);
     }
 
     private static boolean placeable(Game game, Planet planet) {

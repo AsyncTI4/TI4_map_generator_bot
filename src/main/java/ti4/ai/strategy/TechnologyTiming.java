@@ -52,7 +52,7 @@ public class TechnologyTiming {
         int washed = RaisableTradeGoods.fromRivalTrade(game, payer) + RaisableTradeGoods.byWashing(game, payer);
         return washed > 0
                 && payer.getStrategicCC() > 0
-                && affords(game, payer, StrategyCardRules.FOLLOW_TECH_COST - washed);
+                && affords(game, payer, StrategyCardRules.followTechCost(payer) - washed);
     }
 
     public static double holdCost(Game game, Player holder) {
@@ -78,7 +78,7 @@ public class TechnologyTiming {
     }
 
     public static boolean followsNow(Game game, Player seat) {
-        return seat.getStrategicCC() > 0 && affords(game, seat, StrategyCardRules.FOLLOW_TECH_COST);
+        return seat.getStrategicCC() > 0 && affords(game, seat, StrategyCardRules.followTechCost(seat));
     }
 
     public static boolean deniable(Game game, Player seat) {
@@ -87,7 +87,7 @@ public class TechnologyTiming {
 
     public static boolean followsLaterAfterPaying(Game game, Player seat, int tradeGoods) {
         boolean token = seat.getStrategicCC() > 0 || holdsUnplayed(game, seat, StrategyCard.LEADERSHIP);
-        int cost = StrategyCardRules.FOLLOW_TECH_COST + tradeGoods - expectedIncome(game, seat);
+        int cost = StrategyCardRules.followTechCost(seat) + tradeGoods - expectedIncome(game, seat);
         return token && affords(game, seat, cost);
     }
 
@@ -95,7 +95,7 @@ public class TechnologyTiming {
         if (StrategyCardRules.cannotResearch(seat)) return 0;
         return ResearchPolicy.bestResearchable(game, seat)
                 .map(alias -> ResearchPolicy.TECH_TEMPO * ResearchPolicy.researchValue(game, seat, alias)
-                        - ValueScale.RESOURCE * StrategyCardRules.FOLLOW_TECH_COST
+                        - ValueScale.RESOURCE * StrategyCardRules.followTechCost(seat)
                         - CardValueScale.STRATEGY_TOKEN)
                 .map(surplus -> Math.max(0, surplus))
                 .orElse(0.0);

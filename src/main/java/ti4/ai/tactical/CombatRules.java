@@ -6,6 +6,7 @@ import java.util.Objects;
 import java.util.Optional;
 import lombok.experimental.UtilityClass;
 import org.apache.commons.lang3.StringUtils;
+import ti4.ai.AiExperiments;
 import ti4.ai.AiSeats;
 import ti4.ai.actioncards.CombatCardRules;
 import ti4.ai.brain.AiDecision;
@@ -13,6 +14,8 @@ import ti4.ai.brain.AiTurnContext;
 import ti4.ai.brain.Prompts;
 import ti4.ai.brain.Prompts.Match;
 import ti4.ai.eval.BoardView;
+import ti4.ai.l1z1x.AssimilateRules;
+import ti4.ai.l1z1x.HarrowRules;
 import ti4.ai.naalu.MatriarchRules;
 import ti4.ai.perception.AiPrompt;
 import ti4.ai.perception.AiPrompt.PromptSource;
@@ -58,6 +61,7 @@ public class CombatRules {
     private static final String GRAVITON = "gls";
     private static final String GRAVITON_EXHAUST = "exhaustTech_gls";
     private static final String GROUND_HIT_PREFIX = "hitOpponentGround_";
+    private static final String REMOVE_STRUCTURES_PREFIX = "removeAllStructures_";
     private static final List<String> ROUND_HIT_PREFIXES =
             List.of("autoAssignSpaceHits_", "autoAssignSpaceCannonOffenceHits_", AutoAssignGroundHitsButtonIds.PREFIX);
 
@@ -77,9 +81,8 @@ public class CombatRules {
         if (singleHit.isPresent()) return singleHit;
         Optional<AiDecision> assignment = assignHits(context, prompts);
         if (assignment.isPresent()) return assignment;
-        Optional<Match> structures =
-                Prompts.owned(prompts, context.faction(), id -> id.startsWith("removeAllStructures_"));
-        if (structures.isPresent()) return Optional.of(structures.get().press("remove its lost structures"));
+        Optional<AiDecision> structures = removeLostStructures(context, prompts);
+        if (structures.isPresent()) return structures;
         Optional<AiDecision> groundHit = hitOpposingGroundForce(context, prompts);
         if (groundHit.isPresent()) return groundHit;
         Optional<AiDecision> magen = magenDefenseGrid(context, prompts);
@@ -99,6 +102,28 @@ public class CombatRules {
         Optional<AiDecision> neutral = NeutralCombat.next(context, prompts);
         if (neutral.isPresent()) return neutral;
         return combatRound(context, prompts, hook);
+    }
+
+    private static Optional<AiDecision> removeLostStructures(AiTurnContext context, List<AiPrompt> prompts) {
+        for (AiPrompt prompt : prompts) {
+            Optional<PromptButton> remove = prompt.firstEnabled(button -> button.isOwnedBy(context.faction())
+                    && button.handlerId().startsWith(REMOVE_STRUCTURES_PREFIX)
+                    && !assimilationPending(context, prompt, button));
+            if (remove.isPresent())
+                return Optional.of(AiDecision.press(prompt, remove.get(), "remove its lost structures"));
+        }
+        return Optional.empty();
+    }
+
+    private static boolean assimilationPending(AiTurnContext context, AiPrompt prompt, PromptButton button) {
+        if (context.now() >= prompt.createdAtMillis() + ROLL_GRACE_MILLIS) return false;
+        Game game = context.game();
+        String planet = StringUtils.removeStart(button.handlerId(), REMOVE_STRUCTURES_PREFIX);
+        return game.getRealPlayers().stream()
+                .filter(other -> other != context.seat()
+                        && other.hasAbility(AssimilateRules.ABILITY)
+                        && AiExperiments.auditFixes(other))
+                .anyMatch(other -> AssimilateRules.wonWithStructuresLeft(game, other, planet));
     }
 
     public static boolean awaitsSeat(Game game, Player seat, List<AiPrompt> prompts, AiPrompt prompt) {
@@ -398,6 +423,8 @@ public class CombatRules {
         Optional<Match> confirmation = Prompts.owned(
                 prompts, context.faction(), id -> id.startsWith(AUTOMATE_PREFIX) && id.endsWith(CONFIRMED_SUFFIX));
         if (confirmation.isEmpty()) return Optional.empty();
+        String planet = confirmation.get().button().handlerId().split("_")[3];
+        if (HarrowRules.keepsGroundCombatManual(context, planet)) return Optional.empty();
         Optional<ReadyForDice.Round> round = automationRound(context, prompts, confirmation.get());
         if (round.isEmpty() || ReadyForDice.decided(context, round.get())) {
             return Optional.of(confirmation.get().press("automate ground combat"));
@@ -436,7 +463,7 @@ public class CombatRules {
         if (combat.isEmpty() || !startsRound(context, prompts, roll, combat.get())) return Optional.empty();
         String holder = roll.handlerId().split("_")[2];
         boolean ground = !BoardView.SPACE.equals(holder);
-        if (ground && automationUnderWay(prompts, holder)) return Optional.empty();
+        if (ground && automationUnderWay(context, prompts, holder)) return Optional.empty();
         CombatMoment moment =
                 new CombatMoment(positionOf(roll), holder, ground, combat.get().mine());
         return ReadyForDice.forRoll(
@@ -503,15 +530,17 @@ public class CombatRules {
             return Optional.empty();
         }
         boolean ground = !BoardView.SPACE.equals(parts[2]);
-        if (ground && automationUnderWay(prompts, parts[2])) return Optional.empty();
+        if (ground && automationUnderWay(context, prompts, parts[2])) return Optional.empty();
         return hook.atRoundStart(
                 context,
                 new CombatMoment(parts[1], parts[2], ground, combat.get().mine()));
     }
 
-    private static boolean automationUnderWay(List<AiPrompt> prompts, String planet) {
+    private static boolean automationUnderWay(AiTurnContext context, List<AiPrompt> prompts, String planet) {
+        boolean declining = HarrowRules.keepsGroundCombatManual(context, planet);
         return prompts.stream()
                 .flatMap(prompt -> prompt.enabledButtons().stream())
+                .filter(button -> !declining || !button.isOwnedBy(context.faction()))
                 .map(PromptButton::handlerId)
                 .anyMatch(id -> id.startsWith(AUTOMATE_PREFIX)
                         && id.endsWith(CONFIRMED_SUFFIX)

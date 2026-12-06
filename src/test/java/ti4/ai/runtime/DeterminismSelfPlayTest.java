@@ -20,6 +20,8 @@ import ti4.testUtils.BaseTi4Test;
 // Plays one seeded six-seat game twice, one after the other, with the same name, virtual clock start and seed, and
 // compares the two trajectory logs line by line. Any difference is randomness or state the seed does not reach.
 // mvn -o test -Dtest=DeterminismSelfPlayTest -Dai.selfplay.determinism=true [-Dai.selfplay.determinism.rounds=2]
+// With -Dai.selfplay.determinism.second=<property>, that boolean property is set only for the second game, to check
+// that a log which re-decides turns (ai.selfplay.futureflips, ai.selfplay.windowsflips) leaves the game unchanged.
 @EnabledIfSystemProperty(named = "ai.selfplay.determinism", matches = "true")
 class DeterminismSelfPlayTest extends BaseTi4Test {
 
@@ -29,11 +31,23 @@ class DeterminismSelfPlayTest extends BaseTi4Test {
     private static final long SEED = Long.getLong("ai.selfplay.determinism.seed", 20261025L);
     private static final int ROUNDS = Integer.getInteger("ai.selfplay.determinism.rounds", 2);
     private static final String NAME = "aidet" + SEED % 1_000_000;
+    private static final String SECOND_ONLY = System.getProperty("ai.selfplay.determinism.second", "");
 
     @Test
     void theSameSeedPlaysTheSameGame() throws Exception {
         List<String> first = play(Files.createTempDirectory("ai-determinism-a"));
-        List<String> second = play(Files.createTempDirectory("ai-determinism-b"));
+        List<String> second;
+        if (SECOND_ONLY.isEmpty()) {
+            second = play(Files.createTempDirectory("ai-determinism-b"));
+        } else {
+            System.setProperty(SECOND_ONLY, "true");
+            try {
+                second = play(Files.createTempDirectory("ai-determinism-b"));
+            } finally {
+                System.clearProperty(SECOND_ONLY);
+            }
+            ScoringWindowsLog.lines().forEach(System.out::println);
+        }
 
         int differs = -1;
         for (int i = 0; i < Math.min(first.size(), second.size()); i++) {

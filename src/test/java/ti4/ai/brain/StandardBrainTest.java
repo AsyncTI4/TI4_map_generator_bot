@@ -835,6 +835,28 @@ class StandardBrainTest extends BaseTi4Test {
         assertThat(((AiDecision.Press) decision).button().handlerId()).startsWith("ringTile_");
     }
 
+    // Component actions that activate a system (The Helmsman) post End Turn beside the picker. While nothing is
+    // activated yet, picking the system comes first; ending the turn would waste the action.
+    @Test
+    void picksTheSystemBeforeEndingTheTurnWhenBothAreOffered() {
+        AiTestGame table = new AiTestGame();
+        table.nekroHome();
+        table.units(table.game.getTileByPosition(AiTestGame.HOME), "space", table.nekro, UnitType.Carrier, 1);
+        table.units(table.game.getTileByPosition(AiTestGame.HOME), "mordaiii", table.nekro, UnitType.Infantry, 2);
+        String target = AiTestGame.neighbourOf(AiTestGame.HOME);
+        table.place("26", target);
+        table.aiIsActive("action");
+        AiPrompt end = AiTestGame.prompt(
+                "end", PromptSource.PUBLIC, NOW - 500, "FFCC_nekro_endOfTurnAbilities", "FFCC_nekro_turnEnd");
+        AiPrompt picker = AiTestGame.prompt(
+                "picker", PromptSource.PUBLIC, NOW, "ringTile_" + target, "ringTile_" + AiTestGame.HOME);
+
+        AiDecision decision = brain.decide(table.context(end, picker));
+
+        assertThat(decision).isInstanceOf(AiDecision.Press.class);
+        assertThat(((AiDecision.Press) decision).button().handlerId()).startsWith("ringTile_");
+    }
+
     // A strategy-card message from an earlier round is still in the channel after status cleanup resets the
     // follows; the AI must not answer it again.
     @Test

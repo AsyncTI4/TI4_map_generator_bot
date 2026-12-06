@@ -70,6 +70,20 @@ class GravityDriveReserveTest extends BaseTi4Test {
         assertThat(ProductionPlanner.plan(test.game, hacan, home()).totalCost()).isLessThanOrEqualTo(SARWEEN_DISCOUNT);
     }
 
+    // Brilliant (Jol-Nar) resolves the primary when following, which researches for free: the seat still waits for
+    // Gravity Drive but holds back no resources for the follow.
+    @Test
+    void aBrilliantSeatKeepsNoResourcesForTheFollow() {
+        test.sol.addSC(TECHNOLOGY);
+        hacan.addAbility("brilliant");
+        changed();
+
+        assertThat(OpeningHold.awaitsGravityDrive(test.game, hacan)).isTrue();
+        assertThat(OpeningHold.gravityDriveReserve(test.game, hacan).resources())
+                .isZero();
+        assertThat(ProductionPlanner.reserve(test.game, hacan).resources()).isZero();
+    }
+
     // With one strategy token left it is kept for Technology, not spent on Diplomacy.
     @Test
     void keepsTheStrategyTokenForTechnology() {

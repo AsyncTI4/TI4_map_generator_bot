@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import ti4.ai.eval.FracturePrize;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
@@ -57,6 +58,30 @@ final class FractureTracker {
             return (int) changes.stream()
                     .filter(change -> "styx".equals(change.planet()))
                     .count();
+        }
+    }
+
+    // Who holds Styx when the game ends, read off the final board: inGame when the Fracture tiles are on the map,
+    // holder the faction controlling Styx (empty when no seat does, the neutral player included).
+    record StyxAtEnd(boolean inGame, String holder) {
+
+        static final StyxAtEnd NONE = new StyxAtEnd(false, "");
+
+        static StyxAtEnd of(Game game) {
+            if (game == null) return NONE;
+            List<Tile> tiles = FracturePrize.tiles(game);
+            if (tiles.isEmpty()) return NONE;
+            String holder = "";
+            for (Tile tile : tiles) {
+                for (Player seat : game.getRealPlayers()) {
+                    if (!seat.isNeutral() && FracturePrize.holdsStyx(tile, seat)) holder = seat.getFaction();
+                }
+            }
+            return new StyxAtEnd(true, holder);
+        }
+
+        boolean held() {
+            return inGame && !holder.isEmpty();
         }
     }
 

@@ -8,6 +8,7 @@ import java.util.Optional;
 import lombok.experimental.UtilityClass;
 import ti4.ai.eval.BoardView;
 import ti4.ai.eval.ValueScale;
+import ti4.ai.jolnar.Analytical;
 import ti4.ai.tactical.ProductionPlanner;
 import ti4.ai.yin.BrotherOmar;
 import ti4.game.Game;
@@ -101,8 +102,14 @@ public class PrerequisiteSkips {
     }
 
     static Map<TechnologyType, Integer> missing(Player seat, TechnologyModel tech) {
-        return TechColours.missing(
-                seat, tech.getRequirements().orElse(""), TechColours.owned(seat, null), BrotherOmar.skips(seat));
+        return Analytical.afterWaiver(
+                seat,
+                tech,
+                TechColours.missing(
+                        seat,
+                        tech.getRequirements().orElse(""),
+                        TechColours.owned(seat, null),
+                        BrotherOmar.skips(seat)));
     }
 
     private static boolean hasSpecialty(Game game, Player seat, String planet, TechnologyType colour) {

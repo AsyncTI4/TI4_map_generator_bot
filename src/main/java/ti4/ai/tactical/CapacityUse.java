@@ -2,6 +2,8 @@ package ti4.ai.tactical;
 
 import java.util.List;
 import lombok.experimental.UtilityClass;
+import ti4.ai.AiExperiments;
+import ti4.ai.AiExperiments.Experiment;
 import ti4.ai.eval.BoardView;
 import ti4.ai.tactical.TacticalPlan.UnitMove;
 import ti4.game.Player;
@@ -13,7 +15,21 @@ class CapacityUse {
     static final double EMPTY_SLOT_VALUE = 0.5;
     private static final int HAULER_CAPACITY = 3;
 
-    static boolean hauler(Player seat, UnitType type) {
+    static boolean on(Player seat) {
+        return AiExperiments.enabled(seat, Experiment.CAPACITY_TRANSPORT);
+    }
+
+    static boolean canFerry(Player seat, UnitType type) {
+        if (!on(seat)) return legacyHauler(seat, type);
+        return BoardView.MOVING_SHIPS.contains(type) && BoardView.capacity(seat, type) > 0;
+    }
+
+    static boolean dedicatedCarrier(Player seat, UnitType type) {
+        if (!on(seat)) return legacyHauler(seat, type);
+        return type == UnitType.Carrier && BoardView.capacity(seat, type) >= HAULER_CAPACITY;
+    }
+
+    private static boolean legacyHauler(Player seat, UnitType type) {
         return BoardView.model(seat, type)
                 .filter(model -> model.getCapacityValue() >= HAULER_CAPACITY && !model.getSustainDamage())
                 .isPresent();
@@ -30,7 +46,7 @@ class CapacityUse {
         int cargoLeft = cargo(moves);
         double penalty = 0;
         for (UnitMove move : moves) {
-            if (!BoardView.MOVING_SHIPS.contains(move.type()) || !hauler(seat, move.type())) continue;
+            if (!BoardView.MOVING_SHIPS.contains(move.type()) || !dedicatedCarrier(seat, move.type())) continue;
             int capacity = BoardView.capacity(seat, move.type());
             for (int ship = 0; ship < move.count(); ship++) {
                 int carried = Math.min(capacity, cargoLeft);
@@ -44,7 +60,7 @@ class CapacityUse {
     static double loneHaulerPenalty(Player seat, List<UnitMove> moves) {
         boolean onlyHaulers = moves.stream()
                 .filter(move -> BoardView.MOVING_SHIPS.contains(move.type()))
-                .allMatch(move -> hauler(seat, move.type()));
+                .allMatch(move -> dedicatedCarrier(seat, move.type()));
         return onlyHaulers ? emptyHaulerPenalty(seat, moves) : 0;
     }
 }

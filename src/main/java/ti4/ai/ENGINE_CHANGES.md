@@ -343,8 +343,9 @@ Meltdown (recorded before its null-target fizzle check), Plague, Cripple Defense
   `AgendaTrace` calls it (no production AI caller).
 - `TransactionHelper.acceptTransactionOffer(Player, Player, Game, ButtonInteractionEvent)` private -> public; called by
   `HumanAiDealRunner.transferAll` after it clears the AI's transaction items with the human and fills them with
-  `sending<from>_receiving<to>_<item>_<detail>` entries. `HumanAiDealRunner.run` reaches it from four AI button
-  handlers pressed by the human: `HumanAiDealButtons`, `ViscountUnlennSaleButtons`, `SpeakerSaleButtons` and
+  `sending<from>_receiving<to>_<item>_<detail>` entries. `HumanAiDealRunner.run` reaches it from five AI button
+  handlers pressed by the human: `HumanAiDealButtons`, `ViscountUnlennSaleButtons`, `CombatNoteSaleButtons`,
+  `SpeakerSaleButtons` and
   `PromiseDealButtons`. It executes a transaction through the engine's accept path without a second button press.
 **Effect on human games:** none from the visibility change itself.
 
@@ -475,7 +476,7 @@ correlations from human games pasted on 2026-10-18.
 | Kill switch off | setting absent or false | `AiSettings.isEnabled` | none | default `false` | `/ai` is still registered and the poll still runs, but seats do not act or referee; starting an AI game (`AiGameLauncher.launch`) and adding a seat (`AiGameSupport.refusalReason`) are refused with the command that turns it on |
 | Seeded self-play game | test thread calls `RandomHelper.seedThisThread` | `RandomHelper.current` at every converted call site | none | thread-local `Random` | same dice, shuffles and ids for the same seed (within one JVM) |
 | AI seat over fleet pool or capacity | hit-assignment / removal buttons after movement or production | `FleetSupplyRules`, `TacticalRules.fighterRoom` via `ButtonHelper.fleetCheck` | which unit to remove, how many fighters to build | engine's own assessment | removal matches the bot's rule; build fits the slack |
-| Human accepts an AI deal or sale | AI-posted accept button | `HumanAiDealButtons`, `ViscountUnlennSaleButtons`, `SpeakerSaleButtons` or `PromiseDealButtons` -> `HumanAiDealRunner.run` -> `transferAll` -> `TransactionHelper.acceptTransactionOffer` | none here | transfers prepared as transaction items | engine transaction executes in the human's press |
+| Human accepts an AI deal or sale | AI-posted accept button | `HumanAiDealButtons`, `ViscountUnlennSaleButtons`, `CombatNoteSaleButtons`, `SpeakerSaleButtons` or `PromiseDealButtons` -> `HumanAiDealRunner.run` -> `transferAll` -> `TransactionHelper.acceptTransactionOffer` | none here | transfers prepared as transaction items | engine transaction executes in the human's press |
 | A covering player fires with _Experimental Battlestation_ | `resolveEBSStep1_` | `ButtonHelperActionCards.resolveEBSStep1` -> `ButtonHelper.resolveCombatRoll` | none | id built with `_spacecannonoffence` | recorded as an answer, like a normal SPACE CANNON OFFENSE roll |
 
 #### Waiting for SPACE CANNON OFFENSE before continuing a tactical action
@@ -645,8 +646,10 @@ Records are `[wins, games]` per faction and kind (`techSkip`, `tradeGoods`, `fiv
   `shrunk = (wins_kind + 100 × mean) / (games_kind + 100)`; nudge `= clamp(0.2 × 100 × (shrunk − mean), −1.0, 1.0)`.
 - `BreakthroughValue.of` uses the lift as `max(floor, max(0.75, 2.0 + 0.5 × lift)) × timing`, with `timing =
   min(1, roundsLeft / 4)`, floor 8.0 for Hacan, Letnev and Naalu and 0 otherwise, and the larger of that,
-  `YinAscendant.value` and `MindsieveFollow.breakthroughValue` (1.2 follows a round × (held token 2.4 − note 1.0) ×
-  rounds left). `ExpeditionOutlook` adds the nudge to a kind's value before subtracting its price.
+  `YinAscendant.value`, `MindsieveFollow.breakthroughValue` (1.2 follows a round × (held token 2.4 − note 1.0) ×
+  rounds left), `BellumGloriosumValue.value` (Sol: 0.75 carriers a round × carrier capacity × 0.5 per freed slot ×
+  rounds left) and `NorrSupremacyValue.value` (Sardakk: 0.75 combats won a round × held token 2.4 × rounds left).
+  Nekro's is fixed at `0.75 × timing`, below its lift value. `ExpeditionOutlook` adds the nudge to a kind's value before subtracting its price.
 
 Example (Sol, from the file: `any` 189/1049, `none` 26/152): `with` = 0.1802, `without` = (26 + 200 × 0.1702)/352 =
 0.1706, lift = 0.96 points, so a locked Sol breakthrough is worth `2.0 + 0.48 = 2.48` TG times timing. Sol's pooled
@@ -828,7 +831,7 @@ The self-play harness's own algorithms (determinizer, seeding, virtual clock, re
 **Engine -> `ti4.ai` (no textual reference):**
 - Spring: `AiRuntimeLifecycle.start/stop` -> `AiRuntime.start/shutdown`.
 - `AnnotationHandler` class-path scan of `ti4*` -> AI `@ButtonHandler`s (`HumanAiDealButtons`, `AiSeatPickButtonHandler`,
-  `ViscountUnlennSaleButtons`, `SpeakerSaleButtons`, `PromiseDealButtons`).
+  `ViscountUnlennSaleButtons`, `CombatNoteSaleButtons`, `SpeakerSaleButtons`, `PromiseDealButtons`).
 - `CronManager` -> `AiRuntime.poll`.
 
 **`ti4.ai` -> engine code changed in this branch:**
@@ -843,7 +846,7 @@ The self-play harness's own algorithms (determinizer, seeding, virtual clock, re
 | `AgendaHistory.of`, `Entry.resolved/quashed/outcome/votedForOutcome` | `PromisedVotes`, `DiscardBountyDeals` |
 | `GameStats.getActionCardTargets`, `ActionCardTarget` | `Hostility.scanCards`, `Hostility.meanCards` |
 | `AgendaHelper.getVotingOrder` | `AgendaForecast` |
-| `TransactionHelper.acceptTransactionOffer` | `HumanAiDealRunner.transferAll` (via `HumanAiDealRunner.run` from `HumanAiDealButtons`, `ViscountUnlennSaleButtons`, `SpeakerSaleButtons`, `PromiseDealButtons`) |
+| `TransactionHelper.acceptTransactionOffer` | `HumanAiDealRunner.transferAll` (via `HumanAiDealRunner.run` from `HumanAiDealButtons`, `ViscountUnlennSaleButtons`, `CombatNoteSaleButtons`, `SpeakerSaleButtons`, `PromiseDealButtons`) |
 | `ButtonHelper.resolveCombatRoll` (records the window) | also called directly by `ButtonHelperActionCards.resolveEBSStep1` (engine) |
 | button prefixes `autoAssignGroundHits_`, `cancelPdsDefenceHits_` | `HitCancelCards.Canceller.JETS_AGAINST_GROUND_FORCES` |
 | `GameSnapshots.copy` (stamp-free) | AI tests (`AttackMemoryTest`, `PromiseGrievanceTest`); production callers are `MapRenderPipeline` and `FogWebDataService` |

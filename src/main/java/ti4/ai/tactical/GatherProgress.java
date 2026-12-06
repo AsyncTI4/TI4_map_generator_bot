@@ -6,6 +6,7 @@ import lombok.experimental.UtilityClass;
 class GatherProgress {
 
     static final double SHARE_AT_GATE = 0.5;
+    static final double STYX_SHARE_AT_GATE = 1.0;
     static final double COST_PROXY = 0.8;
     static final double LATER_LANDING_SHARE = 0.5;
 
@@ -16,9 +17,13 @@ class GatherProgress {
     }
 
     static double share(double spaceWin, double gate, double strengthShare) {
-        if (gate <= 0) return SHARE_AT_GATE;
+        return share(spaceWin, gate, strengthShare, SHARE_AT_GATE);
+    }
+
+    static double share(double spaceWin, double gate, double strengthShare, double shareAtGate) {
+        if (gate <= 0) return shareAtGate;
         double reached = Math.clamp(Math.max(spaceWin / gate, COST_PROXY * strengthShare), 0, 1);
-        return SHARE_AT_GATE * reached;
+        return shareAtGate * reached;
     }
 
     static double strengthShare(double joinedFleetCost, double takingFleetCost) {
@@ -41,6 +46,10 @@ class GatherProgress {
     }
 
     static double value(double prize, double spaceWin, double gate, double strengthShare) {
-        return Math.max(0, prize) * share(spaceWin, gate, strengthShare);
+        return value(prize, spaceWin, gate, strengthShare, SHARE_AT_GATE);
+    }
+
+    static double value(double prize, double spaceWin, double gate, double strengthShare, double shareAtGate) {
+        return Math.max(0, prize) * share(spaceWin, gate, strengthShare, shareAtGate);
     }
 }

@@ -50,13 +50,38 @@ public class AiExperiments {
         ANGER_SPREAD,
         POOLED_BOOST_RESPLIT,
         STYX_TAKE,
+        STYX_MARCH_VALUE,
+        LAST_ROUND_FUTURE,
+        RIFT_PARKING_COST,
+        STYX_LANDING_CARGO,
+        STYX_FIGHT_THROUGH,
+        PIRATE_OWN_ROUTE,
+        SHIP_PASSAGE,
         TECH_FOLLOW_KEEP,
         DIPLOMACY_READIED_PLANNING,
         XXCHA_LEADER_READIES,
         FACTION_RESEARCH_PRIORS,
         AGENDA_DECK_LOOKAHEAD,
         TURN_RANKING,
-        NO_SECOND_ACTIONS
+        NO_SECOND_ACTIONS,
+        STYX_STRIKE_FIRST,
+        LAST_ROUND_SCORING,
+        STYX_STRIKE_FORFEIT,
+        STYX_WEAK_WALL,
+        STYX_WIN_POINT,
+        STYX_MARCH_PROGRESS,
+        STYX_REACH_FLEET,
+        STYX_STAGE_BY_STRIKE,
+        STYX_LANDING_FOLLOWUP,
+        STYX_FORFEIT_CARGO,
+        STYX_WALL_BREAK_PLAN,
+        FACTION_AUDIT_FIXES,
+        STYX_FLEET_BY_ODDS,
+        YIN_STYX,
+        NORR_SUPREMACY_STRIKE,
+        CAPACITY_TRANSPORT,
+        CAPACITY_PRODUCTION,
+        SCORING_WINDOWS
     }
 
     public static final String OFF_PROPERTY = "ai.experiments.off";
@@ -70,13 +95,18 @@ public class AiExperiments {
             Experiment.DESPERATION_ACTION_SECRET,
             Experiment.AGENDA_DECK_LOOKAHEAD,
             Experiment.TURN_RANKING,
-            Experiment.NO_SECOND_ACTIONS);
+            Experiment.NO_SECOND_ACTIONS,
+            Experiment.CAPACITY_PRODUCTION);
     private static final Set<Experiment> UNDER_TEST = abExperiments().orElse(EnumSet.noneOf(Experiment.class));
 
     public static boolean enabled(Player seat, Experiment experiment) {
         if (OFF_EVERYWHERE.contains(experiment)) return false;
         if (OFF_BY_DEFAULT.contains(experiment) && !switchedOn(seat, experiment)) return false;
         return !listed(seat.getStoredValue(DISABLED_KEY), experiment);
+    }
+
+    public static boolean auditFixes(Player seat) {
+        return enabled(seat, Experiment.FACTION_AUDIT_FIXES);
     }
 
     public static void enable(Player seat, Set<Experiment> experiments) {

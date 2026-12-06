@@ -128,6 +128,7 @@ class AiSelfPlayTest extends BaseTi4Test {
         ti4.ai.brain.TickMemo.resetVerification();
         ti4.ai.trace.ShadowCheck.reset();
         ti4.ai.turn.TurnShadow.reset();
+        ScoringWindowsLog.reset();
         FactionComponentTracker.BATCH.clear();
         java.util.Optional<AbRecord> record = AbRecord.start("AiSelfPlayTest#sixAiSeatsPlayFullGames", games, threads);
         SpendingTracker.BATCH.clear();
@@ -204,6 +205,7 @@ class AiSelfPlayTest extends BaseTi4Test {
         printMecatol(outcomes);
         printExpeditions(outcomes);
         printFracture(outcomes);
+        AbRecord.styxLine(outcomes).ifPresent(System.out::println);
         printExpansionZones(outcomes);
         System.out.println("Tactical actions per seat each round: "
                 + perRoundDecimal(
@@ -316,6 +318,7 @@ class AiSelfPlayTest extends BaseTi4Test {
             ti4.ai.brain.TickMemo.verificationLines().forEach(System.out::println);
         }
         // -Dai.shadow=true: the seats played the current answer; this counts the decisions a candidate would change.
+        ScoringWindowsLog.lines().forEach(System.out::println);
         if (ti4.ai.trace.ShadowCheck.enabled()) {
             ti4.ai.trace.ShadowCheck.lines().forEach(System.out::println);
             ti4.ai.turn.TurnShadow.lines().forEach(System.out::println);

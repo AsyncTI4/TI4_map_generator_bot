@@ -11,6 +11,7 @@ import ti4.ai.brain.DecisionMemo;
 import ti4.ai.brain.StrategyCard;
 import ti4.ai.eval.CustodiansRace;
 import ti4.ai.trace.Thinking;
+import ti4.ai.yin.DannelReserve;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Helper;
@@ -23,6 +24,11 @@ public class ScoringReserve {
     public record Reserved(String objectiveId, SpendCost cost, int expectedTradeGoods) {}
 
     public static SpendCost of(Game game, Player seat) {
+        if (!isActionPhase(game)) return SpendCost.NONE;
+        return beforeHeroes(game, seat).plus(DannelReserve.of(game, seat));
+    }
+
+    public static SpendCost beforeHeroes(Game game, Player seat) {
         if (!isActionPhase(game)) return SpendCost.NONE;
         try (Thinking.Span ignored = Thinking.enter("scoring.reserve")) {
             SpendCost reserve = reserved(game, seat).map(Reserved::cost).orElse(SpendCost.NONE);
@@ -127,7 +133,15 @@ public class ScoringReserve {
     }
 
     public static Optional<Wallet.Payment> planAfterReserve(Game game, Player seat, Wallet wallet, SpendCost cost) {
-        SpendCost reserve = of(game, seat);
+        return planAfterReserve(game, seat, wallet, of(game, seat), cost);
+    }
+
+    public static Optional<Wallet.Payment> planForHeroPlay(Game game, Player seat, SpendCost cost) {
+        return planAfterReserve(game, seat, Wallet.of(game, seat), beforeHeroes(game, seat), cost);
+    }
+
+    private static Optional<Wallet.Payment> planAfterReserve(
+            Game game, Player seat, Wallet wallet, SpendCost reserve, SpendCost cost) {
         if (ExpectedReadying.plannedSpareReadies(game, seat) <= 0) return planAfterReserve(wallet, reserve, cost);
         Optional<Wallet.Payment> readiedAfter = wallet.plan(cost)
                 .filter(payment -> ExpectedReadying.plannedAfterPaying(game, seat, wallet, payment)

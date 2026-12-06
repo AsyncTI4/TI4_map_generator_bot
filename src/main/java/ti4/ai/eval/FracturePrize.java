@@ -3,7 +3,9 @@ package ti4.ai.eval;
 import java.util.List;
 import java.util.Set;
 import lombok.experimental.UtilityClass;
+import ti4.ai.AiExperiments;
 import ti4.ai.scoring.ObjectiveValue;
+import ti4.ai.scoring.ScoringStakes;
 import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
@@ -40,8 +42,20 @@ public class FracturePrize {
         return isStyx(planet) ? ObjectiveValue.VICTORY_POINT_VALUE : 0;
     }
 
+    public static double point(Game game, Player seat, Planet planet) {
+        double point = point(planet);
+        if (point <= 0 || !winsWithStyx(game, seat)) return point;
+        return ScoringStakes.scoreValue(game, seat, 1);
+    }
+
+    private static boolean winsWithStyx(Game game, Player seat) {
+        return AiExperiments.enabled(seat, AiExperiments.Experiment.STYX_WIN_POINT)
+                && game.getVp() > 0
+                && seat.getTotalVictoryPoints() + 1 >= game.getVp();
+    }
+
     public static double gain(Game game, Player seat, Planet planet) {
-        return relic(game, seat, planet) + point(planet);
+        return relic(game, seat, planet) + point(game, seat, planet);
     }
 
     public static boolean hasIngress(Tile tile) {

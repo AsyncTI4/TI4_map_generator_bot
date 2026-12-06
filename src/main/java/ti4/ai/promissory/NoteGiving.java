@@ -3,7 +3,9 @@ package ti4.ai.promissory;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import lombok.experimental.UtilityClass;
+import ti4.ai.AiExperiments;
 import ti4.ai.brain.AiTurnContext;
 import ti4.game.Game;
 import ti4.game.Player;
@@ -14,6 +16,9 @@ public class NoteGiving {
     public static final String THRONE = "_sftt";
     public static final String ALLIANCE = "_an";
     public static final String MILITARY_SUPPORT = "ms";
+    public static final String WAR_FUNDING = "war_funding";
+    public static final String TEKKLAR_LEGION = "tekklar";
+    private static final Set<String> COMBAT_WINDOW_NOTES = Set.of(WAR_FUNDING, TEKKLAR_LEGION);
     private static final String OTHER = "";
     private static final List<String> NOTE_GIVE_ORDER = List.of("_cf", "_ta", "_ps", OTHER, ALLIANCE, THRONE);
     private static final int RETURNED_TO_OWNER = -1;
@@ -32,7 +37,12 @@ public class NoteGiving {
     }
 
     public static boolean withheld(Player giver, String note) {
+        if (isCombatWindowNote(note) && AiExperiments.auditFixes(giver)) return giver.ownsPromissoryNote(note);
         return MILITARY_SUPPORT.equals(note) && giver.ownsPromissoryNote(note) && giver.getStrategicCC() > 0;
+    }
+
+    public static boolean isCombatWindowNote(String note) {
+        return COMBAT_WINDOW_NOTES.contains(note);
     }
 
     public static boolean isThroneOrAlliance(String note) {

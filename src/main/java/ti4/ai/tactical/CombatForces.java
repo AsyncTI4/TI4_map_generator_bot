@@ -6,12 +6,14 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
 import lombok.experimental.UtilityClass;
+import ti4.ai.AiExperiments;
 import ti4.ai.eval.BoardView;
 import ti4.ai.eval.CombatModifiers;
 import ti4.ai.eval.CombatModifiers.Side;
 import ti4.ai.eval.CombatOdds;
 import ti4.ai.eval.CombatOdds.Combatant;
 import ti4.ai.eval.CombatOdds.Force;
+import ti4.ai.l1z1x.HarrowOdds;
 import ti4.ai.letnev.LetnevSpaceCombat;
 import ti4.ai.strategy.CopiedTechPolicy;
 import ti4.ai.trace.Thinking;
@@ -26,6 +28,7 @@ import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.Units.UnitType;
 import ti4.model.Mapper;
 import ti4.model.UnitModel;
+import ti4.service.breakthrough.ValefarZService;
 import ti4.service.combat.CombatStatsService;
 
 @UtilityClass
@@ -39,6 +42,8 @@ class CombatForces {
     private static final String NON_EUCLIDEAN_SHIELDING = "nes";
     private static final String SINGULARITY = "technological_singularity";
     private static final int NEVER_HITS = 11;
+    static final String HYLARIM_FLAGSHIP = "jolnar_flagship";
+    private static final int HYLARIM_EXTRA_HITS = 2;
     private static final double SWING_VALUE_PER_RESOURCE = 1.0;
 
     static List<Combatant> combatants(
@@ -54,9 +59,11 @@ class CombatForces {
             int hitsOn = profile.hitsOn() - modifiers.getOrDefault(type, 0);
             int hurt = damaged.getOrDefault(type, 0);
             int dice = SalaiSaiCorian.dice(model, profile.diceCount(), opponent);
+            int extraHits = extraHitsOnNineOrTen(game, player, type);
             for (int i = 0; i < count; i++) {
                 boolean sustain = model.getSustainDamage() && i >= hurt;
-                Combatant combatant = new Combatant(hitsOn, dice, sustain, model.getCost(), type);
+                Combatant combatant =
+                        new Combatant(hitsOn, dice, sustain, model.getCost(), type).addingHitsOnNineOrTen(extraHits);
                 combatants.add(
                         sustain && retaliatesOnSustain(game, model) ? combatant.retaliatingOnSustain() : combatant);
             }
@@ -146,7 +153,14 @@ class CombatForces {
         Side garrison = new Side(seat, unitsOf(planet, seat, BoardView.GROUND_FORCES));
         Side landing = new Side(invader, invaders);
         Force defence = force(seat, combatants(game, tile, planet, garrison, landing, damaged(planet, garrison)), true);
-        Force attack = force(invader, combatants(game, tile, planet, landing, garrison, Map.of()), true);
+        Force attack = HarrowOdds.supporting(
+                game,
+                invader,
+                tile,
+                planet,
+                BoardView.ships(BoardView.space(tile), invader),
+                force(invader, combatants(game, tile, planet, landing, garrison, Map.of()), true),
+                defence);
         return CombatOdds.resolve(attack, defence).defenderWins();
     }
 
@@ -156,7 +170,13 @@ class CombatForces {
         Side other = new Side(
                 opponent,
                 ground ? unitsOf(holder, opponent, BoardView.GROUND_FORCES) : BoardView.ships(holder, opponent));
-        return force(player, combatants(game, tile, holder, side, other, damaged(holder, side)), ground);
+        Force force = force(player, combatants(game, tile, holder, side, other, damaged(holder, side)), ground);
+        if (!ground || game.getActivePlayer() != player) return force;
+        double[] harrow =
+                HarrowOdds.hitsPerRound(game, player, tile, holder, BoardView.ships(BoardView.space(tile), player));
+        if (harrow.length <= 1) return force;
+        Force opposing = force(opponent, combatants(game, tile, holder, other, side, damaged(holder, other)), true);
+        return HarrowOdds.supporting(force, opposing, harrow);
     }
 
     static Optional<Force> improved(Player seat, Force force, String alias, boolean ground) {
@@ -217,6 +237,13 @@ class CombatForces {
             if (hurt > 0) damaged.put(type, hurt);
         });
         return damaged;
+    }
+
+    static int extraHitsOnNineOrTen(Game game, Player player, UnitType type) {
+        boolean hylarim = type == UnitType.Flagship
+                && AiExperiments.auditFixes(player)
+                && ValefarZService.hasFlagshipAbility(game, player, HYLARIM_FLAGSHIP);
+        return hylarim ? HYLARIM_EXTRA_HITS : 0;
     }
 
     private static boolean retaliatesOnSustain(Game game, UnitModel model) {

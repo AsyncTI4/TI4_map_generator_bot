@@ -39,7 +39,7 @@ import tools.jackson.databind.ObjectMapper;
 //                     property, the experiments under test and those off by default, the machine, the timings and the
 //                     estimates
 //   games.csv         whole-game runs: one row per seat per game (seed, pair, ending, round, faction, role, points,
-// won)
+//                     won, then per game whether Styx was on the map, who held it at the end and whether they won)
 //   pairs.csv         snapshot continuations: one row per continuation pair (seed, round, continuation, both arms)
 //   uncommitted.patch the diff against the commit when the tree was dirty, so the exact code can be rebuilt
 //   console.log.gz    everything the batch printed (console-full.log.gz, ignored by git, when it is too big to keep)
@@ -169,6 +169,7 @@ final class AbRecord {
                             + batch.get("averageLeaderPoints") + ", table points " + batch.get("averageTablePoints"),
                     "Batch wall time " + batch.get("batchWallSeconds") + " s, " + batch.get("wallMillisPerTick")
                             + " ms per tick"));
+            styxLine(outcomes).ifPresent(lines::add);
             if (ab) {
                 lines.add("Treatment minus control points: " + AbSummary.meanAndError(estimate.pointDifference(), 0)
                         + " over " + estimate.pairs() + " complete pairs");
@@ -441,8 +442,10 @@ final class AbRecord {
 
     static String gamesCsv(List<SelfPlayGame.Outcome> outcomes, Predicate<SelfPlayGame.Ending> complete) {
         StringBuilder csv =
-                new StringBuilder("slot,seed,pair,ending,complete,round,ticks,wall_seconds,faction,role,points,won\n");
+                new StringBuilder("slot,seed,pair,ending,complete,round,ticks,wall_seconds,faction,role,points,won,"
+                        + "styx_in_game,styx_holder,styx_holder_won\n");
         for (SelfPlayGame.Outcome outcome : outcomes) {
+            FractureTracker.StyxAtEnd styx = outcome.styxAtEnd();
             int best = outcome.victoryPoints().values().stream()
                     .mapToInt(Integer::intValue)
                     .max()
@@ -464,11 +467,55 @@ final class AbRecord {
                                 seat.getKey(),
                                 role,
                                 String.valueOf(seat.getValue()),
-                                String.valueOf(seat.getValue() == best)))
+                                String.valueOf(seat.getValue() == best),
+                                String.valueOf(styx.inGame()),
+                                styx.holder(),
+                                String.valueOf(styxHolderWon(outcome))))
                         .append('\n');
             }
         }
         return csv.toString();
+    }
+
+    // A tie for the most points counts as a win, as in the won column.
+    static boolean styxHolderWon(SelfPlayGame.Outcome outcome) {
+        FractureTracker.StyxAtEnd styx = outcome.styxAtEnd();
+        if (!styx.held()) return false;
+        int best = outcome.victoryPoints().values().stream()
+                .mapToInt(Integer::intValue)
+                .max()
+                .orElse(0);
+        Integer points = outcome.victoryPoints().get(styx.holder());
+        return points != null && points == best;
+    }
+
+    // The self-play Styx rate next to the human one: in how many games the Fracture was on the map, in how many a seat
+    // held Styx at the end, how often that seat won, and which factions held it.
+    static Optional<String> styxLine(List<SelfPlayGame.Outcome> outcomes) {
+        List<SelfPlayGame.Outcome> inGame = outcomes.stream()
+                .filter(outcome -> outcome.styxAtEnd().inGame())
+                .toList();
+        if (inGame.isEmpty()) return Optional.empty();
+        List<SelfPlayGame.Outcome> held =
+                inGame.stream().filter(outcome -> outcome.styxAtEnd().held()).toList();
+        long won = held.stream().filter(AbRecord::styxHolderWon).count();
+        Map<String, Long> byFaction = held.stream()
+                .collect(Collectors.groupingBy(
+                        outcome -> outcome.styxAtEnd().holder(), TreeMap::new, Collectors.counting()));
+        String holders = byFaction.isEmpty()
+                ? "none"
+                : byFaction.entrySet().stream()
+                        .map(entry -> entry.getKey() + " " + entry.getValue())
+                        .collect(Collectors.joining(", "));
+        return Optional.of(String.format(
+                Locale.ROOT,
+                "Styx: in %d games, held at end in %d (%.0f%%), holder won %d (%.0f%%); holders by faction: %s",
+                inGame.size(),
+                held.size(),
+                100.0 * held.size() / inGame.size(),
+                won,
+                held.isEmpty() ? 0.0 : 100.0 * won / held.size(),
+                holders));
     }
 
     // Arm A treats treated_a; arm B treats the other seats. gains_a and gains_b are faction:VP gain over the horizon.

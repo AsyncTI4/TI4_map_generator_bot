@@ -312,7 +312,7 @@ class DiplomacyUse {
 
         private int researchCost(int diplomacyTokens) {
             if (anotherHoldsUnplayed(game, seat, StrategyCard.TECHNOLOGY) && keepsTokenToFollow(diplomacyTokens)) {
-                return costWorthFunding(StrategyCardRules.FOLLOW_TECH_COST, ResearchPolicy.WORTH_FOLLOWING_FOR);
+                return costWorthFunding(StrategyCardRules.followTechCost(seat), ResearchPolicy.WORTH_FOLLOWING_FOR);
             }
             if (holdsUnplayed(game, seat, StrategyCard.TECHNOLOGY) && !StrategyCardRules.cannotResearch(seat)) {
                 return costWorthFunding(StrategyCardRules.SECOND_TECH_COST, ResearchPolicy.WORTH_PAYING_FOR);

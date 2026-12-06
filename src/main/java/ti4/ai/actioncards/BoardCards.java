@@ -13,6 +13,7 @@ import ti4.ai.actioncards.CardPrompts.Offer;
 import ti4.ai.brain.AiDecision;
 import ti4.ai.brain.AiTurnContext;
 import ti4.ai.eval.BoardView;
+import ti4.ai.eval.FighterWings;
 import ti4.ai.explore.ExploreValues;
 import ti4.game.Game;
 import ti4.game.Planet;
@@ -57,16 +58,15 @@ class BoardCards {
 
     private static boolean fighterFits(Game game, Player seat, Tile tile) {
         UnitHolder space = BoardView.space(tile);
-        boolean dock = tile.getPlanetUnitHolders().stream()
-                .anyMatch(planet -> BoardView.count(planet, seat, UnitType.Spacedock) > 0);
+        int dockAllowance = FighterWings.dockAllowance(seat, tile);
         int capacity = BoardView.MOVING_SHIPS.stream()
                 .mapToInt(type -> BoardView.count(space, seat, type) * BoardView.capacity(seat, type))
                 .sum();
-        if (capacity == 0 && !dock) return false;
+        if (capacity == 0 && dockAllowance == 0) return false;
         boolean blockaded = game.getRealPlayersNNeutral().stream()
                 .anyMatch(other -> other != seat && FoWHelper.playerHasActualShipsInSystem(other, tile));
         int room = capacity
-                + (dock ? BoardView.DOCK_FIGHTER_ALLOWANCE : 0)
+                + dockAllowance
                 - BoardView.count(space, seat, UnitType.Fighter)
                 - BoardView.groundForces(space, seat);
         return !blockaded && room > 0;

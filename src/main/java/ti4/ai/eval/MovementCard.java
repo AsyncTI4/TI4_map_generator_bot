@@ -11,7 +11,8 @@ import ti4.model.Mapper;
 public enum MovementCard {
     FLANK_SPEED(MoveBoost.FLANK_SPEED, null),
     LOST_STAR_CHART("lost_star", MoveEnablers.Enabler.LOST_STAR_CHART),
-    NAV_SUITE("nav_suite", MoveEnablers.Enabler.NAV_SUITE);
+    NAV_SUITE("nav_suite", MoveEnablers.Enabler.NAV_SUITE),
+    SILENCE_OF_SPACE("silence_space", MoveEnablers.Enabler.SILENCE_OF_SPACE);
 
     private final String automationId;
     private final MoveEnablers.Enabler enabler;
@@ -38,6 +39,7 @@ public enum MovementCard {
     }
 
     public Optional<String> held(Player seat) {
+        if (this == SILENCE_OF_SPACE && !ShipPassage.on(seat)) return Optional.empty();
         return ImaginedTurn.actionCards(seat).keySet().stream()
                 .filter(this::isCard)
                 .sorted()

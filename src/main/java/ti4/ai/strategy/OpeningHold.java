@@ -36,7 +36,7 @@ public class OpeningHold {
         int fromTradeGoodsToCome = Math.max(
                 0,
                 OpeningOutlook.expectedTradeGoods(game, seat) - ScoringReserve.expectedTradeGoodsCounted(game, seat));
-        return SpendCost.resources(Math.max(0, StrategyCardRules.FOLLOW_TECH_COST - fromTradeGoodsToCome));
+        return SpendCost.resources(Math.max(0, StrategyCardRules.followTechCost(seat) - fromTradeGoodsToCome));
     }
 
     private static boolean holdsWarfare(Game game, Player seat) {

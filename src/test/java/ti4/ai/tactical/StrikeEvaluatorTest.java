@@ -35,6 +35,11 @@ class StrikeEvaluatorTest extends BaseTi4Test {
         target = board.test.place("26", board.otherNeighbourOfHome());
         lodor = target.getPlanetUnitHolders().getFirst();
         board.sardakk.addPlanet("lodor");
+        board.test
+                .game
+                .getRealPlayers()
+                .forEach(seat -> AiExperiments.enable(
+                        seat, EnumSet.of(Experiment.CAPACITY_TRANSPORT, Experiment.CAPACITY_PRODUCTION)));
     }
 
     private Player nekro() {
@@ -401,5 +406,59 @@ class StrikeEvaluatorTest extends BaseTi4Test {
         assertThat(skipped.landings()).containsKey("lodor");
         assertThat(skipped.ourExpectedLoss())
                 .isGreaterThanOrEqualTo(StrikeEvaluator.shipCost(nekro(), java.util.Map.of(UnitType.Carrier, 1)));
+    }
+
+    private Strike strikeWith(Object... fleet) {
+        List<UnitMove> moves = new ArrayList<>();
+        for (int i = 0; i < fleet.length; i += 2) {
+            UnitType type = (UnitType) fleet[i];
+            String holder = type == UnitType.Infantry || type == UnitType.Mech ? HOME_PLANET : "space";
+            moves.add(new UnitMove(AiTestGame.HOME, holder, type, (Integer) fleet[i + 1]));
+        }
+        return Strike.of(nekro(), target, sardakk(), List.of(board.home), moves, rules(true, false));
+    }
+
+    // The ships protected from hits are those holding the cargo, roomiest first: a war sun alone holds four infantry,
+    // so it is guarded even though no carrier is in the fleet. The control seat guards only carriers.
+    @Test
+    void cargoOnAWarSunIsGuarded() {
+        nekro().addOwnedUnitByID("warsun");
+        Strike strike = strikeWith(UnitType.Warsun, 1, UnitType.Cruiser, 2, UnitType.Infantry, 4);
+
+        assertThat(StrikeEvaluator.transportTypes(nekro(), strike)).containsExactly(UnitType.Warsun);
+
+        AiExperiments.disable(nekro(), EnumSet.of(Experiment.CAPACITY_TRANSPORT, Experiment.CAPACITY_PRODUCTION));
+        assertThat(StrikeEvaluator.transportTypes(nekro(), strike)).isEmpty();
+    }
+
+    // Five infantry overflow the carrier (4), so the dreadnoughts carrying the fifth are guarded too; ships with no
+    // capacity never are.
+    @Test
+    void everyShipTypeInUseForCargoIsGuarded() {
+        Strike strike =
+                strikeWith(UnitType.Carrier, 1, UnitType.Dreadnought, 2, UnitType.Destroyer, 2, UnitType.Infantry, 5);
+
+        assertThat(StrikeEvaluator.transportTypes(nekro(), strike))
+                .containsExactlyInAnyOrder(UnitType.Carrier, UnitType.Dreadnought);
+
+        AiExperiments.disable(nekro(), EnumSet.of(Experiment.CAPACITY_TRANSPORT, Experiment.CAPACITY_PRODUCTION));
+        assertThat(StrikeEvaluator.transportTypes(nekro(), strike)).containsExactly(UnitType.Carrier);
+    }
+
+    // The guard follows the deciding seat's flag, not the striker's: a control seat reading a rival's strike sees the
+    // same odds whether or not the rival runs CAPACITY_TRANSPORT and CAPACITY_PRODUCTION.
+    @Test
+    void aControlDeciderReadsARivalStrikeWithTheOldGuard() {
+        nekro().addOwnedUnitByID("warsun");
+        owns(sardakk(), target, "space", UnitType.Cruiser, 2);
+        AiExperiments.disable(sardakk(), EnumSet.of(Experiment.CAPACITY_TRANSPORT, Experiment.CAPACITY_PRODUCTION));
+        Strike strike = strikeWith(UnitType.Warsun, 1, UnitType.Cruiser, 2, UnitType.Infantry, 4);
+
+        StrikeEstimate rivalOn = StrikeEvaluator.estimate(board.test.game, nekro(), strike, sardakk());
+        AiExperiments.disable(nekro(), EnumSet.of(Experiment.CAPACITY_TRANSPORT, Experiment.CAPACITY_PRODUCTION));
+        StrikeEstimate rivalOff = StrikeEvaluator.estimate(board.test.game, nekro(), strike, sardakk());
+
+        assertThat(rivalOn.ourExpectedLoss()).isEqualTo(rivalOff.ourExpectedLoss());
+        assertThat(rivalOn.groundWins()).isEqualTo(rivalOff.groundWins());
     }
 }

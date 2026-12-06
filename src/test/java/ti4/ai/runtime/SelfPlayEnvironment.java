@@ -590,7 +590,7 @@ final class SelfPlayEnvironment implements AutoCloseable {
                 Map<String, String> memoryBefore =
                         log == null ? null : context.memory().snapshot();
                 rememberStateBeforeDecide(context);
-                AiDecision decision = overridden(context, brain.decide(context));
+                AiDecision decision = overridden(context, ScoringWindowsLog.decide(context, brain::decide));
                 if (log != null) log.decided(context, memoryBefore, decision);
                 decisionListener.accept(context, decision);
                 agendaDecisions.accept(context, decision);

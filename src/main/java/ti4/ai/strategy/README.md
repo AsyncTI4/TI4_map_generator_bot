@@ -72,6 +72,10 @@ flowchart TD
   - `StrategyCardRanking` calls it at `PICK`.
   - `StrategyCardReplanner.refresh` and `StrategyCardTurn.dueNow` call it at `ACTION`.
   - `PlannedPrimaries.productionTarget`, `OverruleChoice.option` and `PoliticsUses.firstPickValue` call it for the other cards.
+  - `PrimaryValues.now(game, seat, initiatives)` returns the `ACTION` plan value of each listed card (played or not), for
+    the Winnu hero (`MathisMathinusRules`), which may perform any card's primary right now. Warfare is valued by
+    `WarfareUses.resolvedNow` instead: the command token plus the best of far reach, unblock and (Thunder's Edge) the
+    extra action, without the holder-sequencing options (double build, build then move, opening expansion).
 - **Algorithm:** a switch on `StrategyCard.of(game, initiative)`. Each card has a `*Uses.benefits` method, described below. A non-official card (`OTHER`) gets a flat `OTHER_CARD` of 3.0. Zero-valued benefits are dropped. `CardPlan.value()` is the sum of the benefits, and `CardPlan.main()` is the largest one.
   - Plans are cached per `PlanInputs` instance in `PlanInputs.plans`.
   - `CardPlan.encode`/`decode` serialize the plan as `USE:value:target;…` for AI memory. A malformed string decodes to empty.
@@ -218,6 +222,7 @@ Every `*Uses` class is an evaluator called from `StrategyCardPlanner.evaluate`. 
   3. Otherwise it refreshes the plans and plays the first card, in initiative order, whose timing is `NOW`. Technology is forced to `FALLBACK` while `TechnologyTiming.heldBack` is true.
 - **Algorithm (`CardTiming.of`), checked in order:**
   1. Construction with an opening-expansion benefit, when the home fleet should move out first (`!OpeningOutlook.producesBeforeMoving`, tactic tokens > 0, a plan moving out of home): `FALLBACK`.
+  1a. `STYX_STRIKE_FIRST`: while `ReadyStyxStrike.heldFor` (at least one tactic token, the top ranked plan an ATTACK on Styx the seat does not hold, space win ≥ 0.9), every card but Imperial that wins now or scores with `IMPERIAL_SCORE` now: `FALLBACK`, so the strike is taken first.
   2. An opening-expansion benefit > 0, or Technology when Gravity Drive is the best research and has an opening gain: `NOW`.
   3. A Peace Accords benefit ≥ max(2.0, best tactical score): `NOW`.
   4. Leadership when it funds wanted follows and `plan.value + funded × 2.4 ≥` the best takeable tactical score (0 with no tactic tokens): `NOW`.
@@ -256,6 +261,7 @@ Every `*Uses` class is an evaluator called from `StrategyCardPlanner.evaluate`. 
   - `denialGain` = `0.5 × Σ followSurplus(deniable opponents) / #opponents`.
     - `followSurplus` = `max(0, TECH_TEMPO × researchValue − 4 − 1)`.
     - An opponent is deniable when it cannot follow now (no strategy token, or cannot afford 4 resources after its reserve), could follow later (it has a token or an unplayed Leadership, and can afford `4 − expectedIncome`), and wants to research.
+    - The 4 is `StrategyCardRules.followTechCost`: 0 for a Brilliant (Jol-Nar) seat, which follows as soon as it has a token and so is never deniable.
   - `playsNow` (rounds ≤ 2 only) holds when there is no delay cost or the denial exceeds it.
   - `holdCost` is +∞ with no tactic tokens or a Gravity Drive opening. Otherwise it is `max(0.5, denial − delay)` if the seat would play early, else 0, plus 0.5 when the payer is waiting on a trade wash.
   - `holdPayment` is 1, or 2 when waiting on a wash.
@@ -312,7 +318,8 @@ Every `*Uses` class is an evaluator called from `StrategyCardPlanner.evaluate`. 
 - **Follow-up steps (rules in `StandardBrain`):**
   - `chooseTechnology`: reads the `getTech_<alias>` buttons and picks `ResearchPolicy.best`.
     - It applies `PrerequisiteSkips` (it may arm AI Development or Prophet's Tears, or expect Brother Omar).
-    - It plans the payment after the reserve, falling back to any payment.
+    - It plans the payment after the reserve, falling back to any payment. With Doctor Sucaban ready, spare infantry
+      (`DoctorSucaban.spareInfantry`) pay part of the cost first and `DoctorSucabanRules.expect` arms the agent.
     - With no `getTech_` buttons it presses the `getAllTechOfType_` button of the best tech's first type, or the first offered.
   - `placeStructure`: `StructurePolicy.planetFor` over the `place_<unit>_<planet>` buttons.
   - `readyPlanets`: readies the planned planets in order, re-plans with `DiplomacyUse.best` if the plan is lost, and presses `deleteButtons_diplomacy` when done.
@@ -371,7 +378,7 @@ flowchart TD
 
 - **Role:** executes and decides (plan-driven primaries).
 - **Algorithm:**
-  - `warfareTarget`: takes the remembered plan's main target via `TacticalPlanner.forWarfareTarget`. That target must have a score ≥ 1.0 and be activatable (or hold the seat's token), and is kept unless it is more than `REPLAN_DELTA` (1.0) below `TacticalPlanner.bestForWarfare`.
+  - `warfareTarget`: takes the remembered plan's main target via `TacticalPlanner.forWarfareTarget`. That target must have a score ≥ 1.0 and be activatable (or hold the seat's token), and is kept unless it is more than `REPLAN_DELTA` (1.0) below `TacticalPlanner.bestForWarfare`. With `STYX_STRIKE_FIRST`, a `bestForWarfare` plan that is a ready Styx strike (`ReadyStyxStrike.isReady`) is taken over the remembered target.
   - `lockWithDiplomacy`: PoK only. The target is the planned protect target if it is still protectable, else `bestProtection`, else `bestLockTarget` (max lock exposure, then owned planet value). The last case means it locks even with no threat. It presses `diploSystem`, then the `diplo_<planet>_diploP` button in the target tile, waiting up to 60 s.
   - `peekAgendas`: presses `drawAgenda_2`. Then, for each `topAgenda_<id>`, `AgendaPeek.keepOnTop` decides top or bottom. Bottom placements are handled first, and `AgendaKnowledge` is updated.
   - `produceWithConstruction`: Thunder's Edge only, when the plan's main use is `CONSTRUCTION_PRODUCE` or `OPENING_EXPANSION` and the dock can produce. It presses `constructionPrimary_produce`, then `constructionBuild_<dock>`. It stores a `BuildPlan` that includes `OpeningOutlook.overSupplyCarriers`, and skips the first structure step.
@@ -408,7 +415,7 @@ flowchart TD
   - the seat has a spare token and wants to follow;
   - and `holdsCarriersForHomeBuild` holds.
 - `OpeningHold.awaitsGravityDrive` (round 1) is true when the seat lacks Gravity Drive, home is unlocked and `wantsTechnologySoon` holds.
-- `gravityDriveReserve` (only while `awaitsGravityDrive`) keeps `max(0, 4 − t)` resources, where t is the trade goods it expects to raise (washes, its own Trade, a rival's Trade) beyond those the scoring reserve already counts.
+- `gravityDriveReserve` (only while `awaitsGravityDrive`) keeps `max(0, followTechCost − t)` resources (4, or 0 with Brilliant), where t is the trade goods it expects to raise (washes, its own Trade, a rival's Trade) beyond those the scoring reserve already counts.
 - `OpeningNeeds.wantsTechnologySoon` is true when the seat has a strategy token, another seat holds unplayed Technology, and Gravity Drive is the best research with an opening gain. The other helpers feed `TechnologyRequest`.
 
 ### ResearchPolicy (technology valuation)
@@ -427,6 +434,7 @@ flowchart TD
     - `fractureMarchValue` (Carrier II: 1.5 × route share, with ≥ 3 rounds left and a fracture dock);
     - `frontierTapValue` (Dark Energy Tap);
     - `groundSecretValue` (Transit Diodes or Carrier II for *Mechanize the Military* / *Occupy the Fringe*: 0.4 × speed-up × `scoreValue(1)`);
+    - with `CAPACITY_PRODUCTION`, "Carrier II" in these two terms means `carrierUpgrade`: `cv2` or any tech whose base upgrade is `cv2` (Sol's Advanced Carrier II `ac2`), so a faction carrier upgrade earns them too on top of its `FACTION_VALUE` entry;
     - `barrageSecretValue` (Destroyer II with *Fight with Precision*: 0.3 × `scoreValue(1)`);
     - `Endurance.researchValue` and `GravleashPlan.driveBonus`.
   - Base values are hand-set tables. `GENERIC_VALUE` covers 34 aliases: `hm` 5.5, `gd` 5.0, `cv2` 4.5, … `dxa` 0.5, with a default of 1.5. `FACTION_VALUE` covers 56 faction techs: `ac2` 4.5, `nes` 4.0, …, with a default of 2.0.
@@ -438,11 +446,12 @@ flowchart TD
 
 - **Role:** informs and evaluates. It supplies the bonus used by `ResearchPolicy.best`.
 - **ResearchPlan.of:**
-  - It is cached in a Caffeine cache (2,000 entries, 1 h idle). The key is `identityHashCode(game)`, the game name, the faction, and a signature of round, researches left, research ability, techs, purged techs, secrets, publics (marked when scored), specialty planets, scar purchase and synergies.
+  - It is cached in a Caffeine cache (2,000 entries, 1 h idle). The key is `identityHashCode(game)`, the game name, the faction, and a signature of round, researches left, research ability, techs, purged techs, secrets, publics (marked when scored), specialty planets, scar purchase, synergies and whether Brother Omar is active.
   - `build`:
     - Every routed objective in play gets a `TechPath.route`. Its status is `READY`, `SCAR_PURCHASE`, `FEASIBLE` (researches ≤ left, where left = `max(1, floor(roundsLeft × 1.0))`), `TOO_LONG` or `UNREACHABLE`. A feasible route becomes a valued candidate worth points × 5.33.
     - An Antimass Deflectors candidate (3.0) is added when an asteroid field makes Mecatol Rex, an ingress or slice planets reachable sooner within range 4 (`ReachLever`).
     - "Reach" candidates come from Gravity Drive (custodians race, opening), Carrier II (fracture march, ground secret), Transit Diodes (ground secret) and Destroyer II (barrage secret). Their value orders the sequence, but they are marked unvalued, so they earn no bonus.
+    - Routed faction technologies (`ROUTED_FACTION_TECHS`: Yin Spinner `yso`; Quantum Datahub Node is deliberately not forced and keeps the expert list value) get a `TechPath.routeTo` goal named `faction tech, <alias>` while unresearched. A feasible route is a valued candidate worth `baseValue + ResearchPrior.nudge`, so its next filler earns the bonus. It needs two prerequisites of one colour, which the one-step stepping-stone value never reached. The route counts synergies and Brother Omar's green skip, so Yin Ascendant or Omar shortens the Spinner's route by one and both together make it researchable at once.
     - `sequence` sorts the candidates by value/researches, then by reason, and collects the route techs up to `min(left, 4)` steps.
   - `bonuses` gives the first valued step among the candidates 1.0 and later valued steps 0.5.
 - **TechRoutes.route** handles *Adapt New Strategies* (faction techs), unit-upgrade objectives, *Master the Laws of Physics* and colour pairs.
@@ -463,11 +472,12 @@ flowchart TD
 - `PrerequisiteSkips.of` decides which readied specialty planets to exhaust for missing prerequisites. It takes the cheapest by `max(R,I)`.
   - Psychoarchaeology means no planets.
   - With Brother Omar, an infantry is returned instead.
+  - With Analytical (Jol-Nar, not for unit upgrades), one missing prerequisite is waived first (`Analytical.afterWaiver`).
   - With AI Development Algorithm (unit upgrades only), it replaces the dearest planet when that planet costs more than the AIDA discount, or covers a shortfall.
   - With Prophet's Tears ready, it drops the dearest planet.
   - `valueLost` = 0.56 × the resources/influence lost, plus the infantry value.
 - `CopiedTechPolicy` values copied techs (Nekro, Galactic Threat) as `ResearchPolicy.value`; choosing among them adds `ResearchPrior.copyNudge`. It caps copied faction techs at 2 (the Valefar Assimilators).
-- `TechnologyFollowReserve` reserves 4 resources in the action phase when a rival holds unplayed Technology, the seat has a strategy token and wants to follow, and is not awaiting Gravity Drive.
+- `TechnologyFollowReserve` reserves `StrategyCardRules.followTechCost` resources (4; 0 with Brilliant, which resolves the primary) in the action phase when a rival holds unplayed Technology, the seat has a strategy token and wants to follow, and is not awaiting Gravity Drive.
 - `ReadyingValue` values readying single planets for other packages (Xxcha agent, Bio-Stims, exploration). It adds a tech-skip value: `TECH_TEMPO × (best tech unlocked by the planet's specialty − skip cost − current best)`, counted only when a Technology play or follow is still coming.
 - `ScarToken.kept` is 1 when the seat holds *Adapt New Strategies*, still needs faction techs, and has ships in or adjacent to an Entropic Scar. That token is withheld from every spare-token test.
 - `MassProduction` counts the docks needed to reach production 8 in one system for *Produce en Masse*.
@@ -997,6 +1007,7 @@ Each item cites the code that shows it.
 | `ti4.ai.tactical.ProductionTrigger` | `CardValueScale.HELD_TOKEN` |
 | `ti4.ai.actioncards.StrategizeCard` | `StrategyCardRules.secondaryValue`, `startSecondary`, `startLeadershipSecondary`, `hasSpareStrategyToken`; `CardFacade.stalledLeadershipValue`, `strategyToken` |
 | `ti4.ai.actioncards.OverruleCard` | `OverruleChoice.option`, `takesMecatolFirst`; `StrategyCardRules.beginOverruledPrimary` |
+| `ti4.ai.winnu.MathisMathinusRules` | `PrimaryValues.now`; `StrategyCardRules.beginOverruledPrimary` |
 | `ti4.ai.actioncards.ResearchCards` | `ResearchPolicy.*`; `StrategyCardRules.expectResearch`, `expectResearchOtherThan`, `cannotResearch` |
 | `ti4.ai.actioncards.ActionCardResponses`, `ti4.ai.actioncards.SabotageRules` | `StrategyCardRules.play`, `StrategyCardRanking.initiative` |
 | `ti4.ai.actioncards.CardScoring` | `StrategyCardRanking.value`, `ResearchPolicy.publicPointsOneTechShort` |
@@ -1038,6 +1049,7 @@ Other `ti4.ai` packages:
 - **Nekro:** `CommandTokenPolicy` (`netGainSoFar`, `poolToGrow`, `poolToRefill`, `midRoundSurplus`).
 - **Naalu:** `MindsieveFollow`.
 - **Yin:** `BrotherOmarRules`, `BrotherOmar`.
+- **Jol-Nar:** `DoctorSucaban`, `DoctorSucabanRules`, `Analytical`, `Brilliant`.
 - **Agenda:** `AgendaPeek.keepOnTop`, `AgendaKnowledge`.
 - **Eval and board:** `Threats`, `DefenseOutlook`, `BoardView`, `Territory`, `GameHorizon`, `ValueScale`, `RoundGoals`.
 - **Other helpers:** `Endurance`, `GravleashPlan`, `FractureCampaign`, `FracturePrize`, `SeatStrike`, `ExploreValues`, `ExploreSite`, `Acquiescence`, `AiExperiments`, `AiSettings`, `AiSeats`, `DecidingSeat`, `Thinking`, `SearchMemo`, `AiLogStore`, `AiDebugLog`, `AiGameWrites`.
@@ -1047,3 +1059,26 @@ Engine:
 - **Services:** `PickStrategyCardService.getSCPickOrder`, `PlayStrategyCardService.getPlayersInFollowOrder`, `StrategyCardMessageService.getStrategyCardMessage`, `ListTechService`, `ListPlayerInfoService` (objective thresholds and progress).
 - **Helpers:** `ButtonHelper`, `Helper`, `Mapper`, `FoWHelper`, `MessageHelper`, `Buttons`, `BotLogger`.
 - **Model:** `Game` and `Player` accessors.
+
+## Capacity use in the ground campaign and Bellum Gloriosum
+
+`CAPACITY_PRODUCTION` (off by default since 2026-12-03) changes two helpers that research and production read:
+
+- **`ti4.ai.tactical.GroundCampaign`** (the ETA behind `groundSecretValue`):
+  - The hypothetical upgraded carrier is the seat's own: the carrier model's `upgradesToUnitId` (Sol's
+    `sol_carrier2`, capacity 8, move 2), falling back to the generic `carrier2`. Without the experiment it is always
+    `carrier2`.
+  - Any moving ship with capacity can ferry ground forces, matching the tactical hauler rule under the experiment, so
+    war suns, flagships and dreadnoughts near the dock count (they always did in the summed capacity). The haul ETA
+    takes the faster of hauling with the capacity on hand (any amount ≥ 1) and building a carrier first (+1 round).
+    Without the experiment the capacity on hand is used only when it is ≥ 3 (`HAULER_CAPACITY`).
+  - `HAULER_CAPACITY` (3, summed over the dock's neighbourhood) stays the threshold for asking production for a
+    hauler (`haulerWanted`), for the Mechanize placement estimate and for the haul move: a lone dreadnought still
+    leaves a hauler wanted.
+- **`ti4.ai.sol.BellumGloriosumValue`**: besides 0.75 carriers a round × carrier capacity × 0.5 per freed slot ×
+  rounds left, a seat with no flagship on the board and at least one round left adds the flagship once: flagship
+  capacity × 0.5 (Genesis: 12 × 0.5 = 6).
+
+Tests: [GroundCampaignCapacityUseTest](/src/test/java/ti4/ai/tactical/GroundCampaignCapacityUseTest.java),
+[ResearchCarrierUpgradeTest](/src/test/java/ti4/ai/strategy/ResearchCarrierUpgradeTest.java),
+[BellumGloriosumValueTest](/src/test/java/ti4/ai/sol/BellumGloriosumValueTest.java).
