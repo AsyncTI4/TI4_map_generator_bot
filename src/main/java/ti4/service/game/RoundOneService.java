@@ -106,14 +106,15 @@ public class RoundOneService {
                 if ("firmament".equalsIgnoreCase(player.getFaction())) {
                     continue;
                 }
-                player.setLeaders(new ArrayList<>());
+                List<Leader> pantheonLeaders = pantheonLeaders(player);
                 String faction = factions.removeFirst();
                 player.initLeadersForFaction(faction);
-                for (Leader leader : player.getLeaders()) {
+                for (Leader leader : List.copyOf(player.getLeaders())) {
                     if (leader.getId().contains("commander")) {
                         UnlockLeaderService.unlockLeader(leader.getId(), game, player);
                     }
                 }
+                pantheonLeaders.forEach(player::addLeader);
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
                         player.getRepresentation()
@@ -200,5 +201,11 @@ public class RoundOneService {
             return game.isProphecyOfKings() ? "action_cards_te" : "action_cards_basete";
         }
         return game.isProphecyOfKings() ? "action_deck_2_pok_te" : "action_deck_2_te";
+    }
+
+    private static List<Leader> pantheonLeaders(Player player) {
+        return player.getLeaders().stream()
+                .filter(leader -> Constants.CALL_OF_THE_HAUNTED_LEADERS.contains(leader.getId()))
+                .toList();
     }
 }
