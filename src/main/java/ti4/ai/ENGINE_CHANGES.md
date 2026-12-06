@@ -415,7 +415,8 @@ from the bot's action card statistics text output for deck `action_cards_te` (th
 10-point, non-homebrew, non-Galactic-Event, non-Scenario games with winners, started after 2026-05-23; `replayGames`
 1,763). The tiers file states it is a podcast tier
 list covering cards from _Ancient Burial Sites_ to _Overrule_. The expedition file states it is Thunder's Edge win-rate
-correlations from human games pasted on 2026-10-18.
+correlations from human games (4,668 games, updated 2026-12-06 from the developer's Thunder's Edge Expeditions
+artifact; it replaced 4,969 games pasted on 2026-10-18).
 
 ### Engine-side test infrastructure used by AI tests
 

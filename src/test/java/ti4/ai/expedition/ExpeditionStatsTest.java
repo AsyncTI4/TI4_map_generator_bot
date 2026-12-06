@@ -16,19 +16,19 @@ class ExpeditionStatsTest extends BaseTi4Test {
                 List.of("mahact", "mentak", "letnev", "yin", "arborec", "l1z1x", "muaat", "xxcha", "deepwrought")) {
             assertThat(ExpeditionStats.breakthroughLiftPoints(faction))
                     .as(faction)
-                    .isGreaterThan(1.9);
+                    .isGreaterThan(1.5);
         }
         assertThat(ExpeditionStats.breakthroughLiftPoints("mahact")).isGreaterThan(4.5);
     }
 
     @Test
     void factionsThatLoseNothingOrGainLittleHaveASmallOrNegativeLift() {
-        for (String faction : List.of("crimson", "yssaril", "naalu", "nekro", "jolnar")) {
+        for (String faction : List.of("crimson", "naalu", "nekro", "jolnar")) {
             assertThat(ExpeditionStats.breakthroughLiftPoints(faction))
                     .as(faction)
                     .isNegative();
         }
-        for (String faction : List.of("saar", "argent")) {
+        for (String faction : List.of("saar", "argent", "yssaril")) {
             assertThat(ExpeditionStats.breakthroughLiftPoints(faction))
                     .as(faction)
                     .isBetween(0.0, 1.5);
