@@ -35,7 +35,7 @@ class TradeLegality {
     private static final String ACTION_KEY = "action|";
     private static final String SEPARATOR = "|";
     private static final String AT = "@";
-    private static final int MAX_CACHED = 512;
+    private static final int MAX_CACHED = 64;
     private static final Set<Purpose> WINDOWLESS = EnumSet.of(
             Purpose.SETTLEMENT,
             Purpose.SETTLEMENT_FEE,

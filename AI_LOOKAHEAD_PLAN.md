@@ -213,6 +213,17 @@ Two studies on 2026-11-10 and 2026-11-11 (code reading, logs and local game data
   (jobs 20261129-182603/182605): all 4 games identical, but 8,510 against 8,070 CPU-s (+5%, nearly all game 4).
   The forecast never ranks among the top spans of a slow tick; the 3,740 s census figure counted nested time. Not
   worth its key upkeep. The baseline repeated the previous check within 1%.
+- 2026-11-30: late-round cost. A slow tick costs about 5x more by round 4 because tactical.for.attack grows from 4%
+  to about 65% of slow-tick time: each call goes from 1.7 to 18 ms while calls per tick only go from about 118 to 190.
+  More reachable tiles hold a rival (a bare owned planet counts), each target has more origins and held-back
+  variants, fights are bigger, and each option imagines rival turns through DefenseOutlook.threat and EnemyIntent
+  (55-75% of attack CPU in a profile). No leak: round 1-2 tick cost does not rise with the order games start in.
+- 2026-11-30: same-seed checks at 12 games, 12 threads, seed 7700 (jobs 20261130-111819 and 142907), all 12 games
+  identical each time. Raising the small clear-all cache caps (dc81d8d41e) cost 1.1% CPU (29,507 against 29,174
+  CPU-s) and was put back; CombatOdds emptied 43 times over the batch. Sharing exclusion-world incoming forces per
+  tick and attack plans across rankings within a decision (13a51cd977, attack plans only shared when no reentry
+  guard is held) took 1.1% off the caps run (29,182 CPU-s). Kept. Caching will not cut the late-round cost much
+  further: the remaining work is real and grows with the board.
 
 ## Unknowns
 
