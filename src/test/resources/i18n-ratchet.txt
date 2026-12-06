@@ -24,5 +24,5 @@ ti4.helpers.ButtonHelperModifyUnits 80
 # ti4.helpers.Helper and DeleteButtonsButtonHandler: the official production buttons, production summary, payment prompt and Done texts migrated (1-4d); the rest is homebrew or other flows.
 ti4.helpers.Helper 34
 ti4.discord.interactions.buttons.handlers.other.DeleteButtonsButtonHandler 6
-# ti4.service.combat.StartCombatService: combat start, thread intro, Space Cannon, ANTI-FIGHTER BARRAGE and official cards-info reminders migrated (1-5a); getGeneralCombatButtons and homebrew remain.
-ti4.service.combat.StartCombatService 210
+# ti4.service.combat.StartCombatService: combat start, thread intro, Space Cannon, ANTI-FIGHTER BARRAGE and official cards-info reminders migrated (1-5a), the official general combat buttons (1-5b); homebrew remains.
+ti4.service.combat.StartCombatService 170
