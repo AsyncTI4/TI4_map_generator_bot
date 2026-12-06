@@ -66,6 +66,7 @@ import ti4.helpers.thirtyk.ThirtyKSecretHooks;
 import ti4.helpers.thundersedge.TeHelperGeneral;
 import ti4.helpers.thundersedge.TeHelperUnits;
 import ti4.helpers.twilight_kart.TkHelperStarflare;
+import ti4.i18n.Arg;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -2281,7 +2282,8 @@ public final class ButtonHelperModifyUnits {
         }
         String spaceOrPlanet;
 
-        String successMessage;
+        Msg structurePlaced = null;
+        String monumentPlaced = null;
         String playerRep = player.getRepresentationNoPing();
         Tile tile = game.getTile(AliasHandler.resolveTile(planetName));
         Planet planet = game.getUnitHolderFromPlanet(planetName);
@@ -2347,11 +2349,20 @@ public final class ButtonHelperModifyUnits {
                             || player.hasUnit("tf-floatingfactory")
                             || player.hasTech("absol_ffac2"))) {
                 AddUnitService.addUnits(event, tile, game, player.getColor(), unitID);
-                successMessage = "Placed 1 space dock in the space area of the "
-                        + Helper.getPlanetRepresentation(planetName, game) + " system.";
+                structurePlaced = structureInPlanetSystem(
+                        TacticalActionMessages.noPing("tactical.production.placed.inPlanetSystem", player),
+                        UnitEmojis.spacedock.toString(),
+                        planetName,
+                        game);
             } else {
                 AddUnitService.addUnits(event, tile, game, player.getColor(), unitID + " " + planetName);
-                successMessage = "Placed 1 space dock on " + Helper.getPlanetRepresentation(planetName, game) + ".";
+                structurePlaced = unitsOnPlanet(
+                        TacticalActionMessages.noPing("tactical.production.placed.onPlanet", player),
+                        true,
+                        "1",
+                        UnitEmojis.spacedock.toString(),
+                        planetName,
+                        game);
             }
             CommanderUnlockCheckService.checkPlayer(player, "cabal");
             if (player.hasAbility("industrious") && !FoWHelper.otherPlayersHaveShipsInSystem(player, tile, game)) {
@@ -2371,21 +2382,29 @@ public final class ButtonHelperModifyUnits {
             if (!player.hasAbility("radiant_grafting_parturition")
                     && player.hasAnyUnit("mirveda_pds", "mirveda_pds2")) {
                 AddUnitService.addUnits(event, tile, game, player.getColor(), unitID);
-                successMessage = "Placed 1 space dock in the space area of the "
-                        + Helper.getPlanetRepresentation(planetName, game) + " system.";
+                structurePlaced = structureInPlanetSystem(
+                        TacticalActionMessages.noPing("tactical.production.placed.inPlanetSystem", player),
+                        UnitEmojis.pds.toString(),
+                        planetName,
+                        game);
             } else {
                 AddUnitService.addUnits(event, tile, game, player.getColor(), unitLong + " " + planetName);
-                successMessage = "Placed 1 PDS on " + Helper.getPlanetRepresentation(planetName, game) + ".";
+                structurePlaced = unitsOnPlanet(
+                        TacticalActionMessages.noPing("tactical.production.placed.onPlanet", player),
+                        true,
+                        "1",
+                        UnitEmojis.pds.toString(),
+                        planetName,
+                        game);
             }
         } else if ("monument".equalsIgnoreCase(unitLong)) {
-            successMessage = placeMonument(event, game, player, tile, planetName, placingSarcosaMonumentInCoexistence);
+            monumentPlaced = placeMonument(event, game, player, tile, planetName, placingSarcosaMonumentInCoexistence);
             UnitModel monument = player.getUnitByBaseType("monument");
             if (!player.ownsUnit("empyrean_monument") && buttonID.startsWith("place_monument_") && monument != null) {
                 MessageHelper.sendMessageToChannelWithEmbed(
-                        player.getCorrectChannel(), successMessage, monument.getRepresentationEmbed());
+                        player.getCorrectChannel(), monumentPlaced, monument.getRepresentationEmbed());
             }
         } else {
-            String producedOrPlaced = "Produced";
             if ("gf".equalsIgnoreCase(unitID)
                     || "mf".equalsIgnoreCase(unitID)
                     || (unitLong.contains("gf") && unitLong.length() > 2)) {
@@ -2399,8 +2418,6 @@ public final class ButtonHelperModifyUnits {
                             player.produceUnit(producedInput);
                         }
                         AddUnitService.addUnits(event, tile, game, player.getColor(), num + " gf " + planetName);
-                        successMessage = producedOrPlaced + " " + num + " infantry on "
-                                + Helper.getPlanetRepresentation(planetName, game) + ".";
                     } else {
                         spaceOrPlanet = "space";
                         tile = game.getTileByPosition(planetName.replace("space", ""));
@@ -2411,7 +2428,6 @@ public final class ButtonHelperModifyUnits {
                             player.produceUnit(producedInput);
                         }
                         AddUnitService.addUnits(event, tile, game, player.getColor(), num + " gf");
-                        successMessage = producedOrPlaced + " " + num + " infantry in space.";
                     }
                 } else {
 
@@ -2420,17 +2436,12 @@ public final class ButtonHelperModifyUnits {
                         String producedInput = unitID.replace("2", "") + "_" + tile.getPosition() + "_" + spaceOrPlanet;
                         player.produceUnit(producedInput);
                         AddUnitService.addUnits(event, tile, game, player.getColor(), unitID + " " + planetName);
-                        successMessage = producedOrPlaced + " 1 "
-                                + unitKey.humanReadableName().toLowerCase() + " on "
-                                + Helper.getPlanetRepresentation(planetName, game) + ".";
                     } else {
                         spaceOrPlanet = "space";
                         tile = game.getTileByPosition(planetName.replace("space", ""));
                         String producedInput = unitID.replace("2", "") + "_" + tile.getPosition() + "_" + spaceOrPlanet;
                         player.produceUnit(producedInput);
                         AddUnitService.addUnits(event, tile, game, player.getColor(), unitID);
-                        successMessage = producedOrPlaced + " 1 "
-                                + unitKey.humanReadableName().toLowerCase() + " in space.";
                     }
                 }
             } else {
@@ -2440,8 +2451,6 @@ public final class ButtonHelperModifyUnits {
                 player.produceUnit(producedInput);
                 if ("2ff".equalsIgnoreCase(unitLong)) {
                     AddUnitService.addUnits(event, game.getTileByPosition(planetName), game, player.getColor(), "2 ff");
-                    successMessage =
-                            "Produced 2 fighters in tile " + tile.getRepresentationForButtons(game, player) + ".";
                     player.produceUnit(producedInput);
                     Tile tile2 = game.getTileByPosition(planetName);
                     if (player.hasAbility("cloaked_fleets")) {
@@ -2481,13 +2490,9 @@ public final class ButtonHelperModifyUnits {
                 } else if ("2destroyer".equalsIgnoreCase(unitLong)) {
                     AddUnitService.addUnits(
                             event, game.getTileByPosition(planetName), game, player.getColor(), "2 destroyer");
-                    successMessage =
-                            "Produced 2 destroyers in tile " + tile.getRepresentationForButtons(game, player) + ".";
                     player.produceUnit(producedInput);
                 } else {
                     AddUnitService.addUnits(event, game.getTileByPosition(planetName), game, player.getColor(), unitID);
-                    successMessage = "Produced 1 " + unitKey.humanReadableName().toLowerCase() + " in tile "
-                            + tile.getRepresentationForButtons(game, player) + ".";
                     if (player.hasAbility("cloaked_fleets")) {
                         List<Button> cloakedFleets = new ArrayList<>();
                         cloakedFleets.add(Buttons.green(
@@ -2515,36 +2520,21 @@ public final class ButtonHelperModifyUnits {
             if (player.hasUnlockedBreakthrough("solbt") && unitKey != null) {
                 int solBtLimit = player.getUnitFromUnitKey(unitKey).getCapacityValue();
                 if (solBtLimit > 0 && player.getUnitFromUnitKey(unitKey).getIsShip()) {
-                    List<Button> buttons2 = new ArrayList<>();
-                    buttons2.add(Buttons.green(
-                            "solBtBuild_" + tile.getPosition() + "_" + solBtLimit,
-                            "Build Up To " + solBtLimit + " Ground Forces and Fighters"));
-                    buttons2.add(Buttons.DECLINE_DELETE_BUTTONS);
-                    String msg = player.getRepresentation()
-                            + " you have the opportunity to produce ground forces and fighters (a number up to the recently produced ships capacity value), using _Bellum Gloriosum_. Use buttons to resolve or decline."
-                            + "\n-# Note: Finish your normal build first for best results.";
-                    MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg, buttons2);
+                    offerBellumGloriosum(player, game, tile, solBtLimit, player.getCorrectChannel());
                 }
             }
         }
         if (("sd".equalsIgnoreCase(unitID) || "pds".equalsIgnoreCase(unitLong) || "monument".equalsIgnoreCase(unitLong))
                 && forConstruction) {
+            String placedNotice = structurePlaced != null
+                    ? text(structurePlaced, player, game)
+                    : playerRep + monumentPlaced.replace("Place", " place");
             if (game.isFowMode()
                     || (!"action".equalsIgnoreCase(game.getPhaseOfGame())
                             && !"statusScoring".equalsIgnoreCase(game.getPhaseOfGame()))) {
-                MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(),
-                        playerRep
-                                + successMessage.replace("Produce", " produce").replace("Place", " place"));
+                MessageHelper.sendMessageToChannel(player.getCorrectChannel(), placedNotice);
             } else {
-                ButtonHelper.sendMessageToRightStratThread(
-                        player,
-                        game,
-                        playerRep
-                                + successMessage
-                                        .replace("Produced", " produced")
-                                        .replace("Place", " place"),
-                        "construction");
+                ButtonHelper.sendMessageToRightStratThread(player, game, placedNotice, "construction");
             }
             boolean hasConstruction = false;
             for (Integer sc : player.getSCs()) {
@@ -2584,17 +2574,23 @@ public final class ButtonHelperModifyUnits {
 
             if (!hasConstruction
                     && (player.hasLeader("mahactagent") || player.hasExternalAccessToLeader("mahactagent"))) {
-                String message = playerRep
-                        + ", please choose if you used Mahact's agent and thus should place the active player's (**Construction** holder) command token"
-                        + " or if you followed normally and should place your own command token from reinforcements.";
+                SupportedLanguage lang = TacticalMessages.lang(player);
+                String message = text(
+                        TacticalActionMessages.noPing("tactical.production.construction.mahactAgent", player),
+                        player,
+                        game);
                 Button placeCCInSystem = Buttons.green(
                         player.factionButtonChecker() + "reinforcements_cc_placement_" + planetName,
-                        "Place Token from Reinforcements");
+                        Msg.of("tactical.production.construction.reinforcementsToken.button"),
+                        lang);
                 Button placeConstructionCCInSystem = Buttons.gray(
                         player.factionButtonChecker() + "placeHolderOfConInSystem_" + planetName,
-                        "Place 1 Token of the Active Player");
-                Button NoDontWantTo =
-                        Buttons.blue(player.factionButtonChecker() + "deleteButtons", "Don't Place A Command Token");
+                        Msg.of("tactical.production.construction.activePlayerToken.button"),
+                        lang);
+                Button NoDontWantTo = Buttons.blue(
+                        player.factionButtonChecker() + "deleteButtons",
+                        Msg.of("tactical.production.construction.noToken.button"),
+                        lang);
                 List<Button> buttons = List.of(placeCCInSystem, placeConstructionCCInSystem, NoDontWantTo);
                 MessageHelper.sendMessageToChannelWithButtons(
                         game.isFowMode() ? player.getCorrectChannel() : event.getChannel(), message, buttons);
@@ -2606,8 +2602,11 @@ public final class ButtonHelperModifyUnits {
                         && !game.getStrategyCardSet().getAlias().toLowerCase().contains("anarchy")
                         && !IsPlayerElectedService.isPlayerElected(game, player, "absol_minsindus")) {
                     tile = TileHelper.getTile(event, planetName, game);
-                    String msg = playerRep + " placed 1 command token from reinforcements in the "
-                            + Helper.getPlanetRepresentation(planetName, game) + " system.";
+                    String msg = text(
+                            TacticalActionMessages.noPing("tactical.production.construction.token", player)
+                                    .with("planet", Arg.raw(Helper.getPlanetRepresentation(planetName, game))),
+                            player,
+                            game);
                     if (!game.playerHasLeaderUnlockedOrAlliance(player, "rohdhnacommander")) {
                         CommandCounterHelper.addCC(event, player, tile);
                         if (!game.isFowMode()) {
@@ -2741,6 +2740,56 @@ public final class ButtonHelperModifyUnits {
         }
     }
 
+    private static Msg unitsOnPlanet(
+            Msg base, boolean placed, String count, String unit, String planetName, Game game) {
+        return base.with("placed", placed ? "yes" : "no")
+                .with("count", count)
+                .with("unit", Arg.raw(unit))
+                .with("planet", Arg.raw(Helper.getPlanetRepresentation(planetName, game)));
+    }
+
+    private static Msg unitsInSystem(Msg base, boolean placed, String count, String unit, String system) {
+        return base.with("placed", placed ? "yes" : "no")
+                .with("count", count)
+                .with("unit", Arg.raw(unit))
+                .with("system", Arg.raw(system));
+    }
+
+    private static Msg structureInPlanetSystem(Msg base, String unit, String planetName, Game game) {
+        return base.with("count", "1")
+                .with("unit", Arg.raw(unit))
+                .with("planet", Arg.raw(Helper.getPlanetRepresentation(planetName, game)));
+    }
+
+    private static void offerBellumGloriosum(
+            Player player, Game game, Tile tile, int capacity, MessageChannel channel) {
+        SupportedLanguage lang = TacticalMessages.lang(player);
+        List<Button> buttons = new ArrayList<>();
+        buttons.add(Buttons.green(
+                "solBtBuild_" + tile.getPosition() + "_" + capacity,
+                Msg.of("tactical.production.bellumGloriosum.button").with("limit", String.valueOf(capacity)),
+                lang));
+        buttons.add(Buttons.declineDeleteButtons(lang));
+        MessageHelper.sendMessageToChannel(
+                channel,
+                text(
+                        TacticalActionMessages.representation("tactical.production.bellumGloriosum", player),
+                        player,
+                        game),
+                buttons);
+    }
+
+    public static void offerRallyTheHorde(Player player, Game game) {
+        SupportedLanguage lang = TacticalMessages.lang(player);
+        List<Button> buttons = new ArrayList<>();
+        buttons.add(Buttons.green("startRallyTheHorde", Msg.of("tactical.production.rallyTheHorde.button"), lang));
+        buttons.add(Buttons.declineDeleteButtons(lang));
+        MessageHelper.sendMessageToChannelWithButtons(
+                player.getCorrectChannel(),
+                text(TacticalActionMessages.representation("tactical.production.rallyTheHorde", player), player, game),
+                buttons);
+    }
+
     private static String placeMonument(
             ButtonInteractionEvent event,
             Game game,
@@ -2785,16 +2834,14 @@ public final class ButtonHelperModifyUnits {
         String planetName = unitNPlanet.replace(unitLong + "_", "");
         String unitID = AliasHandler.resolveUnit(unitLong);
         UnitKey unitKey = Mapper.getUnitKey(unitID, player.getColorID());
-        String producedOrPlaced = "produced";
 
         boolean willSkipBuild = skipbuild.contains("skipbuild");
         boolean xxchaTEhero = skipbuild.contains("xxcha");
         boolean orbitalDrop = skipbuild.contains("orbital");
-        if (willSkipBuild) {
-            producedOrPlaced = "placed";
-        }
-        String successMessage;
+        Msg unitsPlaced = null;
+        String monumentPlaced = null;
         String playerRep = player.getRepresentation();
+        SupportedLanguage lang = TacticalMessages.lang(player);
 
         Tile tile = game.getTileByPosition(planetName);
         if (tile == null) {
@@ -2806,26 +2853,42 @@ public final class ButtonHelperModifyUnits {
             tile = game.getTileFromPlanet(planetName);
             boolean placingSarcosaMonumentInCoexistence = player.ownsUnit("sarcosa_monument")
                     && !player.getPlanetsAllianceMode().contains(planetName);
-            successMessage = placeMonument(event, game, player, tile, planetName, placingSarcosaMonumentInCoexistence);
+            monumentPlaced = placeMonument(event, game, player, tile, planetName, placingSarcosaMonumentInCoexistence);
         } else if ("sd".equalsIgnoreCase(unitID)) {
             if (player.ownsUnit("saar_spacedock") || player.ownsUnit("saar_spacedock2")) {
                 AddUnitService.addUnits(event, tile, game, player.getColor(), unitID);
-                successMessage = "Placed 1 space dock in the space area of the "
-                        + Helper.getPlanetRepresentation(planetName, game) + " system.";
+                unitsPlaced = structureInPlanetSystem(
+                        TacticalActionMessages.representation("tactical.production.placed.inPlanetSystem", player),
+                        UnitEmojis.spacedock.toString(),
+                        planetName,
+                        game);
             } else {
                 AddUnitService.addUnits(event, tile, game, player.getColor(), unitID + " " + planetName);
-                successMessage = "Placed 1 " + UnitEmojis.spacedock + " on "
-                        + Helper.getPlanetRepresentation(planetName, game) + ".";
+                unitsPlaced = unitsOnPlanet(
+                        TacticalActionMessages.representation("tactical.production.placed.onPlanet", player),
+                        true,
+                        "1",
+                        UnitEmojis.spacedock.toString(),
+                        planetName,
+                        game);
             }
         } else if ("pd".equalsIgnoreCase(unitID)) {
             if (player.ownsUnit("mirveda_pds") || player.ownsUnit("mirveda_pds2")) {
                 AddUnitService.addUnits(event, tile, game, player.getColor(), unitID);
-                successMessage = "Placed 1 " + UnitEmojis.pds + " in the space area of the "
-                        + Helper.getPlanetRepresentation(planetName, game) + " system.";
+                unitsPlaced = structureInPlanetSystem(
+                        TacticalActionMessages.representation("tactical.production.placed.inPlanetSystem", player),
+                        UnitEmojis.pds.toString(),
+                        planetName,
+                        game);
             } else {
                 AddUnitService.addUnits(event, tile, game, player.getColor(), unitLong + " " + planetName);
-                successMessage =
-                        "Placed 1 " + UnitEmojis.pds + " on " + Helper.getPlanetRepresentation(planetName, game) + ".";
+                unitsPlaced = unitsOnPlanet(
+                        TacticalActionMessages.representation("tactical.production.placed.onPlanet", player),
+                        true,
+                        "1",
+                        UnitEmojis.pds.toString(),
+                        planetName,
+                        game);
             }
         } else if ("monument".equalsIgnoreCase(unitID)) {
             tile = game.getTileFromPlanet(planetName);
@@ -2835,7 +2898,7 @@ public final class ButtonHelperModifyUnits {
                 return;
             }
             AddUnitService.addUnits(event, tile, game, player.getColor(), unitID + " " + planetName);
-            successMessage =
+            monumentPlaced =
                     "Placed 1 " + unitKey.unitEmoji() + " on " + Helper.getPlanetRepresentation(planetName, game) + ".";
         } else {
             if ("gf".equalsIgnoreCase(unitID)
@@ -2845,44 +2908,78 @@ public final class ButtonHelperModifyUnits {
                     String amount = "" + unitLong.charAt(0);
                     if (!planetName.contains("space")) {
                         AddUnitService.addUnits(event, tile, game, player.getColor(), amount + " gf " + planetName);
-                        successMessage = producedOrPlaced + " " + amount + " " + UnitEmojis.infantry + " on "
-                                + Helper.getPlanetRepresentation(planetName, game) + ".";
+                        unitsPlaced = unitsOnPlanet(
+                                TacticalActionMessages.representation("tactical.production.placed.onPlanet", player),
+                                willSkipBuild,
+                                amount,
+                                UnitEmojis.infantry.toString(),
+                                planetName,
+                                game);
                     } else {
                         tile = game.getTileByPosition(planetName.replace("space", ""));
                         AddUnitService.addUnits(event, tile, game, player.getColor(), amount + " gf ");
-                        successMessage = producedOrPlaced + " " + amount + " " + UnitEmojis.infantry
-                                + " in the space area of " + tile.getRepresentationForButtons() + ".";
+                        unitsPlaced = unitsInSystem(
+                                TacticalActionMessages.representation("tactical.production.placed.inSpaceArea", player),
+                                willSkipBuild,
+                                amount,
+                                UnitEmojis.infantry.toString(),
+                                tile.getRepresentationForButtons());
                     }
                 } else {
                     if (!planetName.contains("space")) {
                         AddUnitService.addUnits(event, tile, game, player.getColor(), unitID + " " + planetName);
-                        successMessage = producedOrPlaced + " a " + unitKey.unitEmoji() + " on "
-                                + Helper.getPlanetRepresentation(planetName, game) + ".";
+                        unitsPlaced = unitsOnPlanet(
+                                TacticalActionMessages.representation("tactical.production.placed.onPlanet", player),
+                                willSkipBuild,
+                                "1",
+                                unitKey.unitEmoji().toString(),
+                                planetName,
+                                game);
                     } else {
                         tile = game.getTileByPosition(planetName.replace("space", ""));
                         AddUnitService.addUnits(event, tile, game, player.getColor(), unitID);
-                        successMessage = producedOrPlaced + " a " + unitKey.unitEmoji() + " in the space area of "
-                                + tile.getRepresentationForButtons() + ".";
+                        unitsPlaced = unitsInSystem(
+                                TacticalActionMessages.representation("tactical.production.placed.inSpaceArea", player),
+                                willSkipBuild,
+                                "1",
+                                unitKey.unitEmoji().toString(),
+                                tile.getRepresentationForButtons());
                     }
                 }
             } else {
                 if ("1ff".equalsIgnoreCase(unitLong)) {
                     AddUnitService.addUnits(event, game.getTileByPosition(planetName), game, player.getColor(), "1 ff");
-                    successMessage = producedOrPlaced + " 1 " + UnitEmojis.fighter + " in tile "
-                            + tile.getRepresentationForButtons(game, player) + ".";
+                    unitsPlaced = unitsInSystem(
+                            TacticalActionMessages.representation("tactical.production.placed.inSystem", player),
+                            willSkipBuild,
+                            "1",
+                            UnitEmojis.fighter.toString(),
+                            tile.getRepresentationForButtons(game, player));
                 } else if ("2ff".equalsIgnoreCase(unitLong)) {
                     AddUnitService.addUnits(event, game.getTileByPosition(planetName), game, player.getColor(), "2 ff");
-                    successMessage = producedOrPlaced + " 2 " + UnitEmojis.fighter + " in tile "
-                            + tile.getRepresentationForButtons(game, player) + ".";
+                    unitsPlaced = unitsInSystem(
+                            TacticalActionMessages.representation("tactical.production.placed.inSystem", player),
+                            willSkipBuild,
+                            "2",
+                            UnitEmojis.fighter.toString(),
+                            tile.getRepresentationForButtons(game, player));
                 } else if ("2destroyer".equalsIgnoreCase(unitLong)) {
                     AddUnitService.addUnits(
                             event, game.getTileByPosition(planetName), game, player.getColor(), "2 destroyer");
-                    successMessage = producedOrPlaced + " 2 " + UnitEmojis.destroyer + " in tile "
-                            + tile.getRepresentationForButtons(game, player) + ".";
+                    unitsPlaced = unitsInSystem(
+                            TacticalActionMessages.representation("tactical.production.placed.inSystem", player),
+                            willSkipBuild,
+                            "2",
+                            UnitEmojis.destroyer.toString(),
+                            tile.getRepresentationForButtons(game, player));
                 } else {
                     AddUnitService.addUnits(event, game.getTileByPosition(planetName), game, player.getColor(), unitID);
-                    successMessage = producedOrPlaced + " a " + unitKey.unitEmoji() + " in tile "
-                            + tile.getRepresentationForButtons(game, player) + ".";
+                    unitsPlaced = unitsInSystem(
+                            TacticalActionMessages.representation("tactical.production.placed.inSystem", player),
+                            willSkipBuild,
+                            "1",
+                            unitKey.unitEmoji().toString(),
+                            tile.getRepresentationForButtons(game, player));
                     Tile tile2 = game.getTileByPosition(planetName);
                     if (player.hasAbility("cloaked_fleets")) {
                         List<Button> shroadedFleets = new ArrayList<>();
@@ -2922,13 +3019,7 @@ public final class ButtonHelperModifyUnits {
                         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons2);
                     }
                     if (!willSkipBuild && player.hasTech("tf-rallythehorde")) {
-                        String msg = player.getRepresentation()
-                                + " due to your **Rally the Horde** ability, if you just produced a ship,"
-                                + " you may place a neutral ship of that type in any system which does not possess any non-neutral ships. Press button to resolve";
-                        List<Button> buttons2 = new ArrayList<>();
-                        buttons2.add(Buttons.green("startRallyTheHorde", "Rally The Horde"));
-                        buttons2.add(Buttons.DECLINE_DELETE_BUTTONS);
-                        MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons2);
+                        offerRallyTheHorde(player, game);
                     }
                 }
             }
@@ -2939,8 +3030,10 @@ public final class ButtonHelperModifyUnits {
                 BlueReverieArtifactRelicHandler.offerIndustrialArtifact(game, player, producedUnit);
             }
         }
-        MessageHelper.sendMessageToChannel(event.getChannel(), playerRep + " " + successMessage);
-        String message2 = player.getRepresentationUnfogged() + ", please choose the planets you wish to exhaust.";
+        String placedNotice = unitsPlaced != null ? text(unitsPlaced, player, game) : playerRep + " " + monumentPlaced;
+        MessageHelper.sendMessageToChannel(event.getChannel(), placedNotice);
+        String message2 = text(
+                TacticalActionMessages.unfogged("tactical.production.choosePlanetsToExhaust", player), player, game);
         List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "res");
         if (skipbuild.contains("freelancers")) {
             buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "freelancers");
@@ -2962,9 +3055,9 @@ public final class ButtonHelperModifyUnits {
         }
         Button DoneExhausting;
         if (!buttonID.contains("deleteButtons")) {
-            DoneExhausting = DoneButtonKind.EXHAUSTING.red(buttonID);
+            DoneExhausting = DoneButtonKind.EXHAUSTING.red(buttonID, lang);
         } else {
-            DoneExhausting = Buttons.DONE_EXHAUSTING_PLANETS_DELETE_BUTTONS;
+            DoneExhausting = Buttons.doneExhaustingPlanets(lang);
         }
         buttons.add(DoneExhausting);
         if (!willSkipBuild) {
@@ -2972,17 +3065,12 @@ public final class ButtonHelperModifyUnits {
             if (player.hasUnlockedBreakthrough("solbt") && unitKey != null) {
                 if (player.getUnitFromUnitKey(unitKey).getCapacityValue() > 0
                         && player.getUnitFromUnitKey(unitKey).getIsShip()) {
-                    List<Button> buttons2 = new ArrayList<>();
-                    buttons2.add(Buttons.green(
-                            "solBtBuild_" + tile.getPosition() + "_"
-                                    + player.getUnitFromUnitKey(unitKey).getCapacityValue(),
-                            "Build Up To " + player.getUnitFromUnitKey(unitKey).getCapacityValue()
-                                    + " Ground Forces and Fighters"));
-                    buttons2.add(Buttons.DECLINE_DELETE_BUTTONS);
-                    String msg = player.getRepresentation()
-                            + " you have the opportunity to produce ground forces and fighters (a number up to the recently produced ships capacity value) using _Bellum Gloriosum_. Use buttons to resolve or decline."
-                            + "\n-# Note: Finish your normal build first for best results.";
-                    MessageHelper.sendMessageToChannel(event.getChannel(), msg, buttons2);
+                    offerBellumGloriosum(
+                            player,
+                            game,
+                            tile,
+                            player.getUnitFromUnitKey(unitKey).getCapacityValue(),
+                            event.getChannel());
                 }
             }
             if (player.hasUnlockedBreakthrough("ghostbt")
@@ -3018,12 +3106,21 @@ public final class ButtonHelperModifyUnits {
                         && !tile.isScar()
                         && !ButtonHelper.isLawInPlay(game, "articles_war")
                         && ButtonHelper.getNumberOfUnitsOnTheBoard(game, player, "mech", true) < 4) {
-                    orbFollowUp.add(Buttons.green("orbitalMechDrop_" + planetName, "Pay 3r for Mech?"));
-                    orbFollowUp.add(Buttons.red("finishComponentAction_spitItOut", "Finish Orbital Drop"));
+                    orbFollowUp.add(Buttons.green(
+                            "orbitalMechDrop_" + planetName,
+                            Msg.of("tactical.production.orbitalDrop.mech.button"),
+                            lang));
+                    orbFollowUp.add(Buttons.red(
+                            "finishComponentAction_spitItOut",
+                            Msg.of("tactical.production.orbitalDrop.finish.button"),
+                            lang));
                     MessageHelper.sendMessageToChannelWithButtons(
                             player.getCorrectChannel(),
-                            player.getRepresentation()
-                                    + ", you may pay 3 resources to DEPLOY a mech on the planet too (if applicable).",
+                            text(
+                                    TacticalActionMessages.representation(
+                                            "tactical.production.orbitalDrop.mech", player),
+                                    player,
+                                    game),
                             orbFollowUp);
                 } else {
                     List<Button> systemButtons = StartTurnService.getStartOfTurnButtons(player, game, true, event);
@@ -3037,9 +3134,12 @@ public final class ButtonHelperModifyUnits {
             if (xxchaTEhero && player.getExhaustedPlanets().contains(planetName)) {
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        player.getRepresentation() + " readied the planet "
-                                + Helper.getPlanetRepresentation(planetName, game)
-                                + " with _Planetary Defense Nexus_.");
+                        text(
+                                TacticalActionMessages.representation(
+                                                "tactical.production.planetaryDefenseNexus", player)
+                                        .with("planet", Arg.raw(Helper.getPlanetRepresentation(planetName, game))),
+                                player,
+                                game));
                 PlanetService.refreshPlanet(player, planetName);
             }
         }

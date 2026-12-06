@@ -20,4 +20,7 @@ ti4.service.tactical.planet 1
 ti4.service.tactical.postmovement 20
 ti4.discord.interactions.buttons.handlers.unit.TacticalActionButtonHandlers 0
 ti4.helpers.ButtonHelperTacticalAction 56
-ti4.helpers.ButtonHelperModifyUnits 88
+ti4.helpers.ButtonHelperModifyUnits 80
+# ti4.helpers.Helper and DeleteButtonsButtonHandler: the official production buttons, production summary, payment prompt and Done texts migrated (1-4d); the rest is homebrew or other flows.
+ti4.helpers.Helper 34
+ti4.discord.interactions.buttons.handlers.other.DeleteButtonsButtonHandler 6
