@@ -4,10 +4,12 @@ import java.util.ArrayList;
 import java.util.List;
 import net.dv8tion.jda.api.components.buttons.Button;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.i18n.Msg;
 import ti4.service.combat.CombatRollType;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.tactical.PostMovementAbilityButton;
 import ti4.service.tactical.PostMovementButtonContext;
+import ti4.service.tactical.TacticalMessages;
 
 public final class BombardmentButton implements PostMovementAbilityButton {
     public boolean enabled(PostMovementButtonContext ctx) {
@@ -27,11 +29,13 @@ public final class BombardmentButton implements PostMovementAbilityButton {
         if (ctx.tile().getUnitHolders().size() > 2) {
             buttons.add(Buttons.gray(
                     "bombardConfirm_combatRoll_" + ctx.tile().getPosition() + "_space_" + CombatRollType.bombardment,
-                    "Roll BOMBARDMENT"));
+                    Msg.of("tactical.ability.bombardment.button"),
+                    TacticalMessages.lang(ctx.player())));
         } else {
             buttons.add(Buttons.gray(
                     "combatRoll_" + ctx.tile().getPosition() + "_space_" + CombatRollType.bombardment,
-                    "Roll BOMBARDMENT"));
+                    Msg.of("tactical.ability.bombardment.button"),
+                    TacticalMessages.lang(ctx.player())));
         }
         return buttons;
     }

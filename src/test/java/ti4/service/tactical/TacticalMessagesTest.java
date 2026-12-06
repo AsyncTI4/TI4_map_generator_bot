@@ -1,0 +1,162 @@
+package ti4.service.tactical;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import ti4.game.Game;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
+import ti4.testUtils.BaseTi4Test;
+
+/**
+ * Byte-identity oracles for the tactical action texts. Each assertion copies the string-building expression the code
+ * used before it moved to tactical.* keys, and compares it with the English rendering.
+ */
+class TacticalMessagesTest extends BaseTi4Test {
+
+    private static final List<String> OWNERS = List.of("", " red ");
+    private static final List<String> STATES = List.of("", " Damaged", " <:sustained:1>");
+
+    private Game game;
+
+    @BeforeEach
+    void setUp() {
+        game = new Game();
+        game.setName("tactical");
+    }
+
+    private String en(Msg msg) {
+        return TacticalMessages.render(msg, SupportedLanguage.EN, game);
+    }
+
+    @Test
+    void fixedTextsMatch() {
+        Map<String, String> texts = Map.ofEntries(
+                Map.entry(
+                        "tactical.move.nexusFlipFailed",
+                        "Failed to flip the Wormhole Nexus. Please yell at Jazzxhands"),
+                Map.entry("tactical.move.lostToTheVoid", "All units were lost to The Void."),
+                Map.entry(
+                        "tactical.move.noActiveAction",
+                        "There is no active tactical action, so these buttons are no longer usable."),
+                Map.entry("tactical.move.errorRefreshed", "Encountered error, refreshed buttons."),
+                Map.entry("tactical.move.resetDone", "## All unit movement has been reset."),
+                Map.entry("tactical.move.chooseSystem", "Please choose a system to move from, or finalize movement."),
+                Map.entry("tactical.move.doneMoving.button", "Done moving"),
+                Map.entry("tactical.move.differentSystem.button", "Activate a different system"),
+                Map.entry("tactical.move.resetAll.button", "Reset all unit movement"),
+                Map.entry("tactical.move.openMap.button", "Move on Map (Desktop Only, BETA)"),
+                Map.entry("tactical.move.conclude.button", "Conclude Tactical Action"),
+                Map.entry("tactical.move.gravityRift.button", "Units Travelled Through Gravity Rift"),
+                Map.entry(
+                        "tactical.activate.chooseRing",
+                        "Choosing a different system to activate. Please choose the ring of the map that the system you wish to activate is located in."),
+                Map.entry(
+                        "tactical.activate.ringReminder",
+                        "Reminder that a normal 6 player map is 3 rings, with ring 1 being adjacent to Mecatol Rex. The Wormhole Nexus is in the corner."),
+                Map.entry("tactical.landing.doneLanding.button", "Done Landing Troops"),
+                Map.entry(
+                        "tactical.landing.failedUnknown",
+                        "Landing failed for an unknown reason. Regenerated buttons, please ping bothelper if the problem persists."),
+                Map.entry(
+                        "tactical.landing.landFailed",
+                        "Failed to land units, regenerating buttons.\nIf the problem persists please yell at Jazzxhands"),
+                Map.entry(
+                        "tactical.landing.unlandFailed",
+                        "Failed to un-land units, regenerating buttons.\nIf the problem persists please yell at Jazzxhands"),
+                Map.entry("tactical.summary.noLegalPath", "(NO LEGAL PATH FOUND)"),
+                Map.entry("tactical.summary.nothing", "> Nothing"),
+                Map.entry(
+                        "tactical.summary.mayHaveUsedGravityDriveOrTempesta",
+                        ", may have used _Gravity Drive_ or _Tempesta_)"),
+                Map.entry("tactical.summary.mayHaveUsedGravityDrive", ", may have used _Gravity Drive_)"),
+                Map.entry("tactical.summary.mayHaveUsedTempesta", ", may have used _Tempesta_)"),
+                Map.entry("tactical.summary.noGravityDrive", ", __does not have _Gravity Drive___)"),
+                Map.entry(
+                        "tactical.summary.imperator",
+                        " (has _Imperator_ for +1 movement for one ship when moving into a legendary planet's system)"),
+                Map.entry("tactical.ability.aetherstream.button", "Declare Aetherstream"),
+                Map.entry("tactical.ability.dominusOrb.button", "Purge Dominus Orb"),
+                Map.entry("tactical.ability.creussMech.button", "Use Creuss Mech"),
+                Map.entry("tactical.ability.moveAvernus.button", "Move Avernus Into This System"),
+                Map.entry("tactical.ability.moveCharon.button", "Move Charon Into This System"),
+                Map.entry("tactical.ability.muaatHero.button", "Nova Seed This Tile"),
+                Map.entry("tactical.ability.sardakkHero.button", "Use Sardakk Hero"),
+                Map.entry("tactical.ability.bombardment.button", "Roll BOMBARDMENT"),
+                Map.entry("common.done.button", "Done"));
+        texts.forEach((key, old) -> assertThat(en(Msg.of(key))).as(key).isEqualTo(old));
+    }
+
+    @Test
+    void movementTextsMatch() {
+        String emoji = "<:sol:1>";
+        assertThat(en(TacticalMessages.reversedAll(emoji)))
+                .isEqualTo(emoji + " put all units back where they started.");
+        assertThat(en(TacticalMessages.reverseIncomplete(emoji)))
+                .isEqualTo(
+                        emoji + " some units could not be put back... You can put them back manually after movement.");
+        assertThat(en(TacticalMessages.movementFinished(true))).isEqualTo("Moved all units to the space area.");
+        assertThat(en(TacticalMessages.movementFinished(false)))
+                .isEqualTo(
+                        "Nothing moved. Use buttons to decide if you wish to build (if you can), or finish the activation.");
+        for (int productionVal : List.of(0, 1, 12)) {
+            assertThat(en(TacticalMessages.buildButton(productionVal)))
+                    .isEqualTo("Build in This System (" + productionVal + " PRODUCTION value)");
+        }
+        String planetRep = "Jord (Sol)";
+        assertThat(en(TacticalMessages.deployMechButton(planetRep))).isEqualTo("Deploy Mech On " + planetRep);
+    }
+
+    @Test
+    void landingTextsMatch() {
+        String planetRep = "Mecatol Rex";
+        String unit = "Infantry";
+        for (int count : List.of(1, 3)) {
+            for (String owner : OWNERS) {
+                for (String state : STATES) {
+                    assertThat(en(TacticalMessages.landButton(count, owner, state, unit, planetRep)))
+                            .isEqualTo("Land " + count + owner + state + " " + unit + " on " + planetRep);
+                    assertThat(en(TacticalMessages.unlandButton(count, owner, state, unit, planetRep)))
+                            .isEqualTo("Un-land " + count + owner + state + " " + unit + " from " + planetRep);
+                }
+                String emoji = "<:sol:1>";
+                assertThat(en(TacticalMessages.landed(emoji, count, owner, unit, planetRep)))
+                        .isEqualTo(emoji + " landed " + count + owner + " " + unit + " on " + planetRep + ".");
+                assertThat(en(TacticalMessages.undidLanding(emoji, count, owner, unit, planetRep)))
+                        .isEqualTo(
+                                emoji + " undid landing of " + count + owner + " " + unit + " on " + planetRep + ".");
+            }
+        }
+    }
+
+    @Test
+    void summaryTextsMatch() {
+        String system = "Jord/Sol (001)";
+        assertThat(en(TacticalMessages.summaryHeader(system)))
+                .isEqualTo("## Tactical Action in system " + system + ":");
+        assertThat(en(TacticalMessages.fromSystem(system, false))).isEqualTo("From system " + system);
+        assertThat(en(TacticalMessages.fromSystem(system, true))).isEqualTo("-# From system " + system);
+        for (int distance : List.of(0, 1, 2, 5)) {
+            assertThat(en(TacticalMessages.distance(distance, false)))
+                    .isEqualTo(" (" + distance + " tile" + (distance == 1 ? "" : "s") + " away)");
+            assertThat(en(TacticalMessages.distance(distance, true))).isEqualTo(" (" + distance + " away)");
+        }
+        String linePrefix = "> ";
+        for (String owner : OWNERS) {
+            for (String state : STATES) {
+                assertThat(en(TacticalMessages.moved(2, owner, state, "<:dd:1>")))
+                        .isEqualTo(linePrefix + " moved " + 2 + owner + state + " " + "<:dd:1>");
+            }
+        }
+        assertThat(en(TacticalMessages.fromPlanet("Jord"))).isEqualTo(" from the planet " + "Jord");
+        assertThat(en(TacticalMessages.fromElsewhere("<:dd:1>, <:fs:1>")))
+                .isEqualTo("-# Units from elsewhere: " + "<:dd:1>, <:fs:1>");
+        assertThat(en(TacticalMessages.exceedsMove(3, 2)))
+                .isEqualTo(" (distance exceeds move value (" + 3 + " > " + 2 + ")");
+        assertThat(en(TacticalMessages.gravityRifts(2)))
+                .isEqualTo(" (gravity rifts along a path could add +" + 2 + " movement if used)");
+    }
+}

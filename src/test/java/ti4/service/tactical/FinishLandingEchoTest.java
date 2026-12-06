@@ -5,8 +5,16 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import ti4.discord.interactions.buttons.ids.DoneLandingIds;
+import ti4.game.Game;
+import ti4.i18n.SupportedLanguage;
+import ti4.testUtils.BaseTi4Test;
 
-class FinishLandingEchoTest {
+class FinishLandingEchoTest extends BaseTi4Test {
+
+    private static String finishMovementMessage(boolean movedAllUnits) {
+        return TacticalMessages.render(
+                TacticalActionService.finishMovementMessage(movedAllUnits), SupportedLanguage.EN, new Game());
+    }
 
     private static final String MOVED_ALL = "Moved all units to the space area.";
     private static final String NOTHING_MOVED =
@@ -19,14 +27,14 @@ class FinishLandingEchoTest {
 
     @Test
     void finishMovementPromptsKeepTheirOldText() {
-        assertThat(TacticalActionService.finishMovementMessage(true)).isEqualTo(MOVED_ALL);
-        assertThat(TacticalActionService.finishMovementMessage(false)).isEqualTo(NOTHING_MOVED);
+        assertThat(finishMovementMessage(true)).isEqualTo(MOVED_ALL);
+        assertThat(finishMovementMessage(false)).isEqualTo(NOTHING_MOVED);
     }
 
     @Test
     void finishMovementPromptsDecideTheEchoLikeTheirText() {
         for (boolean movedAllUnits : List.of(true, false)) {
-            String prompt = TacticalActionService.finishMovementMessage(movedAllUnits);
+            String prompt = finishMovementMessage(movedAllUnits);
             String doneLanding = DoneLandingIds.of("305", movedAllUnits);
 
             assertThat(DoneLandingIds.echoesPrompt(doneLanding))
@@ -58,7 +66,7 @@ class FinishLandingEchoTest {
         // landUnits_, spaceUnits_, refreshLandingButtons, the Khrask commander and the Atokera hero re-post the same
         // content and rebuild the buttons with the flag read from the message, so the decision stays the same.
         for (boolean movedAllUnits : List.of(true, false)) {
-            String prompt = TacticalActionService.finishMovementMessage(movedAllUnits);
+            String prompt = finishMovementMessage(movedAllUnits);
             String rebuilt = DoneLandingIds.of("305", movedAllUnits);
             assertThat(DoneLandingIds.echoesPrompt(rebuilt)).isEqualTo(oldEchoes(prompt));
         }
