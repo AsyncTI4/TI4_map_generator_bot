@@ -1099,7 +1099,9 @@ descriptions for the classes outside `StandardBrain` belong to their own package
   measured `AVERAGE_DECK_SPREAD` (4.1) instead of the full look-ahead over the remaining agenda deck. `enabled(seat, x)` is false when
   `-Dai.experiments.off` lists it (or `all`), or when the seat's stored value `aiExperimentsOff` lists it; a value of
   `-` marks a control seat with nothing listed. Everything is on by default. `disable` and `abExperiments`
-  (`-Dai.selfplay.ab`) are called only from tests (`SelfPlayGame` and unit tests), for paired A/B self-play;
+  (`-Dai.selfplay.ab`) are called only from tests (`SelfPlayGame` and unit tests), for paired A/B self-play,
+  where the test-side `AbSides` picks the control half: a split of the table chosen per pair to balance which factions
+  share a side (seeded ties) and swapped in the paired game, so factions do not always share a side (see [the experiment catalog](/docs/ai/experiments/README.md#how-ab-sides-are-assigned));
   `isControlSeat` has no caller. `-Dai.experiments.off` is parsed once in a static initializer with
   `Experiment.valueOf`, so a misspelled name fails class initialisation (an `Error`, which `AiTickRunner.decide` does
   not catch; `AiRuntime.run` logs it).
