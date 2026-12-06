@@ -19,15 +19,15 @@ public class RevenantAbilityHandler {
     private static final String CALL_OF_THE_HAUNTED = "call_of_the_haunted";
     private static final String CHOOSE_SET_PREFIX = "revenantChooseLeaderSet_";
 
-    private static final List<String> SET_ONE =
+    static final List<String> SET_ONE =
             List.of("revenantstonebornagent", "revenantoblivioncommander", "revenantkairnhero");
-    private static final List<String> SET_TWO =
+    static final List<String> SET_TWO =
             List.of("revenantardentiaagent", "revenantxytheriscommander", "revenantthroneshero");
-    private static final List<String> SET_THREE =
+    static final List<String> SET_THREE =
             List.of("revenantscrapyardagent", "revenantponthouscommander", "revenantmyrrhero");
-    private static final List<String> SET_FOUR =
+    static final List<String> SET_FOUR =
             List.of("revenantarcanumagent", "revenantvanguardcommander", "revenantkryxoshero");
-    private static final List<String> SET_FIVE =
+    static final List<String> SET_FIVE =
             List.of("revenantverydithagent", "revenantveylorcommander", "revenantthurvialihero");
     private static final List<String> RETIRED_OPTIONAL_LEADERS =
             List.of("revenantxytherisagent", "revenantmyrrcommander");
