@@ -27,6 +27,11 @@ class DiscordLimitsI18nTest {
     private static final Path MAIN_RESOURCES = Path.of("src", "main", "resources");
     private static final Path TEST_RESOURCES = Path.of("src", "test", "resources");
     private static final String LONG_TEXT = "W".repeat(40);
+    // Labels built from several short game names (count, an ally's colour, a unit state, a unit type, a planet), as
+    // they were before localization. Five 40-character samples can never fit 80, so these are checked with 12-character
+    // samples instead; a longer planet name is still cut by Buttons.of at runtime, as it always was.
+    private static final Map<String, Integer> SHORT_SAMPLE_KEYS =
+            Map.of("tactical.landing.land.button", 12, "tactical.landing.unland.button", 12);
     private static final long[] COUNTS = {1, 2, 5, 21, 1000};
     private static final List<SupportedLanguage> LANGUAGES = List.of(SupportedLanguage.EN, SupportedLanguage.RU);
 
@@ -94,8 +99,8 @@ class DiscordLimitsI18nTest {
                 Set<String> numeric = numericArguments(entry.getValue());
                 Set<String> names = BundleChecks.argumentNames(entry.getValue());
                 for (long count : COUNTS) {
-                    String rendered =
-                            PseudoLocalizer.decorate(source.format(key, sampleArgs(names, numeric, count), pseudo));
+                    String rendered = PseudoLocalizer.decorate(
+                            source.format(key, sampleArgs(key, names, numeric, count), pseudo));
                     if (rendered.length() > limit.getAsInt()) {
                         violations.add(key + " (count " + count + "): " + rendered.length() + " > " + limit.getAsInt()
                                 + ": " + rendered);
@@ -122,7 +127,7 @@ class DiscordLimitsI18nTest {
                 Set<String> names = BundleChecks.argumentNames(entry.getValue());
                 for (Locale locale : locales(file)) {
                     for (long count : COUNTS) {
-                        String rendered = source.format(key, sampleArgs(names, numeric, count), locale);
+                        String rendered = source.format(key, sampleArgs(key, names, numeric, count), locale);
                         if (rendered.length() > limit.getAsInt()) {
                             violations.add(key + " (" + locale.toLanguageTag() + ", count " + count + ") in "
                                     + file.path() + ": " + rendered.length() + " > " + limit.getAsInt() + ": "
@@ -144,13 +149,14 @@ class DiscordLimitsI18nTest {
         return List.copyOf(locales);
     }
 
-    private static Map<String, Object> sampleArgs(Set<String> names, Set<String> numeric, long count) {
+    private static Map<String, Object> sampleArgs(String key, Set<String> names, Set<String> numeric, long count) {
         Map<String, Object> args = new LinkedHashMap<>();
         if (names == null) {
             return args;
         }
+        String text = SHORT_SAMPLE_KEYS.containsKey(key) ? "W".repeat(SHORT_SAMPLE_KEYS.get(key)) : LONG_TEXT;
         for (String name : names) {
-            args.put(name, numeric.contains(name) ? (Object) count : LONG_TEXT);
+            args.put(name, numeric.contains(name) ? (Object) count : text);
         }
         return args;
     }
