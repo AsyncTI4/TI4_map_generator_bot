@@ -74,6 +74,7 @@ public class GameModeService {
                         Map.entry("Tactical Fog", game::isTacticalFogMode),
                         Map.entry("Zealous Orthodoxy", game::isZealousOrthodoxyMode),
                         Map.entry("Stellar Atomics", game::isStellarAtomicsMode),
+                        Map.entry("Players' Choice", game::isPlayersChoiceMode),
                         Map.entry("No Support Swap", game::isNoSwapMode),
                         Map.entry("Age of Commerce", game::isAgeOfCommerceMode),
                         Map.entry("Hidden Agenda", game::isHiddenAgendaMode),
