@@ -223,7 +223,10 @@ public final class PdsCoverageHelper {
         for (Units.UnitKey unit : space.getUnitKeys()) {
             if (!player.unitBelongsToPlayer(unit)) continue;
 
-            UnitModel removedUnit = player.getUnitsByAsyncID(unit.asyncID()).getFirst();
+            List<UnitModel> ownedModels = player.getUnitsByAsyncID(unit.asyncID());
+            if (ownedModels.isEmpty()) continue;
+
+            UnitModel removedUnit = ownedModels.getFirst();
             if (removedUnit.getIsShip()
                     && !removedUnit.getAsyncId().contains("ff")
                     && removedUnit.getSpaceCannonDieCount() == 0) {
