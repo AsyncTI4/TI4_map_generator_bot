@@ -66,6 +66,9 @@ import ti4.helpers.thirtyk.ThirtyKSecretHooks;
 import ti4.helpers.thundersedge.TeHelperGeneral;
 import ti4.helpers.thundersedge.TeHelperUnits;
 import ti4.helpers.twilight_kart.TkHelperStarflare;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.image.tile.SystemContextImage;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
@@ -92,6 +95,7 @@ import ti4.service.objectives.fog.FogSecretHooks;
 import ti4.service.planet.FlipTileService;
 import ti4.service.planet.PlanetService;
 import ti4.service.tactical.TacticalActionService;
+import ti4.service.tactical.TacticalMessages;
 import ti4.service.turn.StartTurnService;
 import ti4.service.turn.TurnMessages;
 import ti4.service.unit.AddUnitService;
@@ -108,6 +112,17 @@ import ti4.spring.service.gameevent.GameEventDraft;
 public final class ButtonHelperModifyUnits {
 
     private static final String DEFAULT_STUFF_NOT_TO_SUSTAIN = "warsunflagship";
+
+    private static String text(Msg msg, Player player, Game game) {
+        return TacticalMessages.render(msg, player, game);
+    }
+
+    private static Button deleteTheseButtons(Player player) {
+        return Buttons.red(
+                player.factionButtonChecker() + "deleteButtons",
+                Msg.of("common.deleteTheseButtons.button"),
+                TacticalMessages.lang(player));
+    }
 
     private static int getNumberOfSustainableUnits(
             Player player, Game game, UnitHolder unitHolder, boolean space, boolean spacecannonoffence) {
@@ -1253,15 +1268,15 @@ public final class ButtonHelperModifyUnits {
                             || type == UnitType.Fighter
                             || type == UnitType.Infantry
                             || game.getActiveSystem().equalsIgnoreCase(tile.getPosition())) {
-                        String location = " In Space";
-                        if (uH instanceof Planet p) {
-                            location = " On " + p.getPlanetModel().getName();
-                        }
+                        String planetName =
+                                uH instanceof Planet p ? p.getPlanetModel().getName() : null;
                         String id = "removeThisTypeOfUnit_" + type.humanReadableName() + "_" + tile.getPosition() + "_"
                                 + uH.getName() + "_" + player.getColor() + (destroy ? "_destroy" : "");
                         buttons.add(Buttons.red(
                                 id,
-                                type.humanReadableName() + " from " + tile.getRepresentationForButtons() + location));
+                                TacticalActionMessages.removeUnitButton(
+                                        type.humanReadableName(), tile.getRepresentationForButtons(), planetName),
+                                TacticalMessages.lang(player)));
                     }
                 }
             }
@@ -1315,9 +1330,11 @@ public final class ButtonHelperModifyUnits {
         }
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " removed 1 " + color + " " + unit + " from "
-                        + ("space".equals(unitH) ? "the space area of" : StringUtils.capitalize(unitH) + ", in")
-                        + " tile " + tile.getRepresentationForButtons(game, player) + ".");
+                text(
+                        TacticalActionMessages.removedUnit(
+                                player, color, unit, unitH, tile.getRepresentationForButtons(game, player)),
+                        player,
+                        game));
     }
 
     public static List<Button> getRemoveNCaptureThisTypeOfUnitButton(
@@ -1336,10 +1353,9 @@ public final class ButtonHelperModifyUnits {
                         buttons.add(Buttons.red(
                                 "removeNCaptureThisTypeOfUnit_" + humanReadableName + "_" + tile.getPosition() + "_"
                                         + uH.getName() + "_" + vuilraith.getColor(),
-                                humanReadableName + " from " + tile.getRepresentation() + " "
-                                        + ("space".equals(uH.getName())
-                                                ? "in Space"
-                                                : "on " + StringUtils.capitalize(uH.getName()))));
+                                TacticalActionMessages.captureUnitButton(
+                                        humanReadableName, tile.getRepresentation(), uH.getName()),
+                                TacticalMessages.lang(player)));
                     }
                 }
             }
@@ -1370,10 +1386,11 @@ public final class ButtonHelperModifyUnits {
         }
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " removed 1 " + unit + " from "
-                        + ("space".equals(unitH) ? "the space area of" : StringUtils.capitalize(unitH) + ", in")
-                        + " tile " + tile.getRepresentationForButtons(game, player) + "; it has been captured by "
-                        + vuilraith.getRepresentation() + ".");
+                text(
+                        TacticalActionMessages.capturedUnit(
+                                player, unit, unitH, tile.getRepresentationForButtons(game, player), vuilraith),
+                        player,
+                        game));
     }
 
     public static void infiltratePlanet(Player player, Game game, UnitHolder uH, ButtonInteractionEvent event) {
@@ -1430,22 +1447,24 @@ public final class ButtonHelperModifyUnits {
         }
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                player.getRepresentationNoPing() + " replaced " + pdsAmount + " PDS and "
-                        + StringHelper.pluralize(sdAmount, "space dock") + " on "
-                        + Helper.getPlanetRepresentation(uH.getName(), game) + " with their own unit"
-                        + (pdsAmount + sdAmount == 1 ? "" : "s") + ".");
+                text(
+                        TacticalActionMessages.infiltrated(
+                                player, pdsAmount, sdAmount, Helper.getPlanetRepresentation(uH.getName(), game)),
+                        player,
+                        game));
         Tile tile = game.getTileFromPlanet(uH.getName());
         int productionVal = Helper.getProductionValue(player, game, tile, false);
         if (productionVal > 0 && player == game.getActivePlayer()) {
             String id = player.factionButtonChecker() + "tacticalActionBuild_" + tile.getPosition();
-            String label = "Build in This System (" + productionVal + " PRODUCTION value)";
-            Button button = Buttons.green(id, label);
+            Button button =
+                    Buttons.green(id, TacticalMessages.buildButton(productionVal), TacticalMessages.lang(player));
             MessageHelper.sendMessageToChannelWithButtons(
                     event.getChannel(),
-                    player.getRepresentationNoPing()
-                            + ", if you just replaced a space dock, you may now use the button below to build using your PRODUCTION value on "
-                            + Helper.getPlanetRepresentation(uH.getName(), game)
-                            + ".",
+                    text(
+                            TacticalActionMessages.infiltrateBuild(
+                                    player, Helper.getPlanetRepresentation(uH.getName(), game)),
+                            player,
+                            game),
                     List.of(button));
         }
     }
@@ -1491,7 +1510,8 @@ public final class ButtonHelperModifyUnits {
             if (canRetreatTo(game, player, tile, skilled, feint)) {
                 buttons.add(Buttons.gray(
                         factionChecker + "retreatUnitsFrom_" + pos1 + "_" + pos2 + skilledS,
-                        "Retreat to " + tile.getRepresentationForButtons(game, player)));
+                        TacticalActionMessages.retreatToButton(tile.getRepresentationForButtons(game, player)),
+                        TacticalMessages.lang(player)));
             }
         }
         Tile queensMemoryTile = WftvMonumentsHandler.getQueensMemoryRetreatTile(game, player, pos1, positions);
@@ -1557,6 +1577,7 @@ public final class ButtonHelperModifyUnits {
     public static List<Button> getRetreatingGroundTroopsButtons(Player player, Game game, String pos1, String pos2) {
         String factionChecker = player.factionButtonChecker();
         List<Button> buttons = new ArrayList<>();
+        SupportedLanguage lang = TacticalMessages.lang(player);
         Map<String, String> planetRepresentations = Mapper.getPlanetRepresentations();
         Tile tile = game.getTileByPosition(pos1);
         for (Map.Entry<String, UnitHolder> entry : tile.getUnitHolders().entrySet()) {
@@ -1570,9 +1591,9 @@ public final class ButtonHelperModifyUnits {
                     }
                     String id = factionChecker
                             + RetreatGroundUnitsIds.format(pos1, pos2, x, "infantry", unitHolder.getName(), false);
-                    String label = "Retreat " + x + " Infantry on "
-                            + Helper.getPlanetRepresentation(unitHolder.getName(), game);
-                    buttons.add(Buttons.green(id, label, UnitEmojis.infantry));
+                    Msg label = TacticalActionMessages.retreatGroundButton(
+                            "infantry", x, Helper.getPlanetRepresentation(unitHolder.getName(), game));
+                    buttons.add(Buttons.green(id, label, lang, UnitEmojis.infantry));
                 }
                 limit = unitHolder.getUnitCount(UnitType.Mech, player.getColor());
                 for (int x = 1; x < limit + 1; x++) {
@@ -1581,9 +1602,9 @@ public final class ButtonHelperModifyUnits {
                     }
                     String id = factionChecker
                             + RetreatGroundUnitsIds.format(pos1, pos2, x, "mech", unitHolder.getName(), false);
-                    String label = "Retreat " + StringHelper.pluralize(x, "Mech") + " on "
-                            + Helper.getPlanetRepresentation(unitHolder.getName(), game);
-                    buttons.add(Buttons.green(id, label, UnitEmojis.mech));
+                    Msg label = TacticalActionMessages.retreatGroundButton(
+                            "mech", x, Helper.getPlanetRepresentation(unitHolder.getName(), game));
+                    buttons.add(Buttons.green(id, label, lang, UnitEmojis.mech));
                 }
                 if (player.hasAbility("miniaturization")) {
                     limit = unitHolder.getUnitCount(UnitType.Pds, player.getColor());
@@ -1593,9 +1614,9 @@ public final class ButtonHelperModifyUnits {
                         }
                         String id = factionChecker
                                 + RetreatGroundUnitsIds.format(pos1, pos2, x, "pds", unitHolder.getName(), false);
-                        String label = "Retreat " + StringHelper.pluralize(x, "PDS") + " on "
-                                + Helper.getPlanetRepresentation(unitHolder.getName(), game);
-                        buttons.add(Buttons.green(id, label, UnitEmojis.pds));
+                        Msg label = TacticalActionMessages.retreatGroundButton(
+                                "pds", x, Helper.getPlanetRepresentation(unitHolder.getName(), game));
+                        buttons.add(Buttons.green(id, label, lang, UnitEmojis.pds));
                     }
                     limit = unitHolder.getUnitCount(UnitType.Spacedock, player.getColor());
                     for (int x = 1; x < limit + 1; x++) {
@@ -1604,14 +1625,15 @@ public final class ButtonHelperModifyUnits {
                         }
                         String id = factionChecker
                                 + RetreatGroundUnitsIds.format(pos1, pos2, x, "spacedock", unitHolder.getName(), false);
-                        String label = "Retreat " + StringHelper.pluralize(x, "Spacedock") + " on "
-                                + Helper.getPlanetRepresentation(unitHolder.getName(), game);
-                        buttons.add(Buttons.green(id, label, UnitEmojis.spacedock));
+                        Msg label = TacticalActionMessages.retreatGroundButton(
+                                "spacedock", x, Helper.getPlanetRepresentation(unitHolder.getName(), game));
+                        buttons.add(Buttons.green(id, label, lang, UnitEmojis.spacedock));
                     }
                 }
             }
         }
-        Button concludeMove = Buttons.gray(factionChecker + "deleteButtons", "Done Retreating troops");
+        Button concludeMove =
+                Buttons.gray(factionChecker + "deleteButtons", Msg.of("tactical.retreat.done.button"), lang);
         buttons.add(concludeMove);
         CommanderUnlockCheckService.checkPlayer(player, "naaz", "empyrean");
         return buttons;
@@ -1624,7 +1646,7 @@ public final class ButtonHelperModifyUnits {
                     event.getMessageChannel(), event.getMessage().getContentRaw());
         }
 
-        String message = "Landed troops. Use buttons to decide if you wish to build or finish the activation.";
+        String message = text(Msg.of("tactical.landing.finished"), player, game);
         ButtonHelperFactionSpecific.checkBlockadeStatusOfEverything(player, game, event);
         MonumentsPoKButtonHandler.checkIfPanopticonIsBlockaded(game, event);
         MonumentsTEButtonHandler.checkSeraphDataCenterBlockade(event, game);
@@ -1685,13 +1707,13 @@ public final class ButtonHelperModifyUnits {
                                 || MigoBreakthroughHandler.canUseYthicSymbiosis(game, player2, unitHolder.getName())
                                 || player2.hasAbility("researchteam"))) {
                     String planetName = Helper.getPlanetRepresentation(unitHolder.getName(), game);
-                    String msg = player.getRepresentation()
-                            + " the bot is unsure if a combat should occur on " + planetName
-                            + " or if you wish to allow coexisting (or be forced into). Please inform it with the buttons.\n\n";
+                    SupportedLanguage lang = TacticalMessages.lang(player);
+                    String msg = text(TacticalActionMessages.combatOrCoexistence(player, planetName), player, game);
                     List<Button> buttons = new ArrayList<>();
                     buttons.add(Buttons.red(
                             player.factionButtonChecker() + "startCombatOn_" + unitHolder.getName(),
-                            "Engage in Combat"));
+                            Msg.of("tactical.landing.engageInCombat.button"),
+                            lang));
                     if (player.hasUnlockedBreakthrough("titansbt")
                             || (player.hasUnit("firmament_mech") && unitHolder.getUnitCount(UnitType.Mech, player) > 0)
                             || player.hasAbility("researchteam")
@@ -1707,9 +1729,13 @@ public final class ButtonHelperModifyUnits {
                         }
                         buttons.add(Buttons.green(
                                 player.factionButtonChecker() + "enterCoexistence_" + unitHolder.getName(),
-                                "Enter Into Coexistence"));
+                                Msg.of("tactical.landing.enterCoexistence.button"),
+                                lang));
                     } else {
-                        buttons.add(Buttons.green(player.factionButtonChecker() + "deleteButtons", "Coexistence"));
+                        buttons.add(Buttons.green(
+                                player.factionButtonChecker() + "deleteButtons",
+                                Msg.of("tactical.landing.coexistence.button"),
+                                lang));
                     }
                     if (edynAgentCanBeUsedByLandingPlayer) {
                         buttons.add(EdynBrAgent.coexistenceButton(player, player, unitHolder.getName()));
@@ -1732,13 +1758,16 @@ public final class ButtonHelperModifyUnits {
                         if (MigoBreakthroughHandler.canUseYthicSymbiosis(game, player2, unitHolder.getName())) {
                             buttons.add(MigoBreakthroughHandler.getYthicSymbiosisButton(player2, unitHolder.getName()));
                         }
+                        SupportedLanguage lang2 = TacticalMessages.lang(player2);
                         buttons.add(Buttons.green(
                                 player2.factionButtonChecker() + "enterCoexistence_" + unitHolder.getName(),
-                                "Enter Into Coexistence"));
-                        buttons.add(Buttons.red(player2.factionButtonChecker() + "deleteButtons", "Combat"));
-                        msg = player2.getRepresentation()
-                                + " if you wish to enter coexistence on " + planetName
-                                + " please tell the bot with the buttons.\n\n";
+                                Msg.of("tactical.landing.enterCoexistence.button"),
+                                lang2));
+                        buttons.add(Buttons.red(
+                                player2.factionButtonChecker() + "deleteButtons",
+                                Msg.of("tactical.landing.combat.button"),
+                                lang2));
+                        msg = text(TacticalActionMessages.offerCoexistence(player2, planetName), player2, game);
                         MessageHelper.sendMessageToChannel(player2.getCorrectChannel(), msg, buttons);
                     }
 
@@ -1747,7 +1776,8 @@ public final class ButtonHelperModifyUnits {
                     buttons.add(EdynBrAgent.coexistenceButton(player, player, unitHolder.getName()));
                     buttons.add(Buttons.red(
                             player.factionButtonChecker() + "startCombatOn_" + unitHolder.getName(),
-                            "Engage in Combat"));
+                            Msg.of("tactical.landing.engageInCombat.button"),
+                            TacticalMessages.lang(player)));
                     MessageHelper.sendMessageToChannelWithButtons(
                             player.getCorrectChannel(),
                             player.getRepresentationNoPing()
@@ -1768,30 +1798,31 @@ public final class ButtonHelperModifyUnits {
                     buttons.add(DoneExhausting);
                     MessageHelper.sendMessageToChannel(
                             player.getCorrectChannel(),
-                            player.getRepresentationUnfogged()
-                                    + ", you must pay 1 influence" + (mechCount > 1 ? ", " + mechCount + " times," : "")
-                                    + " due to "
-                                    + (mechCount == 1 ? "a" : mechCount) + " Omniopiare"
-                                    + (mechCount == 1 ? "s" : "tis") + " (Keleres mech" + (mechCount == 1 ? "" : "s")
-                                    + ").");
+                            text(TacticalActionMessages.keleresMech(player, mechCount), player, game));
                     MessageHelper.sendMessageToChannelWithButtons(
-                            player.getCorrectChannel(), "Please choose the planets you wish to exhaust.", buttons);
+                            player.getCorrectChannel(),
+                            text(Msg.of("tactical.landing.choosePlanetsToExhaust"), player, game),
+                            buttons);
                 }
             }
             if (unitHolder.getUnitCount(UnitType.Fighter, player.getColor()) > 0) {
                 List<Button> b2s = new ArrayList<>();
-                b2s.add(Buttons.green("returnFFToSpace_" + tile.getPosition(), "Return Fighters to Space"));
+                SupportedLanguage lang = TacticalMessages.lang(player);
+                b2s.add(Buttons.green(
+                        "returnFFToSpace_" + tile.getPosition(),
+                        Msg.of("tactical.landing.returnFighters.button"),
+                        lang));
                 if (player.hasUnit("tf-morphwing")) {
                     b2s.add(Buttons.green(
                             "convertFFToInf_" + unitHolder.getName(),
-                            "Convert 1 Fighter to Infantry on "
-                                    + Helper.getPlanetRepresentation(unitHolder.getName(), game)));
+                            TacticalActionMessages.convertFighterButton(
+                                    Helper.getPlanetRepresentation(unitHolder.getName(), game)),
+                            lang));
                 }
-                b2s.add(Buttons.red(player.factionButtonChecker() + "deleteButtons", "Delete These Buttons"));
+                b2s.add(deleteTheseButtons(player));
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
-                        player.getRepresentation(true, true)
-                                + " you may use this button to return fighters to space after combat concludes. This only needs to be done once.",
+                        text(TacticalActionMessages.unfogged("tactical.landing.returnFighters", player), player, game),
                         b2s);
             }
             Player neutral = game.getPlayerFromColorOrFaction("neutral");
@@ -1852,8 +1883,10 @@ public final class ButtonHelperModifyUnits {
     public static void convertFFToInf(Player player, Game game, ButtonInteractionEvent event, String buttonID) {
 
         UnitHolder uh = game.getUnitHolderFromPlanet(buttonID.split("_")[1]);
-        String msg = player.getRepresentation() + " converted 1 Fighter into 1 Infantry on "
-                + Helper.getPlanetRepresentation(uh.getName(), game) + ".";
+        String msg = text(
+                TacticalActionMessages.convertedFighter(player, Helper.getPlanetRepresentation(uh.getName(), game)),
+                player,
+                game);
         RemoveUnitService.removeUnits(
                 event, game.getTileFromPlanet(uh.getName()), game, player.getColor(), "1 fighter " + uh.getName());
         AddUnitService.addUnits(
@@ -2137,14 +2170,23 @@ public final class ButtonHelperModifyUnits {
         GameEventDraft.stageRetreat(game, player, pos1, planet, pos2, Constants.SPACE, beforeRetreat, sourceHolder);
 
         List<Button> systemButtons = getRetreatingGroundTroopsButtons(player, game, pos1, pos2);
-        String retreatMessage = player.getFactionEmojiOrColor() + " retreated " + amount + " " + unitType + " on "
-                + Helper.getPlanetRepresentation(planet, game) + " to "
-                + game.getTileByPosition(pos2).getRepresentationForButtons(game, player) + ".";
+        String retreatMessage = text(
+                TacticalActionMessages.retreatedGround(
+                        player,
+                        amount,
+                        unitType,
+                        Helper.getPlanetRepresentation(planet, game),
+                        game.getTileByPosition(pos2).getRepresentationForButtons(game, player)),
+                player,
+                game);
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), retreatMessage);
         FOWCombatThreadMirroring.mirrorMessage(
                 event,
                 game,
-                player.getRepresentationNoPing() + " retreated " + amount + " " + unitType + " on " + planet + ".");
+                TacticalMessages.render(
+                        TacticalActionMessages.retreatedGroundMirror(player, amount, unitType, planet),
+                        Lang.of(game),
+                        game));
         event.getMessage()
                 .editMessage(event.getMessage().getContentRaw())
                 .setComponents(ButtonHelper.turnButtonListIntoActionRowList(systemButtons))
@@ -2175,8 +2217,7 @@ public final class ButtonHelperModifyUnits {
                 } else if (game.isTwilightsFallMode() && buttonID.contains("skilled") && buttonID.contains("feint")) {
                     MessageHelper.sendMessageToChannel(
                             event.getMessageChannel(),
-                            player.getFactionEmoji()
-                                    + " did not place a command token in system they retreated to due to the _Feint_ action card.");
+                            text(TacticalActionMessages.factionEmoji("tactical.retreat.feint", player), player, game));
                 } else {
                     if (game.isWildWildGalaxyMode() && buttonID.contains("skilled")) {
                         MessageHelper.sendMessageToChannel(
