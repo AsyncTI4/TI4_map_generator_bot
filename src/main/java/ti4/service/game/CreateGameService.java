@@ -153,6 +153,59 @@ public class CreateGameService {
             Category categoryChannel,
             boolean offerSetupChoices,
             SupportedLanguage language) {
+        // TODO: a Discord timeout here (e.g. thread rate limit) leaves a half-made game behind. Consider the
+        //  tournament path's rollback, tolerated #cards-info failures, or lazy #cards-info threads for all games.
+        return buildGameChannels(
+                members,
+                reportChannel,
+                gameFunName,
+                gameName,
+                gameOwner,
+                categoryChannel,
+                offerSetupChoices,
+                language,
+                new PartialGameRollback(),
+                false);
+    }
+
+    public static Game createTournamentGameChannels(
+            List<Member> members,
+            MessageChannel reportChannel,
+            String gameFunName,
+            String gameName,
+            Member gameOwner,
+            Category categoryChannel,
+            boolean offerSetupChoices) {
+        PartialGameRollback rollback = new PartialGameRollback();
+        try {
+            return buildGameChannels(
+                    members,
+                    reportChannel,
+                    gameFunName,
+                    gameName,
+                    gameOwner,
+                    categoryChannel,
+                    offerSetupChoices,
+                    SupportedLanguage.EN,
+                    rollback,
+                    true);
+        } catch (RuntimeException e) {
+            rollback.undoUnlessKept();
+            throw e;
+        }
+    }
+
+    private static Game buildGameChannels(
+            List<Member> members,
+            MessageChannel reportChannel,
+            String gameFunName,
+            String gameName,
+            Member gameOwner,
+            Category categoryChannel,
+            boolean offerSetupChoices,
+            SupportedLanguage language,
+            PartialGameRollback rollback,
+            boolean toleratesMissingCardsInfoThreads) {
         // SET GUILD BASED ON CATEGORY SELECTED
         Guild guild = categoryChannel.getGuild();
 
@@ -180,14 +233,15 @@ public class CreateGameService {
         List<Member> missingMembers = inviteUsersToServer(guild, members, reportChannel, gameName);
 
         // CREATE ROLE
-        Role role = guild.createRole().setName(gameName).setMentionable(true).complete();
+        Role role = rollback.role(
+                guild.createRole().setName(gameName).setMentionable(true).complete());
 
         // ADD PLAYERS TO ROLE
         Map<Member, CompletableFuture<Void>> roleAssignments =
                 assignRoleToMembers(guild, role, members, missingMembers);
 
         // CREATE GAME
-        Game newGame = createNewGame(gameName, gameOwner);
+        Game newGame = rollback.game(createNewGame(gameName, gameOwner));
         newGame.setLanguage(language.tag());
         boolean isTiglGame = TiglSetupService.looksLikeTiglGame(gameFunName);
         if (reportChannel instanceof ThreadChannel thread) {
@@ -219,17 +273,17 @@ public class CreateGameService {
         long permission = Permission.PIN_MESSAGES.getRawValue() | Permission.VIEW_CHANNEL.getRawValue();
 
         // CREATE TABLETALK CHANNEL
-        TextChannel chatChannel = guild.createTextChannel(newChatChannelName, categoryChannel)
+        TextChannel chatChannel = rollback.channel(guild.createTextChannel(newChatChannelName, categoryChannel)
                 .syncPermissionOverrides()
                 .addRolePermissionOverride(gameRoleID, permission, 0)
-                .complete();
+                .complete());
         newGame.setTableTalkChannelID(chatChannel.getId());
 
         // CREATE ACTIONS CHANNEL
-        TextChannel actionsChannel = guild.createTextChannel(newActionsChannelName, categoryChannel)
+        TextChannel actionsChannel = rollback.channel(guild.createTextChannel(newActionsChannelName, categoryChannel)
                 .syncPermissionOverrides()
                 .addRolePermissionOverride(gameRoleID, permission, 0)
-                .complete();
+                .complete());
         newGame.setMainChannelID(actionsChannel.getId());
         List<Member> nonGameBothelpers = new ArrayList<>();
         Role bothelperRole = DiscordRoleUtility.getRole("Bothelper", guild);
@@ -272,7 +326,8 @@ public class CreateGameService {
         newGame.setBotMapUpdatesThreadID(botThread.getId());
 
         // Create Cards Info Threads
-        Map<Player, ThreadChannel> cardsInfoThreads = createCardsInfoThreads(newGame);
+        Map<Player, ThreadChannel> cardsInfoThreads = createCardsInfoThreads(newGame, toleratesMissingCardsInfoThreads);
+        rollback.keep();
 
         List<Member> membersWithoutRole = awaitRoleAssignments(roleAssignments, newGame);
         introductionToBotMapUpdatesThread(newGame);
@@ -350,11 +405,21 @@ public class CreateGameService {
         MessageHelper.sendMessageToChannelWithButtons(reportChannel, message, List.of(locateGame));
     }
 
-    private static Map<Player, ThreadChannel> createCardsInfoThreads(Game game) {
+    private static Map<Player, ThreadChannel> createCardsInfoThreads(Game game, boolean toleratesFailure) {
         Map<Player, ThreadChannel> threads = new LinkedHashMap<>();
         for (Player player : game.getPlayers().values()) {
-            ThreadChannel thread = player.createCardsInfoThread();
-            if (thread != null) threads.put(player, thread);
+            try {
+                ThreadChannel thread = player.createCardsInfoThread();
+                if (thread != null) threads.put(player, thread);
+            } catch (RuntimeException e) {
+                if (!toleratesFailure) throw e;
+                BotLogger.warning(
+                        new LogOrigin(game),
+                        "Discord refused or delayed the #cards-info threads of " + game.getName()
+                                + "; the missing ones are made when first needed.",
+                        e);
+                break;
+            }
         }
         return threads;
     }
