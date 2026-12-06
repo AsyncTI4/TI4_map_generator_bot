@@ -36,7 +36,7 @@ class DiplomacyUse {
     static final int PLANETS_TO_READY = 2;
     private static final int PAIR_CANDIDATES = 8;
     private static final int TOKENS_TO_FOLLOW = 1;
-    private static final int MAX_CACHED = 512;
+    private static final int MAX_CACHED = 64;
     private static final Map<String, Cached> CACHE = new ConcurrentHashMap<>();
 
     record Choice(List<String> planets, int use, boolean unlocksScore) {}

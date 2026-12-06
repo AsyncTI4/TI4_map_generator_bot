@@ -28,7 +28,7 @@ class CeasefireValue {
     static final double OWN_BACK = 1.0;
     private static final double MIN_THREAT = 8.0;
     private static final double DURESS_RATIO = 1.5;
-    private static final int MAX_CACHED = 4096;
+    private static final int MAX_CACHED = 512;
     private static final Map<String, Cached> STAKES = new ConcurrentHashMap<>();
 
     private record Cached(WeakReference<Game> game, long modified, double stake) {
