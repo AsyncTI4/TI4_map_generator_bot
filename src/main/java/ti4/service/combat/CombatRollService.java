@@ -1344,7 +1344,8 @@ public class CombatRollService {
                     MessageHelper.sendMessageToChannel(
                             opponent.getCorrectChannel(),
                             opponent.getRepresentationUnfogged() + " "
-                                    + FOWCombatThreadMirroring.combatRollResult(player, heading.subject(), shownHits));
+                                    + FOWCombatThreadMirroring.combatRollResult(
+                                            player, heading.subject(), shownHits, Lang.forCorrectChannel(opponent)));
                     MessageHelper.sendMessageToChannel(
                             player.getCorrectChannel(),
                             text(
