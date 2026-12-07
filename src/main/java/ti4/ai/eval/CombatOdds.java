@@ -97,30 +97,49 @@ public class CombatOdds {
             boolean weaves,
             int rerollRounds,
             boolean detonates,
-            List<Double> hitsAfterEachRound) {
+            List<Double> hitsAfterEachRound,
+            List<Integer> nearMissBoosts) {
 
         private static final List<Double> NO_HITS_AFTER_ROUNDS = List.of(1.0);
 
         public Force {
             units = List.copyOf(units);
             hitsAfterEachRound = hitsAfterEachRound.isEmpty() ? NO_HITS_AFTER_ROUNDS : List.copyOf(hitsAfterEachRound);
+            nearMissBoosts = List.copyOf(nearMissBoosts);
         }
 
         public Force(List<Combatant> units, int hitMultiplier, boolean repairs, @Nullable Force afterOpponentLoss) {
-            this(units, hitMultiplier, repairs, afterOpponentLoss, false, 0, false, NO_HITS_AFTER_ROUNDS);
+            this(units, hitMultiplier, repairs, afterOpponentLoss, false, 0, false, NO_HITS_AFTER_ROUNDS, List.of());
         }
 
         public static Force of(List<Combatant> units) {
-            return new Force(units, 1, false, null, false, 0, false, NO_HITS_AFTER_ROUNDS);
+            return new Force(units, 1, false, null, false, 0, false, NO_HITS_AFTER_ROUNDS, List.of());
         }
 
         public Force doublingHits() {
-            return new Force(units, 2, repairs, afterOpponentLoss, weaves, rerollRounds, detonates, hitsAfterEachRound);
+            return new Force(
+                    units,
+                    2,
+                    repairs,
+                    afterOpponentLoss,
+                    weaves,
+                    rerollRounds,
+                    detonates,
+                    hitsAfterEachRound,
+                    nearMissBoosts);
         }
 
         public Force repairing() {
             return new Force(
-                    units, hitMultiplier, true, afterOpponentLoss, weaves, rerollRounds, detonates, hitsAfterEachRound);
+                    units,
+                    hitMultiplier,
+                    true,
+                    afterOpponentLoss,
+                    weaves,
+                    rerollRounds,
+                    detonates,
+                    hitsAfterEachRound,
+                    nearMissBoosts);
         }
 
         public Force weaving() {
@@ -132,12 +151,21 @@ public class CombatOdds {
                     true,
                     rerollRounds,
                     detonates,
-                    hitsAfterEachRound);
+                    hitsAfterEachRound,
+                    nearMissBoosts);
         }
 
         public Force improvingAfterOpponentLoss(Force improved) {
             return new Force(
-                    units, hitMultiplier, repairs, improved, weaves, rerollRounds, detonates, hitsAfterEachRound);
+                    units,
+                    hitMultiplier,
+                    repairs,
+                    improved,
+                    weaves,
+                    rerollRounds,
+                    detonates,
+                    hitsAfterEachRound,
+                    nearMissBoosts);
         }
 
         public Force withUnits(List<Combatant> replaced) {
@@ -149,7 +177,8 @@ public class CombatOdds {
                     weaves,
                     rerollRounds,
                     detonates,
-                    hitsAfterEachRound);
+                    hitsAfterEachRound,
+                    nearMissBoosts);
         }
 
         public Force rerollingMissesInFirstRounds(int rounds) {
@@ -161,18 +190,53 @@ public class CombatOdds {
                     weaves,
                     Math.max(0, rounds),
                     detonates,
-                    hitsAfterEachRound);
+                    hitsAfterEachRound,
+                    nearMissBoosts);
         }
 
         public Force detonating() {
             return new Force(
-                    units, hitMultiplier, repairs, afterOpponentLoss, weaves, rerollRounds, true, hitsAfterEachRound);
+                    units,
+                    hitMultiplier,
+                    repairs,
+                    afterOpponentLoss,
+                    weaves,
+                    rerollRounds,
+                    true,
+                    hitsAfterEachRound,
+                    nearMissBoosts);
         }
 
         public Force hittingAfterEachRound(double[] distribution) {
             List<Double> hits = new ArrayList<>();
             for (double chance : distribution) hits.add(chance);
-            return new Force(units, hitMultiplier, repairs, afterOpponentLoss, weaves, rerollRounds, detonates, hits);
+            return new Force(
+                    units,
+                    hitMultiplier,
+                    repairs,
+                    afterOpponentLoss,
+                    weaves,
+                    rerollRounds,
+                    detonates,
+                    hits,
+                    nearMissBoosts);
+        }
+
+        public Force boostingNearMisses(List<Integer> perRound) {
+            return new Force(
+                    units,
+                    hitMultiplier,
+                    repairs,
+                    afterOpponentLoss,
+                    weaves,
+                    rerollRounds,
+                    detonates,
+                    hitsAfterEachRound,
+                    perRound);
+        }
+
+        public int nearMissBoost(int round) {
+            return round < nearMissBoosts.size() ? Math.max(0, nearMissBoosts.get(round)) : 0;
         }
     }
 
@@ -393,6 +457,20 @@ public class CombatOdds {
         return outcomes;
     }
 
+    public static double nearMissChance(Combatant unit, boolean rerollingMisses) {
+        int nearFace = unit.hitsOn() - 1;
+        if (unit.dice() <= 0 || nearFace < 1 || nearFace > DIE_FACES) return 0;
+        if (unit.extraHitsOnNineOrTen() > 0 && nearFace >= EXTRA_HITS_FROM) return 0;
+        double missChance = nearFace * FACE_CHANCE;
+        return rerollingMisses ? missChance * FACE_CHANCE : FACE_CHANCE;
+    }
+
+    public static double expectedNearMisses(List<Combatant> units) {
+        return units.stream()
+                .mapToDouble(unit -> unit.dice() * nearMissChance(unit, false))
+                .sum();
+    }
+
     public static double expectedHitsPerRoll(Combatant unit) {
         if (unit.extraHitsOnNineOrTen() <= 0) return unit.dice() * Math.clamp((11 - unit.hitsOn()) / 10.0, 0.0, 1.0);
         double[] perDie = dieWithExtraHits(unit, false);
@@ -444,10 +522,10 @@ public class CombatOdds {
         private final int retaliators;
         private final double[] lostCosts;
         private final double[] hitsAfterEachRound;
-        private final Map<Integer, double[]> distributions = new HashMap<>();
-        private final Map<Integer, double[]> improvedDistributions = new HashMap<>();
-        private final Map<Integer, double[]> rerolledDistributions = new HashMap<>();
-        private final Map<Integer, double[]> improvedRerolledDistributions = new HashMap<>();
+        private final Map<Long, double[]> distributions = new HashMap<>();
+        private final Map<Long, double[]> improvedDistributions = new HashMap<>();
+        private final Map<Long, double[]> rerolledDistributions = new HashMap<>();
+        private final Map<Long, double[]> improvedRerolledDistributions = new HashMap<>();
 
         Side(Force force) {
             this.force = force;
@@ -509,22 +587,26 @@ public class CombatOdds {
         double[] hitDistribution(int absorbed, boolean opponentLostAUnit, int round) {
             boolean improved = opponentLostAUnit && force.afterOpponentLoss() != null;
             boolean rerolling = round < active(opponentLostAUnit).rerollRounds();
-            Map<Integer, double[]> cache = improved
+            int boosts = active(opponentLostAUnit).nearMissBoost(round);
+            Map<Long, double[]> cache = improved
                     ? (rerolling ? improvedRerolledDistributions : improvedDistributions)
                     : (rerolling ? rerolledDistributions : distributions);
             List<Combatant> units = improved ? improvedOrder : lossOrder;
-            return cache.computeIfAbsent(absorbed, count -> computeDistribution(units, count, rerolling));
+            return cache.computeIfAbsent(
+                    key(boosts, absorbed), ignored -> computeDistribution(units, absorbed, rerolling, boosts));
         }
 
         private Force active(boolean opponentLostAUnit) {
             return opponentLostAUnit && force.afterOpponentLoss() != null ? force.afterOpponentLoss() : force;
         }
 
-        private double[] computeDistribution(List<Combatant> units, int absorbed, boolean rerollingMisses) {
+        private double[] computeDistribution(List<Combatant> units, int absorbed, boolean rerollingMisses, int boosts) {
             try (Thinking.Span timing = Thinking.measure("combat.distribution")) {
                 int destroyed = Math.max(0, absorbed - sustains);
+                List<Combatant> rolling = units.subList(Math.min(destroyed, units.size()), units.size());
+                if (boosts > 0 && flagshipRolls(rolling)) return boostedDistribution(rolling, rerollingMisses, boosts);
                 double[] distribution = {1.0};
-                for (Combatant unit : units.subList(Math.min(destroyed, units.size()), units.size())) {
+                for (Combatant unit : rolling) {
                     if (unit.extraHitsOnNineOrTen() > 0) {
                         double[] perDie = dieWithExtraHits(unit, rerollingMisses);
                         for (int die = 0; die < unit.dice(); die++) distribution = addDie(distribution, perDie);
@@ -536,6 +618,49 @@ public class CombatOdds {
                 }
                 return distribution;
             }
+        }
+
+        private static boolean flagshipRolls(List<Combatant> rolling) {
+            return rolling.stream().anyMatch(unit -> unit.type() == UnitType.Flagship);
+        }
+
+        private static double[] boostedDistribution(List<Combatant> rolling, boolean rerollingMisses, int boosts) {
+            double[][] joint = {{1.0}};
+            for (Combatant unit : rolling) {
+                double near = nearMissChance(unit, rerollingMisses);
+                double[] perDie = perDie(unit, rerollingMisses);
+                perDie[0] -= near;
+                for (int die = 0; die < unit.dice(); die++) joint = addDie(joint, perDie, near, boosts);
+            }
+            double[] distribution = new double[joint.length + boosts];
+            for (int hits = 0; hits < joint.length; hits++) {
+                for (int nearMisses = 0; nearMisses < joint[hits].length; nearMisses++) {
+                    distribution[hits + nearMisses] += joint[hits][nearMisses];
+                }
+            }
+            return distribution;
+        }
+
+        private static double[] perDie(Combatant unit, boolean rerollingMisses) {
+            if (unit.extraHitsOnNineOrTen() > 0) return dieWithExtraHits(unit, rerollingMisses);
+            double single = Math.clamp((11 - unit.hitsOn()) / 10.0, 0.0, 1.0);
+            double hitChance = rerollingMisses ? 1 - (1 - single) * (1 - single) : single;
+            return new double[] {1 - hitChance, hitChance};
+        }
+
+        private static double[][] addDie(double[][] joint, double[] perDie, double near, int boosts) {
+            double[][] result = new double[joint.length + perDie.length - 1][boosts + 1];
+            for (int hits = 0; hits < joint.length; hits++) {
+                for (int nearMisses = 0; nearMisses < joint[hits].length; nearMisses++) {
+                    double chance = joint[hits][nearMisses];
+                    if (chance == 0) continue;
+                    for (int rolled = 0; rolled < perDie.length; rolled++) {
+                        result[hits + rolled][nearMisses] += chance * perDie[rolled];
+                    }
+                    result[hits][Math.min(boosts, nearMisses + 1)] += chance * near;
+                }
+            }
+            return result;
         }
 
         private static double[] addDie(double[] distribution, double[] perDie) {

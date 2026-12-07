@@ -13,6 +13,7 @@ import ti4.ai.eval.CombatModifiers.Side;
 import ti4.ai.eval.CombatOdds;
 import ti4.ai.eval.CombatOdds.Combatant;
 import ti4.ai.eval.CombatOdds.Force;
+import ti4.ai.hacan.WrathOfKenaraOdds;
 import ti4.ai.l1z1x.HarrowOdds;
 import ti4.ai.letnev.LetnevSpaceCombat;
 import ti4.ai.strategy.CopiedTechPolicy;
@@ -80,6 +81,7 @@ class CombatForces {
             if (ground && player.hasTech(PARTICLE_WEAVE)) force = force.weaving();
             if (!ground) force = LetnevSpaceCombat.applyTo(player, force);
             if (!ground) force = VanHauge.applyTo(player, force);
+            if (!ground) force = WrathOfKenaraOdds.applyTo(player, force);
             return force;
         }
     }

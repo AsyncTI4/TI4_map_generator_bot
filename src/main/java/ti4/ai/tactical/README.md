@@ -1530,7 +1530,16 @@ defender, planned-planet rule with two defenders).
   (`hitsOn` 11, no dice) per sustaining unit. The phantoms add one hit point per sustain and, costing 0, are the first
   units the model loses once sustains are used up; this approximates each sustain absorbing two hits.
 - `force(player, units, ground)`: Duranium Armor (`da`) -> `repairing`; on the ground X-89 (`x89c4`) -> hits doubled,
-  Particle Weave (`vpw`) -> `weaving`; in space `LetnevSpaceCombat.applyTo` and `VanHauge.applyTo`.
+  Particle Weave (`vpw`) -> `weaving`; in space `LetnevSpaceCombat.applyTo`, `VanHauge.applyTo` and
+  `WrathOfKenaraOdds.applyTo` (Hacan flagship Wrath of Kenara, see below).
+- **WrathOfKenaraOdds** (`ti4.ai.hacan`, experiment `WRATH_OF_KENARA_ODDS`, read for the deciding seat): when the side's
+  player owns `hacan_flagship`, a flagship is among its combatants and it holds trade goods, budget = the largest spare
+  TG count that keeps the scoring reserve payable (`WrathOfKenaraRules.spareTradeGoods`, memoised per decision). Spend per
+  round = ceil(expected near misses), where a near miss is a die rolling exactly hit value − 1 (0.1 per die; with
+  rerolls the miss-then-near-miss chance; none on a Hylarim 9/10 face). Round caps = budget, budget − spend, … down to
+  1, each at most the dice the force rolls (`roundCaps`); `Force.boostingNearMisses(caps)` makes `CombatOdds` turn up
+  to that many near misses into hits each round while the flagship is still rolling. Conservative: the cap shrinks by
+  the rounded-up expectation even when nothing is spent, and the expected trade goods spent are not charged as a strike cost.
 - `withExpectedCopy` (Technological Singularity holders): for each technology the seat could copy from the opponent
   (`ButtonHelperAbilities.getPossibleTechForNekroToGainFromPlayer`) with positive `CopiedTechPolicy.value`, score =
   value + win-swing x stake x 1.0; the best one is applied as `improvingAfterOpponentLoss` (the improved force takes
@@ -1545,7 +1554,8 @@ probability 1. Each round, each side's hit count distribution is the convolution
 alive. Losses follow a fixed order: sustains absorb first, then units die cheapest first (units sorted by cost).
 Hit points = units + sustains. The chain applies hit multipliers (X-89), Particle Weave (+1 hit when the opponent
 scored), retaliation, Duranium repair (one hit undone per round when a sustained unit was damaged earlier and no unit
-has died), detonation (Van Hauge), the after-opponent-loss force. States below `1e-7` are pruned; at most 60 rounds;
+has died), detonation (Van Hauge), near-miss boosts (Wrath of Kenara: per round, up to the cap of dice that rolled
+hit value − 1 count as hits while a flagship rolls), the after-opponent-loss force. States below `1e-7` are pruned; at most 60 rounds;
 mass still alive after 60 rounds counts as a defender win. A separate first-round force can be passed
 (`resolveFirstRound`, `resolveDetailed(..., firstAttacker, firstDefender, ...)`) for one-round effects. Outputs:
 `Outcome(attackerWins, defenderWins, bothDestroyed)` and `Detailed` (expected cost lost by each side, cost lost by the

@@ -101,13 +101,17 @@ public class WrathOfKenaraRules {
     }
 
     static int wantedHits(Game game, Player seat, Tile tile, int eligible) {
-        int spare = Math.min(eligible, seat.getTg());
+        return Math.min(spareTradeGoods(game, seat, eligible), enemyHitPoints(game, seat, tile));
+    }
+
+    static int spareTradeGoods(Game game, Player seat, int most) {
+        int spare = Math.min(most, seat.getTg());
         while (spare > 0
                 && ScoringReserve.planAfterReserve(game, seat, SpendCost.tradeGoods(spare))
                         .isEmpty()) {
             spare--;
         }
-        return Math.min(spare, enemyHitPoints(game, seat, tile));
+        return Math.max(0, spare);
     }
 
     private static int enemyHitPoints(Game game, Player seat, Tile tile) {

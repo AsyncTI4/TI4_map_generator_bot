@@ -970,7 +970,7 @@ descriptions for the classes outside `StandardBrain` belong to their own package
 ### AiExperiments
 
 - **Role:** informs (feature flags).
-- **Algorithm:** 63 experiments (`READY_PUBLIC_POINTS` … `SCORING_WINDOWS`). Three split the spending on planets
+- **Algorithm:** 64 experiments (`READY_PUBLIC_POINTS` … `WRATH_OF_KENARA_ODDS`). Three split the spending on planets
   readied again (4b2988f8f6). `TECH_FOLLOW_KEEP` off: `TokenPurchase.technologyFollowToKeep` keeps nothing.
   `STYX_TAKE` off (per seat, `FractureCampaign.takesStyx`): Styx plans like the other Fracture prizes, as before
   92db32a718: three-step staging lead, no gathering credit below the landing gate, no later-landing term, no transport
@@ -1095,6 +1095,10 @@ descriptions for the classes outside `StandardBrain` belong to their own package
   route that clears one weak wall, plus one system for the fight (`StyxBreach.systemsPastWeakWall`), and a lone-holder
   wall without PDS that one of the seat's stacks able to reach it beats in space at least 0.7 of the time (for example a
   lone dreadnought) is also weak. Needs `STYX_WEAK_WALL`.
+  `WRATH_OF_KENARA_ODDS` off: space combat odds ignore the Hacan flagship's trade-good boosts, exactly as before. On (read
+  for the deciding seat, `DecidingSeat.orSelf`, for Hacan attacking or defending, own seat or rival), a Hacan force with
+  its flagship in the combat and spare trade goods turns dice that missed by exactly one into hits, up to a per-round
+  cap (`WrathOfKenaraOdds`, `Force.boostingNearMisses`).
   `AGENDA_DECK_LOOKAHEAD` is off by default, like the three `DESPERATION_*` experiments: `AgendaPrior.deckSpread` is the
   measured `AVERAGE_DECK_SPREAD` (4.1) instead of the full look-ahead over the remaining agenda deck. `enabled(seat, x)` is false when
   `-Dai.experiments.off` lists it (or `all`), or when the seat's stored value `aiExperimentsOff` lists it; a value of
@@ -1103,7 +1107,7 @@ descriptions for the classes outside `StandardBrain` belong to their own package
   `isControlSeat` has no caller. `-Dai.experiments.off` is parsed once in a static initializer with
   `Experiment.valueOf`, so a misspelled name fails class initialisation (an `Error`, which `AiTickRunner.decide` does
   not catch; `AiRuntime.run` logs it).
-- **Users:** 49 production files call `enabled`.
+- **Users:** 50 production files call `enabled`.
 
 ### Hostility
 
