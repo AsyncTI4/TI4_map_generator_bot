@@ -27,11 +27,23 @@ class DiscordLimitsI18nTest {
     private static final Path MAIN_RESOURCES = Path.of("src", "main", "resources");
     private static final Path TEST_RESOURCES = Path.of("src", "test", "resources");
     private static final String LONG_TEXT = "W".repeat(40);
-    // Labels built from several short game names (count, an ally's colour, a unit state, a unit type, a planet), as
-    // they were before localization. Five 40-character samples can never fit 80, so these are checked with 12-character
+    // Labels built from several short game names (count, an ally's colour, a unit state, a unit type, a system, a
+    // planet), as
+    // they were before localization. Several 40-character samples can never fit 80, so these are checked with
+    // 12-character
     // samples instead; a longer planet name is still cut by Buttons.of at runtime, as it always was.
-    private static final Map<String, Integer> SHORT_SAMPLE_KEYS =
-            Map.of("tactical.landing.land.button", 12, "tactical.landing.unland.button", 12);
+    private static final Map<String, Integer> SHORT_SAMPLE_KEYS = Map.ofEntries(
+            Map.entry("tactical.landing.land.button", 12),
+            Map.entry("tactical.landing.unland.button", 12),
+            Map.entry("tactical.remove.fromSpace.button", 12),
+            Map.entry("tactical.remove.fromPlanet.button", 12),
+            Map.entry("tactical.capture.fromSpace.button", 12),
+            Map.entry("tactical.capture.fromPlanet.button", 12),
+            Map.entry("tactical.retreat.infantry.button", 12),
+            Map.entry("combat.hitOpponent.sustain.button", 12),
+            Map.entry("combat.hitOpponent.destroy.button", 12),
+            Map.entry("combat.hitOpponentGround.sustain.button", 12),
+            Map.entry("combat.hitOpponentGround.destroy.button", 12));
     private static final long[] COUNTS = {1, 2, 5, 21, 1000};
     private static final List<SupportedLanguage> LANGUAGES = List.of(SupportedLanguage.EN, SupportedLanguage.RU);
 

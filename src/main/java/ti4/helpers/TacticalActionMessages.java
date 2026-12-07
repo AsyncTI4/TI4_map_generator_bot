@@ -1,6 +1,7 @@
 package ti4.helpers;
 
 import lombok.experimental.UtilityClass;
+import org.apache.commons.lang3.StringUtils;
 import ti4.game.Player;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
@@ -109,5 +110,99 @@ class TacticalActionMessages {
 
     static Msg activeSystemFleet(String summary) {
         return Msg.of("tactical.activation.activeSystemFleet").with("summary", Arg.raw(summary));
+    }
+
+    static Msg removeUnitButton(String unit, String system, String planet) {
+        Msg msg = Msg.of(planet == null ? "tactical.remove.fromSpace.button" : "tactical.remove.fromPlanet.button")
+                .with("unit", Arg.raw(unit))
+                .with("system", Arg.raw(system));
+        return planet == null ? msg : msg.with("planet", Arg.raw(planet));
+    }
+
+    static Msg removedUnit(Player player, String color, String unit, String holder, String system) {
+        return noPing("tactical.remove.removed", player)
+                .with("color", Arg.raw(color))
+                .with("unit", Arg.raw(unit))
+                .with("inSpace", "space".equals(holder) ? "yes" : "no")
+                .with("holder", Arg.raw(StringUtils.capitalize(holder)))
+                .with("system", Arg.raw(system));
+    }
+
+    static Msg captureUnitButton(String unit, String system, String holder) {
+        boolean inSpace = "space".equals(holder);
+        String key = inSpace ? "tactical.capture.fromSpace.button" : "tactical.capture.fromPlanet.button";
+        Msg msg = Msg.of(key).with("unit", Arg.raw(unit)).with("system", Arg.raw(system));
+        return inSpace ? msg : msg.with("holder", Arg.raw(StringUtils.capitalize(holder)));
+    }
+
+    static Msg capturedUnit(Player player, String unit, String holder, String system, Player captor) {
+        return noPing("tactical.capture.captured", player)
+                .with("unit", Arg.raw(unit))
+                .with("inSpace", "space".equals(holder) ? "yes" : "no")
+                .with("holder", Arg.raw(StringUtils.capitalize(holder)))
+                .with("system", Arg.raw(system))
+                .with("captor", Arg.player(captor, PlayerForm.REPRESENTATION));
+    }
+
+    static Msg infiltrated(Player player, int pds, int docks, String planet) {
+        return noPing("tactical.infiltrate.replaced", player)
+                .with("pds", String.valueOf(pds))
+                .with("docks", Arg.count(docks))
+                .with("total", Arg.count(pds + docks))
+                .with("planet", Arg.raw(planet));
+    }
+
+    static Msg infiltrateBuild(Player player, String planet) {
+        return noPing("tactical.infiltrate.build", player).with("planet", Arg.raw(planet));
+    }
+
+    static Msg retreatToButton(String system) {
+        return Msg.of("tactical.retreat.toSystem.button").with("system", Arg.raw(system));
+    }
+
+    static Msg retreatGroundButton(String unitType, int count, String planet) {
+        String key = switch (unitType) {
+            case "infantry" -> "tactical.retreat.infantry.button";
+            case "mech" -> "tactical.retreat.mech.button";
+            case "pds" -> "tactical.retreat.pds.button";
+            default -> "tactical.retreat.spacedock.button";
+        };
+        Object amount = "infantry".equals(unitType) ? String.valueOf(count) : Arg.count(count);
+        return Msg.of(key).with("count", amount).with("planet", Arg.raw(planet));
+    }
+
+    static Msg retreatedGround(Player player, int count, String unitType, String planet, String system) {
+        return withPlayer("tactical.retreat.groundUnits", player, PlayerForm.FACTION_EMOJI_OR_COLOR)
+                .with("count", String.valueOf(count))
+                .with("unitType", Arg.raw(unitType))
+                .with("planet", Arg.raw(planet))
+                .with("system", Arg.raw(system));
+    }
+
+    static Msg retreatedGroundMirror(Player player, int count, String unitType, String planet) {
+        return noPing("tactical.retreat.groundUnitsMirror", player)
+                .with("count", String.valueOf(count))
+                .with("unitType", Arg.raw(unitType))
+                .with("planet", Arg.raw(planet));
+    }
+
+    static Msg combatOrCoexistence(Player player, String planet) {
+        return representation("tactical.landing.combatOrCoexistence", player).with("planet", Arg.raw(planet));
+    }
+
+    static Msg offerCoexistence(Player player, String planet) {
+        return representation("tactical.landing.offerCoexistence", player).with("planet", Arg.raw(planet));
+    }
+
+    static Msg keleresMech(Player player, int mechs) {
+        return unfogged("tactical.landing.keleresMech", player).with("mechs", Arg.count(mechs));
+    }
+
+    static Msg convertFighterButton(String planet) {
+        return Msg.of("tactical.landing.convertFighter.button").with("planet", Arg.raw(planet));
+    }
+
+    static Msg convertedFighter(Player player, String planet) {
+        return representation("tactical.landing.convertedFighter", player).with("planet", Arg.raw(planet));
     }
 }
