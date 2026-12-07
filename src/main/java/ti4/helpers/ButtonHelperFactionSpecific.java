@@ -32,6 +32,7 @@ import org.apache.commons.lang3.function.Consumers;
 import org.jetbrains.annotations.NotNull;
 import ti4.ResourceHelper;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.XinIntrigues;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.XinTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.revenant.RevenantBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.lunarium.LunariumAbilityHandler;
@@ -162,56 +163,20 @@ public final class ButtonHelperFactionSpecific {
             return;
         }
         StringBuilder message = new StringBuilder("__Available Intrigues__");
-        appendIntrigue(
-                message, game, "Levy", "2 Steel", "The active player resolves PRODUCTION of 1 unit in any system.");
-        appendIntrigue(
-                message,
-                game,
-                "Intervention",
-                "3 Steel",
-                "The active player removes 1 of their command tokens from the game board.");
-        appendIntrigue(message, game, "Omen", "4 Steel", "The active player draws 3 action cards.");
-        appendIntrigue(
-                message,
-                game,
-                "Recruit",
-                "5 Steel",
-                "The active player moves up to 3 of their ground forces to adjacent systems.");
-        appendIntrigue(
-                message, game, "Gambit", "4 Steel, 3 Star", "The active player resolves the Warfare primary ability.");
-        appendIntrigue(
-                message,
-                game,
-                "Commission",
-                "2 Star",
-                "The active player gains 2 trade goods and replenishes their commodities.");
-        appendIntrigue(message, game, "Legislation", "3 Star", "The active player looks at the top 3 agenda cards.");
-        appendIntrigue(message, game, "Cosmos", "4 Star", "The active player researches 1 technology.");
-        appendIntrigue(
-                message,
-                game,
-                "Secure",
-                "5 Star",
-                "The active player receives 2 promissory notes from each of 3 neighboring players.");
-        appendIntrigue(
-                message,
-                game,
-                "Mandate",
-                "3 Steel, 4 Star",
-                "The active player draws either 1 relic or 1 secret objective.");
+        XinIntrigues.ALL.forEach(intrigue -> appendIntrigue(message, game, intrigue));
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), message.toString());
     }
 
-    private static void appendIntrigue(StringBuilder message, Game game, String name, String cost, String effect) {
-        if (!game.getStoredValue("intrigue" + name).isEmpty()) {
+    private static void appendIntrigue(StringBuilder message, Game game, XinIntrigues.Intrigue intrigue) {
+        if (!game.getStoredValue("intrigue" + intrigue.name()).isEmpty()) {
             return;
         }
         message.append("\n- __")
-                .append(name)
+                .append(intrigue.name())
                 .append("__ — Cost: ")
-                .append(cost)
+                .append(intrigue.cost())
                 .append(". Effect: ")
-                .append(effect);
+                .append(intrigue.effect());
     }
 
     @ButtonHandler("intrigueCardOn")
@@ -3571,11 +3536,10 @@ public final class ButtonHelperFactionSpecific {
                         p1, tile.getTileModel(), planet, false, CombatRollType.combatround));
 
         String message = CombatMessageHelper.displayCombatSummary(p1, tile, planet, CombatRollType.combatround);
-        message += CombatRollService.rollForUnits(
+        CombatRollService.CombatRollResult roll = CombatRollService.rollForUnitsResult(
                 units, rollMods, flatMods, tempMods, p1, p2, game, CombatRollType.combatround, event, tile, planet);
-        String hits = substringAfter(message, "Total hits ");
-        hits = hits.split(" ")[0].replace("*", "");
-        int h = Integer.parseInt(hits);
+        message += roll.message();
+        int h = roll.totalHits();
         if (message.endsWith(";\n")) {
             message = message.substring(0, message.length() - 2);
         }

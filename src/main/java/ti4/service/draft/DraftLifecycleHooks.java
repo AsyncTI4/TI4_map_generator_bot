@@ -40,6 +40,8 @@ public abstract class DraftLifecycleHooks {
      */
     public abstract String whatsStoppingDraftEnd(DraftManager draftManager);
 
+    public void onDraftStart(DraftManager draftManager) {}
+
     /**
      * Called once when the draft ends, after canEndDraft returns true for all components.
      * This is where the draftable can begin any post-draft work.

@@ -7897,8 +7897,9 @@ public class ButtonHelper {
                 opponent, tileModel, combatOnHolder, true, rollType);
         tempMods.addAll(tempOpponentMods);
 
-        String message = CombatMessageHelper.displayCombatSummary(player, tile, combatOnHolder, rollType);
-        message += CombatRollService.rollForUnits(
+        CombatMessageHelper.RollHeading heading =
+                CombatMessageHelper.rollHeading(player, tile, combatOnHolder, rollType);
+        CombatRollService.CombatRollResult roll = CombatRollService.rollForUnitsResult(
                 playerUnitsByQuantity,
                 extraRolls,
                 modifiers,
@@ -7910,10 +7911,9 @@ public class ButtonHelper {
                 event,
                 tile,
                 combatOnHolder);
-        FOWCombatThreadMirroring.mirrorCombatMessage(event, player, game, message);
-        String hits = substringAfter(message, "Total hits ");
-        hits = hits.split(" ")[0].replace("*", "");
-        int h = Integer.parseInt(hits);
+        String message = heading.line() + roll.message();
+        int h = roll.totalHits();
+        FOWCombatThreadMirroring.mirrorCombatMessage(event, player, game, heading.subject(), h);
 
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), sb);
         if (message.endsWith(";\n")) {

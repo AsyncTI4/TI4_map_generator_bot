@@ -15,6 +15,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.Uy
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.frmisc.xyrix.XyrixPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.verydith.VerydithAbilitiesHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.tyris.TyrisBreakthroughHandler;
+import ti4.discord.interactions.buttons.handlers.planet.MnemosyneLegendaryButtonHandler;
 import ti4.discord.interactions.buttons.handlers.planet.NiflheimLegendaryButtonHandler;
 import ti4.discord.interactions.buttons.handlers.planet.RefractureLegendaryButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsButtonHandler;
@@ -72,6 +73,7 @@ public class PassService {
         SarcosaHeroHandler.offerPassAbility(game, player);
         NiflheimLegendaryButtonHandler.offerHvergelmirsHaze(event, game, player);
         RefractureLegendaryButtonHandler.offerLekythoi(game, player);
+        MnemosyneLegendaryButtonHandler.offerOnPass(game, player);
         VerydithAbilitiesHandler.getMandateButtons(event, player, game);
         RevenantArcanumAgent.offerAfterPass(game, player);
         if (game.playerHasLeaderUnlockedOrAlliance(player, "olradincommander")) {

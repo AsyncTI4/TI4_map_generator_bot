@@ -101,6 +101,12 @@ import ti4.helpers.adjacency.Adjacency;
 import ti4.helpers.omega_phase.PriorityTrackHelper;
 import ti4.helpers.thirtyk.ThirtyKExploreHooks;
 import ti4.helpers.thundersedge.TeHelperUnits;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.MessageHelper;
@@ -1985,6 +1991,7 @@ public final class Helper {
 
     public static String buildProducedUnitsMessage(Player player, Game game) {
         Map<String, Integer> producedUnits = player.getCurrentProducedUnits();
+        SupportedLanguage lang = Lang.forCorrectChannel(player);
         StringBuilder msg = new StringBuilder();
         List<String> uniquePlaces = new ArrayList<>();
         Tile activeSystem = game.getTileByPosition(game.getActiveSystem());
@@ -2001,22 +2008,9 @@ public final class Helper {
             String planetOrSpace2 = uniquePlace.split("_")[1];
             tile = game.getTileByPosition(tilePos2);
             StringBuilder localPlace = new StringBuilder();
-            if (msg.isEmpty()) {
-                localPlace
-                        .append(player.getRepresentationNoPing())
-                        .append(" is producing units in ")
-                        .append(tile.getRepresentationForButtons(game, player));
-            } else {
-                localPlace.append("And is producing units in ").append(tile.getRepresentationForButtons(game, player));
-            }
-            if ("space".equalsIgnoreCase(planetOrSpace2)) {
-                localPlace.append(" in the space area.\n");
-            } else {
-                localPlace
-                        .append(" on the planet ")
-                        .append(getPlanetRepresentation(planetOrSpace2, game))
-                        .append(".\n");
-            }
+            localPlace
+                    .append(render(producingPlaceHeader(player, game, tile, planetOrSpace2, msg.isEmpty()), lang, game))
+                    .append('\n');
             for (Map.Entry<String, Integer> entry : producedUnits.entrySet()) {
                 String unit = entry.getKey();
                 String tilePos = unit.split("_")[1];
@@ -2050,11 +2044,7 @@ public final class Helper {
         int cost = calculateCostOfProducedUnits(player, game, true);
         int unitCount = calculateCostOfProducedUnits(player, game, false);
         if (unitCount <= 1) {
-            msg.append("For a cost of ")
-                    .append(cost)
-                    .append(" resource")
-                    .append(cost == 1 ? "" : "s")
-                    .append(".");
+            msg.append(render(Msg.of("tactical.production.summary.cost").with("cost", Arg.count(cost)), lang, game));
         } else {
             int solBtLimit = 0;
             if (player.hasUnlockedBreakthrough("solbt")) {
@@ -2067,20 +2057,18 @@ public final class Helper {
                         .orElse(0);
             }
             if (solBtLimit > 0) {
-                msg.append("Producing a total of ")
-                        .append(unitCount)
-                        .append(" units (_Bellum Gloriosum_ limit is ")
-                        .append(solBtLimit)
-                        .append(")")
-                        .append(" for a total cost of ")
-                        .append(cost)
-                        .append(" resource")
-                        .append(cost == 1 ? "" : "s")
-                        .append(".");
+                msg.append(render(
+                        productionTotal("tactical.production.summary.totalBellumLimit", unitCount, cost)
+                                .with("limit", String.valueOf(solBtLimit)),
+                        lang,
+                        game));
                 if (solBtLimit < unitCount) {
-                    msg.append("\n### Warning! Exceeding _Bellum Gloriosum_ limit of ")
-                            .append(solBtLimit)
-                            .append("!");
+                    msg.append('\n')
+                            .append(render(
+                                    Msg.of("tactical.production.summary.overBellumLimit")
+                                            .with("limit", String.valueOf(solBtLimit)),
+                                    lang,
+                                    game));
                 }
             } else if (activeSystem != null
                     && ((tile == activeSystem && getProductionValue(player, game, tile, false) > 0)
@@ -2109,30 +2097,22 @@ public final class Helper {
                     if (game.playerHasLeaderUnlockedOrAlliance(player, "cabalcommander")) {
                         productionLimit += 2;
                     }
-                    msg.append("Producing a total of ")
-                            .append(unitCount)
-                            .append(" units (PRODUCTION limit is ")
-                            .append(productionLimit)
-                            .append(")")
-                            .append(" for a total cost of ")
-                            .append(cost)
-                            .append(" resource")
-                            .append(cost == 1 ? "" : "s")
-                            .append(".");
+                    msg.append(render(
+                            productionTotal("tactical.production.summary.totalProductionLimit", unitCount, cost)
+                                    .with("limit", String.valueOf(productionLimit)),
+                            lang,
+                            game));
                     if (productionLimit < unitCount) {
-                        msg.append("\n### Warning! Exceeding PRODUCTION limit of ")
-                                .append(productionLimit)
-                                .append("!");
+                        msg.append('\n')
+                                .append(render(
+                                        Msg.of("tactical.production.summary.overProductionLimit")
+                                                .with("limit", String.valueOf(productionLimit)),
+                                        lang,
+                                        game));
                     }
                 }
             } else {
-                msg.append("Producing a total of ")
-                        .append(unitCount)
-                        .append(" units for a total cost of ")
-                        .append(cost)
-                        .append(" resource")
-                        .append(cost == 1 ? "" : "s")
-                        .append(".");
+                msg.append(render(productionTotal("tactical.production.summary.total", unitCount, cost), lang, game));
             }
         }
         if (ArcanumBreakthroughHandler.hasPowerWordWishProductionDiscount(game, player)) {
@@ -2174,6 +2154,33 @@ public final class Helper {
             }
         }
         return msg.toString();
+    }
+
+    private static Msg producingPlaceHeader(
+            Player player, Game game, Tile tile, String planetOrSpace, boolean firstPlace) {
+        String system = tile.getRepresentationForButtons(game, player);
+        boolean inSpace = "space".equalsIgnoreCase(planetOrSpace);
+        String key;
+        if (firstPlace) {
+            key = inSpace ? "tactical.production.summary.firstSpace" : "tactical.production.summary.firstPlanet";
+        } else {
+            key = inSpace ? "tactical.production.summary.nextSpace" : "tactical.production.summary.nextPlanet";
+        }
+        Msg header = Msg.of(key)
+                .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
+                .with("system", Arg.raw(system));
+        if (inSpace) {
+            return header;
+        }
+        return header.with("planet", Arg.raw(getPlanetRepresentation(planetOrSpace, game)));
+    }
+
+    private static Msg productionTotal(String key, int unitCount, int cost) {
+        return Msg.of(key).with("count", Arg.count(unitCount)).with("cost", Arg.count(cost));
+    }
+
+    private static String render(Msg msg, SupportedLanguage lang, Game game) {
+        return Texts.getBean().render(msg, lang, game);
     }
 
     public static void resetProducedUnits(Player player, Game game, GenericInteractionCreateEvent event) {
@@ -3049,7 +3056,7 @@ public final class Helper {
                                         player, unit -> unit.getIsShip() && unit.getUnitType() != UnitType.Fighter)
                         == 1;
         String tp = tile.getPosition();
-        String remaining;
+        SupportedLanguage lang = Lang.forCorrectChannel(player);
         String checker = player.factionButtonChecker();
         if (player.isDummy()) {
             checker = player.dummyPlayerSpoof();
@@ -3059,25 +3066,15 @@ public final class Helper {
                 if (player.hasWarsunTech()
                         && resourcelimit > 9
                         && !"factorylease".equalsIgnoreCase(warfareNOtherstuff)) {
-                    remaining = " ("
-                            + ButtonHelperFactionSpecific.remainingUnitsOfType(
-                                    game, Mapper.getUnitKey(AliasHandler.resolveUnit("warsun"), player.getColorID()))
-                            + ")";
-                    Button wsButton = Buttons.green(
-                            checker + placePrefix + "_warsun_" + tp, "Produce War Sun" + remaining, UnitEmojis.warsun);
-                    if (!ButtonHelperFactionSpecific.vortexButtonAvailable(
-                            game, Mapper.getUnitKey(AliasHandler.resolveUnit("warsun"), player.getColorID()))) {
-                        wsButton = Buttons.gray(
-                                checker + placePrefix + "_warsun_" + tp,
-                                "Produce War Sun" + remaining,
-                                UnitEmojis.warsun);
-                    }
-                    unitButtons.add(wsButton);
+                    unitButtons.add(produceShipButton(
+                            game,
+                            player,
+                            checker + placePrefix + "_warsun_" + tp,
+                            "warsun",
+                            Msg.of("tactical.production.produceWarSun.button"),
+                            UnitEmojis.warsun,
+                            lang));
                 }
-                remaining = " ("
-                        + ButtonHelperFactionSpecific.remainingUnitsOfType(
-                                game, Mapper.getUnitKey(AliasHandler.resolveUnit("flagship"), player.getColorID()))
-                        + ")";
                 if (player.ownsUnit("ghemina_flagship_lady") && resourcelimit > 7) {
                     Button wsButton = Buttons.green(
                             checker + placePrefix + "_lady_" + tp, "Produce The Lady", UnitEmojis.flagship);
@@ -3109,82 +3106,60 @@ public final class Helper {
                     }
                     unitButtons.add(deepButton);
                 }
-                Button fsButton = Buttons.green(
-                        checker + placePrefix + "_flagship_" + tp, "Produce Flagship" + remaining, UnitEmojis.flagship);
-                if (!ButtonHelperFactionSpecific.vortexButtonAvailable(
-                        game, Mapper.getUnitKey(AliasHandler.resolveUnit("flagship"), player.getColorID()))) {
-                    fsButton = Buttons.gray(
-                            checker + placePrefix + "_flagship_" + tp,
-                            "Produce Flagship" + remaining,
-                            UnitEmojis.flagship);
-                }
                 if (resourcelimit > 7) {
-                    unitButtons.add(fsButton);
+                    unitButtons.add(produceShipButton(
+                            game,
+                            player,
+                            checker + placePrefix + "_flagship_" + tp,
+                            "flagship",
+                            Msg.of("tactical.production.produceFlagship.button"),
+                            UnitEmojis.flagship,
+                            lang));
                 }
-            }
-            remaining = " ("
-                    + ButtonHelperFactionSpecific.remainingUnitsOfType(
-                            game, Mapper.getUnitKey(AliasHandler.resolveUnit("dreadnought"), player.getColorID()))
-                    + ")";
-            Button dnButton = Buttons.green(
-                    checker + placePrefix + "_dreadnought_" + tp,
-                    "Produce Dreadnought" + remaining,
-                    UnitEmojis.dreadnought);
-            if (!ButtonHelperFactionSpecific.vortexButtonAvailable(
-                    game, Mapper.getUnitKey(AliasHandler.resolveUnit("dreadnought"), player.getColorID()))) {
-                dnButton = Buttons.gray(
-                        checker + placePrefix + "_dreadnought_" + tp,
-                        "Produce Dreadnought" + remaining,
-                        UnitEmojis.dreadnought);
             }
             if (resourcelimit > 3) {
-                unitButtons.add(dnButton);
-            }
-            remaining = " ("
-                    + ButtonHelperFactionSpecific.remainingUnitsOfType(
-                            game, Mapper.getUnitKey(AliasHandler.resolveUnit("carrier"), player.getColorID()))
-                    + ")";
-            Button cvButton = Buttons.green(
-                    checker + placePrefix + "_carrier_" + tp, "Produce Carrier" + remaining, UnitEmojis.carrier);
-            if (!ButtonHelperFactionSpecific.vortexButtonAvailable(
-                    game, Mapper.getUnitKey(AliasHandler.resolveUnit("carrier"), player.getColorID()))) {
-                cvButton = cvButton.withStyle(ButtonStyle.SECONDARY);
+                unitButtons.add(produceShipButton(
+                        game,
+                        player,
+                        checker + placePrefix + "_dreadnought_" + tp,
+                        "dreadnought",
+                        Msg.of("tactical.production.produceDreadnought.button"),
+                        UnitEmojis.dreadnought,
+                        lang));
             }
             if (resourcelimit > 2) {
-                unitButtons.add(cvButton);
-            }
-            remaining = " ("
-                    + ButtonHelperFactionSpecific.remainingUnitsOfType(
-                            game, Mapper.getUnitKey(AliasHandler.resolveUnit("cruiser"), player.getColorID()))
-                    + ")";
-            Button caButton = Buttons.green(
-                    checker + placePrefix + "_cruiser_" + tp, "Produce Cruiser" + remaining, UnitEmojis.cruiser);
-            if (!ButtonHelperFactionSpecific.vortexButtonAvailable(
-                    game, Mapper.getUnitKey(AliasHandler.resolveUnit("cruiser"), player.getColorID()))) {
-                caButton = Buttons.gray(
-                        checker + placePrefix + "_cruiser_" + tp, "Produce Cruiser" + remaining, UnitEmojis.cruiser);
+                unitButtons.add(produceShipButton(
+                        game,
+                        player,
+                        checker + placePrefix + "_carrier_" + tp,
+                        "carrier",
+                        Msg.of("tactical.production.produceCarrier.button"),
+                        UnitEmojis.carrier,
+                        lang));
             }
             if (resourcelimit > 1) {
-                unitButtons.add(caButton);
+                unitButtons.add(produceShipButton(
+                        game,
+                        player,
+                        checker + placePrefix + "_cruiser_" + tp,
+                        "cruiser",
+                        Msg.of("tactical.production.produceCruiser.button"),
+                        UnitEmojis.cruiser,
+                        lang));
             }
-            remaining = " ("
-                    + ButtonHelperFactionSpecific.remainingUnitsOfType(
-                            game, Mapper.getUnitKey(AliasHandler.resolveUnit("destroyer"), player.getColorID()))
-                    + ")";
-            Button ddButton = Buttons.green(
-                    checker + placePrefix + "_destroyer_" + tp, "Produce Destroyer" + remaining, UnitEmojis.destroyer);
-            if (!ButtonHelperFactionSpecific.vortexButtonAvailable(
-                    game, Mapper.getUnitKey(AliasHandler.resolveUnit("destroyer"), player.getColorID()))) {
-                ddButton = Buttons.gray(
-                        checker + placePrefix + "_destroyer_" + tp,
-                        "Produce Destroyer" + remaining,
-                        UnitEmojis.destroyer);
-            }
-            unitButtons.add(ddButton);
+            unitButtons.add(produceShipButton(
+                    game,
+                    player,
+                    checker + placePrefix + "_destroyer_" + tp,
+                    "destroyer",
+                    Msg.of("tactical.production.produceDestroyer.button"),
+                    UnitEmojis.destroyer,
+                    lang));
         }
         unitButtons.add(Buttons.green(
                 player.factionButtonChecker() + placePrefix + "_fighter_" + tp,
-                "Produce 1 Fighter",
+                Msg.of("tactical.production.produceOneFighter.button"),
+                lang,
                 UnitEmojis.fighter));
         if ("place".equalsIgnoreCase(placePrefix)) {
             Button florzenStasisFighterButton =
@@ -3204,7 +3179,8 @@ public final class Helper {
                         .isEmpty()) {
             Button ff2Button = Buttons.green(
                     player.factionButtonChecker() + placePrefix + "_2ff_" + tp,
-                    "Produce 2 Fighters",
+                    Msg.of("tactical.production.produceTwoFighters.button"),
+                    lang,
                     UnitEmojis.fighter);
             unitButtons.add(ff2Button);
         }
@@ -3244,7 +3220,8 @@ public final class Helper {
             if (player.hasTechReady("sar")) {
                 unitButtons.add(Buttons.blue(
                         "sarMechStep1_" + tile.getPosition() + "_" + warfareNOtherstuff,
-                        "Use Self-Assembly Routines",
+                        Msg.of("tactical.production.selfAssemblyRoutines.button"),
+                        lang,
                         TechEmojis.WarfareTech));
             }
             if (player.hasTech("sar_br")) {
@@ -3258,8 +3235,12 @@ public final class Helper {
                 ActionCardHelper.sendActionCardInfo(game, player, event);
                 MessageHelper.sendMessageToChannel(
                         player.getCardsInfoThread(),
-                        player.getRepresentation()
-                                + ", a reminder that you have _War Machine_, and this is the window for it.");
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("tactical.production.warMachine")
+                                                .with("player", Arg.player(player, PlayerForm.REPRESENTATION)),
+                                        Lang.of(player),
+                                        game));
             }
         }
         if (player.ownsUnit("greentf_mech") && !"sling".equalsIgnoreCase(warfareNOtherstuff)) {
@@ -3270,14 +3251,12 @@ public final class Helper {
                 }
                 Button mfButton = Buttons.green(
                         player.factionButtonChecker() + placePrefix + "_mech_" + pp,
-                        "Produce Mech on " + getPlanetRepresentation(pp, game),
+                        planetButtonLabel(Msg.of("tactical.production.produceMechOn.button"), pp, game),
+                        lang,
                         UnitEmojis.mech);
                 if (!ButtonHelperFactionSpecific.vortexButtonAvailable(
                         game, Mapper.getUnitKey(AliasHandler.resolveUnit("mech"), player.getColorID()))) {
-                    mfButton = Buttons.gray(
-                            player.factionButtonChecker() + placePrefix + "_mech_" + pp,
-                            "Produce Mech on " + getPlanetRepresentation(pp, game),
-                            UnitEmojis.mech);
+                    mfButton = mfButton.withStyle(ButtonStyle.SECONDARY);
                 }
                 if (resourcelimit > 1) {
                     unitButtons.add(mfButton);
@@ -3342,12 +3321,14 @@ public final class Helper {
                 if ("genericBuild".equalsIgnoreCase(warfareNOtherstuff)) {
                     Button sdButton = Buttons.green(
                             player.factionButtonChecker() + placePrefix + "_sd_" + pp,
-                            "Place 1 Space Dock on " + getPlanetRepresentation(pp, game),
+                            planetButtonLabel(Msg.of("tactical.production.placeSpaceDockOn.button"), pp, game),
+                            lang,
                             UnitEmojis.spacedock);
                     unitButtons.add(sdButton);
                     Button pdsButton = Buttons.green(
                             player.factionButtonChecker() + placePrefix + "_pds_" + pp,
-                            "Place 1 PDS on " + getPlanetRepresentation(pp, game),
+                            planetButtonLabel(Msg.of("tactical.production.placePdsOn.button"), pp, game),
+                            lang,
                             UnitEmojis.pds);
                     unitButtons.add(pdsButton);
                 }
@@ -3374,7 +3355,8 @@ public final class Helper {
                 }
                 Button inf1Button = Buttons.green(
                         player.factionButtonChecker() + placePrefix + "_infantry_" + pp,
-                        "Produce 1 Infantry on " + getPlanetRepresentation(pp, game),
+                        planetButtonLabel(Msg.of("tactical.production.produceOneInfantryOn.button"), pp, game),
+                        lang,
                         UnitEmojis.infantry);
                 unitButtons.add(inf1Button);
                 if (!"genericBuild".equalsIgnoreCase(warfareNOtherstuff)
@@ -3388,20 +3370,19 @@ public final class Helper {
                                 .isEmpty()) {
                     Button inf2Button = Buttons.green(
                             player.factionButtonChecker() + placePrefix + "_2gf_" + pp,
-                            "Produce 2 Infantry on " + getPlanetRepresentation(pp, game),
+                            planetButtonLabel(Msg.of("tactical.production.produceTwoInfantryOn.button"), pp, game),
+                            lang,
                             UnitEmojis.infantry);
                     unitButtons.add(inf2Button);
                 }
 
                 Button mfButton = Buttons.green(
                         player.factionButtonChecker() + placePrefix + "_mech_" + pp,
-                        "Produce Mech on " + getPlanetRepresentation(pp, game),
+                        planetButtonLabel(Msg.of("tactical.production.produceMechOn.button"), pp, game),
+                        lang,
                         UnitEmojis.mech);
                 if (ButtonHelper.getNumberOfUnitsOnTheBoard(game, player, "mech") > 3) {
-                    mfButton = Buttons.gray(
-                            player.factionButtonChecker() + placePrefix + "_mech_" + pp,
-                            "Produce Mech on " + getPlanetRepresentation(pp, game),
-                            UnitEmojis.mech);
+                    mfButton = mfButton.withStyle(ButtonStyle.SECONDARY);
                 }
                 if (resourcelimit > 1 && !greenMechd && !game.isBaseGameMode()) {
                     unitButtons.add(mfButton);
@@ -3411,7 +3392,8 @@ public final class Helper {
                     && !"sling".equalsIgnoreCase(warfareNOtherstuff)) {
                 Button inf1Button = Buttons.green(
                         player.factionButtonChecker() + placePrefix + "_infantry_space" + tile.getPosition(),
-                        "Produce 1 Infantry in space",
+                        Msg.of("tactical.production.produceOneInfantryInSpace.button"),
+                        lang,
                         UnitEmojis.infantry);
                 unitButtons.add(inf1Button);
                 if (!"genericBuild".equalsIgnoreCase(warfareNOtherstuff)
@@ -3423,13 +3405,15 @@ public final class Helper {
                                 .isEmpty()) {
                     Button inf2Button = Buttons.green(
                             player.factionButtonChecker() + placePrefix + "_2gf_space" + tile.getPosition(),
-                            "Produce 2 Infantry in space",
+                            Msg.of("tactical.production.produceTwoInfantryInSpace.button"),
+                            lang,
                             UnitEmojis.infantry);
                     unitButtons.add(inf2Button);
                 }
                 Button mfButton = Buttons.green(
                         player.factionButtonChecker() + placePrefix + "_mech_space" + tile.getPosition(),
-                        "Produce Mech in space",
+                        Msg.of("tactical.production.produceMechInSpace.button"),
+                        lang,
                         UnitEmojis.mech);
                 unitButtons.add(mfButton);
             }
@@ -3453,24 +3437,30 @@ public final class Helper {
             }
         }
         if ("place".equalsIgnoreCase(placePrefix)) {
-            Button DoneProducingUnits = DoneButtonKind.PRODUCING.red(
-                    player.factionButtonChecker(), warfareNOtherstuff + "_" + tile.getPosition());
-            unitButtons.add(DoneProducingUnits);
-            unitButtons.add(
-                    Buttons.gray(player.factionButtonChecker() + PlaceUnitButtonIds.RESET_BUILD, "Reset Build"));
+            unitButtons.add(DoneButtonKind.PRODUCING.red(
+                    player.factionButtonChecker(), warfareNOtherstuff + "_" + tile.getPosition(), lang));
+            unitButtons.add(Buttons.gray(
+                    player.factionButtonChecker() + PlaceUnitButtonIds.RESET_BUILD,
+                    Msg.of("tactical.production.resetBuild.button"),
+                    lang));
         }
         if (player.hasTech("yso")) {
             if ("sling".equalsIgnoreCase(warfareNOtherstuff)
                     || "freelancers".equalsIgnoreCase(warfareNOtherstuff)
                     || "chaosM".equalsIgnoreCase(warfareNOtherstuff)) {
                 List<Button> unitButtons2 = new ArrayList<>();
-                unitButtons2.add(Buttons.gray("startYinSpinner", "Yin Spin 2 Duders", FactionEmojis.Yin));
+                unitButtons2.add(yinSpinnerButton(lang));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        player.getRepresentationUnfogged() + " you may use this to Yin Spin.",
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("tactical.production.yinSpinner")
+                                                .with("player", Arg.player(player, PlayerForm.UNFOGGED)),
+                                        lang,
+                                        game),
                         unitButtons2);
             } else {
-                unitButtons.add(Buttons.gray("startYinSpinner", "Yin Spin 2 Duders", FactionEmojis.Yin));
+                unitButtons.add(yinSpinnerButton(lang));
             }
         }
         if (player.hasUnit("tk-moyinschosen")) {
@@ -3495,6 +3485,32 @@ public final class Helper {
         BloomBreakthroughHandler.addMycelialBridgesProductionButtons(event, unitButtons, game, player, tile);
         BeansMonumentHandler.offerIronTideProduction(game, player, tile);
         return unitButtons;
+    }
+
+    private static Button produceShipButton(
+            Game game,
+            Player player,
+            String buttonId,
+            String unitAlias,
+            Msg label,
+            TI4Emoji emoji,
+            SupportedLanguage lang) {
+        UnitKey unitKey = Mapper.getUnitKey(AliasHandler.resolveUnit(unitAlias), player.getColorID());
+        Msg labelWithRemaining = label.with(
+                "remaining", String.valueOf(ButtonHelperFactionSpecific.remainingUnitsOfType(game, unitKey)));
+        if (ButtonHelperFactionSpecific.vortexButtonAvailable(game, unitKey)) {
+            return Buttons.green(buttonId, labelWithRemaining, lang, emoji);
+        }
+        return Buttons.gray(buttonId, labelWithRemaining, lang, emoji);
+    }
+
+    private static Msg planetButtonLabel(Msg label, String planet, Game game) {
+        return label.with("planet", Arg.raw(getPlanetRepresentation(planet, game)));
+    }
+
+    private static Button yinSpinnerButton(SupportedLanguage lang) {
+        return Buttons.gray(
+                "startYinSpinner", Msg.of("tactical.production.yinSpinner.button"), lang, FactionEmojis.Yin);
     }
 
     public static List<Button> getPlanetSystemDiploButtons(Player player, Game game, boolean ac, Player mahact) {

@@ -12,3 +12,24 @@ ti4.service.turn 33
 ti4.cron 0
 # ti4.service.strategycard: PlayStrategyCardService messages and the official strategy card buttons migrated; the rest is homebrew labels and other services in the package (1-3b and later).
 ti4.service.strategycard 66
+# ti4.helpers.ButtonHelperSCs: the official follow, production, pre-decline, Imperial queue and Trade wash texts migrated (1-3b); the rest is homebrew strategy card sets (anarchy, lumi, monuments, facilities, Iterative Indexing).
+ti4.helpers.ButtonHelperSCs 69
+ti4.service.tactical 5
+ti4.service.tactical.movement 19
+ti4.service.tactical.planet 1
+ti4.service.tactical.postmovement 20
+ti4.discord.interactions.buttons.handlers.unit.TacticalActionButtonHandlers 0
+ti4.helpers.ButtonHelperTacticalAction 56
+# ti4.helpers.ButtonHelperModifyUnits: tactical landing, retreat and production texts (1-4c, 1-4d), combat hit assignment (1-5e, 1-5f) and the official Devotion, opposing-unit hit, Magen, Crimson hero, Gravleash and Assault Cannon texts (1-5h) migrated; homebrew remains.
+ti4.helpers.ButtonHelperModifyUnits 56
+# ti4.service.fow.FOWCombatThreadMirroring: the Fog of War combat thread mirror lines render per recipient (1-5h).
+ti4.service.fow.FOWCombatThreadMirroring 1
+# ti4.helpers.Helper and DeleteButtonsButtonHandler: the official production buttons, production summary, payment prompt and Done texts migrated (1-4d); the rest is homebrew or other flows.
+ti4.helpers.Helper 34
+ti4.discord.interactions.buttons.handlers.other.DeleteButtonsButtonHandler 6
+# ti4.service.combat.StartCombatService: combat start, thread intro, Space Cannon, ANTI-FIGHTER BARRAGE and official cards-info reminders migrated (1-5a), the official general combat buttons (1-5b); homebrew remains.
+ti4.service.combat.StartCombatService 170
+# ti4.helpers.CombatMessageHelper: the combat roll output (heading, unit roll lines, modifiers, totals) moved to combat.roll.* (1-5d).
+ti4.helpers.CombatMessageHelper 0
+# ti4.service.combat.CombatRollService: hit assignment (1-5e) and official roll notes (1-5g) migrated; homebrew remains.
+ti4.service.combat.CombatRollService 23

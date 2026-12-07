@@ -15,6 +15,7 @@ content ti4/service/draft/AndcatReferenceCardsMessageHelper.java 1 legacy fallba
 content ti4/service/draft/draftables/MantisTileDraftable.java 1 legacy fallback (MANTIS_TILE_PICKS tag first)
 content ti4/service/franken/AuctionFrankenDraftService.java 1 legacy fallback (FRANKEN_DRAFTED_HEADER tag first)
 content ti4/service/megagame/MegagameTradablesPanel.java 1 legacy fallback (MEGAGAME_TRADABLES tag first)
+content ti4/helpers/ButtonHelperModifyUnits.java 1 legacy fallback (place_construction_ id first, every producer sends it)
 
 # Legacy-only handlers: no current producer, only old buttons reach them.
 content ti4/discord/interactions/buttons/handlers/explore/ExploreButtonHandler.java 2 legacy-only, 'fragment' never written
@@ -25,7 +26,6 @@ label ti4/discord/interactions/buttons/handlers/other/TradeGoodButtonHandler.jav
 # Other 0A-9 items are not text comparisons and have no line here: custom public objectives by name (needs an id
 # registry and a save migration), getStrategyCardModelByName (English model names), play_after_<rider> and
 # resolvePreassignment_<name> ids (persisted keys). See LOCALIZATION_PLAN.md, 0A-9 status.
-content ti4/helpers/ButtonHelperModifyUnits.java 1 deferred place_ 'construction': Xan Quantum Fabrication still needs it; SC and rider use place_construction_
 content ti4/discord/interactions/buttons/handlers/faction/homebrew/bluereverie/ToldarTechHandler.java 1 player representation match after id check (homebrew)
 content ti4/service/draft/PublicDraftInfoService.java 3 deferred finds own draft messages by summary/header text; tag with TaggedMessages when setup output migrates
 content ti4/service/milty/MiltyDraftDisplayService.java 4 deferred finds own draft messages by summary/header text; tag with TaggedMessages when setup output migrates

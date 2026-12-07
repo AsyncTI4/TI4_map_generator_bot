@@ -20,7 +20,9 @@ import org.junit.jupiter.api.Test;
 /**
  * Localization ratchet. Per Java package under src/main/java, counts calls to {@code MessageHelper.send*(...)} and
  * {@code Buttons.blue|gray|green|red(...)} that pass a String literal as display text, and compares the packages listed
- * in src/test/resources/i18n-ratchet.txt ({@code <package> <max>} lines, '#' comments) against their floor.
+ * in src/test/resources/i18n-ratchet.txt ({@code <package> <max>} lines, '#' comments) against their floor. A line may
+ * name a single class instead ({@code ti4.helpers.ButtonHelperSCs <max>}), for a file migrated inside a package too big
+ * to floor as a whole; that floor counts only that file.
  *
  * <ul>
  *   <li>A listed package whose count goes UP fails the build: send a {@code Msg} instead of the literal.
@@ -47,12 +49,16 @@ class I18nRatchetTest {
     @Test
     void migratedPackagesDoNotGainLiteralSends() throws IOException {
         Map<String, Integer> counts = countPerPackage(MAIN_SOURCES);
+        Map<String, Integer> classCounts = countPerClass(MAIN_SOURCES);
         Map<String, Integer> floors = readBaseline();
         System.out.print(table(counts, floors));
+        System.out.print(classTable(classCounts, floors));
 
         List<String> failures = new ArrayList<>();
         for (Map.Entry<String, Integer> floor : floors.entrySet()) {
-            int count = counts.getOrDefault(floor.getKey(), 0);
+            int count = isClassEntry(floor.getKey())
+                    ? classCounts.getOrDefault(floor.getKey(), 0)
+                    : counts.getOrDefault(floor.getKey(), 0);
             if (count > floor.getValue()) {
                 failures.add(floor.getKey() + ": " + count + " literal sends, floor is " + floor.getValue()
                         + ". Send a Msg (Msg.of(\"<area>.<key>\") with the English text in i18n/messages/<area>.properties)"
@@ -70,9 +76,10 @@ class I18nRatchetTest {
     void baselineEntriesNameRealPackages() throws IOException {
         Map<String, Integer> floors = readBaseline();
         assertThat(floors.keySet())
-                .allSatisfy(pkg -> assertThat(MAIN_SOURCES.resolve(pkg.replace('.', '/')))
-                        .as("package %s in i18n-ratchet.txt", pkg)
-                        .isDirectory());
+                .allSatisfy(entry -> assertThat(
+                                isClassEntry(entry) || Files.isDirectory(MAIN_SOURCES.resolve(entry.replace('.', '/'))))
+                        .as("package or class %s in i18n-ratchet.txt", entry)
+                        .isTrue());
     }
 
     @Test
@@ -114,6 +121,25 @@ class I18nRatchetTest {
         Map<String, Integer> floors =
                 parseBaseline(List.of("# header", "", "ti4.helpers 12", "  ti4.service.turn 3  "));
         assertThat(floors).containsExactly(Map.entry("ti4.helpers", 12), Map.entry("ti4.service.turn", 3));
+    }
+
+    static Map<String, Integer> countPerClass(Path root) throws IOException {
+        Map<String, Integer> counts = new TreeMap<>();
+        try (Stream<Path> files = Files.walk(root)) {
+            for (Path file : files.filter(p -> p.toString().endsWith(".java")).toList()) {
+                int count = countLiteralCalls(Files.readString(file, StandardCharsets.UTF_8));
+                if (count > 0) {
+                    String name = file.getFileName().toString();
+                    counts.put(
+                            packageOf(root, file) + "." + name.substring(0, name.length() - ".java".length()), count);
+                }
+            }
+        }
+        return counts;
+    }
+
+    private static boolean isClassEntry(String entry) {
+        return Files.isRegularFile(MAIN_SOURCES.resolve(entry.replace('.', '/') + ".java"));
     }
 
     static Map<String, Integer> countPerPackage(Path root) throws IOException {
@@ -332,6 +358,21 @@ class I18nRatchetTest {
             floors.put(parts[0], Integer.parseInt(parts[1]));
         }
         return floors;
+    }
+
+    private static String classTable(Map<String, Integer> classCounts, Map<String, Integer> floors) {
+        StringBuilder table = new StringBuilder();
+        for (String entry : floors.keySet()) {
+            if (isClassEntry(entry)) {
+                table.append(String.format(
+                        Locale.ROOT,
+                        "  %6d  %-70s floor %d (class)%n",
+                        classCounts.getOrDefault(entry, 0),
+                        entry,
+                        floors.get(entry)));
+            }
+        }
+        return table.toString();
     }
 
     private static String table(Map<String, Integer> counts, Map<String, Integer> floors) {

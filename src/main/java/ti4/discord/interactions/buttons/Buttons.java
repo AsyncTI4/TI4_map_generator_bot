@@ -59,8 +59,13 @@ public final class Buttons {
     @Deprecated
     public static final Button CANCEL_DELETE_BUTTONS = red("deleteButtons", "Cancel");
 
+    @Deprecated
     public static final Button DONE_EXHAUSTING_PLANETS_DELETE_BUTTONS = DoneButtonKind.EXHAUSTING.bareRed("");
+
+    @Deprecated
     public static final Button DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT = DoneButtonKind.EXHAUSTING.red("spitItOut");
+
+    @Deprecated
     public static final Button DONE_EXHAUSTING_PLANETS_FINISH_COMPONENT_ACTION =
             red("finishComponentAction_spitItOut", "Done Exhausting Planets");
 
@@ -320,6 +325,18 @@ public final class Buttons {
 
     public static Button doneDeleteButtons(SupportedLanguage lang) {
         return gray("deleteButtons", Msg.of("common.done.button"), lang);
+    }
+
+    public static Button doneExhaustingPlanets(SupportedLanguage lang) {
+        return DoneButtonKind.EXHAUSTING.bareRed("", lang);
+    }
+
+    public static Button doneExhaustingPlanetsSpitItOut(SupportedLanguage lang) {
+        return DoneButtonKind.EXHAUSTING.red("spitItOut", lang);
+    }
+
+    public static Button doneExhaustingPlanetsFinishComponentAction(SupportedLanguage lang) {
+        return red("finishComponentAction_spitItOut", DoneButtonKind.EXHAUSTING.labelMsg(), lang);
     }
 
     public static Button cancel(SupportedLanguage lang) {

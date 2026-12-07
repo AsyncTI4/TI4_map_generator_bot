@@ -159,6 +159,7 @@ public class GameProperties {
     private @ExportableField boolean tacticalFogMode;
     private @ExportableField boolean zealousOrthodoxyMode;
     private @ExportableField boolean stellarAtomicsMode;
+    private @ExportableField boolean playersChoiceMode;
     private @ExportableField boolean oplusplusRegularMode;
     private @ExportableField boolean oplusplusCouncilMode;
     private @ExportableField boolean noSwapMode;
