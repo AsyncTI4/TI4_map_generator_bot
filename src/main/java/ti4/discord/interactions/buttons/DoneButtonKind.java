@@ -3,14 +3,16 @@ package ti4.discord.interactions.buttons;
 import java.util.Arrays;
 import net.dv8tion.jda.api.components.buttons.Button;
 import org.apache.commons.lang3.StringUtils;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 
 public enum DoneButtonKind {
-    PRODUCING("p", "Done Producing Units"),
-    EXHAUSTING("e", "Done Exhausting Planets"),
-    GAINING_CC("g", "Done Gaining Command Tokens"),
-    REDISTRIBUTING_CC("r", "Done Redistributing Command Tokens"),
-    LOSING_CC("l", "Done Losing Command Tokens"),
-    LOSING_FLEET("f", "Done Losing Fleet Tokens");
+    PRODUCING("p", "Done Producing Units", "common.doneProducingUnits.button"),
+    EXHAUSTING("e", "Done Exhausting Planets", "common.doneExhaustingPlanets.button"),
+    GAINING_CC("g", "Done Gaining Command Tokens", "common.doneGainingCommandTokens.button"),
+    REDISTRIBUTING_CC("r", "Done Redistributing Command Tokens", "common.doneRedistributingCommandTokens.button"),
+    LOSING_CC("l", "Done Losing Command Tokens", "common.doneLosingCommandTokens.button"),
+    LOSING_FLEET("f", "Done Losing Fleet Tokens", "common.doneLosingFleetTokens.button");
 
     public static final String HANDLER_PREFIX = "deleteButtons";
     private static final String KIND_MARKER = "~";
@@ -18,14 +20,20 @@ public enum DoneButtonKind {
 
     private final String token;
     private final String label;
+    private final String labelKey;
 
-    DoneButtonKind(String token, String label) {
+    DoneButtonKind(String token, String label, String labelKey) {
         this.token = token;
         this.label = label;
+        this.labelKey = labelKey;
     }
 
     public String label() {
         return label;
+    }
+
+    public Msg labelMsg() {
+        return Msg.of(labelKey);
     }
 
     public String customId() {
@@ -51,6 +59,22 @@ public enum DoneButtonKind {
 
     public Button bareBlue(String ownerPrefix) {
         return Buttons.blue(ownerPrefix + customId(), label);
+    }
+
+    public Button red(String ownerPrefix, String context, SupportedLanguage lang) {
+        return Buttons.red(ownerPrefix + customId(context), labelMsg(), lang);
+    }
+
+    public Button red(String context, SupportedLanguage lang) {
+        return red("", context, lang);
+    }
+
+    public Button bareRed(String ownerPrefix, SupportedLanguage lang) {
+        return Buttons.red(ownerPrefix + customId(), labelMsg(), lang);
+    }
+
+    public Button bareBlue(String ownerPrefix, SupportedLanguage lang) {
+        return Buttons.blue(ownerPrefix + customId(), labelMsg(), lang);
     }
 
     public boolean isKindOf(String rawCustomId) {

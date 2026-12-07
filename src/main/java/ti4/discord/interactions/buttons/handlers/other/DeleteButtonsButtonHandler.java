@@ -47,16 +47,20 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperCommanders;
 import ti4.helpers.ButtonHelperFactionSpecific;
+import ti4.helpers.ButtonHelperModifyUnits;
 import ti4.helpers.ButtonHelperTacticalAction;
 import ti4.helpers.CommandCounterHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.PromissoryNoteHelper;
-import ti4.helpers.StringHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.bluereverie.BlueReverieTechHelper;
 import ti4.helpers.thirtyk.ThirtyKExploreHooks;
 import ti4.helpers.thirtyk.ThirtyKRelicHooks;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.message.SpendSummaries;
@@ -80,6 +84,7 @@ import ti4.service.leader.agent.modules.homebrew.GledgeAgent;
 import ti4.service.leader.agent.modules.homebrew.LunariumAgent;
 import ti4.service.leader.agent.modules.homebrew.MortheusAgent;
 import ti4.service.leader.agent.modules.homebrew.RohDhnaAgent;
+import ti4.service.tactical.TacticalMessages;
 import ti4.service.turn.StartTurnService;
 import ti4.spring.service.gameevent.GameEventDraft;
 import ti4.spring.service.gameevent.GameEventService;
@@ -106,14 +111,14 @@ class DeleteButtonsButtonHandler {
                 : Optional.empty();
         if (ccChange.isPresent()) {
 
-            String playerRep = player.getRepresentationNoPing();
             String finalCCs = player.getTacticalCC() + "/" + player.getFleetCC() + "/" + player.getStrategicCC();
             String shortCCs = ccChange.get().originalCCs();
-            if (ccChange.get().showsNetGain()) {
+            boolean showsNetGain = ccChange.get().showsNetGain();
+            int netGain = 0;
+            if (showsNetGain) {
                 boolean cyber = false;
                 boolean malevolency = ObsidianPromissoryHandler.losesFleetTokenToMalevolency(player);
-                int netGain = ButtonHelper.checkNetGain(player, shortCCs);
-                finalCCs += ". You gained a net total of " + StringHelper.pluralize(netGain, "command token");
+                netGain = ButtonHelper.checkNetGain(player, shortCCs);
                 for (String pn : player.getPromissoryNotes().keySet()) {
                     if (!player.ownsPromissoryNote("ce") && "ce".equalsIgnoreCase(pn)) {
                         cyber = true;
@@ -158,11 +163,13 @@ class DeleteButtonsButtonHandler {
                         if (netGain != properGain) {
                             MessageHelper.sendMessageToChannel(
                                     player.getCorrectChannel(),
-                                    player.getRepresentationUnfogged()
-                                            + ", heads up, bot thinks you should have gained "
-                                            + (properGain == 1 ? "only " : "")
-                                            + StringHelper.pluralize(properGain, "command token") + " due to " + reasons
-                                            + ".");
+                                    TacticalMessages.render(
+                                            Msg.of("tactical.done.tokens.expectedGain")
+                                                    .with("player", Arg.player(player, PlayerForm.UNFOGGED))
+                                                    .with("count", Arg.count(properGain))
+                                                    .with("reasons", Arg.raw(reasons)),
+                                            player,
+                                            game));
                         } else {
                             if (netGain > 2 && cyber) {
                                 PromissoryNoteHelper.resolvePNPlay("ce", player, game, event);
@@ -172,32 +179,36 @@ class DeleteButtonsButtonHandler {
                     if (game.isFowMode()) {
                         MessageHelper.sendMessageToChannel(
                                 player.getPrivateChannel(),
-                                "## Remember to click \"Ready for "
-                                        + (game.isCustodiansScored() ? "Agenda" : "Strategy Phase")
-                                        + "\" when done with homework!\n"
-                                        + game.getMainGameChannel().getJumpUrl());
+                                TacticalMessages.render(
+                                        Msg.of("tactical.done.homeworkReminder")
+                                                .with("agenda", game.isCustodiansScored() ? "yes" : "no")
+                                                .with(
+                                                        "url",
+                                                        Arg.raw(game.getMainGameChannel()
+                                                                .getJumpUrl())),
+                                        player,
+                                        game));
                     }
                 }
                 player.setTotalExpenses(player.getTotalExpenses() + netGain * 3);
             }
 
-            if (kind == DoneButtonKind.REDISTRIBUTING_CC) {
-                MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(),
-                        playerRep + ", your initial command token allocation was " + shortCCs
-                                + ". Your final command token allocation is " + finalCCs + ".");
+            boolean leadership = "leadership".equalsIgnoreCase(buttonID);
+            boolean showsInitial = kind == DoneButtonKind.REDISTRIBUTING_CC || leadership;
+            String allocation = TacticalMessages.render(
+                    Msg.of(showsInitial ? "tactical.done.tokens.redistributed" : "tactical.done.tokens.final")
+                            .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
+                            .with("initial", Arg.raw(shortCCs))
+                            .with("final", Arg.raw(finalCCs))
+                            .with("showGain", showsNetGain ? "yes" : "no")
+                            .with("gain", Arg.count(netGain)),
+                    player,
+                    game);
+            if (kind != DoneButtonKind.REDISTRIBUTING_CC && leadership) {
+                game.setStoredValue("ledSpend" + player.getFaction(), "");
+                ButtonHelper.sendMessageToRightStratThread(player, game, allocation, "leadership");
             } else {
-                if ("leadership".equalsIgnoreCase(buttonID)) {
-                    game.setStoredValue("ledSpend" + player.getFaction(), "");
-                    String message = playerRep + ", your initial command token allocation was " + shortCCs
-                            + ". Your final command tokens allocation is "
-                            + finalCCs + ".";
-                    ButtonHelper.sendMessageToRightStratThread(player, game, message, "leadership");
-                } else {
-                    MessageHelper.sendMessageToChannel(
-                            player.getCorrectChannel(),
-                            playerRep + ", your final command tokens allocation is " + finalCCs + ".");
-                }
+                MessageHelper.sendMessageToChannel(player.getCorrectChannel(), allocation);
             }
             ButtonHelper.checkFleetInEveryTile(player, game);
         }
@@ -313,8 +324,13 @@ class DeleteButtonsButtonHandler {
                 }
                 game.setStoredValue("producedUnitCostFor" + player.getFaction(), "" + cost);
                 player.setTotalExpenses(player.getTotalExpenses() + cost);
-                String message2 = player.getRepresentationUnfogged()
-                        + ", please choose the planets you wish to exhaust to pay a cost of " + cost + ".";
+                SupportedLanguage lang = TacticalMessages.lang(player);
+                String message2 = TacticalMessages.render(
+                        Msg.of("tactical.production.choosePlanetsToPay")
+                                .with("player", Arg.player(player, PlayerForm.UNFOGGED))
+                                .with("cost", String.valueOf(cost)),
+                        lang,
+                        game);
                 boolean warM = player.getSpentThingsThisWindow().contains("warmachine");
 
                 List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "res");
@@ -324,7 +340,10 @@ class DeleteButtonsButtonHandler {
                         && !"arboHeroBuild".equalsIgnoreCase(buttonID)
                         && !"solBtBuild".equalsIgnoreCase(buttonID)) {
                     buttons.add(Buttons.red(
-                            ExhaustTechIds.plain("htp"), "Exhaust Hegemonic Trade Policy", FactionEmojis.Winnu));
+                            ExhaustTechIds.plain("htp"),
+                            Msg.of("tactical.production.hegemonicTradePolicy.button"),
+                            lang,
+                            FactionEmojis.Winnu));
                 }
                 if ((game.playerHasLeaderUnlockedOrAlliance(player, "titanscommander")
                                 || player.hasTech("tf-abundance"))
@@ -350,7 +369,9 @@ class DeleteButtonsButtonHandler {
                         && !buttonID.contains("integrated")) {
                     buttons.add(Buttons.red(
                             ExhaustTechIds.countingResources("aida"),
-                            "Exhaust AI Development Algorithm (" + ButtonHelper.getNumberOfUnitUpgrades(player) + "r)",
+                            Msg.of("tactical.production.aiDevelopmentAlgorithm.button")
+                                    .with("count", String.valueOf(ButtonHelper.getNumberOfUnitUpgrades(player))),
+                            lang,
                             TechEmojis.WarfareTech));
                 }
                 if (player.hasTech("st")
@@ -358,7 +379,11 @@ class DeleteButtonsButtonHandler {
                         && !"arboHeroBuild".equalsIgnoreCase(buttonID)
                         && !"solBtBuild".equalsIgnoreCase(buttonID)
                         && !buttonID.contains("integrated")) {
-                    buttons.add(Buttons.red("useTech_st", "Use Sarween Tools", TechEmojis.CyberneticTech));
+                    buttons.add(Buttons.red(
+                            "useTech_st",
+                            Msg.of("tactical.production.sarweenTools.button"),
+                            lang,
+                            TechEmojis.CyberneticTech));
                 }
                 if (IxthLegendaryButtonHandler.canUseImperialShipyard(player, tile)) {
                     buttons.add(Buttons.red("useAlpertCostReduction", "Use Imperial Shipyard"));
@@ -368,8 +393,11 @@ class DeleteButtonsButtonHandler {
                         && !"arboHeroBuild".equalsIgnoreCase(buttonID)
                         && !"solBtBuild".equalsIgnoreCase(buttonID)
                         && !buttonID.contains("integrated")) {
-                    buttons.add(
-                            Buttons.red("useTech_tf-sledfactories", "Use Sled Factories", TechEmojis.CyberneticTech));
+                    buttons.add(Buttons.red(
+                            "useTech_tf-sledfactories",
+                            Msg.of("tactical.production.sledFactories.button"),
+                            lang,
+                            TechEmojis.CyberneticTech));
                 }
                 if (player.hasRelic("boon_of_the_cerulean_god")) {
                     buttons.add(Buttons.red("useRelic_boon", "Use Boon Of The Cerulean God Relic"));
@@ -418,13 +446,17 @@ class DeleteButtonsButtonHandler {
                         && !"arboHeroBuild".equalsIgnoreCase(buttonID)
                         && !"solBtBuild".equalsIgnoreCase(buttonID)
                         && !buttonID.contains("integrated")) {
-                    buttons.add(Buttons.red("purgeHacanHero", "Purge Hacan Hero", FactionEmojis.Hacan));
+                    buttons.add(Buttons.red(
+                            "purgeHacanHero",
+                            Msg.of("tactical.production.hacanHero.button"),
+                            lang,
+                            FactionEmojis.Hacan));
                 }
                 Button doneExhausting;
                 if (!buttonID.contains("deleteButtons")) {
-                    doneExhausting = DoneButtonKind.EXHAUSTING.red(buttonID);
+                    doneExhausting = DoneButtonKind.EXHAUSTING.red(buttonID, lang);
                 } else {
-                    doneExhausting = Buttons.DONE_EXHAUSTING_PLANETS_DELETE_BUTTONS;
+                    doneExhausting = Buttons.doneExhaustingPlanets(lang);
                 }
                 if (warM) {
                     player.addSpentThing("warmachine");
@@ -471,13 +503,7 @@ class DeleteButtonsButtonHandler {
                     MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons2);
                 }
                 if (player.hasTech("tf-rallythehorde")) {
-                    String msg = player.getRepresentation()
-                            + " due to your **Rally the Horde** ability, if you just produced a ship,"
-                            + " you may place a neutral ship of that type in any system which does not possess any non-neutral ships. Press button to resolve";
-                    List<Button> buttons2 = new ArrayList<>();
-                    buttons2.add(Buttons.green("startRallyTheHorde", "Rally The Horde"));
-                    buttons2.add(Buttons.DECLINE_DELETE_BUTTONS);
-                    MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons2);
+                    ButtonHelperModifyUnits.offerRallyTheHorde(player, game);
                 }
             }
         }
@@ -537,10 +563,17 @@ class DeleteButtonsButtonHandler {
                 List<Button> systemButtons2;
                 systemButtons2 = new ArrayList<>();
                 if (player.hasUnexhaustedLeader("nomadagentmercer")) {
-                    String message = player.getRepresentationNoPing() + ", you may use "
-                            + AgentLifecycle.agentNameForHolder(game, player, "nomadagentmercer") + ".";
+                    String message = TacticalMessages.render(
+                            Msg.of("tactical.done.mercerAgent")
+                                    .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
+                                    .with(
+                                            "agent",
+                                            Arg.raw(AgentLifecycle.agentNameForHolder(
+                                                    game, player, "nomadagentmercer"))),
+                            player,
+                            game);
                     systemButtons2.addAll(MercerAgent.buttons(game, player));
-                    systemButtons2.add(Buttons.DECLINE_DELETE_BUTTONS);
+                    systemButtons2.add(Buttons.declineDeleteButtons(TacticalMessages.lang(player)));
                     MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, systemButtons2);
                 }
 
@@ -553,8 +586,10 @@ class DeleteButtonsButtonHandler {
 
                 game.removeStoredValue("producedUnitCostFor" + player.getFaction());
 
-                String message = player.getRepresentationUnfogged()
-                        + ", please use the buttons to end turn or do another action.";
+                String message = TacticalMessages.render(
+                        Msg.of("tactical.end.endTurn").with("player", Arg.player(player, PlayerForm.UNFOGGED)),
+                        player,
+                        game);
                 List<Button> systemButtons = StartTurnService.getStartOfTurnButtons(player, game, true, event);
                 MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, systemButtons);
                 player.resetOlradinPolicyFlags();
