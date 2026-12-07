@@ -6,6 +6,8 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Arg;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -27,9 +29,10 @@ class RelicReady extends GameStateSubcommand {
         if (player.hasRelic(relicId)) {
             player.removeExhaustedRelic(relicId);
             String relicName = Mapper.getRelic(relicId).getName();
-            MessageHelper.sendMessageToEventChannel(event, "Readied _" + relicName + "_.");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Msg.of("explore.relic.command.readied").with("relic", Arg.raw(relicName)), getGame());
         } else {
-            MessageHelper.sendMessageToEventChannel(event, "Invalid relic or player does not have specified relic.");
+            MessageHelper.sendMessageToEventChannel(event, Msg.of("explore.relic.command.notOwnedPeriod"), getGame());
         }
     }
 

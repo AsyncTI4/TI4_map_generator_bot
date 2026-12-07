@@ -13,6 +13,9 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.UnitEmojis;
@@ -26,9 +29,12 @@ public class ButtonHelperRelics {
         String faction2 = buttonID.split("_")[1];
         Player p2 = game.getPlayerFromColorOrFaction(faction2);
         if (p2 != null) {
-            Button sdButton = Buttons.green("jrStructure_sd", "Place 1 Space Dock", UnitEmojis.spacedock);
-            Button pdsButton = Buttons.green("jrStructure_pds", "Place 1 PDS", UnitEmojis.pds);
-            Button tgButton = Buttons.green("jrStructure_tg", "Gain 1 Trade Good");
+            SupportedLanguage lang = RelicExploreTexts.lang(p2);
+            Button sdButton = Buttons.green(
+                    "jrStructure_sd", Msg.of("explore.relic.jr.spaceDock.button"), lang, UnitEmojis.spacedock);
+            Button pdsButton =
+                    Buttons.green("jrStructure_pds", Msg.of("explore.relic.jr.pds.button"), lang, UnitEmojis.pds);
+            Button tgButton = Buttons.green("jrStructure_tg", Msg.of("explore.relic.jr.tradeGood.button"), lang);
             List<Button> buttons = new ArrayList<>();
             buttons.add(sdButton);
             buttons.add(pdsButton);
@@ -41,8 +47,10 @@ public class ButtonHelperRelics {
                 buttons.add(Buttons.green("jrStructure_monument", "Place 1 Monument", UnitEmojis.Monument));
             }
             buttons.add(tgButton);
-            String msg = p2.getRepresentationUnfogged() + ", please choose which structure to build.";
-            MessageHelper.sendMessageToChannelWithButtons(p2.getCorrectChannel(), msg, buttons);
+            MessageHelper.sendMessageToCorrectChannelWithButtons(
+                    p2,
+                    RelicExploreTexts.withPlayer(Msg.of("explore.relic.jr.chooseStructure"), p2, PlayerForm.UNFOGGED),
+                    buttons);
             ButtonHelper.deleteMessage(event);
         }
     }
@@ -50,8 +58,10 @@ public class ButtonHelperRelics {
     @ButtonHandler("prophetsTears_")
     public static void prophetsTears(Player player, String buttonID, ButtonInteractionEvent event) {
         player.addExhaustedRelic("prophetstears");
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(), player.getFactionEmoji() + " is exhausting _The Prophet's Tears_.");
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
+                RelicExploreTexts.withPlayer(
+                        Msg.of("explore.relic.prophetsTears.exhausting"), player, PlayerForm.FACTION_EMOJI));
         if (buttonID.contains("AC")) {
             ActionCardHelper.drawActionCards(player, 1);
             ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
@@ -81,8 +91,12 @@ public class ButtonHelperRelics {
             String buttonLabel = Helper.getPlanetRepresentation(planetName, game);
             buttons.add(Buttons.green(buttonID, buttonLabel));
         }
-        String message = "Please choose which planet you wish to attach _Nano-Forge_ to.";
-        MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, buttons);
+        MessageHelper.sendMessageToChannelWithButtons(
+                event.getMessageChannel(),
+                Msg.of("explore.relic.nanoForge.choosePlanet"),
+                RelicExploreTexts.lang(player),
+                game,
+                buttons);
     }
 
     public static void offerTitansHeroButtons(Player player, Game game, GenericInteractionCreateEvent event) {
@@ -95,8 +109,12 @@ public class ButtonHelperRelics {
             String buttonLabel = Helper.getPlanetRepresentation(planetName, game);
             buttons.add(Buttons.green(buttonID, buttonLabel));
         }
-        String message = "Please choose which planet you wish to attach _Geoform_ to.";
-        MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, buttons);
+        MessageHelper.sendMessageToChannelWithButtons(
+                event.getMessageChannel(),
+                Msg.of("explore.relic.geoform.choosePlanet"),
+                RelicExploreTexts.lang(player),
+                game,
+                buttons);
     }
 
     @ButtonHandler("nanoforgePlanet_")
@@ -105,7 +123,13 @@ public class ButtonHelperRelics {
         Planet planetReal = game.getPlanetsInfo().get(planet);
         planetReal.addToken("attachment_nanoforge.png");
         MessageHelper.sendMessageToChannel(
-                event.getChannel(), "Attached _Nano-Forge_ to " + Helper.getPlanetRepresentation(planet, game) + ".");
+                event.getChannel(),
+                RelicExploreTexts.withRaw(
+                        Msg.of("explore.relic.nanoForge.attached"),
+                        "planet",
+                        Helper.getPlanetRepresentation(planet, game)),
+                RelicExploreTexts.lang(player),
+                game);
         ButtonHelper.deleteMessage(event);
         CommanderUnlockCheckService.checkPlayer(player, "sol", "xxcha");
     }
@@ -117,7 +141,12 @@ public class ButtonHelperRelics {
         planetReal.addToken("attachment_titanshero.png");
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                "Attached _Geoform_ to " + Helper.getPlanetRepresentation(planet, game) + ", and readied it.");
+                RelicExploreTexts.withRaw(
+                        Msg.of("explore.relic.geoform.attached"),
+                        "planet",
+                        Helper.getPlanetRepresentation(planet, game)),
+                RelicExploreTexts.lang(player),
+                game);
         ButtonHelper.deleteMessage(event);
         player.refreshPlanet(planet);
         CommanderUnlockCheckService.checkPlayer(player, "sol", "xxcha");
