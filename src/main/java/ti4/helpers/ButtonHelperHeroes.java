@@ -54,6 +54,7 @@ import ti4.service.megagame.MegagameGroupService;
 import ti4.service.planet.AddPlanetService;
 import ti4.service.planet.FlipTileService;
 import ti4.service.planet.PlanetService;
+import ti4.service.transaction.HubrisAllianceRule;
 import ti4.service.unit.AddUnitService;
 import ti4.service.unit.CheckUnitContainmentService;
 import ti4.service.unit.DestroyUnitService;
@@ -1413,6 +1414,10 @@ public class ButtonHelperHeroes {
         if (id == null) {
             MessageHelper.sendMessageToChannel(
                     p1.getCorrectChannel(), "Could not resolve promissory note, so no promissory note was sent.");
+            return;
+        }
+        if (HubrisAllianceRule.refuses(p2, id)) {
+            MessageHelper.sendMessageToChannel(p1.getCardsInfoThread(), HubrisAllianceRule.refusal(p1, p2));
             return;
         }
         p1.removePromissoryNote(id);

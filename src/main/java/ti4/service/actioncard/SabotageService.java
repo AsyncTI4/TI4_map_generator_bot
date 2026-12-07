@@ -107,7 +107,10 @@ public class SabotageService {
             }
         }
         if (player.hasTech("tf-biosyntheticsynergy")) {
-            return false;
+            GMService.logPlayerActivity(game, player, "Sabotage not allowed due to Bio-Synthetic Synergy.", null, true);
+            if (!game.isFowMode()) {
+                return false;
+            }
         }
         if ((player.hasTech("tp") || player.hasTech("tf-crafty"))
                 && game.getActivePlayerID() != null
@@ -120,7 +123,13 @@ public class SabotageService {
                     return true;
                 }
             }
-            return false;
+            GMService.logPlayerActivity(
+                    game,
+                    player,
+                    "Sabotage not allowed: Transparasteel Plating or Crafty, and all other players have passed.",
+                    null,
+                    true);
+            return game.isFowMode();
         }
         return true;
     }

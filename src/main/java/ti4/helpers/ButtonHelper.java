@@ -213,6 +213,7 @@ import ti4.service.planet.AddPlanetService;
 import ti4.service.planet.PlanetService;
 import ti4.service.strategycard.StrategyCardThreads;
 import ti4.service.tech.ShowTechDeckService;
+import ti4.service.transaction.HubrisAllianceRule;
 import ti4.service.transaction.SendDebtService;
 import ti4.service.transaction.SendPromissoryService;
 import ti4.service.turn.EndTurnService;
@@ -492,21 +493,32 @@ public class ButtonHelper {
         return getForcedPNSendButtons(game, receiver, sender, "naaluHeroSend_");
     }
 
+    public static List<Button> getAgreedPNSendButtons(Game game, Player receiver, Player sender) {
+        // TODO: normal games still block an agreed generic promissory note trade with Astromantic Cloak (Steel),
+        //  which should only stop forced takes.
+        if (!game.isFowMode()) return getForcedPNSendButtons(game, receiver, sender);
+        return getPNSendButtons(game, receiver, sender, "naaluHeroSend_");
+    }
+
     private static List<Button> getForcedPNSendButtons(Game game, Player receiver, Player sender, String buttonPrefix) {
-        List<Button> stuffToTransButtons = new ArrayList<>();
         if (XinTechHandler.hasAstromanticCloakSteel(sender)) {
             MessageHelper.sendMessageToChannel(
                     receiver.getCorrectChannel(),
                     receiver.getRepresentation() + ", you cannot forcibly take "
                             + sender.getRepresentationNoPing() + "'s Promissory Notes because they have "
                             + "_Astromantic Cloak (Steel)_!");
-            return stuffToTransButtons;
+            return new ArrayList<>();
         }
+        return getPNSendButtons(game, receiver, sender, buttonPrefix);
+    }
+
+    private static List<Button> getPNSendButtons(Game game, Player receiver, Player sender, String buttonPrefix) {
+        List<Button> stuffToTransButtons = new ArrayList<>();
         String idNPC = "";
         List<String> nullOwnerPNs = new ArrayList<>();
         for (String pnShortHand : sender.getPromissoryNotes().keySet()) {
             if (sender.getPromissoryNotesInPlayArea().contains(pnShortHand)
-                    || (receiver.hasAbility("hubris") && pnShortHand.endsWith("_an"))) {
+                    || HubrisAllianceRule.hidesFromSender(game, receiver, pnShortHand)) {
                 continue;
             }
             if (game.isNoSwapMode()) {
@@ -9458,6 +9470,11 @@ public class ButtonHelper {
         MessageHelper.sendMessageToChannelWithButton(event.getMessageChannel(), message.toString(), btn);
     }
 
+    static String presetTargetName(Game game, String target) {
+        Player targetPlayer = game.isFowMode() ? game.getPlayerFromColorOrFaction(target) : null;
+        return targetPlayer == null ? target : targetPlayer.getColor();
+    }
+
     @ButtonHandler("resolvePreassignment_")
     public static void resolvePreAssignment(Player player, Game game, ButtonInteractionEvent event, String buttonID) {
         String messageID = buttonID.split("_")[1];
@@ -9478,7 +9495,7 @@ public class ButtonHelper {
         }
         if (countMatches(buttonID, "_") > 1) {
             part2 += "_" + buttonID.split("_")[2];
-            msg += " on " + buttonID.split("_")[2];
+            msg += " on " + presetTargetName(game, buttonID.split("_")[2]);
             if (messageID.contains("Extreme") || messageID.contains("Stasis") || messageID.contains("Crisis")) {
                 part2 = buttonID.split("_")[2];
             }

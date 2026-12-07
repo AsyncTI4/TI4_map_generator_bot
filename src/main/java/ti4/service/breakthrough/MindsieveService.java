@@ -23,6 +23,7 @@ import ti4.service.emoji.FactionEmojis;
 import ti4.service.megagame.MegagameGroupService;
 import ti4.service.regex.RegexService;
 import ti4.service.strategycard.StrategyCardMessageService;
+import ti4.service.transaction.HubrisAllianceRule;
 import ti4.service.transaction.SendPromissoryService;
 
 @UtilityClass
@@ -39,10 +40,14 @@ public class MindsieveService {
         for (String pn : naalu.getPromissoryNotes().keySet()) {
             PromissoryNoteModel model = Mapper.getPromissoryNote(pn);
             if (naalu.getPromissoryNotesInPlayArea().contains(pn) || !ownerInGroup(naalu, pn)) continue;
-            if ("Alliance".equals(model.getName()) && primary.hasAbility("hubris")) continue;
+            if (hidesAllianceFrom(naalu.getGame(), primary, model)) continue;
             return true;
         }
         return false;
+    }
+
+    private static boolean hidesAllianceFrom(Game game, Player primary, PromissoryNoteModel model) {
+        return !game.isFowMode() && "Alliance".equals(model.getName()) && primary.hasAbility("hubris");
     }
 
     private static boolean ownerInGroup(Player naalu, String pn) {
@@ -69,10 +74,10 @@ public class MindsieveService {
         for (String pn : naalu.getPromissoryNotes().keySet()) {
             PromissoryNoteModel model = Mapper.getPromissoryNote(pn);
             if (naalu.getPromissoryNotesInPlayArea().contains(pn) || !ownerInGroup(naalu, pn)) continue;
-            if ("Alliance".equals(model.getName()) && primary.hasAbility("hubris")) {
+            if (hidesAllianceFrom(game, primary, model)) {
                 String fmt = "\n-# Since they %s, you cannot send them your _Alliance_ promissory note.";
                 String reason = game.isFrankenGame() ? "have the **Hubris** ability" : "are playing Mahact";
-                msg.append(String.format(fmt, game.isFowMode() ? "[REDACTED]" : reason));
+                msg.append(String.format(fmt, reason));
                 continue;
             }
             Player owner = game.getPNOwner(pn);
@@ -104,6 +109,11 @@ public class MindsieveService {
                                 event.getMessageChannel(),
                                 "No player currently holds that strategy card, so _Mindsieve_ cannot be used to follow it.");
                         ButtonHelper.deleteMessage(event);
+                        return;
+                    }
+                    if (HubrisAllianceRule.refuses(primary, pn)) {
+                        MessageHelper.sendMessageToChannel(
+                                naalu.getCardsInfoThread(), HubrisAllianceRule.refusal(naalu, primary));
                         return;
                     }
                     SendPromissoryService.sendPromissoryToPlayer(event, game, naalu, primary, pn);
