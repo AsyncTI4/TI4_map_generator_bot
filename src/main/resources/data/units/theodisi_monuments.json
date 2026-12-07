@@ -1,0 +1,326 @@
+[
+    {
+        "id": "ardentia_monument",
+        "baseType": "monument",
+        "asyncId": "monument",
+        "name": "Warden's Obelisk",
+        "subtitle": "Ardentia Monument",
+        "source": "monuments",
+        "secondarySource": "theodisi",
+        "faction": "ardentia",
+        "eligiblePlanetTypes": [
+            "HAZARDOUS",
+            "INDUSTRIAL"
+        ],
+        "isStructure": true,
+        "isMonument": true,
+        "ability": "The maximum number of non-fighter ships you can have in this unit's system or an adjacent system is equal to 1 more than the number of tokens in your fleet pool."
+    },
+    {
+        "id": "verydith_monument",
+        "baseType": "monument",
+        "asyncId": "monument",
+        "name": "Accord's Sanctuary",
+        "subtitle": "Verydith Monument",
+        "source": "monuments",
+        "secondarySource": "theodisi",
+        "faction": "verydith",
+        "eligiblePlanetTypes": [
+            "CULTURAL"
+        ],
+        "isStructure": true,
+        "isMonument": true,
+        "ability": "At the end of another player's tactical action, you may exhaust this planet to move that player's command token from the active system to this unit's system."
+    },
+    {
+        "id": "veylor_monument",
+        "baseType": "monument",
+        "asyncId": "monument",
+        "name": "Cathedral of the Synod",
+        "subtitle": "Veylor Monument",
+        "source": "monuments",
+        "secondarySource": "theodisi",
+        "faction": "veylor",
+        "eligiblePlanetTypes": [
+            "CULTURAL",
+            "INDUSTRIAL"
+        ],
+        "planetaryShield": true,
+        "isStructure": true,
+        "isMonument": true,
+        "ability": "When you exhaust a planet in this unit's system to cast votes, triple the number of votes cast by exhausting that planet."
+    },
+    {
+        "id": "myrr_monument",
+        "baseType": "monument",
+        "asyncId": "monument",
+        "name": "Assembly Line",
+        "subtitle": "Myrr Monument",
+        "source": "monuments",
+        "secondarySource": "theodisi",
+        "faction": "myrr",
+        "eligiblePlanetTypes": [
+            "INDUSTRIAL"
+        ],
+        "productionValue": 3,
+        "isStructure": true,
+        "isMonument": true,
+        "ability": "This unit can produce units of only 1 type each time it uses PRODUCTION. When this unit uses PRODUCTION, reduce the combined cost of the units it produces by the number of units produced."
+    },
+    {
+        "id": "kairn_monument",
+        "baseType": "monument",
+        "asyncId": "monument",
+        "name": "New Colony",
+        "subtitle": "Kairn Monument",
+        "source": "monuments",
+        "secondarySource": "theodisi",
+        "faction": "kairn",
+        "eligiblePlanetTypes": [
+            "HAZARDOUS",
+            "INDUSTRIAL",
+            "CULTURAL"
+        ],
+        "isStructure": true,
+        "isMonument": true,
+        "ability": "This planet is treated as a planet of each trait. When you exhaust this planet, you may choose 1 exploration card from a discard pile matching 1 of this planet's traits and shuffle that card into its corresponding exploration deck."
+    },
+    {
+        "id": "kryxos_monument",
+        "baseType": "monument",
+        "asyncId": "monument",
+        "name": "Warzone Laboratory",
+        "subtitle": "Kryxos Monument",
+        "source": "monuments",
+        "secondarySource": "theodisi",
+        "faction": "kryxos",
+        "eligiblePlanetTypes": [
+            "HAZARDOUS"
+        ],
+        "isStructure": true,
+        "isMonument": true,
+        "ability": "When you research a unit upgrade technology, you may exhaust this planet to either ignore 1 of that technology's prerequisites when researching it or produce 1 unit of that type in this planet's system, if it contains 1 or more of your ships."
+    },
+    {
+        "id": "arcanum_monument",
+        "baseType": "monument",
+        "asyncId": "monument",
+        "name": "Magician's Rest",
+        "subtitle": "Arcanum Monument",
+        "source": "monuments",
+        "secondarySource": "theodisi",
+        "faction": "arcanum",
+        "eligiblePlanetTypes": [
+            "TECH_SPECIALTY"
+        ],
+        "planetaryShield": true,
+        "isStructure": true,
+        "isMonument": true,
+        "ability": "When you exhaust a technology that matches the color of 1 of this planet's technology specialties, ready this planet."
+    },
+    {
+        "id": "xytheris_monument",
+        "baseType": "monument",
+        "asyncId": "monument",
+        "name": "The Queen's Palace",
+        "subtitle": "Xytheris Monument",
+        "source": "monuments",
+        "secondarySource": "theodisi",
+        "faction": "xytheris",
+        "eligiblePlanetTypes": [
+            "HAZARDOUS"
+        ],
+        "spaceCannonHitsOn": 5,
+        "spaceCannonDieCount": 3,
+        "deepSpaceCannon": true,
+        "isStructure": true,
+        "isMonument": true,
+        "ability": "You may use this unit's SPACE CANNON ability against ships in adjacent systems."
+    },
+    {
+        "id": "oblivion_monument",
+        "baseType": "monument",
+        "asyncId": "monument",
+        "name": "Temple of the Void",
+        "subtitle": "Oblivion Monument",
+        "source": "monuments",
+        "secondarySource": "theodisi",
+        "faction": "oblivion",
+        "isStructure": true,
+        "isMonument": true,
+        "ability": "This unit is placed on a planet adjacent to a system containing no planets. When you pass, place 1 frontier token in each system that contains no planets."
+    },
+    {
+        "id": "revenant_monument",
+        "baseType": "monument",
+        "asyncId": "monument",
+        "name": "Hall of Reverence",
+        "subtitle": "Revenant Monument",
+        "source": "monuments",
+        "secondarySource": "theodisi",
+        "faction": "revenant",
+        "eligiblePlanetTypes": [
+            "CULTURAL"
+        ],
+        "planetaryShield": true,
+        "isStructure": true,
+        "isMonument": true,
+        "ability": "When a player's agent is exhausted to resolve its ability, you may place 1 infantry from your reinforcements on this planet."
+    },
+    {
+        "id": "thrones_monument",
+        "baseType": "monument",
+        "asyncId": "monument",
+        "name": "Throne of Gluttony",
+        "subtitle": "Thrones Monument",
+        "source": "monuments",
+        "secondarySource": "theodisi",
+        "faction": "thrones",
+        "eligiblePlanetTypes": [
+            "LEGENDARY"
+        ],
+        "ineligiblePlanetTypes": [
+            "HOME_PLANET"
+        ],
+        "isStructure": true,
+        "isMonument": true,
+        "ability": "This unit's system is treated as a supernova during other players' tactical actions. When another player activates a system, that player may give you 2 trade goods to ignore the anomaly effects of this unit's system during that tactical action."
+    },
+    {
+        "id": "aeterna_monument",
+        "baseType": "monument",
+        "asyncId": "monument",
+        "name": "Necropolis",
+        "subtitle": "Aeterna Monument",
+        "source": "monuments",
+        "secondarySource": "theodisi",
+        "faction": "aeterna",
+        "eligiblePlanetTypes": [
+            "INDUSTRIAL"
+        ],
+        "isStructure": true,
+        "isMonument": true,
+        "ability": "Once per action, when a unit is destroyed in a system adjacent to this unit's system, you may spend influence equal to that unit's cost to place 1 neutral unit of the same type in a non-home system adjacent to this unit's system that contains no non-neutral ships."
+    },
+    {
+        "id": "ponthous_monument",
+        "baseType": "monument",
+        "asyncId": "monument",
+        "name": "Stabilization Beacon",
+        "subtitle": "Ponthous Monument",
+        "source": "monuments",
+        "secondarySource": "theodisi",
+        "faction": "ponthous",
+        "eligiblePlanetTypes": [
+            "INDUSTRIAL",
+            "CULTURAL"
+        ],
+        "isStructure": true,
+        "isMonument": true,
+        "ability": "When you exhaust this planet, treat both its resource value and influence value as equal to the sum of its printed resource and influence values for that exhaustion."
+    },
+    {
+        "id": "vanguard_monument",
+        "baseType": "monument",
+        "asyncId": "monument",
+        "name": "Shield Array",
+        "subtitle": "Vanguard Monument",
+        "source": "monuments",
+        "secondarySource": "theodisi",
+        "faction": "vanguard",
+        "eligiblePlanetTypes": [
+            "INDUSTRIAL",
+            "HAZARDOUS"
+        ],
+        "isStructure": true,
+        "isMonument": true,
+        "ability": "When you perform a tactical action, you may exhaust this planet. If you do, each of your non-fighter ships that begins its movement in this planet's system gains SUSTAIN DAMAGE until the end of the turn.",
+        "notes": "This cannot be automated due to bot limitations. Keep track of the ships manually and use `/add_sustain_damage` to use sustain on those ships."
+    },
+    {
+        "id": "scrapyard_monument",
+        "baseType": "monument",
+        "asyncId": "monument",
+        "name": "Salvage Workshop",
+        "subtitle": "Scrapyard Monument",
+        "source": "monuments",
+        "secondarySource": "theodisi",
+        "faction": "scrapyard",
+        "eligiblePlanetTypes": [
+            "INDUSTRIAL"
+        ],
+        "productionValue": 1,
+        "isStructure": true,
+        "isMonument": true,
+        "ability": "When a non-fighter ship you control is destroyed, you may use this unit's PRODUCTION ability."
+    },
+    {
+        "id": "stoneborn_monument",
+        "baseType": "monument",
+        "asyncId": "monument",
+        "name": "Asterith",
+        "subtitle": "Stoneborn Monument Dormant",
+        "source": "monuments",
+        "secondarySource": "theodisi",
+        "faction": "stoneborn",
+        "eligiblePlanetTypes": [
+            "HAZARDOUS",
+            "CULTURAL",
+            "INDUSTRIAL"
+        ],
+        "isStructure": true,
+        "isMonument": true,
+        "ability": "UNLEASH: Return 1 unknown Fragmentum token from your faction sheet.\n\nWhen you would purge 1 or more relic fragments that match 1 of this planet's traits, you may exhaust this planet instead of purging 1 of those relic fragments."
+    },
+    {
+        "id": "stoneborn_monumentback",
+        "baseType": "monument",
+        "asyncId": "monument",
+        "name": "Asterith",
+        "subtitle": "Stoneborn Monument Unleashed",
+        "source": "monuments",
+        "secondarySource": "theodisi",
+        "faction": "stoneborn",
+        "eligiblePlanetTypes": [
+            "HAZARDOUS",
+            "CULTURAL",
+            "INDUSTRIAL"
+        ],
+        "isStructure": true,
+        "isMonument": true,
+        "ability": "When you would purge 1 or more relic fragments, you may exhaust this planet instead of purging 1 of those relic fragments."
+    },
+    {
+        "id": "morpha_monument",
+        "baseType": "monument",
+        "asyncId": "monument",
+        "name": "Flagella",
+        "subtitle": "Morpha Monument",
+        "source": "monuments",
+        "secondarySource": "theodisi",
+        "faction": "morpha",
+        "eligiblePlanetTypes": [
+            "HAZARDOUS"
+        ],
+        "isStructure": true,
+        "isMonument": true,
+        "ability": "When you exhaust this planet, you may destroy 1 of your units on this planet to draw 1 Hydromorphic card."
+    },
+    {
+        "id": "thurviali_monument",
+        "baseType": "monument",
+        "asyncId": "monument",
+        "name": "Mother of Beasts",
+        "subtitle": "Thurviali Monument",
+        "source": "monuments",
+        "secondarySource": "theodisi",
+        "faction": "thurviali",
+        "eligiblePlanetTypes": [
+            "CULTURAL",
+            "INDUSTRIAL"
+        ],
+        "isStructure": true,
+        "isMonument": true,
+        "ability": "When you exhaust this planet, you may move 1 of your infantry from this planet into coexistence on a planet in an adjacent system."
+    }
+]

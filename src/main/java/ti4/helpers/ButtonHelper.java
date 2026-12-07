@@ -4611,6 +4611,10 @@ public class ButtonHelper {
         if (doesPlayerHaveFSHere("tf-echoofascension", player, tile)) {
             capacity += 2;
         }
+        if (MonumentsService.hasMonument(game, player, "ardentia_monument")
+                && MonumentsService.isInOrAdjacentToMonumentSystem(game, player, "ardentia_monument", tile)) {
+            fleetCap += 2;
+        }
         for (UnitHolder capChecker : tile.getUnitHolders().values()) {
             Map<UnitModel, Integer> unitsByQuantity = getAllUnits(capChecker, player);
             int numDocks = 0, numPDS = 0;

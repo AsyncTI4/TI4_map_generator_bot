@@ -41,6 +41,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.tyris.Tyr
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.vyserix.VyserixLeaderHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.zephyrion.ZephyrionBountyHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsTEButtonHandler;
+import ti4.discord.interactions.buttons.handlers.unit.monuments.TheodisiMonumentsHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.WftvMonumentsHandler;
 import ti4.discord.interactions.buttons.ids.ExhaustTechIds;
 import ti4.discord.interactions.routing.ButtonHandler;
@@ -1014,6 +1015,7 @@ public class PlayerTechService {
         }
         if (techM.isUnitUpgrade()) {
             if (isResearch) {
+                TheodisiMonumentsHandler.offerWarzoneLaboratory(game, player, techM);
                 UnitModel upgradedUnit = Mapper.getUnitModelByTechUpgrade(techID);
                 if (player.hasPlayablePromissoryInHand("thpnkryxos")
                         && !player.ownsPromissoryNote("thpnkryxos")
@@ -1293,6 +1295,7 @@ public class PlayerTechService {
                 buttons.add(transact);
             }
             buttons.addAll(ButtonHelperExplore.getSupermassiveFragmentPurgeButtons(player, ""));
+            buttons.addAll(TheodisiMonumentsHandler.getAsterithPurgeButtons(game, player, buttons));
         }
         if (player.hasTechReady("is")) {
             Button inheritanceSystemsButton = Buttons.gray("exhaustTech_is", "Exhaust Inheritance Systems");

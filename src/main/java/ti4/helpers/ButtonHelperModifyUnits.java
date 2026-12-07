@@ -45,6 +45,7 @@ import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsBRButto
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsPoKButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsTEButtonHandler;
+import ti4.discord.interactions.buttons.handlers.unit.monuments.TheodisiMonumentsHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.TwilightsFallMonumentsButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.WftvMonumentsHandler;
 import ti4.discord.interactions.buttons.ids.ConstructionPlacementIds;
@@ -1538,7 +1539,8 @@ public final class ButtonHelperModifyUnits {
                         && !player.hasTech("amd")
                         && !player.hasTech("wavelength")
                         && !player.getRelics().contains("circletofthevoid"))
-                || (tile.isSupernova()
+                || (tile.isSupernova(game, player)
+                        && !TheodisiMonumentsHandler.ignoresThroneAnomalies(game, player, tile)
                         && !player.hasTech("mr")
                         && !player.getRelics().contains("circletofthevoid"))
                 || FoWHelper.otherPlayersHaveShipsInSystem(player, tile, game)) {
@@ -2280,6 +2282,13 @@ public final class ButtonHelperModifyUnits {
                         event, "That planet is not eligible for your Monument.");
                 return;
             }
+            if (monument != null
+                    && "oblivion_monument".equals(monument.getId())
+                    && !TheodisiMonumentsHandler.canPlaceTempleOfTheVoid(game, player, tile)) {
+                MessageHelper.sendEphemeralMessageToEventChannel(
+                        event, "_Temple of the Void_ must be placed adjacent to a system containing no planets.");
+                return;
+            }
             placingSarcosaMonument = monument != null && "sarcosa_monument".equals(monument.getId());
             if (placingSarcosaMonument
                     && !player.getPlanetsAllianceMode().contains(planetName)
@@ -2763,6 +2772,12 @@ public final class ButtonHelperModifyUnits {
         }
         if ("monument".equalsIgnoreCase(unitLong)) {
             tile = game.getTileFromPlanet(planetName);
+            if (player.hasUnit("oblivion_monument")
+                    && !TheodisiMonumentsHandler.canPlaceTempleOfTheVoid(game, player, tile)) {
+                MessageHelper.sendEphemeralMessageToEventChannel(
+                        event, "_Temple of the Void_ must be placed adjacent to a system containing no planets.");
+                return;
+            }
             boolean placingSarcosaMonumentInCoexistence = player.ownsUnit("sarcosa_monument")
                     && !player.getPlanetsAllianceMode().contains(planetName);
             successMessage = placeMonument(event, game, player, tile, planetName, placingSarcosaMonumentInCoexistence);

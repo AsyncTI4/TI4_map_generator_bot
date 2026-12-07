@@ -58,7 +58,8 @@ public class ButtonHelperExplore {
 
     @ButtonHandler("purge_Frags_")
     public static void purgeFrags(Game game, Player player, ButtonInteractionEvent event, String buttonID) {
-        purgeNormalFrags(game, player, event, buttonID.replace("purge_Frags_", ""));
+        String payload = buttonID.replace("purge_Frags_", "");
+        purgeNormalFrags(game, player, event, payload);
     }
 
     @ButtonHandler("purgeSupermassiveFrag_")
@@ -247,7 +248,7 @@ public class ButtonHelperExplore {
                 .toList();
     }
 
-    private static void purgeNormalFrags(Game game, Player player, ButtonInteractionEvent event, String typeNAmount) {
+    public static void purgeNormalFrags(Game game, Player player, ButtonInteractionEvent event, String typeNAmount) {
         String type = typeNAmount.split("_")[0];
         int count = Integer.parseInt(typeNAmount.split("_")[1]);
         String trait = getFragmentTrait(type);
@@ -406,7 +407,7 @@ public class ButtonHelperExplore {
         }
     }
 
-    private static String getFragmentTrait(String type) {
+    public static String getFragmentTrait(String type) {
         return switch (type.toLowerCase()) {
             case "crf" -> "cultural";
             case "hrf" -> "hazardous";
