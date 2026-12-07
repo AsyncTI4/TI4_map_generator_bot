@@ -920,6 +920,13 @@ sequenceDiagram
   0 < hits ≤ wanted, presses an unowned add-0 button to start over when over (the engine's
   `HacanFlagshipService` posts the add buttons owned and the start-over button unowned), else declines. Tested by
   [WrathOfKenaraRulesTest](/src/test/java/ti4/ai/hacan/WrathOfKenaraRulesTest.java).
+- **WrathOfKenaraOdds** (informs, experiment `WRATH_OF_KENARA_ODDS`, read for the deciding seat): space combat odds for a
+  Hacan side (attacker or defender, own seat or rival) with its flagship in the combat. Budget = the same spare TG as
+  `WrathOfKenaraRules` (keeping the scoring reserve); each round up to the remaining budget of dice that rolled exactly
+  one below their hit value become hits, the budget dropping by ceil(expected near misses) per round, and only while the
+  flagship still rolls. Flag off or no trade goods: the old odds. TG spent is not charged in strike value. Example
+  (flagship + 2 carriers attacking 4 cruisers): win 0.43 with 0 TG, 0.59 with 6 TG. Tested by
+  [WrathOfKenaraOddsTest](/src/test/java/ti4/ai/hacan/WrathOfKenaraOddsTest.java).
 - **Beneficiary** (informs): `leastThreatening` = among candidates other than the seat, non-points-leaders first (all if
   none), lowest `threat` = VP + best scorable public VP, then fewest TG + commodities. Read by `TechRules`,
   `ThundersEdgeRules`; `isPointsLeader` by `DatahubRules`.
