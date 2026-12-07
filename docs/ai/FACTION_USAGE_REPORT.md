@@ -531,3 +531,20 @@ as the two CAPACITY_USE runs. Record: `docs/ai/experiments/runs/20261204-1919-ca
 * Compared with the whole bundle (-0.14 and -0.15), the transport half alone leans positive, so the production half
   is the likely source of those losses. The sides were fixed as before, so Sol's gain and L1Z1X's loss still come
   together.
+
+## A/B: Yin Styx fixes (2026-12-07, cb0ecace4e, 48 games, 23 complete pairs, base seed 20261206)
+
+DANNEL_POINT_STAKES, SPINNER_STYX and DANNEL_STRUCTURE_LANDINGS together: Dannel counts the rival's lost Styx point and
+values a winning point as a win, the Yin Spinner garrisons a held Styx and stages infantry on ships heading for it, and
+Dannel lands on planets that hold only enemy structures. Fracture in every game, same eight-faction pool as the
+STYX_FLEET_BY_ODDS + YIN_STYX run. Record: `docs/ai/experiments/runs/20261206-2341-yin-styx-fixes`.
+
+* Leader 10.1 VP, table total 45.1, average final round 5.9. 47 games ended on points, 1 looped (seed 20261212, no Yin
+  seated; its pair excluded, and it is why the queue marks the job failed).
+* Table: treatment minus control 0.00 +- 0.13 VP (t 0.00); treatment win share 0.50.
+* Yin: 7.50 VP and 3 wins in 18 treatment seats vs 7.28 VP and 2 wins in 18 control seats. Styx held at game end by
+  Yin in 9 of the treatment-Yin games vs 7 of the control-Yin games.
+* Styx held at the end in 41 of 47 games; by a treatment seat 19 times (holder won 7), by a control seat 22 (won 7).
+* Other factions (average VP treatment / control): Letnev 8.72 / 8.61, Sol 8.12 / 7.89, Hacan 7.61 / 7.71,
+  Xxcha 7.44 / 7.12, Nekro 7.06 / 7.44, L1Z1X 6.94 / 6.88, Sardakk 6.82 / 7.11.
+* Verdict: inconclusive, kept on. Yin's lean is small and the sides are fixed by faction.
