@@ -1139,10 +1139,10 @@ public class CombatRollService {
                                 buttons.add(Buttons.green(
                                         player.factionButtonChecker()
                                                 + AutoAssignGroundHitsButtonIds.format(combatOnHolder.getName(), 1),
-                                        "Auto-assign Hit" + (h == 1 ? "" : "s")));
+                                        "Auto-assign Hit"));
                                 buttons.add(Buttons.red(
                                         "getDamageButtons_" + tile.getPosition() + "deleteThis_groundcombat",
-                                        "Manually Assign Hit" + (h == 1 ? "" : "s")));
+                                        "Manually Assign Hit"));
                                 MonumentsBRButtonHandler.addSacredPoolsGroundCombatButton(
                                         buttons, game, player, tile, combatOnHolder.getName());
                                 buttons.add(Buttons.gray(
@@ -3824,7 +3824,7 @@ public class CombatRollService {
                 .collect(Collectors.toList());
 
         if (!dupes.isEmpty()) {
-            CombatMessageHelper.displayDuplicateUnits(event, missing);
+            CombatMessageHelper.displayDuplicateUnits(event, dupes);
         }
         if (!missing.isEmpty()) {
             CombatMessageHelper.displayMissingUnits(event, missing);

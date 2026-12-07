@@ -26,6 +26,7 @@ import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.GalacticEventModel;
 import ti4.model.Mapper;
+import ti4.service.emoji.CardEmojis;
 import ti4.service.emoji.MiscEmojis;
 import ti4.service.tournament.TournamentSetupAccess;
 
@@ -124,14 +125,24 @@ public class PlayersChoiceEventService {
                 + " after the draw. Once everyone has picked, " + EVENTS_DRAWN
                 + " different picked events are drawn at random (each pick is one ticket) and put in play."
                 + " You can change your pick until the draw.\n");
-        POOL.forEach(event -> blocks.add(cardText(event) + "\n"));
+        POOL.forEach(event -> blocks.add(cardText(event, headingTitle(event)) + "\n"));
         List<String> messages = MessageHelper.packBlocksIntoMessages(blocks, Message.MAX_CONTENT_LENGTH);
         sendInOrder(thread, messages, 0);
     }
 
-    private static String cardText(PoolEvent event) {
+    private static String cardText(PoolEvent event, String title) {
+        String header = title + "\n";
         GalacticEventModel model = Mapper.getGalacticEvent(event.id());
-        return model == null ? "**__" + event.name() + "__**\n" : model.getRepresentation();
+        if (model == null) return header;
+        return header + model.getText().replace("For:", "**For:**") + "\n";
+    }
+
+    private static String headingTitle(PoolEvent event) {
+        return "### " + CardEmojis.Event + " " + event.name();
+    }
+
+    private static String boldTitle(PoolEvent event) {
+        return CardEmojis.Event + "**__" + event.name() + "__**";
     }
 
     private static void sendInOrder(MessageChannel thread, List<String> messages, int index) {
@@ -240,7 +251,9 @@ public class PlayersChoiceEventService {
 
     private static String revealMessage(Game game, List<String> drawn) {
         StringBuilder message = new StringBuilder("## Players' Choice\nEveryone has picked. Drawn and now in play:\n");
-        drawn.forEach(id -> findEvent(id).ifPresent(event -> message.append(cardText(event))));
+        drawn.forEach(id -> findEvent(id)
+                .ifPresent(event ->
+                        message.append(cardText(event, boldTitle(event))).append("\n")));
         if (pickers(game).stream().anyMatch(PlayersChoiceEventService::hasFaction)) {
             message.append("-# Some players are already set up. Events that act at player setup (Age of Fighters,"
                     + " Advent of the War Sun, Stellar Atomics, and Cosmic Convergence putting The Fracture into"

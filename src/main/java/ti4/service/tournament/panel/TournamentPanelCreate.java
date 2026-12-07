@@ -379,7 +379,7 @@ final class TournamentPanelCreate {
             TournamentPanel.show(event, id, Tab.CREATE, "Approve the groups first.");
             return;
         }
-        String error = TournamentGameCreator.start(tournament);
+        String error = TournamentGameCreator.start(tournament, event.getUser().getId());
         TournamentPanel.show(
                 event,
                 id,
