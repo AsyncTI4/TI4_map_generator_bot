@@ -1117,7 +1117,7 @@ public class ComponentActionHelper {
                         buttons);
             }
             case "mercenariesForHireAction" -> {
-                if (p1.getTg() < 2) {
+                if (p1.getTg() < 3) {
                     MessageHelper.sendMessageToChannel(
                             event.getMessageChannel(),
                             "You don't have three trade goods to pay your mercenaries. And Bad Things™ happen when you shortchange mercenaries.");

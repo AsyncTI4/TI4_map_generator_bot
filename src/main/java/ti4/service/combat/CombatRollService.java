@@ -1160,16 +1160,14 @@ public class CombatRollService {
                                         withPlayer("combat.hits.valkyrieParticleWeave", player, PlayerForm.UNFOGGED),
                                         rollLang);
                                 buttons = new ArrayList<>();
-                                // TODO: the Valkyrie Particle Weave buttons assign 1 hit but are labelled with the
-                                // opponent's hit count.
                                 buttons.add(autoAssignButton(
                                         player.factionButtonChecker()
                                                 + AutoAssignGroundHitsButtonIds.format(combatOnHolder.getName(), 1),
-                                        h,
+                                        1,
                                         rollLang));
                                 buttons.add(manualAssignButton(
                                         "getDamageButtons_" + tile.getPosition() + "deleteThis_groundcombat",
-                                        h,
+                                        1,
                                         rollLang));
                                 MonumentsBRButtonHandler.addSacredPoolsGroundCombatButton(
                                         buttons, game, player, tile, combatOnHolder.getName());
@@ -4009,8 +4007,7 @@ public class CombatRollService {
 
         SupportedLanguage lang = Lang.forCorrectChannel(player);
         if (!dupes.isEmpty()) {
-            // TODO: passes missing, not dupes, so the duplicate-units notice never lists the duplicates.
-            CombatMessageHelper.displayDuplicateUnits(event, missing, lang);
+            CombatMessageHelper.displayDuplicateUnits(event, dupes, lang);
         }
         if (!missing.isEmpty()) {
             CombatMessageHelper.displayMissingUnits(event, missing, lang);

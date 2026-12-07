@@ -10,7 +10,6 @@ import net.dv8tion.jda.api.utils.FileUpload;
 import ti4.ResourceHelper;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.game.Game;
-import ti4.game.Leader;
 import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.game.Tile;
@@ -25,8 +24,8 @@ import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.emoji.MiscEmojis;
-import ti4.service.leader.UnlockLeaderService;
 import ti4.service.objectives.SecretsOnlyService;
+import ti4.service.option.CulturalExchangeProgramService;
 import ti4.service.tigl.TiglSetupService;
 
 @UtilityClass
@@ -98,29 +97,7 @@ public class RoundOneService {
                 }
             }
         }
-        if (game.isCulturalExchangeProgramMode()) {
-            List<String> factions = new ArrayList<>(game.getRealFactions());
-            Collections.shuffle(factions, RandomHelper.current());
-            factions.remove("firmament");
-            for (Player player : game.getRealPlayers()) {
-                if ("firmament".equalsIgnoreCase(player.getFaction())) {
-                    continue;
-                }
-                player.setLeaders(new ArrayList<>());
-                String faction = factions.removeFirst();
-                player.initLeadersForFaction(faction);
-                for (Leader leader : player.getLeaders()) {
-                    if (leader.getId().contains("commander")) {
-                        UnlockLeaderService.unlockLeader(leader.getId(), game, player);
-                    }
-                }
-                MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(),
-                        player.getRepresentation()
-                                + ", due to _Cultural Exchange Program_, you have received the leaders of "
-                                + Mapper.getFaction(faction).getFactionName() + " this game.");
-            }
-        }
+        CulturalExchangeProgramService.exchangeLeaders(game);
         List<Button> buttons = new ArrayList<>();
         String message = "Reveal Objectives and Start Strategy Phase";
         if (!game.getStoredValue("needsInauguralSplice").isEmpty()) {
