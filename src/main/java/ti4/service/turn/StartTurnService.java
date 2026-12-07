@@ -511,7 +511,8 @@ public class StartTurnService {
         String roundPrefix = game.getRound() + ";";
         String sent = game.getStoredValue(FOW_FOLLOW_REMINDERS);
         if (!sent.startsWith(roundPrefix)) sent = roundPrefix;
-        for (int sc : game.getPlayedSCs()) {
+        for (int sc : activePlayer.getSCs()) {
+            if (!activePlayer.getExhaustedSCs().contains(sc)) continue;
             for (Player p2 : game.getRealPlayers()) {
                 if (p2 == activePlayer || p2.hasFollowedSC(sc)) continue;
                 String token = sc + ":" + p2.getFaction();
