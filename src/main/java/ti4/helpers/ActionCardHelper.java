@@ -58,8 +58,11 @@ import ti4.game.UnitHolder;
 import ti4.helpers.thirtyk.ThirtyKActionCards;
 import ti4.helpers.thundersedge.TeHelperActionCards;
 import ti4.helpers.twilight_kart.TkHelperActionCards;
+import ti4.logging.BotLogger;
+import ti4.logging.LogOrigin;
 import ti4.message.MessageHelper;
 import ti4.model.ActionCardModel;
+import ti4.model.ActionCardNotFoundException;
 import ti4.model.GenericCardModel;
 import ti4.model.Mapper;
 import ti4.model.PlanetModel;
@@ -481,7 +484,7 @@ public class ActionCardHelper {
         }
 
         for (Map.Entry<String, Integer> ac : actionCards.entrySet()) {
-            ActionCardModel actionCard = Mapper.getActionCard(ac.getKey());
+            ActionCardModel actionCard = Mapper.findActionCard(ac.getKey());
             sb.append(index).append("\\. ");
             index++;
 
@@ -856,7 +859,13 @@ public class ActionCardHelper {
             return "You cannot play action cards during the active player's turn due to _Intillectual Immunity_.";
         }
         MessageChannel mainGameChannel = game.getMainGameChannel() == null ? channel : game.getMainGameChannel();
-        ActionCardModel actionCard = Mapper.getActionCard(acID);
+        ActionCardModel actionCard;
+        try {
+            actionCard = Mapper.getActionCard(acID);
+        } catch (ActionCardNotFoundException e) {
+            BotLogger.error(new LogOrigin(event, game), "Could not resolve an action card play.", e);
+            return e.getMessage();
+        }
         String actionCardTitle = actionCard.getName();
         String actionCardWindow = actionCard.getWindow();
         boolean twinned = (acIndex == -99);

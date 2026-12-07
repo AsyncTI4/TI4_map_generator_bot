@@ -53,7 +53,7 @@ public class KnownCardsService {
     }
 
     public static String actionCardName(String actionCardId) {
-        ActionCardModel model = Mapper.getActionCard(actionCardId);
+        ActionCardModel model = Mapper.findActionCard(actionCardId);
         return model == null ? null : model.getName();
     }
 

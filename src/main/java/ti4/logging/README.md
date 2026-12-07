@@ -74,6 +74,11 @@ flowchart TD
 | `spammyError` | `spammy-bot-log-error` | No | stdout |
 | `critical` | `bot-log-critical` | Yes | stderr |
 
+Use `critical` when a game cannot continue or the bot is unable to serve games.
+Use `warning` for recoverable conditions that merit a diagnostic. When a required
+lookup throws, the handler should choose the severity based on the operation and
+include the affected game when available.
+
 Error statistics increment once per entry, before delivery and chunking. In console
 mode, Error and Critical entries append the throwable's string representation;
 the console path does not print a full stack trace. Other severities print only

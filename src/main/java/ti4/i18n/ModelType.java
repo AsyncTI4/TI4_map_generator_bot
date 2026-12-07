@@ -18,7 +18,7 @@ import ti4.model.TechnologyModel;
 import ti4.model.UnitModel;
 
 public enum ModelType {
-    ACTION_CARD(id -> nameOf(Mapper.getActionCard(id), ActionCardModel::getName)),
+    ACTION_CARD(id -> nameOf(Mapper.findActionCard(id), ActionCardModel::getName)),
     AGENDA(id -> nameOf(Mapper.getAgenda(id), AgendaModel::getName)),
     PROMISSORY_NOTE(id -> nameOf(Mapper.getPromissoryNote(id), PromissoryNoteModel::getName)),
     SECRET_OBJECTIVE(id -> nameOf(Mapper.getSecretObjective(id), SecretObjectiveModel::getName)),

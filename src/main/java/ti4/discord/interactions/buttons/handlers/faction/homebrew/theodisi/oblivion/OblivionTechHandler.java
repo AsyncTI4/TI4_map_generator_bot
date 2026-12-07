@@ -272,7 +272,7 @@ public class OblivionTechHandler {
                 || !ActionCardHelper.isDiscardVisible(game, player, acId)) {
             return false;
         }
-        ActionCardModel actionCard = Mapper.getActionCard(acId);
+        ActionCardModel actionCard = Mapper.findActionCard(acId);
         return actionCard != null && "action".equalsIgnoreCase(actionCard.getWindow());
     }
 

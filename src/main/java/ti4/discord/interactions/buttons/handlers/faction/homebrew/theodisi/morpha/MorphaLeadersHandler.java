@@ -178,7 +178,7 @@ public class MorphaLeadersHandler {
     private static List<Button> getHeroDiscardButtons(Player player) {
         List<Button> buttons = new ArrayList<>();
         for (Map.Entry<String, Integer> entry : player.getActionCards().entrySet()) {
-            ActionCardModel model = Mapper.getActionCard(entry.getKey());
+            ActionCardModel model = Mapper.findActionCard(entry.getKey());
             String name = model == null ? entry.getKey() : model.getName();
             buttons.add(
                     Buttons.red(player.factionButtonChecker() + HERO_DISCARD + entry.getValue(), "Discard " + name));
@@ -228,7 +228,7 @@ public class MorphaLeadersHandler {
     private static void sendMorphaHeroActionCardButtons(Player player, Player heroOwner, int strategyCard) {
         List<Button> buttons = new ArrayList<>();
         for (Map.Entry<String, Integer> entry : player.getActionCards().entrySet()) {
-            ActionCardModel model = Mapper.getActionCard(entry.getKey());
+            ActionCardModel model = Mapper.findActionCard(entry.getKey());
             String name = model == null ? entry.getKey() : model.getName();
             buttons.add(Buttons.red(
                     player.factionButtonChecker() + HERO_GIVE_ACTION_CARD + heroOwner.getFaction() + "|" + strategyCard

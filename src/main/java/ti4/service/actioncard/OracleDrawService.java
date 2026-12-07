@@ -79,7 +79,7 @@ public class OracleDrawService {
     }
 
     private static boolean isOracle(String actionCardId) {
-        ActionCardModel model = Mapper.getActionCard(actionCardId);
+        ActionCardModel model = Mapper.findActionCard(actionCardId);
         return model != null && "oracle".equals(model.getAutomationID());
     }
 

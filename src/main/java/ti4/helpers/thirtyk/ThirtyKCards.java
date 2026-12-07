@@ -68,7 +68,7 @@ public class ThirtyKCards {
 
     public static boolean isActionCard(String alias) {
         if (!Mapper.isValidActionCard(alias)) return false;
-        ActionCardModel card = Mapper.getActionCard(alias);
+        ActionCardModel card = Mapper.findActionCard(alias);
         return card != null && card.getSource() == ComponentSource.thirtyk;
     }
 

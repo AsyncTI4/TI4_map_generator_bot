@@ -152,7 +152,7 @@ public final class GolgiAgent extends AgentModule<Player> {
             if (game.getDiscardACStatus().get(entry.getKey()) == ACStatus.purged) {
                 continue;
             }
-            ActionCardModel model = Mapper.getActionCard(entry.getKey());
+            ActionCardModel model = Mapper.findActionCard(entry.getKey());
             String name = model == null ? entry.getKey() : model.getName();
             buttons.add(Buttons.green(discardPrefix(target, agentOwner) + entry.getValue(), "Take " + name));
         }

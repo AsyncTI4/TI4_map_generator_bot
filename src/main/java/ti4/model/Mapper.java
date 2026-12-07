@@ -416,22 +416,21 @@ public class Mapper {
         if (isBlank(id)) {
             throw new IllegalArgumentException("AC id cannot be blank.");
         }
-        id = id.replace("extra1", "");
-        id = id.replace("extra2", "");
-        if (!actionCards.containsKey(id)) {
-            String message = "Action card not found: " + id;
-            BotLogger.critical(message, new IllegalArgumentException(message));
-            return null;
+        ActionCardModel card = findActionCard(id);
+        if (card == null) {
+            throw new ActionCardNotFoundException(id);
         }
-        return actionCards.get(id);
+        return card;
+    }
+
+    @Nullable
+    public static ActionCardModel findActionCard(String id) {
+        if (isBlank(id)) return null;
+        return actionCards.get(id.replace("extra1", "").replace("extra2", ""));
     }
 
     public static boolean isValidActionCard(String id) {
-        if (id != null) {
-            id = id.replace("extra1", "");
-            id = id.replace("extra2", "");
-        }
-        return actionCards.containsKey(id);
+        return findActionCard(id) != null;
     }
 
     public static Map<String, HydromorphicCardModel> getHydromorphicCards() {

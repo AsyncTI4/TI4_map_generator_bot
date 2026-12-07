@@ -289,7 +289,7 @@ public class ThirtyKActionCardHooks {
         List<Button> buttons = new ArrayList<>();
         for (Map.Entry<String, Integer> card : holder.getActionCards().entrySet()) {
             if (!baseId.equals(ThirtyKCards.baseId(card.getKey()))) continue;
-            ActionCardModel model = Mapper.getActionCard(card.getKey());
+            ActionCardModel model = Mapper.findActionCard(card.getKey());
             buttons.add(Buttons.green(
                     Constants.AC_PLAY_FROM_HAND + card.getValue(),
                     "Play " + (model == null ? card.getKey() : model.getName())));

@@ -137,7 +137,7 @@ class ConcordAcd2ButtonHandler {
         List<Button> buttons = new ArrayList<>();
 
         for (Map.Entry<String, Integer> actionCard : giver.getActionCards().entrySet()) {
-            ActionCardModel model = Mapper.getActionCard(actionCard.getKey());
+            ActionCardModel model = Mapper.findActionCard(actionCard.getKey());
             if (model != null) {
                 buttons.add(Buttons.green(
                         idPrefix + ACTION_CARD + "_" + actionCard.getValue(),

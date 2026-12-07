@@ -209,7 +209,7 @@ public class ActionCardStatsService {
 
     private static void incrementActionCardPlayCount(
             Map<String, Integer> actionCardsPlayedCounts, String actionCardId) {
-        ActionCardModel actionCardModel = Mapper.getActionCard(actionCardId);
+        ActionCardModel actionCardModel = Mapper.findActionCard(actionCardId);
         String name = actionCardModel != null ? actionCardModel.getName() : actionCardId;
         actionCardsPlayedCounts.merge(name, 1, Integer::sum);
     }
@@ -217,7 +217,7 @@ public class ActionCardStatsService {
     private static Set<String> getUnsabotageableNames(DeckModel acDeck) {
         Set<String> unsabotageableNames = new HashSet<>();
         for (String cardId : acDeck.getCardIDs()) {
-            ActionCardModel actionCardModel = Mapper.getActionCard(cardId);
+            ActionCardModel actionCardModel = Mapper.findActionCard(cardId);
             if (actionCardModel != null && ActionCardHelper.cannotBeSabotaged(actionCardModel)) {
                 unsabotageableNames.add(actionCardModel.getName());
             }
@@ -228,7 +228,7 @@ public class ActionCardStatsService {
     private static Map<String, Integer> getCopiesPerName(DeckModel acDeck) {
         Map<String, Integer> copiesPerName = new HashMap<>();
         for (String cardId : acDeck.getCardIDs()) {
-            ActionCardModel actionCardModel = Mapper.getActionCard(cardId);
+            ActionCardModel actionCardModel = Mapper.findActionCard(cardId);
             String name = actionCardModel != null ? actionCardModel.getName() : cardId;
             copiesPerName.merge(name, 1, Integer::sum);
         }
@@ -240,7 +240,7 @@ public class ActionCardStatsService {
     private static Map<String, String> getCardNamesById(DeckModel acDeck) {
         Map<String, String> cardNamesById = new HashMap<>();
         for (String cardId : acDeck.getCardIDs()) {
-            ActionCardModel actionCardModel = Mapper.getActionCard(cardId);
+            ActionCardModel actionCardModel = Mapper.findActionCard(cardId);
             cardNamesById.put(cardId, actionCardModel != null ? actionCardModel.getName() : cardId);
         }
         return cardNamesById;

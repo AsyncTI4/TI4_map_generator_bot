@@ -147,7 +147,7 @@ public class ReplayPayloadRenderer {
 
     private RenderedReplayEvent renderActionCardPlayed(
             RenderContext context, ReplayDispatchPayload.ActionCardPlayedDispatch payload) {
-        ActionCardModel actionCard = Mapper.getActionCard(payload.actionCardId());
+        ActionCardModel actionCard = Mapper.findActionCard(payload.actionCardId());
         if (actionCard == null) return message(context.event().getSummaryText(), List.of());
 
         return message(

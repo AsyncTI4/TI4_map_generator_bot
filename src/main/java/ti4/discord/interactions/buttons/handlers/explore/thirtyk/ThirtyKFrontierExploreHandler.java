@@ -215,7 +215,7 @@ public class ThirtyKFrontierExploreHandler {
     private static void sendReplicationDiscardButtons(Player player) {
         List<Button> buttons = new ArrayList<>();
         for (Map.Entry<String, Integer> card : player.getActionCards().entrySet()) {
-            var model = Mapper.getActionCard(card.getKey());
+            var model = Mapper.findActionCard(card.getKey());
             if (model == null) continue;
             buttons.add(Buttons.red(
                     player.factionButtonChecker() + REPLICATION_DISCARD + card.getValue(),

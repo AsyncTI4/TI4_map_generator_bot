@@ -279,7 +279,7 @@ class ThirtyKRelicButtonHandler {
                 .append(":");
         List<String> names = new ArrayList<>();
         for (String card : shown) {
-            ActionCardModel model = Mapper.getActionCard(card);
+            ActionCardModel model = Mapper.findActionCard(card);
             if (model == null) continue;
             report.append("\n").append(model.getRepresentation());
             names.add(model.getName());

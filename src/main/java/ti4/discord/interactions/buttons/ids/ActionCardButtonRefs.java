@@ -23,7 +23,7 @@ public final class ActionCardButtonRefs {
         if (reference == null || actionCardId == null) {
             return false;
         }
-        ActionCardModel actionCard = Mapper.getActionCard(actionCardId);
+        ActionCardModel actionCard = Mapper.findActionCard(actionCardId);
         return actionCard != null && cardName(reference).equalsIgnoreCase(actionCard.getName());
     }
 }

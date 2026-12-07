@@ -232,8 +232,9 @@ public class ShowActionCardsService {
     private static String unplayedActionCardsFullText(List<String> unplayedACs, String title, Game game) {
         Map<String, List<String>> cardsByName = new LinkedHashMap<>();
         unplayedACs.forEach(ac -> {
-            if (Mapper.getActionCard(ac) != null) {
-                String name = Mapper.getActionCard(ac).getName();
+            ActionCardModel card = Mapper.findActionCard(ac);
+            if (card != null) {
+                String name = card.getName();
                 cardsByName.computeIfAbsent(name, key -> new ArrayList<>()).addFirst(ac);
             } else {
                 MessageHelper.sendMessageToChannel(game.getActionsChannel(), "Null action card with id `" + ac + "`.");

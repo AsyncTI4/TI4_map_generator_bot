@@ -1,13 +1,16 @@
 package ti4.discord.interactions.commands.game;
 
 import java.util.List;
+import java.util.Map;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionMapping;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
+import ti4.discord.interactions.commands.CommandHelper;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.helpers.ActionCardHelper;
 import ti4.helpers.Constants;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -36,7 +39,8 @@ class PlaceDrawableCard extends GameStateSubcommand {
                 .addChoice("Agenda", AGENDA)
                 .addChoice("Event", EVENT)
                 .setRequired(true));
-        addOptions(new OptionData(OptionType.STRING, CARD_ID, "Card ID").setRequired(true));
+        addOptions(new OptionData(OptionType.STRING, CARD_ID, "Card alias or displayed action card number")
+                .setRequired(true));
         addOptions(new OptionData(OptionType.STRING, POSITION, "Where to place the card")
                 .addChoice("Top", TOP)
                 .addChoice("Bottom", BOTTOM)
@@ -57,17 +61,19 @@ class PlaceDrawableCard extends GameStateSubcommand {
         Game game = getGame();
         Player player = getPlayer();
         List<String> deck = getDeck(game, deckType);
-        if (deck == null || !isCardTypeValid(deckType, cardId)) {
-            MessageHelper.sendMessageToEventChannel(
-                    event, "That card ID is not valid for the selected deck: `" + cardId + "`.");
+        String cardToPlace = deck == null ? null : takeCard(event, game, player, deckType, cardId);
+        if (cardToPlace == null) {
+            String message = ACTION_CARD.equals(deckType)
+                    ? "Use an action card alias or a number that matches one card in the selected hand or visible discard."
+                    : "That card ID is not valid for the selected deck: `" + cardId + "`.";
+            MessageHelper.sendMessageToEventChannel(event, message);
             return;
         }
 
-        removeCardFromCurrentLocation(game, player, deckType, cardId);
         if (TOP.equals(position)) {
-            deck.addFirst(cardId);
+            deck.addFirst(cardToPlace);
         } else {
-            deck.addLast(cardId);
+            deck.addLast(cardToPlace);
         }
         MessageHelper.sendMessageToEventChannel(
                 event, "Placed a card on the " + position + " of the " + deckType.replace('_', ' ') + " deck.");
@@ -87,7 +93,7 @@ class PlaceDrawableCard extends GameStateSubcommand {
 
     private boolean isCardTypeValid(String deckType, String cardId) {
         return switch (deckType) {
-            case ACTION_CARD -> Mapper.getActionCard(normalizeCardId(cardId)) != null;
+            case ACTION_CARD -> Mapper.isValidActionCard(cardId);
             case SECRET_OBJECTIVE -> Mapper.getSecretObjective(normalizeCardId(cardId)) != null;
             case RELIC -> Mapper.getRelic(cardId) != null;
             case EXPLORE -> Mapper.getExplore(cardId) != null;
@@ -95,6 +101,58 @@ class PlaceDrawableCard extends GameStateSubcommand {
             case EVENT -> Mapper.getEvent(cardId) != null;
             default -> false;
         };
+    }
+
+    private String takeCard(
+            SlashCommandInteractionEvent event, Game game, Player player, String deckType, String cardId) {
+        if (isCardTypeValid(deckType, cardId)) {
+            removeCardFromCurrentLocation(game, player, deckType, cardId);
+            return cardId;
+        }
+        return ACTION_CARD.equals(deckType) ? takeActionCardByNumber(event, game, player, cardId) : null;
+    }
+
+    private String takeActionCardByNumber(SlashCommandInteractionEvent event, Game game, Player holder, String input) {
+        String numberText = input.strip();
+        if (numberText.startsWith("(") && numberText.endsWith(")")) {
+            numberText = numberText.substring(1, numberText.length() - 1).strip();
+        }
+        int number;
+        try {
+            number = Integer.parseInt(numberText);
+        } catch (NumberFormatException e) {
+            return null;
+        }
+
+        Player viewer = game.isFowMode()
+                ? CommandHelper.getPlayerFromGame(
+                        game, event.getMember(), event.getUser().getId())
+                : holder;
+        String inHand = null;
+        if (viewer == holder || (viewer != null && viewer.isGM())) {
+            inHand = holder.getActionCards().entrySet().stream()
+                    .filter(entry -> entry.getValue().equals(number))
+                    .map(Map.Entry::getKey)
+                    .findFirst()
+                    .orElse(null);
+        }
+        String inDiscard = ActionCardHelper.getDiscardedAcID(game, number);
+        if (inDiscard != null && !ActionCardHelper.isDiscardVisible(game, viewer, inDiscard)) {
+            inDiscard = null;
+        }
+
+        if (inHand != null && inDiscard != null) {
+            return null;
+        }
+        if (inHand != null && Mapper.isValidActionCard(inHand)) {
+            holder.removeActionCard(number);
+            return inHand;
+        }
+        if (inDiscard != null && Mapper.isValidActionCard(inDiscard)) {
+            removeDiscardedActionCard(game, inDiscard);
+            return inDiscard;
+        }
+        return null;
     }
 
     private void removeCardFromCurrentLocation(Game game, Player player, String deckType, String cardId) {
@@ -113,12 +171,18 @@ class PlaceDrawableCard extends GameStateSubcommand {
         if (game.getActionCards().remove(cardId)) {
             return;
         }
+        if (!removeDiscardedActionCard(game, cardId)) {
+            player.getActionCards().remove(cardId);
+        }
+    }
+
+    private boolean removeDiscardedActionCard(Game game, String cardId) {
         if (game.getDiscardActionCards().remove(cardId) != null) {
             game.getDiscardACStatus().remove(cardId);
             game.getPlayedActionCards().remove(cardId);
-            return;
+            return true;
         }
-        player.getActionCards().remove(cardId);
+        return false;
     }
 
     private void removeSecretObjective(Game game, Player player, String cardId) {

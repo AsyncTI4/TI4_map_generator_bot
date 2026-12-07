@@ -67,10 +67,10 @@ class DeckModelTest extends BaseTi4Test {
 
     // Like explores, action card decks may list extra copies as <id>extra1 / <id>extra2 (Mapper strips it).
     private static boolean validateActionCardDeck(DeckModel deckModel) {
-        if (deckModel.getNewDeck().stream().allMatch(cardID -> Mapper.getActionCard(cardID) != null)) return true;
+        if (deckModel.getNewDeck().stream().allMatch(Mapper::isValidActionCard)) return true;
         List<String> missingCardIDs = new ArrayList<>();
         for (String cardID : deckModel.getNewDeck()) {
-            if (Mapper.getActionCard(cardID) == null) missingCardIDs.add(cardID);
+            if (!Mapper.isValidActionCard(cardID)) missingCardIDs.add(cardID);
         }
         System.out.println("Deck **" + deckModel.getName() + "** failed validation due to invalid card IDs: `"
                 + missingCardIDs + "`");

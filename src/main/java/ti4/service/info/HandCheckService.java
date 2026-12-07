@@ -113,7 +113,7 @@ public class HandCheckService {
     private static String actionCards(Player player) {
         StringBuilder sb = new StringBuilder();
         for (Map.Entry<String, Integer> entry : player.getActionCards().entrySet()) {
-            ActionCardModel card = Mapper.getActionCard(entry.getKey());
+            ActionCardModel card = Mapper.findActionCard(entry.getKey());
             String name = card == null ? entry.getKey() : card.getNameRepresentation();
             sb.append("> ").append(name).append(" (").append(entry.getValue()).append(")\n");
         }
