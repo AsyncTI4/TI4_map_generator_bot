@@ -67,6 +67,7 @@ import ti4.helpers.thirtyk.ThirtyKSecretHooks;
 import ti4.helpers.thundersedge.TeHelperGeneral;
 import ti4.helpers.thundersedge.TeHelperUnits;
 import ti4.helpers.twilight_kart.TkHelperStarflare;
+import ti4.i18n.Msg;
 import ti4.image.tile.SystemContextImage;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
@@ -2286,7 +2287,7 @@ public final class ButtonHelperModifyUnits {
                     && "oblivion_monument".equals(monument.getId())
                     && !TheodisiMonumentsHandler.canPlaceTempleOfTheVoid(game, player, tile)) {
                 MessageHelper.sendEphemeralMessageToEventChannel(
-                        event, "_Temple of the Void_ must be placed adjacent to a system containing no planets.");
+                        event, Msg.of("tactical.monument.templeOfVoidPlacement"), game);
                 return;
             }
             placingSarcosaMonument = monument != null && "sarcosa_monument".equals(monument.getId());
@@ -2775,7 +2776,7 @@ public final class ButtonHelperModifyUnits {
             if (player.hasUnit("oblivion_monument")
                     && !TheodisiMonumentsHandler.canPlaceTempleOfTheVoid(game, player, tile)) {
                 MessageHelper.sendEphemeralMessageToEventChannel(
-                        event, "_Temple of the Void_ must be placed adjacent to a system containing no planets.");
+                        event, Msg.of("tactical.monument.templeOfVoidPlacement"), game);
                 return;
             }
             boolean placingSarcosaMonumentInCoexistence = player.ownsUnit("sarcosa_monument")
