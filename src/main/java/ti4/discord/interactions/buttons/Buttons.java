@@ -107,7 +107,10 @@ public final class Buttons {
     public static final Button DONT_DO_ANYTHING = red("deleteButtons", "Don't do anything");
     public static final Button DONT_ROLL_ANYTHING = red("deleteButtons", "Don't Roll Anything");
     public static final Button PLAY_A_WHEN = red("queueAWhen", "Play A \"When\"");
+
+    @Deprecated
     public static final Button CANCEL_THE_HIT = gray("deleteButtons", "Cancel The Hit");
+
     public static final Button PROCEED_TO_SCORING_OBJECTIVES =
             gray("proceed_to_scoring", "Proceed to Scoring Objectives");
     public static final Button RESEARCH_A_TECHNOLOGY = gray("acquireATech_deleteThisMessage", "Research a Technology");
@@ -325,6 +328,10 @@ public final class Buttons {
 
     public static Button doneDeleteButtons(SupportedLanguage lang) {
         return gray("deleteButtons", Msg.of("common.done.button"), lang);
+    }
+
+    public static Button cancelTheHit(SupportedLanguage lang) {
+        return gray("deleteButtons", Msg.of("combat.hits.cancelTheHit.button"), lang);
     }
 
     public static Button doneExhaustingPlanets(SupportedLanguage lang) {

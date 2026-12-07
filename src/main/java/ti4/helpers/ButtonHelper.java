@@ -132,8 +132,10 @@ import ti4.helpers.thundersedge.BreakthroughCommandHelper;
 import ti4.helpers.thundersedge.TeHelperAbilities;
 import ti4.helpers.thundersedge.TeHelperTechs;
 import ti4.helpers.thundersedge.TeHelperUnits;
+import ti4.i18n.Arg;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.i18n.Texts;
 import ti4.image.io.ImageResources;
 import ti4.image.map.MapRenderPipeline;
@@ -7438,34 +7440,48 @@ public class ButtonHelper {
             boolean reverse,
             boolean remove) {
         String action = "unitTactical" + (remove ? "Remove" : "Move");
-        String labelStart = reverse ? "Un-move" : "Move";
+        Msg label = reverse ? Msg.of("tactical.unitPick.unmove.button") : Msg.of("tactical.unitPick.move.button");
         Buttons.ButtonColor color = reverse ? Buttons.ButtonColor.red : Buttons.ButtonColor.green;
         String idSuffix = reverse ? "reverse" : null;
-        return buildUnitPickButton(player, action, idSuffix, tile, uh, state, unitKey, x, labelStart, color);
+        return buildUnitPickButton(player, action, idSuffix, tile, uh, state, unitKey, x, label, color);
     }
 
     private static Button buildRepairUnitButton(
             Player player, Tile tile, UnitHolder uh, UnitState state, UnitKey unitKey, int x) {
-        String action = "repairDamage";
-        String labelStart = "Repair";
-        Buttons.ButtonColor color = Buttons.ButtonColor.green;
-        return buildUnitPickButton(player, action, null, tile, uh, state, unitKey, x, labelStart, color);
+        return buildUnitPickButton(
+                player,
+                "repairDamage",
+                null,
+                tile,
+                uh,
+                state,
+                unitKey,
+                x,
+                Msg.of("combat.unitPick.repair.button"),
+                Buttons.ButtonColor.green);
     }
 
     public static Button buildAssignHitButton(
             Player player, Tile tile, UnitHolder uh, UnitState state, UnitKey unitKey, int x, boolean sustain) {
         String action = sustain ? "assignDamage" : "assignHits";
-        String labelStart = sustain ? "Sustain" : "Destroy";
+        Msg label = sustain ? Msg.of("combat.unitPick.sustain.button") : Msg.of("combat.unitPick.destroy.button");
         Buttons.ButtonColor color = sustain ? Buttons.ButtonColor.gray : Buttons.ButtonColor.red;
-        return buildUnitPickButton(player, action, null, tile, uh, state, unitKey, x, labelStart, color);
+        return buildUnitPickButton(player, action, null, tile, uh, state, unitKey, x, label, color);
     }
 
     private static Button buildRemoveButton(
             Player player, Tile tile, UnitHolder uh, UnitState state, UnitKey unitKey, int x) {
-        String action = "assignHits";
-        String labelStart = "Remove";
-        Buttons.ButtonColor color = Buttons.ButtonColor.red;
-        return buildUnitPickButton(player, action, null, tile, uh, state, unitKey, x, labelStart, color);
+        return buildUnitPickButton(
+                player,
+                "assignHits",
+                null,
+                tile,
+                uh,
+                state,
+                unitKey,
+                x,
+                Msg.of("combat.unitPick.remove.button"),
+                Buttons.ButtonColor.red);
     }
 
     private static Button buildUnitPickButton(
@@ -7477,25 +7493,11 @@ public class ButtonHelper {
             UnitState state,
             UnitKey key,
             int amt,
-            String labelAction,
+            Msg label,
             Buttons.ButtonColor style) {
-        // label parts
-        String labelStart = labelAction;
-        String stateStr = state != UnitState.none ? state.humanDescr() + " " : "";
-        String unitName = key.unitType().humanReadableName();
-        String planetName = (uh instanceof Planet p)
-                ? " from " + Helper.getPlanetRepresentationNoResInf(p.getName(), player.getGame())
-                : "";
-        String colorName = (player.unitBelongsToPlayer(key)) ? "" : " (" + key.getColor() + ")";
-
-        // id parts
+        boolean forDummy = player.isDummy() || player.isNpc();
         List<String> idParts = new ArrayList<>();
-        if (player.isDummy() || player.isNpc()) {
-            idParts.add(player.dummyPlayerSpoof() + action);
-            labelStart = "(For Dummy) " + labelStart;
-        } else {
-            idParts.add(player.factionButtonChecker() + action);
-        }
+        idParts.add((forDummy ? player.dummyPlayerSpoof() : player.factionButtonChecker()) + action);
         idParts.add(tile.getPosition());
         idParts.add(Integer.toString(amt));
         idParts.add(key.asyncID());
@@ -7505,15 +7507,31 @@ public class ButtonHelper {
         idParts.add(key.getColor());
         if (idSuffix != null) idParts.add(idSuffix);
 
-        String buttonLabel = labelStart + " " + amt + " " + stateStr + unitName + planetName + colorName;
         String buttonID = String.join("_", idParts);
+        Msg buttonLabel = unitPickLabel(label, player, uh, state, key, amt, forDummy);
+        SupportedLanguage lang = Lang.forCorrectChannel(player);
 
         return switch (style) {
-            case blue -> Buttons.blue(buttonID, buttonLabel, key.unitEmoji());
-            case gray -> Buttons.gray(buttonID, buttonLabel, key.unitEmoji());
-            case red -> Buttons.red(buttonID, buttonLabel, key.unitEmoji());
-            case null, default -> Buttons.green(buttonID, buttonLabel, key.unitEmoji());
+            case blue -> Buttons.blue(buttonID, buttonLabel, lang, key.unitEmoji());
+            case gray -> Buttons.gray(buttonID, buttonLabel, lang, key.unitEmoji());
+            case red -> Buttons.red(buttonID, buttonLabel, lang, key.unitEmoji());
+            case null, default -> Buttons.green(buttonID, buttonLabel, lang, key.unitEmoji());
         };
+    }
+
+    static Msg unitPickLabel(
+            Msg label, Player player, UnitHolder uh, UnitState state, UnitKey key, int amt, boolean forDummy) {
+        boolean ally = !player.unitBelongsToPlayer(key);
+        String planet =
+                uh instanceof Planet p ? Helper.getPlanetRepresentationNoResInf(p.getName(), player.getGame()) : "";
+        return label.with("dummy", forDummy ? "yes" : "no")
+                .with("count", String.valueOf(amt))
+                .with("state", Arg.raw(state != UnitState.none ? state.humanDescr() + " " : ""))
+                .with("unit", Arg.raw(key.unitType().humanReadableName()))
+                .with("where", uh instanceof Planet ? "planet" : "space")
+                .with("planet", Arg.raw(planet))
+                .with("whose", ally ? "ally" : "own")
+                .with("color", Arg.raw(ally ? key.getColor() : ""));
     }
 
     public static List<Button> getButtonsForRemovingAllUnitsInSystem(Player player, Game game, Tile tile) {
@@ -7621,11 +7639,16 @@ public class ButtonHelper {
                     player.factionButtonChecker() + "refractureCharonAssignHit_" + tile.getPosition(),
                     "Exhaust Charon to Assign 1 Hit"));
         }
+        SupportedLanguage lang = Lang.forCorrectChannel(player);
         buttons.add(Buttons.gray(
-                player.factionButtonChecker() + "assignHits_" + tile.getPosition() + "_AllShips", "Remove All Ships"));
+                player.factionButtonChecker() + "assignHits_" + tile.getPosition() + "_AllShips",
+                Msg.of("combat.unitPick.removeAllShips.button"),
+                lang));
         buttons.add(Buttons.gray(
-                player.factionButtonChecker() + "assignHits_" + tile.getPosition() + "_All", "Remove All Units"));
-        buttons.add(Buttons.blue("deleteButtons", "Done Removing/Sustaining Units"));
+                player.factionButtonChecker() + "assignHits_" + tile.getPosition() + "_All",
+                Msg.of("combat.unitPick.removeAllUnits.button"),
+                lang));
+        buttons.add(Buttons.blue("deleteButtons", Msg.of("combat.unitPick.doneRemovingOrSustaining.button"), lang));
         if (buttons.size() >= 24 && !limitOne) return null;
         return buttons;
     }
@@ -8639,7 +8662,8 @@ public class ButtonHelper {
                 }
             }
         }
-        buttons.add(Buttons.blue("deleteButtons", "Done Repairing Units"));
+        buttons.add(Buttons.blue(
+                "deleteButtons", Msg.of("combat.unitPick.doneRepairing.button"), Lang.forCorrectChannel(player)));
         return buttons;
     }
 
