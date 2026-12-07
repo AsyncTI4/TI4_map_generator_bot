@@ -1713,7 +1713,7 @@ public class CombatRollService {
     }
 
     private static Button autoAssignButton(String id, int hits, SupportedLanguage lang) {
-        return Buttons.green(id, Msg.of("combat.hits.autoAssign.button").with("count", Arg.count(hits)), lang);
+        return CombatHitButtons.autoAssign(id, hits, lang);
     }
 
     private static Button autoAssignForDummyButton(String id, int hits, SupportedLanguage lang) {
@@ -1721,11 +1721,11 @@ public class CombatRollService {
     }
 
     private static Button manualAssignButton(String id, int hits, SupportedLanguage lang) {
-        return Buttons.red(id, Msg.of("combat.hits.manualAssign.button").with("count", Arg.count(hits)), lang);
+        return CombatHitButtons.manualAssign(id, hits, lang);
     }
 
     private static Button cancelHitButton(String id, SupportedLanguage lang) {
-        return Buttons.gray(id, Msg.of("combat.hits.cancel.button"), lang);
+        return CombatHitButtons.cancelHit(id, lang);
     }
 
     private static Button rollNextRoundButton(String id, int nextRound, SupportedLanguage lang) {
