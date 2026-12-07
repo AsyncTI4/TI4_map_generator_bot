@@ -37,6 +37,7 @@ final class TournamentPanelSetup {
     private static final String USE_GAME_MODAL = "trnSetupUse~MDL_";
     private static final String USE_GAME_SAVE = "trnSetupUseSave_";
     private static final String CLEAR_SOURCE = "trnSetupClear_";
+    private static final String GET_ACCESS = "trnSetupAccess_";
     private static final int MAX_OPTIONS_SHOWN = 4;
     private static final String FOG_COMES_LATER = "Copying a setup into Fog of War games comes later.";
 
@@ -74,8 +75,9 @@ final class TournamentPanelSetup {
                 warning = true;
             } else {
                 String link = TournamentSetupGame.actionsChannelMention(source);
-                String kind =
-                        TournamentSetupGame.isOwnSetupGame(source, tournament) ? "Setup game" : "Setup copied from";
+                boolean ownSetupGame = TournamentSetupGame.isOwnSetupGame(source, tournament);
+                String kind = ownSetupGame ? "Setup game" : "Setup copied from";
+                if (ownSetupGame) buttons.add(Buttons.green(GET_ACCESS + id, "Get access"));
                 body.add(TextDisplay.of("**" + kind + ":** " + link + "\n"
                         + String.join("\n", TournamentSetupApplier.summary(source))));
                 List<String> warnings = TournamentSetupApplier.warnings(source, tournament.getGroupSize());
@@ -118,6 +120,13 @@ final class TournamentPanelSetup {
         }
         String notice = TournamentSetupGame.create(tournament, event.getMember(), event.getMessageChannel());
         TournamentPanel.show(event, id, Tab.SETUP, notice);
+    }
+
+    @ButtonHandler(value = GET_ACCESS, save = false)
+    static void getAccess(ButtonInteractionEvent event, String buttonID) {
+        long id = PanelIds.key(buttonID, GET_ACCESS);
+        Tournament tournament = TournamentService.getBean().find(id).orElseThrow();
+        TournamentPanel.show(event, id, Tab.SETUP, TournamentSetupGame.grantAccess(tournament, event.getMember()));
     }
 
     @ButtonHandler(value = USE_GAME_MODAL, save = false)

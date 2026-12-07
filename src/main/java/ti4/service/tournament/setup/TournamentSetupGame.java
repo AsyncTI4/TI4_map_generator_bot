@@ -16,7 +16,6 @@ import ti4.game.persistence.GameManager;
 import ti4.logging.BotLogger;
 import ti4.service.game.CreateGameService;
 import ti4.service.testbed.TestBedService;
-import ti4.service.tournament.TournamentAccess;
 import ti4.service.tournament.TournamentDiscord;
 import ti4.service.tournament.TournamentGameNames;
 import ti4.service.tournament.TournamentSetupAccess;
@@ -56,30 +55,33 @@ public class TournamentSetupGame {
                     GameManager.save(game, "Tournament setup game created");
                 })
                 .run();
-        int admins = giveRoleToAdmins(guild, name);
         TournamentService.getBean().update(tournament.getId(), pool -> pool.setSetupSourceGame(name));
         return "Created setup game " + actionsChannelMention(game) + " with " + tournament.getGroupSize() + " seats. "
-                + admins + " tournament admin(s) can see it. Set it up with the normal buttons there.";
+                + "Other tournament admins can press **Get access** on this tab to see it."
+                + " Set it up with the normal buttons there.";
+    }
+
+    public static String grantAccess(Tournament tournament, Member clicker) {
+        Game game = TournamentSetupApplier.loadSource(tournament);
+        if (!isOwnSetupGame(game, tournament)) return "This tournament has no setup game of its own.";
+        Guild guild = game.getGuild();
+        Member member = TournamentDiscord.member(guild, clicker.getId());
+        if (member == null) {
+            String server = guild == null ? "the setup game's server" : "**" + guild.getName() + "**";
+            return "Join " + server + " first, the setup game is there.";
+        }
+        Role role =
+                guild.getRolesByName(game.getName(), true).stream().findFirst().orElse(null);
+        if (role == null) return "The **" + game.getName() + "** role no longer exists.";
+        if (member.getRoles().contains(role)) return "You can already see " + actionsChannelMention(game) + ".";
+        guild.addRoleToMember(member, role).queue(Consumers.nop(), BotLogger::catchRestError);
+        return "Gave you the **" + game.getName() + "** role: " + actionsChannelMention(game);
     }
 
     public static String actionsChannelMention(Game game) {
         return game.getActionsChannel() == null
                 ? game.getName()
                 : game.getActionsChannel().getAsMention();
-    }
-
-    private static int giveRoleToAdmins(Guild guild, String gameName) {
-        Role role = guild.getRolesByName(gameName, true).stream().findFirst().orElse(null);
-        if (role == null) return 0;
-        int given = 0;
-        for (Member member : guild.getMembers()) {
-            if (member.getUser().isBot() || !TournamentAccess.isTournamentAdmin(member)) continue;
-            if (!member.getRoles().contains(role)) {
-                guild.addRoleToMember(member, role).queue(Consumers.nop(), BotLogger::catchRestError);
-            }
-            given++;
-        }
-        return given;
     }
 
     private static void syncSeats(Game game, int groupSize) {
