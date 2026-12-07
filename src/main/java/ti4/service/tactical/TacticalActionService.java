@@ -239,9 +239,12 @@ public class TacticalActionService {
         TeHelperGeneral.checkCoexistTransfer(game);
         // UI/message block: build message and buttons
         LoreService.showSystemLore(player, game, tile.getPosition(), LoreService.TRIGGER.MOVED);
+        FinishMovementButtons systemButtons = buildFinishMovementButtons(event, game, player, ctx);
         String message = buildFinishMovementMessage(game, player, ctx);
-        List<Button> systemButtons = buildFinishMovementButtons(event, game, player, ctx);
-        MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, systemButtons);
+        if (systemButtons.offersLanding()) {
+            message += LandingPlanetNotes.forTile(ctx.tile);
+        }
+        MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, systemButtons.buttons());
         if (ctx.unitsWereMoved) {
             CrystellumAgent.offerAfterMovement(game, player);
             BrynfolkBreakthroughHandler.offerBerserkerDropPods(event, game, player, ctx.tile);
@@ -343,23 +346,23 @@ public class TacticalActionService {
         return ctx.unitsWereMoved || ctx.hasGfsInRange;
     }
 
-    private List<Button> buildFinishMovementButtons(
+    private record FinishMovementButtons(List<Button> buttons, boolean offersLanding) {}
+
+    private FinishMovementButtons buildFinishMovementButtons(
             ButtonInteractionEvent event, Game game, Player player, FinishMovementContext ctx) {
-        List<Button> systemButtons;
         if (!ctx.unitsWereMoved
                 && !ctx.hasGfsInRange
                 && !ButtonHelper.getTilesOfUnitsWithBombard(player, game).contains(ctx.tile)) {
-            systemButtons = getBuildButtons(event, game, player, ctx.tile);
-        } else {
-            systemButtons = getLandingTroopsButtons(game, player, ctx.tile, movedAllUnits(ctx));
+            return new FinishMovementButtons(getBuildButtons(event, game, player, ctx.tile), false);
         }
+        List<Button> landingButtons = getLandingTroopsButtons(game, player, ctx.tile, movedAllUnits(ctx));
 
-        int landingButtons = 1;
-        if (!game.getStoredValue("possiblyUsedRift").isEmpty()) landingButtons = 2;
-        if (systemButtons.size() == landingButtons || game.isL1Hero()) {
-            systemButtons = getBuildButtons(event, game, player, ctx.tile);
+        int buttonsWithoutAnyLanding = 1;
+        if (!game.getStoredValue("possiblyUsedRift").isEmpty()) buttonsWithoutAnyLanding = 2;
+        if (landingButtons.size() == buttonsWithoutAnyLanding || game.isL1Hero()) {
+            return new FinishMovementButtons(getBuildButtons(event, game, player, ctx.tile), false);
         }
-        return systemButtons;
+        return new FinishMovementButtons(landingButtons, true);
     }
 
     public List<Button> getLandingTroopsButtons(Game game, Player player, Tile tile) {
