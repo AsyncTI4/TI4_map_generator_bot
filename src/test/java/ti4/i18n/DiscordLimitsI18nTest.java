@@ -53,7 +53,12 @@ class DiscordLimitsI18nTest {
             Map.entry("combat.unitPick.repair.button", 12),
             Map.entry("combat.unitPick.sustain.button", 12),
             Map.entry("combat.unitPick.destroy.button", 12),
-            Map.entry("combat.unitPick.remove.button", 12));
+            Map.entry("combat.unitPick.remove.button", 12),
+            Map.entry("ac.resolve.explorationRider.exploreBreakthrough.button", 12),
+            Map.entry("ac.resolve.courageous.choose.button", 12),
+            Map.entry("ac.resolve.directHit.destroy.button", 12),
+            Map.entry("ac.resolve.luckyShot.destroy.button", 12),
+            Map.entry("ac.resolve.scuttle.remove.button", 12));
     private static final long[] COUNTS = {1, 2, 5, 21, 1000};
     private static final List<SupportedLanguage> LANGUAGES = List.of(SupportedLanguage.EN, SupportedLanguage.RU);
 

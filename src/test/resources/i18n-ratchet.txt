@@ -38,3 +38,5 @@ ti4.discord.interactions.buttons.handlers.combat 8
 ti4.discord.interactions.buttons.handlers.unit.AssignHitsButtonHandlers 0
 # ti4.helpers.ButtonHelper: the per-unit move, repair, sustain, destroy and remove buttons and the hit assignment list buttons migrated (1-5j); the rest of the class is later rows.
 ti4.helpers.ButtonHelper 436
+# ti4.helpers.ButtonHelperActionCards: the official action card resolutions moved to ac.resolve.* (1-6c); left are the homebrew Compose offer and the numbered strategy card fallback labels.
+ti4.helpers.ButtonHelperActionCards 4
