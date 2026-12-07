@@ -11,6 +11,11 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.DisasterWatchHelper;
 import ti4.helpers.RandomHelper;
+import ti4.helpers.RelicExploreTexts;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.testbed.TestBedService;
@@ -28,29 +33,32 @@ public class StellarConverterService {
             Game game, String planetName, GenericInteractionCreateEvent event, Player player) {
         Tile tile = game.getTileFromPlanet(planetName);
         if (tile == null) {
-            MessageHelper.replyToMessage(event, "System not found that contains planet.");
+            MessageHelper.replyToMessage(event, systemNotFound(event, game));
             return;
         }
         UnitHolder unitHolder = tile.getUnitHolderFromPlanet(planetName);
         if (unitHolder == null) {
-            MessageHelper.replyToMessage(event, "System not found that contains planet.");
+            MessageHelper.replyToMessage(event, systemNotFound(event, game));
             return;
         }
 
-        String message1 = (RandomHelper.isOneInX(20)
-                ? "# _Hey, Stellar!_"
-                : "# There is a great disturbance in the Force, as if millions of voices suddenly cried out in terror and were suddenly silenced.");
+        Msg message1 = RandomHelper.isOneInX(20)
+                ? Msg.of("explore.relic.stellarConverter.heyStellar")
+                : Msg.of("explore.relic.stellarConverter.disturbance");
         DisasterWatchHelper.postTileInDisasterWatch(
                 game, event, tile, 1, "Moments before disaster in game " + game.getName() + ".");
-        MessageHelper.sendMessageToChannel(game.getActionsChannel(), message1);
+        MessageHelper.sendMessageToChannel(game.getActionsChannel(), message1, game);
         Player p = null;
         for (Player p2 : game.getRealPlayers()) {
             if (p2.getPlanets().contains(planetName)) {
                 p = p2;
-                MessageHelper.sendMessageToChannel(
-                        p2.getCorrectChannel(),
-                        p2.getRepresentationUnfogged() + " we regret to inform you but "
-                                + Mapper.getPlanet(planetName).getName() + " has been _Stellar Converter_'d.");
+                MessageHelper.sendMessageToCorrectChannel(
+                        p2,
+                        RelicExploreTexts.withRaw(
+                                RelicExploreTexts.withPlayer(
+                                        Msg.of("explore.relic.stellarConverter.regret"), p2, PlayerForm.UNFOGGED),
+                                "planet",
+                                Mapper.getPlanet(planetName).getName()));
                 DestroyUnitService.destroyAllUnits(event, tile, game, unitHolder, false);
             }
         }
@@ -61,7 +69,16 @@ public class StellarConverterService {
         StringBuilder message2 = new StringBuilder();
         message2.append(Mapper.getPlanet(planetName).getName());
         message2.append(" has been _Stellar Converter_'d");
-        MessageHelper.sendMessageToChannel(event.getMessageChannel(), message2 + ".");
+        MessageHelper.sendMessageToChannel(
+                event.getMessageChannel(),
+                Texts.getBean()
+                        .render(
+                                RelicExploreTexts.withRaw(
+                                        Msg.of("explore.relic.stellarConverter.converted"),
+                                        "planet",
+                                        Mapper.getPlanet(planetName).getName()),
+                                Lang.of(event, game),
+                                game));
 
         message2.append(" by ");
         if (player == null) {
@@ -78,5 +95,10 @@ public class StellarConverterService {
                 ButtonHelper.eliminatePlayer(game, buttonEvent, "eliminatePlayer_" + p.getFaction());
             }
         }
+    }
+
+    private static String systemNotFound(GenericInteractionCreateEvent event, Game game) {
+        return Texts.getBean()
+                .render(Msg.of("explore.relic.stellarConverter.systemNotFound"), Lang.of(event, game), game);
     }
 }

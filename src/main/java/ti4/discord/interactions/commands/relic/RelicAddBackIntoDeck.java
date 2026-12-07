@@ -7,6 +7,8 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.i18n.Arg;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 class RelicAddBackIntoDeck extends GameStateSubcommand {
@@ -25,9 +27,10 @@ class RelicAddBackIntoDeck extends GameStateSubcommand {
         List<String> allRelics = game.getAllRelics();
         if (!allRelics.contains(relicId)) {
             game.shuffleRelicBack(relicId);
-            MessageHelper.sendMessageToEventChannel(event, "Relic " + relicId + " added back into deck");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Msg.of("explore.relic.command.addedBack").with("relic", Arg.raw(relicId)), game);
         } else {
-            MessageHelper.sendMessageToEventChannel(event, "Invalid relic or specified relic exists in deck");
+            MessageHelper.sendMessageToEventChannel(event, Msg.of("explore.relic.command.invalidOrInDeck"), game);
         }
     }
 
