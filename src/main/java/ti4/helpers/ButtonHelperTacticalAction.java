@@ -1011,7 +1011,7 @@ public final class ButtonHelperTacticalAction {
     @ButtonHandler("ringTile_")
     public static void selectActiveSystem(Player player, Game game, ButtonInteractionEvent event, String buttonID) {
         String pos = buttonID.replace("ringTile_", "");
-        Tile tile = game.getTileByPosition(pos);
+        Tile tile = FOWPlusService.isVoid(game, pos) ? FOWPlusService.voidTile(pos) : game.getTileByPosition(pos);
         if (PoliticalMarriageLLButtonHandler.blocksActivation(game, player, tile)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
@@ -1257,9 +1257,6 @@ public final class ButtonHelperTacticalAction {
         ThronesTechHandler.offerRiftTouchedBastion(game, tile);
         game.setStoredValue("lastActiveSystem", pos);
         List<Button> systemButtons = TacticalActionService.getTilesToMoveFrom(player, game, event);
-        if (FOWPlusService.isVoid(game, pos)) {
-            tile = FOWPlusService.voidTile(pos);
-        }
         FileUpload file = SystemContextImage.upload(game, event, 1, tile.getPosition(), player);
 
         StringBuilder message = new StringBuilder(text(

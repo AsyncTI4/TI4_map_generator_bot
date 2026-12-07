@@ -194,6 +194,10 @@ public class TacticalActionService {
         }
 
         boolean skipPlacingAbilities = shouldSkipPlacingAbilities(game, player);
+        if (!skipPlacingAbilities && FOWPlusService.isVoid(game, tile.getPosition())) {
+            spendTacticTokenIntoTheVoid(game, player);
+            return true;
+        }
         if (!skipPlacingAbilities) {
             CommandCounterHelper.addCC(
                     event, player, tile, true, game.getStoredValue("absolLux").isEmpty());
@@ -201,6 +205,12 @@ public class TacticalActionService {
             return true;
         }
         return false;
+    }
+
+    private void spendTacticTokenIntoTheVoid(Game game, Player player) {
+        if (game.getStoredValue("absolLux").isEmpty()) {
+            player.setTacticalCC(player.getTacticalCC() - 1);
+        }
     }
 
     private boolean moveUnitsIntoActiveSystem(ButtonInteractionEvent event, Game game, Tile tile) {
