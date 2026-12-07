@@ -10,6 +10,10 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.obliv
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.RelicModel;
@@ -33,7 +37,7 @@ class RelicPurge extends GameStateSubcommand {
         String relicId = event.getOption(Constants.RELIC, null, OptionMapping::getAsString);
         if (relicId == null || !player.hasRelic(relicId)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, "Invalid relic or player does not have specified relic: " + relicId);
+                    event, Msg.of("explore.relic.command.notOwnedNamed").with("relic", Arg.raw(relicId)), getGame());
             return;
         }
         boolean discardedSalvage = IronSalvageRelicHandler.isSalvageRelic(relicId);
@@ -50,15 +54,20 @@ class RelicPurge extends GameStateSubcommand {
         if (relicData != null) {
             MessageHelper.sendMessageToChannel(
                     getGame().isFowMode() ? player.getCorrectChannel() : event.getMessageChannel(),
-                    player.getRepresentation()
-                            + (discardedArtifact || discardedSalvage ? " discarded _" : " purged the relic _")
-                            + relicData.getName() + "_.\n> "
-                            + relicData.getText());
+                    Msg.of("explore.relic.command.purged")
+                            .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
+                            .with("discarded", discardedArtifact || discardedSalvage ? "yes" : "no")
+                            .with("relic", Arg.raw(relicData.getName()))
+                            .with("text", Arg.raw(relicData.getText())),
+                    Lang.forCorrectChannel(player),
+                    getGame());
             RelicInfoService.sendRelicInfo(getGame(), player, event);
         } else {
             MessageHelper.sendMessageToChannel(
                     getGame().isFowMode() ? player.getCorrectChannel() : event.getMessageChannel(),
-                    "Good job, purged that bad relic.");
+                    Msg.of("explore.relic.command.purgedUnknown"),
+                    Lang.forCorrectChannel(player),
+                    getGame());
         }
     }
 }

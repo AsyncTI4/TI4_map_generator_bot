@@ -20,6 +20,12 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperCommanders;
 import ti4.helpers.ButtonHelperModifyUnits;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.message.GameMessageManager;
 import ti4.message.MessageHelper;
 import ti4.service.actioncard.SabotageService;
@@ -34,7 +40,7 @@ class ActionCardButtonHandler {
 
     @ButtonHandler("no_sabotage")
     public static void noSabotage(ButtonInteractionEvent event, Game game, Player player) {
-        String message = game.isFowMode() ? "No Sabotage" : null;
+        String message = game.isFowMode() ? text(Msg.of("ac.sabotage.noSabotageReaction"), Lang.of(game), game) : null;
         ReactionService.addReaction(event, game, player, message);
     }
 
@@ -43,11 +49,20 @@ class ActionCardButtonHandler {
         String sc = buttonID.replace("increaseTGonSC_", "");
         int scNum = Integer.parseInt(sc);
         int newTradeGoodCount = game.addTradeGoodsToStrategyCard(scNum, 1);
-        boolean useSingular = newTradeGoodCount == 1;
-        MessageHelper.sendMessageToChannel(
-                event.getMessageChannel(),
-                "Added 1 trade good to **" + Helper.getSCName(scNum, game) + "**. There " + (useSingular ? "is" : "are")
-                        + " now " + newTradeGoodCount + " trade good" + (useSingular ? "" : "s") + " on it.");
+        MessageHelper.sendMessageToEventChannel(
+                event,
+                Msg.of("ac.manipulateInvestments.added")
+                        .with("strategyCard", Arg.raw(Helper.getSCName(scNum, game)))
+                        .with("count", Arg.count(newTradeGoodCount)),
+                game);
+    }
+
+    private static Msg withPlayer(Msg msg, Player player, PlayerForm form) {
+        return msg.with("player", Arg.player(player, form));
+    }
+
+    private static String text(Msg msg, SupportedLanguage lang, Game game) {
+        return Texts.getBean().render(msg, lang, game);
     }
 
     private static void recordCanceled(Game game, Player canceler, Player target, String cardName, String method) {
@@ -82,9 +97,10 @@ class ActionCardButtonHandler {
         }
 
         if (player.equals(targetPlayer)) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(),
-                    player.getRepresentation() + ", you cannot cancel your own action card _" + acName + "_.");
+            MessageHelper.sendMessageToPlayerCardsInfoThread(
+                    player,
+                    withPlayer(Msg.of("ac.sabotage.cannotCancelOwn"), player, PlayerForm.REPRESENTATION)
+                            .with("card", Arg.raw(acName)));
             return;
         }
         if (SabotageService.isShameixBaneCancellationBlocked(player, targetPlayer)) {
@@ -97,39 +113,51 @@ class ActionCardButtonHandler {
 
         if (("ac".equalsIgnoreCase(type) || "netrunners".equalsIgnoreCase(type))
                 && SabotageService.wasWindowCanceled(game, event.getMessageId())) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(),
-                    player.getRepresentation() + ", _" + acName
-                            + "_ has already been canceled. Your _Sabotage_ was not played.");
+            MessageHelper.sendMessageToPlayerCardsInfoThread(
+                    player,
+                    withPlayer(Msg.of("ac.sabotage.alreadyCanceled"), player, PlayerForm.REPRESENTATION)
+                            .with("card", Arg.raw(acName)));
             return;
         }
 
-        String message = game.getPing() + ", the action card _" + acName + "_ played by " + target
-                + " has been canceled by " + player.getRepresentationUnfogged() + " with ";
+        String gamePing = game.getPing();
+        String message = gamePing + ", the action card _" + acName + "_ played by " + target + " has been canceled by "
+                + player.getRepresentationUnfogged() + " with ";
+        Msg canceled = Msg.of("ac.sabotage.canceled")
+                .with("gamePing", Arg.raw(gamePing))
+                .with("card", Arg.raw(acName))
+                .with("targetKnown", targetPlayer == null ? "no" : "yes")
+                .with("target", Arg.raw(target))
+                .with("player", Arg.player(player, PlayerForm.UNFOGGED))
+                .with("exhaust", "none")
+                .with("method", "none");
         GameMessageManager.remove(game.getName(), event.getMessageId());
         boolean sendReact = true;
         if ("empy".equalsIgnoreCase(type)) {
-            message +=
-                    "a Watcher (Empyrean mech)! The relevant Watcher should now be removed by the owner. Note that the bot offers buttons to remove any mech, but the owner should remove one that was next to the player who played the action card.";
+            canceled = canceled.with("method", "watcher");
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    "Remove the Watcher",
+                    Msg.of("ac.sabotage.removeWatcher"),
+                    Lang.forCorrectChannel(player),
+                    game,
                     ButtonHelperModifyUnits.getRemoveThisTypeOfUnitButton(player, game, "mech", true));
             ButtonHelper.deleteMessage(event);
         } else if ("tf".equalsIgnoreCase(type)) {
-            message += " three Triune fighters! The relevant fighters should now be removed by the owner.";
+            canceled = canceled.with("method", "triune");
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    "Remove the Fighters",
+                    Msg.of("ac.sabotage.removeFighters"),
+                    Lang.forCorrectChannel(player),
+                    game,
                     ButtonHelperModifyUnits.getRemoveThisTypeOfUnitButton(player, game, "ff", true));
 
         } else if ("xxcha".equalsIgnoreCase(type)) {
-            message += "_Instinct Training_! A command token was removed from strategy pool.";
+            canceled = canceled.with("method", "instinctTraining");
             if (player.hasTech(AliasHandler.resolveTech("Instinct Training"))) {
                 if (game.isTwilightsFallMode()) {
-                    message += " (the Twilight's Fall version of _Instinct Training_ does not exhaust).";
+                    canceled = canceled.with("exhaust", "twilight");
                 } else {
-                    message += " The technology is now exhausted.";
+                    canceled = canceled.with("exhaust", "yes");
                     player.exhaustTech(AliasHandler.resolveTech("Instinct Training"));
                 }
                 if (player.getStrategicCC() > 0) {
@@ -139,13 +167,13 @@ class ActionCardButtonHandler {
                 ButtonHelper.deleteMessage(event);
             } else {
                 sendReact = false;
-                MessageHelper.sendMessageToChannel(
-                        player.getCardsInfoThread(),
-                        "You clicked the _Instinct Training_ button but you do not have the "
-                                + (game.isTwilightsFallMode() ? "ability" : "technology") + ".");
+                MessageHelper.sendMessageToPlayerCardsInfoThread(
+                        player,
+                        Msg.of("ac.sabotage.noInstinctTraining")
+                                .with("twilight", game.isTwilightsFallMode() ? "yes" : "no"));
             }
         } else if ("ac".equalsIgnoreCase(type)) {
-            message += "a _Sabotage_!";
+            canceled = canceled.with("method", "sabotage");
             boolean hasSabo = false;
             String saboID = "3";
             for (String ac : player.getActionCards().keySet()) {
@@ -172,12 +200,9 @@ class ActionCardButtonHandler {
                 SabotageService.rememberCanceledWindow(game, event.getMessageId());
                 ActionCardTargets.record(game, "Sabotage", player, targetPlayer);
             } else {
-                message = "Tried to play a _Sabotage_ but found none in hand.";
                 sendReact = false;
-                MessageHelper.sendMessageToChannel(
-                        player.getCardsInfoThread(),
-                        player.getRepresentation()
-                                + ", you clicked the _Sabotage_ action card button but did not have one in hand.");
+                MessageHelper.sendMessageToPlayerCardsInfoThread(
+                        player, withPlayer(Msg.of("ac.sabotage.noneInHand"), player, PlayerForm.REPRESENTATION));
             }
         } else if ("netrunners".equalsIgnoreCase(type)) {
             if (targetPlayer == null
@@ -188,6 +213,7 @@ class ActionCardButtonHandler {
                         player.getRepresentationNoPing() + ", _Ghost Protocol_ can no longer cancel that action card.");
             } else {
                 message += "_Ghost Protocol_! The relevant control token was returned from the Hacker Man pool.";
+                canceled = null;
                 ButtonHelper.deleteMessage(event);
             }
         }
@@ -213,9 +239,14 @@ class ActionCardButtonHandler {
             if (game.isFowMode()) {
                 MessageHelper.sendMessageToChannel(
                         game.getActionsChannel(),
-                        game.getPing() + ", the action card _" + acName + "_ has been canceled.");
-            } else {
+                        Msg.of("ac.sabotage.canceledFog")
+                                .with("gamePing", Arg.raw(gamePing))
+                                .with("card", Arg.raw(acName)),
+                        game);
+            } else if (canceled == null) {
                 MessageHelper.sendMessageToChannel(game.getActionsChannel(), message);
+            } else {
+                MessageHelper.sendMessageToChannel(game.getActionsChannel(), canceled, game);
             }
         }
     }

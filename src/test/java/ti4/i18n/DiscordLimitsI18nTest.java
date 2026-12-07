@@ -47,7 +47,24 @@ class DiscordLimitsI18nTest {
             Map.entry("combat.bombard.assign.button", 12),
             Map.entry("combat.bombard.assignGalvanized.button", 12),
             Map.entry("combat.bombard.unassign.button", 12),
-            Map.entry("combat.bombard.unassignGalvanized.button", 12));
+            Map.entry("combat.bombard.unassignGalvanized.button", 12),
+            Map.entry("tactical.unitPick.move.button", 12),
+            Map.entry("tactical.unitPick.unmove.button", 12),
+            Map.entry("combat.unitPick.repair.button", 12),
+            Map.entry("combat.unitPick.sustain.button", 12),
+            Map.entry("combat.unitPick.destroy.button", 12),
+            Map.entry("combat.unitPick.remove.button", 12),
+            Map.entry("ac.resolve.strategyCard.button", 12),
+            Map.entry("ac.hand.card.button", 30),
+            Map.entry("ac.play.numberedStrategyCard.button", 30),
+            Map.entry("ac.resolve.explorationRider.exploreBreakthrough.button", 12),
+            Map.entry("ac.resolve.courageous.choose.button", 12),
+            Map.entry("ac.resolve.directHit.destroy.button", 12),
+            Map.entry("ac.resolve.luckyShot.destroy.button", 12),
+            Map.entry("ac.resolve.scuttle.remove.button", 12),
+            Map.entry("explore.localFabricators.mech.button", 30),
+            Map.entry("explore.coreMine.infantry.button", 30),
+            Map.entry("explore.volatileFuelSource.infantry.button", 30));
     private static final long[] COUNTS = {1, 2, 5, 21, 1000};
     private static final List<SupportedLanguage> LANGUAGES = List.of(SupportedLanguage.EN, SupportedLanguage.RU);
 

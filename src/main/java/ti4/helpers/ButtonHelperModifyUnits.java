@@ -68,6 +68,7 @@ import ti4.helpers.thundersedge.TeHelperUnits;
 import ti4.helpers.twilight_kart.TkHelperStarflare;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.image.tile.SystemContextImage;
@@ -2113,7 +2114,7 @@ public final class ButtonHelperModifyUnits {
             Button sustain = ButtonHelper.buildAssignHitButton(player, tile, uh, state, key, 1, true);
             buttons.add(sustain.withCustomId(sustain.getCustomId() + "deleteThisMessage"));
         }
-        buttons.add(Buttons.CANCEL_THE_HIT);
+        buttons.add(Buttons.cancelTheHit(Lang.forCorrectChannel(player)));
         MessageHelper.sendMessageToChannelWithButtons(channel, msg, buttons);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
@@ -2185,7 +2186,7 @@ public final class ButtonHelperModifyUnits {
             buttons.add(ButtonHelper.buildAssignHitButton(player, tile, space, state, key, 1, true));
         }
 
-        buttons.add(Buttons.CANCEL_THE_HIT);
+        buttons.add(Buttons.cancelTheHit(Lang.forCorrectChannel(player)));
         MessageHelper.sendMessageToChannelWithButtons(channel, msg, buttons);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }

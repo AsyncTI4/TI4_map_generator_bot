@@ -36,3 +36,24 @@ ti4.service.combat.CombatRollService 23
 # Combat button handlers (1-5i): retreat, cancel-a-hit, bombardment assignment, ready-for-dice and automate texts migrated; the rest is the homebrew Cargo Raiders and Last Stand labels and two button id splits the counter reads as literals.
 ti4.discord.interactions.buttons.handlers.combat 8
 ti4.discord.interactions.buttons.handlers.unit.AssignHitsButtonHandlers 0
+# ti4.helpers.ButtonHelper: the per-unit move, repair, sustain, destroy and remove buttons and the hit assignment list buttons migrated (1-5j); the rest of the class is later rows.
+ti4.helpers.ButtonHelper 436
+# Action cards (1-6a): the play flow, Sabotage window, hand, discard, draw, steal, Reverse Engineer, Twinning and Fog of War target pings moved to ac.* keys. 1-6b moved the per-card target prompts; ActionCardHelper keeps homebrew texts; the packages keep homebrew only (Hydromorphic, Riposte, Incubate, Cymiae, Scrap Metal, Astromantic Cloak, Ghost Protocol, Shameix's Bane, Oracle, Garbozia).
+ti4.helpers.ActionCardHelper 36
+ti4.service.actioncard 3
+ti4.discord.interactions.buttons.handlers.actioncards 13
+ti4.discord.interactions.commands.cardsac 1
+# ti4.helpers.ButtonHelperActionCards: the official action card resolutions moved to ac.resolve.* (1-6c); left are the homebrew Compose offer and the numbered strategy card fallback labels.
+ti4.helpers.ButtonHelperActionCards 4
+# ti4.helpers.thundersedge.TeHelperActionCards: the Thunder's Edge and Twilight's Fall action cards moved to ac.resolve.te.* (1-6d); left are the homebrew Black Market Dealing and Blue Reverie Overrule labels, the homebrew strategy card fallback label and the empty Brilliance header.
+ti4.helpers.thundersedge.TeHelperActionCards 4
+# ti4.service.explore: ExploreService's official planet, frontier and explore card texts moved to explore.* (1-7a); left are homebrew cards, factions and the Blue Reverie service.
+ti4.service.explore 93
+
+# Explore handlers, relics and commands (1-7b): the official explore resolutions, relic gain and loss, fragments, Silver Flame, Heart of Ixth, Neuraloop, Book of Latvinia, Stellar Converter and the /explore and /relic replies moved to explore.* keys; left are the homebrew War Forge Ruins, Scorched Depot, Seedy Space Port, Impressment Programs, A New Edifice and ATS Armaments texts, the Monument button, the theodisi relic services, the Codex relic list sentence and a cards-info newline join the counter reads as a literal.
+ti4.discord.interactions.buttons.handlers.explore 14
+ti4.service.relic 22
+ti4.discord.interactions.commands.explore 1
+ti4.discord.interactions.commands.relic 2
+ti4.helpers.RelicHelper 5
+ti4.helpers.ButtonHelperRelics 1
