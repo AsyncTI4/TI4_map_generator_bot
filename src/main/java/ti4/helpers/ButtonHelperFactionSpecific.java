@@ -3571,11 +3571,10 @@ public final class ButtonHelperFactionSpecific {
                         p1, tile.getTileModel(), planet, false, CombatRollType.combatround));
 
         String message = CombatMessageHelper.displayCombatSummary(p1, tile, planet, CombatRollType.combatround);
-        message += CombatRollService.rollForUnits(
+        CombatRollService.CombatRollResult roll = CombatRollService.rollForUnitsResult(
                 units, rollMods, flatMods, tempMods, p1, p2, game, CombatRollType.combatround, event, tile, planet);
-        String hits = substringAfter(message, "Total hits ");
-        hits = hits.split(" ")[0].replace("*", "");
-        int h = Integer.parseInt(hits);
+        message += roll.message();
+        int h = roll.totalHits();
         if (message.endsWith(";\n")) {
             message = message.substring(0, message.length() - 2);
         }

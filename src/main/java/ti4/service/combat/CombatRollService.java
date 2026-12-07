@@ -16,7 +16,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
-import java.util.regex.Pattern;
 import java.util.stream.Collector;
 import java.util.stream.Collectors;
 import lombok.experimental.UtilityClass;
@@ -133,7 +132,6 @@ import ti4.model.UnitModel;
 import ti4.service.actioncard.DisableService;
 import ti4.service.breakthrough.ValefarZService;
 import ti4.service.emoji.ExploreEmojis;
-import ti4.service.emoji.MiscEmojis;
 import ti4.service.fow.FOWCombatThreadMirroring;
 import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.leader.UnlockLeaderService;
@@ -147,7 +145,6 @@ import tools.jackson.core.type.TypeReference;
 
 @UtilityClass
 public class CombatRollService {
-    private static final Pattern TOTAL_HITS_LINE_PATTERN = Pattern.compile("\\n\\*\\*Total hits \\d+\\*\\*[^\\n]*\\n");
 
     public void sendSpaceCannonOffenceHitAssignment(
             Game game,
@@ -884,26 +881,17 @@ public class CombatRollService {
                 event,
                 tile,
                 combatOnHolder);
-        String combatSummary = CombatMessageHelper.displayCombatSummary(player, tile, combatOnHolder, rollType);
-        String message = combatSummary + rollResult.message();
-        StringBuilder rollNotes =
-                new StringBuilder().append(powerWordWishCombatNote).append(unitUpgradeRollNote);
-
-        if (!rollNotes.isEmpty()) {
-            String modifierHeader = "With modifiers: \n";
-            int modifierHeaderIndex = message.indexOf(modifierHeader);
-            if (modifierHeaderIndex >= 0) {
-                int insertIndex = modifierHeaderIndex + modifierHeader.length();
-                message = message.substring(0, insertIndex) + rollNotes + message.substring(insertIndex);
-            } else {
-                message = combatSummary + modifierHeader + rollNotes + rollResult.message();
-            }
-        }
+        CombatMessageHelper.RollHeading heading =
+                CombatMessageHelper.rollHeading(player, tile, combatOnHolder, rollType);
+        String combatSummary = heading.line();
+        String rollNotes = powerWordWishCombatNote.toString() + unitUpgradeRollNote;
+        String totalLine = rollResult.totalLine();
+        StringBuilder afterTotal = new StringBuilder(rollResult.afterTotal());
         CombatRollPayload.RollHeader rollHeader =
-                buildRollHeader(game, player, opponent, tile, combatOnHolder, rollType, combatSummary);
+                buildRollHeader(game, player, opponent, tile, combatOnHolder, rollType, heading.name());
         CombatRollPayload payload = rollResult.payload().withHeader(rollHeader);
         RiggedExplosivesLLButtonHandler.destroyFailedRiggedExplosives(event, game, player, tile, rollType, payload);
-        FOWCombatThreadMirroring.mirrorCombatMessage(event, player, game, message);
+        FOWCombatThreadMirroring.mirrorCombatMessage(event, player, game, heading.subject(), rollResult.totalHits());
         int h = rollResult.totalHits();
         if (rollType == CombatRollType.SpaceCannonOffence) {
             JotunnLeadersHandler.resolveCommander(event, game, player, opponent, tile, h, playerUnitsByQuantity);
@@ -917,7 +905,7 @@ public class CombatRollService {
 
         if (massHypnosisHits > 0) {
             h = Math.max(0, h - massHypnosisHits);
-            message = TOTAL_HITS_LINE_PATTERN.matcher(message).replaceFirst(CombatMessageHelper.displayHitResults(h));
+            totalLine = CombatMessageHelper.displayHitResults(h);
             if (payload.total() != null) {
                 CombatRollPayload.RollTotal total = payload.total();
                 payload = new CombatRollPayload(
@@ -927,16 +915,15 @@ public class CombatRollService {
                         payload.unitRolls(),
                         new CombatRollPayload.RollTotal(total.diceRolled(), h, total.misses(), total.maximumHits()));
             }
-            message += "\n_Mass Hypnosis_ redirected " + massHypnosisHits + " hit" + (massHypnosisHits == 1 ? "" : "s")
-                    + " to its owner's ships.";
+            afterTotal.append("\n_Mass Hypnosis_ redirected " + massHypnosisHits + " hit"
+                    + (massHypnosisHits == 1 ? "" : "s") + " to its owner's ships.");
         }
         if (rollType == CombatRollType.combatround && SarcosaHeroHandler.isLeviathanCombatant(game, opponent)) {
             int cancelledHits =
                     SarcosaHeroHandler.consumeLeviathanCancellations(game, opponent, tile, combatOnHolder, h);
             if (cancelledHits > 0) {
                 h -= cancelledHits;
-                message =
-                        TOTAL_HITS_LINE_PATTERN.matcher(message).replaceFirst(CombatMessageHelper.displayHitResults(h));
+                totalLine = CombatMessageHelper.displayHitResults(h);
                 if (payload.total() != null) {
                     CombatRollPayload.RollTotal total = payload.total();
                     payload = new CombatRollPayload(
@@ -947,9 +934,15 @@ public class CombatRollService {
                             new CombatRollPayload.RollTotal(
                                     total.diceRolled(), h, total.misses(), total.maximumHits()));
                 }
-                message += "\n**Leviathan** canceled " + cancelledHits + " hit" + (cancelledHits == 1 ? "." : "s.");
+                afterTotal
+                        .append("\n**Leviathan** canceled ")
+                        .append(cancelledHits)
+                        .append(" hit")
+                        .append(cancelledHits == 1 ? "." : "s.");
             }
         }
+        int shownHits = h;
+        String message = combatSummary + rollResult.message(rollNotes, totalLine, afterTotal.toString());
         XytherisAbilityHandler.beginStingOfTheHiveRoll(game, player, tile, rollType, h);
         int round;
         String combatName =
@@ -1037,7 +1030,7 @@ public class CombatRollService {
                 combatReplayService.isTrackedCandidateRoll(game, player, opponent, tile, rollType);
         combatReplayService.mirrorCombatRoll(
                 game, player, opponent, tile, message, rollType, rollResult.whiff(), rollResult.slam(), payload);
-        if (message.contains("adding +1, at the risk of your")) {
+        if (rollResult.thalnosRerollOffered()) {
             Button thalnosButton = Buttons.green(
                     "startThalnos_" + tile.getPosition() + "_" + unitHolderName, "Roll Thalnos", ExploreEmojis.Relic);
             Button decline = Buttons.DECLINE_DELETE_BUTTONS_GRAY;
@@ -1058,7 +1051,7 @@ public class CombatRollService {
                             + opponent.getRepresentation() + " in " + game.getName() + ".");
                 }
                 for (String line : message.split("\n")) {
-                    if (line.startsWith("> `") || line.startsWith("**Total hits")) {
+                    if (line.startsWith("> `") || line.strip().equals(totalLine.strip())) {
                         disaster.append('\n').append(line);
                     }
                 }
@@ -1314,7 +1307,7 @@ public class CombatRollService {
                     MessageHelper.sendMessageToChannel(
                             opponent.getCorrectChannel(),
                             opponent.getRepresentationUnfogged() + " "
-                                    + FOWCombatThreadMirroring.parseCombatRollMessage(message, player));
+                                    + FOWCombatThreadMirroring.combatRollResult(player, heading.subject(), shownHits));
                     MessageHelper.sendMessageToChannel(
                             player.getCorrectChannel(),
                             "Roll result was sent to " + opponent.getRepresentationNoPing());
@@ -1656,10 +1649,8 @@ public class CombatRollService {
             GenericInteractionCreateEvent event,
             Tile activeSystem,
             UnitHolder unitHolder) {
-        Map<Pair<UnitModel, UnitHolder>, Integer> playerUnits = new LinkedHashMap<>();
-        playerUnitsFlat.forEach((model, count) -> playerUnits.put(new ImmutablePair<>(model, unitHolder), count));
-        return rollForUnitsWithResult(
-                        playerUnits,
+        return rollForUnitsResult(
+                        playerUnitsFlat,
                         extraRolls,
                         autoMods,
                         tempMods,
@@ -1671,6 +1662,34 @@ public class CombatRollService {
                         activeSystem,
                         unitHolder)
                 .message();
+    }
+
+    public static CombatRollResult rollForUnitsResult(
+            Map<UnitModel, Integer> playerUnitsFlat,
+            List<NamedCombatModifierModel> extraRolls,
+            List<NamedCombatModifierModel> autoMods,
+            List<NamedCombatModifierModel> tempMods,
+            Player player,
+            Player opponent,
+            Game game,
+            CombatRollType rollType,
+            GenericInteractionCreateEvent event,
+            Tile activeSystem,
+            UnitHolder unitHolder) {
+        Map<Pair<UnitModel, UnitHolder>, Integer> playerUnits = new LinkedHashMap<>();
+        playerUnitsFlat.forEach((model, count) -> playerUnits.put(new ImmutablePair<>(model, unitHolder), count));
+        return rollForUnitsWithResult(
+                playerUnits,
+                extraRolls,
+                autoMods,
+                tempMods,
+                player,
+                opponent,
+                game,
+                rollType,
+                event,
+                activeSystem,
+                unitHolder);
     }
 
     static CombatRollResult rollForUnitsWithResult(
@@ -1701,7 +1720,7 @@ public class CombatRollService {
         List<NamedCombatModifierModel> uniqueList = new ArrayList<>(set);
         Map<UnitModel, Integer> playerUnitsFlat = new LinkedHashMap<>();
         playerUnits.forEach((k, v) -> playerUnitsFlat.merge(k.getLeft(), v, Integer::sum));
-        result += CombatMessageHelper.displayModifiers("With modifiers: \n", playerUnitsFlat, uniqueList);
+        String modifierLines = CombatMessageHelper.displayModifiers("", playerUnitsFlat, uniqueList);
         payloadBuilder.addModifierDisplays(
                 uniqueList, playerUnitsFlat, player, opponent, game, rollType, activeSystem, unitHolder);
 
@@ -2801,10 +2820,12 @@ public class CombatRollService {
             result += "\n" + player.getFactionEmoji()
                     + " produced 1 additional hit from _Zythrix_ the Xytheris Commander.";
         }
-        result += CombatMessageHelper.displayHitResults(totalHits, useDoubleBoomEmoji);
+        String totalLine = CombatMessageHelper.displayHitResults(totalHits, useDoubleBoomEmoji);
+        String afterTotal = "";
+        boolean thalnosRerollOffered = false;
 
         if (totalHits > 0 && usesX89c4) {
-            result += "\n" + player.getFactionEmoji() + " produced "
+            afterTotal += "\n" + player.getFactionEmoji() + " produced "
                     + StringHelper.pluralize((totalHits / 2), "additional hit") + " using "
                     + Mapper.getTech("x89c4").getNameRepresentation() + ".";
         }
@@ -2816,7 +2837,8 @@ public class CombatRollService {
                 && rollType == CombatRollType.combatround
                 && totalMisses > 0
                 && !isThalnosReroll) {
-            result += "\n" + player.getFactionEmoji() + " You have _The Crown of Thalnos_ and may reroll "
+            thalnosRerollOffered = true;
+            afterTotal += "\n" + player.getFactionEmoji() + " You have _The Crown of Thalnos_ and may reroll "
                     + (totalMisses == 1 ? "the miss" : "misses")
                     + ", adding +1, at the risk of your " + (totalMisses == 1 ? "troop's life" : "troops' lives") + ".";
             payloadBuilder.addNote(new CombatRollPayload.CombatRollNote(
@@ -2828,23 +2850,24 @@ public class CombatRollService {
                     Map.of("actorEmoji", player.getFactionEmoji())));
         }
         if (totalHits > 0 && rollType == CombatRollType.bombardment && player.hasTech("dszelir")) {
-            result += "\n" + player.getFactionEmoji()
+            afterTotal += "\n" + player.getFactionEmoji()
                     + " You have _Shard Volley_ and thus produced an additional hit to the ones rolled above.";
         }
         if (totalHits > 0 && rollType != CombatRollType.combatround && player.hasTech("tf-shardsaturation")) {
-            result += "\n" + player.getFactionEmoji()
+            afterTotal += "\n" + player.getFactionEmoji()
                     + " You have _Shard Saturation_ and thus produced an additional hit to the ones rolled above.";
         }
         delayedAfterTotalNotes.forEach(payloadBuilder::addNote);
         if (!extra.isEmpty()) {
-            result += "\n\n" + extra;
+            afterTotal += "\n\n" + extra;
         }
         if (game.getStoredValue("munitionsReserves").equalsIgnoreCase(player.getFaction())
                 && rollType == CombatRollType.combatround) {
             game.setStoredValue("munitionsReserves", "");
         }
         CombatRollPayload payload = payloadBuilder.build(totalHits, totalMisses, maximumHits);
-        return new CombatRollResult(result, totalHits, whiff, slam, payload);
+        return new CombatRollResult(
+                modifierLines, result, totalLine, afterTotal, totalHits, whiff, slam, thalnosRerollOffered, payload);
     }
 
     /** Builds a button with ID {@code FFCC_hacanFlagshipThalnos_<unittype>_X} where {@code X} is the number of units that can score a hit given a +1 */
@@ -2884,11 +2907,7 @@ public class CombatRollService {
             Tile tile,
             UnitHolder combatOnHolder,
             CombatRollType rollType,
-            String combatSummary) {
-        String combatDisplayName = substringBetween(combatSummary, "rolls for ", " " + MiscEmojis.RollDice + " :");
-        if (combatDisplayName == null) {
-            combatDisplayName = substringBetween(combatSummary, "rolls for ", " :");
-        }
+            String combatDisplayName) {
         Integer combatRound = null;
         if (rollType == CombatRollType.combatround) {
             String combatName =
@@ -3065,7 +3084,27 @@ public class CombatRollService {
         }
     }
 
-    record CombatRollResult(String message, int totalHits, boolean whiff, boolean slam, CombatRollPayload payload) {}
+    public record CombatRollResult(
+            String modifierLines,
+            String body,
+            String totalLine,
+            String afterTotal,
+            int totalHits,
+            boolean whiff,
+            boolean slam,
+            boolean thalnosRerollOffered,
+            CombatRollPayload payload) {
+
+        public String message() {
+            return message("", totalLine, afterTotal);
+        }
+
+        String message(String notes, String shownTotalLine, String shownAfterTotal) {
+            String modifiers = notes + modifierLines;
+            String modifierBlock = modifiers.isEmpty() ? "" : "With modifiers: \n" + modifiers;
+            return modifierBlock + body + shownTotalLine + shownAfterTotal;
+        }
+    }
 
     public static Player getOpponent(Player player, List<UnitHolder> unitHolders, Game game) {
         Player opponent = null;
