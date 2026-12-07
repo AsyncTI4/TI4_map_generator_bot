@@ -10,6 +10,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.CombatMessageHelper;
+import ti4.i18n.SupportedLanguage;
 import ti4.service.emoji.MiscEmojis;
 import ti4.service.fow.FOWCombatThreadMirroring;
 import ti4.testUtils.BaseTi4Test;
@@ -27,7 +28,8 @@ class CombatRollResultTest extends BaseTi4Test {
     private static final String AFTER = "\nsomething after the total";
 
     private static CombatRollService.CombatRollResult result(String modifierLines) {
-        return new CombatRollService.CombatRollResult(modifierLines, BODY, TOTAL, AFTER, 1, false, false, false, null);
+        return new CombatRollService.CombatRollResult(
+                "With modifiers: \n", modifierLines, BODY, TOTAL, AFTER, 1, false, false, false, null);
     }
 
     /** The message before notes were spliced in, exactly as rollForUnitsWithResult used to build it. */
@@ -93,7 +95,7 @@ class CombatRollResultTest extends BaseTi4Test {
         String old = player.getRepresentationNoPing() + " rolled for " + combat + ": "
                 + CombatMessageHelper.displayHitResults(Integer.parseInt(hits)).replace("\n", "");
 
-        assertThat(FOWCombatThreadMirroring.combatRollResult(player, subject, 1))
+        assertThat(FOWCombatThreadMirroring.combatRollResult(player, subject, 1, SupportedLanguage.EN))
                 .isEqualTo(old);
     }
 

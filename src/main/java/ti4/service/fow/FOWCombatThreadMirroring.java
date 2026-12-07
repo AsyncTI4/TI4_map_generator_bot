@@ -3,6 +3,7 @@ package ti4.service.fow;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import lombok.experimental.UtilityClass;
@@ -21,6 +22,12 @@ import ti4.game.persistence.GameManager;
 import ti4.game.persistence.ManagedGame;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.CombatMessageHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.testbed.TestBedService;
@@ -52,19 +59,36 @@ public class FOWCombatThreadMirroring {
         }
 
         String messageText = event.getMessage().getContentRaw();
-        String newMessageText = player.getRepresentationNoPing() + " said: " + messageText;
+        Msg said = spokenLine("combat.mirror.said", player, messageText);
 
-        boolean messageMirrored = mirrorMessage((ThreadChannel) event.getChannel(), player, game, newMessageText);
+        boolean messageMirrored = mirrorMessage(
+                (ThreadChannel) event.getChannel(), player, game, recipient -> render(said, recipient, game));
         if (messageMirrored) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), player.getRepresentationNoPing() + "(You) said: " + messageText);
+                    event.getChannel(), render(spokenLine("combat.mirror.youSaid", player, messageText), player, game));
             event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
         }
     }
 
-    public static String combatRollResult(Player player, String rollSubject, int hits) {
-        return player.getRepresentationNoPing() + " rolled for " + rollSubject + ": "
-                + CombatMessageHelper.displayHitResults(hits).replace("\n", "");
+    private static Msg spokenLine(String key, Player player, String messageText) {
+        return Msg.of(key)
+                .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
+                .with("text", Arg.raw(messageText));
+    }
+
+    private static String render(Msg msg, Player recipient, Game game) {
+        return Texts.getBean().render(msg, Lang.forCorrectChannel(recipient), game);
+    }
+
+    public static String combatRollResult(Player player, String rollSubject, int hits, SupportedLanguage lang) {
+        Msg msg = Msg.of("combat.mirror.rolledFor")
+                .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
+                .with("subject", Arg.raw(rollSubject))
+                .with(
+                        "hitResults",
+                        Arg.raw(CombatMessageHelper.displayHitResults(hits, lang)
+                                .replace("\n", "")));
+        return Texts.getBean().render(msg, lang, player.getGame());
     }
 
     private static boolean isFowCombatThread(Channel eventChannel) {
@@ -129,20 +153,30 @@ public class FOWCombatThreadMirroring {
                 (ThreadChannel) event.getChannel(),
                 actualPlayer,
                 game,
-                combatRollResult(combatPlayer, rollSubject, hits));
+                recipient -> combatRollResult(combatPlayer, rollSubject, hits, Lang.forCorrectChannel(recipient)));
     }
 
     public static boolean mirrorMessage(GenericInteractionCreateEvent event, Game game, String message) {
+        return mirrorMessage(event, game, recipient -> message);
+    }
+
+    public static boolean mirrorMessage(GenericInteractionCreateEvent event, Game game, Msg message) {
+        return mirrorMessage(event, game, recipient -> render(message, recipient, game));
+    }
+
+    private static boolean mirrorMessage(
+            GenericInteractionCreateEvent event, Game game, Function<Player, String> messageFor) {
         if (!isFowCombatThread(event.getChannel())) return false;
 
         return mirrorMessage(
                 (ThreadChannel) event.getChannel(),
                 getCommunityModePlayer(event.getMember(), event.getChannel(), game),
                 game,
-                message);
+                messageFor);
     }
 
-    private static boolean mirrorMessage(ThreadChannel channel, Player player, Game game, String message) {
+    private static boolean mirrorMessage(
+            ThreadChannel channel, Player player, Game game, Function<Player, String> messageFor) {
         boolean messageMirrored = false;
         String threadName = channel.getName();
         Set<Player> combatParticipants = getCombatParticipants(channel, game);
@@ -155,8 +189,8 @@ public class FOWCombatThreadMirroring {
             TextChannel pChan = pChannel;
             if (pChan != null) {
                 boolean combatParticipant = combatParticipants.contains(playerOther);
-                String newMessage =
-                        (combatParticipant ? playerOther.getRepresentation(true, true) + " " : "") + message;
+                String newMessage = (combatParticipant ? playerOther.getRepresentation(true, true) + " " : "")
+                        + messageFor.apply(playerOther);
 
                 List<ThreadChannel> threadChannels = pChan.getThreadChannels();
                 for (ThreadChannel threadChannel_ : threadChannels) {
