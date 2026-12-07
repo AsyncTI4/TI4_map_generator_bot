@@ -20,10 +20,7 @@ public class UnusedAgentHelper {
     public static String getUnusedAgent(Game game, Set<ComponentSource> extraSources, Set<String> excludedAgents) {
         List<String> agents = new ArrayList<>();
         List<FactionModel> allFactions = Mapper.getFactionsValues().stream()
-                .filter(f -> f.getSource().isOfficial()
-                        || (game.isDiscordantStarsMode() && f.getSource().isDs())
-                        || (game.isBlueReverieMode() && f.getSource().isBr())
-                        || extraSources.contains(f.getSource()))
+                .filter(f -> FactionPool.isInPool(game, f.getSource()) || extraSources.contains(f.getSource()))
                 .toList();
 
         for (FactionModel faction : allFactions) {
