@@ -970,7 +970,7 @@ descriptions for the classes outside `StandardBrain` belong to their own package
 ### AiExperiments
 
 - **Role:** informs (feature flags).
-- **Algorithm:** 64 experiments (`READY_PUBLIC_POINTS` … `WRATH_OF_KENARA_ODDS`). Three split the spending on planets
+- **Algorithm:** 67 experiments (`READY_PUBLIC_POINTS` … `DANNEL_STRUCTURE_LANDINGS`). Three split the spending on planets
   readied again (4b2988f8f6). `TECH_FOLLOW_KEEP` off: `TokenPurchase.technologyFollowToKeep` keeps nothing.
   `STYX_TAKE` off (per seat, `FractureCampaign.takesStyx`): Styx plans like the other Fracture prizes, as before
   92db32a718: three-step staging lead, no gathering credit below the landing gate, no later-landing term, no transport
@@ -1099,6 +1099,9 @@ descriptions for the classes outside `StandardBrain` belong to their own package
   for the deciding seat, `DecidingSeat.orSelf`, for Hacan attacking or defending, own seat or rival), a Hacan force with
   its flagship in the combat and spare trade goods turns dice that missed by exactly one into hits, up to a per-round
   cap (`WrathOfKenaraOdds`, `Force.boostingNearMisses`).
+  `DANNEL_POINT_STAKES` off: a Dannel landing values Styx, custodians and Imperial at one point each and ignores the
+  point a rival Styx holder loses. `SPINNER_STYX` off: Yin Spinner never ranks a held Styx or Fracture staging above
+  the home dock. `DANNEL_STRUCTURE_LANDINGS` off: Dannel skips planets held only by structures (see FACTIONS.md).
   `AGENDA_DECK_LOOKAHEAD` is off by default, like the three `DESPERATION_*` experiments: `AgendaPrior.deckSpread` is the
   measured `AVERAGE_DECK_SPREAD` (4.1) instead of the full look-ahead over the remaining agenda deck. `enabled(seat, x)` is false when
   `-Dai.experiments.off` lists it (or `all`), or when the seat's stored value `aiExperimentsOff` lists it; a value of

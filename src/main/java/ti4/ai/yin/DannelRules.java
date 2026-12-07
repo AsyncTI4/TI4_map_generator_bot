@@ -6,6 +6,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 import lombok.experimental.UtilityClass;
 import org.apache.commons.lang3.StringUtils;
+import ti4.ai.AiExperiments;
 import ti4.ai.brain.AiDecision;
 import ti4.ai.brain.AiTurnContext;
 import ti4.ai.brain.Prompts;
@@ -217,7 +218,13 @@ public class DannelRules {
         Planet planet = context.game().getUnitHolderFromPlanet(planetName);
         return planet != null
                 && BoardView.groundForces(planet, context.seat()) > 0
-                && BoardView.enemyGroundForcesOn(context.game(), context.seat(), planet);
+                && (BoardView.enemyGroundForcesOn(context.game(), context.seat(), planet)
+                        || landsOnStructures(context, planet));
+    }
+
+    private static boolean landsOnStructures(AiTurnContext context, Planet planet) {
+        return AiExperiments.enabled(context.seat(), AiExperiments.Experiment.DANNEL_STRUCTURE_LANDINGS)
+                && BoardView.enemyStructuresOn(context.game(), context.seat(), planet);
     }
 
     private static AiDecision advance(AiTurnContext context, Flow next, Match match, String reason) {

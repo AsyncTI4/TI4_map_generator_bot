@@ -7,8 +7,11 @@ import static ti4.ai.yin.YinTestBoard.PLANET;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import ti4.ai.AiExperiments;
+import ti4.ai.AiExperiments.Experiment;
 import ti4.ai.AiTestGame;
 import ti4.ai.brain.AiDecision;
 import ti4.ai.perception.AiPrompt;
@@ -159,6 +162,23 @@ class DannelRulesTest extends BaseTi4Test {
         forcePlanOnto(PLANET);
 
         assertThat(DannelRules.holdTurn(board.context(NOW + 121_000))).containsInstanceOf(AiDecision.Wait.class);
+    }
+
+    // A landing on a planet held only by a space dock still needs the combat button: pressing it is what offers the
+    // defender the structure removal that hands the planet over.
+    @Test
+    void holdsTheTurnWhileALandingOnStructuresIsSettled() {
+        AiPrompt turn = prompt("turn", PromptSource.PUBLIC, NOW, "FFCC_yin_componentAction");
+        DannelRules.beforePassing(board.context(NOW, turn), List.of(turn));
+        DannelRules.next(board.context(NOW + 120_000));
+        board.test.game.getUnitHolderFromPlanet(PLANET).removeAllUnits(board.sol.getColor());
+        board.units(PLANET, board.sol, UnitType.Spacedock, 1);
+        board.units(PLANET, board.yin, UnitType.Infantry, 1);
+        forcePlanOnto(PLANET);
+
+        assertThat(DannelRules.holdTurn(board.context(NOW + 121_000))).containsInstanceOf(AiDecision.Wait.class);
+        AiExperiments.disable(board.yin, Set.of(Experiment.DANNEL_STRUCTURE_LANDINGS));
+        assertThat(DannelRules.holdTurn(board.context(NOW + 121_000))).isEmpty();
     }
 
     private void forcePlanOnto(String planet) {

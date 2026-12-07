@@ -19,6 +19,7 @@ import ti4.ai.brain.Prompts;
 import ti4.ai.brain.Prompts.Match;
 import ti4.ai.endurance.Endurance;
 import ti4.ai.eval.BoardView;
+import ti4.ai.eval.FracturePrize;
 import ti4.ai.expedition.ExpeditionRules;
 import ti4.ai.expedition.ExpeditionUnlock;
 import ti4.ai.hacan.Beneficiary;
@@ -53,6 +54,8 @@ public class TechRules {
     private static final String SPINNER_PLACE_PREFIX = "placeOneNDone_skipbuild_2gf_";
     private static final String SPINNER_KEY = "yinSpinner|";
     private static final String YIN_SPINNER = "yso";
+    private static final double SPINNER_STYX_GARRISON = 4;
+    private static final double SPINNER_STYX_STAGING = 3.5;
     private static final String BIO_STIMS = "bs";
     private static final String BIO_STIMS_KEY = "bioStims|";
     private static final String BIO_STIMS_EXHAUSTED = "exhausted";
@@ -487,15 +490,25 @@ public class TechRules {
         return amount * 10 + (hasDock(game, seat, parts[0]) ? 1 : 0);
     }
 
-    private static double spinnerScore(Game game, Player seat, PromptButton button) {
+    static double spinnerScore(Game game, Player seat, PromptButton button) {
         String target = StringUtils.removeStart(button.handlerId(), SPINNER_PLACE_PREFIX);
+        boolean styxFirst = AiExperiments.enabled(seat, Experiment.SPINNER_STYX);
+        if (styxFirst && FracturePrize.STYX.equals(target) && seat.getPlanets().contains(target)) {
+            return SPINNER_STYX_GARRISON;
+        }
         if (hasDock(game, seat, target)) return 3;
         Planet planet = game.getPlanetsInfo().get(target);
         if (planet != null && seat.getPlanets().contains(target)) return 2 + planet.getResources() / 10.0;
         Tile tile = game.getTileByPosition(target.replace("space", ""));
         if (tile == null) return 0;
+        if (styxFirst && stagesForStyx(game, seat, tile)) return SPINNER_STYX_STAGING;
         if (AiExperiments.enabled(seat, Experiment.CAPACITY_TRANSPORT)) return roomInSpace(seat, tile) > 0 ? 1 : 0;
         return BoardView.count(BoardView.space(tile), seat, UnitType.Carrier) > 0 ? 1 : 0;
+    }
+
+    private static boolean stagesForStyx(Game game, Player seat, Tile tile) {
+        if (seat.getPlanets().contains(FracturePrize.STYX) || roomInSpace(seat, tile) <= 0) return false;
+        return FracturePrize.hasIngress(tile) || FracturePrize.tiles(game).contains(tile);
     }
 
     private static int roomInSpace(Player seat, Tile tile) {

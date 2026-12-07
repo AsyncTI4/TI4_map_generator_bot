@@ -802,7 +802,9 @@ built from the turn key, the action key or the message id, so each step is press
   - **Yin Spinner** (`yso`): `startYinSpinner` presses unowned `startYinSpinner` on the production message once per
     action and message, then memory `placing`; `placeSpinnerInfantry` presses the owned `placeOneNDone_skipbuild_2gf_`
     target with the highest score: own dock planet 3; another own planet `2 + resources / 10`; a space area with an own
-    carrier 1; else 0.
+    carrier 1; else 0. Under `SPINNER_STYX` (on): a held Styx 4 (the garrison keeps the point), and while Styx is still
+    to take a space area with room for ground forces in a Fracture or ingress system 3.5
+    ([SpinnerStyxTest](/src/test/java/ti4/ai/tech/SpinnerStyxTest.java)).
   - **Self-Assembly Routines** (`sar`, ready, a mech left in reinforcements): `startSelfAssembly` presses unowned
     `sarMechStep1_...`; `placeSelfAssemblyMech` presses `sarMechStep2_<planet>_...` maximizing `10 (own dock) +
     resources` (the step-2 buttons are unowned).

@@ -15,6 +15,7 @@ import ti4.ai.eval.GameHorizon;
 import ti4.ai.eval.MecatolStake;
 import ti4.ai.scoring.ObjectiveValue;
 import ti4.ai.scoring.ScoringReserve;
+import ti4.ai.scoring.ScoringStakes;
 import ti4.ai.scoring.WinOdds;
 import ti4.ai.tactical.CombatForecast;
 import ti4.game.Game;
@@ -23,6 +24,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.service.combat.StartCombatService;
 
 @UtilityClass
 public class DannelPlan {
@@ -233,7 +235,21 @@ public class DannelPlan {
     private static boolean invadable(Game game, Player seat, Planet planet) {
         if (planet.isSpaceStation(game) || planet.getName().toLowerCase().contains(MALLICE)) return false;
         if (planet.getTokenList().stream().anyMatch(token -> token.toLowerCase().contains(DMZ))) return false;
-        return BoardView.enemyGroundForcesOn(game, seat, planet) || !BoardView.enemyStructuresOn(game, seat, planet);
+        if (BoardView.enemyGroundForcesOn(game, seat, planet)) return true;
+        if (!BoardView.enemyStructuresOn(game, seat, planet)) return true;
+        return AiExperiments.enabled(seat, AiExperiments.Experiment.DANNEL_STRUCTURE_LANDINGS)
+                && onlyIdleStructures(game, seat, planet);
+    }
+
+    private static boolean onlyIdleStructures(Game game, Player seat, Planet planet) {
+        return game.getRealPlayersNNeutral().stream()
+                .filter(other -> other != seat && hasStructures(planet, other))
+                .allMatch(other -> StartCombatService.onlyStructuresLeft(other, planet));
+    }
+
+    private static boolean hasStructures(Planet planet, Player player) {
+        return BoardView.count(planet, player, UnitType.Pds) > 0
+                || BoardView.count(planet, player, UnitType.Spacedock) > 0;
     }
 
     private static Optional<Player> holder(Game game, String planet) {
@@ -250,15 +266,32 @@ public class DannelPlan {
 
     private static double fracture(Game game, Player seat, Planet planet, Optional<Player> holder) {
         if (!FracturePrize.isFracturePlanet(planet)) return 0;
-        double relic =
-                holder.filter(found -> !found.isNeutral()).isPresent() ? 0 : FracturePrize.relic(game, seat, planet);
-        return relic + FracturePrize.point(planet);
+        Optional<Player> rival = holder.filter(found -> !found.isNeutral());
+        double relic = rival.isPresent() ? 0 : FracturePrize.relic(game, seat, planet);
+        if (!pointStakes(seat)) return relic + FracturePrize.point(planet);
+        double rivalPoint = FracturePrize.isStyx(planet)
+                ? rival.map(found -> ScoringStakes.rivalPointStake(game, found, 1))
+                        .orElse(0.0)
+                : 0;
+        return relic + FracturePrize.point(game, seat, planet) + rivalPoint;
     }
 
     private static double mecatol(Game game, Player seat, Planet planet) {
         if (!game.mecatols().contains(planet.getName())) return 0;
-        double custodians = BoardView.hasCustodians(planet) ? VP : 0;
-        return MecatolStake.holdValue(game, seat) + custodians + imperialPoint(game, seat);
+        double custodians = BoardView.hasCustodians(planet) ? ownPoint(game, seat) : 0;
+        double imperial = imperialPoint(game, seat);
+        if (imperial > 0) imperial += ownPoint(game, seat) - VP;
+        return MecatolStake.holdValue(game, seat) + custodians + imperial;
+    }
+
+    private static boolean pointStakes(Player seat) {
+        return AiExperiments.enabled(seat, AiExperiments.Experiment.DANNEL_POINT_STAKES);
+    }
+
+    private static double ownPoint(Game game, Player seat) {
+        if (!pointStakes(seat) || game.getVp() <= 0) return VP;
+        boolean wins = seat.getTotalVictoryPoints() + 1 >= game.getVp();
+        return wins ? ScoringStakes.scoreValue(game, seat, 1) : VP;
     }
 
     static double imperialPoint(Game game, Player seat) {

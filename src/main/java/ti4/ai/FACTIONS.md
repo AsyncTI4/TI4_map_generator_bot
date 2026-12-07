@@ -418,11 +418,15 @@ so Nekro takes a slice only when it is nearly free.
     limit it: each landing needs one, and `landingSlots` = infantry cap − planets and space areas already holding Yin
     infantry (3 when the cap is unknown). At most `min(3, landingSlots)` landings; none when no plastic is left.
   - Candidates: every planet outside home systems that is not a space station, not Mallice, not carrying a `dmz` token,
-    not the seat's own, and either has enemy ground forces or no enemy structures; Mecatol under the custodians only when
+    not the seat's own, and either has enemy ground forces or no enemy structures (under `DANNEL_STRUCTURE_LANDINGS`
+    also a planet held only by structures that do not fight, `StartCombatService.onlyStructuresLeft`); Mecatol under the custodians only when
     `ScoringReserve.planForCustodians` finds a payment. Stake = `BoardView.planetValue` + own objective gain from
     gaining it (≥ 0) + denial of the holder's public objective progress (clamped 0..8, 0 for neutral) + Fracture value
     (`FracturePrize.relic` when unowned or neutral + `FracturePrize.point`) + Mecatol value (`MecatolStake.holdValue` + 8
     for custodians + `imperialPoint`: 8 when holding an unplayed Imperial or an Overrule, +2 with Fleet Logistics).
+    Under `DANNEL_POINT_STAKES` (on): Styx uses `FracturePrize.point(game, seat, planet)` and the custodians and
+    Imperial points are worth `ScoringStakes.scoreValue` (the game) when one point reaches the goal; a Styx held by a
+    rival also adds `ScoringStakes.rivalPointStake(holder, 1)`, the point the holder loses with A Song Like Marrow.
   - Point plays (stake ≥ 8) with enemy infantry on them (Indoctrination needs an infantry to replace), sorted by stake,
     get up to `IndoctrinationBudget.conversions` planned conversions.
   - For each candidate and infantry count 1..budget: value = `CombatForecast.landingWinWithConversion(...)` × stake,
@@ -446,11 +450,15 @@ so Nekro takes a slice only when it is nearly free.
   (remembered or computed). `beforePassing`: net > 0. Opens `componentAction`, then walks MENU (`componentActionRes_leader_
   yinhero`) → HERO (`yinHeroStart`) → TARGET (unowned `yinHeroTarget_<owner>`) → PLANET (`yinHeroPlanet_<planet>`) → COUNT
   (`yinHeroInfantry_<planet>_<n>`, registering the custodians payment when needed) → next landing or DONE. Each step
-  waits up to 60 s. After each landing it presses the unowned `startCombatOn_<planet>` once per planet when contested.
+  waits up to 60 s. After each landing it presses the unowned `startCombatOn_<planet>` once per planet when contested
+  (enemy ground forces, or under `DANNEL_STRUCTURE_LANDINGS` enemy structures: the combat start offers the defender
+  the structure removal that hands the planet over).
   `holdTurn` (only while the seat is the active player and the flow is DONE) returns `Wait(now + 10 s)` while any
   planned planet is still contested, for up to 15 minutes from the start.
 - **Tested:** [DannelRulesTest](/src/test/java/ti4/ai/yin/DannelRulesTest.java),
-  [DannelStyxTest](/src/test/java/ti4/ai/yin/DannelStyxTest.java) (Styx plan shape, reserve, end-in-sight, plastic).
+  [DannelStyxTest](/src/test/java/ti4/ai/yin/DannelStyxTest.java) (Styx plan shape, reserve, end-in-sight, plastic),
+  [DannelPointStakesTest](/src/test/java/ti4/ai/yin/DannelPointStakesTest.java) (rival Styx swing, winning point,
+  structure-only Styx).
 
 ##### Diagram: A multi-step leader flow (Dannel of the Tenth)
 

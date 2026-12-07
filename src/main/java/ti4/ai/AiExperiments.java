@@ -80,7 +80,10 @@ public class AiExperiments {
         CAPACITY_TRANSPORT,
         CAPACITY_PRODUCTION,
         SCORING_WINDOWS,
-        WRATH_OF_KENARA_ODDS
+        WRATH_OF_KENARA_ODDS,
+        DANNEL_POINT_STAKES,
+        SPINNER_STYX,
+        DANNEL_STRUCTURE_LANDINGS
     }
 
     public static final String OFF_PROPERTY = "ai.experiments.off";
