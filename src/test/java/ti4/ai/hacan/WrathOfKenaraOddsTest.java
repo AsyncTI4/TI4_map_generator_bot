@@ -66,9 +66,8 @@ class WrathOfKenaraOddsTest extends BaseTi4Test {
         return Force.of(Collections.nCopies(4, new Combatant(7, 1, false, 2, UnitType.Cruiser)));
     }
 
-    // Duel of single-die ships, both hit on 7. Plain: the attacker wins 0.4 * 0.6 / (1 - 0.6 * 0.6) = 0.375. A boost
-    // every
-    // round turns a rolled 6 into a hit too, so it hits on 6: 0.5 * 0.6 / (1 - 0.5 * 0.6) = 0.4286.
+    // Duel of single-die ships, both hit on 7. Plain: the attacker wins 0.4 * 0.6 / (1 - 0.6 * 0.6) = 0.375.
+    // A boost every round turns a rolled 6 into a hit too, so it hits on 6: 0.5 * 0.6 / (1 - 0.5 * 0.6) = 0.4286.
     @Test
     void aBoostedDieHitsOneFaceMoreOften() {
         Force flagship = Force.of(List.of(new Combatant(7, 1, false, 2, UnitType.Flagship)));
@@ -82,7 +81,7 @@ class WrathOfKenaraOddsTest extends BaseTi4Test {
     // Only the first round is boosted: the attacker hits on 6 then, 7 afterwards.
     // 0.5 * 0.6 + 0.5 * 0.6 * 0.375 = 0.4125.
     @Test
-    void anEmptyBudgetFallsBackToPlainDice() {
+    void aFirstRoundBoostOnlyHelpsThatRound() {
         Force flagship = Force.of(List.of(new Combatant(7, 1, false, 2, UnitType.Flagship)));
         Force cruiser = Force.of(List.of(new Combatant(7, 1, false, 2, UnitType.Cruiser)));
 
@@ -92,10 +91,8 @@ class WrathOfKenaraOddsTest extends BaseTi4Test {
     }
 
     // The card only works while the flagship is in the system. A die-less flagship that is the cheapest unit is the
-    // first
-    // loss; from then on the cruiser rolls plain dice. That beats no boost at all, but loses to a flagship that is
-    // itself
-    // the cruiser-like shooter and so boosts until the end.
+    // first loss; from then on the cruiser rolls plain dice. That beats no boost at all, but loses to a flagship that
+    // is itself the cruiser-like shooter and so boosts until the end.
     @Test
     void boostsStopOnceTheFlagshipIsDestroyed() {
         Combatant cruiser = new Combatant(7, 1, false, 2, UnitType.Cruiser);
@@ -124,6 +121,12 @@ class WrathOfKenaraOddsTest extends BaseTi4Test {
         // Expected near misses: 2 carrier dice + 2 flagship dice, 0.1 each = 0.4, so 1 trade good a round.
         assertThat(WrathOfKenaraOdds.roundCaps(kenaraFleet(), 3)).containsExactly(3, 2, 1);
         assertThat(WrathOfKenaraOdds.roundCaps(kenaraFleet(), 0)).isEmpty();
+    }
+
+    // More trade goods than dice cannot boost more dice than were rolled, so the caps stop at the 4 dice.
+    @Test
+    void theRoundCapsNeverExceedTheDiceRolled() {
+        assertThat(WrathOfKenaraOdds.roundCaps(kenaraFleet(), 6)).containsExactly(4, 4, 4, 3, 2, 1);
     }
 
     @Test

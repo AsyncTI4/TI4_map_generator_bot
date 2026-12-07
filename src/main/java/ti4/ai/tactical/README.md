@@ -1537,9 +1537,9 @@ defender, planned-planet rule with two defenders).
   TG count that keeps the scoring reserve payable (`WrathOfKenaraRules.spareTradeGoods`, memoised per decision). Spend per
   round = ceil(expected near misses), where a near miss is a die rolling exactly hit value − 1 (0.1 per die; with
   rerolls the miss-then-near-miss chance; none on a Hylarim 9/10 face). Round caps = budget, budget − spend, … down to
-  1 (`roundCaps`); `Force.boostingNearMisses(caps)` makes `CombatOdds` turn up to that many near misses into hits each
-  round while the flagship is still rolling. Conservative: the cap shrinks by the rounded-up expectation even when
-  nothing is spent, and the expected trade goods spent are not charged as a strike cost.
+  1, each at most the dice the force rolls (`roundCaps`); `Force.boostingNearMisses(caps)` makes `CombatOdds` turn up
+  to that many near misses into hits each round while the flagship is still rolling. Conservative: the cap shrinks by
+  the rounded-up expectation even when nothing is spent, and the expected trade goods spent are not charged as a strike cost.
 - `withExpectedCopy` (Technological Singularity holders): for each technology the seat could copy from the opponent
   (`ButtonHelperAbilities.getPossibleTechForNekroToGainFromPlayer`) with positive `CopiedTechPolicy.value`, score =
   value + win-swing x stake x 1.0; the best one is applied as `improvingAfterOpponentLoss` (the improved force takes

@@ -31,8 +31,11 @@ public class WrathOfKenaraOdds {
         double expected = CombatOdds.expectedNearMisses(force.units());
         if (budget <= 0 || expected <= 0) return List.of();
         int spentEachRound = Math.max(1, (int) Math.ceil(expected));
+        int dice = force.units().stream()
+                .mapToInt(unit -> Math.max(0, unit.dice()))
+                .sum();
         List<Integer> caps = new ArrayList<>();
-        for (int left = budget; left > 0; left -= spentEachRound) caps.add(left);
+        for (int left = budget; left > 0; left -= spentEachRound) caps.add(Math.min(left, dice));
         return caps;
     }
 
