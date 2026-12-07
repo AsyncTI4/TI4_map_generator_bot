@@ -11,6 +11,7 @@ import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.handlers.unit.monuments.TheodisiMonumentsHandler;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Leader;
@@ -291,6 +292,7 @@ public class StonebornAbilityHandler {
             case GOLEM -> player.hasUnit(component.dormant);
             case REFRAGMENT -> player.hasBreakthrough(component.dormant);
             case PETRA -> player.hasPlanet(component.dormant) && game.getTileFromPlanet(component.dormant) != null;
+            case MONUMENT -> TheodisiMonumentsHandler.canUnleashAsterith(game, player);
         };
     }
 
@@ -368,6 +370,7 @@ public class StonebornAbilityHandler {
             case AGENT, COMMANDER, HERO -> replaceLeader(player, component.dormant, component.unleashed);
             case XENOLITH, STALACTIUM -> replaceTech(player, component.dormant, component.unleashed);
             case GOLEM -> replaceUnit(player, component.dormant, component.unleashed);
+            case MONUMENT -> TheodisiMonumentsHandler.unleashAsterith(player);
             case REFRAGMENT -> replaceBreakthrough(player, component.dormant, component.unleashed);
             case PETRA -> unleashPetra(game, player);
         }
@@ -377,7 +380,7 @@ public class StonebornAbilityHandler {
         return switch (component) {
             case AGENT, COMMANDER, HERO -> Mapper.getLeader(component.unleashed).getRepresentationEmbed();
             case XENOLITH, STALACTIUM -> Mapper.getTech(component.unleashed).getRepresentationEmbed();
-            case GOLEM -> Mapper.getUnit(component.unleashed).getRepresentationEmbed();
+            case GOLEM, MONUMENT -> Mapper.getUnit(component.unleashed).getRepresentationEmbed();
             case REFRAGMENT -> Mapper.getBreakthrough(component.unleashed).getRepresentationEmbed();
             case PETRA -> Mapper.getPlanet(component.unleashed).getRepresentationEmbed();
         };
@@ -459,7 +462,8 @@ public class StonebornAbilityHandler {
         STALACTIUM("stalactium", "Stalactium II", "thstoneborndn", "thstoneborndnu", AdaptiveCost.TWO_BLUE),
         GOLEM("golem", "Golem", "stoneborn_mechdormant", "stoneborn_mechunleashed", AdaptiveCost.RED_BLUE),
         REFRAGMENT("refragment", "Refragment", "stonebornbt", "stonebornbtunleashed", AdaptiveCost.TWO_SAME),
-        PETRA("petra", "Petra", "petra", "petraunleashed", AdaptiveCost.GREEN_RED);
+        PETRA("petra", "Petra", "petra", "petraunleashed", AdaptiveCost.GREEN_RED),
+        MONUMENT("monument", "Asterith", "stoneborn_monument", "stoneborn_monumentback", AdaptiveCost.ONE_UNKNOWN);
 
         private final String id;
         private final String name;
@@ -487,6 +491,7 @@ public class StonebornAbilityHandler {
 
     private enum AdaptiveCost {
         ONE(1, false, false, null),
+        ONE_UNKNOWN(1, false, false, "frontier"),
         TWO_GREEN(2, false, false, "industrial"),
         TWO_BLUE(2, false, false, "cultural"),
         TWO_RED(2, false, false, "hazardous"),

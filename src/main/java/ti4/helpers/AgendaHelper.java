@@ -50,6 +50,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.xan.XanAb
 import ti4.discord.interactions.buttons.handlers.planet.IxthLegendaryButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsBRButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsButtonHandler;
+import ti4.discord.interactions.buttons.handlers.unit.monuments.TheodisiMonumentsHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.WftvMonumentsHandler;
 import ti4.discord.interactions.buttons.ids.ConstructionPlacementIds;
 import ti4.discord.interactions.routing.ButtonHandler;
@@ -1886,6 +1887,9 @@ public final class AgendaHelper {
             if (attachment.contains("vox_sentinels")) {
                 voteAmount += 2;
             }
+        }
+        if (MonumentsService.hasMonument(game, player, "veylor_monument")) {
+            voteAmount = TheodisiMonumentsHandler.cathedralVotes(game, player, planet, voteAmount);
         }
         if (game.getLaws().containsKey("absol_government")) {
             voteAmount = 1;

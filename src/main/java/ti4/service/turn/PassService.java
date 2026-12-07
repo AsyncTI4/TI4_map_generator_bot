@@ -20,6 +20,7 @@ import ti4.discord.interactions.buttons.handlers.planet.NiflheimLegendaryButtonH
 import ti4.discord.interactions.buttons.handlers.planet.RefractureLegendaryButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsDSButtonHandler;
+import ti4.discord.interactions.buttons.handlers.unit.monuments.TheodisiMonumentsHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.UnitHolder;
@@ -64,6 +65,7 @@ public class PassService {
         ChoirAbilityHandler.syncMorbidHarmony(player);
         player.setPassed(true);
         XyrixPromissoryHandler.placeFrontierTokenOnPass(game, player);
+        TheodisiMonumentsHandler.resolveTempleOfTheVoid(game, player);
         MigoAbilityHandler.offerCerebralArchiveResearch(game, player);
         ThirtyKSecretHooks.onPassed(game, player);
         GameEventService.commit(game, GameEventType.TURN, player, TurnActionLog.turnPayload(game, true));

@@ -67,6 +67,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.thurv
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.lunarium.LunariumAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.planet.IxthLegendaryButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsDSButtonHandler;
+import ti4.discord.interactions.buttons.handlers.unit.monuments.TheodisiMonumentsHandler;
 import ti4.discord.interactions.routing.ComponentIdEnvelope;
 import ti4.discord.utility.DiscordChannelUtility;
 import ti4.discord.utility.DiscordErrorUtility;
@@ -3141,6 +3142,8 @@ public class Player extends PlayerProperties implements StoredValueHelper {
 
         getExhaustedTechs().add(tech);
 
+        TheodisiMonumentsHandler.readyMagiciansRest(game, this, tech);
+
         if (game != null && hasUnexhaustedLeader("revenantagent")) {
             RevenantAgent.offerAfterExhaustingTech(this, tech);
         }
@@ -3200,8 +3203,12 @@ public class Player extends PlayerProperties implements StoredValueHelper {
     public void exhaustPlanet(String planet, boolean offerSynapticGrafting) {
         if (getPlanets().contains(planet) && !getExhaustedPlanets().contains(planet)) {
             getExhaustedPlanets().add(planet);
+            TheodisiMonumentsHandler.recordStabilizationBeacon(game, this, planet, offerSynapticGrafting);
             TheodisiOutpostActionCardHandler.offerOutpostEffects(game, this, planet);
             TaBreakthroughHandler.offerSafeHavensInfantry(game, this, planet);
+            TheodisiMonumentsHandler.offerNewColony(game, this, planet, offerSynapticGrafting);
+            TheodisiMonumentsHandler.offerFlagella(game, this, planet, offerSynapticGrafting);
+            TheodisiMonumentsHandler.offerMotherOfBeasts(game, this, planet, offerSynapticGrafting);
             ThirtyKRelicHooks.onPlanetExhausted(game, this, planet);
             if ("mobilemountain".equals(planet)) {
                 StonebornUnitHandler.damageMobileMountain(game, this);

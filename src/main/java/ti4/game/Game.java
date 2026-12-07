@@ -3211,7 +3211,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
 
     public void addExplore(String id) {
         if (Mapper.getExplore(id) != null) {
-            int place = RandomHelper.current().nextInt(explore.size());
+            int place = RandomHelper.current().nextInt(explore.size() + 1);
             explore.add(place, id);
         }
         discardExplore.remove(id);

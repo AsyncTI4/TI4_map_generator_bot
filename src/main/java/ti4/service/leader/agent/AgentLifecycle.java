@@ -79,6 +79,7 @@ public class AgentLifecycle {
     private static void exhaust(Game game, Player player, Leader leader, String agentId, String target) {
         recordGameEvent(game, player, agentId, target);
         ExhaustLeaderService.exhaustLeader(game, player, leader);
+        ExhaustLeaderService.offerAfterAgentAbilityExhaust(game);
         leader.getLeaderModel().ifPresent(model -> {
             mirrorToCombatReplay(game, player, model);
             recordInActionSummary(game, player, model);

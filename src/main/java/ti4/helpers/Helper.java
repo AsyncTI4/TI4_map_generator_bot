@@ -83,6 +83,7 @@ import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsBRButto
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsDSButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsPoKButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsTEButtonHandler;
+import ti4.discord.interactions.buttons.handlers.unit.monuments.TheodisiMonumentsHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.TwilightsFallMonumentsButtonHandler;
 import ti4.discord.interactions.buttons.ids.PlaceUnitButtonIds;
 import ti4.discord.utility.DiscordChannelUtility;
@@ -1110,6 +1111,8 @@ public final class Helper {
                 if (!unitModel.canBePlacedOnPlanetTypes(planetTypes)) {
                     continue;
                 }
+                if ("oblivion_monument".equals(unitModel.getId())
+                        && !TheodisiMonumentsHandler.canPlaceTempleOfTheVoid(game, player, tile)) continue;
                 if (placingSarcosaMonument
                         && !player.getPlanetsAllianceMode().contains(planet)
                         && !MonumentsBRButtonHandler.canPlaceSarcosaMonument(game, player, tile, uh)) {
@@ -1228,7 +1231,14 @@ public final class Helper {
             }
             String secondHalf = thing.split("_")[1];
             String flavor = thing.split("_")[0];
-            if (flavor.contains("planet")) {
+            if ("stabilizationBeacon".equals(flavor)) {
+                String[] parts = thing.split("_", 4);
+                count = parts.length == 4 && set.contains("planet_" + parts[3]) ? Integer.parseInt(parts[1]) : 0;
+                if (game.getLaws().containsKey("absol_government")) count = 0;
+                else if (parts.length == 4)
+                    count = TheodisiMonumentsHandler.cathedralVotes(game, player, parts[3], count);
+                if (count == 0) continue;
+            } else if (flavor.contains("planet")) {
                 count = AgendaHelper.getSpecificPlanetsVoteWorth(player, game, secondHalf);
             } else {
                 count = Integer.parseInt(thing.split("_")[1]);
@@ -1279,13 +1289,17 @@ public final class Helper {
                             .append(" for ")
                             .append(count)
                             .append(" votes via _Transformation Protocol_.\n");
-                case "planet" ->
+                case "planet" -> {
                     msg.append(getPlanetRepresentation(secondHalf, game))
                             .append(" for ")
                             .append(count)
                             .append(" vote")
-                            .append(count == 1 ? "" : "s")
-                            .append(".\n");
+                            .append(count == 1 ? "" : "s");
+                    int extra = TheodisiMonumentsHandler.cathedralExtraVotes(game, player, secondHalf, count);
+                    if (extra > 0)
+                        msg.append(" (including ").append(extra).append(" extra votes from _Cathedral of the Synod_)");
+                    msg.append(".\n");
+                }
                 case "absolShard" ->
                     msg.append("Used _Shard of the Throne_ for ")
                             .append(count)
@@ -1340,6 +1354,14 @@ public final class Helper {
                             .append(" vote")
                             .append(count == 1 ? "" : "s")
                             .append(".\n");
+                case "stabilizationBeacon" -> {
+                    msg.append("Used _Stabilization Beacon_ for ").append(count).append(" additional votes");
+                    String[] parts = thing.split("_", 4);
+                    int extra = TheodisiMonumentsHandler.cathedralExtraVotes(game, player, parts[3], count);
+                    if (extra > 0)
+                        msg.append(" (including ").append(extra).append(" extra votes from _Cathedral of the Synod_)");
+                    msg.append(".\n");
+                }
                 case "letnevMonument" ->
                     msg.append("Used **Palatine Obelisk** for ")
                             .append(count)
@@ -1577,6 +1599,33 @@ public final class Helper {
                         inf += planet.getResources();
                     } else {
                         res += planet.getInfluence();
+                    }
+                }
+                found = true;
+            }
+            if (thing.startsWith("stabilizationBeacon_")) {
+                String[] parts = thing.split("_", 4);
+                if (parts.length == 4 && spentThings.contains(parts[3])) {
+                    int resources = Integer.parseInt(parts[1]);
+                    int influence = Integer.parseInt(parts[2]);
+                    if ("inf".equalsIgnoreCase(resOrInfOrBoth)) {
+                        inf += resources;
+                        msg.append("> Used _Stabilization Beacon_ for ")
+                                .append(resources)
+                                .append(" additional influence\n");
+                    } else if ("both".equalsIgnoreCase(resOrInfOrBoth)) {
+                        res += influence;
+                        inf += resources;
+                        msg.append("> Used _Stabilization Beacon_ for ")
+                                .append(influence)
+                                .append(" additional resources and ")
+                                .append(resources)
+                                .append(" additional influence\n");
+                    } else {
+                        res += influence;
+                        msg.append("> Used _Stabilization Beacon_ for ")
+                                .append(influence)
+                                .append(" additional resources\n");
                     }
                 }
                 found = true;
@@ -2081,6 +2130,13 @@ public final class Helper {
             }
         }
         if (game.isMonumentsMode()) {
+            Tile myrrMonumentTile = MonumentsService.getMonumentTile(game, player, "myrr_monument");
+            if (myrrMonumentTile != null
+                    && uniquePlaces.stream()
+                            .anyMatch(place -> place.startsWith(myrrMonumentTile.getPosition() + "_"))) {
+                msg.append(
+                        "\n-# _Assembly Line_: When this unit uses PRODUCTION, it can produce only one unit type, and the combined cost is reduced by the number of units it produces. This effect cannot be automated due to bot limitations.");
+            }
             if (MonumentsService.isMonumentOnBoard(game, player, "rohdhna_monument")) {
                 Tile monumentTile = MonumentsService.getMonumentTile(game, player, "rohdhna_monument");
 

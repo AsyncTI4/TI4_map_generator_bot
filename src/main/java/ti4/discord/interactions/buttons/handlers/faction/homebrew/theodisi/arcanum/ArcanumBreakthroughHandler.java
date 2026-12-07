@@ -285,8 +285,8 @@ public class ArcanumBreakthroughHandler {
             return;
         }
 
-        String source = tile.getPosition() + ";" + fromHolder + ";" + unitType;
-        String destination = tile.getPosition() + ";" + toHolder + ";" + unitType;
+        String source = tile.getPosition() + ";" + fromHolder + ";" + unitType.value;
+        String destination = tile.getPosition() + ";" + toHolder + ";" + unitType.value;
         List<String> modes =
                 player.hasUnlockedBreakthrough(POWER_WORD_WISH_FRONT) ? List.of(MOVE, COMBAT) : List.of(CAPACITY);
         for (String mode : modes) {
@@ -384,7 +384,7 @@ public class ArcanumBreakthroughHandler {
     private static boolean isEligible(String mode, UnitModel unit) {
         return switch (mode) {
             case MOVE -> unit.getIsShip() && unit.getMoveValue() > 0;
-            case COMBAT -> unit.getIsShip() && unit.getCombatDieCount() > 0;
+            case COMBAT -> true;
             case CAPACITY -> unit.getIsShip() && unit.getCapacityValue() > 0;
             default -> false;
         };

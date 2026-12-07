@@ -23,6 +23,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.thrones.ThronesAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsBRButtonHandler;
+import ti4.discord.interactions.buttons.handlers.unit.monuments.TheodisiMonumentsHandler;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.CommandCounterHelper;
@@ -527,8 +528,13 @@ public class Tile {
 
     @JsonIgnore
     public boolean isSupernova() {
+        return isSupernova(null, null);
+    }
+
+    @JsonIgnore
+    public boolean isSupernova(Game game, Player player) {
         if (hasAnyToken("token_supernova_async.png")) return true;
-        return getTileModel().isSupernova();
+        return getTileModel().isSupernova() || TheodisiMonumentsHandler.isThroneSupernova(game, player, this);
     }
 
     @JsonIgnore
@@ -730,7 +736,12 @@ public class Tile {
 
     @JsonIgnore
     public boolean isAnomaly(Game game, Player player) {
-        if (isAsteroidField() || isSupernova() || isNebula(game) || isGravityRift(game, player) || isScar(game)) {
+        if (isAsteroidField()
+                || isSupernova(game, player)
+                || TheodisiMonumentsHandler.hasThroneInSystem(game, this)
+                || isNebula(game)
+                || isGravityRift(game, player)
+                || isScar(game)) {
             return true;
         }
         if (game != null

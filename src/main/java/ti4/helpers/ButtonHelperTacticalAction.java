@@ -94,6 +94,7 @@ import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsButtonH
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsDSButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsPoKButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsTEButtonHandler;
+import ti4.discord.interactions.buttons.handlers.unit.monuments.TheodisiMonumentsHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.TwilightsFallMonumentsButtonHandler;
 import ti4.discord.interactions.commands.tokens.AddTokenCommand;
 import ti4.discord.interactions.routing.ButtonHandler;
@@ -176,6 +177,7 @@ public final class ButtonHelperTacticalAction {
     }
 
     public static void endOfTacticalActionThings(Player player, Game game, ButtonInteractionEvent event) {
+        TheodisiMonumentsHandler.clearThrone(game, player);
         logTacticalAction(game, player);
         ThurvialiUnitHandler.destroyBlockadedFlightStructures(event, game, player);
         ScrapyardAbilitiesHandler.resolveEndOfTacticalAction(game, player, event);
@@ -197,6 +199,7 @@ public final class ButtonHelperTacticalAction {
         XytherisAbilityHandler.clearStingOfTheHiveRollState(game);
         OblivionAbilityHandler.offerReflectionExplore(event, game);
         TheodisiLegendaryButtonHandler.offerEndOfTacticalActionAbilities(game, player);
+        TheodisiMonumentsHandler.offerAccordsSanctuary(game, player);
         JotunnBreakthroughHandler.offerGlacialDrift(game, player);
         OnyxxaBreakthroughHandler.drawRelicsForFracturePlanetsTaken(event, game);
         BrynfolkAgent.offerAtEndOfTacticalAction(game, player);
@@ -910,6 +913,7 @@ public final class ButtonHelperTacticalAction {
     }
 
     public static void beginTacticalAction(Game game, Player player) {
+        TheodisiMonumentsHandler.remindThrone(game, player);
         TwilightsFallMonumentsButtonHandler.sendBlueTfMonumentButton(game, player);
         boolean prefersDistanceBasedTacticalActions =
                 UserSettingsManager.get(player.getUserID()).isPrefersDistanceBasedTacticalActions();
