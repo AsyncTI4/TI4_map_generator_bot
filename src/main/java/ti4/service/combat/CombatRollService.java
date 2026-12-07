@@ -335,8 +335,7 @@ public class CombatRollService {
             }
             if (!hasValidBombardment) {
                 MessageHelper.sendMessageToChannel(
-                        event.getMessageChannel(),
-                        "No valid bombardment target found. Please assign bombardment to a planet using the buttons and try again.");
+                        event.getMessageChannel(), notice(Msg.of("combat.notes.noBombardmentTarget"), player));
             } else if (ButtonHelper.doesPlayerHaveFSHere("kalora_flagship", player, tile)) {
                 KaloraUnitHandler.flagshipBombardmentReroll(
                         player, event.getMessageChannel(), tile.getPosition(), bombardedPlanets);
@@ -511,15 +510,20 @@ public class CombatRollService {
         if (combatOnHolder == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "Cannot find the planet " + unitHolderName + " on tile " + tile.getPosition() + ".");
+                    notice(
+                            Msg.of("combat.notes.cannotFindPlanet")
+                                    .with("planet", Arg.raw(unitHolderName))
+                                    .with("tile", Arg.raw(tile.getPosition())),
+                            player));
             return 0;
         }
 
         if (rollType == CombatRollType.SpaceCannonDefence && !(combatOnHolder instanceof Planet)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "Planet needs to be specified to fire SPACE CANNON against ships on tile " + tile.getPosition()
-                            + ".");
+                    notice(
+                            Msg.of("combat.notes.spaceCannonNeedsPlanet").with("tile", Arg.raw(tile.getPosition())),
+                            player));
             return 0;
         }
         if (XytherisLeadersHandler.offerHeroUnitAbilityRoll(event, game, player, tile, combatOnHolder, rollType)) {
@@ -663,8 +667,7 @@ public class CombatRollService {
                                 !"naaz_mech_space".equals(e.getKey().getLeft().getAlias()))
                         .collect(orderedToMap(Map.Entry::getKey, Map.Entry::getValue)));
                 MessageHelper.sendMessageToChannel(
-                        event.getMessageChannel(),
-                        "Skipping Z-Grav Eidolon (Naaz-Rokha mech) combat rolls due to _Articles of War_.");
+                        event.getMessageChannel(), notice(Msg.of("combat.notes.articlesOfWar.naazMech"), player));
             }
             if (rollType == CombatRollType.SpaceCannonDefence || rollType == CombatRollType.SpaceCannonOffence) {
                 if (playerUnitsByQuantity.keySet().stream()
@@ -674,8 +677,7 @@ public class CombatRollService {
                                     !"xxcha_mech".equals(e.getKey().getLeft().getAlias()))
                             .collect(orderedToMap(Map.Entry::getKey, Map.Entry::getValue)));
                     MessageHelper.sendMessageToChannel(
-                            event.getMessageChannel(),
-                            "Skipping Indomitus (Xxcha mech) SPACE CANNON rolls due to _Articles of War_.");
+                            event.getMessageChannel(), notice(Msg.of("combat.notes.articlesOfWar.xxchaMech"), player));
                 }
             }
             if (rollType == CombatRollType.bombardment) {
@@ -686,8 +688,7 @@ public class CombatRollService {
                                     !"l1z1x_mech".equals(e.getKey().getLeft().getAlias()))
                             .collect(orderedToMap(Map.Entry::getKey, Map.Entry::getValue)));
                     MessageHelper.sendMessageToChannel(
-                            event.getMessageChannel(),
-                            "Skipping Annihilator (L1Z1X mech) BOMBARDMENT rolls due to _Articles of War_.");
+                            event.getMessageChannel(), notice(Msg.of("combat.notes.articlesOfWar.l1z1xMech"), player));
                 }
             }
         }
@@ -768,10 +769,14 @@ public class CombatRollService {
             }
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "There are no units in " + fightingOnUnitHolderName + " on tile " + tile.getPosition()
-                            + " for player " + player.getColor() + " "
-                            + player.getFactionEmoji() + " for the combat roll type " + rollType.toString() + "\n"
-                            + "Ping bothelper if this seems to be in error.");
+                    notice(
+                            Msg.of("combat.notes.noUnits")
+                                    .with("holder", Arg.raw(fightingOnUnitHolderName))
+                                    .with("tile", Arg.raw(tile.getPosition()))
+                                    .with("color", Arg.raw(player.getColor()))
+                                    .with("player", Arg.player(player, PlayerForm.FACTION_EMOJI))
+                                    .with("type", Arg.raw(rollType.toString())),
+                            player));
             return 0;
         }
 
@@ -1339,7 +1344,8 @@ public class CombatRollService {
                     MessageHelper.sendMessageToChannel(
                             opponent.getCorrectChannel(),
                             opponent.getRepresentationUnfogged() + " "
-                                    + FOWCombatThreadMirroring.combatRollResult(player, heading.subject(), shownHits));
+                                    + FOWCombatThreadMirroring.combatRollResult(
+                                            player, heading.subject(), shownHits, Lang.forCorrectChannel(opponent)));
                     MessageHelper.sendMessageToChannel(
                             player.getCorrectChannel(),
                             text(
@@ -1744,6 +1750,18 @@ public class CombatRollService {
         return Texts.getBean().render(msg, lang, null);
     }
 
+    private static String notice(Msg msg, Player player) {
+        return text(msg, Lang.forCorrectChannel(player));
+    }
+
+    private static String dragonBombardment(
+            String key, Player player, int hits, String planet, SupportedLanguage lang) {
+        Msg msg = withPlayer(key, player, PlayerForm.REPRESENTATION)
+                .with("count", Arg.count(hits))
+                .with("planet", Arg.raw(planet));
+        return text(msg, lang);
+    }
+
     private static boolean hasDamagedUnit(Player player, UnitHolder unitHolder) {
         return unitHolder.getUnitKeys().stream()
                 .anyMatch(
@@ -1893,7 +1911,7 @@ public class CombatRollService {
                 && ButtonHelper.doesPlayerHaveFSHere("letnev_flagship", player, activeSystem)
                 && "space".equalsIgnoreCase(unitHolder.getName())
                 && unitHolder.getDamagedUnitCount(UnitType.Flagship, player.getColorID()) > 0) {
-            result = "Repaired the Arc Secundus at start of this combat round with its ability.\n" + result;
+            result = text(Msg.of("combat.notes.arcSecundusRepaired"), lang) + "\n" + result;
             payloadBuilder.addNote(new CombatRollPayload.CombatRollNote(
                     CombatRollNoteType.UNIT_REPAIRED,
                     CombatRollNotePlacement.BEFORE_MODIFIERS,
@@ -1908,7 +1926,7 @@ public class CombatRollService {
                 && player.ownsUnit("naaz_voltron")
                 && "space".equalsIgnoreCase(unitHolder.getName())
                 && unitHolder.getDamagedUnitCount(UnitType.Mech, player.getColorID()) > 0) {
-            result = "The Eidolon Maximum self-repaired at the start of this combat round.\n" + result;
+            result = text(Msg.of("combat.notes.eidolonMaximumRepaired"), lang) + "\n" + result;
             payloadBuilder.addNote(new CombatRollPayload.CombatRollNote(
                     CombatRollNoteType.UNIT_REPAIRED,
                     CombatRollNotePlacement.BEFORE_MODIFIERS,
@@ -1971,7 +1989,9 @@ public class CombatRollService {
                 }
             }
             if (player.hasTech("tf-supercharge")) {
-                resultBuilder.append("Applied +2 to the rolls of 1 unit with _Supercharge_.\n");
+                resultBuilder
+                        .append(text(Msg.of("combat.notes.supercharge"), lang))
+                        .append('\n');
                 payloadBuilder.addNote(new CombatRollPayload.CombatRollNote(
                         CombatRollNoteType.SINGLE_UNIT_ROLL_MOD_APPLIED,
                         CombatRollNotePlacement.BEFORE_UNIT_ROLLS,
@@ -1982,9 +2002,8 @@ public class CombatRollService {
                 letnevBTBoost = 2;
             } else {
                 resultBuilder
-                        .append("Applied +")
-                        .append(letnevBTBoost)
-                        .append(" to the rolls of 1 unit with _Gravleash Maneuvers_.\n");
+                        .append(text(Msg.of("combat.notes.gravleash").with("modifier", Arg.count(letnevBTBoost)), lang))
+                        .append('\n');
                 payloadBuilder.addNote(new CombatRollPayload.CombatRollNote(
                         CombatRollNoteType.SINGLE_UNIT_ROLL_MOD_APPLIED,
                         CombatRollNotePlacement.BEFORE_UNIT_ROLLS,
@@ -2313,7 +2332,8 @@ public class CombatRollService {
                                 }
                                 buttons.add(Buttons.red(
                                         "getDamageButtons_" + tile2.getPosition() + "_bombardment",
-                                        "Assign Hit" + (hitRolls == 1 ? "" : "s")));
+                                        Msg.of("combat.hits.assign.button").with("count", Arg.count(hitRolls)),
+                                        lang));
                                 for (Player p2 : game.getRealPlayersNNeutral()) {
                                     if (FoWHelper.playerHasUnitsOnPlanet(p2, uh)) {
                                         if (p2.isRealPlayer()) {
@@ -2321,26 +2341,31 @@ public class CombatRollService {
                                                     game.isFowMode()
                                                             ? p2.getCorrectChannel()
                                                             : event.getMessageChannel(),
-                                                    p2.getRepresentation()
-                                                            + ", please assign the Dragon BOMBARDMENT hit"
-                                                            + (hitRolls == 1 ? "" : "s") + " on "
-                                                            + Helper.getPlanetRepresentation(uh.getName(), game) + ".",
+                                                    dragonBombardment(
+                                                            "combat.notes.dragonBombardment",
+                                                            p2,
+                                                            hitRolls,
+                                                            Helper.getPlanetRepresentation(uh.getName(), game),
+                                                            lang),
                                                     buttons);
                                         } else {
                                             List<Button> buttons2 = new ArrayList<>();
-                                            buttons2.add(Buttons.green(
+                                            buttons2.add(autoAssignForDummyButton(
                                                     p2.dummyPlayerSpoof()
                                                             + AutoAssignGroundHitsButtonIds.format(
                                                                     uh.getName(), hitRolls),
-                                                    "Auto-assign Hit" + (hitRolls == 1 ? "" : "s") + " For Dummy"));
+                                                    hitRolls,
+                                                    lang));
                                             MessageHelper.sendMessageToChannelWithButtons(
                                                     game.isFowMode()
                                                             ? player.getCorrectChannel()
                                                             : event.getMessageChannel(),
-                                                    player.getRepresentation()
-                                                            + ", please assign the Dragon BOMBARDMENT hit"
-                                                            + (hitRolls == 1 ? "" : "s") + " for the dummy player on "
-                                                            + Helper.getPlanetRepresentation(uh.getName(), game) + ".",
+                                                    dragonBombardment(
+                                                            "combat.notes.dragonBombardmentForDummy",
+                                                            player,
+                                                            hitRolls,
+                                                            Helper.getPlanetRepresentation(uh.getName(), game),
+                                                            lang),
                                                     buttons2);
                                         }
                                     }
@@ -2451,15 +2476,12 @@ public class CombatRollService {
                     }
 
                     if (misses > 0 && !extraRollsCount) {
-                        extra.append(player.getFactionEmoji())
-                                .append(" destroyed ")
-                                .append(misses)
-                                .append(" of their own ")
-                                .append(unitModel.getName())
-                                .append(misses == 1 ? "" : "s")
-                                .append(" due to ")
-                                .append(misses == 1 ? "a Thalnos miss" : "Thalnos misses")
-                                .append(".");
+                        extra.append(text(
+                                Msg.of("combat.notes.thalnosDestroyed")
+                                        .with("player", Arg.player(player, PlayerForm.FACTION_EMOJI))
+                                        .with("count", Arg.count(misses))
+                                        .with("unit", Arg.raw(unitModel.getName())),
+                                lang));
                         delayedAfterTotalNotes.add(new CombatRollPayload.CombatRollNote(
                                 CombatRollNoteType.UNIT_DESTROYED_FROM_ROLL,
                                 CombatRollNotePlacement.AFTER_TOTAL,
@@ -2472,9 +2494,12 @@ public class CombatRollService {
                         if (misses > 0) {
                             MessageHelper.sendMessageToChannel(
                                     event.getMessageChannel(),
-                                    player.getFactionEmoji() + " had " + misses + " " + unitModel.getName()
-                                            + (misses == 1 ? "" : "s") + " miss" + (misses == 1 ? "" : "es")
-                                            + " on a Thalnos roll, but no units were removed due to extra rolls being unaccounted for.");
+                                    text(
+                                            Msg.of("combat.notes.thalnosMissesKept")
+                                                    .with("player", Arg.player(player, PlayerForm.FACTION_EMOJI))
+                                                    .with("count", Arg.count(misses))
+                                                    .with("unit", Arg.raw(unitModel.getName())),
+                                            lang));
                         }
                     }
                 }
@@ -2561,11 +2586,11 @@ public class CombatRollService {
                                     hitRolls2,
                                     DieRollSource.REROLL_HIT);
                             resultBuilder
-                                    .append("Rerolling ")
-                                    .append(hitRolls)
-                                    .append(" hit")
-                                    .append(hitRolls == 1 ? "" : "s")
-                                    .append(" due to Ta Zern, the Jol-Nar Commander:\n")
+                                    .append(text(
+                                            Msg.of("combat.notes.taZernRerollHits")
+                                                    .with("count", Arg.count(hitRolls)),
+                                            lang))
+                                    .append('\n')
                                     .append(unitRoll2);
                         }
                     } else {
@@ -2602,11 +2627,11 @@ public class CombatRollService {
                                     hitRolls2,
                                     DieRollSource.REROLL_MISS);
                             resultBuilder
-                                    .append("Rerolling ")
-                                    .append(numMisses)
-                                    .append(" miss")
-                                    .append(numMisses == 1 ? "" : "es")
-                                    .append(" due to Ta Zern, the Jol-Nar Commander:\n")
+                                    .append(text(
+                                            Msg.of("combat.notes.taZernRerollMisses")
+                                                    .with("count", Arg.count(numMisses)),
+                                            lang))
+                                    .append('\n')
                                     .append(unitRoll2);
                         }
                     }
@@ -2761,11 +2786,9 @@ public class CombatRollService {
                             hitRolls2,
                             DieRollSource.MUNITIONS_RESERVES);
                     resultBuilder
-                            .append("**Munitions Reserve** rerolling ")
-                            .append(numMisses)
-                            .append(" miss")
-                            .append(numMisses == 1 ? "" : "es")
-                            .append(": ")
+                            .append(text(
+                                    Msg.of("combat.notes.munitionsReserve").with("count", Arg.count(numMisses)), lang))
+                            .append(' ')
                             .append(unitRoll2);
                     // these dice are eligible for further rerolls
                     resultRolls.addAll(resultRolls2);
@@ -2856,8 +2879,13 @@ public class CombatRollService {
                     }
                 }
                 if (argentInfKills > 0) {
-                    String kills = "\nDue to the Strike Wing Alpha II destroyer ability, " + argentInfKills + " of "
-                            + opponent.getRepresentation(false, true) + " infantry were destroyed\n";
+                    String kills = "\n"
+                            + text(
+                                    Msg.of("combat.notes.strikeWingAlpha")
+                                            .with("count", Arg.count(argentInfKills))
+                                            .with("opponent", Arg.raw(opponent.getRepresentation(false, true))),
+                                    lang)
+                            + "\n";
                     resultBuilder.append(kills);
                     payloadBuilder.addNote(new CombatRollPayload.CombatRollNote(
                             CombatRollNoteType.OPPONENT_UNIT_DESTROYED_FROM_ROLL,
@@ -2962,9 +2990,15 @@ public class CombatRollService {
         boolean thalnosRerollOffered = false;
 
         if (totalHits > 0 && usesX89c4) {
-            afterTotal += "\n" + player.getFactionEmoji() + " produced "
-                    + StringHelper.pluralize((totalHits / 2), "additional hit") + " using "
-                    + Mapper.getTech("x89c4").getNameRepresentation() + ".";
+            afterTotal += "\n"
+                    + text(
+                            Msg.of("combat.notes.x89Hits")
+                                    .with("player", Arg.player(player, PlayerForm.FACTION_EMOJI))
+                                    .with("count", Arg.count(totalHits / 2))
+                                    .with(
+                                            "tech",
+                                            Arg.raw(Mapper.getTech("x89c4").getNameRepresentation())),
+                            lang);
         }
 
         if ((hacanFlagship || tkHacanWarsun) && nearMisses > 0 && !isThalnosReroll) {
@@ -2975,9 +3009,12 @@ public class CombatRollService {
                 && totalMisses > 0
                 && !isThalnosReroll) {
             thalnosRerollOffered = true;
-            afterTotal += "\n" + player.getFactionEmoji() + " You have _The Crown of Thalnos_ and may reroll "
-                    + (totalMisses == 1 ? "the miss" : "misses")
-                    + ", adding +1, at the risk of your " + (totalMisses == 1 ? "troop's life" : "troops' lives") + ".";
+            afterTotal += "\n"
+                    + text(
+                            Msg.of("combat.notes.crownOfThalnos")
+                                    .with("player", Arg.player(player, PlayerForm.FACTION_EMOJI))
+                                    .with("count", Arg.count(totalMisses)),
+                            lang);
             payloadBuilder.addNote(new CombatRollPayload.CombatRollNote(
                     CombatRollNoteType.REROLL_AVAILABLE,
                     CombatRollNotePlacement.AFTER_TOTAL,
