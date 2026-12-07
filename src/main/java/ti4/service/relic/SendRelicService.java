@@ -7,7 +7,13 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.kairn
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Helper;
+import ti4.helpers.RelicExploreTexts;
 import ti4.helpers.RelicHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.RelicModel;
@@ -56,16 +62,19 @@ public class SendRelicService {
         if (player1.hasRelic(relicID) || !player2.hasRelic(relicID)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    "Something may have gone wrong - please check your relics and ping Bothelper if there is a problem.");
+                    Texts.getBean().render(Msg.of("explore.relic.send.checkRelics"), Lang.of(event, game), game));
             return;
         }
 
         RelicModel relicModel = Mapper.getRelic(relicID);
-        String sb = player1.getRepresentation() + " sent a relic to "
-                + player2.getRepresentation() + "\n"
-                + relicModel.getSimpleRepresentation();
-        MessageHelper.sendMessageToChannel(player1.getCorrectChannel(), sb);
-        if (game.isFowMode()) MessageHelper.sendMessageToChannel(player2.getCorrectChannel(), sb);
+        Msg sent = RelicExploreTexts.withRaw(
+                        RelicExploreTexts.withPlayer(
+                                Msg.of("explore.relic.send.sent"), player1, PlayerForm.REPRESENTATION),
+                        "receiver",
+                        player2.getRepresentation())
+                .with("relic", Arg.raw(relicModel.getSimpleRepresentation()));
+        MessageHelper.sendMessageToCorrectChannel(player1, sent);
+        if (game.isFowMode()) MessageHelper.sendMessageToCorrectChannel(player2, sent);
         Helper.checkEndGame(game, player2);
     }
 }
