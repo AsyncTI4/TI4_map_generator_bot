@@ -28,3 +28,5 @@ ti4.discord.interactions.buttons.handlers.other.DeleteButtonsButtonHandler 6
 ti4.service.combat.StartCombatService 170
 # ti4.helpers.CombatMessageHelper: the combat roll output (heading, unit roll lines, modifiers, totals) moved to combat.roll.* (1-5d).
 ti4.helpers.CombatMessageHelper 0
+# ti4.service.combat.CombatRollService: hit assignment after a roll migrated (1-5e); roll notes and homebrew remain.
+ti4.service.combat.CombatRollService 33
