@@ -58,6 +58,22 @@ class ThinkingTest {
         }
     }
 
+    // Spans only name the planners; the code between them may open none (seed 20261212 looped on
+    // scoring.reserve > scoring.winRace with no hint of the call in between). The abort also names the repeating
+    // Java methods.
+    @Test
+    void aReentryAbortNamesTheRepeatingJavaMethods() {
+        ThinkingLimits eightDeep = new ThinkingLimits(0, 8, 100, 100);
+        try (Thinking.Decision decision = Thinking.open(eightDeep, clock::get)) {
+            assertThatThrownBy(() -> ping(0))
+                    .isInstanceOfSatisfying(
+                            ThinkingAborted.class,
+                            aborted -> assertThat(aborted.javaCycleTrail())
+                                    .contains("ThinkingTest.ping")
+                                    .contains("ThinkingTest.pong"));
+        }
+    }
+
     // The abort names the memo keys of the open spans, so a cycle that re-enters the same key is told apart from one
     // that walks different seats or tiles; the trail folds the repeating cycle into one group.
     @Test

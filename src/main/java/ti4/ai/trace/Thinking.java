@@ -138,7 +138,7 @@ public class Thinking {
             }
             names.add(entering);
             addKey(keys, entering, enteringKey);
-            aborted = new ThinkingAborted(reason, names, List.copyOf(keys));
+            aborted = new ThinkingAborted(reason, names, List.copyOf(keys), ThinkingAborted.javaCycle());
             return aborted;
         }
 

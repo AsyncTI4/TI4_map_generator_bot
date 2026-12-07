@@ -9,21 +9,29 @@ public final class ThinkingAborted extends RuntimeException {
 
     private static final String SEPARATOR = " > ";
     private static final String AI_PACKAGE = "ti4.ai.";
+    private static final Set<String> THINKING_CLASSES =
+            Set.of(Thinking.class.getName(), ThinkingAborted.class.getName());
     private static final int OVERFLOW_FRAMES = 8;
 
     private final String reason;
     private final List<String> spans;
     private final List<String> keys;
+    private final List<String> javaCycle;
 
     ThinkingAborted(String reason, List<String> spans) {
         this(reason, spans, List.of());
     }
 
     ThinkingAborted(String reason, List<String> spans, List<String> keys) {
+        this(reason, spans, keys, List.of());
+    }
+
+    ThinkingAborted(String reason, List<String> spans, List<String> keys, List<String> javaCycle) {
         super(reason, null, false, false);
         this.reason = reason;
         this.spans = List.copyOf(spans);
         this.keys = List.copyOf(keys);
+        this.javaCycle = List.copyOf(javaCycle);
     }
 
     public static ThinkingAborted stackOverflow(StackOverflowError overflow) {
@@ -39,6 +47,18 @@ public final class ThinkingAborted extends RuntimeException {
             frames.add(frame);
         }
         return new ThinkingAborted("it ran out of stack", new ArrayList<>(frames).reversed());
+    }
+
+    static List<String> javaCycle() {
+        List<String> innermostFirst = new ArrayList<>();
+        for (StackTraceElement element : Thread.currentThread().getStackTrace()) {
+            String className = element.getClassName();
+            if (className.startsWith(AI_PACKAGE)
+                    && !THINKING_CLASSES.contains(className.split("\\$")[0])) {
+                innermostFirst.add(frameOf(element));
+            }
+        }
+        return repeatingCycle(innermostFirst).reversed();
     }
 
     static List<String> repeatingCycle(List<String> innermostFirst) {
@@ -73,6 +93,10 @@ public final class ThinkingAborted extends RuntimeException {
 
     public List<String> keys() {
         return keys;
+    }
+
+    public String javaCycleTrail() {
+        return String.join(SEPARATOR, javaCycle);
     }
 
     public String compactTrail() {

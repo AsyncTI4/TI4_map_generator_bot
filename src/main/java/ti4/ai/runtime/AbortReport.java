@@ -24,7 +24,12 @@ class AbortReport {
                 + game.getPhaseOfGame() + " seat=" + seat.getFaction() + " after="
                 + ThinkingStats.millis(profile.totalNanos()) + " reason=\"" + aborted.reason() + "\" path=["
                 + aborted.compactTrail() + "] calls=[" + callsAlong(profile, aborted) + "] keys=["
-                + String.join("; ", aborted.keys()) + "] inputs=[" + inputs(game, seat) + "]";
+                + String.join("; ", aborted.keys()) + "]" + javaCycle(aborted) + " inputs=[" + inputs(game, seat) + "]";
+    }
+
+    private static String javaCycle(ThinkingAborted aborted) {
+        String trail = aborted.javaCycleTrail();
+        return trail.isEmpty() ? "" : " java=[" + trail + "]";
     }
 
     private static String callsAlong(ThinkingProfile profile, ThinkingAborted aborted) {
