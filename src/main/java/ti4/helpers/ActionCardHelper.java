@@ -55,9 +55,11 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.game.UnitHolder;
+import ti4.helpers.ActionCardResolvePrompts.Target;
 import ti4.helpers.thirtyk.ThirtyKActionCards;
 import ti4.helpers.thundersedge.TeHelperActionCards;
 import ti4.helpers.twilight_kart.TkHelperActionCards;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.ActionCardModel;
 import ti4.model.GenericCardModel;
@@ -1119,6 +1121,8 @@ public class ActionCardHelper {
             }
 
             MessageChannel channel2 = player.getCorrectChannel();
+            ActionCardResolvePrompts prompts =
+                    new ActionCardResolvePrompts(player, game, actionCardTitle, actionCardIsCancelable);
             if ("investments".equals(automationID)) {
                 serveManipulateInvestmentButtons(game, player);
             }
@@ -1133,24 +1137,18 @@ public class ActionCardHelper {
                     } else {
                         button = Buttons.gray(
                                 player.factionButtonChecker() + "deflectSC_" + sc,
-                                sc + " " + Helper.getSCName(sc, game));
+                                prompts.strategyCardLabel(sc, Helper.getSCName(sc, game)));
                     }
                     scButtons.add(button);
                 }
                 MessageHelper.sendMessageToChannelWithButtons(
-                        channel2,
-                        player.getRepresentation()
-                                + " Use buttons to choose which strategy card will be the target of your AC.",
-                        scButtons);
+                        channel2, prompts.withPlayerText(Msg.of("ac.target.chooseStrategyCard")), scButtons);
             }
 
             if ("arch_expedition".equals(automationID)) {
                 List<Button> scButtons = ButtonHelperActionCards.getArcExpButtons(game, player);
                 MessageHelper.sendMessageToChannelWithButtons(
-                        channel2,
-                        player.getRepresentation()
-                                + ", after checking for Sabos, please use buttons to explore a planet type thrice and gain any fragments.",
-                        scButtons);
+                        channel2, prompts.withPlayerText(Msg.of("ac.target.archaeologicalExpedition")), scButtons);
             }
 
             if ("planetary_rigs".equals(automationID)) {
@@ -1222,15 +1220,16 @@ public class ActionCardHelper {
 
             List<Button> codedButtons = new ArrayList<>();
             if ("plagiarize".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "getPlagiarizeButtons", buttonLabel));
+                codedButtons.add(
+                        Buttons.green(player.factionButtonChecker() + "getPlagiarizeButtons", prompts.resolveLabel()));
                 MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, introMsg + String.format(targetMsg, "technology"), codedButtons);
+                        channel2, prompts.declare(Target.TECHNOLOGY), codedButtons);
             }
 
             if ("mining_initiative".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "miningInitiative", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, introMsg + String.format(targetMsg, "planet"), codedButtons);
+                codedButtons.add(
+                        Buttons.green(player.factionButtonChecker() + "miningInitiative", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.declare(Target.PLANET), codedButtons);
             }
 
             if ("revolution".equals(automationID)) {
@@ -1254,27 +1253,25 @@ public class ActionCardHelper {
             }
 
             if ("economic_initiative".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "economicInitiative", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
+                codedButtons.add(
+                        Buttons.green(player.factionButtonChecker() + "economicInitiative", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.intro(), codedButtons);
             }
 
             if ("confounding".equals(automationID)) {
-                codedButtons.add(Buttons.green("autoresolve_manual", buttonLabel));
-                sendResolveMsgToMainChannel(introBody, codedButtons, player, game);
+                codedButtons.add(Buttons.green("autoresolve_manual", prompts.resolveLabel()));
+                sendResolveMsgToMainChannel(prompts.introBody(), codedButtons, player, game);
             }
 
             if ("confusing".equals(automationID)) {
-                codedButtons.add(Buttons.green("autoresolve_manual", buttonLabel));
-                sendResolveMsgToMainChannel(introBody + String.format(targetMsg, "player"), codedButtons, player, game);
+                codedButtons.add(Buttons.green("autoresolve_manual", prompts.resolveLabel()));
+                sendResolveMsgToMainChannel(prompts.declareInBody(Target.PLAYER), codedButtons, player, game);
             }
 
             if ("reveal_prototype".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveResearch", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        channel2,
-                        introMsg + " A reminder that since you are researching,"
-                                + " you need not declare what technology you will get until after other players have chosen whether they will Sabo.",
-                        codedButtons);
+                codedButtons.add(
+                        Buttons.green(player.factionButtonChecker() + "resolveResearch", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.researching(), codedButtons);
             }
 
             if ("side_project".equals(automationID)) {
@@ -1300,29 +1297,27 @@ public class ActionCardHelper {
 
             if ("skilled_retreat".equals(automationID)) {
                 codedButtons.add(Buttons.green(
-                        player.factionButtonChecker() + "retreat_" + game.getActiveSystem() + "_skilled", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        channel2,
-                        introMsg
-                                + "A reminder that you should declare which system you are retreating to now, before other players choose whether they will Sabo.",
-                        codedButtons);
+                        player.factionButtonChecker() + "retreat_" + game.getActiveSystem() + "_skilled",
+                        prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.retreat(), codedButtons);
             }
 
             if ("reparations".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveReparationsStep1", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, introMsg + String.format(targetMsg, "planets"), codedButtons);
+                codedButtons.add(Buttons.green(
+                        player.factionButtonChecker() + "resolveReparationsStep1", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.declare(Target.PLANETS), codedButtons);
             }
 
             if ("distinguished".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveDistinguished", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
+                codedButtons.add(
+                        Buttons.green(player.factionButtonChecker() + "resolveDistinguished", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.intro(), codedButtons);
             }
 
             if ("uprising".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveUprisingStep1", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, introMsg + String.format(targetMsg, "planet"), codedButtons);
+                codedButtons.add(
+                        Buttons.green(player.factionButtonChecker() + "resolveUprisingStep1", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.declare(Target.PLANET), codedButtons);
             }
 
             if ("tomb_raiders".equals(automationID)) {
@@ -1426,49 +1421,49 @@ public class ActionCardHelper {
             }
 
             if ("jamming".equals(automationID)) {
-                codedButtons.add(
-                        Buttons.green(player.factionButtonChecker() + "resolveSignalJammingStep1", buttonLabel));
+                codedButtons.add(Buttons.green(
+                        player.factionButtonChecker() + "resolveSignalJammingStep1", prompts.resolveLabel()));
                 MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, introMsg + String.format(targetMsg, "system and player"), codedButtons);
+                        channel2, prompts.declare(Target.SYSTEM_AND_PLAYER), codedButtons);
             }
 
             if ("spy".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveSpyStep1", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, introMsg + String.format(targetMsg, "player"), codedButtons);
+                codedButtons.add(
+                        Buttons.green(player.factionButtonChecker() + "resolveSpyStep1", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.declare(Target.PLAYER), codedButtons);
             }
 
             if ("stability".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolvePSStep1", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
+                codedButtons.add(
+                        Buttons.green(player.factionButtonChecker() + "resolvePSStep1", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.intro(), codedButtons);
             }
 
             if ("plague".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolvePlagueStep1", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, introMsg + String.format(targetMsg, "planet"), codedButtons);
+                codedButtons.add(
+                        Buttons.green(player.factionButtonChecker() + "resolvePlagueStep1", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.declare(Target.PLANET), codedButtons);
             }
 
             if ("experimental".equals(automationID)) {
                 codedButtons.add(Buttons.green(
-                        player.factionButtonChecker() + "resolveEBSStep1_" + game.getActiveSystem(), buttonLabel));
-                if (player.hasTechReady("gls")) {
+                        player.factionButtonChecker() + "resolveEBSStep1_" + game.getActiveSystem(),
+                        prompts.resolveLabel()));
+                boolean glsReady = player.hasTechReady("gls");
+                if (glsReady) {
                     codedButtons.add(Buttons.gray(
-                            "exhaustTech_gls", "Exhaust Graviton Laser System", TechEmojis.CyberneticTech));
+                            "exhaustTech_gls",
+                            prompts.text(Msg.of("ac.resolve.gls.button")),
+                            TechEmojis.CyberneticTech));
                 }
-                MessageHelper.sendMessageToChannelWithButtons(
-                        channel2,
-                        introMsg
-                                + (player.hasTechReady("gls")
-                                        ? "\n-# Make sure to declare _Graviton Laser System_, should you so wish, before pressing this button."
-                                        : ""),
-                        codedButtons);
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.experimental(glsReady), codedButtons);
             }
 
             if ("blitz".equals(automationID)) {
                 codedButtons.add(Buttons.green(
-                        player.factionButtonChecker() + "resolveBlitz_" + game.getActiveSystem(), buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
+                        player.factionButtonChecker() + "resolveBlitz_" + game.getActiveSystem(),
+                        prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.intro(), codedButtons);
             }
 
             if ("shrapnel_turrets".equals(automationID)) {
@@ -1488,78 +1483,76 @@ public class ActionCardHelper {
 
             if ("upgrade".equals(automationID)) {
                 codedButtons.add(Buttons.green(
-                        player.factionButtonChecker() + "resolveUpgrade_" + game.getActiveSystem(), buttonLabel));
+                        player.factionButtonChecker() + "resolveUpgrade_" + game.getActiveSystem(),
+                        prompts.resolveLabel()));
                 if (game.getActiveSystem().isEmpty()) {
-                    MessageHelper.sendMessageToChannel(
-                            channel2, "The active system is currently non-existent, so this card cannot be automated.");
+                    MessageHelper.sendMessageToChannel(channel2, prompts.text(Msg.of("ac.target.noActiveSystem")));
                 } else {
-                    MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
+                    MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.intro(), codedButtons);
                 }
             }
 
             if ("infiltrate".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveInfiltrateStep1", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        channel2,
-                        introMsg + String.format(targetMsg, "planet")
-                                + " Warning, this will not work if the player has already removed their structures.",
-                        codedButtons);
+                codedButtons.add(Buttons.green(
+                        player.factionButtonChecker() + "resolveInfiltrateStep1", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.infiltrate(), codedButtons);
             }
 
             if ("emergency_repairs".equals(automationID)) {
                 codedButtons.add(Buttons.green(
                         player.factionButtonChecker() + "resolveEmergencyRepairs_" + game.getActiveSystem(),
-                        buttonLabel));
+                        prompts.resolveLabel()));
                 if (game.getActiveSystem().isEmpty()) {
-                    MessageHelper.sendMessageToChannel(
-                            channel2, "The active system is currently non-existent, so this card cannot be automated.");
+                    MessageHelper.sendMessageToChannel(channel2, prompts.text(Msg.of("ac.target.noActiveSystem")));
                 } else {
-                    MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
+                    MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.intro(), codedButtons);
                 }
             }
 
             if ("cripple".equals(automationID)) {
-                codedButtons.add(
-                        Buttons.green(player.factionButtonChecker() + "resolveCrippleDefensesStep1", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, introMsg + String.format(targetMsg, "planet"), codedButtons);
+                codedButtons.add(Buttons.green(
+                        player.factionButtonChecker() + "resolveCrippleDefensesStep1", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.declare(Target.PLANET), codedButtons);
             }
 
             if ("impersonation".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveImpersonation", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
+                codedButtons.add(
+                        Buttons.green(player.factionButtonChecker() + "resolveImpersonation", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.intro(), codedButtons);
             }
 
             if ("abs".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveABSStep1", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, introMsg + String.format(targetMsg, "player"), codedButtons);
+                codedButtons.add(
+                        Buttons.green(player.factionButtonChecker() + "resolveABSStep1", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.declare(Target.PLAYER), codedButtons);
             }
 
             if ("salvage".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveSalvageStep1", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
+                codedButtons.add(
+                        Buttons.green(player.factionButtonChecker() + "resolveSalvageStep1", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.intro(), codedButtons);
             }
 
             if ("insub".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveInsubStep1", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, introMsg + String.format(targetMsg, "player"), codedButtons);
+                codedButtons.add(
+                        Buttons.green(player.factionButtonChecker() + "resolveInsubStep1", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.declare(Target.PLAYER), codedButtons);
             }
             if ("parley".equals(automationID) || "tf-pax".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveParleyStep1", buttonLabel));
+                codedButtons.add(
+                        Buttons.green(player.factionButtonChecker() + "resolveParleyStep1", prompts.resolveLabel()));
             }
 
             if ("f_deployment".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveFrontline", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, introMsg + String.format(targetMsg, "planet"), codedButtons);
+                codedButtons.add(
+                        Buttons.green(player.factionButtonChecker() + "resolveFrontline", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.declare(Target.PLANET), codedButtons);
             }
 
             if ("unexpected".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveUnexpected", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, introMsg + String.format(targetMsg, "system"), codedButtons);
+                codedButtons.add(
+                        Buttons.green(player.factionButtonChecker() + "resolveUnexpected", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.declare(Target.SYSTEM), codedButtons);
             }
 
             if ("unexpected_strategy".equals(automationID)) {
@@ -1864,14 +1857,15 @@ public class ActionCardHelper {
             }
 
             if ("harness".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveHarness", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
+                codedButtons.add(
+                        Buttons.green(player.factionButtonChecker() + "resolveHarness", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.intro(), codedButtons);
             }
 
             if ("war_effort".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveWarEffort", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, introMsg + String.format(targetMsg, "system"), codedButtons);
+                codedButtons.add(
+                        Buttons.green(player.factionButtonChecker() + "resolveWarEffort", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.declare(Target.SYSTEM), codedButtons);
             }
 
             if ("free_trade_network".equals(automationID)) {
@@ -1885,8 +1879,9 @@ public class ActionCardHelper {
             }
 
             if ("summit".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveSummit", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
+                codedButtons.add(
+                        Buttons.green(player.factionButtonChecker() + "resolveSummit", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.intro(), codedButtons);
             }
 
             if ("classified_weapons".equals(automationID)) {
@@ -1897,37 +1892,34 @@ public class ActionCardHelper {
             }
 
             if ("scuttle".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "startToScuttleAUnit_0", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, introMsg + String.format(targetMsg, "ships"), codedButtons);
+                codedButtons.add(
+                        Buttons.green(player.factionButtonChecker() + "startToScuttleAUnit_0", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.declare(Target.SHIPS), codedButtons);
             }
 
             if ("lucky".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "startToLuckyShotAUnit_0", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, introMsg + String.format(targetMsg, "ship"), codedButtons);
+                codedButtons.add(Buttons.green(
+                        player.factionButtonChecker() + "startToLuckyShotAUnit_0", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.declare(Target.SHIP), codedButtons);
             }
 
             if ("refit".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveRefitTroops", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, introMsg + String.format(targetMsg, "infantry"), codedButtons);
+                codedButtons.add(
+                        Buttons.green(player.factionButtonChecker() + "resolveRefitTroops", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.declare(Target.INFANTRY), codedButtons);
             }
 
             if ("seize".equals(automationID)) {
-                codedButtons.add(
-                        Buttons.green(player.factionButtonChecker() + "resolveSeizeArtifactStep1", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, introMsg + String.format(targetMsg, "player"), codedButtons);
+                codedButtons.add(Buttons.green(
+                        player.factionButtonChecker() + "resolveSeizeArtifactStep1", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.declare(Target.PLAYER), codedButtons);
             }
 
             if ("diplo_pressure".equals(automationID)) {
-                codedButtons.add(
-                        Buttons.green(player.factionButtonChecker() + "resolveDiplomaticPressureStep1", buttonLabel));
+                codedButtons.add(Buttons.green(
+                        player.factionButtonChecker() + "resolveDiplomaticPressureStep1", prompts.resolveLabel()));
                 MessageHelper.sendMessageToChannelWithButtons(
-                        channel2,
-                        "Please resolve _Diplomatic Pressure_ now. If any Sabo occurs, they will be able to ignore the buttons they are offered.",
-                        codedButtons);
+                        channel2, prompts.text(Msg.of("ac.target.diplomaticPressure")), codedButtons);
             }
 
             if ("renegotiation".equals(automationID)) {
@@ -1940,33 +1932,32 @@ public class ActionCardHelper {
             if ("decoy".equals(automationID)) {
                 codedButtons.add(Buttons.green(
                         player.factionButtonChecker() + "resolveDecoyOperationStep1_" + game.getActiveSystem(),
-                        buttonLabel));
+                        prompts.resolveLabel()));
                 if (game.getActiveSystem().isEmpty()) {
-                    MessageHelper.sendMessageToChannel(
-                            channel2, "The active system is currently non-existent, so this card cannot be automated.");
+                    MessageHelper.sendMessageToChannel(channel2, prompts.text(Msg.of("ac.target.noActiveSystem")));
                 } else {
                     MessageHelper.sendMessageToChannelWithButtons(
-                            channel2, introMsg + String.format(targetMsg, "ground forces"), codedButtons);
+                            channel2, prompts.declare(Target.GROUND_FORCES), codedButtons);
                 }
             }
 
             if ("meltdown".equals(automationID)) {
-                codedButtons.add(
-                        Buttons.green(player.factionButtonChecker() + "resolveReactorMeltdownStep1", buttonLabel));
+                codedButtons.add(Buttons.green(
+                        player.factionButtonChecker() + "resolveReactorMeltdownStep1", prompts.resolveLabel()));
                 MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, introMsg + String.format(targetMsg, "space dock"), codedButtons);
+                        channel2, prompts.declare(Target.SPACE_DOCK), codedButtons);
             }
 
             if ("unstable".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveUnstableStep1", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, introMsg + String.format(targetMsg, "planet"), codedButtons);
+                codedButtons.add(
+                        Buttons.green(player.factionButtonChecker() + "resolveUnstableStep1", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.declare(Target.PLANET), codedButtons);
             }
 
             if ("ghost_ship".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveGhostShipStep1", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, introMsg + String.format(targetMsg, "system"), codedButtons);
+                codedButtons.add(
+                        Buttons.green(player.factionButtonChecker() + "resolveGhostShipStep1", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.declare(Target.SYSTEM), codedButtons);
             }
 
             if ("covert_operation".equals(automationID)) {
@@ -1992,43 +1983,39 @@ public class ActionCardHelper {
             }
 
             if ("tactical".equals(automationID)) {
-                codedButtons.add(
-                        Buttons.green(player.factionButtonChecker() + "resolveTacticalBombardmentStep1", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, introMsg + String.format(targetMsg, "system"), codedButtons);
+                codedButtons.add(Buttons.green(
+                        player.factionButtonChecker() + "resolveTacticalBombardmentStep1", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.declare(Target.SYSTEM), codedButtons);
             }
 
             if ("probe".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveProbeStep1", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, introMsg + String.format(targetMsg, "system"), codedButtons);
+                codedButtons.add(
+                        Buttons.green(player.factionButtonChecker() + "resolveProbeStep1", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.declare(Target.SYSTEM), codedButtons);
             }
 
             if ("rally".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveRally", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
+                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveRally", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.intro(), codedButtons);
             }
 
             if ("industrial_initiative".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "industrialInitiative", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
+                codedButtons.add(
+                        Buttons.green(player.factionButtonChecker() + "industrialInitiative", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.intro(), codedButtons);
             }
 
             if ("repeal".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "getRepealLawButtons", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, introMsg + String.format(targetMsg, "law"), codedButtons);
+                codedButtons.add(
+                        Buttons.green(player.factionButtonChecker() + "getRepealLawButtons", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.declare(Target.LAW), codedButtons);
             }
 
             if ("divert_funding".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "getDivertFundingButtons", buttonLabel));
+                codedButtons.add(Buttons.green(
+                        player.factionButtonChecker() + "getDivertFundingButtons", prompts.resolveLabel()));
                 MessageHelper.sendMessageToChannelWithButtons(
-                        channel2,
-                        introMsg
-                                + String.format(
-                                        targetMsg,
-                                        "technology you are returning (but not which technology you are researching)"),
-                        codedButtons);
+                        channel2, prompts.declare(Target.RETURNED_TECHNOLOGY), codedButtons);
             }
 
             if ("emergency_meeting".equals(automationID)) {
@@ -2037,200 +2024,224 @@ public class ActionCardHelper {
             }
 
             if ("f_researched".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "focusedResearch", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        channel2,
-                        introMsg + " A reminder that since you are researching,"
-                                + " you need not declare what technology you will get until after other players have chosen whether they will Sabo.",
-                        codedButtons);
+                codedButtons.add(
+                        Buttons.green(player.factionButtonChecker() + "focusedResearch", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.researching(), codedButtons);
             }
 
             if ("fsb".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "forwardSupplyBase", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, introMsg + String.format(targetMsg, "player"), codedButtons);
+                codedButtons.add(
+                        Buttons.green(player.factionButtonChecker() + "forwardSupplyBase", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.declare(Target.PLAYER), codedButtons);
             }
 
             if ("tf-rise".equals(automationID)) {
-                codedButtons.add(
-                        Buttons.green(player.factionButtonChecker() + "riseOfAMessiah", "1 Infantry On Every Planet"));
                 codedButtons.add(Buttons.green(
-                        player.factionButtonChecker() + "fighterConscription", "1 Fighter With Every Ship"));
-                MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
+                        player.factionButtonChecker() + "riseOfAMessiah",
+                        prompts.text(Msg.of("ac.resolve.infantryEveryPlanet.button"))));
+                codedButtons.add(Buttons.green(
+                        player.factionButtonChecker() + "fighterConscription",
+                        prompts.text(Msg.of("ac.resolve.fighterEveryShip.button"))));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.intro(), codedButtons);
             }
             if ("tf-manipulate".equals(automationID)) {
-                codedButtons.add(
-                        Buttons.green(player.factionButtonChecker() + "resolveManipulateTF", "Resolve Manipulate"));
-                MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
+                codedButtons.add(Buttons.green(
+                        player.factionButtonChecker() + "resolveManipulateTF",
+                        prompts.text(Msg.of("ac.resolve.manipulate.button"))));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.intro(), codedButtons);
             }
             if ("tf-mutate1".equals(automationID) || "tf-mutate2".equals(automationID)) {
-                codedButtons.add(Buttons.red("discardSpliceCard_ability", "Discard 1 Ability"));
+                codedButtons.add(Buttons.red(
+                        "discardSpliceCard_ability", prompts.text(Msg.of("ac.resolve.discardAbility.button"))));
                 codedButtons.add(Buttons.DRAW_1_ABILITY);
                 codedButtons.add(Buttons.DONE_DELETE_BUTTONS);
-                MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.intro(), codedButtons);
             }
             if ("tf-evolve".equals(automationID)) {
                 codedButtons.add(Buttons.DRAW_1_UNIT_UPGRADE);
-                codedButtons.add(Buttons.green("drawSingularNewSpliceCard_genome", "Draw 1 Genome (Agent)"));
+                codedButtons.add(Buttons.green(
+                        "drawSingularNewSpliceCard_genome", prompts.text(Msg.of("ac.resolve.drawGenome.button"))));
                 codedButtons.add(Buttons.DRAW_1_ABILITY);
                 codedButtons.add(Buttons.DONE_DELETE_BUTTONS);
-                MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.intro(), codedButtons);
             }
             if ("tf-helix".equals(automationID)) {
-                codedButtons.add(
-                        Buttons.green(player.factionButtonChecker() + "startSplice_7_all", "Initiate Ability Splice"));
+                codedButtons.add(Buttons.green(
+                        player.factionButtonChecker() + "startSplice_7_all",
+                        prompts.text(Msg.of("ac.resolve.spliceAbility.button"))));
                 codedButtons.add(Buttons.gray(
-                        player.factionButtonChecker() + "startSplice_2_all", "Initiate Genome (Agent) Splice"));
+                        player.factionButtonChecker() + "startSplice_2_all",
+                        prompts.text(Msg.of("ac.resolve.spliceGenome.button"))));
                 codedButtons.add(Buttons.blue(
-                        player.factionButtonChecker() + "startSplice_6_all", "Initiate Unit Upgrade Splice"));
+                        player.factionButtonChecker() + "startSplice_6_all",
+                        prompts.text(Msg.of("ac.resolve.spliceUnitUpgrade.button"))));
                 codedButtons.add(Buttons.DONE_DELETE_BUTTONS);
                 for (Player p : game.getRealPlayers()) {
                     ButtonHelperActionCards.checkForPlayingSpliceCards(game, p);
                 }
 
-                MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.intro(), codedButtons);
             }
 
             if ("tf-reverse".equals(automationID)) {
-                codedButtons.add(Buttons.green("resolveReverseTF", buttonLabel + " (Anyone can press this)"));
-                MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
+                codedButtons.add(Buttons.green("resolveReverseTF", prompts.resolveByAnyoneLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.intro(), codedButtons);
             }
 
             if ("tf-engineer".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveEngineer", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
+                codedButtons.add(
+                        Buttons.green(player.factionButtonChecker() + "resolveEngineer", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.intro(), codedButtons);
             }
 
             if ("tf-locust".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveLocust", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
+                codedButtons.add(
+                        Buttons.green(player.factionButtonChecker() + "resolveLocust", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.intro(), codedButtons);
             }
             if ("tf-create".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveCreate", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
+                codedButtons.add(
+                        Buttons.green(player.factionButtonChecker() + "resolveCreate", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.intro(), codedButtons);
             }
             if ("tf-unravel".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveUnravel", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
+                codedButtons.add(
+                        Buttons.green(player.factionButtonChecker() + "resolveUnravel", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.intro(), codedButtons);
             }
             if ("tf-manifest".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveManifest", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
+                codedButtons.add(
+                        Buttons.green(player.factionButtonChecker() + "resolveManifest", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.intro(), codedButtons);
             }
             if ("tf-scarab".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveScarab", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
+                codedButtons.add(
+                        Buttons.green(player.factionButtonChecker() + "resolveScarab", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.intro(), codedButtons);
             }
             if ("tf-irradiate".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveIrradiate", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
+                codedButtons.add(
+                        Buttons.green(player.factionButtonChecker() + "resolveIrradiate", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.intro(), codedButtons);
             }
             if ("tf-ignis".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveIgnis", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
+                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveIgnis", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.intro(), codedButtons);
             }
             if ("tf-atomize".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveAtomize", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
+                codedButtons.add(
+                        Buttons.green(player.factionButtonChecker() + "resolveAtomize", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.intro(), codedButtons);
             }
             if ("tf-flux".equals(automationID)) {
-                codedButtons.add(
-                        Buttons.green(player.factionButtonChecker() + "resolveUnexpected", "Lift a Command Token"));
                 codedButtons.add(Buttons.green(
-                        player.factionButtonChecker() + "resolveSignalJammingStep1", "Place a Command Token"));
-                MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
+                        player.factionButtonChecker() + "resolveUnexpected",
+                        prompts.text(Msg.of("ac.resolve.liftToken.button"))));
+                codedButtons.add(Buttons.green(
+                        player.factionButtonChecker() + "resolveSignalJammingStep1",
+                        prompts.text(Msg.of("ac.resolve.placeToken.button"))));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.intro(), codedButtons);
             }
             if ("tf-starflare".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveStarFlare", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
+                codedButtons.add(
+                        Buttons.green(player.factionButtonChecker() + "resolveStarFlare", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.intro(), codedButtons);
             }
             if ("tf-converge".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveConverge", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
+                codedButtons.add(
+                        Buttons.green(player.factionButtonChecker() + "resolveConverge", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.intro(), codedButtons);
             }
 
             if ("tf-lash".equals(automationID)) {
-                MessageHelper.sendMessageToChannel(
-                        channel2,
-                        introMsg
-                                + "\nJust tell the opponent what unit to destroy. They can use the assign hits button to do so.");
+                MessageHelper.sendMessageToChannel(channel2, prompts.lash());
             }
 
             if ("tf-magnificence".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveMagnificence", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
+                codedButtons.add(
+                        Buttons.green(player.factionButtonChecker() + "resolveMagnificence", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.intro(), codedButtons);
             }
 
             if ("tf-genophage".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveGenophage", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
+                codedButtons.add(
+                        Buttons.green(player.factionButtonChecker() + "resolveGenophage", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.intro(), codedButtons);
             }
             if ("tf-coerce".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveCoerce", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
+                codedButtons.add(
+                        Buttons.green(player.factionButtonChecker() + "resolveCoerce", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.intro(), codedButtons);
             }
             if ("tf-transpose1".equals(automationID) || "tf-transpose2".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveTranspose", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
+                codedButtons.add(
+                        Buttons.green(player.factionButtonChecker() + "resolveTranspose", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.intro(), codedButtons);
             }
             if ("tf-reflect".equals(automationID)) {
                 codedButtons.add(Buttons.green(
                         player.factionButtonChecker() + "convertComms_1_stay",
-                        "Convert 1 Commodity to Trade Good",
+                        prompts.text(Msg.of("ac.resolve.convertCommodity.button")),
                         MiscEmojis.Wash));
                 codedButtons.add(Buttons.blue(
-                        player.factionButtonChecker() + "gainComms_1_stay", "Gain 1 Commodity", MiscEmojis.comm));
+                        player.factionButtonChecker() + "gainComms_1_stay",
+                        prompts.text(Msg.of("ac.resolve.gainCommodity.button")),
+                        MiscEmojis.comm));
                 codedButtons.add(Buttons.DONE_DELETE_BUTTONS);
-                MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.intro(), codedButtons);
             }
             if ("tf-thieve".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveThieve", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
+                codedButtons.add(
+                        Buttons.green(player.factionButtonChecker() + "resolveThieve", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.intro(), codedButtons);
             }
             if ("tf-elevate".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "drawParadigmAC", "Draw Paradigm"));
-                MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
+                codedButtons.add(Buttons.green(
+                        player.factionButtonChecker() + "drawParadigmAC",
+                        prompts.text(Msg.of("ac.resolve.drawParadigm.button"))));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.intro(), codedButtons);
             }
             if ("messiah".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "riseOfAMessiah", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
+                codedButtons.add(
+                        Buttons.green(player.factionButtonChecker() + "riseOfAMessiah", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.intro(), codedButtons);
             }
             if ("fire_team".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveFireTeam", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
+                codedButtons.add(
+                        Buttons.green(player.factionButtonChecker() + "resolveFireTeam", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.intro(), codedButtons);
             }
             if ("courageous".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "courageousStarter", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
+                codedButtons.add(
+                        Buttons.green(player.factionButtonChecker() + "courageousStarter", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.intro(), codedButtons);
             }
             if ("disable".equals(automationID) || "disable2".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveDisable", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
+                codedButtons.add(
+                        Buttons.green(player.factionButtonChecker() + "resolveDisable", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.intro(), codedButtons);
             }
             if ("veto".equals(automationID)) {
-                codedButtons.add(Buttons.blue(player.factionButtonChecker() + "resolveVeto", "Reveal next Agenda"));
-                sendResolveMsgToMainChannel(introBody, codedButtons, player, game);
+                codedButtons.add(Buttons.blue(
+                        player.factionButtonChecker() + "resolveVeto",
+                        prompts.text(Msg.of("ac.resolve.revealAgenda.button"))));
+                sendResolveMsgToMainChannel(prompts.introBody(), codedButtons, player, game);
             }
 
             if ("f_conscription".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "fighterConscription", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
+                codedButtons.add(
+                        Buttons.green(player.factionButtonChecker() + "fighterConscription", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.intro(), codedButtons);
             }
 
             if ("bribery".equals(automationID)) {
                 MessageHelper.sendMessageToChannelWithButtons(
-                        channel2,
-                        player.getRepresentation()
-                                + ", a reminder that you should declare how many trade goods you are spending now, before other players choose whether they will Sabo.",
-                        codedButtons);
+                        channel2, prompts.withPlayerText(Msg.of("ac.target.declareBribery")), codedButtons);
             }
 
             if ("investments".equals(automationID)) {
                 MessageHelper.sendMessageToChannelWithButtons(
-                        channel2,
-                        player.getRepresentation()
-                                + ", a reminder that you should declare how you are distributing the trade goods now, before other players choose whether they will Sabo.",
-                        codedButtons);
+                        channel2, prompts.withPlayerText(Msg.of("ac.target.declareInvestments")), codedButtons);
             }
 
             if ("psionic_hammer".equals(automationID)) {
@@ -2239,32 +2250,30 @@ public class ActionCardHelper {
                         channel2, introMsg + String.format(targetMsg, "player"), codedButtons);
             }
 
-            targetMsg = player.getRepresentation()
-                    + ", a reminder that you should declare which %s you are targeting now, before other players choose whether they will Sabo.";
-
             if ("silence_space".equals(automationID)) {
                 MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, String.format(targetMsg, "system"), codedButtons);
+                        channel2, prompts.declareWithPlayer(Target.SYSTEM), codedButtons);
             }
 
             if ("direct_hit".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveDirectHit", buttonLabel));
+                codedButtons.add(
+                        Buttons.green(player.factionButtonChecker() + "resolveDirectHit", prompts.resolveLabel()));
                 MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, String.format(targetMsg, "ship (if multiple)"), codedButtons);
+                        channel2, prompts.declareWithPlayer(Target.SHIP_IF_MULTIPLE), codedButtons);
             }
 
             if ("courageous".equals(automationID)) {
-                MessageHelper.sendMessageToChannel(channel2, String.format(targetMsg, "ship (if multiple)"));
+                MessageHelper.sendMessageToChannel(channel2, prompts.declareWithPlayer(Target.SHIP_IF_MULTIPLE));
             }
 
             if ("parley".equals(automationID)) {
                 MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, String.format(targetMsg, "planet (if multiple)"), codedButtons);
+                        channel2, prompts.declareWithPlayer(Target.PLANET_IF_MULTIPLE), codedButtons);
             }
 
             if ("ghost_squad".equals(automationID)) {
                 MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, String.format(targetMsg, "ground forces"), codedButtons);
+                        channel2, prompts.declareWithPlayer(Target.GROUND_FORCES), codedButtons);
             }
 
             if (game.isMonumentsMode()
@@ -2434,8 +2443,8 @@ public class ActionCardHelper {
                 codedButtons.add(Buttons.green(
                         player.factionButtonChecker() + "applytempcombatmod__" + Constants.AC + "__"
                                 + actionCard.getAlias(),
-                        "Resolve " + actionCard.getName()));
-                MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
+                        prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.intro(), codedButtons);
             }
 
             if (actionCardWindow.contains("After an agenda is revealed")
