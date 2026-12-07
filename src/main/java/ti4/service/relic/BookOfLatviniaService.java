@@ -7,6 +7,10 @@ import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.helpers.Helper;
+import ti4.helpers.RelicExploreTexts;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.RelicModel;
@@ -48,42 +52,61 @@ public final class BookOfLatviniaService {
         Player prevSpeaker = game.getSpeaker();
         game.setSpeaker(player);
 
-        String msg = prevSpeaker.getRepresentation()
-                + ", the speaker token has been ripped from your grasp by the _Book of Latvinia_. "
-                + MiscEmojis.SpeakerToken;
-        MessageHelper.sendMessageToChannel(prevSpeaker.getCorrectChannel(), msg);
+        MessageHelper.sendMessageToCorrectChannel(
+                prevSpeaker,
+                RelicExploreTexts.withRaw(
+                        RelicExploreTexts.withPlayer(
+                                Msg.of("explore.relic.bookOfLatvinia.speakerTaken"),
+                                prevSpeaker,
+                                PlayerForm.REPRESENTATION),
+                        "emoji",
+                        String.valueOf(MiscEmojis.SpeakerToken)));
         if (game.isFowMode()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    player.getRepresentation() + " you have gained the speaker token. " + MiscEmojis.SpeakerToken);
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
+                    RelicExploreTexts.withRaw(
+                            RelicExploreTexts.withPlayer(
+                                    Msg.of("explore.relic.bookOfLatvinia.speakerGained"),
+                                    player,
+                                    PlayerForm.REPRESENTATION),
+                            "emoji",
+                            String.valueOf(MiscEmojis.SpeakerToken)));
         }
     }
 
     private static void stealGroupSpeakerToken(Game game, Player player, String group) {
         Player prevSpeaker = MegagameGroupService.groupSpeaker(game, group);
         MegagameGroupService.setGroupSpeaker(game, group, player);
-        String msg = player.getRepresentation() + " took the " + MegagameGroupService.label(group)
-                + " speaker token with the _Book of Latvinia_"
-                + (prevSpeaker == null ? "" : " from " + prevSpeaker.getRepresentation()) + ". "
-                + MiscEmojis.SpeakerToken;
-        MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
+                RelicExploreTexts.withRaw(
+                                RelicExploreTexts.withPlayer(
+                                        Msg.of("explore.relic.bookOfLatvinia.groupSpeakerTaken"),
+                                        player,
+                                        PlayerForm.REPRESENTATION),
+                                "group",
+                                MegagameGroupService.label(group))
+                        .with("from", prevSpeaker == null ? "no" : "yes")
+                        .with("previous", Arg.raw(prevSpeaker == null ? "" : prevSpeaker.getRepresentation()))
+                        .with("emoji", Arg.raw(String.valueOf(MiscEmojis.SpeakerToken))));
     }
 
     private static void scoreBookOfLatviniaPoint(ButtonInteractionEvent event, Game game, Player player) {
         String book = relic().getName();
         Integer id = game.getRevealedPublicObjectives().getOrDefault(book, null);
 
-        String message;
-        if (id != null) {
-            game.scorePublicObjective(player.getUserID(), id);
-            message = player.getRepresentation() + " has scored the \"Book of Latvinia\" custom objective.";
-        } else {
+        boolean added = id == null;
+        if (added) {
             id = game.addCustomPO(book, 1);
-            game.scorePublicObjective(player.getUserID(), id);
-            message = "Custom objective \"Book of Latvinia\" has been added.\n" + player.getRepresentation()
-                    + " has scored the \"Book of Latvinia\" custom objective.";
         }
-        MessageHelper.sendMessageToChannel(event.getMessageChannel(), message);
+        game.scorePublicObjective(player.getUserID(), id);
+        MessageHelper.sendMessageToChannel(
+                event.getMessageChannel(),
+                RelicExploreTexts.withPlayer(
+                                Msg.of("explore.relic.bookOfLatvinia.scored"), player, PlayerForm.REPRESENTATION)
+                        .with("added", added ? "yes" : "no"),
+                RelicExploreTexts.lang(player),
+                game);
         Helper.checkEndGame(game, player);
     }
 }
