@@ -121,8 +121,8 @@ class ActionCardButtonHandler {
         }
 
         String gamePing = game.getPing();
-        String message = gamePing + ", the action card _" + acName + "_ played by " + target
-                + " has been canceled by " + player.getRepresentationUnfogged() + " with ";
+        String message = gamePing + ", the action card _" + acName + "_ played by " + target + " has been canceled by "
+                + player.getRepresentationUnfogged() + " with ";
         Msg canceled = Msg.of("ac.sabotage.canceled")
                 .with("gamePing", Arg.raw(gamePing))
                 .with("card", Arg.raw(acName))
