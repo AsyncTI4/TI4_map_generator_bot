@@ -11,6 +11,7 @@ import ti4.game.Game;
 import ti4.game.Tile;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.PlanetModel;
@@ -39,18 +40,18 @@ class ExplorePlanet extends GameStateSubcommand {
         String planetName = AliasHandler.resolvePlanet(StringUtils.substringBefore(planetOption.getAsString(), " ("));
         Game game = getGame();
         if (!game.getPlanets().contains(planetName)) {
-            MessageHelper.sendMessageToEventChannel(event, "Planet not found in map");
+            MessageHelper.sendMessageToEventChannel(event, Msg.of("explore.command.planetNotFound"), game);
             return;
         }
         Tile tile = game.getTileFromPlanet(planetName);
         if (tile == null) {
-            MessageHelper.sendMessageToEventChannel(event, "System not found that contains planet");
+            MessageHelper.sendMessageToEventChannel(event, Msg.of("explore.command.systemNotFound"), game);
             return;
         }
         planetName = PlanetService.getPlanet(tile, AliasHandler.resolvePlanet(planetName));
         PlanetModel planet = Mapper.getPlanet(planetName);
         if (Optional.ofNullable(planet).isEmpty()) {
-            MessageHelper.sendMessageToEventChannel(event, "Invalid planet");
+            MessageHelper.sendMessageToEventChannel(event, Msg.of("explore.command.invalidPlanet"), game);
             return;
         }
         String drawColor =
@@ -60,7 +61,7 @@ class ExplorePlanet extends GameStateSubcommand {
             drawColor = traitOption.getAsString();
         }
         if (drawColor == null) {
-            MessageHelper.sendMessageToEventChannel(event, "Cannot determine trait, please specify");
+            MessageHelper.sendMessageToEventChannel(event, Msg.of("explore.command.cannotDetermineTrait"), game);
             return;
         }
 

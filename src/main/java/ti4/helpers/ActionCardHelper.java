@@ -2485,7 +2485,7 @@ public class ActionCardHelper {
                 MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
             }
 
-            TeHelperActionCards.resolveTeActionCard(actionCard, player, introMsg);
+            TeHelperActionCards.resolveTeActionCard(actionCard, player, prompts);
             TkHelperActionCards.resolveTkActionCard(actionCard, player, introMsg);
             ThirtyKActionCards.resolveActionCard(actionCard, player, introMsg);
 
