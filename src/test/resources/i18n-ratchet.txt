@@ -45,3 +45,5 @@ ti4.discord.interactions.buttons.handlers.actioncards 13
 ti4.discord.interactions.commands.cardsac 1
 # ti4.helpers.ButtonHelperActionCards: the official action card resolutions moved to ac.resolve.* (1-6c); left are the homebrew Compose offer and the numbered strategy card fallback labels.
 ti4.helpers.ButtonHelperActionCards 4
+# ti4.service.explore: ExploreService's official planet, frontier and explore card texts moved to explore.* (1-7a); left are homebrew cards, factions and the Blue Reverie service.
+ti4.service.explore 93
