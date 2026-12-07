@@ -6,6 +6,7 @@ import java.awt.Point;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import lombok.Data;
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.MessageEmbed;
@@ -225,7 +226,14 @@ public class PlanetModel implements ModelInterface, EmbeddableModel {
 
     @JsonIgnore
     private String getPlanetTypeEmoji() {
-        return switch (getPlanetType()) {
+        return getPlanetTypes().stream()
+                .distinct()
+                .map(PlanetModel::getTraitEmoji)
+                .collect(Collectors.joining());
+    }
+
+    private static String getTraitEmoji(PlanetType type) {
+        return switch (type) {
             case HAZARDOUS -> ExploreEmojis.Hazardous.toString();
             case INDUSTRIAL -> ExploreEmojis.Industrial.toString();
             case CULTURAL -> ExploreEmojis.Cultural.toString();
