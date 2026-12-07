@@ -747,8 +747,7 @@ public final class ButtonHelperTacticalAction {
     private static void offerDummySpaceCannonOffence(Game game, Player activePlayer, Player dummy, Tile tile) {
         String rollId = "combatRoll_" + tile.getPosition() + "_space_spacecannonoffence";
         List<Button> buttons = List.of(
-                StartCombatService.rollForDummyButton(
-                        dummy, rollId, text(Msg.of("tactical.spaceCannon.roll.button"), activePlayer, game)),
+                StartCombatService.spaceCannonForDummyButton(dummy, rollId, TacticalMessages.lang(activePlayer)),
                 Buttons.DECLINE_DELETE_BUTTONS);
         MessageHelper.sendMessageToChannelWithButtons(
                 activePlayer.getCorrectChannel(),
