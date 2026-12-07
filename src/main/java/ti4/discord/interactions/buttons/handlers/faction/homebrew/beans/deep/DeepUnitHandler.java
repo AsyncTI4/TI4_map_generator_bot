@@ -31,13 +31,17 @@ public class DeepUnitHandler {
     private static final String FINISH_NULL_PAYMENT = "deepNullFinishPayment";
 
     public static void setup(Game game, Player player, Tile tile, GenericInteractionCreateEvent event) {
-        if (!player.hasAbility("origin_unknown") || tile == null || player.hasPlanet(DEEP_PLANET)) {
+        if (!player.hasAbility("origin_unknown")) {
             return;
         }
-        player.addPlanet(DEEP_PLANET);
-        player.refreshPlanet(DEEP_PLANET);
-        UnitKey key = getUnitKey(player);
-        if (tile.getSpaceUnitHolder().getUnitCount(key) == 0) {
+        if (!player.hasUnit(DEEP) && !player.hasUnit(ASCENDED)) {
+            player.addOwnedUnitByID(DEEP);
+        }
+        if (!player.hasPlanet(DEEP_PLANET) && !player.hasPlanet(ASCENDED_PLANET)) {
+            player.addPlanet(DEEP_PLANET);
+            player.refreshPlanet(DEEP_PLANET);
+        }
+        if (tile != null && tile.getSpaceUnitHolder().getUnitCount(getUnitKey(player)) == 0) {
             AddUnitService.addUnits(event, tile, game, player.getColor(), "1 thedeep");
         }
     }
@@ -46,15 +50,13 @@ public class DeepUnitHandler {
         MessageHelper.sendMessageToChannelWithButton(
                 player.getCorrectChannel(),
                 player.getRepresentationNoPing()
-                        + ", after choosing your home system and placing your starting fleet, press this button to set up The Deep.",
+                        + ", after choosing your home system, press this button to set up The Deep.",
                 Buttons.green(player.factionButtonChecker() + FRANKEN_SETUP, "Set Up The Deep"));
     }
 
     @ButtonHandler(FRANKEN_SETUP)
     public static void setupFranken(ButtonInteractionEvent event, Game game, Player player) {
-        if (!player.hasAbility("origin_unknown") || player.hasPlanet(DEEP_PLANET)) {
-            return;
-        }
+        if (!player.hasAbility("origin_unknown")) return;
         Tile homeSystem = game.getTileByPosition(player.getHomeSystemPosition());
         if (homeSystem == null) {
             MessageHelper.sendEphemeralMessageToEventChannel(

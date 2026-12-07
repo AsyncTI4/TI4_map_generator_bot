@@ -258,7 +258,12 @@
     {
         "itemCategory": "STARTINGFLEET",
         "itemId": "deep",
-        "undraftable": true,
+        "additionalComponents": [
+            "ABILITY:origin_unknown"
+        ],
+        "optionalSwaps": [
+            "HERO:deephero"
+        ],
         "source": "beans"
     },
     {
