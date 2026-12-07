@@ -62,12 +62,9 @@ public class FOWCombatThreadMirroring {
         }
     }
 
-    public static String parseCombatRollMessage(String messageText, Player player) {
-        String combat = matchPattern(messageText, "rolls for\\s+([^>]+>)");
-        String hits = matchPattern(messageText, "Total hits (\\d+)");
-
-        return player.getRepresentationNoPing() + " rolled for " + combat + ": "
-                + CombatMessageHelper.displayHitResults(Integer.parseInt(hits)).replace("\n", "");
+    public static String combatRollResult(Player player, String rollSubject, int hits) {
+        return player.getRepresentationNoPing() + " rolled for " + rollSubject + ": "
+                + CombatMessageHelper.displayHitResults(hits).replace("\n", "");
     }
 
     private static boolean isFowCombatThread(Channel eventChannel) {
@@ -122,14 +119,17 @@ public class FOWCombatThreadMirroring {
     }
 
     public static boolean mirrorCombatMessage(
-            GenericInteractionCreateEvent event, Player combatPlayer, Game game, String message) {
+            GenericInteractionCreateEvent event, Player combatPlayer, Game game, String rollSubject, int hits) {
         if (!isFowCombatThread(event.getChannel())) return false;
 
         Player actualPlayer = combatPlayer.getFaction() != null && !"neutral".equals(combatPlayer.getFaction())
                 ? getCommunityModePlayer(event.getMember(), event.getChannel(), game)
                 : combatPlayer;
         return mirrorMessage(
-                (ThreadChannel) event.getChannel(), actualPlayer, game, parseCombatRollMessage(message, combatPlayer));
+                (ThreadChannel) event.getChannel(),
+                actualPlayer,
+                game,
+                combatRollResult(combatPlayer, rollSubject, hits));
     }
 
     public static boolean mirrorMessage(GenericInteractionCreateEvent event, Game game, String message) {

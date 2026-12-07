@@ -294,7 +294,14 @@ public final class CombatMessageHelper {
         return String.format(fmt, totalHits, emoji.repeat(hits));
     }
 
+    public record RollHeading(String name, String subject, String line) {}
+
     public static String displayCombatSummary(
+            Player player, Tile tile, UnitHolder combatOnHolder, CombatRollType rollType) {
+        return rollHeading(player, tile, combatOnHolder, rollType).line();
+    }
+
+    public static RollHeading rollHeading(
             Player player, Tile tile, UnitHolder combatOnHolder, CombatRollType rollType) {
         String holderName = combatOnHolder.getName();
         Planet holderPlanet = null;
@@ -361,13 +368,14 @@ public final class CombatMessageHelper {
                         .getStoredValue("bombardmentTarget" + player.getFaction())
                         .isEmpty()) {
             String planet = player.getGame().getStoredValue("bombardmentTarget" + player.getFaction());
-            return String.format(
-                    "%s rolls for %s on %s %s :\n",
-                    player.getFactionEmoji(),
-                    combatTypeName,
-                    Helper.getPlanetRepresentationNoResInf(planet, player.getGame()),
-                    MiscEmojis.RollDice);
+            return heading(
+                    player, combatTypeName + " on " + Helper.getPlanetRepresentationNoResInf(planet, player.getGame()));
         }
-        return String.format("%s rolls for %s %s :\n", player.getFactionEmoji(), combatTypeName, MiscEmojis.RollDice);
+        return heading(player, combatTypeName);
+    }
+
+    private static RollHeading heading(Player player, String combatTypeName) {
+        String subject = combatTypeName + " " + MiscEmojis.RollDice;
+        return new RollHeading(combatTypeName, subject, player.getFactionEmoji() + " rolls for " + subject + " :\n");
     }
 }
