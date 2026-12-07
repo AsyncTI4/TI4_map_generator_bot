@@ -2216,7 +2216,8 @@ public final class ButtonHelperActionCards {
                     + " Feel free to ignore this message if you don't intend to play it any time soon.";
             List<Button> scButtons = new ArrayList<>();
             for (Player p2 : game.getRealPlayersExcludingThis(player)) {
-                if (!p2.hasUnplayedSCs() || !MegagameGroupService.allowsTargetInStrategyPhase(game, player, p2)) {
+                if ((!game.isFowMode() && !p2.hasUnplayedSCs())
+                        || !MegagameGroupService.allowsTargetInStrategyPhase(game, player, p2)) {
                     continue;
                 }
                 String label = "Extreme Duress " + p2.getFactionNameOrColor();

@@ -73,6 +73,7 @@ import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.megagame.MegagameTradeOverviewService;
 import ti4.service.option.FOWOptionService.FOWOption;
 import ti4.service.relic.SendRelicService;
+import ti4.service.transaction.HubrisAllianceRule;
 import ti4.service.transaction.SendPromissoryService;
 import ti4.settings.users.UserSettingsManager;
 import ti4.spring.service.gameevent.GameEventService;
@@ -279,6 +280,9 @@ public class TransactionHelper {
                         genericPnDemand += Integer.parseInt(detail.substring("generic".length()));
                     } else if (!holdsPromissoryNote(sender, detail)) {
                         shortfalls.add(new Shortfall(sender, "a promissory note no longer held"));
+                    } else if (HubrisAllianceRule.refuses(receiver, promissoryNoteId(sender, detail))) {
+                        shortfalls.add(new Shortfall(
+                                receiver, "receiving an _Alliance_ promissory note, which **Hubris** forbids"));
                     }
                 }
                 case "EntanglementAgent", "EntanglementCommander" -> {
@@ -328,6 +332,19 @@ public class TransactionHelper {
             List<Shortfall> shortfalls, Player sender, int demand, int held, String noun) {
         if (demand > held) {
             shortfalls.add(new Shortfall(sender, demand + " " + noun + " (holding " + held + ")"));
+        }
+    }
+
+    private static String promissoryNoteId(Player sender, String detail) {
+        try {
+            int number = Integer.parseInt(detail);
+            return sender.getPromissoryNotes().entrySet().stream()
+                    .filter(note -> note.getValue() == number)
+                    .map(Map.Entry::getKey)
+                    .findFirst()
+                    .orElse("");
+        } catch (NumberFormatException e) {
+            return detail.replace("fin9", "_");
         }
     }
 
@@ -428,7 +445,7 @@ public class TransactionHelper {
                             switch (furtherDetail) {
                                 case "generic" -> {
                                     List<Button> stuffToTransButtons =
-                                            ButtonHelper.getForcedPNSendButtons(game, receiver, sender);
+                                            ButtonHelper.getAgreedPNSendButtons(game, receiver, sender);
                                     String message = sender.getRepresentationUnfogged()
                                             + ", please choose the promissory note you wish to send.";
                                     MessageHelper.sendMessageToChannelWithButtons(
@@ -1453,7 +1470,7 @@ public class TransactionHelper {
 
                     stuffToTransButtons.add(transact);
                 } else {
-                    boolean hubris = p2.hasAbility("hubris");
+                    boolean hubris = !game.isFowMode() && p2.hasAbility("hubris");
                     if (hubris) {
                         message += "\nSince they "
                                 + (game.isFrankenGame() ? "have the **Hubris** ability" : "are playing Mahact")
@@ -1463,7 +1480,7 @@ public class TransactionHelper {
                             + requestOrOffer + ".";
                     for (String pnShortHand : p1.getPromissoryNotes().keySet()) {
                         if (p1.getPromissoryNotesInPlayArea().contains(pnShortHand)
-                                || (hubris && pnShortHand.endsWith("_an"))) {
+                                || HubrisAllianceRule.hidesFromSender(game, p2, pnShortHand)) {
                             continue;
                         }
                         PromissoryNoteModel promissoryNote = Mapper.getPromissoryNote(pnShortHand);
@@ -2121,8 +2138,9 @@ public class TransactionHelper {
                         p1.getRepresentationUnfogged() + ", please choose the promissory note you wish to send.";
 
                 for (String pnShortHand : p1.getPromissoryNotes().keySet()) {
+                    // TODO: normal games hide any note ending in "an" from a Hubris holder, not only "_an" Alliances.
                     if (p1.getPromissoryNotesInPlayArea().contains(pnShortHand)
-                            || (p2.hasAbility("hubris") && pnShortHand.endsWith("an"))) {
+                            || (!game.isFowMode() && p2.hasAbility("hubris") && pnShortHand.endsWith("an"))) {
                         continue;
                     }
                     PromissoryNoteModel promissoryNote = Mapper.getPromissoryNote(pnShortHand);
@@ -2639,7 +2657,7 @@ public class TransactionHelper {
     public static void checkTransactionLegality(Game game, Player player, Player player2) {
         StringBuilder sb = new StringBuilder();
         sb.append("## ").append(player.getRepresentationUnfogged()).append(", this is a friendly reminder that ");
-        if (!canTheseTwoTransact(game, player, player2)) {
+        if (!game.isFowMode() && !canTheseTwoTransact(game, player, player2)) {
             sb.append("you cannot transact with ")
                     .append(player2.getRepresentation(false, false))
                     .append(". (probably due to no neighborship)");
@@ -2769,8 +2787,9 @@ public class TransactionHelper {
             stuffToTransButtons.add(
                     Buttons.green("newTransact_ACs_" + p1.getColor() + "_" + p2.getColor(), "Action Cards"));
         }
-        if (p1.hasAbility("fluid_transfer")
-                && (!seeP1 || !p1.getHydromorphicCards().isEmpty())) {
+        if (seeP1
+                && p1.hasAbility("fluid_transfer")
+                && !p1.getHydromorphicCards().isEmpty()) {
             stuffToTransButtons.add(Buttons.green(
                     "newTransact_Hydromorphic_" + p1.getColor() + "_" + p2.getColor(), "Hydromorphic Cards"));
         }
@@ -2983,7 +3002,7 @@ public class TransactionHelper {
                         || p1.hasTech("tf-guildships")
                         || (!game.isFowMode() && p2.hasTech("tf-guildships"))
                         || p1.hasUnlockedBreakthrough("morphabt")
-                        || p2.hasUnlockedBreakthrough("morphabt"))
+                        || (!game.isFowMode() && p2.hasUnlockedBreakthrough("morphabt")))
                 && p1.getAcCount() + getMetamorphicActionCardCount(game, p1) > 0) {
             stuffToTransButtons.add(Buttons.green(factionChecker + "transact_ACs_" + p2.getFaction(), "Action Cards"));
         }
@@ -3026,7 +3045,7 @@ public class TransactionHelper {
             stuffToTransButtons.add(Buttons.green(
                     factionChecker + "transact_AlliancePlanets_" + p2.getFaction(),
                     "Alliance Planets",
-                    p2.getFactionEmoji()));
+                    p2.fogSafeEmoji()));
         }
         if (game.getPhaseOfGame().toLowerCase().contains("agenda")
                 && !"no".equalsIgnoreCase(ButtonHelper.playerHasDMZPlanet(p1, game))) {
