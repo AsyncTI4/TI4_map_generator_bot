@@ -120,10 +120,11 @@ class ActionCardButtonHandler {
             return;
         }
 
-        String message = game.getPing() + ", the action card _" + acName + "_ played by " + target
+        String gamePing = game.getPing();
+        String message = gamePing + ", the action card _" + acName + "_ played by " + target
                 + " has been canceled by " + player.getRepresentationUnfogged() + " with ";
         Msg canceled = Msg.of("ac.sabotage.canceled")
-                .with("gamePing", Arg.raw(game.getPing()))
+                .with("gamePing", Arg.raw(gamePing))
                 .with("card", Arg.raw(acName))
                 .with("targetKnown", targetPlayer == null ? "no" : "yes")
                 .with("target", Arg.raw(target))
@@ -239,7 +240,7 @@ class ActionCardButtonHandler {
                 MessageHelper.sendMessageToChannel(
                         game.getActionsChannel(),
                         Msg.of("ac.sabotage.canceledFog")
-                                .with("gamePing", Arg.raw(game.getPing()))
+                                .with("gamePing", Arg.raw(gamePing))
                                 .with("card", Arg.raw(acName)),
                         game);
             } else if (canceled == null) {
