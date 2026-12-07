@@ -7,6 +7,9 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.iron.Iro
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Arg;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.info.RelicInfoService;
@@ -29,14 +32,17 @@ class RelicShuffleBack extends GameStateSubcommand {
         String relicId = event.getOption(Constants.RELIC).getAsString();
         if (IronSalvageRelicHandler.isSalvageRelic(relicId)) {
             if (!player.hasRelic(relicId)) {
-                MessageHelper.sendMessageToEventChannel(event, "Invalid relic or player does not have specified relic");
+                MessageHelper.sendMessageToEventChannel(event, Msg.of("explore.relic.command.notOwned"), getGame());
                 return;
             }
             player.removeRelic(relicId);
             player.removeExhaustedRelic(relicId);
             MessageHelper.sendMessageToChannel(
                     getGame().isFowMode() ? player.getCorrectChannel() : event.getMessageChannel(),
-                    "Discarded _" + Mapper.getRelic(relicId).getName() + "_.");
+                    Msg.of("explore.relic.command.discarded")
+                            .with("relic", Arg.raw(Mapper.getRelic(relicId).getName())),
+                    Lang.forCorrectChannel(player),
+                    getGame());
             RelicInfoService.sendRelicInfo(getGame(), player, event);
             return;
         }
@@ -46,12 +52,16 @@ class RelicShuffleBack extends GameStateSubcommand {
             boolean success = getGame().shuffleRelicBack(relicId);
             if (success) {
                 String relicName = Mapper.getRelic(relicId).getName();
-                MessageHelper.sendMessageToEventChannel(event, "Shuffled relic back: " + relicName);
+                MessageHelper.sendMessageToEventChannel(
+                        event,
+                        Msg.of("explore.relic.command.shuffledBack").with("relic", Arg.raw(relicName)),
+                        getGame());
             } else {
-                MessageHelper.sendMessageToEventChannel(event, "Could not shuffle relic back into deck.");
+                MessageHelper.sendMessageToEventChannel(
+                        event, Msg.of("explore.relic.command.couldNotShuffle"), getGame());
             }
         } else {
-            MessageHelper.sendMessageToEventChannel(event, "Invalid relic or player does not have specified relic");
+            MessageHelper.sendMessageToEventChannel(event, Msg.of("explore.relic.command.notOwned"), getGame());
         }
     }
 }
