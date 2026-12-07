@@ -78,6 +78,7 @@ import ti4.model.UnitModel;
 import ti4.model.metadata.AutoPingMetadataManager;
 import ti4.service.abilities.MahactTokenService;
 import ti4.service.actioncard.LieInWaitService;
+import ti4.service.agenda.AgendaRevealNotesService;
 import ti4.service.agenda.IsPlayerElectedService;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.emoji.ExploreEmojis;
@@ -2995,6 +2996,8 @@ public final class AgendaHelper {
         MessageEmbed agendaEmbed = agendaModel.getRepresentationEmbed();
         String revealMessage = game.getPing() + ", an agenda has been revealed.";
         MessageHelper.sendMessageToChannelWithEmbed(channel, revealMessage, agendaEmbed);
+        String revealNotes = AgendaRevealNotesService.buildNotes(game, agendaID);
+        if (!revealNotes.isEmpty()) MessageHelper.sendMessageToChannel(channel, revealNotes);
         AgendaEvents.revealed(game, agendaID, aCount, revealFromBottom, action);
         if (TheodisiAgendaResolver.onAgendaRevealed(game, event, agendaID)) {
             revealAgenda(event, revealFromBottom, game, channel);
