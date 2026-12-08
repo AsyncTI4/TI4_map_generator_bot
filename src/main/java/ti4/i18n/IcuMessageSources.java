@@ -16,6 +16,7 @@ public final class IcuMessageSources {
             "status",
             "agenda",
             "transaction",
+            "cardsinfo",
             "setup",
             "fow",
             "cron",

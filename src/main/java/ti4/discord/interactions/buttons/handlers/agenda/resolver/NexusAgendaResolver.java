@@ -1,10 +1,11 @@
 package ti4.discord.interactions.buttons.handlers.agenda.resolver;
 
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
+import ti4.discord.interactions.buttons.handlers.agenda.AgendaTexts;
 import ti4.game.Game;
 import ti4.game.Tile;
 import ti4.helpers.Constants;
-import ti4.message.MessageHelper;
+import ti4.i18n.Msg;
 import ti4.model.Mapper;
 
 public class NexusAgendaResolver implements AgendaResolver {
@@ -20,8 +21,7 @@ public class NexusAgendaResolver implements AgendaResolver {
             if (tile != null) {
                 String tokenFilename = Mapper.getTokenID("gamma");
                 tile.addToken(tokenFilename, Constants.SPACE);
-                MessageHelper.sendMessageToChannel(
-                        game.getMainGameChannel(), "Added a gamma wormhole to the Mecatol Rex system.");
+                AgendaTexts.toGame(game, Msg.of("agenda.resolve.nexus.against"));
             }
         }
     }

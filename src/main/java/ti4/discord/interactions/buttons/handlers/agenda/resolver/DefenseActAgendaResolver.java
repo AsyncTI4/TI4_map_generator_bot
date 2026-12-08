@@ -1,10 +1,13 @@
 package ti4.discord.interactions.buttons.handlers.agenda.resolver;
 
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
+import ti4.discord.interactions.buttons.handlers.agenda.AgendaTexts;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelperModifyUnits;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.unit.CheckUnitContainmentService;
 
@@ -20,14 +23,14 @@ public class DefenseActAgendaResolver implements AgendaResolver {
             for (Player player : game.getRealPlayers()) {
                 if (!CheckUnitContainmentService.getTilesContainingPlayersUnits(game, player, UnitType.Pds)
                         .isEmpty()) {
-                    MessageHelper.sendMessageToChannelWithButtons(
-                            player.getCorrectChannel(),
-                            player.getRepresentation() + ", please destroy 1 of your PDS.",
+                    MessageHelper.sendMessageToCorrectChannelWithButtons(
+                            player,
+                            AgendaTexts.withPlayer(
+                                    Msg.of("agenda.resolve.defenseAct.destroyPds"), player, PlayerForm.REPRESENTATION),
                             ButtonHelperModifyUnits.getRemoveThisTypeOfUnitButton(player, game, "pds", true));
                 }
             }
-            MessageHelper.sendMessageToChannel(
-                    game.getMainGameChannel(), "Sent buttons for each player to destroy 1 PDS.");
+            AgendaTexts.toGame(game, Msg.of("agenda.resolve.defenseAct.sent"));
         }
     }
 }
