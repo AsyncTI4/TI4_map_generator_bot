@@ -6,6 +6,11 @@ import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.AgendaModel;
 import ti4.model.Mapper;
@@ -14,8 +19,13 @@ import ti4.model.Mapper;
 public class LookAgendaService {
 
     public static void lookAtAgendas(Game game, Player player, int count, boolean lookFromBottom) {
-        String sb = player.getRepresentationUnfogged() + " here " + (count == 1 ? "is" : "are") + " the agenda"
-                + (count == 1 ? "" : "s") + " you have looked at:";
+        String sb = Texts.getBean()
+                .render(
+                        Msg.of("agenda.look.header")
+                                .with("player", Arg.player(player, PlayerForm.UNFOGGED))
+                                .with("count", Arg.count(count)),
+                        Lang.of(player),
+                        game);
         List<MessageEmbed> agendaEmbeds = getAgendaEmbeds(count, lookFromBottom, game);
         MessageHelper.sendMessageEmbedsToCardsInfoThread(player, sb, agendaEmbeds);
     }

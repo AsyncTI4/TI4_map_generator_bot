@@ -9,6 +9,9 @@ import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.breakthrough.EidolonMaximumService;
@@ -39,9 +42,10 @@ class CardsInfoButtonHandler {
         }
         List<MessageEmbed> embeds = KnownCardsService.getKnownCardHandEmbeds(game, player);
         if (embeds.isEmpty()) {
-            MessageHelper.sendMessageToPlayerCardsInfoThread(player, "No known cards.");
+            MessageHelper.sendMessageToPlayerCardsInfoThread(player, Msg.of("cardsinfo.knownHands.none"));
             return;
         }
-        MessageHelper.sendMessageEmbedsToCardsInfoThread(player, "__Known Card Hands__", embeds);
+        MessageHelper.sendMessageEmbedsToCardsInfoThread(
+                player, Texts.getBean().render(Msg.of("cardsinfo.knownHands.header"), Lang.of(player), game), embeds);
     }
 }

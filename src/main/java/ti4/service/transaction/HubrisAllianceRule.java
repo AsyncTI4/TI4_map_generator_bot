@@ -3,6 +3,11 @@ package ti4.service.transaction;
 import lombok.experimental.UtilityClass;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 
 @UtilityClass
 public class HubrisAllianceRule {
@@ -25,7 +30,9 @@ public class HubrisAllianceRule {
     }
 
     public static String refusal(Player sender, Player receiver) {
-        return sender.getRepresentation() + ", " + receiver.getColorIfCanSeeStats(sender)
-                + " cannot receive this _Alliance_ promissory note, so it stays with you. Please choose another.";
+        Msg refusal = Msg.of("transaction.pn.hubrisRefusal")
+                .with("player", Arg.player(sender, PlayerForm.REPRESENTATION))
+                .with("receiver", Arg.raw(receiver.getColorIfCanSeeStats(sender)));
+        return Texts.getBean().render(refusal, Lang.of(sender), sender.getGame());
     }
 }

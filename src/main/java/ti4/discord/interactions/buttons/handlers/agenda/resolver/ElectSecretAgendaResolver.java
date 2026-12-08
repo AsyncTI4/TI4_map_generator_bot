@@ -1,11 +1,13 @@
 package ti4.discord.interactions.buttons.handlers.agenda.resolver;
 
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
+import ti4.discord.interactions.buttons.handlers.agenda.AgendaTexts;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.lunarium.LunariumAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.lunarium.LunariumBreakthroughHandler;
 import ti4.game.Game;
 import ti4.game.Player;
-import ti4.message.MessageHelper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.service.info.SecretObjectiveInfoService;
 
 public class ElectSecretAgendaResolver implements AgendaResolver {
@@ -18,17 +20,15 @@ public class ElectSecretAgendaResolver implements AgendaResolver {
     public void handle(Game game, ButtonInteractionEvent event, int agendaNumericId, String winner) {
         Player player2 = game.getPlayerFromColorOrFaction(winner);
         if (player2 == null) return;
-        String message;
-        if (game.isFowMode()) {
-            message = "The elected player drew a secret objective.";
-        } else {
-            message = player2.getRepresentationNoPing() + " drew a secret objective as the elected player.";
-        }
         game.drawSecretObjective(player2.getUserID());
-        if (player2.hasAbility("plausible_deniability")) {
+        boolean second = player2.hasAbility("plausible_deniability");
+        if (second) {
             game.drawSecretObjective(player2.getUserID());
-            message += " They drew a second secret objective due to **Plausible Deniability**.";
         }
+        Msg message = AgendaTexts.withPlayer(
+                        Msg.of("agenda.resolve.electSecret.drew"), player2, PlayerForm.REPRESENTATION_NO_PING)
+                .with("fow", game.isFowMode() ? "yes" : "no")
+                .with("second", second ? "yes" : "no");
         if (player2.hasAbility("multitasking")) {
             LunariumAbilityHandler.offerFactionSheetCCButtons(game, player2);
         }
@@ -36,6 +36,6 @@ public class ElectSecretAgendaResolver implements AgendaResolver {
             LunariumBreakthroughHandler.offerDarkSideExploitationButtons(game, player2);
         }
         SecretObjectiveInfoService.sendSecretObjectiveInfo(game, player2, event);
-        MessageHelper.sendMessageToChannel(game.getMainGameChannel(), message);
+        AgendaTexts.toGame(game, message);
     }
 }
