@@ -66,6 +66,7 @@ class TurnMessagesTest extends BaseTi4Test {
     }
 
     /** Runs the check with Fog of War off, then on (a private game, so getRepresentation hides the faction). */
+    // PlayerForm.FACTION_EMOJI renders fogSafeEmoji(): the faction emoji outside fog, the color chip in fog.
     private void inBothFogModes(Runnable check) {
         game.setFowMode(false);
         check.run();
@@ -171,10 +172,10 @@ class TurnMessagesTest extends BaseTi4Test {
                                     + player.getRepresentation());
                     assertThat(en(TurnMessages.passMapCaption(player, turn, round)))
                             .isEqualTo("End of Turn (PASS) " + turn + ", Round " + round + " for "
-                                    + player.getFactionEmoji());
+                                    + player.fogSafeEmoji());
                 }
                 assertThat(en(TurnMessages.turnSummaryLine(player, turn, summary)))
-                        .isEqualTo("(Turn " + turn + ") " + player.getFactionEmoji() + summary);
+                        .isEqualTo("(Turn " + turn + ") " + player.fogSafeEmoji() + summary);
             }
             assertThat(en(TurnMessages.endedTurn(player)))
                     .isEqualTo(player.getRepresentation(true, false) + " ended turn.");

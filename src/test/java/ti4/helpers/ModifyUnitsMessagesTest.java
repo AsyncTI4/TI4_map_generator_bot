@@ -44,6 +44,7 @@ class ModifyUnitsMessagesTest extends BaseTi4Test {
         return TacticalMessages.render(msg, SupportedLanguage.EN, game);
     }
 
+    // PlayerForm.FACTION_EMOJI renders fogSafeEmoji(): the faction emoji outside fog, the color chip in fog.
     private void inBothFogModes(Runnable check) {
         game.setFowMode(false);
         check.run();
@@ -121,7 +122,7 @@ class ModifyUnitsMessagesTest extends BaseTi4Test {
                             + ".");
             assertThat(en(TacticalActionMessages.factionEmoji("tactical.retreat.feint", player)))
                     .isEqualTo(
-                            player.getFactionEmoji()
+                            player.fogSafeEmoji()
                                     + " did not place a command token in system they retreated to due to the _Feint_ action card.");
         });
     }

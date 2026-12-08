@@ -384,6 +384,26 @@ class PlanetTargetServiceTest extends BaseTi4Test {
     }
 
     /**
+     * Dummy and NPC seats gate their buttons with {@code dummyPlayerSpoof<faction>_} instead of
+     * {@code FFCC_<faction>_}. The router strips that envelope too, so a page press from a dummy seat must be
+     * recognized after the same strip, or it falls through to resolve and fizzles.
+     */
+    @Test
+    void pageNumberFor_matchesADummySpoofedPrefixAfterTheFrameworkStripsIt() {
+        try (var harness = TestGameHarness.forDefaultMap()) {
+            Game game = harness.load();
+            Player actor = game.getRealPlayers().getFirst();
+            var spec = PlanetTargetSpec.of(actor.dummyPlayerSpoof() + "someCardStep3");
+
+            String asBuiltForDiscord = spec.buttonPrefix() + "page1";
+            String asSeenByHandler = asBuiltForDiscord.replace(actor.dummyPlayerSpoof(), "");
+
+            assertThat(PlanetTargetService.pageNumberFor(asSeenByHandler, actor, spec))
+                    .isEqualTo(1);
+        }
+    }
+
+    /**
      * A different, previously-live bug in the same family: several callers (Yin hero, shrineView,
      * resolveSeethe, vyserixHeroAttach) register their resolve handler under {@code "someCard_"} (a
      * trailing underscore) while their spec's {@code buttonPrefix} is just {@code "someCard"} - the

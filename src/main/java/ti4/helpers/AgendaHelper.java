@@ -1058,7 +1058,7 @@ public final class AgendaHelper {
                         }
                         MessageHelper.sendMessageToChannel(
                                 game.getMainGameChannel(),
-                                winningR.getRepresentationNoPing()
+                                FoWHelper.actorOrAnon(game, winningR, "Someone")
                                         + " correctly predicted the outcome with _Inner Sanctum_. "
                                         + "Each player who voted for that outcome drew 1 action card.");
                     }
@@ -3312,7 +3312,7 @@ public final class AgendaHelper {
                         game.setSpeaker(player);
                         MessageHelper.sendMessageToChannel(
                                 channel,
-                                "## " + player.getRepresentationUnfogged()
+                                "## " + player.getRepresentation()
                                         + " has Mecatol Rex and has been set as the speaker.");
                     }
                 }
