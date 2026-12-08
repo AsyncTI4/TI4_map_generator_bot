@@ -111,7 +111,16 @@ class CommonKeysTest {
         assertThat(texts.render(Msg.of("fow.someone"), language, null)).isEqualTo("кто-то");
         assertThat(MessageHelper.pageRangeLabel("Мекатол", "Эллара", language)).isEqualTo(" (Мекатол – Эллара)");
         assertThat(texts.render(Msg.of("turn.end.endTurn.button"), language, null))
-                .isEqualTo("End Turn");
+                .isEqualTo("Завершить ход");
+        assertThat(texts.render(
+                        Msg.of("turn.start.strategyPool")
+                                .with("count", Arg.count(22))
+                                .with("countNum", "22"),
+                        language,
+                        null))
+                .isEqualTo("Сейчас в вашем стратегическом резерве 22 жетона приказа.");
+        assertThat(texts.render(Msg.of("combat.buttons.bombardment.button"), language, null))
+                .isEqualTo("Roll Bombardment");
     }
 
     @Test
