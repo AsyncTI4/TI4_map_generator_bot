@@ -149,6 +149,8 @@ A single action row can hold **either** up to 5 buttons **or** one select menu â
   `Player.fogSafeEmoji()` / `getFactionEmojiOrColor()`. If none of them fits, suggest a cheap best-effort
   fix (e.g. `game.isFowMode() ? player.getCorrectChannel() : event.getMessageChannel()`). If even that
   isn't feasible, leave a compact TODO in the method saying what leaks, so it can be made fog safe later.
+  [FOG_AGENT_GUIDE.md](FOG_AGENT_GUIDE.md) has the full fog and FoW+ API, recipes, and the action, agenda,
+  trade and communication workflows.
 - **Ask adjacency through `ti4.helpers.adjacency.Adjacency`, in the direction of whoever acts.**
   `Adjacency.of(game, player).forMovement() / forVision() / forEffects()`, then `from(pos)` (what pos reaches),
   `into(pos)` (what reaches pos) or `either(pos)` (communication only). Links can be one-way, so the acting side

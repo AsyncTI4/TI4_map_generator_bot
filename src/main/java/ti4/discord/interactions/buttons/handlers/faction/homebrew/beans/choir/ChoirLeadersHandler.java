@@ -131,8 +131,8 @@ public class ChoirLeadersHandler {
         String[] values = buttonID.substring(SELECT_SHIP.length()).split("\\|", 4);
         Player choirPlayer = values.length == 4 ? game.getPlayerFromColorOrFaction(values[0]) : null;
         List<ShipTarget> targets = choirPlayer == null ? List.of() : getDamagedShips(game, target);
-        String message =
-                target.getRepresentationNoPing() + ", choose 1 damaged ship to repair with **Lyra of the Crypt**.";
+        String message = target.getRepresentationNoPing() + ", choose 1 damaged ship to repair with "
+                + agentNameShownTo(game, target) + ".";
         String prefix = target.factionButtonChecker() + SELECT_SHIP + (values.length > 0 ? values[0] + "|" : "");
         if (NewStuffHelper.checkAndHandlePaginationChange(
                 event,
@@ -166,7 +166,7 @@ public class ChoirLeadersHandler {
                         + (game.isFowMode() && choirPlayer != target
                                 ? " belonging to you"
                                 : " belonging to " + target.getRepresentationNoPing())
-                        + " with **Lyra of the Crypt**.");
+                        + " with " + agentNameShownTo(game, target) + ".");
         ButtonHelper.deleteMessage(event);
         if (choirPlayer != target) {
             sendReadyPlanetButtons(game, choirPlayer, unit.getCost());
@@ -191,9 +191,13 @@ public class ChoirLeadersHandler {
         ButtonHelper.deleteMessage(event);
     }
 
+    private static String agentNameShownTo(Game game, Player reader) {
+        return game.isFowMode() && !reader.hasLeader(AGENT) ? "an agent" : "**Lyra of the Crypt**";
+    }
+
     public static void offerLyraDamagedShipSelection(Game game, Player choirPlayer, Player target) {
-        String message =
-                target.getRepresentationNoPing() + ", choose 1 damaged ship to repair with **Lyra of the Crypt**.";
+        String message = target.getRepresentationNoPing() + ", choose 1 damaged ship to repair with "
+                + agentNameShownTo(game, target) + ".";
         List<Button> buttons = getDamagedShipButtons(game, target, choirPlayer, getDamagedShips(game, target));
         NewStuffHelper.sendPaginated(
                 target.getCorrectChannel(),

@@ -23,6 +23,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.helpers.adjacency.Adjacency;
 import ti4.json.JsonMapperManager;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
@@ -270,7 +271,7 @@ public class AshenBreakthroughHandler {
         if (source == null) {
             return List.of();
         }
-        return FoWHelper.getAdjacentTiles(game, source.getPosition(), player, false, true).stream()
+        return Adjacency.of(game, player).forEffects().withSelf().from(source.getPosition()).stream()
                 .map(game::getTileByPosition)
                 .filter(Objects::nonNull)
                 .flatMap(tile -> BombardmentService.getBombardablePlanets(player, game, tile).stream()

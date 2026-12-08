@@ -19,6 +19,7 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.helpers.adjacency.Adjacency;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.combat.CombatRollService;
@@ -107,9 +108,11 @@ public class AeternaLeadersHandler {
 
         Player opponent = CombatRollService.getOpponent(player, List.of(activeSystem.getSpaceUnitHolder()), game);
         if (opponent == null || requiredCost == 0) return;
-        MessageHelper.sendMessageToChannelWithButtons(
+        FoWHelper.sendButtonsToAffected(
+                game,
                 event.getMessageChannel(),
-                getGravecallDestroyMessage(opponent, requiredCost, 0),
+                opponent,
+                getGravecallDestroyMessage(game, opponent, requiredCost, 0),
                 getGravecallDestroyShipButtons(opponent, activeSystem, requiredCost, 0, 0));
 
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
@@ -156,13 +159,14 @@ public class AeternaLeadersHandler {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     player.getRepresentationNoPing() + " destroyed ships with a total cost of "
-                            + formatCost(newDestroyedCost) + " for _Gravecall_ (required cost: " + requiredCost + ").");
+                            + formatCost(newDestroyedCost) + " for " + gravecallNameShownTo(game)
+                            + " (required cost: " + requiredCost + ").");
             return;
         }
 
         MessageHelper.editMessageWithButtons(
                 event,
-                getGravecallDestroyMessage(player, requiredCost, newDestroyedCost),
+                getGravecallDestroyMessage(game, player, requiredCost, newDestroyedCost),
                 getGravecallDestroyShipButtons(player, tile, requiredCost, newDestroyedCost, newFightersDestroyed));
     }
 
@@ -186,9 +190,14 @@ public class AeternaLeadersHandler {
         return buttons;
     }
 
-    private static String getGravecallDestroyMessage(Player player, int requiredCost, float destroyedCost) {
+    private static String gravecallNameShownTo(Game game) {
+        return game.isFowMode() ? "a hero" : "_Gravecall_";
+    }
+
+    private static String getGravecallDestroyMessage(Game game, Player player, int requiredCost, float destroyedCost) {
         return player.getRepresentationNoPing() + ", please choose ships to destroy with a combined cost of "
-                + requiredCost + " or more for _Gravecall_. Destroyed cost: " + formatCost(destroyedCost) + "/"
+                + requiredCost + " or more for " + gravecallNameShownTo(game) + ". Destroyed cost: "
+                + formatCost(destroyedCost) + "/"
                 + requiredCost + ".";
     }
 
@@ -330,7 +339,9 @@ public class AeternaLeadersHandler {
 
         Tile destination = game.getTileByPosition(payload[2]);
         if (destination == null
-                || !FoWHelper.getAdjacentTilesAndNotThisTile(game, sourceTile.getPosition(), player, false)
+                || !Adjacency.of(game, player)
+                        .forEffects()
+                        .from(sourceTile.getPosition())
                         .contains(destination.getPosition())
                 || destination.getTileModel().isHyperlane()
                 || hasOtherPlayersShips(game, player, destination)) {
@@ -373,8 +384,7 @@ public class AeternaLeadersHandler {
     private static List<Button> getAeternaAgentSystemButtons(
             Game game, Player player, Tile sourceTile, String unitType) {
         List<Button> buttons = new ArrayList<>();
-        for (String position :
-                FoWHelper.getAdjacentTilesAndNotThisTile(game, sourceTile.getPosition(), player, false)) {
+        for (String position : Adjacency.of(game, player).forEffects().from(sourceTile.getPosition())) {
             Tile tile = game.getTileByPosition(position);
             if (tile == null || tile.getTileModel().isHyperlane() || hasOtherPlayersShips(game, player, tile)) {
                 continue;

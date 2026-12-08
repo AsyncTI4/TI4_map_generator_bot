@@ -152,7 +152,9 @@ public class NetrunnersLeadersHandler {
         MessageHelper.sendMessageToChannel(
                 target.getCorrectChannel(),
                 target.getRepresentationNoPing() + " returned " + model.getNameRepresentation()
-                        + " to their technology deck due to _Power Surge - Network Overload_.");
+                        + " to their technology deck due to "
+                        + (game.isFowMode() && target != player ? "a hero" : "_Power Surge - Network Overload_")
+                        + ".");
         ButtonHelper.deleteMessage(event);
     }
 

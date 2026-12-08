@@ -2717,6 +2717,7 @@ public class StartCombatService {
             ToldarTechHandler.addVirTrainingButton(buttons, p2);
         }
         ToldarTechHandler.addVirTrainingButton(buttons, p1);
+        ToldarTechHandler.addFogExhaustVirTrainingButton(buttons, game, p1);
         if (p2.hasTech("dsvadey") && !game.isFowMode()) {
             String factionChecker = "FFCC_" + p2.getFaction() + "_";
             buttons.add(Buttons.gray(

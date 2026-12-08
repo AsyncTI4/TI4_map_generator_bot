@@ -23,6 +23,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.PromissoryNoteHelper;
 import ti4.helpers.SecretObjectiveHelper;
 import ti4.helpers.Units.UnitKey;
+import ti4.helpers.adjacency.Adjacency;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.UnitModel;
@@ -59,7 +60,8 @@ public class XinTechHandler {
         }
 
         List<Button> buttons = new ArrayList<>();
-        for (String destinationPosition : FoWHelper.getAdjacentTiles(game, source.getPosition(), player, false, true)) {
+        for (String destinationPosition :
+                Adjacency.of(game, player).forEffects().withSelf().from(source.getPosition())) {
             Tile destination = game.getTileByPosition(destinationPosition);
             if (destination == null
                     || !destination.hasPlayerCC(player)
@@ -139,7 +141,10 @@ public class XinTechHandler {
                 && destination.hasPlayerCC(player)
                 && hasBlockadedProduction(player, game, source)
                 && !FoWHelper.otherPlayersHaveShipsInSystem(player, destination, game)
-                && FoWHelper.getAdjacentTiles(game, source.getPosition(), player, false, true)
+                && Adjacency.of(game, player)
+                        .forEffects()
+                        .withSelf()
+                        .from(source.getPosition())
                         .contains(destination.getPosition());
     }
 

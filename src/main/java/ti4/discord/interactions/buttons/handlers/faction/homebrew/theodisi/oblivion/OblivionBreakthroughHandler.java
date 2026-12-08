@@ -6,6 +6,7 @@ import java.util.List;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.MessageEmbed;
+import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.Buttons;
@@ -135,7 +136,7 @@ public class OblivionBreakthroughHandler {
 
         if (drawnTiles.size() != playerCount) {
             MessageHelper.sendMessageToChannel(
-                    game.getActionsChannel(),
+                    callOfTheVoidChannel(game, owner),
                     owner.getRepresentation()
                             + ", there are not enough unused red-backed tiles to resolve _Call of the Void_.");
             return;
@@ -144,7 +145,8 @@ public class OblivionBreakthroughHandler {
         List<Player> playerOrder = Helper.getSpeakerOrderFromThisPlayer(owner, game);
         if (playerOrder.size() != playerCount) {
             MessageHelper.sendMessageToChannel(
-                    game.getActionsChannel(), "Could not determine the clockwise player order for _Call of the Void_.");
+                    callOfTheVoidChannel(game, owner),
+                    "Could not determine the clockwise player order for _Call of the Void_.");
             return;
         }
 
@@ -155,7 +157,7 @@ public class OblivionBreakthroughHandler {
         game.removeStoredValue(SELECTED_TILE + owner.getFaction());
 
         MessageHelper.sendMessageToChannel(
-                game.getActionsChannel(),
+                callOfTheVoidChannel(game, owner),
                 owner.getRepresentation() + " drew " + playerCount
                         + " unused red-backed tiles for _Call of the Void_.");
 
@@ -320,6 +322,10 @@ public class OblivionBreakthroughHandler {
         ExploreService.expFrontAlreadyDone(event, tile, game, player, chosenCardId);
     }
 
+    private static MessageChannel callOfTheVoidChannel(Game game, Player player) {
+        return game.isFowMode() ? player.getCorrectChannel() : game.getActionsChannel();
+    }
+
     private static void sendTileChoiceButtons(Game game, Player owner) {
         List<String> remainingTiles = getStoredList(game, REMAINING_TILES, owner);
         Player currentPlayer = getCurrentPlayer(game, owner);
@@ -330,12 +336,12 @@ public class OblivionBreakthroughHandler {
         }
 
         List<String> legalTiles = remainingTiles.stream()
-                .filter(tileId -> OblivionTileHelper.hasLegalPlacement(game, tileId))
+                .filter(tileId -> OblivionTileHelper.hasLegalPlacement(game, currentPlayer, tileId))
                 .toList();
         if (legalTiles.isEmpty()) {
             clearCallOfTheVoidState(game, owner);
             MessageHelper.sendMessageToChannel(
-                    game.getActionsChannel(),
+                    callOfTheVoidChannel(game, owner),
                     owner.getRepresentation()
                             + ", _Call of the Void_ cannot continue automatically because there are no legal edge positions. Please resolve the remaining tile placements manually.");
             return;
@@ -353,7 +359,7 @@ public class OblivionBreakthroughHandler {
                 .toList();
 
         MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
-                game.getActionsChannel(),
+                callOfTheVoidChannel(game, currentPlayer),
                 currentPlayer.getRepresentation()
                         + ", please choose 1 red-backed tile to place for _Call of the Void_.",
                 embeds,
@@ -377,7 +383,7 @@ public class OblivionBreakthroughHandler {
             return;
         }
 
-        if (!OblivionTileHelper.hasLegalPlacement(game, tileId)) {
+        if (!OblivionTileHelper.hasLegalPlacement(game, player, tileId)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     player.getRepresentation()
@@ -398,7 +404,7 @@ public class OblivionBreakthroughHandler {
         if (buttons.isEmpty()) {
             game.removeStoredValue(SELECTED_TILE + owner.getFaction());
             MessageHelper.sendMessageToChannel(
-                    game.getActionsChannel(),
+                    callOfTheVoidChannel(game, currentPlayer),
                     currentPlayer.getRepresentation()
                             + ", that system tile no longer has a legal edge position. Please choose another tile.");
             sendTileChoiceButtons(game, owner);
@@ -413,7 +419,9 @@ public class OblivionBreakthroughHandler {
         String paginationPrefix = buttonPrefix + tileId + "_";
 
         MessageHelper.sendMessageToChannelWithButtons(
-                game.getActionsChannel(), message, NewStuffHelper.buttonPagination(buttons, paginationPrefix, 0));
+                callOfTheVoidChannel(game, currentPlayer),
+                message,
+                NewStuffHelper.buttonPagination(buttons, paginationPrefix, 0));
     }
 
     @ButtonHandler(PLACE_TILE)

@@ -275,12 +275,22 @@ public final class FoWHelper {
      */
     public static void sendButtonsToAffected(
             Game game, MessageChannel actorChannel, Player affected, String message, List<Button> buttons) {
+        sendButtonsToAffected(game, actorChannel, affected, message, message, buttons);
+    }
+
+    public static void sendButtonsToAffected(
+            Game game,
+            MessageChannel actorChannel,
+            Player affected,
+            String message,
+            String affectedFogMessage,
+            List<Button> buttons) {
         if (!game.isFowMode()) {
             MessageHelper.sendMessageToChannelWithButtons(actorChannel, message, buttons);
             return;
         }
         MessageHelper.sendMessageToChannel(actorChannel, message);
-        MessageHelper.sendMessageToChannelWithButtons(affected.getCorrectChannel(), message, buttons);
+        MessageHelper.sendMessageToChannelWithButtons(affected.getCorrectChannel(), affectedFogMessage, buttons);
     }
 
     public static void notifyActorAndAffectedElsePublic(
@@ -497,6 +507,14 @@ public final class FoWHelper {
         if (!game.isFowMode()) return true;
         return hasEverSeenTile(player, position)
                 || getTilePositionsToShow(game, player).contains(position);
+    }
+
+    public static boolean isKnownAnomaly(Game game, @NotNull Player player, Tile tile, Set<String> visiblePositions) {
+        if (!game.isFowMode() || visiblePositions.contains(tile.getPosition())) {
+            return tile.isAnomaly(game, null);
+        }
+        String rememberedTileId = player.getFogTiles().get(tile.getPosition());
+        return rememberedTileId != null && new Tile(rememberedTileId, tile.getPosition()).isAnomaly();
     }
 
     /**

@@ -12,9 +12,9 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
-import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
+import ti4.helpers.adjacency.Adjacency;
 import ti4.message.MessageHelper;
 import ti4.service.combat.CombatRollService;
 import ti4.service.emoji.FactionEmojis;
@@ -94,7 +94,10 @@ public class ArdentiaUnitHandler {
             Tile controlledPlanetTile = game.getTileFromPlanet(controlledPlanet);
             if (controlledPlanetTile != null
                     && (controlledPlanetTile.getPosition().equals(tile.getPosition())
-                            || FoWHelper.getAdjacentTiles(game, controlledPlanetTile.getPosition(), player, false, true)
+                            || Adjacency.of(game, player)
+                                    .forEffects()
+                                    .withSelf()
+                                    .from(controlledPlanetTile.getPosition())
                                     .contains(tile.getPosition()))) {
                 return true;
             }

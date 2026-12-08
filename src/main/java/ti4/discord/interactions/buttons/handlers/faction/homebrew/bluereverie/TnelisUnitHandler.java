@@ -80,7 +80,7 @@ public class TnelisUnitHandler {
                     target.getCorrectChannel(),
                     "One of your " + unit.humanReadableName() + " on "
                             + Helper.getPlanetRepresentation(planet.getName(), game)
-                            + " was destroyed by _Stealth Corps_.");
+                            + " was destroyed by " + (game.isFowMode() ? "a unit ability" : "_Stealth Corps_") + ".");
         }
         ButtonHelper.deleteMessage(event);
     }

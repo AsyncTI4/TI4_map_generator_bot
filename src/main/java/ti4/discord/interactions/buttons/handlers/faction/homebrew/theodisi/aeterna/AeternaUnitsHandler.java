@@ -14,7 +14,6 @@ import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperStats;
-import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
@@ -187,6 +186,7 @@ public class AeternaUnitsHandler {
         }
 
         DestroyUnitService.destroyUnit(event, tile, game, new ParsedUnit(unitKey, 1, holder.getName()), true, state);
+        notifyOpponentOfMausoleumInFog(game, player, opponent, unit, holder);
         ButtonHelper.deleteMessage(event);
         if (remaining > 1
                 && holder.getUnitKeysForPlayer(opponent).stream()
@@ -197,6 +197,16 @@ public class AeternaUnitsHandler {
         }
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(), player.getRepresentationNoPing() + " resolved _Walking Mausoleum_.");
+    }
+
+    private static void notifyOpponentOfMausoleumInFog(
+            Game game, Player player, Player opponent, UnitModel unit, UnitHolder holder) {
+        if (!game.isFowMode()) return;
+        MessageHelper.sendMessageToChannel(
+                opponent.getCorrectChannel(),
+                opponent.getRepresentation() + ", " + player.getRepresentationNoPing() + " destroyed 1 of your "
+                        + unit.getName() + " on " + Helper.getPlanetRepresentation(holder.getName(), game)
+                        + " with a unit ability.");
     }
 
     private static void sendMausoleumGroundForceButtons(
@@ -537,7 +547,9 @@ public class AeternaUnitsHandler {
             return false;
         }
         return sourceTile.getPosition().equals(targetTile.getPosition())
-                || FoWHelper.getAdjacentTilesAndNotThisTile(game, sourceTile.getPosition(), player, false)
+                || Adjacency.of(game, player)
+                        .forEffects()
+                        .from(sourceTile.getPosition())
                         .contains(targetTile.getPosition());
     }
 }

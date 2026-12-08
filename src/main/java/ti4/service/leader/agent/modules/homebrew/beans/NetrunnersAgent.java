@@ -103,7 +103,7 @@ public final class NetrunnersAgent extends AgentModule<NetrunnersAgent.TechSwap>
         }
         NewStuffHelper.sendPaginated(
                 target.getCardsInfoThread(),
-                sourceTechMessage(target),
+                sourceTechMessage(game, target),
                 sourceTechButtons(holder, target),
                 List.of(),
                 target.factionButtonChecker() + SOURCE_TECH_NAV + holder.getFaction() + SEPARATOR);
@@ -141,7 +141,7 @@ public final class NetrunnersAgent extends AgentModule<NetrunnersAgent.TechSwap>
         NewStuffHelper.turnPage(
                 event,
                 buttonID,
-                sourceTechMessage(target),
+                sourceTechMessage(game, target),
                 () -> sourceTechButtons(holder, target),
                 List.of(),
                 target.factionButtonChecker() + SOURCE_TECH_NAV + holderFaction + SEPARATOR);
@@ -171,7 +171,7 @@ public final class NetrunnersAgent extends AgentModule<NetrunnersAgent.TechSwap>
         NewStuffHelper.turnPage(
                 event,
                 buttonID,
-                gainTechMessage(target),
+                gainTechMessage(game, target),
                 () -> gainTechButtons(game, holder, target, sourceTech),
                 List.of(),
                 gainTechNavPrefix(holder, target, sourceTech));
@@ -224,12 +224,13 @@ public final class NetrunnersAgent extends AgentModule<NetrunnersAgent.TechSwap>
             ButtonInteractionEvent event, Game game, Player holder, Player target, String sourceTech) {
         if (eligibleGains(game, target, sourceTech).isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "There is no eligible technology for Zor No-ahn to grant.");
+                    event.getMessageChannel(),
+                    "There is no eligible technology for " + agentNameShownTo(game, target) + " to grant.");
             return;
         }
         NewStuffHelper.sendPaginated(
                 target.getCorrectChannel(),
-                gainTechMessage(target),
+                gainTechMessage(game, target),
                 gainTechButtons(game, holder, target, sourceTech),
                 List.of(),
                 gainTechNavPrefix(holder, target, sourceTech));
@@ -269,13 +270,18 @@ public final class NetrunnersAgent extends AgentModule<NetrunnersAgent.TechSwap>
                 .toList();
     }
 
-    private static String sourceTechMessage(Player target) {
-        return target.getRepresentationNoPing()
-                + ", choose the technology Zor No-ahn will return to the technology deck.";
+    private static String sourceTechMessage(Game game, Player target) {
+        return target.getRepresentationNoPing() + ", choose the technology " + agentNameShownTo(game, target)
+                + " will return to the technology deck.";
     }
 
-    private static String gainTechMessage(Player target) {
-        return target.getRepresentationNoPing() + ", choose the technology to gain with Zor No-ahn.";
+    private static String gainTechMessage(Game game, Player target) {
+        return target.getRepresentationNoPing() + ", choose the technology to gain with "
+                + agentNameShownTo(game, target) + ".";
+    }
+
+    private static String agentNameShownTo(Game game, Player reader) {
+        return game.isFowMode() && !reader.hasLeader(ID) ? "an agent" : AGENT_LABEL;
     }
 
     static List<TechnologyModel> eligibleGains(Game game, Player target, String sourceTech) {

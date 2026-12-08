@@ -44,7 +44,7 @@ public class NetrunnersAbilityHandler {
                             player.getCorrectChannel(),
                             player.getRepresentationUnfogged() + ", you sent 1 debt token to "
                                     + p2.getFactionEmojiOrColor()
-                                    + ", for their \"Hacker Man\" pool, due to their **Neural Instruments** ability.");
+                                    + ", for their debt pool, due to one of their abilities.");
                     MessageHelper.sendMessageToChannel(
                             p2.getCorrectChannel(),
                             p2.getRepresentationUnfogged() + ", you collected 1 debt token from "

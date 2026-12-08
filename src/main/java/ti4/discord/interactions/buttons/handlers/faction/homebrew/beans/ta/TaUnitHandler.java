@@ -333,5 +333,13 @@ public class TaUnitHandler {
                 player.getCorrectChannel(),
                 Helper.getPlanetRepresentation(planetName, game)
                         + " gets the Worldshaper (the Ta flagship)'s negative attachment.");
+        Player planetOwner = game.getPlayerThatControlsPlanet(planetName);
+        if (game.isFowMode() && planetOwner != null && planetOwner != player) {
+            MessageHelper.sendMessageToChannel(
+                    planetOwner.getCorrectChannel(),
+                    planetOwner.getRepresentation() + ", " + player.getRepresentationNoPing()
+                            + " placed a negative attachment on " + Helper.getPlanetRepresentation(planetName, game)
+                            + " with a flagship.");
+        }
     }
 }

@@ -78,6 +78,7 @@ public class ArdentiaTechHandler {
 
         String trackedKey = OVERLORD + "Tracked" + player.getFaction();
         String baselineKey = OVERLORD + "Baseline" + player.getFaction() + unitKey.asyncID();
+        // TODO: baseline and cleanup match asyncID only, so other players' galvanized units of that type count too.
         if (game.getStoredValue(baselineKey).isEmpty()) {
             int baseline = 0;
             for (Tile tile_ : game.getTileMap().values()) {

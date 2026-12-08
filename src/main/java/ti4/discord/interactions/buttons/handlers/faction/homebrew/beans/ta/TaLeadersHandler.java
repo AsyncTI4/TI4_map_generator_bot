@@ -14,6 +14,7 @@ import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.message.MessageHelper;
@@ -167,8 +168,16 @@ public class TaLeadersHandler {
         if (event == null || game == null || exploredBy == null || planetName == null) {
             return;
         }
+        Tile exploredTile = game.getTileFromPlanet(planetName);
         for (Player agentOwner : game.getRealPlayers()) {
             if (!agentOwner.hasUnexhaustedLeader("taagent")) {
+                continue;
+            }
+            if (game.isFowMode()
+                    && agentOwner != exploredBy
+                    && (exploredTile == null
+                            || !FoWHelper.getTilePositionsToShow(game, agentOwner)
+                                    .contains(exploredTile.getPosition()))) {
                 continue;
             }
             String exploredPlayer = game.isFowMode() ? "a player" : exploredBy.getRepresentationNoPing();

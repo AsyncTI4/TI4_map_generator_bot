@@ -88,7 +88,11 @@ public final class NatauAgent extends AgentModule<Player> {
         MessageHelper.sendMessageToChannel(
                 activePlayer.getCorrectChannel(),
                 activePlayer.getRepresentationNoPing()
-                        + " treats other non-home anomaly systems as adjacent to the active system this tactical action with Serael, the Natau agent.");
+                        + " treats other non-home anomaly systems as adjacent to the active system this tactical action with "
+                        + (use.game().isFowMode() && activePlayer != use.user()
+                                ? "an agent"
+                                : "Serael, the Natau agent")
+                        + ".");
         return AgentOutcome.none();
     }
 

@@ -3,6 +3,7 @@ package ti4.service.leader.agent.modules.homebrew.theodisi;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.Buttons;
@@ -12,6 +13,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
@@ -119,7 +121,7 @@ public final class OblivionAgent extends AgentModule<Player> {
         }
         ButtonHelper.deleteMessage(event);
         Tile tile = game.getTileByPosition(buttonID.replace(ADD_TOKEN, ""));
-        if (tile == null) {
+        if (tile == null || !canSeeNow(game, player, tile)) {
             MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Unable to locate that tile.");
             return;
         }
@@ -163,8 +165,10 @@ public final class OblivionAgent extends AgentModule<Player> {
     static List<Button> frontierTokenButtons(Game game, Player player) {
         List<Button> buttons = new ArrayList<>();
         String frontierToken = Mapper.getTokenID(Constants.FRONTIER);
+        Set<String> visible = game.isFowMode() ? FoWHelper.getTilePositionsToShow(game, player) : null;
         for (Tile tile : game.getTileMap().values()) {
-            if (tile.getPlanetUnitHolders().isEmpty()
+            if ((visible == null || visible.contains(tile.getPosition()))
+                    && tile.getPlanetUnitHolders().isEmpty()
                     && Mapper.getFrontierTileIds().contains(tile.getTileID())
                     && !tile.getSpaceUnitHolder().getTokenList().contains(frontierToken)) {
                 buttons.add(Buttons.green(
@@ -173,5 +177,10 @@ public final class OblivionAgent extends AgentModule<Player> {
             }
         }
         return buttons;
+    }
+
+    private static boolean canSeeNow(Game game, Player player, Tile tile) {
+        return !game.isFowMode()
+                || FoWHelper.getTilePositionsToShow(game, player).contains(tile.getPosition());
     }
 }

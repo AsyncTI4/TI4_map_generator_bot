@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
@@ -38,6 +39,7 @@ import ti4.service.combat.StartCombatService;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.emoji.TechEmojis;
 import ti4.service.emoji.UnitEmojis;
+import ti4.service.fow.FOWPlusService;
 import ti4.service.unit.AddUnitService;
 import ti4.service.unit.DestroyUnitService;
 import ti4.service.unit.ParsedUnit;
@@ -401,7 +403,9 @@ public class ArcanumPrimordialTechHandler {
                 && player != null
                 && player == game.getActivePlayer()
                 && player.hasTechReady(PLANE_SHIFT)
-                && game.getTileMap().values().stream().anyMatch(ArcanumPrimordialTechHandler::isPlaneShiftSystem);
+                && game.getTileMap().values().stream()
+                        .anyMatch(tile ->
+                                isPlaneShiftSystem(tile) && canPlaneShiftInto(game, player, tile.getPosition(), null));
     }
 
     public static void resolvePowerWordPlaneShift(GenericInteractionCreateEvent event, Game game, Player player) {
@@ -456,7 +460,7 @@ public class ArcanumPrimordialTechHandler {
 
         String position = buttonID.substring(PLANE_SHIFT_SELECT_SYSTEM.length());
         Tile tile = game.getTileByPosition(position);
-        if (!isPlaneShiftSystem(tile)) {
+        if (!isPlaneShiftSystem(tile) || !canPlaneShiftInto(game, player, position, null)) {
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -495,8 +499,9 @@ public class ArcanumPrimordialTechHandler {
 
     private static List<Button> getPlaneShiftSystemButtons(Game game, Player player) {
         List<Button> buttons = new ArrayList<>();
+        Set<String> visible = game.isFowMode() ? FoWHelper.getTilePositionsToShow(game, player) : null;
         for (Tile tile : game.getTileMap().values()) {
-            if (isPlaneShiftSystem(tile)) {
+            if (isPlaneShiftSystem(tile) && canPlaneShiftInto(game, player, tile.getPosition(), visible)) {
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + PLANE_SHIFT_SELECT_SYSTEM + tile.getPosition(),
                         tile.getRepresentationForButtons(game, player),
@@ -504,6 +509,16 @@ public class ArcanumPrimordialTechHandler {
             }
         }
         return buttons;
+    }
+
+    private static String disintegrateNameShownTo(Game game) {
+        return game.isFowMode() ? "a technology" : "_Power Word: Disintegrate_";
+    }
+
+    private static boolean canPlaneShiftInto(Game game, Player player, String position, Set<String> visible) {
+        if (!game.isFowMode()) return true;
+        return FoWHelper.knowsTile(game, player, position)
+                && FOWPlusService.canActivatePosition(position, player, game, visible);
     }
 
     private static boolean isPlaneShiftSystem(Tile tile) {
@@ -575,9 +590,12 @@ public class ArcanumPrimordialTechHandler {
                             + "deleteThis_groundcombat",
                     "Manually Assign 1 Hit"));
         }
-        MessageHelper.sendMessageToChannelWithButtons(
+        FoWHelper.sendButtonsToAffected(
+                game,
                 event.getMessageChannel(),
-                combat.opponent().getRepresentationNoPing() + ", assign 1 hit from _Power Word: Disintegrate_.",
+                combat.opponent(),
+                combat.opponent().getRepresentationNoPing() + ", assign 1 hit from " + disintegrateNameShownTo(game)
+                        + ".",
                 buttons);
     }
 
@@ -623,10 +641,12 @@ public class ArcanumPrimordialTechHandler {
 
         player.exhaustTech(DISINTEGRATE);
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
-        MessageHelper.sendMessageToChannelWithButtons(
+        FoWHelper.sendButtonsToAffected(
+                game,
                 event.getMessageChannel(),
-                combat.opponent().getRepresentationNoPing()
-                        + ", choose 1 participating unit to destroy due to _Power Word: Disintegrate_.",
+                combat.opponent(),
+                combat.opponent().getRepresentationNoPing() + ", choose 1 participating unit to destroy due to "
+                        + disintegrateNameShownTo(game) + ".",
                 buttons);
     }
 

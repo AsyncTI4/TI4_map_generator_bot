@@ -2,6 +2,7 @@ package ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.dream;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.regex.Pattern;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
@@ -46,7 +47,7 @@ public class DreamLeadersHandler {
         List<Button> buttons = new ArrayList<>();
         if (uses < 3) {
             if (DreamUnitsHandler.getNexusTokenCount(game) < 3
-                    && !getDreamHeroNexusDestinations(game).isEmpty()) {
+                    && !getDreamHeroNexusDestinations(game, player).isEmpty()) {
                 buttons.add(Buttons.green("dream_hero_offer_add_nexus", "Place Nexus Token", FactionEmojis.dream));
             }
             if (!DreamUnitsHandler.getNexusTokenTiles(game).isEmpty()) {
@@ -67,7 +68,7 @@ public class DreamLeadersHandler {
         boolean pageButton = isHeroPageButton(buttonID);
         int page = getHeroPage(buttonID);
         List<Button> buttons = new ArrayList<>();
-        for (Tile tile : getDreamHeroNexusDestinations(game)) {
+        for (Tile tile : getDreamHeroNexusDestinations(game, player)) {
             if (DreamAbilitiesHandler.hasNexusToken(tile)) continue;
             buttons.add(Buttons.green(
                     "dream_hero_add_nexus_" + tile.getPosition(),
@@ -141,7 +142,7 @@ public class DreamLeadersHandler {
         boolean pageButton = isHeroPageButton(buttonID);
         int page = getHeroPage(buttonID);
         List<Button> buttons = new ArrayList<>();
-        for (Tile toTile : getDreamHeroNexusDestinations(game)) {
+        for (Tile toTile : getDreamHeroNexusDestinations(game, player)) {
             if (fromPosition.equals(toTile.getPosition()) || DreamAbilitiesHandler.hasNexusToken(toTile)) continue;
             buttons.add(Buttons.blue(
                     "dream_hero_move_nexus_" + fromPosition + "_to_" + toTile.getPosition(),
@@ -364,9 +365,11 @@ public class DreamLeadersHandler {
                 HERO_NEXUS_USES_KEY + player.getFaction(), Integer.toString(getDreamHeroNexusUses(game, player) + 1));
     }
 
-    private static List<Tile> getDreamHeroNexusDestinations(Game game) {
+    private static List<Tile> getDreamHeroNexusDestinations(Game game, Player player) {
+        Set<String> visible = game.isFowMode() ? FoWHelper.getTilePositionsToShow(game, player) : null;
         return game.getTileMap().values().stream()
                 .filter(tile -> isDreamHeroNexusDestination(game, tile))
+                .filter(tile -> visible == null || visible.contains(tile.getPosition()))
                 .toList();
     }
 

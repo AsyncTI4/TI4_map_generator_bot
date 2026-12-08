@@ -125,12 +125,18 @@ public class ZephyrionLeaderHandler {
 
         UnitKey unitKey = Mapper.getUnitKey(AliasHandler.resolveUnit(unitTypeString), p2.getColorID());
         DestroyUnitService.destroyUnit(event, tile, game, unitKey, 1, tile.getSpaceUnitHolder(), false);
-        announce(
-                game,
-                player,
-                p2,
-                p2.getRepresentationNoPing() + " destroyed 1 " + StringUtils.capitalize(unitTypeString) + " in "
-                        + tile.getRepresentationForButtons(game, p2) + ".");
+        String destroyed =
+                p2.getRepresentationNoPing() + " destroyed 1 " + StringUtils.capitalize(unitTypeString) + " in ";
+        if (game.isFowMode()) {
+            FoWHelper.notifyPlayerAndAffectedInFog(
+                    game,
+                    player,
+                    destroyed + tile.getRepresentationForButtons(game, player) + ".",
+                    p2,
+                    destroyed + tile.getRepresentationForButtons(game, p2) + ".");
+        } else {
+            announce(game, player, p2, destroyed + tile.getRepresentationForButtons(game, p2) + ".");
+        }
         payDestroyedShipCost(p2, unitTypeString);
 
         offerCapacityRemovalButtons(event, game, p2, tile);

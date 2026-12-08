@@ -267,6 +267,7 @@ public final class BreakthroughCommandHelper {
                 player.addOwnedUnitByID("thrones_aurelion");
                 ThronesUnitHandler.offerAurelionPlacement(game, player);
             }
+            // TODO: oblivionbt is now Cosmic Manifestations, this Call of the Void hook looks stale; confirm card text.
             if ("oblivionbt".equalsIgnoreCase(bt.getID())) {
                 OblivionBreakthroughHandler.startCallOfTheVoid(game, player);
             }

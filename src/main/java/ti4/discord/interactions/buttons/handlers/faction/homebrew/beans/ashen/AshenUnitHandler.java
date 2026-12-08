@@ -185,11 +185,21 @@ public class AshenUnitHandler {
                 game,
                 attacker.getColor(),
                 infantryToCommit + " infantry " + planetHolder.getName());
-        MessageHelper.sendMessageToChannel(
-                event.getMessageChannel(),
-                attacker.getRepresentation() + " committed "
-                        + StringHelper.pluralize(infantryToCommit, "infantry") + " to "
-                        + Helper.getPlanetRepresentation(planetHolder.getName(), game) + " with _The Pyre_.");
+        String pyreMessage = attacker.getRepresentation() + " committed "
+                + StringHelper.pluralize(infantryToCommit, "infantry") + " to "
+                + Helper.getPlanetRepresentation(planetHolder.getName(), game) + " with _The Pyre_.";
+        if (!game.isFowMode()) {
+            MessageHelper.sendMessageToChannel(event.getMessageChannel(), pyreMessage);
+            return;
+        }
+        MessageHelper.sendMessageToChannel(attacker.getCorrectChannel(), pyreMessage);
+        if (defender != attacker) {
+            MessageHelper.sendMessageToChannel(
+                    defender.getCorrectChannel(),
+                    attacker.getRepresentationNoPing() + " committed "
+                            + StringHelper.pluralize(infantryToCommit, "infantry") + " to "
+                            + Helper.getPlanetRepresentation(planetHolder.getName(), game) + ".");
+        }
     }
 
     public static void offerAshfallEngineOnDestroy(

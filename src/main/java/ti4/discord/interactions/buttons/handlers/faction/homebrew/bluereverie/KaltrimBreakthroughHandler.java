@@ -19,6 +19,7 @@ import ti4.helpers.PromissoryNoteHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.helpers.adjacency.Adjacency;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.PromissoryNoteModel;
@@ -219,7 +220,7 @@ public class KaltrimBreakthroughHandler {
     }
 
     private static boolean isAdjacentToOwnersUnits(Game game, Player kaltrim, Tile tile, Player owner) {
-        return FoWHelper.getAdjacentTiles(game, tile.getPosition(), kaltrim, false, true).stream()
+        return Adjacency.of(game, kaltrim).forEffects().withSelf().from(tile.getPosition()).stream()
                 .map(game::getTileByPosition)
                 .anyMatch(adjacentTile -> adjacentTile != null
                         && (!game.isFowMode()

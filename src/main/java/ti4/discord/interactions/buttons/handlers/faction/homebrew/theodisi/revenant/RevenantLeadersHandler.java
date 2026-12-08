@@ -397,7 +397,11 @@ public class RevenantLeadersHandler {
                             + "deleteThis_groundcombat",
                     "Manually Assign " + hits + " Hit" + (hits == 1 ? "" : "s")));
         }
-        MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, hitButtons);
+        String opponentFogMessage = opponent.getRepresentation() + ", " + player.getRepresentationNoPing()
+                + " destroyed 1 " + unitKey.humanReadableName() + " with a hero to produce " + hits + " hit"
+                + (hits == 1 ? "" : "s") + ". Assign the produced hits.";
+        FoWHelper.sendButtonsToAffected(
+                game, event.getMessageChannel(), opponent, message, opponentFogMessage, hitButtons);
         ButtonHelper.deleteMessage(event);
     }
 
@@ -1536,7 +1540,10 @@ public class RevenantLeadersHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 player.getRepresentation() + " placed the lich token on " + target.getRepresentationNoPing() + "'s "
-                        + commander.getName() + " commander.");
+                        + (game.isFowMode() && !FoWHelper.canSeeStatsOfPlayer(game, target, player)
+                                ? ""
+                                : commander.getName() + " ")
+                        + "commander.");
         ButtonHelper.deleteMessage(event);
     }
 }

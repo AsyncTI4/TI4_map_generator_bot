@@ -17,6 +17,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
+import ti4.helpers.adjacency.Adjacency;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
@@ -136,7 +137,8 @@ public class BelkoseaBreakthroughHandler {
         Set<String> adjacentToHome = new LinkedHashSet<>();
         Tile homeSystem = player.getHomeSystemTile();
         if (homeSystem != null) {
-            adjacentToHome.addAll(FoWHelper.getAdjacentTiles(game, homeSystem.getPosition(), player, false));
+            adjacentToHome.addAll(
+                    Adjacency.of(game, player).forEffects().withSelf().from(homeSystem.getPosition()));
         }
 
         Set<String> planets = new LinkedHashSet<>();

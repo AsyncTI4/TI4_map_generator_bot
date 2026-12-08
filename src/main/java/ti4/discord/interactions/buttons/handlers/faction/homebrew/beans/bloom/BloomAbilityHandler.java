@@ -16,6 +16,7 @@ import ti4.game.Tile;
 import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.message.MessageHelper;
@@ -181,8 +182,12 @@ public class BloomAbilityHandler {
     }
 
     private static List<Button> getSporefallPlanetButtons(Game game, Player owner, Player resolver) {
+        Set<String> visible = !game.isFowMode() || FoWHelper.canSeeStatsOfPlayer(game, resolver, owner)
+                ? null
+                : FoWHelper.getTilePositionsToShow(game, owner);
         return resolver.getPlanets().stream()
                 .filter(planetName -> isEligibleSporefallPlanet(game, owner, resolver, planetName))
+                .filter(planetName -> visible == null || isOnVisibleTile(game, planetName, visible))
                 .sorted()
                 .map(planetName -> Buttons.green(
                         owner.factionButtonChecker() + SPOREFALL_PLACE + resolver.getFaction() + "|" + planetName,
@@ -267,5 +272,10 @@ public class BloomAbilityHandler {
                 + ", after "
                 + resolverName
                 + " followed one of your strategy cards, you may use _Sporefall_ to place 1 infantry into coexistence.";
+    }
+
+    private static boolean isOnVisibleTile(Game game, String planetName, Set<String> visible) {
+        Tile tile = game.getTileFromPlanet(planetName);
+        return tile != null && visible.contains(tile.getPosition());
     }
 }

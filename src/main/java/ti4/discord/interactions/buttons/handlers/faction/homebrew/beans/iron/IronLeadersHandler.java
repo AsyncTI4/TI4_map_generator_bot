@@ -19,8 +19,6 @@ import ti4.message.MessageHelper;
 
 @UtilityClass
 public class IronLeadersHandler {
-    public static final String PRODUCTION_SYSTEM_PROMPT =
-            ", choose a system to produce 1 unit with _Shipwright Kastel_.";
     private static final String SELECT_PRODUCTION_SYSTEM = "ironAgentProductionSystem_";
     private static final String SELECT_HERO_PRODUCTION_SYSTEM = "ironHeroProductionSystem_";
     private static final String AGENT_OWNER = "ironAgentOwner_";
@@ -111,7 +109,7 @@ public class IronLeadersHandler {
     @ButtonHandler(SELECT_PRODUCTION_SYSTEM)
     public static void selectShipwrightKastelProductionSystem(
             ButtonInteractionEvent event, Game game, Player player, String buttonID) {
-        String message = productionSystemMessage(player);
+        String message = productionSystemMessage(game, player);
         List<Button> systemButtons = getProductionSystemButtons(game, player);
         String prefix = player.factionButtonChecker() + SELECT_PRODUCTION_SYSTEM;
         if (NewStuffHelper.checkAndHandlePaginationChange(
@@ -134,7 +132,7 @@ public class IronLeadersHandler {
                 player.getRepresentation()
                         + ", produce 1 unit in "
                         + tile.getRepresentationForButtons(game, player)
-                        + " with _Shipwright Kastel_.",
+                        + " with " + agentNameShownTo(game, player) + ".",
                 buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -225,8 +223,16 @@ public class IronLeadersHandler {
                 player.factionButtonChecker() + SELECT_HERO_PRODUCTION_SYSTEM);
     }
 
-    private static String productionSystemMessage(Player player) {
-        return player.getRepresentation() + PRODUCTION_SYSTEM_PROMPT;
+    private static String productionSystemMessage(Game game, Player player) {
+        return player.getRepresentation() + productionSystemPrompt(game, player);
+    }
+
+    public static String productionSystemPrompt(Game game, Player reader) {
+        return ", choose a system to produce 1 unit with " + agentNameShownTo(game, reader) + ".";
+    }
+
+    private static String agentNameShownTo(Game game, Player reader) {
+        return game.isFowMode() && !reader.hasLeader("ironagent") ? "an agent" : "_Shipwright Kastel_";
     }
 
     private static String heroProductionSystemMessage(Player player) {

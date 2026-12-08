@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
@@ -41,9 +42,12 @@ public class CrystellumLeadersHandler {
             return buttons;
         }
 
+        Set<String> visible = game.isFowMode() ? FoWHelper.getTilePositionsToShow(game, player) : null;
+        // TODO: card also requires 1 or more of your ships in the system; that check is missing.
         for (Tile tile : game.getTileMap().values()) {
             if (tile.getPosition().equalsIgnoreCase(productionTile.getPosition())
                     || !tile.hasPlayerCC(player)
+                    || (visible != null && !visible.contains(tile.getPosition()))
                     || FoWHelper.otherPlayersHaveShipsInSystem(player, tile, game)) {
                 continue;
             }

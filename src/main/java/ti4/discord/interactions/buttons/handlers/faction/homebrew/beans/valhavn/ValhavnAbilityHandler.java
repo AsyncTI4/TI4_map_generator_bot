@@ -277,6 +277,7 @@ public class ValhavnAbilityHandler {
                         + (tradeGoods == 1 ? "good " : "goods ")
                         + tradeGoodGain
                         + ". The ground combat ended in a draw.");
+        notifyReaveOpponentInFog(game, player, planetName);
         ButtonHelper.deleteMessage(event);
     }
 
@@ -312,7 +313,17 @@ public class ValhavnAbilityHandler {
                         + (tradeGoods == 1 ? "good " : "goods ")
                         + tradeGoodGain
                         + ". The ground combat ended in a draw.");
+        notifyReaveOpponentInFog(game, player, planetName);
         ButtonHelper.deleteMessage(event);
+    }
+
+    private static void notifyReaveOpponentInFog(Game game, Player player, String planetName) {
+        Player controller = game.getPlayerThatControlsPlanet(planetName);
+        if (!game.isFowMode() || controller == null || controller == player) return;
+        MessageHelper.sendMessageToChannel(
+                controller.getCorrectChannel(),
+                controller.getRepresentation() + ", " + player.getRepresentationNoPing() + " destroyed their units on "
+                        + Helper.getPlanetRepresentation(planetName, game) + ". The ground combat ended in a draw.");
     }
 
     @ButtonHandler("declineReaveBloodlust_")

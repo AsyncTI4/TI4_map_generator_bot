@@ -217,7 +217,8 @@ public class MorphaLeadersHandler {
                             + heroOwner.getRepresentationNoPing()
                             + " to resolve the secondary ability of **"
                             + game.getSCName(strategyCard)
-                            + "** without spending a command token for _Perfect Adaptation_.",
+                            + "** without spending a command token for "
+                            + (game.isFowMode() ? "a hero" : "_Perfect Adaptation_") + ".",
                     Buttons.green(
                             player.factionButtonChecker() + HERO_SECONDARY + heroOwner.getFaction() + "|"
                                     + strategyCard,

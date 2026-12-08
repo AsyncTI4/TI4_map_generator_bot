@@ -65,7 +65,7 @@ public final class BloomAgent extends TargetedAgent {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 target.getRepresentationNoPing() + " readied " + Helper.getPlanetRepresentation(planetName, game)
-                        + " with Oo'ka, the Bloom Agent.");
+                        + " with " + agentNameShownTo(game, target) + ".");
         if (owner != target) {
             offerCoexistencePlacement(game, owner, target, planetName);
         }
@@ -103,6 +103,10 @@ public final class BloomAgent extends TargetedAgent {
                 owner.getRepresentationNoPing() + " placed 1 infantry into coexistence on "
                         + Helper.getPlanetRepresentation(planetName, game) + " with Oo'ka, the Bloom Agent.");
         ButtonHelper.deleteMessage(event);
+    }
+
+    private static String agentNameShownTo(Game game, Player reader) {
+        return game.isFowMode() && !reader.hasLeader(ID) ? "an agent" : "Oo'ka, the Bloom Agent";
     }
 
     private static void offerCoexistencePlacement(Game game, Player owner, Player target, String planetName) {

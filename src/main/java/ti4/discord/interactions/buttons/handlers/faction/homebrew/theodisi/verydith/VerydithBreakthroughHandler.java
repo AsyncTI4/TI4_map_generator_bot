@@ -122,8 +122,18 @@ public class VerydithBreakthroughHandler {
                 player.getRepresentation()
                         + " added " + targetPlayer.getRepresentationNoPing()
                         + "'s command token to " + tile.getRepresentation() + ".");
+        notifyTokenOwnerInFog(game, player, targetPlayer, tile);
 
         ButtonHelper.deleteMessage(event);
+    }
+
+    static void notifyTokenOwnerInFog(Game game, Player player, Player tokenOwner, Tile tile) {
+        if (!game.isFowMode() || tokenOwner == player) return;
+        MessageHelper.sendMessageToChannel(
+                tokenOwner.getCorrectChannel(),
+                tokenOwner.getRepresentation() + ", " + player.getRepresentationNoPing()
+                        + " placed 1 of your command tokens in " + tile.getRepresentationForButtons(game, tokenOwner)
+                        + ".");
     }
 
     public static void offerUnyieldingAccord(GenericInteractionCreateEvent event, Player player, Tile tile) {

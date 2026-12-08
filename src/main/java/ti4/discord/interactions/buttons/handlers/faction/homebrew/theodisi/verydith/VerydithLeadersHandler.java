@@ -136,6 +136,7 @@ public class VerydithLeadersHandler {
                 event.getMessageChannel(),
                 player.getRepresentation() + " added 1 of " + target.getFactionNameOrColor() + "'s command tokens to "
                         + tile.getRepresentation() + " using _Aranth Vel_, the Verydith Hero.");
+        VerydithBreakthroughHandler.notifyTokenOwnerInFog(game, player, target, tile);
 
         ButtonHelper.deleteMessage(event);
     }

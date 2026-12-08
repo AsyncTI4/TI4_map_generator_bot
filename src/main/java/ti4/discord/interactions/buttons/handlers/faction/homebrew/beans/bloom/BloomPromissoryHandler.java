@@ -152,6 +152,13 @@ public class BloomPromissoryHandler {
                 partner.getRepresentationNoPing() + " and "
                         + (game.isFowMode() ? "another player" : holder.getRepresentationNoPing())
                         + " placed 1 infantry each into coexistence with _Starter Culture_.");
+        if (game.isFowMode()) {
+            MessageHelper.sendMessageToChannel(
+                    holder.getCorrectChannel(),
+                    holder.getRepresentation() + ", " + partner.getRepresentationNoPing() + " placed 1 infantry into"
+                            + " coexistence on " + Helper.getPlanetRepresentation(holderPlanet, game)
+                            + " with _Starter Culture_.");
+        }
         ButtonHelper.deleteMessage(event);
     }
 
@@ -207,7 +214,17 @@ public class BloomPromissoryHandler {
         }
         Planet planet = game.getUnitHolderFromPlanet(planetName);
         Tile tile = game.getTileFromPlanet(planetName);
-        return planet != null && tile != null && !tile.isHomeSystem(game) && planet.hasGroundForces(controller);
+        return planet != null
+                && tile != null
+                && !tile.isHomeSystem(game)
+                && planet.hasGroundForces(controller)
+                && canSeeInFog(game, controller, infantryOwner, tile);
+    }
+
+    private static boolean canSeeInFog(Game game, Player controller, Player viewer, Tile tile) {
+        return !game.isFowMode()
+                || FoWHelper.canSeeStatsOfPlayer(game, controller, viewer)
+                || FoWHelper.getTilePositionsToShow(game, viewer).contains(tile.getPosition());
     }
 
     private static void addInfantryIntoCoexistence(

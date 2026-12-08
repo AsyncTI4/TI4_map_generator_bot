@@ -110,7 +110,7 @@ public class KairnBreakthroughHandler {
                 target.getCorrectChannel(),
                 target.getRepresentationNoPing() + " had "
                         + (purged == null ? "a relic" : "_" + purged.getName() + "_")
-                        + " purged by **Relic Trading Hub**.");
+                        + " purged by " + relicTradingHubShownTo(game, player, target) + ".");
         List<Button> buttons = new ArrayList<>();
         for (String relic : getStoredRelics(game, player)) {
             RelicModel model = getRelicModel(relic);
@@ -153,11 +153,16 @@ public class KairnBreakthroughHandler {
         if (model != null) {
             MessageHelper.sendMessageToChannelWithEmbed(
                     target.getCorrectChannel(),
-                    target.getRepresentationNoPing() + " gained _" + model.getName() + "_ from **Relic Trading Hub**.",
+                    target.getRepresentationNoPing() + " gained _" + model.getName() + "_ from "
+                            + relicTradingHubShownTo(game, player, target) + ".",
                     model.getRepresentationEmbed(false, true));
         }
         RelicHelper.resolveRelicEffects(event, game, target, relic);
         ButtonHelper.deleteMessage(event);
+    }
+
+    private static String relicTradingHubShownTo(Game game, Player owner, Player reader) {
+        return game.isFowMode() && reader != owner ? "a breakthrough" : "**Relic Trading Hub**";
     }
 
     private static RelicModel getRelicModel(String relic) {
