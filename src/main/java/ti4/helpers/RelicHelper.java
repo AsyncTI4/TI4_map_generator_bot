@@ -245,8 +245,8 @@ public class RelicHelper {
 
             case "absol_shardofthethrone1", "absol_shardofthethrone2", "absol_shardofthethrone3" -> {
                 int absolShardNum = Integer.parseInt(StringUtils.right(relicID, 1));
-                String customPOName = CustomObjective.SHARD_OF_THE_THRONE.numberedStorageKey(absolShardNum);
-                Integer poIndex = game.addCustomPO(customPOName, 1);
+                String customPOName = CustomObjective.SHARD_OF_THE_THRONE.numberedLegacyName(absolShardNum);
+                Integer poIndex = game.addCustomPO(CustomObjective.SHARD_OF_THE_THRONE, absolShardNum, 1);
                 game.scorePublicObjective(player.getUserID(), poIndex);
                 helpMessage.add("Custom objective _" + customPOName + "_ has been added.\n" + player.getRepresentation()
                         + " scored _" + customPOName + "_.");
@@ -335,12 +335,13 @@ public class RelicHelper {
         boolean officialShard = false;
         switch (relicID) {
             case "shard" -> {
-                shardCustomPOName = CustomObjective.SHARD_OF_THE_THRONE.storageKey();
+                shardCustomPOName = game.customPOKey(CustomObjective.SHARD_OF_THE_THRONE)
+                        .orElse(CustomObjective.SHARD_OF_THE_THRONE.storageKey());
                 officialShard = true;
             }
             case "absol_shardofthethrone1", "absol_shardofthethrone2", "absol_shardofthethrone3" -> {
                 int absolShardNum = Integer.parseInt(StringUtils.right(relicID, 1));
-                shardCustomPOName = CustomObjective.SHARD_OF_THE_THRONE.numberedStorageKey(absolShardNum);
+                shardCustomPOName = game.customPOKey(CustomObjective.SHARD_OF_THE_THRONE, absolShardNum);
             }
             case "thetriad" -> p1.removePlanet("triad");
             case "gedustation" -> p1.removePlanet("gedustation");
@@ -360,7 +361,8 @@ public class RelicHelper {
                         RelicExploreTexts.withPlayer(
                                 Msg.of("explore.relic.shard.lost"), p1, PlayerForm.REPRESENTATION));
             } else {
-                String msg = p1.getRepresentation() + " lost 1 point due to losing _" + shardCustomPOName + "_.";
+                String msg = p1.getRepresentation() + " lost 1 point due to losing _"
+                        + CustomObjective.englishName(shardCustomPOName) + "_.";
                 MessageHelper.sendMessageToChannel(p1.getCorrectChannel(), msg);
             }
         }

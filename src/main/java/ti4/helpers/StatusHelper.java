@@ -960,7 +960,7 @@ public final class StatusHelper {
                         && !englishName.contains("(Plotted)")
                         && !englishName.contains("Crown of Emphidia")
                         && !englishName.contains(CustomObjective.VOICE_OF_THE_COUNCIL.legacyName())) {
-                    poName = key;
+                    poName = englishName;
                     poStatus = 2;
                 }
             }

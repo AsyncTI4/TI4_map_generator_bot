@@ -228,12 +228,24 @@ class GameTest extends BaseTi4Test {
     }
 
     @Test
-    void customObjectiveIsStoredUnderItsLegacyName() {
+    void customObjectiveIsStoredUnderItsId() {
         var game = new Game();
         Integer poId = game.addCustomPO(CustomObjective.POLITICAL_CENSURE, 1);
 
-        assertThat(game.getCustomPublicVP()).containsKey("Political Censure");
-        assertThat(game.getRevealedPublicObjectives()).containsEntry("Political Censure", poId);
+        assertThat(game.getCustomPublicVP()).containsKey("political_censure");
+        assertThat(game.getRevealedPublicObjectives()).containsEntry("political_censure", poId);
+    }
+
+    @Test
+    void addingAnObjectiveAgainReusesItsLegacyKey() {
+        var game = new Game();
+        game.addCustomPO("Political Censure", 1);
+
+        Integer readded = game.addCustomPO(CustomObjective.POLITICAL_CENSURE, 1);
+
+        assertThat(game.getCustomPublicVP()).containsOnlyKeys("Political Censure");
+        assertThat(game.getRevealedPublicObjectives()).containsOnlyKeys("Political Censure");
+        assertThat(game.revealedIndex(CustomObjective.POLITICAL_CENSURE)).isEqualTo(readded);
     }
 
     @ParameterizedTest

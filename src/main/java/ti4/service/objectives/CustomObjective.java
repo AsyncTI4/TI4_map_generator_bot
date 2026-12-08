@@ -44,11 +44,15 @@ public enum CustomObjective {
     }
 
     public String storageKey() {
-        return legacyName;
+        return id;
     }
 
     public String numberedStorageKey(int number) {
         return storageKey() + " (" + number + ")";
+    }
+
+    public String numberedLegacyName(int number) {
+        return legacyName + " (" + number + ")";
     }
 
     public static boolean scoresRepeatedly(String key) {

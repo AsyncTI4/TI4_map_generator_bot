@@ -15,6 +15,7 @@ import ti4.message.MessageHelper;
 import ti4.model.ActionCardModel;
 import ti4.model.Mapper;
 import ti4.model.PublicObjectiveModel;
+import ti4.service.objectives.CustomObjective;
 import ti4.service.objectives.RevealPublicObjectiveService;
 
 @UtilityClass
@@ -76,7 +77,7 @@ class AmendmentAcd2ButtonHandler {
             Player player, Game game, ButtonInteractionEvent event, String buttonID) {
         String poID = buttonID.replace("amendmentChooseObjective_", "");
         PublicObjectiveModel poModel = Mapper.getPublicObjective(poID);
-        String poName = poModel != null ? poModel.getName() : poID;
+        String poName = poModel != null ? poModel.getName() : CustomObjective.englishName(poID);
         int poPoints =
                 poModel != null ? poModel.getPoints() : game.getCustomPublicVP().getOrDefault(poID, 0);
 

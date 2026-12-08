@@ -292,12 +292,11 @@ public class AddPlanetService {
                             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg2);
                             player_.removeRelic(relic);
                             player.addRelic(relic);
-                            String customPOName = CustomObjective.SHARD_OF_THE_THRONE.storageKey();
+                            Integer shardID = game.revealedIndex(CustomObjective.SHARD_OF_THE_THRONE);
                             if (relic.contains("absol_")) {
                                 int absolShardNum = Integer.parseInt(StringUtils.right(relic, 1));
-                                customPOName = CustomObjective.SHARD_OF_THE_THRONE.numberedStorageKey(absolShardNum);
+                                shardID = game.revealedIndex(CustomObjective.SHARD_OF_THE_THRONE, absolShardNum);
                             }
-                            int shardID = game.getRevealedPublicObjectives().get(customPOName);
                             game.unscorePublicObjective(player_.getUserID(), shardID);
                             game.scorePublicObjective(player.getUserID(), shardID);
                             Helper.checkEndGame(game, player);

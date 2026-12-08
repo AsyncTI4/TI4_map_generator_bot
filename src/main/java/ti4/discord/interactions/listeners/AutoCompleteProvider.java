@@ -86,6 +86,7 @@ import ti4.service.game.GameUndoNameService;
 import ti4.service.map.AddTileService.RandomOption;
 import ti4.service.map.MapPresetService;
 import ti4.service.milty.MiltyDraftTile;
+import ti4.service.objectives.CustomObjective;
 import ti4.service.statistics.PlayerStatTypes;
 import ti4.service.statistics.game.GameStatTypes;
 import ti4.service.testbed.TestBedAutoComplete;
@@ -1714,11 +1715,13 @@ class AutoCompleteProvider {
         String enteredValue = event.getFocusedOption().getValue().toLowerCase();
         Game game = GameManager.getManagedGame(gameName).getGame();
         List<Command.Choice> options = game.getRevealedPublicObjectives().entrySet().stream()
-                .filter(entry ->
-                        (entry.getValue() + entry.getKey()).toLowerCase().contains(enteredValue))
+                .filter(entry -> (entry.getValue() + CustomObjective.englishName(entry.getKey()))
+                        .toLowerCase()
+                        .contains(enteredValue))
                 .sorted(Map.Entry.comparingByValue())
                 .limit(25)
-                .map(e -> new Command.Choice(e.getValue() + " - " + e.getKey(), e.getValue()))
+                .map(e -> new Command.Choice(
+                        e.getValue() + " - " + CustomObjective.englishName(e.getKey()), e.getValue()))
                 .collect(Collectors.toList());
         event.replyChoices(options).queue(Consumers.nop(), BotLogger::catchRestError);
     }

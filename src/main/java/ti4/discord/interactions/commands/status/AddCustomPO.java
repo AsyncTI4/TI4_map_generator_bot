@@ -8,6 +8,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
 import ti4.message.MessageHelper;
+import ti4.service.objectives.CustomObjective;
 
 class AddCustomPO extends GameStateSubcommand {
 
@@ -55,7 +56,9 @@ class AddCustomPO extends GameStateSubcommand {
         }
         int vp = vpOption.getAsInt();
 
-        Integer poIndex = game.addCustomPO(poName, vp);
+        Integer poIndex = CustomObjective.fromKey(poName)
+                .map(objective -> game.addCustomPO(objective, vp))
+                .orElseGet(() -> game.addCustomPO(poName, vp));
         String sb = "**Public Objective added:**" + "\n" + "(" + poIndex + ") " + "\n" + poName + "\n";
         MessageHelper.sendMessageToChannel(event.getChannel(), sb);
     }

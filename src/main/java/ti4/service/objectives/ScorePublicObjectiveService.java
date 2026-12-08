@@ -108,7 +108,7 @@ public class ScorePublicObjectiveService {
         Map<String, String> publicObjectivesState2 = Mapper.getPublicObjectivesStage2();
         String poName1 = publicObjectivesState1.get(id);
         String poName2 = publicObjectivesState2.get(id);
-        String poName = id;
+        String poName = CustomObjective.englishName(id);
         String emojiName = "Custom";
         if (poName1 != null) {
             poName = poName1;

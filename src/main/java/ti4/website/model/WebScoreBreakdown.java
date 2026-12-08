@@ -249,12 +249,13 @@ public class WebScoreBreakdown {
 
                 // Check if this is a multi-scored custom objective
                 int count = Collections.frequency(scoringPlayers, player.getUserID());
-                boolean losable = isAgendaLosable(key);
+                String englishName = CustomObjective.englishName(key);
+                boolean losable = isAgendaLosable(englishName);
 
                 for (int i = 0; i < count; i++) {
-                    ScoreBreakdownEntry entry =
-                            createEntry(EntryType.AGENDA, null, key, EntryState.SCORED, losable, vp, null, null);
-                    entry.setDescription(key);
+                    ScoreBreakdownEntry entry = createEntry(
+                            EntryType.AGENDA, null, englishName, EntryState.SCORED, losable, vp, null, null);
+                    entry.setDescription(englishName);
                     agendaEntries.add(entry);
                 }
             }

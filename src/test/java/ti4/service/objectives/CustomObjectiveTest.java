@@ -26,11 +26,11 @@ class CustomObjectiveTest {
     }
 
     @Test
-    void storageKeyStaysTheLegacyNameSoSavesDoNotChange() {
+    void storageKeyIsTheId() {
         for (CustomObjective objective : CustomObjective.values()) {
-            assertThat(objective.storageKey()).isEqualTo(objective.legacyName());
+            assertThat(objective.storageKey()).isEqualTo(objective.id());
         }
-        assertThat(CustomObjective.CUSTODIANS.storageKey()).isEqualTo("Custodian/Imperial");
+        assertThat(CustomObjective.CUSTODIANS.storageKey()).isEqualTo("custodians");
     }
 
     @Test
@@ -53,7 +53,10 @@ class CustomObjectiveTest {
     @Test
     void numberedShardRoundTrips() {
         String key = CustomObjective.SHARD_OF_THE_THRONE.numberedStorageKey(2);
-        assertThat(key).isEqualTo("Shard of the Throne (2)");
+        assertThat(key).isEqualTo("shard_of_the_throne (2)");
+        assertThat(CustomObjective.englishName(key)).isEqualTo("Shard of the Throne (2)");
+        assertThat(CustomObjective.numberOf(CustomObjective.SHARD_OF_THE_THRONE.numberedLegacyName(2)))
+                .contains(2);
         assertThat(CustomObjective.SHARD_OF_THE_THRONE.matches(key)).isTrue();
         assertThat(CustomObjective.fromKeyOrNumbered(key)).contains(CustomObjective.SHARD_OF_THE_THRONE);
         assertThat(CustomObjective.numberOf(key)).contains(2);

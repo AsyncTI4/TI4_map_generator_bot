@@ -17,6 +17,7 @@ import ti4.image.playerarea.ScoringBand.Stage;
 import ti4.image.playerarea.ScoringBand.Token;
 import ti4.model.Mapper;
 import ti4.model.PublicObjectiveModel;
+import ti4.service.objectives.CustomObjective;
 import ti4.settings.users.PlayerAreaStyle;
 
 final class ScoringBandSection {
@@ -106,7 +107,7 @@ final class ScoringBandSection {
 
     private static String nameOf(Objective objective) {
         if (objective.type() == Objective.Type.Custom) {
-            return objective.key();
+            return CustomObjective.englishName(objective.key());
         }
         PublicObjectiveModel model = Mapper.getPublicObjective(objective.key());
         return model == null ? "" : model.getName();

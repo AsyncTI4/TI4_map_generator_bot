@@ -2165,7 +2165,22 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
     }
 
     public Integer addCustomPO(CustomObjective objective, int vp) {
-        return addCustomPO(objective.storageKey(), vp);
+        return addCustomPO(customPOKey(objective).orElse(objective.storageKey()), vp);
+    }
+
+    public Integer addCustomPO(CustomObjective objective, int number, int vp) {
+        return addCustomPO(customPOKey(objective, number), vp);
+    }
+
+    public String customPOKey(CustomObjective objective, int number) {
+        return Stream.of(objective.numberedStorageKey(number), objective.numberedLegacyName(number))
+                .filter(key -> customPublicVP.containsKey(key) || revealedPublicObjectives.containsKey(key))
+                .findFirst()
+                .orElse(objective.numberedStorageKey(number));
+    }
+
+    public Integer revealedIndex(CustomObjective objective, int number) {
+        return revealedPublicObjectives.get(customPOKey(objective, number));
     }
 
     public Optional<String> customPOKey(CustomObjective objective) {
