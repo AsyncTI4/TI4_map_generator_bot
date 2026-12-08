@@ -99,7 +99,7 @@ public final class AshenAgent extends AgentModule<AshenAgent.Placement> {
                             + " has no eligible non-fighter, non-infantry ship units for **Orrun**.");
             return;
         }
-        if (eligibleDestinations(game, target).isEmpty()) {
+        if (!game.isFowMode() && eligibleDestinations(game, target).isEmpty()) {
             MessageHelper.sendEphemeralMessageToEventChannel(
                     event,
                     target.getRepresentation(false, false)

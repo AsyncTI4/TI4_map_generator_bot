@@ -74,7 +74,7 @@ are not gated.
 | --- | --- | --- | --- |
 | Main game channel | Shared announcements; **everyone** reads it. | The normal public channel. | `game.getMainGameChannel()`; `game.getActionsChannel()` returns the same channel. |
 | Player private channel | The player's own channel (name ends in `-private`). All their turn buttons live here. | Usually absent. | `player.getPrivateChannel()` |
-| "Correct" channel | Private channel; falls back to `GMService.getGMChannel`, which falls back to the **main channel** when there is no GM room. | Main game channel, for every player. | `player.getCorrectChannel()` |
+| "Correct" channel | Private channel; without one, `GMService.channelForFogPlayerWithoutPrivateChannel`: the GM room, or the **main channel** (logged once per seat) when there is no GM room either. | Main game channel, for every player. | `player.getCorrectChannel()` |
 | Cards-info thread | Private thread: hand, secrets, promissory notes. | Same. | `player.getCardsInfoThread()` |
 | GM room | `<game>-gm-room`. Falls back to the **main channel** when missing. | Usually absent. | `GMService.getGMChannel(game)`, `gmRoomOrNull(game)` |
 | GM activity log | Thread for GM-only, unfogged logs. Does nothing outside fog. | No-op. | `GMService.logPlayerActivity`, `postToActivityThread` |
@@ -125,8 +125,9 @@ forms never ping.
 
 In migrated (i18n) code pass the form instead: `Arg.player(p, PlayerForm.X)`, with `PlayerForm` one of
 `ACTOR_OR_ANON`, `REPRESENTATION`, `REPRESENTATION_NO_PING`, `UNFOGGED`, `UNFOGGED_NO_PING`, `FACTION_EMOJI`,
-`FACTION_EMOJI_OR_COLOR`. `FACTION_EMOJI` is **not** fog-checked (it renders `getFactionEmoji()`); use
-`FACTION_EMOJI_OR_COLOR` in anything another player may read. Write fog variants in the bundle as `{fog, select, yes{…} other{…}}` or as a separate
+`FACTION_EMOJI_OR_COLOR`. All of them except `UNFOGGED*` are fog-safe: `FACTION_EMOJI` renders `fogSafeEmoji()`
+(the color chip in fog), `FACTION_EMOJI_OR_COLOR` renders `getFactionEmojiOrColor()` (chip and color name in fog).
+Write fog variants in the bundle as `{fog, select, yes{…} other{…}}` or as a separate
 `…Fog` key. Card, leader and tech names that belong to one faction (a faction tech, a named leader) identify the
 faction too: do not put them in public text in fog.
 
@@ -144,6 +145,8 @@ All in `helpers/FoWHelper` unless noted.
 | `knowsTile(game, player, pos)` | Could the player know this system exists? |
 | `knowsPlanetExists(game, player, planetId)` | The system is known, or the owner's stats are visible. |
 | `hasEverSeenTile(player, pos)` | Remembered only. |
+| `isKnownAnomaly(game, player, tile, visiblePositions)` | Is this system an anomaly as far as the player knows? Live state for visible systems (and outside fog), the remembered tile (`player.getFogTiles()`) for systems seen before. Pass the visible set from `getTilePositionsToShow`, computed once. |
+| `service/fow/FOWPlusService.canActivatePosition(pos, player, game, visibleOrNull)` | May the player pick this position under blind activation? True when blind activation is off. Pair it with `knowsTile` for "a system you could activate" effects. |
 | `hasHomeSystemInView(target, viewer)` | The viewer sees the target's home system. |
 | `fowFilter(game, player)` / `visibleSystems(game, player)` | Update and return the visible set. |
 | `service/fow/FogViewer.resolve(game, event, viewer)` | A viewer record for renders: `canSeeStats`, `visibleSystems`, `positionsInReach`, `seesHomeSystem`. `FogViewer.unfogged(game)` for GM views. |
@@ -161,17 +164,17 @@ Seeing a player's stats discloses which planets they control, not what units sit
 | `MessageHelper.privatelyPingPlayerList(players, game, text)` | Private ping to each. |
 | `FoWHelper.notifyPlayerAndAffectedInFog(game, actor, affected, text)` | Actor always; affected too in fog only. Two-text overload: `(game, actor, actorText, affected, affectedText)`. |
 | `FoWHelper.notifyActorAndAffectedElsePublic(game, actor, actorFog, affected, affectedFog, publicText)` | Fog: two private texts. Non-fog: one text to the actor's channel. Only when the old non-fog target was the actor's channel. |
-| `FoWHelper.sendButtonsToAffected(game, actorChannel, affected, text, buttons)` | Non-fog: buttons in the actor's channel. Fog: text to the actor, buttons to the affected player. |
+| `FoWHelper.sendButtonsToAffected(game, actorChannel, affected, text, buttons)` | Non-fog: buttons in the actor's channel. Fog: text to the actor, buttons to the affected player's `getCorrectChannel()`. Overload `(game, actorChannel, affected, text, affectedFogText, buttons)` gives the affected player their own text in fog, e.g. with the card name masked. |
 | `FoWHelper.actionsChannelOrLocal(game, event)` / `announcePublicOrLocal(game, event, pub, local)` | Public announcement in non-fog; stays local in fog. |
-| `FoWHelper.pingSystem(game, pos, text)` | Tells every player who can see the position that something happened there, in their private channel. Skips any player whose color is a case-insensitive **substring** of the text ("red" matches "scored", "tan" matches "distant"), so keep color words out unless you mean to skip that player. Use when something visible changes in a system. `AddUnitService` already pings once per tile per turn; `RemoveUnitService` does not. |
+| `FoWHelper.pingSystem(game, pos, text)` | Tells every player who can see the position that something happened there, in their private channel. Skips any player named in the text (`isNamedInPing`: the color as a whole word, case-insensitive, so "Red moved in." and `<:red:123>` skip red, "scored" does not). Use when something visible changes in a system. `AddUnitService` already pings once per tile per turn; `RemoveUnitService` does not. |
 | `FoWHelper.pingAllPlayersWithFullStats(game, event, player, text)` | Tells everyone who can see the player's stats that they changed. |
 | `FoWHelper.pingPlayersDifferentMessages(game, event, player, full, anon)` | Full text to viewers with stats, anonymous text to the rest. |
 | `FoWHelper.pingPlayersTransaction(game, event, sender, receiver, what, fallback)` | Third parties learn what they could see of a transfer; `null` fallback means "tell nobody who saw neither side". |
 | `GMService.logPlayerActivity(game, player, text)` | Unfogged log for the GM. Silently dropped outside fog or when there is no GM room. |
 
-**None of the `ping*` helpers check for fog.** Outside fog every player "can see" everything, so `pingSystem`,
-`pingAllPlayersWithFullStats`, `pingPlayersDifferentMessages` and `pingPlayersTransaction` would post to every
-player's private channel or cards-info thread. Wrap each call in `if (game.isFowMode())`.
+**The `ping*` helpers do nothing outside fog.** `pingSystem`, `pingAllPlayersWithFullStats`,
+`pingPlayersDifferentMessages` and `pingPlayersTransaction` return early in a normal game, so you can call them
+without a fog check. An `if (game.isFowMode())` around a call is still fine when it also guards building the text.
 
 ### 4.4 Choosing targets
 
@@ -234,8 +237,10 @@ Key points:
   for remembered ones.
 - Planets in a unit holder (space dock in space or on a planet): `unitHolderTargetButtons` / `resolveUnitHolder`.
 - Ids that are not `prefix_planetId`: apply the same rule with `knownPlanetIds` / `candidatePlanetIds`.
-- `PlanetTargetLeakGuardTest` only catches `for (String x : y.getPlanets())`-style loops. A stream over another
-  player's planets slips past it, so the rule applies even when the test is green.
+- `PlanetTargetLeakGuardTest` catches `for (String x : y.getPlanets())` loops and `y.getPlanets().stream()` on one
+  line (also `getReadiedPlanets`, `getExhaustedPlanets`, `getPlanetsAllianceMode`) when `Buttons.` follows within a
+  few lines. It cannot follow a planet list through a variable or a helper, so the rule applies even when the test
+  is green. Benign hits go in its `ALLOWED` set with a reason; real leaks not fixed yet sit in `KNOWN_LEAKS`.
 
 **A system position:** build the normal list, then call
 `BlindSelectionService.filterForBlindPositionSelection(game, player, buttons, prefix)`. It keeps only positions
@@ -244,9 +249,9 @@ visible now and adds Blind Target. (`filterForBlindPlanetSelection` is the older
 resolves.
 
 **Another player:** `FoWHelper.fogSafeTargetButton(id, style, target)` labels by color with a color chip in fog.
-Use the `(…, target, viewer)` overload when the label must respect what that viewer can see. Build the button id
-from the color, not the faction (`player.getColor()`, resolved with `game.getPlayerFromColorOrFaction`), because
-custom_ids are readable. List every player whose existence the actor knows, not only "legal" ones, when the
+Use the `(…, target, viewer)` overload when the label must respect what that viewer can see. Put a player into a
+button id with `FoWHelper.factionOrColorForButtonId(player)` (the color in fog, the faction otherwise, so non-fog
+ids stay as they were) and resolve it with `game.getPlayerFromColorOrFaction`, because custom_ids are readable. List every player whose existence the actor knows, not only "legal" ones, when the
 legality itself is hidden (the transaction partner list does this: all players, gray, by color).
 
 **Tokens:** `FogTokenRemovalService` (`startMahactAgent`, `startFlux`) offers visible tokens, a random one, or a
@@ -287,21 +292,38 @@ String targetText = target.getRepresentationUnfogged() + ", " + FoWHelper.actorO
 FoWHelper.notifyPlayerAndAffectedInFog(game, player, actorText, target, targetText);
 ```
 
-**The affected player must press buttons.** Fog: `FoWHelper.sendButtonsToAffected` or
-`MessageHelper.sendMessageToChannelWithButtons(target.getCorrectChannel(), …)`. Ping them with
-`target.getRepresentationUnfogged()` there, which is their own channel.
+**The affected player must press buttons.** `FoWHelper.sendButtonsToAffected` (non-fog unchanged, fog sends the
+buttons to the affected player), or `MessageHelper.sendMessageToChannelWithButtons(target.getCorrectChannel(), …)`
+in a fog branch. Ping them with `target.getRepresentationUnfogged()` there, which is their own channel. If the actor's
+text names a faction card, pass a masked `affectedFogText`.
 
 **Something visible happened in a system.** Placing units with `AddUnitService` pings the system already (fog
 only, once per tile per turn). Removing units with `RemoveUnitService`, adding tokens or anything else does not:
 ```java
-if (game.isFowMode()) {
-    FoWHelper.pingSystem(game, tile.getPosition(), "Something stirs in this system.");
-}
+FoWHelper.pingSystem(game, tile.getPosition(), "Something stirs in this system.");
 ```
 The text must name no faction, and no color you do not mean to skip (see 4.3).
 
 **A stat changed (TG, commodities, planets, a card played face up).** `pingAllPlayersWithFullStats` or
-`pingPlayersDifferentMessages`, inside `if (game.isFowMode())`.
+`pingPlayersDifferentMessages`. Both do nothing outside fog.
+
+**A list of systems to choose from.** Decide whether the effect needs live state. A live fact (ships present, no
+other units, an empty system) may only be offered for positions visible now; a static fact (the system exists,
+it is an anomaly, it sits on the edge) for known positions. Compute the visible set once per list:
+```java
+Set<String> visible = game.isFowMode() ? FoWHelper.getTilePositionsToShow(game, player) : Set.of();
+boolean offer = !game.isFowMode()
+        || (FoWHelper.knowsTile(game, player, pos) && FOWPlusService.canActivatePosition(pos, player, game, visible));
+```
+Use `FoWHelper.isKnownAnomaly` instead of `tile.isAnomaly(...)` when the anomaly test decides what is listed.
+Check the same condition again in the handler that receives the pick, so a stale or crafted id is refused too.
+
+**A faction-specific name reaches another player.** A named agent, hero, faction tech or breakthrough identifies the
+faction. In text another player reads in fog, mask it, and keep the name for the owner and outside fog:
+```java
+String name = game.isFowMode() && !reader.hasLeader(ID) ? "an agent" : "_Veyla, the Arcanum agent_";
+```
+Agent modules get this from `AgentUse.agentNameFor(reader)`.
 
 **A card or ability "reveals" something to one player.** Send it to that player's cards-info thread or
 `getCorrectChannel()`, never to the main channel, and log it for the GM.
@@ -396,7 +418,8 @@ Fog points:
   `agenda.rider.placedFog`; reacts use `fogReaction`. During voting, the summary goes only to the next voter's
   private channel; the main channel gets "voting started / next voter notified". The full result is posted at
   `resolveTime`.
-- `HIDE_TOTAL_VOTES` and `HIDE_VOTE_ORDER` are applied in `getVoteCountMessage`. Elect Planet votes use the
+- `HIDE_TOTAL_VOTES` and `HIDE_VOTE_ORDER` are applied in `getVoteCountMessage`. `HIDE_TOTAL_VOTES` hides how many
+  votes players have available; the per-outcome totals in the summaries stay visible by design. Elect Planet votes use the
   planet-target rules (`fogPlanetOutcomeButtons`, `PlanetTargetSpec.alwaysInclude` keeps outcomes already voted
   for).
 - Comms: `ALLOW_AGENDA_COMMS` opens managed comms to everyone during the agenda phase (forced off by FoW+).
@@ -433,12 +456,16 @@ Fog points:
   (`postFogOfferPointer`); no public table-talk post. Ratified trades: `announceFogRatification` to the two
   traders, `notifyObserversOfRatifiedTransaction` to each third party who can see at least one trader, with a
   per-viewer summary ("someone", item categories only). Third parties who see neither trader hear nothing.
+- The legacy direct-send flow puts the partner in its ids with `factionOrColorForButtonId` (`transact_*`, `send_*`,
+  `resolveDMZTrade_`) and tells third parties who can see a trader what was sent, through
+  `pingPlayersTransaction`.
 - Promissory notes travel "face down" unless they go to a play area (`reportSentProm`).
   `HubrisAllianceRule.refuses` refuses Alliance to a Hubris holder in fog instead of hiding the button.
 - Pillage: the prompt goes to the Mentak player privately and names the target by color.
   `OPTIONAL_PILLAGABLE_TG` covers optional trade-good gains from other components, not transactions.
-- New tradable item: add it to both pickers (with a blind variant), to `resolveSpecificTransButtonPress`, and to
-  the observer summary; build button ids from colors, not factions.
+- New tradable item: add it to both pickers (with a blind variant), to `resolveSpecificTransButtonPress`, to the
+  observer summary and to `LEGACY_SEND_CATEGORIES_FOR_FOG_OBSERVERS` (the legacy third-party ping); build button
+  ids with `factionOrColorForButtonId`.
 
 ### 6.4 Communication
 
@@ -452,7 +479,9 @@ Fog points:
   → `handleMessage` → `relay` checks `canTalk`, strips mentions, posts to the receiver and notifies the inbox
   (rate-limited). Thread names use `CommsColorMarker`.
 - **Whispers** (`/fow whisper`, or typing `to<color> message`): `WhisperService.sendWhisper`. In fog the sender is
-  shown by color only and delivered privately.
+  shown by color only and delivered privately. The sender's confirmation ends with the same neutral note for every
+  target ("whisper only to your neighbours"); the bot never says whether the target is a neighbour, which would be
+  an oracle.
 - **Bot-to-player**: see sections 3 and 4.3. Bot text that mentions a third player in a comms or private channel
   uses colors; anything a relayed player writes is theirs.
 - Code that adds a new way for players to reach each other must respect the comms options: no pings across
@@ -462,25 +491,17 @@ Fog points:
 
 ## 7. Known gaps (do not copy these patterns)
 
-- `TransactionHelper` legacy flow puts faction ids in custom_ids (`transact_*`, `send_*`) and is still used in
-  fog when `NEW_TRANSACTIONS` is off. On the legacy button path only promissory notes and relic fragments reach
-  `pingPlayersTransaction`; trade goods, commodities, action cards and techs tell no third party.
-- `XinPnHandler` (Statecraft Mentor) puts the holder's faction id in its planet-target prefix and parses the id by
-  hand instead of using `resolve` / `fizzle`.
-- `PlanetTargetService.pageNumberFor` strips only the `FFCC_` gate, so paging probably breaks for dummy players,
-  whose ids start with `dummyPlayerSpoof` (suspected, not tested).
-- Hacan mech trade (legacy) shows the Hacan faction emoji in the receiver's private channel; the Red Creuss wash
-  posts unfogged names.
-- `AgendaHelper.revealAgenda` posts an unfogged representation for the Evenfall speaker, and the Inner Sanctum
-  announcement names a faction tech in the main channel.
-- `HIDE_TOTAL_VOTES` does not hide per-outcome totals in the agenda summaries.
-- `GMService.getGMChannel` falls back to the main channel, so in a fog game with no private channel **and** no GM
-  room, a `getCorrectChannel()` message becomes public.
-- `WhisperService` delivers first and then warns when the target is not a neighbour (`getNeighbouringPlayers`),
-  which tells the sender whether they are neighbours; it ignores managed and anonymous comm partners.
-- The Javadoc on `Player.getCorrectChannel()` ("otherwise the GM channel") is out of date. The Javadoc above
-  `FoWHelper.sendButtonsToAffected` belongs to `notifyActorAndAffectedElsePublic` and wrongly says non-fog
-  `getCorrectChannel()` can be a private channel. Trust section 3 of this guide.
+- `PlanetTargetLeakGuardTest.KNOWN_LEAKS` lists planet pickers that bypass `PlanetTargetService`. Theodisi
+  Minister of Relations and Beans Hand of the Emperor still show the other player's planets in fog. Bloom
+  Sporefall and Starter Culture and Netrunners Emotet filter to systems in view, but have no Blind Target. Move one to `PlanetTargetService` and remove its entry.
+- `XxchaAgent`: a copy through Yssaril still lists the target's exhausted planets, because Blind Target ids cannot
+  carry the `~cc` copy flag (TODO in the class).
+- `XinPnHandler` (Statecraft Mentor) parses its planet id by hand instead of using `resolve` / `fizzle`.
+- A fog player with no private channel **and** no GM room gets their `getCorrectChannel()` messages in the main
+  channel. The bot logs one warning per seat; the GM has to create the channel.
+- `FoWHelper.isPrivateGame(game, event)` is not fog-gated (see section 2); gating it would change normal games.
+- Movement through `TacticalActionDisplacementService` pings nothing on its own (see 6.1); changing that is a
+  gameplay decision, not a leak fix.
 - `grep -rn "TODO.*fog" src/main/java` lists the rest.
 
 ---
@@ -492,13 +513,15 @@ Before you finish a change that touches a component:
 - [ ] Every new message has a deliberate destination (section 3), and the non-fog destination is unchanged.
 - [ ] Other players are named with a fog-safe form; `…Unfogged()` appears only in the subject's own channel or
       for the GM.
-- [ ] No faction id of another player in a custom_id, select value or thread name in fog.
+- [ ] No faction id of another player in a custom_id, select value or thread name in fog
+      (`factionOrColorForButtonId`, `TBD_FACTION`).
+- [ ] Faction-specific card and leader names are masked in text another player reads in fog.
+- [ ] System lists offer live facts only for positions visible now, and the handler checks the pick again.
 - [ ] Planet targets go through `PlanetTargetService`; position targets through `BlindSelectionService`; player
       targets through `fogSafeTargetButton`.
 - [ ] Hidden-state legality fizzles at resolution; no "no legal target" or "cannot target" text.
 - [ ] Lists and trigger windows do not change shape based on hidden state.
-- [ ] Visible board changes ping the system; stat changes ping stat viewers; every `ping*` call sits inside
-      `game.isFowMode()`; the GM gets the unfogged log.
+- [ ] Visible board changes ping the system; stat changes ping stat viewers; the GM gets the unfogged log.
 - [ ] Specific `FOWOption`s are checked rather than FoW+; new optional behaviour is behind an option or
       `FOG_QOL_01`.
 - [ ] Handlers that change state keep `save = true` (it picks the write lock).
@@ -506,8 +529,10 @@ Before you finish a change that touches a component:
 Tests:
 - Fog unit tests live in `src/test/java/ti4/service/fow/`. Copy the setup from `PlanetTargetServiceTest`,
   `BlindSelectionServiceTest` or `FogViewerTest` for a fog game with seats and tiles.
-- `PlanetTargetLeakGuardTest` catches hand-rolled planet button loops; add to its `ALLOWED` list only with a
-  reason.
+- `PlanetTargetLeakGuardTest` catches hand-rolled planet button loops and streams; add to its `ALLOWED` set only
+  with a reason, and to `KNOWN_LEAKS` only for a real leak you are not fixing now.
+- `FoWHelperTest` covers `isNamedInPing` and the ping helpers' non-fog no-op; `ArgRenderTest` covers the
+  `PlayerForm` fog renders.
 - `TextAsLogicGuardTest` catches logic on display text, which fog wording would break.
 - Suggest a testbed check for the developer: presets can set `"fog"` (see
   [TESTBED_AGENT_GUIDE.md](TESTBED_AGENT_GUIDE.md)). Do not write testbed files unless asked.

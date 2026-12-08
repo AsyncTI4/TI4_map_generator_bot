@@ -259,20 +259,6 @@ public final class FoWHelper {
         }
     }
 
-    /**
-     * Announces a two-player interaction, with fog handled. Under fog, sends a private "you did X"
-     * message to the {@code actor} and a private "X happened to you" message to the {@code affected}
-     * player. In a normal game, sends a single third-person {@code publicMessage} to the actor's
-     * channel. Replaces
-     * {@code if (fowMode) { send(actor, …); send(affected, …); } else { send(actor, publicMsg); }}.
-     *
-     * <p><b>Only use this when the original non-fog message went to the actor's channel.</b> The
-     * non-fog send goes to {@code actor.getCorrectChannel()}, which is not always the public main
-     * channel — in a normal game where players have private channels,
-     * {@link Player#getCorrectChannel()} returns the actor's private channel. If the non-fog message
-     * instead needs to reach the {@code affected} player or the public main channel, keep explicit
-     * routing — this helper would send it to the wrong place.
-     */
     public static void sendButtonsToAffected(
             Game game, MessageChannel actorChannel, Player affected, String message, List<Button> buttons) {
         sendButtonsToAffected(game, actorChannel, affected, message, message, buttons);
@@ -293,6 +279,20 @@ public final class FoWHelper {
         MessageHelper.sendMessageToChannelWithButtons(affected.getCorrectChannel(), affectedFogMessage, buttons);
     }
 
+    /**
+     * Announces a two-player interaction, with fog handled. Under fog, sends a private "you did X"
+     * message to the {@code actor} and a private "X happened to you" message to the {@code affected}
+     * player. In a normal game, sends a single third-person {@code publicMessage} to the actor's
+     * channel. Replaces
+     * {@code if (fowMode) { send(actor, …); send(affected, …); } else { send(actor, publicMsg); }}.
+     *
+     * <p><b>Only use this when the original non-fog message went to the actor's channel.</b> The
+     * non-fog send goes to {@code actor.getCorrectChannel()}, which is not always the public main
+     * channel — in a normal game where players have private channels,
+     * {@link Player#getCorrectChannel()} returns the actor's private channel. If the non-fog message
+     * instead needs to reach the {@code affected} player or the public main channel, keep explicit
+     * routing — this helper would send it to the wrong place.
+     */
     public static void notifyActorAndAffectedElsePublic(
             Game game,
             Player actor,
