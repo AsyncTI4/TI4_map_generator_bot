@@ -50,7 +50,7 @@ public class PharadnTechHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 player.getRepresentation()
-                        + ", please choose the anomaly you wish to make ineffective this tactical action.",
+                        + ", please choose the system whose anomaly effects you wish to negate this tactical action.",
                 buttons);
     }
 
@@ -76,8 +76,8 @@ public class PharadnTechHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentation() + " used _Reality-Field Impactor_; "
+                player.getRepresentation() + " used _Reality-Field Impactor_; anomalies in "
                         + tile.getRepresentationForButtons(game, player)
-                        + " has no effect until this tactical action ends.");
+                        + " have no effect until this tactical action ends.");
     }
 }

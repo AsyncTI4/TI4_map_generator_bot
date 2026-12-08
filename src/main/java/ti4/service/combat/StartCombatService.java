@@ -451,6 +451,8 @@ public class StartCombatService {
         game.setStoredValue(combatName2, "");
         combatName2 = COMBAT_ROUND_TRACKER + player2.getFaction() + tile.getPosition() + unitHolderName;
         game.setStoredValue(combatName2, "");
+        ToldarTechHandler.clearCombat(game, player1, tile, unitHolderName);
+        ToldarTechHandler.clearCombat(game, player2, tile, unitHolderName);
         AeternaTechHandler.resetThanatocyteLatticeForCombat(game, player1, tile, unitHolderName);
         AeternaTechHandler.resetThanatocyteLatticeForCombat(game, player2, tile, unitHolderName);
         if (firstCombatThread) {

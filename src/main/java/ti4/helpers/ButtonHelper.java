@@ -76,7 +76,6 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.aeter
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.aeterna.AeternaBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumTechHandler;
-import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.oblivion.OblivionBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.oblivion.OblivionUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.ponthous.PonthousUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.scrapyard.ScrapyardAbilitiesHandler;
@@ -6421,9 +6420,6 @@ public class ButtonHelper {
             Game game, Player player, Tile tile, GenericInteractionCreateEvent event) {
         if (XyrixPromissoryHandler.offerAdditionalFrontierExplore(event, game, player, tile)) {
             return;
-        } else if (player.hasUnlockedBreakthrough("oblivionbt")) {
-            OblivionBreakthroughHandler.offerFrontierExplores(
-                    event, game, player, tile, player.hasAbility("voidsailors") ? 3 : 2);
         } else if (player.hasAbility("voidsailors")) {
             String cardID1 = game.drawExplore(Constants.FRONTIER);
             String cardID2 = game.drawExplore(Constants.FRONTIER);

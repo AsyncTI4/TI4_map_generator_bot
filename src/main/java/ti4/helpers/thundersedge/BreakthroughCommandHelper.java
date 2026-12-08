@@ -19,7 +19,6 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.natau.NatauBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.kairn.KairnBreakthroughHandler;
-import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.oblivion.OblivionBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.revenant.RevenantBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.thrones.ThronesUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.onyxxa.OnyxxaBreakthroughHandler;
@@ -266,10 +265,6 @@ public final class BreakthroughCommandHelper {
             if ("thronesbt".equalsIgnoreCase(bt.getID())) {
                 player.addOwnedUnitByID("thrones_aurelion");
                 ThronesUnitHandler.offerAurelionPlacement(game, player);
-            }
-            // TODO: oblivionbt is now Cosmic Manifestations, this Call of the Void hook looks stale; confirm card text.
-            if ("oblivionbt".equalsIgnoreCase(bt.getID())) {
-                OblivionBreakthroughHandler.startCallOfTheVoid(game, player);
             }
             if ("toldarbt".equalsIgnoreCase(bt.getID())
                     || "toldarbthonor".equalsIgnoreCase(bt.getID())
