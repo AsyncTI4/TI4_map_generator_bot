@@ -13,6 +13,11 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.PromissoryNoteHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -47,7 +52,7 @@ class ShowPN extends GameStateSubcommand {
         }
 
         if (pnID == null) {
-            MessageHelper.sendMessageToEventChannel(event, "No such promissory note ID found, please retry.");
+            MessageHelper.sendMessageToEventChannel(event, Msg.of("transaction.command.noSuchId"), getGame());
             return;
         }
 
@@ -69,14 +74,21 @@ class ShowPN extends GameStateSubcommand {
         player.setPromissoryNote(pnID);
 
         if (game.isFowMode()) {
-            MessageHelper.sendMessageToEventChannel(event, "Promissory note has been shown.");
+            MessageHelper.sendMessageToEventChannel(event, Msg.of("transaction.command.shown"), game);
         } else {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    player.getRepresentation() + " has shown a promissory note to " + targetPlayer.getRepresentation()
-                            + ".");
+                    Msg.of("transaction.command.shownTo")
+                            .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
+                            .with("target", Arg.player(targetPlayer, PlayerForm.REPRESENTATION)),
+                    game);
         }
-        String message = player.getRepresentation(false, false) + " has shown you a promissory note:";
+        String message = Texts.getBean()
+                .render(
+                        Msg.of("transaction.command.shownYou")
+                                .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING)),
+                        Lang.of(targetPlayer),
+                        game);
         PromissoryNoteHelper.sendPromissoryNoteInfo(game, player, longPNDisplay);
         MessageHelper.sendMessageEmbedsToCardsInfoThread(targetPlayer, message, List.of(pnEmbed));
     }

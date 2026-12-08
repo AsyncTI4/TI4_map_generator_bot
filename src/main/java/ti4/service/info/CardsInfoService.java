@@ -6,6 +6,8 @@ import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
+import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
+import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.BeansRelicHandler;
@@ -36,7 +38,6 @@ import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsDSButto
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsTEButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.TheodisiMonumentsHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.TwilightsFallMonumentsButtonHandler;
-import ti4.discord.interactions.commands.CommandHelper;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ActionCardHelper;
@@ -44,6 +45,12 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.PromissoryNoteHelper;
 import ti4.helpers.bluereverie.BlueReverieTechHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.agenda.IsPlayerElectedService;
@@ -100,8 +107,7 @@ public class CardsInfoService {
 
     public static void sendCardsInfo(Game game, Player player, GenericInteractionCreateEvent event) {
         if (player == null) return;
-        String headerText = player.getRepresentation() + " Somebody" + CommandHelper.getHeaderText(event);
-        MessageHelper.sendMessageToPlayerCardsInfoThread(player, headerText);
+        MessageHelper.sendMessageToPlayerCardsInfoThread(player, header(player, event));
         sendCardsInfo(game, player);
     }
 
@@ -111,18 +117,26 @@ public class CardsInfoService {
         XyrixTomeHandler.sendTomeInfo(game, player);
         PromissoryNoteHelper.sendPromissoryNoteInfo(game, player, false);
         sendVariousAdditionalButtons(game, player);
-        MessageHelper.sendMessageToPlayerCardsInfoThread(player, """
-                You may whisper to people from here by starting a message with `to[color]` or `to[faction]`.\
+        MessageHelper.sendMessageToPlayerCardsInfoThread(player, Msg.of("cardsinfo.whisperHelp"));
+    }
 
-                You may schedule a message to yourself (delivered at start of your next turn) by starting a message with `tofutureme`.\
-
-                You may schedule a message to others (delivered at start of their next turn) by starting a message with `tofuture[color]` or `tofuture[faction]`.""");
+    private static Msg header(Player player, GenericInteractionCreateEvent event) {
+        Msg header = Msg.of("cardsinfo.header").with("player", Arg.player(player, PlayerForm.REPRESENTATION));
+        if (event instanceof SlashCommandInteractionEvent slash) {
+            return header.with("kind", "slash").with("command", Arg.raw(slash.getCommandString()));
+        }
+        if (event instanceof ButtonInteractionEvent button) {
+            return header.with("kind", "button")
+                    .with("command", Arg.raw(button.getButton().getCustomId()));
+        }
+        return header.with("kind", "other").with("command", Arg.raw(""));
     }
 
     public static void sendVariousAdditionalButtons(Game game, Player player) {
         ThreadChannel playerCardsInfoThread = player.getCardsInfoThread();
         if (playerCardsInfoThread == null) return;
 
+        SupportedLanguage lang = Lang.of(player);
         List<Button> buttons = new ArrayList<>();
         Button cenotaphCircuitButton = ChoirBreakthroughHandler.getCenotaphCircuitButton(game, player);
         if (cenotaphCircuitButton != null) {
@@ -196,10 +210,11 @@ public class CardsInfoService {
         if (MegagameTradeInfoService.isAvailable(game)) {
             buttons.add(MegagameTradeInfoService.openButton());
         }
-        Button modify = Buttons.gray("getModifyTiles", "Modify Units");
+        Button modify = Buttons.gray("getModifyTiles", Msg.of("cardsinfo.modifyUnits.button"), lang);
         buttons.add(modify);
         if (game.playerHasLeaderUnlockedOrAlliance(player, "naalucommander")) {
-            buttons.add(Buttons.gray("naaluCommander", "Do Naalu Commander", FactionEmojis.Naalu));
+            buttons.add(Buttons.gray(
+                    "naaluCommander", Msg.of("cardsinfo.naaluCommander.button"), lang, FactionEmojis.Naalu));
         }
         if (game.playerHasLeaderUnlockedOrAlliance(player, "uydaicommander")) {
             buttons.add(Buttons.gray("uydaiCommander", "Pay 1 Trade Good to Use Uydai Commander", FactionEmojis.uydai));
@@ -286,7 +301,7 @@ public class CardsInfoService {
         }
         if (player.hasSpaceStation()) {
             buttons.add(Buttons.gray(
-                    "startTradeStationConvert", "Convert Commodities With Space Station", MiscEmojis.comm));
+                    "startTradeStationConvert", Msg.of("cardsinfo.spaceStationConvert.button"), lang, MiscEmojis.comm));
         }
         if (player.hasPlanet("aurelionstation") && !player.getExhaustedPlanets().contains("aurelionstation")) {
             buttons.add(ThronesUnitHandler.getAurelionCommodityConversionButton(player));
@@ -313,7 +328,8 @@ public class CardsInfoService {
                     player.factionButtonChecker() + "hiddenVaultsDestroy", "Destroy Units", FactionEmojis.pharadn));
         }
         if (IsPlayerElectedService.isPlayerElected(game, player, "minister_peace")) {
-            buttons.add(Buttons.gray("ministerOfPeace", "Use Minister of Peace", CardEmojis.Agenda));
+            buttons.add(Buttons.gray(
+                    "ministerOfPeace", Msg.of("cardsinfo.ministerOfPeace.button"), lang, CardEmojis.Agenda));
         }
         if (IsPlayerElectedService.isPlayerElected(game, player, "ministercontrol")) {
             buttons.add(Buttons.gray("theodisiMinisterControl", "Discard Minister of Control", CardEmojis.Agenda));
@@ -322,7 +338,8 @@ public class CardsInfoService {
                         && game.getPlayers().values().stream()
                                 .anyMatch(p -> p.getAbilities().contains("galvanize"))
                 || game.isFowMode() && player.getAbilities().contains("galvanize")) {
-            buttons.add(Buttons.gray("getToggleGalvanizeTiles", "Galvanize Units", FactionEmojis.Bastion));
+            buttons.add(Buttons.gray(
+                    "getToggleGalvanizeTiles", Msg.of("cardsinfo.galvanize.button"), lang, FactionEmojis.Bastion));
         }
         if (!game.isFowMode()
                         && game.getPlayers().values().stream()
@@ -331,7 +348,8 @@ public class CardsInfoService {
             buttons.add(Buttons.gray("getHallowTiles", "Hallow Units", FactionEmojis.valdyrjur));
         }
         if (player.hasUnlockedBreakthrough("titansbt")) {
-            buttons.add(Buttons.gray("selectPlayerToSleeper", "Add a sleeper token", MiscEmojis.Sleeper));
+            buttons.add(Buttons.gray(
+                    "selectPlayerToSleeper", Msg.of("cardsinfo.sleeperToken.button"), lang, MiscEmojis.Sleeper));
         }
         if (player.hasUnexhaustedLeader("vadenagent")) {
             buttons.add(Buttons.gray("getAgentSelection_vadenagent", "Use Vaden Agent", FactionEmojis.vaden));
@@ -357,7 +375,7 @@ public class CardsInfoService {
         }
         if (player.hasUnexhaustedLeader("naazagent")) {
             buttons.add(
-                    Buttons.gray("getAgentSelection_naazagent", "Use NRA Agent on Someone Else", FactionEmojis.Naaz));
+                    Buttons.gray("getAgentSelection_naazagent", agentOnSomeoneElse("NRA"), lang, FactionEmojis.Naaz));
         }
         if (player.hasUnexhaustedLeader("crystellumagent")) {
             CrystellumAgent.addCardsInfoButton(buttons, player);
@@ -370,33 +388,34 @@ public class CardsInfoService {
         }
         if (player.hasUnexhaustedLeader("empyreanagent")) {
             buttons.add(Buttons.gray(
-                    "getAgentSelection_empyreanagent", "Use Empyrean Agent on Someone Else", FactionEmojis.Empyrean));
+                    "getAgentSelection_empyreanagent", agentOnSomeoneElse("Empyrean"), lang, FactionEmojis.Empyrean));
         }
         if (player.hasUnexhaustedLeader("keleresagent")) {
             buttons.add(Buttons.gray(
-                    "getAgentSelection_keleresagent", "Use Keleres Agent on Someone Else", FactionEmojis.Keleres));
+                    "getAgentSelection_keleresagent", agentOnSomeoneElse("Keleres"), lang, FactionEmojis.Keleres));
         }
         if (player.hasUnexhaustedLeader("winnuagent")) {
             buttons.add(Buttons.gray(
-                    "getAgentSelection_winnuagent", "Use Winnu Agent on Someone Else", FactionEmojis.Winnu));
+                    "getAgentSelection_winnuagent", agentOnSomeoneElse("Winnu"), lang, FactionEmojis.Winnu));
         }
         if (player.hasUnexhaustedLeader("jolnaragent")) {
             buttons.add(Buttons.gray(
-                    "getAgentSelection_jolnaragent", "Use Jolnar Agent on Someone Else", FactionEmojis.Jolnar));
+                    "getAgentSelection_jolnaragent", agentOnSomeoneElse("Jolnar"), lang, FactionEmojis.Jolnar));
         }
         if (player.hasUnexhaustedLeader("l1z1xagent")) {
             buttons.add(Buttons.gray(
-                    "getAgentSelection_l1z1xagent", "Use L1Z1X Agent on Someone Else", FactionEmojis.L1Z1X));
+                    "getAgentSelection_l1z1xagent", agentOnSomeoneElse("L1Z1X"), lang, FactionEmojis.L1Z1X));
         }
         if (player.hasUnexhaustedLeader("experimentalagent")) {
             buttons.add(Buttons.gray(
                     "getAgentSelection_experimentalagent",
-                    "Use Experimental Genome on Someone Else",
+                    Msg.of("cardsinfo.experimentalGenomeOnSomeoneElse.button"),
+                    lang,
                     FactionEmojis.Jolnar));
         }
         if (player.hasUnexhaustedLeader("sardakkagent")) {
             buttons.add(Buttons.gray(
-                    "getAgentSelection_sardakkagent", "Use Sardakk Agent on Someone Else", FactionEmojis.Sardakk));
+                    "getAgentSelection_sardakkagent", agentOnSomeoneElse("Sardakk"), lang, FactionEmojis.Sardakk));
         }
         if (player.hasUnexhaustedLeader("nokaragent")) {
             buttons.add(Buttons.gray("getAgentSelection_nokaragent", "Use Nokar Agent", FactionEmojis.nokar));
@@ -426,37 +445,42 @@ public class CardsInfoService {
             buttons.add(Buttons.gray("getAgentSelection_gledgeagent", "Use Gledge Agent", FactionEmojis.gledge));
         }
         if (player.hasUnexhaustedLeader("saaragent")) {
-            buttons.add(Buttons.gray("getAgentSelection_saaragent", "Use Saar Agent", FactionEmojis.Saar));
+            buttons.add(Buttons.gray("getAgentSelection_saaragent", useAgent("Saar"), lang, FactionEmojis.Saar));
         }
         if (player.hasUnlockedBreakthrough("yssarilbt")) {
-            buttons.add(Buttons.green("startYssarilbt", "Use Yssaril Breakthrough", FactionEmojis.Yssaril));
+            buttons.add(Buttons.green(
+                    "startYssarilbt", Msg.of("cardsinfo.yssarilBreakthrough.button"), lang, FactionEmojis.Yssaril));
         }
         if (player.hasUnlockedBreakthrough("empyreanbt") && VoidTetherService.hasEnforcedTether(game)) {
-            buttons.add(Buttons.gray("voidTetherAccessMenu", "Void Tether Access", FactionEmojis.Empyrean));
+            buttons.add(Buttons.gray(
+                    "voidTetherAccessMenu", Msg.of("cardsinfo.voidTether.button"), lang, FactionEmojis.Empyrean));
         }
         if (player.hasAbility("pillage") && !game.isTwilightsFallMode()) {
             if (game.getStoredValue("willPillageOwnTransactions" + player.getFaction())
                     .isEmpty()) {
                 buttons.add(Buttons.green(
                         "setwillPillageOwnTransactions_no",
-                        "Turn Off Pillage Pings On Your Transactions",
+                        Msg.of("cardsinfo.pillagePings.off.button"),
+                        lang,
                         FactionEmojis.Mentak));
             } else {
                 buttons.add(Buttons.red(
                         "setwillPillageOwnTransactions_yes",
-                        "Turn On Pillage Pings On Your Transactions",
+                        Msg.of("cardsinfo.pillagePings.on.button"),
+                        lang,
                         FactionEmojis.Mentak));
             }
         }
         if (player.hasUnexhaustedLeader("deepwroughtagent")) {
             buttons.add(Buttons.gray(
                     "getAgentSelection_deepwroughtagent",
-                    "Use Deepwrought Agent on Someone Else",
+                    agentOnSomeoneElse("Deepwrought"),
+                    lang,
                     FactionEmojis.Deepwrought));
         }
         if (player.hasUnexhaustedLeader("hyperagent")) {
             buttons.add(Buttons.gray(
-                    "getAgentSelection_hyperagent", "Use Hyper Agent on Someone Else", FactionEmojis.Mentak));
+                    "getAgentSelection_hyperagent", agentOnSomeoneElse("Hyper"), lang, FactionEmojis.Mentak));
         }
         if (player.hasTech("tf-predictivecommand")
                 && !player.getExhaustedTechs().contains("tf-predictivecommand")) {
@@ -467,12 +491,15 @@ public class CardsInfoService {
             buttons.add(Buttons.gray("exhaustTech_tf-radiantsigils", "Exhaust Radiant Sigils", FactionEmojis.edyn));
         }
         if (player.hasUnexhaustedLeader("firmamentagent")) {
-            buttons.add(
-                    Buttons.gray("getAgentSelection_firmamentagent", "Use Firmament Agent", FactionEmojis.Firmament));
+            buttons.add(Buttons.gray(
+                    "getAgentSelection_firmamentagent", useAgent("Firmament"), lang, FactionEmojis.Firmament));
         }
         if (player.hasAbility("laws_order") && !game.getLaws().isEmpty()) {
             buttons.add(Buttons.gray(
-                    player.factionButtonChecker() + "useLawsOrder", "Pay To Ignore Laws", FactionEmojis.Keleres));
+                    player.factionButtonChecker() + "useLawsOrder",
+                    Msg.of("cardsinfo.lawsOrder.button"),
+                    lang,
+                    FactionEmojis.Keleres));
         }
         if (game.isVeiledHeartMode()) {
             buttons.add(Buttons.green("revealVeiledCards", "Reveal Veiled Cards"));
@@ -493,7 +520,7 @@ public class CardsInfoService {
             buttons.add(Buttons.gray("fakeHiredGuns", "Sell Ships Via Hired Guns", FactionEmojis.nokar));
         }
         if (player.hasUnexhaustedLeader("ghostagent")) {
-            buttons.add(Buttons.gray("getAgentSelection_ghostagent", "Use Ghost Agent", FactionEmojis.Ghost));
+            buttons.add(Buttons.gray("getAgentSelection_ghostagent", useAgent("Ghost"), lang, FactionEmojis.Ghost));
         }
         if (player.getPathTokenCounter() > 0) {
             buttons.add(
@@ -529,9 +556,9 @@ public class CardsInfoService {
                 f = FactionEmojis.kollecc;
             }
             if (f == null) {
-                buttons.add(Buttons.gray("getReleaseButtons", "Release Captured Units"));
+                buttons.add(Buttons.gray("getReleaseButtons", Msg.of("cardsinfo.releaseCaptured.button"), lang));
             } else {
-                buttons.add(Buttons.gray("getReleaseButtons", "Release Captured Units", f));
+                buttons.add(Buttons.gray("getReleaseButtons", Msg.of("cardsinfo.releaseCaptured.button"), lang, f));
             }
         }
         if (player.hasRelicReady("e6-g0_network")) {
@@ -539,7 +566,8 @@ public class CardsInfoService {
         }
         if (player.hasTech("pa")
                 && ButtonHelper.getPsychoTechPlanets(game, player).size() > 1) {
-            buttons.add(Buttons.green("getPsychoButtons", "Use Psychoarcheology", TechEmojis.BioticTech));
+            buttons.add(Buttons.green(
+                    "getPsychoButtons", Msg.of("cardsinfo.psychoarcheology.button"), lang, TechEmojis.BioticTech));
         }
         if (player.hasTechReady("dsbelky")) {
             buttons.add(Buttons.gray("exhaustTech_dsbelky", "Use Synchrony Matrix", TechEmojis.CyberneticTech));
@@ -581,7 +609,8 @@ public class CardsInfoService {
         if (player.ownsUnit("ghost_mech")
                 && ButtonHelper.getNumberOfUnitsOnTheBoard(game, player, "mech", false) > 0
                 && !ButtonHelper.isLawInPlay(game, "articles_war")) {
-            buttons.add(Buttons.gray("creussMechStep1_", "Use Creuss Mech", FactionEmojis.Ghost));
+            buttons.add(
+                    Buttons.gray("creussMechStep1_", Msg.of("cardsinfo.creussMech.button"), lang, FactionEmojis.Ghost));
         }
         if (player.ownsUnit("nivyn_mech2")
                 && ButtonHelper.getNumberOfUnitsOnTheBoard(game, player, "mech", false) > 0
@@ -600,12 +629,12 @@ public class CardsInfoService {
             buttons.add(Buttons.gray("resolveExp_Look_frontier", "Top Of Frontier Deck", FactionEmojis.Empyrean));
         }
         if (game.getPhaseOfGame().toLowerCase().contains("agendawaiting")) {
-            buttons.add(Buttons.blue("declineToQueueAWhen", "Pass On Whens"));
+            buttons.add(Buttons.blue("declineToQueueAWhen", Msg.of("cardsinfo.passOnWhens.button"), lang));
             GMService.addForcePassWhenButtonForFowGM(game, player, buttons);
         }
 
         if (player.hasRelicReady("heartofixth")) {
-            buttons.add(Buttons.blue("exhaustRelic_heartofixth", "Exhaust Heart of Ixth"));
+            buttons.add(Buttons.blue("exhaustRelic_heartofixth", Msg.of("cardsinfo.heartOfIxth.button"), lang));
         }
 
         if (player.hasAbility("planetary_reconfiguration")) {
@@ -700,10 +729,10 @@ public class CardsInfoService {
                 buttons.add(MonumentsDSButtonHandler.getReliquatFlipButton(player));
             }
         }
-        buttons.add(Buttons.gray("offerPlayerPref", "Player Settings"));
-        buttons.add(Buttons.gray("searchMyGames", "List My Games"));
-        buttons.add(Buttons.green("showObjInfo_both", "Scoring Info"));
-        buttons.add(Buttons.gray("chooseMapView", "Map Features"));
+        buttons.add(Buttons.gray("offerPlayerPref", Msg.of("cardsinfo.playerSettings.button"), lang));
+        buttons.add(Buttons.gray("searchMyGames", Msg.of("cardsinfo.listMyGames.button"), lang));
+        buttons.add(Buttons.green("showObjInfo_both", Msg.of("cardsinfo.scoringInfo.button"), lang));
+        buttons.add(Buttons.gray("chooseMapView", Msg.of("cardsinfo.mapFeatures.button"), lang));
         boolean hadAnyUnplayedSCs = false;
         for (Integer SC : player.getSCs()) {
             if (!game.getPlayedSCs().contains(SC)) {
@@ -711,7 +740,10 @@ public class CardsInfoService {
             }
         }
         if (!hadAnyUnplayedSCs) {
-            buttons.add(Buttons.red("resolvePreassignment_Pre Pass " + player.getFaction(), "Pass on Next Turn"));
+            buttons.add(Buttons.red(
+                    "resolvePreassignment_Pre Pass " + player.getFaction(),
+                    Msg.of("cardsinfo.passOnNextTurn.button"),
+                    lang));
         }
         buttons.add(Buttons.REFRESH_INFO);
 
@@ -726,13 +758,14 @@ public class CardsInfoService {
         }
         buttons.add(Buttons.POST_NOTEPAD);
         buttons.add(Buttons.EDIT_NOTEPAD);
-        buttons.add(Buttons.green("cardsInfo", "Cards Info Refresh"));
+        buttons.add(Buttons.green("cardsInfo", Msg.of("cardsinfo.refresh.button"), lang));
         if (!KnownCardsService.getKnownCardHandEmbeds(game, player).isEmpty()) {
-            buttons.add(Buttons.gray("showKnownCardHands", "Show Known Card Hands", CardEmojis.ActionCard));
+            buttons.add(Buttons.gray(
+                    "showKnownCardHands", Msg.of("cardsinfo.showKnownCardHands.button"), lang, CardEmojis.ActionCard));
         }
         RiftSetModeService.addCapturedUnitsButton(buttons, game);
 
-        String message = "You may use these buttons to do various things:";
+        String message = Texts.getBean().render(Msg.of("cardsinfo.buttons.prompt"), lang, game);
 
         // Refresh the various buttons if they're the last message in the thread
         playerCardsInfoThread
@@ -746,10 +779,18 @@ public class CardsInfoService {
                         BotLogger::catchRestError);
         MessageHelper.sendMessageToChannelWithButtons(playerCardsInfoThread, message, buttons);
         if (game.isTwilightsFallMode() && game.isFowMode()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    player.getRepresentation()
-                            + ", a reminder that genomes can be _Shatter_'d! Use best judgement on whether that is likely to occur and whether you should wait for a _Shatter_ (usually it will not).");
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
+                    Msg.of("cardsinfo.genomeShatterReminder")
+                            .with("player", Arg.player(player, PlayerForm.REPRESENTATION)));
         }
+    }
+
+    private static Msg agentOnSomeoneElse(String faction) {
+        return Msg.of("cardsinfo.agentOnSomeoneElse.button").with("faction", Arg.raw(faction));
+    }
+
+    private static Msg useAgent(String faction) {
+        return Msg.of("cardsinfo.useAgent.button").with("faction", Arg.raw(faction));
     }
 }

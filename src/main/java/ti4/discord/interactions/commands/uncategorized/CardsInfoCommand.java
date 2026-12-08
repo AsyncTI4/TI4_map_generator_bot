@@ -10,6 +10,7 @@ import ti4.discord.interactions.commands.GameStateCommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.info.CardsInfoService;
@@ -39,14 +40,14 @@ public class CardsInfoCommand extends GameStateCommand {
     public void execute(SlashCommandInteractionEvent event) {
         Player player = getPlayer();
         if (!player.isRealPlayer()) {
-            MessageHelper.sendEphemeralMessageToEventChannel(event, "This command only works on real players.");
+            MessageHelper.sendEphemeralMessageToEventChannel(
+                    event, Msg.of("cardsinfo.command.notRealPlayer"), getGame());
             return;
         }
 
         ThreadChannel cardsInfoThreadChannel = player.getCardsInfoThread();
         if (cardsInfoThreadChannel == null) {
-            MessageHelper.sendEphemeralMessageToEventChannel(
-                    event, "Unable to find or create the player's cards info thread.");
+            MessageHelper.sendEphemeralMessageToEventChannel(event, Msg.of("cardsinfo.command.noThread"), getGame());
             return;
         }
 

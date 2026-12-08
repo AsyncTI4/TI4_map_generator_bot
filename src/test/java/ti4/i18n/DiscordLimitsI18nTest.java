@@ -56,6 +56,8 @@ class DiscordLimitsI18nTest {
             Map.entry("combat.unitPick.remove.button", 12),
             Map.entry("ac.resolve.strategyCard.button", 12),
             Map.entry("ac.hand.card.button", 30),
+            Map.entry("transaction.pn.blackMarketForgery.frontier.button", 12),
+            Map.entry("transaction.pn.play.colored.button", 30),
             Map.entry("agenda.vote.planet.button", 30),
             Map.entry("ac.play.numberedStrategyCard.button", 30),
             Map.entry("ac.resolve.explorationRider.exploreBreakthrough.button", 12),
