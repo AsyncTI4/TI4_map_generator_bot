@@ -45,9 +45,9 @@ class VoteButtonHandler {
             bEvent.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
         }
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.PRE_VOTE);
-        buttons.add(Buttons.PRE_ABSTAIN);
-        buttons.add(Buttons.DONT_DO_ANYTHING);
+        buttons.add(Buttons.preVote(Lang.of(player)));
+        buttons.add(Buttons.preAbstain(Lang.of(player)));
+        buttons.add(Buttons.dontDoAnything(Lang.of(player)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(), Msg.of("agenda.vote.preVoteErased"), Lang.of(player), game, buttons);
     }
@@ -105,7 +105,8 @@ class VoteButtonHandler {
                 ButtonHelper.deleteMessage(event);
                 return;
             }
-            Msg voteMessage = AgendaTexts.withPlayer(Msg.of("agenda.vote.upToVote"), player, PlayerForm.REPRESENTATION);
+            Msg voteMessage =
+                    AgendaTexts.withPlayer(Msg.of("agenda.vote.upToVote.prompt"), player, PlayerForm.REPRESENTATION);
             String agendaDetails = game.getCurrentAgendaInfo().split("_")[1];
             List<Button> outcomeActionRow;
             if (agendaDetails.contains("For") || agendaDetails.contains("for")) {

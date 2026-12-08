@@ -96,16 +96,28 @@ public final class Buttons {
     public static final Button TRANSACTION = blue("transaction", "Transaction");
     public static final Button USE_PRODUCTION_BIOMES =
             blue("useProductionBiomes", "Use Production Biomes", FactionEmojis.Hacan);
+
+    @Deprecated
     public static final Button PASS_ON_AFTERS = blue("declineToQueueAnAfter", "Pass On \"After\"s");
+
+    @Deprecated
     public static final Button PASS_ON_WHENS = blue("declineToQueueAWhen", "Pass On \"When\"s");
+
     public static final Button GAIN_1_COMMODITY = blue("gain_1_comms", "Gain 1 Commodity", MiscEmojis.comm);
     public static final Button FLIP_AGENDA = blue("flip_agenda", "Flip Agenda");
+
+    @Deprecated
     public static final Button PRE_VOTE = green("preVote", "Pre-Vote");
+
+    @Deprecated
     public static final Button PRE_ABSTAIN = blue("resolvePreassignment_Abstain On Agenda", "Pre-Abstain");
+
     public static final Button ERASE_MY_VOTE = red("eraseMyVote", "Erase my vote & have me vote again");
     public static final Button ERASE_MY_RIDERS = red("eraseMyRiders", "Erase my riders");
     public static final Button DONT_DO_ANYTHING = red("deleteButtons", "Don't do anything");
     public static final Button DONT_ROLL_ANYTHING = red("deleteButtons", "Don't Roll Anything");
+
+    @Deprecated
     public static final Button PLAY_A_WHEN = red("queueAWhen", "Play A \"When\"");
 
     @Deprecated
@@ -368,6 +380,30 @@ public final class Buttons {
 
     public static Button declineDeleteButtonsGray(SupportedLanguage lang) {
         return gray("deleteButtons", Msg.of("common.decline.button"), lang);
+    }
+
+    public static Button dontDoAnything(SupportedLanguage lang) {
+        return red("deleteButtons", Msg.of("common.dontDoAnything.button"), lang);
+    }
+
+    public static Button passOnWhens(SupportedLanguage lang) {
+        return blue("declineToQueueAWhen", Msg.of("agenda.whens.passOnWhens.button"), lang);
+    }
+
+    public static Button passOnAfters(SupportedLanguage lang) {
+        return blue("declineToQueueAnAfter", Msg.of("agenda.afters.passOnAfters.button"), lang);
+    }
+
+    public static Button playAWhen(SupportedLanguage lang) {
+        return red("queueAWhen", Msg.of("agenda.whens.playAWhen.button"), lang);
+    }
+
+    public static Button preVote(SupportedLanguage lang) {
+        return green("preVote", Msg.of("agenda.preVote.preVote.button"), lang);
+    }
+
+    public static Button preAbstain(SupportedLanguage lang) {
+        return blue("resolvePreassignment_Abstain On Agenda", Msg.of("agenda.preVote.preAbstain.button"), lang);
     }
 
     public static Button rgToggle(boolean isDisable, String buttonID, String buttonLabel, TI4Emoji emoji) {
