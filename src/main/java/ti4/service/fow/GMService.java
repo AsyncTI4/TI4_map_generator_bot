@@ -5,6 +5,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.dv8tion.jda.api.components.MessageTopLevelComponent;
@@ -69,6 +71,8 @@ public final class GMService {
             Buttons.gray("gmCheckPlayerHands_pns", "All PNs", CardEmojis.PN),
             Buttons.DONE_DELETE_BUTTONS);
 
+    private static final Set<String> SEATS_WARNED_ABOUT_PUBLIC_FALLBACK = ConcurrentHashMap.newKeySet();
+
     private static final String ACTIVITY_LOG_THREAD = "-activity-log";
     private static final String STATUS_SUMMARY_THREAD = "Status Summaries";
 
@@ -96,6 +100,24 @@ public final class GMService {
     public static TextChannel getGMChannel(Game game) {
         TextChannel gmRoom = gmRoomOrNull(game);
         return gmRoom == null ? game.getMainGameChannel() : gmRoom;
+    }
+
+    public static TextChannel channelForFogPlayerWithoutPrivateChannel(Game game, Player player) {
+        TextChannel gmRoom = gmRoomOrNull(game);
+        if (gmRoom != null) {
+            return gmRoom;
+        }
+        warnOnceThatPrivateMessagesGoToMainChannel(game, player);
+        return game.getMainGameChannel();
+    }
+
+    private static void warnOnceThatPrivateMessagesGoToMainChannel(Game game, Player player) {
+        String seat = game.getName() + "|" + player.getColor();
+        if (!SEATS_WARNED_ABOUT_PUBLIC_FALLBACK.add(seat)) {
+            return;
+        }
+        BotLogger.warning("Fog game " + game.getName() + " has no private channel for " + player.getColor()
+                + " and no GM room; that player's private messages are being posted in the main game channel.");
     }
 
     public static TextChannel gmRoomOrNull(Game game) {

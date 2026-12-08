@@ -3689,7 +3689,8 @@ public class Player extends PlayerProperties implements StoredValueHelper {
     }
 
     /**
-     * @return Player's private channel if Fog of War game, otherwise the GM channel
+     * @return In Fog of War the player's private channel (the GM room if it is missing); otherwise the main game
+     *     channel
      */
     public TextChannel getCorrectChannel() {
         TextChannel privateChannel = getPrivateChannel();
@@ -3697,7 +3698,7 @@ public class Player extends PlayerProperties implements StoredValueHelper {
             if (privateChannel != null) {
                 return privateChannel;
             }
-            return GMService.getGMChannel(game);
+            return GMService.channelForFogPlayerWithoutPrivateChannel(game, this);
         }
         return game.getMainGameChannel();
     }

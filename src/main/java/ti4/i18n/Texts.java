@@ -67,7 +67,7 @@ public class Texts {
             case REPRESENTATION_NO_PING -> player.getRepresentationNoPing();
             case UNFOGGED -> player.getRepresentationUnfogged();
             case UNFOGGED_NO_PING -> player.getRepresentation(true, false);
-            case FACTION_EMOJI -> player.getFactionEmoji();
+            case FACTION_EMOJI -> player.fogSafeEmoji();
             case FACTION_EMOJI_OR_COLOR -> player.getFactionEmojiOrColor();
         };
     }

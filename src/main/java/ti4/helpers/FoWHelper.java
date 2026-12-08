@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.dv8tion.jda.api.components.buttons.Button;
@@ -266,12 +267,10 @@ public final class FoWHelper {
      * channel. Replaces
      * {@code if (fowMode) { send(actor, …); send(affected, …); } else { send(actor, publicMsg); }}.
      *
-     * <p><b>Only use this when the original non-fog message went to the actor's channel.</b> The
-     * non-fog send goes to {@code actor.getCorrectChannel()}, which is not always the public main
-     * channel — in a normal game where players have private channels,
-     * {@link Player#getCorrectChannel()} returns the actor's private channel. If the non-fog message
-     * instead needs to reach the {@code affected} player or the public main channel, keep explicit
-     * routing — this helper would send it to the wrong place.
+     * <p><b>Only use this when the original non-fog message went to the main game channel.</b> The
+     * non-fog send goes to {@code actor.getCorrectChannel()}, which outside fog is the main game
+     * channel for every player. If the non-fog message instead went to the event channel, a thread or a
+     * cards-info thread, keep explicit routing — this helper would move it.
      */
     public static void notifyActorAndAffectedElsePublic(
             Game game,
@@ -286,6 +285,10 @@ public final class FoWHelper {
         } else {
             MessageHelper.sendMessageToChannel(actor.getCorrectChannel(), publicMessage);
         }
+    }
+
+    public static String factionOrColorForButtonId(Player player) {
+        return player.getGame().isFowMode() ? player.getColor() : player.getFaction();
     }
 
     public static boolean canSeeStatsOfFaction(Game game, String faction, Player viewingPlayer) {
@@ -974,6 +977,9 @@ public final class FoWHelper {
     }
 
     public static void pingSystem(Game game, String position, String message, boolean viewSystemButton) {
+        if (!game.isFowMode()) {
+            return;
+        }
         Tile tile = game.getTileByPosition(position);
         if (tile == null) {
             return;
@@ -997,13 +1003,20 @@ public final class FoWHelper {
     }
 
     public static boolean isNamedInPing(Player player, String message) {
-        String text = message.toLowerCase();
-        String color = player.getColor().toLowerCase();
-        return text.contains(color) && !text.contains("split" + color);
+        return mentionsColorAsWholeWord(message, player.getColor());
+    }
+
+    private static boolean mentionsColorAsWholeWord(String text, String color) {
+        return Pattern.compile("(?<![a-z])" + Pattern.quote(color) + "(?![a-z])", Pattern.CASE_INSENSITIVE)
+                .matcher(text)
+                .find();
     }
 
     public static void pingAllPlayersWithFullStats(
             Game game, GenericInteractionCreateEvent event, Player playerWithChange, String message) {
+        if (!game.isFowMode()) {
+            return;
+        }
         var playersToPing = game.getRealPlayers().stream()
                 .filter(viewer -> initializeAndCheckStatVisibility(game, playerWithChange, viewer))
                 .collect(Collectors.toSet());
@@ -1016,6 +1029,9 @@ public final class FoWHelper {
 
     public static void pingAllPlayersWithFullStats(
             Game game, GenericInteractionCreateEvent event, Player playerWithChange, Msg message) {
+        if (!game.isFowMode()) {
+            return;
+        }
         var playersToPing = game.getRealPlayers().stream()
                 .filter(viewer -> initializeAndCheckStatVisibility(game, playerWithChange, viewer))
                 .collect(Collectors.toSet());
@@ -1030,6 +1046,9 @@ public final class FoWHelper {
             Player playerWithChange,
             String messageForFullInfo,
             String messageForAll) {
+        if (!game.isFowMode()) {
+            return;
+        }
         Set<Player> playersWithVisiblity = game.getRealPlayers().stream()
                 .filter(viewer -> initializeAndCheckStatVisibility(game, playerWithChange, viewer))
                 .collect(Collectors.toSet());
@@ -1053,6 +1072,9 @@ public final class FoWHelper {
             String transactedObject,
             String noVisibilityMessage // for stuff like SFTT
             ) {
+        if (!game.isFowMode()) {
+            return;
+        }
         // iterate through the player list. this may result in some extra pings, we'll
         // sort that out later
         for (Player player_ : game.getRealPlayers()) {

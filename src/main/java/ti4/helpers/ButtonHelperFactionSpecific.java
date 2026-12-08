@@ -2196,7 +2196,7 @@ public final class ButtonHelperFactionSpecific {
             if (ButtonHelper.getUnitHolderFromPlanetName(planet, game).getUnitCount(UnitType.Mech, hacan.getColor())
                     > 0) {
                 buttons.add(Buttons.gray(
-                        "hacanMechTradeStepOne_" + planet + "_" + receiver.getFaction(),
+                        "hacanMechTradeStepOne_" + planet + "_" + FoWHelper.factionOrColorForButtonId(receiver),
                         Helper.getPlanetRepresentation(planet, game)));
             }
         }
@@ -2742,7 +2742,7 @@ public final class ButtonHelperFactionSpecific {
         List<Button> goAgainButtons = new ArrayList<>();
         Button button = Buttons.gray("transactWith_" + p2.getColor(), "Send Something Else to Player?");
         Button done = Buttons.gray("finishTransaction_" + p2.getColor(), "Done With This Transaction");
-        String ident = hacan.getFactionEmoji();
+        String ident = hacan.getFactionEmojiOrColor();
         String message2 = ident + " traded the planet " + Helper.getPlanetRepresentation(origPlanet, game)
                 + " to " + p2.getFactionEmojiOrColor()
                 + " and relocated the units to " + Helper.getPlanetRepresentation(newPlanet, game) + ".";
