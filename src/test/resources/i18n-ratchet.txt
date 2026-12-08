@@ -57,3 +57,5 @@ ti4.discord.interactions.commands.explore 1
 ti4.discord.interactions.commands.relic 2
 ti4.helpers.RelicHelper 5
 ti4.helpers.ButtonHelperRelics 1
+# ti4.helpers.AgendaHelper: the official agenda voting texts moved to agenda.* (1-9a): debt reminders, pre-votes, vote prompts and buttons, tallies, the vote count, shenanigans, rider rewards, reveal, draw and placement notices; left are homebrew (ACD2 riders, Veylor, Xin, Atokera, Edyn, Florzen, Kyro, Xan, absol, Blue Reverie mandates, theodisi techs).
+ti4.helpers.AgendaHelper 40
