@@ -41,6 +41,7 @@ class TacticalActionMessagesTest extends BaseTi4Test {
         return TacticalMessages.render(msg, SupportedLanguage.EN, game);
     }
 
+    // PlayerForm.FACTION_EMOJI renders fogSafeEmoji(): the faction emoji outside fog, the color chip in fog.
     private void inBothFogModes(Runnable check) {
         game.setFowMode(false);
         check.run();
@@ -115,9 +116,9 @@ class TacticalActionMessagesTest extends BaseTi4Test {
                     .isEqualTo(player.getRepresentationUnfogged()
                             + ", you can use these buttons to change an infantry into a PDS using _Awaken_.");
             assertThat(en(TacticalActionMessages.factionEmoji("tactical.start.notActive", player)))
-                    .isEqualTo("## " + player.getFactionEmoji() + " is not the active player.");
+                    .isEqualTo("## " + player.fogSafeEmoji() + " is not the active player.");
             assertThat(en(TacticalActionMessages.factionEmoji("tactical.start.noTacticTokens", player)))
-                    .isEqualTo(player.getFactionEmoji() + " does not have any command tokens in their tactic pool.");
+                    .isEqualTo(player.fogSafeEmoji() + " does not have any command tokens in their tactic pool.");
             assertThat(en(TacticalActionMessages.noPing("tactical.activation.chooseFirstSystem", player)))
                     .isEqualTo(player.getRepresentationNoPing()
                             + ", please choose the first system you wish to move from.");

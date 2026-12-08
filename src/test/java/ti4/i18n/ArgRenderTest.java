@@ -11,6 +11,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.FoWHelper;
 import ti4.model.Mapper;
+import ti4.service.emoji.ColorEmojis;
 import ti4.testUtils.BaseTi4Test;
 
 class ArgRenderTest extends BaseTi4Test {
@@ -46,14 +47,33 @@ class ArgRenderTest extends BaseTi4Test {
         assertThat(resolve(texts, Arg.player(player), null)).isEqualTo(player.getRepresentationNoPing());
     }
 
-    /** Each non-default form must print exactly what the legacy call site printed by calling the Player method. */
+    /**
+     * Each non-default form must print exactly what the legacy call site printed by calling the Player method.
+     * Exception: FACTION_EMOJI is fog-safe on purpose. It matches getFactionEmoji outside fog (asserted
+     * separately below) and prints the color chip in fog, where the faction emoji leaked identity.
+     */
     private static final Map<Arg.PlayerForm, Function<Player, String>> LEGACY_FORMS = Map.of(
             Arg.PlayerForm.REPRESENTATION, Player::getRepresentation,
             Arg.PlayerForm.REPRESENTATION_NO_PING, Player::getRepresentationNoPing,
             Arg.PlayerForm.UNFOGGED, Player::getRepresentationUnfogged,
             Arg.PlayerForm.UNFOGGED_NO_PING, p -> p.getRepresentation(true, false),
-            Arg.PlayerForm.FACTION_EMOJI, Player::getFactionEmoji,
+            Arg.PlayerForm.FACTION_EMOJI, Player::fogSafeEmoji,
             Arg.PlayerForm.FACTION_EMOJI_OR_COLOR, Player::getFactionEmojiOrColor);
+
+    @Test
+    void factionEmojiForm_isTheFactionEmojiOutsideFog_andTheColorChipInFog() {
+        Texts texts = texts();
+        Game normal = game(false);
+        Player normalPlayer = player(normal);
+        assertThat(resolve(texts, Arg.player(normalPlayer, Arg.PlayerForm.FACTION_EMOJI), normal))
+                .isEqualTo(normalPlayer.getFactionEmoji());
+
+        Game fog = game(true);
+        Player fogPlayer = player(fog);
+        assertThat(resolve(texts, Arg.player(fogPlayer, Arg.PlayerForm.FACTION_EMOJI), fog))
+                .isEqualTo(ColorEmojis.getColorEmoji(fogPlayer.getColor()).toString())
+                .isNotEqualTo(fogPlayer.getFactionEmoji());
+    }
 
     @Test
     void everyPlayerFormMatchesItsLegacyPlayerMethod() {
