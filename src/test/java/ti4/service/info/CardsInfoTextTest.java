@@ -9,28 +9,26 @@ import ti4.i18n.SupportedLanguage;
 import ti4.i18n.Texts;
 import ti4.testUtils.BaseTi4Test;
 
-/** Oracles for the cards-info thread texts (1-11): each expected value is the old English literal or concatenation. */
+/** Checks the English copy shown in a player’s cards-info thread. */
 class CardsInfoTextTest extends BaseTi4Test {
 
     private static final String REP = "<@123> 🟦";
 
     @Test
-    void headerMatchesTheOldConcatenation() {
-        // Old: player.getRepresentation() + " Somebody" + CommandHelper.getHeaderText(event)
-        assertThat(header("slash", "/cards_info")).isEqualTo(REP + " Somebody" + " used `" + "/cards_info" + "`");
-        assertThat(header("button", "cardsInfo")).isEqualTo(REP + " Somebody" + " pressed `" + "cardsInfo" + "`");
-        assertThat(header("other", "")).isEqualTo(REP + " Somebody" + " used the force");
+    void headerShowsTheRefreshSourceWhenAvailable() {
+        assertThat(header("slash", "/cards_info")).isEqualTo(REP + " Cards info refreshed via `/cards_info`");
+        assertThat(header("button", "cardsInfo")).isEqualTo(REP + " Cards info refreshed via button `cardsInfo`");
+        assertThat(header("other", "")).isEqualTo(REP + " Cards info refreshed");
     }
 
     @Test
-    void whisperHelpMatchesTheOldTextBlock() {
-        String old = """
-                You may whisper to people from here by starting a message with `to[color]` or `to[faction]`.\
-
-                You may schedule a message to yourself (delivered at start of your next turn) by starting a message with `tofutureme`.\
-
-                You may schedule a message to others (delivered at start of their next turn) by starting a message with `tofuture[color]` or `tofuture[faction]`.""";
-        assertThat(en(Msg.of("cardsinfo.whisperHelp"))).isEqualTo(old);
+    void whisperHelpExplainsHowToEnterTheMessage() {
+        String expected = """
+                You may whisper to people from here by starting a message with `to[color]` or `to[faction]`.
+                You may schedule a message to yourself (delivered at the start of your next turn) by starting a message with `tofutureme`.
+                You may schedule a message to others (delivered at the start of their next turn) by starting a message with `tofuture[color]` or `tofuture[faction]`.
+                Follow the prefix with a space and your message.""";
+        assertThat(en(Msg.of("cardsinfo.whisperHelp"))).isEqualTo(expected);
     }
 
     @Test

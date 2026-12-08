@@ -141,7 +141,9 @@ public class StartTurnMessages {
     }
 
     public static Msg visionariaPingTradeGoods(int tradeGoods) {
-        return Msg.of("turn.start.visionariaPing.tradeGoods").with("count", String.valueOf(tradeGoods));
+        return Msg.of("turn.start.visionariaPing.tradeGoods")
+                .with("count", Arg.count(tradeGoods))
+                .with("countNum", String.valueOf(tradeGoods));
     }
 
     public static Msg messageLink(String jumpLink) {

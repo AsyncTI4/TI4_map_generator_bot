@@ -64,7 +64,7 @@ class TacticalActionMessagesTest extends BaseTi4Test {
                 Map.entry("scs.production.promptUnits", " Use the buttons to produce units. "),
                 Map.entry(
                         "scs.production.productionBiomes",
-                        ", you have the Production Biomes spacedock unit upgrade, and so may spend a command counter to gain 4 trade goods that you can spend on this build."
+                        ", you have the Production Biomes space dock unit upgrade, and so may spend a command token to gain 4 trade goods that you can spend on this build."
                                 + " If you do, you will also choose another player, who will gain 2 trade goods."),
                 Map.entry(
                         "tactical.afterMove.guildAgents",
@@ -79,7 +79,7 @@ class TacticalActionMessagesTest extends BaseTi4Test {
                         ", you activated an anomaly, and so could now play _Harness Energy_."),
                 Map.entry(
                         "tactical.activation.rally",
-                        ", you activated another players ships, and so could now play _Rally_."),
+                        ", you activated a system containing another player's ships. You may now play _Rally_."),
                 Map.entry(
                         "tactical.activation.wingTransfer",
                         ", you can use this button to place command tokens down via _Wing Transfer_."),
@@ -159,14 +159,14 @@ class TacticalActionMessagesTest extends BaseTi4Test {
 
     @Test
     void spaceCannonTextsMatch() {
-        String title = "### Space Cannon Offence " + UnitEmojis.pds + "\n";
+        String title = "### Space Cannon Offense " + UnitEmojis.pds + "\n";
         assertThat(en(TacticalActionMessages.spaceCannonTitle(UnitEmojis.pds.toString())) + "\n")
                 .isEqualTo(title);
         for (int count : List.of(1, 2, 3)) {
             assertThat(en(TacticalActionMessages.spaceCannonPlayerCount(count)))
                     .isEqualTo("There " + (count == 1 ? "is " : "are ")
                             + StringHelper.pluralize(count, "player")
-                            + " with Space Cannon Offence coverage in this system.\n"
+                            + " with Space Cannon Offense coverage in this system.\n"
                             + "Please resolve those before continuing, or float the window if irrelevant.");
         }
         String system = "Jord (Sol)";
@@ -181,7 +181,7 @@ class TacticalActionMessagesTest extends BaseTi4Test {
                             + "). Use the button to roll for them:");
         }
         assertThat(en(Msg.of("tactical.spaceCannon.decline.button"))).isEqualTo("Decline PDS");
-        assertThat(en(Msg.of("tactical.spaceCannon.roll.button"))).isEqualTo("Roll SPACE CANNON Offence");
+        assertThat(en(Msg.of("tactical.spaceCannon.roll.button"))).isEqualTo("Roll Space Cannon Offense");
     }
 
     @Test
@@ -226,10 +226,11 @@ class TacticalActionMessagesTest extends BaseTi4Test {
         assertThat(en(Msg.of("tactical.start.chooseRing")))
                 .isEqualTo(
                         "Doing a tactical action. Please choose the ring of the map that the system you wish to activate is located in.");
-        String nearby =
-                "Doing a tactical action. Please choose the system you wish to activate. Right now showing tiles ";
-        assertThat(en(Msg.of("tactical.start.chooseNearbySystem"))).isEqualTo(nearby + "0 tiles away.");
-        assertThat(en(Msg.of("tactical.start.chooseNearbyOrAdjacentSystem"))).isEqualTo(nearby + "0-1 tiles away.");
+        String nearby = "Doing a tactical action. Please choose the system you wish to activate. ";
+        assertThat(en(Msg.of("tactical.start.chooseNearbySystem")))
+                .isEqualTo(nearby + "Showing systems at distance 0.");
+        assertThat(en(Msg.of("tactical.start.chooseNearbyOrAdjacentSystem")))
+                .isEqualTo(nearby + "Showing systems within 1 tile.");
         assertThat(en(Msg.of("tactical.start.chooseSystem")))
                 .isEqualTo("Doing a tactical action. Please choose the system you wish to activate.");
         for (int distance : List.of(1, 2, 7)) {

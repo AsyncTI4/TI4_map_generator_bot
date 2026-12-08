@@ -11,19 +11,17 @@ import ti4.i18n.Texts;
 import ti4.testUtils.BaseTi4Test;
 
 /**
- * Oracles for the agenda handler and resolver texts (1-9c). Each expected value is the text the old code built,
- * written as its old expression, so English output stays byte-identical (typos and doubled words included).
+ * Checks English rendering for agenda handlers and resolvers, including Fog of War variants.
  */
 class AgendaResolveTextTest extends BaseTi4Test {
 
     private static final String REP = "<@P>";
 
     @Test
-    void armsReductionMatchesTheOldConcatenation() {
+    void armsReductionMentionsThePlayerOnce() {
         for (int cruisers = 0; cruisers <= 3; cruisers++) {
             for (int dreads = 0; dreads <= 3; dreads++) {
                 if (cruisers == 0 && dreads == 0) continue;
-                // The old code appended the second clause straight after the first, repeating the player.
                 String old = "";
                 if (cruisers > 0) {
                     old = REP + ", please remove " + StringHelper.pluralize(cruisers, "excess cruiser");
@@ -32,7 +30,7 @@ class AgendaResolveTextTest extends BaseTi4Test {
                     if (old.isEmpty()) {
                         old = REP + ", please remove " + StringHelper.pluralize(dreads, "excess dreadnought");
                     } else {
-                        old += REP + " and " + StringHelper.pluralize(dreads, "excess dreadnought");
+                        old += " and " + StringHelper.pluralize(dreads, "excess dreadnought");
                     }
                 }
                 old += ".";
@@ -48,7 +46,7 @@ class AgendaResolveTextTest extends BaseTi4Test {
     @Test
     void secretMadePublicMatches() {
         for (boolean fow : new boolean[] {false, true}) {
-            String old = "_Become a Martyr_ has been made in to a public objective (12).";
+            String old = "_Become a Martyr_ has been made into a public objective (12).";
             if (!fow) {
                 old += "\n-# " + REP
                         + " has been marked as having scored this, and it no longer counts towards their secret objective limit.";
@@ -129,7 +127,7 @@ class AgendaResolveTextTest extends BaseTi4Test {
         assertThat(en(Msg.of("agenda.resolve.miscount.repealed").with("law", Arg.raw("Minister of War"))))
                 .isEqualTo(
                         "# Repealed the _" + "Minister of War"
-                                + "_ law.\nIt will will now be revealed for the purposes of revoting.\n-# It is technically still in effect during the revote, if relevant.");
+                                + "_ law.\nIt will now be revealed for the purposes of revoting.\n-# It is technically still in effect during the revote, if relevant.");
         assertThat(en(Msg.of("agenda.resolve.artifact.roll").with("gamePing", Arg.raw("@game "))))
                 .isEqualTo("@game " + "Click this button to roll for _Ixthian Artifact_! 🥁");
         assertThat(en(Msg.of("agenda.resolve.economicEquality.set")

@@ -37,7 +37,7 @@ class TacticalMessagesTest extends BaseTi4Test {
         Map<String, String> texts = Map.ofEntries(
                 Map.entry(
                         "tactical.move.nexusFlipFailed",
-                        "Failed to flip the Wormhole Nexus. Please yell at Jazzxhands"),
+                        "Failed to flip the Wormhole Nexus. If this keeps happening, report it in `#bot-bugs-and-feature-requests`."),
                 Map.entry("tactical.move.lostToTheVoid", "All units were lost to The Void."),
                 Map.entry(
                         "tactical.move.noActiveAction",
@@ -63,10 +63,10 @@ class TacticalMessagesTest extends BaseTi4Test {
                         "Landing failed for an unknown reason. Regenerated buttons, please ping bothelper if the problem persists."),
                 Map.entry(
                         "tactical.landing.landFailed",
-                        "Failed to land units, regenerating buttons.\nIf the problem persists please yell at Jazzxhands"),
+                        "Failed to land units. The buttons have been regenerated.\nIf this keeps happening, report it in `#bot-bugs-and-feature-requests`."),
                 Map.entry(
                         "tactical.landing.unlandFailed",
-                        "Failed to un-land units, regenerating buttons.\nIf the problem persists please yell at Jazzxhands"),
+                        "Failed to un-land units. The buttons have been regenerated.\nIf this keeps happening, report it in `#bot-bugs-and-feature-requests`."),
                 Map.entry("tactical.summary.noLegalPath", "(NO LEGAL PATH FOUND)"),
                 Map.entry("tactical.summary.nothing", "> Nothing"),
                 Map.entry(

@@ -66,12 +66,11 @@ class AgendaWhensAftersTextTest extends BaseTi4Test {
                             + " now is the time to decide whether or not you will play an \"after\". If you do,"
                             + " the bot will queue your after to play in the proper order (after those before you in speaker order decline). You may currently"
                             + " play " + StringHelper.pluralize(n, "\"after\"") + ".");
-            // The old text had no space after the player representation; kept.
             assertThat(en(Msg.of("agenda.afters.reask")
                             .with("player", Arg.raw(P))
                             .with("count", Arg.count(n))))
                     .isEqualTo(P
-                            + "due to the recent playing of an \"after\", you are now being asked to decide whether or not you will play an \"after\"."
+                            + ", someone played an \"after\". Please choose again."
                             + " You can currently play "
                             + StringHelper.pluralize(n, "\"after\"") + ".");
             assertThat(en(Msg.of("agenda.whens.waiting").with("count", Arg.count(n))))
@@ -108,12 +107,13 @@ class AgendaWhensAftersTextTest extends BaseTi4Test {
                 .isEqualTo("# All players have passed on \"after\"s." + " Voting will now begin.");
         for (boolean hidden : new boolean[] {false, true}) {
             for (int n : new int[] {1, 3}) {
-                String old = "# All players have passed on \"after\"s." + " Still need " + n + " players to prevote"
+                String expected = "# All players have passed on \"after\"s. " + n
+                        + (n == 1 ? " player still needs" : " players still need") + " to pre-vote"
                         + (hidden ? " or pre-abstain" : "") + ".";
                 assertThat(en(Msg.of("agenda.afters.allPassed.needPreVotes")
                                 .with("count", Arg.count(n))
                                 .with("hidden", hidden ? "yes" : "no")))
-                        .isEqualTo(old);
+                        .isEqualTo(expected);
             }
         }
     }
@@ -156,7 +156,7 @@ class AgendaWhensAftersTextTest extends BaseTi4Test {
                             .with("player", Arg.raw(P))
                             .with("zeal", zeal)))
                     .isEqualTo(P
-                            + " since this is game is in Omega Phase mode, all non-speaker players who can vote will need to pre-vote using this button before voting can begin. "
+                            + ", since this game is in Omega Phase mode, all non-speaker players who can vote will need to pre-vote using this button before voting can begin. "
                             + "If you cannot vote due to playing a rider or having no votes, or if you are speaker, just ignore this button. "
                             + "Since " + since
                             + ", you can wait to pre-vote until you see what they vote (assuming they can vote).");
@@ -164,8 +164,8 @@ class AgendaWhensAftersTextTest extends BaseTi4Test {
                             .with("player", Arg.raw(P))
                             .with("zeal", zeal)))
                     .isEqualTo(P
-                            + " since this is game is in Hidden Agenda mode, all players will need to pre-vote (or pre-abstain) using these button before voting can begin."
-                            + " If you cannot vote due to playing a rider or having no votes just ignore this button."
+                            + ", since this game is in Hidden Agenda mode, all players will need to pre-vote (or pre-abstain) using these buttons before voting can begin."
+                            + " If you cannot vote due to playing a rider or having no votes, just ignore this button."
                             + " Since " + since
                             + ", you can wait to pre-vote until you see what they vote (assuming they can vote).");
         }

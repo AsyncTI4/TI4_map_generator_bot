@@ -21,12 +21,12 @@ class PromissoryNoteTextTest extends BaseTi4Test {
     private static final String O = "<@2> Hacan";
 
     @Test
-    void tradeAgreementMatchesTheOldPluralisation() {
+    void tradeAgreementReportsTheTradeGoodChange() {
         for (int oldTGs : new int[] {0, 1, 2}) {
             for (int comms : new int[] {0, 1, 3}) {
                 String oldFog = P
                         + " you gained trade goods equal to the number of commodities the player had (your trade goods went from "
-                        + StringHelper.pluralize(oldTGs, "trade good") + " to -> " + (oldTGs + comms)
+                        + StringHelper.pluralize(oldTGs, "trade good") + " to " + (oldTGs + comms)
                         + " trade good" + (oldTGs + comms == 1 ? "" : "s")
                         + "). Please follow up with the player if this number seems off.";
                 assertThat(en(Msg.of("transaction.pn.tradeAgreement.gainedFog")
@@ -77,15 +77,14 @@ class PromissoryNoteTextTest extends BaseTi4Test {
     }
 
     @Test
-    void quirksAreKept() {
-        // No space between the player and "Please" on the Keleres Rider prompt.
+    void commandRepliesAndResolutionPromptsRender() {
         assertThat(en(Msg.of("transaction.pn.keleresRider.prompt").with("player", Arg.raw(P))))
-                .isEqualTo(P + "Please choose your Rider target.");
+                .isEqualTo(P + " Please choose your Rider target.");
         // The fragment purge prompt kept its trailing space.
         assertThat(en(Msg.of("transaction.pn.blackMarketForgery.prompt")))
                 .isEqualTo("Please choose the fragments you wish to purge. ");
         assertThat(en(Msg.of("transaction.command.multipleMatchesFounds")))
-                .isEqualTo("Multiple cards with similar name founds, please use ID.");
+                .isEqualTo("More than one promissory note matches that name. Use the note ID.");
         assertThat(en(Msg.of("transaction.command.noSuchIdNoPeriod")))
                 .isEqualTo("No such promissory note ID found, please retry");
         assertThat(en(Msg.of("transaction.pn.raghsCall.prompt").with("player", Arg.raw(P))))
