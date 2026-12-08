@@ -211,9 +211,10 @@ public class WebObjectives {
         Map<String, Integer> factionProgress = getFactionProgress(game, key, true);
         int progressThreshold = ListPlayerInfoService.getObjectiveThreshold(key, game);
 
+        String englishName = CustomObjective.englishName(key);
         return new ObjectiveInfo(
-                key,
-                CustomObjective.englishName(key),
+                englishName,
+                englishName,
                 pointValue,
                 true,
                 isMultiScoring,
