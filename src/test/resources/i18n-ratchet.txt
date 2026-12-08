@@ -59,8 +59,8 @@ ti4.helpers.RelicHelper 5
 ti4.helpers.ButtonHelperRelics 1
 # ti4.helpers.AgendaHelper: the official agenda voting texts moved to agenda.* (1-9a): debt reminders, pre-votes, vote prompts and buttons, tallies, the vote count, shenanigans, rider rewards, reveal, draw and placement notices; left are homebrew (ACD2 riders, Veylor, Xin, Atokera, Edyn, Florzen, Kyro, Xan, absol, Blue Reverie mandates, theodisi techs).
 ti4.helpers.AgendaHelper 40
-# Agenda whens, afters and riders (1-9b): the when/after queue prompts, pre-votes, rider placement, the Ixthian Artifact roll, the agenda look header and the /agenda command replies moved to agenda.* keys; left are the homebrew Hydromorphic, Conspirators, Tarrock, Inner Sanctum, Atokera, Edyn, Kyro, Unity Algorithm and Kleptocratic Politics texts, the Monuments Cathedral of Ixth lines, the Quash and Keleres Hero names and the vote summary join.
-ti4.helpers.AgendaWhensAftersHelper 24
+# Agenda whens, afters and riders (1-9b): the when/after queue prompts, pre-votes, rider placement, the Ixthian Artifact roll, the agenda look header and the /agenda command replies moved to agenda.* keys; left are the homebrew Hydromorphic, Conspirators, Tarrock, Inner Sanctum, Atokera, Edyn, Kyro, Unity Algorithm and Kleptocratic Politics texts, the Monuments Cathedral of Ixth lines, the homebrew labels of the Fog of War own-after buttons, the Quash and Keleres Hero names and the vote summary join.
+ti4.helpers.AgendaWhensAftersHelper 27
 ti4.helpers.AgendaRiderHelper 1
 ti4.service.agenda 2
 ti4.discord.interactions.commands.agenda 0
