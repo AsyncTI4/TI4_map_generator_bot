@@ -6,6 +6,7 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.helpers.ActionCardHelper;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 class DrawSpecificAC extends GameStateSubcommand {
@@ -28,12 +29,7 @@ class DrawSpecificAC extends GameStateSubcommand {
         game.drawSpecificActionCard(acId, player.getUserID());
 
         if (currentAcCount == player.getAcCount()) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), """
-                    Card not drawn. It could be in someone's hand, or you could be using the wrong ID.\
-
-                    Remember, you need the word ID (e.g. `scramble` for _Scramble Frequency_) and not the number ID. You may find the word ID with the `/search action_cards` command.\
-
-                    -# If it is in the discard, you need a different command, try `/ac pick_from_discard`.""");
+            MessageHelper.sendMessageToChannel(event.getChannel(), Msg.of("ac.draw.specificNotDrawn"), game);
             return;
         }
 

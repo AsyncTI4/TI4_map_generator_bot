@@ -353,7 +353,7 @@ public class AutoPingCron {
                 List<Button> buttons = new ArrayList<>();
 
                 buttons.add(Buttons.gray("queueAWhen", CronMessages.playWhenButton(), lang));
-                buttons.add(Buttons.PASS_ON_WHENS);
+                buttons.add(Buttons.passOnWhens(lang));
                 MessageHelper.sendMessageToChannelWithButtons(
                         p2.getCardsInfoThread(), CronMessages.whensReminder(p2), lang, game, buttons);
                 continue;
@@ -364,16 +364,16 @@ public class AutoPingCron {
                 List<Button> buttons = new ArrayList<>();
 
                 buttons.add(Buttons.gray("queueAnAfter", CronMessages.playAfterButton(), lang));
-                buttons.add(Buttons.PASS_ON_AFTERS);
+                buttons.add(Buttons.passOnAfters(lang));
                 MessageHelper.sendMessageToChannelWithButtons(
                         p2.getCardsInfoThread(), CronMessages.aftersReminder(p2), lang, game, buttons);
             }
             if (game.isHiddenAgendaMode() || game.isOmegaPhaseMode()) {
                 if (AgendaHelper.getPlayersWhoNeedToPreVoted(game).contains(p2)) {
                     List<Button> buttons = new ArrayList<>();
-                    buttons.add(Buttons.PRE_VOTE);
-                    buttons.add(Buttons.PRE_ABSTAIN);
-                    buttons.add(Buttons.DONT_DO_ANYTHING);
+                    buttons.add(Buttons.preVote(lang));
+                    buttons.add(Buttons.preAbstain(lang));
+                    buttons.add(Buttons.dontDoAnything(lang));
                     MessageHelper.sendMessageToChannelWithButtons(
                             p2.getCardsInfoThread(), CronMessages.voteReminder(p2), lang, game, buttons);
                 }

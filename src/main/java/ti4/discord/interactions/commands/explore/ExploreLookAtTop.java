@@ -8,6 +8,10 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Arg;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
 import ti4.model.Mapper;
@@ -26,7 +30,7 @@ class ExploreLookAtTop extends GameStateSubcommand {
     public void execute(SlashCommandInteractionEvent event) {
         String trait = event.getOption(Constants.TRAIT).getAsString();
         if (trait.isBlank()) {
-            MessageHelper.sendMessageToEventChannel(event, "Trait not found");
+            MessageHelper.sendMessageToEventChannel(event, Msg.of("explore.command.traitNotFound"), getGame());
             return;
         }
 
@@ -39,20 +43,23 @@ class ExploreLookAtTop extends GameStateSubcommand {
         String playerFactionNameWithEmoji = player.getFactionEmoji();
         if (deck.isEmpty() && discardPile.isEmpty()) {
             MessageHelper.sendMessageToEventChannel(
-                    event, traitNameWithEmoji + " exploration deck & discard is empty - nothing to look at.");
+                    event, Msg.of("explore.lookAtTop.empty").with("trait", Arg.raw(traitNameWithEmoji)), game);
         }
 
-        StringBuilder sb = new StringBuilder();
-        sb.append("__**Look at Top of ").append(traitNameWithEmoji).append(" Deck**__\n");
         String topCard = deck.getFirst();
         ExploreModel explore = Mapper.getExplore(topCard);
-        sb.append(explore.textRepresentation());
+        String header = Texts.getBean()
+                .render(
+                        Msg.of("explore.lookAtTop.header").with("trait", Arg.raw(traitNameWithEmoji)),
+                        Lang.of(player),
+                        game);
 
-        MessageHelper.sendMessageToPlayerCardsInfoThread(player, sb.toString());
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
-                "The top card of the " + traitNameWithEmoji + " exploration deck has been set to "
-                        + playerFactionNameWithEmoji + " `#cards-info` thread.");
+        MessageHelper.sendMessageToPlayerCardsInfoThread(player, header + "\n" + explore.textRepresentation());
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
+                Msg.of("explore.lookAtTop.sent")
+                        .with("trait", Arg.raw(traitNameWithEmoji))
+                        .with("player", Arg.raw(playerFactionNameWithEmoji)));
     }
 
     @Override

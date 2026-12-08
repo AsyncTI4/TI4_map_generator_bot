@@ -92,13 +92,9 @@ class EndTurnPromptTest extends BaseTi4Test {
     }
 
     @Test
-    void eachPromptRendersTheOldLiteral() {
-        // Oracles: the literals each call site passed before the migration, punctuation included.
+    void promptsDistinguishWhetherAnotherActionIsAvailable() {
         assertThat(en(TurnMessages.endTurnPromptAnotherAction()))
                 .isEqualTo("Use buttons to end turn or do another action.");
-        assertThat(en(TurnMessages.endTurnPromptAnotherActionNoPeriod()))
-                .isEqualTo("Use buttons to end turn or do another action");
-        assertThat(en(TurnMessages.endTurnPromptAnAction())).isEqualTo("Use buttons to end turn or do an action");
         assertThat(en(TurnMessages.endTurnPromptEndTurn())).isEqualTo("Use the buttons to end turn.");
     }
 
@@ -135,10 +131,10 @@ class EndTurnPromptTest extends BaseTi4Test {
                 .when(() -> GameMessageManager.replace(eq(GAME_NAME), any(GameMessage.class)))
                 .thenReturn(String.valueOf(previous.id()));
 
-        TurnMessages.sendEndTurnPrompt(channel, player, TurnMessages.endTurnPromptAnotherActionNoPeriod(), buttons());
+        TurnMessages.sendEndTurnPrompt(channel, player, TurnMessages.endTurnPromptAnotherAction(), buttons());
 
         FakeMessage sent = lastLive();
-        assertThat(sent.content()).isEqualTo(previous.content());
+        assertThat(sent.content()).isEqualTo(en(TurnMessages.endTurnPromptAnotherAction()));
         assertThat(previous.isDeleted()).isTrue();
         GameMessage stored = lastReplaced();
         assertThat(stored.messageId()).isEqualTo(String.valueOf(sent.id()));

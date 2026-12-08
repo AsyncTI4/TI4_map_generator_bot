@@ -1755,11 +1755,11 @@ public final class ButtonHelperTacticalAction {
         if ("Remove".equalsIgnoreCase(moveOrRemove)) {
             buttons.add(Buttons.gray(
                     factionChecker + "unitTacticalRemove_" + tile.getPosition() + "_removeAllShips",
-                    Msg.of("tactical.units.removeAllShips.button"),
+                    Msg.of("combat.unitPick.removeAllShips.button"),
                     lang));
             buttons.add(Buttons.gray(
                     factionChecker + "unitTacticalRemove_" + tile.getPosition() + "_removeAll",
-                    Msg.of("tactical.units.removeAll.button"),
+                    Msg.of("combat.unitPick.removeAllUnits.button"),
                     lang));
             buttons.add(
                     Buttons.blue(factionChecker + "doneRemoving", Msg.of("tactical.units.doneRemoving.button"), lang));

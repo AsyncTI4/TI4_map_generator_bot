@@ -3,10 +3,13 @@ package ti4.discord.interactions.buttons.handlers.agenda.resolver;
 import java.util.List;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
+import ti4.discord.interactions.buttons.handlers.agenda.AgendaTexts;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.AgendaHelper;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 public class WormholeResearchAgendaResolver implements ForAgainstAgendaResolver {
@@ -25,9 +28,14 @@ public class WormholeResearchAgendaResolver implements ForAgainstAgendaResolver 
         for (Player player : AgendaHelper.getWinningVoters("against", game)) {
             List<Button> buttons = ButtonHelper.getLoseCCButtons(player);
 
-            String message2 = player.getRepresentationUnfogged() + ", your current command tokens are "
-                    + player.getCCRepresentation() + ". Use buttons to lose command tokens.";
-            MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message2, buttons);
+            MessageHelper.sendMessageToCorrectChannelWithButtons(
+                    player,
+                    AgendaTexts.withRaw(
+                            AgendaTexts.withPlayer(
+                                    Msg.of("agenda.resolve.loseCommandTokens"), player, PlayerForm.UNFOGGED),
+                            "tokens",
+                            player.getCCRepresentation()),
+                    buttons);
             game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
         }
     }

@@ -2166,8 +2166,7 @@ public final class ButtonHelperAbilities {
         }
         ButtonHelperAgents.resolveArtunoCheck(player, 4);
         List<Button> buttons = StartTurnService.getStartOfTurnButtons(player, game, true, event);
-        TurnMessages.sendEndTurnPrompt(
-                event.getChannel(), player, TurnMessages.endTurnPromptAnotherActionNoPeriod(), buttons);
+        TurnMessages.sendEndTurnPrompt(event.getChannel(), player, TurnMessages.endTurnPromptAnotherAction(), buttons);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
@@ -2546,8 +2545,7 @@ public final class ButtonHelperAbilities {
         }
 
         MessageHelper.sendMessageToChannel(event.getChannel(), successMessage);
-        TurnMessages.sendEndTurnPrompt(
-                event.getChannel(), player, TurnMessages.endTurnPromptAnotherActionNoPeriod(), buttons);
+        TurnMessages.sendEndTurnPrompt(event.getChannel(), player, TurnMessages.endTurnPromptAnotherAction(), buttons);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
 

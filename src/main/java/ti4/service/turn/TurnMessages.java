@@ -272,14 +272,6 @@ public class TurnMessages {
         return Msg.of("turn.end.prompt.anotherAction");
     }
 
-    public static Msg endTurnPromptAnotherActionNoPeriod() {
-        return Msg.of("turn.end.prompt.anotherActionNoPeriod");
-    }
-
-    public static Msg endTurnPromptAnAction() {
-        return Msg.of("turn.end.prompt.anAction");
-    }
-
     public static Msg endTurnPromptEndTurn() {
         return Msg.of("turn.end.prompt.endTurn");
     }

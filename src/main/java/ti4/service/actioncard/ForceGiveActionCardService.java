@@ -8,6 +8,9 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.XinTechHandler;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.emoji.CardEmojis;
@@ -37,7 +40,9 @@ public class ForceGiveActionCardService {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     game.isFowMode() ? receiver.getCorrectChannel() : game.getMainGameChannel(),
-                    giver.getRepresentationNoPing() + " has no action cards to give.");
+                    Msg.of("ac.give.noCardsToGive")
+                            .with("player", Arg.player(giver, PlayerForm.REPRESENTATION_NO_PING)),
+                    game);
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(giver.getCardsInfoThread(), prompt, buttons);

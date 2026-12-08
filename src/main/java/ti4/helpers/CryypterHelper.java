@@ -281,6 +281,10 @@ public final class CryypterHelper {
         }
     }
 
+    public static void addVotCAfterButtons(Player player, List<Button> buttons) {
+        votcRiderButtons(player, buttons, true);
+    }
+
     public static void addVotCRiderQueueButtons(Player player, List<Button> buttons) {
         votcRiderButtons(player, buttons, false);
     }

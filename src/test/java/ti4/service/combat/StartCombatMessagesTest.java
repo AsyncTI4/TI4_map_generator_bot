@@ -218,7 +218,7 @@ class StartCombatMessagesTest extends BaseTi4Test {
         assertThat(en(naalu))
                 .isEqualTo("Reminder that you cannot use ANTI-FIGHTER BARRAGE against "
                         + player.getFactionEmojiOrColor() + " due to their mech power.");
-        assertThat(en(Msg.of("combat.spaceCannon.roll.button"))).isEqualTo("Roll SPACE CANNON Offence");
+        assertThat(en(Msg.of("combat.spaceCannon.roll.button"))).isEqualTo("Roll Space Cannon Offense");
         assertThat(en(Msg.of("combat.spaceCannon.decline.button"))).isEqualTo("Decline SPACE CANNON");
         assertThat(en(Msg.of("combat.spaceCannon.gravitonLaserSystem.button")))
                 .isEqualTo("Exhaust Graviton Laser System");
@@ -235,11 +235,11 @@ class StartCombatMessagesTest extends BaseTi4Test {
     void dummySpaceCannonButtonKeepsIdAndLabel() {
         String rollId = "combatRoll_001_space_spacecannonoffence";
         Button dummy = StartCombatService.spaceCannonForDummyButton(opponent, rollId, SupportedLanguage.EN);
-        assertThat(dummy.getLabel()).isEqualTo("Roll SPACE CANNON Offence" + " For Dummy");
+        assertThat(dummy.getLabel()).isEqualTo("Roll Space Cannon Offense" + " For Dummy");
         assertThat(dummy.getCustomId()).isEqualTo(opponent.dummyPlayerSpoof() + rollId);
         opponent.setFaction("neutral");
         Button neutral = StartCombatService.spaceCannonForDummyButton(opponent, rollId, SupportedLanguage.EN);
-        assertThat(neutral.getLabel()).isEqualTo("Roll SPACE CANNON Offence" + " For Neutral");
+        assertThat(neutral.getLabel()).isEqualTo("Roll Space Cannon Offense" + " For Neutral");
     }
 
     @Test

@@ -12,6 +12,11 @@ import ti4.helpers.ActionCardHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.message.GameMessage;
 import ti4.message.GameMessageManager;
 import ti4.message.GameMessageType;
@@ -107,7 +112,10 @@ public class SabotageService {
             }
         }
         if (player.hasTech("tf-biosyntheticsynergy")) {
-            return false;
+            GMService.logPlayerActivity(game, player, "Sabotage not allowed due to Bio-Synthetic Synergy.", null, true);
+            if (!game.isFowMode()) {
+                return false;
+            }
         }
         if ((player.hasTech("tp") || player.hasTech("tf-crafty"))
                 && game.getActivePlayerID() != null
@@ -120,25 +128,37 @@ public class SabotageService {
                     return true;
                 }
             }
-            return false;
+            GMService.logPlayerActivity(
+                    game,
+                    player,
+                    "Sabotage not allowed: Transparasteel Plating or Crafty, and all other players have passed.",
+                    null,
+                    true);
+            return game.isFowMode();
         }
         return true;
     }
 
-    public static String noSaboReason(Game game, Player player) {
+    public static String noSaboReason(Game game, Player player, SupportedLanguage lang) {
         if (allSabotagesAreDiscarded(game, player)) {
-            if (game.isTwilightsFallMode()) return "All _Shatter_ cards are in the discard.";
-            return "All _Sabotages_ are in the discard.";
+            return text(
+                    Msg.of("ac.sabotage.allDiscarded")
+                            .with("cancel", game.isTwilightsFallMode() ? "shatter" : "sabotage"),
+                    lang,
+                    game);
         }
 
         String playerName = FoWHelper.actorOrAnon(game, player, "Player");
         if (game.playerHasLeaderUnlockedOrAlliance(player, "bastioncommander")) {
             LeaderModel nipAndTuck = Mapper.getLeader("bastioncommander");
-            return playerName + " has access to the Last Bastion commander, " + nipAndTuck.getNameRepresentation()
-                    + ".";
+            return text(
+                    withPlayerOrFog(Msg.of("ac.sabotage.noSabo.nipAndTuck"), game, player)
+                            .with("commander", Arg.raw(nipAndTuck.getNameRepresentation())),
+                    lang,
+                    game);
         }
         if (player.hasTech("tf-biosyntheticsynergy")) {
-            return playerName + " has _Bio Synthetic Synergy_.";
+            return text(withPlayerOrFog(Msg.of("ac.sabotage.noSabo.bioSyntheticSynergy"), game, player), lang, game);
         }
         if (player.hasTech("tp")
                 && game.getActivePlayerID() != null
@@ -147,8 +167,11 @@ public class SabotageService {
                 if (p2 == player) continue;
                 if (!p2.isPassed()) return null;
             }
-            return playerName + " has " + FactionEmojis.Yssaril
-                    + " _Transparasteel Plating_, and all other players have passed.";
+            return text(
+                    withPlayerOrFog(Msg.of("ac.sabotage.noSabo.transparasteel"), game, player)
+                            .with("emoji", Arg.raw(String.valueOf(FactionEmojis.Yssaril))),
+                    lang,
+                    game);
         }
         if (player.hasTech("tf-crafty")
                 && game.getActivePlayerID() != null
@@ -157,12 +180,25 @@ public class SabotageService {
                 if (p2 == player) continue;
                 if (!p2.isPassed()) return null;
             }
-            return playerName + " has " + FactionEmojis.Yssaril + " _Crafty_, and all other players have passed.";
+            return text(
+                    withPlayerOrFog(Msg.of("ac.sabotage.noSabo.crafty"), game, player)
+                            .with("emoji", Arg.raw(String.valueOf(FactionEmojis.Yssaril))),
+                    lang,
+                    game);
         }
         if (player.hasTech("baarvag")) {
             return playerName + " has _Unyielding Will_ and, thus their action cards cannot be cancelled.";
         }
         return null;
+    }
+
+    private static Msg withPlayerOrFog(Msg msg, Game game, Player player) {
+        return msg.with("fog", game.isFowMode() ? "yes" : "no")
+                .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING));
+    }
+
+    private static String text(Msg msg, SupportedLanguage lang, Game game) {
+        return Texts.getBean().render(msg, lang, game);
     }
 
     public static boolean wasWindowCanceled(Game game, String messageId) {

@@ -106,10 +106,11 @@ public class TacticalMessages {
         return Msg.of("tactical.summary.fromElsewhere").with("units", Arg.raw(units));
     }
 
-    public static Msg exceedsMove(int distance, int moveValue) {
+    public static Msg exceedsMove(int distance, int moveValue, String bonus) {
         return Msg.of("tactical.summary.exceedsMove")
                 .with("distance", String.valueOf(distance))
-                .with("move", String.valueOf(moveValue));
+                .with("move", String.valueOf(moveValue))
+                .with("bonus", bonus);
     }
 
     public static Msg gravityRifts(int bonus) {
