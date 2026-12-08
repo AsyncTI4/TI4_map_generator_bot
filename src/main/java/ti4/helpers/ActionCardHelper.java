@@ -768,7 +768,7 @@ public class ActionCardHelper {
         if (acID == null || !game.discardActionCard(player.getUserID(), acNumericalID)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("ac.errors.noSuchIdRetryWithId").with("id", Arg.raw(String.valueOf(acID))),
+                    Msg.of("ac.errors.noSuchIdRetryWithId").with("id", String.valueOf(acNumericalID)),
                     Lang.forCorrectChannel(player),
                     game);
             return;

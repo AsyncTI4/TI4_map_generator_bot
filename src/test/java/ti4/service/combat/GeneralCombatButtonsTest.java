@@ -65,7 +65,7 @@ class GeneralCombatButtonsTest extends BaseTi4Test {
         expected.put("keleresHero", "Purge Keleres (Argent) Hero");
         expected.put("rebellionHero", "Purge Rebellion Hero");
         expected.put("bastionHero", "Purge Bastion Hero");
-        expected.put("bombardment", "Roll BOMBARDMENT");
+        expected.put("bombardment", "Roll Bombardment");
         expected.put("rollSpaceCombat", "Roll Space Combat");
         expected.put("rollSpaceCombatForDummy", "Roll Space Combat For Dummy");
         expected.forEach((key, label) -> assertThat(button(key)).as(key).isEqualTo(label));

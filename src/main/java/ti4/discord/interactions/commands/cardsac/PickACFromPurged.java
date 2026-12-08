@@ -35,13 +35,13 @@ class PickACFromPurged extends GameStateSubcommand {
             }
         }
         if (acID == null) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), Msg.of("ac.errors.noSuchIdRetryDot"), getGame());
+            MessageHelper.sendMessageToChannel(event.getChannel(), Msg.of("ac.errors.noSuchIdRetry"), getGame());
             return;
         }
 
         boolean picked = game.pickActionCardFromPurged(player.getUserID(), acIndex);
         if (!picked) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), Msg.of("ac.errors.noSuchIdRetryDot"), getGame());
+            MessageHelper.sendMessageToChannel(event.getChannel(), Msg.of("ac.errors.noSuchIdRetry"), getGame());
             return;
         }
 

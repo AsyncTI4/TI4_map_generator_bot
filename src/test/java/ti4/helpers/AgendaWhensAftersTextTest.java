@@ -90,27 +90,16 @@ class AgendaWhensAftersTextTest extends BaseTi4Test {
     }
 
     @Test
-    void explainQueueMatchesTheOldTextBlock() {
-        String old = """
-            "When"s are any action card or ability that has a timing window of "when an agenda is revealed" and \
-            "after"s are any action card or ability that has a timing window of "after an agenda is revealed". All "when"s need to be played (or declined to be played) \
-            before any "after"s, and all "after"s need to be played (or declined to be played) before any votes are cast. The bot attempts to facilitate this process \
-            via a queue system, so you can queue an "after" to automatically play later, while the game is still waiting on everyone to decline on "when"s. Or you can queue a pre-vote \
-            or pre-abstain while the game is waiting on "when"s or "after"s to clear.
-
-            Per rules, "when"s and "after"s get played in a certain order (speaker order). This order \
-            can often be relevant (if someone plays a rider before you, that may influence where you play your rider, or even if you play a rider at all).
-
-            This queue system is asking you "if no-one who was in front of you in speaker order played anything, would you play anything?". \
-            If your answer is "yes", then it will play your chosen ability when everyone in front of you officially declines to play anything. \
-            If someone else in front of you does decide to play something, then your answer will be discarded and you will be asked to reconsider if you wish to play something. \
-            If your answer was "no" then by default the system will assume that your answer will remain no, but you can instruct it to ask you again. After you decide on "when"s \
-            the system will ask you about "after"s.
-
-            It should be understood that there is little benefit in stalling your decision here. \
-            You have as much information as you need to answer the bot's queuestion, and if others provide more information (by playing any "when"s or "after"s) \
-            you will be asked to privately decide again at that later point.""";
-        assertThat(en(Msg.of("agenda.whens.explain"))).isEqualTo(old);
+    void explainQueueDescribesTimingAndWhatTheBotRemembers() {
+        assertThat(en(Msg.of("agenda.whens.explain")))
+                .contains(
+                        "then all \"after an agenda is revealed\" abilities, then vote.",
+                        "Each window follows speaker order.",
+                        "the bot asks you to choose again.",
+                        "Lock a queued \"after\" to keep it queued.",
+                        "If you pass on \"afters\", the bot keeps that choice",
+                        "queue a vote or an abstention")
+                .hasSizeLessThan(1000);
     }
 
     @Test

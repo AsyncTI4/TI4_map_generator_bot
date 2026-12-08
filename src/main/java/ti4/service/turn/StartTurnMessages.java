@@ -121,11 +121,11 @@ public class StartTurnMessages {
     }
 
     public static Msg puppetsPrePlayPrompt() {
-        return Msg.of("turn.start.puppets.prompt");
+        return Msg.of("ac.resolve.puppets.prePlayOffer");
     }
 
     public static Msg puppetsPrePlayButton() {
-        return Msg.of("turn.start.puppets.prePlay.button");
+        return Msg.of("ac.resolve.puppets.prePlay.button");
     }
 
     public static Msg exhaustedStrategyCardPing(Player pinged, String strategyCardName) {

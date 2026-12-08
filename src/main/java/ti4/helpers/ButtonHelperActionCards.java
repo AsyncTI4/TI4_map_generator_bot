@@ -3636,7 +3636,7 @@ public final class ButtonHelperActionCards {
                         player.getUserID(), game.getDiscardActionCards().get(acStringID));
                 if (!picked) {
                     MessageHelper.sendMessageToChannel(
-                            event.getChannel(), text(Msg.of("ac.resolve.reverse.noSuchCard"), player, game));
+                            event.getChannel(), text(Msg.of("ac.errors.noSuchIdRetry"), player, game));
                     return;
                 }
                 String sb = text(
