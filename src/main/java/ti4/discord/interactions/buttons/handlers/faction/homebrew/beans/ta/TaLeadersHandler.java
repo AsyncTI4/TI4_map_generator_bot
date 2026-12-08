@@ -168,7 +168,7 @@ public class TaLeadersHandler {
             if (!agentOwner.hasUnexhaustedLeader("taagent")) {
                 continue;
             }
-            String exploredPlayer = game.isFowMode() ? "a player" : exploredBy.getRepresentationUnfogged();
+            String exploredPlayer = game.isFowMode() ? "a player" : exploredBy.getRepresentationNoPing();
             MessageHelper.sendMessageToChannelWithButtons(
                     agentOwner.getCardsInfoThread(),
                     agentOwner.getRepresentationUnfogged() + ", " + exploredPlayer
