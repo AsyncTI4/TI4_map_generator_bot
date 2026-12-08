@@ -146,7 +146,7 @@ public class SarcosaUnitHandler {
             }
             buttons.add(Buttons.red(
                     player.factionButtonChecker() + DESTROY_COLOSSUS_INFANTRY + tile.getPosition() + "|"
-                            + planet.getName() + "|" + target.getFaction(),
+                            + planet.getName() + "|" + FoWHelper.factionOrColorForButtonId(target),
                     "Destroy 1 Infantry: " + (game.isFowMode() ? target.getFactionNameOrColor() : target.getFaction()),
                     target.fogSafeEmoji()));
         }
@@ -279,7 +279,8 @@ public class SarcosaUnitHandler {
     public static Button sendRavagerTGSteal(Player player, Player opponent, Tile tile) {
         int ravagerIIs = getRavagerIICount(player, tile);
         return Buttons.green(
-                player.factionButtonChecker() + RAVAGER_STEAL + opponent.getFaction() + "|" + tile.getPosition(),
+                player.factionButtonChecker() + RAVAGER_STEAL + FoWHelper.factionOrColorForButtonId(opponent) + "|"
+                        + tile.getPosition(),
                 "Take " + ravagerIIs + " Trade Good" + (ravagerIIs == 1 ? "" : "s"),
                 FactionEmojis.sarcosa);
     }

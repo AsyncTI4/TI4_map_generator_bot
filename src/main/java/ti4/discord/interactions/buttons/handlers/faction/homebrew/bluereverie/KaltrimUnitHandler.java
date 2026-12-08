@@ -220,7 +220,8 @@ public class KaltrimUnitHandler {
         if (removed < 2) {
             for (InfantryLocation location : locations.subList(start, end)) {
                 buttons.add(Buttons.red(
-                        owner.factionButtonChecker() + REMOVE_SHRINE_INFANTRY + target.getFaction() + "|"
+                        owner.factionButtonChecker() + REMOVE_SHRINE_INFANTRY
+                                + FoWHelper.factionOrColorForButtonId(target) + "|"
                                 + shrineTile.getPosition() + "|" + shrinePlanet.getName() + "|" + shrineIndex + "|"
                                 + removed + "|" + location.tile().getPosition() + "|"
                                 + location.holder().getName(),
@@ -230,25 +231,27 @@ public class KaltrimUnitHandler {
         }
         if (currentPage > 0) {
             buttons.add(Buttons.blue(
-                    owner.factionButtonChecker() + REMOVE_SHRINE_INFANTRY_PAGE + target.getFaction() + "|"
+                    owner.factionButtonChecker() + REMOVE_SHRINE_INFANTRY_PAGE
+                            + FoWHelper.factionOrColorForButtonId(target) + "|"
                             + shrineTile.getPosition() + "|" + shrinePlanet.getName() + "|" + shrineIndex + "|"
                             + removed + "|" + (currentPage - 1),
                     "Previous Page"));
         }
         if (currentPage + 1 < pageCount) {
             buttons.add(Buttons.blue(
-                    owner.factionButtonChecker() + REMOVE_SHRINE_INFANTRY_PAGE + target.getFaction() + "|"
+                    owner.factionButtonChecker() + REMOVE_SHRINE_INFANTRY_PAGE
+                            + FoWHelper.factionOrColorForButtonId(target) + "|"
                             + shrineTile.getPosition() + "|" + shrinePlanet.getName() + "|" + shrineIndex + "|"
                             + removed + "|" + (currentPage + 1),
                     "Next Page"));
         }
         buttons.add(Buttons.green(
-                owner.factionButtonChecker() + PLACE_SHRINE_INFANTRY + target.getFaction() + "|"
+                owner.factionButtonChecker() + PLACE_SHRINE_INFANTRY + FoWHelper.factionOrColorForButtonId(target) + "|"
                         + shrineTile.getPosition() + "|" + shrinePlanet.getName() + "|" + shrineIndex + "|" + removed,
                 "Place 1 Infantry"));
         buttons.add(Buttons.red(
-                owner.factionButtonChecker() + DECLINE_SHRINE_INFANTRY + target.getFaction() + "|"
-                        + shrineTile.getPosition() + "|" + shrinePlanet.getName() + "|" + shrineIndex,
+                owner.factionButtonChecker() + DECLINE_SHRINE_INFANTRY + FoWHelper.factionOrColorForButtonId(target)
+                        + "|" + shrineTile.getPosition() + "|" + shrinePlanet.getName() + "|" + shrineIndex,
                 "Decline"));
         return buttons;
     }
@@ -432,7 +435,7 @@ public class KaltrimUnitHandler {
             return;
         }
         List<Button> buttons = List.of(Buttons.green(
-                player.factionButtonChecker() + OFFER_CONSULATE_DEPLOY + activator.getFaction(),
+                player.factionButtonChecker() + OFFER_CONSULATE_DEPLOY + FoWHelper.factionOrColorForButtonId(activator),
                 "Offer Consulate to " + activator.getFactionNameOrColor(),
                 FactionEmojis.kaltrim));
 
@@ -458,11 +461,13 @@ public class KaltrimUnitHandler {
 
         List<Button> buttons = new ArrayList<>();
         for (Planet planet : getConsulatePlanets(target, game)) {
-            buttons.add(Buttons.green(
-                    target.factionButtonChecker() + PLACE_CONSULATE_DEPLOY + player.getFaction() + "|"
-                            + planet.getName(),
-                    "Place Consulate on " + planet.getRepresentation(game),
-                    FactionEmojis.kaltrim));
+            String id = target.factionButtonChecker() + PLACE_CONSULATE_DEPLOY
+                    + FoWHelper.factionOrColorForButtonId(player) + "|" + planet.getName();
+            String label = "Place Consulate on " + planet.getRepresentation(game);
+            buttons.add(
+                    game.isFowMode()
+                            ? Buttons.green(id, label, player.fogSafeEmoji())
+                            : Buttons.green(id, label, FactionEmojis.kaltrim));
         }
         if (buttons.isEmpty()) {
             ButtonHelper.deleteMessage(event);
@@ -628,8 +633,9 @@ public class KaltrimUnitHandler {
                         ? planet.getRepresentation(game)
                         : tile.getRepresentationForButtons(game, owner) + " space area";
                 buttons.add(Buttons.green(
-                        owner.factionButtonChecker() + CAPTURE_CONSULATE_INFANTRY + target.getFaction() + "|"
-                                + activatedSystem.getPosition() + "|" + tile.getPosition() + "|" + holder.getName(),
+                        owner.factionButtonChecker() + CAPTURE_CONSULATE_INFANTRY
+                                + FoWHelper.factionOrColorForButtonId(target) + "|" + activatedSystem.getPosition()
+                                + "|" + tile.getPosition() + "|" + holder.getName(),
                         "Capture 1 Infantry on " + location,
                         FactionEmojis.kaltrim));
             }
@@ -647,14 +653,16 @@ public class KaltrimUnitHandler {
         List<Button> pageButtons = new ArrayList<>(buttons.subList(start, end));
         if (currentPage > 0) {
             pageButtons.add(Buttons.blue(
-                    owner.factionButtonChecker() + CAPTURE_CONSULATE_INFANTRY_PAGE + target.getFaction() + "|"
-                            + activatedSystem.getPosition() + "|" + (currentPage - 1),
+                    owner.factionButtonChecker() + CAPTURE_CONSULATE_INFANTRY_PAGE
+                            + FoWHelper.factionOrColorForButtonId(target) + "|" + activatedSystem.getPosition() + "|"
+                            + (currentPage - 1),
                     "Previous Page"));
         }
         if (currentPage + 1 < pageCount) {
             pageButtons.add(Buttons.blue(
-                    owner.factionButtonChecker() + CAPTURE_CONSULATE_INFANTRY_PAGE + target.getFaction() + "|"
-                            + activatedSystem.getPosition() + "|" + (currentPage + 1),
+                    owner.factionButtonChecker() + CAPTURE_CONSULATE_INFANTRY_PAGE
+                            + FoWHelper.factionOrColorForButtonId(target) + "|" + activatedSystem.getPosition() + "|"
+                            + (currentPage + 1),
                     "Next Page"));
         }
         pageButtons.add(Buttons.red(owner.factionButtonChecker() + "deleteButtons", "Decline"));

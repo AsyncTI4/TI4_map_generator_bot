@@ -13,6 +13,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -116,7 +117,9 @@ public class NetrunnersAbilityHandler {
                 .filter(target -> player.getDebtTokenCount(target.getColor(), Constants.NETRUNNERS_DEBT_POOL) > 0)
                 .filter(target -> !getProxyNetworkTechButtons(player, target).isEmpty())
                 .map(target -> Buttons.gray(
-                        player.factionButtonChecker() + PROXY_NETWORK_TOKEN + target.getFaction(),
+                        player.factionButtonChecker()
+                                + PROXY_NETWORK_TOKEN
+                                + FoWHelper.factionOrColorForButtonId(target),
                         "Return " + target.getFactionNameOrColor() + " Control Token",
                         target.getFactionEmojiOrColor()))
                 .toList();

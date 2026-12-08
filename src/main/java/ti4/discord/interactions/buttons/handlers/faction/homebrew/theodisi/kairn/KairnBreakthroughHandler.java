@@ -62,7 +62,8 @@ public class KairnBreakthroughHandler {
             if (owner.hasReadyBreakthrough("kairnbt")
                     && !getStoredRelics(game, owner).isEmpty()) {
                 buttons.add(Buttons.green(
-                        owner.factionButtonChecker() + PURGE_AND_REPLACE + target.getFaction() + "|" + gainedRelic,
+                        owner.factionButtonChecker() + PURGE_AND_REPLACE + FoWHelper.factionOrColorForButtonId(target)
+                                + "|" + gainedRelic,
                         "Purge and Replace",
                         ExploreEmojis.Relic));
             }
@@ -116,7 +117,8 @@ public class KairnBreakthroughHandler {
             RelicModel model = getRelicModel(relic);
             if (model != null) {
                 buttons.add(Buttons.green(
-                        player.factionButtonChecker() + SELECT_REPLACEMENT + target.getFaction() + "|" + relic,
+                        player.factionButtonChecker() + SELECT_REPLACEMENT + FoWHelper.factionOrColorForButtonId(target)
+                                + "|" + relic,
                         "Give " + model.getName(),
                         ExploreEmojis.Relic));
             }

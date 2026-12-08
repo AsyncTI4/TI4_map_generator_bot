@@ -19,6 +19,7 @@ import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperExplore;
 import ti4.helpers.ButtonHelperStats;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.RelicHelper;
 import ti4.message.MessageHelper;
@@ -51,15 +52,16 @@ public class StonebornLeadersHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     target.getCorrectChannel(),
-                    target.getRepresentationNoPing() + " has no relic fragments to purge for Hazorus.");
+                    target.getRepresentationNoPing() + " has no relic fragments to purge for "
+                            + hazorusNameShownTo(game, target) + ".");
             return;
         }
         NewStuffHelper.sendPaginated(
                 target.getCorrectChannel(),
-                getHazorusMessage(target),
+                getHazorusMessage(game, target),
                 buttons,
                 List.of(),
-                target.factionButtonChecker() + PURGE_HAZORUS_FRAGMENT + agentOwner.getFaction() + "|" + agent + "|");
+                target.factionButtonChecker() + PURGE_HAZORUS_FRAGMENT + hazorusIdSegment(agentOwner, agent) + "|");
     }
 
     public static void offerTempusUnleashedChoice(Game game, Player player, ButtonInteractionEvent event) {
@@ -218,16 +220,17 @@ public class StonebornLeadersHandler {
             return;
         }
         Player agentOwner = game.getPlayerFromColorOrFaction(payload[0]);
+        String agent = hazorusAgentFromIdSegment(payload[1]);
         if (agentOwner == null
-                || !HAZORUS_AGENTS.contains(payload[1])
-                || agentOwner.getLeader(payload[1]).filter(Leader::isExhausted).isEmpty()) {
+                || !HAZORUS_AGENTS.contains(agent)
+                || agentOwner.getLeader(agent).filter(Leader::isExhausted).isEmpty()) {
             return;
         }
         if (NewStuffHelper.turnPage(
                 event,
                 buttonID,
-                getHazorusMessage(player),
-                () -> getHazorusFragmentButtons(player, agentOwner, payload[1]),
+                getHazorusMessage(game, player),
+                () -> getHazorusFragmentButtons(player, agentOwner, agent),
                 List.of(),
                 player.factionButtonChecker() + PURGE_HAZORUS_FRAGMENT + payload[0] + "|" + payload[1] + "|")) {
             return;
@@ -242,7 +245,7 @@ public class StonebornLeadersHandler {
         } else {
             ButtonHelperExplore.resolvePurgedFragments(game, player, event, List.of(payload[2]));
         }
-        offerHazorusExploration(game, player, agentOwner, payload[1], payload[2], event);
+        offerHazorusExploration(game, player, agentOwner, agent, payload[2], event);
         ButtonHelper.deleteMessage(event);
     }
 
@@ -253,8 +256,8 @@ public class StonebornLeadersHandler {
             return;
         }
         Player agentOwner = game.getPlayerFromColorOrFaction(payload[0]);
-        Leader agent =
-                agentOwner == null ? null : agentOwner.getLeader(payload[1]).orElse(null);
+        String agentId = hazorusAgentFromIdSegment(payload[1]);
+        Leader agent = agentOwner == null ? null : agentOwner.getLeader(agentId).orElse(null);
         Planet planet = game.getPlanetsInfo().get(payload[3]);
         Tile tile = game.getTileFromPlanet(payload[3]);
         if (agent == null
@@ -264,7 +267,7 @@ public class StonebornLeadersHandler {
                 || planet.getPlanetTypes().stream().noneMatch(payload[2]::equalsIgnoreCase)) {
             return;
         }
-        int explorationCount = "stonebornagentunleashed".equals(payload[1]) ? 2 : 1;
+        int explorationCount = "stonebornagentunleashed".equals(agentId) ? 2 : 1;
         for (int i = 0; i < explorationCount; i++) {
             ExploreService.explorePlanet(event, tile, payload[3], payload[2], player, true, game, 1, false);
         }
@@ -286,8 +289,8 @@ public class StonebornLeadersHandler {
                 .filter(planet -> planet.getPlanetTypes().stream().anyMatch(trait::equalsIgnoreCase))
                 .forEach(planet -> {
                     buttons.add(Buttons.gray(
-                            target.factionButtonChecker() + EXPLORE_HAZORUS + agentOwner.getFaction() + "|" + agent
-                                    + "|" + trait + "|" + planet.getName(),
+                            target.factionButtonChecker() + EXPLORE_HAZORUS + hazorusIdSegment(agentOwner, agent) + "|"
+                                    + trait + "|" + planet.getName(),
                             "Explore " + planet.getRepresentation(game) + (traits.size() > 1 ? " As " + trait : ""),
                             ExploreEmojis.getTraitEmoji(trait)));
                     StonebornTechHandler.addDormantXenolithExploreButton(
@@ -301,16 +304,18 @@ public class StonebornLeadersHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     target.getCorrectChannel(),
-                    target.getRepresentationNoPing() + " has no eligible planet to explore with Hazorus.");
+                    target.getRepresentationNoPing() + " has no eligible planet to explore with "
+                            + hazorusNameShownTo(game, target) + ".");
             return;
         }
         String twice = "stonebornagentunleashed".equals(agent) ? " twice" : "";
         NewStuffHelper.sendPaginated(
                 target.getCorrectChannel(),
-                target.getRepresentation() + ", choose a planet to explore" + twice + " with Hazorus.",
+                target.getRepresentation() + ", choose a planet to explore" + twice + " with "
+                        + hazorusNameShownTo(game, target) + ".",
                 buttons,
                 List.of(),
-                target.factionButtonChecker() + EXPLORE_HAZORUS + agentOwner.getFaction() + "|" + agent + "|");
+                target.factionButtonChecker() + EXPLORE_HAZORUS + hazorusIdSegment(agentOwner, agent) + "|");
     }
 
     private static List<Button> getHazorusFragmentButtons(Player target, Player agentOwner, String agent) {
@@ -318,18 +323,37 @@ public class StonebornLeadersHandler {
                 .map(Mapper::getExplore)
                 .filter(fragment -> fragment != null)
                 .map(fragment -> Buttons.green(
-                        target.factionButtonChecker() + PURGE_HAZORUS_FRAGMENT + agentOwner.getFaction() + "|" + agent
+                        target.factionButtonChecker() + PURGE_HAZORUS_FRAGMENT + hazorusIdSegment(agentOwner, agent)
                                 + "|" + fragment.getAlias(),
                         "Purge " + fragment.getName(),
                         ExploreEmojis.getFragEmoji(fragment.getType())))
                 .toList());
         buttons.addAll(TheodisiMonumentsHandler.getAsterithFragmentButtons(
-                target.getGame(), target, "hazorusAsterith_" + agentOwner.getFaction() + "|" + agent + "|"));
+                target.getGame(), target, "hazorusAsterith_" + hazorusIdSegment(agentOwner, agent) + "|"));
         return buttons;
     }
 
-    private static String getHazorusMessage(Player target) {
+    private static String getHazorusMessage(Game game, Player target) {
         return target.getRepresentation()
-                + ", you may purge 1 relic fragment to explore a matching planet with Hazorus.";
+                + ", you may purge 1 relic fragment to explore a matching planet with "
+                + hazorusNameShownTo(game, target)
+                + ".";
+    }
+
+    private static String hazorusNameShownTo(Game game, Player reader) {
+        boolean ownsHazorus = HAZORUS_AGENTS.stream().anyMatch(reader::hasLeader);
+        return game.isFowMode() && !ownsHazorus ? "an agent" : "Hazorus";
+    }
+
+    private static String hazorusIdSegment(Player agentOwner, String agent) {
+        String agentSegment = agentOwner.getGame().isFowMode() ? String.valueOf(HAZORUS_AGENTS.indexOf(agent)) : agent;
+        return FoWHelper.factionOrColorForButtonId(agentOwner) + "|" + agentSegment;
+    }
+
+    private static String hazorusAgentFromIdSegment(String segment) {
+        return switch (segment) {
+            case "0", "1" -> HAZORUS_AGENTS.get(Integer.parseInt(segment));
+            default -> segment;
+        };
     }
 }

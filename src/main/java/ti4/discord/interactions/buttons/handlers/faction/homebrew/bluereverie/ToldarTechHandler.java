@@ -17,6 +17,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.FoWHelper;
 import ti4.message.MessageHelper;
 import ti4.service.combat.StartCombatService;
 import ti4.service.emoji.FactionEmojis;
@@ -74,8 +75,8 @@ public class ToldarTechHandler {
             return;
         }
         buttons.add(Buttons.gray(
-                defender.factionButtonChecker() + EXHAUST_VIR_TRAINING + attacker.getFaction() + "|"
-                        + tile.getPosition() + "|" + unitHolder.getName() + "|" + hits,
+                defender.factionButtonChecker() + EXHAUST_VIR_TRAINING + FoWHelper.factionOrColorForButtonId(attacker)
+                        + "|" + tile.getPosition() + "|" + unitHolder.getName() + "|" + hits,
                 "Exhaust V.I.R. Training: Cancel 1 Hit",
                 FactionEmojis.toldar));
     }

@@ -13,6 +13,7 @@ import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
@@ -30,7 +31,7 @@ public class NatauAbilityHandler {
         }
         buttons.add(Buttons.gray(
                 player.factionButtonChecker() + AMALUUNS_WRATH + tile.getPosition() + "|" + combatType + "|"
-                        + unitHolderName + "|" + opponent.getFaction(),
+                        + unitHolderName + "|" + FoWHelper.factionOrColorForButtonId(opponent),
                 "Use Amaluun's Wrath",
                 FactionEmojis.natau));
     }

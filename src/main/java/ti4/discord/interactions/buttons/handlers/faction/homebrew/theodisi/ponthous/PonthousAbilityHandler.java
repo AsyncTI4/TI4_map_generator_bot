@@ -106,7 +106,12 @@ public class PonthousAbilityHandler {
         }
 
         String payload = String.join(
-                "|", tile.getPosition(), holder.getName(), unitKey.asyncID(), state.name(), opponent.getFaction());
+                "|",
+                tile.getPosition(),
+                holder.getName(),
+                unitKey.asyncID(),
+                state.name(),
+                FoWHelper.factionOrColorForButtonId(opponent));
         List<Button> buttons = List.of(
                 Buttons.red(player.factionButtonChecker() + USE_LAST_STAND + payload, "Use Last Stand"),
                 Buttons.gray(

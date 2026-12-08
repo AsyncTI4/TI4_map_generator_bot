@@ -250,13 +250,16 @@ public class XinTechHandler {
         }
         List<Button> buttons = List.of(
                 Buttons.green(
-                        owner.factionButtonChecker() + ASTROMANTIC_CLOAK_STAR + "ac_" + endingPlayer.getFaction(),
+                        owner.factionButtonChecker() + ASTROMANTIC_CLOAK_STAR + "ac_"
+                                + FoWHelper.factionOrColorForButtonId(endingPlayer),
                         "Look at Action Cards (" + endingPlayer.getAcCount() + ")"),
                 Buttons.green(
-                        owner.factionButtonChecker() + ASTROMANTIC_CLOAK_STAR + "pn_" + endingPlayer.getFaction(),
+                        owner.factionButtonChecker() + ASTROMANTIC_CLOAK_STAR + "pn_"
+                                + FoWHelper.factionOrColorForButtonId(endingPlayer),
                         "Look at Promissory Notes (" + endingPlayer.getPnCount() + ")"),
                 Buttons.green(
-                        owner.factionButtonChecker() + ASTROMANTIC_CLOAK_STAR + "so_" + endingPlayer.getFaction(),
+                        owner.factionButtonChecker() + ASTROMANTIC_CLOAK_STAR + "so_"
+                                + FoWHelper.factionOrColorForButtonId(endingPlayer),
                         "Look at"
                                 + (IsPlayerElectedService.isPlayerElected(game, endingPlayer, "censure")
                                         ? " (Not So)"

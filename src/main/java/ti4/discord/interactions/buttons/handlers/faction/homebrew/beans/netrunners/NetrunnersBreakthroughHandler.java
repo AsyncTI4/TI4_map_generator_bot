@@ -21,6 +21,9 @@ import ti4.helpers.NewStuffHelper;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
+import ti4.service.fow.PlanetTargetService;
+import ti4.service.fow.PlanetTargetService.PlanetTargetSpec;
+import ti4.service.fow.PlanetTargetService.ResolvedTarget;
 import ti4.service.tech.ListTechService;
 import ti4.service.tech.PlayerTechService;
 import ti4.service.unit.AddUnitService;
@@ -36,6 +39,7 @@ public class NetrunnersBreakthroughHandler {
     private static final String RETURN_TOKEN = "netrunnersEmotetReturnToken_";
     private static final String DECLINE_RETURN = "netrunnersEmotetDeclineReturn";
     private static final String PLANET = "netrunnersEmotetPlanet_";
+    private static final String PLANET_TARGET = "emotetPlanetTarget_";
 
     public static void offerEmotetTargetButtons(GenericInteractionCreateEvent event, Game game, Player player) {
         List<Button> buttons = getTargetButtons(game, player);
@@ -69,10 +73,12 @@ public class NetrunnersBreakthroughHandler {
 
         List<Button> paymentButtons = new java.util.ArrayList<>();
         if (target.getTg() >= 2) {
-            paymentButtons.add(
-                    Buttons.green(target.factionButtonChecker() + PAY + player.getFaction(), "Spend 2 Trade Goods"));
+            paymentButtons.add(Buttons.green(
+                    target.factionButtonChecker() + PAY + FoWHelper.factionOrColorForButtonId(player),
+                    "Spend 2 Trade Goods"));
         }
-        paymentButtons.add(Buttons.red(target.factionButtonChecker() + DECLINE + player.getFaction(), "Decline"));
+        paymentButtons.add(Buttons.red(
+                target.factionButtonChecker() + DECLINE + FoWHelper.factionOrColorForButtonId(player), "Decline"));
         MessageHelper.sendMessageToChannelWithButtons(
                 target.getCorrectChannel(),
                 target.getRepresentation() + ", " + player.getFactionEmojiOrColor()
@@ -129,8 +135,8 @@ public class NetrunnersBreakthroughHandler {
                         + " with _Emotet_. You may return their control token to gain it.",
                 List.of(
                         Buttons.green(
-                                owner.factionButtonChecker() + RETURN_TOKEN + target.getFaction() + "|"
-                                        + technology.getAlias(),
+                                owner.factionButtonChecker() + RETURN_TOKEN
+                                        + FoWHelper.factionOrColorForButtonId(target) + "|" + technology.getAlias(),
                                 "Return Control Token and Gain Technology"),
                         Buttons.red(owner.factionButtonChecker() + DECLINE_RETURN, "Decline")));
     }
@@ -149,7 +155,7 @@ public class NetrunnersBreakthroughHandler {
                 techChoiceMessage(target),
                 () -> getTechButtons(owner, target),
                 List.of(),
-                target.factionButtonChecker() + TECH_NAV + owner.getFaction() + "|");
+                target.factionButtonChecker() + TECH_NAV + FoWHelper.factionOrColorForButtonId(owner) + "|");
     }
 
     @ButtonHandler(RETURN_TOKEN)
@@ -174,13 +180,22 @@ public class NetrunnersBreakthroughHandler {
                         + " researched " + technology.getNameRepresentation() + ", and "
                         + owner.getRepresentationNoPing() + " returned " + target.getFactionEmojiOrColor()
                         + "'s control token from the Hacker Man pool to gain that technology.");
+        if (game.isFowMode()) {
+            MessageHelper.sendMessageToChannelWithButtons(
+                    owner.getCorrectChannel(),
+                    planetChoiceMessage(owner, target),
+                    PlanetTargetService.targetButtons(game, owner, emotetSpec(game, owner, target), List.of()));
+            return;
+        }
         List<Button> planetButtons = getPlanetButtons(game, owner, target);
         if (planetButtons.isEmpty()) return;
         MessageHelper.sendMessageToChannelWithButtons(
                 owner.getCorrectChannel(),
                 planetChoiceMessage(owner, target),
                 NewStuffHelper.buttonPagination(
-                        planetButtons, owner.factionButtonChecker() + PLANET + target.getFaction() + "|", 0));
+                        planetButtons,
+                        owner.factionButtonChecker() + PLANET + FoWHelper.factionOrColorForButtonId(target) + "|",
+                        0));
     }
 
     @ButtonHandler(DECLINE_RETURN)
@@ -210,10 +225,51 @@ public class NetrunnersBreakthroughHandler {
             ButtonHelper.deleteMessage(event);
             return;
         }
+        addEmotetInfantry(event, game, owner, target, payload[1], tile);
+    }
+
+    @ButtonHandler(PLANET_TARGET)
+    public static void placeFogEmotetInfantry(ButtonInteractionEvent event, Game game, Player owner, String buttonID) {
+        Player target = PlanetTargetService.ownerFromSegment(game, buttonID, PLANET_TARGET);
+        PlanetTargetSpec spec = target == null ? null : emotetSpec(game, owner, target);
+        if (spec != null && PlanetTargetService.handlePlanetPage(event, game, owner, buttonID, spec)) {
+            return;
+        }
+        ResolvedTarget resolved = spec == null || !owner.hasUnlockedBreakthrough(BREAKTHROUGH)
+                ? null
+                : PlanetTargetService.resolve(
+                        game,
+                        owner,
+                        buttonID,
+                        spec,
+                        planet -> target.getPlanets().contains(planet.planetId())
+                                && !planet.tile().isHomeSystem(game));
+        if (resolved == null) {
+            PlanetTargetService.fizzle(event, owner);
+            return;
+        }
+        addEmotetInfantry(event, game, owner, target, resolved.planetId(), resolved.tile());
+    }
+
+    private static PlanetTargetSpec emotetSpec(Game game, Player owner, Player target) {
+        Set<String> visibleNow = FoWHelper.getTilePositionsToShow(game, owner);
+        boolean controlKnownEverywhere = FoWHelper.canSeeStatsOfPlayer(game, target, owner);
+        return PlanetTargetSpec.of(owner.factionButtonChecker() + PLANET_TARGET + target.getColor())
+                .excludingSelf()
+                .where(planet -> {
+                    Tile tile = game.getTileFromPlanet(planet.getName());
+                    if (tile == null || tile.isHomeSystem(game)) return false;
+                    boolean controlKnown = controlKnownEverywhere || visibleNow.contains(tile.getPosition());
+                    return !controlKnown || target.getPlanets().contains(planet.getName());
+                });
+    }
+
+    private static void addEmotetInfantry(
+            ButtonInteractionEvent event, Game game, Player owner, Player target, String planet, Tile tile) {
         String coexistenceFlag = game.getStoredValue("coexistFlag");
         game.setStoredValue("coexistFlag", "yes");
         try {
-            AddUnitService.addUnits(event, tile, game, owner.getColor(), "1 infantry " + payload[1]);
+            AddUnitService.addUnits(event, tile, game, owner.getColor(), "1 infantry " + planet);
         } finally {
             if (coexistenceFlag.isEmpty()) game.removeStoredValue("coexistFlag");
             else game.setStoredValue("coexistFlag", coexistenceFlag);
@@ -222,13 +278,13 @@ public class NetrunnersBreakthroughHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 owner.getRepresentationNoPing() + " placed 1 infantry into coexistence on "
-                        + Helper.getPlanetRepresentation(payload[1], game) + " with _Emotet_.");
+                        + Helper.getPlanetRepresentation(planet, game) + " with _Emotet_.");
         if (game.isFowMode()) {
             MessageHelper.sendMessageToChannel(
                     target.getCorrectChannel(),
                     target.getRepresentation() + ", " + owner.getRepresentationNoPing()
                             + " placed 1 infantry into coexistence on "
-                            + Helper.getPlanetRepresentation(payload[1], game) + ".");
+                            + Helper.getPlanetRepresentation(planet, game) + ".");
         }
         ButtonHelper.deleteMessage(event);
     }
@@ -237,7 +293,9 @@ public class NetrunnersBreakthroughHandler {
         return game.getRealPlayersExcludingThis(owner).stream()
                 .filter(target -> !target.isEliminated())
                 .map(target -> FoWHelper.fogSafeTargetButton(
-                        owner.factionButtonChecker() + TARGET + target.getFaction(), "gray", target))
+                        owner.factionButtonChecker() + TARGET + FoWHelper.factionOrColorForButtonId(target),
+                        "gray",
+                        target))
                 .toList();
     }
 
@@ -254,7 +312,7 @@ public class NetrunnersBreakthroughHandler {
                 techChoiceMessage(target),
                 buttons,
                 List.of(),
-                target.factionButtonChecker() + TECH_NAV + owner.getFaction() + "|");
+                target.factionButtonChecker() + TECH_NAV + FoWHelper.factionOrColorForButtonId(owner) + "|");
     }
 
     private static String techChoiceMessage(Player target) {
@@ -271,7 +329,8 @@ public class NetrunnersBreakthroughHandler {
                 .filter(technology -> isResearchableBy(target, technology))
                 .sorted(Comparator.comparing(TechnologyModel::getName))
                 .map(technology -> Buttons.green(
-                        target.factionButtonChecker() + TECH + owner.getFaction() + "|" + technology.getAlias(),
+                        target.factionButtonChecker() + TECH + FoWHelper.factionOrColorForButtonId(owner) + "|"
+                                + technology.getAlias(),
                         technology.getName(),
                         technology.getCondensedReqsEmojis(true)))
                 .toList();
@@ -290,7 +349,8 @@ public class NetrunnersBreakthroughHandler {
                 })
                 .sorted()
                 .map(planet -> Buttons.green(
-                        owner.factionButtonChecker() + PLANET + target.getFaction() + "|" + planet,
+                        owner.factionButtonChecker() + PLANET + FoWHelper.factionOrColorForButtonId(target) + "|"
+                                + planet,
                         Helper.getPlanetRepresentation(planet, game)))
                 .toList();
     }

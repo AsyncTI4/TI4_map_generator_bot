@@ -12,6 +12,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
 import ti4.message.MessageHelper;
 import ti4.model.ActionCardModel;
@@ -220,8 +221,8 @@ public class MorphaLeadersHandler {
                             + "** without spending a command token for "
                             + (game.isFowMode() ? "a hero" : "_Perfect Adaptation_") + ".",
                     Buttons.green(
-                            player.factionButtonChecker() + HERO_SECONDARY + heroOwner.getFaction() + "|"
-                                    + strategyCard,
+                            player.factionButtonChecker() + HERO_SECONDARY
+                                    + FoWHelper.factionOrColorForButtonId(heroOwner) + "|" + strategyCard,
                             "Give an Action Card"));
         }
     }
@@ -232,15 +233,16 @@ public class MorphaLeadersHandler {
             ActionCardModel model = Mapper.getActionCard(entry.getKey());
             String name = model == null ? entry.getKey() : model.getName();
             buttons.add(Buttons.red(
-                    player.factionButtonChecker() + HERO_GIVE_ACTION_CARD + heroOwner.getFaction() + "|" + strategyCard
-                            + "|" + entry.getValue(),
+                    player.factionButtonChecker() + HERO_GIVE_ACTION_CARD
+                            + FoWHelper.factionOrColorForButtonId(heroOwner) + "|" + strategyCard + "|"
+                            + entry.getValue(),
                     "Give " + name));
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
                 player.getRepresentation() + ", choose 1 Action Card to give to "
                         + heroOwner.getRepresentationNoPing()
-                        + " for _Perfect Adaptation_.",
+                        + " for " + (heroOwner.getGame().isFowMode() ? "a hero" : "_Perfect Adaptation_") + ".",
                 buttons);
     }
 

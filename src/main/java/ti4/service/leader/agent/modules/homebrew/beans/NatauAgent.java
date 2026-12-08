@@ -51,7 +51,7 @@ public final class NatauAgent extends AgentModule<Player> {
                             + ", you may exhaust Serael, the Natau agent to let the active player treat other non-home anomaly systems as adjacent to the active system this tactical action.",
                     List.of(
                             Buttons.gray(
-                                    ownedButtonId(agentOwner, ID, activePlayer.getFaction()),
+                                    ownedButtonId(agentOwner, ID, FoWHelper.factionOrColorForButtonId(activePlayer)),
                                     useLabel(agentOwner, ID, "Natau Agent"),
                                     FactionEmojis.natau),
                             Buttons.DECLINE_DELETE_BUTTONS));

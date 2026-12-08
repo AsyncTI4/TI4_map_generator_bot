@@ -11,6 +11,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.message.MessageHelper;
@@ -53,7 +54,7 @@ public class ThurvialiAbilityHandler {
         String message = owner.getRepresentationNoPing() + ", " + secondaryPlayer.getRepresentationNoPing()
                 + " is performing the secondary ability of your strategy card. You may use _Celestial Envoys_ to place 1 infantry into coexistence on one of their non-home planets containing ground forces.";
         String buttonPrefix = owner.factionButtonChecker() + CELESTIAL_ENVOYS_PLACE + strategyCard + "|"
-                + secondaryPlayer.getFaction() + "|";
+                + FoWHelper.factionOrColorForButtonId(secondaryPlayer) + "|";
         List<Button> displayedButtons;
         if (buttons.size() <= 24) {
             displayedButtons = new ArrayList<>(buttons);
@@ -85,8 +86,8 @@ public class ThurvialiAbilityHandler {
         List<Button> buttons = getCelestialEnvoyPlanetButtons(game, player, target, strategyCard);
         String message = player.getRepresentationNoPing() + ", " + target.getRepresentationNoPing()
                 + " is performing the secondary ability of your strategy card. You may use _Celestial Envoys_ to place 1 infantry into coexistence on one of their non-home planets containing ground forces.";
-        String buttonPrefix =
-                player.factionButtonChecker() + CELESTIAL_ENVOYS_PLACE + strategyCard + "|" + target.getFaction() + "|";
+        String buttonPrefix = player.factionButtonChecker() + CELESTIAL_ENVOYS_PLACE + strategyCard + "|"
+                + FoWHelper.factionOrColorForButtonId(target) + "|";
         if (NewStuffHelper.checkAndHandlePaginationChange(
                 event,
                 event.getMessageChannel(),
@@ -152,8 +153,8 @@ public class ThurvialiAbilityHandler {
                     continue;
                 }
                 buttons.add(Buttons.green(
-                        owner.factionButtonChecker() + CELESTIAL_ENVOYS_PLACE + strategyCard + "|" + target.getFaction()
-                                + "|" + planet.getName(),
+                        owner.factionButtonChecker() + CELESTIAL_ENVOYS_PLACE + strategyCard + "|"
+                                + FoWHelper.factionOrColorForButtonId(target) + "|" + planet.getName(),
                         "Place Infantry on " + Helper.getPlanetRepresentation(planet.getName(), game)));
             }
         }

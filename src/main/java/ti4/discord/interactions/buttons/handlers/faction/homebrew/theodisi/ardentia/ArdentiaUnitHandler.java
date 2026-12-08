@@ -12,6 +12,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
@@ -34,7 +35,8 @@ public class ArdentiaUnitHandler {
         }
 
         Button useGavel = Buttons.gray(
-                player.factionButtonChecker() + USE_SOVEREIGN + tile.getPosition() + "_" + opponent.getFaction(),
+                player.factionButtonChecker() + USE_SOVEREIGN + tile.getPosition() + "_"
+                        + FoWHelper.factionOrColorForButtonId(opponent),
                 "Use Sovereign's Gavel",
                 FactionEmojis.ardentia);
         MessageHelper.sendMessageToEventChannelWithButtons(

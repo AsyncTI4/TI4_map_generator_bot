@@ -540,7 +540,8 @@ public class ArcanumPrimordialTechHandler {
             return List.of();
         }
 
-        String payload = tile.getPosition() + "|" + combatHolder.getName() + "|" + opponent.getFaction();
+        String payload =
+                tile.getPosition() + "|" + combatHolder.getName() + "|" + FoWHelper.factionOrColorForButtonId(opponent);
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.red(
                 player.factionButtonChecker() + DISINTEGRATE_HIT + payload, "Produce 1 Hit", TechEmojis.WarfareTech));
@@ -626,7 +627,7 @@ public class ArcanumPrimordialTechHandler {
                                 + "|"
                                 + combat.holder().getName()
                                 + "|"
-                                + player.getFaction()
+                                + FoWHelper.factionOrColorForButtonId(player)
                                 + "|"
                                 + unitKey.unitType().value
                                 + "|"

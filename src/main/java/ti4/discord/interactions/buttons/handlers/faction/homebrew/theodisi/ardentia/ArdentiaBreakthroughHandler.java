@@ -35,7 +35,9 @@ public class ArdentiaBreakthroughHandler {
                     && !ButtonHelper.getTilesWithYourCC(otherPlayer, game, event)
                             .isEmpty()) {
                 targets.add(Buttons.gray(
-                        player.factionButtonChecker() + ARDENTIA_BT_TARGET + otherPlayer.getFaction(),
+                        player.factionButtonChecker()
+                                + ARDENTIA_BT_TARGET
+                                + FoWHelper.factionOrColorForButtonId(otherPlayer),
                         otherPlayer.getFactionNameOrColor(),
                         otherPlayer.getFactionEmojiOrColor()));
             }
@@ -69,7 +71,8 @@ public class ArdentiaBreakthroughHandler {
         for (Tile tile : ButtonHelper.getTilesWithYourCC(target, game, event)) {
             if (visibleNow != null && !visibleNow.contains(tile.getPosition())) continue;
             tileButtons.add(Buttons.green(
-                    player.factionButtonChecker() + ARDENTIA_BT_REMOVE + target.getFaction() + "|" + tile.getPosition(),
+                    player.factionButtonChecker() + ARDENTIA_BT_REMOVE + FoWHelper.factionOrColorForButtonId(target)
+                            + "|" + tile.getPosition(),
                     tile.getRepresentationForButtons(game, player)));
         }
 
@@ -117,7 +120,8 @@ public class ArdentiaBreakthroughHandler {
 
         List<Button> paymentButtons = new ArrayList<>(ButtonHelper.getExhaustButtonsWithTG(game, player, "inf"));
         paymentButtons.add(Buttons.red(
-                player.factionButtonChecker() + ARDENTIA_BT_PAYMENT_DONE + target.getFaction() + "|" + tile,
+                player.factionButtonChecker() + ARDENTIA_BT_PAYMENT_DONE + FoWHelper.factionOrColorForButtonId(target)
+                        + "|" + tile,
                 "Done Paying 3 Influence"));
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),

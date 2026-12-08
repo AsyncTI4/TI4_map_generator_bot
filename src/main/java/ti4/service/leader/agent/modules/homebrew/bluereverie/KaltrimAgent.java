@@ -7,6 +7,7 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.FoWHelper;
 import ti4.message.MessageHelper;
 import ti4.model.AgendaModel;
 import ti4.model.Mapper;
@@ -37,7 +38,7 @@ public final class KaltrimAgent extends TargetedAgent {
                             + " resolved the secondary ability of **Politics**. You may use Keda Demas, the Kaltrim agent, on them.",
                     List.of(
                             Buttons.gray(
-                                    ownedButtonId(agentOwner, ID, target.getFaction()),
+                                    ownedButtonId(agentOwner, ID, FoWHelper.factionOrColorForButtonId(target)),
                                     useLabel(agentOwner, ID, "Keda Demas"),
                                     FactionEmojis.kaltrim),
                             Buttons.red(DECLINE, "Decline")));

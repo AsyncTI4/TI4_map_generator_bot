@@ -14,6 +14,7 @@ import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperStats;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
@@ -59,7 +60,7 @@ public class AeternaUnitsHandler {
 
         combatButtons.add(Buttons.red(
                 player.factionButtonChecker() + MAUSOLEUM_DESTROY + tile.getPosition() + "|" + holder.getName() + "|"
-                        + opponent.getFaction(),
+                        + FoWHelper.factionOrColorForButtonId(opponent),
                 "Use Walking Mausoleum",
                 FactionEmojis.aeterna));
     }
@@ -101,7 +102,7 @@ public class AeternaUnitsHandler {
                 };
                 buttons.add(Buttons.red(
                         player.factionButtonChecker() + CHOOSE_MECH + tile.getPosition() + "|" + holder.getName() + "|"
-                                + opponent.getFaction() + "|" + unitKey.asyncID() + "|" + state,
+                                + FoWHelper.factionOrColorForButtonId(opponent) + "|" + unitKey.asyncID() + "|" + state,
                         "Destroy 1 " + stateText + "Mech (" + count + ")",
                         unitKey.unitEmoji()));
             }
@@ -236,7 +237,8 @@ public class AeternaUnitsHandler {
                 };
                 buttons.add(Buttons.red(
                         player.factionButtonChecker() + DESTROY_GROUND_FORCE + tile.getPosition() + "|"
-                                + holder.getName() + "|" + opponent.getFaction() + "|" + unitKey.asyncID() + "|" + state
+                                + holder.getName() + "|" + FoWHelper.factionOrColorForButtonId(opponent) + "|"
+                                + unitKey.asyncID() + "|" + state
                                 + "|" + remaining,
                         "Destroy 1 " + stateText + unit.getName() + " (" + count + ")",
                         unitKey.unitEmoji()));

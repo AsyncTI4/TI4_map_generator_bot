@@ -12,6 +12,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.StringHelper;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
@@ -80,7 +81,7 @@ public final class CrystellumAgent extends AgentModule<CrystellumAgent.Placement
         }
         List<Button> buttons = game.getRealPlayersExcludingThis(player).stream()
                 .map(target -> Buttons.gray(
-                        player.factionButtonChecker() + SELECT_TARGET + target.getFaction(),
+                        player.factionButtonChecker() + SELECT_TARGET + FoWHelper.factionOrColorForButtonId(target),
                         target.getColorDisplayName(),
                         target.fogSafeEmoji()))
                 .toList();
@@ -140,7 +141,7 @@ public final class CrystellumAgent extends AgentModule<CrystellumAgent.Placement
                             + PLACE_FIGHTERS
                             + String.join(
                                     SEPARATOR,
-                                    agentOwner.getFaction(),
+                                    FoWHelper.factionOrColorForButtonId(agentOwner),
                                     target.getFaction(),
                                     activeSystem.getPosition(),
                                     String.valueOf(amount)),

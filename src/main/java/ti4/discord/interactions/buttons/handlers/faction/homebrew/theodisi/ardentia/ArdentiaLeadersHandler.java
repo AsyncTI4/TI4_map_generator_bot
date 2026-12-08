@@ -62,7 +62,9 @@ public class ArdentiaLeadersHandler {
         for (Player otherPlayer : game.getRealPlayers()) {
             if (!ButtonHelper.getTilesWithYourCC(otherPlayer, game, event).isEmpty()) {
                 targets.add(Buttons.gray(
-                        player.factionButtonChecker() + ARDENTIA_HERO_TARGET + otherPlayer.getFaction(),
+                        player.factionButtonChecker()
+                                + ARDENTIA_HERO_TARGET
+                                + FoWHelper.factionOrColorForButtonId(otherPlayer),
                         otherPlayer.getFactionNameOrColor(),
                         otherPlayer.getFactionEmojiOrColor()));
             }
@@ -99,7 +101,7 @@ public class ArdentiaLeadersHandler {
             tileButtons.add(Buttons.green(
                     player.factionButtonChecker()
                             + ARDENTIA_HERO_REMOVE
-                            + target.getFaction() + "|"
+                            + FoWHelper.factionOrColorForButtonId(target) + "|"
                             + tile.getPosition(),
                     tile.getRepresentationForButtons(game, player)));
         }

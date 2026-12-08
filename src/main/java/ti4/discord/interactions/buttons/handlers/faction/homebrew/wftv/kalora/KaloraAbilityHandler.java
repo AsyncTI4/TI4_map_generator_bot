@@ -19,6 +19,7 @@ import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.CommandCounterHelper;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.StatusHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitType;
@@ -200,7 +201,8 @@ public class KaloraAbilityHandler {
 
     public static void chitinShielding(Player player, Player opponent, Game game) {
         Button resolve = Buttons.green(
-                player.factionButtonChecker() + "kaloraChitinShielding_" + opponent.getFaction(),
+                player.factionButtonChecker() + "kaloraChitinShielding_"
+                        + FoWHelper.factionOrColorForButtonId(opponent),
                 "Resolve Chitin Shielding");
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),

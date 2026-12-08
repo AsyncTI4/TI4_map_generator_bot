@@ -49,7 +49,7 @@ public final class DreamAgent extends AgentModule<Player> {
         if (dreamPlayer == null || !dreamPlayer.hasUnexhaustedLeader(ID)) return;
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.gray(
-                ownedButtonId(dreamPlayer, ID, activePlayer.getFaction()),
+                ownedButtonId(dreamPlayer, ID, FoWHelper.factionOrColorForButtonId(activePlayer)),
                 useLabel(dreamPlayer, ID, "Dream Agent"),
                 FactionEmojis.dream));
         buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
@@ -75,7 +75,7 @@ public final class DreamAgent extends AgentModule<Player> {
         List<Button> buttons = game.getRealPlayers().stream()
                 .filter(target -> !target.getFaction().equalsIgnoreCase(dreamPlayer.getFaction()))
                 .map(target -> Buttons.gray(
-                        ownedButtonId(dreamPlayer, ID, target.getFaction()),
+                        ownedButtonId(dreamPlayer, ID, FoWHelper.factionOrColorForButtonId(target)),
                         target.getColorDisplayName(),
                         target.fogSafeEmoji()))
                 .toList();

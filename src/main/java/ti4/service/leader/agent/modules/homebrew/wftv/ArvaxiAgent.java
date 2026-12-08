@@ -12,6 +12,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.FoWHelper;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.emoji.CardEmojis;
@@ -42,7 +43,7 @@ public final class ArvaxiAgent extends AgentModule<ArvaxiAgent.Retrieval> {
             if (!p.hasUnexhaustedLeader(ID)) continue;
             List<Button> buttons = new ArrayList<>();
             buttons.add(Buttons.gray(
-                    p.factionButtonChecker() + OFFER + acIndex + "_" + discarder.getFaction(),
+                    p.factionButtonChecker() + OFFER + acIndex + "_" + FoWHelper.factionOrColorForButtonId(discarder),
                     useLabel(p, ID, "Arvaxi Agent") + " on " + acName,
                     CardEmojis.getACEmoji(game)));
             buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
@@ -59,7 +60,7 @@ public final class ArvaxiAgent extends AgentModule<ArvaxiAgent.Retrieval> {
     static void chooseTarget(ButtonInteractionEvent event, Player player, String buttonID, Game game) {
         String stripped = buttonID.replace(OFFER, "");
         int acIndex = Integer.parseInt(StringUtils.substringBefore(stripped, "_"));
-        String discarderFaction = StringUtils.substringAfter(stripped, "_");
+        Player discarder = game.getPlayerFromColorOrFaction(StringUtils.substringAfter(stripped, "_"));
 
         String acID = ActionCardHelper.getDiscardedAcID(game, acIndex);
         if (acID == null) {
@@ -70,9 +71,9 @@ public final class ArvaxiAgent extends AgentModule<ArvaxiAgent.Retrieval> {
         String acName = Mapper.getActionCard(acID).getName();
         List<Button> buttons = new ArrayList<>();
         for (Player target : game.getRealPlayers()) {
-            if (target.getFaction().equals(discarderFaction)) continue;
+            if (target == discarder) continue;
             buttons.add(Buttons.green(
-                    ownedButtonId(player, ID, String.valueOf(acIndex), target.getFaction()),
+                    ownedButtonId(player, ID, String.valueOf(acIndex), FoWHelper.factionOrColorForButtonId(target)),
                     target.getFactionNameOrColor(),
                     target.fogSafeEmoji()));
         }

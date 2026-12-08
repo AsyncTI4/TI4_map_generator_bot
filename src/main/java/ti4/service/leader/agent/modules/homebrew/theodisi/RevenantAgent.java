@@ -11,6 +11,7 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.FoWHelper;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
@@ -71,7 +72,7 @@ public final class RevenantAgent extends AgentModule<RevenantAgent.Readying> {
                 .filter(target ->
                         target.getExhaustedTechs().stream().anyMatch(techId -> Mapper.getTech(techId) != null))
                 .map(target -> Buttons.green(
-                        player.factionButtonChecker() + OFFER_TECHS + target.getFaction(),
+                        player.factionButtonChecker() + OFFER_TECHS + FoWHelper.factionOrColorForButtonId(target),
                         target.getFactionNameOrColor(),
                         target.fogSafeEmoji()))
                 .toList();
@@ -121,7 +122,7 @@ public final class RevenantAgent extends AgentModule<RevenantAgent.Readying> {
                 .map(tech -> Buttons.green(
                         target.factionButtonChecker()
                                 + READY_TECH
-                                + agentOwner.getFaction()
+                                + FoWHelper.factionOrColorForButtonId(agentOwner)
                                 + OWNER_SEPARATOR
                                 + tech.getAlias(),
                         "Ready " + tech.getNameRepresentation()))

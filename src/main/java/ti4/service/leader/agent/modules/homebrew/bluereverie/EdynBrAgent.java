@@ -54,7 +54,11 @@ public final class EdynBrAgent extends AgentModule<EdynBrAgent.Landing> {
 
     public static Button coexistenceButton(Player agentOwner, Player landingPlayer, String planet) {
         return Buttons.green(
-                agentOwner.factionButtonChecker() + USE_AGENT + landingPlayer.getFaction() + SEPARATOR + planet,
+                agentOwner.factionButtonChecker()
+                        + USE_AGENT
+                        + FoWHelper.factionOrColorForButtonId(landingPlayer)
+                        + SEPARATOR
+                        + planet,
                 "Use Allant to Enter Coexistence",
                 FactionEmojis.edyn);
     }

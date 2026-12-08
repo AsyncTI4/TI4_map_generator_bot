@@ -40,11 +40,16 @@ public class KaltrimTechHandler {
             }
             List<Button> buttons = List.of(
                     Buttons.red(
-                            activator.factionButtonChecker() + PAY_ARREST_FIELD + owner.getFaction(),
+                            activator.factionButtonChecker()
+                                    + PAY_ARREST_FIELD
+                                    + FoWHelper.factionOrColorForButtonId(owner),
                             "Pay 1 Influence",
                             game.isFowMode() ? null : FactionEmojis.kaltrim),
                     Buttons.gray(
-                            activator.factionButtonChecker() + DECLINE_ARREST_FIELD + owner.getFaction(), "Decline"));
+                            activator.factionButtonChecker()
+                                    + DECLINE_ARREST_FIELD
+                                    + FoWHelper.factionOrColorForButtonId(owner),
+                            "Decline"));
             MessageHelper.sendMessageToChannelWithButtons(
                     activator.getCorrectChannel(),
                     activator.getRepresentation() + ", you activated a system containing one of "
@@ -65,7 +70,9 @@ public class KaltrimTechHandler {
         }
         List<Button> buttons = new ArrayList<>(ButtonHelper.getExhaustButtonsWithTG(game, activator, "inf"));
         buttons.add(Buttons.red(
-                activator.factionButtonChecker() + FINISH_ARREST_FIELD_PAYMENT + owner.getFaction(),
+                activator.factionButtonChecker()
+                        + FINISH_ARREST_FIELD_PAYMENT
+                        + FoWHelper.factionOrColorForButtonId(owner),
                 "Done Paying Influence"));
         MessageHelper.sendMessageToChannelWithButtons(
                 activator.getCorrectChannel(),
@@ -277,7 +284,8 @@ public class KaltrimTechHandler {
         List<Button> buttons = new ArrayList<>();
         for (CaptureLocation location : locations.subList(from, to)) {
             buttons.add(Buttons.green(
-                    owner.factionButtonChecker() + CAPTURE_ARREST_FIELD_INFANTRY + target.getFaction() + "|" + remaining
+                    owner.factionButtonChecker() + CAPTURE_ARREST_FIELD_INFANTRY
+                            + FoWHelper.factionOrColorForButtonId(target) + "|" + remaining
                             + "|" + location.tile().getPosition() + "|"
                             + location.holder().getName(),
                     "Capture Infantry from " + location.tile().getPosition() + " "
@@ -286,14 +294,14 @@ public class KaltrimTechHandler {
         }
         if (safePage > 0) {
             buttons.add(Buttons.gray(
-                    owner.factionButtonChecker() + CAPTURE_ARREST_FIELD_PAGE + target.getFaction() + "|" + remaining
-                            + "|" + (safePage - 1),
+                    owner.factionButtonChecker() + CAPTURE_ARREST_FIELD_PAGE
+                            + FoWHelper.factionOrColorForButtonId(target) + "|" + remaining + "|" + (safePage - 1),
                     "Previous Page"));
         }
         if (safePage + 1 < pageCount) {
             buttons.add(Buttons.gray(
-                    owner.factionButtonChecker() + CAPTURE_ARREST_FIELD_PAGE + target.getFaction() + "|" + remaining
-                            + "|" + (safePage + 1),
+                    owner.factionButtonChecker() + CAPTURE_ARREST_FIELD_PAGE
+                            + FoWHelper.factionOrColorForButtonId(target) + "|" + remaining + "|" + (safePage + 1),
                     "Next Page"));
         }
         buttons.add(Buttons.red(owner.factionButtonChecker() + "deleteButtons", "Decline"));

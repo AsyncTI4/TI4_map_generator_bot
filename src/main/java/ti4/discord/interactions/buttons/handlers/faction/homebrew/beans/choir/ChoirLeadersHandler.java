@@ -14,6 +14,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitKey;
@@ -41,7 +42,8 @@ public class ChoirLeadersHandler {
             return;
         }
         buttons.add(Buttons.red(
-                player.factionButtonChecker() + USE_HERO + tile.getPosition() + "|" + opponent.getFaction(),
+                player.factionButtonChecker() + USE_HERO + tile.getPosition() + "|"
+                        + FoWHelper.factionOrColorForButtonId(opponent),
                 "Use Funeral Procession",
                 FactionEmojis.choir));
     }
@@ -110,7 +112,7 @@ public class ChoirLeadersHandler {
         }
         List<Button> buttons = game.getRealPlayers().stream()
                 .map(target -> Buttons.green(
-                        choirPlayer.factionButtonChecker() + USE_AGENT + target.getFaction(),
+                        choirPlayer.factionButtonChecker() + USE_AGENT + FoWHelper.factionOrColorForButtonId(target),
                         target.getFogSafeDisplayName(),
                         target.fogSafeEmoji()))
                 .toList();
@@ -204,7 +206,7 @@ public class ChoirLeadersHandler {
                 message,
                 buttons,
                 List.of(Buttons.gray(target.factionButtonChecker() + "deleteButtons", "Decline")),
-                target.factionButtonChecker() + SELECT_SHIP + choirPlayer.getFaction() + "|");
+                target.factionButtonChecker() + SELECT_SHIP + FoWHelper.factionOrColorForButtonId(choirPlayer) + "|");
     }
 
     private static void sendReadyPlanetButtons(Game game, Player choirPlayer, float shipCost) {
@@ -257,7 +259,8 @@ public class ChoirLeadersHandler {
             Game game, Player targetPlayer, Player choirPlayer, List<ShipTarget> targets) {
         return targets.stream()
                 .map(target -> Buttons.green(
-                        targetPlayer.factionButtonChecker() + SELECT_SHIP + choirPlayer.getFaction() + "|"
+                        targetPlayer.factionButtonChecker() + SELECT_SHIP
+                                + FoWHelper.factionOrColorForButtonId(choirPlayer) + "|"
                                 + target.tile().getPosition() + "|"
                                 + target.unitKey().asyncID() + "|"
                                 + target.unitKey().colorID(),

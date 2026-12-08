@@ -189,7 +189,7 @@ public class TaLeadersHandler {
                             Buttons.green(
                                     agentOwner.factionButtonChecker()
                                             + AGENT_USE_AFTER_EXPLORE_PREFIX
-                                            + exploredBy.getFaction(),
+                                            + FoWHelper.factionOrColorForButtonId(exploredBy),
                                     "Use Len, the Ta Agent"),
                             Buttons.DECLINE_DELETE_BUTTONS));
         }

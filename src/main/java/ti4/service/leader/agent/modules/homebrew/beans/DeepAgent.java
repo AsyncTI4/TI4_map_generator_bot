@@ -105,7 +105,7 @@ public final class DeepAgent extends TargetedAgent {
                 .map(tile -> Buttons.green(
                         target.factionButtonChecker()
                                 + EXPLORE_FRONTIER
-                                + owner.getFaction()
+                                + FoWHelper.factionOrColorForButtonId(owner)
                                 + SEPARATOR
                                 + tile.getPosition(),
                         "Explore " + tile.getRepresentationForButtons(game, target)))
@@ -113,7 +113,10 @@ public final class DeepAgent extends TargetedAgent {
     }
 
     private static String exploreButtonPrefix(Player owner, Player target) {
-        return target.factionButtonChecker() + EXPLORE_FRONTIER + owner.getFaction() + SEPARATOR;
+        return target.factionButtonChecker()
+                + EXPLORE_FRONTIER
+                + FoWHelper.factionOrColorForButtonId(owner)
+                + SEPARATOR;
     }
 
     private static List<Tile> eligibleFrontierTiles(Game game, Player player) {

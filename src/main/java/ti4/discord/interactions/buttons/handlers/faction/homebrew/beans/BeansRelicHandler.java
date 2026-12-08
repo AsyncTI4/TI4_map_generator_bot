@@ -516,7 +516,8 @@ public class BeansRelicHandler {
             return;
         }
         buttons.add(Buttons.gray(
-                owner.factionButtonChecker() + USE_ASHEN_HOURGLASS + opponent.getFaction() + "|" + tile.getPosition(),
+                owner.factionButtonChecker() + USE_ASHEN_HOURGLASS + FoWHelper.factionOrColorForButtonId(opponent) + "|"
+                        + tile.getPosition(),
                 "Use Ashen Hourglass",
                 ExploreEmojis.Relic));
     }
@@ -541,8 +542,9 @@ public class BeansRelicHandler {
                 .map(unit -> unit.unitType())
                 .distinct()
                 .map(unitType -> Buttons.gray(
-                        owner.factionButtonChecker() + SELECT_ASHEN_HOURGLASS_UNIT + opponent.getFaction() + "|"
-                                + tile.getPosition() + "|" + unitType.name(),
+                        owner.factionButtonChecker() + SELECT_ASHEN_HOURGLASS_UNIT
+                                + FoWHelper.factionOrColorForButtonId(opponent) + "|" + tile.getPosition() + "|"
+                                + unitType.name(),
                         "Prevent " + unitType.humanReadableName() + " Combat",
                         unitType.getUnitTypeEmoji()))
                 .toList();

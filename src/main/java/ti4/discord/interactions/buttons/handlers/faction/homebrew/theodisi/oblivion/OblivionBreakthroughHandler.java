@@ -16,6 +16,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.adjacency.Adjacency;
@@ -354,7 +355,8 @@ public class OblivionBreakthroughHandler {
 
         List<Button> buttons = legalTiles.stream()
                 .map(tileId -> Buttons.green(
-                        currentPlayer.factionButtonChecker() + CHOOSE_TILE + owner.getFaction() + "|" + tileId,
+                        currentPlayer.factionButtonChecker() + CHOOSE_TILE + FoWHelper.factionOrColorForButtonId(owner)
+                                + "|" + tileId,
                         TileHelper.getTileById(tileId).getName()))
                 .toList();
 
@@ -397,7 +399,8 @@ public class OblivionBreakthroughHandler {
     }
 
     private static void sendPlacementButtons(Game game, Player owner, Player currentPlayer, String tileId) {
-        String buttonPrefix = currentPlayer.factionButtonChecker() + PLACE_TILE + owner.getFaction() + "|";
+        String buttonPrefix =
+                currentPlayer.factionButtonChecker() + PLACE_TILE + FoWHelper.factionOrColorForButtonId(owner) + "|";
 
         List<Button> buttons = OblivionTileHelper.getPlacementButtons(game, currentPlayer, tileId, buttonPrefix);
 
@@ -454,7 +457,8 @@ public class OblivionBreakthroughHandler {
                 + TileHelper.getTileById(tileId).getName()
                 + ".";
 
-        String buttonPrefix = player.factionButtonChecker() + PLACE_TILE + owner.getFaction() + "|";
+        String buttonPrefix =
+                player.factionButtonChecker() + PLACE_TILE + FoWHelper.factionOrColorForButtonId(owner) + "|";
         String paginationPrefix = buttonPrefix + tileId + "_";
 
         List<Button> buttons = OblivionTileHelper.getPlacementButtons(game, player, tileId, buttonPrefix);

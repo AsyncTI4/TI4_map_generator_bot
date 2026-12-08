@@ -44,7 +44,7 @@ public class ZephyrionLeaderHandler {
                 }
                 if (otherPlayer.getFaction().equalsIgnoreCase(faction)) {
                     buttons.add(Buttons.gray(
-                            "zephAgentRes_" + faction + "_" + ship,
+                            "zephAgentRes_" + FoWHelper.factionOrColorForButtonId(otherPlayer) + "_" + ship,
                             StringUtils.capitalize(ship),
                             otherPlayer.getFactionEmojiOrColor()));
                 }

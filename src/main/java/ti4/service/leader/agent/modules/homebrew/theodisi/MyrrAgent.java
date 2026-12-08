@@ -13,6 +13,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.message.MessageHelper;
@@ -129,7 +130,7 @@ public final class MyrrAgent extends AgentModule<MyrrAgent.ShipsMoved> {
             buttons.add(Buttons.red(
                     mover.factionButtonChecker()
                             + DESTROY
-                            + holder.getFaction()
+                            + FoWHelper.factionOrColorForButtonId(holder)
                             + SEPARATOR
                             + system.getPosition()
                             + SEPARATOR

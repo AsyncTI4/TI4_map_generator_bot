@@ -49,7 +49,8 @@ public class ScrapyardUnitHandler {
             return;
         }
         buttons.add(Buttons.gray(
-                player.factionButtonChecker() + USE_DREG + tile.getPosition() + "|" + opponent.getFaction(),
+                player.factionButtonChecker() + USE_DREG + tile.getPosition() + "|"
+                        + FoWHelper.factionOrColorForButtonId(opponent),
                 "Use Dreg",
                 FactionEmojis.scrapyard));
     }
@@ -344,7 +345,7 @@ public class ScrapyardUnitHandler {
                 if (count > 0 && !state.isDamaged()) {
                     buttons.add(Buttons.red(
                             player.factionButtonChecker() + DAMAGE_DREG + tile.getPosition() + "|"
-                                    + opponent.getFaction() + "|" + state,
+                                    + FoWHelper.factionOrColorForButtonId(opponent) + "|" + state,
                             "Damage 1 Dreg" + (count > 1 ? " (" + count + " available)" : ""),
                             UnitEmojis.mech));
                 }

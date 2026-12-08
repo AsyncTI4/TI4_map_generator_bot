@@ -39,7 +39,8 @@ public class IronLeadersHandler {
         game.removeStoredValue(ownerKey);
         Player owner = game.getPlayerFromColorOrFaction(ownerFaction);
         if (owner == null) return;
-        List<Button> buttons = getShipwrightKastelCopySystemButtons(game, owner, target.getFaction());
+        List<Button> buttons =
+                getShipwrightKastelCopySystemButtons(game, owner, FoWHelper.factionOrColorForButtonId(target));
         if (buttons.isEmpty()) return;
         MessageHelper.sendMessageToChannelWithButtons(
                 owner.getCorrectChannel(),
@@ -48,7 +49,8 @@ public class IronLeadersHandler {
                 NewStuffHelper.paginateWithPinnedButtons(
                         buttons,
                         List.of(Buttons.DECLINE_DELETE_BUTTONS),
-                        owner.factionButtonChecker() + SELECT_COPY_PRODUCTION_SYSTEM + target.getFaction() + "|",
+                        owner.factionButtonChecker() + SELECT_COPY_PRODUCTION_SYSTEM
+                                + FoWHelper.factionOrColorForButtonId(target) + "|",
                         24,
                         0));
     }

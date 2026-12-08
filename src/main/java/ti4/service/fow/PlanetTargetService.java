@@ -623,6 +623,19 @@ public class PlanetTargetService {
         return target;
     }
 
+    public static Player ownerFromSegment(Game game, String buttonID, String token) {
+        if (!buttonID.startsWith(token)) return null;
+        String rest = buttonID.substring(token.length());
+        return game.getRealPlayers().stream()
+                .filter(player -> isOwnerSegment(rest, player.getColor()) || isOwnerSegment(rest, player.getFaction()))
+                .findFirst()
+                .orElse(null);
+    }
+
+    private static boolean isOwnerSegment(String rest, String segment) {
+        return rest.startsWith(segment + "_") || rest.matches(Pattern.quote(segment) + "page\\d+");
+    }
+
     /** For components with no public-info rules of their own. */
     public static ResolvedTarget resolve(
             Game game, Player actor, String buttonID, Predicate<ResolvedTarget> hiddenLegality) {

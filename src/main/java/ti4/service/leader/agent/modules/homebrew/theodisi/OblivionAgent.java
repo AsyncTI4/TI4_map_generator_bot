@@ -65,7 +65,7 @@ public final class OblivionAgent extends AgentModule<Player> {
     static List<Button> targetButtons(Game game, Player holder) {
         return game.getRealPlayersExcludingThis(holder).stream()
                 .map(target -> Buttons.green(
-                        ownedButtonId(holder, ID, target.getFaction()),
+                        ownedButtonId(holder, ID, FoWHelper.factionOrColorForButtonId(target)),
                         target.getFactionNameOrColor(),
                         target.getFactionEmojiOrColor()))
                 .toList();

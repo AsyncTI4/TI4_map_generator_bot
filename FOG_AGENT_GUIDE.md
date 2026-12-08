@@ -251,7 +251,11 @@ resolves.
 **Another player:** `FoWHelper.fogSafeTargetButton(id, style, target)` labels by color with a color chip in fog.
 Use the `(…, target, viewer)` overload when the label must respect what that viewer can see. Put a player into a
 button id with `FoWHelper.factionOrColorForButtonId(player)` (the color in fog, the faction otherwise, so non-fog
-ids stay as they were) and resolve it with `game.getPlayerFromColorOrFaction`, because custom_ids are readable. List every player whose existence the actor knows, not only "legal" ones, when the
+ids stay as they were) and resolve it with `game.getPlayerFromColorOrFaction`, because custom_ids are readable.
+A handler that compares the segment to `getFaction()`, or builds a stored-value key from it, must resolve the
+player first. Leader and tech ids name their faction too (`stonebornagentdormant`, `xxchacommander`): in fog put an
+index into the same list in the id, and map it back in the handler (see `RevenantLeadersHandler` Lich commander,
+`ZephyrionBreakthroughHandler` agent choice). List every player whose existence the actor knows, not only "legal" ones, when the
 legality itself is hidden (the transaction partner list does this: all players, gray, by color).
 
 **Tokens:** `FogTokenRemovalService` (`startMahactAgent`, `startFlux`) offers visible tokens, a random one, or a
@@ -492,8 +496,9 @@ Fog points:
 ## 7. Known gaps (do not copy these patterns)
 
 - `PlanetTargetLeakGuardTest.KNOWN_LEAKS` lists planet pickers that bypass `PlanetTargetService`. Theodisi
-  Minister of Relations and Beans Hand of the Emperor still show the other player's planets in fog. Bloom
-  Sporefall and Starter Culture and Netrunners Emotet filter to systems in view, but have no Blind Target. Move one to `PlanetTargetService` and remove its entry.
+  Minister of Relations and Beans Hand of the Emperor still show the other player's planets in fog. Move one
+  to `PlanetTargetService` and remove its entry; Bloom Sporefall, Starter Culture and Netrunners Emotet are
+  worked examples (a per-player spec, owner resolved with `PlanetTargetService.ownerFromSegment`).
 - `XxchaAgent`: a copy through Yssaril still lists the target's exhausted planets, because Blind Target ids cannot
   carry the `~cc` copy flag (TODO in the class).
 - `XinPnHandler` (Statecraft Mentor) parses its planet id by hand instead of using `resolve` / `fizzle`.

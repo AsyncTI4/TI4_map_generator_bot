@@ -40,7 +40,8 @@ public class VerydithBreakthroughHandler {
             }
 
             passedPlayers.add(Buttons.green(
-                    player.factionButtonChecker() + "selectPassedPlayerVerydith_" + otherPlayer.getFaction(),
+                    player.factionButtonChecker() + "selectPassedPlayerVerydith_"
+                            + FoWHelper.factionOrColorForButtonId(otherPlayer),
                     otherPlayer.getColor(),
                     otherPlayer.getFactionEmojiOrColor()));
         }
@@ -75,8 +76,8 @@ public class VerydithBreakthroughHandler {
             }
 
             eligibleSystems.add(Buttons.green(
-                    player.factionButtonChecker() + "placeCCInSystemVerydith_" + targetFaction.getFaction() + "|"
-                            + tile.getPosition(),
+                    player.factionButtonChecker() + "placeCCInSystemVerydith_"
+                            + FoWHelper.factionOrColorForButtonId(targetFaction) + "|" + tile.getPosition(),
                     tile.getRepresentationForButtons(game, player)));
         }
 

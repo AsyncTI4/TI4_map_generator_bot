@@ -11,6 +11,7 @@ import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
 import ti4.message.MessageHelper;
@@ -43,7 +44,7 @@ public final class ValhavnAgent extends TargetedAgent {
                             + " ended their turn. You may use Thorberg Skafhógg, the Valhavn agent, to let them place units.",
                     List.of(
                             Buttons.gray(
-                                    ownedButtonId(holder, ID, target.getFaction()),
+                                    ownedButtonId(holder, ID, FoWHelper.factionOrColorForButtonId(target)),
                                     useLabel(holder, ID, "Valhavn Agent"),
                                     FactionEmojis.valhavn),
                             Buttons.DECLINE_DELETE_BUTTONS));

@@ -87,7 +87,7 @@ public class ArvaxiBreakthroughHandler {
         for (Player target : game.getRealPlayers()) {
             if (!canSeeTechs(game, player, target)) continue;
             buttons.add(Buttons.gray(
-                    player.factionButtonChecker() + "arvaxiEnginePlayer_" + target.getFaction(),
+                    player.factionButtonChecker() + "arvaxiEnginePlayer_" + FoWHelper.factionOrColorForButtonId(target),
                     game.isFowMode() ? target.getFactionNameOrColor() : StringUtils.capitalize(target.getFaction()),
                     target.getFactionEmojiOrColor()));
         }
@@ -199,7 +199,8 @@ public class ArvaxiBreakthroughHandler {
         String techName = tech != null ? tech.getName() : techID;
         String targetName = target != null ? target.getRepresentationNoPing() : targetFaction;
 
-        game.setStoredValue(STORED_KEY, targetFaction + "_" + techID + "_" + side);
+        String storedFaction = target != null ? target.getFaction() : targetFaction;
+        game.setStoredValue(STORED_KEY, storedFaction + "_" + techID + "_" + side);
         ButtonHelper.deleteMessage(event);
 
         String targetRep = target != null ? target.getRepresentation() : targetName;

@@ -13,6 +13,7 @@ import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.DiceHelper;
+import ti4.helpers.FoWHelper;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.combat.CombatRollService;
@@ -49,7 +50,8 @@ public class UydaiFlagshipHandler {
                                     tile,
                                     combatHolder,
                                     round,
-                                    firstCombatant.getFaction() + "," + secondCombatant.getFaction()),
+                                    FoWHelper.factionOrColorForButtonId(firstCombatant) + ","
+                                            + FoWHelper.factionOrColorForButtonId(secondCombatant)),
                     "Use Desert Sage Reroll",
                     FactionEmojis.uydai));
         }
@@ -91,7 +93,7 @@ public class UydaiFlagshipHandler {
                                         context.tile(),
                                         context.combatHolder(),
                                         context.round(),
-                                        firstCombatant.getFaction()),
+                                        FoWHelper.factionOrColorForButtonId(firstCombatant)),
                         "Reroll " + firstCombatant.getFactionNameOrColor(),
                         FactionEmojis.uydai),
                 Buttons.gray(
@@ -101,7 +103,7 @@ public class UydaiFlagshipHandler {
                                         context.tile(),
                                         context.combatHolder(),
                                         context.round(),
-                                        secondCombatant.getFaction()),
+                                        FoWHelper.factionOrColorForButtonId(secondCombatant)),
                         "Reroll " + secondCombatant.getFactionNameOrColor(),
                         FactionEmojis.uydai),
                 Buttons.red(
@@ -137,7 +139,11 @@ public class UydaiFlagshipHandler {
         for (UnitModel unit : units) {
             buttons.add(Buttons.gray(
                     flagshipOwner.factionButtonChecker() + SELECT_UNIT
-                            + payload(context.tile(), context.combatHolder(), context.round(), combatant.getFaction())
+                            + payload(
+                                    context.tile(),
+                                    context.combatHolder(),
+                                    context.round(),
+                                    FoWHelper.factionOrColorForButtonId(combatant))
                             + "|"
                             + unit.getAsyncId(),
                     "Reroll 1 " + unit.getName(),

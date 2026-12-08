@@ -25,7 +25,7 @@ public class SarcosaPnHandler {
 
     public static Button offerPlunderersButton(Player player, Player opponent) {
         return Buttons.green(
-                player.factionButtonChecker() + GIVE_PLUNDERERS + opponent.getFaction(),
+                player.factionButtonChecker() + GIVE_PLUNDERERS + FoWHelper.factionOrColorForButtonId(opponent),
                 "Give Plunderers",
                 FactionEmojis.sarcosa);
     }
@@ -96,13 +96,15 @@ public class SarcosaPnHandler {
         List<Button> buttons = new ArrayList<>();
         if (opponent.getTg() > 0) {
             buttons.add(Buttons.green(
-                    player.factionButtonChecker() + PLUNDER + opponent.getFaction() + "|" + remaining + "|tg",
+                    player.factionButtonChecker() + PLUNDER + FoWHelper.factionOrColorForButtonId(opponent) + "|"
+                            + remaining + "|tg",
                     "Take 1 Trade Good",
                     MiscEmojis.tg));
         }
         if (opponent.getCommodities() > 0) {
             buttons.add(Buttons.green(
-                    player.factionButtonChecker() + PLUNDER + opponent.getFaction() + "|" + remaining + "|comm",
+                    player.factionButtonChecker() + PLUNDER + FoWHelper.factionOrColorForButtonId(opponent) + "|"
+                            + remaining + "|comm",
                     "Take 1 Commodity",
                     MiscEmojis.comm));
         }

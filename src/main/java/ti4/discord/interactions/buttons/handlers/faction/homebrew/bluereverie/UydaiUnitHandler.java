@@ -173,7 +173,8 @@ public class UydaiUnitHandler {
                 continue;
             }
             buttons.add(Buttons.red(
-                    player.factionButtonChecker() + DESTROY_INFANTRY + planet.getName() + "|" + owner.getFaction(),
+                    player.factionButtonChecker() + DESTROY_INFANTRY + planet.getName() + "|"
+                            + FoWHelper.factionOrColorForButtonId(owner),
                     "Destroy 1 " + owner.getColor() + " Infantry",
                     owner.getFactionEmojiOrColor()));
         }

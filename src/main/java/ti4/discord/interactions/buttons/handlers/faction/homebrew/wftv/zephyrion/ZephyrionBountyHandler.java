@@ -15,6 +15,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAgents;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.Units.UnitType;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
@@ -43,7 +44,7 @@ public class ZephyrionBountyHandler {
 
         List<Button> buttons = new ArrayList<>();
         for (Player p2 : game.getRealPlayersExcludingThis(player)) {
-            String id = player.factionButtonChecker() + "bountyPickPlayer_" + p2.getFaction();
+            String id = player.factionButtonChecker() + "bountyPickPlayer_" + FoWHelper.factionOrColorForButtonId(p2);
             if (game.isFowMode()) {
                 buttons.add(Buttons.green(id, p2.getColor(), p2.getFactionEmojiOrColor()));
             } else {
@@ -56,12 +57,18 @@ public class ZephyrionBountyHandler {
                 String faction = bounty.split(" ")[0].toLowerCase();
                 String ship = bounty.split(" ")[1].toLowerCase();
                 buttons.add(Buttons.blue(
-                        player.factionButtonChecker() + "removeBounty_" + faction + "_" + ship,
+                        player.factionButtonChecker() + "removeBounty_" + bountyTargetForButtonId(game, faction) + "_"
+                                + ship,
                         "Remove: " + bountyLabels.get(i)));
             }
         }
         buttons.add(Buttons.red(player.factionButtonChecker() + "deleteButtons", "Delete These Buttons"));
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
+    }
+
+    private static String bountyTargetForButtonId(Game game, String faction) {
+        Player target = game.getPlayerFromColorOrFaction(faction);
+        return target == null ? faction : FoWHelper.factionOrColorForButtonId(target);
     }
 
     public static List<String> getBountiesForPlayer(Game game) {
@@ -125,7 +132,7 @@ public class ZephyrionBountyHandler {
         for (UnitType unitType : allowedUnits) {
             String humanReadableName = unitType.humanReadableName();
             buttons.add(Buttons.green(
-                    player.factionButtonChecker() + "bountyPickShip_" + p2.getFaction() + "_"
+                    player.factionButtonChecker() + "bountyPickShip_" + FoWHelper.factionOrColorForButtonId(p2) + "_"
                             + humanReadableName.toLowerCase(),
                     humanReadableName,
                     unitType.getUnitTypeEmoji()));
@@ -191,7 +198,8 @@ public class ZephyrionBountyHandler {
         if (combat && bountyHolder.hasLeaderUnlocked("zephyrionhero")) {
             List<Button> buttons = new ArrayList<>();
             buttons.add(Buttons.gray(
-                    bountyHolder.factionButtonChecker() + "zephHeroRes_" + faction + "_" + unitTypeString,
+                    bountyHolder.factionButtonChecker() + "zephHeroRes_" + FoWHelper.factionOrColorForButtonId(victim)
+                            + "_" + unitTypeString,
                     StringUtils.capitalize(ship),
                     FactionEmojis.zephyrion));
             buttons.add(Buttons.DELETE_BUTTONS);

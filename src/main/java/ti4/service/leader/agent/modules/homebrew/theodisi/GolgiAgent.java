@@ -12,6 +12,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ActionCardHelper.ACStatus;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
 import ti4.message.MessageHelper;
 import ti4.model.ActionCardModel;
@@ -61,7 +62,7 @@ public final class GolgiAgent extends AgentModule<Player> {
     static List<Button> targetButtons(Game game, Player holder) {
         return game.getRealPlayersExcludingThis(holder).stream()
                 .map(target -> Buttons.green(
-                        ownedButtonId(holder, ID, target.getFaction()),
+                        ownedButtonId(holder, ID, FoWHelper.factionOrColorForButtonId(target)),
                         target.getFactionNameOrColor(),
                         target.getFactionEmojiOrColor()))
                 .toList();
@@ -147,7 +148,10 @@ public final class GolgiAgent extends AgentModule<Player> {
     }
 
     private static String discardPrefix(Player target, Player agentOwner) {
-        return target.factionButtonChecker() + TAKE_DISCARD + agentOwner.getFaction() + SEPARATOR;
+        return target.factionButtonChecker()
+                + TAKE_DISCARD
+                + FoWHelper.factionOrColorForButtonId(agentOwner)
+                + SEPARATOR;
     }
 
     static List<Button> discardButtons(Game game, Player target, Player agentOwner) {

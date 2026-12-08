@@ -96,6 +96,10 @@ class PlanetTargetLeakGuardTest {
             "RevenantLeadersHandler.java#target", // Tainted Beacon
             "DeepwroughtAgent.java#researcher", // fog branch returns the PlanetTargetService list first
             "XxchaAgent.java#planetOwner", // fog branch uses PlanetTargetService; Yssaril copy is a TODO there
+            "BloomAbilityHandler.java#resolver", // Sporefall
+            "BloomPromissoryHandler.java#partner", // Starter Culture, holder picks
+            "BloomPromissoryHandler.java#holder", // Starter Culture, partner picks
+            "NetrunnersBreakthroughHandler.java#target", // Emotet
             // Streams: the player chooses from their own planets in their own channel.
             "ChoirLeadersHandler.java#choirPlayer", // Lyra of the Crypt
             "BeansMonumentHandler.java#target", // Symbiote
@@ -113,12 +117,7 @@ class PlanetTargetLeakGuardTest {
             // Minister of Relations: the elected player sees the strategy card owner's planets with ground forces.
             "TheodisiAgendaResolver.java#strategyCardOwner",
             // Hand of the Emperor: the relic user sees the chosen player's whole planet list.
-            "BeansRelicHandler.java#planetOwner",
-            // Sporefall, Starter Culture (both directions), Emotet: visible-tile filters exist on fog-new-factions.
-            "BloomAbilityHandler.java#resolver",
-            "BloomPromissoryHandler.java#partner",
-            "BloomPromissoryHandler.java#holder",
-            "NetrunnersBreakthroughHandler.java#target");
+            "BeansRelicHandler.java#planetOwner");
 
     @Test
     void noNewHandRolledPlanetButtonLoops() throws IOException {

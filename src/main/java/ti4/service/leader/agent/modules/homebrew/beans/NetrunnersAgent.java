@@ -15,6 +15,7 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -78,7 +79,7 @@ public final class NetrunnersAgent extends AgentModule<NetrunnersAgent.TechSwap>
         List<Button> buttons = game.getRealPlayersExcludingThis(holder).stream()
                 .filter(NetrunnersAgent::hasEligibleSourceTechnology)
                 .map(target -> Buttons.gray(
-                        holder.factionButtonChecker() + SELECT_TARGET + target.getFaction(),
+                        holder.factionButtonChecker() + SELECT_TARGET + FoWHelper.factionOrColorForButtonId(target),
                         game.isFowMode() ? target.getColor() : target.getUserName()))
                 .toList();
         if (buttons.isEmpty()) {
@@ -106,7 +107,10 @@ public final class NetrunnersAgent extends AgentModule<NetrunnersAgent.TechSwap>
                 sourceTechMessage(game, target),
                 sourceTechButtons(holder, target),
                 List.of(),
-                target.factionButtonChecker() + SOURCE_TECH_NAV + holder.getFaction() + SEPARATOR);
+                target.factionButtonChecker()
+                        + SOURCE_TECH_NAV
+                        + FoWHelper.factionOrColorForButtonId(holder)
+                        + SEPARATOR);
         ButtonHelper.deleteMessage(event);
     }
 
@@ -237,7 +241,12 @@ public final class NetrunnersAgent extends AgentModule<NetrunnersAgent.TechSwap>
     }
 
     private static String gainTechNavPrefix(Player holder, Player target, String sourceTech) {
-        return target.factionButtonChecker() + GAIN_TECH_NAV + holder.getFaction() + SEPARATOR + sourceTech + SEPARATOR;
+        return target.factionButtonChecker()
+                + GAIN_TECH_NAV
+                + FoWHelper.factionOrColorForButtonId(holder)
+                + SEPARATOR
+                + sourceTech
+                + SEPARATOR;
     }
 
     static List<Button> sourceTechButtons(Player holder, Player target) {
@@ -249,7 +258,7 @@ public final class NetrunnersAgent extends AgentModule<NetrunnersAgent.TechSwap>
                 .map(tech -> NetrunnersLeadersHandler.techButton(
                         target.factionButtonChecker()
                                 + SELECT_TARGET_TECH
-                                + holder.getFaction()
+                                + FoWHelper.factionOrColorForButtonId(holder)
                                 + SEPARATOR
                                 + tech.getAlias(),
                         tech))
@@ -261,7 +270,7 @@ public final class NetrunnersAgent extends AgentModule<NetrunnersAgent.TechSwap>
                 .map(tech -> NetrunnersLeadersHandler.techButton(
                         target.factionButtonChecker()
                                 + GAIN_TECH
-                                + holder.getFaction()
+                                + FoWHelper.factionOrColorForButtonId(holder)
                                 + SEPARATOR
                                 + sourceTech
                                 + SEPARATOR

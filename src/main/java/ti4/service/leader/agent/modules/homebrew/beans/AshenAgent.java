@@ -74,7 +74,7 @@ public final class AshenAgent extends AgentModule<AshenAgent.Placement> {
                                 + USE_ON_TARGET
                                 + holder.getFaction()
                                 + STEP_SEPARATOR
-                                + target.getFaction(),
+                                + FoWHelper.factionOrColorForButtonId(target),
                         target.getColorDisplayName(),
                         target.fogSafeEmoji()))
                 .toList();
@@ -121,7 +121,7 @@ public final class AshenAgent extends AgentModule<AshenAgent.Placement> {
             buttons.add(Buttons.gray(
                     target.factionButtonChecker()
                             + CHOOSE_UNIT
-                            + holder.getFaction()
+                            + FoWHelper.factionOrColorForButtonId(holder)
                             + STEP_SEPARATOR
                             + unitModel.getAsyncId(),
                     unitModel.getName(),
@@ -163,7 +163,7 @@ public final class AshenAgent extends AgentModule<AshenAgent.Placement> {
                                 + PLACE_DESTINATION
                                 + String.join(
                                         STEP_SEPARATOR,
-                                        holder.getFaction(),
+                                        FoWHelper.factionOrColorForButtonId(holder),
                                         selectedUnit.getAsyncId(),
                                         tile.getPosition()),
                         "Place " + selectedUnit.getName() + " in " + tile.getRepresentationForButtons(game, target)))

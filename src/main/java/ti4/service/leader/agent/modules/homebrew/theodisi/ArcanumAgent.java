@@ -12,6 +12,7 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -86,7 +87,7 @@ public final class ArcanumAgent extends AgentModule<ArcanumAgent.TechSwap> {
                 .filter(target -> game.isFowMode()
                         || !returnTechButtons(game, holder, target).isEmpty())
                 .map(target -> Buttons.green(
-                        holder.factionButtonChecker() + CHOOSE_TARGET + target.getFaction(),
+                        holder.factionButtonChecker() + CHOOSE_TARGET + FoWHelper.factionOrColorForButtonId(target),
                         target.getFactionNameOrColor(),
                         target.getFactionEmojiOrColor()))
                 .toList();
@@ -209,7 +210,10 @@ public final class ArcanumAgent extends AgentModule<ArcanumAgent.TechSwap> {
     }
 
     private static String returnTechPrefix(Player holder, Player target) {
-        return target.factionButtonChecker() + SELECT_RETURN_TECH + holder.getFaction() + SEPARATOR;
+        return target.factionButtonChecker()
+                + SELECT_RETURN_TECH
+                + FoWHelper.factionOrColorForButtonId(holder)
+                + SEPARATOR;
     }
 
     static List<TechnologyModel> replacementTechs(Game game, Player target, TechnologyModel returnedTech) {

@@ -12,6 +12,7 @@ import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.message.MessageHelper;
@@ -136,13 +137,15 @@ public class VanguardBreakthroughHandler {
         List<Button> buttons = List.of(
                 Buttons.red(
                         player.factionButtonChecker() + RESOLVE_TRAINING_DUMMIES_INFANTRY
-                                + strategyCardHolder.getFaction() + "|" + tile.getPosition() + "|" + planet.getName()
+                                + FoWHelper.factionOrColorForButtonId(strategyCardHolder) + "|" + tile.getPosition()
+                                + "|" + planet.getName()
                                 + "|combat",
                         "Resolve Ground Combat",
                         FactionEmojis.vanguard),
                 Buttons.green(
                         player.factionButtonChecker() + RESOLVE_TRAINING_DUMMIES_INFANTRY
-                                + strategyCardHolder.getFaction() + "|" + tile.getPosition() + "|" + planet.getName()
+                                + FoWHelper.factionOrColorForButtonId(strategyCardHolder) + "|" + tile.getPosition()
+                                + "|" + planet.getName()
                                 + "|coexist",
                         "Place into Coexistence",
                         FactionEmojis.vanguard));
@@ -207,7 +210,8 @@ public class VanguardBreakthroughHandler {
     }
 
     private static String trainingDummiesPrefix(Player player, Player strategyCardHolder) {
-        return player.factionButtonChecker() + PLACE_TRAINING_DUMMIES_INFANTRY + strategyCardHolder.getFaction() + "|";
+        return player.factionButtonChecker() + PLACE_TRAINING_DUMMIES_INFANTRY
+                + FoWHelper.factionOrColorForButtonId(strategyCardHolder) + "|";
     }
 
     public static void clearTrainingDummiesState(Game game) {
