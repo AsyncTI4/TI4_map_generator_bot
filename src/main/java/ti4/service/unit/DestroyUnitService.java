@@ -37,6 +37,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.zephyrion
 import ti4.discord.interactions.buttons.handlers.planet.MidgardLegendaryButtonHandler;
 import ti4.discord.interactions.buttons.handlers.relics.theodisi.LostLegaciesRelicHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsDSButtonHandler;
+import ti4.discord.interactions.buttons.handlers.unit.monuments.TheodisiMonumentsHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.TwilightsFallMonumentsButtonHandler;
 import ti4.game.Game;
 import ti4.game.Planet;
@@ -209,6 +210,8 @@ public class DestroyUnitService {
             }
         }
         ScrapyardAbilitiesHandler.offerRepurposedParts(event, game, units, combat);
+        TheodisiMonumentsHandler.offerNecropolis(game, units);
+        TheodisiMonumentsHandler.offerSalvageWorkshop(game, units);
         IronSalvageRelicHandler.offerSalvageCollectors(event, game, units, combat);
         ScrapyardBreakthroughHandler.offerCompactorCapture(event, game, units);
         AeternaAbilityHandler.offerCycleOfReclamationCapture(event, game, units, combat);

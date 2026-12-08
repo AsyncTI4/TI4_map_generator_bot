@@ -8,6 +8,7 @@ import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.stoneborn.StonebornAbilityHandler;
+import ti4.discord.interactions.buttons.handlers.unit.monuments.TheodisiMonumentsHandler;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
@@ -114,7 +115,8 @@ public class ArcanumAbilityHandler {
         if (game == null
                 || player == null
                 || !player.hasAbility("ritual_of_ascension")
-                || player.getFragments().size() < 2) {
+                || (player.getFragments().size() < 2
+                        && !TheodisiMonumentsHandler.hasAsterithFragmentChoice(game, player))) {
             return;
         }
 
@@ -207,6 +209,7 @@ public class ArcanumAbilityHandler {
                         ExploreEmojis.getFragEmoji(fragment.getType())));
             }
         }
+        frags.addAll(TheodisiMonumentsHandler.getAsterithRitualButtons(player.getGame(), player));
         return frags;
     }
 

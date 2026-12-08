@@ -526,6 +526,16 @@ public class CombatRollService {
                             player));
             return 0;
         }
+        // TODO: normal games still let smothered (or Quietus-affected) players roll AFB; drop the fog check to fix.
+        if (game.isFowMode() && rollType == CombatRollType.AFB && ButtonHelper.isTileSmothered(game, tile, player)) {
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    notice(
+                            Msg.of("combat.notes.afbSmothered")
+                                    .with("player", Arg.player(player, PlayerForm.REPRESENTATION)),
+                            player));
+            return 0;
+        }
         if (XytherisLeadersHandler.offerHeroUnitAbilityRoll(event, game, player, tile, combatOnHolder, rollType)) {
             return 0;
         }

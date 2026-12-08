@@ -205,7 +205,7 @@
         "name": "Origin Unknown",
         "faction": "deep",
         "window": "When you create the game board",
-        "windowEffect": "Place the Deep Space tile where your home system would normally be placed; Deep Space is not a home system. During setup, gain and ready The Deep planet card and its unit card; you cannot lose these cards.",
+        "windowEffect": "Place the Deep Space tile where your home system would normally be placed; Deep Space is not a home system. During setup, gain and ready The Deep planet card and its unit card; you cannot lose these cards. Then, place The Deep unit in your home system",
         "source": "beans"
     },
     {

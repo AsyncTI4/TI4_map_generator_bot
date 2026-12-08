@@ -16,6 +16,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.Xi
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.revenant.RevenantBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.stoneborn.StonebornAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.lunarium.LunariumLeaderHandler;
+import ti4.discord.interactions.buttons.handlers.unit.monuments.TheodisiMonumentsHandler;
 import ti4.game.Game;
 import ti4.game.Leader;
 import ti4.game.Player;
@@ -154,7 +155,8 @@ public class SecretObjectiveHelper {
                         "## " + game.getPing() + ", a player has scored an Agenda Phase secret objective.");
             }
             if ("dhw".equalsIgnoreCase(entry.getKey())) { // destroy heretical works
-                if (player.getCrf() + player.getHrf() + player.getIrf() + player.getUrf() == 2) {
+                if (player.getCrf() + player.getHrf() + player.getIrf() + player.getUrf() == 2
+                        && !TheodisiMonumentsHandler.hasAsterithFragmentChoice(game, player)) {
                     List<String> playerFragments = player.getFragments();
                     List<String> fragmentsToPurge = new ArrayList<>(playerFragments);
                     StringBuilder message2 = new StringBuilder(player.getRepresentation() + " purged");
@@ -203,6 +205,8 @@ public class SecretObjectiveHelper {
                     }
                     purgeFragButtons.addAll(
                             ButtonHelperExplore.getSupermassiveFragmentPurgeButtons(player, factionChecker));
+                    purgeFragButtons.addAll(
+                            TheodisiMonumentsHandler.getAsterithPurgeButtons(game, player, purgeFragButtons));
                     Button transact2 = Buttons.green(factionChecker + "deleteButtons", "Done Purging");
                     purgeFragButtons.add(transact2);
 

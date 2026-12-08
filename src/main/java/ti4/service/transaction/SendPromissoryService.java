@@ -67,6 +67,11 @@ public class SendPromissoryService {
             MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Error sending promissory note.");
             return false;
         }
+        if (HubrisAllianceRule.refuses(receiver, alias)) {
+            MessageHelper.sendMessageToChannel(
+                    sender.getCardsInfoThread(), HubrisAllianceRule.refusal(sender, receiver));
+            return false;
+        }
         if (sender.getPromissoryNotesInPlayArea().contains(alias)) {
             Player owner = game.getPNOwner(alias);
             if (owner == null || owner == receiver) return true;
