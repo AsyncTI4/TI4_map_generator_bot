@@ -149,8 +149,8 @@ class TransactionHelperFogTest extends BaseTi4Test {
         offer(blue, red, "ACs", "generic1");
 
         assertThat(TransactionHelper.findUncoverableItems(red, blue, false))
-                .extracting(TransactionHelper.Shortfall::description)
-                .anyMatch(description -> description.contains("neither of you is able to trade"));
+                .extracting(shortfall -> shortfall.description().key())
+                .contains("transaction.shortfall.cannotTradeActionCards");
     }
 
     @Test
