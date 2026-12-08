@@ -22,6 +22,9 @@ import ti4.helpers.AgendaRiderHelper;
 import ti4.helpers.AgendaSummaryHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.PlanetEmojis;
@@ -45,7 +48,8 @@ class VoteButtonHandler {
         buttons.add(Buttons.PRE_VOTE);
         buttons.add(Buttons.PRE_ABSTAIN);
         buttons.add(Buttons.DONT_DO_ANYTHING);
-        MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), "Erased the pre-vote", buttons);
+        MessageHelper.sendMessageToChannelWithButtons(
+                player.getCardsInfoThread(), Msg.of("agenda.vote.preVoteErased"), Lang.of(player), game, buttons);
     }
 
     @ButtonHandler("preVote")
@@ -96,12 +100,12 @@ class VoteButtonHandler {
             // A stale Vote button - pressed after the agenda window closed, e.g. from an old message - has no
             // agenda info to read. Same guard AgendaHelper.autoResolve uses for the same reason.
             if (game.getCurrentAgendaInfo().split("_").length < 2) {
-                MessageHelper.sendMessageToChannel(event.getChannel(), "This agenda resolution window has closed.");
+                MessageHelper.sendMessageToChannel(
+                        event.getChannel(), Msg.of("agenda.vote.windowClosed"), AgendaTexts.lang(player), game);
                 ButtonHelper.deleteMessage(event);
                 return;
             }
-            String voteMessage = player.getRepresentation()
-                    + " is up to vote. Please use the buttons to choose the outcome you wish to vote for.";
+            Msg voteMessage = AgendaTexts.withPlayer(Msg.of("agenda.vote.upToVote"), player, PlayerForm.REPRESENTATION);
             String agendaDetails = game.getCurrentAgendaInfo().split("_")[1];
             List<Button> outcomeActionRow;
             if (agendaDetails.contains("For") || agendaDetails.contains("for")) {
@@ -114,14 +118,12 @@ class VoteButtonHandler {
                     // Picking a player and then being shown their entire planet list is the leak. Offer the
                     // planets this voter already knows about, plus anything already voted for (those are
                     // public in the vote summary and must stay selectable), plus Blind Target.
-                    voteMessage = player.getRepresentation()
-                            + " is up to vote. Please choose the planet you wish to vote for.";
+                    voteMessage = AgendaTexts.withPlayer(
+                            Msg.of("agenda.vote.upToVote.fogPlanet"), player, PlayerForm.REPRESENTATION);
                     outcomeActionRow = fogPlanetOutcomeButtons(game, player, "outcome");
                 } else {
-                    voteMessage = player.getRepresentation() + " is up to vote."
-                            + " Since there are too many planets in the game to represent all as buttons,"
-                            + " please use the buttons to choose the player who controls the planet you wish to vote for."
-                            + " You will then be given a list of their planets to vote for.";
+                    voteMessage = AgendaTexts.withPlayer(
+                            Msg.of("agenda.vote.upToVote.planetOwner"), player, PlayerForm.REPRESENTATION);
                     outcomeActionRow = AgendaRiderHelper.getPlayerOutcomeButtons(game, null, "planetOutcomes", null);
                 }
             } else if (agendaDetails.contains("System") || agendaDetails.contains("system")) {
@@ -146,14 +148,12 @@ class VoteButtonHandler {
             }
             if (!game.getStoredValue("agendaChecksNBalancesAgainst").isEmpty()) {
                 MessageHelper.sendEphemeralMessageToEventChannel(
-                        event,
-                        "**Reminder: _Checks and Balances_ has resolved \"Against\" — you will only be able to ready 3 planets at the end of this agenda phase.**");
+                        event, Msg.of("agenda.vote.checksAndBalancesReminder"), game);
             }
             ButtonHelper.deleteMessage(event);
-            MessageHelper.sendMessageToChannelWithButtons(
-                    event.getChannel(),
-                    AgendaSummaryHelper.getSummaryOfVotes(game, true) + "\n\n" + voteMessage,
-                    outcomeActionRow);
+            String votePrompt =
+                    AgendaSummaryHelper.getSummaryOfVotes(game, true) + "\n\n" + AgendaTexts.text(voteMessage, player);
+            MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), votePrompt, outcomeActionRow);
         }
     }
 
@@ -167,13 +167,13 @@ class VoteButtonHandler {
         String factionOrColor = buttonID.substring(buttonID.indexOf('_') + 1);
         Player planetOwner = game.getPlayerFromColorOrFaction(factionOrColor);
         if (planetOwner == null) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Could not resolve that player.");
+            AgendaTexts.toChannel(event.getMessageChannel(), game, Msg.of("agenda.vote.playerNotFound"));
             return;
         }
-        String voteMessage = "Choosing to vote for one of " + factionOrColor
-                + "'s planets. Please use the buttons to choose the planet you wish to vote for.";
+        Msg voteMessage = AgendaTexts.withRaw(Msg.of("agenda.vote.planetOwnerChosen"), "owner", factionOrColor);
         List<Button> outcomeActionRow = getPlanetOutcomeButtons(planetOwner, game, "outcome", null);
-        MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), voteMessage, outcomeActionRow);
+        MessageHelper.sendMessageToChannelWithButtons(
+                event.getChannel(), voteMessage, Lang.of(game), game, outcomeActionRow);
         ButtonHelper.deleteMessage(event);
     }
 
@@ -184,8 +184,7 @@ class VoteButtonHandler {
         buttonID = buttonID.replace("agendaResolution_", "");
         String factionOrColor = buttonID;
         Player planetOwner = game.getPlayerFromColorOrFaction(factionOrColor);
-        String voteMessage = "Choosing to break tie for one of " + factionOrColor
-                + "'s planets. As Speaker, please decide a winner.";
+        Msg voteMessage = AgendaTexts.withRaw(Msg.of("agenda.vote.tiedPlanetOwnerChosen"), "owner", factionOrColor);
 
         List<Button> outcomeActionRow;
         if (game.isFowMode()) {
@@ -194,18 +193,19 @@ class VoteButtonHandler {
             // This id carries no FFCC_ gate, so anyone can press it - including someone who is not a seated
             // player, whose fog knowledge does not exist.
             if (player == null) {
-                MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Could not resolve that player.");
+                AgendaTexts.toChannel(event.getMessageChannel(), game, Msg.of("agenda.vote.playerNotFound"));
                 return;
             }
-            voteMessage = "As Speaker, please decide a winner.";
+            voteMessage = Msg.of("agenda.vote.speakerDecides");
             outcomeActionRow = fogPlanetOutcomeButtons(game, player, "resolveAgendaVote_outcomeTie*");
         } else if (planetOwner == null) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Could not resolve that player.");
+            AgendaTexts.toChannel(event.getMessageChannel(), game, Msg.of("agenda.vote.playerNotFound"));
             return;
         } else {
             outcomeActionRow = getPlanetOutcomeButtons(planetOwner, game, "resolveAgendaVote_outcomeTie*", null);
         }
-        MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), voteMessage, outcomeActionRow);
+        MessageHelper.sendMessageToChannelWithButtons(
+                event.getChannel(), voteMessage, AgendaTexts.lang(game, player), game, outcomeActionRow);
         ButtonHelper.deleteMessage(event);
     }
 
@@ -266,7 +266,7 @@ class VoteButtonHandler {
     @ButtonHandler(value = VOTE_PLANET_PAGE_PREFIX, save = false)
     static void votePlanetPage(ButtonInteractionEvent event, Game game, Player player, String buttonID) {
         if (player == null) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Could not resolve that player.");
+            AgendaTexts.toChannel(event.getMessageChannel(), game, Msg.of("agenda.vote.playerNotFound"));
             return;
         }
         String remainder = buttonID.substring(VOTE_PLANET_PAGE_PREFIX.length());

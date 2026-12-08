@@ -12,6 +12,9 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.game.StartPhaseService;
@@ -29,14 +32,23 @@ class ChecksAndBalancesButtonHandler {
 
         PlayerStatsService.secondHalfOfPickSC(event, game, p2, scPicked);
 
-        String recipientMessage = p2.getRepresentationUnfogged() + " was given " + Helper.getSCName(scPicked, game)
-                + (!game.isFowMode() ? " by " + player.getFactionEmoji() : "") + ".";
-        MessageHelper.sendMessageToChannel(p2.getCorrectChannel(), recipientMessage);
+        String scName = Helper.getSCName(scPicked, game);
+        MessageHelper.sendMessageToCorrectChannel(
+                p2,
+                Msg.of("agenda.checksAndBalances.given")
+                        .with("recipient", Arg.player(p2, PlayerForm.UNFOGGED))
+                        .with("card", Arg.raw(scName))
+                        .with("giver", Arg.player(player, PlayerForm.FACTION_EMOJI))
+                        .with("fow", game.isFowMode() ? "yes" : "no"));
 
         if (game.isFowMode()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    p2.getRepresentationNoPing() + " was given " + Helper.getSCName(scPicked, game) + ".");
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
+                    Msg.of("agenda.checksAndBalances.given")
+                            .with("recipient", Arg.player(p2, PlayerForm.REPRESENTATION_NO_PING))
+                            .with("card", Arg.raw(scName))
+                            .with("giver", Arg.player(player, PlayerForm.FACTION_EMOJI))
+                            .with("fow", "yes"));
         }
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
         List<Button> buttons = PickStrategyCardButtonHandler.getPlayerOptionsForChecksNBalances(player, game, scPicked);
@@ -68,10 +80,10 @@ class ChecksAndBalancesButtonHandler {
             }
             game.setPhaseOfGame("strategy");
             game.updateActivePlayer(privatePlayer);
-            MessageHelper.sendMessageToChannelWithButtons(
-                    privatePlayer.getCorrectChannel(),
-                    privatePlayer.getRepresentationUnfogged()
-                            + ", please choose which strategy card you wish to give someone else.",
+            MessageHelper.sendMessageToCorrectChannelWithButtons(
+                    privatePlayer,
+                    AgendaTexts.withPlayer(
+                            Msg.of("agenda.checksAndBalances.choose"), privatePlayer, PlayerForm.UNFOGGED),
                     Helper.getRemainingSCButtons(game, privatePlayer));
         }
     }

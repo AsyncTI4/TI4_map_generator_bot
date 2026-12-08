@@ -5,8 +5,11 @@ import java.util.List;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.handlers.agenda.AgendaTexts;
 import ti4.game.Game;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.strategycard.PlayStrategyCardService;
 
@@ -33,7 +36,10 @@ public class CrisisAgendaResolver implements AgendaResolver {
             case "7" -> {
                 scButtons.add(Buttons.GET_A_TECH);
                 if (!game.isFowMode() && Helper.getPlayerFromAbility(game, "propagation") != null) {
-                    scButtons.add(Buttons.green("leadershipGenerateCCButtons", "Gain 3 Command Tokens (for Nekro)"));
+                    scButtons.add(Buttons.green(
+                            "leadershipGenerateCCButtons",
+                            Msg.of("agenda.resolve.crisis.nekroLeadership.button"),
+                            Lang.of(game)));
                 }
             }
             case "8" -> {
@@ -41,11 +47,15 @@ public class CrisisAgendaResolver implements AgendaResolver {
                 scButtons.add(Buttons.SC_DRAW_SECRET_OBJECTIVE);
             }
         }
-        scButtons.add(Buttons.blue("sc_no_follow_" + winner, "Not Following"));
+        scButtons.add(Buttons.blue("sc_no_follow_" + winner, Msg.of("scs.follow.notFollowing.button"), Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 game.getMainGameChannel(),
-                "You may use these button to resolve the secondary ability of **"
-                        + Helper.getSCName(Integer.parseInt(winner), game) + "**.",
+                AgendaTexts.withRaw(
+                        Msg.of("agenda.resolve.crisis.secondary"),
+                        "card",
+                        Helper.getSCName(Integer.parseInt(winner), game)),
+                Lang.of(game),
+                game,
                 scButtons);
     }
 }
