@@ -229,12 +229,10 @@ class RelicTextTest extends BaseTi4Test {
                         .with("tokens", Arg.raw("3/3/2"))))
                 .isEqualTo(P + " is using a mech to resolve _Volatile Fuel Source_."
                         + " Please gain 1 command token. Your current command tokens are " + "3/3/2" + ".");
-        // Core Mine's infantry line kept its double space.
         assertThat(en(Msg.of("explore.coreMine.infantry")
                         .with("player", Arg.raw(P))
                         .with("change", Arg.raw("(0->1)"))))
-                .isEqualTo(P + " is removing an infantry to resolve _Core Mine_. " + " Gained 1 trade good " + "(0->1)"
-                        + ".");
+                .isEqualTo(P + " is removing an infantry to resolve _Core Mine_. Gained 1 trade good (0->1).");
         assertThat(en(Msg.of("explore.relic.stellarConverter.regret")
                         .with("player", Arg.raw(P))
                         .with("planet", Arg.raw("Jord"))))
