@@ -88,6 +88,8 @@ public class OblivionTileHelper {
 
         List<Button> buttons = new ArrayList<>();
         Set<String> offeredPositions = new LinkedHashSet<>();
+        // TODO: Ancient Maps, Uncharted Space and Exploration Charter have no fog-aware precheck; in fog this list
+        // can come up empty after they were paid for (Ancient Maps has already purged its fragments).
         for (Tile tile : game.getTileMap().values()) {
             for (String position : MapPositionMapper.getAdjacentTilePositions(tile.getPosition())) {
                 if (!offeredPositions.add(position)
@@ -122,7 +124,7 @@ public class OblivionTileHelper {
     }
 
     public static boolean hasLegalPlacement(Game game, Player player, String tileId) {
-        if (!game.isFowMode()) {
+        if (!game.isFowMode() || TileHelper.getTileById(tileId) == null) {
             return hasLegalPlacement(game, tileId);
         }
         for (Tile tile : game.getTileMap().values()) {

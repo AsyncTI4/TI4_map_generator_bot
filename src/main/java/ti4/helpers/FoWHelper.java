@@ -277,7 +277,9 @@ public final class FoWHelper {
             return;
         }
         MessageHelper.sendMessageToChannel(actorChannel, message);
-        MessageHelper.sendMessageToChannelWithButtons(affected.getCorrectChannel(), affectedFogMessage, buttons);
+        String ping = affected.getPing();
+        String pingedMessage = ping.isEmpty() ? affectedFogMessage : ping + " " + affectedFogMessage;
+        MessageHelper.sendMessageToChannelWithButtons(affected.getCorrectChannel(), pingedMessage, buttons);
     }
 
     /**

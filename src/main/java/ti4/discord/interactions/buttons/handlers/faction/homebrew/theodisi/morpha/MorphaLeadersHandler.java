@@ -157,7 +157,8 @@ public class MorphaLeadersHandler {
                 player.getCorrectChannel(),
                 player.getRepresentationNoPing() + " may resolve the secondary ability of **"
                         + game.getSCName(strategyCard)
-                        + "** without spending a command token for _Perfect Adaptation_.",
+                        + "** without spending a command token for "
+                        + (game.isFowMode() ? "a hero" : "_Perfect Adaptation_") + ".",
                 buttons);
         ButtonHelper.deleteMessage(event);
     }

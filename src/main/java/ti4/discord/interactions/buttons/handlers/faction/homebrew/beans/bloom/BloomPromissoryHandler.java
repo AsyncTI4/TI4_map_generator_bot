@@ -31,8 +31,8 @@ public class BloomPromissoryHandler {
     private static final String SELECT_PARTNER = "selectStarterCulturePartner_";
     private static final String SELECT_HOLDER_PLANET = "selectStarterCultureHolderPlanet_";
     private static final String SELECT_FINAL_HOLDER_PLANET = "selectStarterCultureFinalHolderPlanet_";
-    private static final String HOLDER_TARGET = "starterCultureHolderTarget_";
-    private static final String FINAL_TARGET = "starterCultureFinalTarget_";
+    private static final String HOLDER_TARGET = "scHolderTgt_";
+    private static final String FINAL_TARGET = "scFinalTgt_";
 
     public static void offerStarterCulture(Game game, Player holder) {
         List<Button> buttons = game.isFowMode() ? getFogPartnerButtons(game, holder) : getPartnerButtons(game, holder);
@@ -297,8 +297,7 @@ public class BloomPromissoryHandler {
                 .map(partner -> FoWHelper.fogSafeTargetButton(
                         holder.factionButtonChecker() + SELECT_PARTNER + FoWHelper.factionOrColorForButtonId(partner),
                         "green",
-                        partner,
-                        holder))
+                        partner))
                 .toList();
     }
 

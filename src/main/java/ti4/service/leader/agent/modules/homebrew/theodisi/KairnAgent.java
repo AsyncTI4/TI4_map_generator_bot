@@ -190,11 +190,7 @@ public final class KairnAgent extends AgentModule<KairnAgent.Explorer> {
 
     @ButtonHandler(SELECT_PLANET)
     static void selectPlanet(ButtonInteractionEvent event, Game game, Player player, String buttonID) {
-        String payload = buttonID.substring(SELECT_PLANET.length());
-        Player holder = game.getRealPlayers().stream()
-                .filter(candidate -> payload.startsWith(FoWHelper.factionOrColorForButtonId(candidate) + "_"))
-                .findFirst()
-                .orElse(null);
+        Player holder = PlanetTargetService.ownerFromSegment(game, buttonID, SELECT_PLANET);
         if (holder == null) {
             ButtonHelper.deleteMessage(event);
             return;
@@ -209,7 +205,7 @@ public final class KairnAgent extends AgentModule<KairnAgent.Explorer> {
                 player,
                 buttonID,
                 targetSpec,
-                target -> target.owner() == player && player.getPlanets().contains(target.planetId()));
+                target -> player.getPlanets().contains(target.planetId()));
         Planet planet = resolvedTarget == null ? null : resolvedTarget.unitHolder();
         if (planet == null) {
             ButtonHelper.deleteMessage(event);
@@ -332,6 +328,7 @@ public final class KairnAgent extends AgentModule<KairnAgent.Explorer> {
 
     private static PlanetTargetSpec planetSpec(String buttonPrefix) {
         return PlanetTargetSpec.of(buttonPrefix)
+                .selfOnly()
                 .requiringController()
                 .where(planet -> planet.getPlanetTypes().stream().anyMatch(TRAITS::contains));
     }

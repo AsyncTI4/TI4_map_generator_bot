@@ -125,7 +125,7 @@ public final class QhetAgent extends AgentModule<Player> {
                     player.getCorrectChannel(),
                     player.getRepresentationNoPing() + " returned "
                             + (tech == null ? state[2] : tech.getNameRepresentation())
-                            + " to the technology deck after the effect of " + agentNameShownTo(game, player) + ".");
+                            + " to the technology deck after " + agentNameShownTo(game, player) + "'s effect.");
         }
     }
 

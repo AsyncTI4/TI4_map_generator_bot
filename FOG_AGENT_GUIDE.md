@@ -164,7 +164,7 @@ Seeing a player's stats discloses which planets they control, not what units sit
 | `MessageHelper.privatelyPingPlayerList(players, game, text)` | Private ping to each. |
 | `FoWHelper.notifyPlayerAndAffectedInFog(game, actor, affected, text)` | Actor always; affected too in fog only. Two-text overload: `(game, actor, actorText, affected, affectedText)`. |
 | `FoWHelper.notifyActorAndAffectedElsePublic(game, actor, actorFog, affected, affectedFog, publicText)` | Fog: two private texts. Non-fog: one text to the actor's channel. Only when the old non-fog target was the actor's channel. |
-| `FoWHelper.sendButtonsToAffected(game, actorChannel, affected, text, buttons)` | Non-fog: buttons in the actor's channel. Fog: text to the actor, buttons to the affected player's `getCorrectChannel()`. Overload `(game, actorChannel, affected, text, affectedFogText, buttons)` gives the affected player their own text in fog, e.g. with the card name masked. |
+| `FoWHelper.sendButtonsToAffected(game, actorChannel, affected, text, buttons)` | Non-fog: buttons in the actor's channel. Fog: text to the actor, buttons to the affected player's `getCorrectChannel()` with a ping. Overload `(game, actorChannel, affected, text, affectedFogText, buttons)` gives the affected player their own text in fog, e.g. with the card name masked. |
 | `FoWHelper.actionsChannelOrLocal(game, event)` / `announcePublicOrLocal(game, event, pub, local)` | Public announcement in non-fog; stays local in fog. |
 | `FoWHelper.pingSystem(game, pos, text)` | Tells every player who can see the position that something happened there, in their private channel. Skips any player named in the text (`isNamedInPing`: the color as a whole word, case-insensitive, so "Red moved in." and `<:red:123>` skip red, "scored" does not). Use when something visible changes in a system. `AddUnitService` already pings once per tile per turn; `RemoveUnitService` does not. |
 | `FoWHelper.pingAllPlayersWithFullStats(game, event, player, text)` | Tells everyone who can see the player's stats that they changed. |
@@ -297,7 +297,7 @@ FoWHelper.notifyPlayerAndAffectedInFog(game, player, actorText, target, targetTe
 ```
 
 **The affected player must press buttons.** `FoWHelper.sendButtonsToAffected` (non-fog unchanged, fog sends the
-buttons to the affected player), or `MessageHelper.sendMessageToChannelWithButtons(target.getCorrectChannel(), …)`
+buttons to the affected player and pings them), or `MessageHelper.sendMessageToChannelWithButtons(target.getCorrectChannel(), …)`
 in a fog branch. Ping them with `target.getRepresentationUnfogged()` there, which is their own channel. If the actor's
 text names a faction card, pass a masked `affectedFogText`.
 

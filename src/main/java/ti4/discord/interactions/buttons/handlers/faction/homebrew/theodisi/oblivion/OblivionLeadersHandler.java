@@ -213,16 +213,17 @@ public class OblivionLeadersHandler {
     }
 
     // Hero
-    public static boolean canStartOblivionHero(Game game) {
+    public static boolean canStartOblivionHero(Game game, Player player) {
         List<String> drawnTiles = OblivionTileHelper.drawUnusedTiles(game, 2, 2);
         return drawnTiles.size() == 4
-                && drawnTiles.stream().anyMatch(tileId -> OblivionTileHelper.hasLegalPlacement(game, tileId));
+                && drawnTiles.stream().anyMatch(tileId -> OblivionTileHelper.hasLegalPlacement(game, player, tileId));
     }
 
     public static void startOblivionHero(GenericInteractionCreateEvent event, Game game, Player player) {
         List<String> drawnTiles = OblivionTileHelper.drawUnusedTiles(game, 2, 2);
         if (drawnTiles.size() != 4
-                || drawnTiles.stream().noneMatch(tileId -> OblivionTileHelper.hasLegalPlacement(game, tileId))) {
+                || drawnTiles.stream()
+                        .noneMatch(tileId -> OblivionTileHelper.hasLegalPlacement(game, player, tileId))) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     player.getRepresentation()

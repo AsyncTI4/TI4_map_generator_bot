@@ -399,13 +399,13 @@ public class ArcanumPrimordialTechHandler {
 
     // Power Word: Plane Shift
     public static boolean canUsePowerWordPlaneShift(Game game, Player player) {
-        return game != null
-                && player != null
-                && player == game.getActivePlayer()
-                && player.hasTechReady(PLANE_SHIFT)
-                && game.getTileMap().values().stream()
-                        .anyMatch(tile ->
-                                isPlaneShiftSystem(tile) && canPlaneShiftInto(game, player, tile.getPosition(), null));
+        if (game == null || player == null || player != game.getActivePlayer() || !player.hasTechReady(PLANE_SHIFT)) {
+            return false;
+        }
+        Set<String> visible = game.isFowMode() ? FoWHelper.getTilePositionsToShow(game, player) : null;
+        return game.getTileMap().values().stream()
+                .anyMatch(tile ->
+                        isPlaneShiftSystem(tile) && canPlaneShiftInto(game, player, tile.getPosition(), visible));
     }
 
     public static void resolvePowerWordPlaneShift(GenericInteractionCreateEvent event, Game game, Player player) {
@@ -688,10 +688,13 @@ public class ArcanumPrimordialTechHandler {
 
         DestroyUnitService.destroyUnit(event, tile, game, new ParsedUnit(unitKey, 1, holder.getName()), true, state);
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannel(
-                event.getMessageChannel(),
-                player.getRepresentationNoPing() + " destroyed 1 "
-                        + unitKey.humanReadableName().toLowerCase() + " due to _Power Word: Disintegrate_.");
+        String destroyed = player.getRepresentationNoPing() + " destroyed 1 "
+                + unitKey.humanReadableName().toLowerCase() + " due to ";
+        MessageHelper.sendMessageToChannel(event.getMessageChannel(), destroyed + disintegrateNameShownTo(game) + ".");
+        if (game.isFowMode()) {
+            MessageHelper.sendMessageToChannel(
+                    techOwner.getCorrectChannel(), destroyed + "_Power Word: Disintegrate_.");
+        }
     }
 
     private static DisintegrateCombat getDisintegrateCombat(
