@@ -15,6 +15,8 @@ import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.testUtils.BaseTi4Test;
 
@@ -62,7 +64,11 @@ class AgendaWhensAftersHelperTest extends BaseTi4Test {
                     Mockito.mock(ButtonInteractionEvent.class), game, holder);
 
             messages.verify(
-                    () -> MessageHelper.sendMessageToChannel(ArgumentMatchers.<MessageChannel>any(), contains("nudge")),
+                    () -> MessageHelper.sendMessageToChannel(
+                            ArgumentMatchers.<MessageChannel>any(),
+                            ArgumentMatchers.<Msg>argThat(msg -> "agenda.whens.nudge".equals(msg.key())),
+                            ArgumentMatchers.<SupportedLanguage>any(),
+                            ArgumentMatchers.<Game>any()),
                     atLeastOnce());
             messages.verify(
                     () -> MessageHelper.sendMessageToChannelWithButtons(
@@ -91,7 +97,9 @@ class AgendaWhensAftersHelperTest extends BaseTi4Test {
 
             messages.verify(
                     () -> MessageHelper.sendMessageToChannel(
-                            ArgumentMatchers.<MessageChannel>any(), contains("All players have passed")),
+                            ArgumentMatchers.<MessageChannel>any(),
+                            ArgumentMatchers.<Msg>argThat(msg -> "agenda.whens.allPassed".equals(msg.key())),
+                            ArgumentMatchers.<Game>any()),
                     Mockito.never());
         }
         assertThat(game.getStoredValue("whensResolved")).isEmpty();

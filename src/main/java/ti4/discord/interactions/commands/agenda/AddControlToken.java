@@ -5,6 +5,7 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 class AddControlToken extends GameStateSubcommand {
@@ -25,7 +26,8 @@ class AddControlToken extends GameStateSubcommand {
         var game = getGame();
         int lawId = event.getOption(Constants.AGENDA_ID).getAsInt();
         if (!game.getLaws().containsValue(lawId)) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Law with id " + lawId + " does not exist.");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Msg.of("agenda.command.lawNotFound").with("id", String.valueOf(lawId)), game);
             return;
         }
         String msg = game.getStoredValue("controlTokensOnAgenda" + lawId);
@@ -42,12 +44,14 @@ class AddControlToken extends GameStateSubcommand {
             } else {
                 msg += "_" + player.getColor();
             }
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Added control token to law #" + lawId + ".");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Msg.of("agenda.command.controlTokenAdded").with("id", String.valueOf(lawId)), game);
         } else {
             if (!msg.isEmpty()) {
                 msg = msg.replaceFirst(player.getColor() + "_", "");
             }
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Removed control token to law #" + lawId + ".");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Msg.of("agenda.command.controlTokenRemoved").with("id", String.valueOf(lawId)), game);
         }
 
         game.setStoredValue("controlTokensOnAgenda" + lawId, msg);

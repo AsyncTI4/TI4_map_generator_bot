@@ -22,8 +22,13 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.thirtyk.ThirtyKActionCardHooks;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Collation;
 import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.MessageHelper;
@@ -48,11 +53,13 @@ public class AgendaRiderHelper {
     public static void reverseRider(String buttonID, Game game, Player announcer, @Nullable Player riderOwner) {
         String choice = buttonID.substring(buttonID.indexOf('_') + 1);
         Player reversing = riderOwner == null ? announcer : riderOwner;
-        String voteMessage = reversing.getFactionEmojiOrColor() + " Chose to reverse the " + choice + ".";
+        Msg voteMessage = Msg.of("agenda.rider.reversed")
+                .with("player", Arg.player(reversing, PlayerForm.FACTION_EMOJI_OR_COLOR))
+                .with("choice", Arg.raw(choice));
 
         rewriteVotes(game, piece -> !isRiderOf(piece, riderOwner, choice), null);
 
-        MessageHelper.sendMessageToChannel(reversing.getCorrectChannel(), voteMessage);
+        MessageHelper.sendMessageToCorrectChannel(reversing, voteMessage);
     }
 
     private static boolean isRiderOf(String piece, @Nullable Player riderOwner, String rider) {
@@ -75,8 +82,11 @@ public class AgendaRiderHelper {
                     return !identifier.equalsIgnoreCase(player.getFaction())
                             && !identifier.equalsIgnoreCase(player.getColor());
                 },
-                erased -> MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(), player.getFactionEmoji() + " erased " + erased.split("_")[1]));
+                erased -> MessageHelper.sendMessageToCorrectChannel(
+                        player,
+                        Msg.of("agenda.rider.erased")
+                                .with("player", Arg.player(player, PlayerForm.FACTION_EMOJI))
+                                .with("rider", Arg.raw(erased.split("_")[1]))));
     }
 
     private static void rewriteVotes(
@@ -109,13 +119,13 @@ public class AgendaRiderHelper {
         int lastIndex = buttonID.lastIndexOf('_');
         if (firstIndex == -1 || lastIndex <= firstIndex) {
             BotLogger.error(new LogOrigin(event, game), "Could not parse rider info from button id: " + buttonID);
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Could not parse rider choice.");
+            MessageHelper.sendMessageToEventChannel(event, Msg.of("agenda.rider.parseError"), game);
             return;
         }
         String[] choiceParams = buttonID.substring(firstIndex + 1, lastIndex).split(";");
         if (choiceParams.length < 2) {
             BotLogger.error(new LogOrigin(event, game), "Invalid rider parameters in button id: " + buttonID);
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Could not parse rider choice.");
+            MessageHelper.sendMessageToEventChannel(event, Msg.of("agenda.rider.parseError"), game);
             return;
         }
         String choice = choiceParams[1];
@@ -131,10 +141,12 @@ public class AgendaRiderHelper {
                     ? AgendaHelper.getAgendaOutcomeName(game, choice, true)
                     : Helper.getPlanetRepresentation(choice, game);
         }
-        String voteMessage = "chose to put a " + rider + " on \"" + StringUtils.capitalize(cleanedChoice) + "\".";
-        voteMessage = !game.isFowMode()
-                ? player.getRepresentationNoPing() + " " + voteMessage
-                : StringUtils.capitalize(voteMessage);
+        Msg voteMessage = (game.isFowMode()
+                        ? Msg.of("agenda.rider.placedFog")
+                        : Msg.of("agenda.rider.placed")
+                                .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING)))
+                .with("rider", Arg.raw(rider))
+                .with("choice", Arg.raw(StringUtils.capitalize(cleanedChoice)));
 
         String identifier = game.isFowMode() ? player.getColor() : player.getFaction();
 
@@ -150,7 +162,7 @@ public class AgendaRiderHelper {
         game.setCurrentAgendaVote(choice, existingData);
         ThirtyKActionCardHooks.onRiderPlaced(game, player, choice, rider);
 
-        MessageHelper.sendMessageToChannel(event.getChannel(), voteMessage);
+        MessageHelper.sendMessageToChannel(event.getChannel(), voteMessage, Lang.forCorrectChannel(player), game);
         String summary = AgendaSummaryHelper.getSummaryOfVotes(game, true);
         // In fog the summary names the outcome, so pushing it to the main channel would broadcast a planet
         // that most players have no business knowing about. Voters get the summary in their own channel as
@@ -161,10 +173,9 @@ public class AgendaRiderHelper {
         }
 
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
-                player.getRepresentation()
-                        + ", don't forget you now have to decide on whether you will play any more \"after\"s.");
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
+                Msg.of("agenda.rider.decideMoreAfters").with("player", Arg.player(player, PlayerForm.REPRESENTATION)));
     }
 
     /**
@@ -255,7 +266,7 @@ public class AgendaRiderHelper {
             return getRelicOutcomeButtons(game, riderName, prefix);
         }
         if (lower.contains("leader type")) {
-            return getLeaderTypeOutcomeButtons(riderName, prefix);
+            return getLeaderTypeOutcomeButtons(riderName, prefix, Lang.of(game));
         }
         if (lower.contains("unit type")) {
             return getUnitTypeOutcomeButtons(riderName, prefix);
@@ -270,7 +281,11 @@ public class AgendaRiderHelper {
         List<Button> buttons = new ArrayList<>();
         for (Tile tile : game.getTileMap().values()) {
             if (fractureOnly && !tile.isFracture()) continue;
-            String label = "System " + tile.getPosition();
+            String label = Texts.getBean()
+                    .render(
+                            Msg.of("agenda.rider.system.button").with("position", Arg.raw(tile.getPosition())),
+                            Lang.of(game),
+                            game);
             Button button = rider == null
                     ? Buttons.blue(prefix + "_" + tile.getPosition(), label)
                     : Buttons.blue(prefix + "rider_system;" + tile.getPosition() + "_" + rider, label);
@@ -295,10 +310,17 @@ public class AgendaRiderHelper {
     }
 
     public static List<Button> getLeaderTypeOutcomeButtons(String rider, String prefix) {
+        return getLeaderTypeOutcomeButtons(rider, prefix, SupportedLanguage.EN);
+    }
+
+    public static List<Button> getLeaderTypeOutcomeButtons(String rider, String prefix, SupportedLanguage lang) {
         return List.of("agent", "commander", "hero").stream()
-                .map(type -> rider == null
-                        ? Buttons.blue(prefix + "_" + type, StringUtils.capitalize(type))
-                        : Buttons.blue(prefix + "rider_leadertype;" + type + "_" + rider, StringUtils.capitalize(type)))
+                .map(type -> {
+                    Msg label = Msg.of("agenda.rider.leaderType.button").with("type", type);
+                    return rider == null
+                            ? Buttons.blue(prefix + "_" + type, label, lang)
+                            : Buttons.blue(prefix + "rider_leadertype;" + type + "_" + rider, label, lang);
+                })
                 .toList();
     }
 
@@ -336,20 +358,18 @@ public class AgendaRiderHelper {
         }
         String factionOrColor = buttonID.substring(0, buttonID.indexOf('_'));
         Player planetOwner = game.getPlayerFromColorOrFaction(factionOrColor);
-        String voteMessage = "Chose to Rider for one of " + factionOrColor + "'s planets. Please choose which one.";
-
         String rider = buttonID.replace(factionOrColor + "_", "");
         String navPrefix = player.factionButtonChecker() + "planetRider_" + factionOrColor + "_" + rider;
         List<Button> outcomeActionRow = paginatedPlanetOutcomeButtons(
                 planetOwner, player, game, player.factionButtonChecker(), rider, navPrefix, page);
-        if (game.isFowMode()) {
-            voteMessage = "Chose to Rider for a planet. Please choose which one.";
-        }
-        if (page > 0) {
-            voteMessage += " (page " + (page + 1) + ")";
-        }
+        Msg voteMessage = (game.isFowMode()
+                        ? Msg.of("agenda.rider.planetFog")
+                        : Msg.of("agenda.rider.planetOf").with("owner", Arg.raw(factionOrColor)))
+                .with("paged", page > 0 ? "yes" : "no")
+                .with("page", String.valueOf(page + 1));
 
-        MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), voteMessage, outcomeActionRow);
+        MessageHelper.sendMessageToChannelWithButtons(
+                event.getChannel(), voteMessage, Lang.forCorrectChannel(player), game, outcomeActionRow);
         ButtonHelper.deleteMessage(event);
     }
 
@@ -411,12 +431,15 @@ public class AgendaRiderHelper {
                 }
             }
         }
+        SupportedLanguage lang = player != null ? Lang.forCorrectChannel(player) : Lang.of(game);
+        Msg forLabel = Msg.of("agenda.rider.for.button");
+        Msg againstLabel = Msg.of("agenda.rider.against.button");
         if (rider == null) {
-            buttonFor = Buttons.green(factionChecker + prefix + "_for", "For");
-            buttonAgainst = Buttons.red(factionChecker + prefix + "_against", "Against");
+            buttonFor = Buttons.green(factionChecker + prefix + "_for", forLabel, lang);
+            buttonAgainst = Buttons.red(factionChecker + prefix + "_against", againstLabel, lang);
         } else {
-            buttonFor = Buttons.green(factionChecker + prefix + "rider_fa;for_" + rider, "For");
-            buttonAgainst = Buttons.red(factionChecker + prefix + "rider_fa;against_" + rider, "Against");
+            buttonFor = Buttons.green(factionChecker + prefix + "rider_fa;for_" + rider, forLabel, lang);
+            buttonAgainst = Buttons.red(factionChecker + prefix + "rider_fa;against_" + rider, againstLabel, lang);
         }
 
         buttonFor = buttonFor.withEmoji(Emoji.fromFormatted(forEmojiString));
