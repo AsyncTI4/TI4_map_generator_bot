@@ -31,7 +31,11 @@ public final class MorphaComponentExtras implements FactionComponentExtras {
                 .forEach(card -> oneCopyPerName.putIfAbsent(card.getName(), card));
         return oneCopyPerName.values().stream()
                 .map(card -> ExtraCardText.card(
-                        "morpha", card.getSource(), card.getName(), card.getWindow() + ": " + card.getText(), null))
+                        "morpha",
+                        card.getSource(),
+                        ExtraCardText.typed("Hydromorphic", card.getName()),
+                        card.getWindow() + ": " + card.getText(),
+                        null))
                 .toList();
     }
 }

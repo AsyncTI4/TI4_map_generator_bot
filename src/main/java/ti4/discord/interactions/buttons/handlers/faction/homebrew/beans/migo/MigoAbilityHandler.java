@@ -27,7 +27,7 @@ public class MigoAbilityHandler {
     private static final String HARVEST = "harvest";
     private static final String PSEUDOMORPHISM = "migoPseudomorphism_";
     private static final String PSEUDOMORPHISM_SPENT = "pseudomorphism_";
-    private static final Map<TechSpecialty, String> HARVEST_CARDS = Map.of(
+    static final Map<TechSpecialty, String> HARVEST_CARDS = Map.of(
             TechSpecialty.PROPULSION, "harvest_blue",
             TechSpecialty.BIOTIC, "harvest_green",
             TechSpecialty.WARFARE, "harvest_red",

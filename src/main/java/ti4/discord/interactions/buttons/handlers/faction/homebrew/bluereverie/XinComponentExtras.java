@@ -30,7 +30,7 @@ public final class XinComponentExtras implements FactionComponentExtras {
                 .map(intrigue -> ExtraCardText.card(
                         "xin",
                         ComponentSource.blue_reverie,
-                        intrigue.name(),
+                        ExtraCardText.typed("Intrigue", intrigue.name()),
                         "Cost: " + intrigue.cost() + "\n" + intrigue.effect(),
                         null))
                 .toList();
