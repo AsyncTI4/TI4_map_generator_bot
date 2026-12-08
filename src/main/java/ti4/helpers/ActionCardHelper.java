@@ -93,6 +93,7 @@ import ti4.service.leader.agent.modules.homebrew.CymiaeAgent;
 import ti4.service.leader.agent.modules.homebrew.wftv.ArvaxiAgent;
 import ti4.service.megagame.MegagameActionCardRules;
 import ti4.service.megagame.MegagameGroupService;
+import ti4.service.objectives.CustomObjective;
 import ti4.service.option.FOWOptionService.FOWOption;
 import ti4.service.turn.StartTurnService;
 import ti4.service.turn.TurnMessages;
@@ -926,8 +927,8 @@ public class ActionCardHelper {
         }
         if (game.isStellarAtomicsMode()
                 && "agenda".equalsIgnoreCase(actionCard.getPhase())
-                && game.getRevealedPublicObjectives().get("Stellar Atomics") != null) {
-            if (!game.getScoredPublicObjectives().get("Stellar Atomics").contains(player.getUserID())) {
+                && game.isRevealed(CustomObjective.STELLAR_ATOMICS)) {
+            if (!game.isScoredBy(CustomObjective.STELLAR_ATOMICS, player.getUserID())) {
                 return player.getRepresentationUnfogged() + ", the bot thinks you have committed some light war crimes,"
                         + " thus you no longer have your token on the _Stellar Atomics_ event card, and therefore cannot play action cards during the Agenda Phase.";
             }

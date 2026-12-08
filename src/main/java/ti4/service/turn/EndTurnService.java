@@ -62,6 +62,7 @@ import ti4.service.leader.agent.modules.homebrew.EdynAgent;
 import ti4.service.leader.agent.modules.homebrew.beans.ValhavnAgent;
 import ti4.service.map.RefractureRulesService;
 import ti4.service.megagame.MegagameGroupService;
+import ti4.service.objectives.CustomObjective;
 import ti4.service.objectives.fog.FogSecretHooks;
 import ti4.service.option.FOWOptionService.FOWOption;
 import ti4.service.planet.AsgardLegendaryService;
@@ -271,7 +272,7 @@ public class EndTurnService {
             for (Player player : game.getRealPlayers()) {
                 if (player.getPlanets().contains("styx")) {
                     if (game.getStoredValue("styxHolderMM").contains(player.getFaction())) {
-                        Integer poIndex = game.addCustomPO("Styx Win", 20);
+                        Integer poIndex = game.addCustomPO(CustomObjective.STYX_WIN, 20);
                         game.scorePublicObjective(player.getUserID(), poIndex);
                         MessageHelper.sendMessageToCorrectChannel(player, TurnMessages.styxWin(player));
                         Helper.checkEndGame(game, mainPlayer);

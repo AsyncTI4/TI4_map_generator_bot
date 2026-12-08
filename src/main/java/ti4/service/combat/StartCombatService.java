@@ -149,6 +149,7 @@ import ti4.service.leader.agent.modules.homebrew.theodisi.ThronesAgent;
 import ti4.service.leader.genome.homebrew.tknova.AristocraticGenome;
 import ti4.service.leader.genome.homebrew.tknova.HumanGenome;
 import ti4.service.leader.genome.homebrew.tknova.SplittingGenome;
+import ti4.service.objectives.CustomObjective;
 import ti4.service.planet.JotunheimLegendaryService;
 import ti4.service.tech.BastionTechService;
 import ti4.service.turn.StartTurnService;
@@ -3007,14 +3008,14 @@ public class StartCombatService {
                     }
                 }
             }
-            if (!game.getCustomPublicVP().containsKey("Control Ordinian")) {
+            if (!game.hasCustomPO(CustomObjective.CONTROL_ORDINIAN)) {
                 Player nekro = game.getPlayerFromColorOrFaction("nekro");
                 if (nekro == p1 || nekro == p2) {
-                    String po_name = "Liberate Ordinian";
-                    int value = game.getRevealedPublicObjectives().get(po_name);
-                    if (game.getRevealedPublicObjectives().get(po_name) != null) {
+                    Integer value = game.revealedIndex(CustomObjective.LIBERATE_ORDINIAN);
+                    if (value != null) {
                         buttons.add(Buttons.gray(
-                                Constants.PO_SCORING + value, "Score " + po_name + " (Win Against Nekro)"));
+                                Constants.PO_SCORING + value,
+                                "Score " + CustomObjective.LIBERATE_ORDINIAN.legacyName() + " (Win Against Nekro)"));
                     }
                 }
             }

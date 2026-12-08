@@ -100,6 +100,7 @@ import ti4.service.game.MonumentsService;
 import ti4.service.info.SecretObjectiveInfoService;
 import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.leader.agent.modules.homebrew.bluereverie.AtokeraAgent;
+import ti4.service.objectives.CustomObjective;
 import ti4.service.objectives.fog.FogSecretHooks;
 import ti4.service.option.FOWOptionService.FOWOption;
 import ti4.service.testbed.TestBedService;
@@ -1403,7 +1404,7 @@ public final class AgendaHelper {
                             }
                             ButtonHelperFactionSpecific.resolveEdynAgendaStuffStep1(winningR, game, tiles);
                         }
-                        if (specificVote.contains(Constants.IMPERIAL_RIDER)) {
+                        if (specificVote.contains(CustomObjective.IMPERIAL_RIDER.legacyName())) {
                             String msg = text(
                                             withPlayer(
                                                     Msg.of("agenda.rider.imperial.won"), winningR, PlayerForm.UNFOGGED),
@@ -1411,7 +1412,7 @@ public final class AgendaHelper {
                                             game)
                                     + "\n";
                             int poIndex;
-                            poIndex = game.addCustomPO(Constants.IMPERIAL_RIDER, 1);
+                            poIndex = game.addCustomPO(CustomObjective.IMPERIAL_RIDER, 1);
                             msg += text(Msg.of("agenda.rider.imperial.added"), winningR, game) + "\n";
                             game.scorePublicObjective(winningR.getUserID(), poIndex);
                             msg += text(
@@ -1680,8 +1681,8 @@ public final class AgendaHelper {
 
     private static boolean missedStellarAtomics(Game game, Player player) {
         return game.isStellarAtomicsMode()
-                && game.getRevealedPublicObjectives().get("Stellar Atomics") != null
-                && !game.getScoredPublicObjectives().get("Stellar Atomics").contains(player.getUserID());
+                && game.isRevealed(CustomObjective.STELLAR_ATOMICS)
+                && !game.isScoredBy(CustomObjective.STELLAR_ATOMICS, player.getUserID());
     }
 
     private static String skippedVoterSource(Game game, Player player) {
@@ -2474,11 +2475,9 @@ public final class AgendaHelper {
         }
         boolean cannotVoteExplained = game.isStellarAtomicsMode()
                 && !game.playerHasLeaderUnlockedOrAlliance(player, "xxchacommander")
-                && (game.getScoredPublicObjectives().get("Stellar Atomics") == null
-                        || (game.getRevealedPublicObjectives().get("Stellar Atomics") != null
-                                && !game.getScoredPublicObjectives()
-                                        .get("Stellar Atomics")
-                                        .contains(player.getUserID())));
+                && (!game.hasScoredEntry(CustomObjective.STELLAR_ATOMICS)
+                        || (game.isRevealed(CustomObjective.STELLAR_ATOMICS)
+                                && !game.isScoredBy(CustomObjective.STELLAR_ATOMICS, player.getUserID())));
         String voteText;
         if (game.getLaws().containsKey("absol_government")) {
             voteText = text(Msg.of("agenda.voteCount.representativeGovernment").with("count", raw(voteCount)), game);
@@ -2565,8 +2564,8 @@ public final class AgendaHelper {
 
         if (game.isStellarAtomicsMode()
                 && !game.playerHasLeaderUnlockedOrAlliance(player, "xxchacommander")
-                && game.getRevealedPublicObjectives().get("Stellar Atomics") != null
-                && !game.getScoredPublicObjectives().get("Stellar Atomics").contains(player.getUserID())) {
+                && game.isRevealed(CustomObjective.STELLAR_ATOMICS)
+                && !game.isScoredBy(CustomObjective.STELLAR_ATOMICS, player.getUserID())) {
             return 0;
         }
 

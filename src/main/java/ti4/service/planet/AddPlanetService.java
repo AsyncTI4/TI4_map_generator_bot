@@ -62,6 +62,7 @@ import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.leader.UnlockLeaderService;
 import ti4.service.leader.agent.AgentLifecycle;
 import ti4.service.leader.agent.modules.homebrew.VaylerianAgent;
+import ti4.service.objectives.CustomObjective;
 import ti4.service.objectives.fog.FogSecretHooks;
 import ti4.service.unit.AddUnitService;
 import ti4.service.unit.CheckUnitContainmentService;
@@ -268,9 +269,8 @@ public class AddPlanetService {
                     CommanderUnlockCheckService.checkPlayer(player_, "uydai");
                     List<String> relics = new ArrayList<>(player_.getRelics());
                     if ("mr".equalsIgnoreCase(planet)) {
-                        String customPOName = "Ixthian Rex Point";
-                        if (game.getRevealedPublicObjectives().get(customPOName) != null) {
-                            int shardID = game.getRevealedPublicObjectives().get(customPOName);
+                        if (game.isRevealed(CustomObjective.IXTHIAN_REX_POINT)) {
+                            int shardID = game.revealedIndex(CustomObjective.IXTHIAN_REX_POINT);
                             game.unscorePublicObjective(player_.getUserID(), shardID);
                             game.scorePublicObjective(player.getUserID(), shardID);
                             String msg2 = player_.getRepresentation() + " lost Mecatol Rex and lost a victory point. "
@@ -292,10 +292,10 @@ public class AddPlanetService {
                             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg2);
                             player_.removeRelic(relic);
                             player.addRelic(relic);
-                            String customPOName = "Shard of the Throne";
+                            String customPOName = CustomObjective.SHARD_OF_THE_THRONE.storageKey();
                             if (relic.contains("absol_")) {
                                 int absolShardNum = Integer.parseInt(StringUtils.right(relic, 1));
-                                customPOName = "Shard of the Throne (" + absolShardNum + ")";
+                                customPOName = CustomObjective.SHARD_OF_THE_THRONE.numberedStorageKey(absolShardNum);
                             }
                             int shardID = game.getRevealedPublicObjectives().get(customPOName);
                             game.unscorePublicObjective(player_.getUserID(), shardID);

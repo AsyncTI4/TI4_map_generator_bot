@@ -148,6 +148,7 @@ import ti4.service.megagame.MegagameGroupService;
 import ti4.service.megagame.MegagameImperialQueue;
 import ti4.service.milty.MiltyDraftManager;
 import ti4.service.milty.MiltyDraftTile;
+import ti4.service.objectives.CustomObjective;
 import ti4.service.objectives.ScorePublicObjectiveService;
 import ti4.service.strategycard.PlayStrategyCardService;
 import ti4.service.unit.CheckUnitContainmentService;
@@ -4195,7 +4196,7 @@ public final class Helper {
                         player.removeRelic("emphidia");
                         player.removeExhaustedRelic("emphidia");
 
-                        Integer poIndex = game.addCustomPO("The Crown of Emphidia", 1);
+                        Integer poIndex = game.addCustomPO(CustomObjective.CROWN_OF_EMPHIDIA, 1);
                         game.scorePublicObjective(player.getUserID(), poIndex);
                         MessageHelper.sendMessageToChannel(
                                 player.getCorrectChannel(),

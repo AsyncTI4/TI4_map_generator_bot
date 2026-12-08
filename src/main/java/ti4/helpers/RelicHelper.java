@@ -45,6 +45,7 @@ import ti4.service.emoji.ExploreEmojis;
 import ti4.service.fow.FOWPlusService;
 import ti4.service.info.SecretObjectiveInfoService;
 import ti4.service.leader.CommanderUnlockCheckService;
+import ti4.service.objectives.CustomObjective;
 import ti4.service.planet.AddPlanetService;
 import ti4.service.relic.AlluringThroneService;
 import ti4.service.tech.ListTechService;
@@ -220,7 +221,7 @@ public class RelicHelper {
                 SecretObjectiveInfoService.sendSecretObjectiveInfo(game, player);
             }
             case "shard" -> {
-                Integer poIndex = game.addCustomPO("Shard of the Throne", 1);
+                Integer poIndex = game.addCustomPO(CustomObjective.SHARD_OF_THE_THRONE, 1);
                 game.scorePublicObjective(player.getUserID(), poIndex);
                 helpMessage.add(RelicExploreTexts.text(
                         RelicExploreTexts.withPlayer(
@@ -244,7 +245,7 @@ public class RelicHelper {
 
             case "absol_shardofthethrone1", "absol_shardofthethrone2", "absol_shardofthethrone3" -> {
                 int absolShardNum = Integer.parseInt(StringUtils.right(relicID, 1));
-                String customPOName = "Shard of the Throne (" + absolShardNum + ")";
+                String customPOName = CustomObjective.SHARD_OF_THE_THRONE.numberedStorageKey(absolShardNum);
                 Integer poIndex = game.addCustomPO(customPOName, 1);
                 game.scorePublicObjective(player.getUserID(), poIndex);
                 helpMessage.add("Custom objective _" + customPOName + "_ has been added.\n" + player.getRepresentation()
@@ -334,12 +335,12 @@ public class RelicHelper {
         boolean officialShard = false;
         switch (relicID) {
             case "shard" -> {
-                shardCustomPOName = "Shard of the Throne";
+                shardCustomPOName = CustomObjective.SHARD_OF_THE_THRONE.storageKey();
                 officialShard = true;
             }
             case "absol_shardofthethrone1", "absol_shardofthethrone2", "absol_shardofthethrone3" -> {
                 int absolShardNum = Integer.parseInt(StringUtils.right(relicID, 1));
-                shardCustomPOName = "Shard of the Throne (" + absolShardNum + ")";
+                shardCustomPOName = CustomObjective.SHARD_OF_THE_THRONE.numberedStorageKey(absolShardNum);
             }
             case "thetriad" -> p1.removePlanet("triad");
             case "gedustation" -> p1.removePlanet("gedustation");

@@ -96,13 +96,14 @@ public class RevealPublicObjectiveService {
         }
         var channel = game.getActionsChannel();
         if (game.isLiberationC4Mode()) {
-            if (game.getRevealedPublicObjectives().get("Control Ordinian") == null
-                    || game.getRevealedPublicObjectives().get("Control Ordinian") == 0) {
-                game.addCustomPO("Control Ordinian", 2);
+            Integer controlOrdinianIndex = game.revealedIndex(CustomObjective.CONTROL_ORDINIAN);
+            if (controlOrdinianIndex == null || controlOrdinianIndex == 0) {
+                game.addCustomPO(CustomObjective.CONTROL_ORDINIAN, 2);
+                String ping = game.getPing();
                 MessageHelper.sendMessageToChannel(
                         channel,
-                        "### " + game.getPing() + ", a stage 2 public objective has been revealed." + "\n### "
-                                + game.getPing()
+                        "### " + ping + ", a stage 2 public objective has been revealed." + "\n### "
+                                + ping
                                 + " _Liberate Ordinian_ is no longer scorable. _Control Ordinian_ is now available to be scored.");
                 EmbedBuilder control = new EmbedBuilder();
                 control.setTitle(SourceEmojis.Codex + "__**Control Ordinian**__");

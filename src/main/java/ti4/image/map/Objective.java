@@ -7,10 +7,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import ti4.game.Game;
-import ti4.helpers.Constants;
 import ti4.logging.BotLogger;
 import ti4.model.Mapper;
 import ti4.model.PublicObjectiveModel;
+import ti4.service.objectives.CustomObjective;
 
 record Objective(
         String key,
@@ -60,16 +60,13 @@ record Objective(
         return switch (type) {
             case Stage1 -> 1;
             case Stage2 -> 2;
-            case Custom ->
-                game.getCustomPublicVP().get(key) != null
-                        ? game.getCustomPublicVP().get(key)
-                        : 1;
+            case Custom -> game.getCustomPublicVP().getOrDefault(key, 1);
         };
     }
 
     private String getName() {
         if (type == Type.Custom) {
-            return key;
+            return CustomObjective.englishName(key);
         }
         PublicObjectiveModel po = Mapper.getPublicObjective(key);
         if (po == null) {
@@ -92,10 +89,7 @@ record Objective(
     }
 
     public Boolean isMultiScoring(Game game) {
-        return Constants.CUSTODIAN.equals(key)
-                || Constants.IMPERIAL_RIDER.equals(key)
-                || Constants.SOVEREIGN_CROWN.equals(key)
-                || game.isFowMode();
+        return CustomObjective.scoresRepeatedly(key) || game.isFowMode();
     }
 
     private static Map<String, String> getCustomObjectives(Game game) {

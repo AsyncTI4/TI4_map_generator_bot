@@ -71,6 +71,7 @@ import ti4.service.game.MonumentsService;
 import ti4.service.leader.PlayHeroService;
 import ti4.service.leader.UnlockLeaderService;
 import ti4.service.leader.agent.AgentLifecycle;
+import ti4.service.objectives.CustomObjective;
 import ti4.service.relic.BookOfLatviniaService;
 import ti4.service.relic.MutagenService;
 import ti4.service.relic.QuantumEntanglerService;
@@ -147,9 +148,8 @@ public class ComponentActionHelper {
             }
         }
         if (game.isStellarAtomicsMode()
-                && game.getRevealedPublicObjectives().get("Stellar Atomics") != null
-                && game.getScoredPublicObjectives().get("Stellar Atomics") != null
-                && game.getScoredPublicObjectives().get("Stellar Atomics").contains(p1.getUserID())) {
+                && game.isRevealed(CustomObjective.STELLAR_ATOMICS)
+                && game.isScoredBy(CustomObjective.STELLAR_ATOMICS, p1.getUserID())) {
             compButtons.add(Buttons.red(factionChecker + prefix + "stellarAtomicsAction_", "Use Stellar Atomics"));
         }
         if (game.isMercenariesForHireMode()) {
@@ -1097,8 +1097,7 @@ public class ComponentActionHelper {
             case "doMutagens" -> MutagenService.resolveMutagenPurge(event, game, p1, false);
             case "doVolatileMutagenics" -> MutagenService.resolveMutagenPurge(event, game, p1, true);
             case "stellarAtomicsAction" -> {
-                game.unscorePublicObjective(
-                        p1.getUserID(), game.getRevealedPublicObjectives().get("Stellar Atomics"));
+                game.unscorePublicObjective(p1.getUserID(), game.revealedIndex(CustomObjective.STELLAR_ATOMICS));
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
                         p1.getFactionEmoji() + " removed their token from the _Stellar Atomics_ card.");

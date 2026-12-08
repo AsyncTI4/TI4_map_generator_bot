@@ -57,6 +57,7 @@ import ti4.service.info.ListPlayerInfoService;
 import ti4.service.info.SecretObjectiveInfoService;
 import ti4.service.map.PlayerAreaWarningService;
 import ti4.service.megagame.MegagameGroupService;
+import ti4.service.objectives.CustomObjective;
 import ti4.service.objectives.ScorePublicObjectiveService;
 import ti4.service.planet.EronousPlanetService;
 import ti4.service.tech.EntropicScarService;
@@ -948,16 +949,17 @@ public final class StatusHelper {
             }
             if (poName == null) {
                 Integer integer = customPublicVP.get(key);
+                String englishName = CustomObjective.englishName(key);
                 if (integer != null
-                        && !key.toLowerCase().contains("custodian")
-                        && !key.toLowerCase().contains("imperial")
-                        && !key.contains("Shard of the Throne")
-                        && !key.contains("Seed of an")
-                        && !key.contains("Mutiny")
-                        && !key.contains("Stellar Atomics")
-                        && !key.contains("(Plotted)")
-                        && !key.contains("Crown of Emphidia")
-                        && !key.contains(Constants.VOICE_OF_THE_COUNCIL_PO)) {
+                        && !englishName.toLowerCase().contains("custodian")
+                        && !englishName.toLowerCase().contains("imperial")
+                        && !englishName.contains(CustomObjective.SHARD_OF_THE_THRONE.legacyName())
+                        && !englishName.contains("Seed of an")
+                        && !englishName.contains("Mutiny")
+                        && !englishName.contains(CustomObjective.STELLAR_ATOMICS.legacyName())
+                        && !englishName.contains("(Plotted)")
+                        && !englishName.contains("Crown of Emphidia")
+                        && !englishName.contains(CustomObjective.VOICE_OF_THE_COUNCIL.legacyName())) {
                     poName = key;
                     poStatus = 2;
                 }

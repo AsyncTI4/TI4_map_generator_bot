@@ -61,6 +61,7 @@ import ti4.service.info.TechInfoService;
 import ti4.service.info.UnitInfoService;
 import ti4.service.leader.UnlockLeaderService;
 import ti4.service.map.FractureService;
+import ti4.service.objectives.CustomObjective;
 import ti4.service.planet.AddPlanetService;
 import ti4.service.planet.PlanetService;
 import ti4.service.player.PlayerColorService;
@@ -501,11 +502,11 @@ public class PlayerSetupService {
             }
         }
         if (game.isStellarAtomicsMode()) {
-            if (game.getRevealedPublicObjectives().get("Stellar Atomics") != null) {
-                int stellarID = game.getRevealedPublicObjectives().get("Stellar Atomics");
+            if (game.isRevealed(CustomObjective.STELLAR_ATOMICS)) {
+                int stellarID = game.revealedIndex(CustomObjective.STELLAR_ATOMICS);
                 game.scorePublicObjective(player.getUserID(), stellarID);
             } else {
-                int poIndex = game.addCustomPO("Stellar Atomics", 0);
+                int poIndex = game.addCustomPO(CustomObjective.STELLAR_ATOMICS, 0);
                 for (Player playerWL : game.getRealPlayers()) {
                     game.scorePublicObjective(playerWL.getUserID(), poIndex);
                 }

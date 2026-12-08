@@ -75,6 +75,7 @@ import ti4.service.megagame.MegagameGroupService;
 import ti4.service.megagame.MegagameImperialQueue;
 import ti4.service.megagame.MegagameScOverviewService;
 import ti4.service.megagame.MegagameScThreads;
+import ti4.service.objectives.CustomObjective;
 import ti4.service.objectives.ScorePublicObjectiveService;
 import ti4.service.turn.EndTurnService;
 import ti4.service.turn.StartTurnService;
@@ -677,9 +678,9 @@ public class PlayStrategyCardService {
                 || !(scModel.usesAutomationForSCID("pok8imperial") || scModel.usesAutomationForSCID("tf8"))) {
             return;
         }
-        Integer objectiveId = game.getRevealedPublicObjectives().get(Constants.SOVEREIGN_CROWN);
+        Integer objectiveId = game.revealedIndex(CustomObjective.SOVEREIGN_CROWN);
         if (objectiveId == null) {
-            objectiveId = game.addCustomPO(Constants.SOVEREIGN_CROWN, 1);
+            objectiveId = game.addCustomPO(CustomObjective.SOVEREIGN_CROWN, 1);
         }
         ScorePublicObjectiveService.scorePO(event, game, player, objectiveId);
     }

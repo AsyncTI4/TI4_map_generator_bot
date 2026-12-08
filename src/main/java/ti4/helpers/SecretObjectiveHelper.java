@@ -37,6 +37,7 @@ import ti4.service.info.SecretObjectiveInfoService;
 import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.leader.HeroUnlockCheckService;
 import ti4.service.leader.UnlockLeaderService;
+import ti4.service.objectives.CustomObjective;
 import ti4.service.objectives.SecretsOnlyService;
 import ti4.service.objectives.fog.FogSecrets;
 
@@ -85,10 +86,10 @@ public class SecretObjectiveHelper {
             boolean zealous = false;
             String leader = "";
             if (game.isZealousOrthodoxyMode()
-                    && game.getScoredPublicObjectives().get("Zealous Orthodoxy") == null
+                    && !game.hasScoredEntry(CustomObjective.ZEALOUS_ORTHODOXY)
                     && player.getSecretsScored().size() == 2) {
                 zealous = true;
-                int poIndex = game.addCustomPO("Zealous Orthodoxy", 1);
+                int poIndex = game.addCustomPO(CustomObjective.ZEALOUS_ORTHODOXY, 1);
                 game.scorePublicObjective(player.getUserID(), poIndex);
                 MessageHelper.sendMessageToChannel(
                         game.getActionsChannel(),

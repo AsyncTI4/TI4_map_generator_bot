@@ -125,6 +125,7 @@ import ti4.service.info.KnownCardsService;
 import ti4.service.info.KnownCardsService.KnownCardType;
 import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.milty.MiltyDraftManager;
+import ti4.service.objectives.CustomObjective;
 import ti4.service.objectives.SecretObjectiveDeckService;
 import ti4.service.option.FOWOptionService.FOWOption;
 import ti4.spring.service.gameevent.GameEventService;
@@ -349,7 +350,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
 
         // OTHER
         setEvents(new ArrayList<>()); // ignis_aurora
-        addCustomPO(Constants.CUSTODIAN, 1);
+        addCustomPO(CustomObjective.CUSTODIANS, 1);
         setUpPeekableObjectives(5, 1);
         setUpPeekableObjectives(5, 2);
     }
@@ -2122,10 +2123,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         }
         if (!id.isEmpty()) {
             List<String> scoredPlayerList = scoredPublicObjectives.computeIfAbsent(id, key -> new ArrayList<>());
-            if (!Constants.CUSTODIAN.equals(id)
-                    && !Constants.IMPERIAL_RIDER.equals(id)
-                    && !Constants.SOVEREIGN_CROWN.equals(id)
-                    && scoredPlayerList.contains(userID)) {
+            if (!CustomObjective.scoresRepeatedly(id) && scoredPlayerList.contains(userID)) {
                 return false;
             }
             scoredPlayerList.add(userID);
@@ -2164,6 +2162,48 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         customPublicVP.put(poName, vp);
         addRevealedPublicObjective(poName);
         return revealedPublicObjectives.get(poName);
+    }
+
+    public Integer addCustomPO(CustomObjective objective, int vp) {
+        return addCustomPO(objective.storageKey(), vp);
+    }
+
+    public Optional<String> customPOKey(CustomObjective objective) {
+        return Stream.of(objective.storageKey(), objective.id(), objective.legacyName())
+                .filter(key -> customPublicVP.containsKey(key) || revealedPublicObjectives.containsKey(key))
+                .findFirst();
+    }
+
+    public boolean hasCustomPO(CustomObjective objective) {
+        return Stream.of(objective.storageKey(), objective.id(), objective.legacyName())
+                .anyMatch(customPublicVP::containsKey);
+    }
+
+    public Integer revealedIndex(CustomObjective objective) {
+        return customPOKey(objective).map(revealedPublicObjectives::get).orElse(null);
+    }
+
+    public boolean isRevealed(CustomObjective objective) {
+        return revealedIndex(objective) != null;
+    }
+
+    public boolean isScoredBy(CustomObjective objective, String userID) {
+        return customPOKey(objective)
+                .map(scoredPublicObjectives::get)
+                .map(scorers -> scorers.contains(userID))
+                .orElse(false);
+    }
+
+    public boolean hasScoredEntry(CustomObjective objective) {
+        return customPOKey(objective).map(scoredPublicObjectives::get).isPresent();
+    }
+
+    public int customPOVictoryPoints(CustomObjective objective, int fallback) {
+        return customPOKey(objective).map(customPublicVP::get).orElse(fallback);
+    }
+
+    public boolean removeCustomPO(CustomObjective objective) {
+        return customPOKey(objective).map(this::removeCustomPO).orElse(false);
     }
 
     public int getHighestScore() {
@@ -2617,7 +2657,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         if ("censure".equalsIgnoreCase(id)) {
             Map<String, Integer> customPOs = new HashMap<>(revealedPublicObjectives);
             for (Entry<String, Integer> entry : customPOs.entrySet()) {
-                if (entry.getKey().toLowerCase().contains("political censure")) {
+                if (CustomObjective.englishName(entry.getKey()).toLowerCase().contains("political censure")) {
                     removeCustomPO(entry.getValue());
                 }
             }
@@ -2676,12 +2716,12 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
     }
 
     private void removePoliticalCensure() {
-        if (customPublicVP.get("Political Censure") == null) {
+        if (!hasCustomPO(CustomObjective.POLITICAL_CENSURE)) {
             return;
         }
         Map<String, Integer> customPOs = new HashMap<>(revealedPublicObjectives);
         for (Entry<String, Integer> entry : customPOs.entrySet()) {
-            if (entry.getKey().toLowerCase().contains("political censure")) {
+            if (CustomObjective.englishName(entry.getKey()).toLowerCase().contains("political censure")) {
                 removeCustomPO(entry.getValue());
             }
         }
