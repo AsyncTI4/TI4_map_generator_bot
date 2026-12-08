@@ -104,7 +104,7 @@ public final class HazorusAgent extends AgentModule<HazorusAgent.Purge> {
     }
 
     private static String payload(Player target, String version) {
-        return target.getFaction() + SEPARATOR + version;
+        return FoWHelper.factionOrColorForButtonId(target) + SEPARATOR + version;
     }
 
     private static String readyVersion(Player player) {

@@ -158,7 +158,7 @@ public class PlayHeroService {
             MorphaLeadersHandler.startMorphaHero(game, player);
             return;
         }
-        if ("oblivionhero".equals(playerLeader.getId()) && !OblivionLeadersHandler.canStartOblivionHero(game)) {
+        if ("oblivionhero".equals(playerLeader.getId()) && !OblivionLeadersHandler.canStartOblivionHero(game, player)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     player.getRepresentation()

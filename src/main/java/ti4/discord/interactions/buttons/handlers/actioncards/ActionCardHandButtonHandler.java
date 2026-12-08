@@ -94,7 +94,9 @@ class ActionCardHandButtonHandler {
             MessageHelper.sendMessageToChannel(
                     receiver == null ? event.getMessageChannel() : receiver.getCorrectChannel(),
                     "You cannot forcibly take " + player.getRepresentationNoPing()
-                            + "'s Action Cards because they have _Astromantic Cloak (Steel)_!");
+                            + (game.isFowMode()
+                                    ? "'s Action Cards."
+                                    : "'s Action Cards because they have _Astromantic Cloak (Steel)_!"));
             ButtonHelper.deleteMessage(event);
             return;
         }

@@ -12,6 +12,7 @@ import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
@@ -260,7 +261,10 @@ public class HydromorphicCardHandler {
         }
         int costLimit = getTidalBountyCostLimit(game, player);
         Tile tile = game.getTileByPosition(buttonID.substring(TIDAL_BOUNTY_SYSTEM.length()));
-        if (costLimit < 1 || tile == null || tile.isHomeSystem(game)) {
+        if (costLimit < 1
+                || tile == null
+                || tile.isHomeSystem(game)
+                || !FoWHelper.knowsTile(game, player, tile.getPosition())) {
             ButtonHelper.deleteTheOneButton(event);
             return;
         }
@@ -291,7 +295,8 @@ public class HydromorphicCardHandler {
                 || unit == null
                 || unit.cost() > costLimit
                 || tile.isHomeSystem(game)
-                || tile.getTileModel().isHyperlane()) {
+                || tile.getTileModel().isHyperlane()
+                || !FoWHelper.knowsTile(game, player, tile.getPosition())) {
             ButtonHelper.deleteTheOneButton(event);
             return;
         }
@@ -325,8 +330,10 @@ public class HydromorphicCardHandler {
         }
     }
 
+    // TODO: card requires a system without non-neutral ships; nothing checks that (isShip is unused).
     private static List<Button> getTidalBountySystemButtons(Game game, Player player) {
         return game.getTileMap().values().stream()
+                .filter(tile -> FoWHelper.knowsTile(game, player, tile.getPosition()))
                 .filter(tile -> !tile.isHomeSystem(game))
                 .filter(tile -> !tile.getTileModel().isHyperlane())
                 .map(tile -> Buttons.gray(

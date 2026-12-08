@@ -159,7 +159,7 @@ public class KryxosPromissoryHandler {
         returnEvolutionaryEdict(game, player);
 
         MessageHelper.sendMessageToChannel(
-                game.getActionsChannel(),
+                game.isFowMode() ? player.getCorrectChannel() : game.getActionsChannel(),
                 player.getRepresentation() + " produced 1 " + unit.getBaseType() + " in their home system for " + cost
                         + " resources after the " + discount + "-resource _Evolutionary Edict_ discount.");
         List<Button> paymentButtons = new ArrayList<>(ButtonHelper.getExhaustButtonsWithTG(game, player, "res"));

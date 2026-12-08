@@ -13,6 +13,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
 import ti4.message.MessageHelper;
@@ -65,7 +66,7 @@ public final class BloomAgent extends TargetedAgent {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 target.getRepresentationNoPing() + " readied " + Helper.getPlanetRepresentation(planetName, game)
-                        + " with Oo'ka, the Bloom Agent.");
+                        + " with " + agentNameShownTo(game, target) + ".");
         if (owner != target) {
             offerCoexistencePlacement(game, owner, target, planetName);
         }
@@ -105,6 +106,10 @@ public final class BloomAgent extends TargetedAgent {
         ButtonHelper.deleteMessage(event);
     }
 
+    private static String agentNameShownTo(Game game, Player reader) {
+        return game.isFowMode() && !reader.hasLeader(ID) ? "an agent" : "Oo'ka, the Bloom Agent";
+    }
+
     private static void offerCoexistencePlacement(Game game, Player owner, Player target, String planetName) {
         List<Button> buttons = placementButtons(game, owner, target, planetName);
         if (buttons.isEmpty()) {
@@ -128,7 +133,8 @@ public final class BloomAgent extends TargetedAgent {
                 .filter(planetName -> game.getUnitHolderFromPlanet(planetName) != null)
                 .sorted()
                 .map(planetName -> Buttons.green(
-                        target.factionButtonChecker() + READY_PLANET + owner.getFaction() + "|" + planetName,
+                        target.factionButtonChecker() + READY_PLANET + FoWHelper.factionOrColorForButtonId(owner) + "|"
+                                + planetName,
                         Helper.getPlanetRepresentation(planetName, game)))
                 .toList();
     }
@@ -138,7 +144,8 @@ public final class BloomAgent extends TargetedAgent {
             return List.of();
         }
         return List.of(Buttons.green(
-                owner.factionButtonChecker() + PLACE_INFANTRY + target.getFaction() + "|" + planetName,
+                owner.factionButtonChecker() + PLACE_INFANTRY + FoWHelper.factionOrColorForButtonId(target) + "|"
+                        + planetName,
                 Helper.getPlanetRepresentation(planetName, game)));
     }
 

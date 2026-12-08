@@ -209,6 +209,10 @@ public class XinPnHandler {
                 || tile == null
                 || !holder.getPlanets().contains(planet)
                 || !hasAvailableGroundForce(xin, game, unit)) {
+            if (game.isFowMode()) {
+                PlanetTargetService.fizzle(event, xin);
+                return;
+            }
             ButtonHelper.deleteMessage(event);
             return;
         }

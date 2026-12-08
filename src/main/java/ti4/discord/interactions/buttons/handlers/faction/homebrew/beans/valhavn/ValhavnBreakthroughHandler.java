@@ -38,7 +38,7 @@ public class ValhavnBreakthroughHandler {
                 || sourceTiles(game, player, activeTile).isEmpty()) {
             return false;
         }
-        String context = opponent.getFaction() + "|" + hits + "|" + activeTile.getPosition();
+        String context = FoWHelper.factionOrColorForButtonId(opponent) + "|" + hits + "|" + activeTile.getPosition();
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 player.getRepresentationNoPing()
@@ -221,7 +221,7 @@ public class ValhavnBreakthroughHandler {
     }
 
     private static String contextButtonContext(Context context) {
-        return context.opponent().getFaction() + "|" + context.hits() + "|"
+        return FoWHelper.factionOrColorForButtonId(context.opponent()) + "|" + context.hits() + "|"
                 + context.activeTile().getPosition();
     }
 

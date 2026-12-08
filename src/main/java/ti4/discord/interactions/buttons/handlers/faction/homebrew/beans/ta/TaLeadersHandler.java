@@ -14,6 +14,7 @@ import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.message.MessageHelper;
@@ -67,7 +68,8 @@ public class TaLeadersHandler {
                         Helper.getPlanetRepresentation(controlledPlanet, game)));
             }
         }
-        String message = player.getRepresentationUnfogged() + ", choose a planet for Len, the Ta agent.";
+        String message =
+                player.getRepresentationUnfogged() + ", choose a planet for " + agentNameShownTo(game, player) + ".";
         if (NewStuffHelper.checkAndHandlePaginationChange(
                 event,
                 player.getCorrectChannel(),
@@ -102,7 +104,8 @@ public class TaLeadersHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", choose the matching exploration deck for Len, the Ta agent.",
+                player.getRepresentationUnfogged() + ", choose the matching exploration deck for "
+                        + agentNameShownTo(game, player) + ".",
                 buttons);
     }
 
@@ -155,7 +158,8 @@ public class TaLeadersHandler {
                 target.getCorrectChannel(),
                 target.getRepresentationUnfogged() + " attached _"
                         + Mapper.getAttachmentInfo(attachment).getName() + "_ to "
-                        + Helper.getPlanetRepresentation(parts[0], game) + " with Len, the Ta agent.");
+                        + Helper.getPlanetRepresentation(parts[0], game) + " with " + agentNameShownTo(game, target)
+                        + ".");
         ButtonHelper.deleteMessage(event);
     }
 
@@ -164,8 +168,16 @@ public class TaLeadersHandler {
         if (event == null || game == null || exploredBy == null || planetName == null) {
             return;
         }
+        Tile exploredTile = game.getTileFromPlanet(planetName);
         for (Player agentOwner : game.getRealPlayers()) {
             if (!agentOwner.hasUnexhaustedLeader("taagent")) {
+                continue;
+            }
+            if (game.isFowMode()
+                    && agentOwner != exploredBy
+                    && (exploredTile == null
+                            || !FoWHelper.getTilePositionsToShow(game, agentOwner)
+                                    .contains(exploredTile.getPosition()))) {
                 continue;
             }
             String exploredPlayer = game.isFowMode() ? "a player" : exploredBy.getRepresentationNoPing();
@@ -177,7 +189,7 @@ public class TaLeadersHandler {
                             Buttons.green(
                                     agentOwner.factionButtonChecker()
                                             + AGENT_USE_AFTER_EXPLORE_PREFIX
-                                            + exploredBy.getFaction(),
+                                            + FoWHelper.factionOrColorForButtonId(exploredBy),
                                     "Use Len, the Ta Agent"),
                             Buttons.DECLINE_DELETE_BUTTONS));
         }
@@ -220,7 +232,8 @@ public class TaLeadersHandler {
             MessageHelper.sendMessageToChannelWithEmbeds(
                     target.getCorrectChannel(),
                     target.getRepresentationUnfogged()
-                            + " revealed 2 cards with Len, the Ta agent. Neither is an attachment, so both were discarded.",
+                            + " revealed 2 cards with " + agentNameShownTo(game, target)
+                            + ". Neither is an attachment, so both were discarded.",
                     explores.stream().map(ExploreModel::getRepresentationEmbed).toList());
             return;
         }
@@ -235,7 +248,8 @@ public class TaLeadersHandler {
         MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
                 target.getCorrectChannel(),
                 target.getRepresentationUnfogged() + ", choose an attachment to add to "
-                        + Helper.getPlanetRepresentation(planetName, game) + " with Len, the Ta agent.",
+                        + Helper.getPlanetRepresentation(planetName, game) + " with " + agentNameShownTo(game, target)
+                        + ".",
                 explores.stream().map(ExploreModel::getRepresentationEmbed).toList(),
                 buttons);
     }
@@ -427,5 +441,9 @@ public class TaLeadersHandler {
                     exploreButtons);
         }
         ButtonHelper.deleteMessage(event);
+    }
+
+    private static String agentNameShownTo(Game game, Player reader) {
+        return game.isFowMode() && !reader.hasLeader("taagent") ? "an agent" : "Len, the Ta agent";
     }
 }

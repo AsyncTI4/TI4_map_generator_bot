@@ -8,6 +8,7 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.helpers.FoWHelper;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.leader.agent.AgentLifecycle;
@@ -40,13 +41,17 @@ public final class NatauAgent extends AgentModule<Player> {
             if (!agentOwner.hasUnexhaustedLeader(ID)) {
                 continue;
             }
+            if (game.isFowMode()
+                    && !FoWHelper.getTilePositionsToShow(game, agentOwner).contains(game.getActiveSystem())) {
+                continue;
+            }
             MessageHelper.sendMessageToChannelWithButtons(
                     agentOwner.getCardsInfoThread(),
                     agentOwner.getRepresentationNoPing()
                             + ", you may exhaust Serael, the Natau agent to let the active player treat other non-home anomaly systems as adjacent to the active system this tactical action.",
                     List.of(
                             Buttons.gray(
-                                    ownedButtonId(agentOwner, ID, activePlayer.getFaction()),
+                                    ownedButtonId(agentOwner, ID, FoWHelper.factionOrColorForButtonId(activePlayer)),
                                     useLabel(agentOwner, ID, "Natau Agent"),
                                     FactionEmojis.natau),
                             Buttons.DECLINE_DELETE_BUTTONS));
@@ -83,7 +88,11 @@ public final class NatauAgent extends AgentModule<Player> {
         MessageHelper.sendMessageToChannel(
                 activePlayer.getCorrectChannel(),
                 activePlayer.getRepresentationNoPing()
-                        + " treats other non-home anomaly systems as adjacent to the active system this tactical action with Serael, the Natau agent.");
+                        + " treats other non-home anomaly systems as adjacent to the active system this tactical action with "
+                        + (use.game().isFowMode() && activePlayer != use.user()
+                                ? "an agent"
+                                : "Serael, the Natau agent")
+                        + ".");
         return AgentOutcome.none();
     }
 

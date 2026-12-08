@@ -18,6 +18,7 @@ import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperModifyUnits;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
@@ -191,10 +192,10 @@ public class XinUnitHandler {
             game.removeStoredValue(celestialDragonHitsKey(player, target, tile));
             String summary = game.getStoredValue(summaryKey);
             int assignedHits = (int) summary.lines().count();
-            MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    target.getFactionEmoji() + " assigned " + (assignedHits == 1 ? "the hit" : "the hits")
-                            + " from **Celestial Dragon** in the following way:\n" + summary);
+            String assignedMessage = target.fogSafeEmoji() + " assigned " + (assignedHits == 1 ? "the hit" : "the hits")
+                    + " from **Celestial Dragon** in the following way:\n" + summary;
+            MessageHelper.sendMessageToChannel(event.getMessageChannel(), assignedMessage);
+            notifyTargetInFog(game, target, tile, summary);
             game.removeStoredValue(summaryKey);
             ButtonHelper.deleteMessage(event);
         } else {
@@ -220,7 +221,16 @@ public class XinUnitHandler {
         game.removeStoredValue(celestialDragonHitsKey(player, target, tile));
         game.removeStoredValue(celestialDragonAssignmentSummaryKey(player, target, tile));
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), summary);
+        notifyTargetInFog(game, target, tile, summary);
         ButtonHelper.deleteMessage(event);
+    }
+
+    private static void notifyTargetInFog(Game game, Player target, Tile tile, String summary) {
+        if (!game.isFowMode()) return;
+        MessageHelper.sendMessageToChannel(
+                target.getCorrectChannel(),
+                target.getRepresentation() + ", hits were assigned to your ships in "
+                        + tile.getRepresentationForButtons(game, target) + ":\n" + summary);
     }
 
     private static List<Button> getCelestialDragonHitButtons(Game game, Player player, Player target, Tile tile) {
@@ -238,8 +248,8 @@ public class XinUnitHandler {
                 if (space.getUnitCountForState(unitKey, state) < 1) {
                     continue;
                 }
-                String payload = tile.getPosition() + "|" + target.getFaction() + "|" + unitKey.unitTypeVal() + "|"
-                        + state.name() + "|";
+                String payload = tile.getPosition() + "|" + FoWHelper.factionOrColorForButtonId(target) + "|"
+                        + unitKey.unitTypeVal() + "|" + state.name() + "|";
                 if (!state.isDamaged() && ButtonHelper.unitCanSustainDamage(game, target, tile, unitModel)) {
                     buttons.add(Buttons.gray(
                             player.factionButtonChecker() + ASSIGN_CELESTIAL_DRAGON_HIT + payload + "sustain",
@@ -255,7 +265,7 @@ public class XinUnitHandler {
         if (!buttons.isEmpty()) {
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + AUTO_ASSIGN_CELESTIAL_DRAGON_HITS + tile.getPosition() + "|"
-                            + target.getFaction(),
+                            + FoWHelper.factionOrColorForButtonId(target),
                     "Auto-assign Hits"));
         }
         return buttons;

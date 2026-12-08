@@ -8,6 +8,7 @@ import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.game.Tile;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.adjacency.Adjacency;
 import ti4.message.MessageHelper;
@@ -40,7 +41,8 @@ public class BloomTechHandler {
                     List.of(
                             Buttons.green(
                                     bloomPlayer.factionButtonChecker() + "exhaustTech_" + HYPHAL_MIGRATION_TECH
-                                            + "_" + committer.getFaction() + "|" + tile.getPosition() + "|"
+                                            + "_" + FoWHelper.factionOrColorForButtonId(committer) + "|"
+                                            + tile.getPosition() + "|"
                                             + planetName,
                                     "Exhaust Hyphal Migration"),
                             Buttons.DECLINE_DELETE_BUTTONS));

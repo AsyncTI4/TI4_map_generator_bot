@@ -19,6 +19,7 @@ import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.CommandCounterHelper;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.StatusHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitType;
@@ -200,13 +201,14 @@ public class KaloraAbilityHandler {
 
     public static void chitinShielding(Player player, Player opponent, Game game) {
         Button resolve = Buttons.green(
-                player.factionButtonChecker() + "kaloraChitinShielding_" + opponent.getFaction(),
+                player.factionButtonChecker() + "kaloraChitinShielding_"
+                        + FoWHelper.factionOrColorForButtonId(opponent),
                 "Resolve Chitin Shielding");
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
                 player.getRepresentationUnfogged()
                         + ", if you win this space combat, you may exhaust _Chitin Shielding_ to place 1 of "
-                        + opponent.getFactionEmoji() + "'s command tokens into the active system.",
+                        + opponent.fogSafeEmoji() + "'s command tokens into the active system.",
                 List.of(resolve));
     }
 
@@ -226,8 +228,14 @@ public class KaloraAbilityHandler {
         CommandCounterHelper.addCC(event, opponent, activeTile);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getFactionEmoji() + " exhausted _Chitin Shielding_ to place " + opponent.getFactionEmoji()
+                player.getFactionEmoji() + " exhausted _Chitin Shielding_ to place " + opponent.fogSafeEmoji()
                         + "'s command token in the active system.");
+        if (game.isFowMode() && activeTile != null) {
+            MessageHelper.sendMessageToChannel(
+                    opponent.getCorrectChannel(),
+                    opponent.getRepresentation() + ", 1 of your command tokens was placed in "
+                            + activeTile.getRepresentationForButtons(game, opponent) + ".");
+        }
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
     }
 }

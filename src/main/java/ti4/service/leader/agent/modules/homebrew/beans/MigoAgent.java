@@ -67,7 +67,8 @@ public final class MigoAgent extends TargetedAgent {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 player.getRepresentation() + " exhausted " + Helper.getPlanetRepresentation(planetName, game)
-                        + " with N'ghaath. Research a technology matching its specialty, then gain 1 command token or 2 trade goods.",
+                        + " with " + (game.isFowMode() ? "an agent" : "N'ghaath")
+                        + ". Research a technology matching its specialty, then gain 1 command token or 2 trade goods.",
                 buttons);
 
         Player owner = game.getPlayerFromLeader("migoagent");

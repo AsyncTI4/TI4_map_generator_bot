@@ -14,6 +14,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.Constants;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.RandomHelper;
 import ti4.model.MapPositionMapper;
@@ -87,9 +88,13 @@ public class OblivionTileHelper {
 
         List<Button> buttons = new ArrayList<>();
         Set<String> offeredPositions = new LinkedHashSet<>();
+        // TODO: Ancient Maps, Uncharted Space and Exploration Charter have no fog-aware precheck; in fog this list
+        // can come up empty after they were paid for (Ancient Maps has already purged its fragments).
         for (Tile tile : game.getTileMap().values()) {
             for (String position : MapPositionMapper.getAdjacentTilePositions(tile.getPosition())) {
-                if (!offeredPositions.add(position) || !isLegalDestination(game, tileId, position)) {
+                if (!offeredPositions.add(position)
+                        || !isLegalDestination(game, tileId, position)
+                        || !knowsAllBorderingSystems(game, player, position)) {
                     continue;
                 }
 
@@ -116,6 +121,27 @@ public class OblivionTileHelper {
             }
         }
         return false;
+    }
+
+    public static boolean hasLegalPlacement(Game game, Player player, String tileId) {
+        if (!game.isFowMode() || TileHelper.getTileById(tileId) == null) {
+            return hasLegalPlacement(game, tileId);
+        }
+        for (Tile tile : game.getTileMap().values()) {
+            for (String position : MapPositionMapper.getAdjacentTilePositions(tile.getPosition())) {
+                if (isLegalDestination(game, tileId, position) && knowsAllBorderingSystems(game, player, position)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean knowsAllBorderingSystems(Game game, Player player, String position) {
+        if (!game.isFowMode()) return true;
+        return MapPositionMapper.getAdjacentTilePositions(position).stream()
+                .filter(adjacent -> game.getTileByPosition(adjacent) != null)
+                .allMatch(adjacent -> FoWHelper.knowsTile(game, player, adjacent));
     }
 
     public static Tile placeTile(Game game, String tileId, String position) {

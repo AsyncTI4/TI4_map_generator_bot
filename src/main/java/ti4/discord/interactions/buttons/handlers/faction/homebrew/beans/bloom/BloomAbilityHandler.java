@@ -16,10 +16,14 @@ import ti4.game.Tile;
 import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
+import ti4.service.fow.PlanetTargetService;
+import ti4.service.fow.PlanetTargetService.PlanetTargetSpec;
+import ti4.service.fow.PlanetTargetService.ResolvedTarget;
 import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.unit.AddUnitService;
 
@@ -27,6 +31,7 @@ import ti4.service.unit.AddUnitService;
 public class BloomAbilityHandler {
     private static final String NEUROTROPIC_DRAW = "neurotropicDraw_";
     private static final String SPOREFALL_PLACE = "sporefallPlace_";
+    private static final String SPOREFALL_TARGET = "sporefallTarget";
     private static final Map<String, StrainCard> STRAIN_CARDS = Map.of(
             "cultural", new StrainCard("neurotropic_dormant", "neurotropic_active"),
             "industrial", new StrainCard("rhizomatic_dormant", "rhizomatic_active"),
@@ -82,7 +87,9 @@ public class BloomAbilityHandler {
                             + " drew action cards while you are coexisting on one of their planets. You may use _Neurotropic Active_ to draw 1 action card.",
                     List.of(
                             Buttons.green(
-                                    owner.factionButtonChecker() + NEUROTROPIC_DRAW + drawer.getFaction(),
+                                    owner.factionButtonChecker()
+                                            + NEUROTROPIC_DRAW
+                                            + FoWHelper.factionOrColorForButtonId(drawer),
                                     "Draw 1 Action Card"),
                             Buttons.DECLINE_DELETE_BUTTONS));
         }
@@ -115,6 +122,13 @@ public class BloomAbilityHandler {
             }
 
             List<Button> buttons = getSporefallPlanetButtons(game, owner, resolver);
+            if (game.isFowMode()) {
+                MessageHelper.sendMessageToChannelWithButtons(
+                        owner.getCardsInfoThread(),
+                        getSporefallPrompt(game, owner, resolver),
+                        PlanetTargetService.targetButtons(game, owner, sporefallSpec(game, owner, resolver), buttons));
+                continue;
+            }
             if (buttons.isEmpty()) {
                 continue;
             }
@@ -156,7 +170,48 @@ public class BloomAbilityHandler {
             ButtonHelper.deleteMessage(event);
             return;
         }
+        addSporefallInfantry(event, game, owner, resolver, planetName, tile);
+    }
 
+    @ButtonHandler(SPOREFALL_TARGET + "_")
+    public static void placeSporefallTarget(ButtonInteractionEvent event, Game game, Player owner, String buttonID) {
+        Player resolver = PlanetTargetService.ownerFromSegment(game, buttonID, SPOREFALL_TARGET + "_");
+        PlanetTargetSpec spec = resolver == null ? null : sporefallSpec(game, owner, resolver);
+        if (spec != null && PlanetTargetService.handlePlanetPage(event, game, owner, buttonID, spec)) {
+            return;
+        }
+        ResolvedTarget target = spec == null || !owner.hasAbility("sporefall")
+                ? null
+                : PlanetTargetService.resolve(
+                        game,
+                        owner,
+                        buttonID,
+                        spec,
+                        resolved -> isEligibleSporefallPlanet(game, owner, resolver, resolved.planetId()));
+        if (target == null) {
+            PlanetTargetService.fizzle(event, owner);
+            return;
+        }
+        addSporefallInfantry(event, game, owner, resolver, target.planetId(), target.tile());
+    }
+
+    private static PlanetTargetSpec sporefallSpec(Game game, Player owner, Player resolver) {
+        Set<String> visibleNow = FoWHelper.getTilePositionsToShow(game, owner);
+        boolean controlKnownEverywhere = FoWHelper.canSeeStatsOfPlayer(game, resolver, owner);
+        return PlanetTargetSpec.of(owner.factionButtonChecker() + SPOREFALL_TARGET + "_" + resolver.getColor())
+                .excludingSelf()
+                .where(planet -> {
+                    Tile tile = game.getTileFromPlanet(planet.getName());
+                    if (tile == null || tile.isHomeSystem(game)) {
+                        return false;
+                    }
+                    boolean controlKnown = controlKnownEverywhere || visibleNow.contains(tile.getPosition());
+                    return !controlKnown || resolver.getPlanets().contains(planet.getName());
+                });
+    }
+
+    private static void addSporefallInfantry(
+            ButtonInteractionEvent event, Game game, Player owner, Player resolver, String planetName, Tile tile) {
         String coexistenceFlag = game.getStoredValue("coexistFlag");
         game.setStoredValue("coexistFlag", "yes");
         try {
@@ -177,6 +232,13 @@ public class BloomAbilityHandler {
                 owner.getRepresentationNoPing() + " placed 1 infantry into coexistence on "
                         + Helper.getPlanetRepresentation(planetName, game)
                         + " with _Sporefall_ after another player followed one of their strategy cards.");
+        if (game.isFowMode()) {
+            MessageHelper.sendMessageToChannel(
+                    resolver.getCorrectChannel(),
+                    resolver.getRepresentation() + ", " + owner.getRepresentationNoPing()
+                            + " placed 1 infantry into coexistence on "
+                            + Helper.getPlanetRepresentation(planetName, game) + ".");
+        }
         ButtonHelper.deleteMessage(event);
     }
 
@@ -185,7 +247,8 @@ public class BloomAbilityHandler {
                 .filter(planetName -> isEligibleSporefallPlanet(game, owner, resolver, planetName))
                 .sorted()
                 .map(planetName -> Buttons.green(
-                        owner.factionButtonChecker() + SPOREFALL_PLACE + resolver.getFaction() + "|" + planetName,
+                        owner.factionButtonChecker() + SPOREFALL_PLACE + FoWHelper.factionOrColorForButtonId(resolver)
+                                + "|" + planetName,
                         Helper.getPlanetRepresentation(planetName, game)))
                 .toList();
     }
@@ -258,7 +321,7 @@ public class BloomAbilityHandler {
     }
 
     private static String getSporefallPrefix(Player owner, Player resolver) {
-        return owner.factionButtonChecker() + SPOREFALL_PLACE + resolver.getFaction() + "|";
+        return owner.factionButtonChecker() + SPOREFALL_PLACE + FoWHelper.factionOrColorForButtonId(resolver) + "|";
     }
 
     private static String getSporefallPrompt(Game game, Player owner, Player resolver) {

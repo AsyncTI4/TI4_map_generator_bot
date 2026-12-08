@@ -454,6 +454,28 @@ class PlanetTargetServiceTest extends BaseTi4Test {
         }
     }
 
+    @Test
+    void ownerFromSegment_readsTargetAndPageIdsAndRejectsOtherTokens() {
+        try (var harness = TestGameHarness.forDefaultMap()) {
+            Game game = harness.load();
+            Player owner = game.getRealPlayers().getFirst();
+            String token = "sporefallTarget_";
+            String planet = owner.getPlanets().stream().findFirst().orElse("mr");
+
+            assertThat(PlanetTargetService.ownerFromSegment(game, token + owner.getColor() + "_" + planet, token))
+                    .isSameAs(owner);
+            assertThat(PlanetTargetService.ownerFromSegment(game, token + owner.getColor() + "page2", token))
+                    .isSameAs(owner);
+            // Older non-fog ids carry the faction rather than the color.
+            assertThat(PlanetTargetService.ownerFromSegment(game, token + owner.getFaction() + "_" + planet, token))
+                    .isSameAs(owner);
+            assertThat(PlanetTargetService.ownerFromSegment(game, "otherToken_" + owner.getColor() + "_x", token))
+                    .isNull();
+            assertThat(PlanetTargetService.ownerFromSegment(game, token + "nobody_" + planet, token))
+                    .isNull();
+        }
+    }
+
     // ---- the shared fizzle pool ---------------------------------------------------------------
 
     @Test

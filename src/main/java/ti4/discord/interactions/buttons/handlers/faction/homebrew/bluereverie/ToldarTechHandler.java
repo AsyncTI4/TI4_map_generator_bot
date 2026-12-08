@@ -17,6 +17,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.FoWHelper;
 import ti4.message.MessageHelper;
 import ti4.service.combat.StartCombatService;
 import ti4.service.emoji.FactionEmojis;
@@ -26,6 +27,7 @@ public class ToldarTechHandler {
     private static final String VIR_TRAINING = "dstoldr";
     private static final String USE_VIR_TRAINING = "useVirTraining";
     private static final String EXHAUST_VIR_TRAINING = "exhaustVirTraining_";
+    private static final String EXHAUST_VIR_TRAINING_FOG = "exhaustVirTrainingFog";
     private static final String HITS = "virTrainingHits_";
     private static final String ASSIGNMENT = "virTrainingAssignment_";
     private static final String USED = "virTrainingUsed_";
@@ -36,6 +38,15 @@ public class ToldarTechHandler {
         if (player.hasTech(VIR_TRAINING)) {
             buttons.add(Buttons.gray(
                     player.factionButtonChecker() + USE_VIR_TRAINING, "Use V.I.R. Training", FactionEmojis.toldar));
+        }
+    }
+
+    public static void addFogExhaustVirTrainingButton(List<Button> buttons, Game game, Player player) {
+        if (game.isFowMode() && player.hasTechReady(VIR_TRAINING)) {
+            buttons.add(Buttons.gray(
+                    player.factionButtonChecker() + EXHAUST_VIR_TRAINING_FOG,
+                    "Exhaust V.I.R. Training: Cancel 1 Hit",
+                    FactionEmojis.toldar));
         }
     }
 
@@ -64,8 +75,8 @@ public class ToldarTechHandler {
             return;
         }
         buttons.add(Buttons.gray(
-                defender.factionButtonChecker() + EXHAUST_VIR_TRAINING + attacker.getFaction() + "|"
-                        + tile.getPosition() + "|" + unitHolder.getName() + "|" + hits,
+                defender.factionButtonChecker() + EXHAUST_VIR_TRAINING + FoWHelper.factionOrColorForButtonId(attacker)
+                        + "|" + tile.getPosition() + "|" + unitHolder.getName() + "|" + hits,
                 "Exhaust V.I.R. Training: Cancel 1 Hit",
                 FactionEmojis.toldar));
     }
@@ -110,9 +121,13 @@ public class ToldarTechHandler {
                     event, "V.I.R. Training has already been used this combat round.");
             return;
         }
+        game.setStoredValue(usedKey, "used");
+        if (game.isFowMode()) {
+            announceFogUse(game, player, opponent, playerHits.hits(), opponentHits.hits());
+            return;
+        }
         AssignmentRecord outgoing = readAssignmentRecord(game, opponent, tile, unitHolder);
         AssignmentRecord incoming = readAssignmentRecord(game, player, tile, unitHolder);
-        game.setStoredValue(usedKey, "used");
         updateAssignment(
                 event,
                 game,
@@ -174,6 +189,48 @@ public class ToldarTechHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 player.getRepresentationNoPing() + " exhausted _V.I.R. Training_ to cancel 1 hit.");
+    }
+
+    @ButtonHandler(EXHAUST_VIR_TRAINING_FOG)
+    public static void exhaustVirTrainingInFog(ButtonInteractionEvent event, Game game, Player player) {
+        StartCombatService.CurrentCombat combat = StartCombatService.getCurrentCombat(game);
+        if (!player.hasTechReady(VIR_TRAINING)
+                || combat == null
+                || !combat.factions().contains(player.getFaction())) {
+            MessageHelper.sendEphemeralMessageToEventChannel(event, "V.I.R. Training cannot be exhausted now.");
+            return;
+        }
+        player.exhaustTech(VIR_TRAINING);
+        ButtonHelper.deleteTheOneButton(event);
+        MessageHelper.sendMessageToChannel(
+                player.getCorrectChannel(),
+                player.getRepresentation()
+                        + " exhausted _V.I.R. Training_ to cancel 1 hit produced against your units. Assign 1 hit fewer.");
+        combat.factions().stream()
+                .filter(faction -> !faction.equals(player.getFaction()))
+                .map(game::getPlayerFromColorOrFaction)
+                .filter(Objects::nonNull)
+                .forEach(opponent -> MessageHelper.sendMessageToChannel(
+                        opponent.getCorrectChannel(),
+                        opponent.getRepresentation() + ", " + player.getRepresentationNoPing()
+                                + " cancelled 1 hit your units produced against them."));
+    }
+
+    private static void announceFogUse(Game game, Player player, Player opponent, int playerHits, int opponentHits) {
+        int remainingOwnHits = Math.max(0, playerHits - 1);
+        int remainingOpponentHits = Math.max(0, opponentHits - 1);
+        MessageHelper.sendMessageToChannel(
+                player.getCorrectChannel(),
+                player.getRepresentation() + " used _V.I.R. Training_: your units produce " + remainingOwnHits
+                        + " hit" + (remainingOwnHits == 1 ? "" : "s") + " this round, and you assign "
+                        + remainingOpponentHits + " hit" + (remainingOpponentHits == 1 ? "" : "s")
+                        + " against your units.");
+        MessageHelper.sendMessageToChannel(
+                opponent.getCorrectChannel(),
+                opponent.getRepresentation() + ", " + player.getRepresentationNoPing()
+                        + " cancelled 1 of their hits and up to 1 of yours this round. Assign " + remainingOwnHits
+                        + " hit" + (remainingOwnHits == 1 ? "" : "s") + " against your units; your units produce "
+                        + remainingOpponentHits + " hit" + (remainingOpponentHits == 1 ? "" : "s") + ".");
     }
 
     private static void updateAssignment(

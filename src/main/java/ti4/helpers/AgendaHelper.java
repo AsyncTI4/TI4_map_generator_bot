@@ -684,13 +684,19 @@ public final class AgendaHelper {
         Player veiledNetworkingPlayer = XinTechHandler.getVeiledNetworkingSteelPlayer(game, winner);
         if (filibusterPlayer != null) {
             message.append('\n')
-                    .append(filibusterPlayer.getRepresentationNoPing())
-                    .append(" may exhaust _Filibustered Legislation_ before this agenda is resolved.");
+                    .append(
+                            game.isFowMode()
+                                    ? "A player may use an ability before this agenda is resolved."
+                                    : filibusterPlayer.getRepresentationNoPing()
+                                            + " may exhaust _Filibustered Legislation_ before this agenda is resolved.");
         }
         if (veiledNetworkingPlayer != null) {
             message.append('\n')
-                    .append(veiledNetworkingPlayer.getRepresentationNoPing())
-                    .append(" may spend 1 strategy token to resolve _Veiled Networking_ (Steel).");
+                    .append(
+                            game.isFowMode()
+                                    ? "A player may spend 1 strategy token to resolve this agenda with no effect."
+                                    : veiledNetworkingPlayer.getRepresentationNoPing()
+                                            + " may spend 1 strategy token to resolve _Veiled Networking_ (Steel).");
         }
         if (filibusterPlayer != null && veiledNetworkingPlayer != null) {
             message.append('\n').append(text(Msg.of("agenda.resolve.speakerOrderReminder"), game));
@@ -2813,7 +2819,9 @@ public final class AgendaHelper {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     game.getPing()
-                            + "Resolving agenda with no effect. The next agenda reveal is waiting for Veylor to resolve _Tight Scheduling_.");
+                            + (game.isFowMode()
+                                    ? "Resolving agenda with no effect. The next agenda reveal is waiting for a player to resolve an ability."
+                                    : "Resolving agenda with no effect. The next agenda reveal is waiting for Veylor to resolve _Tight Scheduling_."));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -3036,7 +3044,11 @@ public final class AgendaHelper {
         }
         if (aCount > 1 && VeylorAbilitiesHandler.offerTightSchedulingRevealChoice(game, revealFromBottom)) {
             MessageHelper.sendMessageToChannel(
-                    channel, game.getPing() + "The agenda reveal is waiting for Veylor to resolve _Tight Scheduling_.");
+                    channel,
+                    game.getPing()
+                            + (game.isFowMode()
+                                    ? "The agenda reveal is waiting for a player to resolve an ability."
+                                    : "The agenda reveal is waiting for Veylor to resolve _Tight Scheduling_."));
             return;
         }
         game.setStoredValue("agendaCount", aCount + "");

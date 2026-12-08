@@ -60,7 +60,7 @@ public class AeternaUnitsHandler {
 
         combatButtons.add(Buttons.red(
                 player.factionButtonChecker() + MAUSOLEUM_DESTROY + tile.getPosition() + "|" + holder.getName() + "|"
-                        + opponent.getFaction(),
+                        + FoWHelper.factionOrColorForButtonId(opponent),
                 "Use Walking Mausoleum",
                 FactionEmojis.aeterna));
     }
@@ -102,7 +102,7 @@ public class AeternaUnitsHandler {
                 };
                 buttons.add(Buttons.red(
                         player.factionButtonChecker() + CHOOSE_MECH + tile.getPosition() + "|" + holder.getName() + "|"
-                                + opponent.getFaction() + "|" + unitKey.asyncID() + "|" + state,
+                                + FoWHelper.factionOrColorForButtonId(opponent) + "|" + unitKey.asyncID() + "|" + state,
                         "Destroy 1 " + stateText + "Mech (" + count + ")",
                         unitKey.unitEmoji()));
             }
@@ -187,6 +187,7 @@ public class AeternaUnitsHandler {
         }
 
         DestroyUnitService.destroyUnit(event, tile, game, new ParsedUnit(unitKey, 1, holder.getName()), true, state);
+        notifyOpponentOfMausoleumInFog(game, player, opponent, unit, holder);
         ButtonHelper.deleteMessage(event);
         if (remaining > 1
                 && holder.getUnitKeysForPlayer(opponent).stream()
@@ -197,6 +198,16 @@ public class AeternaUnitsHandler {
         }
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(), player.getRepresentationNoPing() + " resolved _Walking Mausoleum_.");
+    }
+
+    private static void notifyOpponentOfMausoleumInFog(
+            Game game, Player player, Player opponent, UnitModel unit, UnitHolder holder) {
+        if (!game.isFowMode()) return;
+        MessageHelper.sendMessageToChannel(
+                opponent.getCorrectChannel(),
+                opponent.getRepresentation() + ", " + player.getRepresentationNoPing() + " destroyed 1 of your "
+                        + unit.getName() + " on " + Helper.getPlanetRepresentation(holder.getName(), game)
+                        + " with a unit ability.");
     }
 
     private static void sendMausoleumGroundForceButtons(
@@ -226,7 +237,8 @@ public class AeternaUnitsHandler {
                 };
                 buttons.add(Buttons.red(
                         player.factionButtonChecker() + DESTROY_GROUND_FORCE + tile.getPosition() + "|"
-                                + holder.getName() + "|" + opponent.getFaction() + "|" + unitKey.asyncID() + "|" + state
+                                + holder.getName() + "|" + FoWHelper.factionOrColorForButtonId(opponent) + "|"
+                                + unitKey.asyncID() + "|" + state
                                 + "|" + remaining,
                         "Destroy 1 " + stateText + unit.getName() + " (" + count + ")",
                         unitKey.unitEmoji()));
@@ -537,7 +549,9 @@ public class AeternaUnitsHandler {
             return false;
         }
         return sourceTile.getPosition().equals(targetTile.getPosition())
-                || FoWHelper.getAdjacentTilesAndNotThisTile(game, sourceTile.getPosition(), player, false)
+                || Adjacency.of(game, player)
+                        .forEffects()
+                        .from(sourceTile.getPosition())
                         .contains(targetTile.getPosition());
     }
 }

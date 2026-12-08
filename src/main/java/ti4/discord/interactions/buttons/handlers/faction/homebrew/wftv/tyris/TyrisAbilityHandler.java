@@ -125,9 +125,12 @@ public class TyrisAbilityHandler {
                 ? Mapper.getPublicObjective(poID).getName()
                 : poID;
         game.shuffleObjectiveBackIntoDeck(idNumber);
-        String msg = "## " + game.getPing() + " " + player.getRepresentation()
-                + " is using **Rewrite Destiny**, spending 1 strategy token, to discard _" + poName
-                + "_ and have the speaker reveal a new stage " + stage + " public objective.";
+        String msg = game.isFowMode()
+                ? "## " + game.getPing() + " _" + poName + "_ has been discarded; the speaker will reveal a new stage "
+                        + stage + " public objective."
+                : "## " + game.getPing() + " " + player.getRepresentation()
+                        + " is using **Rewrite Destiny**, spending 1 strategy token, to discard _" + poName
+                        + "_ and have the speaker reveal a new stage " + stage + " public objective.";
         MessageHelper.sendMessageToChannel(game.getMainGameChannel(), msg);
         if (stage == 1) {
             RevealPublicObjectiveService.revealS1(game, event, true);

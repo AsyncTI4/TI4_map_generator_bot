@@ -50,7 +50,7 @@ public class ArcanumBreakthroughHandler {
                 Buttons.DECLINE_DELETE_BUTTONS);
 
         MessageHelper.sendMessageToChannelWithButtons(
-                game.getActionsChannel(),
+                game.isFowMode() ? player.getCorrectChannel() : game.getActionsChannel(),
                 player.getRepresentation()
                         + ", you choose the side this breakthrough starts on. As such, you may press the button below to flip it to its Yellow-Green side:",
                 buttons);

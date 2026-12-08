@@ -11,6 +11,7 @@ import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.FoWHelper;
 import ti4.message.MessageHelper;
 import ti4.service.actioncard.ForceGiveActionCardService;
 import ti4.service.emoji.FactionEmojis;
@@ -23,7 +24,8 @@ public class ArvaxiAbilityHandler {
         List<Button> buttons = new ArrayList<>();
         for (Player neighbor : player.getAbilityNeighbours()) {
             buttons.add(Buttons.green(
-                    "FFCC_" + player.getFaction() + "_underhandedManeuverTarget_" + neighbor.getFaction(),
+                    "FFCC_" + player.getFaction() + "_underhandedManeuverTarget_"
+                            + FoWHelper.factionOrColorForButtonId(neighbor),
                     neighbor.getFactionNameOrColor(),
                     neighbor.fogSafeEmoji()));
         }

@@ -507,8 +507,8 @@ public class ButtonHelper {
             MessageHelper.sendMessageToChannel(
                     receiver.getCorrectChannel(),
                     receiver.getRepresentation() + ", you cannot forcibly take "
-                            + sender.getRepresentationNoPing() + "'s Promissory Notes because they have "
-                            + "_Astromantic Cloak (Steel)_!");
+                            + sender.getRepresentationNoPing() + "'s Promissory Notes"
+                            + (game.isFowMode() ? "." : " because they have _Astromantic Cloak (Steel)_!"));
             return new ArrayList<>();
         }
         return getPNSendButtons(game, receiver, sender, buttonPrefix);
@@ -7074,13 +7074,15 @@ public class ButtonHelper {
                     MessageHelper.sendMessageToChannel(
                             event.getMessageChannel(),
                             "Reminder: SPACE CANNON cannot be used against " + target.getRepresentationNoPing()
-                                    + "'s Commandos (Qhet Infantry).");
+                                    + (game.isFowMode() ? "'s infantry." : "'s Commandos (Qhet Infantry)."));
                 }
                 if (hasValhavnCommander) {
                     MessageHelper.sendMessageToChannel(
                             event.getMessageChannel(),
                             "Reminder: SPACE CANNON cannot be used against " + target.getRepresentationNoPing()
-                                    + "'s infantry due to Thorberg Skafhógg, the Valhavn commander.");
+                                    + (game.isFowMode()
+                                            ? "'s infantry."
+                                            : "'s infantry due to Thorberg Skafhógg, the Valhavn commander."));
                 }
                 UnitHolder invadedPlanet = game.getUnitHolderFromPlanet(unitHolderName);
                 if (target != player

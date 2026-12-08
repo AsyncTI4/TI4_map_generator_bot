@@ -12,6 +12,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.FoWHelper;
 import ti4.message.MessageHelper;
 import ti4.service.actioncard.ForceGiveActionCardService;
 import ti4.service.emoji.FactionEmojis;
@@ -60,7 +61,8 @@ public class ArvaxiLeaderHandler {
                     buttons);
         } else {
             buttons.add(Buttons.gray(
-                    player.factionButtonChecker() + "arvaxiCommanderStealAC_" + opponent.getFaction(),
+                    player.factionButtonChecker() + "arvaxiCommanderStealAC_"
+                            + FoWHelper.factionOrColorForButtonId(opponent),
                     "Force Opponent to Give 1 AC (Upon Win)",
                     FactionEmojis.arvaxi));
             MessageHelper.sendMessageToChannelWithButtons(
@@ -84,7 +86,8 @@ public class ArvaxiLeaderHandler {
                 player,
                 opponent,
                 game,
-                "Ravok, the Judicial has demanded an action card. Please choose which card to hand over.");
+                (game.isFowMode() ? "A commander" : "Ravok, the Judicial")
+                        + " has demanded an action card. Please choose which card to hand over.");
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 "Sent " + opponent.getColor()

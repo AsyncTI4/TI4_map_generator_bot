@@ -213,16 +213,17 @@ public class OblivionLeadersHandler {
     }
 
     // Hero
-    public static boolean canStartOblivionHero(Game game) {
+    public static boolean canStartOblivionHero(Game game, Player player) {
         List<String> drawnTiles = OblivionTileHelper.drawUnusedTiles(game, 2, 2);
         return drawnTiles.size() == 4
-                && drawnTiles.stream().anyMatch(tileId -> OblivionTileHelper.hasLegalPlacement(game, tileId));
+                && drawnTiles.stream().anyMatch(tileId -> OblivionTileHelper.hasLegalPlacement(game, player, tileId));
     }
 
     public static void startOblivionHero(GenericInteractionCreateEvent event, Game game, Player player) {
         List<String> drawnTiles = OblivionTileHelper.drawUnusedTiles(game, 2, 2);
         if (drawnTiles.size() != 4
-                || drawnTiles.stream().noneMatch(tileId -> OblivionTileHelper.hasLegalPlacement(game, tileId))) {
+                || drawnTiles.stream()
+                        .noneMatch(tileId -> OblivionTileHelper.hasLegalPlacement(game, player, tileId))) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     player.getRepresentation()
@@ -339,7 +340,9 @@ public class OblivionLeadersHandler {
         String paginationPrefix = player.factionButtonChecker() + HERO_PLACE + tileId + "_";
 
         MessageHelper.sendMessageToChannelWithButtons(
-                game.getActionsChannel(), message, NewStuffHelper.buttonPagination(buttons, paginationPrefix, 0));
+                game.isFowMode() ? player.getCorrectChannel() : game.getActionsChannel(),
+                message,
+                NewStuffHelper.buttonPagination(buttons, paginationPrefix, 0));
     }
 
     @ButtonHandler(HERO_PLACE)
@@ -425,7 +428,7 @@ public class OblivionLeadersHandler {
         game.removeStoredValue(HERO_SELECTED + player.getFaction());
 
         MessageHelper.sendMessageToChannel(
-                game.getActionsChannel(),
+                game.isFowMode() ? player.getCorrectChannel() : game.getActionsChannel(),
                 player.getRepresentation()
                         + ", there are no legal edge positions for the remaining selected system tiles. The 2 unchosen tiles were purged and the remaining placements must be resolved manually.");
     }

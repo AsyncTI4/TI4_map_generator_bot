@@ -431,7 +431,7 @@ public class StartPhaseService {
                     && !game.getStoredValue("tightSchedulingAgendas_" + player2.getFaction())
                             .isEmpty()) {
                 MessageHelper.sendMessageToChannel(
-                        game.getActionsChannel(),
+                        game.isFowMode() ? player2.getCorrectChannel() : game.getActionsChannel(),
                         player2.getRepresentation()
                                 + " **REMINDER**: please finish resolving _Tight Scheduling_. Buttons are in your cards info thread.");
             }
@@ -439,7 +439,7 @@ public class StartPhaseService {
                 var commanderButtons = KairnLeadershandler.offerSerelVennButtons(player2, game);
                 if (!commanderButtons.isEmpty()) {
                     MessageHelper.sendMessageToChannelWithButtons(
-                            event.getMessageChannel(),
+                            game.isFowMode() ? player2.getCorrectChannel() : event.getMessageChannel(),
                             player2.getRepresentation()
                                     + ", due to Serel Venn, the Kairn commander, you may explore 1 non-home, non-legendary planet as any trait.",
                             commanderButtons);

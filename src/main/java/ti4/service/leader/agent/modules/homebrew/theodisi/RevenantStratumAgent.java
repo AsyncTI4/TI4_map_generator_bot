@@ -16,6 +16,7 @@ import ti4.game.Tile;
 import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
+import ti4.helpers.FoWHelper;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.ExploreEmojis;
 import ti4.service.emoji.FactionEmojis;
@@ -75,7 +76,7 @@ public final class RevenantStratumAgent extends AgentModule<RevenantStratumAgent
         List<Button> buttons = game.getRealPlayersExcludingThis(player).stream()
                 .filter(target -> !target.getPlanetsAllianceMode().isEmpty())
                 .map(target -> Buttons.gray(
-                        player.factionButtonChecker() + SELECT_TARGET + target.getFaction(),
+                        player.factionButtonChecker() + SELECT_TARGET + FoWHelper.factionOrColorForButtonId(target),
                         "Use on " + target.getColor(),
                         target.fogSafeEmoji()))
                 .toList();
@@ -106,7 +107,7 @@ public final class RevenantStratumAgent extends AgentModule<RevenantStratumAgent
                 .map(planet -> Buttons.gray(
                         target.factionButtonChecker()
                                 + SELECT_PLANET
-                                + agentOwner.getFaction()
+                                + FoWHelper.factionOrColorForButtonId(agentOwner)
                                 + SEPARATOR
                                 + planet.getName(),
                         "Explore " + planet.getRepresentation(game)))
@@ -147,7 +148,7 @@ public final class RevenantStratumAgent extends AgentModule<RevenantStratumAgent
                 .map(trait -> Buttons.gray(
                         target.factionButtonChecker()
                                 + EXPLORE
-                                + agentOwner.getFaction()
+                                + FoWHelper.factionOrColorForButtonId(agentOwner)
                                 + SEPARATOR
                                 + planet.getName()
                                 + SEPARATOR

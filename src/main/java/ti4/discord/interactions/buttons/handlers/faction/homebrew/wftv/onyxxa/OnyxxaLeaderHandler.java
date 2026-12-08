@@ -132,10 +132,11 @@ public class OnyxxaLeaderHandler {
         String alreadyChosen = firstFaction == null ? "" : "_" + firstFaction;
         List<Button> buttons = new ArrayList<>();
         for (Player target : game.getRealPlayers()) {
-            if (target == player || target.getFaction().equals(firstFaction)) continue;
+            if (target == player || FoWHelper.factionOrColorForButtonId(target).equals(firstFaction)) continue;
             if (heroTokenSystems(game, player, target).isEmpty()) continue;
             buttons.add(FoWHelper.fogSafeTargetButton(
-                    player.factionButtonChecker() + "onyxxaHeroChoosePlayer_" + target.getFaction() + alreadyChosen,
+                    player.factionButtonChecker() + "onyxxaHeroChoosePlayer_"
+                            + FoWHelper.factionOrColorForButtonId(target) + alreadyChosen,
                     "green",
                     target,
                     player));
@@ -169,8 +170,9 @@ public class OnyxxaLeaderHandler {
         String alreadyChosen = parts.length > 1 ? "_" + parts[1] : "";
         List<Button> buttons = heroTokenSystems(game, player, target).stream()
                 .map(tile -> Buttons.green(
-                        player.factionButtonChecker() + "onyxxaHeroPlaceToken_" + target.getFaction() + "_"
-                                + tile.getPosition() + alreadyChosen,
+                        player.factionButtonChecker() + "onyxxaHeroPlaceToken_"
+                                + FoWHelper.factionOrColorForButtonId(target) + "_" + tile.getPosition()
+                                + alreadyChosen,
                         tile.getRepresentationForButtons(game, player)))
                 .toList();
         ButtonHelper.deleteMessage(event);
@@ -202,7 +204,7 @@ public class OnyxxaLeaderHandler {
                         + " placed 1 of your command tokens in " + tile.getRepresentationForButtons(game, target)
                         + ".");
         if (firstPlacement) {
-            offerHeroPlayerChoice(game, player, target.getFaction());
+            offerHeroPlayerChoice(game, player, FoWHelper.factionOrColorForButtonId(target));
         }
     }
 

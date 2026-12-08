@@ -252,7 +252,8 @@ public class KairnAbilityHandler {
         player.setCommodities(player.getCommodities() - 1);
         MessageHelper.sendMessageToChannelWithButtons(
                 activePlayer.getCorrectChannel(),
-                player.getRepresentationNoPing() + " spent 1 commodity to use **Shared Discoveries**. "
+                player.getRepresentationNoPing() + " spent 1 commodity to use "
+                        + (game.isFowMode() && activePlayer != player ? "an ability" : "**Shared Discoveries**") + ". "
                         + activePlayer.getRepresentation()
                         + ", choose a planet in the active system and the trait to explore it as.",
                 exploreButtons);

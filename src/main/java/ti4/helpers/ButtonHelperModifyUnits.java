@@ -1529,8 +1529,10 @@ public final class ButtonHelperModifyUnits {
             positions.addAll(FoWHelper.getAdjacentTiles(game, player.getHomeSystemPosition(), player, false));
         }
         if (player.hasUnlockedBreakthrough("ghotibt") || player.hasUnlockedBreakthrough("deepbt")) {
+            Set<String> visible = game.isFowMode() ? FoWHelper.getTilePositionsToShow(game, player) : null;
             positions.addAll(FoWHelper.getEmptyTiles(game).stream()
                     .map(Tile::getPosition)
+                    .filter(position -> visible == null || visible.contains(position))
                     .collect(Collectors.toSet()));
         }
         return positions;

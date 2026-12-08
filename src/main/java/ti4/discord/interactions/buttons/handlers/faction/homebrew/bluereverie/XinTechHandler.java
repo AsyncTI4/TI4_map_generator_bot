@@ -23,6 +23,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.PromissoryNoteHelper;
 import ti4.helpers.SecretObjectiveHelper;
 import ti4.helpers.Units.UnitKey;
+import ti4.helpers.adjacency.Adjacency;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.UnitModel;
@@ -59,7 +60,8 @@ public class XinTechHandler {
         }
 
         List<Button> buttons = new ArrayList<>();
-        for (String destinationPosition : FoWHelper.getAdjacentTiles(game, source.getPosition(), player, false, true)) {
+        for (String destinationPosition :
+                Adjacency.of(game, player).forEffects().withSelf().from(source.getPosition())) {
             Tile destination = game.getTileByPosition(destinationPosition);
             if (destination == null
                     || !destination.hasPlayerCC(player)
@@ -139,7 +141,10 @@ public class XinTechHandler {
                 && destination.hasPlayerCC(player)
                 && hasBlockadedProduction(player, game, source)
                 && !FoWHelper.otherPlayersHaveShipsInSystem(player, destination, game)
-                && FoWHelper.getAdjacentTiles(game, source.getPosition(), player, false, true)
+                && Adjacency.of(game, player)
+                        .forEffects()
+                        .withSelf()
+                        .from(source.getPosition())
                         .contains(destination.getPosition());
     }
 
@@ -203,9 +208,17 @@ public class XinTechHandler {
         ButtonHelperCommanders.resolveMuaatCommanderCheck(player, game, event);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing()
-                        + " spent 1 token from their strategy pool to resolve _Veiled Networking_ (Steel)."
-                        + " The agenda is resolved with no effect.");
+                game.isFowMode()
+                        ? "The agenda is resolved with no effect."
+                        : player.getRepresentationNoPing()
+                                + " spent 1 token from their strategy pool to resolve _Veiled Networking_ (Steel)."
+                                + " The agenda is resolved with no effect.");
+        if (game.isFowMode()) {
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(),
+                    player.getRepresentationNoPing()
+                            + " spent 1 token from their strategy pool to resolve _Veiled Networking_ (Steel).");
+        }
         AgendaHelper.resolveWithNoEffect(event, game);
     }
 
@@ -225,8 +238,9 @@ public class XinTechHandler {
                 event,
                 event.getMessage().getContentRaw()
                         + "\n"
-                        + player.getRepresentationNoPing()
-                        + " declined to use _Veiled Networking_ (Steel).",
+                        + (game.isFowMode()
+                                ? "A player declined to resolve this agenda with no effect."
+                                : player.getRepresentationNoPing() + " declined to use _Veiled Networking_ (Steel)."),
                 resolutions);
     }
 
@@ -236,13 +250,16 @@ public class XinTechHandler {
         }
         List<Button> buttons = List.of(
                 Buttons.green(
-                        owner.factionButtonChecker() + ASTROMANTIC_CLOAK_STAR + "ac_" + endingPlayer.getFaction(),
+                        owner.factionButtonChecker() + ASTROMANTIC_CLOAK_STAR + "ac_"
+                                + FoWHelper.factionOrColorForButtonId(endingPlayer),
                         "Look at Action Cards (" + endingPlayer.getAcCount() + ")"),
                 Buttons.green(
-                        owner.factionButtonChecker() + ASTROMANTIC_CLOAK_STAR + "pn_" + endingPlayer.getFaction(),
+                        owner.factionButtonChecker() + ASTROMANTIC_CLOAK_STAR + "pn_"
+                                + FoWHelper.factionOrColorForButtonId(endingPlayer),
                         "Look at Promissory Notes (" + endingPlayer.getPnCount() + ")"),
                 Buttons.green(
-                        owner.factionButtonChecker() + ASTROMANTIC_CLOAK_STAR + "so_" + endingPlayer.getFaction(),
+                        owner.factionButtonChecker() + ASTROMANTIC_CLOAK_STAR + "so_"
+                                + FoWHelper.factionOrColorForButtonId(endingPlayer),
                         "Look at"
                                 + (IsPlayerElectedService.isPlayerElected(game, endingPlayer, "censure")
                                         ? " (Not So)"

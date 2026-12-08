@@ -62,6 +62,7 @@ public class MorphaUnitHandler {
             if (game.getStoredValue("oozeDeployed_" + player.getFaction()).isBlank()) {
                 continue;
             }
+            // TODO: removes a flagship of this color from every tile, not only the deployed ooze; real flagship too.
             for (Tile tile : game.getTileMap().values()) {
                 tile.getSpaceUnitHolder().removeUnit(Units.getUnitKey(UnitType.Flagship, player.getColor()), 1);
             }

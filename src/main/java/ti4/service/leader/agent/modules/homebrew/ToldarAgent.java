@@ -9,6 +9,7 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.StringHelper;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.CardEmojis;
@@ -36,7 +37,7 @@ public final class ToldarAgent extends TargetedAgent {
             }
             List<Button> buttons = new ArrayList<>();
             buttons.add(Buttons.green(
-                    ownedButtonId(toldar, ID, replenisher.getFaction()),
+                    ownedButtonId(toldar, ID, FoWHelper.factionOrColorForButtonId(replenisher)),
                     useLabel(toldar, ID, "Toldar Agent"),
                     FactionEmojis.toldar));
             buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
