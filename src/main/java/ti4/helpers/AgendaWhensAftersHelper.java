@@ -865,10 +865,6 @@ public final class AgendaWhensAftersHelper {
                         .with("voters", Arg.count(voters)));
     }
 
-    static String pluralPerson(int num) {
-        return StringHelper.pluralize(num, "player");
-    }
-
     @ButtonHandler("queueAWhen")
     public static void queueAWhen(Game game, ButtonInteractionEvent event, Player player) {
         List<Button> buttons = getPossibleWhenButtons(player);
