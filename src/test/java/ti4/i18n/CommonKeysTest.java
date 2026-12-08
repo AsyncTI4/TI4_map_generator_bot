@@ -120,7 +120,7 @@ class CommonKeysTest {
                         null))
                 .isEqualTo("Сейчас в вашем стратегическом резерве 22 жетона приказа.");
         assertThat(texts.render(Msg.of("combat.buttons.bombardment.button"), language, null))
-                .isEqualTo("Roll Bombardment");
+                .isEqualTo("Бросок БОМБАРДИРОВКИ");
     }
 
     @Test
