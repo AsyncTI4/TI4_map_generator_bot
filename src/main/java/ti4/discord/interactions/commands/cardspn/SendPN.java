@@ -13,6 +13,10 @@ import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.PromissoryNoteHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.PromissoryNoteModel;
@@ -62,7 +66,7 @@ class SendPN extends GameStateSubcommand {
                     if (pnName.contains(value) || pn.getKey().contains(value)) {
                         if (foundSimilarName && !cardName.equals(pnName)) {
                             MessageHelper.sendMessageToEventChannel(
-                                    event, "Multiple cards with similar name founds, please use ID.");
+                                    event, Msg.of("transaction.command.multipleMatchesFounds"), getGame());
                             return;
                         }
                         id = pn.getKey();
@@ -74,12 +78,12 @@ class SendPN extends GameStateSubcommand {
         }
 
         if (id == null) {
-            MessageHelper.sendMessageToEventChannel(event, "No such promissory note ID found, please retry.");
+            MessageHelper.sendMessageToEventChannel(event, Msg.of("transaction.command.noSuchId"), getGame());
             return;
         }
         PromissoryNoteModel pnModel = Mapper.getPromissoryNotes().get(id);
         if (pnModel == null) {
-            MessageHelper.sendMessageToEventChannel(event, "No such promissory note found, please retry.");
+            MessageHelper.sendMessageToEventChannel(event, Msg.of("transaction.command.noSuchName"), getGame());
             return;
         }
 
@@ -94,8 +98,7 @@ class SendPN extends GameStateSubcommand {
         boolean returningFromPlayArea = player.getPromissoryNotesInPlayArea().contains(id);
         if (returningFromPlayArea) {
             if (!targetPlayer.equals(pnOwner)) {
-                MessageHelper.sendMessageToEventChannel(
-                        event, "Promissory notes in play area may only be sent to the owner of the promissory note.");
+                MessageHelper.sendMessageToEventChannel(event, Msg.of("transaction.command.playAreaOwnerOnly"), game);
                 return;
             }
         }
@@ -137,14 +140,17 @@ class SendPN extends GameStateSubcommand {
         PromissoryNoteHelper.sendPromissoryNoteInfo(game, player, false);
 
         String conditionalPNName = placeDirectlyInPlayArea ? "_" + pnModel.getName() + "_" : "a promissory note";
-        String preposition = placeDirectlyInPlayArea ? " directly to the play area of " : " to the hand of ";
-        String message = player.getRepresentationNoPing() + " sent " + CardEmojis.PN + conditionalPNName + preposition
-                + targetPlayer.getRepresentationNoPing() + ".";
+        Msg message = (placeDirectlyInPlayArea
+                        ? Msg.of("transaction.command.sentToPlayArea").with("pn", Arg.raw(pnModel.getName()))
+                        : Msg.of("transaction.command.sentToHand"))
+                .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
+                .with("pnEmoji", Arg.emoji(CardEmojis.PN))
+                .with("target", Arg.player(targetPlayer, PlayerForm.REPRESENTATION_NO_PING));
         if (game.isFowMode()) {
-            MessageHelper.sendMessageToChannel(targetPlayer.getPrivateChannel(), message);
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Promissory note sent.");
+            MessageHelper.sendMessageToChannel(targetPlayer.getPrivateChannel(), message, Lang.of(targetPlayer), game);
+            MessageHelper.sendMessageToCorrectChannel(player, Msg.of("transaction.command.sent"));
         } else {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
+            MessageHelper.sendMessageToCorrectChannel(player, message);
         }
 
         // FoW specific pinging

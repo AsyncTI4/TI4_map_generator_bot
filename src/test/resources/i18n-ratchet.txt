@@ -67,3 +67,8 @@ ti4.discord.interactions.commands.agenda 0
 # Agenda handlers and resolvers (1-9c): the official resolution, vote prompt, Checks and Balances, Colonial Redistribution, draw and per-agenda resolver texts moved to agenda.* keys; left are the homebrew docket bidding (Theodisi), Voice of Arvid, Veylor, Omega Phase, Discordant Stars and Machinations texts, and the Theodisi and Absol resolvers.
 ti4.discord.interactions.buttons.handlers.agenda 41
 ti4.discord.interactions.buttons.handlers.agenda.resolver 74
+# Promissory notes and transaction services (1-10b): showing, playing, sending and returning promissory notes, the official resolutions (Military Support, Political Favor, Political Secret, Trade Agreement, Fires of the Gashlai, Black Ops, Black Market Forgery, Ragh's Call, Scepter of Dominion, Keleres Rider, Creuss IFF, Sever, Greyfire Mutagen), the Hubris refusal and the /pn and /transaction replies moved to transaction.* keys; left are homebrew promissory notes (DS, Promises Promises, WFTV, Beans, Theodisi, Xin, Brynfolk), the Arms Brokerage debt line and two Msg.with("receiver") calls the counter reads as literals.
+ti4.helpers.PromissoryNoteHelper 23
+ti4.service.transaction 2
+ti4.discord.interactions.commands.cardspn 1
+ti4.discord.interactions.commands.transaction 0
