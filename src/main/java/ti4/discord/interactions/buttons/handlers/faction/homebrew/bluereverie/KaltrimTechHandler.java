@@ -42,14 +42,15 @@ public class KaltrimTechHandler {
                     Buttons.red(
                             activator.factionButtonChecker() + PAY_ARREST_FIELD + owner.getFaction(),
                             "Pay 1 Influence",
-                            FactionEmojis.kaltrim),
+                            game.isFowMode() ? null : FactionEmojis.kaltrim),
                     Buttons.gray(
                             activator.factionButtonChecker() + DECLINE_ARREST_FIELD + owner.getFaction(), "Decline"));
             MessageHelper.sendMessageToChannelWithButtons(
                     activator.getCorrectChannel(),
                     activator.getRepresentation() + ", you activated a system containing one of "
                             + owner.getRepresentationNoPing()
-                            + "'s structures. Spend 1 influence or they may capture 2 of your infantry on the game board using _Kaldur Arrest Field_.",
+                            + "'s structures. Spend 1 influence or they may capture 2 of your infantry on the game board"
+                            + (game.isFowMode() ? "." : " using _Kaldur Arrest Field_."),
                     buttons);
         }
     }
@@ -79,10 +80,17 @@ public class KaltrimTechHandler {
             ButtonInteractionEvent event, Game game, Player activator, String buttonID) {
         Player owner = game.getPlayerFromColorOrFaction(buttonID.substring(FINISH_ARREST_FIELD_PAYMENT.length()));
         if (owner != null) {
-            MessageHelper.sendMessageToChannel(
-                    activator.getCorrectChannel(),
-                    activator.getRepresentationNoPing() + " paid 1 influence for " + owner.getRepresentationNoPing()
-                            + "'s _Kaldur Arrest Field_.");
+            String paidMessage = activator.getRepresentationNoPing() + " paid 1 influence for "
+                    + owner.getRepresentationNoPing() + "'s _Kaldur Arrest Field_.";
+            FoWHelper.notifyPlayerAndAffectedInFog(
+                    game,
+                    activator,
+                    game.isFowMode()
+                            ? activator.getRepresentationNoPing() + " paid 1 influence to "
+                                    + owner.getRepresentationNoPing() + "."
+                            : paidMessage,
+                    owner,
+                    paidMessage);
         }
         ButtonHelper.deleteMessage(event);
     }

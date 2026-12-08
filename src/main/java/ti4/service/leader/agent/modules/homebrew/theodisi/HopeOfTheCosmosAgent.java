@@ -19,6 +19,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
+import ti4.service.emoji.TI4Emoji;
 import ti4.service.fow.PlanetTargetService;
 import ti4.service.leader.agent.AgentLifecycle;
 import ti4.service.leader.agent.AgentModule;
@@ -252,7 +253,18 @@ public final class HopeOfTheCosmosAgent extends AgentModule<HopeOfTheCosmosAgent
                         + " into coexistence on "
                         + Helper.getPlanetRepresentation(destination.getName(), game)
                         + " with **The Hope of the Cosmos**.");
+        if (game.isFowMode() && destinationOwner != mover) {
+            MessageHelper.sendMessageToChannel(
+                    destinationOwner.getCorrectChannel(),
+                    destinationOwner.getRepresentation() + ", " + mover.getRepresentationNoPing()
+                            + " moved 1 infantry into coexistence on "
+                            + Helper.getPlanetRepresentation(destination.getName(), game) + ".");
+        }
         ButtonHelper.deleteMessage(event);
+    }
+
+    private static TI4Emoji agentEmoji(Game game) {
+        return game.isFowMode() ? null : FactionEmojis.thurviali;
     }
 
     private static void moveIntoCoexistence(
@@ -300,7 +312,7 @@ public final class HopeOfTheCosmosAgent extends AgentModule<HopeOfTheCosmosAgent
                             + SEPARATOR
                             + planetName,
                     "Move Infantry from " + Helper.getPlanetRepresentation(planetName, game),
-                    FactionEmojis.thurviali));
+                    agentEmoji(game)));
         }
         return buttons;
     }
@@ -329,7 +341,7 @@ public final class HopeOfTheCosmosAgent extends AgentModule<HopeOfTheCosmosAgent
                             + SEPARATOR
                             + planetName,
                     "Move to " + Helper.getPlanetRepresentation(planetName, game),
-                    FactionEmojis.thurviali));
+                    agentEmoji(game)));
         }
         return buttons;
     }

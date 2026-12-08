@@ -21,7 +21,9 @@ public class ForceGiveActionCardService {
                     receiver.getCorrectChannel(),
                     receiver.getRepresentation()
                             + ", you cannot forcibly take " + giver.getRepresentationNoPing() + "'s"
-                            + " Action Cards because they have _Astromantic Cloak (Steel)!");
+                            + (game.isFowMode()
+                                    ? " Action Cards."
+                                    : " Action Cards because they have _Astromantic Cloak (Steel)!"));
             return;
         }
         List<Button> buttons = new ArrayList<>();
@@ -34,7 +36,8 @@ public class ForceGiveActionCardService {
         }
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    game.getMainGameChannel(), giver.getRepresentationNoPing() + " has no action cards to give.");
+                    game.isFowMode() ? receiver.getCorrectChannel() : game.getMainGameChannel(),
+                    giver.getRepresentationNoPing() + " has no action cards to give.");
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(giver.getCardsInfoThread(), prompt, buttons);

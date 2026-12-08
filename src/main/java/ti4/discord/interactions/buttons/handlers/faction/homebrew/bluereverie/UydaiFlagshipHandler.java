@@ -37,6 +37,7 @@ public class UydaiFlagshipHandler {
             int round) {
         if (combatHolder == null || firstCombatant == secondCombatant) return;
         for (Player flagshipOwner : game.getRealPlayers()) {
+            if (game.isFowMode() && flagshipOwner != firstCombatant) continue;
             if (!ButtonHelper.doesPlayerHaveFSHere("uydai_flagship", flagshipOwner, tile)) continue;
             String key = rerollKey(flagshipOwner, tile, combatHolder, round);
             if (!game.getStoredValue(key).isEmpty()) continue;
@@ -181,12 +182,14 @@ public class UydaiFlagshipHandler {
         DiceHelper.Die reroll = DiceHelper.rollDice(
                         unit.getCombatDieHitsOnForAbility(CombatRollType.combatround, combatant), 1)
                 .getFirst();
-        MessageHelper.sendMessageToChannel(
-                event.getMessageChannel(),
-                flagshipOwner.getRepresentationNoPing() + " used the _Desert Sage_ to have "
-                        + combatant.getRepresentationNoPing() + " reroll 1 die from " + unit.getName()
-                        + ". The reroll is " + reroll.getGreenDieIfSuccessOrRedDieIfFailure()
-                        + ". They must still declare which die is being rerolled and adjust the hit total if needed.");
+        String rerollMessage = flagshipOwner.getRepresentationNoPing() + " used the _Desert Sage_ to have "
+                + combatant.getRepresentationNoPing() + " reroll 1 die from " + unit.getName()
+                + ". The reroll is " + reroll.getGreenDieIfSuccessOrRedDieIfFailure()
+                + ". They must still declare which die is being rerolled and adjust the hit total if needed.";
+        MessageHelper.sendMessageToChannel(event.getMessageChannel(), rerollMessage);
+        if (game.isFowMode() && combatant != flagshipOwner) {
+            MessageHelper.sendMessageToChannel(combatant.getCorrectChannel(), rerollMessage);
+        }
         ButtonHelper.deleteMessage(event);
     }
 

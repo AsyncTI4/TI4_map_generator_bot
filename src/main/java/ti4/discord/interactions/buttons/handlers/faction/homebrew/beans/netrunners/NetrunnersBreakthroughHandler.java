@@ -2,6 +2,7 @@ package ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.netrunn
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
@@ -222,6 +223,13 @@ public class NetrunnersBreakthroughHandler {
                 event.getMessageChannel(),
                 owner.getRepresentationNoPing() + " placed 1 infantry into coexistence on "
                         + Helper.getPlanetRepresentation(payload[1], game) + " with _Emotet_.");
+        if (game.isFowMode()) {
+            MessageHelper.sendMessageToChannel(
+                    target.getCorrectChannel(),
+                    target.getRepresentation() + ", " + owner.getRepresentationNoPing()
+                            + " placed 1 infantry into coexistence on "
+                            + Helper.getPlanetRepresentation(payload[1], game) + ".");
+        }
         ButtonHelper.deleteMessage(event);
     }
 
@@ -270,10 +278,15 @@ public class NetrunnersBreakthroughHandler {
     }
 
     private static List<Button> getPlanetButtons(Game game, Player owner, Player target) {
+        Set<String> visible = !game.isFowMode() || FoWHelper.canSeeStatsOfPlayer(game, target, owner)
+                ? null
+                : FoWHelper.getTilePositionsToShow(game, owner);
         return target.getPlanets().stream()
                 .filter(planet -> {
                     Tile tile = game.getTileFromPlanet(planet);
-                    return tile != null && !tile.isHomeSystem(game);
+                    return tile != null
+                            && !tile.isHomeSystem(game)
+                            && (visible == null || visible.contains(tile.getPosition()));
                 })
                 .sorted()
                 .map(planet -> Buttons.green(

@@ -24,6 +24,7 @@ import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.RandomHelper;
@@ -1450,10 +1451,12 @@ public class RevenantLeadersHandler {
     public static List<Button> offerLichTokenChoices(Player player, Game game) {
         List<Button> targets = new ArrayList<>();
         for (Player target : game.getRealPlayersExcludingThis(player)) {
-            targets.add(Buttons.green(
-                    player.factionButtonChecker() + SELECT_LICH_TARGET + target.getColor(),
-                    target.getFaction(),
-                    FactionEmojis.getFactionIcon(target.getFaction())));
+            String buttonId = player.factionButtonChecker() + SELECT_LICH_TARGET + target.getColor();
+            targets.add(
+                    game.isFowMode()
+                            ? FoWHelper.fogSafeTargetButton(buttonId, "green", target)
+                            : Buttons.green(
+                                    buttonId, target.getFaction(), FactionEmojis.getFactionIcon(target.getFaction())));
         }
 
         return targets;
@@ -1491,7 +1494,7 @@ public class RevenantLeadersHandler {
                 .map(commander -> Buttons.green(
                         player.factionButtonChecker() + SELECT_LICH_COMMANDER + target.getColor() + "|"
                                 + commander.getId(),
-                        commander.getName(),
+                        game.isFowMode() ? "Commander " + (commanders.indexOf(commander) + 1) : commander.getName(),
                         FactionEmojis.revenant))
                 .toList();
         MessageHelper.sendMessageToChannelWithButtons(

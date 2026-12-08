@@ -196,6 +196,13 @@ public class VanguardBreakthroughHandler {
                 player.getRepresentationNoPing() + " placed 1 infantry belonging to "
                         + strategyCardHolder.getRepresentationNoPing() + (coexist ? " into coexistence on " : " on ")
                         + planet.getRepresentation(game) + " due to _Training Programs_.");
+        if (game.isFowMode()) {
+            MessageHelper.sendMessageToChannel(
+                    strategyCardHolder.getCorrectChannel(),
+                    strategyCardHolder.getRepresentation() + ", " + player.getRepresentationNoPing()
+                            + " placed 1 of your infantry" + (coexist ? " into coexistence on " : " on ")
+                            + planet.getRepresentation(game) + ".");
+        }
         ButtonHelper.deleteMessage(event);
     }
 

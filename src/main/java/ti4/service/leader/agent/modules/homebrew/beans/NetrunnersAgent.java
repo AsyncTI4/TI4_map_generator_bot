@@ -78,7 +78,8 @@ public final class NetrunnersAgent extends AgentModule<NetrunnersAgent.TechSwap>
         List<Button> buttons = game.getRealPlayersExcludingThis(holder).stream()
                 .filter(NetrunnersAgent::hasEligibleSourceTechnology)
                 .map(target -> Buttons.gray(
-                        holder.factionButtonChecker() + SELECT_TARGET + target.getFaction(), target.getUserName()))
+                        holder.factionButtonChecker() + SELECT_TARGET + target.getFaction(),
+                        game.isFowMode() ? target.getColor() : target.getUserName()))
                 .toList();
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(event.getMessageChannel(), "There are no eligible players to target.");

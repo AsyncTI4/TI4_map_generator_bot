@@ -206,7 +206,7 @@ public class KaloraAbilityHandler {
                 player.getCardsInfoThread(),
                 player.getRepresentationUnfogged()
                         + ", if you win this space combat, you may exhaust _Chitin Shielding_ to place 1 of "
-                        + opponent.getFactionEmoji() + "'s command tokens into the active system.",
+                        + opponent.fogSafeEmoji() + "'s command tokens into the active system.",
                 List.of(resolve));
     }
 
@@ -226,8 +226,14 @@ public class KaloraAbilityHandler {
         CommandCounterHelper.addCC(event, opponent, activeTile);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getFactionEmoji() + " exhausted _Chitin Shielding_ to place " + opponent.getFactionEmoji()
+                player.getFactionEmoji() + " exhausted _Chitin Shielding_ to place " + opponent.fogSafeEmoji()
                         + "'s command token in the active system.");
+        if (game.isFowMode() && activeTile != null) {
+            MessageHelper.sendMessageToChannel(
+                    opponent.getCorrectChannel(),
+                    opponent.getRepresentation() + ", 1 of your command tokens was placed in "
+                            + activeTile.getRepresentationForButtons(game, opponent) + ".");
+        }
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
     }
 }

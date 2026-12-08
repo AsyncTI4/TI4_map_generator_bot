@@ -530,7 +530,8 @@ public class ComponentActionHelper {
             TyrisLeaderHandler.addCommanderActionButton(p1, factionChecker, prefix, compButtons);
         }
         if (p1.hasAbility("mutineers")
-                && !ButtonHelperAbilities.getTilesToMutineers(game, p1).isEmpty()
+                && (game.isFowMode()
+                        || !ButtonHelperAbilities.getTilesToMutineers(game, p1).isEmpty())
                 && (p1.getStrategicCC() > 0 || p1.hasRelicReady("emelpar"))) {
             Button abilityButton =
                     Buttons.green(factionChecker + prefix + "ability_mutineers", "Mutineers", FactionEmojis.sarcosa);
@@ -826,6 +827,8 @@ public class ComponentActionHelper {
                     MessageHelper.sendMessageToChannel(event.getMessageChannel(), successMessage);
                     String message = "Please choose the system you wish to replace 1 ship with.";
                     List<Button> buttons = ButtonHelperAbilities.getTilesToMutineers(game, p1);
+                    BlindSelectionService.filterForBlindPositionSelection(
+                            game, p1, buttons, p1.factionButtonChecker() + "mutineersStep2");
                     MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, buttons);
                 } else if ("muaatFS".equalsIgnoreCase(buttonID)) {
                     String successMessage =

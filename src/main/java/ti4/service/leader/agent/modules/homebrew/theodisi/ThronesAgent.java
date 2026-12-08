@@ -96,7 +96,7 @@ public final class ThronesAgent extends AgentModule<ThronesAgent.Placement> {
                         + ", please choose which destroyed unit Malrik the Defiler, the Thrones agent, should place.",
                 shipButtons(agentOwner, target));
         MessageHelper.sendEphemeralMessageToEventChannel(
-                event, "Sent ship-choice buttons to " + target.getRepresentationUnfoggedNoPing() + ".");
+                event, "Sent ship-choice buttons to " + target.getRepresentationNoPing() + ".");
     }
 
     static List<Button> shipButtons(Player agentOwner, Player target) {

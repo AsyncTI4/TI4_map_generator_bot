@@ -17,6 +17,7 @@ import ti4.helpers.AliasHandler;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.DiceHelper;
 import ti4.helpers.DiceHelper.Die;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
@@ -191,8 +192,10 @@ public class PonthousAbilityHandler {
                                 + "deleteThis_spacecombat",
                         "Manually Assign " + hits + " Hit" + (hits == 1 ? "" : "s")));
             }
-            MessageHelper.sendMessageToChannelWithButtons(
+            FoWHelper.sendButtonsToAffected(
+                    game,
                     event.getMessageChannel(),
+                    opponent,
                     opponent.getRepresentationNoPing() + ", assign the hits from _Last Stand_.",
                     hitButtons);
         }

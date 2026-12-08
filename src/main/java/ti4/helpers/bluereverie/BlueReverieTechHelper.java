@@ -1243,7 +1243,11 @@ public class BlueReverieTechHelper {
                 + Helper.getPlanetRepresentation(planet, game) + ".";
         AddUnitService.addUnits(event, tile, game, player.getColor(), "mech " + planet);
         ButtonHelper.deleteMessage(event);
-        ButtonHelper.sendMessageToRightStratThread(player, game, msg1, parts[1]);
+        if (game.isFowMode()) {
+            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg1);
+        } else {
+            ButtonHelper.sendMessageToRightStratThread(player, game, msg1, parts[1]);
+        }
         CommanderUnlockCheckService.checkPlayer(player, "naaz");
     }
 

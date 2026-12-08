@@ -2,6 +2,7 @@ package ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.thro
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
@@ -324,8 +325,10 @@ public class ThronesTechHandler {
         UnitModel ship = shipKey == null ? null : player.getUnitFromUnitKey(shipKey);
         if (ship == null || !ship.getIsShip()) return List.of();
 
+        Set<String> visibleNow = game.isFowMode() ? FoWHelper.getTilePositionsToShow(game, player) : null;
         return game.getTileMap().values().stream()
                 .filter(tile -> tile != source)
+                .filter(tile -> visibleNow == null || visibleNow.contains(tile.getPosition()))
                 .filter(tile -> game.getRealPlayersNDummies().stream()
                         .noneMatch(otherPlayer ->
                                 otherPlayer != player && FoWHelper.playerHasActualShipsInSystem(otherPlayer, tile)))
@@ -444,7 +447,9 @@ public class ThronesTechHandler {
     }
 
     private static List<Button> getRiftTouchedBastionSystemButtons(Game game, Player player, Player activePlayer) {
+        Set<String> visibleNow = game.isFowMode() ? FoWHelper.getTilePositionsToShow(game, player) : null;
         return game.getTileMap().values().stream()
+                .filter(tile -> visibleNow == null || visibleNow.contains(tile.getPosition()))
                 .filter(tile -> FoWHelper.playerHasUnitsInSystem(activePlayer, tile))
                 .map(tile -> Buttons.green(
                         player.factionButtonChecker() + SELECT_RTB_SYSTEM + tile.getPosition(),

@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Function;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
@@ -28,13 +29,14 @@ public class ZephyrionBountyHandler {
 
     public static void offerBountyButtons(Game game, Player player, boolean showRemove) {
         List<String> currentBounties = getBountiesForPlayer(game);
+        List<String> bountyLabels = getBountyLabels(game);
 
         String msg = player.getRepresentationUnfogged()
                 + ", please choose which player's ships you wish to place a bounty on"
                 + (showRemove ? ", or which bounty you want to remove" : "")
                 + ". You may have up to 3 bounties at a time.";
         if (!currentBounties.isEmpty()) {
-            msg += "\nYou currently have the following bounties: " + String.join(", ", currentBounties) + ".";
+            msg += "\nYou currently have the following bounties: " + String.join(", ", bountyLabels) + ".";
         } else {
             msg += " You currently have no bounties.";
         }
@@ -49,11 +51,13 @@ public class ZephyrionBountyHandler {
             }
         }
         if (showRemove) {
-            for (String bounty : currentBounties) {
+            for (int i = 0; i < currentBounties.size(); i++) {
+                String bounty = currentBounties.get(i);
                 String faction = bounty.split(" ")[0].toLowerCase();
                 String ship = bounty.split(" ")[1].toLowerCase();
                 buttons.add(Buttons.blue(
-                        player.factionButtonChecker() + "removeBounty_" + faction + "_" + ship, "Remove: " + bounty));
+                        player.factionButtonChecker() + "removeBounty_" + faction + "_" + ship,
+                        "Remove: " + bountyLabels.get(i)));
             }
         }
         buttons.add(Buttons.red(player.factionButtonChecker() + "deleteButtons", "Delete These Buttons"));
@@ -61,6 +65,18 @@ public class ZephyrionBountyHandler {
     }
 
     public static List<String> getBountiesForPlayer(Game game) {
+        return bounties(game, player -> StringUtils.capitalize(player.getFaction()));
+    }
+
+    public static List<String> getBountyLabels(Game game) {
+        return bounties(
+                game,
+                player -> game.isFowMode()
+                        ? player.getFactionNameOrColor()
+                        : StringUtils.capitalize(player.getFaction()));
+    }
+
+    private static List<String> bounties(Game game, Function<Player, String> ownerName) {
         List<String> bounties = new ArrayList<>();
         for (Player player : game.getRealPlayers()) {
             for (UnitType unitType : UnitType.values()) {
@@ -68,7 +84,7 @@ public class ZephyrionBountyHandler {
                 String storedValue =
                         game.getStoredValue("bounties" + player.getFaction() + humanReadableName.toLowerCase());
                 if (!storedValue.isEmpty()) {
-                    bounties.add(StringUtils.capitalize(player.getFaction()) + " " + humanReadableName);
+                    bounties.add(ownerName.apply(player) + " " + humanReadableName);
                 }
             }
         }

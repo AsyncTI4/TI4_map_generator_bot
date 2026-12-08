@@ -443,8 +443,10 @@ public final class ButtonHelperAbilities {
 
         RemoveUnitService.removeUnits(event, tile, game, target.player().getColor(), target.asyncId());
         AddUnitService.addUnits(event, tile, game, game.getNeutralColor(), target.asyncId());
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        FoWHelper.notifyPlayerAndAffectedInFog(
+                game,
+                player,
+                target.player(),
                 player.getRepresentation() + " replaced the only ship owned by "
                         + target.player().getRepresentation()
                         + " in "

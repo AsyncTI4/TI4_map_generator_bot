@@ -265,7 +265,7 @@ public class AshenUnitHandler {
                 ? ""
                 : " A total of " + triggerCount + " Ashfall Engines were destroyed.";
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getMessageChannel(),
+                game.isFowMode() ? player.getCorrectChannel() : event.getMessageChannel(),
                 player.getRepresentation()
                         + ", your _Ashfall Engine_ "
                         + timing
@@ -484,37 +484,33 @@ public class AshenUnitHandler {
 
     private static void sendBombardmentHitButtons(
             ButtonInteractionEvent event, Game game, Player player, Tile tile, String planet, int hits) {
-        if (!game.isFowMode()) {
-            for (Player p2 : game.getRealPlayersNNeutral()) {
-                if (p2 == player) {
-                    continue;
-                }
-                if (FoWHelper.playerHasUnitsOnPlanet(p2, game.getUnitHolderFromPlanet(planet))) {
-                    if (p2.isRealPlayer()) {
-                        List<Button> buttons = new ArrayList<>();
-                        buttons.add(Buttons.red(
-                                p2.factionButtonChecker() + "getDamageButtons_" + tile.getPosition() + "_bombardment",
-                                "Assign Hit" + (hits == 1 ? "" : "s")));
-                        MessageHelper.sendMessageToChannelWithButtons(
-                                game.isFowMode() ? p2.getCorrectChannel() : event.getMessageChannel(),
-                                p2.getRepresentation() + ", please assign the BOMBARDMENT hit" + (hits == 1 ? "" : "s")
-                                        + ".",
-                                buttons);
-                    } else {
-                        List<Button> buttons2 = new ArrayList<>();
-                        buttons2.add(Buttons.green(
-                                p2.dummyPlayerSpoof()
-                                        + AutoAssignGroundHitsButtonIds.format(
-                                                game.getUnitHolderFromPlanet(planet)
-                                                        .getName(),
-                                                hits),
-                                "Auto-assign Hit" + (hits == 1 ? "" : "s") + " For Dummy"));
-                        MessageHelper.sendMessageToChannelWithButtons(
-                                game.isFowMode() ? player.getCorrectChannel() : event.getMessageChannel(),
-                                player.getRepresentation() + ", please assign the BOMBARDMENT hit"
-                                        + (hits == 1 ? "" : "s") + " for the dummy player.",
-                                buttons2);
-                    }
+        for (Player p2 : game.getRealPlayersNNeutral()) {
+            if (p2 == player) {
+                continue;
+            }
+            if (FoWHelper.playerHasUnitsOnPlanet(p2, game.getUnitHolderFromPlanet(planet))) {
+                if (p2.isRealPlayer()) {
+                    List<Button> buttons = new ArrayList<>();
+                    buttons.add(Buttons.red(
+                            p2.factionButtonChecker() + "getDamageButtons_" + tile.getPosition() + "_bombardment",
+                            "Assign Hit" + (hits == 1 ? "" : "s")));
+                    MessageHelper.sendMessageToChannelWithButtons(
+                            game.isFowMode() ? p2.getCorrectChannel() : event.getMessageChannel(),
+                            p2.getRepresentation() + ", please assign the BOMBARDMENT hit" + (hits == 1 ? "" : "s")
+                                    + ".",
+                            buttons);
+                } else {
+                    List<Button> buttons2 = new ArrayList<>();
+                    buttons2.add(Buttons.green(
+                            p2.dummyPlayerSpoof()
+                                    + AutoAssignGroundHitsButtonIds.format(
+                                            game.getUnitHolderFromPlanet(planet).getName(), hits),
+                            "Auto-assign Hit" + (hits == 1 ? "" : "s") + " For Dummy"));
+                    MessageHelper.sendMessageToChannelWithButtons(
+                            game.isFowMode() ? player.getCorrectChannel() : event.getMessageChannel(),
+                            player.getRepresentation() + ", please assign the BOMBARDMENT hit" + (hits == 1 ? "" : "s")
+                                    + " for the dummy player.",
+                            buttons2);
                 }
             }
         }

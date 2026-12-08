@@ -10,6 +10,7 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.PromissoryNoteHelper;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
@@ -70,10 +71,14 @@ public class SarcosaPnHandler {
         }
 
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        FoWHelper.notifyPlayerAndAffectedInFog(
+                game,
+                player,
                 player.getRepresentationNoPing() + " took 1 " + resourceName(resource) + " from "
-                        + opponent.getRepresentationNoPing() + " using _Plunderers_.");
+                        + opponent.getRepresentationNoPing() + " using _Plunderers_.",
+                opponent,
+                opponent.getRepresentation() + ", " + player.getRepresentationNoPing() + " took 1 "
+                        + resourceName(resource) + " from you.");
         if (remaining == 1) {
             finishPlunder(game);
             return;

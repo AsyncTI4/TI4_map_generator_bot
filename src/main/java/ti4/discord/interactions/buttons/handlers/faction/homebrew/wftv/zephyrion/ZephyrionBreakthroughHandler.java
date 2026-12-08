@@ -158,9 +158,11 @@ public class ZephyrionBreakthroughHandler {
 
         List<Button> buttons = new ArrayList<>();
         for (Leader agent : unexhaustedAgents) {
-            String agentName = Mapper.getLeader(agent.getId()) != null
-                    ? Mapper.getLeader(agent.getId()).getName()
-                    : agent.getId();
+            String agentName = game.isFowMode()
+                    ? "agent " + (unexhaustedAgents.indexOf(agent) + 1)
+                    : Mapper.getLeader(agent.getId()) != null
+                            ? Mapper.getLeader(agent.getId()).getName()
+                            : agent.getId();
             buttons.add(Buttons.red(
                     player.factionButtonChecker() + "zephyrionbtExhaustAgent_" + opponentFaction + "_" + agent.getId(),
                     "Exhaust " + agentName));

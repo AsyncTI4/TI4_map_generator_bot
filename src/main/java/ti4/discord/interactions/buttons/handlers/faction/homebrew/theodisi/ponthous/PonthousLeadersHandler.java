@@ -132,10 +132,12 @@ public class PonthousLeadersHandler {
                         + "deleteThis_spacecombat",
                 "Manually Assign " + hits + " Hit" + (hits == 1 ? "" : "s")));
 
-        MessageHelper.sendMessageToChannelWithButtons(
+        FoWHelper.sendButtonsToAffected(
+                game,
                 event.getMessageChannel(),
-                opponent.getRepresentationUnfogged() + ", please assign " + hits + " produced hit"
-                        + (hits == 1 ? "" : "s") + ". These hits are produced against your non-fighter ships.",
+                opponent,
+                opponent.getRepresentation() + ", please assign " + hits + " produced hit" + (hits == 1 ? "" : "s")
+                        + ". These hits are produced against your non-fighter ships.",
                 hitButtons);
 
         ButtonHelper.deleteMessage(event);

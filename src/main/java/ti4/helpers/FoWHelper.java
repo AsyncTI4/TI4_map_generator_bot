@@ -273,6 +273,16 @@ public final class FoWHelper {
      * instead needs to reach the {@code affected} player or the public main channel, keep explicit
      * routing — this helper would send it to the wrong place.
      */
+    public static void sendButtonsToAffected(
+            Game game, MessageChannel actorChannel, Player affected, String message, List<Button> buttons) {
+        if (!game.isFowMode()) {
+            MessageHelper.sendMessageToChannelWithButtons(actorChannel, message, buttons);
+            return;
+        }
+        MessageHelper.sendMessageToChannel(actorChannel, message);
+        MessageHelper.sendMessageToChannelWithButtons(affected.getCorrectChannel(), message, buttons);
+    }
+
     public static void notifyActorAndAffectedElsePublic(
             Game game,
             Player actor,

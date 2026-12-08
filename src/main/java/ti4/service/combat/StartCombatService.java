@@ -1992,11 +1992,18 @@ public class StartCombatService {
             GenericInteractionCreateEvent event) {
         List<Button> buttons = getGeneralCombatButtons(game, tile.getPosition(), player1, player2, spaceOrGround);
         ScrapyardLeaderHandler.addCommanderButton(buttons, game, player1, tile, unitHolderName);
-        ScrapyardLeaderHandler.addCommanderButton(buttons, game, player2, tile, unitHolderName);
+        if (!game.isFowMode()) {
+            ScrapyardLeaderHandler.addCommanderButton(buttons, game, player2, tile, unitHolderName);
+        }
         ScrapyardUnitHandler.addDregCombatButton(buttons, game, player1, player2, tile, "space".equals(spaceOrGround));
-        ScrapyardUnitHandler.addDregCombatButton(buttons, game, player2, player1, tile, "space".equals(spaceOrGround));
+        if (!game.isFowMode()) {
+            ScrapyardUnitHandler.addDregCombatButton(
+                    buttons, game, player2, player1, tile, "space".equals(spaceOrGround));
+        }
         RevenantLeadersHandler.addRevThronesHeroButton(buttons, game, player1, player2, tile, unitHolderName);
-        RevenantLeadersHandler.addRevThronesHeroButton(buttons, game, player2, player1, tile, unitHolderName);
+        if (!game.isFowMode()) {
+            RevenantLeadersHandler.addRevThronesHeroButton(buttons, game, player2, player1, tile, unitHolderName);
+        }
         if ("ground".equalsIgnoreCase(spaceOrGround)) {
             UnitHolder combatHolder = tile.getUnitHolders().get(unitHolderName);
             ValhavnLeadersHandler.addHearthCallButton(buttons, player1, tile, combatHolder);
@@ -2038,60 +2045,80 @@ public class StartCombatService {
         }
         if (commanderUnitHolder != null && tile.getUnitHolders().containsKey(commanderUnitHolder)) {
             ScrapyardLeaderHandler.addCommanderButton(buttons, game, p1, tile, commanderUnitHolder);
-            ScrapyardLeaderHandler.addCommanderButton(buttons, game, p2, tile, commanderUnitHolder);
+            if (!game.isFowMode()) {
+                ScrapyardLeaderHandler.addCommanderButton(buttons, game, p2, tile, commanderUnitHolder);
+            }
             XinCommanderHandler.addCommanderButton(buttons, game, p1, tile, commanderUnitHolder);
-            XinCommanderHandler.addCommanderButton(buttons, game, p2, tile, commanderUnitHolder);
+            if (!game.isFowMode()) {
+                XinCommanderHandler.addCommanderButton(buttons, game, p2, tile, commanderUnitHolder);
+            }
         }
 
         if (isSpaceCombat) {
             BeansMonumentHandler.addPlateauOfLengCombatButton(buttons, game, p1);
-            if (p2 != p1) {
+            if (!game.isFowMode() && p2 != p1) {
                 BeansMonumentHandler.addPlateauOfLengCombatButton(buttons, game, p2);
             }
             BeansMonumentHandler.addEtherAnchorCombatButton(buttons, game, p1, tile);
-            if (p2 != p1) {
+            if (!game.isFowMode() && p2 != p1) {
                 BeansMonumentHandler.addEtherAnchorCombatButton(buttons, game, p2, tile);
             }
             BeansRelicHandler.addAshenHourglassCombatButton(buttons, game, p1, p2, tile);
-            BeansRelicHandler.addAshenHourglassCombatButton(buttons, game, p2, p1, tile);
+            if (!game.isFowMode()) {
+                BeansRelicHandler.addAshenHourglassCombatButton(buttons, game, p2, p1, tile);
+            }
             WhiteTfUnitHandler.addFlagshipButton(buttons, game, p1, p2, tile);
             WhiteTfUnitHandler.addFlagshipButton(buttons, game, p2, p1, tile);
             ChoirTechHandler.addOblivionsEchoCombatButton(buttons, game, p1, p2, tile);
-            ChoirTechHandler.addOblivionsEchoCombatButton(buttons, game, p2, p1, tile);
+            if (!game.isFowMode()) {
+                ChoirTechHandler.addOblivionsEchoCombatButton(buttons, game, p2, p1, tile);
+            }
         }
 
         if (isGroundCombat) {
             BeansMonumentHandler.addHearthHomeCombatButton(buttons, game, p1);
-            if (p2 != p1) {
+            if (!game.isFowMode() && p2 != p1) {
                 BeansMonumentHandler.addHearthHomeCombatButton(buttons, game, p2);
             }
             ChoirUnitHandler.addElegyCombatButton(buttons, game, p1, tile);
-            ChoirUnitHandler.addElegyCombatButton(buttons, game, p2, tile);
+            if (!game.isFowMode()) {
+                ChoirUnitHandler.addElegyCombatButton(buttons, game, p2, tile);
+            }
             CrystellumUnitHandler.addRefractumDeployButton(buttons, p1, tile);
-            CrystellumUnitHandler.addRefractumDeployButton(buttons, p2, tile);
+            if (!game.isFowMode()) {
+                CrystellumUnitHandler.addRefractumDeployButton(buttons, p2, tile);
+            }
             if (combatHolder instanceof Planet planet) {
                 BloomStrainHandler.addCarnivorousActiveButton(buttons, game, p1, planet, tile);
-                if (p2 != p1) {
+                if (!game.isFowMode() && p2 != p1) {
                     BloomStrainHandler.addCarnivorousActiveButton(buttons, game, p2, planet, tile);
                 }
             }
             XinUnitHandler.addSentinelRepairButton(buttons, p1, tile, combatHolder);
-            XinUnitHandler.addSentinelRepairButton(buttons, p2, tile, combatHolder);
+            if (!game.isFowMode()) {
+                XinUnitHandler.addSentinelRepairButton(buttons, p2, tile, combatHolder);
+            }
             BlueReverieTechHelper.addAtmanWeaveSuppressorsButton(buttons, p1, tile);
-            BlueReverieTechHelper.addAtmanWeaveSuppressorsButton(buttons, p2, tile);
+            if (!game.isFowMode()) {
+                BlueReverieTechHelper.addAtmanWeaveSuppressorsButton(buttons, p2, tile);
+            }
         }
         if (isGroundCombat) {
             XyrixUnitHandler.addScholarsCombatButton(buttons, p1, tile);
             XyrixUnitHandler.addScholarsCombatButton(buttons, p2, tile);
             ThurvialiBreakthroughHandler.addNeurograftingReadyButtons(buttons, p1);
-            ThurvialiBreakthroughHandler.addNeurograftingReadyButtons(buttons, p2);
+            if (!game.isFowMode()) {
+                ThurvialiBreakthroughHandler.addNeurograftingReadyButtons(buttons, p2);
+            }
         }
         BlueReverieArtifactRelicHandler.addHazardousArtifactCombatButton(buttons, p1, pos);
-        if (p2 != p1) {
+        if (!game.isFowMode() && p2 != p1) {
             BlueReverieArtifactRelicHandler.addHazardousArtifactCombatButton(buttons, p2, pos);
         }
         BlueReverieTechHelper.addStasisFieldGeneratorsButton(buttons, p1);
-        BlueReverieTechHelper.addStasisFieldGeneratorsButton(buttons, p2);
+        if (!game.isFowMode()) {
+            BlueReverieTechHelper.addStasisFieldGeneratorsButton(buttons, p2);
+        }
         MorphaBreakthroughHandler.addMetamorphicCombatButton(buttons, game, p1);
         if (!game.isFowMode() && p2 != p1) {
             MorphaBreakthroughHandler.addMetamorphicCombatButton(buttons, game, p2);
@@ -2115,7 +2142,7 @@ public class StartCombatService {
         if (combatHolder != null) {
             NatauAbilityHandler.addAmaluunsWrathCombatButton(
                     buttons, p1, p2, tile, groundOrSpace, combatHolder.getName());
-            if (p2 != p1) {
+            if (!game.isFowMode() && p2 != p1) {
                 NatauAbilityHandler.addAmaluunsWrathCombatButton(
                         buttons, p2, p1, tile, groundOrSpace, combatHolder.getName());
             }
@@ -2149,17 +2176,25 @@ public class StartCombatService {
         if (p1.hasReadyBreakthrough("ponthousbt")) {
             buttons.add(PonthousBreakthroughHandler.getSelfDestructButton(p1, tile, groundOrSpace));
         }
-        if (p2.hasReadyBreakthrough("ponthousbt")) {
+        if (!game.isFowMode() && p2.hasReadyBreakthrough("ponthousbt")) {
             buttons.add(PonthousBreakthroughHandler.getSelfDestructButton(p2, tile, groundOrSpace));
         }
         AeternaPromissoryHandler.addFuneralServicesButton(game, p1, p2, tile, groundOrSpace, buttons);
-        AeternaPromissoryHandler.addFuneralServicesButton(game, p2, p1, tile, groundOrSpace, buttons);
+        if (!game.isFowMode()) {
+            AeternaPromissoryHandler.addFuneralServicesButton(game, p2, p1, tile, groundOrSpace, buttons);
+        }
         OblivionTechHandler.addOblivionCannonButton(buttons, game, p1, p2, tile, isSpaceCombat);
-        OblivionTechHandler.addOblivionCannonButton(buttons, game, p2, p1, tile, isSpaceCombat);
+        if (!game.isFowMode()) {
+            OblivionTechHandler.addOblivionCannonButton(buttons, game, p2, p1, tile, isSpaceCombat);
+        }
         RevenantLeadersHandler.addRevKryxosHeroButton(buttons, game, p1, p2, tile, isSpaceCombat);
-        RevenantLeadersHandler.addRevKryxosHeroButton(buttons, game, p2, p1, tile, isSpaceCombat);
+        if (!game.isFowMode()) {
+            RevenantLeadersHandler.addRevKryxosHeroButton(buttons, game, p2, p1, tile, isSpaceCombat);
+        }
         ChoirLeadersHandler.addFuneralProcessionButton(buttons, game, p1, p2, tile, isSpaceCombat);
-        ChoirLeadersHandler.addFuneralProcessionButton(buttons, game, p2, p1, tile, isSpaceCombat);
+        if (!game.isFowMode()) {
+            ChoirLeadersHandler.addFuneralProcessionButton(buttons, game, p2, p1, tile, isSpaceCombat);
+        }
         checkAndAddIncomprehensibleFormButton(game, p1, p2, isSpaceCombat, tile, buttons);
 
         if (p1.hasTechReady("sc") || (!game.isFowMode() && p2.hasTechReady("sc"))) {
@@ -2562,7 +2597,7 @@ public class StartCombatService {
         }
 
         if ((game.playerHasLeaderUnlockedOrAlliance(p1, "belkoseacommander")
-                        || game.playerHasLeaderUnlockedOrAlliance(p2, "belkoseacommander"))
+                        || (!game.isFowMode() && game.playerHasLeaderUnlockedOrAlliance(p2, "belkoseacommander")))
                 && isSpaceCombat) {
             buttons.add(Buttons.gray(
                     "combatRoll_" + tile.getPosition() + "_space_afb",
@@ -2938,7 +2973,8 @@ public class StartCombatService {
             buttons.add(Buttons.gray(
                     p1.factionButtonChecker() + "gainAeternaCCOnLoss", "Gain 1 CC (On Loss)", FactionEmojis.aeterna));
         }
-        if (game.playerHasLeaderUnlockedOrAlliance(p2, "aeternacommander")
+        if (!game.isFowMode()
+                && game.playerHasLeaderUnlockedOrAlliance(p2, "aeternacommander")
                 && !AeternaLeadersHandler.hasUsedAeternaCommanderThisAction(game, p2)) {
             buttons.add(Buttons.gray(
                     p2.factionButtonChecker() + "gainAeternaCCOnLoss", "Gain 1 CC (On Loss)", FactionEmojis.aeterna));
@@ -2946,7 +2982,9 @@ public class StartCombatService {
 
         // Veylor Flagship
         if ((p1.ownsUnit("veylor_flagship") && ButtonHelper.doesPlayerHaveFSHere("veylor_flagship", p1, tile))
-                || (p2.ownsUnit("veylor_flagship") && ButtonHelper.doesPlayerHaveFSHere("veylor_flagship", p2, tile))) {
+                || (!game.isFowMode()
+                        && p2.ownsUnit("veylor_flagship")
+                        && ButtonHelper.doesPlayerHaveFSHere("veylor_flagship", p2, tile))) {
             buttons.add(Buttons.gray(
                     "assCannonNDihmohn_silentEdict_" + tile.getPosition(),
                     "Use Silent Edict (end of combat round)",
@@ -3342,11 +3380,13 @@ public class StartCombatService {
             Game game, Player p1, Player p2, boolean isSpaceCombat, Tile tile, List<Button> buttons) {
         if (!isSpaceCombat
                 || tile == null
-                || (!p1.hasAbility("incomprehensible_form") && !p2.hasAbility("incomprehensible_form"))
+                || (!p1.hasAbility("incomprehensible_form")
+                        && (game.isFowMode() || !p2.hasAbility("incomprehensible_form")))
                 || !DreamAbilitiesHandler.hasNexusTokenOrDreamFlagship(game, tile)) {
             return;
         }
-        buttons.addAll(DreamAbilitiesHandler.getIncomprehensibleFormButtons(game, p1, p2, tile));
+        buttons.addAll(
+                DreamAbilitiesHandler.getIncomprehensibleFormButtons(game, p1, game.isFowMode() ? null : p2, tile));
     }
 
     private static Button spaceCannonDefenceForDummyButton(

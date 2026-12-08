@@ -273,8 +273,8 @@ public class XytherisAbilityHandler {
                         "getDamageButtons_" + tile.getPosition() + "_bombardment",
                         "Assign " + remainingHits + " Hit" + (remainingHits == 1 ? "" : "s")));
             }
-            message = target.getRepresentationUnfogged() + ", please assign the remaining " + remainingHits
-                    + " BOMBARDMENT hit" + (remainingHits == 1 ? "" : "s") + ".";
+            message = target.getRepresentation() + ", please assign the remaining " + remainingHits + " BOMBARDMENT hit"
+                    + (remainingHits == 1 ? "" : "s") + ".";
         }
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
@@ -286,7 +286,7 @@ public class XytherisAbilityHandler {
                         + " mine token"
                         + (mineCount == 1 ? "." : "s.")
                         + " Multiple mine tokens use a single map marker with their count displayed on it.");
-        MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, assignmentButtons);
+        FoWHelper.sendButtonsToAffected(game, event.getMessageChannel(), target, message, assignmentButtons);
         if (offerMineRemoval) {
             offerStingOfTheHiveAfterMovement(event, game, tile);
         }

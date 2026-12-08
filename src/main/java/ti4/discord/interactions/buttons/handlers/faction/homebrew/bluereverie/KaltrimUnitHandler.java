@@ -364,8 +364,10 @@ public class KaltrimUnitHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 game.getMainGameChannel(),
-                player.getRepresentationNoPing()
-                        + " is damaging **Jewel of the Rose** to swap the revealed agenda with the top card of the agenda deck.");
+                game.isFowMode()
+                        ? "The revealed agenda is being swapped with the top card of the agenda deck."
+                        : player.getRepresentationNoPing()
+                                + " is damaging **Jewel of the Rose** to swap the revealed agenda with the top card of the agenda deck.");
         decrementAgendaCount(game);
         bypassTightScheduling(game);
         game.removeStoredValue("lastAgendaReactTime");
@@ -424,6 +426,9 @@ public class KaltrimUnitHandler {
 
     public static void offerConsulateDeploy(Player player, Player activator, Game game) {
         if (getConsulatePlanets(activator, game).isEmpty()) {
+            return;
+        }
+        if (game.isFowMode() && !FoWHelper.getTilePositionsToShow(game, player).contains(game.getActiveSystem())) {
             return;
         }
         List<Button> buttons = List.of(Buttons.green(

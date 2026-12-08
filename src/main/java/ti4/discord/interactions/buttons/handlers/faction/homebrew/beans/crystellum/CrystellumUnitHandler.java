@@ -58,7 +58,7 @@ public class CrystellumUnitHandler {
         }
 
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getMessageChannel(),
+                game.isFowMode() ? player.getCorrectChannel() : event.getMessageChannel(),
                 player.getRepresentationUnfogged()
                         + ", you may return up to " + capacity
                         + " captured fighters with the Fractal (the Crystellum flagship) to place 1 ship in "

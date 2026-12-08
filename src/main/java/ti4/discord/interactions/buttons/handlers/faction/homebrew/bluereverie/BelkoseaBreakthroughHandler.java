@@ -81,11 +81,23 @@ public class BelkoseaBreakthroughHandler {
 
         reduceCommandTokenLimit(game, player);
         BreakthroughCommandHelper.exhaustBreakthrough(player, TRINITY_STOCKPILE);
+        Set<Player> affected = new LinkedHashSet<>(ButtonHelper.getPlayersWithUnitsOnAPlanet(game, unitHolder));
         DestroyUnitService.destroyAllUnits(event, tile, game, unitHolder, false);
 
         Player controller = game.getPlayerThatControlsPlanet(planet, true);
         if (controller != null) {
             controller.exhaustPlanet(planet);
+            affected.add(controller);
+        }
+        if (game.isFowMode()) {
+            for (Player affectedPlayer : affected) {
+                if (affectedPlayer == player || !affectedPlayer.isRealPlayer()) continue;
+                MessageHelper.sendMessageToChannel(
+                        affectedPlayer.getCorrectChannel(),
+                        affectedPlayer.getRepresentation() + ", all units on "
+                                + Helper.getPlanetRepresentation(planet, game)
+                                + " were destroyed and the planet was exhausted.");
+            }
         }
 
         MessageHelper.sendMessageToChannel(

@@ -106,10 +106,11 @@ public final class AshenAgent extends AgentModule<AshenAgent.Placement> {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 target.getCorrectChannel(),
-                target.getRepresentationUnfogged() + ", choose which eligible unit **Orrun** should place for you.",
+                target.getRepresentationUnfogged() + ", choose which eligible unit " + agentNameShownTo(game, target)
+                        + " should place for you.",
                 unitButtons(holder, target));
         MessageHelper.sendEphemeralMessageToEventChannel(
-                event, "Sent **Orrun** unit-choice buttons to " + target.getRepresentationUnfoggedNoPing() + ".");
+                event, "Sent **Orrun** unit-choice buttons to " + target.getRepresentationNoPing() + ".");
     }
 
     static List<Button> unitButtons(Player holder, Player target) {
@@ -164,7 +165,7 @@ public final class AshenAgent extends AgentModule<AshenAgent.Placement> {
         MessageHelper.sendMessageToChannelWithButtons(
                 target.getCorrectChannel(),
                 target.getRepresentationUnfogged()
-                        + ", choose which eligible system **Orrun** should place your "
+                        + ", choose which eligible system " + agentNameShownTo(game, target) + " should place your "
                         + selectedUnit.getName()
                         + " in.",
                 buttons);
@@ -262,5 +263,9 @@ public final class AshenAgent extends AgentModule<AshenAgent.Placement> {
                 && unitModel.getIsShip()
                 && unitModel.getUnitType() != UnitType.Fighter
                 && unitModel.getUnitType() != UnitType.Infantry;
+    }
+
+    private static String agentNameShownTo(Game game, Player reader) {
+        return game.isFowMode() && !reader.hasLeader(ID) ? "an agent" : "**Orrun**";
     }
 }

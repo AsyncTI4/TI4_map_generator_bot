@@ -3,6 +3,7 @@ package ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.aete
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
@@ -16,6 +17,7 @@ import ti4.game.Tile;
 import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ComponentActionHelper;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitKey;
@@ -291,7 +293,9 @@ public class AeternaAbilityHandler {
     }
 
     private static List<Button> getHalfMoonSystemButtons(Game game, Player player) {
+        Set<String> visible = game.isFowMode() ? FoWHelper.getTilePositionsToShow(game, player) : null;
         return game.getTileMap().values().stream()
+                .filter(tile -> visible == null || visible.contains(tile.getPosition()))
                 .filter(tile -> !tile.getTileModel().isHyperlane())
                 .filter(tile -> !tile.isHomeSystem(game))
                 .filter(tile -> !hasPlayersShips(tile, game))

@@ -208,7 +208,7 @@ public class RevenantTechHandler {
         }
 
         int remainingHits = hits - canceledHits;
-        String cancellationMessage = player.getRepresentationUnfogged() + " canceled " + canceledHits + " hit"
+        String cancellationMessage = player.getRepresentation() + " canceled " + canceledHits + " hit"
                 + (canceledHits == 1 ? "" : "s") + " with _Eternal Aegis_.";
         if (remainingHits == 0) {
             event.getMessage()

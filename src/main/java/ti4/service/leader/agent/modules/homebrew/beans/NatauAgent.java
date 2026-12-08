@@ -8,6 +8,7 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.helpers.FoWHelper;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.leader.agent.AgentLifecycle;
@@ -38,6 +39,10 @@ public final class NatauAgent extends AgentModule<Player> {
         }
         for (Player agentOwner : game.getRealPlayers()) {
             if (!agentOwner.hasUnexhaustedLeader(ID)) {
+                continue;
+            }
+            if (game.isFowMode()
+                    && !FoWHelper.getTilePositionsToShow(game, agentOwner).contains(game.getActiveSystem())) {
                 continue;
             }
             MessageHelper.sendMessageToChannelWithButtons(

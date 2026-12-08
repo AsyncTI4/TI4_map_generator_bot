@@ -11,6 +11,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.FoWHelper;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.leader.agent.AgentLifecycle;
@@ -52,7 +53,7 @@ public final class DreamAgent extends AgentModule<Player> {
                 FactionEmojis.dream));
         buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
         MessageHelper.sendMessageToChannelWithButtons(
-                game.getActionsChannel(),
+                game.isFowMode() ? dreamPlayer.getCorrectChannel() : game.getActionsChannel(),
                 dreamPlayer.getRepresentation()
                         + ", you may exhaust Xal'thuun, the Dreaming Throne agent, to choose a non-home anomaly to ignore during this tactical action.",
                 buttons);
@@ -125,6 +126,7 @@ public final class DreamAgent extends AgentModule<Player> {
 
         List<Button> buttons = new ArrayList<>();
         for (Tile tile : anomalyTiles(game)) {
+            if (!FoWHelper.knowsTile(game, activePlayer, tile.getPosition())) continue;
             buttons.add(Buttons.green(
                     CHOOSE_ANOMALY + activePlayer.getFaction() + "_" + tile.getPosition(),
                     tile.getRepresentationForButtons(game, activePlayer)));

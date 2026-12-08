@@ -16,6 +16,7 @@ import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.DiceHelper;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units;
@@ -108,10 +109,14 @@ public class UydaiUnitHandler {
             return;
         }
         DestroyUnitService.destroyUnit(event, tile, game, infantry, 1, unitHolder, false);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        FoWHelper.notifyPlayerAndAffectedInFog(
+                game,
+                player,
                 player.getRepresentationNoPing() + " destroyed 1 infantry on "
-                        + Helper.getPlanetRepresentation(planet, game) + " with **Death Commandos**.");
+                        + Helper.getPlanetRepresentation(planet, game) + " with **Death Commandos**.",
+                target,
+                target.getRepresentation() + ", 1 of your infantry on " + Helper.getPlanetRepresentation(planet, game)
+                        + " was destroyed.");
         ButtonHelper.deleteMessage(event);
     }
 

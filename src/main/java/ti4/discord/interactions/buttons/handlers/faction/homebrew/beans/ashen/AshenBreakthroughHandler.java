@@ -191,9 +191,11 @@ public class AshenBreakthroughHandler {
                                     && button.getCustomId().contains("_" + context.planet() + "_"))
                             .toList();
             if (!buttons.isEmpty()) {
-                MessageHelper.sendMessageToChannelWithButtons(
+                FoWHelper.sendButtonsToAffected(
+                        game,
                         event.getMessageChannel(),
-                        target.getRepresentationUnfogged() + ", assign up to " + context.hits() + " BOMBARDMENT "
+                        target,
+                        target.getRepresentation() + ", assign up to " + context.hits() + " BOMBARDMENT "
                                 + (context.hits() == 1 ? "hit" : "hits") + " on "
                                 + Helper.getPlanetRepresentation(context.planet(), game) + ".",
                         buttons);

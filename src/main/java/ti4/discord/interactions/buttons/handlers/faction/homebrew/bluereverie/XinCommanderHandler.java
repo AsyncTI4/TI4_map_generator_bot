@@ -118,7 +118,8 @@ public class XinCommanderHandler {
             }
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    bombardmentPlayer.getRepresentationNoPing() + ", Sun, the Xin Commander protects "
+                    bombardmentPlayer.getRepresentationNoPing()
+                            + (game.isFowMode() ? ", a commander protects " : ", Sun, the Xin Commander protects ")
                             + xinPlayer.getRepresentationNoPing()
                             + "'s coexisting units on this planet. Do not use BOMBARDMENT against them.");
         }

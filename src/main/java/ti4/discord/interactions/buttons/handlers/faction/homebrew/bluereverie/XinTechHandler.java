@@ -203,9 +203,17 @@ public class XinTechHandler {
         ButtonHelperCommanders.resolveMuaatCommanderCheck(player, game, event);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing()
-                        + " spent 1 token from their strategy pool to resolve _Veiled Networking_ (Steel)."
-                        + " The agenda is resolved with no effect.");
+                game.isFowMode()
+                        ? "The agenda is resolved with no effect."
+                        : player.getRepresentationNoPing()
+                                + " spent 1 token from their strategy pool to resolve _Veiled Networking_ (Steel)."
+                                + " The agenda is resolved with no effect.");
+        if (game.isFowMode()) {
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(),
+                    player.getRepresentationNoPing()
+                            + " spent 1 token from their strategy pool to resolve _Veiled Networking_ (Steel).");
+        }
         AgendaHelper.resolveWithNoEffect(event, game);
     }
 
@@ -225,8 +233,9 @@ public class XinTechHandler {
                 event,
                 event.getMessage().getContentRaw()
                         + "\n"
-                        + player.getRepresentationNoPing()
-                        + " declined to use _Veiled Networking_ (Steel).",
+                        + (game.isFowMode()
+                                ? "A player declined to resolve this agenda with no effect."
+                                : player.getRepresentationNoPing() + " declined to use _Veiled Networking_ (Steel)."),
                 resolutions);
     }
 

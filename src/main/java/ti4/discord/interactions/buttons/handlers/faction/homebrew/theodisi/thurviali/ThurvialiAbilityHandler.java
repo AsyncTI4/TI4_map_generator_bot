@@ -130,6 +130,13 @@ public class ThurvialiAbilityHandler {
                 event.getMessageChannel(),
                 player.getRepresentationNoPing() + " placed 1 infantry into coexistence on "
                         + Helper.getPlanetRepresentation(planet.getName(), game) + " using _Celestial Envoys_.");
+        if (game.isFowMode()) {
+            MessageHelper.sendMessageToChannel(
+                    target.getCorrectChannel(),
+                    target.getRepresentation() + ", " + player.getRepresentationNoPing()
+                            + " placed 1 infantry into coexistence on "
+                            + Helper.getPlanetRepresentation(planet.getName(), game) + ".");
+        }
         ButtonHelper.deleteMessage(event);
     }
 

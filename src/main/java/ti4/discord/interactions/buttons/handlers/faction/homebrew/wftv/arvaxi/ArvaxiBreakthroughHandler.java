@@ -16,6 +16,7 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.FoWHelper;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
@@ -78,9 +79,10 @@ public class ArvaxiBreakthroughHandler {
     public static void postInitialButtons(GenericInteractionCreateEvent event, Game game, Player player) {
         List<Button> buttons = new ArrayList<>();
         for (Player target : game.getRealPlayers()) {
+            if (!canSeeTechs(game, player, target)) continue;
             buttons.add(Buttons.gray(
                     player.factionButtonChecker() + "arvaxiEnginePlayer_" + target.getFaction(),
-                    StringUtils.capitalize(target.getFaction()),
+                    game.isFowMode() ? target.getFactionNameOrColor() : StringUtils.capitalize(target.getFaction()),
                     target.getFactionEmojiOrColor()));
         }
         buttons.add(Buttons.red(player.factionButtonChecker() + "deleteButtons", "Delete these buttons"));
@@ -122,7 +124,7 @@ public class ArvaxiBreakthroughHandler {
     private static void chooseTargetTech(ButtonInteractionEvent event, Game game, Player player, String buttonID) {
         String targetFaction = buttonID.replace("arvaxiEnginePlayer_", "");
         Player target = game.getPlayerFromColorOrFaction(targetFaction);
-        if (target == null) return;
+        if (target == null || !canSeeTechs(game, player, target)) return;
         ButtonHelper.deleteMessage(event);
 
         List<Button> buttons = new ArrayList<>();
@@ -199,6 +201,16 @@ public class ArvaxiBreakthroughHandler {
         String msg = player.getRepresentationNoPing() + " attached the Arvaxi Mobilization Engine ("
                 + side + " side) to " + targetRep + " " + techName + " using " + btRep() + "."
                 + "\n> " + effectText;
-        MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
+        if (target == null) {
+            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
+            return;
+        }
+        String targetMsg = "Someone attached the Mobilization Engine (" + side + " side) to your " + techName + "."
+                + "\n> " + effectText;
+        FoWHelper.notifyPlayerAndAffectedInFog(game, player, msg, target, targetMsg);
+    }
+
+    private static boolean canSeeTechs(Game game, Player arvaxi, Player target) {
+        return !game.isFowMode() || target == arvaxi || FoWHelper.canSeeStatsOfPlayer(game, target, arvaxi);
     }
 }

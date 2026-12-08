@@ -176,7 +176,8 @@ public class RevenantBreakthroughHandler {
                 + "_ instead of exhausting _Revenant Rising_.";
         BreakthroughCommandHelper.readyBreakthrough(player, REVENANT_RISING);
         RefreshLeaderService.refreshLeader(player, exhaustedLeader, game);
-        MessageHelper.sendMessageToChannel(game.getActionsChannel(), result);
+        MessageHelper.sendMessageToChannel(
+                game.isFowMode() ? player.getCorrectChannel() : game.getActionsChannel(), result);
         ButtonHelper.deleteMessage(event);
     }
 

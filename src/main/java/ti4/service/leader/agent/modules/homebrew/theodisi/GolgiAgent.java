@@ -84,7 +84,7 @@ public final class GolgiAgent extends AgentModule<Player> {
         if (NewStuffHelper.turnPage(
                 event,
                 buttonID,
-                discardPrompt(target),
+                discardPrompt(game, target),
                 () -> discardButtons(game, target, agentOwner),
                 List.of(),
                 discardPrefix(target, agentOwner))) {
@@ -101,7 +101,7 @@ public final class GolgiAgent extends AgentModule<Player> {
                 game,
                 target.getRepresentationNoPing() + ", choose 1 Action Card to give to "
                         + agentOwner.getRepresentationNoPing()
-                        + " for Golgi, the Morpha agent.");
+                        + " for " + agentNameShownToTarget(game) + ".");
         game.removeStoredValue(targetKey(agentOwner));
         ButtonHelper.deleteMessage(event);
     }
@@ -130,16 +130,20 @@ public final class GolgiAgent extends AgentModule<Player> {
         game.setStoredValue(targetKey(owner), target.getFaction());
         NewStuffHelper.sendPaginated(
                 target.getCorrectChannel(),
-                discardPrompt(target),
+                discardPrompt(game, target),
                 discardButtons(game, target, owner),
                 List.of(),
                 discardPrefix(target, owner));
         return AgentOutcome.none().deletingPressedMessage();
     }
 
-    private static String discardPrompt(Player target) {
-        return target.getRepresentationNoPing()
-                + ", choose the discarded Action Card to take for Golgi, the Morpha agent.";
+    private static String discardPrompt(Game game, Player target) {
+        return target.getRepresentationNoPing() + ", choose the discarded Action Card to take for "
+                + agentNameShownToTarget(game) + ".";
+    }
+
+    private static String agentNameShownToTarget(Game game) {
+        return game.isFowMode() ? "an agent" : "Golgi, the Morpha agent";
     }
 
     private static String discardPrefix(Player target, Player agentOwner) {

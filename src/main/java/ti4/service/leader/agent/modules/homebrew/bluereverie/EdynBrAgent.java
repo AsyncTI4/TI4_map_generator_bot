@@ -10,9 +10,11 @@ import ti4.discord.interactions.buttons.handlers.unit.monuments.TwilightsFallMon
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
@@ -60,6 +62,13 @@ public final class EdynBrAgent extends AgentModule<EdynBrAgent.Landing> {
     public static void offerCoexistence(Game game, Player landingPlayer, UnitHolder unitHolder) {
         for (Player agentOwner : game.getRealPlayers()) {
             if (agentOwner == landingPlayer || !canUseToAllowCoexistence(game, agentOwner, landingPlayer, unitHolder)) {
+                continue;
+            }
+            Tile tile = game.getTileFromPlanet(unitHolder.getName());
+            if (game.isFowMode()
+                    && (tile == null
+                            || !FoWHelper.getTilePositionsToShow(game, agentOwner)
+                                    .contains(tile.getPosition()))) {
                 continue;
             }
             MessageHelper.sendMessageToChannelWithButtons(

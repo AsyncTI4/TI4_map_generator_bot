@@ -110,7 +110,7 @@ public final class RevenantAgent extends AgentModule<RevenantAgent.Readying> {
                         + ", choose the technology that Xythis the Whispering, the Revenant agent, should ready.",
                 techButtons);
         MessageHelper.sendEphemeralMessageToEventChannel(
-                event, "Sent technology choices to " + target.getRepresentationUnfoggedNoPing() + ".");
+                event, "Sent technology choices to " + target.getRepresentationNoPing() + ".");
         ButtonHelper.deleteMessage(event);
     }
 
@@ -170,7 +170,7 @@ public final class RevenantAgent extends AgentModule<RevenantAgent.Readying> {
         Player target = use.payload().target();
         TechnologyModel tech = use.payload().tech();
         target.refreshTech(tech.getAlias());
-        String readied = target.getRepresentationUnfogged() + " readied " + tech.getNameRepresentation() + " using ";
+        String readied = target.getRepresentation() + " readied " + tech.getNameRepresentation() + " using ";
         return AgentOutcome.notifyInFog(
                 use.game(), target, readied + use.agentNameFor(target) + ".", owner, readied + use.agentName() + ".");
     }

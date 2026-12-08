@@ -25,7 +25,7 @@ public class XanUnitHandler {
         if (flagshipTiles.isEmpty()) return;
         Tile flagshipTile = flagshipTiles.getFirst();
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getMessageChannel(),
+                game.isFowMode() ? player.getCorrectChannel() : event.getMessageChannel(),
                 player.getFactionEmoji() + " **Aegis Ascendant**: you may replace the flagship with a war sun.",
                 List.of(
                         Buttons.green(

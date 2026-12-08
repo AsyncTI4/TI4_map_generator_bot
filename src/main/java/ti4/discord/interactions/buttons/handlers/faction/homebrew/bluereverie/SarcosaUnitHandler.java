@@ -147,8 +147,8 @@ public class SarcosaUnitHandler {
             buttons.add(Buttons.red(
                     player.factionButtonChecker() + DESTROY_COLOSSUS_INFANTRY + tile.getPosition() + "|"
                             + planet.getName() + "|" + target.getFaction(),
-                    "Destroy 1 Infantry: " + target.getFaction(),
-                    target.getFactionEmoji()));
+                    "Destroy 1 Infantry: " + (game.isFowMode() ? target.getFactionNameOrColor() : target.getFaction()),
+                    target.fogSafeEmoji()));
         }
         return buttons;
     }

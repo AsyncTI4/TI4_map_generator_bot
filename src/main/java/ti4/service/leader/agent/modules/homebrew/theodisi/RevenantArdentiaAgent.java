@@ -47,6 +47,10 @@ public final class RevenantArdentiaAgent extends AgentModule<RevenantArdentiaAge
             if (agentOwner == tokenOwner || !agentOwner.hasUnexhaustedLeader(ID)) {
                 continue;
             }
+            if (game.isFowMode()
+                    && !FoWHelper.getTilePositionsToShow(game, agentOwner).contains(sourceTile.getPosition())) {
+                continue;
+            }
             MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
                     agentOwner.getCardsInfoThread(),
                     agentOwner.getRepresentationNoPing() + ", " + tokenOwner.getRepresentationNoPing()
@@ -104,6 +108,13 @@ public final class RevenantArdentiaAgent extends AgentModule<RevenantArdentiaAge
                 agentOwner.getRepresentationNoPing() + " moved " + tokenOwner.getRepresentationNoPing()
                         + "'s command token to " + destinationTile.getRepresentationForButtons(game, agentOwner)
                         + " with **Kruth Torrious**.");
+        if (game.isFowMode()) {
+            MessageHelper.sendMessageToChannel(
+                    tokenOwner.getCorrectChannel(),
+                    tokenOwner.getRepresentation() + ", " + agentOwner.getRepresentationNoPing()
+                            + " moved your command token to "
+                            + destinationTile.getRepresentationForButtons(game, tokenOwner) + ".");
+        }
         ButtonHelper.deleteMessage(event);
     }
 
