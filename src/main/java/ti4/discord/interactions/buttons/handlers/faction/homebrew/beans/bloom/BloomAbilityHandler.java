@@ -124,7 +124,7 @@ public class BloomAbilityHandler {
             List<Button> buttons = getSporefallPlanetButtons(game, owner, resolver);
             if (game.isFowMode()) {
                 MessageHelper.sendMessageToChannelWithButtons(
-                        owner.getCardsInfoThread(),
+                        owner.getCorrectChannel(),
                         getSporefallPrompt(game, owner, resolver),
                         PlanetTargetService.targetButtons(game, owner, sporefallSpec(game, owner, resolver), buttons));
                 continue;
@@ -134,7 +134,7 @@ public class BloomAbilityHandler {
             }
 
             NewStuffHelper.sendPaginated(
-                    owner.getCardsInfoThread(),
+                    owner.getCorrectChannel(),
                     getSporefallPrompt(game, owner, resolver),
                     buttons,
                     List.of(Buttons.DECLINE_DELETE_BUTTONS),
@@ -145,9 +145,20 @@ public class BloomAbilityHandler {
     @ButtonHandler(SPOREFALL_PLACE)
     public static void placeSporefallInfantry(ButtonInteractionEvent event, Game game, Player owner, String buttonID) {
         String[] payload = buttonID.substring(SPOREFALL_PLACE.length()).split("\\|", 2);
-        Player resolver = payload.length == 2 ? game.getPlayerFromColorOrFaction(payload[0]) : null;
+        if (payload.length == 2 && payload[0].startsWith("planet:") && game.isFowMode()) {
+            Tile anchor = game.getTileFromPlanet(payload[0].substring("planet:".length()));
+            if (anchor == null || !FoWHelper.getTilePositionsToShow(game, owner).contains(anchor.getPosition())) {
+                ButtonHelper.deleteMessage(event);
+                return;
+            }
+        }
+        Player resolver = payload.length != 2
+                ? null
+                : payload[0].startsWith("planet:")
+                        ? game.getPlayerThatControlsPlanet(payload[0].substring("planet:".length()))
+                        : game.getPlayerFromColorOrFaction(payload[0]);
 
-        if (resolver == null) {
+        if (resolver == null || resolver == owner) {
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -257,6 +268,8 @@ public class BloomAbilityHandler {
         Tile targetTile = game.getTileFromPlanet(planetName);
         if (targetTile == null
                 || targetTile.isHomeSystem(game)
+                || (game.isFowMode()
+                        && !FoWHelper.getTilePositionsToShow(game, owner).contains(targetTile.getPosition()))
                 || !resolver.getPlanets().contains(planetName)) {
             return false;
         }

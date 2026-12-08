@@ -55,6 +55,16 @@ public class ToldarTechHandler {
         game.setStoredValue(hitKey(player, tile, unitHolder), round + "|" + hits);
     }
 
+    public static void clearCombat(Game game, Player player, Tile tile, String unitHolderName) {
+        String location = player.getFaction() + "_" + tile.getPosition() + "_" + unitHolderName;
+        game.removeStoredValue(HITS + location);
+        game.removeStoredValue(ASSIGNMENT + location);
+        game.getStoredValueMap().keySet().stream()
+                .filter(key -> key.startsWith(USED + location + "_"))
+                .toList()
+                .forEach(game::removeStoredValue);
+    }
+
     public static void recordAssignmentMessage(
             Game game,
             Player target,
@@ -128,26 +138,10 @@ public class ToldarTechHandler {
         }
         AssignmentRecord outgoing = readAssignmentRecord(game, opponent, tile, unitHolder);
         AssignmentRecord incoming = readAssignmentRecord(game, player, tile, unitHolder);
-        updateAssignment(
-                event,
-                game,
-                opponent,
-                player,
-                tile,
-                unitHolder,
-                outgoing,
-                playerHits.round(),
-                Math.max(0, playerHits.hits() - 1));
-        updateAssignment(
-                event,
-                game,
-                player,
-                opponent,
-                tile,
-                unitHolder,
-                incoming,
-                opponentHits.round(),
-                Math.max(0, opponentHits.hits() - 1));
+        updateAssignment(event, game, opponent, player, tile, unitHolder, outgoing, playerHits.round());
+        if (opponentHits.hits() > 0) {
+            updateAssignment(event, game, player, opponent, tile, unitHolder, incoming, opponentHits.round());
+        }
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 player.getRepresentationNoPing()
@@ -241,40 +235,72 @@ public class ToldarTechHandler {
             Tile tile,
             UnitHolder unitHolder,
             AssignmentRecord assignment,
-            int round,
-            int hits) {
-        event.getMessageChannel()
-                .getHistory()
-                .retrievePast(25)
-                .queue(messages -> messages.stream()
-                        .filter(message -> isAssignmentMessageFor(message, target))
-                        .findFirst()
-                        .ifPresentOrElse(
-                                message -> {
-                                    replaceAssignmentMessage(message, game, target, source, tile, unitHolder, hits);
-                                    recordAssignmentMessage(
-                                            game, target, source, tile, unitHolder, round, hits, message);
-                                },
-                                () -> updateStoredAssignment(
-                                        event, game, target, source, tile, unitHolder, assignment, hits)));
+            int round) {
+        if (isCurrentAssignment(assignment, source, round)) {
+            event.getMessageChannel()
+                    .retrieveMessageById(assignment.messageId())
+                    .queue(
+                            message -> {
+                                updateFoundAssignment(event, game, target, source, tile, unitHolder, round, message);
+                            },
+                            failure -> searchAssignment(
+                                    event, game, target, source, tile, unitHolder, round, assignment.messageId()));
+            return;
+        }
+        searchAssignment(event, game, target, source, tile, unitHolder, round, null);
     }
 
-    private static void updateStoredAssignment(
+    private static void searchAssignment(
             ButtonInteractionEvent event,
             Game game,
             Player target,
             Player source,
             Tile tile,
             UnitHolder unitHolder,
-            AssignmentRecord assignment,
-            int hits) {
-        if (!isCurrentAssignment(assignment, source)) {
+            int round,
+            String afterMessageId) {
+        event.getMessageChannel()
+                .getHistory()
+                .retrievePast(25)
+                .queue(
+                        messages -> messages.stream()
+                                .filter(message -> afterMessageId == null
+                                        || Long.compareUnsigned(
+                                                        message.getIdLong(), Long.parseUnsignedLong(afterMessageId))
+                                                > 0)
+                                .filter(message -> isAssignmentMessageFor(message, target, tile, unitHolder))
+                                .findFirst()
+                                .ifPresentOrElse(
+                                        message -> {
+                                            updateFoundAssignment(
+                                                    event, game, target, source, tile, unitHolder, round, message);
+                                        },
+                                        () -> MessageHelper.sendMessageToChannel(
+                                                event.getMessageChannel(),
+                                                target.getRepresentationNoPing()
+                                                        + ", please cancel 1 hit manually; the assignment message could not be found.")));
+    }
+
+    private static void updateFoundAssignment(
+            ButtonInteractionEvent event,
+            Game game,
+            Player target,
+            Player source,
+            Tile tile,
+            UnitHolder unitHolder,
+            int round,
+            Message message) {
+        Integer currentHits = assignmentHits(message, target, tile, unitHolder);
+        if (currentHits == null || currentHits < 1) {
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    target.getRepresentationNoPing()
+                            + ", please cancel 1 hit manually; the assignment is no longer available.");
             return;
         }
-        event.getMessageChannel().retrieveMessageById(assignment.messageId()).queue(message -> {
-            replaceAssignmentMessage(message, game, target, source, tile, unitHolder, hits);
-            recordAssignmentMessage(game, target, source, tile, unitHolder, assignment.round(), hits, message);
-        });
+        int remainingHits = currentHits - 1;
+        replaceAssignmentMessage(message, game, target, source, tile, unitHolder, remainingHits);
+        recordAssignmentMessage(game, target, source, tile, unitHolder, round, remainingHits, message);
     }
 
     private static void replaceAssignmentMessage(
@@ -360,20 +386,35 @@ public class ToldarTechHandler {
         }
     }
 
-    private static boolean isCurrentAssignment(AssignmentRecord assignment, Player source) {
-        return assignment != null && assignment.sourceFaction().equals(source.getFaction());
+    private static boolean isCurrentAssignment(AssignmentRecord assignment, Player source, int round) {
+        return assignment != null
+                && assignment.round() == round
+                && assignment.sourceFaction().equals(source.getFaction());
     }
 
-    private static boolean isAssignmentMessageFor(Message message, Player target) {
+    private static boolean isAssignmentMessageFor(Message message, Player target, Tile tile, UnitHolder unitHolder) {
+        return assignmentHits(message, target, tile, unitHolder) != null;
+    }
+
+    private static Integer assignmentHits(Message message, Player target, Tile tile, UnitHolder unitHolder) {
         List<String> buttonIds = message.getComponentTree().findAll(Button.class).stream()
                 .map(Button::getCustomId)
                 .filter(Objects::nonNull)
                 .toList();
-        return isAssignmentMessageFor(
-                buttonIds,
-                message.getContentRaw().contains(target.getRepresentationNoPing()),
-                target.factionButtonChecker(),
-                target.dummyPlayerSpoof());
+        String action = unitHolder instanceof Planet
+                ? AutoAssignGroundHitsButtonIds.PREFIX + unitHolder.getName() + "_"
+                : "autoAssignSpaceHits_" + tile.getPosition() + "_";
+        for (String id : buttonIds) {
+            for (String prefix : List.of(target.factionButtonChecker() + action, target.dummyPlayerSpoof() + action)) {
+                if (!id.startsWith(prefix)) continue;
+                try {
+                    return Integer.parseInt(id.substring(prefix.length()).split("_", 2)[0]);
+                } catch (NumberFormatException e) {
+                    return null;
+                }
+            }
+        }
+        return null;
     }
 
     static boolean isAssignmentMessageFor(

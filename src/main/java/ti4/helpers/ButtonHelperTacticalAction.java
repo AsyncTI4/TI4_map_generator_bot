@@ -408,6 +408,7 @@ public final class ButtonHelperTacticalAction {
             resetStoredValuesForTacticalAction(game);
         }
         MonumentsTEButtonHandler.offerRalNelMonumentStructureMove(game, player);
+        MorphaUnitHandler.clearOozeDeploy(game);
         ArdentiaTechHandler.clearOverlordMatrixGalvanization(game);
         ArcanumBreakthroughHandler.clearPowerWordWish(game);
         CrystellumTechHandler.clearResonanceDrive(game);

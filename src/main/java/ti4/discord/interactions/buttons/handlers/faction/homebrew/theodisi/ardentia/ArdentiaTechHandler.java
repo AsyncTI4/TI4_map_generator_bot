@@ -54,19 +54,27 @@ public class ArdentiaTechHandler {
 
     @ButtonHandler(OVERLORD_UNIT)
     public static void resolveOverlordMatrix(ButtonInteractionEvent event, Game game, Player player, String buttonID) {
-        int remaining = Integer.parseInt(game.getStoredValue(OVERLORD + "Remaining" + player.getFaction()));
+        int remaining;
+        try {
+            remaining = Integer.parseInt(game.getStoredValue(OVERLORD + "Remaining" + player.getFaction()));
+        } catch (NumberFormatException e) {
+            ButtonHelper.deleteMessage(event);
+            return;
+        }
         if (remaining < 1) {
             ButtonHelper.deleteMessage(event);
             return;
         }
 
         String[] parts = buttonID.replace(OVERLORD_UNIT, "").split("\\|", 3);
+        if (parts.length != 3) return;
         Tile tile = game.getTileByPosition(parts[0]);
         UnitHolder holder = tile == null ? null : tile.getUnitHolders().get(parts[1]);
         UnitKey unitKey = holder == null
                 ? null
                 : holder.getUnitsByState().keySet().stream()
-                        .filter(unit -> unit.asyncID().equals(parts[2]))
+                        .filter(unit -> player.unitBelongsToPlayer(unit)
+                                && unit.asyncID().equals(parts[2]))
                         .findFirst()
                         .orElse(null);
         if (unitKey == null
@@ -84,7 +92,7 @@ public class ArdentiaTechHandler {
             for (Tile tile_ : game.getTileMap().values()) {
                 for (UnitHolder holder_ : tile_.getUnitHolders().values()) {
                     for (UnitKey unit_ : holder_.getUnitsByState().keySet()) {
-                        if (unit_.asyncID().equals(unitKey.asyncID())) {
+                        if (player.unitBelongsToPlayer(unit_) && unit_.asyncID().equals(unitKey.asyncID())) {
                             baseline += holder_.getGalvanizedUnitCount(unit_);
                         }
                     }
@@ -153,7 +161,8 @@ public class ArdentiaTechHandler {
                 for (Tile tile : game.getTileMap().values()) {
                     for (UnitHolder holder : tile.getUnitHolders().values()) {
                         for (UnitKey unitKey : holder.getUnitsByState().keySet()) {
-                            if (unitKey.asyncID().equals(unitID)) {
+                            if (player.unitBelongsToPlayer(unitKey)
+                                    && unitKey.asyncID().equals(unitID)) {
                                 current += holder.getGalvanizedUnitCount(unitKey);
                             }
                         }
@@ -162,7 +171,9 @@ public class ArdentiaTechHandler {
                 for (Tile tile : game.getTileMap().values()) {
                     for (UnitHolder holder : tile.getUnitHolders().values()) {
                         for (UnitKey unitKey : holder.getUnitsByState().keySet()) {
-                            if (current <= baseline || !unitKey.asyncID().equals(unitID)) {
+                            if (current <= baseline
+                                    || !player.unitBelongsToPlayer(unitKey)
+                                    || !unitKey.asyncID().equals(unitID)) {
                                 continue;
                             }
                             int toRemove = Math.min(current - baseline, holder.getGalvanizedUnitCount(unitKey));
