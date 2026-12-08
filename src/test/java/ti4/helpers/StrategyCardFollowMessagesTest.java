@@ -228,7 +228,7 @@ class StrategyCardFollowMessagesTest extends BaseTi4Test {
                 .isEqualTo("Unable to locate the **Trade** strategy card. Commodity washing was not processed.");
         inBothFogModes(() -> {
             assertThat(en(StrategyCardFollowMessages.replenishedWithoutTrade(player)))
-                    .isEqualTo(player.getRepresentationNoPing() + "has replenished commodities.");
+                    .isEqualTo(player.getRepresentationNoPing() + " has replenished commodities.");
             assertThat(en(StrategyCardFollowMessages.washMilitaryIndustrialComplex(player)))
                     .isEqualTo(
                             player.getRepresentationUnfogged()
@@ -305,7 +305,7 @@ class StrategyCardFollowMessagesTest extends BaseTi4Test {
                     .isEqualTo(player.getRepresentation() + " Use the buttons to produce units. ");
             assertThat(en(StrategyCardFollowMessages.productionBiomes(player)))
                     .isEqualTo(player.getRepresentation()
-                            + ", you have the Production Biomes spacedock unit upgrade, and so may spend a command counter to gain 4 trade goods that you can spend on this build."
+                            + ", you have the Production Biomes space dock unit upgrade, and so may spend a command token to gain 4 trade goods that you can spend on this build."
                             + " If you do, you will also choose another player, who will gain 2 trade goods.");
             assertThat(en(StrategyCardFollowMessages.chooseProductionSystem(player)))
                     .isEqualTo(

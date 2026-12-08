@@ -121,11 +121,11 @@ public class StartTurnMessages {
     }
 
     public static Msg puppetsPrePlayPrompt() {
-        return Msg.of("turn.start.puppets.prompt");
+        return Msg.of("ac.resolve.puppets.prePlayOffer");
     }
 
     public static Msg puppetsPrePlayButton() {
-        return Msg.of("turn.start.puppets.prePlay.button");
+        return Msg.of("ac.resolve.puppets.prePlay.button");
     }
 
     public static Msg exhaustedStrategyCardPing(Player pinged, String strategyCardName) {
@@ -141,7 +141,9 @@ public class StartTurnMessages {
     }
 
     public static Msg visionariaPingTradeGoods(int tradeGoods) {
-        return Msg.of("turn.start.visionariaPing.tradeGoods").with("count", String.valueOf(tradeGoods));
+        return Msg.of("turn.start.visionariaPing.tradeGoods")
+                .with("count", Arg.count(tradeGoods))
+                .with("countNum", String.valueOf(tradeGoods));
     }
 
     public static Msg messageLink(String jumpLink) {

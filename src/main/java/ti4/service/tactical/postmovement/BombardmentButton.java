@@ -29,12 +29,12 @@ public final class BombardmentButton implements PostMovementAbilityButton {
         if (ctx.tile().getUnitHolders().size() > 2) {
             buttons.add(Buttons.gray(
                     "bombardConfirm_combatRoll_" + ctx.tile().getPosition() + "_space_" + CombatRollType.bombardment,
-                    Msg.of("tactical.ability.bombardment.button"),
+                    Msg.of("combat.buttons.bombardment.button"),
                     TacticalMessages.lang(ctx.player())));
         } else {
             buttons.add(Buttons.gray(
                     "combatRoll_" + ctx.tile().getPosition() + "_space_" + CombatRollType.bombardment,
-                    Msg.of("tactical.ability.bombardment.button"),
+                    Msg.of("combat.buttons.bombardment.button"),
                     TacticalMessages.lang(ctx.player())));
         }
         return buttons;

@@ -37,7 +37,7 @@ class TacticalMessagesTest extends BaseTi4Test {
         Map<String, String> texts = Map.ofEntries(
                 Map.entry(
                         "tactical.move.nexusFlipFailed",
-                        "Failed to flip the Wormhole Nexus. Please yell at Jazzxhands"),
+                        "Failed to flip the Wormhole Nexus. If this keeps happening, report it in `#bot-bugs-and-feature-requests`."),
                 Map.entry("tactical.move.lostToTheVoid", "All units were lost to The Void."),
                 Map.entry(
                         "tactical.move.noActiveAction",
@@ -63,18 +63,12 @@ class TacticalMessagesTest extends BaseTi4Test {
                         "Landing failed for an unknown reason. Regenerated buttons, please ping bothelper if the problem persists."),
                 Map.entry(
                         "tactical.landing.landFailed",
-                        "Failed to land units, regenerating buttons.\nIf the problem persists please yell at Jazzxhands"),
+                        "Failed to land units. The buttons have been regenerated.\nIf this keeps happening, report it in `#bot-bugs-and-feature-requests`."),
                 Map.entry(
                         "tactical.landing.unlandFailed",
-                        "Failed to un-land units, regenerating buttons.\nIf the problem persists please yell at Jazzxhands"),
+                        "Failed to un-land units. The buttons have been regenerated.\nIf this keeps happening, report it in `#bot-bugs-and-feature-requests`."),
                 Map.entry("tactical.summary.noLegalPath", "(NO LEGAL PATH FOUND)"),
                 Map.entry("tactical.summary.nothing", "> Nothing"),
-                Map.entry(
-                        "tactical.summary.mayHaveUsedGravityDriveOrTempesta",
-                        ", may have used _Gravity Drive_ or _Tempesta_)"),
-                Map.entry("tactical.summary.mayHaveUsedGravityDrive", ", may have used _Gravity Drive_)"),
-                Map.entry("tactical.summary.mayHaveUsedTempesta", ", may have used _Tempesta_)"),
-                Map.entry("tactical.summary.noGravityDrive", ", __does not have _Gravity Drive___)"),
                 Map.entry(
                         "tactical.summary.imperator",
                         " (has _Imperator_ for +1 movement for one ship when moving into a legendary planet's system)"),
@@ -85,7 +79,7 @@ class TacticalMessagesTest extends BaseTi4Test {
                 Map.entry("tactical.ability.moveCharon.button", "Move Charon Into This System"),
                 Map.entry("tactical.ability.muaatHero.button", "Nova Seed This Tile"),
                 Map.entry("tactical.ability.sardakkHero.button", "Use Sardakk Hero"),
-                Map.entry("tactical.ability.bombardment.button", "Roll BOMBARDMENT"),
+                Map.entry("combat.buttons.bombardment.button", "Roll Bombardment"),
                 Map.entry("common.done.button", "Done"));
         texts.forEach((key, old) -> assertThat(en(Msg.of(key))).as(key).isEqualTo(old));
     }
@@ -154,9 +148,21 @@ class TacticalMessagesTest extends BaseTi4Test {
         assertThat(en(TacticalMessages.fromPlanet("Jord"))).isEqualTo(" from the planet " + "Jord");
         assertThat(en(TacticalMessages.fromElsewhere("<:dd:1>, <:fs:1>")))
                 .isEqualTo("-# Units from elsewhere: " + "<:dd:1>, <:fs:1>");
-        assertThat(en(TacticalMessages.exceedsMove(3, 2)))
-                .isEqualTo(" (distance exceeds move value (" + 3 + " > " + 2 + ")");
         assertThat(en(TacticalMessages.gravityRifts(2)))
                 .isEqualTo(" (gravity rifts along a path could add +" + 2 + " movement if used)");
+    }
+
+    @Test
+    void movementWarningIncludesTheBonusAndClosesTheParenthesis() {
+        Map<String, String> suffixByBonus = Map.of(
+                "possibleGravityDriveOrTempesta", ", may have used _Gravity Drive_ or _Tempesta_",
+                "possibleGravityDrive", ", may have used _Gravity Drive_",
+                "usedGravityDrive", ", used _Gravity Drive_",
+                "possibleTempesta", ", may have used _Tempesta_",
+                "missingGravityDrive", ", __does not have _Gravity Drive___",
+                "none", "");
+        suffixByBonus.forEach((bonus, suffix) -> assertThat(en(TacticalMessages.exceedsMove(3, 2, bonus)))
+                .as(bonus)
+                .isEqualTo(" (distance exceeds move value (3 > 2)" + suffix + ")"));
     }
 }

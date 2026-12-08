@@ -31,12 +31,12 @@ class ShuffleACBackIntoDeck extends GameStateSubcommand {
         Game game = getGame();
         String acID = ActionCardHelper.getDiscardedAcID(game, acIndex);
         if (acID == null) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), Msg.of("ac.errors.noSuchIdRetryLower"), getGame());
+            MessageHelper.sendMessageToChannel(event.getChannel(), Msg.of("ac.errors.noSuchIdRetry"), getGame());
             return;
         }
         boolean picked = game.shuffleActionCardBackIntoDeck(acIndex);
         if (!picked) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), Msg.of("ac.errors.noSuchIdRetryLower"), getGame());
+            MessageHelper.sendMessageToChannel(event.getChannel(), Msg.of("ac.errors.noSuchIdRetry"), getGame());
             return;
         }
         String sb = "Game: " + game.getName() + " " + "Player: "

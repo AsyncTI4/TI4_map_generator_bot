@@ -317,29 +317,24 @@ public class TacticalActionOutputService {
                 || ruptureIgnoresAnomalies
                 || alluringThroneIgnoresAnomalies;
         if (distance > moveValue && distance < 90 && !game.isL1Hero()) {
-            output.append(TacticalMessages.render(TacticalMessages.exceedsMove(distance, moveValue), player, game));
-
+            String bonus = "none";
             boolean tempestaAvailable = canApplyTempestaMoveBonus(game, player);
             if (tempestaAvailable) {
                 maxBonus++;
             }
             if (player.hasTech("gd")) {
                 maxBonus++;
-                output.append(TacticalMessages.render(
-                        Msg.of(
-                                tempestaAvailable
-                                        ? "tactical.summary.mayHaveUsedGravityDriveOrTempesta"
-                                        : "tactical.summary.mayHaveUsedGravityDrive"),
-                        player,
-                        game));
+                bonus = tempestaAvailable ? "possibleGravityDriveOrTempesta" : "possibleGravityDrive";
             } else if (BlueReverieTechHelper.consumeGravityDriveBonus(game, player)) {
                 maxBonus++;
-                output.append(", used _Gravity Drive_)");
+                bonus = "usedGravityDrive";
             } else if (tempestaAvailable) {
-                output.append(TacticalMessages.render(Msg.of("tactical.summary.mayHaveUsedTempesta"), player, game));
+                bonus = "possibleTempesta";
             } else if (!player.hasTech("gd_br") && !game.isTwilightsFallMode()) {
-                output.append(TacticalMessages.render(Msg.of("tactical.summary.noGravityDrive"), player, game));
+                bonus = "missingGravityDrive";
             }
+            output.append(
+                    TacticalMessages.render(TacticalMessages.exceedsMove(distance, moveValue, bonus), player, game));
             String cyclotronTilePosition = game.getStoredValue("dihmohnCyclotron_" + player.getFaction());
             if (!cyclotronTilePosition.isEmpty()) {
                 Tile cyclotronTile = game.getTileByPosition(cyclotronTilePosition);

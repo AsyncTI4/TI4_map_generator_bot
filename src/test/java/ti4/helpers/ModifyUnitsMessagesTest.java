@@ -109,7 +109,7 @@ class ModifyUnitsMessagesTest extends BaseTi4Test {
             assertThat(en(TacticalActionMessages.retreatGroundButton("pds", x, PLANET)))
                     .isEqualTo("Retreat " + StringHelper.pluralize(x, "PDS") + " on " + PLANET);
             assertThat(en(TacticalActionMessages.retreatGroundButton("spacedock", x, PLANET)))
-                    .isEqualTo("Retreat " + StringHelper.pluralize(x, "Spacedock") + " on " + PLANET);
+                    .isEqualTo("Retreat " + StringHelper.pluralize(x, "space dock") + " on " + PLANET);
         }
         assertThat(en(Msg.of("tactical.retreat.done.button"))).isEqualTo("Done Retreating troops");
         inBothFogModes(() -> {
@@ -141,13 +141,11 @@ class ModifyUnitsMessagesTest extends BaseTi4Test {
                             + " if you wish to enter coexistence on " + PLANET
                             + " please tell the bot with the buttons.\n\n");
             for (int mechCount : List.of(1, 2, 3)) {
+                String payment = mechCount == 1
+                        ? " due to an Omniopiares (Keleres mech)."
+                        : " separately for each of the " + mechCount + " Keleres mechs.";
                 assertThat(en(TacticalActionMessages.keleresMech(player, mechCount)))
-                        .isEqualTo(player.getRepresentationUnfogged()
-                                + ", you must pay 1 influence" + (mechCount > 1 ? ", " + mechCount + " times," : "")
-                                + " due to "
-                                + (mechCount == 1 ? "a" : mechCount) + " Omniopiare"
-                                + (mechCount == 1 ? "s" : "tis") + " (Keleres mech" + (mechCount == 1 ? "" : "s")
-                                + ").");
+                        .isEqualTo(player.getRepresentationUnfogged() + ", you must pay 1 influence" + payment);
             }
             assertThat(en(TacticalActionMessages.unfogged("tactical.landing.returnFighters", player)))
                     .isEqualTo(

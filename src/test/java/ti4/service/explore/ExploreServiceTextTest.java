@@ -152,8 +152,7 @@ class ExploreServiceTextTest extends BaseTi4Test {
         }
         assertThat(en(Msg.of("explore.mirage.saarMechOffer").with("player", Arg.raw("<P>"))))
                 .isEqualTo(
-                        "<P> you may pay 1 trade good to place 1 "
-                                + " mech here.\n-# Do not do this prior to exploring; it is an \"after\", while exploring is a \"when\".");
+                        "<P> you may pay 1 trade good to place 1 mech here.\n-# Explore Mirage first, then resolve this ability.");
         assertThat(en(Msg.of("explore.volatileFuelSource.resolve")
                         .with("player", Arg.raw("<P>"))
                         .with("tokens", Arg.raw("3/3/2"))

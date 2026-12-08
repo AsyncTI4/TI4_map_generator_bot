@@ -634,7 +634,8 @@ public class CardsInfoService {
         }
 
         if (player.hasRelicReady("heartofixth")) {
-            buttons.add(Buttons.blue("exhaustRelic_heartofixth", Msg.of("cardsinfo.heartOfIxth.button"), lang));
+            buttons.add(
+                    Buttons.blue("exhaustRelic_heartofixth", Msg.of("explore.relic.heartOfIxth.exhaust.button"), lang));
         }
 
         if (player.hasAbility("planetary_reconfiguration")) {

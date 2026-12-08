@@ -36,14 +36,14 @@ class PurgeAC extends GameStateSubcommand {
         }
 
         if (acID == null) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), Msg.of("ac.errors.noSuchIdRetryLower"), getGame());
+            MessageHelper.sendMessageToChannel(event.getChannel(), Msg.of("ac.errors.noSuchIdRetry"), getGame());
             return;
         }
 
         Game game = getGame();
         boolean removed = game.purgedActionCard(player.getUserID(), acIndex);
         if (!removed) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), Msg.of("ac.errors.noSuchIdRetryLower"), getGame());
+            MessageHelper.sendMessageToChannel(event.getChannel(), Msg.of("ac.errors.noSuchIdRetry"), getGame());
             return;
         }
         OblivionUnitHandler.doOblivionMechCheck(game, player);

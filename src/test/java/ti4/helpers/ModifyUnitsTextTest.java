@@ -44,7 +44,7 @@ class ModifyUnitsTextTest extends BaseTi4Test {
         assertThat(en(withPlayer("combat.devotion.destroyedOwnUnit")
                         .with("unit", Arg.raw(UNIT))
                         .with("tile", Arg.raw(TILE))))
-                .isEqualTo(P + "used **Devotion** to destroy one of their " + UNIT + " in tile " + TILE + ".");
+                .isEqualTo(P + " used **Devotion** to destroy one of their " + UNIT + " in tile " + TILE + ".");
     }
 
     @Test

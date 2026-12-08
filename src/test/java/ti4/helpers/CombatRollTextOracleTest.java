@@ -26,8 +26,7 @@ import ti4.service.emoji.MiscEmojis;
 import ti4.testUtils.BaseTi4Test;
 
 /**
- * Byte-identity oracle for the combat roll texts moved to combat.roll.* keys. {@link Legacy} is the string-building
- * code CombatMessageHelper had before the move, copied verbatim; every case compares it with the English rendering.
+ * Checks that localized combat roll messages preserve the old layout with the current English wording.
  */
 class CombatRollTextOracleTest extends BaseTi4Test {
 
@@ -371,7 +370,8 @@ class CombatRollTextOracleTest extends BaseTi4Test {
             }
             String combatTypeName = StringUtils.capitalize(holderName) + " combat";
             if (rollType != CombatRollType.combatround) {
-                combatTypeName = rollType.getValue();
+                combatTypeName =
+                        rollType == CombatRollType.SpaceCannonOffence ? "Space Cannon Offense" : rollType.getValue();
                 if (rollType == CombatRollType.bombardment || rollType == CombatRollType.AFB) {
                     combatTypeName = combatTypeName.toUpperCase();
                 }

@@ -847,7 +847,7 @@ public class ComponentActionHelper {
                             + tile.getRepresentationForButtons(game, p1) + ".";
                     MessageHelper.sendMessageToChannel(event.getChannel(), successMessage);
                     TurnMessages.sendEndTurnPrompt(
-                            event.getChannel(), p1, TurnMessages.endTurnPromptAnotherActionNoPeriod(), buttons);
+                            event.getChannel(), p1, TurnMessages.endTurnPromptAnotherAction(), buttons);
                     ButtonHelper.deleteMessage(event);
                 } else if ("muaatFSsigma".equalsIgnoreCase(buttonID)) {
                     String successMessage =
@@ -864,7 +864,7 @@ public class ComponentActionHelper {
                     successMessage += "Please add units manually.";
                     MessageHelper.sendMessageToChannel(event.getChannel(), successMessage);
                     TurnMessages.sendEndTurnPrompt(
-                            event.getChannel(), p1, TurnMessages.endTurnPromptAnotherActionNoPeriod(), buttons);
+                            event.getChannel(), p1, TurnMessages.endTurnPromptAnotherAction(), buttons);
                     ButtonHelper.deleteMessage(event);
                 } else if ("lanefirMech".equalsIgnoreCase(buttonID)) {
                     String message3 = "Use buttons to drop 1 mech on a planet";
@@ -903,7 +903,7 @@ public class ComponentActionHelper {
                             event.getMessageChannel(), message2, purgeFragButtons);
                     List<Button> systemButtons = StartTurnService.getStartOfTurnButtons(p1, game, true, event);
                     TurnMessages.sendEndTurnPrompt(
-                            event.getChannel(), p1, TurnMessages.endTurnPromptAnAction(), systemButtons);
+                            event.getChannel(), p1, TurnMessages.endTurnPromptAnotherAction(), systemButtons);
                 } else if ("fabrication".equalsIgnoreCase(buttonID)) {
                     String message = "Please choose the fragment you wish to purge. ";
                     List<Button> purgeFragButtons = new ArrayList<>();

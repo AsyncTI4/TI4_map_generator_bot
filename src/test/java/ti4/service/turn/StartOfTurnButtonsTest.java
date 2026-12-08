@@ -334,7 +334,7 @@ class StartOfTurnButtonsTest extends BaseTi4Test {
         assertThat(" " + en(StartTurnMessages.messageLink(link)) + "\n").isEqualTo(" Message link is: " + link + ".\n");
         for (int tg : new int[] {0, 1, 2, 1000}) {
             assertThat(en(StartTurnMessages.visionariaPingTradeGoods(tg)))
-                    .isEqualTo("You currently have " + tg + " trade goods.");
+                    .isEqualTo("You currently have " + tg + (tg == 1 ? " trade good." : " trade goods."));
         }
     }
 
@@ -374,7 +374,7 @@ class StartOfTurnButtonsTest extends BaseTi4Test {
     void pathMessagesMatch() {
         inBothFogModes(() -> {
             for (String path : List.of("Strategic Action", "Pass Action", "Tactical Action")) {
-                String old = player.getRepresentation() + "The Starlit path points you towards a " + path + ".";
+                String old = player.getRepresentation() + " The Starlit path points you towards a " + path + ".";
                 assertThat(en(StartTurnMessages.pathPointsTowards(player, path)))
                         .isEqualTo(old);
             }

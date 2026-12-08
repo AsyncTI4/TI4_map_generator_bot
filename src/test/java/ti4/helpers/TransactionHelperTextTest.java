@@ -47,7 +47,7 @@ class TransactionHelperTextTest extends BaseTi4Test {
     }
 
     @Test
-    void washKeepsTheOldCommoditWording() {
+    void washUsesTheCorrectCommodityPlural() {
         for (int amount : new int[] {1, 2}) {
             Msg wash = Msg.of("transaction.sent.wash")
                     .with("player", Arg.raw(P1))
@@ -57,7 +57,7 @@ class TransactionHelperTextTest extends BaseTi4Test {
                     .with("before", "3")
                     .with("after", "5");
             assertThat(en(wash))
-                    .isEqualTo(P1 + " washed their " + StringHelper.pluralize(amount, "commodit")
+                    .isEqualTo(P1 + " washed their " + amount + (amount == 1 ? " commodity" : " commodities")
                             + " with :blue:; :red: trade goods went from 3 to 5.");
         }
     }
