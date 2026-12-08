@@ -18,9 +18,11 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
+import ti4.model.Source.ComponentSource;
 import ti4.model.TechnologyModel;
 import ti4.model.UnitModel;
 import ti4.service.emoji.FactionEmojis;
+import ti4.service.info.ExtraCardText;
 
 @UtilityClass
 public class ArvaxiBreakthroughHandler {
@@ -33,8 +35,12 @@ public class ArvaxiBreakthroughHandler {
     private static final String STORED_KEY = "arvaxiMobilizationEngine";
 
     public static TextDisplay mobilizationEngineCard() {
-        return TextDisplay.of(FactionEmojis.arvaxi + " **Mobilization Engine**\n> **Boon:** " + BOON_TEXT
-                + "\n> **Curse:** " + CURSE_TEXT);
+        return ExtraCardText.card(
+                "arvaxi",
+                ComponentSource.wftv,
+                "Mobilization Engine",
+                "Boon: " + BOON_TEXT + "\nCurse: " + CURSE_TEXT,
+                null);
     }
 
     public static boolean hasEngineAttached(Game game) {

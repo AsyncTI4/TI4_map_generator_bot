@@ -30,8 +30,7 @@ public class TaAbilityHandler {
     private static final String PERFECT_ARCHITECTURE = "perfect_architecture";
     private static final String PERFECT_ARCHITECTURE_RESOLVE = "taPerfectArchitecture_";
     private static final String ATTACH_DESIGN_PREFIX = "taAttachDesign_";
-    private static final List<String> ATTACHABLE_DESIGNS =
-            List.of("designtranspose", "designprestige", "designabundance");
+    static final List<String> ATTACHABLE_DESIGNS = List.of("designtranspose", "designprestige", "designabundance");
 
     public static void sendPlanetaryReconfigurationStatus(Player player, Game game) {
         if (player == null

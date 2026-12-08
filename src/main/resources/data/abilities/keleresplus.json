@@ -10,7 +10,7 @@
         "id": "custodiavigilia",
         "name": "The Praefecti",
         "faction": "keleresplus",
-        "permanentEffect": "During setup, gain the Custodia Vigilia planet card and it's planet ability card. You cannot lose these cards and Nevermore begins the game exhausted.",
+        "permanentEffect": "During setup, gain the Custodia Vigilia planet card and its planet ability card. You cannot lose these cards, and Custodia Vigilia begins the game exhausted.",
         "source": "keleresplus"
     },
     {
@@ -32,7 +32,7 @@
         "id": "shadowoperatives",
         "name": "Shadow Operatives",
         "faction": "drahn",
-        "permanentEffect": "During setup, gain the Nevermore planet card and it's planet ability card. You cannot lose these cards and Nevermore begins the game exhausted.",
+        "permanentEffect": "During setup, gain the Nevermore planet card and its planet ability card. You cannot lose these cards, and Nevermore begins the game exhausted.",
         "source": "keleresplus"
     }
 ]
