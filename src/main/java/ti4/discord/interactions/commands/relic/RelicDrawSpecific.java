@@ -12,6 +12,8 @@ import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.RelicHelper;
 import ti4.helpers.thundersedge.TeHelperUnits;
+import ti4.i18n.Arg;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.RelicModel;
@@ -35,7 +37,9 @@ class RelicDrawSpecific extends GameStateSubcommand {
         List<String> allRelics = game.getAllRelics();
         if (!allRelics.contains(relicID) && !forced) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), "Invalid relic or relic not present in deck: `" + relicID + "`");
+                    event.getChannel(),
+                    Msg.of("explore.relic.command.notInDeck").with("relic", Arg.raw(relicID)),
+                    getGame());
             return;
         }
         allRelics.remove(relicID);

@@ -164,7 +164,7 @@ public class FOWCombatThreadMirroring {
         return mirrorMessage(event, game, recipient -> render(message, recipient, game));
     }
 
-    private static boolean mirrorMessage(
+    public static boolean mirrorMessage(
             GenericInteractionCreateEvent event, Game game, Function<Player, String> messageFor) {
         if (!isFowCombatThread(event.getChannel())) return false;
 

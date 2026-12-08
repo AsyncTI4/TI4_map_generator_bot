@@ -4,6 +4,7 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.helpers.ActionCardHelper;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 class ACInfo extends GameStateSubcommand {
@@ -15,6 +16,6 @@ class ACInfo extends GameStateSubcommand {
     @Override
     public void execute(SlashCommandInteractionEvent event) {
         ActionCardHelper.sendActionCardInfo(getGame(), getPlayer(), event);
-        MessageHelper.sendMessageToEventChannel(event, "Action card info sent.");
+        MessageHelper.sendMessageToEventChannel(event, Msg.of("ac.command.infoSent"), getGame());
     }
 }

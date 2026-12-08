@@ -9,6 +9,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Player;
 import ti4.helpers.ActionCardHelper;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 class DiscardACRandom extends GameStateSubcommand {
@@ -29,7 +30,7 @@ class DiscardACRandom extends GameStateSubcommand {
         Player player = getPlayer();
         Map<String, Integer> actionCardsMap = player.getActionCards();
         if (actionCardsMap.isEmpty()) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "No Action Cards in hand");
+            MessageHelper.sendMessageToChannel(event.getChannel(), Msg.of("ac.errors.noCardsInHand"), getGame());
             return;
         }
 
