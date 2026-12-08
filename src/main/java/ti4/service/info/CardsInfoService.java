@@ -34,6 +34,7 @@ import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsBRButto
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsDSButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsTEButtonHandler;
+import ti4.discord.interactions.buttons.handlers.unit.monuments.TheodisiMonumentsHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.TwilightsFallMonumentsButtonHandler;
 import ti4.discord.interactions.commands.CommandHelper;
 import ti4.game.Game;
@@ -148,6 +149,9 @@ public class CardsInfoService {
         Button ouroborosFragmentsButton = BeansRelicHandler.getOuroborosFragmentsCardsInfoButton(player);
         if (ouroborosFragmentsButton != null) {
             buttons.add(ouroborosFragmentsButton);
+        }
+        if (TheodisiMonumentsHandler.getThroneOwner(game) != null) {
+            buttons.add(TheodisiMonumentsHandler.getThroneButton(player));
         }
         if (MonumentsService.isMonumentReady(game, player, "mentak_monument")) {
             buttons.add(MonumentsButtonHandler.getMentakMonumentButton(player));

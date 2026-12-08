@@ -22,6 +22,7 @@ import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.GameMessageManager;
 import ti4.message.MessageHelper;
+import ti4.service.draft.DraftManager;
 import ti4.service.game.GameUndoNameService;
 import ti4.service.info.CardsInfoService;
 import ti4.spring.websocket.GameWebStatePipeline;
@@ -119,6 +120,9 @@ class GameUndoService {
 
             generateSavedButtons(Objects.requireNonNullElse(savedButtonsGame, gameToUndo));
             sendAnyChangedCardsInfo(gameToUndo, loadedGame);
+            if (DraftManager.hasDraftManager(loadedGame)) {
+                loadedGame.getDraftManager().onUndo();
+            }
             GameMessageManager.removeAfter(gameName, loadedGame.getLastModifiedDate());
 
             List<String> undoCommands = removeUndoneSaves(gameToUndo, undoIndex, latestUndoIndex);

@@ -4,6 +4,7 @@ import lombok.experimental.UtilityClass;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.revenant.RevenantBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.revenant.RevenantTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.revenant.RevenantUnitsHandler;
+import ti4.discord.interactions.buttons.handlers.unit.monuments.TheodisiMonumentsHandler;
 import ti4.game.Game;
 import ti4.game.Leader;
 import ti4.game.Player;
@@ -17,6 +18,10 @@ import ti4.service.franken.FrankenAlternateTextService;
 
 @UtilityClass
 public class ExhaustLeaderService {
+
+    public static void offerAfterAgentAbilityExhaust(Game game) {
+        TheodisiMonumentsHandler.offerHallOfReverence(game);
+    }
 
     public static void exhaustLeader(Game game, Player player, Leader leader) {
         exhaustLeader(game, player, leader, null);

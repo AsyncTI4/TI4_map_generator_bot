@@ -50,6 +50,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.xan.XanAb
 import ti4.discord.interactions.buttons.handlers.planet.IxthLegendaryButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsBRButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsButtonHandler;
+import ti4.discord.interactions.buttons.handlers.unit.monuments.TheodisiMonumentsHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.WftvMonumentsHandler;
 import ti4.discord.interactions.buttons.ids.ConstructionPlacementIds;
 import ti4.discord.interactions.routing.ButtonHandler;
@@ -83,6 +84,7 @@ import ti4.model.UnitModel;
 import ti4.model.metadata.AutoPingMetadataManager;
 import ti4.service.abilities.MahactTokenService;
 import ti4.service.actioncard.LieInWaitService;
+import ti4.service.agenda.AgendaRevealNotesService;
 import ti4.service.agenda.IsPlayerElectedService;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.emoji.ExploreEmojis;
@@ -2035,6 +2037,9 @@ public final class AgendaHelper {
                 voteAmount += 2;
             }
         }
+        if (MonumentsService.hasMonument(game, player, "veylor_monument")) {
+            voteAmount = TheodisiMonumentsHandler.cathedralVotes(game, player, planet, voteAmount);
+        }
         if (game.getLaws().containsKey("absol_government")) {
             voteAmount = 1;
             if ("mr".equalsIgnoreCase(planet) || "mrte".equalsIgnoreCase(planet)) {
@@ -3215,6 +3220,8 @@ public final class AgendaHelper {
         MessageEmbed agendaEmbed = agendaModel.getRepresentationEmbed();
         String revealMessage = text(Msg.of("agenda.reveal.revealed").with("ping", raw(game.getPing())), game);
         MessageHelper.sendMessageToChannelWithEmbed(channel, revealMessage, agendaEmbed);
+        String revealNotes = AgendaRevealNotesService.buildNotes(game, agendaID);
+        if (!revealNotes.isEmpty()) MessageHelper.sendMessageToChannel(channel, revealNotes);
         AgendaEvents.revealed(game, agendaID, aCount, revealFromBottom, action);
         if (TheodisiAgendaResolver.onAgendaRevealed(game, event, agendaID)) {
             revealAgenda(event, revealFromBottom, game, channel);

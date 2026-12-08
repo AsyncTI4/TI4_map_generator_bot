@@ -463,6 +463,14 @@ public class AeternaUnitsHandler {
         }
     }
 
+    public static boolean changeCryptTokens(Game game, Player player, int change) {
+        if (game == null || player == null || !player.hasUnit("aeterna_flagship")) return false;
+        int count = getCryptTokenCount(game, player);
+        if (change < 0 && count < -change) return false;
+        game.setStoredValue(CRYPT_TOKEN_COUNT + player.getFaction(), Integer.toString(count + change));
+        return true;
+    }
+
     private static int getCryptEffectiveCapacity(Game game, Player player) {
         return 2 + 2 * getCryptTokenCount(game, player);
     }

@@ -804,7 +804,7 @@ public final class AgendaWhensAftersHelper {
 
                                 buttons.add(Buttons.gray("queueAnAfter", "Play An \"After\""));
                                 buttons.add(Buttons.PASS_ON_AFTERS);
-                                GMService.addForcePassAfterButtonForFowGM(game, player, buttons);
+                                GMService.addForcePassAfterButtonForFowGM(game, p2, buttons);
                                 MessageHelper.sendMessageToChannelWithButtons(
                                         p2.getCardsInfoThread(), msg.toString(), buttons);
                             }
@@ -1152,7 +1152,7 @@ public final class AgendaWhensAftersHelper {
             afterButtons.add(Buttons.gray("play_after_Kyro Rider", "Play Kyro Rider", FactionEmojis.kyro));
         }
 
-        if (Helper.getPlayerFromAbility(game, "galactic_threat") != null) {
+        if (!game.isFowMode() && Helper.getPlayerFromAbility(game, "galactic_threat") != null) {
             Player nekroProbably = Helper.getPlayerFromAbility(game, "galactic_threat");
             String factionChecker = "FFCC_" + nekroProbably.getFaction() + "_";
             afterButtons.add(Buttons.gray(
@@ -1169,7 +1169,7 @@ public final class AgendaWhensAftersHelper {
                     factionChecker + "play_after_Conspirators", "Use Conspirators", FactionEmojis.zealots));
         }
 
-        if (Helper.getPlayerFromUnlockedLeader(game, "keleresheroodlynn") != null) {
+        if (!game.isFowMode() && Helper.getPlayerFromUnlockedLeader(game, "keleresheroodlynn") != null) {
             Player keleresX = Helper.getPlayerFromUnlockedLeader(game, "keleresheroodlynn");
             String factionChecker = "FFCC_" + keleresX.getFaction() + "_";
             afterButtons.add(Buttons.gray(
@@ -1178,7 +1178,7 @@ public final class AgendaWhensAftersHelper {
                     FactionEmojis.Keleres));
         }
 
-        if (Helper.getPlayerFromAbility(game, "radiance") != null) {
+        if (!game.isFowMode() && Helper.getPlayerFromAbility(game, "radiance") != null) {
             Player edyn = Helper.getPlayerFromAbility(game, "radiance");
             String factionChecker = "FFCC_" + edyn.getFaction() + "_";
             afterButtons.add(Buttons.gray(
@@ -1187,7 +1187,7 @@ public final class AgendaWhensAftersHelper {
                     FactionEmojis.edyn));
         }
 
-        if (Helper.getPlayerFromAbility(game, "radiance_br") != null) {
+        if (!game.isFowMode() && Helper.getPlayerFromAbility(game, "radiance_br") != null) {
             Player edyn = Helper.getPlayerFromAbility(game, "radiance_br");
             String factionChecker = "FFCC_" + edyn.getFaction() + "_";
             afterButtons.add(Buttons.gray(
@@ -1196,7 +1196,7 @@ public final class AgendaWhensAftersHelper {
                     FactionEmojis.edyn));
         }
 
-        for (Player p1 : game.getRealPlayers()) {
+        for (Player p1 : game.isFowMode() ? List.<Player>of() : game.getRealPlayers()) {
             String factionChecker = "FFCC_" + p1.getFaction() + "_";
             if (p1.hasTechReady("dsedyng")) {
                 afterButtons.add(Buttons.gray(
@@ -1214,10 +1214,69 @@ public final class AgendaWhensAftersHelper {
                         factionChecker + "autoresolve_manualcommittee", "Use Committee Formation", CardEmojis.Agenda));
             }
         }
-        CryypterHelper.addVotCAfterButtons(game, afterButtons);
+        if (!game.isFowMode()) {
+            CryypterHelper.addVotCAfterButtons(game, afterButtons);
+        }
         afterButtons.add(Buttons.blue("no_after", "No \"After\"s (for now)", MiscEmojis.NoAfters));
         afterButtons.add(Buttons.blue("no_after_persistent", "No \"After\"s (for this agenda)", MiscEmojis.NoAfters));
         return afterButtons;
+    }
+
+    static List<Button> ownAfterButtons(Game game, Player player) {
+        List<Button> buttons = new ArrayList<>();
+        String factionChecker = player.factionButtonChecker();
+        if (player.hasAbility("galactic_threat")) {
+            buttons.add(Buttons.gray(
+                    factionChecker + "play_after_Galactic Threat Rider",
+                    "Predict Outcome for Galactic Threat",
+                    FactionEmojis.Nekro));
+        }
+        if (player.hasLeaderUnlocked("keleresheroodlynn")) {
+            buttons.add(Buttons.gray(
+                    factionChecker + "play_after_Keleres Xxcha Hero",
+                    "Play Keleres (Xxcha) Hero",
+                    FactionEmojis.Keleres));
+        }
+        if (player.hasAbility("radiance") || player.hasAbility("radiance_br")) {
+            buttons.add(Buttons.gray(
+                    factionChecker + "play_after_Edyn Radiance Ability",
+                    "Use Edyn Radiance Ability",
+                    FactionEmojis.edyn));
+        }
+        if (player.hasTechReady("dsedyng")) {
+            buttons.add(Buttons.gray(
+                    factionChecker + "play_after_Edyn Unity Algorithm", "Use Unity Algorithm", FactionEmojis.edyn));
+        }
+        if (player.hasTechReady("thveylory")) {
+            buttons.add(Buttons.gray(
+                    factionChecker + "play_after_Veylor Kleptocratic Politics",
+                    "Use Kleptocratic Politics",
+                    FactionEmojis.veylor));
+        }
+        if (game.getCurrentAgendaInfo().contains("Player")
+                && IsPlayerElectedService.isPlayerElected(game, player, "committee")) {
+            buttons.add(Buttons.gray(
+                    factionChecker + "autoresolve_manualcommittee", "Use Committee Formation", CardEmojis.Agenda));
+        }
+        if (game.isVotcMode()) {
+            CryypterHelper.addVotCAfterButtons(player, buttons);
+        }
+        return buttons;
+    }
+
+    private static void sendOwnAfterButtons(Game game) {
+        if (!game.isFowMode()) {
+            return;
+        }
+        for (Player player : game.getRealPlayers()) {
+            List<Button> buttons = ownAfterButtons(game, player);
+            if (!buttons.isEmpty()) {
+                MessageHelper.sendMessageToChannelWithButtons(
+                        player.getCardsInfoThread(),
+                        player.getRepresentationUnfogged() + ", you can also play these \"after\"s:",
+                        buttons);
+            }
+        }
     }
 
     @ButtonHandler("play_after_")
@@ -1363,6 +1422,7 @@ public final class AgendaWhensAftersHelper {
                 game,
                 afterButtons,
                 GameMessageType.AGENDA_AFTER);
+        sendOwnAfterButtons(game);
         ButtonHelper.deleteMessage(event);
     }
 

@@ -215,6 +215,7 @@ import ti4.service.planet.AddPlanetService;
 import ti4.service.planet.PlanetService;
 import ti4.service.strategycard.StrategyCardThreads;
 import ti4.service.tech.ShowTechDeckService;
+import ti4.service.transaction.HubrisAllianceRule;
 import ti4.service.transaction.SendDebtService;
 import ti4.service.transaction.SendPromissoryService;
 import ti4.service.turn.EndTurnService;
@@ -494,21 +495,32 @@ public class ButtonHelper {
         return getForcedPNSendButtons(game, receiver, sender, "naaluHeroSend_");
     }
 
+    public static List<Button> getAgreedPNSendButtons(Game game, Player receiver, Player sender) {
+        // TODO: normal games still block an agreed generic promissory note trade with Astromantic Cloak (Steel),
+        //  which should only stop forced takes.
+        if (!game.isFowMode()) return getForcedPNSendButtons(game, receiver, sender);
+        return getPNSendButtons(game, receiver, sender, "naaluHeroSend_");
+    }
+
     private static List<Button> getForcedPNSendButtons(Game game, Player receiver, Player sender, String buttonPrefix) {
-        List<Button> stuffToTransButtons = new ArrayList<>();
         if (XinTechHandler.hasAstromanticCloakSteel(sender)) {
             MessageHelper.sendMessageToChannel(
                     receiver.getCorrectChannel(),
                     receiver.getRepresentation() + ", you cannot forcibly take "
                             + sender.getRepresentationNoPing() + "'s Promissory Notes because they have "
                             + "_Astromantic Cloak (Steel)_!");
-            return stuffToTransButtons;
+            return new ArrayList<>();
         }
+        return getPNSendButtons(game, receiver, sender, buttonPrefix);
+    }
+
+    private static List<Button> getPNSendButtons(Game game, Player receiver, Player sender, String buttonPrefix) {
+        List<Button> stuffToTransButtons = new ArrayList<>();
         String idNPC = "";
         List<String> nullOwnerPNs = new ArrayList<>();
         for (String pnShortHand : sender.getPromissoryNotes().keySet()) {
             if (sender.getPromissoryNotesInPlayArea().contains(pnShortHand)
-                    || (receiver.hasAbility("hubris") && pnShortHand.endsWith("_an"))) {
+                    || HubrisAllianceRule.hidesFromSender(game, receiver, pnShortHand)) {
                 continue;
             }
             if (game.isNoSwapMode()) {
@@ -1745,20 +1757,24 @@ public class ButtonHelper {
         if (player.hasTech("dsxinystar")) {
             return false;
         }
+        return isSmotheredByPresence(game, tile, player) || TeHelperUnits.affectedByQuietus(game, player, tile);
+    }
+
+    private static boolean isSmotheredByPresence(Game game, Tile tile, Player player) {
         for (Player p2 : game.getRealPlayersExcludingThis(player)) {
-            if (p2.hasTech("tf-smotheringpresence")) {
-                for (String tilePos : Adjacency.of(game, p2).withSelf().into(tile.getPosition())) {
-                    Tile t2 = game.getTileByPosition(tilePos);
-                    for (UnitHolder uH : t2.getUnitHolders().values()) {
-                        if (uH.getUnitCount(UnitType.Pds, p2.getColor()) > 0
-                                || uH.getUnitCount(UnitType.Spacedock, p2.getColor()) > 0) {
-                            return true;
-                        }
+            if (!p2.hasTech("tf-smotheringpresence")) continue;
+            for (String tilePos : Adjacency.of(game, p2).withSelf().into(tile.getPosition())) {
+                Tile t2 = game.getTileByPosition(tilePos);
+                if (t2 == null) continue;
+                for (UnitHolder uH : t2.getUnitHolders().values()) {
+                    if (uH.getUnitCount(UnitType.Pds, p2.getColor()) > 0
+                            || uH.getUnitCount(UnitType.Spacedock, p2.getColor()) > 0) {
+                        return true;
                     }
                 }
             }
         }
-        return TeHelperUnits.affectedByQuietus(game, player, tile);
+        return false;
     }
 
     public static int resolveOnActivationEnemyAbilities(
@@ -1827,26 +1843,14 @@ public class ButtonHelper {
                     "### Friendly reminder that all unit abilities (SUSTAIN DAMAGE, PRODUCTION, SPACE CANNON, etc.) are turned off for other players in systems with active Breaches while the Quietus (the Rebellion flagship) is in an active Breach.");
         }
 
-        if (game.isTwilightsFallMode()) {
-            boolean sent = false;
-            for (Player p2 : game.getRealPlayersExcludingThis(player)) {
-                if (p2.hasTech("tf-smotheringpresence")) {
-                    for (String tilePos : Adjacency.of(game, p2).withSelf().into(activeSystem.getPosition())) {
-                        Tile t2 = game.getTileByPosition(tilePos);
-                        for (UnitHolder uH : t2.getUnitHolders().values()) {
-                            if (uH.getUnitCount(UnitType.Pds, p2.getColor()) > 0
-                                    || uH.getUnitCount(UnitType.Spacedock, p2.getColor()) > 0) {
-                                if (!sent) {
-                                    sent = true;
-                                    MessageHelper.sendMessageToChannel(
-                                            player.getCorrectChannel(),
-                                            "### Friendly reminder that all unit abilities (SUSTAIN DAMAGE, PRODUCTION, SPACE CANNON, etc.) do not work when next to another player's structure when they have smothering presence, like this tile is.");
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+        // TODO: normal games only remind in Twilight's Fall mode and also remind dsxinystar holders; use the fog rule.
+        boolean remindOfSmothering = game.isFowMode()
+                ? !player.hasTech("dsxinystar") && isSmotheredByPresence(game, activeSystem, player)
+                : game.isTwilightsFallMode() && isSmotheredByPresence(game, activeSystem, player);
+        if (remindOfSmothering) {
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(),
+                    "### Friendly reminder that all unit abilities (SUSTAIN DAMAGE, PRODUCTION, SPACE CANNON, etc.) do not work when next to another player's structure when they have smothering presence, like this tile is.");
         }
         if (game.isL1Hero()) {
             return 0;
@@ -4612,6 +4616,10 @@ public class ButtonHelper {
         }
         if (doesPlayerHaveFSHere("tf-echoofascension", player, tile)) {
             capacity += 2;
+        }
+        if (MonumentsService.hasMonument(game, player, "ardentia_monument")
+                && MonumentsService.isInOrAdjacentToMonumentSystem(game, player, "ardentia_monument", tile)) {
+            fleetCap += 2;
         }
         for (UnitHolder capChecker : tile.getUnitHolders().values()) {
             Map<UnitModel, Integer> unitsByQuantity = getAllUnits(capChecker, player);
@@ -9486,6 +9494,11 @@ public class ButtonHelper {
         MessageHelper.sendMessageToChannelWithButton(event.getMessageChannel(), message.toString(), btn);
     }
 
+    static String presetTargetName(Game game, String target) {
+        Player targetPlayer = game.isFowMode() ? game.getPlayerFromColorOrFaction(target) : null;
+        return targetPlayer == null ? target : targetPlayer.getColor();
+    }
+
     @ButtonHandler("resolvePreassignment_")
     public static void resolvePreAssignment(Player player, Game game, ButtonInteractionEvent event, String buttonID) {
         String messageID = buttonID.split("_")[1];
@@ -9506,7 +9519,7 @@ public class ButtonHelper {
         }
         if (countMatches(buttonID, "_") > 1) {
             part2 += "_" + buttonID.split("_")[2];
-            msg += " on " + buttonID.split("_")[2];
+            msg += " on " + presetTargetName(game, buttonID.split("_")[2]);
             if (messageID.contains("Extreme") || messageID.contains("Stasis") || messageID.contains("Crisis")) {
                 part2 = buttonID.split("_")[2];
             }

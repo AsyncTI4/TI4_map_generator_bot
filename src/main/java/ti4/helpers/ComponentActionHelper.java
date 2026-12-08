@@ -36,6 +36,7 @@ import ti4.discord.interactions.buttons.handlers.unit.monuments.BeansMonumentHan
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsDSButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsPoKButtonHandler;
+import ti4.discord.interactions.buttons.handlers.unit.monuments.TheodisiMonumentsHandler;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Leader;
@@ -574,7 +575,8 @@ public class ComponentActionHelper {
                     FactionEmojis.Naaz);
             compButtons.add(abilityButton);
         }
-        if (p1.hasAbility("ritual_of_ascension") && p1.getFragments().size() >= 2) {
+        if (p1.hasAbility("ritual_of_ascension")
+                && (p1.getFragments().size() >= 2 || TheodisiMonumentsHandler.hasAsterithFragmentChoice(game, p1))) {
             compButtons.add(ArcanumAbilityHandler.getRitualOfAscensionButton(event, game, p1));
         }
         if (p1.hasAbility("puppetsoftheblade")
@@ -643,7 +645,8 @@ public class ComponentActionHelper {
         }
 
         // Get Relic
-        if (p1.enoughFragsForRelic()) {
+        if (p1.enoughFragsForRelic()
+                || !TheodisiMonumentsHandler.getAsterithRelicButtons(game, p1).isEmpty()) {
             Button getRelicButton = Buttons.green(factionChecker + prefix + "getRelic_", "Get Relic");
             if (p1.hasAbility("a_new_edifice")) {
                 getRelicButton = Buttons.green(factionChecker + prefix + "getRelic_", "Purge Fragments to Explore");
@@ -892,6 +895,8 @@ public class ComponentActionHelper {
                     }
                     purgeFragButtons.addAll(
                             ButtonHelperExplore.getSupermassiveFragmentPurgeButtons(p1, factionChecker));
+                    purgeFragButtons.addAll(
+                            TheodisiMonumentsHandler.getAsterithPurgeButtons(game, p1, purgeFragButtons));
                     Button transact3 = Buttons.red(factionChecker + "deleteButtons", "Done Purging");
                     purgeFragButtons.add(transact3);
                     MessageHelper.sendMessageToChannelWithButtons(
@@ -924,6 +929,8 @@ public class ComponentActionHelper {
                     }
                     purgeFragButtons.addAll(
                             ButtonHelperExplore.getSupermassiveFragmentPurgeButtons(p1, factionChecker));
+                    purgeFragButtons.addAll(
+                            TheodisiMonumentsHandler.getAsterithPurgeButtons(game, p1, purgeFragButtons));
                     Button transact2 = Buttons.green(factionChecker + "gain_CC", "Gain 1 Command Token");
                     purgeFragButtons.add(transact2);
                     Button transact3 =
@@ -1033,6 +1040,7 @@ public class ComponentActionHelper {
                     }
                 }
                 purgeFragButtons.addAll(ButtonHelperExplore.getSupermassiveFragmentPurgeButtons(p1, factionChecker));
+                TheodisiMonumentsHandler.addAsterithRelicPurgeButtons(game, p1, purgeFragButtons);
                 Button transact2 = Buttons.red(factionChecker + "drawRelicFromFrag", "Finish Purging and Draw Relic");
                 if (p1.hasAbility("a_new_edifice")) {
                     transact2 = Buttons.red(factionChecker + "drawRelicFromFrag", "Finish Purging and Explore");

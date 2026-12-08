@@ -8,6 +8,7 @@ import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.handlers.unit.monuments.TheodisiMonumentsHandler;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Leader;
@@ -201,6 +202,17 @@ public class StonebornLeadersHandler {
 
     @ButtonHandler(PURGE_HAZORUS_FRAGMENT)
     public static void purgeHazorusFragment(Game game, Player player, ButtonInteractionEvent event, String buttonID) {
+        purgeHazorusFragment(game, player, event, buttonID, false);
+    }
+
+    @ButtonHandler("hazorusAsterith_")
+    public static void useAsterithForHazorus(Game game, Player player, ButtonInteractionEvent event, String buttonID) {
+        purgeHazorusFragment(
+                game, player, event, PURGE_HAZORUS_FRAGMENT + buttonID.substring("hazorusAsterith_".length()), true);
+    }
+
+    private static void purgeHazorusFragment(
+            Game game, Player player, ButtonInteractionEvent event, String buttonID, boolean asterith) {
         String[] payload = buttonID.substring(PURGE_HAZORUS_FRAGMENT.length()).split("\\|", 3);
         if (payload.length != 3) {
             return;
@@ -223,7 +235,13 @@ public class StonebornLeadersHandler {
         if (!player.getFragments().contains(payload[2])) {
             return;
         }
-        ButtonHelperExplore.resolvePurgedFragments(game, player, event, List.of(payload[2]));
+        if (asterith) {
+            var fragment = Mapper.getExplore(payload[2]);
+            if (fragment == null || !TheodisiMonumentsHandler.useAsterith(game, player, fragment.getType(), event))
+                return;
+        } else {
+            ButtonHelperExplore.resolvePurgedFragments(game, player, event, List.of(payload[2]));
+        }
         offerHazorusExploration(game, player, agentOwner, payload[1], payload[2], event);
         ButtonHelper.deleteMessage(event);
     }
@@ -296,7 +314,7 @@ public class StonebornLeadersHandler {
     }
 
     private static List<Button> getHazorusFragmentButtons(Player target, Player agentOwner, String agent) {
-        return target.getFragments().stream()
+        List<Button> buttons = new ArrayList<>(target.getFragments().stream()
                 .map(Mapper::getExplore)
                 .filter(fragment -> fragment != null)
                 .map(fragment -> Buttons.green(
@@ -304,7 +322,10 @@ public class StonebornLeadersHandler {
                                 + "|" + fragment.getAlias(),
                         "Purge " + fragment.getName(),
                         ExploreEmojis.getFragEmoji(fragment.getType())))
-                .toList();
+                .toList());
+        buttons.addAll(TheodisiMonumentsHandler.getAsterithFragmentButtons(
+                target.getGame(), target, "hazorusAsterith_" + agentOwner.getFaction() + "|" + agent + "|"));
+        return buttons;
     }
 
     private static String getHazorusMessage(Player target) {
