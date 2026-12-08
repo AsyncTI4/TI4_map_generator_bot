@@ -2464,7 +2464,8 @@ public final class ButtonHelperActionCards {
                     game);
             List<Button> scButtons = new ArrayList<>();
             for (Player p2 : game.getRealPlayersExcludingThis(player)) {
-                if (!p2.hasUnplayedSCs() || !MegagameGroupService.allowsTargetInStrategyPhase(game, player, p2)) {
+                if ((!game.isFowMode() && !p2.hasUnplayedSCs())
+                        || !MegagameGroupService.allowsTargetInStrategyPhase(game, player, p2)) {
                     continue;
                 }
                 String label = text(

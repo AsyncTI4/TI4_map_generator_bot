@@ -94,6 +94,7 @@ import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsButtonH
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsDSButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsPoKButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsTEButtonHandler;
+import ti4.discord.interactions.buttons.handlers.unit.monuments.TheodisiMonumentsHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.TwilightsFallMonumentsButtonHandler;
 import ti4.discord.interactions.commands.tokens.AddTokenCommand;
 import ti4.discord.interactions.routing.ButtonHandler;
@@ -176,6 +177,7 @@ public final class ButtonHelperTacticalAction {
     }
 
     public static void endOfTacticalActionThings(Player player, Game game, ButtonInteractionEvent event) {
+        TheodisiMonumentsHandler.clearThrone(game, player);
         logTacticalAction(game, player);
         ThurvialiUnitHandler.destroyBlockadedFlightStructures(event, game, player);
         ScrapyardAbilitiesHandler.resolveEndOfTacticalAction(game, player, event);
@@ -197,6 +199,7 @@ public final class ButtonHelperTacticalAction {
         XytherisAbilityHandler.clearStingOfTheHiveRollState(game);
         OblivionAbilityHandler.offerReflectionExplore(event, game);
         TheodisiLegendaryButtonHandler.offerEndOfTacticalActionAbilities(game, player);
+        TheodisiMonumentsHandler.offerAccordsSanctuary(game, player);
         JotunnBreakthroughHandler.offerGlacialDrift(game, player);
         OnyxxaBreakthroughHandler.drawRelicsForFracturePlanetsTaken(event, game);
         BrynfolkAgent.offerAtEndOfTacticalAction(game, player);
@@ -910,6 +913,7 @@ public final class ButtonHelperTacticalAction {
     }
 
     public static void beginTacticalAction(Game game, Player player) {
+        TheodisiMonumentsHandler.remindThrone(game, player);
         TwilightsFallMonumentsButtonHandler.sendBlueTfMonumentButton(game, player);
         boolean prefersDistanceBasedTacticalActions =
                 UserSettingsManager.get(player.getUserID()).isPrefersDistanceBasedTacticalActions();
@@ -1011,7 +1015,7 @@ public final class ButtonHelperTacticalAction {
     @ButtonHandler("ringTile_")
     public static void selectActiveSystem(Player player, Game game, ButtonInteractionEvent event, String buttonID) {
         String pos = buttonID.replace("ringTile_", "");
-        Tile tile = game.getTileByPosition(pos);
+        Tile tile = FOWPlusService.isVoid(game, pos) ? FOWPlusService.voidTile(pos) : game.getTileByPosition(pos);
         if (PoliticalMarriageLLButtonHandler.blocksActivation(game, player, tile)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
@@ -1257,9 +1261,6 @@ public final class ButtonHelperTacticalAction {
         ThronesTechHandler.offerRiftTouchedBastion(game, tile);
         game.setStoredValue("lastActiveSystem", pos);
         List<Button> systemButtons = TacticalActionService.getTilesToMoveFrom(player, game, event);
-        if (FOWPlusService.isVoid(game, pos)) {
-            tile = FOWPlusService.voidTile(pos);
-        }
         FileUpload file = SystemContextImage.upload(game, event, 1, tile.getPosition(), player);
 
         StringBuilder message = new StringBuilder(text(

@@ -33,12 +33,14 @@ class HomebrewCommandTest {
                 .containsOnlyKeys("lost_legacies", "monument", "omegaphase", "refracture");
         assertThat(command.getSubcommandGroups().get("lost_legacies").getGroupSubcommands())
                 .containsOnlyKeys(
+                        "add_crypt_token",
                         "add_fragmentum_token",
                         "hc_discard",
                         "hc_draw",
                         "hc_draw_specific",
                         "hc_send",
                         "purged_stoneborn_frags",
+                        "remove_crypt_token",
                         "remove_fragmentum_token",
                         "relic_trading_hub",
                         "rev_leader_fix",
