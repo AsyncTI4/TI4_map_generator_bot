@@ -43,8 +43,14 @@ class PluralTest {
     }
 
     @Test
-    void untranslatedLanguagesFallBackToEnglishOrdinals() {
-        assertThat(Plural.ordinal(SupportedLanguage.RU, 22)).isEqualTo("22nd");
+    void russianOrdinalKeepsItsNumberUngrouped() {
+        assertThat(Plural.ordinal(SupportedLanguage.RU, 1)).isEqualTo("1-й");
+        assertThat(Plural.ordinal(SupportedLanguage.RU, 22)).isEqualTo("22-й");
+        assertThat(Plural.ordinal(SupportedLanguage.RU, 1000)).isEqualTo("1000-й");
+    }
+
+    @Test
+    void pseudoLocaleUsesTheEnglishOrdinalRules() {
         // PSEUDO keeps English ordinal rules but, like every rendered PSEUDO text, comes back bracketed and padded.
         assertThat(Plural.ordinal(SupportedLanguage.PSEUDO, 13))
                 .isEqualTo(PseudoLocalizer.decorate("13th"))

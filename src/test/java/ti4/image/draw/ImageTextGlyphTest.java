@@ -14,10 +14,12 @@ import java.awt.Graphics2D;
 import java.awt.Shape;
 import java.awt.image.BufferedImage;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
+import ti4.i18n.SupportedLanguage;
 import ti4.image.io.Fonts;
 import ti4.testUtils.BaseTi4Test;
 
@@ -46,6 +48,30 @@ class ImageTextGlyphTest extends BaseTi4Test {
         BufferedImage image = paint(400, 60, primary, g2 -> ImageText.drawString(g2, CYRILLIC_LETTERS, 5, 40));
         assertEquals(before, ImageText.undrawableCodePoints().sum());
         assertTrue(paintedPixels(image, 0, image.getWidth()) > 0);
+    }
+
+    @Test
+    void russianMapLabelsHaveDrawableCyrillicGlyphs() {
+        var language = SupportedLanguage.RU;
+        var labels = List.of(
+                ImageLabels.passed(language),
+                ImageLabels.active(language),
+                ImageLabels.afk(language),
+                ImageLabels.afkAside(language),
+                ImageLabels.eliminated(language),
+                ImageLabels.dummy(language),
+                ImageLabels.npc(language),
+                ImageLabels.out(language),
+                ImageLabels.victoryPoints(language),
+                ImageLabels.faceDownPlot(language, 12));
+        Font primary = ti(20);
+        for (String label : labels) {
+            assertTrue(
+                    label.codePoints()
+                            .anyMatch(cp -> Character.UnicodeScript.of(cp) == Character.UnicodeScript.CYRILLIC),
+                    label);
+            assertTrue(ImageText.canDraw(primary, label), label);
+        }
     }
 
     @Test
