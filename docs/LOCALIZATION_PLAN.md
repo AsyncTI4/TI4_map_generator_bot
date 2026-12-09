@@ -379,6 +379,8 @@ Each row is one PR. Every PR leaves English output unchanged unless its row says
 | 0C-3 | Russian descriptions and choice names for player commands in `commands_ru.properties`, one translator PR per group (`/game`+`/player`; `/ac`, `/pn`, `/so`; `/status`, `/tech`, `/planet`; `/help`, `/search`, `/user`); the first one adds CODEOWNERS for `i18n/**/*_ru*`, `help/ru/**`, `data/i18n/ru/**`, `alias/ru/**` | 0C-2 |
 | 0C-4 | `/help` looks for `help/<lang>/` first; Russian `NewPlayerIntro`, `HowToPlayTI4` and `help.txt` | 0B-3 |
 
+0C-3 starts with Russian descriptions for all 129 metadata keys under `/ac`, `/pn` and `/so`. The existing guild allowlist controls registration.
+
 **Phase 1: core game flows, closed Russian beta.** For each flow, a developer PR moves the call sites onto English keys (no visible change), then a translator PR adds the Russian file, reviewed by a Russian reviewer.
 
 | PR | Contents | After |
