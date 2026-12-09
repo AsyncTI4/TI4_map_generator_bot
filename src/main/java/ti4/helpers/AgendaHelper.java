@@ -2230,7 +2230,7 @@ public final class AgendaHelper {
                     game.getMainGameChannel(), text(Msg.of("agenda.refresh.notFound"), game));
             return;
         }
-        MessageEmbed agendaEmbed = agendaModel.getRepresentationEmbed();
+        MessageEmbed agendaEmbed = agendaModel.getRepresentationEmbed(Lang.of(game));
 
         String revealMessage = text(Msg.of("agenda.refresh.refreshed"), game);
         MessageHelper.sendMessageToChannelWithEmbed(game.getMainGameChannel(), revealMessage, agendaEmbed);
@@ -2951,20 +2951,22 @@ public final class AgendaHelper {
 
     public static void drawAgenda(int count, boolean fromBottom, Game game, @NotNull Player player, boolean discard) {
         if (game == null) return;
-        String sb = text(
-                withPlayer(Msg.of("agenda.draw.drawn"), player, PlayerForm.UNFOGGED)
-                        .with("count", Arg.count(count)),
-                player,
-                game);
+        SupportedLanguage language = Lang.of(player);
+        String sb = Texts.getBean()
+                .render(
+                        withPlayer(Msg.of("agenda.draw.drawn"), player, PlayerForm.UNFOGGED)
+                                .with("count", Arg.count(count)),
+                        language,
+                        game);
 
         MessageHelper.sendMessageToPlayerCardsInfoThread(player, sb);
         for (int i = 0; i < count; i++) {
             Map.Entry<String, Integer> entry = fromBottom ? game.drawBottomAgenda() : game.drawAgenda();
             if (entry != null) {
                 AgendaModel agenda = Mapper.getAgenda(entry.getKey());
-                List<MessageEmbed> agendaEmbed = Collections.singletonList(agenda.getRepresentationEmbed());
+                List<MessageEmbed> agendaEmbed = Collections.singletonList(agenda.getRepresentationEmbed(language));
 
-                List<Button> buttons = agendaButtons(agenda, entry.getValue(), discard, lang(player));
+                List<Button> buttons = agendaButtons(agenda, entry.getValue(), discard, language);
                 MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
                         player.getCardsInfoThread(), null, agendaEmbed, buttons);
             }
@@ -2975,20 +2977,22 @@ public final class AgendaHelper {
 
     private static void drawSpecificAgenda(String agendaID, Game game, @NotNull Player player) {
         if (game == null) return;
-        String sb = text(
-                withPlayer(Msg.of("agenda.draw.drawn"), player, PlayerForm.UNFOGGED)
-                        .with("count", Arg.count(1)),
-                player,
-                game);
+        SupportedLanguage language = Lang.of(player);
+        String sb = Texts.getBean()
+                .render(
+                        withPlayer(Msg.of("agenda.draw.drawn"), player, PlayerForm.UNFOGGED)
+                                .with("count", Arg.count(1)),
+                        language,
+                        game);
 
         MessageHelper.sendMessageToPlayerCardsInfoThread(player, sb);
 
         Map.Entry<String, Integer> entry = game.drawSpecificAgenda(agendaID);
         if (entry != null) {
             AgendaModel agenda = Mapper.getAgenda(entry.getKey());
-            List<MessageEmbed> agendaEmbed = Collections.singletonList(agenda.getRepresentationEmbed());
+            List<MessageEmbed> agendaEmbed = Collections.singletonList(agenda.getRepresentationEmbed(language));
 
-            List<Button> buttons = agendaButtons(agenda, entry.getValue(), false, lang(player));
+            List<Button> buttons = agendaButtons(agenda, entry.getValue(), false, language);
             MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
                     player.getCardsInfoThread(), null, agendaEmbed, buttons);
         }
@@ -3197,7 +3201,7 @@ public final class AgendaHelper {
                                 speaker,
                                 game);
                         List<MessageEmbed> embeds =
-                                List.of(Mapper.getAgenda(id2).getRepresentationEmbed());
+                                List.of(Mapper.getAgenda(id2).getRepresentationEmbed(Lang.of(speaker)));
                         MessageHelper.sendMessageEmbedsToCardsInfoThread(speaker, sb, embeds);
                         if (revealFromBottom) {
                             id2 = game.revealAgenda(true);
@@ -3228,7 +3232,7 @@ public final class AgendaHelper {
         if (!action) {
             BannerGenerator.drawAgendaBanner(aCount, game);
         }
-        MessageEmbed agendaEmbed = agendaModel.getRepresentationEmbed();
+        MessageEmbed agendaEmbed = agendaModel.getRepresentationEmbed(Lang.of(game));
         String revealMessage = text(Msg.of("agenda.reveal.revealed").with("ping", raw(game.getPing())), game);
         MessageHelper.sendMessageToChannelWithEmbed(channel, revealMessage, agendaEmbed);
         String revealNotes = AgendaRevealNotesService.buildNotes(game, agendaID);
@@ -3535,8 +3539,9 @@ public final class AgendaHelper {
         if (!RiftSetModeService.deckInfoAvailable(game, viewerId, event.getMessageChannel())) {
             return;
         }
+        SupportedLanguage language = Lang.of(game);
         StringBuilder sb2 = new StringBuilder();
-        String sb = text(Msg.of("agenda.discards.header"), game);
+        String sb = Texts.getBean().render(Msg.of("agenda.discards.header"), language, game);
         Map<String, Integer> discardAgendas = game.getDiscardAgendas();
         List<MessageEmbed> agendaEmbeds = new ArrayList<>();
         for (Map.Entry<String, Integer> entry : discardAgendas.entrySet()) {
@@ -3545,8 +3550,8 @@ public final class AgendaHelper {
                 BotLogger.error("showDiscards: unknown agenda id '" + entry.getKey() + "' in game " + game.getName());
                 continue;
             }
-            agendaEmbeds.add(agenda.getRepresentationEmbed());
-            sb2.append(agenda.getName())
+            agendaEmbeds.add(agenda.getRepresentationEmbed(language));
+            sb2.append(agenda.localizedName(language))
                     .append(" (ID: ")
                     .append(entry.getValue())
                     .append(")\n");
@@ -3661,6 +3666,7 @@ public final class AgendaHelper {
     }
 
     public static void sendTopAgendaToCardsInfoSkipCovert(Game game, Player player, int count) {
+        SupportedLanguage language = Lang.of(player);
         int covert = 0;
         for (int x = 0; x < count; x++) {
             StringBuilder sb = new StringBuilder();
@@ -3682,15 +3688,15 @@ public final class AgendaHelper {
                     covert = 1;
 
                     if (game.getSentAgendas().get(agendaID) != null) {
-                        embed = AgendaModel.agendaIsInSomeonesHandEmbed();
+                        embed = AgendaModel.agendaIsInSomeonesHandEmbed(language);
                     } else if (agendaID != null) {
-                        embed = Mapper.getAgenda(agendaID).getRepresentationEmbed();
+                        embed = Mapper.getAgenda(agendaID).getRepresentationEmbed(language);
                     }
                 } else {
                     sb.append(text(Msg.of("agenda.look.inSomebodysHand"), player, game));
                 }
             } else if (agendaID != null) {
-                embed = Mapper.getAgenda(agendaID).getRepresentationEmbed();
+                embed = Mapper.getAgenda(agendaID).getRepresentationEmbed(language);
             } else {
                 sb.append(text(Msg.of("agenda.look.notFound"), player, game));
             }
@@ -3869,7 +3875,7 @@ public final class AgendaHelper {
             MessageHelper.sendMessageToChannelWithEmbed(
                     game.getSpeaker().getCardsInfoThread(),
                     game.getSpeaker().getRepresentation() + " the Mandate on top is attached.",
-                    agenda.getRepresentationEmbed());
+                    agenda.getRepresentationEmbed(Lang.of(game.getSpeaker())));
         } else {
             revealAgenda(event, false, game, event.getChannel());
         }

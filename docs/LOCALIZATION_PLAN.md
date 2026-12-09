@@ -582,6 +582,8 @@ The 2-1 loader accepts `name` and model-specific `shortName` fields. It validate
 
 The first 2-3 change connects `Arg.model` to the name overlay and uses translated short names on planet and technology strips in player-area images. Long localized labels fit into two columns when space permits. Missing fields fall back to English.
 
+Action card play and private hand views, and agenda reveals and private previews, use the same name overlays. The agenda type and common voting targets and the Twilight Kart Starflare override use message bundles.
+
 Tasks:
 1. Add Russian overlays for `name` and `shortName` in every official folder (1,602 entries), plus the `data_vocab` bundle.
 2. Wire `LocalizedText` into `Arg.model`, the `getRepresentation*(Lang)` and `getRepresentationEmbed(..., Lang)` methods, and the image card strips. Those strips are 100-150 px wide, so they need shrink-to-fit and a two-line split for long one-word Russian names.

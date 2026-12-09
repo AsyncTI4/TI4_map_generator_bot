@@ -11,6 +11,7 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Lang;
 import ti4.message.MessageHelper;
 import ti4.model.ActionCardModel;
 import ti4.model.Mapper;
@@ -43,7 +44,9 @@ class AmendmentAcd2ButtonHandler {
                 ? "Someone played the action card _Amendment_."
                 : player.getRepresentation() + " played the action card _Amendment_.";
         MessageHelper.sendMessageToChannelWithEmbed(
-                game.getMainGameChannel(), actionCardPlayMessage, actionCard.getRepresentationEmbed(false, true, game));
+                game.getMainGameChannel(),
+                actionCardPlayMessage,
+                actionCard.getRepresentationEmbed(false, true, game, Lang.of(game)));
 
         List<Button> buttons = new ArrayList<>();
         for (Map.Entry<String, Integer> po : game.getRevealedPublicObjectives().entrySet()) {
