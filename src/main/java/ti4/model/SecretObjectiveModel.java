@@ -35,6 +35,11 @@ public class SecretObjectiveModel implements ColorableModelInterface<SecretObjec
         return sourceModel != null;
     }
 
+    @Override
+    public String baseAlias() {
+        return sourceModel == null ? getAlias() : sourceModel.getAlias();
+    }
+
     public boolean isColorable() {
         return alias != null && alias.contains("<color>");
     }

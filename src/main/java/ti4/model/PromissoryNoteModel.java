@@ -43,6 +43,11 @@ public class PromissoryNoteModel implements ColorableModelInterface<PromissoryNo
         return sourcePNModel != null;
     }
 
+    @Override
+    public String baseAlias() {
+        return sourcePNModel == null ? getAlias() : sourcePNModel.getAlias();
+    }
+
     public boolean isColorable() {
         return "<color>".equals(color);
     }

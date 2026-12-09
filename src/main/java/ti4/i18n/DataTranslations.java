@@ -1,0 +1,111 @@
+package ti4.i18n;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.Map;
+import javax.annotation.Nullable;
+import ti4.json.JsonMapperManager;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.StreamReadFeature;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+public final class DataTranslations {
+
+    private static final JsonMapper JSON = JsonMapperManager.basic()
+            .rebuild()
+            .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
+            .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+            .build();
+
+    private record Key(SupportedLanguage language, ModelType type, String id) {}
+
+    private final Map<Key, Map<String, String>> entries;
+
+    private DataTranslations(Map<Key, Map<String, String>> entries) {
+        this.entries = Map.copyOf(entries);
+    }
+
+    public static DataTranslations empty() {
+        return new DataTranslations(Map.of());
+    }
+
+    public static DataTranslations load(Path root) throws IOException {
+        if (Files.notExists(root)) {
+            return empty();
+        }
+        Map<Key, Map<String, String>> entries = new HashMap<>();
+        try (var paths = Files.walk(root)) {
+            for (Path file : paths.filter(Files::isRegularFile)
+                    .filter(path -> path.getFileName().toString().endsWith(".json"))
+                    .sorted()
+                    .toList()) {
+                loadFile(file, root.relativize(file), entries);
+            }
+        }
+        return new DataTranslations(entries);
+    }
+
+    private static void loadFile(Path file, Path relative, Map<Key, Map<String, String>> entries) throws IOException {
+        if (relative.getNameCount() != 3) {
+            throw invalid(relative, "expected a language directory and a model folder");
+        }
+        String tag = relative.getName(0).toString();
+        SupportedLanguage language = SupportedLanguage.playerSelectable().stream()
+                .filter(candidate -> !candidate.isEnglish() && candidate.tag().equals(tag))
+                .findFirst()
+                .orElseThrow(() -> invalid(relative, "unknown overlay locale"));
+        ModelType type = ModelType.forDataFolder(relative.getName(1).toString())
+                .orElseThrow(() -> invalid(relative, "unknown model folder"));
+
+        JsonNode document;
+        try (var input = Files.newInputStream(file)) {
+            document = JSON.readTree(input);
+        } catch (JacksonException e) {
+            throw invalid(relative, "invalid JSON");
+        }
+        if (!document.isObject()) {
+            throw invalid(relative, "expected an object keyed by model ID");
+        }
+        for (var entry : document.properties()) {
+            String id = entry.getKey();
+            if (!id.equals(type.baseId(id))) {
+                throw invalid(relative, "unknown or generated model ID " + id);
+            }
+            Map<String, String> fields = readFields(relative, type, id, entry.getValue());
+            if (entries.putIfAbsent(new Key(language, type, id), fields) != null) {
+                throw invalid(relative, "duplicate model ID " + id);
+            }
+        }
+    }
+
+    private static Map<String, String> readFields(Path relative, ModelType type, String id, JsonNode node)
+            throws IOException {
+        if (!node.isObject() || node.isEmpty()) {
+            throw invalid(relative, "expected display fields for " + id);
+        }
+        Map<String, String> fields = new HashMap<>();
+        for (var field : node.properties()) {
+            if (!type.supportsDisplayField(field.getKey())) {
+                throw invalid(relative, "unknown display field " + id + "/" + field.getKey());
+            }
+            if (!field.getValue().isString() || field.getValue().stringValue().isBlank()) {
+                throw invalid(relative, "expected nonblank text for " + id + "/" + field.getKey());
+            }
+            fields.put(field.getKey(), field.getValue().stringValue());
+        }
+        return Map.copyOf(fields);
+    }
+
+    private static IOException invalid(Path relative, String detail) {
+        return new IOException(relative + ": " + detail);
+    }
+
+    @Nullable
+    String find(ModelType type, @Nullable String id, String field, SupportedLanguage language) {
+        return entries.getOrDefault(new Key(language, type, id), Map.of()).get(field);
+    }
+}
