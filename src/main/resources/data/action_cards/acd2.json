@@ -999,6 +999,7 @@
         "phase": "Any",
         "window": "When a player draws a relic",
         "text": "That player may purge that relic to gain a relic; if they do not, they must spend 1 token from their fleet pool.",
+        "notes": "After Counterfeit resolves, if the player kept the relic, resolve any of its abilities that trigger when it is gained.",
         "automationID": "counterfeit",
         "flavorText": "\"Pretty good replica,\" Garv said, smacking the broker with the inert device. Gunn leveled his rifle at him, then nodded toward the holo-map. \"Too good. Now, point us to the real artifact, and we'll even let you keep your fee.\"",
         "source": "action_deck_2"
