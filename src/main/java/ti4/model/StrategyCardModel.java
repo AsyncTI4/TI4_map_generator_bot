@@ -9,6 +9,7 @@ import lombok.Data;
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import ti4.ResourceHelper;
+import ti4.i18n.SupportedLanguage;
 import ti4.model.Source.ComponentSource;
 import ti4.service.emoji.CardEmojis;
 
@@ -162,6 +163,14 @@ public class StrategyCardModel implements ModelInterface, EmbeddableModel {
 
     public String getImageFilePath() {
         return ResourceHelper.getResourceFromFolder("strat_cards/", imageFileName + ".png");
+    }
+
+    @Nullable
+    public String getLocalizedImageFilePath(SupportedLanguage language) {
+        if (imageFileName == null || language.isEnglish() || language == SupportedLanguage.PSEUDO) {
+            return null;
+        }
+        return ResourceHelper.getResourceFromFolder("strat_cards/" + language.tag() + "/", imageFileName + ".png");
     }
 
     @Deprecated

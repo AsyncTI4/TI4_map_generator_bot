@@ -1,5 +1,6 @@
 package ti4.service.strategycard;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -246,10 +247,7 @@ public class PlayStrategyCardService {
                         game, GameEventType.SC_PLAYED, player, Map.of("scNumber", scToPlay, "scName", stratCardName));
                 BeansRelicHandler.offerTemporalDissidence(game, player, scToPlay);
                 scoreMaterCalyxaSovereignCrown(event, game, player, scModel);
-                // SEND IMAGE OR SEND EMBED IF IMAGE DOES NOT EXIST
-                if (scModel.hasImageFile()) {
-                    MessageHelper.sendMessageToChannel(mainGameChannel, scModel.getImageFileUrl());
-                } else {
+                if (!sendStrategyCardImage(mainGameChannel, scModel, lang)) {
                     baseMessageObject.addEmbeds(scModel.getRepresentationEmbed());
                 }
             }
@@ -835,6 +833,18 @@ public class PlayStrategyCardService {
                         BotLogger::catchRestError);
     }
 
+    static boolean sendStrategyCardImage(MessageChannel channel, StrategyCardModel card, SupportedLanguage language) {
+        String localizedPath = card.getLocalizedImageFilePath(language);
+        if (localizedPath != null) {
+            MessageHelper.sendFileToChannel(channel, new File(localizedPath));
+            return true;
+        }
+        if (!card.hasImageFile()) return false;
+
+        MessageHelper.sendMessageToChannel(channel, card.getImageFileUrl());
+        return true;
+    }
+
     private static void handleScMessageResponse(
             Message message,
             Game game,
@@ -879,9 +889,8 @@ public class PlayStrategyCardService {
         threadChannel = threadChannel.setAutoArchiveDuration(ThreadChannel.AutoArchiveDuration.TIME_24_HOURS);
         threadChannel.queue(m5 -> {
             if (Constants.VERBOSITY_VERBOSE.equals(game.getOutputVerbosity())
-                    && scModel.hasImageFile()
-                    && player.getSCs().contains(scToPlay)) {
-                MessageHelper.sendMessageToChannel(m5, scModel.getImageFileUrl());
+                    && player.getSCs().contains(scToPlay)
+                    && sendStrategyCardImage(m5, scModel, lang)) {
                 if (ShouldPrintFollowOrder(game, scModel)) {
                     List<Player> playersInOrder = getPlayersInFollowOrder(game, player);
                     StringBuilder playerOrder = new StringBuilder(
