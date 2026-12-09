@@ -33,13 +33,12 @@ public class StrategicAidAcd2ButtonHandler {
             offerNeighbors(player, game, candidates.getFirst());
             return;
         }
-        List<Integer> options = candidates.isEmpty()
-                ? player.getSCs().stream().sorted().toList()
-                : candidates;
+        List<Integer> options =
+                candidates.isEmpty() ? player.getSCs().stream().sorted().toList() : candidates;
         List<Button> buttons = new ArrayList<>();
         for (int sc : options) {
-            buttons.add(Buttons.gray(
-                    player.factionButtonChecker() + "strategicAidCard_" + sc, Helper.getSCName(sc, game)));
+            buttons.add(
+                    Buttons.gray(player.factionButtonChecker() + "strategicAidCard_" + sc, Helper.getSCName(sc, game)));
         }
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(

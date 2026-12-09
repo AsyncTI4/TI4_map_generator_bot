@@ -23,7 +23,10 @@ class CounterfeitAcd2ButtonHandler {
         for (Player target : game.getRealPlayers()) {
             if (target.getActualRelics().isEmpty()) continue;
             buttons.add(FoWHelper.fogSafeTargetButton(
-                    player.factionButtonChecker() + "counterfeitTarget_" + target.getFaction(), "gray", target, player));
+                    player.factionButtonChecker() + "counterfeitTarget_" + target.getFaction(),
+                    "gray",
+                    target,
+                    player));
         }
         ButtonHelper.deleteMessage(event);
         if (buttons.isEmpty()) {
@@ -42,25 +45,19 @@ class CounterfeitAcd2ButtonHandler {
     public static void resolveCounterfeitTarget(
             Player player, Game game, ButtonInteractionEvent event, String buttonID) {
         Player target = game.getPlayerFromColorOrFaction(buttonID.substring("counterfeitTarget_".length()));
-        if (target == null || target.getActualRelics().isEmpty()) return;
+        if (target == null) return;
+        String drawn = newestRealRelic(target);
+        if (drawn == null) return;
         ButtonHelper.deleteMessage(event);
 
-        // The relic just drawn is the newest real relic in the player's list.
-        String drawn = target.getRelics().reversed().stream()
-                .filter(relic -> target.getActualRelics().contains(relic))
-                .findFirst()
-                .orElse(null);
-        if (drawn == null) return;
-        List<Button> buttons = List.of(
-                Buttons.green(
-                        target.factionButtonChecker() + "counterfeitPurge_" + drawn,
-                        "Purge " + Mapper.getRelic(drawn).getName() + " To Gain A Relic"),
-                Buttons.red(target.factionButtonChecker() + "counterfeitFleet", "Spend 1 Fleet Pool Token"));
+        String relicName = Mapper.getRelic(drawn).getName();
+        List<Button> buttons = new ArrayList<>();
+        buttons.add(Buttons.green(target.factionButtonChecker() + "counterfeitPurge_" + drawn, "Purge " + relicName));
+        buttons.add(Buttons.red(target.factionButtonChecker() + "counterfeitFleet", "Spend 1 Fleet Pool Token"));
         MessageHelper.sendMessageToChannelWithButtons(
                 target.getCorrectChannel(),
-                target.getRepresentationUnfogged() + ", _Counterfeit_ was played on the relic you drew. You may purge"
-                        + " _" + Mapper.getRelic(drawn).getName() + "_ to gain a relic; if you do not, you must"
-                        + " spend 1 token from your fleet pool.",
+                target.getRepresentationUnfogged() + ", _Counterfeit_ was played on the relic you drew. You may purge _"
+                        + relicName + "_ to gain a relic; if you do not, you must spend 1 token from your fleet pool.",
                 buttons);
     }
 
@@ -74,8 +71,8 @@ class CounterfeitAcd2ButtonHandler {
         player.removeExhaustedRelic(relicId);
         MessageHelper.sendMessageToChannelWithButton(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + " purged _" + relicName + "_ for _Counterfeit_. Use the"
-                        + " button to gain a relic.",
+                player.getRepresentationUnfogged() + " purged _" + relicName
+                        + "_ for _Counterfeit_. Use the button to gain a relic.",
                 Buttons.green(player.factionButtonChecker() + "drawRelic", "Draw Relic"));
     }
 
@@ -88,7 +85,19 @@ class CounterfeitAcd2ButtonHandler {
         }
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " kept the relic and spent 1 token from their fleet pool for"
-                        + " _Counterfeit_ (" + before + "->" + player.getFleetCC() + ").");
+                player.getRepresentationNoPing()
+                        + " kept the relic and spent 1 token from their fleet pool for _Counterfeit_ (" + before + "->"
+                        + player.getFleetCC() + ").");
+    }
+
+    /** The relic just drawn is the newest real relic in the player's list. */
+    private static String newestRealRelic(Player player) {
+        List<String> relics = player.getRelics();
+        for (int i = relics.size() - 1; i >= 0; i--) {
+            if (player.getActualRelics().contains(relics.get(i))) {
+                return relics.get(i);
+            }
+        }
+        return null;
     }
 }

@@ -98,7 +98,8 @@ class BrokeredAllianceAcd2ButtonHandler {
         MessageHelper.sendMessageToChannel(
                 game.getActionsChannel(),
                 player.getRepresentationNoPing() + " allowed it: " + acting.getRepresentationNoPing()
-                        + " gained the alliance ability of " + Mapper.getLeader(commander).getName()
+                        + " gained the alliance ability of "
+                        + Mapper.getLeader(commander).getName()
                         + " through _Brokered Alliance_.");
     }
 

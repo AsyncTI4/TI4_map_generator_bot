@@ -221,8 +221,7 @@ class Acd2CardUpdatesTest extends BaseTi4Test {
                     .thenReturn("jolnarcommander");
             BrokeredAllianceAcd2ButtonHandler.revealBrokeredAlliance(player, game, event);
             Player opponent = game.getPlayer("opponent");
-            BrokeredAllianceAcd2ButtonHandler.allowBrokeredAlliance(
-                    opponent, game, event, "brokeredAllianceAllow_sol");
+            BrokeredAllianceAcd2ButtonHandler.allowBrokeredAlliance(opponent, game, event, "brokeredAllianceAllow_sol");
             assertThat(player.hasLeader("jolnarcommander")).isTrue();
             assertThat(player.getLeader("jolnarcommander").orElseThrow().isLocked())
                     .isFalse();
@@ -251,9 +250,12 @@ class Acd2CardUpdatesTest extends BaseTi4Test {
     void strategicAidLetsAChosenNeighborFollowFromReinforcements() {
         Player opponent = game.getPlayer("opponent");
         game.setStoredValue("strategicAid_r" + game.getRound() + "_sc3", "hacan");
-        assertThat(StrategicAidAcd2ButtonHandler.canFollowFromReinforcements(game, opponent, 3)).isTrue();
-        assertThat(StrategicAidAcd2ButtonHandler.canFollowFromReinforcements(game, opponent, 4)).isFalse();
-        assertThat(StrategicAidAcd2ButtonHandler.canFollowFromReinforcements(game, player, 3)).isFalse();
+        assertThat(StrategicAidAcd2ButtonHandler.canFollowFromReinforcements(game, opponent, 3))
+                .isTrue();
+        assertThat(StrategicAidAcd2ButtonHandler.canFollowFromReinforcements(game, opponent, 4))
+                .isFalse();
+        assertThat(StrategicAidAcd2ButtonHandler.canFollowFromReinforcements(game, player, 3))
+                .isFalse();
     }
 
     @Test
