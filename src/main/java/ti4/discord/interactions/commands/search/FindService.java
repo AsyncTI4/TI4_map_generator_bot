@@ -1,7 +1,9 @@
 package ti4.discord.interactions.commands.search;
 
+import java.text.Normalizer;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -15,6 +17,9 @@ import org.apache.commons.lang3.StringUtils;
 import ti4.discord.interactions.commands.search.FindRegistry.FindItem;
 import ti4.discord.interactions.commands.search.FindRegistry.FindSpec;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
+import ti4.i18n.SupportedLanguage;
 import ti4.model.Source.ComponentSource;
 
 @UtilityClass
@@ -23,7 +28,7 @@ public class FindService {
     private static final String ALL = "all";
     private static final Set<ComponentSource> DEFAULT_SOURCES =
             Set.of(ComponentSource.base, ComponentSource.pok, ComponentSource.thunders_edge);
-    private static final Pattern NON_ALPHANUMERIC_SEPARATOR_PATTERN = Pattern.compile("[^a-z0-9]+");
+    private static final Pattern NON_ALPHANUMERIC_SEPARATOR_PATTERN = Pattern.compile("[^\\p{L}\\p{N}]+");
 
     public static void execute(SlashCommandInteractionEvent event) {
         String typeKey = event.getOption(Constants.SEARCH_TYPE, null, OptionMapping::getAsString);
@@ -44,7 +49,8 @@ public class FindService {
         ComponentSource source =
                 ComponentSource.fromString(event.getOption(Constants.SOURCE, null, OptionMapping::getAsString));
 
-        List<FindItem> items = filteredItems(typeKey, query, source);
+        SupportedLanguage language = Lang.of(event, null);
+        List<FindItem> items = filteredItems(typeKey, query, source, language);
         if (!allQuery && !allTypes) {
             FindItem exactMatch = findExactMatch(items, query);
             if (exactMatch == null) {
@@ -52,13 +58,15 @@ public class FindService {
             }
             if (exactMatch != null) {
                 SearchHelper.sendSearchEmbedsToEventChannel(
-                        event, List.of(exactMatch.exactEmbed().get()));
+                        event, List.of(exactMatch.exactEmbed().apply(language)));
                 return;
             }
         }
 
-        List<MessageEmbed> embeds =
-                items.stream().limit(10).map(item -> item.listEmbed().get()).toList();
+        List<MessageEmbed> embeds = items.stream()
+                .limit(10)
+                .map(item -> item.listEmbed().apply(language))
+                .toList();
         SearchHelper.sendSearchEmbedsToEventChannel(event, embeds);
     }
 
@@ -85,6 +93,33 @@ public class FindService {
                 .toList();
     }
 
+    public static List<Command.Choice> autoCompleteQuery(CommandAutoCompleteInteractionEvent event) {
+        String typeKey = event.getOption(Constants.SEARCH_TYPE, null, OptionMapping::getAsString);
+        ComponentSource source =
+                ComponentSource.fromString(event.getOption(Constants.SOURCE, null, OptionMapping::getAsString));
+        return queryChoices(typeKey, event.getFocusedOption().getValue(), source, Lang.of(event, null));
+    }
+
+    static List<Command.Choice> queryChoices(
+            String typeKey, String query, ComponentSource source, SupportedLanguage language) {
+        return filteredItems(typeKey, StringUtils.isBlank(query) ? ALL : query, source, language).stream()
+                .filter(item ->
+                        StringUtils.isNotBlank(item.alias()) && item.alias().length() <= 100)
+                .limit(25)
+                .map(item -> new Command.Choice(
+                        StringUtils.abbreviate(choiceName(item, language, typeKey), 100), item.alias()))
+                .toList();
+    }
+
+    private static String choiceName(FindItem item, SupportedLanguage language, String typeKey) {
+        boolean twilightsFall = Constants.SEARCH_GENOMES.equals(typeKey) || Constants.SEARCH_PARADIGMS.equals(typeKey);
+        String name = twilightsFall ? item.translatedField("tfName", language) : null;
+        if (name == null) name = item.translatedField("name", language);
+        return name == null
+                ? StringUtils.defaultIfBlank(item.autoCompleteName(), item.alias())
+                : name + " [" + item.source() + "]";
+    }
+
     private static List<ComponentSource> availableSources(String typeKey) {
         return getAllItems(typeKey).stream()
                 .map(FindItem::source)
@@ -99,7 +134,8 @@ public class FindService {
                 .thenComparing(ComponentSource::prettyName);
     }
 
-    private static List<FindItem> filteredItems(String typeKey, String query, ComponentSource selectedSource) {
+    static List<FindItem> filteredItems(
+            String typeKey, String query, ComponentSource selectedSource, SupportedLanguage language) {
         List<FindItem> items = getItems(typeKey, selectedSource);
         if (isAllKeyword(query)) {
             return items.stream()
@@ -108,8 +144,12 @@ public class FindService {
         }
 
         String normalizedQuery = normalize(query);
+        SupportedLanguage matchLanguage =
+                query.codePoints().anyMatch(cp -> Character.UnicodeScript.of(cp) == Character.UnicodeScript.CYRILLIC)
+                        ? SupportedLanguage.RU
+                        : language;
         return items.stream()
-                .map(item -> new RankedItem(item, score(item, normalizedQuery)))
+                .map(item -> new RankedItem(item, score(item, normalizedQuery, matchLanguage)))
                 .filter(item -> item.score() > 0)
                 .sorted(Comparator.comparingInt(RankedItem::score)
                         .reversed()
@@ -156,13 +196,19 @@ public class FindService {
         return ALL.equals(normalize(value));
     }
 
-    private static int score(FindItem item, String query) {
+    private static int score(FindItem item, String query, SupportedLanguage language) {
         if (StringUtils.isBlank(query)) return 0;
 
         int score = 0;
         score = Math.max(score, scoreText(query, item.alias(), 1000, 850));
         score = Math.max(score, scoreText(query, item.autoCompleteName(), 950, 800));
         score = Math.max(score, scoreText(query, item.nameRepresentation(), 900, 750));
+        score = Math.max(score, scoreText(query, item.translatedField("name", language), 960, 820));
+        score = Math.max(score, scoreText(query, item.translatedField("shortName", language), 955, 815));
+        if (item.modelType() == ModelType.LEADER) {
+            score = Math.max(score, scoreText(query, item.translatedField("tfName", language), 960, 820));
+            score = Math.max(score, scoreText(query, item.translatedField("tfShortName", language), 955, 815));
+        }
         if (item.hasTextSearch()) {
             score = Math.max(score, scoreText(query, item.textSearchBlob(), 650, 500));
         }
@@ -197,14 +243,20 @@ public class FindService {
 
     private static List<String> words(String value) {
         if (value == null) return List.of();
-        return Stream.of(NON_ALPHANUMERIC_SEPARATOR_PATTERN.split(value.toLowerCase()))
+        return Stream.of(NON_ALPHANUMERIC_SEPARATOR_PATTERN.split(fold(value)))
                 .filter(StringUtils::isNotBlank)
                 .toList();
     }
 
     private static String normalize(String value) {
         if (value == null) return "";
-        return NON_ALPHANUMERIC_SEPARATOR_PATTERN.matcher(value.toLowerCase()).replaceAll("");
+        return NON_ALPHANUMERIC_SEPARATOR_PATTERN.matcher(fold(value)).replaceAll("");
+    }
+
+    private static String fold(String value) {
+        return Normalizer.normalize(value, Normalizer.Form.NFKC)
+                .toLowerCase(Locale.ROOT)
+                .replace('ё', 'е');
     }
 
     private record RankedItem(FindItem item, int score) {}

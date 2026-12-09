@@ -120,8 +120,8 @@ class ListPlayerInfoButtonHandler {
                     }
                     for (String unit : p2.getUnitsOwned()) {
                         if (unit.contains("_") || unit.contains("tf-") || unit.contains("tk-")) {
-                            messageEmbeds.add(
-                                    FrankenAlternateTextService.getUnitEmbed(game, Mapper.getUnit(unit), false));
+                            messageEmbeds.add(FrankenAlternateTextService.getUnitEmbed(
+                                    game, Mapper.getUnit(unit), false, language));
                         }
                     }
                     for (String relic : p2.getRelics()) {
@@ -197,7 +197,7 @@ class ListPlayerInfoButtonHandler {
                         }
                     }
                 }
-                case "units" -> messageEmbeds.addAll(UnitInfoService.getUnitMessageEmbeds(p2, false));
+                case "units" -> messageEmbeds.addAll(UnitInfoService.getUnitMessageEmbeds(p2, false, language));
             }
         }
 

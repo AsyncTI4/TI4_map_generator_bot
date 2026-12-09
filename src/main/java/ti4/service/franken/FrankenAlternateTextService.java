@@ -107,7 +107,12 @@ public class FrankenAlternateTextService {
     }
 
     public static MessageEmbed getUnitEmbed(Game game, UnitModel model, boolean includeAliases) {
-        MessageEmbed embed = model.getRepresentationEmbed(includeAliases);
+        return getUnitEmbed(game, model, includeAliases, SupportedLanguage.EN);
+    }
+
+    public static MessageEmbed getUnitEmbed(
+            Game game, UnitModel model, boolean includeAliases, SupportedLanguage language) {
+        MessageEmbed embed = model.getRepresentationEmbed(includeAliases, language);
         DraftCategory category = getUnitCategory(model.getAlias());
         if (category == null || !hasAlternateText(game, category, model.getAlias())) {
             return embed;

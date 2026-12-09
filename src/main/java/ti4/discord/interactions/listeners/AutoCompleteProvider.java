@@ -1504,6 +1504,7 @@ class AutoCompleteProvider {
             @NotNull CommandAutoCompleteInteractionEvent event, @NotNull String optionName) {
         List<Command.Choice> options = switch (optionName) {
             case Constants.SEARCH_TYPE -> FindService.autoCompleteType(event);
+            case Constants.SEARCH -> FindService.autoCompleteQuery(event);
             case Constants.SOURCE -> FindService.autoCompleteSource(event);
             default -> Collections.emptyList();
         };

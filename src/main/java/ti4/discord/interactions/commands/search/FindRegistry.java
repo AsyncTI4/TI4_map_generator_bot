@@ -4,16 +4,19 @@ import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import javax.annotation.Nullable;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import org.apache.commons.lang3.StringUtils;
 import ti4.helpers.Constants;
-import ti4.model.AbilityModel;
+import ti4.i18n.ModelType;
+import ti4.i18n.SupportedLanguage;
 import ti4.model.ActionCardModel;
 import ti4.model.AgendaModel;
 import ti4.model.EmbeddableModel;
@@ -26,26 +29,29 @@ import ti4.model.TileHelper;
 class FindRegistry {
 
     private static final Map<String, FindSpec> TYPES = Stream.of(
-                    spec(
+                    localizedSpec(
                             Constants.SEARCH_ABILITIES,
+                            ModelType.ABILITY,
                             "Abilities",
                             () -> Mapper.getAbilities().values(),
-                            AbilityModel::getRepresentationEmbed,
-                            model -> model.getRepresentationEmbed(true)),
-                    spec(
+                            (model, language) -> model.getRepresentationEmbed(false, language),
+                            (model, language) -> model.getRepresentationEmbed(true, language)),
+                    localizedSpec(
                             Constants.SEARCH_ACTION_CARDS,
+                            ModelType.ACTION_CARD,
                             "Action Cards",
                             () -> Mapper.getActionCards().values(),
                             FindRegistry::actionCardSearchText,
-                            model -> model.getRepresentationEmbed(true, true),
-                            model -> model.getRepresentationEmbed(true, true)),
-                    spec(
+                            (model, language) -> model.getRepresentationEmbed(true, true, null, language),
+                            (model, language) -> model.getRepresentationEmbed(true, true, null, language)),
+                    localizedSpec(
                             Constants.SEARCH_AGENDAS,
+                            ModelType.AGENDA,
                             "Agendas",
                             () -> Mapper.getAgendas().values(),
                             FindRegistry::agendaSearchText,
-                            model -> model.getRepresentationEmbed(true),
-                            model -> model.getRepresentationEmbed(true)),
+                            (model, language) -> model.getRepresentationEmbed(true, language),
+                            (model, language) -> model.getRepresentationEmbed(true, language)),
                     spec(
                             Constants.SEARCH_ATTACHMENTS,
                             "Attachments",
@@ -72,74 +78,83 @@ class FindRegistry {
                             EmbeddableModel::getRepresentationEmbed),
                     spec(
                             Constants.SEARCH_EXPLORES,
+                            ModelType.EXPLORE,
                             "Explores",
                             () -> Mapper.getExplores().values(),
                             model -> model.getRepresentationEmbed(true, true),
                             model -> model.getRepresentationEmbed(true, true)),
-                    spec(
+                    localizedSpec(
                             Constants.SEARCH_FACTIONS,
+                            ModelType.FACTION,
                             "Factions",
                             Mapper::getFactionsValues,
-                            model -> model.getRepresentationEmbed(true, false),
-                            model -> model.getRepresentationEmbed(true, false)),
+                            (model, language) -> model.getRepresentationEmbed(true, false, language),
+                            (model, language) -> model.getRepresentationEmbed(true, false, language)),
                     spec(
                             Constants.SEARCH_GALACTIC_EVENTS,
                             "Galactic Events",
                             () -> Mapper.getGalacticEvents().values(),
                             model -> model.getRepresentationEmbed(true),
                             model -> model.getRepresentationEmbed(true)),
-                    spec(
+                    localizedSpec(
                             Constants.SEARCH_LEADERS,
+                            ModelType.LEADER,
                             "Leaders",
                             () -> Mapper.getLeaders().values(),
-                            model -> model.getRepresentationEmbed(true, true, true, true),
-                            model -> model.getRepresentationEmbed(true, true, true, true)),
-                    spec(
+                            (model, language) -> model.getRepresentationEmbed(true, true, true, true, false, language),
+                            (model, language) -> model.getRepresentationEmbed(true, true, true, true, false, language)),
+                    localizedSpec(
                             Constants.SEARCH_GENOMES,
+                            ModelType.LEADER,
                             "Genomes",
                             () -> Mapper.getDeck(Constants.TF_GENOME).getNewDeck().stream()
                                     .map(Mapper::getLeader)
                                     .toList(),
-                            model -> model.getRepresentationEmbed(true, true, false, true, true),
-                            model -> model.getRepresentationEmbed(true, true, false, true, true)),
-                    spec(
+                            (model, language) -> model.getRepresentationEmbed(true, true, false, true, true, language),
+                            (model, language) -> model.getRepresentationEmbed(true, true, false, true, true, language)),
+                    localizedSpec(
                             Constants.SEARCH_PARADIGMS,
+                            ModelType.LEADER,
                             "Paradigms",
                             () -> Mapper.getDeck(Constants.TF_PARADIGM).getNewDeck().stream()
                                     .map(Mapper::getLeader)
                                     .toList(),
-                            model -> model.getRepresentationEmbed(true, true, false, true, true),
-                            model -> model.getRepresentationEmbed(true, true, false, true, true)),
-                    spec(
+                            (model, language) -> model.getRepresentationEmbed(true, true, false, true, true, language),
+                            (model, language) -> model.getRepresentationEmbed(true, true, false, true, true, language)),
+                    localizedSpec(
                             Constants.SEARCH_PLANETS,
+                            ModelType.PLANET,
                             "Planets",
                             TileHelper::getAllPlanetModels,
-                            EmbeddableModel::getRepresentationEmbed,
-                            model -> model.getRepresentationEmbed(true)),
+                            (model, language) -> model.getRepresentationEmbed(false, language),
+                            (model, language) -> model.getRepresentationEmbed(true, language)),
                     spec(
                             Constants.SEARCH_PLOTS,
                             "Plots",
                             () -> Mapper.getPlots().values(),
                             EmbeddableModel::getRepresentationEmbed,
                             EmbeddableModel::getRepresentationEmbed),
-                    spec(
+                    localizedSpec(
                             Constants.SEARCH_PROMISSORY_NOTES,
+                            ModelType.PROMISSORY_NOTE,
                             "Promissory Notes",
                             () -> Mapper.getPromissoryNotes().values(),
-                            model -> model.getRepresentationEmbed(false, true, true),
-                            model -> model.getRepresentationEmbed(false, true, true)),
+                            (model, language) -> model.getRepresentationEmbed(false, true, true, language),
+                            (model, language) -> model.getRepresentationEmbed(false, true, true, language)),
                     spec(
                             Constants.SEARCH_PUBLIC_OBJECTIVES,
+                            ModelType.PUBLIC_OBJECTIVE,
                             "Public Objectives",
                             () -> Mapper.getPublicObjectives().values(),
                             model -> model.getRepresentationEmbed(true),
                             model -> model.getRepresentationEmbed(true)),
-                    spec(
+                    localizedSpec(
                             Constants.SEARCH_RELICS,
+                            ModelType.RELIC,
                             "Relics",
                             () -> Mapper.getRelics().values(),
-                            model -> model.getRepresentationEmbed(true, true),
-                            model -> model.getRepresentationEmbed(true, true)),
+                            (model, language) -> model.getRepresentationEmbed(true, true, language),
+                            (model, language) -> model.getRepresentationEmbed(true, true, language)),
                     spec(
                             Constants.SEARCH_RULES,
                             "Rules",
@@ -148,24 +163,28 @@ class FindRegistry {
                             EmbeddableModel::getRepresentationEmbed),
                     spec(
                             Constants.SEARCH_SECRET_OBJECTIVES,
+                            ModelType.SECRET_OBJECTIVE,
                             "Secret Objectives",
                             () -> Mapper.getSecretObjectives().values(),
                             model -> model.getRepresentationEmbed(true),
                             model -> model.getRepresentationEmbed(true)),
-                    spec(
+                    localizedSpec(
                             Constants.SEARCH_STRATEGY_CARDS,
+                            ModelType.STRATEGY_CARD,
                             "Strategy Cards",
                             () -> Mapper.getStrategyCards().values(),
-                            model -> model.getRepresentationEmbed(true),
-                            model -> model.getRepresentationEmbed(true)),
-                    spec(
+                            (model, language) -> model.getRepresentationEmbed(true, language),
+                            (model, language) -> model.getRepresentationEmbed(true, language)),
+                    localizedSpec(
                             Constants.SEARCH_TECHS,
+                            ModelType.TECHNOLOGY,
                             "Techs",
                             () -> Mapper.getTechs().values(),
-                            model -> model.getRepresentationEmbed(true, true),
-                            model -> model.getRepresentationEmbed(true, true)),
+                            (model, language) -> model.getRepresentationEmbed(true, true, language),
+                            (model, language) -> model.getRepresentationEmbed(true, true, language)),
                     spec(
                             Constants.SEARCH_TILES,
+                            ModelType.SYSTEM,
                             "Tiles",
                             TileHelper::getAllTileModels,
                             EmbeddableModel::getRepresentationEmbed,
@@ -176,12 +195,13 @@ class FindRegistry {
                             () -> Mapper.getTokens().values(),
                             EmbeddableModel::getRepresentationEmbed,
                             EmbeddableModel::getRepresentationEmbed),
-                    spec(
+                    localizedSpec(
                             Constants.SEARCH_UNITS,
+                            ModelType.UNIT,
                             "Units",
                             () -> Mapper.getUnits().values(),
-                            EmbeddableModel::getRepresentationEmbed,
-                            model -> model.getRepresentationEmbed(true)))
+                            (model, language) -> model.getRepresentationEmbed(false, language),
+                            (model, language) -> model.getRepresentationEmbed(true, language)))
             .collect(
                     Collectors.toMap(FindSpec::key, Function.identity(), (first, second) -> first, LinkedHashMap::new));
 
@@ -193,26 +213,38 @@ class FindRegistry {
         return TYPES.get(key);
     }
 
-    private static <T extends ModelInterface & EmbeddableModel> FindSpec spec(
+    private static <T extends ModelInterface & EmbeddableModel> FindSpec localizedSpec(
             String key,
+            ModelType type,
+            String displayName,
+            Supplier<Collection<T>> models,
+            BiFunction<T, SupportedLanguage, MessageEmbed> exactEmbed,
+            BiFunction<T, SupportedLanguage, MessageEmbed> listEmbed) {
+        return localizedSpec(key, type, displayName, models, model -> "", exactEmbed, listEmbed);
+    }
+
+    private static <T extends ModelInterface & EmbeddableModel> FindSpec localizedSpec(
+            String key,
+            @Nullable ModelType type,
             String displayName,
             Supplier<Collection<T>> models,
             Function<T, String> textSearch,
-            Function<T, MessageEmbed> exactEmbed,
-            Function<T, MessageEmbed> listEmbed) {
+            BiFunction<T, SupportedLanguage, MessageEmbed> exactEmbed,
+            BiFunction<T, SupportedLanguage, MessageEmbed> listEmbed) {
         return new FindSpec(
                 key,
                 displayName,
                 () -> models.get().stream()
                         .map(model -> new FindItem(
                                 model.getAlias(),
+                                type,
                                 model.getSource(),
                                 model.getAutoCompleteName(),
                                 model.getNameRepresentation(),
                                 textSearch.apply(model),
                                 model::search,
-                                () -> exactEmbed.apply(model),
-                                () -> listEmbed.apply(model)))
+                                language -> exactEmbed.apply(model, language),
+                                language -> listEmbed.apply(model, language)))
                         .toList());
     }
 
@@ -222,20 +254,42 @@ class FindRegistry {
             Supplier<Collection<T>> models,
             Function<T, MessageEmbed> exactEmbed,
             Function<T, MessageEmbed> listEmbed) {
-        return spec(key, displayName, models, model -> "", exactEmbed, listEmbed);
+        return spec(key, null, displayName, models, exactEmbed, listEmbed);
+    }
+
+    private static <T extends ModelInterface & EmbeddableModel> FindSpec spec(
+            String key,
+            @Nullable ModelType type,
+            String displayName,
+            Supplier<Collection<T>> models,
+            Function<T, MessageEmbed> exactEmbed,
+            Function<T, MessageEmbed> listEmbed) {
+        return localizedSpec(
+                key,
+                type,
+                displayName,
+                models,
+                (model, language) -> exactEmbed.apply(model),
+                (model, language) -> listEmbed.apply(model));
     }
 
     record FindSpec(String key, String displayName, Supplier<List<FindItem>> items) {}
 
     record FindItem(
             String alias,
+            @Nullable ModelType modelType,
             ComponentSource source,
             String autoCompleteName,
             String nameRepresentation,
             String textSearchBlob,
             Predicate<String> searchMatcher,
-            Supplier<MessageEmbed> exactEmbed,
-            Supplier<MessageEmbed> listEmbed) {
+            Function<SupportedLanguage, MessageEmbed> exactEmbed,
+            Function<SupportedLanguage, MessageEmbed> listEmbed) {
+
+        @Nullable
+        String translatedField(String field, SupportedLanguage language) {
+            return modelType == null ? null : Mapper.getLocalizedText().field(modelType, alias, field, null, language);
+        }
 
         boolean matches(String query) {
             return searchMatcher.test(query);
