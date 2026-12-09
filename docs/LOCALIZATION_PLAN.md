@@ -578,7 +578,9 @@ Exit criteria:
 
 Gate for shipping official translations: a recorded licensing decision (§7).
 
-The 2-1 loader accepts `name` and model-specific `shortName` fields. It validates locale folders, canonical model IDs and values before replacing the display registry. Rule text fields can be added when their display callers are ready. The existing models and display callers continue to use English.
+The 2-1 loader accepts `name` and model-specific `shortName` fields. It validates locale folders, canonical model IDs and values before replacing the display registry. Rule text fields can be added when their display callers are ready.
+
+The first 2-3 change connects `Arg.model` to the name overlay and uses translated short names on planet and technology strips in player-area images. Long localized labels fit into two columns when space permits. Missing fields fall back to English.
 
 Tasks:
 1. Add Russian overlays for `name` and `shortName` in every official folder (1,602 entries), plus the `data_vocab` bundle.

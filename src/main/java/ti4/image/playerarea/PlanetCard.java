@@ -1,6 +1,7 @@
 package ti4.image.playerarea;
 
 import java.awt.Color;
+import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.util.List;
@@ -12,6 +13,7 @@ import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.ModelType;
 import ti4.image.draw.ColorUtil;
 import ti4.image.draw.FactionIcons;
 import ti4.image.draw.ImageText;
@@ -75,19 +77,26 @@ final class PlanetCard {
             drawResourcesAndInfluence(ctx, planet, statusOfPlanet, cardX, y);
 
             g2.setColor(isExhausted ? Color.GRAY : Color.WHITE);
-            if (planetModel.getShrinkNamePNAttach()) {
-                VerticalText.draw(
-                        g2, planetModel.getShortName().toUpperCase(Locale.ROOT), cardX + 9, y + 144, Fonts.ti(16));
-            } else {
-                VerticalText.draw(
-                        g2, planetModel.getShortName().toUpperCase(Locale.ROOT), cardX + 7, y + 144, Fonts.ti(18));
-            }
+            drawName(ctx, planetModel, cardX, y);
             drawCommodities(ctx, player, planet, cardX, y);
             return deltaX + CARD_STEP;
         } catch (Exception e) {
             BotLogger.error(new LogOrigin(player), "could not print out planet: " + planetName.toLowerCase(), e);
         }
         return deltaX;
+    }
+
+    static void drawName(PlayerAreaContext ctx, PlanetModel planet, int x, int y) {
+        Graphics2D g2 = ctx.g2();
+        boolean shrink = planet.getShrinkNamePNAttach();
+        Font font = Fonts.ti(shrink ? 16 : 18);
+        String english = planet.getShortName();
+        String name = Mapper.getLocalizedText().shortName(ModelType.PLANET, planet.getAlias(), english, ctx.language());
+        if (english.equals(name)) {
+            VerticalText.draw(g2, english.toUpperCase(Locale.ROOT), x + (shrink ? 9 : 7), y + 144, font);
+        } else {
+            VerticalText.drawFitted(g2, name, x, y + 144, 144, DETAIL_X, font);
+        }
     }
 
     private static Coexistence coexistence(Player player, String planetName) {
