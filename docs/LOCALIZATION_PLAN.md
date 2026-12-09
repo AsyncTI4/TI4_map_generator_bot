@@ -327,6 +327,12 @@ Msg.of("ac.drew").with("player", Arg.player(player)).with("count", Arg.count(n))
 
 Phases 0A and 0B can run in parallel. Phase 1 depends on both. Phase 0C uses neither ICU nor the `MessageSource`: slash-command text goes through JDA's own `ResourceBundle` (§3.8). From 0B it needs only `SupportedLanguage`, `Lang` and `UserSettings.language`, for `/help`.
 
+### Merged and pending work
+
+- **On master.** [#6345](https://github.com/AsyncTI4/TI4_map_generator_bot/pull/6345) shipped the Russian style guide and glossary, shared prompts, map and Fog of War labels, and the Russian turn, reminders, strategy cards, tactical action, combat, action cards, exploration, agenda, transactions, and cards-info bundles. Each of those 13 bundles covers every key in its English base on master.
+- **In [#6353](https://github.com/AsyncTI4/TI4_map_generator_bot/pull/6353).** The custom public objective registry writes stable IDs and reads both IDs and legacy names. The branch also includes the status and scoring migration, 149 Russian status translations from #6359, and the remaining Phase 1 message extraction from #6360. At head `3931364a31`, 32 status keys and 42 keys across other areas still fall back to English.
+- **Stacked on #6353.** [#6364](https://github.com/AsyncTI4/TI4_map_generator_bot/pull/6364) starts 0C-3 with 129 Russian slash-command descriptions for the three card commands. Further localization PRs use #6353 as their base while it is open.
+
 ### 5.0 PR map
 
 Each row is one PR. Every PR leaves English output unchanged unless its row says otherwise. "After" lists the PRs it must follow. The phase sections below hold the detailed tasks and exit criteria.
