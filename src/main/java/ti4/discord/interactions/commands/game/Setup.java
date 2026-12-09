@@ -9,6 +9,7 @@ import ti4.game.Game;
 import ti4.helpers.Constants;
 import ti4.message.MessageHelper;
 import ti4.service.game.CreateGameService;
+import ti4.service.strategycard.ImperialDrawQueue;
 import ti4.service.tigl.TiglSetupService;
 
 class Setup extends GameStateSubcommand {
@@ -70,6 +71,7 @@ class Setup extends GameStateSubcommand {
             game.setStoredValue(key, "");
             game.setStoredValue(key2, "");
             game.setStoredValue(key3, "");
+            ImperialDrawQueue.clearAwaitedResponses(game);
             if (game.getRound() > 1) {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),

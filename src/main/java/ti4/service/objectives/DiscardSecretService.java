@@ -15,6 +15,7 @@ import ti4.helpers.Helper;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.info.SecretObjectiveInfoService;
+import ti4.service.strategycard.ImperialDrawQueue;
 
 @UtilityClass
 public class DiscardSecretService {
@@ -77,7 +78,8 @@ public class DiscardSecretService {
         }
         if (game.getStoredValue(key3).contains(player.getFaction() + "*")) {
             game.setStoredValue(key3, game.getStoredValue(key3).replace(player.getFaction() + "*", ""));
-            Helper.resolveQueueSavingFirst(game, "Imperial queue drawn after discarding a secret objective");
         }
+        ImperialDrawQueue.recordResponse(game, player);
+        Helper.resolveQueueSavingFirst(game, "Imperial queue drawn after discarding a secret objective");
     }
 }
