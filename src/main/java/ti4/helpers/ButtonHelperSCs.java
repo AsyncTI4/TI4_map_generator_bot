@@ -17,6 +17,7 @@ import org.apache.commons.lang3.function.Consumers;
 import org.jetbrains.annotations.NotNull;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.DoneButtonKind;
+import ti4.discord.interactions.buttons.handlers.actioncards.acd2.StrategicAidAcd2ButtonHandler;
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.AdministrativeExemptionLLButtonHandler;
 import ti4.discord.interactions.buttons.handlers.agenda.resolver.TheodisiAgendaResolver;
 import ti4.discord.interactions.buttons.handlers.commandcounter.CommandCounterButtonHandler;
@@ -2052,6 +2053,10 @@ public final class ButtonHelperSCs {
 
         if (game.playerHasLeaderUnlockedOrAlliance(player, "netrunnerscommander") && scNum == 7) {
             return FollowTokenSpend.Outcome.NET_RUNNERS_COMMANDER;
+        }
+
+        if (StrategicAidAcd2ButtonHandler.canFollowFromReinforcements(game, player, scNum)) {
+            return FollowTokenSpend.Outcome.STRATEGIC_AID;
         }
 
         int strategicCC = player.getStrategicCC();

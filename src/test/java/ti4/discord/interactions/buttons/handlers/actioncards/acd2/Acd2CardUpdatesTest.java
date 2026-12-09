@@ -2,6 +2,7 @@ package ti4.discord.interactions.buttons.handlers.actioncards.acd2;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anySet;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
@@ -211,40 +212,48 @@ class Acd2CardUpdatesTest extends BaseTi4Test {
     }
 
     @Test
-    void brokeredAllianceGivesTheReactingPlayerAStrategyTokenAndTheTargetARandomAlliance() {
-        game.addPlayer("recipient", "Recipient");
-        Player recipient = game.getPlayer("recipient");
-        recipient.setFaction("hacan");
-        recipient.setColor("yellow");
-        int strategicBefore = player.getStrategicCC();
-        player.setTg(5);
+    void brokeredAllianceGrantsTheRevealedAbilityWhenAnotherPlayerAllowsIt() {
         try (var messages = mockStatic(MessageHelper.class);
                 var buttons = mockStatic(ButtonHelper.class);
                 var commanders = mockStatic(UnusedCommanderHelper.class)) {
             commanders
-                    .when(() -> UnusedCommanderHelper.getUnusedCommander(game))
+                    .when(() -> UnusedCommanderHelper.getUnusedCommander(eq(game), anySet()))
                     .thenReturn("jolnarcommander");
-            BrokeredAllianceAcd2ButtonHandler.resolveBrokeredAllianceTarget(
-                    player, game, event, "brokeredAllianceTarget_yellow");
-            assertThat(player.getStrategicCC()).isEqualTo(strategicBefore + 1);
-            assertThat(player.getTg()).isEqualTo(5);
-            assertThat(recipient.hasLeader("jolnarcommander")).isTrue();
-            assertThat(recipient.getLeader("jolnarcommander").orElseThrow().isLocked())
+            BrokeredAllianceAcd2ButtonHandler.revealBrokeredAlliance(player, game, event);
+            Player opponent = game.getPlayer("opponent");
+            BrokeredAllianceAcd2ButtonHandler.allowBrokeredAlliance(
+                    opponent, game, event, "brokeredAllianceAllow_sol");
+            assertThat(player.hasLeader("jolnarcommander")).isTrue();
+            assertThat(player.getLeader("jolnarcommander").orElseThrow().isLocked())
                     .isFalse();
-            assertThat(player.hasLeader("jolnarcommander")).isFalse();
+            assertThat(opponent.hasLeader("jolnarcommander")).isFalse();
         }
     }
 
     @Test
-    void brokeredAllianceCannotTargetThePlayerWhoPlayedIt() {
-        int strategicBefore = player.getStrategicCC();
+    void brokeredAlliancePurgesTheAbilityWhenEveryOtherPlayerRefuses() {
         try (var messages = mockStatic(MessageHelper.class);
+                var buttons = mockStatic(ButtonHelper.class);
                 var commanders = mockStatic(UnusedCommanderHelper.class)) {
-            BrokeredAllianceAcd2ButtonHandler.resolveBrokeredAllianceTarget(
-                    player, game, event, "brokeredAllianceTarget_blue");
-            commanders.verifyNoInteractions();
-            assertThat(player.getStrategicCC()).isEqualTo(strategicBefore);
+            commanders
+                    .when(() -> UnusedCommanderHelper.getUnusedCommander(eq(game), anySet()))
+                    .thenReturn("jolnarcommander");
+            BrokeredAllianceAcd2ButtonHandler.revealBrokeredAlliance(player, game, event);
+            BrokeredAllianceAcd2ButtonHandler.refuseBrokeredAlliance(
+                    game.getPlayer("opponent"), game, event, "brokeredAllianceRefuse_sol");
+            assertThat(player.hasLeader("jolnarcommander")).isFalse();
+            assertThat(BrokeredAllianceAcd2ButtonHandler.purgedAllies(game)).contains("jolnarcommander");
+            buttons.verify(() -> ButtonHelper.getGainCCButtons(player));
         }
+    }
+
+    @Test
+    void strategicAidLetsAChosenNeighborFollowFromReinforcements() {
+        Player opponent = game.getPlayer("opponent");
+        game.setStoredValue("strategicAid_r" + game.getRound() + "_sc3", "hacan");
+        assertThat(StrategicAidAcd2ButtonHandler.canFollowFromReinforcements(game, opponent, 3)).isTrue();
+        assertThat(StrategicAidAcd2ButtonHandler.canFollowFromReinforcements(game, opponent, 4)).isFalse();
+        assertThat(StrategicAidAcd2ButtonHandler.canFollowFromReinforcements(game, player, 3)).isFalse();
     }
 
     @Test
@@ -311,21 +320,25 @@ class Acd2CardUpdatesTest extends BaseTi4Test {
     }
 
     @Test
-    void deckListsMatchTheNovemberCardsTab() {
+    void deckListsMatchTheDecemberCardsTab() {
         List<String> base = Mapper.getDeck("action_deck_2").getNewDeck();
         assertThat(base).hasSize(100).contains("misallocated_funding").doesNotContain("unexpected_strategy");
         List<String> pok = Mapper.getDeck("action_deck_2_pok").getNewDeck();
-        assertThat(pok).hasSize(120).contains("plunder", "tomb_raiders").doesNotContain("mysterious_brokers");
+        assertThat(pok)
+                .hasSize(120)
+                .contains("counterfeit", "tomb_raiders")
+                .doesNotContain("mysterious_brokers", "plunder");
         List<String> te = Mapper.getDeck("action_deck_2_te").getNewDeck();
         assertThat(te)
                 .hasSize(120)
-                .contains("collusion", "hijack", "mysterious_brokers", "unexpected_strategy", "overthrow1")
+                .contains("hijack", "mysterious_brokers", "unexpected_strategy", "overthrow1", "plunder")
                 .doesNotContain("overthrow2", "overthrow3", "overthrow4");
         assertThat(Mapper.getDeck("action_deck_2_pok_te").getNewDeck()).hasSize(140);
         for (String retired : List.of("overthrow2", "overthrow3", "overthrow4")) {
             assertThat(Mapper.getActionCard(retired).getSource()).isEqualTo(ComponentSource.deprecated);
         }
-        assertThat(Mapper.getActionCard("collusion").getSource()).isEqualTo(ComponentSource.action_deck_2);
+        assertThat(Mapper.getActionCard("collusion").getSource()).isEqualTo(ComponentSource.deprecated);
+        assertThat(te).doesNotContain("collusion");
         assertThat(Mapper.getActionCard("plunder").getAutomationID()).isEqualTo("plunder");
     }
 }

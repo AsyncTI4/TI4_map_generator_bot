@@ -1389,8 +1389,8 @@ public class ActionCardHelper {
                         channel2, introMsg + String.format(targetMsg, "player"), codedButtons);
             }
 
-            if ("collusion".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveCollusion", buttonLabel));
+            if ("counterfeit".equals(automationID)) {
+                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveCounterfeit", buttonLabel));
                 MessageHelper.sendMessageToChannelWithButtons(
                         channel2, introMsg + String.format(targetMsg, "player"), codedButtons);
             }

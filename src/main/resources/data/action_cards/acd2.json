@@ -486,7 +486,7 @@
         "name": "Misallocated Funding",
         "phase": "Action",
         "window": "ACTION",
-        "text": "Choose 1 non-faction, non-unit upgrade technology that another player owns. That player returns that technology to their deck and researches a technology of a different color.",
+        "text": "Choose 1 non-faction, non-unit upgrade technology owned by another player. That player returns that technology to their deck and researches a technology of a different color.",
         "flavorText": "\"At last, functioning neural links!\" Dart facepalmed Tai in confusion as a multitude of mingling memories flooded his mind. \"Wait... didn't we order gravity drives?\"",
         "source": "action_deck_2"
     },
@@ -915,8 +915,8 @@
         "alias": "strategic_aid",
         "name": "Strategic Aid",
         "phase": "Action",
-        "window": "After you resolve the primary ability of a strategy card",
-        "text": "Choose 1 of your neighbors. You and that player each gain 1 command token.",
+        "window": "When you resolve a strategic action",
+        "text": "Choose up to 2 of your neighbors. During this strategic action, those players may spend command tokens from their reinforcements instead of their strategy pool.",
         "flavorText": "Mathis was not fooled. The pageantry and endless bandying of crooked words with these witless worms was yet another scheme.",
         "source": "action_deck_2"
     },
@@ -994,6 +994,16 @@
         "source": "action_deck_2"
     },
     {
+        "alias": "counterfeit",
+        "name": "Counterfeit",
+        "phase": "Any",
+        "window": "When a player draws a relic",
+        "text": "That player may purge that relic to gain a relic; if they do not, they must spend 1 token from their fleet pool.",
+        "automationID": "counterfeit",
+        "flavorText": "\"Pretty good replica,\" Garv said, smacking the broker with the inert device. Gunn leveled his rifle at him, then nodded toward the holo-map. \"Too good. Now, point us to the real artifact, and we'll even let you keep your fee.\"",
+        "source": "action_deck_2"
+    },
+    {
         "alias": "data_archive",
         "name": "Data Archive",
         "phase": "Agenda",
@@ -1038,16 +1048,6 @@
         "window": "After you gain control of a planet that was controlled by another player",
         "text": "Take up to 2 of that player's relic fragments, trade goods, or commodities.",
         "flavorText": "Mot awoke in a pool of his own blood. S'ula had the courtesy to let him live—just barely—but he was too weak to stand. So, he lay in front of the empty vault and wept.",
-        "source": "action_deck_2"
-    },
-    {
-        "alias": "plunder",
-        "name": "Plunder",
-        "phase": "Any",
-        "window": "After you gain control of a planet",
-        "text": "Roll a number of dice equal to that planet's resource or influence value; if that planet has no trait, combine those values instead. On 1 or more results of 10, gain 1 relic.",
-        "automationID": "plunder",
-        "flavorText": "Dart sighed. \"Wake the unspeakable horror from eternal slumber, you said—they'll be grateful!\" Tai only whimpered as their ship lifted off without them.",
         "source": "action_deck_2"
     },
     {
@@ -1166,19 +1166,9 @@
         "alias": "brokered_alliance",
         "name": "Brokered Alliance",
         "phase": "Action",
-        "window": "When another player resolves a strategic action",
-        "text": "Place 1 command token from your reinforcements in your strategy pool. Then, that player gains the alliance ability of a random, unused faction.",
+        "window": "ACTION",
+        "text": "Spend 3 influence to reveal the alliance ability of a random, unused faction. Any other player may allow you to gain that ability; if no player does, purge it and gain 2 command tokens.",
         "flavorText": "\"Once enemies,\" Maeve smiled as Rowl growled at Sh'val's terms, \"now kith!\"",
-        "source": "action_deck_2"
-    },
-    {
-        "alias": "collusion",
-        "name": "Collusion",
-        "phase": "Action",
-        "window": "At the start of your turn",
-        "text": "Choose 1 other player. That player may allow you to resolve the secondary ability of 1 of their strategy cards without spending a command token.",
-        "automationID": "collusion",
-        "flavorText": "Gambit? The magi laughed. Hardly.",
         "source": "action_deck_2"
     },
     {
@@ -1204,7 +1194,7 @@
         "name": "Hijack",
         "phase": "Action",
         "window": "ACTION",
-        "text": "Choose 1 of your non-fighter ships. Replace that ship with 1 carrier and 1 infantry from your reinforcements and place 1 neutral ship of that type in any system that contains no non-neutral units.",
+        "text": "Replace 1 of your non-fighter ships with 1 carrier and 1 infantry from your reinforcements.",
         "automationID": "hijack",
         "flavorText": "Ipswitch shoved the bound captain into the bay with the other prisoners. \"Good thing you answered that distress call. Thought I'd die of boredom on this old clunker.\" He tossed the command key over his shoulder, grinning as he swaggered to his new toy.",
         "source": "action_deck_2"
@@ -1236,6 +1226,16 @@
         "text": "Resolve the secondary ability of 1 of that player's strategy cards without spending a command token; if that planet is in their home system, resolve the primary ability instead.",
         "automationID": "overthrow",
         "flavorText": "The Hercant merchant's blood-slicked finger slipped from Vos's grip as the scanner chimed.",
+        "source": "action_deck_2"
+    },
+    {
+        "alias": "plunder",
+        "name": "Plunder",
+        "phase": "Any",
+        "window": "After you gain control of a planet",
+        "text": "Roll a number of dice equal to that planet's resource or influence value; if that planet has no trait, combine those values instead. On 1 or more results of 10, gain 1 relic.",
+        "automationID": "plunder",
+        "flavorText": "Dart sighed. \"Wake the unspeakable horror from eternal slumber, you said—they'll be grateful!\" Tai only whimpered as their ship lifted off without them.",
         "source": "action_deck_2"
     },
     {

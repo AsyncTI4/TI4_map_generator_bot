@@ -12,7 +12,6 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
-import ti4.helpers.FoWHelper;
 import ti4.helpers.Units.UnitType;
 import ti4.message.MessageHelper;
 import ti4.service.unit.AddUnitService;
@@ -73,59 +72,5 @@ class HijackAcd2ButtonHandler {
                 player.getCorrectChannel(),
                 player.getRepresentationNoPing() + " replaced 1 " + type.humanReadableName() + " in "
                         + tile.getRepresentation() + " with 1 carrier and 1 infantry using _Hijack_.");
-
-        List<Button> buttons = new ArrayList<>();
-        for (Tile destination : game.getTileMap().values()) {
-            if (isNeutralPlacementEligible(game, destination)) {
-                buttons.add(Buttons.green(
-                        player.factionButtonChecker() + "hijackNeutral_" + destination.getPosition() + "_"
-                                + type.name(),
-                        destination.getRepresentationForButtons(game, player)));
-            }
-        }
-        if (buttons.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    "There is no system without non-neutral units to place the neutral " + type.humanReadableName()
-                            + " for _Hijack_.");
-            return;
-        }
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", choose a system that contains no non-neutral units to place"
-                        + " 1 neutral " + type.humanReadableName() + " for _Hijack_.",
-                buttons);
-    }
-
-    @ButtonHandler("hijackNeutral_")
-    public static void resolveHijackNeutral(Player player, Game game, ButtonInteractionEvent event, String buttonID) {
-        String[] parts = buttonID.substring("hijackNeutral_".length()).split("_", 2);
-        if (parts.length != 2) return;
-        Tile tile = game.getTileByPosition(parts[0]);
-        UnitType type;
-        try {
-            type = UnitType.valueOf(parts[1]);
-        } catch (IllegalArgumentException e) {
-            return;
-        }
-        if (!isNeutralPlacementEligible(game, tile)) return;
-        ButtonHelper.deleteMessage(event);
-        AddUnitService.addUnits(event, tile, game, game.getNeutralColor(), "1 " + type.value);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " placed 1 neutral " + type.humanReadableName() + " in "
-                        + tile.getRepresentation() + " using _Hijack_.");
-    }
-
-    private static boolean isNeutralPlacementEligible(Game game, Tile tile) {
-        if (tile == null || (tile.getTileModel() != null && tile.getTileModel().isHyperlane())) {
-            return false;
-        }
-        Player neutral = game.findNeutral().orElse(null);
-        for (Player p : game.getRealPlayersNDummies()) {
-            if (p == neutral) continue;
-            if (FoWHelper.playerHasUnitsInSystem(p, tile)) return false;
-        }
-        return true;
     }
 }
