@@ -61,21 +61,23 @@ class CommandLocalizationTest {
     }
 
     @Test
-    void noTranslatedCommandBundleShipsToday() {
-        assertThat(CommandLocalization.load(CommandLocalization.BASENAME, LOADER)
-                        .isEmpty())
-                .isTrue();
-
+    void russianCardCommandDescriptionsRequireAnAllowlistedGuild() {
         allowlist.clear();
         assertThat(CommandLocalization.forGuild("any")).isNull();
 
         allowlist.set("*");
-        assertThat(CommandLocalization.forGuild("any")).isNull();
+        LocalizationFunction localization = CommandLocalization.forGuild("any");
+        assertThat(localization).isNotNull();
+        assertThat(localization.apply("ac.description")).containsOnlyKeys(DiscordLocale.RUSSIAN);
+        assertThat(localization.apply("pn.send.options.promissory_note_id.description"))
+                .containsOnlyKeys(DiscordLocale.RUSSIAN);
+        assertThat(localization.apply("so.score.description")).containsOnlyKeys(DiscordLocale.RUSSIAN);
+        assertThat(localization.apply("ac.name")).isEmpty();
     }
 
     @Test
-    void everyCommandIsByteIdenticalWithTheWiringEnabledEverywhere() {
-        allowlist.set("*");
+    void everyCommandIsByteIdenticalWithLocalizationDisabled() {
+        allowlist.clear();
         List<CommandSource> sources = GuildCommandRegistration.productionSources();
 
         List<CommandData> built =
@@ -149,9 +151,8 @@ class CommandLocalizationTest {
     }
 
     /**
-     * Why CommandLocalization does not use JDA's ResourceBundleLocalizationFunction: with no commands_ru file,
-     * ResourceBundle.getBundle falls back to the base commands.properties, so JDA would send the English text as the
-     * Russian localization of every command and change the payload.
+     * A key omitted from a partial bundle still resolves through JDA's English base bundle.
+     * CommandLocalization omits the Russian locale for such keys.
      */
     @Test
     void jdasBundleFunctionWouldSendEnglishAsRussian() {
@@ -160,6 +161,9 @@ class CommandLocalizationTest {
                 .build();
 
         assertThat(jda.apply("help.description")).containsEntry(DiscordLocale.RUSSIAN, "Help");
+        assertThat(CommandLocalization.load(CommandLocalization.BASENAME, LOADER)
+                        .apply("help.description"))
+                .isEmpty();
     }
 
     @Test
