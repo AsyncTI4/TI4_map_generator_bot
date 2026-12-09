@@ -1028,7 +1028,11 @@ public final class ButtonHelperTacticalAction {
                     event.getMessageChannel(), "That system cannot be activated with _Borrowed Authority_.");
             return;
         }
-        if (TransitRiderLLButtonHandler.isActive(game, player) && !ButtonHelper.canActivateTile(game, player, tile)) {
+        if (TransitRiderLLButtonHandler.isActive(game, player)
+                && (!ButtonHelper.canActivateTile(game, player, tile)
+                        || !ButtonHelper.getOtherPlayersWithUnitsInTheSystem(player, game, tile)
+                                .isEmpty())) {
+            if (TransitRiderLLButtonHandler.fizzleOnUnseenOccupiedSystem(event, game, player, tile)) return;
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(), "That system cannot be activated with _Transit Rider_.");
             return;

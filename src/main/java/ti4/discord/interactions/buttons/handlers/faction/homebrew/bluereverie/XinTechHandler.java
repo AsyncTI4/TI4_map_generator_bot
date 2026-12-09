@@ -187,7 +187,7 @@ public class XinTechHandler {
     public static Button getVeiledNetworkingSteelButton(Player player, String winner) {
         return Buttons.red(
                 player.factionButtonChecker() + USE_VEILED_NETWORKING_STEEL + winner,
-                "Spend 1 Strategy Token: Resolve No Effect");
+                player.getGame().isFowMode() ? "Use Ability" : "Spend 1 Strategy Token: Resolve No Effect");
     }
 
     public static Button getDeclineVeiledNetworkingSteelButton(

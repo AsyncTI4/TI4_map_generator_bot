@@ -295,9 +295,14 @@ public class AgendaRiderHelper {
     }
 
     public static List<Button> getRelicOutcomeButtons(Game game, String rider, String prefix) {
+        return getRelicOutcomeButtons(game, rider, prefix, null);
+    }
+
+    public static List<Button> getRelicOutcomeButtons(Game game, String rider, String prefix, @Nullable Player viewer) {
         List<Button> buttons = new ArrayList<>();
         for (Player player : game.getRealPlayers()) {
             for (String relic : player.getRelics()) {
+                if (!isRelicOutcomeKnown(game, player, relic, viewer)) continue;
                 var relicModel = Mapper.getRelic(relic);
                 if (relicModel == null) continue;
                 Button button = rider == null
@@ -307,6 +312,14 @@ public class AgendaRiderHelper {
             }
         }
         return buttons;
+    }
+
+    private static boolean isRelicOutcomeKnown(Game game, Player holder, String relic, @Nullable Player viewer) {
+        return viewer == null
+                || !game.isFowMode()
+                || holder == viewer
+                || FoWHelper.canSeeStatsOfPlayer(game, holder, viewer)
+                || game.getCurrentAgendaVotes().containsKey(relic);
     }
 
     public static List<Button> getLeaderTypeOutcomeButtons(String rider, String prefix) {

@@ -158,7 +158,8 @@ public class PrecisionTargetingLLButtonHandler {
             UnitModel unit = target.getPriorityUnitByAsyncID(key.asyncID(), tile.getSpaceUnitHolder());
             if (unit != null && unit.getIsShip() && key.unitType() != UnitType.Fighter) {
                 buttons.add(Buttons.red(
-                        player.factionButtonChecker() + SELECT + target.getFaction() + "|" + key.asyncID(),
+                        player.factionButtonChecker() + SELECT + FoWHelper.factionOrColorForButtonId(target) + "|"
+                                + key.asyncID(),
                         "Target " + unit.getName(),
                         key.unitEmoji()));
             }

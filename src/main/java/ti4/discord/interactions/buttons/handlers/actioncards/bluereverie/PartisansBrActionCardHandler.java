@@ -14,10 +14,14 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.message.MessageHelper;
+import ti4.service.fow.BlindSelectionService;
 import ti4.service.fow.PlanetTargetService;
+import ti4.service.fow.PlanetTargetService.PlanetTargetSpec;
+import ti4.service.fow.PlanetTargetService.ResolvedTarget;
 import ti4.service.unit.AddUnitService;
 
 @UtilityClass
@@ -25,6 +29,8 @@ public class PartisansBrActionCardHandler {
     private static final String RESOLVE = "resolvePartisansBr";
     private static final String SELECT_UNIT = "partisansSelectUnit_";
     private static final String PLACE_UNIT = "partisansPlaceUnit_";
+    private static final String FOG_TARGET_INFANTRY = "partisansInfTgt";
+    private static final String FOG_TARGET_MECH = "partisansMechTgt";
 
     public static void offerResolution(Game game, Player player, String message) {
         MessageHelper.sendMessageToChannelWithButtons(
@@ -36,7 +42,9 @@ public class PartisansBrActionCardHandler {
     @ButtonHandler(RESOLVE)
     public static void resolvePartisans(ButtonInteractionEvent event, Game game, Player player) {
         List<Button> buttons = getUnitButtons(player);
-        if (buttons.isEmpty() || getPlanetButtons(game, player, "infantry").isEmpty()) {
+        if (!game.isFowMode()
+                && (buttons.isEmpty()
+                        || getPlanetButtons(game, player, "infantry").isEmpty())) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     player.getRepresentationNoPing() + " cannot resolve _Partisans_ because they have no eligible"
@@ -53,6 +61,13 @@ public class PartisansBrActionCardHandler {
         String unit = buttonID.substring(SELECT_UNIT.length());
         if (!isSupportedUnit(unit)) {
             MessageHelper.sendEphemeralMessageToEventChannel(event, "That is not a valid _Partisans_ unit choice.");
+            return;
+        }
+        if (game.isFowMode()) {
+            MessageHelper.editMessageWithButtons(
+                    event,
+                    placementMessage(player, unit),
+                    PlanetTargetService.targetButtons(game, player, fogSpec(game, player, unit), List.of()));
             return;
         }
         List<Button> buttons = getPlanetButtons(game, player, unit);
@@ -87,6 +102,52 @@ public class PartisansBrActionCardHandler {
                     event, "That _Partisans_ placement is no longer eligible.");
             return;
         }
+        placePartisans(event, game, player, unit, planetName);
+    }
+
+    @ButtonHandler(FOG_TARGET_INFANTRY + "_")
+    public static void placeFogInfantry(ButtonInteractionEvent event, Game game, Player player, String buttonID) {
+        placeFogTarget(event, game, player, buttonID, "infantry");
+    }
+
+    @ButtonHandler(FOG_TARGET_MECH + "_")
+    public static void placeFogMech(ButtonInteractionEvent event, Game game, Player player, String buttonID) {
+        placeFogTarget(event, game, player, buttonID, "mech");
+    }
+
+    private static void placeFogTarget(
+            ButtonInteractionEvent event, Game game, Player player, String buttonID, String unit) {
+        PlanetTargetSpec spec = fogSpec(game, player, unit);
+        if (PlanetTargetService.handlePlanetPage(event, game, player, buttonID, spec)) return;
+        Set<Player> neighbours = player.getAbilityNeighbours();
+        ResolvedTarget target = PlanetTargetService.resolve(
+                game, player, buttonID, spec, resolved -> isEligiblePlanet(game, neighbours, resolved.planetId()));
+        if (target == null) {
+            PlanetTargetService.fizzle(event, player);
+            return;
+        }
+        placePartisans(event, game, player, unit, target.planetId());
+        FoWHelper.notifyAffectedInFog(
+                game,
+                target.owner(),
+                target.owner().getRepresentation() + ", another player placed " + unitCount(unit) + " " + unit
+                        + " into coexistence on " + Helper.getPlanetRepresentation(target.planetId(), game)
+                        + " with _Partisans_.");
+    }
+
+    private static PlanetTargetSpec fogSpec(Game game, Player player, String unit) {
+        String token = "mech".equals(unit) ? FOG_TARGET_MECH : FOG_TARGET_INFANTRY;
+        return PlanetTargetSpec.of(player.factionButtonChecker() + token + "_" + BlindSelectionService.TBD_FACTION)
+                .excludingSelf()
+                .requiringController()
+                .where(planet -> {
+                    Tile tile = game.getTileFromPlanet(planet.getName());
+                    return tile != null && !tile.isHomeSystem(game) && !planet.isSpaceStation();
+                });
+    }
+
+    private static void placePartisans(
+            ButtonInteractionEvent event, Game game, Player player, String unit, String planetName) {
         Tile tile = game.getTileFromPlanet(planetName);
         String previousCoexistenceFlag = game.getStoredValue("coexistFlag");
         game.setStoredValue("coexistFlag", "yes");

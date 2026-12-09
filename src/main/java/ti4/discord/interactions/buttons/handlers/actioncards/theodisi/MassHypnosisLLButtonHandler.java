@@ -41,7 +41,9 @@ public class MassHypnosisLLButtonHandler {
         for (Player target : game.getRealPlayers()) {
             if (target != player) {
                 buttons.add(FoWHelper.fogSafeTargetButton(
-                        player.factionButtonChecker() + SELECT_MASS_HYPNOSIS_TARGET + target.getFaction(),
+                        player.factionButtonChecker()
+                                + SELECT_MASS_HYPNOSIS_TARGET
+                                + FoWHelper.factionOrColorForButtonId(target),
                         "green",
                         target));
             }
@@ -91,7 +93,8 @@ public class MassHypnosisLLButtonHandler {
                 message,
                 NewStuffHelper.buttonPagination(
                         buttons,
-                        player.factionButtonChecker() + SELECT_MASS_HYPNOSIS_SHIP + target.getFaction() + "|",
+                        player.factionButtonChecker() + SELECT_MASS_HYPNOSIS_SHIP
+                                + FoWHelper.factionOrColorForButtonId(target) + "|",
                         0));
     }
 
@@ -118,7 +121,8 @@ public class MassHypnosisLLButtonHandler {
                     event.getMessageChannel(),
                     buttons,
                     message,
-                    player.factionButtonChecker() + SELECT_MASS_HYPNOSIS_SHIP + target.getFaction() + "|",
+                    player.factionButtonChecker() + SELECT_MASS_HYPNOSIS_SHIP
+                            + FoWHelper.factionOrColorForButtonId(target) + "|",
                     buttonID)) return;
         }
         Tile tile = values.length == 4 ? game.getTileByPosition(values[1]) : null;
@@ -167,8 +171,9 @@ public class MassHypnosisLLButtonHandler {
                 if (space.getUnitCountForState(unitKey, state) < 1) continue;
                 String stateText = state == UnitState.none ? "" : state.humanDescr() + " ";
                 buttons.add(Buttons.red(
-                        player.factionButtonChecker() + SELECT_MASS_HYPNOSIS_SHIP + target.getFaction() + "|"
-                                + tile.getPosition() + "|" + unitKey.asyncID() + "|" + state.name(),
+                        player.factionButtonChecker() + SELECT_MASS_HYPNOSIS_SHIP
+                                + FoWHelper.factionOrColorForButtonId(target) + "|" + tile.getPosition() + "|"
+                                + unitKey.asyncID() + "|" + state.name(),
                         "Select " + stateText + unitKey.humanReadableName(),
                         unit.getUnitEmoji()));
             }
