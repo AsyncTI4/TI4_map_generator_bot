@@ -76,13 +76,13 @@ class FindRegistry {
                             () -> Mapper.getEvents().values(),
                             EmbeddableModel::getRepresentationEmbed,
                             EmbeddableModel::getRepresentationEmbed),
-                    spec(
+                    localizedSpec(
                             Constants.SEARCH_EXPLORES,
                             ModelType.EXPLORE,
                             "Explores",
                             () -> Mapper.getExplores().values(),
-                            model -> model.getRepresentationEmbed(true, true),
-                            model -> model.getRepresentationEmbed(true, true)),
+                            (model, language) -> model.getRepresentationEmbed(true, true, language),
+                            (model, language) -> model.getRepresentationEmbed(true, true, language)),
                     localizedSpec(
                             Constants.SEARCH_FACTIONS,
                             ModelType.FACTION,

@@ -1,0 +1,188 @@
+{
+  "abolishment": {
+    "name": "Неконституционный Закон"
+  },
+  "arbiter": {
+    "name": "Имперский Арбитр"
+  },
+  "arms_reduction": {
+    "name": "Договор о Разоружении"
+  },
+  "articles_war": {
+    "name": "Военный Устав"
+  },
+  "artifact": {
+    "name": "Артефакт с Икста"
+  },
+  "censure": {
+    "name": "Политический Ценз"
+  },
+  "checks": {
+    "name": "Сдержки и Противовесы"
+  },
+  "cladenstine": {
+    "name": "Тайные Операции"
+  },
+  "classified": {
+    "name": "Утечка Секретной Информации"
+  },
+  "committee": {
+    "name": "Формирование Комитета"
+  },
+  "conscription": {
+    "name": "Плановый Призыв"
+  },
+  "constitution": {
+    "name": "Новая Конституция"
+  },
+  "conventions": {
+    "name": "Правила Ведения Войны"
+  },
+  "core_mining": {
+    "name": "Разработки Ядра"
+  },
+  "covert": {
+    "name": "Тайный Законопроект"
+  },
+  "crisis": {
+    "name": "Пакт о Галактическом Кризисе"
+  },
+  "crown_of_emphidia": {
+    "name": "Корона Эмфидии"
+  },
+  "crown_of_thalnos": {
+    "name": "Корона Танлоса"
+  },
+  "defense_act": {
+    "name": "Закон об Обороне"
+  },
+  "demilitarized_zone": {
+    "name": "Демилитаризованная Зона"
+  },
+  "disarmament": {
+    "name": "Оплачиваемое Разоружение"
+  },
+  "economic_equality": {
+    "name": "Экономическое Равенство"
+  },
+  "execution": {
+    "name": "Публичная Казнь"
+  },
+  "grant_reallocation": {
+    "name": "Перераспределение Гранта"
+  },
+  "holy_planet_of_ixth": {
+    "name": "Священная Планета Икст"
+  },
+  "incentive": {
+    "name": "Программа Поощрений"
+  },
+  "minister_antiquities": {
+    "name": "Министр Древностей"
+  },
+  "minister_commerce": {
+    "name": "Министр Торговли"
+  },
+  "minister_exploration": {
+    "name": "Министр Открытий"
+  },
+  "minister_industry": {
+    "name": "Министр Промышленности"
+  },
+  "minister_peace": {
+    "name": "Министр Мира"
+  },
+  "minister_policy": {
+    "name": "Министр Политики"
+  },
+  "minister_sciences": {
+    "name": "Министр Науки"
+  },
+  "minister_war": {
+    "name": "Министр Войны"
+  },
+  "miscount": {
+    "name": "Пересчёт Голосов"
+  },
+  "mutiny": {
+    "name": "Бунт"
+  },
+  "nexus": {
+    "name": "Власть над Ядром"
+  },
+  "plowshares": {
+    "name": "Мечи на Орала"
+  },
+  "prophecy": {
+    "name": "Пророчество об Иксте"
+  },
+  "rearmament": {
+    "name": "Соглашение о Перевооружении"
+  },
+  "redistribution": {
+    "name": "Передел Колоний"
+  },
+  "regulations": {
+    "name": "Регулирование Флота"
+  },
+  "rep_govt": {
+    "name": "Галактический Сенат"
+  },
+  "revolution": {
+    "name": "Анти-Технологическая Революция"
+  },
+  "rt_biotic": {
+    "name": "Разработка: Биотехнологии"
+  },
+  "rt_cybernetic": {
+    "name": "Разработка: Кибернетика"
+  },
+  "rt_propulsion": {
+    "name": "Разработка: Двигатели"
+  },
+  "rt_warfare": {
+    "name": "Разработка: Оружение"
+  },
+  "sanctions": {
+    "name": "Ограничение Полномочий"
+  },
+  "schematics": {
+    "name": "Раскрытие Военных Чертежей"
+  },
+  "secret": {
+    "name": "Секретные Архивы"
+  },
+  "seed_empire": {
+    "name": "Ростки Империи"
+  },
+  "senate_sanctuary": {
+    "name": "Убежище Сената"
+  },
+  "shard_of_the_throne": {
+    "name": "Осколок Власти"
+  },
+  "shared_research": {
+    "name": "Совместные Исследования"
+  },
+  "standardization": {
+    "name": "Стандартизация Вооружённых Сил"
+  },
+  "terraforming_initiative": {
+    "name": "Терраформирование"
+  },
+  "travel_ban": {
+    "name": "Ограничение на Передвижение"
+  },
+  "unconventional": {
+    "name": "Нетрадиционные Меры"
+  },
+  "warrant": {
+    "name": "Ордер на Обыск"
+  },
+  "wormhole_recon": {
+    "name": "Перестройка Червоточин"
+  },
+  "wormhole_research": {
+    "name": "Исследование Червоточин"
+  }
+}

@@ -40,4 +40,27 @@ class PublishedRussianOverlayTest extends BaseTi4Test {
                         .getTitle())
                 .contains("Земра");
     }
+
+    @Test
+    void deckNamesMatchTheStableIdsAndGeneratedActionCards() {
+        var names = Mapper.getLocalizedText();
+        assertThat(names.name(ModelType.ACTION_CARD, "sabo1extra1", SupportedLanguage.RU))
+                .isEqualTo("Саботаж");
+        assertThat(Mapper.getActionCard("dh1")
+                        .getRepresentationEmbed(false, false, null, SupportedLanguage.RU)
+                        .getTitle())
+                .contains("Прямое Попадание");
+        assertThat(Mapper.getAgenda("mutiny")
+                        .getRepresentationEmbed(SupportedLanguage.RU)
+                        .getTitle())
+                .contains("Бунт");
+        assertThat(Mapper.getExplore("frln1")
+                        .getRepresentationEmbed(SupportedLanguage.RU)
+                        .getTitle())
+                .contains("Вольные Стрелки");
+        assertThat(Mapper.getRelic("emelpar")
+                        .getRepresentationEmbed(SupportedLanguage.RU)
+                        .getTitle())
+                .contains("Скипетр Эмелпара");
+    }
 }
