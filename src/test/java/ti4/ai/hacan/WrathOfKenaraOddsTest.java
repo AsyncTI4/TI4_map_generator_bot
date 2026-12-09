@@ -1,6 +1,7 @@
 package ti4.ai.hacan;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
 import java.util.Collections;
@@ -238,5 +239,27 @@ class WrathOfKenaraOddsTest extends BaseTi4Test {
         assertThat(WrathOfKenaraOdds.applyTo(hacan, fleet).nearMissBoosts()).isNotEmpty();
         test.sol.setTg(6);
         assertThat(WrathOfKenaraOdds.applyTo(test.sol, fleet)).isEqualTo(fleet);
+    }
+
+    // Seed 20261212 (yin-styx-fixes pair 6, round 6): the budget checks spare trade goods against the scoring
+    // reserve, the reserve's win race prices a Styx take, and that take runs a space-combat estimate with the Hacan
+    // flagship aboard, which asked for the budget again. It looped until thinking aborted for Hacan and Xxcha.
+    // A budget asked for while one is being weighed counts no spare trade goods.
+    @Test
+    void aBudgetAskedForWhileOneIsWeighedCountsNoSpareTradeGoods() {
+        int outer = WrathOfKenaraOdds.guarded(() -> 10 + WrathOfKenaraOdds.guarded(() -> 5));
+
+        assertThat(outer).isEqualTo(10);
+        assertThat(WrathOfKenaraOdds.guarded(() -> 5)).isEqualTo(5);
+    }
+
+    @Test
+    void aFailedBudgetReleasesTheGuard() {
+        assertThatThrownBy(() -> WrathOfKenaraOdds.guarded(() -> {
+                    throw new IllegalStateException("boom");
+                }))
+                .isInstanceOf(IllegalStateException.class);
+
+        assertThat(WrathOfKenaraOdds.guarded(() -> 4)).isEqualTo(4);
     }
 }
