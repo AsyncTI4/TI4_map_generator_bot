@@ -9,6 +9,8 @@ import java.util.Map;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.RenderRandom;
+import ti4.i18n.Lang;
+import ti4.i18n.SupportedLanguage;
 import ti4.image.draw.PlayerTokens;
 import ti4.image.draw.WebsiteOverlays;
 import ti4.image.playerarea.ScoringBand;
@@ -17,7 +19,6 @@ import ti4.image.playerarea.ScoringBand.Stage;
 import ti4.image.playerarea.ScoringBand.Token;
 import ti4.model.Mapper;
 import ti4.model.PublicObjectiveModel;
-import ti4.service.objectives.CustomObjective;
 import ti4.settings.users.PlayerAreaStyle;
 
 final class ScoringBandSection {
@@ -42,8 +43,9 @@ final class ScoringBandSection {
             int y,
             int width) {
         List<Entry> entries = entries(game);
+        SupportedLanguage language = Lang.of(game);
         List<Card> cards = entries.stream()
-                .map(entry -> card(game, fog, entry.objective(), entry.stage()))
+                .map(entry -> card(game, fog, entry.objective(), entry.stage(), language))
                 .toList();
         ScoringBand.Data data =
                 new ScoringBand.Data(game.getVp(), extendedGoal(game), highestScore(game), track(game, fog), cards);
@@ -90,9 +92,9 @@ final class ScoringBandSection {
         return List.copyOf(entries);
     }
 
-    private static Card card(Game game, FogView fog, Objective objective, Stage stage) {
+    private static Card card(Game game, FogView fog, Objective objective, Stage stage, SupportedLanguage language) {
         boolean revealed = Boolean.TRUE.equals(objective.revealed());
-        String title = revealed || game.isRedTapeMode() ? nameOf(objective) : "Unrevealed";
+        String title = revealed || game.isRedTapeMode() ? objective.localizedName(language) : "Unrevealed";
         int number = revealed && stage != Stage.CUSTOM
                 ? game.getRevealedPublicObjectives().getOrDefault(objective.key(), 0)
                 : objective.index();
@@ -103,14 +105,6 @@ final class ScoringBandSection {
                 .map(player -> token(game, fog, player))
                 .toList();
         return new Card(stage, number, title, worthOf(game, objective), revealed, scorers);
-    }
-
-    private static String nameOf(Objective objective) {
-        if (objective.type() == Objective.Type.Custom) {
-            return CustomObjective.englishName(objective.key());
-        }
-        PublicObjectiveModel model = Mapper.getPublicObjective(objective.key());
-        return model == null ? "" : model.getName();
     }
 
     private static int worthOf(Game game, Objective objective) {

@@ -141,13 +141,13 @@ class FindRegistry {
                             () -> Mapper.getPromissoryNotes().values(),
                             (model, language) -> model.getRepresentationEmbed(false, true, true, language),
                             (model, language) -> model.getRepresentationEmbed(false, true, true, language)),
-                    spec(
+                    localizedSpec(
                             Constants.SEARCH_PUBLIC_OBJECTIVES,
                             ModelType.PUBLIC_OBJECTIVE,
                             "Public Objectives",
                             () -> Mapper.getPublicObjectives().values(),
-                            model -> model.getRepresentationEmbed(true),
-                            model -> model.getRepresentationEmbed(true)),
+                            (model, language) -> model.getRepresentationEmbed(true, language),
+                            (model, language) -> model.getRepresentationEmbed(true, language)),
                     localizedSpec(
                             Constants.SEARCH_RELICS,
                             ModelType.RELIC,
@@ -161,13 +161,13 @@ class FindRegistry {
                             () -> Mapper.getRules().values(),
                             EmbeddableModel::getRepresentationEmbed,
                             EmbeddableModel::getRepresentationEmbed),
-                    spec(
+                    localizedSpec(
                             Constants.SEARCH_SECRET_OBJECTIVES,
                             ModelType.SECRET_OBJECTIVE,
                             "Secret Objectives",
                             () -> Mapper.getSecretObjectives().values(),
-                            model -> model.getRepresentationEmbed(true),
-                            model -> model.getRepresentationEmbed(true)),
+                            (model, language) -> model.getRepresentationEmbed(true, language),
+                            (model, language) -> model.getRepresentationEmbed(true, language)),
                     localizedSpec(
                             Constants.SEARCH_STRATEGY_CARDS,
                             ModelType.STRATEGY_CARD,
