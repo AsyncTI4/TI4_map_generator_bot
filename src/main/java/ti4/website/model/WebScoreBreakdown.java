@@ -83,7 +83,7 @@ public class WebScoreBreakdown {
     private static final String CUSTOM_PO_STYX = "A Song Like Marrow";
 
     // Hardcoded metadata for losable agendas
-    private static final Set<String> LOSABLE_AGENDAS = Set.of("political_censure", "mutiny");
+    private static final List<String> LOSABLE_AGENDA_PREFIXES = List.of("political censure", "mutiny");
 
     // Known relic and special keys to skip when processing customPublicVP
     private static final Set<String> KNOWN_RELIC_AND_SPECIAL_KEYS = Set.of(
@@ -573,7 +573,8 @@ public class WebScoreBreakdown {
     }
 
     private static boolean isAgendaLosable(String agendaKey) {
-        return LOSABLE_AGENDAS.contains(agendaKey);
+        String normalized = agendaKey.toLowerCase().replace('_', ' ');
+        return LOSABLE_AGENDA_PREFIXES.stream().anyMatch(normalized::startsWith);
     }
 
     private static boolean hasPlayerScoredObjective(Player player, String objectiveKey, Game game) {
