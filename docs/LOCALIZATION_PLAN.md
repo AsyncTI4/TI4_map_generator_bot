@@ -525,7 +525,7 @@ Tasks:
    - when a localized bulk update fails, retry that guild without localizations.
 3. Extend `SlashCommandLimitsTest` (§6). Confirm against Discord's documentation whether localizations count toward the 8,000-character budget.
 4. Write `commands_ru.properties` with descriptions and static choice names for player commands: `/game`, `/player`, `/ac`, `/pn`, `/so`, `/status`, `/tech`, `/planet`, `/help`, `/search`, `/user`. Survey estimate: about 600-800 strings. Admin, bothelper, developer and testbed commands stay English.
-5. `HelpCommand.showHelpText` (:47) looks for `help/<lang>/<file>` first, using `Lang.of(event, game)`. Translate `NewPlayerIntro`, `HowToPlayTI4` and `help.txt` first. Command paths inside the files stay English. The Russian help states that typed text commands (whisper, `endofround`) are English.
+5. `HelpCommand.showHelpText` (:47) looks for `help/<lang>/<file>` first, using `Lang.of(event, game)`. Translate `NewPlayerIntro.txt`, `HowToPlayTI4.txt` and the live `/help documentation` reply first. The documentation reply uses `Documentation.txt`. Command paths inside the files stay English. The Russian help states that typed text commands (whisper, `endofround`) are English.
 
 Exit criteria:
 - A Russian-locale client shows Russian descriptions.
