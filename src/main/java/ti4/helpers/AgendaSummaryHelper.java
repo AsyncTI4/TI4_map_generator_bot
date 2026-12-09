@@ -27,20 +27,29 @@ public class AgendaSummaryHelper {
     }
 
     static String getSummaryOfVotes(Game game, boolean capitalize, boolean overwriteFog, boolean redactFactionInfo) {
-        Map<String, String> outcomes = game.getCurrentAgendaVotes();
         SupportedLanguage lang = Lang.of(game);
         String header = text(
                 Msg.of("agenda.summary.header")
                         .with("agenda", Arg.raw(resolveAgendaName(game.getCurrentAgendaInfo(), lang, game))),
                 lang,
                 game);
+        return header + "\n" + getVotesWithoutHeader(game, capitalize, overwriteFog, redactFactionInfo);
+    }
 
+    public static String getSummaryOfVotesWithoutHeader(Game game) {
+        return getVotesWithoutHeader(game, true, false, false);
+    }
+
+    private static String getVotesWithoutHeader(
+            Game game, boolean capitalize, boolean overwriteFog, boolean redactFactionInfo) {
+        Map<String, String> outcomes = game.getCurrentAgendaVotes();
+        SupportedLanguage lang = Lang.of(game);
         if (outcomes.isEmpty()) {
-            return header + "\n" + text(Msg.of("agenda.summary.noVotes"), lang, game);
+            return text(Msg.of("agenda.summary.noVotes"), lang, game);
         }
 
         StringBuilder summaryBuilder =
-                new StringBuilder(header + "\n" + text(Msg.of("agenda.summary.currentStatus"), lang, game) + " \n");
+                new StringBuilder(text(Msg.of("agenda.summary.currentStatus"), lang, game) + " \n");
 
         for (Entry<String, String> entry : outcomes.entrySet()) {
             String outcome = entry.getKey();
