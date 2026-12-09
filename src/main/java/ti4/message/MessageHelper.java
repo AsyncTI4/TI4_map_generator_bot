@@ -358,7 +358,7 @@ public class MessageHelper {
             Player player,
             List<Button> buttons,
             GameMessageType managedType) {
-        sendWithFactionReact(channel, messageText, game, player, null, buttons, false, null, managedType);
+        sendWithFactionReact(channel, messageText, game, player, null, buttons, false, null, managedType, null);
     }
 
     private static void sendMessageToChannelWithFactionReact(
@@ -392,7 +392,19 @@ public class MessageHelper {
             List<Button> buttons,
             boolean saboable,
             @Nullable Consumer<Message> andThen) {
-        sendWithFactionReact(channel, messageText, game, player, embeds, buttons, saboable, andThen, null);
+        sendWithFactionReact(channel, messageText, game, player, embeds, buttons, saboable, andThen, null, null);
+    }
+
+    public static void sendSaboableActionCardMessage(
+            MessageChannel channel,
+            String messageText,
+            Game game,
+            Player player,
+            List<MessageEmbed> embeds,
+            List<Button> buttons,
+            @Nullable Consumer<Message> andThen,
+            String actionCardId) {
+        sendWithFactionReact(channel, messageText, game, player, embeds, buttons, true, andThen, null, actionCardId);
     }
 
     private static void sendWithFactionReact(
@@ -404,7 +416,8 @@ public class MessageHelper {
             List<Button> buttons,
             boolean saboable,
             @Nullable Consumer<Message> andThen,
-            @Nullable GameMessageType managedType) {
+            @Nullable GameMessageType managedType,
+            @Nullable String actionCardId) {
         Consumer<Message> addFactionReact = (message) -> {
             if (andThen != null) {
                 andThen.accept(message);
@@ -412,7 +425,11 @@ public class MessageHelper {
             if (saboable) {
                 GameMessageManager.add(
                         game.getName(),
-                        new GameMessage(message.getId(), GameMessageType.ACTION_CARD, game.getLastModifiedDate()));
+                        new GameMessage(
+                                message.getId(),
+                                GameMessageType.ACTION_CARD,
+                                game.getLastModifiedDate(),
+                                actionCardId));
             }
             addFactionReactToMessage(game, player, message);
             if (!saboable) {

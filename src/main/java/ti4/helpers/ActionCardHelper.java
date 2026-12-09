@@ -1130,15 +1130,15 @@ public class ActionCardHelper {
                             player.factionButtonChecker() + "moveAlongAfterAllHaveReactedToAC_" + acID,
                             Msg.of("ac.sabotage.pauseTimer.button").with("cancel", cancelName),
                             Lang.of(game)));
-                    MessageHelper.sendMessageToChannelWithEmbedsAndFactionReact(
+                    MessageHelper.sendSaboableActionCardMessage(
                             mainGameChannel,
                             message,
                             game,
                             player,
                             Collections.singletonList(acEmbed),
                             buttons,
-                            true,
-                            pingPrompt);
+                            pingPrompt,
+                            acID);
                 } else {
                     MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
                             mainGameChannel, message, Collections.singletonList(acEmbed), null, pingPrompt);
@@ -2902,7 +2902,11 @@ public class ActionCardHelper {
         // FoW specific pinging
         if (game.isFowMode()) {
             FoWHelper.pingPlayersTransaction(
-                    game, event, player, player2, CardEmojis.getACEmoji(game) + " Action Card", null);
+                    game,
+                    player,
+                    player2,
+                    Msg.of("transaction.fow.object.actionCardWithEmoji")
+                            .with("emoji", Arg.raw(String.valueOf(CardEmojis.getACEmoji(game)))));
         }
         player.removeActionCard(actionCardsMap.get(acID));
         player2.setActionCard(acID);

@@ -9,6 +9,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -35,7 +36,11 @@ import ti4.helpers.adjacency.Adjacency;
 import ti4.helpers.adjacency.AdjacencyPurpose;
 import ti4.helpers.adjacency.GridRule;
 import ti4.helpers.adjacency.WormholeRule;
+import ti4.i18n.Arg;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -1102,6 +1107,35 @@ public final class FoWHelper {
             String transactedObject,
             String noVisibilityMessage // for stuff like SFTT
             ) {
+        pingPlayersTransaction(
+                game, sendingPlayer, receivingPlayer, lang -> transactedObject, lang -> noVisibilityMessage);
+    }
+
+    public static void pingPlayersTransaction(
+            Game game, Player sendingPlayer, Player receivingPlayer, Msg transactedObject) {
+        pingPlayersTransaction(game, sendingPlayer, receivingPlayer, transactedObject, null);
+    }
+
+    public static void pingPlayersTransaction(
+            Game game,
+            Player sendingPlayer,
+            Player receivingPlayer,
+            Msg transactedObject,
+            @Nullable Msg noVisibilityMessage) {
+        pingPlayersTransaction(
+                game,
+                sendingPlayer,
+                receivingPlayer,
+                lang -> Texts.getBean().render(transactedObject, lang, game),
+                lang -> noVisibilityMessage == null ? null : Texts.getBean().render(noVisibilityMessage, lang, game));
+    }
+
+    private static void pingPlayersTransaction(
+            Game game,
+            Player sendingPlayer,
+            Player receivingPlayer,
+            Function<SupportedLanguage, String> transactedObject,
+            Function<SupportedLanguage, String> noVisibilityMessage) {
         if (!game.isFowMode()) {
             return;
         }
@@ -1116,26 +1150,31 @@ public final class FoWHelper {
             boolean senderVisible = canSeeStatsOfPlayer(game, sendingPlayer, player_);
             boolean receiverVisible = canSeeStatsOfPlayer(game, receivingPlayer, player_);
 
-            StringBuilder sb = new StringBuilder();
-            // first off let's give full info for someone that can see both sides
-            if (senderVisible) {
-                sb.append(sendingPlayer.getRepresentation());
-            } else {
-                sb.append("Someone");
-            }
-            sb.append(" sent ").append(transactedObject).append(" to ");
-            if (receiverVisible) {
-                sb.append(receivingPlayer.getRepresentation());
-            } else {
-                sb.append("someone");
-            }
-
-            String message = sb.toString();
+            SupportedLanguage lang = Lang.of(player_);
+            String message = Texts.getBean()
+                    .render(
+                            Msg.of("transaction.fow.sent")
+                                    .with(
+                                            "sender",
+                                            transactionSide(
+                                                    sendingPlayer, senderVisible, Arg.FOG_SOMEONE_CAPITAL, lang, game))
+                                    .with("object", Arg.raw(transactedObject.apply(lang)))
+                                    .with(
+                                            "receiver",
+                                            transactionSide(
+                                                    receivingPlayer, receiverVisible, Arg.FOG_SOMEONE, lang, game)),
+                            lang,
+                            game);
             if (!senderVisible && !receiverVisible) {
-                message = noVisibilityMessage;
+                message = noVisibilityMessage.apply(lang);
             }
             MessageHelper.sendPrivateMessageToPlayer(player_, game, message);
         }
+    }
+
+    private static Arg.Value transactionSide(
+            Player player, boolean visible, String fogKey, SupportedLanguage lang, Game game) {
+        return Arg.raw(visible ? player.getRepresentation() : Texts.getBean().render(Msg.of(fogKey), lang, game));
     }
 
     private static boolean initializeAndCheckStatVisibility(Game game, Player player, Player viewer) {
