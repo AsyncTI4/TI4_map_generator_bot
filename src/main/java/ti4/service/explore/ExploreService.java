@@ -1300,7 +1300,7 @@ public class ExploreService {
                                 .with(
                                         "units",
                                         raw(ExploreHelper.getUnitListEmojisOnPlanetForHazardousExplorePurposes(
-                                                game, player, planetID))),
+                                                game, player, planetID, lang(player)))),
                         player,
                         game));
                 List<Button> buttons = new ArrayList<>();
@@ -2125,7 +2125,7 @@ public class ExploreService {
                         .with(
                                 "units",
                                 raw(ExploreHelper.getUnitListEmojisOnPlanetForHazardousExplorePurposes(
-                                        game, player, planetID))),
+                                        game, player, planetID, lang(player)))),
                 player,
                 game);
     }

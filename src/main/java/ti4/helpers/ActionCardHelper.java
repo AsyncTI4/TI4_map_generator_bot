@@ -1130,15 +1130,15 @@ public class ActionCardHelper {
                             player.factionButtonChecker() + "moveAlongAfterAllHaveReactedToAC_" + acID,
                             Msg.of("ac.sabotage.pauseTimer.button").with("cancel", cancelName),
                             Lang.of(game)));
-                    MessageHelper.sendMessageToChannelWithEmbedsAndFactionReact(
+                    MessageHelper.sendSaboableActionCardMessage(
                             mainGameChannel,
                             message,
                             game,
                             player,
                             Collections.singletonList(acEmbed),
                             buttons,
-                            true,
-                            pingPrompt);
+                            pingPrompt,
+                            acID);
                 } else {
                     MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
                             mainGameChannel, message, Collections.singletonList(acEmbed), null, pingPrompt);

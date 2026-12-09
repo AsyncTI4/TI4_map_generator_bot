@@ -289,7 +289,10 @@ class BombardmentButtonHandler {
                                                     Arg.raw(
                                                             ExploreHelper
                                                                     .getUnitListEmojisOnPlanetForHazardousExplorePurposes(
-                                                                            game, p2, planet))),
+                                                                            game,
+                                                                            p2,
+                                                                            planet,
+                                                                            TacticalMessages.lang(player)))),
                                     player,
                                     game))
                             .append('\n');
