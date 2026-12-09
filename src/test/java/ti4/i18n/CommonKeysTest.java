@@ -104,6 +104,26 @@ class CommonKeysTest {
     }
 
     @Test
+    void russianSharedLabelsRenderAlongsideEnglishFallback() {
+        var language = SupportedLanguage.RU;
+        Texts texts = Texts.getBean();
+        assertThat(texts.render(Msg.of("common.done.button"), language, null)).isEqualTo("Готово");
+        assertThat(texts.render(Msg.of("fow.someone"), language, null)).isEqualTo("кто-то");
+        assertThat(MessageHelper.pageRangeLabel("Мекатол", "Эллара", language)).isEqualTo(" (Мекатол – Эллара)");
+        assertThat(texts.render(Msg.of("turn.end.endTurn.button"), language, null))
+                .isEqualTo("Завершить ход");
+        assertThat(texts.render(
+                        Msg.of("turn.start.strategyPool")
+                                .with("count", Arg.count(22))
+                                .with("countNum", "22"),
+                        language,
+                        null))
+                .isEqualTo("Сейчас в вашем стратегическом резерве 22 жетона приказа.");
+        assertThat(texts.render(Msg.of("combat.buttons.bombardment.button"), language, null))
+                .isEqualTo("Бросок БОМБАРДИРОВКИ");
+    }
+
+    @Test
     void pseudoRenderingDiffersFromEnglish() {
         assertThat(MessageHelper.pageRangeLabel("A", "M", SupportedLanguage.PSEUDO))
                 .isNotEqualTo(MessageHelper.pageRangeLabel("A", "M", SupportedLanguage.EN));
