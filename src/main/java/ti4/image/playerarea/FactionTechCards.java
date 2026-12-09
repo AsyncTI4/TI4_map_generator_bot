@@ -51,7 +51,7 @@ final class FactionTechCards {
             String icon = game.isLiberationC4Mode() && "ghost".equals(faction) ? "redcreuss" : faction;
             FactionIcons.drawFactionFaded(g2, icon, x + 1, y + 108, 42, 42, 0.5f);
         }
-        TechCards.drawName(g2, techModel, x, y);
+        TechCards.drawName(ctx, techModel, x, y);
         CardRect.draw(ctx, x - 2, y - 2, CardRect.WIDTH, CardRect.HEIGHT, techModel);
     }
 
