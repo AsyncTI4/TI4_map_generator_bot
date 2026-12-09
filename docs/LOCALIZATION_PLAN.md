@@ -566,7 +566,9 @@ Exit criteria:
 
 ### Phase 2: Official data names, images and Cyrillic search (open opt-in)
 
-Gate: a recorded licensing decision (§7).
+Gate for shipping official translations: a recorded licensing decision (§7).
+
+The 2-1 loader accepts `name` and model-specific `shortName` fields. It validates locale folders, canonical model IDs and values before replacing the display registry. Rule text fields can be added when their display callers are ready. The existing models and display callers continue to use English.
 
 Tasks:
 1. Add Russian overlays for `name` and `shortName` in every official folder (1,602 entries), plus the `data_vocab` bundle.
