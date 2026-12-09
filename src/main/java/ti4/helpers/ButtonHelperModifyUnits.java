@@ -82,6 +82,7 @@ import ti4.model.TileHelper;
 import ti4.model.UnitModel;
 import ti4.service.agenda.IsPlayerElectedService;
 import ti4.service.agenda.MonumentsAgendaService;
+import ti4.service.breakthrough.ParticleSynthesisService;
 import ti4.service.combat.CombatRollService;
 import ti4.service.combat.CombatRollType;
 import ti4.service.combat.StartCombatService;
@@ -3116,7 +3117,12 @@ public final class ButtonHelperModifyUnits {
         }
         buttons.add(DoneExhausting);
         if (!willSkipBuild) {
-            MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message2, buttons);
+            if (!"pd".equalsIgnoreCase(unitID) && !"sd".equalsIgnoreCase(unitID)) {
+                ParticleSynthesisService.applyProductionDiscount(game, player, tile);
+            }
+            String paymentType = skipbuild.contains("freelancers") ? "freelancers" : "res";
+            String paymentPrompt = Helper.paymentPromptWithSpentThings(message2, player, game, paymentType);
+            MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), paymentPrompt, buttons);
             if (player.hasUnlockedBreakthrough("solbt") && unitKey != null) {
                 if (player.getUnitFromUnitKey(unitKey).getCapacityValue() > 0
                         && player.getUnitFromUnitKey(unitKey).getIsShip()) {
@@ -3126,27 +3132,6 @@ public final class ButtonHelperModifyUnits {
                             tile,
                             player.getUnitFromUnitKey(unitKey).getCapacityValue(),
                             event.getChannel());
-                }
-            }
-            if (player.hasUnlockedBreakthrough("ghostbt")
-                    && tile != null
-                    && !tile.getWormholes(game).isEmpty()
-                    && !"pd".equalsIgnoreCase(unitID)
-                    && !"sd".equalsIgnoreCase(unitID)) {
-                Map<String, Integer> producedUnits = player.getCurrentProducedUnits();
-                int adjust = 0;
-                for (Map.Entry<String, Integer> entry : producedUnits.entrySet()) {
-                    String unit2 = entry.getKey().split("_")[0];
-                    UnitKey unitKey2 = Mapper.getUnitKey(AliasHandler.resolveUnit(unit2), player.getColor());
-                    UnitModel producedUnit =
-                            player.getUnitsByAsyncID(unitKey2.asyncID()).getFirst();
-
-                    if (producedUnit.getUnitType() == UnitType.Flagship && player.ownsUnit("ghost_flagship")) {
-                        adjust = 1;
-                    }
-                }
-                if (tile.getWormholes(game).size() - adjust > 0) {
-                    player.addSpentThing("ghostbt" + (tile.getWormholes(game).size() - adjust));
                 }
             }
         } else {
