@@ -86,8 +86,7 @@ public class FrankenSettings extends SettingsMenu {
                         "Banned Factions",
                         "Ban faction",
                         "Unban faction",
-                        legalFactionOptions(game.isThundersEdge(), false, false, false, false)
-                                .entrySet(),
+                        legalFactionOptions(true, true, true, true, true).entrySet(),
                         empty,
                         empty) {
                     @Override
