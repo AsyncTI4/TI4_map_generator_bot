@@ -19,6 +19,12 @@ import ti4.helpers.Helper;
 import ti4.helpers.ObjectiveHelper;
 import ti4.helpers.SecretObjectiveHelper;
 import ti4.helpers.StatusHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.StatusCleanupService;
@@ -52,16 +58,14 @@ class StatusPhaseButtonHandler {
                 if (!missingPeople.isEmpty()) {
                     MessageHelper.sendMessageToChannel(
                             game.getActionsChannel(),
-                            missingPeople
-                                    + " need to indicate if they are scoring a secret objective before the next public objective can be flipped.");
+                            Msg.of("status.reveal.secretsMissing").with("players", Arg.raw(missingPeople.toString())),
+                            game);
                     return;
                 }
             }
         }
         if (!game.getStoredValue("revealedPOInRound" + game.getRound()).isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    game.getActionsChannel(),
-                    "The bot thinks that a public objective was already revealed this round. Try doing `/status reveal` if this was a mistake.");
+            MessageHelper.sendMessageToChannel(game.getActionsChannel(), Msg.of("status.reveal.alreadyRevealed"), game);
             return;
         } else {
             game.setStoredValue("revealedPOInRound" + game.getRound(), "Yes");
@@ -86,8 +90,7 @@ class StatusPhaseButtonHandler {
                 revealedObjective = RevealPublicObjectiveService.revealS1(game, event);
             }
         } else {
-            MessageHelper.sendMessageToChannel(
-                    game.getMainGameChannel(), "No objective is revealed at this stage in this mode.");
+            MessageHelper.sendMessageToChannel(game.getMainGameChannel(), Msg.of("status.reveal.noneInMode"), game);
             int playersWithSCs = 0;
             for (Player player2 : game.getRealPlayers()) {
                 if (player2.getSCs() != null
@@ -99,7 +102,9 @@ class StatusPhaseButtonHandler {
             if (playersWithSCs > 0) {
                 StatusCleanupService.runStatusCleanup(game);
                 MessageHelper.sendMessageToChannel(
-                        game.getMainGameChannel(), "### " + game.getPing() + " **Status Cleanup Run!**");
+                        game.getMainGameChannel(),
+                        Msg.of("status.reveal.cleanupRun").with("ping", Arg.raw(game.getPing())),
+                        game);
             }
             if (game.isSecretsOnlyMode()) {
                 SecretsOnlyService.offerStatusPhaseSecretObjectives(game);
@@ -118,18 +123,27 @@ class StatusPhaseButtonHandler {
                 TextChannel tableTalkChannel = game.getTableTalkChannel();
                 if (!game.isFowMode() && tableTalkChannel != null) {
                     MessageHelper.sendMessageToChannel(
-                            tableTalkChannel, "## End of Round #" + game.getRound() + " Scoring Info");
+                            tableTalkChannel,
+                            Msg.of("status.reveal.endOfRoundScoringInfo").with("round", Arg.count(game.getRound())),
+                            game);
                     ListPlayerInfoService.displayerScoringProgression(game, true, tableTalkChannel, "both");
                 }
-                String message = "When ready, proceed to the Strategy Phase.";
-                Button proceedToStrategyPhase = Buttons.green(
-                        "proceed_to_strategy",
-                        "Proceed to Strategy Phase (will refresh all cards and ping the priority player)");
+                SupportedLanguage lang = Lang.of(game);
+                Button proceedToStrategyPhase =
+                        Buttons.green("proceed_to_strategy", Msg.of("status.reveal.proceedToStrategy.button"), lang);
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
-                        "The next objective has been revealed to " + MiscEmojis.SpeakerToken
-                                + speakerPlayer.getRepresentationNoPing() + ".");
-                MessageHelper.sendMessageToChannelWithButton(event.getChannel(), message, proceedToStrategyPhase);
+                        Msg.of("status.reveal.revealedToSpeaker")
+                                .with("speakerToken", Arg.emoji(MiscEmojis.SpeakerToken))
+                                .with("speaker", Arg.player(speakerPlayer, PlayerForm.REPRESENTATION_NO_PING)),
+                        lang,
+                        game);
+                MessageHelper.sendMessageToChannelWithButtons(
+                        event.getChannel(),
+                        Msg.of("status.reveal.proceedToStrategy"),
+                        lang,
+                        game,
+                        List.of(proceedToStrategyPhase));
             }
         }
 
@@ -138,22 +152,25 @@ class StatusPhaseButtonHandler {
 
     @ButtonHandler("scoreAnObjective")
     public static void scoreAnObjective(ButtonInteractionEvent event, Player player, Game game) {
+        SupportedLanguage lang = game.isFowMode() ? Lang.of(player) : Lang.of(event, game);
         List<Button> poButtons = StatusHelper.getScoreObjectiveButtons(game, player.factionButtonChecker());
-        poButtons.add(Buttons.DELETE_BUTTONS);
+        poButtons.add(Buttons.deleteButtons(lang));
         MessageChannel channel = event.getMessageChannel();
         if (game.isFowMode()) {
             channel = player.getPrivateChannel();
         }
-        MessageHelper.sendMessageToChannelWithButtons(channel, "Use buttons to score an objective", poButtons);
+        MessageHelper.sendMessageToChannelWithButtons(
+                channel, Msg.of("status.scoring.useButtons"), lang, game, poButtons);
     }
 
     @ButtonHandler(Constants.SO_NO_SCORING)
     public static void soNoScoring(ButtonInteractionEvent event, Player player, Game game) {
-        String message =
-                player.getRepresentation() + " has opted not to score a secret objective at this point in time.";
         game.setStoredValue(player.getFaction() + "round" + game.getRound() + "SO", "None");
         FowScoringStatusService.refresh(game, player);
-        MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
+                Msg.of("status.scoring.notScoringSecret")
+                        .with("player", Arg.player(player, PlayerForm.REPRESENTATION)));
         String key2 = "queueToScoreSOs";
         String key3 = "potentialScoreSOBlockers";
         if (game.getStoredValue(key2).contains(player.getFaction() + "*")) {
@@ -167,9 +184,7 @@ class StatusPhaseButtonHandler {
             }
         }
         if (!game.getStoredValue("newStatusScoringMode").isEmpty()) {
-            String msg = "Please score objectives.";
-            msg += "\n" + Helper.getNewStatusScoringRepresentation(game);
-            event.getMessage().editMessage(msg).queue(Consumers.nop(), BotLogger::catchRestError);
+            editScoringPrompt(event, game);
         }
         ReactionService.addReaction(event, game, player);
     }
@@ -177,14 +192,18 @@ class StatusPhaseButtonHandler {
     @ButtonHandler(Constants.PO_NO_SCORING)
     public static void poNoScoring(ButtonInteractionEvent event, Player player, Game game) {
         // AFTER THE LAST PLAYER PASS COMMAND, FOR SCORING
-        String message =
-                player.getRepresentation() + " has opted not to score a public objective at this point in time.";
         if (!game.isFowMode()) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), message);
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Msg.of("status.scoring.optedOutPublic")
+                            .with("player", Arg.player(player, PlayerForm.REPRESENTATION)),
+                    game);
         }
         game.setStoredValue(player.getFaction() + "round" + game.getRound() + "PO", "None");
         FowScoringStatusService.refresh(game, player);
-        String reply = game.isFowMode() ? "No public objective scored" : null;
+        String reply = game.isFowMode()
+                ? Texts.getBean().render(Msg.of("status.scoring.noPublicScored"), Lang.of(player), game)
+                : null;
         ReactionService.addReaction(event, game, player, reply);
         String key2 = "queueToScorePOs";
         String key3 = "potentialScorePOBlockers";
@@ -199,20 +218,26 @@ class StatusPhaseButtonHandler {
             }
         }
         if (!game.getStoredValue("newStatusScoringMode").isEmpty()) {
-            String msg = "Please score objectives.";
-            msg += "\n" + Helper.getNewStatusScoringRepresentation(game);
-            event.getMessage().editMessage(msg).queue(Consumers.nop(), BotLogger::catchRestError);
+            editScoringPrompt(event, game);
         }
     }
 
+    private static void editScoringPrompt(ButtonInteractionEvent event, Game game) {
+        event.getMessage()
+                .editMessage(StatusHelper.scoringPromptWithSummary(game))
+                .queue(Consumers.nop(), BotLogger::catchRestError);
+    }
+
     @ButtonHandler(value = "get_so_score_buttons", save = false)
-    public static void getSoScoreButtons(ButtonInteractionEvent event, Player player) {
-        String secretScoreMsg = "Please choose the secret objective you wish to score.";
+    public static void getSoScoreButtons(ButtonInteractionEvent event, Player player, Game game) {
         List<Button> soButtons = SecretObjectiveHelper.getUnscoredSecretObjectiveButtons(player);
         if (!soButtons.isEmpty()) {
-            MessageHelper.sendMessageToEventChannelWithEphemeralButtons(event, secretScoreMsg, soButtons);
+            MessageHelper.sendMessageToEventChannelWithEphemeralButtons(
+                    event,
+                    Texts.getBean().render(Msg.of("status.scoring.chooseSecret"), Lang.of(event, game), game),
+                    soButtons);
         } else {
-            MessageHelper.sendEphemeralMessageToEventChannel(event, "You have no secret objectives you can score.");
+            MessageHelper.sendEphemeralMessageToEventChannel(event, Msg.of("status.scoring.noSecretsToScore"), game);
         }
     }
 
@@ -223,17 +248,15 @@ class StatusPhaseButtonHandler {
             String poOrSO = buttonID.split("_")[1];
             String num = buttonID.split("_")[2];
             game.setStoredValue(player.getFaction() + "Round" + game.getRound() + "PreScored" + poOrSO, num);
-            MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    "Successfully queued an objective to score (it won't be scored if you later stop meeting the requirements).");
+            SupportedLanguage lang = Lang.of(player);
+            MessageHelper.sendMessageToChannel(event.getMessageChannel(), Msg.of("status.preScore.queued"), lang, game);
             List<Button> buttons = new ArrayList<>();
-            buttons.add(Buttons.gray("reverse" + buttonID, "Unqueue it"));
-            MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "You can use this to unqueue it and queue something else.", buttons);
+            buttons.add(Buttons.gray("reverse" + buttonID, Msg.of("status.preScore.unqueue.button"), lang));
+            MessageHelper.sendMessageToChannelWithButtons(
+                    event.getMessageChannel(), Msg.of("status.preScore.unqueue.prompt"), lang, game, buttons);
         } else {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    "The game is not currently in the action phase, and so no scoring was queued. Go score normally.");
+                    event.getMessageChannel(), Msg.of("status.preScore.notActionPhase"), Lang.of(player), game);
         }
     }
 
@@ -243,16 +266,15 @@ class StatusPhaseButtonHandler {
         if (game.getPhaseOfGame().contains("action")) {
             String poOrSO = buttonID.split("_")[1];
             game.setStoredValue(player.getFaction() + "Round" + game.getRound() + "PreScored" + poOrSO, "");
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Successfully unqueued an objective.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(), Msg.of("status.preScore.unqueued"), Lang.of(player), game);
             StatusHelper.offerPreScoringButtons(game, player);
         }
     }
 
     @ButtonHandler(value = "refreshStatusSummary", save = false)
     public static void refreshStatusSummary(ButtonInteractionEvent event, Game game) {
-        String msg = "Please score objectives.";
-        msg += "\n" + Helper.getNewStatusScoringRepresentation(game);
-        event.getMessage().editMessage(msg).queue(Consumers.nop(), BotLogger::catchRestError);
+        editScoringPrompt(event, game);
     }
 
     @ButtonHandler("turnOffForcedScoring")
@@ -262,13 +284,18 @@ class StatusPhaseButtonHandler {
             turnOffForcedScoringAndResolveQueue(event, game);
             return;
         }
-        String winner = game.isFowMode() ? "someone" : queuedWinner.get().getRepresentationNoPing();
-        List<Button> buttons =
-                List.of(Buttons.red("confirmTurnOffForcedScoring", "Turn Off and Score the Queue"), Buttons.CANCEL);
+        SupportedLanguage lang = Lang.of(event, game);
+        Object winner = game.isFowMode()
+                ? Arg.raw(Texts.getBean().render(Msg.of(Arg.FOG_SOMEONE), lang, game))
+                : Arg.player(queuedWinner.get(), PlayerForm.REPRESENTATION_NO_PING);
+        List<Button> buttons = List.of(
+                Buttons.red("confirmTurnOffForcedScoring", Msg.of("status.forcedOrder.confirm.button"), lang),
+                Buttons.cancel(lang));
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                "Are you sure? It looks like " + winner
-                        + " in the scoring queue will win the game when the queue is scored, without other players getting a chance to score.",
+                Msg.of("status.forcedOrder.confirm").with("winner", winner),
+                lang,
+                game,
                 buttons);
     }
 
@@ -280,8 +307,9 @@ class StatusPhaseButtonHandler {
     private static void turnOffForcedScoringAndResolveQueue(ButtonInteractionEvent event, Game game) {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                game.getPing()
-                        + ", forced scoring order has been turned off. Any queued objectives will now be scored.");
+                Msg.of("status.forcedOrder.turnedOff").with("ping", Arg.raw(game.getPing())),
+                Lang.of(event, game),
+                game);
         game.setStoredValue("forcedScoringOrder", "");
         game.setStoredValue("potentialScorePOBlockers", "");
         game.setStoredValue("potentialScoreSOBlockers", "");
@@ -293,9 +321,9 @@ class StatusPhaseButtonHandler {
     public static void forceACertainScoringOrder(ButtonInteractionEvent event, Game game) {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                game.getPing()
-                        + ", players will be forced to score in order. Players will not be prevented from declaring they don't score, and are in fact encouraged to do so without delay if that is the case."
-                        + " This forced scoring order also does not yet affect secret objectives, it only restrains public objectives.");
+                Msg.of("status.forcedOrder.turnedOn").with("ping", Arg.raw(game.getPing())),
+                Lang.of(event, game),
+                game);
         game.setStoredValue("forcedScoringOrder", "true");
         ButtonHelper.deleteMessage(event);
     }
