@@ -31,6 +31,17 @@ class StatusRussianTextTest {
                 .isEqualTo("@Ann берёт " + expected + ".");
     }
 
+    @ParameterizedTest
+    @CsvSource({
+        "agenda, Готово к фазе политики",
+        "benediction, Готово к фазе «Benediction»",
+        "strategy, Готово к фазе стратегии"
+    })
+    void readinessButtonUsesRussianForEachNextPhase(String phase, String expected) {
+        assertThat(ru(Msg.of("status.end.readyFor.button").with("phase", Arg.raw(phase))))
+                .isEqualTo(expected);
+    }
+
     // The pools with nothing spent are left out of the sentence.
     @Test
     void leadFromTheFrontNamesOnlyThePoolsSpentFrom() {
