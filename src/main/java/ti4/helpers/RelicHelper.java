@@ -403,8 +403,6 @@ public class RelicHelper {
 
         String p1 = sender.getRepresentationNoPing();
         String p2 = receiver.getRepresentationNoPing();
-        String fragString = count + " " + trait + " " + ExploreEmojis.getFragEmoji(trait) + " relic fragment"
-                + (count == 1 ? "" : "s");
         String message = RelicExploreTexts.text(
                 Msg.of("explore.relic.fragments.sent")
                         .with("sender", Arg.raw(p1))
@@ -422,7 +420,14 @@ public class RelicHelper {
             MessageHelper.sendMessageToChannel(receiver.getPrivateChannel(), message);
 
             // Add extra message for transaction visibility
-            FoWHelper.pingPlayersTransaction(game, event, sender, receiver, fragString, null);
+            FoWHelper.pingPlayersTransaction(
+                    game,
+                    sender,
+                    receiver,
+                    Msg.of("transaction.fow.object.relicFragments")
+                            .with("count", Arg.count(count))
+                            .with("trait", Arg.raw(trait))
+                            .with("emoji", Arg.raw(String.valueOf(ExploreEmojis.getFragEmoji(trait)))));
         }
         TransactionHelper.checkTransactionLegality(game, sender, receiver);
         LieInWaitService.check(sender, receiver, game);

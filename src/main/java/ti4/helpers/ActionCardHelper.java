@@ -2902,7 +2902,11 @@ public class ActionCardHelper {
         // FoW specific pinging
         if (game.isFowMode()) {
             FoWHelper.pingPlayersTransaction(
-                    game, event, player, player2, CardEmojis.getACEmoji(game) + " Action Card", null);
+                    game,
+                    player,
+                    player2,
+                    Msg.of("transaction.fow.object.actionCardWithEmoji")
+                            .with("emoji", Arg.raw(String.valueOf(CardEmojis.getACEmoji(game)))));
         }
         player.removeActionCard(actionCardsMap.get(acID));
         player2.setActionCard(acID);

@@ -10,6 +10,11 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.math.NumberUtils;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Arg;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.model.Mapper;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.emoji.FactionEmojis;
@@ -23,14 +28,19 @@ public class AgendaSummaryHelper {
 
     static String getSummaryOfVotes(Game game, boolean capitalize, boolean overwriteFog, boolean redactFactionInfo) {
         Map<String, String> outcomes = game.getCurrentAgendaVotes();
-        String agendaName = resolveAgendaName(game.getCurrentAgendaInfo());
+        SupportedLanguage lang = Lang.of(game);
+        String header = text(
+                Msg.of("agenda.summary.header")
+                        .with("agenda", Arg.raw(resolveAgendaName(game.getCurrentAgendaInfo(), lang, game))),
+                lang,
+                game);
 
         if (outcomes.isEmpty()) {
-            return "# _" + agendaName + "_\nNo current riders or votes have been cast yet.";
+            return header + "\n" + text(Msg.of("agenda.summary.noVotes"), lang, game);
         }
 
         StringBuilder summaryBuilder =
-                new StringBuilder("# _" + agendaName + "_\nCurrent status of votes and outcomes is: \n");
+                new StringBuilder(header + "\n" + text(Msg.of("agenda.summary.currentStatus"), lang, game) + " \n");
 
         for (Entry<String, String> entry : outcomes.entrySet()) {
             String outcome = entry.getKey();
@@ -45,9 +55,9 @@ public class AgendaSummaryHelper {
                 String vote = specificVote.substring(specificVote.indexOf('_') + 1);
 
                 if (capitalize) {
-                    appendCapitalizedVote(game, overwriteFog, outcomeSummaryBuilder, faction, vote);
+                    appendCapitalizedVote(game, overwriteFog, outcomeSummaryBuilder, faction, vote, lang);
                 } else {
-                    appendPlainVote(outcomeSummaryBuilder, faction, vote);
+                    appendPlainVote(game, lang, outcomeSummaryBuilder, faction, vote);
                 }
             }
 
@@ -57,11 +67,12 @@ public class AgendaSummaryHelper {
                 appendCapitalizedOutcome(
                         game, summaryBuilder, outcome, outcomeName, totalVotes, outcomeSummary, redactFactionInfo);
             } else {
-                summaryBuilder
-                        .append("- ")
-                        .append(outcomeName)
-                        .append(": Total votes ")
-                        .append(totalVotes);
+                summaryBuilder.append(text(
+                        Msg.of("agenda.summary.plainOutcome")
+                                .with("outcome", Arg.raw(outcomeName))
+                                .with("votes", Arg.count(totalVotes)),
+                        lang,
+                        game));
                 if (!redactFactionInfo) {
                     summaryBuilder.append(". ").append(outcomeSummary);
                 }
@@ -117,10 +128,14 @@ public class AgendaSummaryHelper {
         }
     }
 
-    private static String resolveAgendaName(String agendaDetails) {
+    private static String text(Msg msg, SupportedLanguage lang, Game game) {
+        return Texts.getBean().render(msg, lang, game);
+    }
+
+    private static String resolveAgendaName(String agendaDetails, SupportedLanguage lang, Game game) {
         int underscores = StringUtils.countMatches(agendaDetails, "_");
         if (underscores <= 2) {
-            return "Not Currently Tracked";
+            return text(Msg.of("agenda.summary.notTracked"), lang, game);
         }
         if (underscores > 3) {
             return Mapper.getAgendaTitleNoCap(
@@ -130,14 +145,19 @@ public class AgendaSummaryHelper {
     }
 
     private static void appendCapitalizedVote(
-            Game game, boolean overwriteFog, StringBuilder builder, String faction, String vote) {
+            Game game,
+            boolean overwriteFog,
+            StringBuilder builder,
+            String faction,
+            String vote,
+            SupportedLanguage lang) {
         Player p2 = game.getPlayerFromColorOrFaction(faction);
         String factionLabel = FactionEmojis.getFactionIcon(faction).toString();
         if (p2 != null) {
             factionLabel = p2.getFactionEmoji();
         }
         if (game.isFowMode() && !overwriteFog) {
-            factionLabel = "Someone";
+            factionLabel = text(Msg.of(Arg.FOG_SOMEONE_CAPITAL), lang, game);
         }
 
         builder.append(factionLabel).append("-").append(vote);
@@ -160,12 +180,16 @@ public class AgendaSummaryHelper {
         builder.append(", ");
     }
 
-    private static void appendPlainVote(StringBuilder builder, String faction, String vote) {
-        if (NumberUtils.isDigits(vote)) {
-            builder.append(faction).append(" voted ").append(vote).append(" votes. ");
-        } else {
-            builder.append(faction).append(" cast a ").append(vote).append(". ");
-        }
+    private static void appendPlainVote(
+            Game game, SupportedLanguage lang, StringBuilder builder, String faction, String vote) {
+        Msg msg = NumberUtils.isDigits(vote)
+                ? Msg.of("agenda.summary.plainVote")
+                        .with("faction", Arg.raw(faction))
+                        .with("votes", Arg.count(Long.parseLong(vote)))
+                : Msg.of("agenda.summary.plainRider")
+                        .with("faction", Arg.raw(faction))
+                        .with("rider", Arg.raw(vote));
+        builder.append(text(msg, lang, game)).append(' ');
     }
 
     private static void appendCapitalizedOutcome(

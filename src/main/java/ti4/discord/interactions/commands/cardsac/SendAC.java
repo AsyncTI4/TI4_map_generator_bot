@@ -11,6 +11,7 @@ import ti4.game.Player;
 import ti4.helpers.ActionCardHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Arg;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.CardEmojis;
@@ -55,7 +56,11 @@ class SendAC extends GameStateSubcommand {
         // FoW specific pinging
         if (game.isFowMode()) {
             FoWHelper.pingPlayersTransaction(
-                    game, event, player, playerToSendTo, CardEmojis.getACEmoji(game) + " Action Card", null);
+                    game,
+                    player,
+                    playerToSendTo,
+                    Msg.of("transaction.fow.object.actionCardWithEmoji")
+                            .with("emoji", Arg.raw(String.valueOf(CardEmojis.getACEmoji(game)))));
         }
 
         ActionCardHelper.sendActionCard(event, game, player, playerToSendTo, acID);

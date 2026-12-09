@@ -2243,7 +2243,7 @@ public final class AgendaHelper {
 
         SupportedLanguage lang = Lang.of(game);
         proceedButtons.add(Buttons.red("proceedToVoting", Msg.of("agenda.reveal.skipWaiting.button"), lang));
-        proceedButtons.add(Buttons.TRANSACTION);
+        proceedButtons.add(Buttons.transaction(lang));
         if (!game.isHiddenAgendaMode()) proceedButtons.add(Buttons.ERASE_MY_VOTE);
         proceedButtons.add(Buttons.ERASE_MY_RIDERS);
         proceedButtons.add(Buttons.gray("refreshAgenda", Msg.of("agenda.reveal.refresh.button"), lang));
@@ -3260,7 +3260,7 @@ public final class AgendaHelper {
             SupportedLanguage lang = Lang.of(game);
             msg = text(Msg.of("agenda.reveal.helpButtons"), game);
             proceedButtons.add(Buttons.red("proceedToVoting", Msg.of("agenda.reveal.skipWaiting.button"), lang));
-            proceedButtons.add(Buttons.TRANSACTION);
+            proceedButtons.add(Buttons.transaction(lang));
             if (!game.isHiddenAgendaMode()) proceedButtons.add(Buttons.ERASE_MY_VOTE);
             proceedButtons.add(Buttons.ERASE_MY_RIDERS);
             proceedButtons.add(Buttons.gray("refreshAgenda", Msg.of("agenda.reveal.refresh.button"), lang));

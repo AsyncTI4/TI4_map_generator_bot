@@ -905,7 +905,7 @@ public class PlayStrategyCardService {
             }
 
             if (scModel.usesAutomationForSCID("pok5trade")) {
-                Button transaction = Buttons.TRANSACTION;
+                Button transaction = Buttons.transaction(lang);
                 scButtons.add(transaction);
                 scButtons.add(Buttons.green(
                         "sendTradeHolder_tg_" + player.getFaction(), Msg.of("scs.trade.sendTradeGood.button"), lang));

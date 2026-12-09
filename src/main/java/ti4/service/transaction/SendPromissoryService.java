@@ -125,10 +125,14 @@ public class SendPromissoryService {
         if (game.isFowMode()) {
             MessageHelper.sendMessageToCorrectChannel(
                     sender, report.with("receiver", Arg.raw(receiver.getColorIfCanSeeStats(sender))));
-            String extra = null;
-            if (model.getAlias().endsWith("_sftt")) extra = "Scores changed.";
-            String whatSent = model.isPlayedDirectlyToPlayArea() ? model.getName() : "face down promissory note";
-            FoWHelper.pingPlayersTransaction(game, null, sender, receiver, CardEmojis.PN + whatSent, extra);
+            Msg extra = model.getAlias().endsWith("_sftt") ? Msg.of("transaction.fow.scoresChanged") : null;
+            Msg whatSent = model.isPlayedDirectlyToPlayArea()
+                    ? Msg.of("transaction.fow.object.promissoryNoteName")
+                            .with("emoji", Arg.raw(String.valueOf(CardEmojis.PN)))
+                            .with("name", Arg.raw(model.getName()))
+                    : Msg.of("transaction.fow.object.faceDownPromissoryNote")
+                            .with("emoji", Arg.raw(String.valueOf(CardEmojis.PN)));
+            FoWHelper.pingPlayersTransaction(game, sender, receiver, whatSent, extra);
         }
         if (reportLost) {
             MessageHelper.sendMessageToChannel(
@@ -171,9 +175,15 @@ public class SendPromissoryService {
         MessageHelper.sendMessageToCorrectChannel(receiver, reportMsg);
         if (game.isFowMode()) {
             MessageHelper.sendMessageToCorrectChannel(sender, reportMsg);
-            String extra = null;
-            if (model.getAlias().endsWith("_sftt")) extra = "Scores changed.";
-            FoWHelper.pingPlayersTransaction(game, null, sender, receiver, CardEmojis.PN + model.getName(), extra);
+            Msg extra = model.getAlias().endsWith("_sftt") ? Msg.of("transaction.fow.scoresChanged") : null;
+            FoWHelper.pingPlayersTransaction(
+                    game,
+                    sender,
+                    receiver,
+                    Msg.of("transaction.fow.object.promissoryNoteName")
+                            .with("emoji", Arg.raw(String.valueOf(CardEmojis.PN)))
+                            .with("name", Arg.raw(model.getName())),
+                    extra);
         }
     }
 }
