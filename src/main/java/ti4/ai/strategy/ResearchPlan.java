@@ -10,6 +10,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import ti4.ai.AiExperiments;
 import ti4.ai.eval.ImaginedTurn;
@@ -69,7 +70,15 @@ public record ResearchPlan(
         Map<String, String> parts = signature(game, seat);
         String key = System.identityHashCode(game) + "|" + game.getName() + "|" + seat.getFaction()
                 + ImaginedTurn.cacheMark(seat) + "|" + String.join("|", parts.values());
-        return CACHE.get(key, ignored -> build(game, seat, parts));
+        return remembered(key, () -> build(game, seat, parts));
+    }
+
+    static ResearchPlan remembered(String key, Supplier<ResearchPlan> build) {
+        ResearchPlan cached = CACHE.getIfPresent(key);
+        if (cached != null) return cached;
+        ResearchPlan built = build.get();
+        ResearchPlan raced = CACHE.asMap().putIfAbsent(key, built);
+        return raced != null ? raced : built;
     }
 
     static void forgetAll() {
