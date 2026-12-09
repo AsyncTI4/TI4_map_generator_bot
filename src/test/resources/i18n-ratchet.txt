@@ -87,3 +87,5 @@ ti4.service.objectives.RevealPublicObjectiveService 11
 ti4.service.objectives.DrawSecretService 1
 ti4.service.objectives.DiscardSecretService 0
 ti4.discord.interactions.buttons.handlers.objective.SecretObjectiveButtonHandler 1
+# Status phase (1-8c): the /status command confirmations and errors moved to status.command.* keys; the dice luck, spends, turn stats and objective info reports stay English.
+ti4.discord.interactions.commands.status 0
