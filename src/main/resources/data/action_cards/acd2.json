@@ -1226,7 +1226,7 @@
         "window": "After you resolve a tactical action during which you gained control of a planet that was controlled by another player",
         "text": "Resolve the secondary ability of 1 of that player's strategy cards without spending a command token; if that planet is in their home system, resolve the primary ability instead.",
         "automationID": "overthrow",
-        "flavorText": "The Hercant merchant's blood-slicked finger slipped from Vos's grip as the scanner chimed.",
+        "flavorText": "Airo Shir Aur spoke, and all agreed.",
         "source": "action_deck_2"
     },
     {
