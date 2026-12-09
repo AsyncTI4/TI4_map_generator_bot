@@ -247,18 +247,6 @@ class Acd2CardUpdatesTest extends BaseTi4Test {
     }
 
     @Test
-    void strategicAidLetsAChosenNeighborFollowFromReinforcements() {
-        Player opponent = game.getPlayer("opponent");
-        game.setStoredValue("strategicAid_r" + game.getRound() + "_sc3", "hacan");
-        assertThat(StrategicAidAcd2ButtonHandler.canFollowFromReinforcements(game, opponent, 3))
-                .isTrue();
-        assertThat(StrategicAidAcd2ButtonHandler.canFollowFromReinforcements(game, opponent, 4))
-                .isFalse();
-        assertThat(StrategicAidAcd2ButtonHandler.canFollowFromReinforcements(game, player, 3))
-                .isFalse();
-    }
-
-    @Test
     void tombRaidersKeepsRevealedFragmentsAndGainsCommoditiesForTheRest() {
         game.setExploreDeck(new java.util.ArrayList<>(List.of("crf1", "irf1", "cm1", "lc1")));
         try (var messages = mockStatic(MessageHelper.class);

@@ -1383,11 +1383,6 @@ public class ActionCardHelper {
                 MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
             }
 
-            if ("strategic_aid".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveStrategicAid", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
-            }
-
             if ("counterfeit".equals(automationID)) {
                 codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveCounterfeit", buttonLabel));
                 MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
