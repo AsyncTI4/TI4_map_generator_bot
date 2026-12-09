@@ -23,6 +23,12 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.StatusHelper;
 import ti4.helpers.thirtyk.ThirtyKExploreHooks;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.emoji.CardEmojis;
@@ -53,12 +59,14 @@ public class ScorePublicObjectiveService {
             int threshold = ListPlayerInfoService.getObjectiveThreshold(id, game);
             int playerProgress = ListPlayerInfoService.getPlayerProgressOnObjective(id, game, player);
             if (playerProgress < threshold) {
-                MessageHelper.sendMessageToChannel(
-                        channel,
-                        player.getFactionEmoji() + ", the bot does not believe you meet the requirements to score "
-                                + poName + ". The bot has you at " + playerProgress + "/" + threshold
-                                + ". If this is a mistake, please report and then you can manually score via `/status po_score` with the number ID of `"
-                                + poID + "`.");
+                MessageHelper.sendMessageToCorrectChannel(
+                        player,
+                        Msg.of("status.score.requirementsNotMet")
+                                .with("faction", Arg.raw(player.getFactionEmoji()))
+                                .with("objective", Arg.raw(poName))
+                                .with("progress", Arg.raw(String.valueOf(playerProgress)))
+                                .with("threshold", Arg.raw(String.valueOf(threshold)))
+                                .with("id", Arg.raw(String.valueOf(poID))));
                 return;
             }
         }
@@ -68,9 +76,8 @@ public class ScorePublicObjectiveService {
             FowScoringStatusService.refresh(game, player);
         }
         if (!scored) {
-            MessageHelper.sendMessageToChannel(
-                    channel,
-                    player.getFactionEmoji() + ", no such public objective ID found, or already scored, please retry.");
+            MessageHelper.sendMessageToCorrectChannel(
+                    player, Msg.of("status.score.notFound").with("faction", Arg.raw(player.getFactionEmoji())));
         } else {
             StatusHelper.recordObjectiveScored(game, player, id, "PUBLIC");
             int tgBefore = player.getTg();
@@ -134,7 +141,14 @@ public class ScorePublicObjectiveService {
         String poName = both.split("_")[0];
         String emojiName = both.split("_")[1];
 
-        String message = player.getRepresentation() + " scored " + emojiName + " _" + poName + "_.";
+        String message = Texts.getBean()
+                .render(
+                        Msg.of("status.score.scored")
+                                .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
+                                .with("emoji", Arg.raw(emojiName))
+                                .with("objective", Arg.raw(poName)),
+                        Lang.forCorrectChannel(player),
+                        game);
         MessageHelper.sendMessageToChannel(channel, message);
         if (game.isFowMode()) {
             FoWHelper.pingAllPlayersWithFullStats(game, event, player, message);
@@ -153,15 +167,20 @@ public class ScorePublicObjectiveService {
             ButtonHelper.offerMMBoon(player, game);
         }
         if (player.hasTech("tf-yinascendant") && !poName.toLowerCase().contains("custodian")) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), player.getRepresentation() + " gains 1 card due to _Yin Ascendant_.");
+            SupportedLanguage lang = Lang.forCorrectChannel(player);
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
+                    Msg.of("status.score.yinAscendant").with("player", Arg.player(player, PlayerForm.REPRESENTATION)));
             List<Button> buttons = new ArrayList<>();
             buttons.add(Buttons.DRAW_1_ABILITY);
             buttons.add(Buttons.DRAW_1_UNIT_UPGRADE);
-            buttons.add(Buttons.green("drawSingularNewSpliceCard_genome", "Draw 1 Genome"));
-            buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
-            String message2 = player.getRepresentationUnfogged() + ", please use these buttons to resolve.";
-            MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message2, buttons);
+            buttons.add(Buttons.green(
+                    "drawSingularNewSpliceCard_genome", Msg.of("status.score.yinAscendant.genome.button"), lang));
+            buttons.add(Buttons.doneRedDeleteButtons(lang));
+            MessageHelper.sendMessageToCorrectChannelWithButtons(
+                    player,
+                    Msg.of("status.score.yinAscendant.resolve").with("player", Arg.player(player, PlayerForm.UNFOGGED)),
+                    buttons);
         }
         if (!poName.toLowerCase().contains("custodian")
                 && (player.hasAbility("yin_breakthrough") || player.hasUnlockedBreakthrough("yinbt"))) {
@@ -202,14 +221,18 @@ public class ScorePublicObjectiveService {
                 || poName.toLowerCase().contains("amass wealth")
                 || poName.toLowerCase().contains("manipulate galactic law")
                 || poName.toLowerCase().contains("hold vast reserves")) {
-            String message2 = player.getRepresentationUnfogged()
-                    + ", please choose the planets you wish to exhaust to score the objective.";
+            SupportedLanguage lang = Lang.forCorrectChannel(player);
+            String exhaustPrompt = Texts.getBean()
+                    .render(
+                            Msg.of("status.score.exhaustPlanets")
+                                    .with("player", Arg.player(player, PlayerForm.UNFOGGED)),
+                            lang,
+                            game);
+            String message2 = exhaustPrompt;
             if (player.hasLeaderUnlocked("xxchahero")
                     && (poName.toLowerCase().contains("amass wealth")
                             || poName.toLowerCase().contains("hold vast reserves"))) {
-                message2 +=
-                        "\n-# NB: Xxekir Grom, the Xxcha hero, treats the combined value of each planet you exhaust as"
-                                + " __both__ its resources and its influence, so one planet can count toward the resource and the influence requirement of this objective.";
+                message2 += "\n" + Texts.getBean().render(Msg.of("status.score.exhaustPlanets.xxchaHero"), lang, game);
             }
             List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "both");
             List<Integer> unfollowedSCs = player.getUnfollowedSCs();
@@ -218,8 +241,7 @@ public class ScorePublicObjectiveService {
                     && !game.getPhaseOfGame().contains("action")
                     && !unfollowedSCs.contains(6)
                     && !unfollowedSCs.contains(7)) {
-                message2 = player.getRepresentationUnfogged()
-                        + ", please choose the planets you wish to exhaust to score the objective.";
+                message2 = exhaustPrompt;
                 game.setStoredValue("resetSpend", "sup");
                 for (String planet : player.getPlanets()) {
                     if (!player.getExhaustedPlanets().contains(planet)) {
@@ -230,37 +252,14 @@ public class ScorePublicObjectiveService {
                 message2 += "\n" + Helper.buildSpentThingsMessage(player, game, "both");
                 buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "both");
             }
-            Button DoneExhausting = Buttons.DONE_EXHAUSTING_PLANETS_DELETE_BUTTONS;
-            buttons.add(DoneExhausting);
+            buttons.add(Buttons.doneExhaustingPlanets(lang));
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message2, buttons);
         }
         if (poName.contains("Negotiate Trade Routes")) {
-            int oldtg = player.getTg();
-            if (oldtg > 4) {
-                player.setTg(oldtg - 5);
-                MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(),
-                        player.getRepresentation() + ", automatically deducted 5 trade goods (" + oldtg + "->"
-                                + player.getTg() + ").");
-            } else {
-                MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(),
-                        "Didn't deduct 5 trade goods because you don't have 5 trade goods.");
-            }
+            deductTradeGoods(player, 5);
         }
         if (poName.contains("Centralize Galactic Trade")) {
-            int oldtg = player.getTg();
-            if (oldtg > 9) {
-                player.setTg(oldtg - 10);
-                MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(),
-                        player.getRepresentation() + ", automatically deducted 10 trade goods (" + oldtg + "->"
-                                + player.getTg() + ").");
-            } else {
-                MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(),
-                        "Didn't deduct 10 trade goods because you don't have 10 trade goods.");
-            }
+            deductTradeGoods(player, 10);
         }
         if (poName.contains("Lead From the Front")) {
             handleLeadFromTheFront(event, game, player);
@@ -279,11 +278,11 @@ public class ScorePublicObjectiveService {
                                 player, game, event, "scored " + CardEmojis.Public2 + " _Galvanize the People_.");
                     }
                     player.setStrategicCC(currentStrat - requiredSpend);
-                    MessageHelper.sendMessageToChannel(
-                            player.getCorrectChannel(),
-                            player.getRepresentation()
-                                    + ", 6 command tokens have automatically been deducted from your strategy pool ("
-                                    + currentStrat + "->" + player.getStrategicCC() + ")");
+                    MessageHelper.sendMessageToCorrectChannel(
+                            player,
+                            withPlayer("status.score.galvanize.fromStrategy", player)
+                                    .with("before", Arg.raw(String.valueOf(currentStrat)))
+                                    .with("after", Arg.raw(String.valueOf(player.getStrategicCC()))));
                 } else {
                     String currentCC = player.getCCRepresentation();
                     int subtract = requiredSpend - currentStrat;
@@ -294,25 +293,25 @@ public class ScorePublicObjectiveService {
                     player.setStrategicCC(0);
                     player.setTacticalCC(currentTact - subtract);
                     if (currentStrat == 0) {
-                        MessageHelper.sendMessageToChannel(
-                                player.getCorrectChannel(),
-                                player.getRepresentation()
-                                        + ", 6 command tokens have automatically been deducted from your tactic pool ("
-                                        + currentCC + "->" + player.getCCRepresentation() + ")");
+                        MessageHelper.sendMessageToCorrectChannel(
+                                player,
+                                withPlayer("status.score.galvanize.fromTactic", player)
+                                        .with("before", Arg.raw(currentCC))
+                                        .with("after", Arg.raw(player.getCCRepresentation())));
                     } else {
-                        MessageHelper.sendMessageToChannel(
-                                player.getCorrectChannel(),
-                                player.getRepresentation()
-                                        + ", " + subtract + " and " + currentStrat
-                                        + " command tokens (6 total) have automatically been deducted from your tactic and/or strategy pools respectively ("
-                                        + currentCC + "->" + player.getCCRepresentation() + ")");
+                        MessageHelper.sendMessageToCorrectChannel(
+                                player,
+                                withPlayer("status.score.galvanize.fromBoth", player)
+                                        .with("tactic", Arg.raw(String.valueOf(subtract)))
+                                        .with("strategy", Arg.raw(String.valueOf(currentStrat)))
+                                        .with("before", Arg.raw(currentCC))
+                                        .with("after", Arg.raw(player.getCCRepresentation())));
                     }
                 }
             } else {
-                MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(),
-                        player.getRepresentation()
-                                + ", you do not have 6 command tokens in your tactic and/or strategy pools. No command tokens have been removed.");
+                MessageHelper.sendMessageToCorrectChannel(
+                        player,
+                        withPlayer("status.score.commandTokensShort", player).with("amount", Arg.raw("6")));
             }
         }
     }
@@ -325,11 +324,10 @@ public class ScorePublicObjectiveService {
         int currentTact = player.getTacticalCC();
 
         if (currentStrat + currentTact < requiredSpend) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    String.format(
-                            "%s, you do not have %d command tokens in your tactic and/or strategy pools. No command tokens have been removed.",
-                            player.getRepresentation(), requiredSpend));
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
+                    withPlayer("status.score.commandTokensShort", player)
+                            .with("amount", Arg.raw(String.valueOf(requiredSpend))));
             return;
         }
 
@@ -343,34 +341,37 @@ public class ScorePublicObjectiveService {
         int spentFromTactics = requiredSpend - spentFromStrat;
         player.setTacticalCC(currentTact - spentFromTactics);
 
-        StringBuilder commandTokenMessage = new StringBuilder();
-        commandTokenMessage.append(player.getRepresentation());
-
-        if (spentFromStrat > 0) {
-            commandTokenMessage.append(String.format(
-                    " %d command token%s %s deducted from your strategy pool.",
-                    spentFromStrat, spentFromStrat == 1 ? "" : "s", spentFromStrat == 1 ? "was" : "were"));
-        }
-
-        if (spentFromTactics > 0) {
-            commandTokenMessage.append(String.format(
-                    " %d command token%s %s deducted from your tactic pool.",
-                    spentFromTactics, spentFromTactics == 1 ? "" : "s", spentFromTactics == 1 ? "was" : "were"));
-        }
-
-        if (hasReadiedEmelpar) {
-            commandTokenMessage.append(" Scepter of Emelpar was used.");
-        }
-
-        MessageHelper.sendMessageToChannel(player.getCorrectChannel(), commandTokenMessage.toString());
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
+                withPlayer("status.score.leadFromTheFront.spent", player)
+                        .with("strategy", Arg.count(spentFromStrat))
+                        .with("tactic", Arg.count(spentFromTactics))
+                        .with("emelpar", Arg.raw(hasReadiedEmelpar ? "yes" : "no")));
         if ("action".equalsIgnoreCase(game.getPhaseOfGame())) {
             List<Button> buttons = new ArrayList<>();
             buttons.add(Buttons.REDISTRIBUTE_CCs);
-            buttons.add(Buttons.gray("deleteButtons", "Decline"));
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    "You may have wanted to spend differently than how the CCs were automatically spent. You can use this button to rearrange what you spent.",
-                    buttons);
+            buttons.add(Buttons.declineDeleteButtonsGray(Lang.forCorrectChannel(player)));
+            MessageHelper.sendMessageToCorrectChannelWithButtons(player, Msg.of("status.score.redistribute"), buttons);
         }
+    }
+
+    private static Msg withPlayer(String key, Player player) {
+        return Msg.of(key).with("player", Arg.player(player, PlayerForm.REPRESENTATION));
+    }
+
+    private static void deductTradeGoods(Player player, int amount) {
+        int oldtg = player.getTg();
+        if (oldtg < amount) {
+            MessageHelper.sendMessageToCorrectChannel(
+                    player, Msg.of("status.score.tradeGoodsShort").with("amount", Arg.raw(String.valueOf(amount))));
+            return;
+        }
+        player.setTg(oldtg - amount);
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
+                withPlayer("status.score.tradeGoodsDeducted", player)
+                        .with("amount", Arg.raw(String.valueOf(amount)))
+                        .with("before", Arg.raw(String.valueOf(oldtg)))
+                        .with("after", Arg.raw(String.valueOf(player.getTg()))));
     }
 }

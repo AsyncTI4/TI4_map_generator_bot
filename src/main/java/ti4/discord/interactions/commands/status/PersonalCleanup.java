@@ -15,6 +15,8 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.Constants;
+import ti4.i18n.Arg;
+import ti4.i18n.Msg;
 import ti4.image.io.ImageResources;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -33,15 +35,16 @@ class PersonalCleanup extends GameStateSubcommand {
     public void execute(SlashCommandInteractionEvent event) {
         OptionMapping option = event.getOption(Constants.CONFIRM);
         if (option == null || !"YES".equals(option.getAsString())) {
-            MessageHelper.replyToMessage(
+            MessageHelper.sendMessageToEventChannel(
                     event,
-                    "Must confirm with `YES`"
-                            + ("YES".equalsIgnoreCase(option.getAsString()) ? " - this is case sensitive" : "") + ".");
+                    Msg.of("status.command.confirmYes")
+                            .with("caseOnly", Arg.raw("YES".equalsIgnoreCase(option.getAsString()) ? "yes" : "no")),
+                    getGame());
             return;
         }
         Game game = getGame();
         runStatusCleanup(game);
-        MessageHelper.replyToMessage(event, "Player has completed Status Phase.");
+        MessageHelper.sendMessageToEventChannel(event, Msg.of("status.command.personalCleanupDone"), game);
     }
 
     private void runStatusCleanup(Game game) {
