@@ -146,7 +146,7 @@ public class PlayerStatsDashboardPayload {
         game.getScoredPublicObjectives().entrySet().stream()
                 .filter(e -> e.getValue().contains(player.getUserID())) // player has scored this
                 .map(Map.Entry::getKey)
-                .filter(objId -> !objId.contains("custodian")) // this is counted elsewhere
+                .filter(objId -> !objId.toLowerCase().contains("custodian")) // this is counted elsewhere
                 .map(objId -> {
                     if (Mapper.isValidPublicObjective(objId)) {
                         return Mapper.getPublicObjective(objId).getName();

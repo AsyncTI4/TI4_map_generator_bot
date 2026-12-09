@@ -22,6 +22,7 @@ import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.unit.AddUnitService;
 import ti4.service.unit.MoveUnitService;
+import ti4.service.unit.RemoveUnitService.RemovedUnit;
 
 @UtilityClass
 public class MorphaUnitHandler {
@@ -59,14 +60,33 @@ public class MorphaUnitHandler {
 
     public static void clearOozeDeploy(Game game) {
         for (Player player : game.getRealPlayers()) {
-            if (game.getStoredValue("oozeDeployed_" + player.getFaction()).isBlank()) {
+            String position = game.getStoredValue("oozeDeployed_" + player.getFaction());
+            if (position.isBlank()) {
                 continue;
             }
-            // TODO: removes a flagship of this color from every tile, not only the deployed ooze; real flagship too.
-            for (Tile tile : game.getTileMap().values()) {
+            Tile tile = game.getTileByPosition(position);
+            if (tile != null) {
                 tile.getSpaceUnitHolder().removeUnit(Units.getUnitKey(UnitType.Flagship, player.getColor()), 1);
             }
             game.removeStoredValue("oozeDeployed_" + player.getFaction());
+        }
+    }
+
+    public static void trackOozeMovement(
+            Game game,
+            Player player,
+            Tile source,
+            Tile destination,
+            String destinationHolder,
+            List<RemovedUnit> removed) {
+        if (player == null || source == null || destination == null || !"space".equals(destinationHolder)) return;
+        String key = "oozeDeployed_" + player.getFaction();
+        if (!source.getPosition().equals(game.getStoredValue(key))) return;
+        if (removed.stream()
+                .anyMatch(unit -> unit.getTotalRemoved() > 0
+                        && unit.unitKey().unitType() == UnitType.Flagship
+                        && "space".equals(unit.uh().getName()))) {
+            game.setStoredValue(key, destination.getPosition());
         }
     }
 

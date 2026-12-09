@@ -158,6 +158,18 @@ class CronMessagesTest extends BaseTi4Test {
     }
 
     @Test
+    void russianRemindersPreserveTheRepeatedPingAndGroupFormatting() {
+        var language = SupportedLanguage.RU;
+        Texts texts = Texts.getBean();
+        String ping = texts.render(CronMessages.turnPing(player, 14), language, game);
+        assertThat(ping).startsWith(player.getRepresentationUnfogged() + ", черепахи");
+        assertThat(texts.render(CronMessages.turnPing(player, 15), language, game))
+                .isEqualTo(ping);
+        assertThat(texts.render(CronMessages.allocateTokensGroupReminder("<@123>, "), language, game))
+                .isEqualTo("<@123>, распределите жетоны приказов.\n");
+    }
+
+    @Test
     void replacementReminderMatches() {
         String gamePing = "<@&123456789>";
         assertThat(en(CronMessages.replacementReminder(gamePing)))

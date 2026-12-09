@@ -26,7 +26,6 @@ label ti4/discord/interactions/buttons/handlers/other/TradeGoodButtonHandler.jav
 # Other 0A-9 items are not text comparisons and have no line here: custom public objectives by name (needs an id
 # registry and a save migration), getStrategyCardModelByName (English model names), play_after_<rider> and
 # resolvePreassignment_<name> ids (persisted keys). See LOCALIZATION_PLAN.md, 0A-9 status.
-content ti4/discord/interactions/buttons/handlers/faction/homebrew/bluereverie/ToldarTechHandler.java 1 player representation match after id check (homebrew)
 content ti4/service/draft/PublicDraftInfoService.java 3 deferred finds own draft messages by summary/header text; tag with TaggedMessages when setup output migrates
 content ti4/service/milty/MiltyDraftDisplayService.java 4 deferred finds own draft messages by summary/header text; tag with TaggedMessages when setup output migrates
 
