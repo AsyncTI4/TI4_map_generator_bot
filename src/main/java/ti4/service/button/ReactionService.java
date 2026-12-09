@@ -6,12 +6,14 @@ import java.util.Arrays;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import javax.annotation.Nullable;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
 import net.dv8tion.jda.api.entities.emoji.Emoji;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.apache.commons.lang3.function.Consumers;
+import ti4.discord.interactions.buttons.ids.ActionCardButtonRefs;
 import ti4.discord.utility.DiscordChannelUtility;
 import ti4.game.Game;
 import ti4.game.Player;
@@ -32,7 +34,7 @@ import ti4.service.fow.GMService;
 @UtilityClass
 public class ReactionService {
 
-    private static final Pattern CARDS_PATTERN = Pattern.compile("card\\s(.*)");
+    private static final Pattern LEGACY_CARD_PATTERN = Pattern.compile("card\\s_(.+?)_");
     private static final long STRATEGY_CARD_FALLBACK_REPLY_DELAY_SECONDS = 1;
     private static final long STRATEGY_CARD_THREAD_REPLY_DELAY_SECONDS = 10;
     private static final String FOW_STATUS_DONE = "fowStatusDone";
@@ -45,6 +47,22 @@ public class ReactionService {
             boolean sendPublic,
             String message,
             String additionalMessage) {
+        addReaction(event, game, player, skipReaction, sendPublic, message, additionalMessage, false);
+    }
+
+    public static void addStatusDoneReaction(ButtonInteractionEvent event, Game game, Player player, String message) {
+        addReaction(event, game, player, false, false, message, null, true);
+    }
+
+    private static void addReaction(
+            ButtonInteractionEvent event,
+            Game game,
+            Player player,
+            boolean skipReaction,
+            boolean sendPublic,
+            String message,
+            String additionalMessage,
+            boolean marksStatusDone) {
         if (event == null) {
             if (message != null && !message.isEmpty()) {
                 String text;
@@ -63,7 +81,7 @@ public class ReactionService {
 
                 if (game.isFowMode() && !sendPublic) {
                     MessageHelper.sendPrivateMessageToPlayer(player, game, text);
-                    if (text.contains("ready for") && !isFowStatusDone(game, player)) {
+                    if (marksStatusDone && !isFowStatusDone(game, player)) {
                         GMService.logPlayerActivity(game, player, player.getRepresentation(true, false) + text);
                         markFowStatusDone(game, player);
                     }
@@ -108,7 +126,7 @@ public class ReactionService {
 
         if (game.isFowMode() && !sendPublic) {
             MessageHelper.sendPrivateMessageToPlayer(player, game, text);
-            if (text.contains("ready for") && !isFowStatusDone(game, player)) {
+            if (marksStatusDone && !isFowStatusDone(game, player)) {
                 GMService.logPlayerActivity(game, player, player.getRepresentation(true, false) + text);
                 markFowStatusDone(game, player);
             }
@@ -244,8 +262,7 @@ public class ReactionService {
     }
 
     private static void handleAllPlayersReactingNoSabotage(Message message, Game game, GameMessage gameMessage) {
-        Matcher acToReact = CARDS_PATTERN.matcher(message.getContentRaw());
-        String card = acToReact.find() ? acToReact.group(1) : null;
+        String card = sabotageWindowCardName(gameMessage, message.getContentRaw());
         String msg2 = text(game, Lang.of(game), noSabotageMessage(card, null));
         if (gameMessage != null) {
             String factionToPing = gameMessage.factionsThatReacted().getFirst();
@@ -264,6 +281,14 @@ public class ReactionService {
         }
         message.reply(msg2).queueAfter(1, TimeUnit.SECONDS);
         GameMessageManager.remove(game.getName(), message.getId());
+    }
+
+    static String sabotageWindowCardName(@Nullable GameMessage gameMessage, String legacyContent) {
+        if (gameMessage != null && ActionCardButtonRefs.isCardId(gameMessage.key())) {
+            return ActionCardButtonRefs.cardName(gameMessage.key());
+        }
+        Matcher legacyCard = LEGACY_CARD_PATTERN.matcher(legacyContent == null ? "" : legacyContent);
+        return legacyCard.find() ? legacyCard.group(1) : null;
     }
 
     private static Msg noSabotageMessage(String card, String playerRepresentation) {

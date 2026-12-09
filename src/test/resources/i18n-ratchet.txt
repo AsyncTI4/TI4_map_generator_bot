@@ -98,3 +98,4 @@ ti4.service.fow.FowScoringStatusService 0
 ti4.service.objectives.SecretsOnlyService 0
 ti4.discord.interactions.buttons.handlers.objective.SecretsOnlyButtonHandler 0
 ti4.service.button.ReactionService 0
+ti4.discord.interactions.buttons.handlers.other.ReactionButtonHandler 0

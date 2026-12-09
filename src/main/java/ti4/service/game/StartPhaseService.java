@@ -68,6 +68,8 @@ import ti4.helpers.StatusHelper;
 import ti4.helpers.omega_phase.PriorityTrackHelper;
 import ti4.helpers.omega_phase.PriorityTrackHelper.PriorityTrackMode;
 import ti4.helpers.thirtyk.ThirtyKActionCardHooks;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.image.card.BannerGenerator;
 import ti4.image.map.MapRenderPipeline;
 import ti4.logging.BotLogger;
@@ -112,6 +114,13 @@ import ti4.spring.service.gameevent.TurnActionLog;
 
 @UtilityClass
 public class StartPhaseService {
+
+    public static String statusEndNextPhase(Game game) {
+        if (!game.isCustodiansScored() && !game.isOmegaPhaseMode()) {
+            return "strategy";
+        }
+        return game.isTwilightsFallMode() ? "benediction" : "agenda";
+    }
 
     public static void startPhase(GenericInteractionCreateEvent event, Game game, String phase) {
         switch (phase) {
@@ -1028,13 +1037,15 @@ public class StartPhaseService {
             }
         }
         boolean custodiansTaken = game.isCustodiansScored();
-        Button passOnAbilities;
+        Button passOnAbilities = Buttons.red(
+                "pass_on_abilities",
+                Msg.of("status.end.readyFor.button").with("phase", statusEndNextPhase(game)),
+                Lang.of(game));
         if (custodiansTaken || game.isOmegaPhaseMode()) {
             String agenda = "Agenda Phase";
             if (game.isTwilightsFallMode()) {
                 agenda = "Benediction Phase";
             }
-            passOnAbilities = Buttons.red("pass_on_abilities", "Ready For " + agenda);
             message2 +=
                     "This is the moment when you should resolve:\n- _Political Stability_\n- _Ancient Burial Sites_\n";
             boolean crownPresent = false, mawPresent = false, neuraloopPresent = false, oraclePresent = false;
@@ -1051,7 +1062,6 @@ public class StartPhaseService {
             message2 += "Please click the \"Ready For " + agenda
                     + "\" button once you are done resolving these, or if you decline to do so.";
         } else {
-            passOnAbilities = Buttons.red("pass_on_abilities", "Ready For Strategy Phase");
             message2 += """
                     This is the moment when you should resolve:
                     - _Political Stability_
