@@ -285,7 +285,7 @@ class StatusPhaseButtonHandler {
             return;
         }
         SupportedLanguage lang = Lang.of(event, game);
-        Object winner = game.isFowMode()
+        Arg.Value winner = game.isFowMode()
                 ? Arg.raw(Texts.getBean().render(Msg.of(Arg.FOG_SOMEONE), lang, game))
                 : Arg.player(queuedWinner.get(), PlayerForm.REPRESENTATION_NO_PING);
         List<Button> buttons = List.of(
