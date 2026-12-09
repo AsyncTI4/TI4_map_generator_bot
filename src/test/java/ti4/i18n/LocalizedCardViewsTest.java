@@ -41,6 +41,12 @@ class LocalizedCardViewsTest extends BaseTi4Test {
         writeOverlay("agendas", """
                 {"mutiny": {"name": "Проверка голосования"}, "constitution": {"name": "%s"}}
                 """.formatted("Г".repeat(400)));
+        writeOverlay("relics", """
+                {"obsidian": {"name": "Проверка реликвии"}}
+                """);
+        writeOverlay("promissory_notes", """
+                {"<color>_sftt": {"name": "Проверка обещания"}}
+                """);
         localized = new LocalizedText(DataTranslations.load(overlays));
     }
 
@@ -152,6 +158,35 @@ class LocalizedCardViewsTest extends BaseTi4Test {
             MessageEmbed hidden = outgoing.getValue().getLast();
             assertThat(hidden.getTitle()).contains("Нет сведений").doesNotContain("Constitution", "Г");
             assertThat(hidden.getDescription()).isEqualTo("Эта повестка находится у одного из игроков");
+        }
+    }
+
+    @Test
+    void relicAndColoredNoteEmbedsUseLocalizedNamesAndPreserveTheirDetails() {
+        var relic = Mapper.getRelic("obsidian");
+        var note = Mapper.getPromissoryNote("red_sftt");
+        try (var mapper = mockStatic(Mapper.class, CALLS_REAL_METHODS)) {
+            mapper.when(Mapper::getLocalizedText).thenReturn(localized);
+
+            var originalRelic = relic.getRepresentationEmbed(true, true);
+            var translatedRelic = relic.getRepresentationEmbed(true, true, SupportedLanguage.RU);
+            assertThat(translatedRelic.getTitle()).contains("Проверка реликвии");
+            assertThat(translatedRelic.getDescription()).isEqualTo(originalRelic.getDescription());
+            assertThat(translatedRelic.getFooter()).isEqualTo(originalRelic.getFooter());
+            assertThat(Mapper.getRelic("shard")
+                            .getRepresentationEmbed(SupportedLanguage.RU)
+                            .getTitle())
+                    .isEqualTo(Mapper.getRelic("shard").getRepresentationEmbed().getTitle());
+
+            var originalNote = note.getRepresentationEmbed(false, true, true);
+            var translatedNote = note.getRepresentationEmbed(false, true, true, SupportedLanguage.RU);
+            assertThat(translatedNote.getTitle()).contains("Проверка обещания", "(red)");
+            assertThat(originalNote.getTitle()).contains(note.getName());
+            assertThat(translatedNote.getDescription()).isEqualTo(originalNote.getDescription());
+            assertThat(translatedNote.getFooter()).isEqualTo(originalNote.getFooter());
+            assertThat(note.getRepresentationEmbed(true, false, false, SupportedLanguage.RU)
+                            .getDescription())
+                    .isNull();
         }
     }
 

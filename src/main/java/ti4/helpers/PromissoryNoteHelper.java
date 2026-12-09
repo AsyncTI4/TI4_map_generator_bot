@@ -45,6 +45,7 @@ import ti4.helpers.thundersedge.TeHelperPromissories;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.i18n.Texts;
@@ -111,7 +112,7 @@ public class PromissoryNoteHelper {
                             .append("\\. ")
                             .append(CardEmojis.PN)
                             .append("  _")
-                            .append(pnModel.getName())
+                            .append(pnModel.localizedName(lang))
                             .append("_ ");
                     index++;
                     Player pnOwner = game.getPNOwner(pn.getKey());
@@ -145,7 +146,7 @@ public class PromissoryNoteHelper {
                                     .append("\\. ")
                                     .append(CardEmojis.PN)
                                     .append("  _")
-                                    .append(pnModel.getName())
+                                    .append(pnModel.localizedName(lang))
                                     .append("_ ");
                             index++;
                             Player pnOwner = game.getPNOwner(pn.getKey());
@@ -224,7 +225,6 @@ public class PromissoryNoteHelper {
                     || BrynfolkPromissoryHandler.isAlthingBarristers(pnShortHand)) {
                 continue;
             }
-            PromissoryNoteModel promissoryNote = Mapper.getPromissoryNote(pnShortHand);
             Player owner = game.getPNOwner(pnShortHand);
             if (owner == player || pnShortHand.endsWith("_ta")) {
                 continue;
@@ -236,12 +236,12 @@ public class PromissoryNoteHelper {
 
             Button transact;
             if (game.isFowMode()) {
-                transact = Buttons.green(
-                        "resolvePNPlay_" + pnShortHand, fogPlayLabel(owner, pnShortHand, promissoryNote), lang);
+                transact = Buttons.green("resolvePNPlay_" + pnShortHand, fogPlayLabel(owner, pnShortHand), lang);
             } else {
                 transact = Buttons.green(
                                 "resolvePNPlay_" + pnShortHand,
-                                Msg.of("transaction.pn.play.button").with("pn", Arg.raw(promissoryNote.getName())),
+                                Msg.of("transaction.pn.play.button")
+                                        .with("pn", Arg.model(ModelType.PROMISSORY_NOTE, pnShortHand)),
                                 lang)
                         .withEmoji(Emoji.fromFormatted(owner.getFactionEmoji()));
             }
@@ -277,7 +277,6 @@ public class PromissoryNoteHelper {
             }
         }
         PromissoryNoteModel pn = Mapper.getPromissoryNote(id);
-        String pnName = pn.getName();
         Player owner = game.getPNOwner(id);
         boolean keepingPromissoryNote = XinPnHandler.consumeReplacedReturn(game, player, id);
         keepingPromissoryNote |= KaltrimBreakthroughHandler.consumeEchoOperativesReturn(game, player, id);
@@ -349,12 +348,12 @@ public class PromissoryNoteHelper {
 
         String emojiToUse = game.isFowMode() ? "" : owner.getFactionEmoji();
         Msg played = withPlayer(Msg.of("transaction.pn.played"), player, PlayerForm.REPRESENTATION)
-                .with("pn", Arg.raw(pnName));
-        MessageEmbed pnEmbed = pn.getRepresentationEmbed();
+                .with("pn", Arg.model(ModelType.PROMISSORY_NOTE, id));
+        SupportedLanguage language = Lang.forCorrectChannel(player);
+        MessageEmbed pnEmbed = pn.getRepresentationEmbed(language);
 
         // Send the message up top before "resolving" so that buttons are at the bottom
-        MessageHelper.sendMessageToChannelWithEmbed(
-                player.getCorrectChannel(), text(played, Lang.forCorrectChannel(player), game), pnEmbed);
+        MessageHelper.sendMessageToChannelWithEmbed(player.getCorrectChannel(), text(played, language, game), pnEmbed);
         if (game.isFowMode()) {
             // Fog of war ping for extra visibility
             FoWHelper.pingAllPlayersWithFullStats(game, event, player, text(played, Lang.of(game), game));
@@ -366,7 +365,7 @@ public class PromissoryNoteHelper {
             MessageHelper.sendMessageToChannel(
                     owner.getCardsInfoThread(),
                     withPlayer(Msg.of("transaction.pn.played.ownerNotice"), owner, PlayerForm.UNFOGGED)
-                            .with("pn", Arg.raw(pnName)),
+                            .with("pn", Arg.model(ModelType.PROMISSORY_NOTE, id)),
                     Lang.of(owner),
                     game);
         }
@@ -980,8 +979,8 @@ public class PromissoryNoteHelper {
                 .with("number", Arg.raw(String.valueOf(pn.getValue())));
     }
 
-    private static Msg fogPlayLabel(Player owner, String pnID, PromissoryNoteModel promissoryNote) {
-        Arg.Value name = Arg.raw(promissoryNote.getName());
+    private static Msg fogPlayLabel(Player owner, String pnID) {
+        Arg.Value name = Arg.model(ModelType.PROMISSORY_NOTE, pnID);
         if (isFactionPromissoryNote(pnID)) {
             return Msg.of("transaction.pn.play.button").with("pn", name);
         }

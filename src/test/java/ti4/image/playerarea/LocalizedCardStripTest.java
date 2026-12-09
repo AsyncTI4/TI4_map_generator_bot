@@ -9,6 +9,7 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import ti4.game.Game;
@@ -49,6 +50,71 @@ class LocalizedCardStripTest extends BaseTi4Test {
 
             mapper.when(Mapper::getLocalizedText).thenReturn(new LocalizedText(DataTranslations.empty()));
             assertThat(pixels(drawNames(russian), 0, 110)).isEqualTo(pixels(defaults, 0, 110));
+        }
+    }
+
+    @Test
+    void relicAndNoteStripsKeepBothLocalizedAttachmentColumnsVisible(@TempDir Path overlays) throws IOException {
+        Path complete = overlays.resolve("complete");
+        Path relics = Files.createDirectories(complete.resolve("ru/relics"));
+        Path notes = Files.createDirectories(complete.resolve("ru/promissory_notes"));
+        Path planets = Files.createDirectories(complete.resolve("ru/planets"));
+        Files.writeString(relics.resolve("test.json"), """
+                {"obsidian": {"shortName": "Сверхдальнеепространство"}}
+                """);
+        Files.writeString(notes.resolve("test.json"), """
+                {"<color>_sftt": {"shortName": "Проверочное обещание"}}
+                """);
+        Files.writeString(planets.resolve("test.json"), """
+                {"mr": {"shortName": "Проверочная планета"}}
+                """);
+        Path withoutPlanet = Files.createDirectories(overlays.resolve("without-planet/ru/promissory_notes"));
+        Files.copy(notes.resolve("test.json"), withoutPlanet.resolve("test.json"));
+        Files.copy(
+                relics.resolve("test.json"),
+                Files.createDirectories(overlays.resolve("without-planet/ru/relics"))
+                        .resolve("test.json"));
+        var fallbackPlanet = new LocalizedText(DataTranslations.load(overlays.resolve("without-planet")));
+        var translations = new LocalizedText(DataTranslations.load(complete));
+        Game russian = new Game();
+        var english = drawRelicAndNotes(new Game());
+
+        try (var mapper = mockStatic(Mapper.class, CALLS_REAL_METHODS);
+                var lang = mockStatic(Lang.class, CALLS_REAL_METHODS)) {
+            lang.when(() -> Lang.of(russian)).thenReturn(SupportedLanguage.RU);
+            mapper.when(Mapper::getLocalizedText).thenReturn(translations);
+            var image = drawRelicAndNotes(russian);
+
+            for (int x : new int[] {5, 55, 105, 128}) {
+                int width = x >= 105 ? 23 : 46;
+                int[] label = pixels(image, x, width);
+                assertThat(Arrays.stream(label).anyMatch(pixel -> pixel != 0)).isTrue();
+                assertThat(label).isNotEqualTo(pixels(english, x, width));
+            }
+
+            mapper.when(Mapper::getLocalizedText).thenReturn(fallbackPlanet);
+            var imageWithEnglishPlanet = drawRelicAndNotes(russian);
+            assertThat(pixels(imageWithEnglishPlanet, 105, 23)).isEqualTo(pixels(image, 105, 23));
+            assertThat(pixels(imageWithEnglishPlanet, 128, 23)).isNotEqualTo(pixels(image, 128, 23));
+
+            mapper.when(Mapper::getLocalizedText).thenReturn(new LocalizedText(DataTranslations.empty()));
+            assertThat(pixels(drawRelicAndNotes(russian), 0, 155)).isEqualTo(pixels(english, 0, 155));
+        }
+    }
+
+    private static BufferedImage drawRelicAndNotes(Game game) {
+        var image = new BufferedImage(155, 166, BufferedImage.TYPE_INT_ARGB);
+        var graphics = image.createGraphics();
+        try {
+            graphics.setColor(Color.WHITE);
+            var context = PlayerAreaContext.publicView(graphics, game, new WebsiteOverlays());
+            var note = Mapper.getPromissoryNote("red_sftt");
+            RelicCards.drawRelicName(context, Mapper.getRelic("obsidian"), "obsidian", 5, 12);
+            OwnedPromissoryNotes.drawName(context, note, 55, 12);
+            PromissoryNotesInPlay.drawName(context, note, 105, 12, Mapper.getPlanet("mr"));
+            return image;
+        } finally {
+            graphics.dispose();
         }
     }
 
