@@ -102,6 +102,55 @@ class LocalizedCardStripTest extends BaseTi4Test {
         }
     }
 
+    @Test
+    void leaderAndAbilityStripsUseTheNameForTheActiveMode(@TempDir Path overlays) throws IOException {
+        Path leaders = Files.createDirectories(overlays.resolve("ru/leaders"));
+        Path abilities = Files.createDirectories(overlays.resolve("ru/abilities"));
+        Files.writeString(leaders.resolve("test.json"), """
+                {"yssarilagent": {"shortName": "Проверка лидера", "tfShortName": "Проверка генома"}}
+                """);
+        Files.writeString(abilities.resolve("test.json"), """
+                {"scheming": {"shortName": "Сверхдальнеепространство"}}
+                """);
+        var translations = new LocalizedText(DataTranslations.load(overlays));
+        Game russian = new Game();
+        Game english = new Game();
+        Game russianTwilightsFall = new Game();
+        russianTwilightsFall.setTwilightsFallMode(true);
+
+        try (var mapper = mockStatic(Mapper.class, CALLS_REAL_METHODS);
+                var lang = mockStatic(Lang.class, CALLS_REAL_METHODS)) {
+            mapper.when(Mapper::getLocalizedText).thenReturn(translations);
+            lang.when(() -> Lang.of(russian)).thenReturn(SupportedLanguage.RU);
+            lang.when(() -> Lang.of(russianTwilightsFall)).thenReturn(SupportedLanguage.RU);
+
+            var localized = drawLeaderAndAbility(russian);
+            var defaults = drawLeaderAndAbility(english);
+            var translatedGenome = drawLeaderAndAbility(russianTwilightsFall);
+            assertThat(pixels(localized, 5, 46)).isNotEqualTo(pixels(defaults, 5, 46));
+            assertThat(pixels(localized, 55, 46)).isNotEqualTo(pixels(defaults, 55, 46));
+            assertThat(pixels(translatedGenome, 5, 46)).isNotEqualTo(pixels(localized, 5, 46));
+            assertThat(pixels(translatedGenome, 55, 46)).isEqualTo(pixels(localized, 55, 46));
+
+            mapper.when(Mapper::getLocalizedText).thenReturn(new LocalizedText(DataTranslations.empty()));
+            assertThat(pixels(drawLeaderAndAbility(russian), 0, 105)).isEqualTo(pixels(defaults, 0, 105));
+        }
+    }
+
+    private static BufferedImage drawLeaderAndAbility(Game game) {
+        var image = new BufferedImage(105, 166, BufferedImage.TYPE_INT_ARGB);
+        var graphics = image.createGraphics();
+        try {
+            graphics.setColor(Color.WHITE);
+            var context = PlayerAreaContext.publicView(graphics, game, new WebsiteOverlays());
+            LeaderCards.drawName(context, Mapper.getLeader("yssarilagent"), 5, 12);
+            AbilityCards.drawName(context, Mapper.getAbility("scheming"), 55, 12);
+            return image;
+        } finally {
+            graphics.dispose();
+        }
+    }
+
     private static BufferedImage drawRelicAndNotes(Game game) {
         var image = new BufferedImage(155, 166, BufferedImage.TYPE_INT_ARGB);
         var graphics = image.createGraphics();

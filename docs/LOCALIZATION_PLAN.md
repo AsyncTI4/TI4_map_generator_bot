@@ -586,6 +586,8 @@ Action card play and private hand views, and agenda reveals and private previews
 
 Relic and promissory note views use the overlays for names in Discord and short names on text-rendered player-area strips. Attached planet labels use the planet's short-name overlay where available.
 
+Leader and ability names use overlays in Discord info views and text-rendered player-area strips. Leaders with Twilight's Fall variants can supply separate `tfName` and `tfShortName` fields, alongside the standard `name` and `shortName` fields. Franken views keep their alternate rules text.
+
 Tasks:
 1. Add Russian overlays for `name` and `shortName` in every official folder (1,602 entries), plus the `data_vocab` bundle.
 2. Wire `LocalizedText` into `Arg.model`, the `getRepresentation*(Lang)` and `getRepresentationEmbed(..., Lang)` methods, and the image card strips. Those strips are 100-150 px wide, so they need shrink-to-fit and a two-line split for long one-word Russian names.

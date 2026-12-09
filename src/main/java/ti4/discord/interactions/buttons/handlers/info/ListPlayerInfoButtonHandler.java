@@ -15,6 +15,8 @@ import ti4.game.Game;
 import ti4.game.Leader;
 import ti4.game.Player;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
+import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.BreakthroughModel;
@@ -87,6 +89,7 @@ class ListPlayerInfoButtonHandler {
             event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
             return;
         }
+        SupportedLanguage language = Lang.of(player);
         List<MessageEmbed> messageEmbeds = new ArrayList<>();
         StringBuilder sb = new StringBuilder();
         for (Player p2 : game.getRealPlayers()) {
@@ -97,12 +100,19 @@ class ListPlayerInfoButtonHandler {
                 case "allFaction" -> {
                     sb.append(PlayerStatsService.getPlayersCurrentStatsText(p2, game));
                     for (String ability : p2.getAbilities()) {
-                        messageEmbeds.add(
-                                FrankenAlternateTextService.getAbilityEmbed(game, Mapper.getAbility(ability)));
+                        messageEmbeds.add(FrankenAlternateTextService.getAbilityEmbed(
+                                game, Mapper.getAbility(ability), language));
                     }
                     for (Leader lead : p2.getLeadersIncludingPurged()) {
                         messageEmbeds.add(FrankenAlternateTextService.getLeaderEmbed(
-                                game, lead.getLeaderModel().get(), true, true, true, true, game.isTwilightsFallMode()));
+                                game,
+                                lead.getLeaderModel().get(),
+                                true,
+                                true,
+                                true,
+                                true,
+                                game.isTwilightsFallMode(),
+                                language));
                     }
                     for (String tech : p2.getFactionTechs()) {
                         messageEmbeds.add(FrankenAlternateTextService.getTechnologyEmbed(
@@ -135,8 +145,8 @@ class ListPlayerInfoButtonHandler {
                 }
                 case "abilities" -> {
                     for (String ability : p2.getAbilities()) {
-                        messageEmbeds.add(
-                                FrankenAlternateTextService.getAbilityEmbed(game, Mapper.getAbility(ability)));
+                        messageEmbeds.add(FrankenAlternateTextService.getAbilityEmbed(
+                                game, Mapper.getAbility(ability), language));
                     }
                 }
                 case "stats" -> sb.append(PlayerStatsService.getPlayersCurrentStatsText(p2, game));
@@ -182,7 +192,8 @@ class ListPlayerInfoButtonHandler {
                                     true,
                                     true,
                                     true,
-                                    game.isTwilightsFallMode()));
+                                    game.isTwilightsFallMode(),
+                                    language));
                         }
                     }
                 }
