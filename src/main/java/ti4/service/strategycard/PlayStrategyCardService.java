@@ -128,13 +128,16 @@ public class PlayStrategyCardService {
             boolean isOverrule,
             StrategyCardPlayKind playKind) {
         String stratCardName = Helper.getSCName(scToPlay, game);
+        StrategyCardModel scModel =
+                game.getStrategyCardModelByInitiative(scToPlay).orElse(null);
         boolean scGroups = MegagameGroupService.isActive(game);
         SupportedLanguage lang = Lang.of(game);
         SupportedLanguage turnLang = Lang.forCorrectChannel(player);
+        String turnCardName = scModel == null ? stratCardName : scModel.localizedName(turnLang);
         Texts texts = Texts.getBean();
         if (game.getPlayedSCs().contains(scToPlay) && !winnuHero) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), StrategyCardPlayMessages.alreadyPlayed(stratCardName), turnLang, game);
+                    event.getMessageChannel(), StrategyCardPlayMessages.alreadyPlayed(turnCardName), turnLang, game);
             return;
         }
 
@@ -152,13 +155,13 @@ public class PlayStrategyCardService {
                     game.setJustPlayedComponentAC(true);
                     MessageHelper.sendTurnButtonsToChannel(
                             event.getMessageChannel(),
-                            StrategyCardPlayMessages.coupEndTurnPrompt(stratCardName),
+                            StrategyCardPlayMessages.coupEndTurnPrompt(turnCardName),
                             turnLang,
                             game,
                             systemButtons);
                     game.setStoredValue("Coup", "");
                     MessageHelper.sendMessageToCorrectChannel(
-                            player, StrategyCardPlayMessages.coupNotice(player, stratCardName));
+                            player, StrategyCardPlayMessages.coupNotice(player, turnCardName));
                     return;
                 }
             }
@@ -173,17 +176,17 @@ public class PlayStrategyCardService {
         }
         ThurvialiAbilityHandler.clearCelestialEnvoysUsed(game);
 
+        String cardRepresentation = scModel == null
+                ? game.getSCEmojiWordRepresentation(scToPlay)
+                : scModel.getEmojiWordRepresentation(lang);
         StringBuilder message = new StringBuilder(texts.render(
-                        StrategyCardPlayMessages.header(
-                                game.getSCEmojiWordRepresentation(scToPlay), playKind, player, game.isFowMode()),
+                        StrategyCardPlayMessages.header(cardRepresentation, playKind, player, game.isFowMode()),
                         lang,
                         game))
                 .append("\n\n");
 
         MessageCreateBuilder baseMessageObject = new MessageCreateBuilder();
 
-        StrategyCardModel scModel =
-                game.getStrategyCardModelByInitiative(scToPlay).orElse(null);
         List<Player> playersToFollow = isOverrule ? Collections.emptyList() : game.getRealPlayers();
         String separatePing = "";
         if (!isOverrule) {
@@ -238,7 +241,10 @@ public class PlayStrategyCardService {
                 if (scGroups) {
                     MegagameScOverviewService.update(
                             game,
-                            texts.render(StrategyCardPlayMessages.groupOverview(stratCardName, player), lang, game));
+                            texts.render(
+                                    StrategyCardPlayMessages.groupOverview(scModel.localizedName(lang), player),
+                                    lang,
+                                    game));
                 }
                 if (game.getPhaseOfGame().contains("action")) {
                     TurnActionLog.record(game, TurnActionLog.STRATEGIC);
@@ -248,7 +254,7 @@ public class PlayStrategyCardService {
                 BeansRelicHandler.offerTemporalDissidence(game, player, scToPlay);
                 scoreMaterCalyxaSovereignCrown(event, game, player, scModel);
                 if (!sendStrategyCardImage(mainGameChannel, scModel, lang)) {
-                    baseMessageObject.addEmbeds(scModel.getRepresentationEmbed());
+                    baseMessageObject.addEmbeds(scModel.getRepresentationEmbed(false, lang));
                 }
             }
         }
@@ -1015,7 +1021,7 @@ public class PlayStrategyCardService {
         SupportedLanguage lang = Lang.of(player);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getPrivateChannel(),
-                StrategyCardPlayMessages.privateFollowOffer(player, scModel.getName()),
+                StrategyCardPlayMessages.privateFollowOffer(player, scModel.localizedName(lang)),
                 lang,
                 player.getGame(),
                 List.of(button, Buttons.doneDeleteButtons(lang)));

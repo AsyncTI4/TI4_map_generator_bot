@@ -1,0 +1,53 @@
+{
+  "carrier": {
+    "name": "Транспортник I"
+  },
+  "carrier2": {
+    "name": "Транспортник II"
+  },
+  "cruiser": {
+    "name": "Крейсер I"
+  },
+  "cruiser2": {
+    "name": "Крейсер II"
+  },
+  "destroyer": {
+    "name": "Эсминец I"
+  },
+  "destroyer2": {
+    "name": "Эсминец II"
+  },
+  "dreadnought": {
+    "name": "Дредноут I"
+  },
+  "dreadnought2": {
+    "name": "Дредноут II"
+  },
+  "fighter": {
+    "name": "Истребитель I"
+  },
+  "fighter2": {
+    "name": "Истребитель II"
+  },
+  "infantry": {
+    "name": "Пехота I"
+  },
+  "infantry2": {
+    "name": "Пехота II"
+  },
+  "pds": {
+    "name": "ПСО I"
+  },
+  "pds2": {
+    "name": "ПСО II"
+  },
+  "spacedock": {
+    "name": "База I"
+  },
+  "spacedock2": {
+    "name": "База II"
+  },
+  "warsun": {
+    "name": "Солнце Войны"
+  }
+}

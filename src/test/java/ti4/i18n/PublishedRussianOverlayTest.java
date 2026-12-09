@@ -1,0 +1,43 @@
+package ti4.i18n;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import org.junit.jupiter.api.Test;
+import ti4.model.Mapper;
+import ti4.testUtils.BaseTi4Test;
+
+class PublishedRussianOverlayTest extends BaseTi4Test {
+
+    @Test
+    void bundledNamesLoadUnderTheirCanonicalIds() {
+        var names = Mapper.getLocalizedText();
+        assertThat(names.name(ModelType.FACTION, "ghost", SupportedLanguage.RU)).isEqualTo("Призраки Креусса");
+        assertThat(names.name(ModelType.PLANET, "jord", SupportedLanguage.RU)).isEqualTo("Земра");
+        assertThat(names.name(ModelType.PLANET, "luthieniv", SupportedLanguage.RU))
+                .isEqualTo("Лютиен IV");
+        assertThat(names.name(ModelType.UNIT, "fighter", SupportedLanguage.RU)).isEqualTo("Истребитель I");
+        assertThat(names.name(ModelType.TECHNOLOGY, "aida", SupportedLanguage.RU))
+                .isEqualTo("Алгоритм Развития ИИ");
+        assertThat(names.name(ModelType.PLANET, "jord", SupportedLanguage.EN)).isEqualTo("Jord");
+    }
+
+    @Test
+    void viewsUseCardNamesAndKeepTheirInitiativeAndRequirements() {
+        var card = Mapper.getStrategyCard("pok7technology");
+        assertThat(card.getEmojiWordRepresentation(SupportedLanguage.RU)).contains("Исследования");
+        assertThat(card.getRepresentationEmbed(true, SupportedLanguage.RU).getTitle())
+                .contains("Исследования");
+        assertThat(card.getEmojiWordRepresentation(SupportedLanguage.EN)).isEqualTo(card.getEmojiWordRepresentation());
+
+        var technology = Mapper.getTech("aida");
+        var english = technology.getRepresentationEmbed(true, true);
+        var russian = technology.getRepresentationEmbed(true, true, SupportedLanguage.RU);
+        assertThat(russian.getTitle()).contains("Алгоритм Развития ИИ");
+        assertThat(russian.getDescription()).isEqualTo(english.getDescription());
+        assertThat(russian.getFooter()).isEqualTo(english.getFooter());
+        assertThat(Mapper.getPlanet("jord")
+                        .getRepresentationEmbed(false, SupportedLanguage.RU)
+                        .getTitle())
+                .contains("Земра");
+    }
+}

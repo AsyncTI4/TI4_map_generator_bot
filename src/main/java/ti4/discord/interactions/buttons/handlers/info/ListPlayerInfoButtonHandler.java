@@ -116,7 +116,7 @@ class ListPlayerInfoButtonHandler {
                     }
                     for (String tech : p2.getFactionTechs()) {
                         messageEmbeds.add(FrankenAlternateTextService.getTechnologyEmbed(
-                                game, Mapper.getTech(tech), false, false));
+                                game, Mapper.getTech(tech), false, false, language));
                     }
                     for (String unit : p2.getUnitsOwned()) {
                         if (unit.contains("_") || unit.contains("tf-") || unit.contains("tk-")) {
@@ -133,7 +133,7 @@ class ListPlayerInfoButtonHandler {
                     }
                     for (String tech : p2.getTechs()) {
                         messageEmbeds.add(FrankenAlternateTextService.getTechnologyEmbed(
-                                game, Mapper.getTech(tech), false, false));
+                                game, Mapper.getTech(tech), false, false, language));
                     }
                     for (String pn : p2.getPromissoryNotesOwned()) {
                         if (!pn.contains(p2.getColor() + "_")) {
@@ -158,14 +158,14 @@ class ListPlayerInfoButtonHandler {
                 case "ftech" -> {
                     for (String tech : p2.getFactionTechs()) {
                         messageEmbeds.add(FrankenAlternateTextService.getTechnologyEmbed(
-                                game, Mapper.getTech(tech), false, false));
+                                game, Mapper.getTech(tech), false, false, language));
                     }
                 }
                 case "breakthrough" -> messageEmbeds.addAll(breakthroughEmbeds(game, p2));
                 case "tech" -> {
                     for (String tech : p2.getTechs()) {
                         messageEmbeds.add(FrankenAlternateTextService.getTechnologyEmbed(
-                                game, Mapper.getTech(tech), false, false));
+                                game, Mapper.getTech(tech), false, false, language));
                     }
                 }
                 case "planet" -> {

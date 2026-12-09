@@ -64,7 +64,16 @@ public class FrankenAlternateTextService {
 
     public static MessageEmbed getTechnologyEmbed(
             Game game, TechnologyModel model, boolean includeID, boolean includeRequirements) {
-        MessageEmbed embed = model.getRepresentationEmbed(includeID, includeRequirements);
+        return getTechnologyEmbed(game, model, includeID, includeRequirements, SupportedLanguage.EN);
+    }
+
+    public static MessageEmbed getTechnologyEmbed(
+            Game game,
+            TechnologyModel model,
+            boolean includeID,
+            boolean includeRequirements,
+            SupportedLanguage language) {
+        MessageEmbed embed = model.getRepresentationEmbed(includeID, includeRequirements, language);
         if (!hasAlternateText(game, DraftCategory.TECH, model.getAlias())) {
             return embed;
         }
