@@ -7,6 +7,10 @@ import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.model.Mapper;
 
 public final class ExploreHelper {
@@ -39,23 +43,30 @@ public final class ExploreHelper {
 
     public static String getUnitListEmojisOnPlanetForHazardousExplorePurposes(
             Game game, Player player, String planetID) {
-        String message = "";
-        Planet planet = game.getUnitHolderFromPlanet(planetID);
-        if (planet != null) {
-            String planetName = Mapper.getPlanet(planetID) == null
-                    ? "`error?`"
-                    : Mapper.getPlanet(planetID).getName();
-            String unitList = planet.getPlayersUnitListEmojisOnHolder(player);
-            if (unitList.isEmpty()) {
-                message += "no units on " + planetName;
-            } else {
-                message += unitList + " on " + planetName;
-            }
-            if (message.length() > 100) {
-                message = " a lot on " + planetName;
-            }
-        }
+        return getUnitListEmojisOnPlanetForHazardousExplorePurposes(game, player, planetID, SupportedLanguage.EN);
+    }
 
+    public static String getUnitListEmojisOnPlanetForHazardousExplorePurposes(
+            Game game, Player player, String planetID, SupportedLanguage lang) {
+        Planet planet = game.getUnitHolderFromPlanet(planetID);
+        if (planet == null) {
+            return "";
+        }
+        String planetName = Mapper.getPlanet(planetID) == null
+                ? "`error?`"
+                : Mapper.getPlanet(planetID).getName();
+        String unitList = planet.getPlayersUnitListEmojisOnHolder(player);
+        Msg units = unitList.isEmpty()
+                ? Msg.of("explore.units.none")
+                : Msg.of("explore.units.list").with("units", Arg.raw(unitList));
+        String message = render(units.with("planet", Arg.raw(planetName)), lang, game);
+        if (message.length() > 100) {
+            return render(Msg.of("explore.units.many").with("planet", Arg.raw(planetName)), lang, game);
+        }
         return message;
+    }
+
+    private static String render(Msg msg, SupportedLanguage lang, Game game) {
+        return Texts.getBean().render(msg, lang, game);
     }
 }

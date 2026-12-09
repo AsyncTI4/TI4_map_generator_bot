@@ -351,10 +351,12 @@ public final class Helper {
         if ("action".equalsIgnoreCase(game.getPhaseOfGame())) {
             return "";
         }
-        StringBuilder rep = new StringBuilder("# __Scoring Summary__\n");
+        SupportedLanguage lang = Lang.of(game);
         if (game.getRealPlayers().size() > 10) {
-            return "This game is too large to display a scoring summary. Shame.";
+            return Texts.getBean().render(Msg.of("status.summary.tooLarge"), lang, game);
         }
+        StringBuilder rep =
+                new StringBuilder(Texts.getBean().render(Msg.of("status.summary.header"), lang, game) + "\n");
         var playersInScoringOrder = game.hasFullPriorityTrackMode()
                 ? PriorityTrackHelper.getPriorityTrack(game)
                 : game.getActionPhaseTurnOrder();
@@ -370,13 +372,18 @@ public final class Helper {
                         .append(player.getRepresentation(false, false))
                         .append('\n');
             }
-            rep.append(getPlayerScoringStatus(game, player));
+            rep.append(getPlayerScoringStatus(game, player, lang));
         }
 
         return rep.toString();
     }
 
     public static String getPlayerScoringStatus(Game game, Player player) {
+        return getPlayerScoringStatus(game, player, Lang.of(game));
+    }
+
+    public static String getPlayerScoringStatus(Game game, Player player, SupportedLanguage lang) {
+        String queued = Texts.getBean().render(Msg.of("status.summary.queued"), lang, game);
         String poMessage = "";
         String soMessage = CardEmojis.SecretObjective + " ";
         String po = game.getStoredValue(player.getFaction() + "round" + game.getRound() + "PO");
@@ -390,7 +397,7 @@ public final class Helper {
                 poMessage += "❓";
             }
             if ("Queued".equalsIgnoreCase(po)) {
-                poMessage += "Queued";
+                poMessage += queued;
             }
             if ("None".equalsIgnoreCase(po)) {
                 poMessage += "🙅";
@@ -413,7 +420,7 @@ public final class Helper {
                 soMessage += "❓";
             }
             if ("Queued".equalsIgnoreCase(so)) {
-                soMessage += "Queued";
+                soMessage += queued;
             }
             if ("None".equalsIgnoreCase(so)) {
                 soMessage += "🙅";

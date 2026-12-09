@@ -92,3 +92,9 @@ ti4.discord.interactions.commands.status 0
 # Phase 1 leftovers a: the agenda vote summary and the Fog of War transaction notice.
 ti4.helpers.AgendaSummaryHelper 0
 ti4.helpers.FoWHelper 0
+# Phase 1 leftovers b: the hazardous explore unit fragment, the scoring summary, Secrets Only mode, and the all-reacted replies.
+ti4.helpers.ExploreHelper 0
+ti4.service.fow.FowScoringStatusService 0
+ti4.service.objectives.SecretsOnlyService 0
+ti4.discord.interactions.buttons.handlers.objective.SecretsOnlyButtonHandler 0
+ti4.service.button.ReactionService 0

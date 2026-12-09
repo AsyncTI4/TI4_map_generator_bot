@@ -17,6 +17,11 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.AgendaHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.GameMessage;
 import ti4.message.GameMessageManager;
@@ -46,7 +51,7 @@ public class ReactionService {
                 if (game.isFowMode() && sendPublic) {
                     text = message;
                 } else if (game.isFowMode()) {
-                    text = "(You) " + message;
+                    text = you(game, player) + " " + message;
                 } else {
                     text = player.getRepresentation(false, false) + " " + message;
                 }
@@ -91,7 +96,7 @@ public class ReactionService {
         if (game.isFowMode() && sendPublic) {
             text = message;
         } else if (game.isFowMode()) {
-            text = "(You) " + emojiToUse.getFormatted() + " " + message;
+            text = you(game, player) + " " + emojiToUse.getFormatted() + " " + message;
         } else {
             text = player.getRepresentation(false, false) + " " + message;
         }
@@ -153,7 +158,7 @@ public class ReactionService {
         if (game.isFowMode() && sendPublic) {
             text = message;
         } else if (game.isFowMode()) {
-            text = "(You) " + emojiToUse.getFormatted() + " " + message;
+            text = you(game, player) + " " + emojiToUse.getFormatted() + " " + message;
         }
 
         if (additionalMessage != null && !additionalMessage.isEmpty()) {
@@ -209,13 +214,15 @@ public class ReactionService {
     }
 
     public static void handleAllPlayersReactingNoAfters(Message message, Game game) {
-        message.reply("All players have indicated \"No Afters\".").queueAfter(100, TimeUnit.MILLISECONDS);
+        message.reply(text(game, Lang.of(game), Msg.of("agenda.afters.allNoAfters")))
+                .queueAfter(100, TimeUnit.MILLISECONDS);
         AgendaHelper.startTheVoting(game);
         GameMessageManager.remove(game.getName(), message.getId());
     }
 
     public static void handleAllPlayersReactingNoWhens(Message message, Game game) {
-        message.reply("All players have indicated \"No Whens\".").queueAfter(100, TimeUnit.MILLISECONDS);
+        message.reply(text(game, Lang.of(game), Msg.of("agenda.whens.allNoWhens")))
+                .queueAfter(100, TimeUnit.MILLISECONDS);
         GameMessageManager.remove(game.getName(), message.getId());
     }
 
@@ -226,7 +233,7 @@ public class ReactionService {
     }
 
     public static void handleAllPlayersReactingToStrategyCard(Message message, Game game) {
-        String response = "All players have reacted to this strategy card.";
+        String response = text(game, Lang.of(game), Msg.of("scs.allReacted"));
         DiscordChannelUtility.retrieveThreadChannelById(message.getGuild(), message.getId())
                 .queue(
                         thread -> thread.sendMessage(response)
@@ -238,23 +245,42 @@ public class ReactionService {
 
     private static void handleAllPlayersReactingNoSabotage(Message message, Game game, GameMessage gameMessage) {
         Matcher acToReact = CARDS_PATTERN.matcher(message.getContentRaw());
-        String msg2 =
-                "All players have indicated \"No Sabotage\"" + (acToReact.find() ? " to " + acToReact.group(1) : "");
+        String card = acToReact.find() ? acToReact.group(1) : null;
+        String msg2 = text(game, Lang.of(game), noSabotageMessage(card, null));
         if (gameMessage != null) {
             String factionToPing = gameMessage.factionsThatReacted().getFirst();
             Player playerToPing = game.getPlayerFromColorOrFaction(factionToPing);
             if (playerToPing != null) {
                 boolean ping = !game.getPhaseOfGame().contains("action") || game.getActivePlayer() == playerToPing;
-                String msg3 = playerToPing.getRepresentation(true, ping) + ", a" + msg2.substring(1);
+                String representation = playerToPing.getRepresentation(true, ping);
                 if (game.isFowMode()) {
-                    MessageHelper.sendMessageToChannel(playerToPing.getPrivateChannel(), msg3);
+                    MessageHelper.sendMessageToChannel(
+                            playerToPing.getPrivateChannel(),
+                            text(game, Lang.of(playerToPing), noSabotageMessage(card, representation)));
                 } else {
-                    msg2 = msg3;
+                    msg2 = text(game, Lang.of(game), noSabotageMessage(card, representation));
                 }
             }
         }
         message.reply(msg2).queueAfter(1, TimeUnit.SECONDS);
         GameMessageManager.remove(game.getName(), message.getId());
+    }
+
+    private static Msg noSabotageMessage(String card, String playerRepresentation) {
+        String key = playerRepresentation == null ? "ac.sabotage.allNoSabotage" : "ac.sabotage.allNoSabotage.ping";
+        Msg msg = Msg.of(card == null ? key : key + "To");
+        if (card != null) {
+            msg = msg.with("card", Arg.raw(card));
+        }
+        return playerRepresentation == null ? msg : msg.with("player", Arg.raw(playerRepresentation));
+    }
+
+    private static String you(Game game, Player player) {
+        return text(game, Lang.of(player), Msg.of("common.reaction.you"));
+    }
+
+    private static String text(Game game, SupportedLanguage lang, Msg msg) {
+        return Texts.getBean().render(msg, lang, game);
     }
 
     private static boolean checkForSpecificPlayerReact(Player player, GameMessage gameMessage) {
