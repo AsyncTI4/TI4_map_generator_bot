@@ -52,6 +52,23 @@ class CyrillicSearchTest extends BaseTi4Test {
     }
 
     @Test
+    void menuCategoriesAndSourcesTranslateLabelsAndKeepTheirValues() {
+        var types = FindService.typeChoices("технолог", SupportedLanguage.RU);
+        assertThat(types).extracting(Command.Choice::getAsString).containsExactly(Constants.SEARCH_TECHS);
+        assertThat(types.getFirst().getName()).isEqualTo("Технологии");
+        assertThat(FindService.queryChoices(
+                        "Технологии", "пролётные диоды", ComponentSource.base, SupportedLanguage.RU))
+                .extracting(Command.Choice::getAsString)
+                .containsExactly("td");
+        assertThat(FindService.typeChoices("технолог", SupportedLanguage.EN))
+                .extracting(Command.Choice::getName)
+                .containsExactly("Techs");
+        var sources = FindService.sourceChoices(Constants.SEARCH_TECHS, "базовая", SupportedLanguage.RU);
+        assertThat(sources).extracting(Command.Choice::getAsString).containsExactly("base");
+        assertThat(sources.getFirst().getName()).isEqualTo("Базовая игра");
+    }
+
+    @Test
     void legacyModelSearchMatchesRussianAndEnglishWithSourceFilter() {
         var tech = Mapper.getTech("td");
         assertThat(tech.search("ПРОЛЕТНЫЕ  диоды", ComponentSource.base)).isTrue();

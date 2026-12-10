@@ -5,6 +5,8 @@ import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import org.apache.commons.lang3.function.Consumers;
+import ti4.i18n.Lang;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 
@@ -23,7 +25,8 @@ class SearchHelper {
         } else if (!messageEmbeds.isEmpty()) {
             event.getChannel().sendMessageEmbeds(messageEmbeds).queue(Consumers.nop(), BotLogger::catchRestError);
         } else {
-            event.getChannel().sendMessage("> No results found").queue(Consumers.nop(), BotLogger::catchRestError);
+            sendSearchMessageToEventChannel(
+                    event, Texts.getBean().format("data_vocab.find.noResults", null, Lang.of(event, null)));
         }
     }
 }

@@ -5,6 +5,7 @@ import static ti4.i18n.SearchText.words;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Stream;
 import lombok.experimental.UtilityClass;
@@ -21,6 +22,7 @@ import ti4.i18n.Lang;
 import ti4.i18n.ModelType;
 import ti4.i18n.SearchText;
 import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.model.Source.ComponentSource;
 
 @UtilityClass
@@ -37,19 +39,19 @@ public class FindService {
             return;
         }
 
+        SupportedLanguage language = Lang.of(event, null);
         String query = event.getOption(Constants.SEARCH, "", OptionMapping::getAsString);
-        boolean allTypes = isAllKeyword(typeKey);
+        boolean allTypes = isAllType(typeKey);
         boolean allQuery = isAllKeyword(query);
         if (allTypes && allQuery) {
             SearchHelper.sendSearchMessageToEventChannel(
-                    event, "> `type:ALL search:ALL` would return too many results.");
+                    event, Texts.getBean().format("data_vocab.find.tooManyResults", null, language));
             return;
         }
 
         ComponentSource source =
                 ComponentSource.fromString(event.getOption(Constants.SOURCE, null, OptionMapping::getAsString));
 
-        SupportedLanguage language = Lang.of(event, null);
         List<FindItem> items = filteredItems(typeKey, query, source, language);
         if (!allQuery && !allTypes) {
             FindItem exactMatch = findExactMatch(items, query);
@@ -71,26 +73,55 @@ public class FindService {
     }
 
     public static List<Command.Choice> autoCompleteType(CommandAutoCompleteInteractionEvent event) {
-        String enteredValue = normalize(event.getFocusedOption().getValue());
-        Stream<Command.Choice> allChoice = Stream.of(new Command.Choice("ALL", ALL));
+        return typeChoices(event.getFocusedOption().getValue(), Lang.of(event, null));
+    }
+
+    static List<Command.Choice> typeChoices(String query, SupportedLanguage language) {
+        String entered = normalize(query);
+        Stream<Command.Choice> allChoice =
+                Stream.of(typeChoice(ALL, "ALL", query, entered, language)).filter(Objects::nonNull);
         Stream<Command.Choice> typeChoices = FindRegistry.getTypes().stream()
-                .filter(type -> contains(type.key(), enteredValue) || contains(type.displayName(), enteredValue))
-                .map(type -> new Command.Choice(type.displayName(), type.key()));
-        return Stream.concat(allChoice, typeChoices)
-                .filter(choice -> contains(choice.getName(), enteredValue))
-                .limit(25)
-                .toList();
+                .map(type -> typeChoice(type.key(), type.displayName(), query, entered, language))
+                .filter(Objects::nonNull);
+        return Stream.concat(allChoice, typeChoices).limit(25).toList();
+    }
+
+    private static Command.Choice typeChoice(
+            String key, String english, String query, String entered, SupportedLanguage language) {
+        String label = localizedLabel("type", key, english, language);
+        String forMatching =
+                SearchText.hasCyrillic(query) ? localizedLabel("type", key, english, SupportedLanguage.RU) : label;
+        if (!contains(key, entered) && !contains(english, entered) && !contains(forMatching, entered)) return null;
+        return new Command.Choice(label, key);
     }
 
     public static List<Command.Choice> autoCompleteSource(CommandAutoCompleteInteractionEvent event) {
-        String enteredValue = normalize(event.getFocusedOption().getValue());
         String typeKey = event.getOption(Constants.SEARCH_TYPE, null, OptionMapping::getAsString);
+        return sourceChoices(typeKey, event.getFocusedOption().getValue(), Lang.of(event, null));
+    }
+
+    static List<Command.Choice> sourceChoices(String typeKey, String query, SupportedLanguage language) {
+        String entered = normalize(query);
+        SupportedLanguage matchLanguage = SearchText.hasCyrillic(query) ? SupportedLanguage.RU : language;
         return availableSources(typeKey).stream()
-                .filter(source ->
-                        contains(source.toString(), enteredValue) || contains(source.prettyName(), enteredValue))
+                .filter(source -> contains(source.toString(), entered)
+                        || contains(source.prettyName(), entered)
+                        || contains(
+                                localizedLabel("source", source.toString(), source.prettyName(), matchLanguage),
+                                entered))
                 .limit(25)
-                .map(source -> new Command.Choice(source.prettyName(), source.toString()))
+                .map(source -> new Command.Choice(
+                        StringUtils.abbreviate(
+                                localizedLabel("source", source.toString(), source.prettyName(), language), 100),
+                        source.toString()))
                 .toList();
+    }
+
+    private static String localizedLabel(String group, String key, String english, SupportedLanguage language) {
+        if (language.isEnglish()) return english;
+        String pattern = "data_vocab.find." + group + "." + key;
+        Texts texts = Texts.getBean();
+        return texts.hasKey(pattern) ? texts.format(pattern, null, language) : english;
     }
 
     public static List<Command.Choice> autoCompleteQuery(CommandAutoCompleteInteractionEvent event) {
@@ -163,17 +194,28 @@ public class FindService {
 
     private static List<FindItem> getAllItems(String typeKey) {
         FindSpec type = getType(typeKey);
-        if (!isAllKeyword(typeKey) && type == null) return List.of();
+        if (!isAllType(typeKey) && type == null) return List.of();
 
-        Stream<FindItem> items = isAllKeyword(typeKey)
+        Stream<FindItem> items = isAllType(typeKey)
                 ? FindRegistry.getTypes().stream().flatMap(spec -> spec.items().get().stream())
                 : type.items().get().stream();
         return items.toList();
     }
 
     private static FindSpec getType(String typeKey) {
-        if (StringUtils.isBlank(typeKey) || isAllKeyword(typeKey)) return null;
-        return FindRegistry.getType(typeKey);
+        if (StringUtils.isBlank(typeKey) || isAllType(typeKey)) return null;
+        FindSpec type = FindRegistry.getType(typeKey);
+        if (type != null || !SearchText.hasCyrillic(typeKey)) return type;
+        String entered = normalize(typeKey);
+        return FindRegistry.getTypes().stream()
+                .filter(candidate -> entered.equals(normalize(
+                        localizedLabel("type", candidate.key(), candidate.displayName(), SupportedLanguage.RU))))
+                .findFirst()
+                .orElse(null);
+    }
+
+    private static boolean isAllType(String value) {
+        return isAllKeyword(value) || "все".equals(normalize(value));
     }
 
     private static FindItem findExactMatch(List<FindItem> items, String query) {
