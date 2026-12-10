@@ -202,6 +202,9 @@ public class FindService {
         score = Math.max(score, scoreText(query, item.nameRepresentation(), 900, 750));
         score = Math.max(score, scoreText(query, item.translatedField("name", language), 960, 820));
         score = Math.max(score, scoreText(query, item.translatedField("shortName", language), 955, 815));
+        if (item.modelType() == ModelType.PLANET) {
+            score = Math.max(score, scoreText(query, item.translatedField("artworkName", language), 940, 790));
+        }
         if (item.modelType() == ModelType.LEADER) {
             score = Math.max(score, scoreText(query, item.translatedField("tfName", language), 960, 820));
             score = Math.max(score, scoreText(query, item.translatedField("tfShortName", language), 955, 815));

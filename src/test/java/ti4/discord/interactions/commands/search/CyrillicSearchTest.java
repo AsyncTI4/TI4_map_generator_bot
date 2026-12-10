@@ -62,6 +62,18 @@ class CyrillicSearchTest extends BaseTi4Test {
     }
 
     @Test
+    void planetArtworkSpellingFindsTheSameIdAsTheSheetName() {
+        assertThat(Mapper.getPlanet("jord").search("Жорд", ComponentSource.base))
+                .isTrue();
+        assertThat(AliasHandler.resolvePlanet("Жорд")).isEqualTo("jord");
+        assertThat(AliasHandler.resolvePlanet("Земра")).isEqualTo("jord");
+        var choices =
+                FindService.queryChoices(Constants.SEARCH_PLANETS, "Жорд", ComponentSource.base, SupportedLanguage.RU);
+        assertThat(choices).extracting(Command.Choice::getAsString).containsExactly("jord");
+        assertThat(choices.getFirst().getName()).contains("Земра");
+    }
+
+    @Test
     void exactAliasesResolveFullNamesAndLeaveAmbiguousNamesAlone() {
         assertThat(AliasHandler.resolvePlanet("Станция Олуз")).isEqualTo("oluzstation");
         assertThat(AliasHandler.resolveTech("ПРОЛЕТНЫЕ ДИОДЫ")).isEqualTo("td");

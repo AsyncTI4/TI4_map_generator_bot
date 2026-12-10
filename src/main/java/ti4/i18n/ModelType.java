@@ -39,7 +39,7 @@ public enum ModelType {
     EXPLORE("explores", Mapper::getExplore, ExploreModel::getName),
     TECHNOLOGY("technologies", Mapper::getTech, TechnologyModel::getName, "shortName"),
     UNIT("units", Mapper::getUnit, UnitModel::getName),
-    PLANET("planets", Mapper::getPlanet, PlanetModel::getName, "shortName"),
+    PLANET("planets", Mapper::getPlanet, PlanetModel::getName, "shortName", "legendaryAbilityName", "artworkName"),
     LEADER("leaders", Mapper::getLeader, LeaderModel::getName, "shortName", "tfName", "tfShortName"),
     FACTION("factions", Mapper::getFaction, FactionModel::getFactionName, "shortName"),
     STRATEGY_CARD("strategy_cards", Mapper::getStrategyCard, StrategyCardModel::getName),

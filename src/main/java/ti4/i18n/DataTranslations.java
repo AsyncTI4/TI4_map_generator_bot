@@ -5,6 +5,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import javax.annotation.Nullable;
@@ -34,13 +35,17 @@ public final class DataTranslations {
         this.entries = Map.copyOf(entries);
         Map<NameKey, String> idsByName = new HashMap<>();
         Set<NameKey> ambiguousNames = new HashSet<>();
+        List<String> aliasFields = List.of("name", "artworkName");
         entries.forEach((key, fields) -> {
-            String name = fields.get("name");
-            if (name == null || name.contains("<")) return;
-            String normalized = SearchText.normalize(name);
-            if (normalized.isEmpty()) return;
-            NameKey nameKey = new NameKey(key.language(), key.type(), normalized);
-            if (idsByName.putIfAbsent(nameKey, key.id()) != null) ambiguousNames.add(nameKey);
+            for (String field : aliasFields) {
+                String name = fields.get(field);
+                if (name == null || name.contains("<")) continue;
+                String normalized = SearchText.normalize(name);
+                if (normalized.isEmpty()) continue;
+                NameKey nameKey = new NameKey(key.language(), key.type(), normalized);
+                String existing = idsByName.putIfAbsent(nameKey, key.id());
+                if (existing != null && !existing.equals(key.id())) ambiguousNames.add(nameKey);
+            }
         });
         idsByName.keySet().removeAll(ambiguousNames);
         idsByUnambiguousName = Map.copyOf(idsByName);

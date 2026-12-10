@@ -23,6 +23,7 @@ import org.apache.commons.lang3.StringUtils;
 import ti4.ResourceHelper;
 import ti4.i18n.ModelType;
 import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.model.Source.ComponentSource;
 import ti4.service.emoji.ExploreEmojis;
 import ti4.service.emoji.MiscEmojis;
@@ -125,7 +126,17 @@ public class TileModel implements ModelInterface, EmbeddableModel {
         if (supernova) sb.append(MiscEmojis.Supernova);
         if (nebula) sb.append(MiscEmojis.Nebula);
         if (gravityRift) sb.append(MiscEmojis.GravityRift);
-        if (hasPlanets()) sb.append("\nPlanets: ").append(planets.toString());
+        Texts texts = Texts.getBean();
+        if (hasPlanets()) {
+            List<String> displayedPlanets = language.isEnglish()
+                    ? planets
+                    : planets.stream()
+                            .map(planet -> Mapper.getLocalizedText().name(ModelType.PLANET, planet, language))
+                            .toList();
+            sb.append('\n')
+                    .append(texts.format(
+                            "data_vocab.system.planets", Map.of("names", displayedPlanets.toString()), language));
+        }
         eb.setDescription(sb.toString());
 
         // Image
@@ -139,7 +150,9 @@ public class TileModel implements ModelInterface, EmbeddableModel {
             }
         }
 
-        if (includeAliases) eb.setFooter("Aliases: " + aliases);
+        if (includeAliases)
+            eb.setFooter(
+                    texts.format("data_vocab.component.aliases", Map.of("aliases", String.valueOf(aliases)), language));
         return eb.build();
     }
 

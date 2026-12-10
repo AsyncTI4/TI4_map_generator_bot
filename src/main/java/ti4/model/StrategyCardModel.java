@@ -12,6 +12,7 @@ import org.apache.commons.lang3.StringUtils;
 import ti4.ResourceHelper;
 import ti4.i18n.ModelType;
 import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.model.Source.ComponentSource;
 import ti4.service.emoji.CardEmojis;
 
@@ -75,10 +76,11 @@ public class StrategyCardModel implements ModelInterface, EmbeddableModel {
         eb.setTitle(title);
 
         // PRIMARY
-        eb.addField("__Primary Ability__", getPrimaryTextFormatted(), false);
+        Texts texts = Texts.getBean();
+        eb.addField(texts.format("data_vocab.strategy.primary", null, language), getPrimaryTextFormatted(), false);
 
         // SECONDARY
-        eb.addField("__Secondary Ability__", getSecondaryTextFormatted(), false);
+        eb.addField(texts.format("data_vocab.strategy.secondary", null, language), getSecondaryTextFormatted(), false);
 
         // FLAVOUR
         if (getFlavourText().isPresent()) {

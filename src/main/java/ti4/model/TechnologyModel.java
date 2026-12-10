@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.SortedSet;
@@ -16,6 +17,7 @@ import org.apache.commons.lang3.StringUtils;
 import ti4.helpers.PatternHelper;
 import ti4.i18n.ModelType;
 import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.model.Source.ComponentSource;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.emoji.TI4Emoji;
@@ -308,7 +310,9 @@ public class TechnologyModel implements ModelInterface, EmbeddableModel {
         // DESCRIPTION
         StringBuilder description = new StringBuilder();
         if (includeRequirements) {
-            description.append("*Requirements: ").append(getRequirementsEmoji()).append("*\n");
+            String requirements = Texts.getBean()
+                    .format("data_vocab.tech.requirements", Map.of("icons", getRequirementsEmoji()), language);
+            description.append('*').append(requirements).append("*\n");
         }
         description.append(text);
         if (notes != null) {

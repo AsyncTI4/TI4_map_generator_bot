@@ -26,15 +26,19 @@ class PublishedRussianOverlayTest extends BaseTi4Test {
     void viewsUseCardNamesAndKeepTheirInitiativeAndRequirements() {
         var card = Mapper.getStrategyCard("pok7technology");
         assertThat(card.getEmojiWordRepresentation(SupportedLanguage.RU)).contains("Исследования");
-        assertThat(card.getRepresentationEmbed(true, SupportedLanguage.RU).getTitle())
-                .contains("Исследования");
+        var strategy = card.getRepresentationEmbed(true, SupportedLanguage.RU);
+        assertThat(strategy.getTitle()).contains("Исследования");
+        assertThat(strategy.getFields().getFirst().getName()).isEqualTo("__Основная способность__");
         assertThat(card.getEmojiWordRepresentation(SupportedLanguage.EN)).isEqualTo(card.getEmojiWordRepresentation());
 
         var technology = Mapper.getTech("aida");
         var english = technology.getRepresentationEmbed(true, true);
         var russian = technology.getRepresentationEmbed(true, true, SupportedLanguage.RU);
         assertThat(russian.getTitle()).contains("Алгоритм Развития ИИ");
-        assertThat(russian.getDescription()).isEqualTo(english.getDescription());
+        assertThat(russian.getDescription()).startsWith("*Требования: ");
+        assertThat(russian.getDescription().substring(russian.getDescription().indexOf('\n')))
+                .isEqualTo(english.getDescription()
+                        .substring(english.getDescription().indexOf('\n')));
         assertThat(russian.getFooter()).isEqualTo(english.getFooter());
         assertThat(Mapper.getPlanet("jord")
                         .getRepresentationEmbed(false, SupportedLanguage.RU)
@@ -47,16 +51,28 @@ class PublishedRussianOverlayTest extends BaseTi4Test {
         var names = Mapper.getLocalizedText();
         assertThat(names.name(ModelType.SYSTEM, "94", SupportedLanguage.RU)).isEqualTo("ε-червоточина");
         assertThat(names.name(ModelType.SYSTEM, "95", SupportedLanguage.RU)).isEqualTo("Икатена");
-        assertThat(TileHelper.getTileById("01")
-                        .getRepresentationEmbed(false, SupportedLanguage.RU)
-                        .getTitle())
-                .contains("Земра");
+        var tile = TileHelper.getTileById("01").getRepresentationEmbed(false, SupportedLanguage.RU);
+        assertThat(tile.getTitle()).contains("Земра");
+        assertThat(tile.getDescription()).contains("Планеты: [Земра]");
         assertThat(Mapper.getGalacticEvent("stellar_atomics")
                         .getRepresentationEmbed(true, SupportedLanguage.RU)
                         .getTitle())
                 .contains("Атомная энергия звёзд");
         assertThat(Mapper.getStrategyCard("tf7").getEmojiWordRepresentation(SupportedLanguage.RU))
                 .contains("Магус");
+    }
+
+    @Test
+    void legendaryPlanetDisplaysLocalizeTitleWithoutChangingRulesText() {
+        var emelpar = Mapper.getPlanet("emelpar");
+        var translated = emelpar.getLegendaryEmbed(SupportedLanguage.RU);
+        assertThat(translated.getTitle()).contains("Акрополь");
+        assertThat(translated.getDescription())
+                .isEqualTo(emelpar.getLegendaryEmbed().getDescription());
+        assertThat(emelpar.getRepresentationEmbed(false, SupportedLanguage.RU).getFields())
+                .anySatisfy(field -> assertThat(field.getName()).contains("Акрополь"));
+        assertThat(Mapper.getPlanet("mrte").localizedLegendaryAbilityName(SupportedLanguage.RU))
+                .isEqualTo("Галактический совет");
     }
 
     @Test

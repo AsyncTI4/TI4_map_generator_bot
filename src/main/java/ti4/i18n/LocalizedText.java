@@ -49,6 +49,7 @@ public final class LocalizedText {
         String normalized = SearchText.normalize(query);
         return matches(type, model.getAlias(), normalized, "name")
                 || matches(type, model.getAlias(), normalized, "shortName")
+                || (type == ModelType.PLANET && matches(type, model.getAlias(), normalized, "artworkName"))
                 || (type == ModelType.LEADER
                         && (matches(type, model.getAlias(), normalized, "tfName")
                                 || matches(type, model.getAlias(), normalized, "tfShortName")));
