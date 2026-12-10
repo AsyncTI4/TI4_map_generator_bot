@@ -1197,7 +1197,7 @@
         "window": "ACTION",
         "text": "Replace 1 of your non-fighter ships with 1 carrier and 1 infantry from your reinforcements.",
         "automationID": "hijack",
-        "flavorText": "Ipswitch shoved the bound captain into the bay with the other prisoners. “Good thing you answered that distress call. Thought I'd die of boredom on this old clunker.”",
+        "flavorText": "Ipswitch shoved the bound captain into the bay with the other prisoners. \"Good thing you answered that distress call. Thought I'd die of boredom on this old clunker.\"",
         "source": "action_deck_2"
     },
     {
