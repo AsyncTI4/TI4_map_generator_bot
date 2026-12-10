@@ -908,6 +908,7 @@ public final class Helper {
     }
 
     public static List<Button> getRemainingSCButtons(Game game, Player playerPicker, boolean checkTart) {
+        SupportedLanguage language = Lang.forCorrectChannel(playerPicker);
         List<Button> scButtons = new ArrayList<>();
         boolean scGroups = MegagameGroupService.isActive(game);
 
@@ -927,7 +928,7 @@ public final class Helper {
             if (held) continue;
             TI4Emoji scEmoji = CardEmojis.getSCBackFromInteger(sc);
             Button button;
-            String label = getSCName(sc, game);
+            String label = game.getSCName(sc, language);
             if (game.getScTradeGoods().get(sc) > 0 && !game.isFowMode()) {
                 label +=
                         " [Has " + StringHelper.pluralize(game.getScTradeGoods().get(sc), "Trade Good") + "]";

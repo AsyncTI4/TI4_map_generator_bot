@@ -94,6 +94,7 @@ import ti4.helpers.settingsFramework.menus.GameSettings;
 import ti4.helpers.settingsFramework.menus.GameSetupSettings;
 import ti4.helpers.settingsFramework.menus.MiltySettings;
 import ti4.helpers.settingsFramework.menus.SourceSettings;
+import ti4.i18n.SupportedLanguage;
 import ti4.json.JsonMapperManager;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
@@ -5008,10 +5009,14 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
     }
 
     public String getSCName(int scInitiative) {
-        if (getStrategyCardModelByInitiative(scInitiative).isPresent()) {
-            return getStrategyCardModelByInitiative(scInitiative).get().getName();
-        }
-        return "SC#" + scInitiative;
+        return getSCName(scInitiative, SupportedLanguage.EN);
+    }
+
+    public String getSCName(int scInitiative, SupportedLanguage language) {
+        return Optional.ofNullable(getStrategyCardSet())
+                .flatMap(set -> set.getStrategyCardModelByInitiative(scInitiative))
+                .map(card -> card.localizedName(language))
+                .orElse("SC#" + scInitiative);
     }
 
     public String getSCEmojiWordRepresentation(int scInitiative) {

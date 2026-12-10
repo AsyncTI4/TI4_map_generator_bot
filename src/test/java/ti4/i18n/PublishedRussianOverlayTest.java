@@ -1,10 +1,15 @@
 package ti4.i18n;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.CALLS_REAL_METHODS;
+import static org.mockito.Mockito.mockStatic;
 
 import org.junit.jupiter.api.Test;
+import ti4.game.Game;
+import ti4.helpers.Helper;
 import ti4.model.Mapper;
 import ti4.model.TileHelper;
+import ti4.service.game.StartPhaseService;
 import ti4.testUtils.BaseTi4Test;
 
 class PublishedRussianOverlayTest extends BaseTi4Test {
@@ -86,6 +91,28 @@ class PublishedRussianOverlayTest extends BaseTi4Test {
         assertThat(names.name(ModelType.SYSTEM, "94new", SupportedLanguage.RU)).isEqualTo("Молл-Прайм (Келеры)");
         assertThat(names.name(ModelType.PLANET, "lockedmallice", SupportedLanguage.RU))
                 .isEqualTo("Мэллис (неактивная)");
+    }
+
+    @Test
+    void strategyCardPickAndQueueLabelsUseRussianNamesWithStableIds() {
+        var game = new Game();
+        game.newGameSetup();
+        game.setName("strategy-card-selection-locale-test");
+        var player = game.addPlayer("101010", "player");
+        player.setFaction(game, "sol");
+        assertThat(game.getSCName(1)).isEqualTo("Leadership");
+        try (var language = mockStatic(Lang.class, CALLS_REAL_METHODS)) {
+            language.when(() -> Lang.of(player)).thenReturn(SupportedLanguage.RU);
+            language.when(() -> Lang.forCorrectChannel(player)).thenReturn(SupportedLanguage.RU);
+            assertThat(Helper.getRemainingSCButtons(game, player)).anySatisfy(button -> {
+                assertThat(button.getCustomId()).isEqualTo("FFCC_sol_scPick_1");
+                assertThat(button.getLabel()).isEqualTo("Лидерство");
+            });
+            assertThat(StartPhaseService.getQueueSCPickButtons(game, player)).anySatisfy(button -> {
+                assertThat(button.getCustomId()).isEqualTo("queueScPick_1");
+                assertThat(button.getLabel()).isEqualTo("Лидерство");
+            });
+        }
     }
 
     @Test
