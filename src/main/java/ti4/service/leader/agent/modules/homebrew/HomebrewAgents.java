@@ -28,6 +28,7 @@ import ti4.service.leader.agent.modules.homebrew.goose.ValdyrjurAgent;
 import ti4.service.leader.agent.modules.homebrew.theodisi.ArcanumAgent;
 import ti4.service.leader.agent.modules.homebrew.theodisi.GolgiAgent;
 import ti4.service.leader.agent.modules.homebrew.theodisi.HazorusAgent;
+import ti4.service.leader.agent.modules.homebrew.theodisi.HazorusUnleashedAgent;
 import ti4.service.leader.agent.modules.homebrew.theodisi.HopeOfTheCosmosAgent;
 import ti4.service.leader.agent.modules.homebrew.theodisi.KairnAgent;
 import ti4.service.leader.agent.modules.homebrew.theodisi.MyrrAgent;
@@ -120,6 +121,7 @@ public final class HomebrewAgents implements AgentCatalog {
                             new PonthousAgent(),
                             new ScrapyardAgent(),
                             new HazorusAgent(),
+                            new HazorusUnleashedAgent(),
                             new GolgiAgent(),
                             new HopeOfTheCosmosAgent(),
                             new AshenAgent(),
