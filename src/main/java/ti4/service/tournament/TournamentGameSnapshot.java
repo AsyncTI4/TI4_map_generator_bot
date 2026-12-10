@@ -77,12 +77,17 @@ public record TournamentGameSnapshot(
                 game.getRound(),
                 StringUtils.defaultString(game.getPhaseOfGame()),
                 game.getVp(),
-                game.isHasEnded() ? null : game.getActivePlayerID(),
+                activeUserId(game),
                 Math.max(0, onTurn),
                 Math.max(0, now - game.getCreationDateTime()),
                 winners,
                 seats,
                 withSlices ? TournamentSliceValue.byUserId(game) : Map.of());
+    }
+
+    private static String activeUserId(Game game) {
+        Player active = game.isHasEnded() ? null : game.getActivePlayer();
+        return active == null ? null : active.getUserID();
     }
 
     private static Seat seat(Player player, Game game) {
