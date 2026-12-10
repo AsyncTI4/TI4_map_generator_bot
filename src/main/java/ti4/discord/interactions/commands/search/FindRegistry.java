@@ -90,12 +90,13 @@ class FindRegistry {
                             Mapper::getFactionsValues,
                             (model, language) -> model.getRepresentationEmbed(true, false, language),
                             (model, language) -> model.getRepresentationEmbed(true, false, language)),
-                    spec(
+                    localizedSpec(
                             Constants.SEARCH_GALACTIC_EVENTS,
+                            ModelType.GALACTIC_EVENT,
                             "Galactic Events",
                             () -> Mapper.getGalacticEvents().values(),
-                            model -> model.getRepresentationEmbed(true),
-                            model -> model.getRepresentationEmbed(true)),
+                            (model, language) -> model.getRepresentationEmbed(true, language),
+                            (model, language) -> model.getRepresentationEmbed(true, language)),
                     localizedSpec(
                             Constants.SEARCH_LEADERS,
                             ModelType.LEADER,
@@ -182,13 +183,13 @@ class FindRegistry {
                             () -> Mapper.getTechs().values(),
                             (model, language) -> model.getRepresentationEmbed(true, true, language),
                             (model, language) -> model.getRepresentationEmbed(true, true, language)),
-                    spec(
+                    localizedSpec(
                             Constants.SEARCH_TILES,
                             ModelType.SYSTEM,
                             "Tiles",
                             TileHelper::getAllTileModels,
-                            EmbeddableModel::getRepresentationEmbed,
-                            EmbeddableModel::getRepresentationEmbed),
+                            (model, language) -> model.getRepresentationEmbed(false, language),
+                            (model, language) -> model.getRepresentationEmbed(false, language)),
                     spec(
                             Constants.SEARCH_TOKENS,
                             "Tokens",

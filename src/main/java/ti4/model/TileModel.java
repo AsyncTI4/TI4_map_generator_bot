@@ -21,6 +21,8 @@ import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.entities.emoji.CustomEmoji;
 import org.apache.commons.lang3.StringUtils;
 import ti4.ResourceHelper;
+import ti4.i18n.ModelType;
+import ti4.i18n.SupportedLanguage;
 import ti4.model.Source.ComponentSource;
 import ti4.service.emoji.ExploreEmojis;
 import ti4.service.emoji.MiscEmojis;
@@ -107,10 +109,15 @@ public class TileModel implements ModelInterface, EmbeddableModel {
     }
 
     public MessageEmbed getRepresentationEmbed(boolean includeAliases) {
+        return getRepresentationEmbed(includeAliases, SupportedLanguage.EN);
+    }
+
+    public MessageEmbed getRepresentationEmbed(boolean includeAliases, SupportedLanguage language) {
+        String displayName = Mapper.getLocalizedText().field(ModelType.SYSTEM, id, "name", name, language);
         EmbedBuilder eb = new EmbedBuilder();
 
         // TITLE
-        eb.setTitle(getEmbedTitle());
+        eb.setTitle(getEmbedTitle(displayName));
 
         StringBuilder sb = new StringBuilder();
         if (isEmpty()) sb.append(ExploreEmojis.Frontier);
@@ -124,7 +131,7 @@ public class TileModel implements ModelInterface, EmbeddableModel {
         // Image
         TI4Emoji emoji = getEmoji();
         if (emoji != null && emoji.asEmoji() instanceof CustomEmoji customEmoji) {
-            String altText = Optional.ofNullable(name).orElse(id);
+            String altText = Optional.ofNullable(displayName).orElse(id);
             if (emoji.name().endsWith("Back") && !StringUtils.isEmpty(imagePath)) {
                 eb.setThumbnail(buildGithubImageUrl(), altText);
             } else {
@@ -137,11 +144,15 @@ public class TileModel implements ModelInterface, EmbeddableModel {
     }
 
     public String getEmbedTitle() {
+        return getEmbedTitle(name);
+    }
+
+    private String getEmbedTitle(@Nullable String displayName) {
         StringBuilder sb = new StringBuilder();
         sb.append("(").append(id).append(") ");
         if (getEmoji() != null) sb.append(getEmoji().emojiString()).append(' ');
-        if (!getNameNullSafe().isEmpty())
-            sb.append("__").append(getNameNullSafe()).append("__");
+        if (StringUtils.isNotEmpty(displayName))
+            sb.append("__").append(StringUtils.abbreviate(displayName, 180)).append("__");
         return sb.toString();
     }
 

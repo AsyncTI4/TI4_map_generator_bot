@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
 import ti4.model.Mapper;
+import ti4.model.TileHelper;
 import ti4.testUtils.BaseTi4Test;
 
 class PublishedRussianOverlayTest extends BaseTi4Test {
@@ -39,6 +40,23 @@ class PublishedRussianOverlayTest extends BaseTi4Test {
                         .getRepresentationEmbed(false, SupportedLanguage.RU)
                         .getTitle())
                 .contains("Земра");
+    }
+
+    @Test
+    void localizedSystemEventAndTwilightsFallNamesUseTheCorrectModels() {
+        var names = Mapper.getLocalizedText();
+        assertThat(names.name(ModelType.SYSTEM, "94", SupportedLanguage.RU)).isEqualTo("ε-червоточина");
+        assertThat(names.name(ModelType.SYSTEM, "95", SupportedLanguage.RU)).isEqualTo("Икатена");
+        assertThat(TileHelper.getTileById("01")
+                        .getRepresentationEmbed(false, SupportedLanguage.RU)
+                        .getTitle())
+                .contains("Земра");
+        assertThat(Mapper.getGalacticEvent("stellar_atomics")
+                        .getRepresentationEmbed(true, SupportedLanguage.RU)
+                        .getTitle())
+                .contains("Атомная энергия звёзд");
+        assertThat(Mapper.getStrategyCard("tf7").getEmojiWordRepresentation(SupportedLanguage.RU))
+                .contains("Магус");
     }
 
     @Test

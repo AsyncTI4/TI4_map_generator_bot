@@ -11,6 +11,7 @@ import ti4.model.AgendaModel;
 import ti4.model.ColorableModelInterface;
 import ti4.model.ExploreModel;
 import ti4.model.FactionModel;
+import ti4.model.GalacticEventModel;
 import ti4.model.LeaderModel;
 import ti4.model.Mapper;
 import ti4.model.ModelInterface;
@@ -43,7 +44,8 @@ public enum ModelType {
     FACTION("factions", Mapper::getFaction, FactionModel::getFactionName, "shortName"),
     STRATEGY_CARD("strategy_cards", Mapper::getStrategyCard, StrategyCardModel::getName),
     ABILITY("abilities", Mapper::getAbility, AbilityModel::getName, "shortName"),
-    SYSTEM("systems", TileHelper::getTileById, TileModel::getNameNullSafe);
+    SYSTEM("systems", TileHelper::getTileById, TileModel::getNameNullSafe),
+    GALACTIC_EVENT("galactic_events", Mapper::getGalacticEvent, GalacticEventModel::getName);
 
     private final String dataFolder;
     private final Function<String, ? extends ModelInterface> modelLookup;
@@ -94,6 +96,7 @@ public enum ModelType {
             case StrategyCardModel ignored -> STRATEGY_CARD;
             case AbilityModel ignored -> ABILITY;
             case TileModel ignored -> SYSTEM;
+            case GalacticEventModel ignored -> GALACTIC_EVENT;
             default -> null;
         };
     }
