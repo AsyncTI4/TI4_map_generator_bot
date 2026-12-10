@@ -433,6 +433,8 @@ public class TransactionHelper {
                     channel == game.getTableTalkChannel() ? Lang.of(game) : Lang.forCorrectChannel(p1);
             MessageHelper.sendMessageToChannel(channel, ratifiedSummary(p1, p2, game, channelLang));
         }
+        Msg p1SummaryBeforeTransfer = acceptedSummary(p1, p1, p2, game);
+        Msg p2SummaryBeforeTransfer = acceptedSummary(p2, p1, p2, game);
         boolean secretRefresh = false;
         for (Player sender : players) {
             Player receiver = p2;
@@ -555,8 +557,8 @@ public class TransactionHelper {
         ButtonHelperFactionSpecific.checkViabilityTradeConvoys(game, p1, p2);
 
         // Send Summary to Player's CardsInfo threads
-        sendAcceptedSummary(p1, p1, p2, game);
-        sendAcceptedSummary(p2, p1, p2, game);
+        MessageHelper.sendMessageToChannel(p1.getCardsInfoThread(), p1SummaryBeforeTransfer, Lang.of(p1), game);
+        MessageHelper.sendMessageToChannel(p2.getCardsInfoThread(), p2SummaryBeforeTransfer, Lang.of(p2), game);
 
         p1.clearTransactionItemsWithPlayer(p2);
         clearEntanglement(game, p1, p2);
@@ -571,13 +573,11 @@ public class TransactionHelper {
         }
     }
 
-    private static void sendAcceptedSummary(Player recipient, Player p1, Player p2, Game game) {
-        SupportedLanguage lang = Lang.of(recipient);
-        Msg summary = withRaw(
+    private static Msg acceptedSummary(Player recipient, Player p1, Player p2, Game game) {
+        return withRaw(
                 withPlayer(Msg.of("transaction.accept.privateSummary"), recipient, PlayerForm.UNFOGGED),
                 "offer",
-                buildTransactionOffer(p1, p2, game, false, null, lang));
-        MessageHelper.sendMessageToChannel(recipient.getCardsInfoThread(), summary, lang, game);
+                buildTransactionOffer(p1, p2, game, false, null, Lang.of(recipient)));
     }
 
     private static String ratifiedSummary(Player p1, Player p2, Game game, SupportedLanguage lang) {
