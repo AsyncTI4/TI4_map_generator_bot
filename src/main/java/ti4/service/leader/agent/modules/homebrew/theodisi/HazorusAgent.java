@@ -116,6 +116,11 @@ public final class HazorusAgent extends AgentModule<HazorusAgent.Purge> {
 
     @Override
     public Optional<Purge> decode(Game game, Player user, String payload) {
+        if (!StringUtils.contains(payload, SEPARATOR)) {
+            String version = readyVersion(user);
+            Player target = StringUtils.isBlank(payload) ? user : game.getPlayerFromColorOrFaction(payload);
+            return version == null || target == null ? Optional.empty() : Optional.of(new Purge(target, version));
+        }
         String version = StringUtils.substringAfterLast(payload, SEPARATOR);
         Player target = game.getPlayerFromColorOrFaction(StringUtils.substringBeforeLast(payload, SEPARATOR));
         if (target == null || !VERSIONS.contains(version)) {
