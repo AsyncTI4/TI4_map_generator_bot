@@ -59,6 +59,15 @@ final class EmojiImages {
         return path == null ? null : ImageHelper.readScaled(path, size, size);
     }
 
+    @Nullable
+    static BufferedImage getWithHeight(String name, int height) {
+        String path = Index.PATHS.get(name.toLowerCase(Locale.ROOT));
+        BufferedImage original = path == null ? null : ImageHelper.read(path);
+        if (original == null) return null;
+        int width = Math.max(1, Math.round((float) height * original.getWidth() / original.getHeight()));
+        return ImageHelper.readScaled(path, width, height);
+    }
+
     static boolean exists(@Nullable String name) {
         return name != null && Index.PATHS.containsKey(name.toLowerCase(Locale.ROOT));
     }

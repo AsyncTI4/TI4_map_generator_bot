@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.awt.image.BufferedImage;
-import java.awt.image.DataBufferInt;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
@@ -57,11 +56,12 @@ class PlayerAreaOverrideRenderTest extends BaseTi4Test {
                 .canvas();
     }
 
-    private static int[] pixels(BufferedImage image) {
-        if (image.getRaster().getDataBuffer() instanceof DataBufferInt ints) {
-            return ints.getData();
-        }
-        return image.getRGB(0, 0, image.getWidth(), image.getHeight(), null, 0, image.getWidth());
+    // The header prints the current time in its top rows, so two renders of the same game differ there.
+    private static final int BELOW_HEADER_TIMESTAMP = 60;
+
+    private static int[] pixelsBelowHeader(BufferedImage image) {
+        int height = image.getHeight() - BELOW_HEADER_TIMESTAMP;
+        return image.getRGB(0, BELOW_HEADER_TIMESTAMP, image.getWidth(), height, null, 0, image.getWidth());
     }
 
     @Test
@@ -89,24 +89,28 @@ class PlayerAreaOverrideRenderTest extends BaseTi4Test {
 
     @Test
     void everyV2StyleAndLayoutRendersANonFogGame() {
-        int[] classic = pixels(render(null));
+        int[] classic = pixelsBelowHeader(render(null));
         for (PlayerAreaStyle style : PlayerAreaStyle.values()) {
             if (style == PlayerAreaStyle.ORIGINAL) continue;
             for (PlayerAreaLayout layout : PlayerAreaLayout.values()) {
                 BufferedImage image = render(new PlayerAreaOverride(style, layout));
-                assertTrue(image.getWidth() > 0 && image.getHeight() > 0, style + "/" + layout);
-                assertFalse(Arrays.equals(classic, pixels(image)), style + "/" + layout + " drew the classic areas");
+                assertFalse(
+                        Arrays.equals(classic, pixelsBelowHeader(image)),
+                        style + "/" + layout + " drew the classic areas");
             }
         }
     }
 
+    // The old constructors that every existing caller uses must render exactly as an explicit null override.
     @Test
     void classicRenderIsUnchangedByANullOverride() {
-        assertTrue(Arrays.equals(
-                pixels(render(null)),
-                pixels(MapRenderer.render(
-                                new MapRenderRequest(game, DisplayType.all, null, null), RenderTimings.disabled())
-                        .canvas())));
+        assertEquals(
+                new MapRenderRequest(game, DisplayType.all, null, null, null, null),
+                new MapRenderRequest(game, DisplayType.all, null, null));
+        int[] viaOldConstructor = pixelsBelowHeader(
+                MapRenderer.render(new MapRenderRequest(game, DisplayType.all, null, null), RenderTimings.disabled())
+                        .canvas());
+        assertTrue(Arrays.equals(viaOldConstructor, pixelsBelowHeader(render(null))));
     }
 
     @Test
