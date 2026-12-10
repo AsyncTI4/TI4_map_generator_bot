@@ -163,7 +163,7 @@ Rules:
 - English text hard-coded in model Java moves to bundle keys: the Starflare override at `ActionCardModel.java:75`, and the `**Type:** *Target*` format in `AgendaModel`.
 - Semi-enum values (`phase`, `window`, `target`, `type`) have only a few dozen distinct values (`For/Against` 284 times, `Elect Player` 139), so `data_vocab` translates each once.
 - Order: names and short names first, then rules text, then vocab. Lore is excluded.
-- Russian nicknames go in a new `alias/ru/*.properties`, never in the English alias files.
+- Full translated names come directly from the overlays when they identify a single component. Russian nicknames go in a new `alias/ru/*.properties`, never in the English alias files.
 - **Faction names** get a localized display name in messages and images, like any other component. They stay English wherever they are part of a channel or thread name, a colour, a stats key or a ping lookup (open question 15).
 
 ### 3.7 Rendering and fonts
@@ -433,7 +433,7 @@ Phase 1 status. 1-0 and 1-1 shipped in the pilot (https://github.com/AsyncTI4/TI
 | 2-1 | Overlay loader: `DataTranslations`, `LocalizedText`, `DataOverlayTest`, `data_vocab` bundle; no Russian content yet | 0B-1a |
 | 2-2 | Russian `name`/`shortName` overlays and `data_vocab_ru.properties` for official components and shared vocabulary | 2-1, 1-12 |
 | 2-3 | Names shown through the overlay: `Arg.model`, `getRepresentation*(Lang)`, embeds, image card strips with shrink-to-fit and two-line split; model Java English (Starflare override, `AgendaModel` type/target format) moved to bundle keys | 2-1, 0B-7 |
-| 2-4 | Cyrillic search: `FindService` normalization, autocomplete and model search over Russian names, `alias/ru/*.properties`, `CyrillicSearchTest` | 2-2 |
+| 2-4 | Cyrillic search: `FindService` normalization, autocomplete and model search and exact aliases from the translated names, `CyrillicSearchTest` | 2-2 |
 | 2-5 | Remaining help files in Russian | 0C-4 |
 | 2-6 | Language setting opened to all games (still opt-in, English default) | 1-13, 2-3, 2-4 |
 
@@ -590,7 +590,7 @@ Leader and ability names use overlays in Discord info views and text-rendered pl
 
 The first production overlays cover factions, planets, standard Strategy Cards, general technologies and generic units. Strategy Card play, technology views and planet info use the translated names. The faction tabs also supply leader, ability, promissory note, faction technology and faction unit names. Generic promissory note variants share the base translation across colors. The public and secret objective tabs supply 80 objective names for reveals, cards-info, map scoring displays, and search. The action card, agenda, exploration, and relic tabs add another 308 IDs. The import matches cards by their English IDs or names and checks their effects to resolve rows ordered differently in the Russian workbook.
 
-The `/find` command matches translated names and short names, folds ё and е together, and keeps component IDs as autocomplete values. It renders results with the caller's language where the component view supports it.
+The `/find` command matches translated names and short names, folds ё and е together, and keeps component IDs as autocomplete values. It renders results with the caller's language where the component view supports it. The older component search commands also match Cyrillic and use localized result and choice names for Russian callers.
 
 Tasks:
 1. Add Russian overlays for `name` and `shortName` in every official folder (1,602 entries), plus the `data_vocab` bundle.
@@ -598,7 +598,7 @@ Tasks:
 3. Search and autocomplete:
    - `FindService` normalizes with `[^\p{L}\p{N}]+` instead of `[^a-z0-9]+` (`FindService.java:26,200-207`), lowercases with `Locale.ROOT`, and folds ё to е;
    - `AutoCompleteProvider` (:313, 324, 417, 606), `EmbeddableModel.search` and the `*Model.search` methods index the English name, the Russian name and Russian `searchTags`;
-   - `AliasHandler.resolve*` also consults `alias/ru/*.properties`;
+   - `AliasHandler.resolve*` resolves exact Russian overlay names when unique within the component type. Additional nicknames can go in `alias/ru/*.properties`;
    - `Choice` values stay ids or aliases, and one helper caps choice names at 100 characters;
    - transliteration ("sabotazh") is a later option (open question 17).
 4. Russian help ships for the active text help commands and Fog of War onboarding. Legacy reference files remain available in English.

@@ -4,7 +4,9 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import javax.annotation.Nullable;
 import ti4.json.JsonMapperManager;
 import tools.jackson.core.JacksonException;
@@ -23,10 +25,30 @@ public final class DataTranslations {
 
     private record Key(SupportedLanguage language, ModelType type, String id) {}
 
+    private record NameKey(SupportedLanguage language, ModelType type, String name) {}
+
     private final Map<Key, Map<String, String>> entries;
+    private final Map<NameKey, String> idsByUnambiguousName;
 
     private DataTranslations(Map<Key, Map<String, String>> entries) {
         this.entries = Map.copyOf(entries);
+        Map<NameKey, String> idsByName = new HashMap<>();
+        Set<NameKey> ambiguousNames = new HashSet<>();
+        entries.forEach((key, fields) -> {
+            String name = fields.get("name");
+            if (name == null || name.contains("<")) return;
+            String normalized = SearchText.normalize(name);
+            if (normalized.isEmpty()) return;
+            NameKey nameKey = new NameKey(key.language(), key.type(), normalized);
+            if (idsByName.putIfAbsent(nameKey, key.id()) != null) ambiguousNames.add(nameKey);
+        });
+        idsByName.keySet().removeAll(ambiguousNames);
+        idsByUnambiguousName = Map.copyOf(idsByName);
+    }
+
+    @Nullable
+    String exactId(ModelType type, String name, SupportedLanguage language) {
+        return idsByUnambiguousName.get(new NameKey(language, type, SearchText.normalize(name)));
     }
 
     public static DataTranslations empty() {

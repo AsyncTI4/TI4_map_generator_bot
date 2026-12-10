@@ -1,11 +1,11 @@
 package ti4.discord.interactions.commands.search;
 
-import java.text.Normalizer;
+import static ti4.i18n.SearchText.normalize;
+import static ti4.i18n.SearchText.words;
+
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
-import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.entities.MessageEmbed;
@@ -19,6 +19,7 @@ import ti4.discord.interactions.commands.search.FindRegistry.FindSpec;
 import ti4.helpers.Constants;
 import ti4.i18n.Lang;
 import ti4.i18n.ModelType;
+import ti4.i18n.SearchText;
 import ti4.i18n.SupportedLanguage;
 import ti4.model.Source.ComponentSource;
 
@@ -28,7 +29,6 @@ public class FindService {
     private static final String ALL = "all";
     private static final Set<ComponentSource> DEFAULT_SOURCES =
             Set.of(ComponentSource.base, ComponentSource.pok, ComponentSource.thunders_edge);
-    private static final Pattern NON_ALPHANUMERIC_SEPARATOR_PATTERN = Pattern.compile("[^\\p{L}\\p{N}]+");
 
     public static void execute(SlashCommandInteractionEvent event) {
         String typeKey = event.getOption(Constants.SEARCH_TYPE, null, OptionMapping::getAsString);
@@ -144,10 +144,7 @@ public class FindService {
         }
 
         String normalizedQuery = normalize(query);
-        SupportedLanguage matchLanguage =
-                query.codePoints().anyMatch(cp -> Character.UnicodeScript.of(cp) == Character.UnicodeScript.CYRILLIC)
-                        ? SupportedLanguage.RU
-                        : language;
+        SupportedLanguage matchLanguage = SearchText.hasCyrillic(query) ? SupportedLanguage.RU : language;
         return items.stream()
                 .map(item -> new RankedItem(item, score(item, normalizedQuery, matchLanguage)))
                 .filter(item -> item.score() > 0)
@@ -239,24 +236,6 @@ public class FindService {
 
     private static boolean contains(String value, String search) {
         return normalize(value).contains(search);
-    }
-
-    private static List<String> words(String value) {
-        if (value == null) return List.of();
-        return Stream.of(NON_ALPHANUMERIC_SEPARATOR_PATTERN.split(fold(value)))
-                .filter(StringUtils::isNotBlank)
-                .toList();
-    }
-
-    private static String normalize(String value) {
-        if (value == null) return "";
-        return NON_ALPHANUMERIC_SEPARATOR_PATTERN.matcher(fold(value)).replaceAll("");
-    }
-
-    private static String fold(String value) {
-        return Normalizer.normalize(value, Normalizer.Form.NFKC)
-                .toLowerCase(Locale.ROOT)
-                .replace('ё', 'е');
     }
 
     private record RankedItem(FindItem item, int score) {}

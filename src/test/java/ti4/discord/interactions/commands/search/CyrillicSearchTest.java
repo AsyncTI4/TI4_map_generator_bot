@@ -4,8 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import net.dv8tion.jda.api.interactions.commands.Command;
 import org.junit.jupiter.api.Test;
+import ti4.helpers.AliasHandler;
 import ti4.helpers.Constants;
 import ti4.i18n.SupportedLanguage;
+import ti4.model.Mapper;
 import ti4.model.Source.ComponentSource;
 import ti4.testUtils.BaseTi4Test;
 
@@ -47,5 +49,23 @@ class CyrillicSearchTest extends BaseTi4Test {
             assertThat(choice.getName()).hasSizeLessThanOrEqualTo(100);
             assertThat(choice.getAsString()).hasSizeLessThanOrEqualTo(100);
         });
+    }
+
+    @Test
+    void legacyModelSearchMatchesRussianAndEnglishWithSourceFilter() {
+        var tech = Mapper.getTech("td");
+        assertThat(tech.search("ПРОЛЕТНЫЕ  диоды", ComponentSource.base)).isTrue();
+        assertThat(tech.search("transit diodes", ComponentSource.base)).isTrue();
+        assertThat(tech.search("пролётные", ComponentSource.pok)).isFalse();
+        assertThat(tech.search("ди—оды", null)).isTrue();
+        assertThat(tech.search("молл", null)).isFalse();
+    }
+
+    @Test
+    void exactAliasesResolveFullNamesAndLeaveAmbiguousNamesAlone() {
+        assertThat(AliasHandler.resolvePlanet("Станция Олуз")).isEqualTo("oluzstation");
+        assertThat(AliasHandler.resolveTech("ПРОЛЕТНЫЕ ДИОДЫ")).isEqualTo("td");
+        assertThat(AliasHandler.resolveTech("пролётные")).isEqualTo("пролётные");
+        assertThat(AliasHandler.resolveActionCard("Саботаж")).isEqualTo("Саботаж");
     }
 }

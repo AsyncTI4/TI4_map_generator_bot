@@ -76,6 +76,28 @@ public enum ModelType {
                 .findFirst();
     }
 
+    @Nullable
+    static ModelType of(ModelInterface model) {
+        return switch (model) {
+            case ActionCardModel ignored -> ACTION_CARD;
+            case AgendaModel ignored -> AGENDA;
+            case PromissoryNoteModel ignored -> PROMISSORY_NOTE;
+            case SecretObjectiveModel ignored -> SECRET_OBJECTIVE;
+            case PublicObjectiveModel ignored -> PUBLIC_OBJECTIVE;
+            case RelicModel ignored -> RELIC;
+            case ExploreModel ignored -> EXPLORE;
+            case TechnologyModel ignored -> TECHNOLOGY;
+            case UnitModel ignored -> UNIT;
+            case PlanetModel ignored -> PLANET;
+            case LeaderModel ignored -> LEADER;
+            case FactionModel ignored -> FACTION;
+            case StrategyCardModel ignored -> STRATEGY_CARD;
+            case AbilityModel ignored -> ABILITY;
+            case TileModel ignored -> SYSTEM;
+            default -> null;
+        };
+    }
+
     boolean supportsDisplayField(String field) {
         return "name".equals(field) || additionalDisplayFields.contains(field);
     }
