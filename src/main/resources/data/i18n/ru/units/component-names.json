@@ -5,11 +5,17 @@
   "arborec_infantry": {
     "name": "Воин Летани I"
   },
+  "arborec_infantry2": {
+    "name": "Воин Летани II"
+  },
   "arborec_mech": {
     "name": "Летани Левиафан"
   },
   "argent_destroyer": {
     "name": "Ударное Звено Альфа I"
+  },
+  "argent_destroyer2": {
+    "name": "Ударное Звено Альфа II"
   },
   "argent_flagship": {
     "name": "Кетцалькоатль"
@@ -26,6 +32,9 @@
   "bastion_spacedock": {
     "name": "4X41C \"Гелиос\" V1"
   },
+  "bastion_spacedock2": {
+    "name": "4X41C \"Гелиос\" V2"
+  },
   "cabal_flagship": {
     "name": "Глубинный Ужас"
   },
@@ -35,6 +44,9 @@
   "cabal_spacedock": {
     "name": "Пространственный Разрыв I"
   },
+  "cabal_spacedock2": {
+    "name": "Пространственный Разрыв II"
+  },
   "carrier": {
     "name": "Транспортник I"
   },
@@ -43,6 +55,9 @@
   },
   "crimson_destroyer": {
     "name": "Изгнанник I"
+  },
+  "crimson_destroyer2": {
+    "name": "Изгнанник II"
   },
   "crimson_flagship": {
     "name": "Безмолвие"
@@ -125,6 +140,9 @@
   "l1z1x_dreadnought": {
     "name": "Супер-Дредноут I"
   },
+  "l1z1x_dreadnought2": {
+    "name": "Супер-Дредноут II"
+  },
   "l1z1x_mech": {
     "name": "Аннигилятор"
   },
@@ -139,6 +157,9 @@
   },
   "mahact_infantry": {
     "name": "Алый Легионер I"
+  },
+  "mahact_infantry2": {
+    "name": "Алый Легионер II"
   },
   "mahact_mech": {
     "name": "Звёздный Копьеносец"
@@ -158,8 +179,14 @@
   "muaat_warsun": {
     "name": "Прототип Солнца Войны I"
   },
+  "muaat_warsun2": {
+    "name": "Прототип Солнца Войны II"
+  },
   "naalu_fighter": {
     "name": "Гибридный Истребитель I"
+  },
+  "naalu_fighter2": {
+    "name": "Гибридный Истребитель II"
   },
   "naalu_flagship": {
     "name": "Матриарх"
@@ -182,6 +209,9 @@
   "nomad_flagship": {
     "name": "Мемория I"
   },
+  "nomad_flagship2": {
+    "name": "Мемория II"
+  },
   "nomad_mech": {
     "name": "Квантовый Манипулятор"
   },
@@ -200,6 +230,9 @@
   "ralnel_destroyer": {
     "name": "Связной I"
   },
+  "ralnel_destroyer2": {
+    "name": "Связной II"
+  },
   "ralnel_flagship": {
     "name": "Последняя Отгрузка"
   },
@@ -215,8 +248,14 @@
   "saar_spacedock": {
     "name": "Летающая Фабрика I"
   },
+  "saar_spacedock2": {
+    "name": "Летающая Фабрика II"
+  },
   "sardakk_dreadnought": {
     "name": "Экзотрирема I"
+  },
+  "sardakk_dreadnought2": {
+    "name": "Экзотрирема II"
   },
   "sardakk_flagship": {
     "name": "К'морран Н'орр"
@@ -227,11 +266,17 @@
   "sol_carrier": {
     "name": "Улучшенный Транспортник I"
   },
+  "sol_carrier2": {
+    "name": "Улучшенный Транспортник II"
+  },
   "sol_flagship": {
     "name": "Генезис"
   },
   "sol_infantry": {
     "name": "Спецназ I"
+  },
+  "sol_infantry2": {
+    "name": "Спецназ II"
   },
   "sol_mech": {
     "name": "ZS «Молния» M2"
@@ -245,6 +290,9 @@
   "titans_cruiser": {
     "name": "Двигатель Сатурна I"
   },
+  "titans_cruiser2": {
+    "name": "Двигатель Сатурна II"
+  },
   "titans_flagship": {
     "name": "Оуран"
   },
@@ -253,6 +301,9 @@
   },
   "titans_pds": {
     "name": "Хель-Титан I"
+  },
+  "titans_pds2": {
+    "name": "Хель-Титан II"
   },
   "warsun": {
     "name": "Солнце Войны"

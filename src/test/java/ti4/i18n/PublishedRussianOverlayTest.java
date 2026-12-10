@@ -76,6 +76,19 @@ class PublishedRussianOverlayTest extends BaseTi4Test {
     }
 
     @Test
+    void baseTechAndVerifiedComponentVariantsHaveNamesUnderTheirOwnIds() {
+        var names = Mapper.getLocalizedText();
+        assertThat(names.name(ModelType.TECHNOLOGY, "fl", SupportedLanguage.RU)).isEqualTo("Продвинутая Логистика");
+        assertThat(names.name(ModelType.UNIT, "sol_carrier2", SupportedLanguage.RU))
+                .isEqualTo(names.name(ModelType.TECHNOLOGY, "ac2", SupportedLanguage.RU));
+        assertThat(names.name(ModelType.PLANET, "mollprimusk", SupportedLanguage.RU))
+                .isEqualTo("Молл-Прайм (Келеры)");
+        assertThat(names.name(ModelType.SYSTEM, "94new", SupportedLanguage.RU)).isEqualTo("Молл-Прайм (Келеры)");
+        assertThat(names.name(ModelType.PLANET, "lockedmallice", SupportedLanguage.RU))
+                .isEqualTo("Мэллис (неактивная)");
+    }
+
+    @Test
     void deckNamesMatchTheStableIdsAndGeneratedActionCards() {
         var names = Mapper.getLocalizedText();
         assertThat(names.name(ModelType.ACTION_CARD, "sabo1extra1", SupportedLanguage.RU))

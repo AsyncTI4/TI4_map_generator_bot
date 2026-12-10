@@ -41,10 +41,18 @@
     "shortName": "Архон-Рэн",
     "artworkName": "АРХОНТ РЕН"
   },
+  "archonrenk": {
+    "name": "Архон-Рэн (Келеры)",
+    "shortName": "Архон-Рэн"
+  },
   "archontau": {
     "name": "Архон-Тау",
     "shortName": "Архон-Тау",
     "artworkName": "АРХОНТ ТАУ"
+  },
+  "archontauk": {
+    "name": "Архон-Тау (Келеры)",
+    "shortName": "Архон-Тау"
   },
   "archonvail": {
     "name": "Архон-Вейл",
@@ -84,6 +92,10 @@
   },
   "avar": {
     "name": "Авар",
+    "shortName": "Авар"
+  },
+  "avark": {
+    "name": "Авар (Келеры)",
     "shortName": "Авар"
   },
   "avernus": {
@@ -292,6 +304,10 @@
     "name": "Лизис II",
     "shortName": "Лизис II"
   },
+  "lockedmallice": {
+    "name": "Мэллис (неактивная)",
+    "shortName": "Мэллис"
+  },
   "lodor": {
     "name": "Лодор",
     "shortName": "Лодор"
@@ -346,6 +362,10 @@
     "name": "Молл-Прайм",
     "shortName": "Молл-Прайм",
     "artworkName": "МОЛЛ ПРИМУС"
+  },
+  "mollprimusk": {
+    "name": "Молл-Прайм (Келеры)",
+    "shortName": "Молл-Прайм"
   },
   "mordaiii": {
     "name": "Мордай II",
@@ -568,6 +588,10 @@
     "name": "Валк",
     "shortName": "Валк"
   },
+  "valkk": {
+    "name": "Валк (Келеры)",
+    "shortName": "Валк"
+  },
   "vefutii": {
     "name": "Вефут II",
     "shortName": "Вефут II"
@@ -620,6 +644,10 @@
     "name": "Айлир",
     "shortName": "Айлир",
     "artworkName": "ИЛИР"
+  },
+  "ylirk": {
+    "name": "Айлир (Келеры)",
+    "shortName": "Айлир"
   },
   "zohbat": {
     "name": "Зохбат",
