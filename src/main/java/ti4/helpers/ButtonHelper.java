@@ -164,6 +164,7 @@ import ti4.service.VeiledHeartService;
 import ti4.service.abilities.MahactTokenService;
 import ti4.service.actioncard.CorruptionTimingService;
 import ti4.service.agenda.IsPlayerElectedService;
+import ti4.service.breakthrough.ParticleSynthesisService;
 import ti4.service.breakthrough.ValefarZService;
 import ti4.service.button.ReactionService;
 import ti4.service.combat.CombatRollService;
@@ -9631,11 +9632,12 @@ public class ButtonHelper {
         return null;
     }
 
-    public static String getListOfStuffAvailableToSpend(Player player, Game game) {
-        return getListOfStuffAvailableToSpend(player, game, false);
+    public static String getListOfStuffAvailableToSpend(Player player, Game game, @Nullable Tile tile) {
+        return getListOfStuffAvailableToSpend(player, game, tile, false);
     }
 
-    public static String getListOfStuffAvailableToSpend(Player player, Game game, boolean production) {
+    public static String getListOfStuffAvailableToSpend(
+            Player player, Game game, @Nullable Tile tile, boolean production) {
         int resourcesAvailable = 0;
         StringBuilder youCanSpend = new StringBuilder("You have available to you to spend: ");
         List<String> planets = new ArrayList<>(player.getReadiedPlanets());
@@ -9681,9 +9683,13 @@ public class ButtonHelper {
             }
         }
 
-        if (player.hasUnlockedBreakthrough("ghostbt")) {
-            youCanSpend.append(
-                    " You also have _Particle Synthesis_ for a discount equal to the number of wormholes in the system (not counted in the total at the moment).");
+        int particleSynthesisDiscount = ParticleSynthesisService.discountBeforeProducing(game, player, tile);
+        if (particleSynthesisDiscount > 0) {
+            youCanSpend
+                    .append(" You also have _Particle Synthesis_ for ")
+                    .append(particleSynthesisDiscount)
+                    .append(particleSynthesisDiscount == 1 ? " resource." : " resources.");
+            resourcesAvailable += particleSynthesisDiscount;
         }
         if (production) {
             if (player.hasTech("st")) {

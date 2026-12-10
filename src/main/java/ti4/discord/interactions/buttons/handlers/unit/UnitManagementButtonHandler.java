@@ -81,7 +81,7 @@ class UnitManagementButtonHandler {
         List<Button> buttons = Helper.getPlaceUnitButtons(
                 event, player, game, game.getTileByPosition(pos), type, "placeOneNDone_dontskip");
         String message = player.getRepresentation() + ", use the buttons to produce 1 unit.\n> "
-                + ButtonHelper.getListOfStuffAvailableToSpend(player, game);
+                + ButtonHelper.getListOfStuffAvailableToSpend(player, game, game.getTileByPosition(pos));
         MessageHelper.sendSpendSummaryToChannelWithButtons(event.getChannel(), message, buttons);
         ButtonHelper.deleteMessage(event);
     }

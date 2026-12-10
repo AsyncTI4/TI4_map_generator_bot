@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
+import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
 import ti4.helpers.Units;
@@ -126,6 +127,49 @@ class ParticleSynthesisServiceTest extends BaseTi4Test {
         String prompt = Helper.paymentPromptWithSpentThings("Pay a cost of 3.", creuss, game, "res");
 
         assertThat(prompt).isEqualTo("Pay a cost of 3.");
+    }
+
+    // A flagship left in the produced units by an earlier build was in the system before this one starts.
+    @Test
+    void discountBeforeProducingCountsEveryWormholeInTheSystem() {
+        unlockParticleSynthesis();
+        placeCreussFlagship();
+        creuss.produceUnit("fs_" + POSITION + "_" + Constants.SPACE);
+
+        assertThat(ParticleSynthesisService.discountBeforeProducing(game, creuss, lodor))
+                .isEqualTo(2);
+    }
+
+    @Test
+    void productionSummaryCountsTheDiscountInTheTotal() {
+        unlockParticleSynthesis();
+        lodor.addToken("token_whbeta.png", Constants.SPACE);
+        creuss.setTg(3);
+
+        assertThat(ButtonHelper.getListOfStuffAvailableToSpend(creuss, game, lodor, true))
+                .contains("You also have _Particle Synthesis_ for 2 resources.")
+                .contains("you may spend up to 5 during the PRODUCTION.");
+    }
+
+    @Test
+    void summaryWithoutATotalStillShowsTheDiscount() {
+        unlockParticleSynthesis();
+
+        assertThat(ButtonHelper.getListOfStuffAvailableToSpend(creuss, game, lodor))
+                .contains("You also have _Particle Synthesis_ for 1 resource.")
+                .doesNotContain("you may spend up to");
+    }
+
+    @Test
+    void summaryOmitsTheDiscountInASystemWithoutWormholes() {
+        unlockParticleSynthesis();
+        creuss.setTg(3);
+        Tile emptySpace = new Tile("19", "102");
+        game.setTile(emptySpace);
+
+        assertThat(ButtonHelper.getListOfStuffAvailableToSpend(creuss, game, emptySpace, true))
+                .doesNotContain("Particle Synthesis")
+                .contains("you may spend up to 3 during the PRODUCTION.");
     }
 
     private void placeCreussFlagship() {
