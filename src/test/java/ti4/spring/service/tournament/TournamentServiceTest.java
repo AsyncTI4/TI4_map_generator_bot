@@ -176,6 +176,38 @@ class TournamentServiceTest {
         assertThat(service.activeEntries(ID)).hasSize(3);
     }
 
+    @Test
+    void aLateGroupSeatsTheLongestWaitingReservePlayersOnceEnoughAreWaiting() {
+        tournament.setGroupSize(2);
+        seat("a", 1, "pbd1");
+        seat("b", 1, "pbd1");
+        tournament.setStatus(TournamentStatus.CREATED);
+        // With every game created, bulk add still fills the reserve list.
+        assertThat(service.bulkAdd(ID, List.of("c"), false, () -> false).waitlisted())
+                .containsExactly("c");
+        assertThat(service.formLateGroup(ID, () -> false).refusal()).contains("1 are waiting");
+        service.bulkAdd(ID, List.of("d", "e"), false, () -> false);
+        assertThat(service.formLateGroup(ID, () -> true).refusal()).isNotNull();
+
+        var late = service.formLateGroup(ID, () -> false);
+
+        assertThat(late.refusal()).isNull();
+        assertThat(late.group()).isEqualTo(2);
+        assertThat(late.userIds()).containsExactly("c", "d");
+        assertThat(entry("e").isWaitlisted()).isTrue();
+        assertThat(tournament.getStatus()).isEqualTo(TournamentStatus.CREATING);
+        assertThat(tournament.getTargetSize()).isEqualTo(4);
+    }
+
+    @Test
+    void lateGroupsNeedTheFirstGamesToExist() {
+        tournament.setGroupSize(1);
+        service.join(ID, "a");
+        tournament.setStatus(TournamentStatus.GROUPED);
+
+        assertThat(service.formLateGroup(ID, () -> false).refusal()).isNotNull();
+    }
+
     private void seat(String userId, int group, String gameName) {
         TournamentEntry entry = new TournamentEntry(ID, userId, clock, false, false);
         entry.setGroupNumber(group);

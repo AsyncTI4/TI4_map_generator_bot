@@ -138,6 +138,21 @@ public class TournamentSignupPosts {
                         + "**, so you've moved off the waitlist. You're in!");
     }
 
+    public static void announceLateGroup(Tournament tournament, List<String> userIds) {
+        userIds.forEach(userId -> TournamentRoles.give(tournament, userId));
+        String news = "enough players were waiting on the reserve list of **" + tournament.displayName()
+                + "**, so a late game starts with you. You're in!";
+        GuildMessageChannel channel = firstChannel(tournament);
+        if (channel != null && !tournament.isFogMode()) {
+            MessageHelper.sendMessageToChannel(channel, TournamentDiscord.mentions(userIds) + ": " + news);
+            return;
+        }
+        for (String userId : userIds) {
+            User user = JdaService.jda.getUserById(userId);
+            if (user != null) MessageHelper.sendMessageToUser("<@" + userId + ">, " + news, user);
+        }
+    }
+
     public static void announcePromotion(Tournament tournament, String userId, MessageChannel channel) {
         if (userId == null) return;
         TournamentRoles.give(tournament, userId);

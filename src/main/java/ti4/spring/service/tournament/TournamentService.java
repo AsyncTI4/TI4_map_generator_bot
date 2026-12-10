@@ -104,6 +104,13 @@ public class TournamentService {
         return tournaments.findAllByStatusNotOrderByIdAsc(TournamentStatus.ARCHIVED);
     }
 
+    public record LateGroupResult(int group, List<String> userIds, String refusal) {
+
+        static LateGroupResult refused(String refusal) {
+            return new LateGroupResult(0, List.of(), refusal);
+        }
+    }
+
     @Transactional
     public Optional<Tournament> update(long id, Consumer<Tournament> change) {
         Optional<Tournament> tournament = tournaments.lockById(id);
@@ -210,7 +217,7 @@ public class TournamentService {
         Tournament tournament = tournaments.lockById(id).orElse(null);
         if (tournament == null) return BulkAddResult.refused("Tournament not found.");
         boolean toWaitlist = !tournament.getStatus().allowsRosterChanges();
-        if (toWaitlist) {
+        if (toWaitlist && tournament.getStatus() != TournamentStatus.CREATED) {
             String refusal = partialCreationRefusal(tournament, creationRunning);
             if (refusal != null) return BulkAddResult.refused(refusal);
         }
@@ -349,6 +356,50 @@ public class TournamentService {
         tournament.setStatus(TournamentStatus.GROUPED);
         tournaments.save(tournament);
         return Optional.empty();
+    }
+
+    @Transactional
+    public LateGroupResult formLateGroup(long id, BooleanSupplier creationRunning) {
+        Tournament tournament = tournaments.lockById(id).orElse(null);
+        if (tournament == null) return LateGroupResult.refused("This tournament no longer exists.");
+        TournamentStatus status = tournament.getStatus();
+        if (status != TournamentStatus.CREATED && status != TournamentStatus.CREATING) {
+            return LateGroupResult.refused("Late games can only start once the first games are created.");
+        }
+        if (creationRunning.getAsBoolean()) {
+            return LateGroupResult.refused("Games are being created right now. Try again when the run has finished.");
+        }
+        List<TournamentEntry> all = entries(id);
+        List<TournamentEntry> lateGroup = lateGroupEntries(tournament, all);
+        if (lateGroup.isEmpty()) {
+            return LateGroupResult.refused("A late game needs " + tournament.getGroupSize()
+                    + " players on the reserve list; " + (all.size() - activeCount(all)) + " are waiting.");
+        }
+        int group =
+                groups(all).keySet().stream().mapToInt(Integer::intValue).max().orElse(0) + 1;
+        for (TournamentEntry entry : lateGroup) {
+            entry.setWaitlisted(false);
+            entry.setGroupNumber(group);
+            entries.save(entry);
+        }
+        tournament.setTargetSize(tournament.getTargetSize() + lateGroup.size());
+        tournament.setStatus(TournamentStatus.CREATING);
+        tournaments.save(tournament);
+        return new LateGroupResult(
+                group, lateGroup.stream().map(TournamentEntry::getUserId).toList(), null);
+    }
+
+    public static List<String> lateGroupCandidates(Tournament tournament, List<TournamentEntry> entries) {
+        return lateGroupEntries(tournament, entries).stream()
+                .map(TournamentEntry::getUserId)
+                .toList();
+    }
+
+    private static List<TournamentEntry> lateGroupEntries(Tournament tournament, List<TournamentEntry> entries) {
+        int size = tournament.getGroupSize();
+        List<TournamentEntry> reserve =
+                entries.stream().filter(TournamentEntry::isWaitlisted).toList();
+        return size <= 0 || reserve.size() < size ? List.of() : reserve.subList(0, size);
     }
 
     @Transactional
