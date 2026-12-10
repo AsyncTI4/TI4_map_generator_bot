@@ -85,7 +85,7 @@
             "pds",
             "spacedock"
         ],
-        "complexity": "Hard",
+        "complexity": "High",
         "source": "gamma"
     },
     {
@@ -130,7 +130,7 @@
             "pds",
             "spacedock"
         ],
-        "complexity": "Hard",
+        "complexity": "High",
         "source": "gamma"
     },
     {
@@ -176,7 +176,7 @@
             "spacedock",
             "archon_warsun"
         ],
-        "complexity": "Hard",
+        "complexity": "High",
         "source": "gamma"
     },
     {
@@ -265,7 +265,7 @@
             "pds",
             "spacedock"
         ],
-        "complexity": "low",
+        "complexity": "Low",
         "source": "gamma"
     },
     {
@@ -358,7 +358,7 @@
             "pds",
             "weaveway_spacedock"
         ],
-        "complexity": "Hard",
+        "complexity": "High",
         "source": "gamma"
     },
     {

@@ -87,7 +87,7 @@
             "pds",
             "spacedock"
         ],
-        "complexity": "Medium",
+        "complexity": "Moderate",
         "preferredColours": ["eth", "gcr", "nvy", "blu"],
         "source": "beans"
     },
@@ -131,7 +131,7 @@
             "pds",
             "spacedock"
         ],
-        "complexity": "Medium",
+        "complexity": "Moderate",
         "preferredColours": ["red", "org", "ylw", "mgm"],
         "source": "beans"
     },
@@ -179,7 +179,7 @@
             "pds",
             "iron_spacedock"
         ],
-        "complexity": "Medium",
+        "complexity": "Moderate",
         "preferredColours": ["frs", "nvy", "gold", "copper"],
         "source": "beans"
     },
@@ -366,7 +366,7 @@
             "valhavn_pds",
             "spacedock"
         ],
-        "complexity": "Medium",
+        "complexity": "Moderate",
         "preferredColours": ["gcr", "nvy", "gray", "blu"],
         "source": "beans"
     },
@@ -408,7 +408,7 @@
             "pds",
             "spacedock"
         ],
-        "complexity": "Medium",
+        "complexity": "Moderate",
         "preferredColours": ["blk", "copper", "gold", "eme"],
         "source": "beans"
     },
@@ -452,7 +452,7 @@
             "pds",
             "spacedock"
         ],
-        "complexity": "Medium",
+        "complexity": "Moderate",
         "preferredColours": ["blk", "ppl"],
         "source": "beans"
     },
@@ -500,7 +500,7 @@
             "pds",
             "spacedock"
         ],
-        "complexity": "Medium",
+        "complexity": "Moderate",
         "preferredColours": ["blk", "red"],
         "source": "beans"
     },
