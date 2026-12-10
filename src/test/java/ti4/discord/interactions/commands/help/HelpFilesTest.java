@@ -101,7 +101,21 @@ class HelpFilesTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"Documentation.txt", "HowToPlayTI4.txt", "NewPlayerIntro.txt"})
+    @ValueSource(
+            strings = {
+                "Documentation.txt",
+                "HowToPlayTI4.txt",
+                "NewPlayerIntro.txt",
+                "Absol.txt",
+                "DS.txt",
+                "FoWHelp.txt",
+                "FoWPlusHelp.txt",
+                "Monuments.txt",
+                "WhatsTIGL.txt",
+                "FoWGMIntro.txt",
+                "FoWMainChannelIntro.txt",
+                "FoWPrivateChannelIntro.txt"
+            })
     void readsShippedHelpInEachLanguage(String file) {
         String english = HelpFiles.read(file, SupportedLanguage.EN);
         assertThat(english).isNotBlank();
@@ -110,9 +124,9 @@ class HelpFilesTest {
 
     @Test
     void russianReadFallsBackWhenNoTranslationShips() {
-        String english = HelpFiles.read("Absol.txt", SupportedLanguage.EN);
+        String english = HelpFiles.read("setup_templates.txt", SupportedLanguage.EN);
         assertThat(english).isNotBlank();
-        assertThat(HelpFiles.read("Absol.txt", SupportedLanguage.RU)).isEqualTo(english);
+        assertThat(HelpFiles.read("setup_templates.txt", SupportedLanguage.RU)).isEqualTo(english);
         assertThat(HelpFiles.read("NoSuchHelpFile.txt", SupportedLanguage.EN)).isNull();
     }
 
@@ -131,7 +145,7 @@ class HelpFilesTest {
         GenericInteractionCreateEvent event = mock(GenericInteractionCreateEvent.class);
         try (MockedStatic<GameNameService> gameNames = mockStatic(GameNameService.class);
                 MockedStatic<Lang> lang = mockStatic(Lang.class)) {
-            assertThat(HelpFiles.languageFor(event, "Absol.txt")).isEqualTo(SupportedLanguage.EN);
+            assertThat(HelpFiles.languageFor(event, "setup_templates.txt")).isEqualTo(SupportedLanguage.EN);
 
             gameNames.verify(() -> GameNameService.getGameNameFromChannel(any(Channel.class)), never());
             lang.verifyNoInteractions();

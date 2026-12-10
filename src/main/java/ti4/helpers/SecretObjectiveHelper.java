@@ -20,6 +20,8 @@ import ti4.discord.interactions.buttons.handlers.unit.monuments.TheodisiMonument
 import ti4.game.Game;
 import ti4.game.Leader;
 import ti4.game.Player;
+import ti4.i18n.Lang;
+import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.SecretObjectiveModel;
@@ -301,8 +303,9 @@ public class SecretObjectiveHelper {
         sb.append("Showed Secret Objectives:").append('\n');
         List<String> secrets = new ArrayList<>(player.getSecrets().keySet());
         Collections.shuffle(secrets, RandomHelper.current());
+        SupportedLanguage language = Lang.of(player2);
         for (String id : secrets) {
-            sb.append(SecretObjectiveInfoService.getSecretObjectiveRepresentation(id))
+            sb.append(SecretObjectiveInfoService.getSecretObjectiveRepresentation(id, language))
                     .append('\n');
         }
         MessageHelper.sendMessageToPlayerCardsInfoThread(player2, sb.toString());
@@ -316,9 +319,10 @@ public class SecretObjectiveHelper {
         Map<String, Integer> secretObjectives = player.getSecrets();
         List<Button> soButtons = new ArrayList<>();
         if (secretObjectives != null && !secretObjectives.isEmpty()) {
+            SupportedLanguage language = Lang.of(player);
             for (Map.Entry<String, Integer> so : secretObjectives.entrySet()) {
-                SecretObjectiveModel so_ = Mapper.getSecretObjective(so.getKey());
-                String soName = so_.getName();
+                SecretObjectiveModel objective = Mapper.getSecretObjective(so.getKey());
+                String soName = objective.localizedName(language);
                 Integer idValue = so.getValue();
                 if (soName != null) {
                     soButtons.add(Buttons.red(
@@ -352,9 +356,10 @@ public class SecretObjectiveHelper {
         Map<String, Integer> secretObjectives = player.getSecrets();
         List<Button> soButtons = new ArrayList<>();
         if (secretObjectives != null && !secretObjectives.isEmpty()) {
+            SupportedLanguage language = Lang.of(player);
             for (Map.Entry<String, Integer> so : secretObjectives.entrySet()) {
-                SecretObjectiveModel so_ = Mapper.getSecretObjective(so.getKey());
-                String soName = so_.getName();
+                SecretObjectiveModel objective = Mapper.getSecretObjective(so.getKey());
+                String soName = objective.localizedName(language);
                 Integer idValue = so.getValue();
                 if (soName != null) {
                     soButtons.add(Buttons.blue(

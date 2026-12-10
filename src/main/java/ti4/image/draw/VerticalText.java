@@ -69,15 +69,29 @@ public final class VerticalText {
 
     public static void drawFitted(
             Graphics2D g2, String text, int x, int y, int length, int thickness, Font preferredFont) {
+        drawFitted(g2, text, x, y, length, thickness, preferredFont, false);
+    }
+
+    public static void drawFitted(
+            Graphics2D g2,
+            String text,
+            int x,
+            int y,
+            int length,
+            int thickness,
+            Font preferredFont,
+            boolean rightAlign) {
         Graphics2D graphics = (Graphics2D) g2.create();
         try {
-            graphics.clipRect(x, y - length, thickness, length + 1);
+            int top = rightAlign ? y : y - length;
+            int anchor = rightAlign ? y + 1 : y - 1;
+            graphics.clipRect(x, top, thickness, length + 1);
             FittedLabel label = fitLabel(graphics, text, length, thickness, preferredFont);
             FontMetrics metrics = graphics.getFontMetrics(label.font());
             int firstX = x + metrics.getAscent() + 1 - metrics.getHeight() / 2;
-            draw(graphics, label.first(), firstX, y - 1, label.font());
+            draw(graphics, label.first(), firstX, anchor, label.font(), rightAlign);
             if (label.second() != null) {
-                draw(graphics, label.second(), firstX + lineSpacing(metrics), y - 1, label.font());
+                draw(graphics, label.second(), firstX + lineSpacing(metrics), anchor, label.font(), rightAlign);
             }
         } finally {
             graphics.dispose();

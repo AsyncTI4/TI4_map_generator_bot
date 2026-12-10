@@ -12,6 +12,7 @@ import ti4.game.Player;
 import ti4.helpers.AgendaHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.PromissoryNoteHelper;
+import ti4.i18n.Lang;
 import ti4.message.MessageHelper;
 import ti4.model.AgendaModel;
 import ti4.model.Mapper;
@@ -39,9 +40,9 @@ public class NaaluCommanderService {
         sb.append("__**Bottom Agenda:**__\n");
         String agendaID = game.lookAtBottomAgenda(0);
         if (game.getSentAgendas().get(agendaID) != null) {
-            embed = AgendaModel.agendaIsInSomeonesHandEmbed();
+            embed = AgendaModel.agendaIsInSomeonesHandEmbed(Lang.of(player));
         } else if (agendaID != null) {
-            embed = Mapper.getAgenda(agendaID).getRepresentationEmbed();
+            embed = Mapper.getAgenda(agendaID).getRepresentationEmbed(Lang.of(player));
         } else {
             sb.append("Could not find agenda");
         }

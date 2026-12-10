@@ -87,7 +87,6 @@ final class LeaderCards {
     }
 
     private static int drawLeader(PlayerAreaContext ctx, Leader leader, int x, int y) {
-        Game game = ctx.game();
         Graphics2D g2 = ctx.g2();
         boolean isExhaustedLocked = leader.isExhausted() || leader.isLocked();
         g2.setColor(isExhaustedLocked ? Color.GRAY : Color.WHITE);
@@ -113,20 +112,25 @@ final class LeaderCards {
             VerticalText.drawOneOrTwoLines(g2, leader.getId(), x + 7, y + 30, 120, true);
             return x + CARD_STEP;
         }
-        boolean shrink = game.isTwilightsFallMode() ? leaderModel.getTFShrinkName() : leaderModel.getShrinkName();
-        String name = game.isTwilightsFallMode() ? leaderModel.getTFShortName() : leaderModel.getShortName();
+        drawName(ctx, leaderModel, x, y);
+        return x + CARD_STEP;
+    }
 
-        if ("yssarilagent".equalsIgnoreCase(leader.getId()) && !game.isTwilightsFallMode()) {
+    static void drawName(PlayerAreaContext ctx, LeaderModel leader, int x, int y) {
+        Graphics2D g2 = ctx.g2();
+        boolean twilightsFall = ctx.game().isTwilightsFallMode();
+        boolean shrink = twilightsFall ? leader.getTFShrinkName() : leader.getShrinkName();
+        String english = twilightsFall ? leader.getTFShortName() : leader.getShortName();
+        String name = leader.localizedShortName(twilightsFall, ctx.language());
+        if (!english.equals(name)) {
+            VerticalText.drawFitted(g2, name, x, y + 30, 120, CARD_STEP - 2, Fonts.ti(shrink ? 16 : 18), true);
+        } else if ("yssarilagent".equalsIgnoreCase(leader.getAlias()) && !twilightsFall) {
             VerticalText.draw(g2, "Clever, Clever".toUpperCase(Locale.ROOT), x + 8, y + 30, Fonts.ti(14), true);
             VerticalText.draw(g2, "Ssruu".toUpperCase(Locale.ROOT), x + 23, y + 30, Fonts.ti(18), true);
-        } else if (shrink) {
-            g2.setFont(Fonts.ti(16));
-            VerticalText.drawOneOrTwoLines(g2, name, x + 9, y + 30, 120, true);
         } else {
-            g2.setFont(Fonts.ti(18));
-            VerticalText.drawOneOrTwoLines(g2, name, x + 7, y + 30, 120, true);
+            g2.setFont(Fonts.ti(shrink ? 16 : 18));
+            VerticalText.drawOneOrTwoLines(g2, english, x + (shrink ? 9 : 7), y + 30, 120, true);
         }
-        return x + CARD_STEP;
     }
 
     private static String leaderFactionIcon(Leader leader) {

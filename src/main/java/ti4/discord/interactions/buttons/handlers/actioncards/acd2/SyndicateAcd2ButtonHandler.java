@@ -16,6 +16,7 @@ import ti4.game.Player;
 import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Lang;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.info.KnownCardsService;
@@ -53,7 +54,8 @@ class SyndicateAcd2ButtonHandler {
         game.setStoredValue(SYNDICATE_PLAYERS_KEY, String.join(",", playerFactions));
 
         List<MessageEmbed> embeds = revealedCards.stream()
-                .map(id -> Mapper.getActionCard(id).getRepresentationEmbed(false, true, game))
+                .map(id -> Mapper.getActionCard(id)
+                        .getRepresentationEmbed(false, true, game, Lang.forCorrectChannel(player)))
                 .toList();
         MessageHelper.sendMessageToChannelWithEmbeds(
                 player.getCorrectChannel(),

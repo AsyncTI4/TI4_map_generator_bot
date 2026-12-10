@@ -70,6 +70,7 @@ import ti4.helpers.omega_phase.PriorityTrackHelper.PriorityTrackMode;
 import ti4.helpers.thirtyk.ThirtyKActionCardHooks;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.image.card.BannerGenerator;
 import ti4.image.map.MapRenderPipeline;
 import ti4.logging.BotLogger;
@@ -209,6 +210,7 @@ public class StartPhaseService {
     }
 
     public static List<Button> getQueueSCPickButtons(Game game, Player player) {
+        SupportedLanguage language = Lang.of(player);
         List<Button> buttons = new ArrayList<>();
         String alreadyQueued = game.getStoredValue(player.getFaction() + "scpickqueue");
         Set<Integer> alreadyPicked = new HashSet<>();
@@ -227,7 +229,7 @@ public class StartPhaseService {
                 continue;
             }
             TI4Emoji scEmoji = CardEmojis.getSCBackFromInteger(x);
-            buttons.add(Buttons.green("queueScPick_" + num, Helper.getSCName(x, game), scEmoji));
+            buttons.add(Buttons.green("queueScPick_" + num, game.getSCName(x, language), scEmoji));
         }
         if (!hasQueue) buttons.add(Buttons.red("deleteButtons", "Decline to Queue"));
         buttons.add(Buttons.gray("restartSCQueue", "Restart Queue"));
@@ -235,6 +237,7 @@ public class StartPhaseService {
     }
 
     public static String getQueueSCMessage(Game game, Player player) {
+        SupportedLanguage language = Lang.of(player);
         int number = PickStrategyCardService.getSCPickOrderNumber(game, player);
         String alreadyQueued = game.getStoredValue(player.getFaction() + "scpickqueue");
         int numQueued = alreadyQueued.split("_").length;
@@ -259,7 +262,7 @@ public class StartPhaseService {
                 TI4Emoji scEmoji = CardEmojis.getSCBackFromInteger(Integer.parseInt(num));
                 msg.append(count)
                         .append(". ")
-                        .append(Helper.getSCName(Integer.parseInt(num), game))
+                        .append(game.getSCName(Integer.parseInt(num), language))
                         .append(' ')
                         .append(scEmoji)
                         .append('\n');

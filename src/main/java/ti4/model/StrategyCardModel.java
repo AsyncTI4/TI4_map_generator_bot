@@ -8,8 +8,11 @@ import javax.annotation.Nullable;
 import lombok.Data;
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.MessageEmbed;
+import org.apache.commons.lang3.StringUtils;
 import ti4.ResourceHelper;
+import ti4.i18n.ModelType;
 import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.model.Source.ComponentSource;
 import ti4.service.emoji.CardEmojis;
 
@@ -49,19 +52,35 @@ public class StrategyCardModel implements ModelInterface, EmbeddableModel {
         return getRepresentationEmbed(false);
     }
 
+    public String localizedName(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.STRATEGY_CARD, id, "name", name, language);
+    }
+
     public MessageEmbed getRepresentationEmbed(boolean includeID) {
+        return getRepresentationEmbed(includeID, SupportedLanguage.EN);
+    }
+
+    public MessageEmbed getRepresentationEmbed(boolean includeID, SupportedLanguage language) {
         EmbedBuilder eb = new EmbedBuilder();
         StringBuilder sb = new StringBuilder();
 
         // TITLE
-        sb.append(getEmojiWordRepresentation()).append(source.emoji());
-        eb.setTitle(sb.toString());
+        String sourceEmoji = source.emoji().toString();
+        String displayName = localizedName(language);
+        String title;
+        if (name.equals(displayName)) {
+            title = String.valueOf(getEmojiWordRepresentation()) + sourceEmoji;
+        } else {
+            title = localizedTitle(displayName, MessageEmbed.TITLE_MAX_LENGTH - sourceEmoji.length()) + sourceEmoji;
+        }
+        eb.setTitle(title);
 
         // PRIMARY
-        eb.addField("__Primary Ability__", getPrimaryTextFormatted(), false);
+        Texts texts = Texts.getBean();
+        eb.addField(texts.format("data_vocab.strategy.primary", null, language), getPrimaryTextFormatted(), false);
 
         // SECONDARY
-        eb.addField("__Secondary Ability__", getSecondaryTextFormatted(), false);
+        eb.addField(texts.format("data_vocab.strategy.secondary", null, language), getSecondaryTextFormatted(), false);
 
         // FLAVOUR
         if (getFlavourText().isPresent()) {
@@ -186,6 +205,19 @@ public class StrategyCardModel implements ModelInterface, EmbeddableModel {
         } else {
             return urlBase + "sadFace.png";
         }
+    }
+
+    public String getEmojiWordRepresentation(SupportedLanguage language) {
+        String displayName = localizedName(language);
+        return name.equals(displayName)
+                ? getEmojiWordRepresentation()
+                : localizedTitle(displayName, MessageEmbed.TITLE_MAX_LENGTH);
+    }
+
+    private String localizedTitle(String displayName, int limit) {
+        String prefix = CardEmojis.getSCFrontFromInteger(initiative) + " **";
+        int nameLimit = limit - prefix.length() - 2;
+        return prefix + StringUtils.abbreviate(displayName, nameLimit) + "**";
     }
 
     @Nullable

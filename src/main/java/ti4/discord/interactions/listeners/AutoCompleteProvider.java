@@ -40,6 +40,8 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.RandomHelper;
 import ti4.helpers.omega_phase.PriorityTrackHelper.PriorityTrackMode;
+import ti4.i18n.Lang;
+import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.model.AbilityModel;
@@ -1481,6 +1483,8 @@ class AutoCompleteProvider {
                 options = searchModels(event, Mapper.getSecretObjectives().values(), source, true);
             // /search sources options are not populated from here
             // no /search strategy_card_sets yet
+            case Constants.SEARCH_STRATEGY_CARDS ->
+                options = searchModels(event, Mapper.getStrategyCards().values(), source, true);
             case Constants.SEARCH_TECHS ->
                 options = searchModels(event, Mapper.getTechs().values(), source, true);
             case Constants.SEARCH_TOKENS ->
@@ -1504,6 +1508,7 @@ class AutoCompleteProvider {
             @NotNull CommandAutoCompleteInteractionEvent event, @NotNull String optionName) {
         List<Command.Choice> options = switch (optionName) {
             case Constants.SEARCH_TYPE -> FindService.autoCompleteType(event);
+            case Constants.SEARCH -> FindService.autoCompleteQuery(event);
             case Constants.SOURCE -> FindService.autoCompleteSource(event);
             default -> Collections.emptyList();
         };
@@ -1830,30 +1835,42 @@ class AutoCompleteProvider {
 
     private static <T extends ModelInterface & EmbeddableModel> List<Command.Choice> searchModels(
             CommandAutoCompleteInteractionEvent event, Collection<T> models, ComponentSource source) {
-        String enteredValue = event.getFocusedOption().getValue().toLowerCase();
-        return models.stream()
-                .filter(model -> model.getSource() != null)
-                .filter(model -> model.search(enteredValue, source))
-                .filter(model -> !model.getSource().isHiddenFromSearch())
-                .filter(model -> !(model instanceof ColorableModelInterface cm) || !cm.isDupe())
-                .limit(25)
-                .map(model -> new Command.Choice(model.getAutoCompleteName(), model.getAlias()))
-                .toList();
+        return searchModels(event, models, source, false);
     }
 
     private static <T extends ModelInterface & EmbeddableModel> List<Command.Choice> searchModels(
             CommandAutoCompleteInteractionEvent event,
             Collection<T> models,
             ComponentSource source,
-            boolean limithomebrew) {
-        String enteredValue = event.getFocusedOption().getValue().toLowerCase();
+            boolean includeSelectedSource) {
+        String query = event.getFocusedOption().getValue();
+        String command = event.getName();
+        boolean componentSearch = Constants.SEARCH.equals(command) || "search2".equals(command);
+        SupportedLanguage language = componentSearch ? Lang.of(event, null) : SupportedLanguage.EN;
+        String subcommand = event.getSubcommandName();
+        boolean twilightsFall =
+                Constants.SEARCH_GENOMES.equals(subcommand) || Constants.SEARCH_PARADIGMS.equals(subcommand);
         return models.stream()
                 .filter(model -> model.getSource() != null)
-                .filter(model -> model.search(enteredValue, source))
-                .filter(model -> !model.getSource().isHiddenFromSearch(source))
+                .filter(model -> model.search(query, source))
+                .filter(model -> includeSelectedSource
+                        ? !model.getSource().isHiddenFromSearch(source)
+                        : !model.getSource().isHiddenFromSearch())
                 .filter(model -> !(model instanceof ColorableModelInterface cm) || !cm.isDupe())
+                .filter(model -> StringUtils.isNotBlank(model.getAlias())
+                        && model.getAlias().length() <= 100)
                 .limit(25)
-                .map(model -> new Command.Choice(model.getAutoCompleteName(), model.getAlias()))
+                .map(model -> {
+                    String translated = language.isEnglish()
+                            ? null
+                            : Mapper.getLocalizedText().translatedName(model, language, twilightsFall);
+                    String name = translated == null
+                            ? model.getAutoCompleteName()
+                            : translated + " [" + model.getSource() + "]";
+                    return new Command.Choice(
+                            StringUtils.abbreviate(StringUtils.defaultIfBlank(name, model.getAlias()), 100),
+                            model.getAlias());
+                })
                 .toList();
     }
 

@@ -31,6 +31,7 @@ import ti4.helpers.thundersedge.TeHelperUnits;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.i18n.Texts;
@@ -162,11 +163,8 @@ public class RelicHelper {
         player.addRelic(relicID);
         BeansRelicHandler.onRelicGained(game, player, relicID);
         RelicModel relicModel = Mapper.getRelic(relicID);
-        String relicName = relicModel == null ? relicID : relicModel.getName();
-        Msg gained = RelicExploreTexts.withRaw(
-                        RelicExploreTexts.withPlayer(Msg.of("explore.relic.gained"), player, PlayerForm.REPRESENTATION),
-                        "relic",
-                        relicName)
+        Msg gained = RelicExploreTexts.withPlayer(Msg.of("explore.relic.gained"), player, PlayerForm.REPRESENTATION)
+                .with("relic", Arg.model(ModelType.RELIC, relicID))
                 .with("verb", verb);
         String message = RelicExploreTexts.text(gained, player);
         if (game.isFowMode()) {
@@ -176,7 +174,9 @@ public class RelicHelper {
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
         } else {
             MessageHelper.sendMessageToChannelWithEmbed(
-                    player.getCorrectChannel(), message, relicModel.getRepresentationEmbed(false, true));
+                    player.getCorrectChannel(),
+                    message,
+                    relicModel.getRepresentationEmbed(false, true, RelicExploreTexts.lang(player)));
         }
         resolveRelicEffects(event, game, player, relicID);
         WhiteTfUnitHandler.resolveMonumentRelicDraw(event, game, player);

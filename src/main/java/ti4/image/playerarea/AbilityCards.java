@@ -1,6 +1,7 @@
 package ti4.image.playerarea;
 
 import java.awt.Color;
+import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -8,6 +9,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import ti4.game.Player;
+import ti4.i18n.ModelType;
 import ti4.image.draw.FactionIcons;
 import ti4.image.draw.Strokes;
 import ti4.image.draw.VerticalText;
@@ -74,15 +76,24 @@ final class AbilityCards {
                     ? "redcreuss"
                     : abilityModel.getFaction();
             FactionIcons.drawFaction(g2, iconFaction, x - 1, y, 42, 42);
-            if (abilityModel.getShrinkName()) {
-                g2.setFont(Fonts.ti(16));
-                VerticalText.drawOneOrTwoLines(g2, abilityModel.getShortName(), x + 9, y + 144, 130);
-            } else {
-                g2.setFont(Fonts.ti(18));
-                VerticalText.drawOneOrTwoLines(g2, abilityModel.getShortName(), x + 7, y + 144, 130);
-            }
+            drawName(ctx, abilityModel, x, y);
         }
         CardRect.draw(ctx, x - 2, y - 2, CardRect.WIDTH, CardRect.HEIGHT, abilityModel);
         return true;
+    }
+
+    static void drawName(PlayerAreaContext ctx, AbilityModel ability, int x, int y) {
+        Graphics2D g2 = ctx.g2();
+        String english = ability.getShortName();
+        String name =
+                Mapper.getLocalizedText().shortName(ModelType.ABILITY, ability.getAlias(), english, ctx.language());
+        boolean shrink = ability.getShrinkName();
+        Font font = Fonts.ti(shrink ? 16 : 18);
+        if (english.equals(name)) {
+            g2.setFont(font);
+            VerticalText.drawOneOrTwoLines(g2, english, x + (shrink ? 9 : 7), y + 144, 130);
+        } else {
+            VerticalText.drawFitted(g2, name, x, y + 144, 130, CARD_STEP - 2, font);
+        }
     }
 }

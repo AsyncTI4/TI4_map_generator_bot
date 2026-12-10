@@ -14,6 +14,8 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Helper;
 import ti4.helpers.SecretObjectiveHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.SecretObjectiveModel;
@@ -65,7 +67,8 @@ public class SecretObjectiveInfoService {
     public static void sendSecretObjectiveInfo(
             Game game, Player player, boolean autoDiscardButtons, boolean autoScoreButtons) {
         // SO INFO
-        MessageHelper.sendMessageToPlayerCardsInfoThread(player, getSecretObjectiveCardInfo(game, player));
+        MessageHelper.sendMessageToPlayerCardsInfoThread(
+                player, getSecretObjectiveCardInfo(game, player, Lang.of(player)));
 
         if (player.getSecretsUnscored().isEmpty()) return;
 
@@ -100,6 +103,10 @@ public class SecretObjectiveInfoService {
     }
 
     public static String getSecretObjectiveCardInfo(Game game, Player player) {
+        return getSecretObjectiveCardInfo(game, player, SupportedLanguage.EN);
+    }
+
+    private static String getSecretObjectiveCardInfo(Game game, Player player, SupportedLanguage language) {
         Map<String, Integer> secretObjective = player.getSecrets();
         Map<String, Integer> scoredSecretObjective = new LinkedHashMap<>(player.getSecretsScored());
         for (String id : game.getSoToPoList()) {
@@ -123,7 +130,7 @@ public class SecretObjectiveInfoService {
                         .append("\\. ")
                         .append(CardEmojis.SecretObjectiveAlt)
                         .append(" _")
-                        .append(soModel.getName())
+                        .append(soModel.localizedName(language))
                         .append("_ `(")
                         .append(so.getValue())
                         .append(")`\n");
@@ -152,7 +159,7 @@ public class SecretObjectiveInfoService {
                             .append("\\. ")
                             .append(CardEmojis.SecretObjectiveAlt)
                             .append(" _")
-                            .append(soModel.getName())
+                            .append(soModel.localizedName(language))
                             .append("_ - ")
                             .append(soModel.getPhase())
                             .append(" Phase `(")
@@ -200,20 +207,24 @@ public class SecretObjectiveInfoService {
     }
 
     public static String getSecretObjectiveRepresentationNoNewLine(String soID) {
-        return getSecretObjectiveRepresentation(soID, false);
+        return getSecretObjectiveRepresentation(soID, false, SupportedLanguage.EN);
     }
 
     public static String getSecretObjectiveRepresentation(String soID) {
-        return getSecretObjectiveRepresentation(soID, true);
+        return getSecretObjectiveRepresentation(soID, SupportedLanguage.EN);
     }
 
-    private static String getSecretObjectiveRepresentation(String soID, boolean newLine) {
+    public static String getSecretObjectiveRepresentation(String soID, SupportedLanguage language) {
+        return getSecretObjectiveRepresentation(soID, true, language);
+    }
+
+    private static String getSecretObjectiveRepresentation(String soID, boolean newLine, SupportedLanguage language) {
         StringBuilder sb = new StringBuilder();
         SecretObjectiveModel so = Mapper.getSecretObjective(soID);
         if (so == null) {
             return "Unknown Secret Objective: " + soID;
         }
-        String soName = so.getName();
+        String soName = so.localizedName(language);
         String soPhase = so.getPhase();
         String soDescription = so.getText();
         sb.append(CardEmojis.SecretObjectiveAlt)

@@ -156,13 +156,11 @@ class CommandLocalizationTest {
      */
     @Test
     void jdasBundleFunctionWouldSendEnglishAsRussian() {
-        LocalizationFunction jda = ResourceBundleLocalizationFunction.fromBundles(
-                        CommandLocalization.BASENAME, DiscordLocale.RUSSIAN)
+        LocalizationFunction jda = ResourceBundleLocalizationFunction.fromBundles(TEST_BASENAME, DiscordLocale.RUSSIAN)
                 .build();
 
-        assertThat(jda.apply("help.description")).containsEntry(DiscordLocale.RUSSIAN, "Help");
-        assertThat(CommandLocalization.load(CommandLocalization.BASENAME, LOADER)
-                        .apply("help.description"))
+        assertThat(jda.apply("ac.description")).containsEntry(DiscordLocale.RUSSIAN, "Action Cards");
+        assertThat(CommandLocalization.load(TEST_BASENAME, LOADER).apply("ac.description"))
                 .isEmpty();
     }
 

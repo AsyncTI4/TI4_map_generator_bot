@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import ti4.game.Game;
+import ti4.i18n.Lang;
+import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.model.Mapper;
 import ti4.model.PublicObjectiveModel;
@@ -64,7 +66,7 @@ record Objective(
         };
     }
 
-    private String getName() {
+    String localizedName(SupportedLanguage language) {
         if (type == Type.Custom) {
             return CustomObjective.englishName(key);
         }
@@ -73,17 +75,17 @@ record Objective(
             BotLogger.warning(String.format("Objective not found: key = %s", key));
             return "";
         }
-        return po.getName();
+        return po.localizedName(language);
     }
 
     public String getDisplayText(Game game) {
-        String name = getName();
         Integer worth = getWorth(game);
         if (revealed) {
             return String.format(
-                    "(%d) %s - %d VP", game.getRevealedPublicObjectives().get(key), name, worth);
+                    "(%d) %s - %d VP",
+                    game.getRevealedPublicObjectives().get(key), localizedName(Lang.of(game)), worth);
         } else if (game.isRedTapeMode()) {
-            return String.format("(%d) <Unrevealed> %s - %d VP", index, name, worth);
+            return String.format("(%d) <Unrevealed> %s - %d VP", index, localizedName(Lang.of(game)), worth);
         }
         return String.format("(%d) <Unrevealed> - %d VP", index, worth);
     }

@@ -7,6 +7,8 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 import net.dv8tion.jda.api.interactions.commands.OptionMapping;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.model.LeaderModel;
 import ti4.model.Mapper;
@@ -20,13 +22,15 @@ class SearchLeadersSubcommand extends SearchComponentModelSubcommand {
 
     @Override
     public void execute(SlashCommandInteractionEvent event) {
+        SupportedLanguage language = Lang.of(event, null);
         String searchString = event.getOption(Constants.SEARCH, null, OptionMapping::getAsString);
         ComponentSource source =
                 ComponentSource.fromString(event.getOption(Constants.SOURCE, null, OptionMapping::getAsString));
 
         if (Mapper.isValidLeader(searchString)) {
             event.getChannel()
-                    .sendMessageEmbeds(Mapper.getLeader(searchString).getRepresentationEmbed(true, true, true, true))
+                    .sendMessageEmbeds(Mapper.getLeader(searchString)
+                            .getRepresentationEmbed(true, true, true, true, false, language))
                     .queue(Consumers.nop(), BotLogger::catchRestError);
             return;
         }
@@ -34,7 +38,7 @@ class SearchLeadersSubcommand extends SearchComponentModelSubcommand {
         List<MessageEmbed> messageEmbeds = Mapper.getLeaders().values().stream()
                 .filter(model -> model.search(searchString, source))
                 .sorted(Comparator.comparing(LeaderModel::getId))
-                .map(model -> model.getRepresentationEmbed(true, true, true, true))
+                .map(model -> model.getRepresentationEmbed(true, true, true, true, false, language))
                 .toList();
         SearchHelper.sendSearchEmbedsToEventChannel(event, messageEmbeds);
     }

@@ -74,6 +74,7 @@ import ti4.helpers.thundersedge.DSHelperBreakthroughs;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.i18n.Texts;
@@ -171,16 +172,19 @@ public class ExploreService {
             MessageHelper.sendMessageToChannel(FoWHelper.actionsChannelOrLocal(game, event), reportMessage);
 
             Button resolveExploreC = Buttons.green(
-                    "resolve_explore_" + cardIDC + "_" + planetName + "_distantSuns", exploreModelC.getName());
+                    "resolve_explore_" + cardIDC + "_" + planetName + "_distantSuns",
+                    exploreModelC.localizedName(lang(player)));
             Button resolveExploreH = Buttons.green(
-                    "resolve_explore_" + cardIDH + "_" + planetName + "_distantSuns", exploreModelH.getName());
+                    "resolve_explore_" + cardIDH + "_" + planetName + "_distantSuns",
+                    exploreModelH.localizedName(lang(player)));
             Button resolveExploreI = Buttons.green(
-                    "resolve_explore_" + cardIDI + "_" + planetName + "_distantSuns", exploreModelI.getName());
+                    "resolve_explore_" + cardIDI + "_" + planetName + "_distantSuns",
+                    exploreModelI.localizedName(lang(player)));
             List<Button> buttons = List.of(resolveExploreC, resolveExploreH, resolveExploreI);
             List<MessageEmbed> embeds = List.of(
-                    exploreModelC.getRepresentationEmbed(),
-                    exploreModelH.getRepresentationEmbed(),
-                    exploreModelI.getRepresentationEmbed());
+                    exploreModelC.getRepresentationEmbed(lang(player)),
+                    exploreModelH.getRepresentationEmbed(lang(player)),
+                    exploreModelI.getRepresentationEmbed(lang(player)));
             String message = player.getRepresentation() + " please choose 1 exploration card to resolve.";
             MessageHelper.sendMessageToChannelWithEmbedsAndButtons(event.getMessageChannel(), message, embeds, buttons);
             return;
@@ -251,9 +255,9 @@ public class ExploreService {
                                 .with("faction", raw(player.getFactionEmoji()))
                                 .with("naaz", raw(FactionEmojis.Naaz))
                                 .with("article1", article1)
-                                .with("card1", raw(exploreName1))
+                                .with("card1", Arg.model(ModelType.EXPLORE, cardID1))
                                 .with("article2", article2)
-                                .with("card2", raw(exploreName2))
+                                .with("card2", Arg.model(ModelType.EXPLORE, cardID2))
                                 .with("planet", raw(planetRepresentation))
                                 .with("auto", sameCard ? "yes" : "no"),
                         player,
@@ -275,12 +279,15 @@ public class ExploreService {
             }
 
             Button resolveExplore1 = Buttons.green(
-                    "resolve_explore_" + cardID1 + "_" + planetName + "_distantSuns", exploreModel1.getName());
+                    "resolve_explore_" + cardID1 + "_" + planetName + "_distantSuns",
+                    exploreModel1.localizedName(lang(player)));
             Button resolveExplore2 = Buttons.green(
-                    "resolve_explore_" + cardID2 + "_" + planetName + "_distantSuns", exploreModel2.getName());
+                    "resolve_explore_" + cardID2 + "_" + planetName + "_distantSuns",
+                    exploreModel2.localizedName(lang(player)));
             List<Button> buttons = List.of(resolveExplore1, resolveExplore2);
-            List<MessageEmbed> embeds =
-                    List.of(exploreModel1.getRepresentationEmbed(), exploreModel2.getRepresentationEmbed());
+            List<MessageEmbed> embeds = List.of(
+                    exploreModel1.getRepresentationEmbed(lang(player)),
+                    exploreModel2.getRepresentationEmbed(lang(player)));
             String message =
                     text(withPlayer(Msg.of("explore.chooseOne"), player, PlayerForm.REPRESENTATION), player, game);
             MessageHelper.sendMessageToChannelWithEmbedsAndButtons(event.getMessageChannel(), message, embeds, buttons);
@@ -346,7 +353,7 @@ public class ExploreService {
                     player.getFactionEmoji() + " found a " + name1 + " on " + planetName,
                     "Found a " + name1 + " on " + planetName);
             ExploreModel exploreModel1 = Mapper.getExplore(cardID);
-            List<MessageEmbed> embeds = List.of(exploreModel1.getRepresentationEmbed());
+            List<MessageEmbed> embeds = List.of(exploreModel1.getRepresentationEmbed(lang(player)));
             MessageHelper.sendMessageToChannelWithEmbedsAndButtons(event.getMessageChannel(), message, embeds, buttons);
             return;
         }
@@ -366,7 +373,7 @@ public class ExploreService {
                     player.getFactionEmoji() + " found a " + name1 + " on " + planetName + ".",
                     "Found a " + name1 + " on " + planetName + ".");
             ExploreModel exploreModel1 = Mapper.getExplore(cardID);
-            List<MessageEmbed> embeds = List.of(exploreModel1.getRepresentationEmbed());
+            List<MessageEmbed> embeds = List.of(exploreModel1.getRepresentationEmbed(lang(player)));
             MessageHelper.sendMessageToChannelWithEmbedsAndButtons(event.getMessageChannel(), message, embeds, buttons);
             return;
         }
@@ -386,7 +393,7 @@ public class ExploreService {
                     player.getFactionEmoji() + " found a " + name1 + " on " + planetName + ".",
                     "Found a " + name1 + " on " + planetName + ".");
             ExploreModel exploreModel1 = Mapper.getExplore(cardID);
-            List<MessageEmbed> embeds = List.of(exploreModel1.getRepresentationEmbed());
+            List<MessageEmbed> embeds = List.of(exploreModel1.getRepresentationEmbed(lang(player)));
             MessageHelper.sendMessageToChannelWithEmbedsAndButtons(event.getMessageChannel(), message, embeds, buttons);
             return;
         }
@@ -406,7 +413,7 @@ public class ExploreService {
                     player.getFactionEmoji() + " found a " + name1 + " on " + planetName + ".",
                     "Found a " + name1 + " on " + planetName + ".");
             ExploreModel exploreModel1 = Mapper.getExplore(cardID);
-            List<MessageEmbed> embeds = List.of(exploreModel1.getRepresentationEmbed());
+            List<MessageEmbed> embeds = List.of(exploreModel1.getRepresentationEmbed(lang(player)));
             MessageHelper.sendMessageToChannelWithEmbedsAndButtons(event.getMessageChannel(), message, embeds, buttons);
             return;
         }
@@ -421,15 +428,14 @@ public class ExploreService {
             List<Button> buttons = new ArrayList<>();
             buttons.add(Buttons.green(
                     "resolve_explore_" + cardID + "_" + planetName,
-                    Msg.of("explore.resolve.button")
-                            .with("card", raw(Mapper.getExplore(cardID).getName())),
+                    Msg.of("explore.resolve.button").with("card", Arg.model(ModelType.EXPLORE, cardID)),
                     lang(player)));
 
             RevenantLeadersHandler.addArlirMirroredButton(buttons, game, player, planetName, cardID, drawColor);
             JotunnLeadersHandler.addExploreButton(buttons, player, tile, cardID);
 
             if (buttons.size() > 1) {
-                List<MessageEmbed> embeds = List.of(Mapper.getExplore(cardID).getRepresentationEmbed());
+                List<MessageEmbed> embeds = List.of(Mapper.getExplore(cardID).getRepresentationEmbed(lang(player)));
                 MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
                         event.getMessageChannel(),
                         text(
@@ -540,7 +546,7 @@ public class ExploreService {
         if (buttonID.contains("_distantSuns")) {
             messageText = text(
                     withPlayer(Msg.of("explore.choseToResolve"), player, PlayerForm.REPRESENTATION_NO_PING)
-                            .with("card", raw(Mapper.getExplore(cardID).getName())),
+                            .with("card", Arg.model(ModelType.EXPLORE, cardID)),
                     player,
                     game);
         } else {
@@ -562,7 +568,7 @@ public class ExploreService {
         Tile tile = game.getTileFromPlanet(planetName);
         String messageText = text(
                 withPlayer(Msg.of("explore.autoChoseToResolve"), player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("card", raw(Mapper.getExplore(cardID).getName())),
+                        .with("card", Arg.model(ModelType.EXPLORE, cardID)),
                 player,
                 game);
         resolveExplore(event, cardID, tile, planetName, messageText, player, game);
@@ -596,7 +602,7 @@ public class ExploreService {
         }
 
         recordExploreResolved(game, player, exploreModel, tile, planetID);
-        MessageEmbed exploreEmbed = exploreModel.getRepresentationEmbed(false, true);
+        MessageEmbed exploreEmbed = exploreModel.getRepresentationEmbed(false, true, lang(player));
         MessageHelper.sendMessageToChannelWithEmbed(player.getCorrectChannel(), messageText, exploreEmbed);
 
         StringBuilder message;
@@ -604,7 +610,7 @@ public class ExploreService {
         Msg found = foundMessage(
                 player.getFactionEmoji(),
                 articleKind(cardID, exploreName),
-                exploreName,
+                exploreModel.localizedName(lang(player)),
                 planetID == null ? null : Helper.getPlanetRepresentation(planetID, game));
         message = new StringBuilder(text(found, player, game));
         if (!game.isFowMode() && (event.getChannel() != game.getActionsChannel())) {

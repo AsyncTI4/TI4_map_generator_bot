@@ -1,0 +1,62 @@
+{
+  "advent_war_sun": {
+    "name": "Восход солнца"
+  },
+  "age_commerce": {
+    "name": "Эпоха Торговли"
+  },
+  "age_exploration": {
+    "name": "Эпоха Открытий"
+  },
+  "age_fighters": {
+    "name": "Эпоха истребителей"
+  },
+  "call_of_the_void": {
+    "name": "Зов бездны"
+  },
+  "civilized_society": {
+    "name": "Цивилизованное общество"
+  },
+  "cosmic_phenomenae": {
+    "name": "Космические феномены"
+  },
+  "cowabunga": {
+    "name": "Военные конвенции отброшены"
+  },
+  "cultural_exchange": {
+    "name": "Программа культурного обмена"
+  },
+  "dangerous_wilds": {
+    "name": "Опасные дебри"
+  },
+  "hidden_agenda": {
+    "name": "Тайное голосование"
+  },
+  "mercenaries": {
+    "name": "Наёмники"
+  },
+  "minor_factions": {
+    "name": "Малые Фракции"
+  },
+  "mobilization": {
+    "name": "Ускоренная мобилизация"
+  },
+  "monuments_ages": {
+    "name": "Памятники древности"
+  },
+  "stellar_atomics": {
+    "name": "Атомная энергия звёзд"
+  },
+  "total_war": {
+    "name": "Полномасштабная война"
+  },
+  "weird_wormholes": {
+    "name": "Странные червоточины"
+  },
+  "wild_wild_galaxy": {
+    "name": "Дикая, дикая галактика"
+  },
+  "zealous_orthodoxy": {
+    "name": "Фанатизм"
+  }
+}

@@ -11,6 +11,7 @@ import ti4.model.AgendaModel;
 import ti4.model.ColorableModelInterface;
 import ti4.model.ExploreModel;
 import ti4.model.FactionModel;
+import ti4.model.GalacticEventModel;
 import ti4.model.LeaderModel;
 import ti4.model.Mapper;
 import ti4.model.ModelInterface;
@@ -38,12 +39,13 @@ public enum ModelType {
     EXPLORE("explores", Mapper::getExplore, ExploreModel::getName),
     TECHNOLOGY("technologies", Mapper::getTech, TechnologyModel::getName, "shortName"),
     UNIT("units", Mapper::getUnit, UnitModel::getName),
-    PLANET("planets", Mapper::getPlanet, PlanetModel::getName, "shortName"),
-    LEADER("leaders", Mapper::getLeader, LeaderModel::getName, "shortName"),
+    PLANET("planets", Mapper::getPlanet, PlanetModel::getName, "shortName", "legendaryAbilityName", "artworkName"),
+    LEADER("leaders", Mapper::getLeader, LeaderModel::getName, "shortName", "tfName", "tfShortName"),
     FACTION("factions", Mapper::getFaction, FactionModel::getFactionName, "shortName"),
     STRATEGY_CARD("strategy_cards", Mapper::getStrategyCard, StrategyCardModel::getName),
     ABILITY("abilities", Mapper::getAbility, AbilityModel::getName, "shortName"),
-    SYSTEM("systems", TileHelper::getTileById, TileModel::getNameNullSafe);
+    SYSTEM("systems", TileHelper::getTileById, TileModel::getNameNullSafe),
+    GALACTIC_EVENT("galactic_events", Mapper::getGalacticEvent, GalacticEventModel::getName);
 
     private final String dataFolder;
     private final Function<String, ? extends ModelInterface> modelLookup;
@@ -74,6 +76,29 @@ public enum ModelType {
         return Arrays.stream(values())
                 .filter(type -> type.dataFolder.equals(folder))
                 .findFirst();
+    }
+
+    @Nullable
+    static ModelType of(ModelInterface model) {
+        return switch (model) {
+            case ActionCardModel ignored -> ACTION_CARD;
+            case AgendaModel ignored -> AGENDA;
+            case PromissoryNoteModel ignored -> PROMISSORY_NOTE;
+            case SecretObjectiveModel ignored -> SECRET_OBJECTIVE;
+            case PublicObjectiveModel ignored -> PUBLIC_OBJECTIVE;
+            case RelicModel ignored -> RELIC;
+            case ExploreModel ignored -> EXPLORE;
+            case TechnologyModel ignored -> TECHNOLOGY;
+            case UnitModel ignored -> UNIT;
+            case PlanetModel ignored -> PLANET;
+            case LeaderModel ignored -> LEADER;
+            case FactionModel ignored -> FACTION;
+            case StrategyCardModel ignored -> STRATEGY_CARD;
+            case AbilityModel ignored -> ABILITY;
+            case TileModel ignored -> SYSTEM;
+            case GalacticEventModel ignored -> GALACTIC_EVENT;
+            default -> null;
+        };
     }
 
     boolean supportsDisplayField(String field) {

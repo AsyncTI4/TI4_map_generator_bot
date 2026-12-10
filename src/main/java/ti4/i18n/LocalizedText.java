@@ -1,6 +1,7 @@
 package ti4.i18n;
 
 import javax.annotation.Nullable;
+import ti4.model.ModelInterface;
 
 public final class LocalizedText {
 
@@ -27,6 +28,37 @@ public final class LocalizedText {
             ModelType type, @Nullable String id, String field, @Nullable String english, SupportedLanguage language) {
         String translated = translatedField(type, id, field, language);
         return translated == null ? english : translated;
+    }
+
+    @Nullable
+    public String exactRussianId(ModelType type, String name) {
+        return SearchText.hasCyrillic(name) ? translations.exactId(type, name, SupportedLanguage.RU) : null;
+    }
+
+    @Nullable
+    public String translatedName(ModelInterface model, SupportedLanguage language, boolean twilightsFall) {
+        ModelType type = ModelType.of(model);
+        if (type == null) return null;
+        String field = twilightsFall && type == ModelType.LEADER ? "tfName" : "name";
+        return translatedField(type, model.getAlias(), field, language);
+    }
+
+    public boolean matchesRussianName(ModelInterface model, String query) {
+        ModelType type = ModelType.of(model);
+        if (type == null) return false;
+        String normalized = SearchText.normalize(query);
+        return matches(type, model.getAlias(), normalized, "name")
+                || matches(type, model.getAlias(), normalized, "shortName")
+                || (type == ModelType.PLANET && matches(type, model.getAlias(), normalized, "artworkName"))
+                || (type == ModelType.LEADER
+                        && (matches(type, model.getAlias(), normalized, "tfName")
+                                || matches(type, model.getAlias(), normalized, "tfShortName")));
+    }
+
+    private boolean matches(ModelType type, String id, String query, String field) {
+        return !query.isEmpty()
+                && SearchText.normalize(translatedField(type, id, field, SupportedLanguage.RU))
+                        .contains(query);
     }
 
     @Nullable

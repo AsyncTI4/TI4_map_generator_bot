@@ -5,6 +5,7 @@ import java.awt.Color;
 import java.awt.Point;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import lombok.Data;
@@ -15,6 +16,9 @@ import net.dv8tion.jda.api.entities.sticker.Sticker;
 import org.apache.commons.lang3.StringUtils;
 import ti4.discord.JdaService;
 import ti4.helpers.Stickers;
+import ti4.i18n.ModelType;
+import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.model.PlanetTypeModel.PlanetType;
 import ti4.model.Source.ComponentSource;
 import ti4.model.TechSpecialtyModel.TechSpecialty;
@@ -158,12 +162,26 @@ public class PlanetModel implements ModelInterface, EmbeddableModel {
         return getRepresentationEmbed(false);
     }
 
+    public String localizedName(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.PLANET, id, "name", name, language);
+    }
+
+    public String localizedLegendaryAbilityName(SupportedLanguage language) {
+        return Mapper.getLocalizedText()
+                .field(ModelType.PLANET, id, "legendaryAbilityName", legendaryAbilityName, language);
+    }
+
     public MessageEmbed getRepresentationEmbed(boolean includeAliases) {
+        return getRepresentationEmbed(includeAliases, SupportedLanguage.EN);
+    }
+
+    public MessageEmbed getRepresentationEmbed(boolean includeAliases, SupportedLanguage language) {
         EmbedBuilder eb = new EmbedBuilder();
 
-        StringBuilder sb = new StringBuilder();
-        sb.append(getEmoji()).append("__").append(name).append("__");
-        eb.setTitle(sb.toString());
+        String prefix = getEmoji() + "__";
+        String suffix = "__";
+        int nameLimit = MessageEmbed.TITLE_MAX_LENGTH - prefix.length() - suffix.length();
+        eb.setTitle(prefix + StringUtils.abbreviate(String.valueOf(localizedName(language)), nameLimit) + suffix);
 
         if (getPlanetType() != null) {
             switch (getPlanetType()) {
@@ -175,25 +193,37 @@ public class PlanetModel implements ModelInterface, EmbeddableModel {
         }
 
         TileModel tile = TileHelper.getTileById(tileId);
-        sb = new StringBuilder();
+        Texts texts = Texts.getBean();
+        StringBuilder sb = new StringBuilder();
         sb.append(getInfResEmojis()).append(getPlanetTypeEmoji()).append(getTechSpecialtyEmoji());
-        if (tile != null) sb.append("\nSystem: ").append(tile.getName());
+        if (tile != null) {
+            String systemName =
+                    Mapper.getLocalizedText().field(ModelType.SYSTEM, tile.getId(), "name", tile.getName(), language);
+            sb.append('\n')
+                    .append(texts.format(
+                            "data_vocab.system.label", Map.of("name", String.valueOf(systemName)), language));
+        }
         eb.setDescription(sb.toString());
-        if (basicAbilityText != null) eb.addField("Ability:", basicAbilityText, false);
-        if ((legendaryAbilityName != null) && (legendaryNotes != null)) {
-            eb.addField(
-                    MiscEmojis.LegendaryPlanet + legendaryAbilityName,
-                    legendaryAbilityText + "\n-# [" + legendaryNotes + "]",
-                    false);
-        } else if (legendaryAbilityName != null) {
-            eb.addField(MiscEmojis.LegendaryPlanet + legendaryAbilityName, legendaryAbilityText, false);
+        if (basicAbilityText != null)
+            eb.addField(texts.format("data_vocab.planet.ability", null, language), basicAbilityText, false);
+        String legendaryTitle = localizedLegendaryAbilityName(language);
+        if (legendaryTitle != null) {
+            String label =
+                    StringUtils.abbreviate(MiscEmojis.LegendaryPlanet + legendaryTitle, MessageEmbed.TITLE_MAX_LENGTH);
+            String ability = legendaryNotes == null
+                    ? legendaryAbilityText
+                    : legendaryAbilityText + "\n-# [" + legendaryNotes + "]";
+            eb.addField(label, ability, false);
         }
         if (legendaryAbilityFlavourText != null) eb.addField("", legendaryAbilityFlavourText, false);
         if (flavourText != null) eb.addField("", flavourText, false);
 
         sb = new StringBuilder();
         sb.append("ID: ").append(id);
-        if (includeAliases) sb.append("\nAliases: ").append(aliases);
+        if (includeAliases)
+            sb.append('\n')
+                    .append(texts.format(
+                            "data_vocab.component.aliases", Map.of("aliases", String.valueOf(aliases)), language));
         eb.setFooter(sb.toString());
 
         if (getStickerOrEmojiURL() != null) eb.setThumbnail(getStickerOrEmojiURL(), getImageAltText());
@@ -203,12 +233,18 @@ public class PlanetModel implements ModelInterface, EmbeddableModel {
 
     @JsonIgnore
     public MessageEmbed getLegendaryEmbed() {
-        if (StringUtils.isBlank(legendaryAbilityName)) return null; // no ability name, no embed
-        if (StringUtils.isBlank(legendaryAbilityText)) return null; // no ability text, no embed
+        return getLegendaryEmbed(SupportedLanguage.EN);
+    }
+
+    public MessageEmbed getLegendaryEmbed(SupportedLanguage language) {
+        String title = localizedLegendaryAbilityName(language);
+        if (StringUtils.isBlank(title) || StringUtils.isBlank(legendaryAbilityText)) return null;
 
         EmbedBuilder eb = new EmbedBuilder();
 
-        eb.setTitle(MiscEmojis.LegendaryPlanet + "__" + legendaryAbilityName + "__");
+        String prefix = MiscEmojis.LegendaryPlanet + "__";
+        int titleLimit = MessageEmbed.TITLE_MAX_LENGTH - prefix.length() - 2;
+        eb.setTitle(prefix + StringUtils.abbreviate(title, titleLimit) + "__");
         eb.setColor(Color.black);
 
         eb.setDescription(legendaryAbilityText);

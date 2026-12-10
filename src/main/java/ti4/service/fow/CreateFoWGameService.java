@@ -1,7 +1,5 @@
 package ti4.service.fow;
 
-import java.nio.file.Files;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -21,9 +19,9 @@ import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import net.dv8tion.jda.api.managers.channel.concrete.ThreadChannelManager;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.function.Consumers;
-import ti4.ResourceHelper;
 import ti4.discord.JdaService;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.commands.help.HelpFiles;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
@@ -31,6 +29,8 @@ import ti4.game.persistence.GameManager;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
+import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.MessageHelper;
@@ -206,12 +206,13 @@ public class CreateFoWGameService {
                 .complete(); // Must `complete` if we're using this channel as part of an interaction that saves the
         // game
         StringBuilder sb = new StringBuilder(role.getAsMention() + " - announcements channel\n");
-        sb.append(getInfoTextFromFile("FoWMainChannelIntro.txt"));
+        SupportedLanguage language = Lang.of(newGame);
+        sb.append(getInfoTextFromFile("FoWMainChannelIntro.txt", language));
         MessageHelper.sendMessageToChannel(actionsChannel, sb.toString());
         newGame.setMainChannelID(actionsChannel.getId());
 
         sb = new StringBuilder(roleGM.getAsMention() + " - gm room\n");
-        sb.append(getInfoTextFromFile("FoWGMIntro.txt"));
+        sb.append(getInfoTextFromFile("FoWGMIntro.txt", language));
         MessageHelper.sendMessageToChannel(gmChannel, sb.toString());
         MessageHelper.sendMessageToChannelWithButton(
                 gmChannel,
@@ -272,16 +273,13 @@ public class CreateFoWGameService {
         player_.setPrivateChannelID(memberChannel.getId());
         MessageHelper.sendMessageToChannel(
                 memberChannel,
-                member.getAsMention() + " - private channel\n" + getInfoTextFromFile("FoWPrivateChannelIntro.txt"));
+                member.getAsMention() + " - private channel\n"
+                        + getInfoTextFromFile("FoWPrivateChannelIntro.txt", Lang.of(player_)));
     }
 
-    private static String getInfoTextFromFile(String file) {
-        String path = ResourceHelper.getHelpFile(file);
-        try {
-            return Files.readString(Paths.get(path));
-        } catch (Exception e) {
-            return file + " IS BLANK";
-        }
+    private static String getInfoTextFromFile(String file, SupportedLanguage language) {
+        String message = HelpFiles.read(file, language);
+        return message == null ? file + " IS BLANK" : message;
     }
 
     private static String getLastFOWGameName() {
