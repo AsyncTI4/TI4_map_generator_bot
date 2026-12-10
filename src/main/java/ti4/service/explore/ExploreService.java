@@ -68,6 +68,7 @@ import ti4.helpers.StringHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.helpers.adjacency.Adjacency;
 import ti4.helpers.thirtyk.ThirtyKExplores;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
 import ti4.helpers.thundersedge.DSHelperBreakthroughs;
@@ -1582,6 +1583,7 @@ public class ExploreService {
                         event.getMessageChannel(),
                         player.getRepresentation()
                                 + " placed a frontier token in their home system due to _Celestial Path_.");
+                FoWHelper.pingSystem(game, homeSystem.getPosition(), "A frontier token was placed in this system.");
             }
             case "nomadictraders" -> {
                 List<Button> buttons =
@@ -1599,13 +1601,12 @@ public class ExploreService {
             case "grandbazaar" -> {
                 int planetsInSystem = tile.getPlanetUnitHolders().size();
 
-                int planetsInAdjacentSystems =
-                        FoWHelper.getAdjacentTilesAndNotThisTile(game, tile.getPosition(), player, false).stream()
-                                .map(game::getTileByPosition)
-                                .filter(Objects::nonNull)
-                                .mapToInt(adjacentTile ->
-                                        adjacentTile.getPlanetUnitHolders().size())
-                                .sum();
+                int planetsInAdjacentSystems = Adjacency.of(game, player).forEffects().from(tile.getPosition()).stream()
+                        .map(game::getTileByPosition)
+                        .filter(Objects::nonNull)
+                        .mapToInt(adjacentTile ->
+                                adjacentTile.getPlanetUnitHolders().size())
+                        .sum();
 
                 // TODO: the card says "in, or adjacent to"; should this be the sum rather than the max?
                 int highestPlanetCount = Math.max(planetsInSystem, planetsInAdjacentSystems);

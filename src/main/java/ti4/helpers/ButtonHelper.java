@@ -5992,7 +5992,12 @@ public class ButtonHelper {
             }
         }
         if (TransitRiderLLButtonHandler.isActive(game, player)
-                && !getOtherPlayersWithUnitsInTheSystem(player, game, tile).isEmpty()) {
+                && !getOtherPlayersWithUnitsInTheSystem(player, game, tile).isEmpty()
+                && (!game.isFowMode()
+                        || (visiblePositions != null
+                                        ? visiblePositions
+                                        : FoWHelper.getTilePositionsToShow(game, player))
+                                .contains(tile.getPosition()))) {
             return false;
         }
         String borrowedAuthorityColor = game.getStoredValue("borrowedAuthorityColor");

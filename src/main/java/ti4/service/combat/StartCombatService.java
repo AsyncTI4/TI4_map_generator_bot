@@ -1205,6 +1205,16 @@ public class StartCombatService {
 
     private static void sendDaxciveAnimatorsStartGroundCombatButton(
             GenericInteractionCreateEvent event, Player player, String planet, Game game) {
+        if (player.hasTech("dxa")) {
+            MessageHelper.sendMessageToChannelWithButtons(
+                    player.getCorrectChannel(),
+                    Msg.of("combat.start.dacxiveReminder")
+                            .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
+                            .with("planet", Arg.raw(Helper.getPlanetRepresentation(planet, game))),
+                    Lang.forCorrectChannel(player),
+                    game,
+                    ButtonHelper.getDacxiveButtons(planet, player));
+        }
         if (!player.hasTech("dxa_br") || !player.hasTechReady("dxa_br")) {
             return;
         }

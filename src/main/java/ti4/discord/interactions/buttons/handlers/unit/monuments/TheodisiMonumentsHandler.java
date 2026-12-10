@@ -23,6 +23,7 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.HydromorphicHelper;
 import ti4.helpers.NewStuffHelper;
+import ti4.helpers.RandomHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
@@ -32,7 +33,9 @@ import ti4.model.Mapper;
 import ti4.model.PlanetTypeModel.PlanetType;
 import ti4.model.TechnologyModel;
 import ti4.model.UnitModel;
+import ti4.service.fow.FOWPlusService;
 import ti4.service.game.MonumentsService;
+import ti4.service.option.FOWOptionService.FOWOption;
 import ti4.service.unit.AddUnitService;
 import ti4.service.unit.DestroyUnitService;
 import ti4.service.unit.MoveUnitService;
@@ -168,6 +171,14 @@ public class TheodisiMonumentsHandler {
                         + " moved 1 infantry from " + Helper.getPlanetRepresentation(parts[0], game)
                         + " into coexistence on "
                         + Helper.getPlanetRepresentation(parts[1], game) + " with _Mother of Beasts_." + notice);
+        Player controller = game.getPlayerThatControlsPlanet(parts[1], true);
+        if (game.isFowMode() && controller != null && controller != player) {
+            FoWHelper.notifyAffectedInFog(
+                    game,
+                    controller,
+                    controller.getRepresentation() + ", another player moved 1 infantry into coexistence on "
+                            + Helper.getPlanetRepresentation(parts[1], game) + ".");
+        }
         ButtonHelper.deleteMessage(event);
     }
 
@@ -733,15 +744,23 @@ public class TheodisiMonumentsHandler {
         return Buttons.green(player.factionButtonChecker() + "ignoreThroneOfGluttony", "Ignore Throne of Gluttony");
     }
 
+    public static boolean knowsThrone(Game game, Player player) {
+        Player owner = getThroneOwner(game);
+        if (owner == null) return false;
+        Tile tile = MonumentsService.getMonumentTile(game, owner, THRONE);
+        return !game.isFowMode()
+                || owner == player
+                || (tile != null
+                        && FoWHelper.getTilePositionsToShow(game, player).contains(tile.getPosition()));
+    }
+
     public static void remindThrone(Game game, Player player) {
         Player owner = getThroneOwner(game);
         if (owner == null) return;
         game.setStoredValue(THRONE_ACTION, player.getFaction());
+        if (!knowsThrone(game, player)) return;
         Tile tile = MonumentsService.getMonumentTile(game, owner, THRONE);
-        String location = game.isFowMode()
-                        && !FoWHelper.getTilePositionsToShow(game, player).contains(tile.getPosition())
-                ? "an unseen system"
-                : tile.getRepresentationForButtons(game, player);
+        String location = tile.getRepresentationForButtons(game, player);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 player.getRepresentationNoPing()
@@ -879,8 +898,8 @@ public class TheodisiMonumentsHandler {
         }
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " placed " + placed
-                        + " frontier tokens in systems without planets using _Temple of the Void_.");
+                player.getRepresentationNoPing() + " placed " + (game.isFowMode() ? "" : placed + " ")
+                        + "frontier tokens in systems without planets using _Temple of the Void_.");
     }
 
     public static void readyMagiciansRest(Game game, Player player, String techId) {
@@ -1016,10 +1035,13 @@ public class TheodisiMonumentsHandler {
         Planet monumentPlanet = MonumentsService.getPlayerMonumentPlanet(game, player);
         if (monumentPlanet == null || !planet.equals(monumentPlanet.getName())) return;
         List<net.dv8tion.jda.api.components.buttons.Button> buttons = new ArrayList<>();
+        boolean blindPick =
+                game.isFowMode() && (FOWPlusService.isActive(game) || game.getFowOption(FOWOption.HIDE_EXPLORES));
         for (String trait : EXPLORE_TRAITS) {
             if (!game.getExploreDiscard(trait).isEmpty()) {
                 buttons.add(Buttons.green(
-                        player.factionButtonChecker() + "newColonyDiscard_" + trait, "View " + trait + " Discard"));
+                        player.factionButtonChecker() + "newColonyDiscard_" + trait,
+                        blindPick ? "Random " + trait + " Discard" : "View " + trait + " Discard"));
             }
         }
         if (buttons.isEmpty()) return;
@@ -1038,6 +1060,16 @@ public class TheodisiMonumentsHandler {
         List<net.dv8tion.jda.api.components.buttons.Button> buttons = newColonyCards(game, player, trait);
         if (buttons.isEmpty()) {
             MessageHelper.sendEphemeralMessageToEventChannel(event, "That exploration discard pile is empty.");
+            return;
+        }
+        if (game.isFowMode() && (FOWPlusService.isActive(game) || game.getFowOption(FOWOption.HIDE_EXPLORES))) {
+            String exploreId = RandomHelper.pickRandomFromList(game.getExploreDiscard(trait));
+            game.addExplore(exploreId);
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(),
+                    player.getRepresentationNoPing() + " shuffled a random card from the " + trait
+                            + " exploration discard pile into its deck with _New Colony_.");
+            ButtonHelper.deleteMessage(event);
             return;
         }
         NewStuffHelper.sendPaginated(
@@ -1121,7 +1153,8 @@ public class TheodisiMonumentsHandler {
                             + " to move the active player's command token to _Accord's Sanctuary_'s system.",
                     java.util.List.of(
                             Buttons.green(
-                                    owner.factionButtonChecker() + USE_ACCORD + activePlayer.getFaction() + "|"
+                                    owner.factionButtonChecker() + USE_ACCORD
+                                            + FoWHelper.factionOrColorForButtonId(activePlayer) + "|"
                                             + activeTile.getPosition(),
                                     "Use Accord's Sanctuary"),
                             Buttons.DECLINE_DELETE_BUTTONS));
@@ -1162,6 +1195,12 @@ public class TheodisiMonumentsHandler {
                 owner.getCorrectChannel(),
                 owner.getRepresentationNoPing() + " exhausted " + planet.getName() + " and" + movement
                         + " using _Accord's Sanctuary_.");
+        FoWHelper.notifyAffectedInFog(
+                game,
+                activePlayer,
+                activePlayer.getRepresentation() + ", your command token in "
+                        + origin.getRepresentationForButtons(game, activePlayer)
+                        + " was moved to another system with _Accord's Sanctuary_.");
         ButtonHelper.deleteMessage(event);
     }
 }

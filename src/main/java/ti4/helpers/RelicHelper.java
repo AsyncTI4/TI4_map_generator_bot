@@ -14,6 +14,7 @@ import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.apache.commons.lang3.StringUtils;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.handlers.actioncards.acd2.CounterfeitAcd2ButtonHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.BeansRelicHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.tfbr.WhiteTfUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.kairn.KairnBreakthroughHandler;
@@ -161,7 +162,6 @@ public class RelicHelper {
     public static void gainRelicAndNotify(
             Player player, GenericInteractionCreateEvent event, Game game, String relicID, String verb) {
         player.addRelic(relicID);
-        BeansRelicHandler.onRelicGained(game, player, relicID);
         RelicModel relicModel = Mapper.getRelic(relicID);
         Msg gained = RelicExploreTexts.withPlayer(Msg.of("explore.relic.gained"), player, PlayerForm.REPRESENTATION)
                 .with("relic", Arg.model(ModelType.RELIC, relicID))
@@ -178,13 +178,26 @@ public class RelicHelper {
                     message,
                     relicModel.getRepresentationEmbed(false, true, RelicExploreTexts.lang(player)));
         }
-        resolveRelicEffects(event, game, player, relicID);
+        resolveDrawnRelicEffects(event, game, player, relicID);
         WhiteTfUnitHandler.resolveMonumentRelicDraw(event, game, player);
         TeHelperUnits.serveIconoclastDeployAbility(game, player);
         if (game.playerHasLeaderUnlockedOrAlliance(player, OnyxxaLeaderHandler.KREEL_LEGACY)) {
             OnyxxaLeaderHandler.onDrawRelic(player);
         }
         OnyxxaBreakthroughHandler.onDrawRelic(game, player);
+    }
+
+    public static void resolveDrawnRelicEffects(
+            GenericInteractionCreateEvent event, Game game, Player player, String relicID) {
+        if (!CounterfeitAcd2ButtonHandler.offerDrawWindow(event, game, player, relicID)) {
+            finishDrawnRelicEffects(event, game, player, relicID);
+        }
+    }
+
+    public static void finishDrawnRelicEffects(
+            GenericInteractionCreateEvent event, Game game, Player player, String relicID) {
+        BeansRelicHandler.onRelicGained(game, player, relicID);
+        resolveRelicEffects(event, game, player, relicID);
     }
 
     public static void resolveRelicEffects(

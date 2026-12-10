@@ -68,12 +68,16 @@ public class AuditBrActionCardHandler {
             MessageHelper.sendEphemeralMessageToEventChannel(event, "That player is no longer eligible for _Audit_.");
             return;
         }
-        List<Button> secondButtons =
-                getPlayerButtons(game, auditPlayer, firstPlayer, SELECT_SECOND + firstPlayer.getFaction() + "|");
+        List<Button> secondButtons = getPlayerButtons(
+                game, auditPlayer, firstPlayer, SELECT_SECOND + FoWHelper.factionOrColorForButtonId(firstPlayer) + "|");
         MessageHelper.editMessageWithButtons(
                 event,
                 selectSecondMessage(auditPlayer),
-                paginatedPlayerButtons(auditPlayer, secondButtons, SELECT_SECOND + firstPlayer.getFaction() + "|", 0));
+                paginatedPlayerButtons(
+                        auditPlayer,
+                        secondButtons,
+                        SELECT_SECOND + FoWHelper.factionOrColorForButtonId(firstPlayer) + "|",
+                        0));
     }
 
     @ButtonHandler(SELECT_SECOND)
@@ -190,7 +194,9 @@ public class AuditBrActionCardHandler {
         for (Player target : game.getRealPlayers()) {
             if (!isEligibleTarget(auditPlayer, target) || target == excludedPlayer) continue;
             buttons.add(FoWHelper.fogSafeTargetButton(
-                    auditPlayer.factionButtonChecker() + prefix + target.getFaction(), "gray", target));
+                    auditPlayer.factionButtonChecker() + prefix + FoWHelper.factionOrColorForButtonId(target),
+                    "gray",
+                    target));
         }
         return buttons;
     }
@@ -204,11 +210,13 @@ public class AuditBrActionCardHandler {
         List<Button> buttons = new ArrayList<>();
         if (!target.getActionCards().isEmpty()) {
             buttons.add(Buttons.green(
-                    target.factionButtonChecker() + GIVE_ACTION_CARD + auditPlayer.getFaction(), "Give 1 Action Card"));
+                    target.factionButtonChecker() + GIVE_ACTION_CARD + FoWHelper.factionOrColorForButtonId(auditPlayer),
+                    "Give 1 Action Card"));
         }
         if (!getPlanetButtons(game, target, auditPlayer).isEmpty()) {
             buttons.add(Buttons.blue(
-                    target.factionButtonChecker() + PLACE_INFANTRY + auditPlayer.getFaction() + "|",
+                    target.factionButtonChecker() + PLACE_INFANTRY + FoWHelper.factionOrColorForButtonId(auditPlayer)
+                            + "|",
                     "Place 2 Infantry"));
         }
         if (buttons.isEmpty()) {
@@ -219,7 +227,8 @@ public class AuditBrActionCardHandler {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 target.getCorrectChannel(),
-                target.getRepresentationNoPing() + ", choose how to resolve _Audit_ for "
+                (game.isFowMode() ? target.getRepresentationUnfogged() : target.getRepresentationNoPing())
+                        + ", choose how to resolve _Audit_ for "
                         + auditPlayer.getRepresentationNoPing() + ".",
                 buttons);
     }
@@ -231,11 +240,12 @@ public class AuditBrActionCardHandler {
             Planet planet = game.getUnitHolderFromPlanet(planetName);
             if (planet == null || game.getTileFromPlanet(planetName) == null) continue;
             buttons.add(Buttons.green(
-                    target.factionButtonChecker() + PLACE_INFANTRY + auditPlayer.getFaction() + "|" + planetName,
+                    target.factionButtonChecker() + PLACE_INFANTRY + FoWHelper.factionOrColorForButtonId(auditPlayer)
+                            + "|" + planetName,
                     Helper.getPlanetRepresentation(planetName, game)));
         }
         return PlanetTargetService.targetButtons(
-                game, target, auditPlanetSpec(target, auditPlayer.getFaction()), buttons);
+                game, target, auditPlanetSpec(target, FoWHelper.factionOrColorForButtonId(auditPlayer)), buttons);
     }
 
     private static PlanetTargetSpec auditPlanetSpec(Player target, String auditPlayerID) {

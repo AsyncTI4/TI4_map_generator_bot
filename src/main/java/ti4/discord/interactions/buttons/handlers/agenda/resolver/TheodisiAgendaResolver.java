@@ -8,6 +8,7 @@ import java.util.Set;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
+import org.apache.commons.lang3.StringUtils;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.oblivion.OblivionTileHelper;
 import ti4.discord.interactions.routing.ButtonHandler;
@@ -36,6 +37,10 @@ import ti4.model.TechnologyModel.TechnologyType;
 import ti4.model.TileHelper;
 import ti4.model.UnitModel;
 import ti4.service.agenda.IsPlayerElectedService;
+import ti4.service.fow.BlindSelectionService;
+import ti4.service.fow.PlanetTargetService;
+import ti4.service.fow.PlanetTargetService.PlanetTargetSpec;
+import ti4.service.fow.PlanetTargetService.ResolvedTarget;
 import ti4.service.leader.UnlockLeaderService;
 import ti4.service.map.FractureService;
 import ti4.service.relic.SendRelicService;
@@ -46,6 +51,7 @@ import ti4.service.unit.DestroyUnitService;
 public class TheodisiAgendaResolver implements AgendaResolver {
     private static final String PEACE_SUMMIT_PLACE = "theodisiPeaceSummitPlace_";
     private static final String MINISTER_RELATIONS_PLACE = "theodisiMinisterRelationsPlace_";
+    private static final String MINISTER_RELATIONS_TARGET = "mrelTarget";
     private static final String CULTURAL_REDISTRIBUTION = "theodisiCulturalRedistribution_";
     private static final String LEGISLATIVE_ANARCHY_DESTROY = "theodisiLegislativeAnarchyDestroy_";
     private static final String EXPLORATION_CHARTER_PLACE = "theodisiExplorationCharterPlace_";
@@ -128,27 +134,97 @@ public class TheodisiAgendaResolver implements AgendaResolver {
                         .isEmpty()) {
             return;
         }
-        Player strategyCardOwner = game.getRealPlayers().stream()
-                .filter(candidate -> candidate.getSCs().contains(scNum))
-                .findFirst()
-                .orElse(null);
-        if (strategyCardOwner == null
-                || strategyCardOwner == player
-                || strategyCardOwner.getPlanets().isEmpty()) return;
-        List<Button> buttons = new ArrayList<>(strategyCardOwner.getPlanets().stream()
-                .filter(planet -> isEligibleMinisterRelationsPlanet(game, strategyCardOwner, planet))
-                .map(planet -> Buttons.green(
-                        player.factionButtonChecker() + MINISTER_RELATIONS_PLACE + planet + "|" + scNum,
-                        "Place infantry on " + Helper.getPlanetRepresentation(planet, game)))
-                .toList());
+        Player strategyCardOwner = strategyCardHolder(game, scNum);
+        if (strategyCardOwner == null || strategyCardOwner == player) return;
+        List<Button> buttons = new ArrayList<>(
+                game.isFowMode()
+                        ? PlanetTargetService.targetButtons(
+                                game, player, ministerRelationsSpec(game, player, strategyCardOwner, scNum), List.of())
+                        : ministerRelationsPlanetButtons(game, player, strategyCardOwner, scNum));
         if (buttons.isEmpty()) return;
-        buttons.add(Buttons.red(player.factionButtonChecker() + "deleteButtons", "Decline Minister of Relations"));
+        if (!game.isFowMode() || buttons.size() < 25) {
+            buttons.add(Buttons.red(player.factionButtonChecker() + "deleteButtons", "Decline Minister of Relations"));
+        }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 player.getRepresentationNoPing()
                         + ", you may exhaust _Minister of Relations_ to place 1 infantry into coexistence on a planet controlled by "
-                        + strategyCardOwner.getRepresentationNoPing() + ".",
+                        + (game.isFowMode()
+                                ? "the player who played that strategy card"
+                                : strategyCardOwner.getRepresentationNoPing())
+                        + ".",
                 buttons);
+    }
+
+    private static List<Button> ministerRelationsPlanetButtons(
+            Game game, Player player, Player strategyCardOwner, int scNum) {
+        return strategyCardOwner.getPlanets().stream()
+                .filter(planet -> isEligibleMinisterRelationsPlanet(game, strategyCardOwner, planet))
+                .map(planet -> Buttons.green(
+                        player.factionButtonChecker() + MINISTER_RELATIONS_PLACE + planet + "|" + scNum,
+                        "Place infantry on " + Helper.getPlanetRepresentation(planet, game)))
+                .toList();
+    }
+
+    private static Player strategyCardHolder(Game game, int scNum) {
+        return game.getRealPlayers().stream()
+                .filter(candidate -> candidate.getSCs().contains(scNum))
+                .findFirst()
+                .orElse(null);
+    }
+
+    private static PlanetTargetSpec ministerRelationsSpec(
+            Game game, Player player, Player strategyCardOwner, int scNum) {
+        Set<String> visibleNow = FoWHelper.getTilePositionsToShow(game, player);
+        boolean controlKnownEverywhere = FoWHelper.canSeeStatsOfPlayer(game, strategyCardOwner, player);
+        return PlanetTargetSpec.of(player.factionButtonChecker() + MINISTER_RELATIONS_TARGET + scNum + "_"
+                        + BlindSelectionService.TBD_FACTION)
+                .excludingSelf()
+                .where(planet -> {
+                    Tile tile = game.getTileFromPlanet(planet.getName());
+                    if (tile == null) return false;
+                    boolean controlKnown = controlKnownEverywhere || visibleNow.contains(tile.getPosition());
+                    return !controlKnown || strategyCardOwner.getPlanets().contains(planet.getName());
+                });
+    }
+
+    @ButtonHandler(MINISTER_RELATIONS_TARGET)
+    public static void resolveFogMinisterRelations(
+            ButtonInteractionEvent event, Game game, Player player, String buttonID) {
+        String rest = buttonID.substring(MINISTER_RELATIONS_TARGET.length());
+        int scNum = rest.indexOf('_') > 0 && StringUtils.isNumeric(rest.substring(0, rest.indexOf('_')))
+                ? Integer.parseInt(rest.substring(0, rest.indexOf('_')))
+                : -1;
+        Player strategyCardOwner = strategyCardHolder(game, scNum);
+        PlanetTargetSpec spec =
+                strategyCardOwner == null ? null : ministerRelationsSpec(game, player, strategyCardOwner, scNum);
+        if (spec != null && PlanetTargetService.handlePlanetPage(event, game, player, buttonID, spec)) {
+            return;
+        }
+        boolean usable = IsPlayerElectedService.isPlayerElected(game, player, "ministerrelations")
+                && game.getStoredValue("theodisiMinisterRelationsExhausted_" + player.getFaction())
+                        .isEmpty();
+        ResolvedTarget target = spec == null || !usable
+                ? null
+                : PlanetTargetService.resolve(
+                        game,
+                        player,
+                        buttonID,
+                        spec,
+                        resolved -> resolved.owner() == strategyCardOwner
+                                && isEligibleMinisterRelationsPlanet(game, strategyCardOwner, resolved.planetId()));
+        if (target == null) {
+            if (usable && spec != null)
+                game.setStoredValue("theodisiMinisterRelationsExhausted_" + player.getFaction(), "true");
+            PlanetTargetService.fizzle(event, player);
+            return;
+        }
+        placeMinisterRelationsInfantry(event, game, player, target.tile(), target.planetId());
+        FoWHelper.notifyAffectedInFog(
+                game,
+                strategyCardOwner,
+                strategyCardOwner.getRepresentation() + ", another player placed 1 infantry into coexistence on "
+                        + Helper.getPlanetRepresentation(target.planetId(), game) + " with _Minister of Relations_.");
     }
 
     private static boolean isEligibleMinisterRelationsPlanet(Game game, Player strategyCardOwner, String planet) {
@@ -245,6 +321,11 @@ public class TheodisiAgendaResolver implements AgendaResolver {
                 || !isEligibleMinisterRelationsPlanet(game, strategyCardOwner, planet)) {
             return;
         }
+        placeMinisterRelationsInfantry(event, game, player, tile, planet);
+    }
+
+    private static void placeMinisterRelationsInfantry(
+            ButtonInteractionEvent event, Game game, Player player, Tile tile, String planet) {
         String coexistenceFlag = game.getStoredValue("coexistFlag");
         game.setStoredValue("coexistFlag", "yes");
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 inf " + planet);
@@ -334,7 +415,7 @@ public class TheodisiAgendaResolver implements AgendaResolver {
         }
         MessageHelper.sendMessageToChannel(
                 game.getMainGameChannel(),
-                controller.getRepresentationNoPing() + " placed 3 infantry on " + planet + ".");
+                FoWHelper.actorOrAnon(game, controller, "Its controller") + " placed 3 infantry on " + planet + ".");
     }
 
     @ButtonHandler(PEACE_SUMMIT_PLACE)
@@ -377,7 +458,8 @@ public class TheodisiAgendaResolver implements AgendaResolver {
         List<Button> buttons = fewest.stream()
                 .filter(player -> player != owner)
                 .map(player -> Buttons.green(
-                        owner.factionButtonChecker() + CULTURAL_REDISTRIBUTION + relic + "|" + player.getFaction(),
+                        owner.factionButtonChecker() + CULTURAL_REDISTRIBUTION + relic + "|"
+                                + FoWHelper.factionOrColorForButtonId(player),
                         "Give to " + player.getFactionNameOrColor()))
                 .toList();
         if (buttons.isEmpty()) return;
@@ -600,9 +682,9 @@ public class TheodisiAgendaResolver implements AgendaResolver {
 
     private static List<Button> getLegislativeAnarchyButtons(Game game, Player chooser) {
         List<Button> buttons = new ArrayList<>();
+        Set<String> visibleNow = game.isFowMode() ? FoWHelper.getTilePositionsToShow(game, chooser) : Set.of();
         for (Tile tile : game.getTileMap().values()) {
-            if (game.isFowMode()
-                    && !FoWHelper.getTilePositionsToShow(game, chooser).contains(tile.getPosition())) {
+            if (game.isFowMode() && !visibleNow.contains(tile.getPosition())) {
                 continue;
             }
             boolean adjacentToChooser = Adjacency.of(game, chooser).forEffects().either(tile.getPosition()).stream()
@@ -653,8 +735,14 @@ public class TheodisiAgendaResolver implements AgendaResolver {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                chooser.getRepresentationNoPing() + " destroyed 1 " + owner.getFactionEmoji() + " "
+                chooser.getRepresentationNoPing() + " destroyed 1 " + owner.fogSafeEmoji() + " "
                         + key.humanReadableName() + " due to _Legislative Anarchy_.");
+        FoWHelper.notifyAffectedInFog(
+                game,
+                owner,
+                owner.getRepresentation() + ", 1 of your " + key.humanReadableName() + " in "
+                        + tile.getRepresentationForButtons(game, owner)
+                        + " was destroyed due to _Legislative Anarchy_.");
     }
 
     private static void promptReelectionCampaign(Game game, String winner) {

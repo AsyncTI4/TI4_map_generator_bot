@@ -30,7 +30,10 @@ import ti4.model.UnitModel;
 import ti4.service.combat.StartCombatService;
 import ti4.service.emoji.MiscEmojis;
 import ti4.service.explore.ExploreService;
+import ti4.service.fow.BlindSelectionService;
 import ti4.service.fow.PlanetTargetService;
+import ti4.service.fow.PlanetTargetService.PlanetTargetSpec;
+import ti4.service.fow.PlanetTargetService.ResolvedTarget;
 import ti4.service.leader.UnlockLeaderService;
 import ti4.service.objectives.DrawSecretService;
 import ti4.service.unit.AddUnitService;
@@ -41,6 +44,7 @@ public class BlueReverieExploreHandler {
     private static final String BEGIN_NEIGHBOR_PLACEMENT = "brExploreCoexistenceBegin";
     private static final String SELECT_NEIGHBOR = "brExploreCoexistenceNeighbor_";
     private static final String PLACE_NEIGHBOR_UNIT = "brExploreCoexistence_";
+    private static final String FOG_NEIGHBOR_TARGET = "brNomadTarget";
     private static final String PLACE_FORGOTTEN_LEGION = "brExploreForgottenLegion_";
     private static final String CLAIM_FORGOTTEN_LEGION_TG = "brExploreForgottenLegionTg";
     private static final String DECLINE_FORGOTTEN_LEGION_TG = "brExploreForgottenLegionDecline";
@@ -560,9 +564,19 @@ public class BlueReverieExploreHandler {
 
     @ButtonHandler(BEGIN_NEIGHBOR_PLACEMENT)
     public static void chooseNeighbor(ButtonInteractionEvent event, Game game, Player player) {
+        if (game.isFowMode()) {
+            List<Button> targets = new ArrayList<>(
+                    PlanetTargetService.targetButtons(game, player, fogNeighborSpec(game, player), List.of()));
+            if (targets.size() < 25) targets.add(Buttons.DECLINE_DELETE_BUTTONS);
+            MessageHelper.editMessageWithButtons(
+                    event,
+                    player.getRepresentationNoPing() + ", choose a non-home planet controlled by a neighbor.",
+                    targets);
+            return;
+        }
         List<Button> buttons = getEligibleNeighbors(game, player).stream()
                 .map(neighbor -> FoWHelper.fogSafeTargetButton(
-                        player.factionButtonChecker() + SELECT_NEIGHBOR + neighbor.getFaction(),
+                        player.factionButtonChecker() + SELECT_NEIGHBOR + FoWHelper.factionOrColorForButtonId(neighbor),
                         "gray",
                         neighbor,
                         player))
@@ -594,7 +608,10 @@ public class BlueReverieExploreHandler {
                                 game, neighbor, player, neighbor.getRepresentationNoPing())
                         + "'s non-home planets.",
                 NewStuffHelper.buttonPagination(
-                        buttons, player.factionButtonChecker() + PLACE_NEIGHBOR_UNIT + neighbor.getFaction() + "|", 0));
+                        buttons,
+                        player.factionButtonChecker() + PLACE_NEIGHBOR_UNIT
+                                + FoWHelper.factionOrColorForButtonId(neighbor) + "|",
+                        0));
     }
 
     @ButtonHandler(PLACE_NEIGHBOR_UNIT)
@@ -608,7 +625,8 @@ public class BlueReverieExploreHandler {
                         event.getMessageChannel(),
                         buttons,
                         "Choose a neighboring player's non-home planet.",
-                        player.factionButtonChecker() + PLACE_NEIGHBOR_UNIT + neighbor.getFaction() + "|",
+                        player.factionButtonChecker() + PLACE_NEIGHBOR_UNIT
+                                + FoWHelper.factionOrColorForButtonId(neighbor) + "|",
                         buttonID)) {
             return;
         }
@@ -617,6 +635,55 @@ public class BlueReverieExploreHandler {
             ButtonHelper.deleteTheOneButton(event);
             return;
         }
+        placeNeighborInfantry(event, game, player, planetName);
+    }
+
+    @ButtonHandler(FOG_NEIGHBOR_TARGET + "_")
+    public static void placeFogNeighborUnit(ButtonInteractionEvent event, Game game, Player player, String buttonID) {
+        PlanetTargetSpec spec = fogNeighborSpec(game, player);
+        if (PlanetTargetService.handlePlanetPage(event, game, player, buttonID, spec)) return;
+        ResolvedTarget target = PlanetTargetService.resolve(
+                game,
+                player,
+                buttonID,
+                spec,
+                resolved -> isNeighborPlanet(game, player, resolved.owner(), resolved.planetId()));
+        if (target == null) {
+            PlanetTargetService.fizzle(event, player);
+            offerNomadicTradersHomePlacement(game, player);
+            return;
+        }
+        placeNeighborInfantry(event, game, player, target.planetId());
+        FoWHelper.notifyAffectedInFog(
+                game,
+                target.owner(),
+                target.owner().getRepresentation() + ", another player placed 1 infantry into coexistence on "
+                        + Helper.getPlanetRepresentation(target.planetId(), game) + ".");
+    }
+
+    private static void offerNomadicTradersHomePlacement(Game game, Player player) {
+        List<Button> buttons = Helper.getHSPlanetPlaceUnitButtons(player, game, "inf", "placeOneNDone_skipBuild");
+        buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+        MessageHelper.sendMessageToChannelWithButtons(
+                player.getCorrectChannel(),
+                player.getRepresentationNoPing()
+                        + ", you may still place 1 infantry in your home system with _Nomadic Traders_.",
+                buttons);
+    }
+
+    private static PlanetTargetSpec fogNeighborSpec(Game game, Player player) {
+        return PlanetTargetSpec.of(
+                        player.factionButtonChecker() + FOG_NEIGHBOR_TARGET + "_" + BlindSelectionService.TBD_FACTION)
+                .excludingSelf()
+                .requiringController()
+                .where(planet -> {
+                    Tile tile = game.getTileFromPlanet(planet.getName());
+                    return tile != null && !tile.isHomeSystem(game) && !planet.isSpaceStation();
+                });
+    }
+
+    private static void placeNeighborInfantry(
+            ButtonInteractionEvent event, Game game, Player player, String planetName) {
         Tile tile = game.getTileFromPlanet(planetName);
         String previousCoexistenceFlag = game.getStoredValue("coexistFlag");
         game.setStoredValue("coexistFlag", "yes");
@@ -648,7 +715,8 @@ public class BlueReverieExploreHandler {
         for (String planetName : knownPlanets.stream().sorted().toList()) {
             if (!isNonHomePlanetOf(game, neighbor, planetName)) continue;
             buttons.add(Buttons.green(
-                    player.factionButtonChecker() + PLACE_NEIGHBOR_UNIT + neighbor.getFaction() + "|" + planetName,
+                    player.factionButtonChecker() + PLACE_NEIGHBOR_UNIT + FoWHelper.factionOrColorForButtonId(neighbor)
+                            + "|" + planetName,
                     Helper.getPlanetRepresentation(planetName, game)));
         }
         return buttons;

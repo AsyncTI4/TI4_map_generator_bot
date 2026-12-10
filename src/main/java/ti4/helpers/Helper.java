@@ -1516,16 +1516,32 @@ public final class Helper {
         SharedResourcesLLButtonHandler.clear(game, player);
     }
 
+    public static String paymentPromptWithSpentThings(String prompt, Player player, Game game, String resOrInfOrBoth) {
+        if (player.getSpentThingsThisWindow().isEmpty()) {
+            return prompt;
+        }
+        String header =
+                render(Msg.of("tactical.production.discountsAlreadyApplied"), Lang.forCorrectChannel(player), game)
+                        + "\n";
+        String withSpentThings = prompt + "\n" + buildSpentThingsMessage(player, game, resOrInfOrBoth, header);
+        return withSpentThings.length() <= Message.MAX_CONTENT_LENGTH ? withSpentThings : prompt;
+    }
+
     public static String buildSpentThingsMessage(Player player, Game game, String resOrInfOrBoth) {
-        String message = buildSpentThingsMessage(player, game, resOrInfOrBoth, false);
+        return buildSpentThingsMessage(
+                player, game, resOrInfOrBoth, player.getRepresentationNoPing() + " exhausted the following: \n");
+    }
+
+    private static String buildSpentThingsMessage(Player player, Game game, String resOrInfOrBoth, String header) {
+        String message = buildSpentThingsMessage(player, game, resOrInfOrBoth, header, false);
         if (message.length() <= Message.MAX_CONTENT_LENGTH) {
             return message;
         }
-        return buildSpentThingsMessage(player, game, resOrInfOrBoth, true);
+        return buildSpentThingsMessage(player, game, resOrInfOrBoth, header, true);
     }
 
     private static String buildSpentThingsMessage(
-            Player player, Game game, String resOrInfOrBoth, boolean withoutPlanetEmojis) {
+            Player player, Game game, String resOrInfOrBoth, String header, boolean withoutPlanetEmojis) {
         Function<String, String> planetWithResourcesAndInfluence = withoutPlanetEmojis
                 ? planet -> getPlanetRepresentation(planet, game)
                 : planet -> getPlanetRepresentationPlusEmojiPlusResourceInfluence(planet, game);
@@ -1536,7 +1552,7 @@ public final class Helper {
                 ? planet -> getPlanetRepresentation(planet, game)
                 : planet -> getPlanetRepresentationPlusEmojiPlusInfluence(planet, game);
         List<String> spentThings = player.getSpentThingsThisWindow();
-        StringBuilder msg = new StringBuilder(player.getRepresentationNoPing() + " exhausted the following: \n");
+        StringBuilder msg = new StringBuilder(header);
         int res = 0;
         int inf = 0;
         if (resOrInfOrBoth.contains("tech")) {

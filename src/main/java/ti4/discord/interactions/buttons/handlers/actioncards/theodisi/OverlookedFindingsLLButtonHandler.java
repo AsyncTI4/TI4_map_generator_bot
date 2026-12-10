@@ -12,10 +12,13 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.NewStuffHelper;
+import ti4.helpers.RandomHelper;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
 import ti4.model.Mapper;
 import ti4.service.emoji.ExploreEmojis;
+import ti4.service.fow.FOWPlusService;
+import ti4.service.option.FOWOptionService.FOWOption;
 
 @UtilityClass
 public class OverlookedFindingsLLButtonHandler {
@@ -97,11 +100,26 @@ public class OverlookedFindingsLLButtonHandler {
             ButtonHelper.deleteMessage(event);
             return;
         }
+        if (game.isFowMode() && (FOWPlusService.isActive(game) || game.getFowOption(FOWOption.HIDE_EXPLORES))) {
+            placeRandomDiscardOnTop(event, game, player, trait);
+            return;
+        }
         MessageHelper.editMessageWithButtons(
                 event,
                 getOverlookedFindingsMessage(player, trait),
                 NewStuffHelper.buttonPagination(
                         buttons, player.factionButtonChecker() + SELECT_OVERLOOKED_FINDINGS + trait + "|", 0));
+    }
+
+    private static void placeRandomDiscardOnTop(ButtonInteractionEvent event, Game game, Player player, String trait) {
+        String exploreId = RandomHelper.pickRandomFromList(game.getExploreDiscard(trait));
+        game.getAllExploreDiscard().remove(exploreId);
+        game.getAllExplores().addFirst(exploreId);
+        MessageHelper.sendMessageToChannel(
+                event.getMessageChannel(),
+                player.getRepresentationNoPing() + " placed a random " + trait.toLowerCase()
+                        + " exploration card from the discard pile on top of its deck with _Overlooked Findings_.");
+        ButtonHelper.deleteMessage(event);
     }
 
     private static String getOverlookedFindingsMessage(Player player, String trait) {

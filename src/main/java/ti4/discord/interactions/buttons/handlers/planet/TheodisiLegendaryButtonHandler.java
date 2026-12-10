@@ -3,6 +3,7 @@ package ti4.discord.interactions.buttons.handlers.planet;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
@@ -24,6 +25,7 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.helpers.adjacency.Adjacency;
 import ti4.message.MessageHelper;
 import ti4.model.CombatModifierModel;
 import ti4.model.Mapper;
@@ -324,7 +326,7 @@ public class TheodisiLegendaryButtonHandler {
             return;
         }
         String buttonId = player.factionButtonChecker() + "usePelorLegendary_" + tile.getPosition() + "_"
-                + holder.getName() + "_" + rollType.name() + "_" + opponent.getFaction();
+                + holder.getName() + "_" + rollType.name() + "_" + FoWHelper.factionOrColorForButtonId(opponent);
         Button button = Buttons.green(buttonId, "Use Sword of the Saint");
         MessageHelper.sendMessageToChannelWithButton(
                 game.isFowMode() ? player.getCorrectChannel() : event.getMessageChannel(),
@@ -495,13 +497,13 @@ public class TheodisiLegendaryButtonHandler {
     }
 
     private static List<Planet> getCelyonTargets(Game game, Player player) {
+        Set<String> visible = game.isFowMode() ? FoWHelper.fowFilter(game, player) : null;
         return game.getTileMap().values().stream()
                 .flatMap(tile -> tile.getPlanetUnitHolders().stream())
                 .filter(TheodisiLegendaryButtonHandler::isRealPlanet)
-                .filter(planet -> !game.isFowMode()
-                        || FoWHelper.fowFilter(game, player)
-                                .contains(
-                                        game.getTileFromPlanet(planet.getName()).getPosition()))
+                .filter(planet -> visible == null
+                        || visible.contains(
+                                game.getTileFromPlanet(planet.getName()).getPosition()))
                 .filter(planet -> isAdjacentToControlledPlanet(game, player, planet))
                 .sorted(Comparator.comparing(Planet::getName))
                 .toList();
@@ -520,7 +522,10 @@ public class TheodisiLegendaryButtonHandler {
         return player.getPlanets().stream()
                 .map(game::getTileFromPlanet)
                 .filter(tile -> tile != null)
-                .anyMatch(tile -> FoWHelper.getAdjacentTiles(game, tile.getPosition(), player, false, true)
+                .anyMatch(tile -> Adjacency.of(game, player)
+                        .forEffects()
+                        .withSelf()
+                        .from(tile.getPosition())
                         .contains(targetTile.getPosition()));
     }
 }

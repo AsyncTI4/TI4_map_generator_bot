@@ -228,7 +228,7 @@ public final class AgendaHelper {
         return Msg.of("agenda.vote.chooseToVote.button").with("name", raw(name));
     }
 
-    static Msg chooseToAbstainButton(String name, boolean futureSight, boolean titleCase) {
+    public static Msg chooseToAbstainButton(String name, boolean futureSight, boolean titleCase) {
         return Msg.of("agenda.vote.chooseToAbstain.button")
                 .with("name", raw(name))
                 .with("futureSight", futureSight ? "yes" : "no")
@@ -1490,7 +1490,6 @@ public final class AgendaHelper {
                     Player loser = game.getPlayerFromColorOrFaction(faction.toLowerCase());
                     if (loser != null && !losers.contains(loser)) {
                         losers.add(loser);
-                        CommanderUnlockCheckService.checkPlayer(loser, "revenantveylor");
                     }
                 }
             }
@@ -1551,6 +1550,19 @@ public final class AgendaHelper {
             }
         }
         return losers;
+    }
+
+    public static List<Player> getPlayersWhoCastLosingVotes(String winner, Game game) {
+        return game.getCurrentAgendaVotes().entrySet().stream()
+                .filter(entry -> !entry.getKey().equalsIgnoreCase(winner))
+                .flatMap(entry -> Arrays.stream(entry.getValue().split(";")))
+                .map(vote -> vote.split("_", 2))
+                .filter(vote -> vote.length == 2 && StringUtils.isNumeric(vote[1]))
+                .filter(vote -> !vote[1].matches("0+"))
+                .map(vote -> game.getPlayerFromColorOrFaction(vote[0]))
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
     }
 
     private static List<Player> getAbstainingVoters(String winner, Game game) {

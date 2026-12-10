@@ -40,7 +40,7 @@
             "jotunn_pds",
             "spacedock"
         ],
-        "complexity": "Medium",
+        "complexity": "Moderate",
         "preferredColours": ["ice", "blu", "gray", "nvy"],
         "source": "goose"
     },
@@ -87,7 +87,7 @@
             "pds",
             "spacedock"
         ],
-        "complexity": "Medium",
+        "complexity": "Moderate",
         "preferredColours": ["red", "blk", "copper", "brown"],
         "source": "goose"
     },
@@ -180,7 +180,7 @@
             "pds",
             "spacedock"
         ],
-        "complexity": "Medium",
+        "complexity": "Moderate",
         "preferredColours": ["gold", "ylw", "red", "blu"],
         "source": "goose"
     }

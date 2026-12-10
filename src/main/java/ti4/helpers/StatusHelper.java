@@ -203,6 +203,7 @@ public final class StatusHelper {
         VeylorAbilitiesHandler.returnUnassignedTightSchedulingAgendas(game);
         VerydithPromissoryHandler.returnPactRenewedAtStartOfStatus(game);
         RevenantPromissoryHandler.returnRebrithAtStartOfStatus(game);
+        KaloraAbilityHandler.firstToScoreMessage(game);
         GameEventService.commit(game, GameEventType.PHASE_STARTED, null, Map.of("phase", "status"));
         PlayerAreaWarningService.warnAllPlayers(game);
         GameEventDraft.open(game);
@@ -1263,8 +1264,8 @@ public final class StatusHelper {
         if (!isStatusScoring(game)) {
             return;
         }
-        KaloraAbilityHandler.resolveStatusPhaseScoring(game);
         List<GameSubEvent> subEvents = GameEventDraft.drain(game);
+        KaloraAbilityHandler.resolveStatusPhaseScoring(game, subEvents);
         if (subEvents.isEmpty()) {
             return;
         }

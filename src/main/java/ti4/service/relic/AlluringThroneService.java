@@ -22,6 +22,7 @@ import ti4.helpers.ButtonHelperCommanders;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.RegexHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.helpers.adjacency.Adjacency;
 import ti4.message.MessageHelper;
 import ti4.service.combat.StartCombatService;
 import ti4.service.map.TokenPlanetService;
@@ -39,7 +40,7 @@ public class AlluringThroneService {
                 .filter(Objects::nonNull)
                 .toList();
         Set<Tile> adjToPlanetTiles = playerPlanetTiles.stream()
-                .flatMap(t -> FoWHelper.getAdjacentTiles(game, t.getPosition(), player, false).stream()
+                .flatMap(t -> Adjacency.of(game, player).forEffects().withSelf().from(t.getPosition()).stream()
                         .map(game::getTileByPosition))
                 .collect(Collectors.toSet());
 
@@ -117,14 +118,14 @@ public class AlluringThroneService {
             List<Button> buttons = List.of(
                     Buttons.red(
                             player.factionButtonChecker() + USE_ILLUSTRION + activeSystem.getPosition() + "|"
-                                    + activePlayer.getFaction(),
+                                    + FoWHelper.factionOrColorForButtonId(activePlayer),
                             "Use Alluring Throne"),
                     Buttons.gray(player.factionButtonChecker() + "deleteButtons", "Decline"));
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
                     player.getRepresentationUnfogged()
                             + ", you may exhaust _Alluring Throne_ and spend 1 command token from your strategy pool to immediately end "
-                            + activePlayer.getRepresentationUnfogged() + "'s turn.",
+                            + activePlayerName(game, activePlayer) + "'s turn.",
                     buttons);
         }
     }
@@ -157,9 +158,18 @@ public class AlluringThroneService {
                 event.getMessageChannel(),
                 player.getRepresentation()
                         + " exhausted _Alluring Throne_ and spent 1 command token from their strategy pool to end "
-                        + activePlayer.getRepresentationUnfogged() + "'s turn.");
+                        + activePlayerName(game, activePlayer) + "'s turn.");
+        FoWHelper.notifyAffectedInFog(
+                game,
+                activePlayer == player ? null : activePlayer,
+                activePlayer.getRepresentation() + ", " + player.getRepresentationNoPing()
+                        + " exhausted _Alluring Throne_ to end your turn.");
         ButtonHelper.deleteMessage(event);
         EndTurnService.endTurnAndUpdateMap(event, game, activePlayer);
+    }
+
+    private static String activePlayerName(Game game, Player activePlayer) {
+        return game.isFowMode() ? activePlayer.getRepresentationNoPing() : activePlayer.getRepresentationUnfogged();
     }
 
     public static boolean illustrionFlagshipIgnoresAnomalies(Game game, Player player, Tile tile) {

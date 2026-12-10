@@ -336,7 +336,8 @@ public class AddPlanetService {
                         buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
                         MessageHelper.sendMessageToChannel(
                                 player.getCorrectChannel(),
-                                player.getRepresentation() + " you can place a " + player_.getFactionEmoji()
+                                (game.isFowMode() ? player.getRepresentationUnfogged() : player.getRepresentation())
+                                        + " you can place a " + player_.fogSafeEmoji()
                                         + " infantry into coexistence on "
                                         + Mapper.getPlanet(planet).getName() + " due to the Taranis Crest relic.",
                                 buttons);

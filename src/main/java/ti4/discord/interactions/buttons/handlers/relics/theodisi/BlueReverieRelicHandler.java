@@ -282,6 +282,14 @@ public class BlueReverieRelicHandler {
                 event.getMessageChannel(),
                 player.getRepresentationNoPing() + " destroyed and captured all units on "
                         + Helper.getPlanetRepresentation(planetName, game) + " with _Matjek's Dragon Cage_.");
+        capturedPlayers.stream()
+                .filter(captured -> captured != player)
+                .forEach(captured -> FoWHelper.notifyAffectedInFog(
+                        game,
+                        captured,
+                        captured.getRepresentation() + ", your units on "
+                                + Helper.getPlanetRepresentation(planetName, game)
+                                + " were destroyed and captured with _Matjek's Dragon Cage_."));
         ButtonHelper.deleteMessage(event);
         if (techButtons.isEmpty()) return;
         techButtons = new ArrayList<>(techButtons);
@@ -333,13 +341,13 @@ public class BlueReverieRelicHandler {
         }
         List<Button> targets = new ArrayList<>();
         for (Player target : game.getRealPlayers()) {
-            if (target.getStrategicCC() < 1) {
+            if (!game.isFowMode() && target.getStrategicCC() < 1) {
                 continue;
             }
             targets.add(Buttons.gray(
-                    player.factionButtonChecker() + SELECT_KADLIN_TARGET + target.getFaction(),
+                    player.factionButtonChecker() + SELECT_KADLIN_TARGET + FoWHelper.factionOrColorForButtonId(target),
                     target.getFactionNameOrColor(),
-                    target.getFactionEmojiOrColor()));
+                    target.fogSafeEmoji()));
         }
 
         if (targets.isEmpty()) {
@@ -369,15 +377,24 @@ public class BlueReverieRelicHandler {
             return;
         }
         if (target.getStrategicCC() < 1) {
+            if (game.isFowMode()) player.addExhaustedRelic("kadlinsstaff");
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    target.getRepresentationNoPing() + " no longer has a strategy token to spend.");
+                    game.isFowMode()
+                            ? "_Kadlin's Staff_ had no effect."
+                            : target.getRepresentationNoPing() + " no longer has a strategy token to spend.");
             ButtonHelper.deleteMessage(event);
             return;
         }
 
         String leaderID = UnusedCommanderHelper.getUnusedCommander(game);
         if (leaderID == null || leaderID.isBlank()) {
+            if (game.isFowMode()) {
+                player.addExhaustedRelic("kadlinsstaff");
+                MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "_Kadlin's Staff_ had no effect.");
+                ButtonHelper.deleteMessage(event);
+                return;
+            }
             MessageHelper.sendMessageToChannel(
                     target.getCorrectChannel(),
                     target.getRepresentation()
@@ -399,6 +416,12 @@ public class BlueReverieRelicHandler {
                 target.getCorrectChannel(),
                 target.getRepresentation()
                         + ", 1 strategy token has been automatically deducted from your strategy pool.");
+        if (game.isFowMode()) {
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(),
+                    player.getRepresentationNoPing() + " used _Kadlin's Staff_ on "
+                            + target.getColorIfCanSeeStats(player) + ".");
+        }
 
         ButtonHelper.deleteMessage(event);
     }
@@ -703,7 +726,7 @@ public class BlueReverieRelicHandler {
         for (Tile tile : game.getTileMap().values()) {
             if (!tile.containsPlayersUnits(player)) continue;
             positions.add(tile.getPosition());
-            positions.addAll(FoWHelper.getAdjacentTiles(game, tile.getPosition(), player, false));
+            positions.addAll(Adjacency.of(game, player).forEffects().withSelf().from(tile.getPosition()));
         }
         return positions.stream()
                 .map(game::getTileByPosition)
