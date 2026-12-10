@@ -1,7 +1,5 @@
 package ti4.service.draft;
 
-import java.nio.file.Files;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -13,7 +11,6 @@ import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import org.apache.commons.lang3.StringUtils;
-import ti4.ResourceHelper;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.DeepReachesStartingTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.bloom.BloomAbilityHandler;
@@ -28,6 +25,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.reven
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.scrapyard.ScrapyardAbilitiesHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.thrones.ThronesAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.lunarium.LunariumAbilityHandler;
+import ti4.discord.interactions.commands.help.HelpFiles;
 import ti4.discord.interactions.commands.tokens.AddTokenCommand;
 import ti4.game.Game;
 import ti4.game.Planet;
@@ -44,6 +42,7 @@ import ti4.helpers.PromissoryNoteHelper;
 import ti4.helpers.TitlesHelper;
 import ti4.helpers.Units;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
+import ti4.i18n.Lang;
 import ti4.message.MessageHelper;
 import ti4.model.FactionModel;
 import ti4.model.MapPositionMapper;
@@ -685,14 +684,9 @@ public class PlayerSetupService {
                 && game.getStoredValue("monumentsSetupAnnouncementSent").isEmpty()) {
             game.setStoredValue("monumentsSetupAnnouncementSent", "true");
             String helpFileName = "Monuments.txt";
-            String path = ResourceHelper.getHelpFile(helpFileName);
-            try {
-                String message = Files.readString(Paths.get(path));
-                MessageHelper.sendMessageToChannel(game.getTableTalkChannel(), message);
-            } catch (Exception e) {
-                MessageHelper.sendMessageToChannel(
-                        game.getTableTalkChannel(), "HELP FILE " + helpFileName + " IS BLANK");
-            }
+            String message = HelpFiles.read(helpFileName, Lang.of(game));
+            MessageHelper.sendMessageToChannel(
+                    game.getTableTalkChannel(), message == null ? "HELP FILE " + helpFileName + " IS BLANK" : message);
         }
     }
 

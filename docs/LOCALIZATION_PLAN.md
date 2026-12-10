@@ -601,7 +601,7 @@ Tasks:
    - `AliasHandler.resolve*` also consults `alias/ru/*.properties`;
    - `Choice` values stay ids or aliases, and one helper caps choice names at 100 characters;
    - transliteration ("sabotazh") is a later option (open question 17).
-4. Translate the remaining help files.
+4. Russian help ships for the active text help commands and Fog of War onboarding. Legacy reference files remain available in English.
 5. Open the language setting to all games. It stays opt-in, with `en` as the default.
 
 Exit criteria:
