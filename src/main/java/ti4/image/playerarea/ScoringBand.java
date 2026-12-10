@@ -1,7 +1,9 @@
 package ti4.image.playerarea;
 
+import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.Color;
+import java.awt.Composite;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
@@ -31,6 +33,11 @@ public final class ScoringBand {
     private static final int TOKENS_TOP = 34;
     private static final double TRACK_SHARE = 0.42;
     private static final float TRACK_TOKEN_SCALE = 0.45f;
+    private static final int TRACK_TOKEN_PERCENT_MAX = 80;
+    private static final int TRACK_TOKEN_PERCENT_STEP = 5;
+    private static final int CONTROL_TOKEN_WIDTH = 73;
+    private static final int CONTROL_TOKEN_HEIGHT = 48;
+    private static final int TOKEN_SPACING = 4;
     private static final float SMALL_TRACK_TOKEN_SCALE = 0.32f;
     private static final int LARGE_TOKEN_STEP = 36;
     private static final int LARGE_TOKEN_ROW = 24;
@@ -51,6 +58,17 @@ public final class ScoringBand {
     private static final Color STAGE_TWO = new Color(0x5dade2);
     private static final Color CUSTOM = new Color(0xc3c9d4);
     private static final Color EXTENDED_GOAL = new Color(0xe58fb8);
+    private static final Color SPEAKER = new Color(0xc8342f);
+    private static final int SEAT_MIN = 46;
+    private static final int SEAT_MAX = 76;
+    private static final int SEAT_HEIGHT = 58;
+    private static final int SEAT_HEIGHT_MAX = 116;
+    private static final int READY_TEXT_MIN = 10;
+    private static final int SEAT_GAP = 5;
+    private static final int SEAT_ICON = 28;
+    private static final int ORDER_CAPTION = 20;
+    private static final int ROW_LABEL = 18;
+    private static final float PASSED_ALPHA = 0.35f;
 
     public enum Stage {
         STAGE_ONE,
@@ -62,8 +80,32 @@ public final class ScoringBand {
 
     public record Card(Stage stage, int number, String title, int worth, boolean revealed, List<Token> scorers) {}
 
+    public record Seat(
+            Token token,
+            @Nullable BufferedImage icon,
+            int initiative,
+            Color initiativeColour,
+            boolean passed,
+            boolean speaker,
+            boolean active,
+            @Nullable Ready ready) {}
+
+    public record Ready(int resources, int influence) {}
+
+    public record OrderRow(String label, List<Seat> seats) {}
+
     public record Data(
-            int goal, int extendedGoal, int highestScore, Map<Integer, List<Token>> track, List<Card> cards) {}
+            int goal,
+            int extendedGoal,
+            int highestScore,
+            Map<Integer, List<Token>> track,
+            List<Card> cards,
+            List<OrderRow> turnOrder) {
+
+        public Data(int goal, int extendedGoal, int highestScore, Map<Integer, List<Token>> track, List<Card> cards) {
+            this(goal, extendedGoal, highestScore, track, cards, List.of());
+        }
+    }
 
     public record Drawn(int bottom, List<Rectangle> cardBounds) {}
 
@@ -88,7 +130,14 @@ public final class ScoringBand {
         List<Rectangle> bounds = placeCards(data.cards(), grid);
         int cardsBottom =
                 bounds.stream().mapToInt(box -> box.y + box.height).max().orElse(grid.top());
-        int contentBottom = Math.max(y + PAD + trackTokens.boxHeight(), cardsBottom);
+        int trackBottom = y + PAD + trackTokens.boxHeight();
+        int contentBottom = Math.max(trackBottom, cardsBottom);
+        boolean cardsBeside = grid.left() > x + PAD;
+        Rectangle strip =
+                stripBounds(data.turnOrder(), x, width, boxes * boxWidth, cardsBeside, trackBottom, contentBottom);
+        if (strip != null) {
+            contentBottom = Math.max(contentBottom, strip.y + strip.height);
+        }
         int height = contentBottom + PAD - y;
 
         drawBackground(g2, style, x, y, width, height);
@@ -97,12 +146,157 @@ public final class ScoringBand {
             Rectangle box = bounds.get(index);
             drawCard(g2, style, data.cards().get(index), box);
         }
+        if (strip != null) {
+            drawTurnOrder(g2, data.turnOrder(), strip);
+        }
         return new Drawn(y + height, bounds);
+    }
+
+    @Nullable
+    private static Rectangle stripBounds(
+            List<OrderRow> rows,
+            int x,
+            int width,
+            int trackWidth,
+            boolean cardsBeside,
+            int trackBottom,
+            int contentBottom) {
+        if (rows.stream().allMatch(row -> row.seats().isEmpty())) {
+            return null;
+        }
+        int underTrack = trackBottom + GAP;
+        int besideCards = stripHeight(rows, trackWidth);
+        if (cardsBeside && underTrack + besideCards <= contentBottom) {
+            return new Rectangle(x + PAD, underTrack, trackWidth, contentBottom - underTrack);
+        }
+        int fullWidth = width - 2 * PAD;
+        return new Rectangle(x + PAD, contentBottom + GAP, fullWidth, stripHeight(rows, fullWidth));
+    }
+
+    static int stripHeight(List<OrderRow> rows, int width) {
+        int height = ORDER_CAPTION;
+        for (OrderRow row : rows) {
+            if (row.seats().isEmpty()) {
+                continue;
+            }
+            int lines = ceilDiv(row.seats().size(), seatsPerLine(width));
+            height += (row.label().isEmpty() ? 0 : ROW_LABEL) + lines * (SEAT_HEIGHT + SEAT_GAP) - SEAT_GAP;
+        }
+        return height;
+    }
+
+    private static int seatsPerLine(int width) {
+        return Math.max(1, (width + SEAT_GAP) / (SEAT_MIN + SEAT_GAP));
+    }
+
+    private static void drawTurnOrder(Graphics2D g2, List<OrderRow> rows, Rectangle strip) {
+        DossierPaint.caption(g2, "TURN ORDER", strip.x, strip.y + 15);
+        int top = strip.y + ORDER_CAPTION;
+        int perLine = seatsPerLine(strip.width);
+        int seatHeight = seatHeight(rows, strip, perLine);
+        int seatMax = SEAT_MAX * seatHeight / SEAT_HEIGHT;
+        for (OrderRow row : rows) {
+            List<Seat> seats = row.seats();
+            if (seats.isEmpty()) {
+                continue;
+            }
+            if (!row.label().isEmpty()) {
+                DossierPaint.text(g2, row.label().toUpperCase(Locale.ROOT), 14, DossierPaint.MUTED, strip.x, top + 13);
+                top += ROW_LABEL;
+            }
+            int inLine = Math.min(seats.size(), perLine);
+            int seatWidth = Math.clamp((strip.width + SEAT_GAP) / inLine - SEAT_GAP, SEAT_MIN, seatMax);
+            for (int index = 0; index < seats.size(); index++) {
+                int seatX = strip.x + (index % perLine) * (seatWidth + SEAT_GAP);
+                int seatY = top + (index / perLine) * (seatHeight + SEAT_GAP);
+                drawSeat(g2, seats.get(index), new Rectangle(seatX, seatY, seatWidth, seatHeight));
+            }
+            top += ceilDiv(seats.size(), perLine) * (seatHeight + SEAT_GAP);
+        }
+    }
+
+    private static int seatHeight(List<OrderRow> rows, Rectangle strip, int perLine) {
+        int lines = 0;
+        int labels = 0;
+        for (OrderRow row : rows) {
+            if (row.seats().isEmpty()) {
+                continue;
+            }
+            lines += ceilDiv(row.seats().size(), perLine);
+            labels += row.label().isEmpty() ? 0 : ROW_LABEL;
+        }
+        int room = (strip.height - ORDER_CAPTION - labels + SEAT_GAP) / Math.max(1, lines) - SEAT_GAP;
+        return Math.clamp(room, SEAT_HEIGHT, SEAT_HEIGHT_MAX);
+    }
+
+    private static void drawSeat(Graphics2D g2, Seat seat, Rectangle box) {
+        int x = box.x;
+        int y = box.y;
+        int seatWidth = box.width;
+        int seatHeight = box.height;
+        float scale = (float) seatHeight / SEAT_HEIGHT;
+        RoundRectangle2D chip = DossierPaint.roundRect(x, y, seatWidth, seatHeight, 10);
+        g2.setColor(seat.passed() ? DossierPaint.CHIP_SPENT : DossierPaint.CHIP);
+        g2.fill(chip);
+        if (seat.speaker()) {
+            g2.setColor(SPEAKER);
+            g2.fill(DossierPaint.roundRect(x, y, Math.round(6 * scale), seatHeight, 6));
+        }
+        Composite normal = g2.getComposite();
+        if (seat.passed()) {
+            g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, PASSED_ALPHA));
+        }
+        String initiative = seat.initiative() < 100 ? String.valueOf(seat.initiative()) : "-";
+        DossierPaint.text(
+                g2,
+                initiative,
+                Math.round(17 * scale),
+                seat.initiativeColour(),
+                x + Math.round(10 * scale),
+                y + Math.round(18 * scale));
+        int iconSize = Math.min(Math.round(SEAT_ICON * scale), seatWidth - 12);
+        int iconX = x + (seatWidth - iconSize) / 2;
+        int iconY = y + Math.round(19 * scale) + (Math.round(SEAT_ICON * scale) - iconSize) / 2;
+        if (seat.icon() != null) {
+            g2.drawImage(seat.icon(), iconX, iconY, iconSize, iconSize, null);
+        } else {
+            drawToken(g2, seat.token(), iconX, iconY + 1, 0.32f * iconSize / SEAT_ICON);
+        }
+        if (seat.ready() != null) {
+            String ready = seat.ready().resources() + "/" + seat.ready().influence();
+            int readySize = Math.round(12 * scale);
+            while (readySize > READY_TEXT_MIN && DossierPaint.width(g2, ready, readySize) > seatWidth - 6) {
+                readySize--;
+            }
+            int readyWidth = DossierPaint.width(g2, ready, readySize);
+            DossierPaint.text(
+                    g2,
+                    ready,
+                    readySize,
+                    DossierPaint.READY,
+                    x + (seatWidth - readyWidth) / 2,
+                    y + seatHeight - Math.round(4 * scale));
+        }
+        g2.setComposite(normal);
+        if (seat.passed()) {
+            g2.setColor(DossierPaint.DIM);
+            g2.setStroke(new BasicStroke(2f * scale));
+            g2.drawLine(x + 6, y + seatHeight - Math.round(8 * scale), x + seatWidth - 6, y + Math.round(8 * scale));
+        }
+        if (seat.active()) {
+            g2.setColor(DossierPaint.ACTIVE);
+            g2.setStroke(new BasicStroke(2.5f));
+            g2.draw(chip);
+        }
     }
 
     private static TrackTokens trackTokens(Data data, int boxWidth) {
         int crowd = data.track().values().stream().mapToInt(List::size).max().orElse(0);
         int inner = boxWidth - 12;
+        TrackTokens roomy = roomyTrackTokens(crowd, inner);
+        if (roomy != null) {
+            return roomy;
+        }
         boolean large = ceilDiv(crowd, tokenColumns(inner, LARGE_TOKEN_STEP)) <= LARGE_TOKEN_MAX_ROWS;
         int step = large ? LARGE_TOKEN_STEP : SMALL_TOKEN_STEP;
         int rowStep = large ? LARGE_TOKEN_ROW : SMALL_TOKEN_ROW;
@@ -110,6 +304,26 @@ public final class ScoringBand {
         int boxHeight = Math.max(BOX_HEIGHT, TOKENS_TOP + ceilDiv(crowd, columns) * rowStep + 4);
         float scale = large ? TRACK_TOKEN_SCALE : SMALL_TRACK_TOKEN_SCALE;
         return new TrackTokens(scale, step, rowStep, columns, boxHeight);
+    }
+
+    @Nullable
+    private static TrackTokens roomyTrackTokens(int crowd, int inner) {
+        int room = BOX_HEIGHT - TOKENS_TOP - 6;
+        for (int percent = TRACK_TOKEN_PERCENT_MAX;
+                percent > TRACK_TOKEN_SCALE * 100;
+                percent -= TRACK_TOKEN_PERCENT_STEP) {
+            float scale = percent / 100f;
+            int tokenWidth = Math.round(CONTROL_TOKEN_WIDTH * scale);
+            int step = tokenWidth + TOKEN_SPACING;
+            int rowStep = Math.round(CONTROL_TOKEN_HEIGHT * scale) + TOKEN_SPACING;
+            int columns = Math.max(1, (inner + TOKEN_SPACING) / step);
+            boolean fits =
+                    tokenWidth <= inner && ceilDiv(Math.max(1, crowd), columns) * rowStep - TOKEN_SPACING <= room;
+            if (fits) {
+                return new TrackTokens(scale, step, rowStep, columns, BOX_HEIGHT);
+            }
+        }
+        return null;
     }
 
     static int tokenColumns(int innerWidth, int step) {
