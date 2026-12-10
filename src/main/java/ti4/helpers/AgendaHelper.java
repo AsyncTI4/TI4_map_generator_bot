@@ -227,7 +227,7 @@ public final class AgendaHelper {
         return Msg.of("agenda.vote.chooseToVote.button").with("name", raw(name));
     }
 
-    static Msg chooseToAbstainButton(String name, boolean futureSight, boolean titleCase) {
+    public static Msg chooseToAbstainButton(String name, boolean futureSight, boolean titleCase) {
         return Msg.of("agenda.vote.chooseToAbstain.button")
                 .with("name", raw(name))
                 .with("futureSight", futureSight ? "yes" : "no")

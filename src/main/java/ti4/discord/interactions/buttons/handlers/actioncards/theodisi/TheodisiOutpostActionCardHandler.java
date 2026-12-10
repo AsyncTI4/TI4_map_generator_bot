@@ -162,7 +162,8 @@ public class TheodisiOutpostActionCardHandler {
                 for (Player otherPlayer : game.getRealPlayers()) {
                     if (otherPlayer != player) {
                         buttons.add(FoWHelper.fogSafeTargetButton(
-                                player.factionButtonChecker() + "resolveMarketOutpost_" + otherPlayer.getFaction(),
+                                player.factionButtonChecker() + "resolveMarketOutpost_"
+                                        + FoWHelper.factionOrColorForButtonId(otherPlayer),
                                 "green",
                                 otherPlayer));
                     }
@@ -242,6 +243,16 @@ public class TheodisiOutpostActionCardHandler {
         ButtonHelperAgents.resolveArtunoCheck(player, 1);
         ButtonHelperAgents.resolveArtunoCheck(target, 1);
 
+        if (game.isFowMode()) {
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(),
+                    marketOutpostFogResult(game, player, playerGain, target, targetGain, player));
+            MessageHelper.sendMessageToChannel(
+                    target.getCorrectChannel(),
+                    marketOutpostFogResult(game, player, playerGain, target, targetGain, target));
+            ButtonHelper.deleteMessage(event);
+            return;
+        }
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 player.getRepresentation() + " and " + target.getRepresentation()
@@ -249,5 +260,18 @@ public class TheodisiOutpostActionCardHandler {
                         + playerGain + "; " + targetGain
                         + ". They may now perform a transaction.");
         ButtonHelper.deleteMessage(event);
+    }
+
+    private static String marketOutpostFogResult(
+            Game game, Player player, String playerGain, Player target, String targetGain, Player viewer) {
+        return player.getRepresentation() + " and " + target.getRepresentation()
+                + " resolved _Market Outpost_: "
+                + gainSeenBy(game, player, playerGain, viewer) + "; "
+                + gainSeenBy(game, target, targetGain, viewer)
+                + ". They may now perform a transaction.";
+    }
+
+    private static String gainSeenBy(Game game, Player gainer, String gain, Player viewer) {
+        return gainer == viewer || FoWHelper.canSeeStatsOfPlayer(game, gainer, viewer) ? gain : "(+1)";
     }
 }
