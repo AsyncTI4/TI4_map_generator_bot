@@ -122,7 +122,7 @@ class SearchTilesSubcommand extends SearchComponentModelSubcommand {
                     .forEach(tiles::add);
         }
         if (asImage) {
-            sendCatalogueImage(event, tiles);
+            sendCatalogueImage(event, tiles, language);
             return;
         }
         SearchHelper.sendSearchEmbedsToEventChannel(
@@ -132,7 +132,8 @@ class SearchTilesSubcommand extends SearchComponentModelSubcommand {
                         .toList());
     }
 
-    private static void sendCatalogueImage(SlashCommandInteractionEvent event, List<TileModel> tiles) {
+    private static void sendCatalogueImage(
+            SlashCommandInteractionEvent event, List<TileModel> tiles, SupportedLanguage language) {
         List<TileModel> shown = TileCatalogueImage.catalogued(tiles);
         MessageChannel channel = event.getMessageChannel();
         if (shown.isEmpty()) {
@@ -144,12 +145,12 @@ class SearchTilesSubcommand extends SearchComponentModelSubcommand {
         }
         MessageHelper.sendMessageToChannel(channel, "Drawing " + shown.size() + " tiles, grouped by type...");
         ExecutorServiceManager.runAsync(
-                "tile catalogue", CATALOGUE_TIME_WARNING_SECONDS, () -> postCatalogue(channel, shown));
+                "tile catalogue", CATALOGUE_TIME_WARNING_SECONDS, () -> postCatalogue(channel, shown, language));
     }
 
-    private static void postCatalogue(MessageChannel channel, List<TileModel> tiles) {
+    private static void postCatalogue(MessageChannel channel, List<TileModel> tiles, SupportedLanguage language) {
         try {
-            TileCatalogueImage.upload(tiles)
+            TileCatalogueImage.upload(tiles, language)
                     .ifPresentOrElse(
                             upload -> MessageHelper.sendFileUploadToChannel(channel, upload),
                             () -> MessageHelper.sendMessageToChannel(

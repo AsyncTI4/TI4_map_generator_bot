@@ -16,6 +16,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.DisplayType;
+import ti4.i18n.SupportedLanguage;
 import ti4.service.fow.FogMemoryService;
 import ti4.service.fow.FogViewer;
 
@@ -53,9 +54,14 @@ public final class TileLayers {
         return new TileLayers(new TileScene(game, displayType, viewer, new RenderWarnings()));
     }
 
+    public static TileLayers forPreparedViewer(
+            Game game, FogViewer viewer, @Nullable DisplayType displayType, SupportedLanguage language) {
+        return new TileLayers(new TileScene(game, displayType, viewer, new RenderWarnings(), language));
+    }
+
     public TileLayers withDisplayType(@Nullable DisplayType displayType) {
-        return new TileLayers(
-                new TileScene(scene.game(), displayType, scene.viewer(), new RenderWarnings(), scene.hyperlanes()));
+        return new TileLayers(new TileScene(
+                scene.game(), displayType, scene.viewer(), new RenderWarnings(), scene.hyperlanes(), scene.language()));
     }
 
     TileScene scene() {
