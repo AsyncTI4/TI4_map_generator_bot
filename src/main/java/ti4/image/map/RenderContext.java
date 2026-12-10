@@ -27,6 +27,7 @@ final class RenderContext {
     private final MapCanvasLayout canvas;
     private final MapFocus focus;
     private final Player areaPrefsOwner;
+    private final PlayerAreaOverride areaOverride;
     private final SupportedLanguage language;
 
     private RenderContext(
@@ -41,9 +42,11 @@ final class RenderContext {
             BoardLayout board,
             MapCanvasLayout canvas,
             MapFocus focus,
-            @Nullable Player areaPrefsOwner) {
+            @Nullable Player areaPrefsOwner,
+            @Nullable PlayerAreaOverride areaOverride) {
         this.game = game;
         this.areaPrefsOwner = areaPrefsOwner;
+        this.areaOverride = areaOverride;
         this.displayType = displayType;
         this.basicType = basicType;
         this.fog = fog;
@@ -80,7 +83,8 @@ final class RenderContext {
                 board,
                 canvas,
                 request.focus(),
-                areaPrefsOwner(game, request.event(), viewer));
+                areaPrefsOwner(game, request.event(), viewer),
+                request.areaOverride());
     }
 
     @Nullable
@@ -184,6 +188,11 @@ final class RenderContext {
     @Nullable
     Player areaPrefsOwner() {
         return areaPrefsOwner;
+    }
+
+    @Nullable
+    PlayerAreaOverride areaOverride() {
+        return areaOverride;
     }
 
     @Nullable
