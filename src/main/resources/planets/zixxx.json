@@ -1,0 +1,25 @@
+{
+    "planetLayout": {
+        "unitHolderName": "zixxx",
+        "resourcesLocation": "BottomLeft",
+        "centerPosition": {
+            "x": 170,
+            "y": 128
+        }
+    },
+    "id": "zixxx",
+    "tileId": "bcl03",
+    "name": "Zixxx",
+    "aliases": [
+        "zixxx"
+    ],
+    "resources": 3,
+    "influence": 4,
+    "factionHomeworld": "zixxx",
+    "planetType": "FACTION",
+    "cardImagePath": null,
+    "techSpecialties": null,
+    "legendaryAbilityName": null,
+    "legendaryAbilityText": null,
+    "source": "bigcityleif"
+}

@@ -1,0 +1,26 @@
+{
+    "planetLayout": {
+        "unitHolderName": "dorro",
+        "resourcesLocation": "TopRight",
+        "centerPosition": {
+            "x": 209,
+            "y": 80
+        }
+    },
+    "id": "dorro",
+    "tileId": "bcl02",
+    "name": "Dorro",
+    "aliases": [
+        "thrankir",
+        "dorro"
+    ],
+    "resources": 1,
+    "influence": 0,
+    "factionHomeworld": "thrankir",
+    "planetType": "FACTION",
+    "cardImagePath": null,
+    "techSpecialties": null,
+    "legendaryAbilityName": null,
+    "legendaryAbilityText": null,
+    "source": "bigcityleif"
+}

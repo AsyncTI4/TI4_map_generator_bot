@@ -1,0 +1,29 @@
+[
+    {
+        "alias": "bclpnnayeenshii",
+        "name": "Contract Kill",
+        "faction": "nayeenshii",
+        "color": "",
+        "playArea": false,
+        "source": "bigcityleif",
+        "text": "At the start of your turn, you may allow the Nayeenshii player to discard 1 action card and produce 1 hit against another players ship if there are no other ships in its system and it is adjacent to a system containing 1 or more of your ships. Then, return this card to the Nayeenshii player."
+    },
+    {
+        "alias": "bclpnthrankir",
+        "name": "The Devil is in the Detail",
+        "faction": "thrankir",
+        "color": "",
+        "playArea": false,
+        "source": "bigcityleif",
+        "text": "At the end of your turn, you may roll a die. On a result of 1-5, gain 2 trade goods. On a result of 6-10, the Thrankir player places 2 infantry into coexistence on a non-home planet you control. Then, return this card to the Thrankir player."
+    },
+    {
+        "alias": "bclpnzixxx",
+        "name": "Bottled Lightning",
+        "faction": "zixxx",
+        "color": "",
+        "playArea": false,
+        "source": "bigcityleif",
+        "text": "At the end of your turn: You may perform an additional action. Then, return this card to the Zixxxian player."
+    }
+]
