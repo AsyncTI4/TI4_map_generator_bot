@@ -52,7 +52,8 @@ public class MapRenderPipeline {
                                         renderEvent.displayType,
                                         renderEvent.event,
                                         renderEvent.segment,
-                                        renderEvent.focus),
+                                        renderEvent.focus,
+                                        renderEvent.areaOverride),
                                 timings);
                         uploadToDiscord(snapshot, result, timings, renderEvent.callback());
                         if (renderEvent.uploadToWebsite) {
@@ -189,7 +190,19 @@ public class MapRenderPipeline {
         if (game == null) {
             throw new IllegalArgumentException("game cannot be null in render pipeline");
         }
-        render(new RenderEvent(game, null, displayType, null, callback, false, focus));
+        render(new RenderEvent(game, null, displayType, null, callback, false, focus, null));
+    }
+
+    public static void queueWithPlayerAreaOverride(
+            Game game,
+            @Nullable GenericInteractionCreateEvent event,
+            @Nullable String segment,
+            PlayerAreaOverride areaOverride,
+            Consumer<FileUpload> callback) {
+        if (game == null) {
+            throw new IllegalArgumentException("game cannot be null in render pipeline");
+        }
+        render(new RenderEvent(game, event, DisplayType.all, segment, callback, false, null, areaOverride));
     }
 
     private static void queue(
@@ -202,7 +215,7 @@ public class MapRenderPipeline {
         if (game == null) {
             throw new IllegalArgumentException("game cannot be null in render pipeline");
         }
-        render(new RenderEvent(game, event, displayType, segment, callback, uploadToWebsite, null));
+        render(new RenderEvent(game, event, displayType, segment, callback, uploadToWebsite, null, null));
     }
 
     public static ShutdownResult shutdown() {
@@ -217,5 +230,6 @@ public class MapRenderPipeline {
             String segment,
             Consumer<FileUpload> callback,
             boolean uploadToWebsite,
-            MapFocus focus) {}
+            MapFocus focus,
+            PlayerAreaOverride areaOverride) {}
 }
