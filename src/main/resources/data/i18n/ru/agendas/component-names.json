@@ -170,6 +170,9 @@
   "terraforming_initiative": {
     "name": "Терраформирование"
   },
+  "tf-bless": {
+    "name": "Благословить"
+  },
   "travel_ban": {
     "name": "Ограничение на Передвижение"
   },

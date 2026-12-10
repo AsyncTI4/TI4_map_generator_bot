@@ -14,6 +14,40 @@ import ti4.testUtils.BaseTi4Test;
 class CyrillicSearchTest extends BaseTi4Test {
 
     @Test
+    void breakthroughSearchUsesThePrintedNameAndPreservesTheAlias() {
+        var choices = FindService.queryChoices(
+                Constants.SEARCH_BREAKTHROUGHS, "икона", ComponentSource.thunders_edge, SupportedLanguage.RU);
+        assertThat(choices).extracting(Command.Choice::getAsString).containsExactly("bastionbt");
+        assertThat(choices.getFirst().getName()).contains("Икона");
+
+        var breakthrough = Mapper.getBreakthrough("bastionbt");
+        var english = breakthrough.getRepresentationEmbed(true);
+        var russian = breakthrough.getRepresentationEmbed(true, SupportedLanguage.RU);
+        assertThat(english.getTitle()).contains("The Icon");
+        assertThat(russian.getTitle()).contains("Икона");
+        assertThat(russian.getDescription()).isEqualTo(english.getDescription());
+        assertThat(russian.getFooter()).isEqualTo(english.getFooter());
+    }
+
+    @Test
+    void twilightFallChoicesUseTheVariantNameIncludingEnglishFallback() {
+        var genome = FindService.queryChoices("Геномы", "спокойный", ComponentSource.pok, SupportedLanguage.RU);
+        assertThat(genome).extracting(Command.Choice::getAsString).containsExactly("arborecagent");
+        assertThat(genome.getFirst().getName()).contains("Спокойный геном");
+
+        var otherGenome = FindService.queryChoices(
+                Constants.SEARCH_GENOMES, "titansagent", ComponentSource.pok, SupportedLanguage.RU);
+        assertThat(otherGenome).extracting(Command.Choice::getAsString).containsExactly("titansagent");
+        assertThat(otherGenome.getFirst().getName())
+                .contains(Mapper.getLeader("titansagent").getTFNameIfAble());
+
+        var paradigm = FindService.queryChoices(
+                Constants.SEARCH_PARADIGMS, "сотворение", ComponentSource.twilights_fall, SupportedLanguage.RU);
+        assertThat(paradigm).extracting(Command.Choice::getAsString).containsExactly("forgehero");
+        assertThat(paradigm.getFirst().getName()).contains("Сотворение легенды");
+    }
+
+    @Test
     void queryFindsTranslatedNamesAndDisplaysTheRequestedLanguage() {
         var planets = FindService.filteredItems(
                 Constants.SEARCH_PLANETS, "молл—прайм", ComponentSource.base, SupportedLanguage.RU);

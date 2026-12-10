@@ -30,6 +30,7 @@ import ti4.discord.interactions.routing.SelectionHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Lang;
 import ti4.logging.BotLogger;
 import ti4.message.componentsV2.ComponentPanel;
 import ti4.message.componentsV2.PanelView;
@@ -128,7 +129,7 @@ public class PlayerAreaPanel {
                         .stream()
                         .filter(item -> optionValue(item).equals(picked))
                         .findFirst()
-                        .map(item -> PlayerAreaText.embed(game, seat.get(), item));
+                        .map(item -> PlayerAreaText.embed(game, seat.get(), item, Lang.of(event, game)));
         if (embed.isEmpty()) {
             ComponentPanel.tell(event, "No card text found for that item.");
             return;

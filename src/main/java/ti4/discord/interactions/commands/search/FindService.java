@@ -23,6 +23,8 @@ import ti4.i18n.ModelType;
 import ti4.i18n.SearchText;
 import ti4.i18n.SupportedLanguage;
 import ti4.i18n.Texts;
+import ti4.model.LeaderModel;
+import ti4.model.Mapper;
 import ti4.model.Source.ComponentSource;
 
 @UtilityClass
@@ -133,19 +135,24 @@ public class FindService {
 
     static List<Command.Choice> queryChoices(
             String typeKey, String query, ComponentSource source, SupportedLanguage language) {
+        FindSpec type = getType(typeKey);
+        boolean twilightsFall = type != null
+                && (Constants.SEARCH_GENOMES.equals(type.key()) || Constants.SEARCH_PARADIGMS.equals(type.key()));
         return filteredItems(typeKey, StringUtils.isBlank(query) ? ALL : query, source, language).stream()
                 .filter(item ->
                         StringUtils.isNotBlank(item.alias()) && item.alias().length() <= 100)
                 .limit(25)
                 .map(item -> new Command.Choice(
-                        StringUtils.abbreviate(choiceName(item, language, typeKey), 100), item.alias()))
+                        StringUtils.abbreviate(choiceName(item, language, twilightsFall), 100), item.alias()))
                 .toList();
     }
 
-    private static String choiceName(FindItem item, SupportedLanguage language, String typeKey) {
-        boolean twilightsFall = Constants.SEARCH_GENOMES.equals(typeKey) || Constants.SEARCH_PARADIGMS.equals(typeKey);
-        String name = twilightsFall ? item.translatedField("tfName", language) : null;
-        if (name == null) name = item.translatedField("name", language);
+    private static String choiceName(FindItem item, SupportedLanguage language, boolean twilightsFall) {
+        LeaderModel leader = twilightsFall ? Mapper.getLeader(item.alias()) : null;
+        String name = leader != null && leader.getTFName().isPresent()
+                ? item.translatedField("tfName", language)
+                : item.translatedField("name", language);
+        if (name == null && leader != null) name = leader.getTFNameIfAble();
         return name == null
                 ? StringUtils.defaultIfBlank(item.autoCompleteName(), item.alias())
                 : name + " [" + item.source() + "]";

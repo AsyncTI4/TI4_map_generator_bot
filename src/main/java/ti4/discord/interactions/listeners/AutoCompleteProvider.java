@@ -51,6 +51,7 @@ import ti4.model.DeckModel;
 import ti4.model.EmbeddableModel;
 import ti4.model.ExploreModel;
 import ti4.model.FactionModel;
+import ti4.model.LeaderModel;
 import ti4.model.MapTemplateModel;
 import ti4.model.Mapper;
 import ti4.model.ModelInterface;
@@ -1864,6 +1865,9 @@ class AutoCompleteProvider {
                     String translated = language.isEnglish()
                             ? null
                             : Mapper.getLocalizedText().translatedName(model, language, twilightsFall);
+                    if (translated == null && twilightsFall && model instanceof LeaderModel leader) {
+                        translated = leader.getTFNameIfAble();
+                    }
                     String name = translated == null
                             ? model.getAutoCompleteName()
                             : translated + " [" + model.getSource() + "]";

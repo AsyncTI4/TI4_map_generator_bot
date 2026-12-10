@@ -58,12 +58,13 @@ class FindRegistry {
                             () -> Mapper.getAttachments().values(),
                             EmbeddableModel::getRepresentationEmbed,
                             EmbeddableModel::getRepresentationEmbed),
-                    spec(
+                    localizedSpec(
                             Constants.SEARCH_BREAKTHROUGHS,
+                            ModelType.BREAKTHROUGH,
                             "Breakthroughs",
                             () -> Mapper.getBreakthroughs().values(),
-                            model -> model.getRepresentationEmbed(true),
-                            model -> model.getRepresentationEmbed(true)),
+                            (model, language) -> model.getRepresentationEmbed(true, language),
+                            (model, language) -> model.getRepresentationEmbed(true, language)),
                     spec(
                             Constants.SEARCH_DECKS,
                             "Decks",

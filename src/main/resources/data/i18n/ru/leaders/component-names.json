@@ -1,7 +1,9 @@
 {
   "arborecagent": {
     "name": "Летани Осфа",
-    "shortName": "Летани Осфа"
+    "shortName": "Летани Осфа",
+    "tfName": "Спокойный геном",
+    "tfShortName": "Спокойный геном"
   },
   "arboreccommander": {
     "name": "Дирзуга Рофаль",
@@ -81,7 +83,9 @@
   },
   "empyreanhero": {
     "name": "Консерватор Просион",
-    "shortName": "Консерватор Просион"
+    "shortName": "Консерватор Просион",
+    "tfName": "Открытие ока",
+    "tfShortName": "Открытие ока"
   },
   "firmamentagent": {
     "name": "Майру Вос",
@@ -94,6 +98,9 @@
   "firmamenthero": {
     "name": "Шарсисс",
     "shortName": "Шарсисс"
+  },
+  "forgehero": {
+    "name": "Сотворение легенды"
   },
   "ghostagent": {
     "name": "Эмиссар Тайвра",
@@ -146,6 +153,10 @@
   "keleresheroodlynn": {
     "name": "Одлинн Мирр",
     "shortName": "Одлинн Мирр"
+  },
+  "l1z1xagent": {
+    "tfName": "Жестокий геном",
+    "tfShortName": "Жестокий геном"
   },
   "l1z1xhero": {
     "name": "Рулевой",
@@ -217,7 +228,9 @@
   },
   "naazagent": {
     "name": "Гарв и Гунн",
-    "shortName": "Гарв и Гунн"
+    "shortName": "Гарв и Гунн",
+    "tfName": "Любопытный геном",
+    "tfShortName": "Любопытный геном"
   },
   "naazcommander": {
     "name": "Дарт и Тай",
@@ -341,7 +354,9 @@
   },
   "winnuhero": {
     "name": "Матис Матинус",
-    "shortName": "Матис Матинус"
+    "shortName": "Матис Матинус",
+    "tfName": "Грехи отца",
+    "tfShortName": "Грехи отца"
   },
   "xxchaagent": {
     "name": "Ггрокуто Ринн",

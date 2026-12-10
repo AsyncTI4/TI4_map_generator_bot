@@ -268,8 +268,8 @@ public final class FoWHelper {
     public static void notifyAffectedInFog(Game game, @Nullable Player affected, String message) {
         if (game.isFowMode() && affected != null && affected.isRealPlayer() && !affected.isNeutral()) {
             String ping = affected.getPing();
-            MessageHelper.sendMessageToChannel(
-                    affected.getCorrectChannel(), ping.isEmpty() ? message : ping + " " + message);
+            String pingedMessage = ping.isEmpty() ? message : ping + " " + message;
+            MessageHelper.sendMessageToChannel(affected.getCorrectChannel(), pingedMessage);
         }
     }
 

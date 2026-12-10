@@ -141,7 +141,7 @@ class ListPlayerInfoButtonHandler {
                                     game, Mapper.getPromissoryNote(pn), false, false, false));
                         }
                     }
-                    messageEmbeds.addAll(breakthroughEmbeds(game, p2));
+                    messageEmbeds.addAll(breakthroughEmbeds(game, p2, language));
                 }
                 case "abilities" -> {
                     for (String ability : p2.getAbilities()) {
@@ -161,7 +161,7 @@ class ListPlayerInfoButtonHandler {
                                 game, Mapper.getTech(tech), false, false, language));
                     }
                 }
-                case "breakthrough" -> messageEmbeds.addAll(breakthroughEmbeds(game, p2));
+                case "breakthrough" -> messageEmbeds.addAll(breakthroughEmbeds(game, p2, language));
                 case "tech" -> {
                     for (String tech : p2.getTechs()) {
                         messageEmbeds.add(FrankenAlternateTextService.getTechnologyEmbed(
@@ -205,11 +205,11 @@ class ListPlayerInfoButtonHandler {
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
-    private static List<MessageEmbed> breakthroughEmbeds(Game game, Player player) {
+    private static List<MessageEmbed> breakthroughEmbeds(Game game, Player player, SupportedLanguage language) {
         List<MessageEmbed> embeds = new ArrayList<>();
         for (BreakthroughModel bt : player.getBreakthroughModels()) {
-            embeds.addAll(
-                    bt.withLinkedUnitEmbed(FrankenAlternateTextService.getBreakthroughEmbed(game, bt, false), false));
+            embeds.addAll(bt.withLinkedUnitEmbed(
+                    FrankenAlternateTextService.getBreakthroughEmbed(game, bt, false, language), false, language));
             if ("arvaxibt".equals(bt.getAlias())) {
                 embeds.add(ArvaxiBreakthroughHandler.mobilizationEngineEmbed(game));
             }

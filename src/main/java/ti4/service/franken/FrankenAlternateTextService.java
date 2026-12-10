@@ -94,7 +94,12 @@ public class FrankenAlternateTextService {
     }
 
     public static MessageEmbed getBreakthroughEmbed(Game game, BreakthroughModel model, boolean includeID) {
-        MessageEmbed embed = model.getRepresentationEmbed(includeID);
+        return getBreakthroughEmbed(game, model, includeID, SupportedLanguage.EN);
+    }
+
+    public static MessageEmbed getBreakthroughEmbed(
+            Game game, BreakthroughModel model, boolean includeID, SupportedLanguage language) {
+        MessageEmbed embed = model.getRepresentationEmbed(includeID, language);
         if (!hasAlternateText(game, DraftCategory.BREAKTHROUGH, model.getAlias())) {
             return embed;
         }

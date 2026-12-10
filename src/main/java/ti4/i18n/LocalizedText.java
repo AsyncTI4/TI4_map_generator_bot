@@ -1,6 +1,7 @@
 package ti4.i18n;
 
 import javax.annotation.Nullable;
+import ti4.model.LeaderModel;
 import ti4.model.ModelInterface;
 
 public final class LocalizedText {
@@ -39,7 +40,11 @@ public final class LocalizedText {
     public String translatedName(ModelInterface model, SupportedLanguage language, boolean twilightsFall) {
         ModelType type = ModelType.of(model);
         if (type == null) return null;
-        String field = twilightsFall && type == ModelType.LEADER ? "tfName" : "name";
+        String field = twilightsFall
+                        && model instanceof LeaderModel leader
+                        && leader.getTFName().isPresent()
+                ? "tfName"
+                : "name";
         return translatedField(type, model.getAlias(), field, language);
     }
 

@@ -8,6 +8,7 @@ import javax.annotation.Nullable;
 import ti4.model.AbilityModel;
 import ti4.model.ActionCardModel;
 import ti4.model.AgendaModel;
+import ti4.model.BreakthroughModel;
 import ti4.model.ColorableModelInterface;
 import ti4.model.ExploreModel;
 import ti4.model.FactionModel;
@@ -45,7 +46,8 @@ public enum ModelType {
     STRATEGY_CARD("strategy_cards", Mapper::getStrategyCard, StrategyCardModel::getName),
     ABILITY("abilities", Mapper::getAbility, AbilityModel::getName, "shortName"),
     SYSTEM("systems", TileHelper::getTileById, TileModel::getNameNullSafe),
-    GALACTIC_EVENT("galactic_events", Mapper::getGalacticEvent, GalacticEventModel::getName);
+    GALACTIC_EVENT("galactic_events", Mapper::getGalacticEvent, GalacticEventModel::getName),
+    BREAKTHROUGH("breakthroughs", Mapper::getBreakthrough, BreakthroughModel::getName, "shortName");
 
     private final String dataFolder;
     private final Function<String, ? extends ModelInterface> modelLookup;
@@ -97,6 +99,7 @@ public enum ModelType {
             case AbilityModel ignored -> ABILITY;
             case TileModel ignored -> SYSTEM;
             case GalacticEventModel ignored -> GALACTIC_EVENT;
+            case BreakthroughModel ignored -> BREAKTHROUGH;
             default -> null;
         };
     }
