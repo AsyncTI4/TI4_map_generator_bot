@@ -1596,6 +1596,7 @@ public final class Constants {
     public static final String RELIC_DECK_ID = "relic_deck_id";
     public static final String AGENDA_DECK_ID = "agenda_deck_id";
     public static final String EXPLORATION_DECK_ID = "exploration_deck_id";
+    public static final String DECK_RECIPES = "deck_recipes";
     public static final String STATS_ANCHOR_LOCATION = "stats_anchor_location";
     public static final String STATS_TRACKED_USER_ID = "stats_tracked_user_id";
     public static final String STATS_TRACKED_USER_NAME = "stats_tracked_user_name";

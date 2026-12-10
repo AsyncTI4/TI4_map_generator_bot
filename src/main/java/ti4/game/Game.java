@@ -11,6 +11,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
+import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -102,6 +103,8 @@ import ti4.model.ActionCardModel;
 import ti4.model.BoardPosition;
 import ti4.model.BorderAnomalyHolder;
 import ti4.model.DeckModel;
+import ti4.model.DeckModel.DeckType;
+import ti4.model.DeckRecipe;
 import ti4.model.ExploreModel;
 import ti4.model.FactionModel;
 import ti4.model.GalaxyNames;
@@ -215,6 +218,8 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
     @Getter
     @Setter
     private Map<String, List<String>> scoredPublicObjectives = new LinkedHashMap<>();
+
+    private final Map<DeckType, DeckRecipe> deckRecipes = new EnumMap<>(DeckType.class);
 
     @Getter
     @Setter
@@ -469,6 +474,27 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
 
     public String getEndedDateString() {
         return Helper.getDateRepresentation(getEndedDate());
+    }
+
+    public DeckRecipe getDeckRecipe(DeckType deckType) {
+        return deckRecipes.getOrDefault(deckType, DeckRecipe.EMPTY);
+    }
+
+    public void setDeckRecipe(DeckType deckType, DeckRecipe recipe) {
+        if (recipe == null || recipe.isEmpty()) {
+            deckRecipes.remove(deckType);
+        } else {
+            deckRecipes.put(deckType, recipe);
+        }
+    }
+
+    public Map<DeckType, DeckRecipe> getDeckRecipes() {
+        return Collections.unmodifiableMap(deckRecipes);
+    }
+
+    public void setDeckRecipes(Map<DeckType, DeckRecipe> recipes) {
+        deckRecipes.clear();
+        recipes.forEach(this::setDeckRecipe);
     }
 
     public boolean hasBorderAnomalyOn(String tile, Integer direction) {
