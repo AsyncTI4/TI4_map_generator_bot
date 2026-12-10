@@ -1,0 +1,38 @@
+[
+    {
+        "alias": "nayeenshiibt",
+        "name": "Enhanced Interrogation",
+        "shortName": "Enhanced\nInterrogation",
+        "faction": "nayeenshii",
+        "synergy": [
+            "WARFARE",
+            "PROPULSION"
+        ],
+        "text": "Once per turn, when you destroy another player's non-fighter ship, you may draw 1 action card. Other players cannot gain action cards from your hand through component actions.",
+        "source": "bigcityleif"
+    },
+    {
+        "alias": "thrankirbt",
+        "name": "Dark Eclipse",
+        "shortName": "Dark\nEclipse",
+        "faction": "thrankir",
+        "synergy": [
+            "BIOTIC",
+            "PROPULSION"
+        ],
+        "text": "ACTION: Exhaust this card to ready 2 of your exhausted planets and exhuast 2 of your readied planets. All of your exhausted planets gain PRODUCTION 1 as if they were units.",
+        "source": "bigcityleif"
+    },
+    {
+        "alias": "zixxxbt",
+        "name": "Pair Produciton Relay",
+        "shortName": "Pair Production\nRelay",
+        "faction": "zixxx",
+        "synergy": [
+            "PROPULSION",
+            "BIOTIC"
+        ],
+        "text": "You may spend Battery tokens from your faction sheet as if they were trade goods. When you destroy a non-fighter ship controlled by another player, place a Battery token on your faction sheet.",
+        "source": "bigcityleif"
+    }
+]
