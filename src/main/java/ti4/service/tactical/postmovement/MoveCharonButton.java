@@ -4,8 +4,8 @@ import java.util.List;
 import net.dv8tion.jda.api.components.buttons.Button;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.i18n.Msg;
+import ti4.model.UnitModel;
 import ti4.service.emoji.MiscEmojis;
-import ti4.service.map.RefractureRulesService;
 import ti4.service.tactical.PostMovementAbilityButton;
 import ti4.service.tactical.PostMovementButtonContext;
 import ti4.service.tactical.TacticalMessages;
@@ -13,7 +13,11 @@ import ti4.service.tactical.TacticalMessages;
 public final class MoveCharonButton implements PostMovementAbilityButton {
     @Override
     public boolean enabled(PostMovementButtonContext ctx) {
-        return RefractureRulesService.canMoveCharonTo(ctx.game(), ctx.player(), ctx.tile());
+        return ctx.player().getPlanets().contains("charontoken")
+                && ctx.game().getTileFromPlanet("charontoken") != null
+                && ctx.game().getTileFromPlanet("charontoken") != ctx.tile()
+                && !ctx.tile().isHomeSystem(ctx.game())
+                && ctx.tile().containsPlayersUnitsWithModelCondition(ctx.player(), UnitModel::getIsShip);
     }
 
     @Override

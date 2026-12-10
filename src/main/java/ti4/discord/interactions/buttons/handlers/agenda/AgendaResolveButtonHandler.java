@@ -209,6 +209,8 @@ public class AgendaResolveButtonHandler {
         List<Player> riders = AgendaHelper.getWinningRiders(winner, game, event);
         ThirtyKActionCardHooks.resolveAgendaPredictions(game, winner, event);
         List<Player> voters = AgendaHelper.getWinningVoters(winner, game);
+        AgendaHelper.getPlayersWhoCastLosingVotes(winner, game)
+                .forEach(player -> CommanderUnlockCheckService.checkPlayer(player, "revenantveylor"));
         VeylorLeadersHandler.resolveVeylorHeroLosingVote(game, winner);
         VeylorAbilitiesHandler.resolveLobbyistDues(event, game, winner);
         VeylorLeadersHandler.resolveVeylorCommanderLosingVote(event, game, winner);

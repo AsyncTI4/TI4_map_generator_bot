@@ -16,7 +16,6 @@ public class RefractureRulesService {
 
     private static final String FENRIR_KEY = "refractureFenrir";
     private static final String CHARON_PLANET = "charontoken";
-    private static final String CHARON_MOVEMENT_KEY = "refractureCharonMovement_";
     private static final String DEMETER_CAPACITY_KEY = "refractureDemeterCapacity_";
     private static final String LEKYTHOI_PENDING_KEY = "refractureLekythoiPending_";
     private static final String MAAHES_KEY = "refractureMaahes_";
@@ -41,7 +40,6 @@ public class RefractureRulesService {
     public static void clearTacticalState(Game game) {
         game.removeStoredValue(FENRIR_KEY);
         game.getRealPlayers().forEach(player -> {
-            game.removeStoredValue(CHARON_MOVEMENT_KEY + player.getFaction());
             game.removeStoredValue(MAAHES_KEY + player.getFaction());
         });
     }
@@ -123,17 +121,6 @@ public class RefractureRulesService {
                 && charonTile == tile
                 && tile != null
                 && tile.getUnitHolderFromPlanet(CHARON_PLANET) != null;
-    }
-
-    public static boolean canMoveCharonTo(Game game, Player player, Tile destination) {
-        Tile charonTile = game.getTileFromPlanet(CHARON_PLANET);
-        return game.isRefractureMode()
-                && player.getPlanets().contains(CHARON_PLANET)
-                && destination != null
-                && charonTile != null
-                && charonTile != destination
-                && !destination.isHomeSystem(game)
-                && destination.getPosition().equals(game.getActiveSystem());
     }
 
     public static boolean canDoubleDemeterCapacity(Game game, Player player) {
