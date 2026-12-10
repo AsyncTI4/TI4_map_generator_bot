@@ -74,15 +74,13 @@ class Acd2CardUpdatesTest extends BaseTi4Test {
     }
 
     @Test
-    void fracturedRealityOffersGroundForcesAndRespectsTheRoll() {
-        List<UnitModel> units = Acd2UnitHelper.getUnitsWithCostAtMost(player, tile, 1);
-        assertThat(units)
+    void fracturedRealityOffersOnlyShipsWithinTheRoll() {
+        assertThat(FracturedRealityAcd2ButtonHandler.getReplacementShips(player, tile, 1))
                 .extracting(UnitModel::getUnitType)
-                .contains(UnitType.Fighter, UnitType.Infantry, UnitType.Destroyer)
-                .doesNotContain(UnitType.Mech, UnitType.Carrier, UnitType.Pds, UnitType.Spacedock);
-        assertThat(Acd2UnitHelper.getUnitsWithCostAtMost(player, tile, 2))
+                .containsExactlyInAnyOrder(UnitType.Fighter, UnitType.Destroyer);
+        assertThat(FracturedRealityAcd2ButtonHandler.getReplacementShips(player, tile, 2))
                 .extracting(UnitModel::getUnitType)
-                .contains(UnitType.Mech, UnitType.Cruiser);
+                .containsExactlyInAnyOrder(UnitType.Fighter, UnitType.Destroyer, UnitType.Cruiser);
     }
 
     @Test
@@ -134,9 +132,14 @@ class Acd2CardUpdatesTest extends BaseTi4Test {
             assertThat(pending).startsWith("101_");
             FracturedRealityAcd2ButtonHandler.resolveFracturedRealityPlace(
                     player, game, event, "fracturedRealityPlace_gf");
+            units.verifyNoInteractions();
+            assertThat(game.getStoredValue("fracturedRealityPending_actor")).isEqualTo(pending);
+
             FracturedRealityAcd2ButtonHandler.resolveFracturedRealityPlace(
-                    player, game, event, "fracturedRealityPlace_gf");
-            units.verify(() -> AddUnitService.addUnits(event, tile, game, player.getColor(), "1 gf"), times(1));
+                    player, game, event, "fracturedRealityPlace_ff");
+            FracturedRealityAcd2ButtonHandler.resolveFracturedRealityPlace(
+                    player, game, event, "fracturedRealityPlace_ff");
+            units.verify(() -> AddUnitService.addUnits(event, tile, game, player.getColor(), "1 ff"), times(1));
             assertThat(game.getStoredValue("fracturedRealityPending_actor")).isEmpty();
         }
     }

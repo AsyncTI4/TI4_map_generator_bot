@@ -1186,7 +1186,7 @@
         "name": "Fractured Reality",
         "phase": "Any",
         "window": "After 1 of your ships moves between 2 systems that do not share a border",
-        "text": "Roll 1 die. Replace that ship with 1 unit from your reinforcements with a cost equal to or less than the result of that die.",
+        "text": "Roll 1 die. Replace that ship with 1 ship from your reinforcements with a cost equal to or less than the result of that die.",
         "flavorText": "\"As we lack the form of your world, you will lack that of ours,\" Taivra said without tone. \"Let us hope you are better prepared for your first pilgrimage than we were for ours.\"",
         "source": "action_deck_2"
     },
@@ -1197,7 +1197,7 @@
         "window": "ACTION",
         "text": "Replace 1 of your non-fighter ships with 1 carrier and 1 infantry from your reinforcements.",
         "automationID": "hijack",
-        "flavorText": "Ipswitch shoved the bound captain into the bay with the other prisoners. \"Good thing you answered that distress call. Thought I'd die of boredom on this old clunker.\" He tossed the command key over his shoulder, grinning as he swaggered to his new toy.",
+        "flavorText": "Ipswitch shoved the bound captain into the bay with the other prisoners. \"Good thing you answered that distress call. Thought I'd die of boredom on this old clunker.\"",
         "source": "action_deck_2"
     },
     {
