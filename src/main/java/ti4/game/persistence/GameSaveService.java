@@ -657,6 +657,10 @@ class GameSaveService {
 
         writer.write(Constants.AC_DECK_ID + " " + game.getAcDeckID());
         writer.write(System.lineSeparator());
+        if (!game.getDeckRecipes().isEmpty()) {
+            writer.write(Constants.DECK_RECIPES + " " + mapper.writeValueAsString(game.getDeckRecipes()));
+            writer.write(System.lineSeparator());
+        }
         writer.write(Constants.SO_DECK_ID + " " + game.getSoDeckID());
         writer.write(System.lineSeparator());
         writer.write(Constants.STAGE_1_PUBLIC_DECK_ID + " " + game.getStage1PublicDeckID());

@@ -5,7 +5,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import lombok.Data;
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.MessageEmbed;
@@ -24,6 +26,7 @@ public class DeckModel implements ModelInterface, EmbeddableModel {
     private DeckType type;
     private String description;
     private List<String> cardIDs;
+    private List<String> deckIDs;
     private ComponentSource source;
 
     public enum DeckType {
@@ -93,26 +96,47 @@ public class DeckModel implements ModelInterface, EmbeddableModel {
                 && name != null
                 && type != null
                 && description != null
-                && cardIDs != null
+                && (cardIDs != null || isBuiltFromDecks())
                 && source != null;
     }
 
+    public boolean isBuiltFromDecks() {
+        return deckIDs != null && !deckIDs.isEmpty();
+    }
+
+    public List<String> getCardIDs() {
+        return isBuiltFromDecks() ? cardsOfDecks(deckIDs) : cardIDs;
+    }
+
+    public static List<String> cardsOfDecks(List<String> deckIDs) {
+        Set<String> cards = new LinkedHashSet<>();
+        for (String deckID : deckIDs) {
+            DeckModel deck = Mapper.getDeck(deckID);
+            if (deck != null && deck.cardIDs != null) cards.addAll(deck.cardIDs);
+        }
+        return List.copyOf(cards);
+    }
+
     public List<String> getNewDeck() {
-        return new ArrayList<>(cardIDs);
+        return new ArrayList<>(getCardIDs());
     }
 
     public List<String> getNewShuffledDeck() {
-        List<String> cardList = new ArrayList<>(cardIDs);
+        List<String> cardList = getNewDeck();
         Collections.shuffle(cardList, RandomHelper.current());
         return cardList;
     }
 
     public int getCardCount() {
-        return cardIDs.size();
+        return getCardIDs().size();
     }
 
     public void setCardIDs(List<String> cardIDs) { // This method is for Jackson
         this.cardIDs = Collections.unmodifiableList(cardIDs);
+    }
+
+    public void setDeckIDs(List<String> deckIDs) {
+        this.deckIDs = deckIDs == null ? null : List.copyOf(deckIDs);
     }
 
     public String getNameRepresentation() {

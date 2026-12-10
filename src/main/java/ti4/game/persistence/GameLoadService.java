@@ -60,6 +60,8 @@ import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.BacklogTimeouts;
 import ti4.model.BorderAnomalyHolder;
+import ti4.model.DeckModel.DeckType;
+import ti4.model.DeckRecipe;
 import ti4.model.MapPositionMapper;
 import ti4.model.Mapper;
 import ti4.model.TemporaryCombatModifierModel;
@@ -324,6 +326,18 @@ class GameLoadService {
         return tileMap;
     }
 
+    private static void readDeckRecipes(Game game, String info) {
+        try {
+            game.setDeckRecipes(mapper.readValue(info, new TypeReference<Map<DeckType, DeckRecipe>>() {}));
+        } catch (Exception e) {
+            BotLogger.error(
+                    new LogOrigin(game),
+                    "Could not read the custom deck recipes of `" + game.getName()
+                            + "`; its decks fall back to their presets. Line: `" + info + "`",
+                    e);
+        }
+    }
+
     private static void readGameInfo(Game game, String data) {
         String[] tokenizer = data.split(" ", 2);
         if (tokenizer.length == 2) {
@@ -355,6 +369,7 @@ class GameLoadService {
                 case Constants.CUSTOM_PO_VP -> game.setCustomPublicVP(getParsedCards(info));
                 case Constants.SCORED_PO -> game.setScoredPublicObjectives(getParsedCardsForScoredPO(info));
                 case Constants.AC_DECK_ID -> game.setAcDeckID(info);
+                case Constants.DECK_RECIPES -> readDeckRecipes(game, info);
                 case Constants.SO_DECK_ID -> game.setSoDeckID(info);
                 case Constants.STAGE_1_PUBLIC_DECK_ID -> game.setStage1PublicDeckID(info);
                 case Constants.STAGE_2_PUBLIC_DECK_ID -> game.setStage2PublicDeckID(info);

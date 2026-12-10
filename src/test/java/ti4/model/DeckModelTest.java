@@ -18,6 +18,25 @@ class DeckModelTest extends BaseTi4Test {
         }
     }
 
+    // A preset built from other decks must only name plain card-list decks that exist and hold the same kind
+    // of card. A listed deck that is itself built from decks is not supported: it would contribute no cards.
+    @Test
+    void testListedDecksExistAndMatchTheirPresetType() {
+        for (DeckModel deckModel : Mapper.getDecks().values()) {
+            if (!deckModel.isBuiltFromDecks()) continue;
+            for (String deckID : deckModel.getDeckIDs()) {
+                DeckModel listed = Mapper.getDeck(deckID);
+                assertTrue(listed != null, deckModel.getAlias() + ": unknown deck " + deckID);
+                assertTrue(
+                        listed.getType() == deckModel.getType(),
+                        deckModel.getAlias() + ": listed deck " + deckID + " is a " + listed.getType() + " deck");
+                assertTrue(
+                        !listed.isBuiltFromDecks() && listed.getCardIDs() != null,
+                        deckModel.getAlias() + ": listed deck " + deckID + " must be a plain card list");
+            }
+        }
+    }
+
     private static boolean validateCardIDs(DeckModel deckModel) {
         return switch (deckModel.getType()) {
             case TECHNOLOGY -> validateTechDeck(deckModel);
