@@ -39,6 +39,8 @@ public class TournamentGameCreator {
     private static final long GAME_SPACING_MILLIS = 120_000;
     private static final long THROTTLED_GAME_SPACING_MILLIS = 600_000;
     private static final int WARN_AFTER_SECONDS = 4 * 3600;
+    private static final int CATEGORY_CHANNEL_LIMIT = 50;
+    private static final int CHANNELS_PER_GAME = 2;
     private static final TournamentJobGuard<Long> RUNNING = new TournamentJobGuard<>();
 
     public record Preflight(
@@ -424,10 +426,12 @@ public class TournamentGameCreator {
         int perCategory = Math.max(1, tournament.getGamesPerCategory());
         int from = ((group - 1) / perCategory) * perCategory + 1;
         int to = Math.min(from + perCategory - 1, groupCount);
-        return TournamentDiscord.category(
-                guild,
-                StringUtils.left(
-                        tournament.getSeriesName() + " " + tournament.getRoundLabel() + " " + from + "-" + to, 100));
+        String block = tournament.getSeriesName() + " " + tournament.getRoundLabel() + " " + from + "-";
+        return guild.getCategories().stream()
+                .filter(category -> category.getName().regionMatches(true, 0, block, 0, block.length()))
+                .filter(category -> category.getChannels().size() + CHANNELS_PER_GAME <= CATEGORY_CHANNEL_LIMIT)
+                .findFirst()
+                .orElseGet(() -> TournamentDiscord.category(guild, StringUtils.left(block + to, 100)));
     }
 
     private static void resetPbdNumber(String gameName) {

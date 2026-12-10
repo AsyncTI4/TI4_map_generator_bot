@@ -3,6 +3,7 @@ package ti4.service.tournament.panel;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 import net.dv8tion.jda.api.components.ModalTopLevelComponent;
 import net.dv8tion.jda.api.components.actionrow.ActionRow;
@@ -39,6 +40,7 @@ import ti4.message.componentsV2.PanelView;
 import ti4.service.tournament.TournamentDiscord;
 import ti4.service.tournament.TournamentGameCreator;
 import ti4.service.tournament.TournamentGameCreator.Preflight;
+import ti4.service.tournament.TournamentGameMasterAssigner;
 import ti4.service.tournament.TournamentInvites;
 import ti4.service.tournament.TournamentMemberResolver.Resolution;
 import ti4.service.tournament.TournamentPacing;
@@ -49,6 +51,7 @@ import ti4.service.tournament.panel.TournamentPanel.Context;
 import ti4.service.tournament.panel.TournamentPanel.Tab;
 import ti4.spring.service.tournament.Tournament;
 import ti4.spring.service.tournament.TournamentService;
+import ti4.spring.service.tournament.TournamentService.LateGroupResult;
 import ti4.spring.service.tournament.TournamentStatus;
 import ti4.spring.service.tournamentwinner.TourneyWinnerService;
 
@@ -76,6 +79,9 @@ final class TournamentPanelCreate {
     private static final int BROADCAST_MAX_LENGTH = 1800;
     private static final int CONFIRM_CREATE = 1;
     private static final int CONFIRM_ARCHIVE = 2;
+    private static final int CONFIRM_LATE = 3;
+    private static final String LATE_ASK = "trnLateAsk_";
+    private static final String LATE_GO = "trnLateGo_";
     private static final int MAX_MISSING_LINES = 10;
 
     private TournamentPanelCreate() {}
@@ -90,6 +96,12 @@ final class TournamentPanelCreate {
         lines.add(intro(tournament, preflight, running));
         if (hasGames) {
             lines.add("**Results:** " + progress.finished() + "/" + progress.total() + " games finished.");
+        }
+        List<String> lateGroup = TournamentService.lateGroupCandidates(tournament, context.entries());
+        if (context.page() == CONFIRM_LATE && !lateGroup.isEmpty()) {
+            lines.add("**Late game:** these " + lateGroup.size() + " players waited longest on the reserve list and"
+                    + " form a new group: " + TournamentPanel.names(lateGroup) + ". You can still swap them before"
+                    + " pressing **Create**.");
         }
         List<String> warnings = warnings(tournament, preflight);
         List<ContainerChildComponent> body = new ArrayList<>();
@@ -167,11 +179,21 @@ final class TournamentPanelCreate {
                     ComponentPanel.confirmRow(Buttons.red(ARCHIVE_GO + id, "Yes, archive this tournament"), cancel));
         }
         if (running) return List.of();
+        if (context.page() == CONFIRM_LATE) {
+            return List.of(ComponentPanel.confirmRow(Buttons.green(LATE_GO + id, "Yes, form the late group"), cancel));
+        }
         List<Button> buttons = new ArrayList<>();
         boolean canCreate = (status == TournamentStatus.GROUPED || status == TournamentStatus.CREATING)
                 && preflight.pendingGames() > 0;
         if (canCreate) {
             buttons.add(Buttons.green(CREATE_ASK + id, "Create " + preflight.pendingGames() + " games"));
+        }
+        boolean lateGamePossible = status == TournamentStatus.CREATED || status == TournamentStatus.CREATING;
+        if (lateGamePossible
+                && !TournamentService.lateGroupCandidates(context.tournament(), context.entries())
+                        .isEmpty()) {
+            long waiting = context.entries().size() - TournamentService.activeCount(context.entries());
+            buttons.add(Buttons.blue(LATE_ASK + id, "Late game from reserve (" + waiting + " waiting)"));
         }
         if (status == TournamentStatus.CREATED) {
             buttons.add(Buttons.blue(NEXT_ROUND_MODAL + id, "Start next round"));
@@ -385,6 +407,41 @@ final class TournamentPanelCreate {
                 id,
                 Tab.CREATE,
                 error == null ? "Started creating games. This panel updates as it goes." : error);
+    }
+
+    @ButtonHandler(value = LATE_ASK, save = false)
+    static void askLateGame(ButtonInteractionEvent event, String buttonID) {
+        TournamentPanel.show(event, PanelIds.key(buttonID, LATE_ASK), Tab.CREATE, CONFIRM_LATE, null);
+    }
+
+    @ButtonHandler(value = LATE_GO, save = false)
+    static void formLateGame(ButtonInteractionEvent event, String buttonID) {
+        long id = PanelIds.key(buttonID, LATE_GO);
+        TournamentService service = TournamentService.getBean();
+        LateGroupResult result = service.formLateGroup(id, TournamentPanel.creationRunning(id));
+        if (result.refusal() != null) {
+            TournamentPanel.show(event, id, Tab.CREATE, result.refusal());
+            return;
+        }
+        Tournament tournament = service.find(id).orElseThrow();
+        String notice = "Group " + result.group() + " formed from the reserve list: "
+                + TournamentPanel.names(result.userIds()) + ". Press **Create** to make its game.";
+        if (tournament.isFogMode()) notice += "\n" + assignLateGameMaster(tournament, result);
+        TournamentSignupPosts.announceLateGroup(tournament, result.userIds());
+        TournamentSignupPosts.refreshNow(id);
+        TournamentPanel.show(event, id, Tab.CREATE, notice);
+    }
+
+    private static String assignLateGameMaster(Tournament tournament, LateGroupResult result) {
+        TournamentService service = TournamentService.getBean();
+        Map<Integer, String> assignments = TournamentService.gameMastersByGroup(tournament);
+        String gameMaster = TournamentGameMasterAssigner.leastBusy(
+                service.gameMasterIds(tournament.getId()), assignments.values(), result.userIds());
+        if (gameMaster == null) {
+            return "No free GM for group " + result.group() + ". Set one on the **Groups** tab.";
+        }
+        service.setGameMaster(tournament.getId(), result.group(), gameMaster);
+        return TournamentDiscord.userName(gameMaster) + " is the GM of group " + result.group() + ".";
     }
 
     @ButtonHandler(value = ARCHIVE_ASK, save = false)
