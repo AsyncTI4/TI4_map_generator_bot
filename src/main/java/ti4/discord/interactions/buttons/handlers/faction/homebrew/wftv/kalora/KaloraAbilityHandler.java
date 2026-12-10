@@ -1,11 +1,11 @@
 package ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.kalora;
 
-import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
-import java.util.stream.Collectors;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
@@ -103,8 +103,13 @@ public class KaloraAbilityHandler {
     public static void resolveStatusPhaseScoring(Game game, List<GameSubEvent> scoredThisStatusPhase) {
         Player owner = game.getPNOwner(SHARED_TREASURE);
         Player holder = findSharedTreasureHolder(game, owner);
-        publicObjectiveScorers(game, scoredThisStatusPhase).forEach((objectiveId, scorers) -> {
-            if (hasEarlierScorer(game, objectiveId, scorers)) return;
+        scorersThisStatusPhase(game, scoredThisStatusPhase).forEach((objectiveId, scoredThisPhase) -> {
+            List<String> currentScorers = game.getScoredPublicObjectives().getOrDefault(objectiveId, List.of());
+            if (!scoredThisPhase.containsAll(currentScorers)) return;
+            List<Player> scorers = currentScorers.stream()
+                    .map(game::getPlayer)
+                    .filter(Objects::nonNull)
+                    .toList();
             for (Player scorer : scorers) {
                 KaloraCard card = firstToScoreCard(scorer, holder);
                 if (card == null) continue;
@@ -114,31 +119,18 @@ public class KaloraAbilityHandler {
         });
     }
 
-    private static Map<String, List<Player>> publicObjectiveScorers(Game game, List<GameSubEvent> events) {
-        Map<String, List<Player>> scorersByObjective = new LinkedHashMap<>();
+    private static Map<String, Set<String>> scorersThisStatusPhase(Game game, List<GameSubEvent> events) {
+        Map<String, Set<String>> userIdsByObjective = new LinkedHashMap<>();
         for (GameSubEvent event : events) {
             if (!(event instanceof GameSubEvent.ObjectiveScored scored) || !PUBLIC.equals(scored.category())) continue;
             if (Mapper.getPublicObjective(scored.objectiveId()) == null) continue;
             Player scorer = game.getPlayerFromColorOrFaction(scored.faction());
-            if (scorer == null || !stillScored(game, scored.objectiveId(), scorer)) continue;
-            scorersByObjective
-                    .computeIfAbsent(scored.objectiveId(), id -> new ArrayList<>())
-                    .add(scorer);
+            if (scorer == null) continue;
+            userIdsByObjective
+                    .computeIfAbsent(scored.objectiveId(), id -> new HashSet<>())
+                    .add(scorer.getUserID());
         }
-        return scorersByObjective;
-    }
-
-    private static boolean stillScored(Game game, String objectiveId, Player scorer) {
-        return game.getScoredPublicObjectives()
-                .getOrDefault(objectiveId, List.of())
-                .contains(scorer.getUserID());
-    }
-
-    private static boolean hasEarlierScorer(Game game, String objectiveId, List<Player> scorersThisStatusPhase) {
-        Set<String> scorersNow =
-                scorersThisStatusPhase.stream().map(Player::getUserID).collect(Collectors.toSet());
-        return game.getScoredPublicObjectives().getOrDefault(objectiveId, List.of()).stream()
-                .anyMatch(userId -> !scorersNow.contains(userId));
+        return userIdsByObjective;
     }
 
     private static boolean isFirstByInitiative(Player scorer, Player partner, List<Player> scorers) {
