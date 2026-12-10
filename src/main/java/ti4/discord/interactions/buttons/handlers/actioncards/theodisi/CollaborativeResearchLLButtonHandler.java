@@ -222,9 +222,7 @@ class CollaborativeResearchLLButtonHandler {
         if (buttons.isEmpty()) {
             game.removeStoredValue(STATE + owner.getFaction());
             String noTech = "Both players spent 2 trade goods for _Collaborative Research_, but "
-                    + (game.isFowMode()
-                            ? owner.getColorIfCanSeeStats(decidingPlayer)
-                            : owner.getRepresentationNoPing())
+                    + (game.isFowMode() ? owner.getColorIfCanSeeStats(decidingPlayer) : owner.getRepresentationNoPing())
                     + " has no eligible technology to research.";
             MessageHelper.sendMessageToChannel(event.getMessageChannel(), noTech);
             Player other = ownerDecision ? target : owner;
