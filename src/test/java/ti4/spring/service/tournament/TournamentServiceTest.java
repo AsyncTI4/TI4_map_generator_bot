@@ -208,6 +208,59 @@ class TournamentServiceTest {
         assertThat(service.formLateGroup(ID, () -> false).refusal()).isNotNull();
     }
 
+    @Test
+    void anExistingGameGetsTheNextGroupAndPullsItsPlayersIn() {
+        seat("a", 1, "pbd1");
+        seat("b", 2, null);
+        service.bulkAdd(ID, List.of("r"), true, () -> false);
+        entry("r").setWaitlisted(true);
+        tournament.setStatus(TournamentStatus.CREATING);
+
+        // Someone already in a game can't be counted twice.
+        var busy = service.attachGame(ID, "pbd9", List.of("a", "n"), null, () -> false);
+        assertThat(busy.conflicts()).containsExactly("a");
+        assertThat(service.attachGame(ID, "pbd9", List.of("n"), null, () -> true)
+                        .refusal())
+                .isNotNull();
+
+        var result = service.attachGame(ID, "pbd9", List.of("b", "r", "n"), null, () -> false);
+
+        assertThat(result.refusal()).isNull();
+        assertThat(result.group()).isEqualTo(3);
+        assertThat(result.added()).containsExactly("n");
+        assertThat(result.fromReserve()).containsExactly("r");
+        assertThat(result.fromGroups()).containsEntry(2, List.of("b"));
+        assertThat(entry("n").getGameName()).isEqualTo("pbd9");
+        // Group 2 emptied out, so every remaining group has a game.
+        assertThat(tournament.getStatus()).isEqualTo(TournamentStatus.CREATED);
+        assertThat(tournament.getTargetSize()).isEqualTo(4);
+        assertThat(service.attachGame(ID, "PBD9", List.of("x"), null, () -> false)
+                        .refusal())
+                .contains("already group 3");
+    }
+
+    @Test
+    void aGameNamedAfterAWaitingGroupFillsThatGroup() {
+        seat("a", 1, "hst01");
+        seat("b", 2, null);
+        seat("c", 2, null);
+        tournament.setStatus(TournamentStatus.CREATING);
+
+        var missing = service.attachGame(ID, "hst02", List.of("b"), 2, () -> false);
+        assertThat(missing.conflicts()).containsExactly("c");
+
+        var result = service.attachGame(ID, "hst02", List.of("b", "c"), 2, () -> false);
+
+        assertThat(result.group()).isEqualTo(2);
+        assertThat(result.fromGroups()).isEmpty();
+        assertThat(entry("c").getGameName()).isEqualTo("hst02");
+        assertThat(tournament.getStatus()).isEqualTo(TournamentStatus.CREATED);
+        // A name pointing at a group that already has a game falls back to the next number.
+        assertThat(service.attachGame(ID, "hst01x", List.of("d"), 1, () -> false)
+                        .group())
+                .isEqualTo(3);
+    }
+
     private void seat(String userId, int group, String gameName) {
         TournamentEntry entry = new TournamentEntry(ID, userId, clock, false, false);
         entry.setGroupNumber(group);

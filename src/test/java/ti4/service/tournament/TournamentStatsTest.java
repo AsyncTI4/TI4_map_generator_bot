@@ -2,10 +2,14 @@ package ti4.service.tournament;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.Collections;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
+import net.dv8tion.jda.api.components.textdisplay.TextDisplay;
+import net.dv8tion.jda.api.entities.Message;
 import org.junit.jupiter.api.Test;
+import ti4.service.tournament.TournamentFactionTable.Row;
 import ti4.service.tournament.TournamentGameSnapshot.Seat;
 import ti4.service.tournament.TournamentSliceValue.Anomaly;
 import ti4.service.tournament.TournamentSliceValue.Slice;
@@ -25,16 +29,78 @@ class TournamentStatsTest extends BaseTi4Test {
                 game(2, "t-02", 2, "strategy", false, 2 * HOUR, seat("c", "sol", 3), seat("d", "jolnar", 1)),
                 game(3, "t-03", 7, "status", true, 0, seat("e", "hacan", 10), seat("f", "jolnar", 8)));
 
-        String text = TournamentStats.text(tournament(), games, 4, NOW);
+        String text = text(games);
 
         assertThat(text).contains("3 of 4 games loaded").contains("1/3 ended");
         // Highest round first in "Furthest along", lowest first in "Furthest behind".
         assertThat(text.indexOf("**t-03**")).isLessThan(text.indexOf("**t-01**"));
         assertThat(text.substring(text.indexOf("Furthest behind"))).startsWith("Furthest behind:**\n-# **t-02**");
-        assertThat(text).contains("of Sol ×2 · 5.0 VP").contains("game leaders average 6.7");
+        assertThat(text).contains("3 different factions in 6 seats").contains("game leaders average 6.7");
         // Only t-01 has someone on turn for more than a day.
         assertThat(text).contains("On turn for more than 24h:** 1 game(s)").contains("**t-01** · Unknown user a");
         assertThat(text).contains("Slice data unavailable for 2 game(s)").contains("nebula 1 (7.0 VP)");
+    }
+
+    @Test
+    void slicesAreJudgedAgainstTheirOwnTable() {
+        // Same values at both tables, so the absolute value says nothing; the rank and the gap to the table do.
+        List<TournamentGameSnapshot> games = List.of(
+                sliced(
+                        "t-01",
+                        false,
+                        List.of(),
+                        seat("a", "sol", 4),
+                        12,
+                        seat("b", "hacan", 2),
+                        10,
+                        seat("c", "l1z1x", 1),
+                        8),
+                sliced(
+                        "t-02",
+                        true,
+                        List.of("f"),
+                        seat("d", "sol", 6),
+                        12,
+                        seat("e", "hacan", 7),
+                        10,
+                        seat("f", "l1z1x", 10),
+                        8));
+
+        String text = text(games);
+
+        assertThat(text)
+                .contains("Best slice at the table: leads or shares the lead in 1 of 1 running games"
+                        + " · won 0 of 1 ended games")
+                .contains("Average VP by slice rank at the table: 1st 5.0 · 2nd 4.5 · 3rd 5.5")
+                .contains("Winners by slice rank: 1st 0 · 2nd 0 · 3rd 1")
+                .contains("more than 1.0 below ×2: 5.5 VP · within 1.0 ×2: 4.5 VP · more than 1.0 above ×2: 5.0 VP");
+
+        List<Row> rows = TournamentStats.factionRows(games, TournamentStats.playerSlices(games));
+        Row sol = rows.stream()
+                .filter(row -> "sol".equals(row.faction()))
+                .findFirst()
+                .orElseThrow();
+        assertThat(sol.picks()).isEqualTo(2);
+        assertThat(sol.averageVictoryPoints()).isEqualTo(5.0);
+        assertThat(sol.averageSliceValue()).isEqualTo(12.0);
+        assertThat(sol.averageVersusTable()).isEqualTo(2.0);
+    }
+
+    @Test
+    void sectionsAreSpreadOverContainersThatFitOneMessage() {
+        String big = "x".repeat(Message.MAX_CONTENT_LENGTH_COMPONENT_V2 / 3);
+
+        var pages = TournamentStats.pages(Collections.nCopies(5, big));
+
+        // Two thirds of the limit fit on a page; the third section starts the next one.
+        assertThat(pages).hasSize(3);
+        assertThat(pages)
+                .allSatisfy(page -> assertThat(page.stream()
+                                .filter(TextDisplay.class::isInstance)
+                                .mapToInt(component ->
+                                        ((TextDisplay) component).getContent().length())
+                                .sum())
+                        .isLessThanOrEqualTo(Message.MAX_CONTENT_LENGTH_COMPONENT_V2));
     }
 
     @Test
@@ -53,6 +119,21 @@ class TournamentStatsTest extends BaseTi4Test {
         assertThat(charts.get(1).bars().get(3).value()).isEqualTo(2);
     }
 
+    @Test
+    void theFactionTableGrowsColumnsInsteadOfOneEndlessColumn() {
+        assertThat(TournamentFactionTable.layout(20).columns()).isEqualTo(1);
+        // 64 games of homebrew can bring 150 factions: three columns of 50 rows.
+        TournamentFactionTable.Layout many = TournamentFactionTable.layout(150);
+        assertThat(many.columns()).isEqualTo(3);
+        assertThat(many.rowsPerColumn()).isEqualTo(50);
+        assertThat(TournamentFactionTable.signed(-0.04)).isEqualTo("±0.0");
+        assertThat(TournamentFactionTable.signed(1.25)).isEqualTo("+1.3");
+    }
+
+    private static String text(List<TournamentGameSnapshot> games) {
+        return String.join("\n\n", TournamentStats.sections(tournament(), games, 4, NOW));
+    }
+
     private static Tournament tournament() {
         Tournament tournament = new Tournament();
         tournament.setSeriesName("Tourney");
@@ -62,8 +143,37 @@ class TournamentStatsTest extends BaseTi4Test {
 
     private static TournamentGameSnapshot game(
             int group, String name, int round, String phase, boolean ended, long onTurn, Seat... seats) {
-        Map<String, Slice> slices =
-                group == 1 ? Map.of("a", new Slice(9, 6, 5, 1, 0, 0, EnumSet.of(Anomaly.NEBULA))) : Map.of();
+        Map<String, Slice> slices = group == 1 ? Map.of("a", slice(9, EnumSet.of(Anomaly.NEBULA))) : Map.of();
+        return snapshot(group, name, round, phase, ended, onTurn, List.of(), List.of(seats), slices);
+    }
+
+    private static TournamentGameSnapshot sliced(
+            String name,
+            boolean ended,
+            List<String> winners,
+            Seat first,
+            double firstValue,
+            Seat second,
+            double secondValue,
+            Seat third,
+            double thirdValue) {
+        Map<String, Slice> slices = Map.of(
+                first.userId(), slice(firstValue, EnumSet.noneOf(Anomaly.class)),
+                second.userId(), slice(secondValue, EnumSet.noneOf(Anomaly.class)),
+                third.userId(), slice(thirdValue, EnumSet.noneOf(Anomaly.class)));
+        return snapshot(1, name, 3, "action", ended, 0, winners, List.of(first, second, third), slices);
+    }
+
+    private static TournamentGameSnapshot snapshot(
+            int group,
+            String name,
+            int round,
+            String phase,
+            boolean ended,
+            long onTurn,
+            List<String> winners,
+            List<Seat> seats,
+            Map<String, Slice> slices) {
         return new TournamentGameSnapshot(
                 group,
                 name,
@@ -72,12 +182,16 @@ class TournamentStatsTest extends BaseTi4Test {
                 round,
                 phase,
                 10,
-                ended ? null : seats[0].userId(),
+                ended ? null : seats.getFirst().userId(),
                 onTurn,
                 round * 24 * HOUR,
-                List.of(),
-                List.of(seats),
+                winners,
+                seats,
                 slices);
+    }
+
+    private static Slice slice(double value, EnumSet<Anomaly> anomalies) {
+        return new Slice(value, 6, 5, 1, 0, 0, anomalies);
     }
 
     private static Seat seat(String userId, String faction, int victoryPoints) {

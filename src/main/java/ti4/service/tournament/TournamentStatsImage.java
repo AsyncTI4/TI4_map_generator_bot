@@ -110,7 +110,7 @@ public class TournamentStatsImage {
         return x + 38 + textWidth;
     }
 
-    private static Font font(int size) {
+    static Font font(int size) {
         Font font = Fonts.ti(size);
         return font == null ? new Font(Font.SANS_SERIF, Font.BOLD, size) : font;
     }

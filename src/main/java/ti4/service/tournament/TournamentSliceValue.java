@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Supplier;
+import java.util.stream.Stream;
 import lombok.experimental.UtilityClass;
 import ti4.game.Game;
 import ti4.game.Planet;
@@ -36,7 +38,7 @@ public class TournamentSliceValue {
     }
 
     public record Slice(
-            int optimalValue,
+            double value,
             int resources,
             int influence,
             int techSkips,
@@ -49,7 +51,7 @@ public class TournamentSliceValue {
         Map<String, Slice> slices = new LinkedHashMap<>();
         if (template == null || template.getTemplateTiles() == null) return slices;
         for (Player player : game.getRealAndEliminatedPlayers()) {
-            Integer seat = seat(template, player.getHomeSystemTile());
+            Integer seat = seat(template, player);
             if (seat == null) continue;
             List<MiltyDraftTile> tiles = sliceTiles(game, template, seat);
             if (!tiles.isEmpty()) slices.put(player.getUserID(), describe(tiles));
@@ -57,11 +59,28 @@ public class TournamentSliceValue {
         return slices;
     }
 
-    private static Integer seat(MapTemplateModel template, Tile home) {
-        if (home == null) return null;
+    private static Integer seat(MapTemplateModel template, Player player) {
+        return Stream.<Supplier<String>>of(
+                        player::getHomeSystemPosition,
+                        player::getPlayerStatsAnchorPosition,
+                        () -> homeTilePosition(player))
+                .map(Supplier::get)
+                .filter(Objects::nonNull)
+                .map(position -> templateSeat(template, position))
+                .filter(Objects::nonNull)
+                .findFirst()
+                .orElse(null);
+    }
+
+    private static String homeTilePosition(Player player) {
+        Tile home = player.getHomeSystemTile();
+        return home == null ? null : home.getPosition();
+    }
+
+    private static Integer templateSeat(MapTemplateModel template, String position) {
         return template.getTemplateTiles().stream()
                 .filter(tile -> Boolean.TRUE.equals(tile.getHome()))
-                .filter(tile -> home.getPosition().equals(tile.getPos()))
+                .filter(tile -> position.equals(tile.getPos()))
                 .map(MapTemplateTile::getPlayerNumber)
                 .filter(Objects::nonNull)
                 .findFirst()
@@ -82,7 +101,7 @@ public class TournamentSliceValue {
     }
 
     static Slice describe(List<MiltyDraftTile> tiles) {
-        int optimal = 0;
+        double value = 0;
         int resources = 0;
         int influence = 0;
         int skips = 0;
@@ -90,7 +109,7 @@ public class TournamentSliceValue {
         int legendaries = 0;
         Set<Anomaly> anomalies = EnumSet.noneOf(Anomaly.class);
         for (MiltyDraftTile draftTile : tiles) {
-            optimal += draftTile.getMiltyRes() + draftTile.getMiltyInf() + draftTile.getMiltyFlex();
+            value += draftTile.abstractValue();
             resources += draftTile.getResources();
             influence += draftTile.getInfluence();
             if (draftTile.hasAnyWormhole()) wormholes++;
@@ -104,6 +123,6 @@ public class TournamentSliceValue {
             if (tile.isGravityRift()) anomalies.add(Anomaly.GRAVITY_RIFT);
             if (tile.isSupernova()) anomalies.add(Anomaly.SUPERNOVA);
         }
-        return new Slice(optimal, resources, influence, skips, wormholes, legendaries, anomalies);
+        return new Slice(Math.round(value * 10) / 10.0, resources, influence, skips, wormholes, legendaries, anomalies);
     }
 }
