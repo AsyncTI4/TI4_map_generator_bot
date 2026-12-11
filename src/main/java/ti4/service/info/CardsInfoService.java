@@ -164,7 +164,7 @@ public class CardsInfoService {
         if (ouroborosFragmentsButton != null) {
             buttons.add(ouroborosFragmentsButton);
         }
-        if (TheodisiMonumentsHandler.getThroneOwner(game) != null) {
+        if (TheodisiMonumentsHandler.knowsThrone(game, player)) {
             buttons.add(TheodisiMonumentsHandler.getThroneButton(player));
         }
         if (MonumentsService.isMonumentReady(game, player, "mentak_monument")) {

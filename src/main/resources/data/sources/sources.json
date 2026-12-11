@@ -423,5 +423,13 @@
         "subcanal": "lil homebrew",
         "credits": "Community",
         "description": "Alternate art for nebula, asteroid field, supernova and gravity rift systems. Same rules as the base anomalies."
+    },
+    {
+        "source": "bigcityleif",
+        "name": "BigCityLeif and Co",
+        "canal": "community",
+        "subcanal": "lil homebrew",
+        "credits": "Community",
+        "description": "3 Factions from BigCityLeif and friends"
     }
 ]

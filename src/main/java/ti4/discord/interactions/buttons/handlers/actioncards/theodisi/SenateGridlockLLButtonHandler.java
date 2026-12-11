@@ -45,23 +45,31 @@ public class SenateGridlockLLButtonHandler {
         Player target = game.getPlayerFromColorOrFaction(buttonID.substring(SELECT.length()));
         Vote playerVote = getVote(game, player);
         Vote targetVote = target == null ? null : getVote(game, target);
-        if (playerVote == null
+        boolean ineligible = playerVote == null
                 || targetVote == null
                 || playerVote.outcome.equals(targetVote.outcome)
-                || target == player) {
+                || target == player;
+        if (ineligible && game.isFowMode() && playerVote != null) {
+            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "_Senate Gridlock_ had no effect.");
+            ButtonHelper.deleteMessage(event);
+            return;
+        }
+        if (ineligible) {
             MessageHelper.sendEphemeralMessageToEventChannel(
                     event, "That player is no longer eligible for _Senate Gridlock_.");
             return;
         }
 
         String existing = game.getCurrentAgendaVotes().get(playerVote.outcome);
-        game.setCurrentAgendaVote(playerVote.outcome, existing + ";" + player.getFaction() + "_" + targetVote.votes);
+        game.setCurrentAgendaVote(playerVote.outcome, existing + ";" + voteKey(game, player) + "_" + targetVote.votes);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 player.getRepresentationNoPing() + " cast " + targetVote.votes
                         + " additional vote" + (targetVote.votes == 1 ? "" : "s")
-                        + " for their existing outcome with _Senate Gridlock_.\n"
-                        + AgendaSummaryHelper.getSummaryOfVotes(game, true));
+                        + " for their existing outcome with _Senate Gridlock_."
+                        + (game.isFowMode() && game.isHiddenAgendaMode()
+                                ? ""
+                                : "\n" + AgendaSummaryHelper.getSummaryOfVotes(game, true)));
         sendUpdatedResolutionButtons(game, event);
         ButtonHelper.deleteMessage(event);
     }
@@ -71,6 +79,15 @@ public class SenateGridlockLLButtonHandler {
         List<Button> buttons = new ArrayList<>();
         if (playerVote == null) return buttons;
         for (Player target : game.getRealPlayers()) {
+            if (game.isFowMode()) {
+                if (target != player) {
+                    buttons.add(Buttons.gray(
+                            player.factionButtonChecker() + SELECT + target.getColor(),
+                            "Copy votes from " + target.getColor(),
+                            target.fogSafeEmoji()));
+                }
+                continue;
+            }
             Vote targetVote = getVote(game, target);
             if (target != player && targetVote != null && !playerVote.outcome.equals(targetVote.outcome)) {
                 String targetName = game.isFowMode()
@@ -93,7 +110,7 @@ public class SenateGridlockLLButtonHandler {
             while (tokens.hasMoreTokens()) {
                 String vote = tokens.nextToken();
                 int separator = vote.indexOf('_');
-                if (separator > 0 && vote.substring(0, separator).equals(player.getFaction())) {
+                if (separator > 0 && vote.substring(0, separator).equals(voteKey(game, player))) {
                     String value = vote.substring(separator + 1);
                     if (NumberUtils.isDigits(value)) votes += Integer.parseInt(value);
                 }
@@ -101,6 +118,10 @@ public class SenateGridlockLLButtonHandler {
             if (votes > 0) return new Vote(entry.getKey(), votes);
         }
         return null;
+    }
+
+    private static String voteKey(Game game, Player player) {
+        return game.isFowMode() ? player.getColor() : player.getFaction();
     }
 
     private static void sendUpdatedResolutionButtons(Game game, ButtonInteractionEvent event) {

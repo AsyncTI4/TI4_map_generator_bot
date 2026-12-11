@@ -45,8 +45,8 @@ class FracturedRealityAcd2ButtonHandler {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", choose the ship that moved using an ingress, egress, or"
-                        + " wormhole to replace with _Fractured Reality_.",
+                player.getRepresentationUnfogged() + ", choose the ship that moved between 2 systems that do not"
+                        + " share a border to replace with _Fractured Reality_.",
                 buttons);
     }
 
@@ -71,7 +71,7 @@ class FracturedRealityAcd2ButtonHandler {
         RemoveUnitService.removeUnit(event, tile, game, player, tile.getSpaceUnitHolder(), type, 1);
         game.setStoredValue(pendingReplacementKey(player), tile.getPosition() + "_" + result);
         ButtonHelper.deleteMessage(event);
-        List<Button> buttons = Acd2UnitHelper.getUnitsWithCostAtMost(player, tile, result).stream()
+        List<Button> buttons = getReplacementShips(player, tile, result).stream()
                 .map(replacement -> Buttons.green(
                         player.factionButtonChecker() + "fracturedRealityPlace_" + replacement.getAsyncId(),
                         replacement.getName()))
@@ -83,7 +83,7 @@ class FracturedRealityAcd2ButtonHandler {
                 .append(unit.getName())
                 .append(" in ")
                 .append(tile.getRepresentationForButtons(game, player))
-                .append(". Choose 1 replacement unit with a cost value of ")
+                .append(". Choose 1 replacement ship with a cost of ")
                 .append(result)
                 .append(" or less.");
         String loreQuip = getFracturedRealityLoreQuip(result);
@@ -103,7 +103,7 @@ class FracturedRealityAcd2ButtonHandler {
         if (tile == null) return;
         int result = Integer.parseInt(parts[1]);
         String asyncId = buttonID.substring("fracturedRealityPlace_".length());
-        UnitModel unit = Acd2UnitHelper.getUnitsWithCostAtMost(player, tile, result).stream()
+        UnitModel unit = getReplacementShips(player, tile, result).stream()
                 .filter(model -> model.getAsyncId().equals(asyncId))
                 .findFirst()
                 .orElse(null);
@@ -114,6 +114,12 @@ class FracturedRealityAcd2ButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 player.getRepresentationUnfogged() + " placed 1 " + unit.getName() + " for _Fractured Reality_.");
+    }
+
+    static List<UnitModel> getReplacementShips(Player player, Tile tile, int result) {
+        return Acd2UnitHelper.getUnitsWithCostAtMost(player, tile, result).stream()
+                .filter(UnitModel::getIsShip)
+                .toList();
     }
 
     private static String getFracturedRealityLoreQuip(int result) {

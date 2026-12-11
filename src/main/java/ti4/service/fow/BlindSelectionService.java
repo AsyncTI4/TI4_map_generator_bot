@@ -301,30 +301,12 @@ public class BlindSelectionService {
         // after the third underscore, not just the next segment.
         String[] parts = buttonID.split("_", 4);
         String originalButtonPrefix = decodePrefix(parts[1]);
-        String type = parts[2];
         String target = parts[3];
 
-        originalButtonPrefix = insertFactionToButtonId(target, type, originalButtonPrefix, game);
         Button actionButton = Buttons.green(
                 originalButtonPrefix + "_" + target, event.getButton().getLabel());
 
         MessageHelper.sendMessageToChannelWithButton(event.getChannel(), "Targeting **" + target + "**.", actionButton);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
-    }
-
-    // If the original button id contains TBDF, replace it with the faction of the owner of the target.
-    // Positions are deliberately not resolved here: the only position caller is Micrometeoroid Storm, and
-    // "first real player with ships in the system" is not its victim - it can even be the acting player.
-    // That handler resolves its own victim, so TBDF is left in place for it.
-    private static String insertFactionToButtonId(String target, String type, String originalButtonPrefix, Game game) {
-        // Only a plain planet target names an owner. Position and unit-holder targets are resolved by their
-        // own handlers, which know what "owner" means for them.
-        if (!originalButtonPrefix.contains(TBD_FACTION) || !PLANET.equals(type)) return originalButtonPrefix;
-
-        Player owner = game.getPlayerThatControlsPlanet(target, true);
-        if (owner != null) {
-            return originalButtonPrefix.replace(TBD_FACTION, owner.getFaction());
-        }
-        return originalButtonPrefix;
     }
 }

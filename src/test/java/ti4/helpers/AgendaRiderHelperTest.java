@@ -115,4 +115,38 @@ class AgendaRiderHelperTest extends BaseTi4Test {
                     .noneMatch(b -> b.getCustomId() != null && b.getCustomId().startsWith(navPrefix + "page"));
         }
     }
+
+    @Test
+    void relicOutcomeButtons_inFogHideUnseenHoldersUntilVotedFor() {
+        // A bare game: no home systems on the map, so neither player can see the other's stats.
+        Game game = new Game();
+        game.setName("relic-outcomes");
+        game.setFowMode(true);
+        Player viewer = game.addPlayer("viewer-id", "viewer");
+        viewer.setFaction("winnu");
+        viewer.setColor("red");
+        Player hidden = game.addPlayer("hidden-id", "hidden");
+        hidden.setFaction("hacan");
+        hidden.setColor("blue");
+        assertThat(FoWHelper.canSeeStatsOfPlayer(game, hidden, viewer)).isFalse();
+        viewer.addRelic("dominusorb");
+        hidden.addRelic("mawofworlds");
+
+        assertThat(relicIds(AgendaRiderHelper.getRelicOutcomeButtons(game, null, "outcome", viewer)))
+                .containsExactly("outcome_dominusorb");
+
+        // Votes are public in the summary, so a relic someone already voted for stays selectable.
+        game.setCurrentAgendaVote("mawofworlds", hidden.getColor() + "_1");
+        assertThat(relicIds(AgendaRiderHelper.getRelicOutcomeButtons(game, null, "outcome", viewer)))
+                .contains("outcome_mawofworlds");
+
+        game.setFowMode(false);
+        game.resetCurrentAgendaVotes();
+        assertThat(relicIds(AgendaRiderHelper.getRelicOutcomeButtons(game, null, "outcome", viewer)))
+                .contains("outcome_dominusorb", "outcome_mawofworlds");
+    }
+
+    private static List<String> relicIds(List<Button> buttons) {
+        return buttons.stream().map(Button::getCustomId).toList();
+    }
 }

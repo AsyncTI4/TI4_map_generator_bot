@@ -2,6 +2,7 @@ package ti4.discord.interactions.buttons.handlers.actioncards.acd2;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anySet;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
@@ -17,6 +18,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.ButtonHelperStats;
 import ti4.helpers.DiceHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitType;
@@ -72,15 +74,13 @@ class Acd2CardUpdatesTest extends BaseTi4Test {
     }
 
     @Test
-    void fracturedRealityOffersGroundForcesAndRespectsTheRoll() {
-        List<UnitModel> units = Acd2UnitHelper.getUnitsWithCostAtMost(player, tile, 1);
-        assertThat(units)
+    void fracturedRealityOffersOnlyShipsWithinTheRoll() {
+        assertThat(FracturedRealityAcd2ButtonHandler.getReplacementShips(player, tile, 1))
                 .extracting(UnitModel::getUnitType)
-                .contains(UnitType.Fighter, UnitType.Infantry, UnitType.Destroyer)
-                .doesNotContain(UnitType.Mech, UnitType.Carrier, UnitType.Pds, UnitType.Spacedock);
-        assertThat(Acd2UnitHelper.getUnitsWithCostAtMost(player, tile, 2))
+                .containsExactlyInAnyOrder(UnitType.Fighter, UnitType.Destroyer);
+        assertThat(FracturedRealityAcd2ButtonHandler.getReplacementShips(player, tile, 2))
                 .extracting(UnitModel::getUnitType)
-                .contains(UnitType.Mech, UnitType.Cruiser);
+                .containsExactlyInAnyOrder(UnitType.Fighter, UnitType.Destroyer, UnitType.Cruiser);
     }
 
     @Test
@@ -132,9 +132,14 @@ class Acd2CardUpdatesTest extends BaseTi4Test {
             assertThat(pending).startsWith("101_");
             FracturedRealityAcd2ButtonHandler.resolveFracturedRealityPlace(
                     player, game, event, "fracturedRealityPlace_gf");
+            units.verifyNoInteractions();
+            assertThat(game.getStoredValue("fracturedRealityPending_actor")).isEqualTo(pending);
+
             FracturedRealityAcd2ButtonHandler.resolveFracturedRealityPlace(
-                    player, game, event, "fracturedRealityPlace_gf");
-            units.verify(() -> AddUnitService.addUnits(event, tile, game, player.getColor(), "1 gf"), times(1));
+                    player, game, event, "fracturedRealityPlace_ff");
+            FracturedRealityAcd2ButtonHandler.resolveFracturedRealityPlace(
+                    player, game, event, "fracturedRealityPlace_ff");
+            units.verify(() -> AddUnitService.addUnits(event, tile, game, player.getColor(), "1 ff"), times(1));
             assertThat(game.getStoredValue("fracturedRealityPending_actor")).isEmpty();
         }
     }
@@ -210,40 +215,50 @@ class Acd2CardUpdatesTest extends BaseTi4Test {
     }
 
     @Test
-    void brokeredAlliancePaysOnceAndGrantsTheRevealedAbilityToTheChosenPlayer() {
-        game.addPlayer("recipient", "Recipient");
-        Player recipient = game.getPlayer("recipient");
-        recipient.setFaction("hacan");
-        recipient.setColor("yellow");
-        player.setTg(5);
+    void brokeredAllianceGrantsTheRevealedAbilityWhenAnotherPlayerAllowsIt() {
         try (var messages = mockStatic(MessageHelper.class);
                 var buttons = mockStatic(ButtonHelper.class);
                 var commanders = mockStatic(UnusedCommanderHelper.class)) {
             commanders
-                    .when(() -> UnusedCommanderHelper.getUnusedCommander(game))
+                    .when(() -> UnusedCommanderHelper.getUnusedCommander(eq(game), anySet()))
                     .thenReturn("jolnarcommander");
-            BrokeredAllianceAcd2ButtonHandler.resolveBrokeredAlliance(player, game, event);
-            BrokeredAllianceAcd2ButtonHandler.resolveBrokeredAlliance(player, game, event);
-            assertThat(player.getTg()).isEqualTo(2);
-            commanders.verify(() -> UnusedCommanderHelper.getUnusedCommander(game), times(1));
-            BrokeredAllianceAcd2ButtonHandler.resolveBrokeredAllianceTarget(
-                    player, game, event, "brokeredAllianceTarget_yellow");
-            assertThat(recipient.hasLeader("jolnarcommander")).isTrue();
-            assertThat(recipient.getLeader("jolnarcommander").orElseThrow().isLocked())
+            BrokeredAllianceAcd2ButtonHandler.revealBrokeredAlliance(player, game, event);
+            Player opponent = game.getPlayer("opponent");
+            BrokeredAllianceAcd2ButtonHandler.allowBrokeredAlliance(opponent, game, event, "brokeredAllianceAllow_sol");
+            assertThat(player.hasLeader("jolnarcommander")).isTrue();
+            assertThat(player.getLeader("jolnarcommander").orElseThrow().isLocked())
                     .isFalse();
-            assertThat(player.hasLeader("jolnarcommander")).isFalse();
-            assertThat(game.getStoredValue("brokeredAlliancePending_actor")).isEmpty();
+            assertThat(opponent.hasLeader("jolnarcommander")).isFalse();
         }
     }
 
     @Test
-    void brokeredAllianceDoesNotRevealOrChargeWithoutEnoughTradeGoods() {
-        player.setTg(2);
+    void brokeredAlliancePurgesTheAbilityWhenEveryOtherPlayerRefuses() {
         try (var messages = mockStatic(MessageHelper.class);
+                var buttons = mockStatic(ButtonHelper.class);
                 var commanders = mockStatic(UnusedCommanderHelper.class)) {
-            BrokeredAllianceAcd2ButtonHandler.resolveBrokeredAlliance(player, game, event);
-            commanders.verifyNoInteractions();
-            assertThat(player.getTg()).isEqualTo(2);
+            commanders
+                    .when(() -> UnusedCommanderHelper.getUnusedCommander(eq(game), anySet()))
+                    .thenReturn("jolnarcommander");
+            BrokeredAllianceAcd2ButtonHandler.revealBrokeredAlliance(player, game, event);
+            BrokeredAllianceAcd2ButtonHandler.refuseBrokeredAlliance(
+                    game.getPlayer("opponent"), game, event, "brokeredAllianceRefuse_sol");
+            assertThat(player.hasLeader("jolnarcommander")).isFalse();
+            assertThat(BrokeredAllianceAcd2ButtonHandler.purgedAllies(game)).contains("jolnarcommander");
+            buttons.verify(() -> ButtonHelper.getGainCCButtons(player));
+        }
+    }
+
+    @Test
+    void tombRaidersKeepsRevealedFragmentsAndGainsCommoditiesForTheRest() {
+        game.setExploreDeck(new java.util.ArrayList<>(List.of("crf1", "irf1", "cm1", "lc1")));
+        try (var messages = mockStatic(MessageHelper.class);
+                var buttons = mockStatic(ButtonHelper.class);
+                var stats = mockStatic(ButtonHelperStats.class)) {
+            TombRaidersAcd2ButtonHandler.resolveTombRaiders(player, game, event);
+            assertThat(player.getFragments()).containsExactlyInAnyOrder("crf1", "irf1");
+            assertThat(game.getAllExplores()).doesNotContain("crf1", "irf1");
+            stats.verify(() -> ButtonHelperStats.gainComms(event, game, player, 2, false));
         }
     }
 
@@ -295,5 +310,28 @@ class Acd2CardUpdatesTest extends BaseTi4Test {
         assertThat(Mapper.getActionCard("hijacked_signal").getSource()).isEqualTo(ComponentSource.deprecated);
         assertThat(Mapper.getActionCard("oracle").getSource()).isEqualTo(ComponentSource.deprecated);
         assertThat(Mapper.getActionCard("fractured_reality").getSource()).isEqualTo(ComponentSource.action_deck_2);
+    }
+
+    @Test
+    void deckListsMatchTheDecemberCardsTab() {
+        List<String> base = Mapper.getDeck("action_deck_2").getNewDeck();
+        assertThat(base).hasSize(100).contains("misallocated_funding").doesNotContain("unexpected_strategy");
+        List<String> pok = Mapper.getDeck("action_deck_2_pok").getNewDeck();
+        assertThat(pok)
+                .hasSize(120)
+                .contains("counterfeit", "tomb_raiders")
+                .doesNotContain("mysterious_brokers", "plunder");
+        List<String> te = Mapper.getDeck("action_deck_2_te").getNewDeck();
+        assertThat(te)
+                .hasSize(120)
+                .contains("hijack", "mysterious_brokers", "unexpected_strategy", "overthrow1", "plunder")
+                .doesNotContain("overthrow2", "overthrow3", "overthrow4");
+        assertThat(Mapper.getDeck("action_deck_2_pok_te").getNewDeck()).hasSize(140);
+        for (String retired : List.of("overthrow2", "overthrow3", "overthrow4")) {
+            assertThat(Mapper.getActionCard(retired).getSource()).isEqualTo(ComponentSource.deprecated);
+        }
+        assertThat(Mapper.getActionCard("collusion").getSource()).isEqualTo(ComponentSource.deprecated);
+        assertThat(te).doesNotContain("collusion");
+        assertThat(Mapper.getActionCard("plunder").getAutomationID()).isEqualTo("plunder");
     }
 }

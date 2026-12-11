@@ -3204,9 +3204,8 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         explore.addFirst(id);
     }
 
-    public void purgeExplore(String id) {
-        explore.remove(id);
-        discardExplore.remove(id);
+    public boolean purgeExplore(String id) {
+        return explore.remove(id) | discardExplore.remove(id);
     }
 
     public void addExplore(String id) {
@@ -4161,6 +4160,10 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
     private void installAgendaDeck(DeckModel deck) {
         setAgendaDeckID(deck.getAlias());
         setAgendas(deck.getNewShuffledDeck());
+        setUpMandatesFor(deck);
+    }
+
+    public void setUpMandatesFor(DeckModel deck) {
         if ("agendas_br".equalsIgnoreCase(deck.getAlias())) {
             List<String> list = new ArrayList<>(Arrays.asList(
                     "prophecy",

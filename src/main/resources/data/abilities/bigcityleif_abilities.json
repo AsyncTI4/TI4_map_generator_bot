@@ -1,0 +1,55 @@
+[
+    {
+        "id": "assassination",
+        "name": "Assassination",
+        "faction": "nayeenshii",
+        "window": "ACTION:",
+        "windowEffect": "Discard 1 action card to produce 1 hit against another players ship if there are no other ships in its system and it is adjacent to a system containing 1 or more of oyur ships.",
+        "source": "bigcityleif"
+    },
+    {
+        "id": "hozho_secret_labs",
+        "name": "Hozho Secret Labs",
+        "faction": "nayeenshii",
+        "permanentEffect": "You have 3 faction technologies.",
+        "source": "bigcityleif"
+    },
+    {
+        "id": "harvester_of_night",
+        "name": "Harvester of Night",
+        "faction": "thrankir",
+        "window": "During the action phase",
+        "windowEffect": "When one or more planets you control or are coexisting on are exhausted, gain 1 trade good.",
+        "source": "bigcityleif"
+    },
+    {
+        "id": "event_horizon_thrankir",
+        "name": "Event Horizon",
+        "faction": "thrankir",
+        "window": "When another player's ships move into your home system",
+        "windowEffect": "Roll a die for each ship: on a result of 3 or less, that unit is destroyed.",
+        "source": "bigcityleif"
+    },
+    {
+        "id": "intangible",
+        "name": "Intangible",
+        "faction": "thrankir",
+        "permanentEffect": "Your commodity value is 0. When you would gain 1 or more commodities, draw 2 action cards.",
+        "source": "bigcityleif"
+    },
+    {
+        "id": "lightning_nature",
+        "name": "Lightning Nature",
+        "faction": "zixxx",
+        "permanentEffect": "You may perform an additional action during each of your turns in the action phase.",
+        "source": "bigcityleif"
+    },
+    {
+        "id": "zion_batteries",
+        "name": "Zion Batteries",
+        "faction": "zixxx",
+        "window": "Whenever you perform your second action during each of your turns",
+        "windowEffect": "Place a battery token on your faction sheet. Whenever one or more of your units makes a combat or ability roll, you may spend one battery token from your faction sheet; One of those units rolls an additional die.",
+        "source": "bigcityleif"
+    }
+]

@@ -175,8 +175,8 @@
         "type": "agent",
         "name": "Mar Sikra",
         "title": "Strike Contact",
-        "abilityWindow": "You may exhaust this card and choose a player.",
-        "abilityText": "allow the chosen player to play the most recently discarded action card as if it were a card in their hand.",
+        "abilityWindow": "At the start of a combat round;",
+        "abilityText": "exhaust this card and choose 1 player participating in that combat. Apply +1 to the result of each of their unit's combat rolls during this combat round.",
         "unlockCondition": "Always Unlocked",
         "source": "gamma"
     },
@@ -186,9 +186,9 @@
         "type": "commander",
         "name": "S'Sy'",
         "title": "Coodrinated Raids",
-        "abilityWindow": "",
-        "abilityText": "You may exchange action cards as part of a transaction. When you destroy another player's structure, draw 1 action card.",
-        "unlockCondition": "1 of your mechs is destroyed during ground combat.",
+        "abilityWindow": "When you activate a system that contains 1 or more structures",
+        "abilityText": "your units with capacity gain +1 to their capacity value this turn.",
+        "unlockCondition": "Have another player's promissory note in your play area",
         "source": "gamma"
     },
     {
@@ -198,8 +198,8 @@
         "name": "The Strike Master",
         "title": "Popular Instigator",
         "abilityName": "Stochastic Terrorism",
-        "abilityWindow": "After you move ships into a system",
-        "abilityText": "destroy all structures belonging to other players in this system, and cause each mech belonging to other players in this system to become damaged. Then, purge this card.",
+        "abilityWindow": "ACTION:",
+        "abilityText": "For each other player, choose a non-home system planet they control; then, place 2 neutral infantry onto each of those planets and resolve ground combat on those planets. After resolving ground combats, for each of those planets containing neutral infantry on it, they return its planet card to the planet card deck. Then, purge this card.",
         "unlockCondition": "Have 3 scored objectives.",
         "source": "gamma"
     },
@@ -402,8 +402,8 @@
         "name": "Groth Slagheart",
         "title": "Chief Colonel",
         "abilityName": "The Stars Weep",
-        "abilityWindow": "ACTION:",
-        "abilityText": "When you commit ground forces to another player's planet, you may gain control of that planet and force your opponent's units to enter coexistence. Then, purge this card.",
+        "abilityWindow": "When you commit ground forces to another player's planet",
+        "abilityText": "you may gain control of that planet and force your opponent's units to enter coexistence. Then, purge this card.",
         "unlockCondition": "Have 3 scored objectives.",
         "source": "gamma"
     },

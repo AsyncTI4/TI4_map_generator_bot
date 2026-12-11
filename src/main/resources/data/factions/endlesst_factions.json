@@ -358,7 +358,7 @@
             "unfallen_pds",
             "spacedock"
         ],
-        "complexity": "Medium",
+        "complexity": "Moderate",
         "source": "endlesst"
     },
     {
@@ -496,7 +496,7 @@
             "pds",
             "spacedock"
         ],
-        "complexity": "Medium",
+        "complexity": "Moderate",
         "source": "endlesst"
     },
     {
