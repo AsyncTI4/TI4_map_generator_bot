@@ -3544,7 +3544,8 @@ public final class ButtonHelperFactionSpecific {
             message = message.substring(0, message.length() - 2);
         }
         MessageHelper.sendMessageToChannel(
-                event.getMessageChannel(), message + "\nRolled against " + p2.getRepresentationNoPing() + ".");
+                event.getMessageChannel(),
+                message + "\nThe above result was rolled against " + p2.getRepresentationNoPing() + ".\n\n");
         if (h > 0) {
             String msg = p2.getRepresentationUnfogged() + ", you may use this to assign "
                     + StringHelper.pluralize(h, "hit") + ".";
