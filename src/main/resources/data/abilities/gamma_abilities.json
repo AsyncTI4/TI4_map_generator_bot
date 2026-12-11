@@ -146,24 +146,32 @@
     },
     {
         "id": "propaganda_engines",
-        "name": "Propaganda Engines",
+        "name": "Propaganda",
         "faction": "veilstrike",
         "window": "After you draw 1 or more action cards",
-        "windowEffect": "you may place 1 infantry on a planet you control that contains 1 or more of your ground forces.",
+        "windowEffect": "for each action card drawn you may place 1 infantry from your reinforcements on a planet you control that contains 1 or more of your structures.",
         "source": "gamma"
     },
     {
         "id": "bartering",
-        "name": "Bartering",
+        "name": "Contraband",
         "faction": "veilstrike",
-        "permanentEffect": "Once per action, when you spend resources or influence, you may discard 1 action card to reduce the resources or influence spent by 2 .",
+        "window":"When you spend resources or influence,",
+        "windowEffect": "you may discard any number of action cards to reduce the resources or influence spent by 2 for each card discarded this way",
         "source": "gamma"
     },
     {
         "id": "covert_operations",
-        "name": "Covert Operations",
+        "name": "Covert Operations - legacy",
         "faction": "veilstrike",
         "permanentEffect": "You cannot play action cards with component actions.",
+        "source": "gamma"
+    },
+    {
+        "id": "enemies_of_the_state",
+        "name": "Enemies of the State",
+        "faction": "veilstrike",
+        "permanentEffect": "You cannot play action cards or receive action cards from other players, and your action cards cannot be looked at, taken, or given by game effects.",
         "source": "gamma"
     },
     {
