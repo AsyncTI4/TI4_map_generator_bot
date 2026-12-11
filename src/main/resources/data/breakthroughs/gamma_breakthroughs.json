@@ -61,14 +61,14 @@
     },
     {
         "alias": "veilstrikebt",
-        "name": "Iron Curtain",
-        "shortName": "Iron\nCurtain",
+        "name": "Agitator Cells",
+        "shortName": "Agitator\nCells",
         "faction": "veilstrike",
         "synergy": [
             "WARFARE",
             "BIOTIC"
         ],
-        "text": "During space combat, you may discard 1 action card to produce 1 hit against enemy ships.\nDuring ground combat, you may discard 1 action card to produce 2 hits against enemy ground forces.",
+        "text": "After an agenda is revealed; exhaust this card to predict aloud an outcome of this agenda. If your prediction is not correct, choose 1 player that abstained or voted for a different outcome. Then, commit 2 infantry from your reinforcements to a non-home planet they control; resolve invasion on that planet.",
         "source": "gamma"
     },
     {

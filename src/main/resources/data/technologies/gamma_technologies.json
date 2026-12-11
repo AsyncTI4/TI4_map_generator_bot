@@ -118,21 +118,21 @@
         "types": [
             "WARFARE"
         ],
-        "requirements": "R",
+        "requirements": "RR",
         "faction": "veilstrike",
         "source": "gamma",
-        "text": "At the start of invasion, you may exhaust this card to destroy one structure on a planet in the active system."
+        "text": "After you activate a system, you may exhaust this card to destroy 1 PDS, 1 mech, or up to 2 infantry belonging to another player in this system."
     },
     {
         "alias": "ggveilstrikeg",
-        "name": "Regenerative Plating",
+        "name": "Resistance Barricades",
         "types": [
-            "BIOTIC"
+            "CYBERNETIC"
         ],
-        "requirements": "G",
+        "requirements": "YY",
         "faction": "veilstrike",
         "source": "gamma",
-        "text": "At the end of combat, repair all your units that participated in that combat."
+        "text": "When you gain control of a planet, draw 1 action card. After you gain control of a planet, you may discard 1 action card and exhaust this card to place 1 PDS from your reinforcements on that planet."
     },
     {
         "alias": "ggconr",
