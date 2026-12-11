@@ -36,11 +36,26 @@ class TournamentSliceValueTest extends BaseTi4Test {
         Slice slice = slices.get("p1");
         assertThat(slice.resources()).isEqualTo(4);
         assertThat(slice.influence()).isEqualTo(3);
-        assertThat(slice.optimalValue()).isEqualTo(5);
+        // Draft value: Wellon 2 inf ×0.9 + skip 1, Lodor 3 res ×0.8 + alpha 0.5, gravity rift 0.5.
+        assertThat(slice.value()).isEqualTo(6.2);
         assertThat(slice.techSkips()).isEqualTo(1);
         assertThat(slice.wormholes()).isEqualTo(1);
         assertThat(slice.anomalies())
                 .isEqualTo(EnumSet.of(Anomaly.ASTEROID_FIELD, Anomaly.NEBULA, Anomaly.GRAVITY_RIFT));
+    }
+
+    @Test
+    void aHomeThatMovedAwayStillFindsTheSeatThroughTheStatsAnchor() {
+        // Ghoti's home follows their flagship (mobile_command), so the home tile is no seat to go by.
+        Game game = new Game();
+        game.setMapTemplateID("6pStandard");
+        Player ghoti = game.addPlayer("p1", "p1");
+        ghoti.setFaction("ghoti");
+        ghoti.setColor("blue");
+        ghoti.setPlayerStatsAnchorPosition("301");
+        game.setTile(new Tile("19", "302"));
+
+        assertThat(TournamentSliceValue.byUserId(game)).containsOnlyKeys("p1");
     }
 
     @Test

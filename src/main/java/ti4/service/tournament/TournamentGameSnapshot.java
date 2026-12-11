@@ -17,7 +17,7 @@ import ti4.model.Mapper;
 public record TournamentGameSnapshot(
         int group,
         String gameName,
-        String channelMention,
+        String channelUrl,
         boolean ended,
         int round,
         String phase,
@@ -72,7 +72,7 @@ public record TournamentGameSnapshot(
                 game.getName(),
                 game.getMainGameChannel() == null
                         ? null
-                        : game.getMainGameChannel().getAsMention(),
+                        : game.getMainGameChannel().getJumpUrl(),
                 game.isHasEnded(),
                 game.getRound(),
                 StringUtils.defaultString(game.getPhaseOfGame()),
@@ -125,7 +125,7 @@ public record TournamentGameSnapshot(
     }
 
     public String link() {
-        return channelMention == null ? "**" + gameName + "**" : "**" + gameName + "** " + channelMention;
+        return channelUrl == null ? "**" + gameName + "**" : "**[" + gameName + "](" + channelUrl + ")**";
     }
 
     public static String duration(long millis) {

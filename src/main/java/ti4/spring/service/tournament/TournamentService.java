@@ -402,6 +402,103 @@ public class TournamentService {
         return size <= 0 || reserve.size() < size ? List.of() : reserve.subList(0, size);
     }
 
+    public record AttachResult(
+            int group,
+            List<String> added,
+            List<String> fromReserve,
+            Map<Integer, List<String>> fromGroups,
+            List<String> conflicts,
+            String refusal) {
+
+        static AttachResult refused(String refusal) {
+            return refused(refusal, List.of());
+        }
+
+        static AttachResult refused(String refusal, List<String> conflicts) {
+            return new AttachResult(0, List.of(), List.of(), Map.of(), conflicts, refusal);
+        }
+    }
+
+    @Transactional
+    public AttachResult attachGame(
+            long id, String gameName, List<String> userIds, Integer groupFromName, BooleanSupplier creationRunning) {
+        Tournament tournament = tournaments.lockById(id).orElse(null);
+        if (tournament == null) return AttachResult.refused("This tournament no longer exists.");
+        TournamentStatus status = tournament.getStatus();
+        if (status != TournamentStatus.GROUPED
+                && status != TournamentStatus.CREATING
+                && status != TournamentStatus.CREATED) {
+            return AttachResult.refused("Approve the groups on the **Groups** tab before adding a game.");
+        }
+        if (creationRunning.getAsBoolean()) {
+            return AttachResult.refused("Games are being created right now. Try again when the run has finished.");
+        }
+        if (userIds.isEmpty()) return AttachResult.refused("**" + gameName + "** has no players.");
+        List<TournamentEntry> all = entries(id);
+        Optional<TournamentEntry> linked = all.stream()
+                .filter(entry -> gameName.equalsIgnoreCase(entry.getGameName()))
+                .findFirst();
+        if (linked.isPresent()) {
+            return AttachResult.refused(
+                    "**" + gameName + "** is already group " + linked.get().getGroupNumber() + " of this tournament.");
+        }
+        Map<String, TournamentEntry> byUser = new LinkedHashMap<>();
+        all.forEach(entry -> byUser.put(entry.getUserId(), entry));
+        List<String> busy = userIds.stream()
+                .filter(userId -> playsInAGame(byUser.get(userId)))
+                .toList();
+        if (!busy.isEmpty()) {
+            return AttachResult.refused("These players already play in another game of this tournament:", busy);
+        }
+        Map<Integer, List<TournamentEntry>> groups = groups(all);
+        List<TournamentEntry> named = groupFromName == null ? null : groups.get(groupFromName);
+        if (named != null && named.getFirst().getGameName() == null) {
+            List<String> missing = named.stream()
+                    .map(TournamentEntry::getUserId)
+                    .filter(userId -> !userIds.contains(userId))
+                    .toList();
+            if (!missing.isEmpty()) {
+                return AttachResult.refused(
+                        "Group " + groupFromName + " is waiting for this game, but these of its players are not in it:",
+                        missing);
+            }
+        }
+        int group = groupFromName != null && (named == null || named.getFirst().getGameName() == null)
+                ? groupFromName
+                : groups.keySet().stream().mapToInt(Integer::intValue).max().orElse(0) + 1;
+        List<String> added = new ArrayList<>();
+        List<String> fromReserve = new ArrayList<>();
+        Map<Integer, List<String>> fromGroups = new TreeMap<>();
+        for (String userId : userIds) {
+            TournamentEntry entry = byUser.get(userId);
+            if (entry == null) {
+                entry = new TournamentEntry(id, userId, Instant.now(), false, true);
+                added.add(userId);
+            } else if (entry.isWaitlisted()) {
+                entry.setWaitlisted(false);
+                entry.setAddedByAdmin(true);
+                fromReserve.add(userId);
+            } else if (entry.getGroupNumber() != null && entry.getGroupNumber() != group) {
+                fromGroups
+                        .computeIfAbsent(entry.getGroupNumber(), number -> new ArrayList<>())
+                        .add(userId);
+            }
+            entry.setGroupNumber(group);
+            entry.setGameName(gameName);
+            entries.save(entry);
+        }
+        tournament.setTargetSize(tournament.getTargetSize() + added.size() + fromReserve.size());
+        boolean allCreated = groups(entries(id)).values().stream()
+                .allMatch(members -> members.getFirst().getGameName() != null);
+        tournament.setStatus(allCreated ? TournamentStatus.CREATED : TournamentStatus.CREATING);
+        tournaments.save(tournament);
+        return new AttachResult(group, added, fromReserve, fromGroups, List.of(), null);
+    }
+
+    private static boolean playsInAGame(TournamentEntry entry) {
+        return entry != null && !entry.isWaitlisted() && entry.getGameName() != null;
+    }
+
     @Transactional
     public boolean beginCreating(long id) {
         Tournament tournament = tournaments.lockById(id).orElse(null);
