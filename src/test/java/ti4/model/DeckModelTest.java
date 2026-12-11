@@ -21,10 +21,12 @@ class DeckModelTest extends BaseTi4Test {
 
     // The All Uniques decks promise "minus deprecated", but they are fixed card lists: when a card is retired
     // later (e.g. an ACD2 sync), it has to be taken out of them by hand. This catches the ones that were missed.
+    // The 0826 set is an old snapshot that is kept as it was, deprecated cards included.
     @Test
     void testAllUniquesDecksListNoDeprecatedCards() {
         for (DeckModel deckModel : Mapper.getDecks().values()) {
             if (!deckModel.getAlias().contains("all_uniques")) continue;
+            if (deckModel.getAlias().startsWith("0826_")) continue;
             List<String> deprecated = deckModel.getNewDeck().stream()
                     .filter(cardID -> isDeprecated(deckModel, cardID))
                     .toList();
