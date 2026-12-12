@@ -14,6 +14,7 @@ import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.option.GameOptionService;
+import ti4.service.transaction.BrokeredTransactionService;
 
 final class GameOptionButtonHandler {
 
@@ -92,6 +93,18 @@ final class GameOptionButtonHandler {
     public static void injectRulesLinks_turnOFF(ButtonInteractionEvent event, Game game) {
         game.setInjectRulesLinks(false);
         event.editButton(GameOptionService.rulesLinks_OFF).queue(Consumers.nop(), BotLogger::catchRestError);
+    }
+
+    @ButtonHandler("brokeredTransactions_turnON")
+    public static void brokeredTransactions_turnON(ButtonInteractionEvent event, Game game) {
+        BrokeredTransactionService.setEnabled(game, true);
+        event.editButton(GameOptionService.brokeredTransactions_ON).queue(Consumers.nop(), BotLogger::catchRestError);
+    }
+
+    @ButtonHandler("brokeredTransactions_turnOFF")
+    public static void brokeredTransactions_turnOFF(ButtonInteractionEvent event, Game game) {
+        BrokeredTransactionService.setEnabled(game, false);
+        event.editButton(GameOptionService.brokeredTransactions_OFF).queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
     @ButtonHandler(GameOptionService.GAME_LANGUAGE_PREFIX)

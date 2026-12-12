@@ -12,6 +12,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.components.label.Label;
@@ -80,6 +81,8 @@ import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.megagame.MegagameTradeOverviewService;
 import ti4.service.option.FOWOptionService.FOWOption;
 import ti4.service.relic.SendRelicService;
+import ti4.service.transaction.BrokerRoutes;
+import ti4.service.transaction.BrokeredTransactionService;
 import ti4.service.transaction.HubrisAllianceRule;
 import ti4.service.transaction.SendPromissoryService;
 import ti4.settings.users.UserSettingsManager;
@@ -1976,6 +1979,16 @@ public class TransactionHelper {
     public static void sendOffer(Game game, Player player, String buttonID, ButtonInteractionEvent event) {
         Player p2 = game.getPlayerFromColorOrFaction(buttonID.split("_")[1]);
         if (p2 == null) return;
+        if (BrokeredTransactionService.needsBroker(game, player, p2)) {
+            BrokeredTransactionService.offerBrokerChoice(game, player, p2);
+            ButtonHelper.deleteMessage(event);
+            return;
+        }
+        deliverOffer(game, player, p2, event);
+        checkTransactionLegality(game, p2, player);
+    }
+
+    public static void deliverOffer(Game game, Player player, Player p2, ButtonInteractionEvent event) {
         MessageHelper.sendMessageToCorrectChannel(
                 player,
                 withPlayer(Msg.of("transaction.send.sent"), player, PlayerForm.REPRESENTATION_NO_PING)
@@ -2067,7 +2080,10 @@ public class TransactionHelper {
         } else {
             MessageHelper.sendMessageToChannelWithButtons(p2.getCardsInfoThread(), p2OfferMsg, buttons);
         }
-        checkTransactionLegality(game, p2, player);
+    }
+
+    public static String publicOfferText(Player p1, Player p2, Game game, SupportedLanguage lang) {
+        return buildTradeOfferText(p1, p2, game, true, null, lang);
     }
 
     private static String receivedOffer(
@@ -2928,7 +2944,7 @@ public class TransactionHelper {
         return _ -> message;
     }
 
-    private static boolean canTheseTwoTransact(Game game, Player player, Player player2) {
+    public static boolean canTheseTwoTransact(Game game, Player player, Player player2) {
         if (IsPlayerElectedService.isPlayerElected(game, player2, "tf-censure")
                 || IsPlayerElectedService.isPlayerElected(game, player, "tf-censure")) {
             return false;
@@ -2959,10 +2975,7 @@ public class TransactionHelper {
             sb.append("you cannot transact with ")
                     .append(player2.getRepresentation(false, false))
                     .append(". (probably due to no neighborship)");
-            MessageHelper.sendMessageToPlayerCardsInfoThread(
-                    player,
-                    withPlayer(Msg.of("transaction.legality.notNeighbors"), player, PlayerForm.UNFOGGED)
-                            .with("target", Arg.raw(player2.getRepresentation(false, false))));
+            MessageHelper.sendMessageToPlayerCardsInfoThread(player, notNeighborsReminder(game, player, player2));
         }
         if (player.hasAbility("policy_the_people_control") && !"action".equalsIgnoreCase(game.getPhaseOfGame())) {
             sb.append("you cannot transact during the Agenda Phase due to your ")
@@ -2985,6 +2998,30 @@ public class TransactionHelper {
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), sb.toString());
             }
         }
+    }
+
+    static Msg notNeighborsReminder(Game game, Player player, Player player2) {
+        return notNeighborsReminder(player, player2, BrokerRoutes.shortest(game, player, player2));
+    }
+
+    static Msg notNeighborsReminder(Player player, Player player2, List<List<Player>> routes) {
+        String key;
+        if (routes.isEmpty()) {
+            key = "transaction.legality.notNeighbors";
+        } else if (routes.getFirst().size() == 1) {
+            key = "transaction.legality.notNeighborsWithBrokers";
+        } else {
+            key = "transaction.legality.notNeighborsWithRoutes";
+        }
+        return withPlayer(Msg.of(key), player, PlayerForm.UNFOGGED)
+                .with("target", Arg.raw(player2.getRepresentation(false, false)))
+                .with(
+                        "brokers",
+                        Arg.raw(routes.stream().map(BrokerRoutes::describe).collect(Collectors.joining(", "))))
+                .with(
+                        "routes",
+                        Arg.raw(BrokerRoutes.describeRoutes(
+                                routes.stream().limit(3).toList())));
     }
 
     private static List<Button> getPlayersToTransact(Game game, Player p) {
@@ -3472,6 +3509,7 @@ public class TransactionHelper {
                             .with("target", Arg.raw(p2.getRepresentation(false, false))));
             player.clearTransactionItemsWithPlayer(p2);
             clearEntanglement(game, player, p2);
+            BrokeredTransactionService.drop(game, player, p2);
             ButtonHelper.deleteMessage(event);
         }
     }
@@ -3486,6 +3524,7 @@ public class TransactionHelper {
                     withPlayer(Msg.of("transaction.reject.notice"), p1, PlayerForm.REPRESENTATION)
                             .with("target", Arg.raw(player.getRepresentation(false, false))));
             clearEntanglement(game, p1, player);
+            BrokeredTransactionService.drop(game, p1, player);
             ButtonHelper.deleteMessage(event);
         }
     }
@@ -3501,6 +3540,7 @@ public class TransactionHelper {
         }
         p1.clearTransactionItemsWithPlayer(p2);
         clearEntanglement(game, p1, p2);
+        BrokeredTransactionService.drop(game, p1, p2);
         ButtonHelper.deleteMessage(event);
     }
 
@@ -3518,6 +3558,10 @@ public class TransactionHelper {
                         event.getChannel(), Msg.of("transaction.accept.oldOffer"), Lang.of(player), game);
                 return;
             }
+        }
+        if (BrokeredTransactionService.holdForBrokers(game, p1, player)) {
+            ButtonHelper.deleteMessage(event);
+            return;
         }
         if (game.isFowMode()) {
             boolean blackMarket = buttonID.contains(BLACK_MARKET_MARKER) && !game.isTwilightsFallMode();
@@ -3597,6 +3641,7 @@ public class TransactionHelper {
         String faction = buttonID.split("_")[1];
         Player p2 = game.getPlayerFromColorOrFaction(faction);
         if (p2 != null) {
+            if (buttonID.startsWith("resetOffer_")) BrokeredTransactionService.drop(game, p2, player);
             startTransaction(game, player, p2, event.getMessageChannel(), buttonID.startsWith("transactWith_"));
             ButtonHelper.deleteMessage(event);
         }
@@ -3604,6 +3649,7 @@ public class TransactionHelper {
 
     public static void startTransaction(
             Game game, Player player, Player p2, MessageChannel channel, boolean showTransactables) {
+        BrokeredTransactionService.drop(game, player, p2);
         player.clearTransactionItemsWithPlayer(p2);
         SupportedLanguage lang = Lang.of(player);
         List<Button> buttons = getStuffToTransButtonsOld(game, player, p2, lang);

@@ -11,6 +11,7 @@ import ti4.i18n.Lang;
 import ti4.i18n.LanguageFeature;
 import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
+import ti4.service.transaction.BrokeredTransactionService;
 
 @UtilityClass
 public class GameOptionService {
@@ -21,6 +22,7 @@ public class GameOptionService {
         sendShowOwnedPNsInPlayerAreaButton(game, channel);
         if (!game.isFowMode()) {
             sendRulesLinksButton(game, channel);
+            sendBrokeredTransactionsButton(game, channel);
         }
         if (LanguageFeature.isEnabled(game)) {
             sendLanguageButtons(game, channel);
@@ -101,6 +103,19 @@ public class GameOptionService {
         MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
                 channel,
                 "Link rules terms such as \"tactical action\" and \"production\" in bot messages to their entries on tirules2.com?\n-# Click to toggle.",
+                buttons);
+    }
+
+    public static final Button brokeredTransactions_ON = Buttons.green("brokeredTransactions_turnOFF", "ON");
+    public static final Button brokeredTransactions_OFF = Buttons.red("brokeredTransactions_turnON", "OFF");
+
+    private static void sendBrokeredTransactionsButton(Game game, MessageChannel channel) {
+        List<Button> buttons = new ArrayList<>();
+        buttons.add(BrokeredTransactionService.isEnabled(game) ? brokeredTransactions_ON : brokeredTransactions_OFF);
+        buttons.add(Buttons.DONE_DELETE_BUTTONS);
+        MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
+                channel,
+                "Brokered transactions: when two players cannot transact, show buttons to ask other players to broker a chain of transactions between them?\n-# Click to toggle.",
                 buttons);
     }
 }
