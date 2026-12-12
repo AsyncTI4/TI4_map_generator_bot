@@ -105,18 +105,28 @@ public class KaloraAbilityHandler {
         Player holder = findSharedTreasureHolder(game, owner);
         scorersThisStatusPhase(game, scoredThisStatusPhase).forEach((objectiveId, scoredThisPhase) -> {
             List<String> currentScorers = game.getScoredPublicObjectives().getOrDefault(objectiveId, List.of());
-            if (!scoredThisPhase.containsAll(currentScorers)) return;
             List<Player> scorers = currentScorers.stream()
                     .map(game::getPlayer)
                     .filter(Objects::nonNull)
                     .toList();
             for (Player scorer : scorers) {
+                if (!scoredThisPhase.contains(scorer.getUserID())) continue;
                 KaloraCard card = firstToScoreCard(scorer, holder);
                 if (card == null) continue;
-                boolean isFirst = isFirstByInitiative(scorer, partnerOf(scorer, owner, holder), scorers);
+                Player partner = partnerOf(scorer, owner, holder);
+                if (!onlyPairScoredEarlier(currentScorers, scoredThisPhase, scorer, partner)) continue;
+                boolean isFirst = isFirstByInitiative(scorer, partner, scorers);
                 grantFirstToScoreBonus(scorer, game, objectiveId, isFirst, card);
             }
         });
+    }
+
+    private static boolean onlyPairScoredEarlier(
+            List<String> currentScorers, Set<String> scoredThisPhase, Player self, Player partner) {
+        String partnerUserId = partner == null ? null : partner.getUserID();
+        return currentScorers.stream()
+                .filter(userId -> !scoredThisPhase.contains(userId))
+                .allMatch(userId -> userId.equals(self.getUserID()) || userId.equals(partnerUserId));
     }
 
     private static Map<String, Set<String>> scorersThisStatusPhase(Game game, List<GameSubEvent> events) {
