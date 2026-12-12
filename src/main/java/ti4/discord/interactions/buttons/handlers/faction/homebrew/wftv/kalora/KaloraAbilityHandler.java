@@ -113,20 +113,10 @@ public class KaloraAbilityHandler {
                 if (!scoredThisPhase.contains(scorer.getUserID())) continue;
                 KaloraCard card = firstToScoreCard(scorer, holder);
                 if (card == null) continue;
-                Player partner = partnerOf(scorer, owner, holder);
-                if (!onlyPairScoredEarlier(currentScorers, scoredThisPhase, scorer, partner)) continue;
-                boolean isFirst = isFirstByInitiative(scorer, partner, scorers);
+                boolean isFirst = isFirst(scorer, partnerOf(scorer, owner, holder), scorers, scoredThisPhase);
                 grantFirstToScoreBonus(scorer, game, objectiveId, isFirst, card);
             }
         });
-    }
-
-    private static boolean onlyPairScoredEarlier(
-            List<String> currentScorers, Set<String> scoredThisPhase, Player self, Player partner) {
-        String partnerUserId = partner == null ? null : partner.getUserID();
-        return currentScorers.stream()
-                .filter(userId -> !scoredThisPhase.contains(userId))
-                .allMatch(userId -> userId.equals(self.getUserID()) || userId.equals(partnerUserId));
     }
 
     private static Map<String, Set<String>> scorersThisStatusPhase(Game game, List<GameSubEvent> events) {
@@ -143,13 +133,10 @@ public class KaloraAbilityHandler {
         return userIdsByObjective;
     }
 
-    private static boolean isFirstByInitiative(Player scorer, Player partner, List<Player> scorers) {
-        int lowestOtherInitiative = scorers.stream()
+    private static boolean isFirst(Player scorer, Player partner, List<Player> scorers, Set<String> scoredThisPhase) {
+        return scorers.stream()
                 .filter(p -> !p.equals(scorer) && !p.equals(partner))
-                .mapToInt(Player::getInitiative)
-                .min()
-                .orElse(Integer.MAX_VALUE);
-        return scorer.getInitiative() <= lowestOtherInitiative;
+                .allMatch(p -> scoredThisPhase.contains(p.getUserID()) && p.getInitiative() >= scorer.getInitiative());
     }
 
     private static KaloraCard firstToScoreCard(Player player, Player sharedTreasureHolder) {
