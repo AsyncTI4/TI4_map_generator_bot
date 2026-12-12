@@ -29,6 +29,22 @@ class AiPerceptionTest extends BaseTi4Test {
     }
 
     @Test
+    void markedHandlersPreserveTheOriginalPressTarget() {
+        assertHandler("place_construction_pds_jord", "place_pds_jord");
+        assertHandler("exhaustTech_aida~r", "exhaustTech_aida");
+        assertHandler("exhaustTech_sr~x", "exhaustTech_sr");
+        assertHandler("sabotage_ac~fs1~sol", "sabotage_ac_Flank Speed_sol");
+        assertHandler("sabotage_xxcha~fs1~sol", "sabotage_xxcha_Flank Speed_sol");
+        assertHandler("moveAlongAfterAllHaveReactedToAC_fs1", "moveAlongAfterAllHaveReactedToAC_Flank Speed");
+    }
+
+    private static void assertHandler(String id, String expected) {
+        PromptButton button = PromptButton.of(0, Button.primary(id, "Translated label"));
+        assertThat(button.customId()).isEqualTo(id);
+        assertThat(button.handlerId()).isEqualTo(expected);
+    }
+
+    @Test
     void everythingInTheAisOwnThreadIsRelevant() {
         assertThat(AiPerception.isRelevant(PromptSource.AI_THREAD, buttons("queueAWhen"), "nekro", WINDOWS))
                 .isTrue();

@@ -45,6 +45,7 @@ import ti4.ai.tactical.TacticalPlan.UnitMove;
 import ti4.ai.tech.TechRules;
 import ti4.ai.winnu.BloodTies;
 import ti4.ai.winnu.WinnuProduction;
+import ti4.discord.interactions.buttons.ids.DoneLandingIds;
 import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
@@ -601,7 +602,7 @@ public class TacticalRules {
     private static Optional<AiDecision> landing(
             AiTurnContext context, List<AiPrompt> turn, Tile tile, Optional<TacticalPlan> plan) {
         String target = tile.getPosition();
-        Optional<Match> done = Prompts.owned(turn, context.faction(), ("doneLanding_" + target)::equals);
+        Optional<Match> done = Prompts.owned(turn, context.faction(), id -> DoneLandingIds.matches(id, target));
         if (done.isEmpty()) return Optional.empty();
         Optional<AiDecision> bombardment = BombardmentRules.beforeLanding(
                 context,

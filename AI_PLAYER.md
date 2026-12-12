@@ -16,9 +16,12 @@ interaction replies. The saved game language and human preferences stay intact.
 Removing the last AI seat restores normal language selection for new messages.
 Existing Discord messages keep their original text.
 
-For marked completion buttons, `PromptButton.of` reads `DoneButtonKind` from the ID.
-It gives existing rules the legacy handler and canonical English label while keeping
-the original custom ID for the actual press. New rules should use the kind directly.
+The AI keeps the original Discord custom ID for every press. `PromptButton` gives
+existing rules a familiar handler ID for Construction, technology exhaustion and
+action card windows. It also reads `DoneButtonKind` from marked completion buttons
+to supply the canonical English label. Landing rules recognize both versions of
+the ID through `DoneLandingIds.matches`. New rules should use the structured IDs
+directly.
 
 Some decisions still depend on English. For example, `DatahubRules` checks the prompt
 body and `AiConfusionService` can match a button label. The following steps would let us support other languages.

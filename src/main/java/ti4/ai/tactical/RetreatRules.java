@@ -151,7 +151,7 @@ public class RetreatRules {
 
     private static String partOf(PromptButton button, int index) {
         String[] parts =
-                StringUtils.removeStart(button.handlerId(), GROUND_PREFIX).split("_", 5);
+                StringUtils.removeStart(button.handlerId(), GROUND_PREFIX).split("_", 6);
         return parts.length > index ? parts[index] : "";
     }
 

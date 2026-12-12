@@ -151,14 +151,14 @@ class TacticalRulesTest extends BaseTi4Test {
                 PromptSource.PUBLIC,
                 NOW,
                 "FFCC_nekro_landUnits_" + target + "_1gf_lodor_black",
-                "FFCC_nekro_doneLanding_" + target);
+                "FFCC_nekro_doneLanding_" + target + "_movedAll");
         assertThat(pressedId(TacticalRules.continueAction(test.context(landing)).orElseThrow()))
                 .isEqualTo("FFCC_nekro_landUnits_" + target + "_1gf_lodor_black");
 
         tile.removeUnit("space", Units.getUnitKey(UnitType.Infantry, "black"), 1);
         test.units(tile, "lodor", test.nekro, UnitType.Infantry, 1);
         assertThat(pressedId(TacticalRules.continueAction(test.context(landing)).orElseThrow()))
-                .isEqualTo("FFCC_nekro_doneLanding_" + target);
+                .isEqualTo("FFCC_nekro_doneLanding_" + target + "_movedAll");
 
         AiPrompt conclude = prompt("conclude", PromptSource.PUBLIC, NOW + 10, "FFCC_nekro_doneWithTacticalAction");
         assertThat(pressedId(
