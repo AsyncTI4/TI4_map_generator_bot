@@ -11,6 +11,8 @@ import ti4.discord.interactions.buttons.handlers.agenda.VoiceOfArvidHandler;
 import ti4.discord.interactions.commands.CommandHelper;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Lang;
+import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.RelicModel;
@@ -30,11 +32,12 @@ public class RelicInfoService {
     }
 
     private static List<MessageEmbed> getRelicEmbeds(Player player) {
+        SupportedLanguage language = Lang.of(player);
         List<MessageEmbed> messageEmbeds = new ArrayList<>();
         for (String relicID : player.getRelics()) {
             RelicModel relicModel = Mapper.getRelic(relicID);
             if (relicModel != null) {
-                MessageEmbed representationEmbed = relicModel.getRepresentationEmbed();
+                MessageEmbed representationEmbed = relicModel.getRepresentationEmbed(language);
                 messageEmbeds.add(representationEmbed);
             }
         }

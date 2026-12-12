@@ -60,9 +60,8 @@ class GuildCommandRegistrationTest {
         assertArrayEquals(json(legacyInlineChain()), json(built));
     }
 
-    /** With the language feature on everywhere, the only gate left is the missing translated bundle. */
     @Test
-    void productionGuildPayloadIsUnchangedWithTheLanguageFeatureOnEverywhere() {
+    void productionGuildPayloadIncludesExistingRussianDescriptionsWhenEnabledEverywhere() {
         LanguageAllowlist allowlist = LanguageAllowlist.capture();
         try {
             allowlist.set("*");
@@ -73,7 +72,17 @@ class GuildCommandRegistrationTest {
 
             GuildCommandRegistration.register(guild);
 
-            assertArrayEquals(json(masterPathThroughRegister()), json(addedCommands(action)));
+            List<CommandData> commands = addedCommands(action);
+            assertThat(commands)
+                    .extracting(CommandData::getName)
+                    .containsExactlyElementsOf(masterPathThroughRegister().stream()
+                            .map(CommandData::getName)
+                            .toList());
+            assertThat(commands)
+                    .filteredOn(command -> "ac".equals(command.getName()))
+                    .singleElement()
+                    .satisfies(
+                            command -> assertThat(russianDescription(command)).isEqualTo("Карты действий"));
             verify(guild, times(1)).updateCommands();
         } finally {
             allowlist.restore();

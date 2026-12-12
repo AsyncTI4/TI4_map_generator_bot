@@ -47,6 +47,7 @@ import ti4.service.emoji.FactionEmojis;
 import ti4.service.explore.AddFrontierTokensService;
 import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.map.AddTileListService;
+import ti4.service.objectives.CustomObjective;
 import ti4.service.objectives.DrawSecretService;
 import ti4.service.unit.AddUnitService;
 
@@ -126,8 +127,8 @@ public class StartScenario extends GameStateSubcommand {
             nekro.addTech("swa2");
             AddUnitService.addUnits(event, center, game, nekro.getColor(), "2 dread, fs, 2 ff");
         }
-        game.addCustomPO("Coatl Control", 1);
-        game.addCustomPO("Coatl HS", 1);
+        game.addCustomPO(CustomObjective.COATL_CONTROL, 1);
+        game.addCustomPO(CustomObjective.COATL_HS, 1);
         center.addToken("token_custc1.png", "space");
         CommanderUnlockCheckService.checkPlayer(nekro, "nekro");
     }
@@ -361,7 +362,7 @@ public class StartScenario extends GameStateSubcommand {
             AddAllianceMember.makeAlliancePartners(sol, xxcha, event, game);
             xxcha.addLeader("orlandohero");
         }
-        game.addCustomPO("Liberate Ordinian", 1);
+        game.addCustomPO(CustomObjective.LIBERATE_ORDINIAN, 1);
         if (game.getRealPlayers().size() == 6) {
             DrawSecretService.dealSOToAll(event, 2, game);
         }

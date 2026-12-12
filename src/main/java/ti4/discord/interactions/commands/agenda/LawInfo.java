@@ -2,6 +2,7 @@ package ti4.discord.interactions.commands.agenda;
 
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import ti4.discord.interactions.commands.GameStateSubcommand;
+import ti4.i18n.Lang;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -14,13 +15,14 @@ class LawInfo extends GameStateSubcommand {
     @Override
     public void execute(SlashCommandInteractionEvent event) {
         var game = getGame();
+        var language = Lang.of(game);
         var stringBuilder = new StringBuilder();
         stringBuilder.append("__**Laws Currently in Play:**__\n");
         int lawNumber = 1;
         for (var law : game.getLaws().entrySet()) {
             var agenda = Mapper.getAgenda(law.getKey());
             var agendaText = game.getLawsInfo().get(law.getKey());
-            stringBuilder.append(lawNumber).append(". ").append(agenda.getRepresentation(null));
+            stringBuilder.append(lawNumber).append(". ").append(agenda.getRepresentation(null, language));
             if (agendaText != null) {
                 if (Mapper.isValidFaction(agendaText)) {
                     var elected = Mapper.getFaction(agendaText).getFactionName();

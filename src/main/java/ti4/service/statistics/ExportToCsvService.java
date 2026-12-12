@@ -8,6 +8,7 @@ import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 import lombok.experimental.UtilityClass;
@@ -19,6 +20,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.persistence.ConsumeGameUtility;
 import ti4.message.MessageHelper;
+import ti4.service.objectives.CustomObjective;
 
 @UtilityClass
 public class ExportToCsvService {
@@ -110,7 +112,9 @@ public class ExportToCsvService {
         fields.add(game.getName());
         fields.add(Integer.toString(game.getRealAndEliminatedAndDummyPlayers().size()));
         fields.add(Integer.toString(game.getVp()));
-        fields.add(String.join("|", game.getRevealedPublicObjectives().keySet()));
+        fields.add(game.getRevealedPublicObjectives().keySet().stream()
+                .map(CustomObjective::englishName)
+                .collect(Collectors.joining("|")));
 
         for (Player p : game.getRealAndEliminatedAndDummyPlayers()) {
             fields.add(p.getFaction());

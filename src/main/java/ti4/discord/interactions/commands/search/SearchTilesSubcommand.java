@@ -11,6 +11,8 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.executors.CircuitBreaker;
 import ti4.executors.ExecutorServiceManager;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.SupportedLanguage;
 import ti4.image.map.TileCatalogueImage;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -78,6 +80,7 @@ class SearchTilesSubcommand extends SearchComponentModelSubcommand {
 
     @Override
     public void execute(SlashCommandInteractionEvent event) {
+        SupportedLanguage language = Lang.of(event, null);
         String searchString = event.getOption(Constants.SEARCH, null, OptionMapping::getAsString);
         ComponentSource source =
                 ComponentSource.fromString(event.getOption(Constants.SOURCE, null, OptionMapping::getAsString));
@@ -119,17 +122,18 @@ class SearchTilesSubcommand extends SearchComponentModelSubcommand {
                     .forEach(tiles::add);
         }
         if (asImage) {
-            sendCatalogueImage(event, tiles);
+            sendCatalogueImage(event, tiles, language);
             return;
         }
         SearchHelper.sendSearchEmbedsToEventChannel(
                 event,
                 tiles.stream()
-                        .map(tile -> tile.getRepresentationEmbed(includeAliases))
+                        .map(tile -> tile.getRepresentationEmbed(includeAliases, language))
                         .toList());
     }
 
-    private static void sendCatalogueImage(SlashCommandInteractionEvent event, List<TileModel> tiles) {
+    private static void sendCatalogueImage(
+            SlashCommandInteractionEvent event, List<TileModel> tiles, SupportedLanguage language) {
         List<TileModel> shown = TileCatalogueImage.catalogued(tiles);
         MessageChannel channel = event.getMessageChannel();
         if (shown.isEmpty()) {
@@ -141,12 +145,12 @@ class SearchTilesSubcommand extends SearchComponentModelSubcommand {
         }
         MessageHelper.sendMessageToChannel(channel, "Drawing " + shown.size() + " tiles, grouped by type...");
         ExecutorServiceManager.runAsync(
-                "tile catalogue", CATALOGUE_TIME_WARNING_SECONDS, () -> postCatalogue(channel, shown));
+                "tile catalogue", CATALOGUE_TIME_WARNING_SECONDS, () -> postCatalogue(channel, shown, language));
     }
 
-    private static void postCatalogue(MessageChannel channel, List<TileModel> tiles) {
+    private static void postCatalogue(MessageChannel channel, List<TileModel> tiles, SupportedLanguage language) {
         try {
-            TileCatalogueImage.upload(tiles)
+            TileCatalogueImage.upload(tiles, language)
                     .ifPresentOrElse(
                             upload -> MessageHelper.sendFileUploadToChannel(channel, upload),
                             () -> MessageHelper.sendMessageToChannel(

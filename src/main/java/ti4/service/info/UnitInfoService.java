@@ -10,6 +10,8 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.commands.CommandHelper;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Lang;
+import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.UnitModel;
@@ -31,7 +33,7 @@ public class UnitInfoService {
         MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
                 player.getCardsInfoThread(),
                 "__**Unit Info:**__",
-                getUnitMessageEmbeds(player, showAllUnits),
+                getUnitMessageEmbeds(player, showAllUnits, Lang.of(player)),
                 getUnitInfoButtons());
     }
 
@@ -43,6 +45,11 @@ public class UnitInfoService {
     }
 
     public static List<MessageEmbed> getUnitMessageEmbeds(Player player, boolean includeAllUnits) {
+        return getUnitMessageEmbeds(player, includeAllUnits, SupportedLanguage.EN);
+    }
+
+    public static List<MessageEmbed> getUnitMessageEmbeds(
+            Player player, boolean includeAllUnits, SupportedLanguage language) {
         List<MessageEmbed> messageEmbeds = new ArrayList<>();
 
         List<String> unitList = new ArrayList<>();
@@ -64,7 +71,7 @@ public class UnitInfoService {
                 .map(unit -> UnitModelValueInjectionService.injectPlayerUnitValues(player, unit))
                 .toList()) {
             MessageEmbed unitRepresentationEmbed =
-                    FrankenAlternateTextService.getUnitEmbed(player.getGame(), unitModel, false);
+                    FrankenAlternateTextService.getUnitEmbed(player.getGame(), unitModel, false, language);
             messageEmbeds.add(unitRepresentationEmbed);
         }
         return messageEmbeds;

@@ -1,12 +1,14 @@
 package ti4.image.playerarea;
 
 import java.awt.Color;
+import java.awt.Font;
 import java.awt.Graphics2D;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.ModelType;
 import ti4.image.draw.FactionIcons;
 import ti4.image.draw.PaImage;
 import ti4.image.draw.Strokes;
@@ -62,18 +64,26 @@ final class OwnedPromissoryNotes {
         Player holder = !game.isFowMode() && promissoryNote.getPlayArea() ? holderOf(game, pnID) : null;
         g2.setColor(holder != null ? Color.GRAY : Color.WHITE);
 
-        if ("dspntnel".equals(pnID)) {
-            g2.setFont(Fonts.ti(16));
-            VerticalText.drawOneOrTwoLines(g2, "Plots Within Plots", x + 9, y + 144, 150);
-        } else if (promissoryNote.getShrinkName()) {
-            g2.setFont(Fonts.ti(16));
-            VerticalText.drawOneOrTwoLines(g2, promissoryNote.getShortName(), x + 9, y + 144, 120);
-        } else {
-            g2.setFont(Fonts.ti(18));
-            VerticalText.drawOneOrTwoLines(g2, promissoryNote.getShortName(), x + 7, y + 144, 120);
-        }
+        drawName(ctx, promissoryNote, x, y);
         CardRect.draw(ctx, x - 2, y - 2, CardRect.WIDTH, CardRect.HEIGHT, promissoryNote);
         FactionIcons.drawFaded(g2, holder, x - 1, y + 25, 42, 42, 0.5f);
+    }
+
+    static void drawName(PlayerAreaContext ctx, PromissoryNoteModel note, int x, int y) {
+        Graphics2D g2 = ctx.g2();
+        boolean plots = "dspntnel".equals(note.getAlias());
+        String english = plots ? "Plots Within Plots" : note.getShortName();
+        String name = Mapper.getLocalizedText()
+                .shortName(ModelType.PROMISSORY_NOTE, note.getAlias(), english, ctx.language());
+        boolean shrink = plots || note.getShrinkName();
+        Font font = Fonts.ti(shrink ? 16 : 18);
+        int length = plots ? 150 : 120;
+        if (english.equals(name)) {
+            g2.setFont(font);
+            VerticalText.drawOneOrTwoLines(g2, english, x + (shrink ? 9 : 7), y + 144, length);
+        } else {
+            VerticalText.drawFitted(g2, name, x, y + 144, Math.min(length, 144), CARD_STEP - 2, font);
+        }
     }
 
     private static Player holderOf(Game game, String pnID) {

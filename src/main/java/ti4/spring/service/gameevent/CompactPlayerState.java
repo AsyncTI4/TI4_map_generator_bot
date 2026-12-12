@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.TreeMap;
+import java.util.stream.Collectors;
 import lombok.experimental.UtilityClass;
 import org.apache.commons.lang3.StringUtils;
 import ti4.game.Game;
@@ -14,6 +15,7 @@ import ti4.game.Player;
 import ti4.json.JsonMapperManager;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
+import ti4.service.objectives.CustomObjective;
 import tools.jackson.core.type.TypeReference;
 
 @UtilityClass
@@ -40,7 +42,11 @@ class CompactPlayerState {
         Map<String, Object> state = new LinkedHashMap<>();
         state.put("v", FORMAT_VERSION);
         state.put(SPEAKER, speakerFaction(game));
-        state.put(REVEALED, new ArrayList<>(game.getRevealedPublicObjectives().keySet()));
+        state.put(
+                REVEALED,
+                game.getRevealedPublicObjectives().keySet().stream()
+                        .map(CustomObjective::englishName)
+                        .collect(Collectors.toCollection(ArrayList::new)));
         Map<String, Object> players = new TreeMap<>();
         for (Player player : game.getRealPlayers()) {
             players.put(player.getFaction(), serializePlayer(game, player));
@@ -143,7 +149,7 @@ class CompactPlayerState {
         for (Map.Entry<String, List<String>> entry :
                 game.getScoredPublicObjectives().entrySet()) {
             if (entry.getValue().contains(player.getUserID())) {
-                scored.add(entry.getKey());
+                scored.add(CustomObjective.englishName(entry.getKey()));
             }
         }
         scored.addAll(player.getSecretsScored().keySet());

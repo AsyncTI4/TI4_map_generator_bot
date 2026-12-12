@@ -1,0 +1,11 @@
+# Discordant Stars
+[Канал дополнения на сервере Async TI4](https://discord.com/channels/943410040369479690/1168522933283598437)
+
+## Справочник
+> [Справочник Discordant Stars](https://docs.google.com/document/d/1214N4Py1NqvkQzFN5YULKiR7rmn1qpf4OdFqb8_vQUg) содержит описание всех компонентов дополнения. Сверяйтесь с ним, если возник спор о содержании игры.
+
+## Уточнения правил
+> [Ответы на частые вопросы по правилам](https://drive.google.com/file/d/11stOJknvmhmPeNDuhEkkykQypUi8stVY)
+
+## Материалы проекта
+> [Общая папка Discordant Stars](https://drive.google.com/drive/folders/1AipLLvGhyp2v--w2oeT7uQIovmH_HyVn) содержит актуальные файлы дополнения.

@@ -7,10 +7,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import ti4.game.Game;
-import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.model.Mapper;
 import ti4.model.PublicObjectiveModel;
+import ti4.service.objectives.CustomObjective;
 
 record Objective(
         String key,
@@ -60,42 +62,36 @@ record Objective(
         return switch (type) {
             case Stage1 -> 1;
             case Stage2 -> 2;
-            case Custom ->
-                game.getCustomPublicVP().get(key) != null
-                        ? game.getCustomPublicVP().get(key)
-                        : 1;
+            case Custom -> game.getCustomPublicVP().getOrDefault(key, 1);
         };
     }
 
-    private String getName() {
+    String localizedName(SupportedLanguage language) {
         if (type == Type.Custom) {
-            return key;
+            return CustomObjective.englishName(key);
         }
         PublicObjectiveModel po = Mapper.getPublicObjective(key);
         if (po == null) {
             BotLogger.warning(String.format("Objective not found: key = %s", key));
             return "";
         }
-        return po.getName();
+        return po.localizedName(language);
     }
 
     public String getDisplayText(Game game) {
-        String name = getName();
         Integer worth = getWorth(game);
         if (revealed) {
             return String.format(
-                    "(%d) %s - %d VP", game.getRevealedPublicObjectives().get(key), name, worth);
+                    "(%d) %s - %d VP",
+                    game.getRevealedPublicObjectives().get(key), localizedName(Lang.of(game)), worth);
         } else if (game.isRedTapeMode()) {
-            return String.format("(%d) <Unrevealed> %s - %d VP", index, name, worth);
+            return String.format("(%d) <Unrevealed> %s - %d VP", index, localizedName(Lang.of(game)), worth);
         }
         return String.format("(%d) <Unrevealed> - %d VP", index, worth);
     }
 
     public Boolean isMultiScoring(Game game) {
-        return Constants.CUSTODIAN.equals(key)
-                || Constants.IMPERIAL_RIDER.equals(key)
-                || Constants.SOVEREIGN_CROWN.equals(key)
-                || game.isFowMode();
+        return CustomObjective.scoresRepeatedly(key) || game.isFowMode();
     }
 
     private static Map<String, String> getCustomObjectives(Game game) {

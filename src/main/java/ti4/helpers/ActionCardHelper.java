@@ -93,6 +93,7 @@ import ti4.service.leader.agent.modules.homebrew.CymiaeAgent;
 import ti4.service.leader.agent.modules.homebrew.wftv.ArvaxiAgent;
 import ti4.service.megagame.MegagameActionCardRules;
 import ti4.service.megagame.MegagameGroupService;
+import ti4.service.objectives.CustomObjective;
 import ti4.service.option.FOWOptionService.FOWOption;
 import ti4.service.turn.StartTurnService;
 import ti4.service.turn.TurnMessages;
@@ -170,7 +171,7 @@ public class ActionCardHelper {
 
     public static void sendActionCardInfo(Game game, Player player) {
         // AC INFO
-        MessageHelper.sendMessageToPlayerCardsInfoThread(player, getActionCardInfo(game, player));
+        MessageHelper.sendMessageToPlayerCardsInfoThread(player, getActionCardInfo(game, player, Lang.of(player)));
         Map<String, Integer> actionCards = player.getActionCards();
         if (actionCards != null && !actionCards.isEmpty()) {
             MessageHelper.sendMessageToChannelWithButtons(
@@ -474,6 +475,10 @@ public class ActionCardHelper {
     }
 
     public static String getActionCardInfo(Game game, Player player) {
+        return getActionCardInfo(game, player, SupportedLanguage.EN);
+    }
+
+    private static String getActionCardInfo(Game game, Player player, SupportedLanguage language) {
         StringBuilder sb = new StringBuilder();
 
         // ACTION CARDS
@@ -502,11 +507,11 @@ public class ActionCardHelper {
                 sb.append(CardEmojis.getACEmoji(game))
                         .append(actionCard.isWild(game) ? CardEmojis.Event : "")
                         .append(" _")
-                        .append(actionCard.getName())
+                        .append(actionCard.localizedName(language))
                         .append("_ `(")
                         .append(Helper.leftpad("" + ac.getValue(), 3))
                         .append(")`\n> ")
-                        .append(actionCard.getRepresentationJustText((game)))
+                        .append(actionCard.getRepresentationJustText(game, language))
                         .append('\n');
                 if (actionCard.getNotes() != null) {
                     // isTwilightKart is Deprecated. remove entire if-statement once isTwilightKart is removed
@@ -529,14 +534,15 @@ public class ActionCardHelper {
                 && !player.hasAbility("hydromorphic")
                 && !IsPlayerElectedService.isPlayerElected(game, player, "censure")
                 && !IsPlayerElectedService.isPlayerElected(game, player, "absol_censure")) {
+            SupportedLanguage language = Lang.of(player);
             for (Map.Entry<String, Integer> ac : actionCards.entrySet()) {
                 Integer value = ac.getValue();
                 String key = ac.getKey();
-                String acName = Mapper.getActionCard(key).getName();
+                String acName = Mapper.getActionCard(key).localizedName(language);
                 acButtons.add(Buttons.red(
                         Constants.AC_PLAY_FROM_HAND + value,
                         handCardButton(value, acName),
-                        Lang.of(player),
+                        language,
                         CardEmojis.getACEmoji(game)));
             }
         }
@@ -927,8 +933,8 @@ public class ActionCardHelper {
         }
         if (game.isStellarAtomicsMode()
                 && "agenda".equalsIgnoreCase(actionCard.getPhase())
-                && game.getRevealedPublicObjectives().get("Stellar Atomics") != null) {
-            if (!game.getScoredPublicObjectives().get("Stellar Atomics").contains(player.getUserID())) {
+                && game.isRevealed(CustomObjective.STELLAR_ATOMICS)) {
+            if (!game.isScoredBy(CustomObjective.STELLAR_ATOMICS, player.getUserID())) {
                 return player.getRepresentationUnfogged() + ", the bot thinks you have committed some light war crimes,"
                         + " thus you no longer have your token on the _Stellar Atomics_ event card, and therefore cannot play action cards during the Agenda Phase.";
             }
@@ -1085,7 +1091,7 @@ public class ActionCardHelper {
                         ActionCardPingButtonHandler.sendPingPrompt(player, sentMessage.getId(), actionCardTitle)
                 : null;
 
-        MessageEmbed acEmbed = actionCard.getRepresentationEmbed(false, true, game);
+        MessageEmbed acEmbed = actionCard.getRepresentationEmbed(false, true, game, Lang.of(game));
         if (!game.isFowMode() && event instanceof ButtonInteractionEvent bEvent) {
             if (bEvent.getChannel().getName().toLowerCase().contains("-vs-")) {
                 MessageHelper.sendMessageToChannelWithEmbed(bEvent.getChannel(), message, acEmbed);
@@ -1130,15 +1136,15 @@ public class ActionCardHelper {
                             player.factionButtonChecker() + "moveAlongAfterAllHaveReactedToAC_" + acID,
                             Msg.of("ac.sabotage.pauseTimer.button").with("cancel", cancelName),
                             Lang.of(game)));
-                    MessageHelper.sendMessageToChannelWithEmbedsAndFactionReact(
+                    MessageHelper.sendSaboableActionCardMessage(
                             mainGameChannel,
                             message,
                             game,
                             player,
                             Collections.singletonList(acEmbed),
                             buttons,
-                            true,
-                            pingPrompt);
+                            pingPrompt,
+                            acID);
                 } else {
                     MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
                             mainGameChannel, message, Collections.singletonList(acEmbed), null, pingPrompt);
@@ -2914,7 +2920,11 @@ public class ActionCardHelper {
         // FoW specific pinging
         if (game.isFowMode()) {
             FoWHelper.pingPlayersTransaction(
-                    game, event, player, player2, CardEmojis.getACEmoji(game) + " Action Card", null);
+                    game,
+                    player,
+                    player2,
+                    Msg.of("transaction.fow.object.actionCardWithEmoji")
+                            .with("emoji", Arg.raw(String.valueOf(CardEmojis.getACEmoji(game)))));
         }
         player.removeActionCard(actionCardsMap.get(acID));
         player2.setActionCard(acID);
@@ -2945,33 +2955,36 @@ public class ActionCardHelper {
             return;
         }
         KnownCardsService.recordHandShown(player2, player, KnownCardType.ACTION_CARD);
+        SupportedLanguage ownerLanguage = Lang.of(player);
+        SupportedLanguage viewerLanguage = Lang.of(player2);
         StringBuilder sb = new StringBuilder();
         StringBuilder sa = new StringBuilder();
         sa.append(text(
                         Msg.of("ac.show.shownTo")
                                 .with("fog", game.isFowMode() ? "yes" : "no")
                                 .with("viewer", Arg.raw(player2.getUserName())),
-                        Lang.of(player),
+                        ownerLanguage,
                         game))
                 .append('\n');
         sb.append(text(
                         Msg.of("ac.show.shownToYou")
                                 .with("game", Arg.raw(game.getName()))
                                 .with("owner", Arg.raw(game.isFowMode() ? player.getColor() : player.getUserName())),
-                        Lang.of(player2),
+                        viewerLanguage,
                         game))
                 .append('\n');
         List<String> actionCards = new ArrayList<>(player.getActionCards().keySet());
         Collections.shuffle(actionCards, RandomHelper.current());
         int index = 1;
         for (String id : actionCards) {
+            ActionCardModel card = Mapper.getActionCard(id);
             sa.append(index)
                     .append("\\. ")
-                    .append(Mapper.getActionCard(id).getRepresentation(game))
+                    .append(card.getRepresentation(game, ownerLanguage))
                     .append('\n');
             sb.append(index)
                     .append("\\. ")
-                    .append(Mapper.getActionCard(id).getRepresentation(game))
+                    .append(card.getRepresentation(game, viewerLanguage))
                     .append('\n');
             index++;
         }

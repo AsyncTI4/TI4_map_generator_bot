@@ -8,9 +8,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import ti4.helpers.Constants;
 import ti4.json.JsonMapperManager;
 import ti4.model.Mapper;
+import ti4.service.objectives.CustomObjective;
 import ti4.testUtils.BaseTi4Test;
 
 class GameTest extends BaseTi4Test {
@@ -222,6 +225,68 @@ class GameTest extends BaseTi4Test {
         players.put("naaluPnPlayer", naaluPnPlayer);
         game.setPlayers(players);
         return game;
+    }
+
+    @Test
+    void customObjectiveIsStoredUnderItsId() {
+        var game = new Game();
+        Integer poId = game.addCustomPO(CustomObjective.POLITICAL_CENSURE, 1);
+
+        assertThat(game.getCustomPublicVP()).containsKey("political_censure");
+        assertThat(game.getRevealedPublicObjectives()).containsEntry("political_censure", poId);
+    }
+
+    @Test
+    void addingAnObjectiveAgainReusesItsLegacyKey() {
+        var game = new Game();
+        game.addCustomPO("Political Censure", 1);
+
+        Integer readded = game.addCustomPO(CustomObjective.POLITICAL_CENSURE, 1);
+
+        assertThat(game.getCustomPublicVP()).containsOnlyKeys("Political Censure");
+        assertThat(game.getRevealedPublicObjectives()).containsOnlyKeys("Political Censure");
+        assertThat(game.revealedIndex(CustomObjective.POLITICAL_CENSURE)).isEqualTo(readded);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"Stellar Atomics", "stellar_atomics"})
+    void customObjectiveLookupsReadLegacyNameAndId(String storedKey) {
+        // Dual-read: older saves hold the English name, later saves will hold the id.
+        var game = new Game();
+        Integer poId = game.addCustomPO(storedKey, 0);
+        game.scorePublicObjective("player1", poId);
+
+        assertThat(game.hasCustomPO(CustomObjective.STELLAR_ATOMICS)).isTrue();
+        assertThat(game.customPOKey(CustomObjective.STELLAR_ATOMICS)).contains(storedKey);
+        assertThat(game.revealedIndex(CustomObjective.STELLAR_ATOMICS)).isEqualTo(poId);
+        assertThat(game.isScoredBy(CustomObjective.STELLAR_ATOMICS, "player1")).isTrue();
+        assertThat(game.isScoredBy(CustomObjective.STELLAR_ATOMICS, "player2")).isFalse();
+        assertThat(game.hasScoredEntry(CustomObjective.STELLAR_ATOMICS)).isTrue();
+
+        assertThat(game.removeCustomPO(CustomObjective.STELLAR_ATOMICS)).isTrue();
+        assertThat(game.getCustomPublicVP()).isEmpty();
+        assertThat(game.isRevealed(CustomObjective.STELLAR_ATOMICS)).isFalse();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"Custodian/Imperial", "custodians"})
+    void custodiansScoreRepeatedlyUnderEitherKey(String storedKey) {
+        var game = new Game();
+        Integer poId = game.addCustomPO(storedKey, 1);
+
+        assertThat(game.scorePublicObjective("player1", poId)).isTrue();
+        assertThat(game.scorePublicObjective("player1", poId)).isTrue();
+        assertThat(game.getScoredPublicObjectives().get(storedKey)).containsExactly("player1", "player1");
+    }
+
+    @Test
+    void missingCustomObjectiveReadsAsAbsent() {
+        var game = new Game();
+
+        assertThat(game.hasCustomPO(CustomObjective.ASCEND)).isFalse();
+        assertThat(game.revealedIndex(CustomObjective.ASCEND)).isNull();
+        assertThat(game.isScoredBy(CustomObjective.ASCEND, "player1")).isFalse();
+        assertThat(game.removeCustomPO(CustomObjective.ASCEND)).isFalse();
     }
 
     private Player createPlayer(String userId, Set<Integer> strategyCards, Game game) {

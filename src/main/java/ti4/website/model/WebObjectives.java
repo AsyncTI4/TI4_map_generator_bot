@@ -11,11 +11,11 @@ import java.util.stream.Collectors;
 import lombok.Data;
 import ti4.game.Game;
 import ti4.game.Player;
-import ti4.helpers.Constants;
 import ti4.helpers.RandomHelper;
 import ti4.model.Mapper;
 import ti4.model.PublicObjectiveModel;
 import ti4.service.info.ListPlayerInfoService;
+import ti4.service.objectives.CustomObjective;
 
 @Data
 public class WebObjectives {
@@ -179,8 +179,9 @@ public class WebObjectives {
         String name = revealed ? po.getName() : "UNREVEALED";
         int pointValue = po.getPoints();
 
-        boolean isMultiScoring =
-                Constants.CUSTODIAN.equals(key) || Constants.IMPERIAL_RIDER.equals(key) || game.isFowMode();
+        boolean isMultiScoring = CustomObjective.CUSTODIANS.matches(key)
+                || CustomObjective.IMPERIAL_RIDER.matches(key)
+                || game.isFowMode();
 
         List<String> scoredFactions = getScoredFactions(game, key);
         List<String> peekingFactions = getPeekingFactions(game, key);
@@ -201,17 +202,19 @@ public class WebObjectives {
     }
 
     private static ObjectiveInfo createCustomObjectiveInfo(Game game, String key, int pointValue) {
-        boolean isMultiScoring =
-                Constants.CUSTODIAN.equals(key) || Constants.IMPERIAL_RIDER.equals(key) || game.isFowMode();
+        boolean isMultiScoring = CustomObjective.CUSTODIANS.matches(key)
+                || CustomObjective.IMPERIAL_RIDER.matches(key)
+                || game.isFowMode();
 
         List<String> scoredFactions = getScoredFactions(game, key);
         List<String> peekingFactions = new ArrayList<>(); // Custom objectives don't have peeking
         Map<String, Integer> factionProgress = getFactionProgress(game, key, true);
         int progressThreshold = ListPlayerInfoService.getObjectiveThreshold(key, game);
 
+        String englishName = CustomObjective.englishName(key);
         return new ObjectiveInfo(
-                key,
-                key,
+                englishName,
+                englishName,
                 pointValue,
                 true,
                 isMultiScoring,

@@ -1,0 +1,338 @@
+{
+  "arborec_flagship": {
+    "name": "Духа Менаймон"
+  },
+  "arborec_infantry": {
+    "name": "Воин Летани I"
+  },
+  "arborec_infantry2": {
+    "name": "Воин Летани II"
+  },
+  "arborec_mech": {
+    "name": "Летани Левиафан"
+  },
+  "argent_destroyer": {
+    "name": "Ударное Звено Альфа I"
+  },
+  "argent_destroyer2": {
+    "name": "Ударное Звено Альфа II"
+  },
+  "argent_flagship": {
+    "name": "Кетцалькоатль"
+  },
+  "argent_mech": {
+    "name": "Страж Гнезда"
+  },
+  "bastion_flagship": {
+    "name": "Эгейро"
+  },
+  "bastion_mech": {
+    "name": "А3 Доблесть"
+  },
+  "bastion_spacedock": {
+    "name": "4X41C \"Гелиос\" V1"
+  },
+  "bastion_spacedock2": {
+    "name": "4X41C \"Гелиос\" V2"
+  },
+  "cabal_flagship": {
+    "name": "Глубинный Ужас"
+  },
+  "cabal_mech": {
+    "name": "Реаниматор"
+  },
+  "cabal_spacedock": {
+    "name": "Пространственный Разрыв I"
+  },
+  "cabal_spacedock2": {
+    "name": "Пространственный Разрыв II"
+  },
+  "carrier": {
+    "name": "Транспортник I"
+  },
+  "carrier2": {
+    "name": "Транспортник II"
+  },
+  "crimson_destroyer": {
+    "name": "Изгнанник I"
+  },
+  "crimson_destroyer2": {
+    "name": "Изгнанник II"
+  },
+  "crimson_flagship": {
+    "name": "Безмолвие"
+  },
+  "crimson_mech": {
+    "name": "Неупокоенный"
+  },
+  "cruiser": {
+    "name": "Крейсер I"
+  },
+  "cruiser2": {
+    "name": "Крейсер II"
+  },
+  "deepwrought_flagship": {
+    "name": "З. В. Б. Люминус"
+  },
+  "deepwrought_mech": {
+    "name": "Эанавт"
+  },
+  "destroyer": {
+    "name": "Эсминец I"
+  },
+  "destroyer2": {
+    "name": "Эсминец II"
+  },
+  "dreadnought": {
+    "name": "Дредноут I"
+  },
+  "dreadnought2": {
+    "name": "Дредноут II"
+  },
+  "empyrean_flagship": {
+    "name": "Динамо"
+  },
+  "empyrean_mech": {
+    "name": "Смотритель"
+  },
+  "fighter": {
+    "name": "Истребитель I"
+  },
+  "fighter2": {
+    "name": "Истребитель II"
+  },
+  "firmament_flagship": {
+    "name": "Око Небес"
+  },
+  "firmament_mech": {
+    "name": "Гадюка EX-23"
+  },
+  "ghost_flagship": {
+    "name": "Хил Колиш"
+  },
+  "ghost_mech": {
+    "name": "Двигатель Икара"
+  },
+  "hacan_flagship": {
+    "name": "Гнев Кенары"
+  },
+  "hacan_mech": {
+    "name": "Гордость Кенары"
+  },
+  "infantry": {
+    "name": "Пехота I"
+  },
+  "infantry2": {
+    "name": "Пехота II"
+  },
+  "jolnar_flagship": {
+    "name": "Ж.Н.З. Хиларим"
+  },
+  "jolnar_mech": {
+    "name": "Ограждающий Щит"
+  },
+  "keleres_flagship": {
+    "name": "Артемира"
+  },
+  "keleres_mech": {
+    "name": "Омниопиар"
+  },
+  "l1z1x_dreadnought": {
+    "name": "Супер-Дредноут I"
+  },
+  "l1z1x_dreadnought2": {
+    "name": "Супер-Дредноут II"
+  },
+  "l1z1x_mech": {
+    "name": "Аннигилятор"
+  },
+  "letnev_flagship": {
+    "name": "Арк Секундус"
+  },
+  "letnev_mech": {
+    "name": "Жнец Данлейна"
+  },
+  "mahact_flagship": {
+    "name": "Арвикон Рекс"
+  },
+  "mahact_infantry": {
+    "name": "Алый Легионер I"
+  },
+  "mahact_infantry2": {
+    "name": "Алый Легионер II"
+  },
+  "mahact_mech": {
+    "name": "Звёздный Копьеносец"
+  },
+  "mentak_flagship": {
+    "name": "Четвёртая Луна"
+  },
+  "mentak_mech": {
+    "name": "Молл Терминус"
+  },
+  "muaat_flagship": {
+    "name": "Преисподняя"
+  },
+  "muaat_mech": {
+    "name": "Угольный Колосс"
+  },
+  "muaat_warsun": {
+    "name": "Прототип Солнца Войны I"
+  },
+  "muaat_warsun2": {
+    "name": "Прототип Солнца Войны II"
+  },
+  "naalu_fighter": {
+    "name": "Гибридный Истребитель I"
+  },
+  "naalu_fighter2": {
+    "name": "Гибридный Истребитель II"
+  },
+  "naalu_flagship": {
+    "name": "Матриарх"
+  },
+  "naalu_mech": {
+    "name": "Иконокласт"
+  },
+  "naaz_flagship": {
+    "name": "Виз Эль Вир"
+  },
+  "naaz_mech": {
+    "name": "Эйдолон"
+  },
+  "nekro_flagship": {
+    "name": "Аластор"
+  },
+  "nekro_mech": {
+    "name": "Мордред"
+  },
+  "nomad_flagship": {
+    "name": "Мемория I"
+  },
+  "nomad_flagship2": {
+    "name": "Мемория II"
+  },
+  "nomad_mech": {
+    "name": "Квантовый Манипулятор"
+  },
+  "obsidian_flagship": {
+    "name": "Опустошённые Небеса"
+  },
+  "obsidian_mech": {
+    "name": "Гадюка Опустошённая"
+  },
+  "pds": {
+    "name": "ПСО I"
+  },
+  "pds2": {
+    "name": "ПСО II"
+  },
+  "ralnel_destroyer": {
+    "name": "Связной I"
+  },
+  "ralnel_destroyer2": {
+    "name": "Связной II"
+  },
+  "ralnel_flagship": {
+    "name": "Последняя Отгрузка"
+  },
+  "ralnel_mech": {
+    "name": "Тревога"
+  },
+  "saar_flagship": {
+    "name": "Сын Рага"
+  },
+  "saar_mech": {
+    "name": "Сборщик Зета"
+  },
+  "saar_spacedock": {
+    "name": "Летающая Фабрика I"
+  },
+  "saar_spacedock2": {
+    "name": "Летающая Фабрика II"
+  },
+  "sardakk_dreadnought": {
+    "name": "Экзотрирема I"
+  },
+  "sardakk_dreadnought2": {
+    "name": "Экзотрирема II"
+  },
+  "sardakk_flagship": {
+    "name": "К'морран Н'орр"
+  },
+  "sardakk_mech": {
+    "name": "Экзоскелет «Валькирия»"
+  },
+  "sol_carrier": {
+    "name": "Улучшенный Транспортник I"
+  },
+  "sol_carrier2": {
+    "name": "Улучшенный Транспортник II"
+  },
+  "sol_flagship": {
+    "name": "Генезис"
+  },
+  "sol_infantry": {
+    "name": "Спецназ I"
+  },
+  "sol_infantry2": {
+    "name": "Спецназ II"
+  },
+  "sol_mech": {
+    "name": "ZS «Молния» M2"
+  },
+  "spacedock": {
+    "name": "База I"
+  },
+  "spacedock2": {
+    "name": "База II"
+  },
+  "tf-echoofascension": {
+    "name": "Эхо вознесения"
+  },
+  "titans_cruiser": {
+    "name": "Двигатель Сатурна I"
+  },
+  "titans_cruiser2": {
+    "name": "Двигатель Сатурна II"
+  },
+  "titans_flagship": {
+    "name": "Оуран"
+  },
+  "titans_mech": {
+    "name": "Гекатонхеир"
+  },
+  "titans_pds": {
+    "name": "Хель-Титан I"
+  },
+  "titans_pds2": {
+    "name": "Хель-Титан II"
+  },
+  "warsun": {
+    "name": "Солнце Войны"
+  },
+  "winnu_flagship": {
+    "name": "Салай Сай Кориан"
+  },
+  "winnu_mech": {
+    "name": "Восстановитель"
+  },
+  "xxcha_flagship": {
+    "name": "Лонкара Ссоду"
+  },
+  "xxcha_mech": {
+    "name": "Индомитус"
+  },
+  "yin_flagship": {
+    "name": "Ван Хог"
+  },
+  "yin_mech": {
+    "name": "Пепел Мойинь"
+  },
+  "yssaril_flagship": {
+    "name": "И'сия Иссрила"
+  },
+  "yssaril_mech": {
+    "name": "Лазутчик Чёрной Тени"
+  }
+}

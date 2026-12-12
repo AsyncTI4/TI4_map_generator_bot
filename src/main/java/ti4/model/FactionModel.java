@@ -10,6 +10,8 @@ import net.dv8tion.jda.api.entities.MessageEmbed;
 import org.apache.commons.lang3.StringUtils;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.Helper;
+import ti4.i18n.ModelType;
+import ti4.i18n.SupportedLanguage;
 import ti4.model.Source.ComponentSource;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.emoji.MiscEmojis;
@@ -188,10 +190,18 @@ public class FactionModel implements ModelInterface, EmbeddableModel {
     }
 
     public MessageEmbed getRepresentationEmbed(boolean includeID, boolean includeAliases) {
+        return getRepresentationEmbed(includeID, includeAliases, SupportedLanguage.EN);
+    }
+
+    public MessageEmbed getRepresentationEmbed(boolean includeID, boolean includeAliases, SupportedLanguage language) {
         EmbedBuilder eb = new EmbedBuilder();
 
         // TITLE
-        eb.setTitle(getFactionTitle());
+        String prefix = getFactionEmoji() + " __**";
+        String suffix = "**__" + source.emoji();
+        String display = Mapper.getLocalizedText().field(ModelType.FACTION, alias, "name", factionName, language);
+        int nameLimit = MessageEmbed.TITLE_MAX_LENGTH - prefix.length() - suffix.length();
+        eb.setTitle(prefix + StringUtils.abbreviate(String.valueOf(display), nameLimit) + suffix);
         getWikiURL().ifPresent(eb::setUrl);
 
         getFactionSheetFrontImageURL().ifPresent(eb::setImage);

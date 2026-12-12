@@ -6,6 +6,7 @@ import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import ti4.draft.DraftCategory;
 import ti4.game.Game;
+import ti4.i18n.SupportedLanguage;
 import ti4.model.AbilityModel;
 import ti4.model.BreakthroughModel;
 import ti4.model.DraftErrataModel;
@@ -46,7 +47,11 @@ public class FrankenAlternateTextService {
     }
 
     public static MessageEmbed getAbilityEmbed(Game game, AbilityModel model) {
-        MessageEmbed embed = model.getRepresentationEmbed();
+        return getAbilityEmbed(game, model, SupportedLanguage.EN);
+    }
+
+    public static MessageEmbed getAbilityEmbed(Game game, AbilityModel model, SupportedLanguage language) {
+        MessageEmbed embed = model.getRepresentationEmbed(false, language);
         if (!hasAlternateText(game, DraftCategory.ABILITY, model.getAlias())) {
             return embed;
         }
@@ -59,7 +64,16 @@ public class FrankenAlternateTextService {
 
     public static MessageEmbed getTechnologyEmbed(
             Game game, TechnologyModel model, boolean includeID, boolean includeRequirements) {
-        MessageEmbed embed = model.getRepresentationEmbed(includeID, includeRequirements);
+        return getTechnologyEmbed(game, model, includeID, includeRequirements, SupportedLanguage.EN);
+    }
+
+    public static MessageEmbed getTechnologyEmbed(
+            Game game,
+            TechnologyModel model,
+            boolean includeID,
+            boolean includeRequirements,
+            SupportedLanguage language) {
+        MessageEmbed embed = model.getRepresentationEmbed(includeID, includeRequirements, language);
         if (!hasAlternateText(game, DraftCategory.TECH, model.getAlias())) {
             return embed;
         }
@@ -80,7 +94,12 @@ public class FrankenAlternateTextService {
     }
 
     public static MessageEmbed getBreakthroughEmbed(Game game, BreakthroughModel model, boolean includeID) {
-        MessageEmbed embed = model.getRepresentationEmbed(includeID);
+        return getBreakthroughEmbed(game, model, includeID, SupportedLanguage.EN);
+    }
+
+    public static MessageEmbed getBreakthroughEmbed(
+            Game game, BreakthroughModel model, boolean includeID, SupportedLanguage language) {
+        MessageEmbed embed = model.getRepresentationEmbed(includeID, language);
         if (!hasAlternateText(game, DraftCategory.BREAKTHROUGH, model.getAlias())) {
             return embed;
         }
@@ -93,7 +112,12 @@ public class FrankenAlternateTextService {
     }
 
     public static MessageEmbed getUnitEmbed(Game game, UnitModel model, boolean includeAliases) {
-        MessageEmbed embed = model.getRepresentationEmbed(includeAliases);
+        return getUnitEmbed(game, model, includeAliases, SupportedLanguage.EN);
+    }
+
+    public static MessageEmbed getUnitEmbed(
+            Game game, UnitModel model, boolean includeAliases, SupportedLanguage language) {
+        MessageEmbed embed = model.getRepresentationEmbed(includeAliases, language);
         DraftCategory category = getUnitCategory(model.getAlias());
         if (category == null || !hasAlternateText(game, category, model.getAlias())) {
             return embed;
@@ -154,8 +178,33 @@ public class FrankenAlternateTextService {
             boolean showUnlockConditions,
             boolean includeFlavourText,
             boolean useTwilightsFallText) {
+        return getLeaderEmbed(
+                game,
+                model,
+                includeID,
+                includeFactionType,
+                showUnlockConditions,
+                includeFlavourText,
+                useTwilightsFallText,
+                SupportedLanguage.EN);
+    }
+
+    public static MessageEmbed getLeaderEmbed(
+            Game game,
+            LeaderModel model,
+            boolean includeID,
+            boolean includeFactionType,
+            boolean showUnlockConditions,
+            boolean includeFlavourText,
+            boolean useTwilightsFallText,
+            SupportedLanguage language) {
         MessageEmbed embed = model.getRepresentationEmbed(
-                includeID, includeFactionType, showUnlockConditions, includeFlavourText, useTwilightsFallText);
+                includeID,
+                includeFactionType,
+                showUnlockConditions,
+                includeFlavourText,
+                useTwilightsFallText,
+                language);
         DraftCategory category = getLeaderCategory(model);
         if (category == null || !hasAlternateText(game, category, model.getAlias())) {
             return embed;

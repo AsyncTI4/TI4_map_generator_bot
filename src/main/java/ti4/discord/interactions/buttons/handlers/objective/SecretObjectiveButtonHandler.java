@@ -13,7 +13,12 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.SecretObjectiveHelper;
-import ti4.helpers.StringHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.MessageHelper;
@@ -44,12 +49,11 @@ class SecretObjectiveButtonHandler {
             int soIndex = Integer.parseInt(soID);
             SecretObjectiveModel secretObjective = player.getSecret(soIndex);
             if (secretObjective == null) {
-                MessageHelper.sendMessageToPlayerCardsInfoThread(
-                        player, "No such secret objective ID found, please retry.");
+                MessageHelper.sendMessageToPlayerCardsInfoThread(player, Msg.of("status.secret.discard.notFound"));
                 return;
             }
 
-            String msg = player.getRepresentationNoPing() + " discarded a secret objective";
+            Msg discarded = Msg.of("status.secret.discarded");
             if (game.getRound() == 1 && !game.isFowMode() && !game.isSecretsOnlyMode() && player.getSo() > 1) {
                 int amountLeftToDiscard = -1;
                 for (Player p2 : game.getRealPlayers()) {
@@ -58,10 +62,12 @@ class SecretObjectiveButtonHandler {
                     }
                 }
                 if (amountLeftToDiscard > -1) {
-                    msg += " (" + StringHelper.pluralize(amountLeftToDiscard, "player") + " still to discard)";
+                    discarded =
+                            Msg.of("status.secret.discarded.remaining").with("count", Arg.count(amountLeftToDiscard));
                 }
             }
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg + ".");
+            MessageHelper.sendMessageToCorrectChannel(
+                    player, discarded.with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING)));
             if (!DiscardSecretService.discardSO(player, soIndex, game)) {
                 return;
             }
@@ -73,28 +79,39 @@ class SecretObjectiveButtonHandler {
                         && event.getUser().getId().equals(player.getUserID())) {
                     event.getHook()
                             .setEphemeral(true)
-                            .sendMessage("Oh no! You drew the same secret you discarded! How unlucky 😭😭😭!")
+                            .sendMessage(
+                                    Texts.getBean().render(Msg.of("status.secret.sameDrawn"), Lang.of(player), game))
                             .queue(Consumers.nop(), BotLogger::catchRestError);
                 }
-                MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(),
-                        player.getRepresentation() + " drew a replacement secret objective.");
+                MessageHelper.sendMessageToCorrectChannel(
+                        player,
+                        Msg.of("status.secret.replacementDrawn")
+                                .with("player", Arg.player(player, PlayerForm.REPRESENTATION)));
             }
             if (game.getRound() == 1 && !game.isFowMode() && !game.isCommunityMode()) {
                 var userSettings = UserSettingsManager.get(player.getUserID());
                 if (!userSettings.isHasAnsweredSurvey()) {
+                    SupportedLanguage lang = Lang.of(player);
                     List<Button> buttons = new ArrayList<>();
-                    buttons.add(Buttons.green("answerSurvey_yes_1", "Yes"));
-                    buttons.add(Buttons.red("deleteButtons", "No"));
-                    String msg2 = player.getRepresentation()
-                            + " Hullo there! Welcome to async! As part of the ground rules setup process here, we request each player complete a 1 time survey of 5 questions. Would you like to complete it now?";
-                    MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg2, buttons);
+                    buttons.add(Buttons.green("answerSurvey_yes_1", Msg.of("common.yes.button"), lang));
+                    buttons.add(Buttons.red("deleteButtons", Msg.of("common.no.button"), lang));
+                    MessageHelper.sendMessageToChannelWithButtons(
+                            player.getCardsInfoThread(),
+                            Msg.of("status.secret.survey.prompt")
+                                    .with("player", Arg.player(player, PlayerForm.REPRESENTATION)),
+                            lang,
+                            game,
+                            buttons);
                 }
             }
         } catch (Exception e) {
             BotLogger.error(new LogOrigin(event, player), "Could not parse SO ID: " + soID, e);
             event.getChannel()
-                    .sendMessage("Could not parse secret objective ID: " + soID + ". Please discard manually.")
+                    .sendMessage(Texts.getBean()
+                            .render(
+                                    Msg.of("status.secret.discard.parseFailed").with("id", Arg.raw(soID)),
+                                    Lang.of(event, game),
+                                    game))
                     .queue(Consumers.nop(), BotLogger::catchRestError);
             return;
         }
@@ -104,49 +121,55 @@ class SecretObjectiveButtonHandler {
     @ButtonHandler("drawSpecificSO_")
     public static void drawSpecificSO(ButtonInteractionEvent event, Player player, String buttonID, Game game) {
         String soID = buttonID.split("_")[1];
-        String publicMsg = game.getPing() + " this is notice that " + player.getFactionEmojiOrColor()
-                + " is picking up a secret objective that they accidentally discarded.";
         Map<String, Integer> secrets = game.drawSpecificSecretObjective(soID, player.getUserID());
         if (secrets == null) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(),
-                    "Secret objective not retrieved, most likely because someone else has it in hand. Ping a bothelper to help.");
+            MessageHelper.sendMessageToPlayerCardsInfoThread(player, Msg.of("status.secret.retrieve.failed"));
             return;
         }
-        MessageHelper.sendMessageToChannel(game.getActionsChannel(), publicMsg);
+        MessageHelper.sendMessageToChannel(
+                game.getActionsChannel(),
+                Msg.of("status.secret.retrieve.notice")
+                        .with("ping", Arg.raw(game.getPing()))
+                        .with("player", Arg.raw(player.getFactionEmojiOrColor())),
+                game);
         ButtonHelper.deleteMessage(event);
         SecretObjectiveInfoService.sendSecretObjectiveInfo(game, player);
     }
 
     @ButtonHandler(value = "get_so_discard_buttons", save = false)
-    public static void getSODiscardButtons(ButtonInteractionEvent event, Player player) {
-        String secretScoreMsg = "Click a button below to discard your secret objective.";
+    public static void getSODiscardButtons(ButtonInteractionEvent event, Player player, Game game) {
+        SupportedLanguage lang = Lang.of(event, game);
         List<Button> soButtons = SecretObjectiveHelper.getUnscoredSecretObjectiveDiscardButtons(player);
         if (!soButtons.isEmpty()) {
-            MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), secretScoreMsg, soButtons);
+            MessageHelper.sendMessageToChannelWithButtons(
+                    event.getChannel(), Msg.of("status.secret.discard.prompt"), lang, game, soButtons);
         } else {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Something went wrong. Please report to Developers");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(), Msg.of("status.secret.discard.noButtons"), lang, game);
         }
     }
 
     @ButtonHandler("deal2SOToAll")
     public static void deal2SOToAll(ButtonInteractionEvent event, Game game) {
+        SupportedLanguage lang = Lang.of(event, game);
         Player unsetKeleres = findUnsetKeleres(game);
         List<String> waitingOn = new ArrayList<>();
         if (unsetKeleres != null) {
-            waitingOn.add(unsetKeleres.getRepresentationNoPing() + " still needs to set up as Keleres");
+            waitingOn.add(waitingOnLine(
+                    "status.deal.waitingOn.keleres", unsetKeleres, PlayerForm.REPRESENTATION_NO_PING, lang, game));
         }
         for (Player p : game.getRealPlayers()) {
             if (p.getTechs().size() < p.getFactionModel().finalStartingTechAmount()) {
-                waitingOn.add(p.getRepresentation() + " still needs to choose their starting technologies");
+                waitingOn.add(
+                        waitingOnLine("status.deal.waitingOn.startingTech", p, PlayerForm.REPRESENTATION, lang, game));
             }
         }
         for (Player p : FractureService.playersWithPendingRoll(game)) {
-            waitingOn.add(p.getRepresentation() + " still needs to roll for The Fracture");
+            waitingOn.add(waitingOnLine("status.deal.waitingOn.fracture", p, PlayerForm.REPRESENTATION, lang, game));
         }
 
         if (!waitingOn.isEmpty()) {
-            String message = "🛑 Cannot deal secret objectives yet as some players have not finished setting up.\n> "
+            String message = Texts.getBean().render(Msg.of("status.deal.notReady"), lang, game) + "\n> "
                     + String.join("\n> ", waitingOn);
             if (unsetKeleres != null) {
                 MessageHelper.sendMessageToChannel(event.getMessageChannel(), message);
@@ -155,7 +178,10 @@ class SecretObjectiveButtonHandler {
             MessageHelper.sendMessageToChannelWithButtons(
                     event.getMessageChannel(),
                     message,
-                    List.of(Buttons.red("forceDealSecretsToAll_" + event.getMessageId(), "Deal Anyway")));
+                    List.of(Buttons.red(
+                            "forceDealSecretsToAll_" + event.getMessageId(),
+                            Msg.of("status.deal.anyway.button"),
+                            lang)));
             return;
         }
 
@@ -167,8 +193,7 @@ class SecretObjectiveButtonHandler {
     public static void deal2SOToAllAnyway(ButtonInteractionEvent event, Game game, String buttonID) {
         if (findUnsetKeleres(game) != null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    "🛑 Keleres still needs to set up, so secret objectives cannot be dealt.");
+                    event.getMessageChannel(), Msg.of("status.deal.keleresBlocked"), Lang.of(event, game), game);
             return;
         }
         String dealButtonMessageId = buttonID.replace("forceDealSecretsToAll_", "");
@@ -177,6 +202,10 @@ class SecretObjectiveButtonHandler {
                 .queue(Consumers.nop(), BotLogger::catchRestError);
         DrawSecretService.dealStartingSecretObjectives(event, game);
         ButtonHelper.deleteMessage(event);
+    }
+
+    private static String waitingOnLine(String key, Player player, PlayerForm form, SupportedLanguage lang, Game game) {
+        return Texts.getBean().render(Msg.of(key).with("player", Arg.player(player, form)), lang, game);
     }
 
     private static Player findUnsetKeleres(Game game) {

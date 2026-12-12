@@ -1,6 +1,7 @@
 package ti4.image.playerarea;
 
 import java.awt.Color;
+import java.awt.Font;
 import java.awt.Graphics2D;
 import ti4.game.Game;
 import ti4.game.Leader;
@@ -8,6 +9,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.Constants;
+import ti4.i18n.ModelType;
 import ti4.image.draw.FactionIcons;
 import ti4.image.draw.PaImage;
 import ti4.image.draw.Strokes;
@@ -83,7 +85,7 @@ final class PromissoryNotesInPlay {
             g2.setFont(Fonts.ti(18));
             VerticalText.drawOneOrTwoLines(g2, HIDDEN_CARD_TEXT, x + 7, y + 4, 120, true);
         } else {
-            writeName(g2, promissoryNote, x + 9, y + 4, findAttachedPlanet(game, promissoryNote));
+            drawName(ctx, promissoryNote, x, y, findAttachedPlanet(game, promissoryNote));
         }
         return true;
     }
@@ -123,16 +125,27 @@ final class PromissoryNotesInPlay {
         return false;
     }
 
-    private static void writeName(Graphics2D g2, PromissoryNoteModel model, int x, int y, PlanetModel attached) {
-        String text = model.getShortName();
-        if (attached != null) text += "\n@" + attached.getShortNamePNAttach();
-
-        if (model.getShrinkName()) {
-            g2.setFont(Fonts.ti(16));
-            VerticalText.drawOneOrTwoLines(g2, text, x, y, 120, true);
+    static void drawName(PlayerAreaContext ctx, PromissoryNoteModel note, int x, int y, PlanetModel attached) {
+        Graphics2D g2 = ctx.g2();
+        var localized = Mapper.getLocalizedText();
+        String english = note.getShortName();
+        String name = localized.shortName(ModelType.PROMISSORY_NOTE, note.getAlias(), english, ctx.language());
+        String englishPlanet = attached == null ? "" : attached.getShortNamePNAttach();
+        String planet = attached == null
+                ? ""
+                : localized.shortName(ModelType.PLANET, attached.getAlias(), englishPlanet, ctx.language());
+        boolean shrink = note.getShrinkName();
+        Font font = Fonts.ti(shrink ? 16 : 18);
+        if (english.equals(name) && englishPlanet.equals(planet)) {
+            String text = attached == null ? english : english + "\n@" + englishPlanet;
+            g2.setFont(font);
+            VerticalText.drawOneOrTwoLines(g2, text, x + (shrink ? 9 : 7), y + 4, 120, true);
+        } else if (attached == null) {
+            VerticalText.drawFitted(g2, name, x, y + 4, 120, CARD_STEP - 2, font, true);
         } else {
-            g2.setFont(Fonts.ti(18));
-            VerticalText.drawOneOrTwoLines(g2, text, x - 2, y, 120, true);
+            int columnWidth = CARD_STEP / 2 - 1;
+            VerticalText.drawFitted(g2, name, x, y + 4, 120, columnWidth, font, true);
+            VerticalText.drawFitted(g2, "@" + planet, x + columnWidth, y + 4, 120, columnWidth, font, true);
         }
     }
 

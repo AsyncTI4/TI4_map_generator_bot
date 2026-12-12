@@ -9,6 +9,8 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.model.Mapper;
 import ti4.model.PlanetModel;
@@ -30,11 +32,12 @@ class SearchPlanetsSubcommand extends SearchComponentModelSubcommand {
         String searchString = event.getOption(Constants.SEARCH, null, OptionMapping::getAsString);
         ComponentSource source =
                 ComponentSource.fromString(event.getOption(Constants.SOURCE, null, OptionMapping::getAsString));
+        SupportedLanguage language = Lang.of(event, null);
         boolean includeAliases = event.getOption(Constants.INCLUDE_ALIASES, Boolean.FALSE, OptionMapping::getAsBoolean);
 
         if (Mapper.isValidPlanet(searchString)) {
             event.getChannel()
-                    .sendMessageEmbeds(Mapper.getPlanet(searchString).getRepresentationEmbed(includeAliases))
+                    .sendMessageEmbeds(Mapper.getPlanet(searchString).getRepresentationEmbed(includeAliases, language))
                     .queue(Consumers.nop(), BotLogger::catchRestError);
             return;
         }
@@ -42,7 +45,7 @@ class SearchPlanetsSubcommand extends SearchComponentModelSubcommand {
         List<MessageEmbed> messageEmbeds = TileHelper.getAllPlanetModels().stream()
                 .filter(model -> model.search(searchString, source))
                 .sorted(Comparator.comparing(PlanetModel::getId))
-                .map(model -> model.getRepresentationEmbed(true))
+                .map(model -> model.getRepresentationEmbed(true, language))
                 .toList();
         SearchHelper.sendSearchEmbedsToEventChannel(event, messageEmbeds);
     }

@@ -7,6 +7,9 @@ import java.util.Optional;
 import lombok.Data;
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.MessageEmbed;
+import org.apache.commons.lang3.StringUtils;
+import ti4.i18n.ModelType;
+import ti4.i18n.SupportedLanguage;
 import ti4.model.Source.ComponentSource;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.emoji.TI4Emoji;
@@ -75,11 +78,18 @@ public class AbilityModel implements ModelInterface, EmbeddableModel {
     }
 
     public MessageEmbed getRepresentationEmbed(boolean includeID) {
+        return getRepresentationEmbed(includeID, SupportedLanguage.EN);
+    }
+
+    public MessageEmbed getRepresentationEmbed(boolean includeID, SupportedLanguage language) {
         EmbedBuilder eb = new EmbedBuilder();
 
         // TITLE
-        String title = getFactionEmoji() + " __**" + name + "**__" + source.emoji();
-        eb.setTitle(title);
+        String prefix = getFactionEmoji() + " __**";
+        String suffix = "**__" + source.emoji();
+        int nameLimit = MessageEmbed.TITLE_MAX_LENGTH - prefix.length() - suffix.length();
+        String displayName = Mapper.getLocalizedText().field(ModelType.ABILITY, id, "name", name, language);
+        eb.setTitle(prefix + StringUtils.abbreviate(String.valueOf(displayName), nameLimit) + suffix);
 
         String description = "";
         // DESCRIPTION

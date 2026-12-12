@@ -13,6 +13,7 @@ import java.util.stream.Stream;
 import lombok.Data;
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.MessageEmbed;
+import org.apache.commons.lang3.StringUtils;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.UnitHolder;
@@ -21,6 +22,8 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.thundersedge.TeHelperUnits;
+import ti4.i18n.ModelType;
+import ti4.i18n.SupportedLanguage;
 import ti4.model.Source.ComponentSource;
 import ti4.service.combat.CombatRollType;
 import ti4.service.emoji.ExploreEmojis;
@@ -244,6 +247,10 @@ public class UnitModel implements ModelInterface, EmbeddableModel {
     }
 
     public MessageEmbed getRepresentationEmbed(boolean includeAliases) {
+        return getRepresentationEmbed(includeAliases, SupportedLanguage.EN);
+    }
+
+    public MessageEmbed getRepresentationEmbed(boolean includeAliases, SupportedLanguage language) {
         String factionEmoji = getFaction().isEmpty()
                 ? ""
                 : Mapper.getFaction(getFaction().get()).getFactionEmoji();
@@ -251,8 +258,11 @@ public class UnitModel implements ModelInterface, EmbeddableModel {
 
         EmbedBuilder eb = new EmbedBuilder();
 
-        String name = this.name;
-        eb.setTitle(factionEmoji + unitEmoji + " __" + name + "__ " + getSourceEmoji(), null);
+        String prefix = factionEmoji + unitEmoji + " __";
+        String suffix = "__ " + getSourceEmoji();
+        int nameLimit = MessageEmbed.TITLE_MAX_LENGTH - prefix.length() - suffix.length();
+        String name = Mapper.getLocalizedText().field(ModelType.UNIT, id, "name", this.name, language);
+        eb.setTitle(prefix + StringUtils.abbreviate(String.valueOf(name), nameLimit) + suffix, null);
         if (getSubtitle().isPresent()) {
             eb.setDescription("-# " + getSubtitle().get() + " " + getPlanetPlacementRestrictions());
         }

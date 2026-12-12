@@ -1,0 +1,122 @@
+{
+  "amass_wealth": {
+    "name": "Накопите Богатство"
+  },
+  "ancient_monuments": {
+    "name": "Верните Древние Памятники"
+  },
+  "become_legend": {
+    "name": "Станьте Легендой"
+  },
+  "brain_trust": {
+    "name": "Сформируйте Галактический Мозговой Центр"
+  },
+  "build_defenses": {
+    "name": "Возведите Укрепления"
+  },
+  "centralize_trade": {
+    "name": "Сосредоточьте Галактическую Торговлю"
+  },
+  "command_armada": {
+    "name": "Управляйте Армадой"
+  },
+  "conquer": {
+    "name": "Подчините Слабых"
+  },
+  "control_borderlands": {
+    "name": "Контролируйте Пограничье"
+  },
+  "corner": {
+    "name": "Монополизируйте Рынок"
+  },
+  "deep_space": {
+    "name": "Исследуйте Глубокий Космос"
+  },
+  "develop": {
+    "name": "Разработайте Оружие"
+  },
+  "distant_lands": {
+    "name": "Правьте Далёкими Землями"
+  },
+  "diversify": {
+    "name": "Освойте Все Науки"
+  },
+  "engineer_marvel": {
+    "name": "Постройте Чудо"
+  },
+  "expand_borders": {
+    "name": "Расширьте Границы"
+  },
+  "galvanize": {
+    "name": "Завладейте Умами"
+  },
+  "golden_age": {
+    "name": "Начните Золотой Век"
+  },
+  "infrastructure": {
+    "name": "Улучшите Инфраструктуру"
+  },
+  "intimidate": {
+    "name": "Запугайте Совет"
+  },
+  "lead": {
+    "name": "Ведите за Собой"
+  },
+  "lost_outposts": {
+    "name": "Обнаружьте Потерянный Аванпост"
+  },
+  "make_history": {
+    "name": "Вершите Историю"
+  },
+  "manipulate_law": {
+    "name": "Найдите Дыру в Законе"
+  },
+  "massive_cities": {
+    "name": "Стройте Большие Города"
+  },
+  "master_science": {
+    "name": "Подчините Науку"
+  },
+  "monument": {
+    "name": "Возведите Памятник"
+  },
+  "outer_rim": {
+    "name": "Заселите Дальний Рубеж"
+  },
+  "protect_border": {
+    "name": "Защищайте Границы"
+  },
+  "push_boundaries": {
+    "name": "Расширяйте Границы"
+  },
+  "raise_fleet": {
+    "name": "Постройте Флот"
+  },
+  "research_outposts": {
+    "name": "Создайте Исследовательские Аванпосты"
+  },
+  "revolutionize": {
+    "name": "Совершите Революцию в Вооружении"
+  },
+  "subdue": {
+    "name": "Подчините Галактику"
+  },
+  "supremacy": {
+    "name": "Добейтесь Превосходства"
+  },
+  "sway_council": {
+    "name": "Убедите Совет"
+  },
+  "trade_routes": {
+    "name": "Откройте Торговые Пути"
+  },
+  "unify_colonies": {
+    "name": "Объедините Колонии"
+  },
+  "vast_reserves": {
+    "name": "Храните Большие Запасы"
+  },
+  "vast_territories": {
+    "name": "Патрулируйте Огромные Территории"
+  }
+}

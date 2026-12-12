@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Set;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.ModelType;
 import ti4.image.draw.ColorUtil;
 import ti4.image.draw.ImageText;
 import ti4.image.draw.PlayerTokens;
@@ -82,7 +83,15 @@ public final class ScoredSecrets {
             if (!secretObjectiveNames.containsKey(key) || secret.getValue() == null) {
                 continue;
             }
-            ImageText.drawString(g2, "(" + secret.getValue() + ") " + secretObjectiveNames.get(key), x, y + 23);
+            String english = secretObjectiveNames.get(key);
+            String localized =
+                    Mapper.getLocalizedText().field(ModelType.SECRET_OBJECTIVE, key, "name", english, ctx.language());
+            String label = "(" + secret.getValue() + ") " + localized;
+            if (!english.equals(localized) && ImageText.stringWidth(g2, label) > MARKER_OFFSET - 8) {
+                int width = MARKER_OFFSET - 8 - ImageText.stringWidth(g2, "…");
+                label = ImageText.trimToWidth(g2, label, width) + "…";
+            }
+            ImageText.drawString(g2, label, x, y + 23);
             if (scoredIds.contains(key)) {
                 drawScoreMarker(ctx, player, x + MARKER_OFFSET, y);
             }

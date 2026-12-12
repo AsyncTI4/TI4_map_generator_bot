@@ -28,6 +28,8 @@ import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.SecretObjectiveHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
+import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.PlanetModel;
@@ -90,8 +92,9 @@ public class PlanetExhaustAbility extends PlanetAddRemove {
         PlanetModel model = Mapper.getPlanet(planet);
         MessageChannel channel = player.getCorrectChannel();
 
-        String exhaustMsg = player.getFactionEmoji() + " used the " + model.getName() + " ability:";
-        MessageHelper.sendMessageToChannelWithEmbed(channel, exhaustMsg, model.getLegendaryEmbed());
+        SupportedLanguage language = Lang.forCorrectChannel(player);
+        String exhaustMsg = player.getFactionEmoji() + " used the " + model.localizedName(language) + " ability:";
+        MessageHelper.sendMessageToChannelWithEmbed(channel, exhaustMsg, model.getLegendaryEmbed(language));
 
         String output = "blank";
         List<Button> buttons = new ArrayList<>();

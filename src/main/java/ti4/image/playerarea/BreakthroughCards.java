@@ -43,7 +43,7 @@ final class BreakthroughCards {
         Game game = ctx.game();
         BreakthroughModel model = player.getBreakthroughModel(bt);
         if (!isShown(game, player, model)) return x;
-        String name = model.getShortName();
+        String name = model.localizedShortName(ctx.language());
         boolean exhausted = player.isBreakthroughExhausted(bt);
         boolean unlocked = player.isBreakthroughUnlocked(bt);
 
@@ -57,12 +57,12 @@ final class BreakthroughCards {
 
             FactionIcons.drawFaction(g2, model.getFaction().orElse(null), x - 1, y + 108, 42, 42);
             PaImage.draw(g2, x, y, model.getBackgroundResource(unlocked && !exhausted));
-            if (model.getShrinkName()) {
-                g2.setFont(Fonts.ti(16));
-                VerticalText.drawOneOrTwoLines(g2, model.getShortName(), x + 11, y + 144, 120);
+            boolean shrink = model.getShrinkName();
+            if (!model.getShortName().equals(name)) {
+                VerticalText.drawFitted(g2, name, x, y + 144, 120, CARD_STEP - 2, Fonts.ti(shrink ? 16 : 18), false);
             } else {
-                g2.setFont(Fonts.ti(18));
-                VerticalText.drawOneOrTwoLines(g2, model.getShortName(), x + 9, y + 144, 120);
+                g2.setFont(Fonts.ti(shrink ? 16 : 18));
+                VerticalText.drawOneOrTwoLines(g2, name, x + (shrink ? 11 : 9), y + 144, 120);
             }
 
             if (!unlocked) textColor = Color.red;

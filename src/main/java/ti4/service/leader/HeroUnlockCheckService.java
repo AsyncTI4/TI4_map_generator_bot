@@ -11,6 +11,7 @@ import ti4.game.Leader;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.model.Mapper;
+import ti4.service.objectives.CustomObjective;
 
 @UtilityClass
 public class HeroUnlockCheckService {
@@ -38,9 +39,11 @@ public class HeroUnlockCheckService {
                             .filter(Objects::nonNull)
                             .anyMatch(so -> so.getName().equals(scoredPublic.getKey()))
                     || scoredPublic.getKey().contains("Throne of the False Emperor")
-                    || scoredPublic.getKey().contains("Liberate Ordinian")
+                    || CustomObjective.englishName(scoredPublic.getKey())
+                            .contains(CustomObjective.LIBERATE_ORDINIAN.legacyName())
                     || scoredPublic.getKey().contains("(Plotted)")
-                    || scoredPublic.getKey().contains("Control Ordinian")) {
+                    || CustomObjective.englishName(scoredPublic.getKey())
+                            .contains(CustomObjective.CONTROL_ORDINIAN.legacyName())) {
                 if (scoredPublic.getValue().contains(player.getUserID())) {
                     scoredPOCount++;
                 }

@@ -12,6 +12,10 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.info.SecretObjectiveInfoService;
@@ -28,23 +32,27 @@ public class DiscardSecretService {
         }
         boolean removed = game.discardSecretObjective(player.getUserID(), soId);
         if (!removed) {
-            MessageHelper.sendMessageToPlayerCardsInfoThread(
-                    player, "No such secret objective ID found, please retry.");
+            MessageHelper.sendMessageToPlayerCardsInfoThread(player, Msg.of("status.secret.discard.notFound"));
             return false;
         }
-        MessageHelper.sendMessageToPlayerCardsInfoThread(player, "Secret objective discarded.");
+        MessageHelper.sendMessageToPlayerCardsInfoThread(player, Msg.of("status.secret.discard.done"));
 
         SecretObjectiveInfoService.sendSecretObjectiveInfo(game, player);
         if (!soIDString.isEmpty()) {
-            String msg = "You discarded the secret objective _"
-                    + Mapper.getSecretObjective(soIDString).getName() + "_."
-                    + " If this was an accident, you can get it back with the below button. This will tell everyone that you made a mistake discarding and are picking the secret objective back up.";
+            SupportedLanguage lang = Lang.of(player);
+            Arg.Value objective = Arg.raw(Mapper.getSecretObjective(soIDString).getName());
             List<Button> buttons = new ArrayList<>();
             buttons.add(Buttons.gray(
                     "drawSpecificSO_" + soIDString,
-                    "Retrieve " + Mapper.getSecretObjective(soIDString).getName()));
-            buttons.add(Buttons.DELETE_BUTTONS);
-            MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);
+                    Msg.of("status.secret.discard.undo.button").with("objective", objective),
+                    lang));
+            buttons.add(Buttons.deleteButtons(lang));
+            MessageHelper.sendMessageToChannelWithButtons(
+                    player.getCardsInfoThread(),
+                    Msg.of("status.secret.discard.undo").with("objective", objective),
+                    lang,
+                    game,
+                    buttons);
         }
 
         handleSecretObjectiveDrawOrder(game, player);

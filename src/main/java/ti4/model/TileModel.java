@@ -21,6 +21,9 @@ import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.entities.emoji.CustomEmoji;
 import org.apache.commons.lang3.StringUtils;
 import ti4.ResourceHelper;
+import ti4.i18n.ModelType;
+import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.model.Source.ComponentSource;
 import ti4.service.emoji.ExploreEmojis;
 import ti4.service.emoji.MiscEmojis;
@@ -107,10 +110,15 @@ public class TileModel implements ModelInterface, EmbeddableModel {
     }
 
     public MessageEmbed getRepresentationEmbed(boolean includeAliases) {
+        return getRepresentationEmbed(includeAliases, SupportedLanguage.EN);
+    }
+
+    public MessageEmbed getRepresentationEmbed(boolean includeAliases, SupportedLanguage language) {
+        String displayName = Mapper.getLocalizedText().field(ModelType.SYSTEM, id, "name", name, language);
         EmbedBuilder eb = new EmbedBuilder();
 
         // TITLE
-        eb.setTitle(getEmbedTitle());
+        eb.setTitle(getEmbedTitle(displayName));
 
         StringBuilder sb = new StringBuilder();
         if (isEmpty()) sb.append(ExploreEmojis.Frontier);
@@ -118,13 +126,23 @@ public class TileModel implements ModelInterface, EmbeddableModel {
         if (supernova) sb.append(MiscEmojis.Supernova);
         if (nebula) sb.append(MiscEmojis.Nebula);
         if (gravityRift) sb.append(MiscEmojis.GravityRift);
-        if (hasPlanets()) sb.append("\nPlanets: ").append(planets.toString());
+        Texts texts = Texts.getBean();
+        if (hasPlanets()) {
+            List<String> displayedPlanets = language.isEnglish()
+                    ? planets
+                    : planets.stream()
+                            .map(planet -> Mapper.getLocalizedText().name(ModelType.PLANET, planet, language))
+                            .toList();
+            sb.append('\n')
+                    .append(texts.format(
+                            "data_vocab.system.planets", Map.of("names", displayedPlanets.toString()), language));
+        }
         eb.setDescription(sb.toString());
 
         // Image
         TI4Emoji emoji = getEmoji();
         if (emoji != null && emoji.asEmoji() instanceof CustomEmoji customEmoji) {
-            String altText = Optional.ofNullable(name).orElse(id);
+            String altText = Optional.ofNullable(displayName).orElse(id);
             if (emoji.name().endsWith("Back") && !StringUtils.isEmpty(imagePath)) {
                 eb.setThumbnail(buildGithubImageUrl(), altText);
             } else {
@@ -132,16 +150,22 @@ public class TileModel implements ModelInterface, EmbeddableModel {
             }
         }
 
-        if (includeAliases) eb.setFooter("Aliases: " + aliases);
+        if (includeAliases)
+            eb.setFooter(
+                    texts.format("data_vocab.component.aliases", Map.of("aliases", String.valueOf(aliases)), language));
         return eb.build();
     }
 
     public String getEmbedTitle() {
+        return getEmbedTitle(name);
+    }
+
+    private String getEmbedTitle(@Nullable String displayName) {
         StringBuilder sb = new StringBuilder();
         sb.append("(").append(id).append(") ");
         if (getEmoji() != null) sb.append(getEmoji().emojiString()).append(' ');
-        if (!getNameNullSafe().isEmpty())
-            sb.append("__").append(getNameNullSafe()).append("__");
+        if (StringUtils.isNotEmpty(displayName))
+            sb.append("__").append(StringUtils.abbreviate(displayName, 180)).append("__");
         return sb.toString();
     }
 

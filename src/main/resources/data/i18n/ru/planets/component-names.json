@@ -1,0 +1,660 @@
+{
+  "0.0.0": {
+    "name": "[0.0.0]",
+    "shortName": "[0.0.0]"
+  },
+  "abaddon": {
+    "name": "Абаддон",
+    "shortName": "Абаддон"
+  },
+  "abyz": {
+    "name": "Абиз",
+    "shortName": "Абиз"
+  },
+  "accoen": {
+    "name": "Аккоен",
+    "shortName": "Аккоен",
+    "artworkName": "АККОЭН"
+  },
+  "acheron": {
+    "name": "Ахерон",
+    "shortName": "Ахерон"
+  },
+  "ahkcreuxx": {
+    "name": "Ак Креукс",
+    "shortName": "Ак Креукс"
+  },
+  "alioprima": {
+    "name": "Алио-Прима",
+    "shortName": "Алио-Прима"
+  },
+  "andeara": {
+    "name": "Андеара",
+    "shortName": "Андеара"
+  },
+  "ang": {
+    "name": "Анг",
+    "shortName": "Анг"
+  },
+  "archonren": {
+    "name": "Архон-Рэн",
+    "shortName": "Архон-Рэн",
+    "artworkName": "АРХОНТ РЕН"
+  },
+  "archonrenk": {
+    "name": "Архон-Рэн (Келеры)",
+    "shortName": "Архон-Рэн"
+  },
+  "archontau": {
+    "name": "Архон-Тау",
+    "shortName": "Архон-Тау",
+    "artworkName": "АРХОНТ ТАУ"
+  },
+  "archontauk": {
+    "name": "Архон-Тау (Келеры)",
+    "shortName": "Архон-Тау"
+  },
+  "archonvail": {
+    "name": "Архон-Вейл",
+    "shortName": "Архон-Вейл",
+    "artworkName": "АРХОНТ ВЕЙЛ"
+  },
+  "arcprime": {
+    "name": "Арк-Прайм",
+    "shortName": "Арк-Прайм"
+  },
+  "arcturus": {
+    "name": "Арктур",
+    "shortName": "Арктур",
+    "artworkName": "АРКТУРУС"
+  },
+  "arinam": {
+    "name": "Аринам",
+    "shortName": "Аринам"
+  },
+  "arnor": {
+    "name": "Арнор",
+    "shortName": "Арнор"
+  },
+  "arretze": {
+    "name": "Арретц",
+    "shortName": "Арретц",
+    "artworkName": "АРРЕТЗА"
+  },
+  "ashtroth": {
+    "name": "Эштрот",
+    "shortName": "Эштрот",
+    "artworkName": "АШТРОТ"
+  },
+  "atlas": {
+    "name": "Атлас",
+    "shortName": "Атлас"
+  },
+  "avar": {
+    "name": "Авар",
+    "shortName": "Авар"
+  },
+  "avark": {
+    "name": "Авар (Келеры)",
+    "shortName": "Авар"
+  },
+  "avernus": {
+    "name": "Авернус",
+    "shortName": "Авернус",
+    "legendaryAbilityName": "Галактическое Ядро"
+  },
+  "bakal": {
+    "name": "Ба'кал",
+    "shortName": "Ба'кал"
+  },
+  "bellatrix": {
+    "name": "Беллатрикс",
+    "shortName": "Беллатрикс"
+  },
+  "bereg": {
+    "name": "Берег",
+    "shortName": "Берег"
+  },
+  "capha": {
+    "name": "Кафа",
+    "shortName": "Кафа"
+  },
+  "cealdri": {
+    "name": "Кеалдри",
+    "shortName": "Кеалдри",
+    "artworkName": "СЕАЛДРИ"
+  },
+  "centauri": {
+    "name": "Центавр",
+    "shortName": "Центавр"
+  },
+  "cocytus": {
+    "name": "Кокитос",
+    "shortName": "Кокитос",
+    "artworkName": "КОКИТ"
+  },
+  "cormund": {
+    "name": "Кормунд",
+    "shortName": "Кормунд"
+  },
+  "corneeq": {
+    "name": "Корник",
+    "shortName": "Корник"
+  },
+  "cresius": {
+    "name": "Кресиус",
+    "shortName": "Кресиус"
+  },
+  "creuss": {
+    "name": "Креусс",
+    "shortName": "Креусс"
+  },
+  "cronos": {
+    "name": "Кронос",
+    "shortName": "Кронос"
+  },
+  "cronoshollow": {
+    "name": "Кронос Опустошённый",
+    "shortName": "Кронос Опустошённый",
+    "artworkName": "КРОНОС ТЕНЕВОЙ"
+  },
+  "custodiavigilia": {
+    "name": "Кустодия Вигилия",
+    "shortName": "Кустодия Вигилия",
+    "legendaryAbilityName": "Кустодия Вигилия"
+  },
+  "dalbootha": {
+    "name": "Дал-Бута",
+    "shortName": "Дал-Бута"
+  },
+  "darien": {
+    "name": "Дэриэн",
+    "shortName": "Дэриэн",
+    "artworkName": "ДАРИЕН"
+  },
+  "druaa": {
+    "name": "Друаа",
+    "shortName": "Друаа"
+  },
+  "elnath": {
+    "name": "Эль'нат",
+    "shortName": "Эль'нат"
+  },
+  "elysium": {
+    "name": "Элизиум",
+    "shortName": "Элизиум"
+  },
+  "emelpar": {
+    "name": "Эмелпар",
+    "shortName": "Эмелпар",
+    "legendaryAbilityName": "Акрополь"
+  },
+  "everra": {
+    "name": "Эверра",
+    "shortName": "Эверра"
+  },
+  "faunus": {
+    "name": "Фаунус",
+    "shortName": "Фаунус",
+    "legendaryAbilityName": "Центральное Управление Максис"
+  },
+  "fria": {
+    "name": "Фрия",
+    "shortName": "Фрия",
+    "artworkName": "ФРИА"
+  },
+  "garbozia": {
+    "name": "Гарбозия",
+    "shortName": "Гарбозия",
+    "legendaryAbilityName": "Склад Утильсырья Дока И Пика",
+    "artworkName": "ГАРБОЗИА"
+  },
+  "gral": {
+    "name": "Грал",
+    "shortName": "Грал"
+  },
+  "hercalor": {
+    "name": "Геркалор",
+    "shortName": "Геркалор",
+    "artworkName": "ХЕРКАЛОР"
+  },
+  "hercant": {
+    "name": "Геркант",
+    "shortName": "Геркант"
+  },
+  "hopesend": {
+    "name": "Конец Надежды",
+    "shortName": "Конец Надежды",
+    "legendaryAbilityName": "Имперское Хранилище Оружия",
+    "artworkName": "БЕЗНАДЁГА"
+  },
+  "horizon": {
+    "name": "Горизонт",
+    "shortName": "Горизонт"
+  },
+  "ikatena": {
+    "name": "Икатена",
+    "shortName": "Икатена"
+  },
+  "industrex": {
+    "name": "Индастрекс",
+    "shortName": "Индастрекс",
+    "legendaryAbilityName": "Аурекс Механика",
+    "artworkName": "ИНДУСТРЕКС"
+  },
+  "ixth": {
+    "name": "Икст",
+    "shortName": "Икст"
+  },
+  "jeolir": {
+    "name": "Джеол Ир",
+    "shortName": "Джеол Ир"
+  },
+  "jol": {
+    "name": "Жол",
+    "shortName": "Жол"
+  },
+  "jord": {
+    "name": "Земра",
+    "shortName": "Земра",
+    "artworkName": "ЖОРД"
+  },
+  "kamdorn": {
+    "name": "Кэмдорн",
+    "shortName": "Кэмдорн",
+    "artworkName": "КАМДОРН"
+  },
+  "kostboth": {
+    "name": "Костбот",
+    "shortName": "Костбот"
+  },
+  "kraag": {
+    "name": "Крааг",
+    "shortName": "Крааг"
+  },
+  "lazar": {
+    "name": "Лазар",
+    "shortName": "Лазар"
+  },
+  "lazulrex": {
+    "name": "Лазул-Рекс",
+    "shortName": "Лазул-Рекс"
+  },
+  "lemox": {
+    "name": "Лемокс",
+    "shortName": "Лемокс"
+  },
+  "lesab": {
+    "name": "Лесаб",
+    "shortName": "Лесаб"
+  },
+  "lethe": {
+    "name": "Лета",
+    "shortName": "Лета"
+  },
+  "lirtaiv": {
+    "name": "Лирта IV",
+    "shortName": "Лирта IV"
+  },
+  "lisis": {
+    "name": "Лизис",
+    "shortName": "Лизис"
+  },
+  "lisisii": {
+    "name": "Лизис II",
+    "shortName": "Лизис II"
+  },
+  "lockedmallice": {
+    "name": "Мэллис (неактивная)",
+    "shortName": "Мэллис",
+    "legendaryAbilityName": "Штаб-Квартира Экстеррикс"
+  },
+  "lodor": {
+    "name": "Лодор",
+    "shortName": "Лодор"
+  },
+  "loki": {
+    "name": "Локи",
+    "shortName": "Локи"
+  },
+  "lor": {
+    "name": "Лор",
+    "shortName": "Лор"
+  },
+  "luthieniv": {
+    "name": "Лютиен IV",
+    "shortName": "Лютиен IV",
+    "artworkName": "ЛЮТИЭН VI"
+  },
+  "maaluuk": {
+    "name": "Маалук",
+    "shortName": "Маалук"
+  },
+  "mallice": {
+    "name": "Мэллис",
+    "shortName": "Мэллис",
+    "legendaryAbilityName": "Штаб-Квартира Экстеррикс"
+  },
+  "meer": {
+    "name": "Миэр",
+    "shortName": "Миэр",
+    "artworkName": "МИИР"
+  },
+  "meharxull": {
+    "name": "Мехар-Зулл",
+    "shortName": "Мехар-Зулл",
+    "artworkName": "МЕХАР КСУЛЛ"
+  },
+  "mellon": {
+    "name": "Меллон",
+    "shortName": "Меллон"
+  },
+  "mez": {
+    "name": "Мез Ло Орз Фей Зша",
+    "shortName": "Мез Ло Орз Фей Зша",
+    "artworkName": "МЕЗ ЛО ОРЗ ФЕЙ ЖА"
+  },
+  "mirage": {
+    "name": "Мираж",
+    "shortName": "Мираж",
+    "legendaryAbilityName": "Летная Академия Миража"
+  },
+  "mollprimus": {
+    "name": "Молл-Прайм",
+    "shortName": "Молл-Прайм",
+    "artworkName": "МОЛЛ ПРИМУС"
+  },
+  "mollprimusk": {
+    "name": "Молл-Прайм (Келеры)",
+    "shortName": "Молл-Прайм"
+  },
+  "mordaiii": {
+    "name": "Мордай II",
+    "shortName": "Мордай II"
+  },
+  "mr": {
+    "name": "Мекатол-Рекс",
+    "shortName": "Мекатол-Рекс"
+  },
+  "mrte": {
+    "name": "Мекатол-Рекс",
+    "shortName": "Мекатол-Рекс",
+    "legendaryAbilityName": "Галактический совет"
+  },
+  "muaat": {
+    "name": "Муаат",
+    "shortName": "Муаат"
+  },
+  "naazir": {
+    "name": "Наазир",
+    "shortName": "Наазир"
+  },
+  "nar": {
+    "name": "Нар",
+    "shortName": "Нар"
+  },
+  "nestphar": {
+    "name": "Нестфар",
+    "shortName": "Нестфар"
+  },
+  "neutera": {
+    "name": "Нью-Терра",
+    "shortName": "Нью-Терра",
+    "artworkName": "НОВАЯ ТЕРРА"
+  },
+  "newalbion": {
+    "name": "Новый Альбион",
+    "shortName": "Новый Альбион"
+  },
+  "olergodt": {
+    "name": "Олергодт",
+    "shortName": "Олергодт"
+  },
+  "oluzstation": {
+    "name": "Станция Олуз",
+    "shortName": "Станция Олуз"
+  },
+  "ordinian": {
+    "name": "Ординиан",
+    "shortName": "Ординиан",
+    "legendaryAbilityName": "4X41D \"Гиперион\" VI"
+  },
+  "perimeter": {
+    "name": "Периметр",
+    "shortName": "Периметр"
+  },
+  "phlegethon": {
+    "name": "Флегетон",
+    "shortName": "Флегетон"
+  },
+  "primor": {
+    "name": "Примор",
+    "shortName": "Примор",
+    "legendaryAbilityName": "Атраментум"
+  },
+  "quann": {
+    "name": "Куанн",
+    "shortName": "Куанн",
+    "artworkName": "КВАНН"
+  },
+  "qucenn": {
+    "name": "Кьюкен'н",
+    "shortName": "Кьюкен'н",
+    "artworkName": "КУЦЕНН"
+  },
+  "quinarra": {
+    "name": "Квинара",
+    "shortName": "Квинара",
+    "artworkName": "КВИНАРРА"
+  },
+  "ragh": {
+    "name": "Раг",
+    "shortName": "Раг"
+  },
+  "rarron": {
+    "name": "Раррон",
+    "shortName": "Раррон"
+  },
+  "rep": {
+    "name": "Реп Ло Орз Кет",
+    "shortName": "Реп Ло Орз Кет"
+  },
+  "resculon": {
+    "name": "Рескулон",
+    "shortName": "Рескулон"
+  },
+  "retillion": {
+    "name": "Ретиллион",
+    "shortName": "Ретиллион"
+  },
+  "revelation": {
+    "name": "Озарение",
+    "shortName": "Озарение",
+    "artworkName": "ОТКРОВЕНИЕ"
+  },
+  "rigeli": {
+    "name": "Ригель-1",
+    "shortName": "Ригель-1",
+    "artworkName": "РИГЕЛЬ I"
+  },
+  "rigelii": {
+    "name": "Ригель-2",
+    "shortName": "Ригель-2",
+    "artworkName": "РИГЕЛЬ II"
+  },
+  "rigeliii": {
+    "name": "Ригель-3",
+    "shortName": "Ригель-3",
+    "artworkName": "РИГЕЛЬ III"
+  },
+  "rokha": {
+    "name": "Роха",
+    "shortName": "Роха"
+  },
+  "sakulag": {
+    "name": "Сакулаг",
+    "shortName": "Сакулаг"
+  },
+  "saudor": {
+    "name": "Саудор",
+    "shortName": "Саудор"
+  },
+  "semlore": {
+    "name": "Сем-Лор",
+    "shortName": "Сем-Лор"
+  },
+  "shalloq": {
+    "name": "Шеллок",
+    "shortName": "Шеллок",
+    "artworkName": "ШАЛЛОК"
+  },
+  "siig": {
+    "name": "Сииг",
+    "shortName": "Сииг"
+  },
+  "starpoint": {
+    "name": "Старпоинт",
+    "shortName": "Старпоинт"
+  },
+  "styx": {
+    "name": "Стикс",
+    "shortName": "Стикс",
+    "legendaryAbilityName": "Песнь О Сути Всего"
+  },
+  "tallin": {
+    "name": "Таллин",
+    "shortName": "Таллин"
+  },
+  "tallinhollow": {
+    "name": "Таллин Опустошённый",
+    "shortName": "Таллин Опустошённый",
+    "artworkName": "ТАЛЛИН ТЕНЕВОЙ"
+  },
+  "tarana": {
+    "name": "Тарана",
+    "shortName": "Тарана"
+  },
+  "tarmann": {
+    "name": "Тар'манн",
+    "shortName": "Тар'манн"
+  },
+  "tempesta": {
+    "name": "Темпеста",
+    "shortName": "Темпеста",
+    "legendaryAbilityName": "Переработка Ионического Топлива"
+  },
+  "tequran": {
+    "name": "Теку'ран",
+    "shortName": "Теку'ран"
+  },
+  "thedark": {
+    "name": "Тьма",
+    "shortName": "Тьма"
+  },
+  "thewatchtower": {
+    "name": "Дозорная башня",
+    "shortName": "Дозорная башня"
+  },
+  "thibah": {
+    "name": "Тиба",
+    "shortName": "Тиба",
+    "artworkName": "ТХИБАХ"
+  },
+  "thundersedge": {
+    "name": "Грозовой Рубеж",
+    "shortName": "Грозовой Рубеж",
+    "legendaryAbilityName": "Мозг-Юпитер"
+  },
+  "tiamat": {
+    "name": "Тиамат",
+    "shortName": "Тиамат"
+  },
+  "tinnes": {
+    "name": "Тиннес",
+    "shortName": "Тиннес"
+  },
+  "torkan": {
+    "name": "Торкан",
+    "shortName": "Торкан"
+  },
+  "trenlak": {
+    "name": "Трен'лак",
+    "shortName": "Трен'лак"
+  },
+  "triad": {
+    "name": "Триада"
+  },
+  "tsionstation": {
+    "name": "Станция Цион",
+    "shortName": "Станция Цион"
+  },
+  "valk": {
+    "name": "Валк",
+    "shortName": "Валк"
+  },
+  "valkk": {
+    "name": "Валк (Келеры)",
+    "shortName": "Валк"
+  },
+  "vefutii": {
+    "name": "Вефут II",
+    "shortName": "Вефут II"
+  },
+  "vegamajor": {
+    "name": "Большая Вега",
+    "shortName": "Большая Вега",
+    "artworkName": "ВЕГА МАЖОР"
+  },
+  "vegaminor": {
+    "name": "Малая Вега",
+    "shortName": "Малая Вега",
+    "artworkName": "ВЕГА МИНОР"
+  },
+  "velnor": {
+    "name": "Велнор",
+    "shortName": "Велнор"
+  },
+  "virapicsiii": {
+    "name": "Вира-Пикс III",
+    "shortName": "Вира-Пикс III"
+  },
+  "vorhal": {
+    "name": "Ворхал",
+    "shortName": "Ворхал"
+  },
+  "wellon": {
+    "name": "Веллон",
+    "shortName": "Веллон"
+  },
+  "winnu": {
+    "name": "Винну",
+    "shortName": "Винну"
+  },
+  "wrenterra": {
+    "name": "Рен-Терра",
+    "shortName": "Рен-Терра"
+  },
+  "xanhact": {
+    "name": "Занакт",
+    "shortName": "Занакт",
+    "artworkName": "КСАНХАКТ"
+  },
+  "xxehan": {
+    "name": "Ззехан",
+    "shortName": "Ззехан",
+    "artworkName": "КСЕХАН"
+  },
+  "ylir": {
+    "name": "Айлир",
+    "shortName": "Айлир",
+    "artworkName": "ИЛИР"
+  },
+  "ylirk": {
+    "name": "Айлир (Келеры)",
+    "shortName": "Айлир"
+  },
+  "zohbat": {
+    "name": "Зохбат",
+    "shortName": "Зохбат"
+  }
+}
