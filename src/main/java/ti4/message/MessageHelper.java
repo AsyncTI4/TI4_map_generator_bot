@@ -316,7 +316,8 @@ public class MessageHelper {
                 return buttons;
             }
             List<Button> newButtons = new ArrayList<>(buttons);
-            newButtons.add(Buttons.gray("ultimateUndo_" + maxNumber, "UNDO"));
+            SupportedLanguage lang = Lang.of(GameManager.getManagedGame(gameName));
+            newButtons.add(Buttons.gray("ultimateUndo_" + maxNumber, Msg.of("setup.controls.undo.button"), lang));
             return newButtons;
         } catch (Exception e) {
             BotLogger.error("Error trying to make undo copy for map: " + gameName, e);

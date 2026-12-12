@@ -9,6 +9,7 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.game.Game;
 import ti4.i18n.Lang;
 import ti4.i18n.LanguageChangePolicy;
+import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 
@@ -16,8 +17,8 @@ import ti4.message.MessageHelper;
 public class GameOptionService {
 
     public static void offerGameOptionButtons(Game game, MessageChannel channel) {
-        sendFactionReactOptionButtons(channel);
-        sendHexBorderOptionButtons(channel);
+        sendFactionReactOptionButtons(game, channel);
+        sendHexBorderOptionButtons(game, channel);
         sendShowOwnedPNsInPlayerAreaButton(game, channel);
         if (!game.isFowMode()) {
             sendRulesLinksButton(game, channel);
@@ -29,7 +30,7 @@ public class GameOptionService {
 
     private static void sendLanguageButtons(Game game, MessageChannel channel) {
         MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
-                channel, "Game language for all players, including private messages and maps.", languageButtons(game));
+                channel, Msg.of("setup.options.language"), Lang.of(game), game, languageButtons(game));
     }
 
     public static List<Button> languageButtons(Game game) {
@@ -41,64 +42,68 @@ public class GameOptionService {
         List<Button> buttons = new ArrayList<>();
         for (SupportedLanguage language : choices) {
             String id = GAME_LANGUAGE_PREFIX + language.tag();
-            buttons.add(
-                    language == current
-                            ? Buttons.green(id, language.englishName())
-                            : Buttons.gray(id, language.englishName()));
+            String label = language == SupportedLanguage.PSEUDO
+                    ? language.englishName()
+                    : language.locale().getDisplayLanguage(current.locale());
+            buttons.add(language == current ? Buttons.green(id, label) : Buttons.gray(id, label));
         }
-        buttons.add(Buttons.DONE_DELETE_BUTTONS);
+        buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
         return buttons;
     }
 
-    private static void sendFactionReactOptionButtons(MessageChannel channel) {
+    private static void sendFactionReactOptionButtons(Game game, MessageChannel channel) {
         List<Button> factionReactButtons = new ArrayList<>();
-        factionReactButtons.add(Buttons.blue("enableAidReacts_faction", "Enable Faction Reactions"));
-        factionReactButtons.add(Buttons.blue("enableAidReacts_colour", "Enable Colour Reactions"));
-        factionReactButtons.add(Buttons.blue("enableAidReacts_strategy", "Enable Strategy Card Reactions"));
-        factionReactButtons.add(Buttons.green("enableAidReacts_all", "Enable All Reactions"));
-        factionReactButtons.add(Buttons.red("disableAidReacts", "No Reactions"));
-        factionReactButtons.add(Buttons.DONE_DELETE_BUTTONS);
+        factionReactButtons.add(
+                Buttons.blue("enableAidReacts_faction", Msg.of("setup.options.faction.button"), Lang.of(game)));
+        factionReactButtons.add(
+                Buttons.blue("enableAidReacts_colour", Msg.of("setup.options.color.button"), Lang.of(game)));
+        factionReactButtons.add(
+                Buttons.blue("enableAidReacts_strategy", Msg.of("setup.options.strategy.button"), Lang.of(game)));
+        factionReactButtons.add(
+                Buttons.green("enableAidReacts_all", Msg.of("setup.options.all.button"), Lang.of(game)));
+        factionReactButtons.add(Buttons.red("disableAidReacts", Msg.of("setup.options.none.button"), Lang.of(game)));
+        factionReactButtons.add(Buttons.doneDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
-                channel,
-                "Enable to have the bot react to player messages with their faction emoji, their colour emoji, their strategy card emoji, or all of the above.",
-                factionReactButtons);
+                channel, Msg.of("setup.options.reactions"), Lang.of(game), game, factionReactButtons);
     }
 
-    private static void sendHexBorderOptionButtons(MessageChannel channel) {
+    private static void sendHexBorderOptionButtons(Game game, MessageChannel channel) {
         List<Button> hexBorderButtons = new ArrayList<>();
-        hexBorderButtons.add(Buttons.green("showHexBorders_dash", "Dashed line"));
-        hexBorderButtons.add(Buttons.blue("showHexBorders_solid", "Solid line"));
-        hexBorderButtons.add(Buttons.red("showHexBorders_off", "Off (default)"));
-        hexBorderButtons.add(Buttons.DONE_DELETE_BUTTONS);
+        hexBorderButtons.add(Buttons.green("showHexBorders_dash", Msg.of("setup.options.dash.button"), Lang.of(game)));
+        hexBorderButtons.add(Buttons.blue("showHexBorders_solid", Msg.of("setup.options.solid.button"), Lang.of(game)));
+        hexBorderButtons.add(Buttons.red("showHexBorders_off", Msg.of("setup.options.off.button"), Lang.of(game)));
+        hexBorderButtons.add(Buttons.doneDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
-                channel, "Show borders around systems with player's ships.", hexBorderButtons);
+                channel, Msg.of("setup.options.borders"), Lang.of(game), game, hexBorderButtons);
     }
 
-    public static final Button showOwnedPNs_ON = Buttons.green("showOwnedPNsInPlayerArea_turnOFF", "ON");
-    public static final Button showOwnedPNs_OFF = Buttons.red("showOwnedPNsInPlayerArea_turnON", "OFF");
+    public static Button notesButton(Game game) {
+        return toggleButton(game, "showOwnedPNsInPlayerArea_", game.isShowOwnedPNsInPlayerArea());
+    }
+
+    public static Button rulesButton(Game game) {
+        return toggleButton(game, "injectRulesLinks_", game.isInjectRulesLinks());
+    }
+
+    private static Button toggleButton(Game game, String prefix, boolean enabled) {
+        return enabled
+                ? Buttons.green(prefix + "turnOFF", Msg.of("setup.options.enabled.button"), Lang.of(game))
+                : Buttons.red(prefix + "turnON", Msg.of("setup.options.disabled.button"), Lang.of(game));
+    }
 
     private static void sendShowOwnedPNsInPlayerAreaButton(Game game, MessageChannel channel) {
         List<Button> buttons = new ArrayList<>();
-        if (game.isShowOwnedPNsInPlayerArea()) { // button shows current status
-            buttons.add(showOwnedPNs_ON);
-        } else {
-            buttons.add(showOwnedPNs_OFF);
-        }
-        buttons.add(Buttons.DONE_DELETE_BUTTONS);
+        buttons.add(notesButton(game));
+        buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
-                channel, "Show Owned Promissory Notes in Player Area?\n-# Click to toggle.", buttons);
+                channel, Msg.of("setup.options.notes"), Lang.of(game), game, buttons);
     }
-
-    public static final Button rulesLinks_ON = Buttons.green("injectRulesLinks_turnOFF", "ON");
-    public static final Button rulesLinks_OFF = Buttons.red("injectRulesLinks_turnON", "OFF");
 
     private static void sendRulesLinksButton(Game game, MessageChannel channel) {
         List<Button> buttons = new ArrayList<>();
-        buttons.add(game.isInjectRulesLinks() ? rulesLinks_ON : rulesLinks_OFF);
-        buttons.add(Buttons.DONE_DELETE_BUTTONS);
+        buttons.add(rulesButton(game));
+        buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
-                channel,
-                "Link rules terms such as \"tactical action\" and \"production\" in bot messages to their entries on tirules2.com?\n-# Click to toggle.",
-                buttons);
+                channel, Msg.of("setup.options.links"), Lang.of(game), game, buttons);
     }
 }

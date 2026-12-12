@@ -13,6 +13,8 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.settings.users.UserSettingsManager;
 
@@ -94,17 +96,14 @@ public class GameSurveyService {
 
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    removed
-                            ? "Purged _Overrule_ from the action card deck."
-                            : "_Overrule_ will be purged from the action card deck this game ends up using.");
+                    removed ? Msg.of("setup.create.purged") : Msg.of("setup.create.purgeLater"),
+                    game);
         } else {
             List<Button> buttons = new ArrayList<>();
-            buttons.add(Buttons.red("purgeOverruleconfirmed", "Purge Overrule"));
-            buttons.add(Buttons.gray("deleteButtons", "Oops Mistake"));
+            buttons.add(Buttons.red("purgeOverruleconfirmed", Msg.of("setup.create.purge.button"), Lang.of(game)));
+            buttons.add(Buttons.gray("deleteButtons", Msg.of("setup.create.mistake.button"), Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(
-                    event.getChannel(),
-                    "Please confirm that you are pressing this button to purge _Overrule_ from the game.",
-                    buttons);
+                    event.getChannel(), Msg.of("setup.create.purgeConfirm"), game, buttons);
         }
     }
 

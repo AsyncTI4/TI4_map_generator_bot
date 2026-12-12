@@ -133,6 +133,7 @@ import ti4.helpers.thundersedge.TeHelperTechs;
 import ti4.helpers.thundersedge.TeHelperUnits;
 import ti4.i18n.Arg;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.i18n.Texts;
@@ -8126,10 +8127,12 @@ public class ButtonHelper {
             String factionId = faction.getAlias();
             if ("neutral".equals(factionId)) continue;
             if (game.getPlayerFromColorOrFaction(factionId) == null) {
-                String name = faction.getFactionName();
+                String name = Mapper.getLocalizedText()
+                        .field(ModelType.FACTION, factionId, "name", faction.getFactionName(), Lang.of(game));
                 if (factionId.contains("keleres")) {
                     factionId = "keleres";
-                    name = "The Council Keleres";
+                    name = Mapper.getLocalizedText()
+                            .shortName(ModelType.FACTION, faction.getAlias(), "The Council Keleres", Lang.of(game));
                 }
                 if (factionsComplete.contains(factionId)) continue;
                 if (!game.isTwilightsFallMode() && tfSources.contains(faction.getSource())) continue;
@@ -8189,12 +8192,12 @@ public class ButtonHelper {
 
     public static void offerPlayerSetupButtons(MessageChannel channel, Game game) {
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.green("startPlayerSetup", "Setup a Player"));
-        String message = "After setting up the map, you may use this button instead of `/player setup` if you wish.";
+        buttons.add(Buttons.green("startPlayerSetup", Msg.of("setup.player.start.button"), Lang.of(game)));
+        Msg message = Msg.of("setup.player.start");
         for (Player player : game.getPlayers().values()) {
             try {
                 MessageHelper.sendMessageToChannelWithButtons(
-                        player.getCardsInfoThread(), player.getRepresentation() + message, buttons);
+                        player.getCardsInfoThread(), message.with("player", player.getRepresentation()), game, buttons);
             } catch (Exception e) {
                 BotLogger.error(
                         new LogOrigin(game), "Failing to set up player #cards-info thread in " + game.getName(), e);
@@ -8262,7 +8265,8 @@ public class ButtonHelper {
     public static void resolveSetupStep0(Player player, Game game) {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                player.getRepresentation() + ", please tell the bot which user you are setting up.",
+                Msg.of("setup.player.choose").with("player", player.getRepresentation()),
+                game,
                 getUserSetupButtons(game));
     }
 
@@ -8322,7 +8326,7 @@ public class ButtonHelper {
         List<Button> buttons = getFactionSetupButtons(game, buttonID);
         if (buttons.size() <= 25) {
             MessageHelper.sendMessageToChannelWithButtons(
-                    event.getChannel(), "Please tell the bot the desired faction.", buttons);
+                    event.getChannel(), Msg.of("setup.player.faction"), game, buttons);
             return;
         }
         List<Button> newButtons = new ArrayList<>();
@@ -8342,10 +8346,12 @@ public class ButtonHelper {
                 newButtons.add(buttons.get(x));
             }
         }
-        newButtons.add(
-                Buttons.gray("setupStep2_" + userId + "_" + (maxBefore + numberOfHomes) + "!", "Get More Factions"));
+        newButtons.add(Buttons.gray(
+                "setupStep2_" + userId + "_" + (maxBefore + numberOfHomes) + "!",
+                Msg.of("setup.player.moreFactions.button"),
+                Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getChannel(), "Please tell the bot the desired faction.", newButtons);
+                event.getChannel(), Msg.of("setup.player.faction"), game, newButtons);
     }
 
     @ButtonHandler("setupStep2_")
@@ -8366,27 +8372,43 @@ public class ButtonHelper {
             }
             int additionalMax = Math.min(buttons.size(), maxBefore + 22);
             if (additionalMax != buttons.size()) {
-                newButtons.add(
-                        Buttons.gray("setupStep2_" + userId + "_" + (maxBefore + 22) + "!", "Get More Factions"));
+                newButtons.add(Buttons.gray(
+                        "setupStep2_" + userId + "_" + (maxBefore + 22) + "!",
+                        Msg.of("setup.player.moreFactions.button"),
+                        Lang.of(game)));
             } else {
-                newButtons.add(Buttons.gray("setupStep2_" + userId + "_-1!", "Go Back"));
+                newButtons.add(Buttons.gray(
+                        "setupStep2_" + userId + "_-1!", Msg.of("setup.player.back.button"), Lang.of(game)));
             }
             MessageHelper.sendMessageToChannelWithButtons(
-                    event.getMessageChannel(), "Please tell the bot the desired faction.", newButtons);
+                    event.getMessageChannel(), Msg.of("setup.player.faction"), game, newButtons);
             return;
         }
         if ("keleres".equalsIgnoreCase(factionId)) {
             List<Button> newButtons = new ArrayList<>();
-            newButtons.add(Buttons.green("setupStep2_" + userId + "_keleresa", "Keleres Argent", FactionEmojis.Argent));
-            newButtons.add(Buttons.green("setupStep2_" + userId + "_keleresm", "Keleres Mentak", FactionEmojis.Mentak));
-            newButtons.add(Buttons.green("setupStep2_" + userId + "_keleresx", "Keleres Xxcha", FactionEmojis.Xxcha));
+            newButtons.add(Buttons.green(
+                    "setupStep2_" + userId + "_keleresa",
+                    Mapper.getLocalizedText()
+                            .field(ModelType.FACTION, "keleresa", "name", "Keleres Argent", Lang.of(game)),
+                    FactionEmojis.Argent));
+            newButtons.add(Buttons.green(
+                    "setupStep2_" + userId + "_keleresm",
+                    Mapper.getLocalizedText()
+                            .field(ModelType.FACTION, "keleresm", "name", "Keleres Mentak", Lang.of(game)),
+                    FactionEmojis.Mentak));
+            newButtons.add(Buttons.green(
+                    "setupStep2_" + userId + "_keleresx",
+                    Mapper.getLocalizedText()
+                            .field(ModelType.FACTION, "keleresx", "name", "Keleres Xxcha", Lang.of(game)),
+                    FactionEmojis.Xxcha));
             MessageHelper.sendMessageToChannelWithButtons(
-                    event.getMessageChannel(), "Please choose which flavor of Keleres you wish to be.", newButtons);
+                    event.getMessageChannel(), Msg.of("setup.player.keleres"), game, newButtons);
             return;
         }
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                "Setting up as faction: " + Mapper.getFaction(factionId).getFactionName() + ".");
+                Msg.of("setup.player.chosenFaction").with("faction", new Arg.Model(ModelType.FACTION, factionId)),
+                game);
         offerColorSetupButtons(game, event, buttonID, userId, factionId);
     }
 
@@ -8401,12 +8423,14 @@ public class ButtonHelper {
             }
         }
         newButtons.add(Buttons.gray(
-                "setupStep3_" + userId + "_" + factionId + "_" + (maxBefore + 22) + "!", "Get More Colors"));
+                "setupStep3_" + userId + "_" + factionId + "_" + (maxBefore + 22) + "!",
+                Msg.of("setup.player.moreColors.button"),
+                Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getMessageChannel(), "Please tell the bot the desired player color.", newButtons);
+                event.getMessageChannel(), Msg.of("setup.player.playerColor"), game, newButtons);
     }
 
-    private static List<Button> getSpeakerSetupButtons(String buttonID) {
+    private static List<Button> getSpeakerSetupButtons(Game game, String buttonID) {
         List<Button> buttons = new ArrayList<>();
         String userId = buttonID.split("_")[1];
         String factionId = buttonID.split("_")[2];
@@ -8414,8 +8438,12 @@ public class ButtonHelper {
         String pos = buttonID.split("_")[4];
         buttons.add(Buttons.green(
                 "setupStep5_" + userId + "_" + factionId + "_" + color + "_" + pos + "_yes",
-                "Yes, Setting Up the Speaker"));
-        buttons.add(Buttons.green("setupStep5_" + userId + "_" + factionId + "_" + color + "_" + pos + "_no", "No"));
+                Msg.of("setup.player.speaker.button"),
+                Lang.of(game)));
+        buttons.add(Buttons.green(
+                "setupStep5_" + userId + "_" + factionId + "_" + color + "_" + pos + "_no",
+                Msg.of("common.no.button"),
+                Lang.of(game)));
         return buttons;
     }
 
@@ -8437,15 +8465,21 @@ public class ButtonHelper {
             int additionalMax = Math.min(buttons.size(), maxBefore + 22);
             if (additionalMax != buttons.size()) {
                 newButtons.add(Buttons.gray(
-                        "setupStep3_" + userId + "_" + factionId + "_" + (maxBefore + 22) + "!", "Get More Colors"));
+                        "setupStep3_" + userId + "_" + factionId + "_" + (maxBefore + 22) + "!",
+                        Msg.of("setup.player.moreColors.button"),
+                        Lang.of(game)));
             } else {
-                newButtons.add(Buttons.gray("setupStep3_" + userId + "_" + factionId + "_-1!", "Go Back"));
+                newButtons.add(Buttons.gray(
+                        "setupStep3_" + userId + "_" + factionId + "_-1!",
+                        Msg.of("setup.player.back.button"),
+                        Lang.of(game)));
             }
             MessageHelper.sendMessageToChannelWithButtons(
-                    event.getChannel(), "Please tell the bot the desired color.", newButtons);
+                    event.getChannel(), Msg.of("setup.player.color"), game, newButtons);
             return;
         }
-        MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Setting up as color: " + color + ".");
+        MessageHelper.sendMessageToChannel(
+                event.getMessageChannel(), Msg.of("setup.player.chosenColor").with("color", color), game);
 
         List<Button> buttons = new ArrayList<>();
 
@@ -8465,8 +8499,7 @@ public class ButtonHelper {
                         "setupStep4_" + userId + "_" + factionId + "_" + color + "_" + tile.getPosition(), rep));
             }
         }
-        MessageHelper.sendMessageToChannelWithButtons(
-                event.getChannel(), "Please tell the bot the home system location.", buttons);
+        MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), Msg.of("setup.player.home"), game, buttons);
     }
 
     @ButtonHandler("setupStep4_")
@@ -8486,9 +8519,7 @@ public class ButtonHelper {
             PlayerSetupService.setupPlayer(setupState, player, game, event);
         } else {
             MessageHelper.sendMessageToChannelWithButtons(
-                    event.getChannel(),
-                    "Please tell the bot if this player is the speaker.",
-                    getSpeakerSetupButtons(buttonID));
+                    event.getChannel(), Msg.of("setup.player.speaker"), game, getSpeakerSetupButtons(game, buttonID));
         }
         deleteMessage(event);
     }

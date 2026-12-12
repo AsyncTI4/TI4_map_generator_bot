@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
@@ -23,6 +24,7 @@ import ti4.helpers.ButtonHelperTwilightsFall;
 import ti4.helpers.Constants;
 import ti4.helpers.RandomHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.message.componentsV2.MessageV2Builder;
 import ti4.model.Mapper;
@@ -331,11 +333,8 @@ public class TEOptionService {
         }
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                "Set game to use "
-                        + ("newPok".equalsIgnoreCase(choice)
-                                ? "New PoK"
-                                : "oldPok".equalsIgnoreCase(choice) ? "Old PoK" : "Thunder's Edge + New PoK")
-                        + " components.");
+                Msg.of("setup.create.expansionSelected").with("expansion", choice.toLowerCase(Locale.ROOT)),
+                game);
     }
 
     @ButtonHandler(value = "offerTEOptionButtons", save = false)
