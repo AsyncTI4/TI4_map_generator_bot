@@ -29,7 +29,7 @@ public class GameOptionService {
 
     private static void sendLanguageButtons(Game game, MessageChannel channel) {
         MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
-                channel, "Game language for shared channels and images.", languageButtons(game));
+                channel, "Game language for all players, including private messages and maps.", languageButtons(game));
     }
 
     public static List<Button> languageButtons(Game game) {

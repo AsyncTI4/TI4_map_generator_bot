@@ -33,10 +33,8 @@ final class RoundOneFactionReferences {
         if (shared) {
             sendShared(game, players, gameLanguage, sharedRussian);
         }
-        if (hasRussianEdition && !sharedRussian) {
-            players.stream()
-                    .filter(player -> Lang.of(player) == SupportedLanguage.RU)
-                    .forEach(player -> sendPrivate(game, player));
+        if (!shared && hasRussianEdition && gameLanguage == SupportedLanguage.RU) {
+            players.forEach(player -> sendPrivate(game, player));
         }
     }
 

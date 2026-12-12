@@ -51,30 +51,50 @@ class RoundOneFactionReferencesTest extends BaseTi4Test {
         }
     }
 
-    @ParameterizedTest
-    @ValueSource(booleans = {false, true})
-    void russianPreferenceSendsOnlyThePlayersOwnScansPrivately(boolean fog) {
-        Player russian = player("mahact");
-        Player english = player("sol");
-        ThreadChannel cards = mock(ThreadChannel.class);
-        when(russian.getCardsInfoThread()).thenReturn(cards);
+    @Test
+    void russianFogGameSendsEachPlayerOnlyTheirOwnBoards() {
+        Player mahact = player("mahact");
+        Player sol = player("sol");
+        ThreadChannel mahactCards = mock(ThreadChannel.class);
+        ThreadChannel solCards = mock(ThreadChannel.class);
+        when(mahact.getCardsInfoThread()).thenReturn(mahactCards);
+        when(sol.getCardsInfoThread()).thenReturn(solCards);
         when(game.getActionsChannel()).thenReturn(actions);
-        when(game.getRealPlayers()).thenReturn(List.of(russian, english));
-        when(game.isFowMode()).thenReturn(fog);
+        when(game.getRealPlayers()).thenReturn(List.of(mahact, sol));
+        when(game.isFowMode()).thenReturn(true);
+        when(game.getLanguage()).thenReturn("ru");
 
-        try (var lang = mockStatic(Lang.class);
-                var messages = mockStatic(MessageHelper.class)) {
-            lang.when(() -> Lang.of(game)).thenReturn(SupportedLanguage.EN);
-            lang.when(() -> Lang.of(russian)).thenReturn(SupportedLanguage.RU);
-            lang.when(() -> Lang.of(english)).thenReturn(SupportedLanguage.EN);
+        try (var messages = mockStatic(MessageHelper.class)) {
             RoundOneFactionReferences.send(game);
-
             messages.verify(() -> MessageHelper.sendMessageWithFiles(
-                    eq(cards),
+                    eq(mahactCards),
                     argThat(files -> names(files).equals(List.of("mahact-front.webp", "mahact-back.webp"))),
                     argThat(text -> text.startsWith("Лицевая и оборотная стороны")),
                     eq(false),
                     eq(false)));
+            messages.verify(() -> MessageHelper.sendMessageWithFiles(
+                    eq(solCards),
+                    argThat(files -> names(files).equals(List.of("sol-front.webp", "sol-back.webp"))),
+                    argThat(text -> text.startsWith("Лицевая и оборотная стороны")),
+                    eq(false),
+                    eq(false)));
+            messages.verifyNoMoreInteractions();
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void englishGamesNeverSendPrivateRussianBoards(boolean fog) {
+        Player mahact = player("mahact");
+        Player sol = player("sol");
+        when(mahact.getCardsInfoThread()).thenReturn(mock(ThreadChannel.class));
+        when(sol.getCardsInfoThread()).thenReturn(mock(ThreadChannel.class));
+        when(game.getActionsChannel()).thenReturn(actions);
+        when(game.getRealPlayers()).thenReturn(List.of(mahact, sol));
+        when(game.isFowMode()).thenReturn(fog);
+        when(game.getLanguage()).thenReturn("en");
+        try (var messages = mockStatic(MessageHelper.class)) {
+            RoundOneFactionReferences.send(game);
             if (!fog) {
                 messages.verify(() -> MessageHelper.sendMessageWithFiles(
                         eq(actions),

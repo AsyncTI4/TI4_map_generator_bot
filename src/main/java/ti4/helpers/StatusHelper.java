@@ -320,17 +320,17 @@ public final class StatusHelper {
         game.setStoredValue(key3, "");
         game.setStoredValue(key2b, "");
         game.setStoredValue(key3b, "");
+        SupportedLanguage gameLang = Lang.of(game);
         if (game.isZealousOrthodoxyMode()
                 || (game.getHighestScore() + 4 > game.getVp() && !game.isCivilizedSocietyMode())) {
             game.setStoredValue("forcedScoringOrder", "true");
-            SupportedLanguage eventLang = Lang.of(event, game);
             List<Button> buttons = new ArrayList<>();
             buttons.add(Buttons.red(
-                    "turnOffForcedScoring", Msg.of("status.start.forcedScoringOrder.off.button"), eventLang));
+                    "turnOffForcedScoring", Msg.of("status.start.forcedScoringOrder.off.button"), gameLang));
             MessageHelper.sendMessageToChannelWithButtons(
                     event.getMessageChannel(),
                     Msg.of("status.start.forcedScoringOrder").with("ping", Arg.raw(game.getPing())),
-                    eventLang,
+                    gameLang,
                     game,
                     buttons);
             for (Player player : getPlayersInScoringOrder(game)) {
@@ -465,7 +465,6 @@ public final class StatusHelper {
         }
         sendNotScoringSummary(game, notScoringPublic, notScoringSecret);
 
-        SupportedLanguage gameLang = Lang.of(game);
         List<Button> poButtons = getScoreObjectiveButtons(game);
         Button noPOScoring = Buttons.red(Constants.PO_NO_SCORING, Msg.of("status.scoring.noPublic.button"), gameLang);
         Button noSOScoring = Buttons.red(Constants.SO_NO_SCORING, Msg.of("status.scoring.noSecret.button"), gameLang);

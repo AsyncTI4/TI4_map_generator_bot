@@ -51,7 +51,7 @@ public class DrawSecretService {
         }
         if (event != null) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(drewMsg, Lang.of(event, game), game) + tnelisNote);
+                    event, Texts.getBean().render(drewMsg, Lang.of(game), game) + tnelisNote);
         }
         SecretObjectiveInfoService.sendSecretObjectiveInfo(game, player);
         if (player.hasAbility("multitasking")) {

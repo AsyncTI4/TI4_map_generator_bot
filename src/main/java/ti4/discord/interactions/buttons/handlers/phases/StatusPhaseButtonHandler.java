@@ -152,7 +152,7 @@ class StatusPhaseButtonHandler {
 
     @ButtonHandler("scoreAnObjective")
     public static void scoreAnObjective(ButtonInteractionEvent event, Player player, Game game) {
-        SupportedLanguage lang = game.isFowMode() ? Lang.of(player) : Lang.of(event, game);
+        SupportedLanguage lang = game.isFowMode() ? Lang.of(player) : Lang.of(game);
         List<Button> poButtons = StatusHelper.getScoreObjectiveButtons(game, player.factionButtonChecker());
         poButtons.add(Buttons.deleteButtons(lang));
         MessageChannel channel = event.getMessageChannel();
@@ -234,7 +234,7 @@ class StatusPhaseButtonHandler {
         if (!soButtons.isEmpty()) {
             MessageHelper.sendMessageToEventChannelWithEphemeralButtons(
                     event,
-                    Texts.getBean().render(Msg.of("status.scoring.chooseSecret"), Lang.of(event, game), game),
+                    Texts.getBean().render(Msg.of("status.scoring.chooseSecret"), Lang.of(game), game),
                     soButtons);
         } else {
             MessageHelper.sendEphemeralMessageToEventChannel(event, Msg.of("status.scoring.noSecretsToScore"), game);
@@ -284,7 +284,7 @@ class StatusPhaseButtonHandler {
             turnOffForcedScoringAndResolveQueue(event, game);
             return;
         }
-        SupportedLanguage lang = Lang.of(event, game);
+        SupportedLanguage lang = Lang.of(game);
         Arg.Value winner = game.isFowMode()
                 ? Arg.raw(Texts.getBean().render(Msg.of(Arg.FOG_SOMEONE), lang, game))
                 : Arg.player(queuedWinner.get(), PlayerForm.REPRESENTATION_NO_PING);
@@ -308,7 +308,7 @@ class StatusPhaseButtonHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("status.forcedOrder.turnedOff").with("ping", Arg.raw(game.getPing())),
-                Lang.of(event, game),
+                Lang.of(game),
                 game);
         game.setStoredValue("forcedScoringOrder", "");
         game.setStoredValue("potentialScorePOBlockers", "");
@@ -322,7 +322,7 @@ class StatusPhaseButtonHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("status.forcedOrder.turnedOn").with("ping", Arg.raw(game.getPing())),
-                Lang.of(event, game),
+                Lang.of(game),
                 game);
         game.setStoredValue("forcedScoringOrder", "true");
         ButtonHelper.deleteMessage(event);
