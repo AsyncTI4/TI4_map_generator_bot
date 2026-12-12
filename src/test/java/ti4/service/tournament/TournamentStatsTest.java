@@ -1,19 +1,23 @@
 package ti4.service.tournament;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.IntStream;
 import net.dv8tion.jda.api.components.textdisplay.TextDisplay;
 import net.dv8tion.jda.api.entities.Message;
 import org.junit.jupiter.api.Test;
+import ti4.image.chart.BarChart;
+import ti4.image.chart.Chart;
+import ti4.image.chart.IconTableRenderer;
 import ti4.service.tournament.TournamentFactionTable.Row;
 import ti4.service.tournament.TournamentGameSnapshot.Seat;
 import ti4.service.tournament.TournamentSliceValue.Anomaly;
 import ti4.service.tournament.TournamentSliceValue.Slice;
-import ti4.service.tournament.TournamentStatsImage.Chart;
 import ti4.spring.service.tournament.Tournament;
 import ti4.testUtils.BaseTi4Test;
 
@@ -38,7 +42,9 @@ class TournamentStatsTest extends BaseTi4Test {
         assertThat(text).contains("3 different factions in 6 seats").contains("game leaders average 6.7");
         // Only t-01 has someone on turn for more than a day.
         assertThat(text).contains("On turn for more than 24h:** 1 game(s)").contains("**t-01** · Unknown user a");
-        assertThat(text).contains("Slice data unavailable for 2 game(s)").contains("nebula 1 (7.0 VP)");
+        assertThat(text).contains("Slice data unavailable for 2 game(s)");
+        // Without a game log the play section says so instead of showing zero combats.
+        assertThat(text).contains("No game log for 3 of 3 games");
     }
 
     @Test
@@ -68,12 +74,12 @@ class TournamentStatsTest extends BaseTi4Test {
 
         String text = text(games);
 
+        // One best slice among three players: by chance it holds the single lead a third of the time.
         assertThat(text)
-                .contains("Best slice at the table: leads or shares the lead in 1 of 1 running games"
-                        + " · won 0 of 1 ended games")
-                .contains("Average VP by slice rank at the table: 1st 5.0 · 2nd 4.5 · 3rd 5.5")
-                .contains("Winners by slice rank: 1st 0 · 2nd 0 · 3rd 1")
-                .contains("more than 1.0 below ×2: 5.5 VP · within 1.0 ×2: 4.5 VP · more than 1.0 above ×2: 5.0 VP");
+                .contains("**Best slice at the table** leads or shares the lead in 1 of 1 running games"
+                        + " (by chance about 0.3) and won 0 of 1 ended games (by chance about 0.3).")
+                .contains("1st 5.0 · 2nd 4.5 · 3rd 5.5 · everyone 5.0.")
+                .doesNotContain("still noise");
 
         List<Row> rows = TournamentStats.factionRows(games, TournamentStats.playerSlices(games));
         Row sol = rows.stream()
@@ -104,30 +110,49 @@ class TournamentStatsTest extends BaseTi4Test {
     }
 
     @Test
-    void chartsCountGamesPerRoundAndPlayersPerVictoryPoint() {
+    void chanceBaselineIsTheOddsThatTheBestSliceHoldsTheTopSpot() {
+        assertThat(TournamentStats.chanceOfOverlap(6, 1, 1)).isCloseTo(1 / 6.0, within(1e-9));
+        // Two players tie for the best slice: twice the chance.
+        assertThat(TournamentStats.chanceOfOverlap(6, 2, 1)).isCloseTo(2 / 6.0, within(1e-9));
+        // Two players share the lead: 1 - 5/6 * 4/5.
+        assertThat(TournamentStats.chanceOfOverlap(6, 1, 2)).isCloseTo(1 / 3.0, within(1e-9));
+        assertThat(TournamentStats.chanceOfOverlap(3, 3, 1)).isEqualTo(1);
+    }
+
+    @Test
+    void overviewCountsGamesPerRoundAndPlayersPerVictoryPoint() {
         List<TournamentGameSnapshot> games = List.of(
                 game(1, "t-01", 2, "action", false, 0, seat("a", "sol", 3)),
                 game(2, "t-02", 2, "status", true, 0, seat("b", "sol", 3)));
 
-        List<Chart> charts = TournamentStats.charts(games);
+        List<Chart> charts = TournamentStatCharts.overview(games, Map.of());
 
-        assertThat(charts.getFirst().bars()).hasSize(2);
-        assertThat(charts.getFirst().bars().get(1).value()).isEqualTo(1);
-        assertThat(charts.getFirst().bars().get(1).highlighted()).isEqualTo(1);
+        BarChart rounds = (BarChart) charts.getFirst();
+        assertThat(rounds.bars()).hasSize(2);
+        assertThat(rounds.bars().get(1).values()).containsExactly(1.0, 1.0);
         // The VP axis always reaches the goal, so an early tournament still shows the full scale.
-        assertThat(charts.get(1).bars()).hasSize(11);
-        assertThat(charts.get(1).bars().get(3).value()).isEqualTo(2);
+        BarChart points = (BarChart) charts.get(1);
+        assertThat(points.bars()).hasSize(11);
+        assertThat(points.bars().get(3).values()).containsExactly(2.0);
     }
 
     @Test
     void theFactionTableGrowsColumnsInsteadOfOneEndlessColumn() {
-        assertThat(TournamentFactionTable.layout(20).columns()).isEqualTo(1);
+        assertThat(IconTableRenderer.layout(TournamentFactionTable.table(rows(20)))
+                        .columns())
+                .isEqualTo(1);
         // 64 games of homebrew can bring 150 factions: three columns of 50 rows.
-        TournamentFactionTable.Layout many = TournamentFactionTable.layout(150);
+        IconTableRenderer.Layout many = IconTableRenderer.layout(TournamentFactionTable.table(rows(150)));
         assertThat(many.columns()).isEqualTo(3);
         assertThat(many.rowsPerColumn()).isEqualTo(50);
         assertThat(TournamentFactionTable.signed(-0.04)).isEqualTo("±0.0");
         assertThat(TournamentFactionTable.signed(1.25)).isEqualTo("+1.3");
+    }
+
+    private static List<Row> rows(int count) {
+        return IntStream.range(0, count)
+                .mapToObj(i -> new Row("f" + i, "", "Faction " + i, 1, 0, null, null))
+                .toList();
     }
 
     private static String text(List<TournamentGameSnapshot> games) {
@@ -185,6 +210,8 @@ class TournamentStatsTest extends BaseTi4Test {
                 ended ? null : seats.getFirst().userId(),
                 onTurn,
                 round * 24 * HOUR,
+                NOW - round * 24 * HOUR,
+                0,
                 winners,
                 seats,
                 slices);
@@ -195,6 +222,6 @@ class TournamentStatsTest extends BaseTi4Test {
     }
 
     private static Seat seat(String userId, String faction, int victoryPoints) {
-        return new Seat(userId, userId, faction, "", victoryPoints, 0, 0, 0, 0, "3/3/2");
+        return new Seat(userId, userId, faction, "", victoryPoints, 0, 0, 0, 0, "3/3/2", 0, 0, 0, 0, 0);
     }
 }

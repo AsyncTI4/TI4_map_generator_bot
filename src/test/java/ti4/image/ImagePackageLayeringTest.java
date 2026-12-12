@@ -17,8 +17,8 @@ import org.junit.jupiter.api.Test;
 
 /**
  * The image code is layered: map depends on playerarea, draft, tile and card; draft also depends on tile, which draws the
- * tiles it lays out; tile, playerarea and card depend on draw, which depends on io. Playerarea, tile and card never depend
- * on each other, and nothing below map depends on map. Only imports of other
+ * tiles it lays out; tile, playerarea, card and chart depend on draw, which depends on io. Playerarea, tile, card and chart
+ * never depend on each other, and nothing below map depends on map. Only imports of other
  * ti4.image packages are checked.
  */
 class ImagePackageLayeringTest {
@@ -37,6 +37,7 @@ class ImagePackageLayeringTest {
             "playerarea", Set.of("draw", "io"),
             "draft", Set.of("tile", "draw", "io"),
             "card", Set.of("draw", "io"),
+            "chart", Set.of("draw", "io"),
             "map", Set.of("playerarea", "tile", "draft", "card", "draw", "io"));
 
     @Test
