@@ -8,6 +8,8 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -182,6 +184,69 @@ class BrokeredSettlementTest extends BaseTi4Test {
         assertThat(BrokeredSettlement.canRelay(sol, jolnar)).isFalse();
     }
 
+    @Test
+    void aBetrayerKeepsWhatReachesThemAsTradeGoodsAndTheRelayStopsThere() {
+        sol.setCommodities(3);
+        offer(sol, jolnar, "Comms", "3");
+
+        settleBetrayed(Map.of(sol, arborec));
+
+        assertThat(arborec.getTg()).isEqualTo(3);
+        assertThat(List.of(sol.getCommodities(), hacan.getTg(), jolnar.getTg())).containsOnly(0);
+    }
+
+    @Test
+    void goodsNobodyKeptStayHome() {
+        sol.setTg(2);
+        jolnar.setTg(5);
+        offer(sol, jolnar, "TGs", "2");
+        offer(jolnar, sol, "TGs", "5");
+
+        settleBetrayed(Map.of(sol, hacan));
+
+        assertThat(hacan.getTg()).isEqualTo(2);
+        assertThat(jolnar.getTg()).isEqualTo(5);
+        assertThat(sol.getTg()).isZero();
+        assertThat(arborec.getTg()).isZero();
+    }
+
+    @Test
+    void aBetrayerCanKeepBothSidesGoods() {
+        sol.setTg(2);
+        jolnar.setTg(5);
+        offer(sol, jolnar, "TGs", "2");
+        offer(jolnar, sol, "TGs", "5");
+
+        settleBetrayed(Map.of(sol, hacan, jolnar, hacan));
+
+        assertThat(hacan.getTg()).isEqualTo(7);
+        assertThat(List.of(sol.getTg(), arborec.getTg(), jolnar.getTg())).containsOnly(0);
+    }
+
+    @Test
+    void debtIsNeverAppliedWhenABetrayalLands() {
+        // The deal did not complete, so the debt it promised does not change hands.
+        sol.setTg(1);
+        offer(sol, jolnar, "TGs", "1");
+        offer(sol, jolnar, "SendDebt", "2");
+
+        settleBetrayed(Map.of(sol, hacan));
+
+        assertThat(jolnar.getDebtTokenCount("blue")).isZero();
+        assertThat(sol.getTransactionItemsWithPlayer(jolnar)).isEmpty();
+    }
+
+    @Test
+    void onlyTheStepsBringingGoodsToEachKeeperRun() {
+        List<Step> steps = BrokeredSettlement.stepsToKeepers(
+                chain(), List.of(item(sol)), List.of(item(jolnar)), Optional.of(arborec), Optional.of(hacan));
+
+        assertThat(steps)
+                .extracting(
+                        step -> step.giver().getFaction() + ">" + step.taker().getFaction())
+                .containsExactly("sol>hacan", "hacan>arborec", "arborec>jolnar", "hacan>arborec");
+    }
+
     private Player addPlayer(String userId, String faction, String color) {
         Player player = game.addPlayer(userId, faction);
         player.setFaction(faction);
@@ -200,6 +265,11 @@ class BrokeredSettlementTest extends BaseTi4Test {
 
     private RelayedItem item(Player origin) {
         return new RelayedItem(origin, "TGs", "1");
+    }
+
+    private void settleBetrayed(Map<Player, Player> keeperBySide) {
+        BrokeredSettlement.settleBetrayed(
+                game, sol, List.of(hacan, arborec), jolnar, keeperBySide, mock(ButtonInteractionEvent.class));
     }
 
     private void settle() {

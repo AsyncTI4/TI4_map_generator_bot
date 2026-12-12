@@ -41,11 +41,44 @@ public class BrokeredSettlement {
 
     public static void settle(
             Game game, Player sender, List<Player> brokers, Player receiver, ButtonInteractionEvent event) {
-        List<String> offer = sender.getTransactionItemsWithPlayer(receiver);
+        Relay relay = takeOffer(sender, receiver);
+        List<Player> chain = chain(sender, brokers, receiver);
+        for (Step step : steps(chain, relay.toReceiver(), relay.toSender())) {
+            settleStep(game, step, event);
+        }
+        if (!relay.debt().isEmpty()) {
+            relay.debt().forEach(sender::addTransactionItem);
+            TransactionHelper.acceptTransactionOffer(sender, receiver, game, event);
+        }
+    }
+
+    public static void settleBetrayed(
+            Game game,
+            Player sender,
+            List<Player> brokers,
+            Player receiver,
+            Map<Player, Player> keeperBySide,
+            ButtonInteractionEvent event) {
+        Relay relay = takeOffer(sender, receiver);
+        List<Player> chain = chain(sender, brokers, receiver);
+        List<Step> steps = stepsToKeepers(
+                chain,
+                relay.toReceiver(),
+                relay.toSender(),
+                Optional.ofNullable(keeperBySide.get(sender)),
+                Optional.ofNullable(keeperBySide.get(receiver)));
+        for (Step step : steps) {
+            settleStep(game, step, event);
+        }
+    }
+
+    private record Relay(List<RelayedItem> toReceiver, List<RelayedItem> toSender, List<String> debt) {}
+
+    private static Relay takeOffer(Player sender, Player receiver) {
         List<RelayedItem> toReceiver = new ArrayList<>();
         List<RelayedItem> toSender = new ArrayList<>();
         List<String> debt = new ArrayList<>();
-        for (String item : offer) {
+        for (String item : sender.getTransactionItemsWithPlayer(receiver)) {
             String[] parts = item.split("_", 4);
             if (parts.length < 4) continue;
             if (DEBT.contains(parts[2])) {
@@ -57,18 +90,15 @@ public class BrokeredSettlement {
                     .ifPresent(relayed -> (towardReceiver ? toReceiver : toSender).add(relayed));
         }
         sender.clearTransactionItemsWithPlayer(receiver);
+        return new Relay(toReceiver, toSender, debt);
+    }
 
+    private static List<Player> chain(Player sender, List<Player> brokers, Player receiver) {
         List<Player> chain = new ArrayList<>();
         chain.add(sender);
         chain.addAll(brokers);
         chain.add(receiver);
-        for (Step step : steps(chain, toReceiver, toSender)) {
-            settleStep(game, step, event);
-        }
-        if (!debt.isEmpty()) {
-            debt.forEach(sender::addTransactionItem);
-            TransactionHelper.acceptTransactionOffer(sender, receiver, game, event);
-        }
+        return chain;
     }
 
     record Step(Player giver, Player taker, List<RelayedItem> forward, List<RelayedItem> back) {}
@@ -82,6 +112,30 @@ public class BrokeredSettlement {
         steps.add(new Step(chain.get(last), chain.get(last + 1), toReceiver, toSender));
         for (int i = last - 1; i >= 0; i--) {
             if (!toSender.isEmpty()) steps.add(new Step(chain.get(i), chain.get(i + 1), List.of(), toSender));
+        }
+        return steps;
+    }
+
+    static List<Step> stepsToKeepers(
+            List<Player> chain,
+            List<RelayedItem> toReceiver,
+            List<RelayedItem> toSender,
+            Optional<Player> senderGoodsKeeper,
+            Optional<Player> receiverGoodsKeeper) {
+        List<Step> steps = new ArrayList<>();
+        if (!toReceiver.isEmpty()) {
+            senderGoodsKeeper.ifPresent(keeper -> {
+                for (int i = 0; i < chain.indexOf(keeper); i++) {
+                    steps.add(new Step(chain.get(i), chain.get(i + 1), toReceiver, List.of()));
+                }
+            });
+        }
+        if (!toSender.isEmpty()) {
+            receiverGoodsKeeper.ifPresent(keeper -> {
+                for (int i = chain.size() - 2; i >= chain.indexOf(keeper); i--) {
+                    steps.add(new Step(chain.get(i), chain.get(i + 1), List.of(), toSender));
+                }
+            });
         }
         return steps;
     }

@@ -59,6 +59,12 @@ public final class TestGameHarness implements AutoCloseable {
         return GameLoadService.load(gameName);
     }
 
+    /** Saves the game to its file and loads it back, as the bot does between interactions. */
+    public Game saveAndReload(Game game) {
+        GameSaveService.save(game, "test");
+        return load();
+    }
+
     public Path getGameFilePath() {
         return Storage.getGamePath(gameName + Constants.TXT);
     }

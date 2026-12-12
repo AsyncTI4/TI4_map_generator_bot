@@ -2,6 +2,7 @@ package ti4.service.transaction;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -19,6 +20,7 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.DisasterWatchHelper;
 import ti4.helpers.TransactionHelper;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
@@ -29,6 +31,7 @@ import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.PromissoryNoteModel;
+import ti4.service.transaction.BetrayalReplay.Haul;
 
 @UtilityClass
 public class BrokeredTransactionService {
@@ -40,6 +43,9 @@ public class BrokeredTransactionService {
     private static final String SEND_DIRECTLY = "sendOfferDirectly_";
     private static final String APPROVE = "approveBrokeredTransaction_";
     private static final String DECLINE = "declineBrokeredTransaction_";
+    private static final String BETRAY = "betrayBrokeredTransaction_";
+    private static final String BETRAY_EMOJI = "🗡️";
+    private static final Set<String> TERMS_NOT_GOODS = Set.of("SendDebt", "ClearDebt", "details");
     private static final int MAX_BUTTON_ID_LENGTH = 100;
     private static final String PROMISSORY_NOTES = "PNs";
 
@@ -181,10 +187,30 @@ public class BrokeredTransactionService {
                                 transaction.sender(), transaction.receiver(), game, brokerLang)));
         String answerId = transaction.sender().getColor() + "_"
                 + transaction.receiver().getColor() + "_" + transaction.requestId();
-        List<Button> buttons = List.of(
+        List<Button> buttons = new ArrayList<>(List.of(
                 Buttons.green(APPROVE + answerId, Msg.of("transaction.broker.button.approve"), brokerLang),
-                Buttons.red(DECLINE + answerId, Msg.of("transaction.broker.button.decline"), brokerLang));
+                Buttons.red(DECLINE + answerId, Msg.of("transaction.broker.button.decline"), brokerLang)));
+        if (!sidesWithGoods(transaction).isEmpty()) {
+            buttons.add(Buttons.gray(
+                    BETRAY + answerId, Msg.of("transaction.broker.button.betray"), brokerLang, BETRAY_EMOJI));
+        }
         MessageHelper.sendMessageToChannelWithButtons(broker.getCardsInfoThread(), request, brokerLang, game, buttons);
+    }
+
+    static List<Player> sidesWithGoods(BrokeredTransaction transaction) {
+        return transaction.sides().stream()
+                .filter(side -> !goodsFrom(transaction, side).isEmpty())
+                .toList();
+    }
+
+    static List<String> goodsFrom(BrokeredTransaction transaction, Player side) {
+        String prefix = "sending" + side.getFaction() + "_receiving"
+                + transaction.otherSide(side).getFaction() + "_";
+        return transaction.sender().getTransactionItemsWithPlayer(transaction.receiver()).stream()
+                .filter(item -> item.startsWith(prefix))
+                .filter(item -> !TERMS_NOT_GOODS.contains(
+                        item.substring(prefix.length()).split("_")[0]))
+                .toList();
     }
 
     @ButtonHandler(SEND_DIRECTLY)
@@ -204,6 +230,10 @@ public class BrokeredTransactionService {
             return;
         }
         BrokeredTransaction approved = recordApproval(game, transaction, player);
+        if (settleBetrayals(event, game, approved)) {
+            ButtonHelper.deleteMessage(event);
+            return;
+        }
         List<Player> waitingOn = approved.waitingOn(game);
         if (waitingOn.isEmpty()) {
             MessageHelper.sendMessageToPlayerCardsInfoThread(
@@ -257,6 +287,94 @@ public class BrokeredTransactionService {
         ButtonHelper.deleteMessage(event);
     }
 
+    @ButtonHandler(BETRAY)
+    public static void betray(ButtonInteractionEvent event, Game game, Player player, String buttonID) {
+        BrokeredTransaction transaction = awaitingAnswerFrom(game, player, buttonID.substring(BETRAY.length()));
+        if (transaction == null || sidesWithGoods(transaction).isEmpty()) {
+            refuseStaleAnswer(event, game, player);
+            return;
+        }
+        BrokeredTransaction plotted = recordBetrayal(game, transaction, player);
+        ButtonHelper.deleteMessage(event);
+        if (settleBetrayals(event, game, plotted)) return;
+        MessageHelper.sendMessageToPlayerCardsInfoThread(
+                player, aboutTransaction(Msg.of("transaction.broker.youPlotted"), player, plotted));
+    }
+
+    private static boolean settleBetrayals(ButtonInteractionEvent event, Game game, BrokeredTransaction transaction) {
+        if (transaction.betrayals().isEmpty() || !transaction.everyBrokerAnswered()) return false;
+        List<Haul> hauls = firstHauls(game, transaction);
+        if (hauls.isEmpty()) return false;
+        game.removeStoredValue(pendingKey(transaction.sender(), transaction.receiver()));
+        Map<Player, Player> keeperBySide = new HashMap<>();
+        hauls.forEach(haul -> keeperBySide.put(haul.betrayed(), haul.betrayer()));
+        BrokeredSettlement.settleBetrayed(
+                game, transaction.sender(), transaction.brokers(game), transaction.receiver(), keeperBySide, event);
+        announceBetrayals(game, transaction, hauls);
+        return true;
+    }
+
+    static List<Haul> firstHauls(Game game, BrokeredTransaction transaction) {
+        List<Player> chain = new ArrayList<>();
+        chain.add(transaction.sender());
+        chain.addAll(transaction.brokers(game));
+        chain.add(transaction.receiver());
+        List<Player> betrayers = transaction.betrayers(game);
+        List<Player> sides = sidesWithGoods(transaction);
+        List<Player> turnCycle = turnCycle(game);
+        List<Haul> hauls = BetrayalReplay.firstHauls(
+                chain,
+                betrayers,
+                sides,
+                turnCycle.stream().filter(player -> !player.isPassed()).toList());
+        return hauls.isEmpty() ? BetrayalReplay.firstHauls(chain, betrayers, sides, turnCycle) : hauls;
+    }
+
+    static List<Player> turnCycle(Game game) {
+        List<Player> order = game.getActionPhaseTurnOrder();
+        if (order.isEmpty()) order = new ArrayList<>(game.getRealPlayers());
+        Player active = game.getActivePlayer();
+        int start = Math.max(0, order.indexOf(active));
+        List<Player> cycle = new ArrayList<>(order.subList(start, order.size()));
+        cycle.addAll(order.subList(0, start));
+        return cycle;
+    }
+
+    private static void announceBetrayals(Game game, BrokeredTransaction transaction, List<Haul> hauls) {
+        for (Haul haul : hauls) {
+            Msg betrayedLine = aboutHaul(Msg.of("transaction.broker.betrayed"), transaction, haul)
+                    .with("betrayed", Arg.player(haul.betrayed(), PlayerForm.REPRESENTATION));
+            MessageHelper.sendMessageToChannel(
+                    haul.betrayed().getCorrectChannel(), betrayedLine, Lang.forCorrectChannel(haul.betrayed()), game);
+            Msg watchLine = aboutHaul(Msg.of("transaction.broker.betrayedWatch"), transaction, haul)
+                    .with("game", Arg.raw(game.getName()));
+            DisasterWatchHelper.sendMessageInDisasterWatch(game, render(watchLine, SupportedLanguage.EN, game));
+        }
+        String betrayers =
+                describePlayers(hauls.stream().map(Haul::betrayer).distinct().toList());
+        List<Player> robbed = hauls.stream().map(Haul::betrayed).toList();
+        for (Player side : transaction.sides()) {
+            if (robbed.contains(side)) continue;
+            MessageHelper.sendMessageToPlayerCardsInfoThread(
+                    side,
+                    aboutTransaction(Msg.of("transaction.broker.betrayedOtherSide"), side, transaction)
+                            .with("betrayer", Arg.raw(betrayers)));
+        }
+        for (Player broker : transaction.brokers(game)) {
+            if (hauls.stream().anyMatch(haul -> haul.betrayer() == broker)) continue;
+            MessageHelper.sendMessageToPlayerCardsInfoThread(
+                    broker,
+                    aboutTransaction(Msg.of("transaction.broker.betrayedOff"), broker, transaction)
+                            .with("betrayer", Arg.raw(betrayers)));
+        }
+    }
+
+    private static Msg aboutHaul(Msg msg, BrokeredTransaction transaction, Haul haul) {
+        return msg.with("betrayed", Arg.player(haul.betrayed(), PlayerForm.REPRESENTATION_NO_PING))
+                .with("betrayer", Arg.player(haul.betrayer(), PlayerForm.REPRESENTATION_NO_PING))
+                .with("other", Arg.player(transaction.otherSide(haul.betrayed()), PlayerForm.REPRESENTATION_NO_PING));
+    }
+
     private static void announceApproval(Game game, BrokeredTransaction transaction) {
         List<Player> route = transaction.brokers(game);
         Msg approved = Msg.of("transaction.broker.approved")
@@ -293,6 +411,7 @@ public class BrokeredTransactionService {
                 requestId,
                 brokers.stream().map(Player::getFaction).toList(),
                 Set.of(),
+                Set.of(),
                 false);
         game.setStoredValue(pendingKey(sender, receiver), transaction.encode());
         return transaction;
@@ -322,6 +441,12 @@ public class BrokeredTransactionService {
             game.setStoredValue(key, approved.encode());
         }
         return approved;
+    }
+
+    static BrokeredTransaction recordBetrayal(Game game, BrokeredTransaction transaction, Player broker) {
+        BrokeredTransaction plotted = transaction.withBetrayalFrom(broker);
+        game.setStoredValue(pendingKey(transaction.sender(), transaction.receiver()), plotted.encode());
+        return plotted;
     }
 
     private static BrokeredTransaction pendingTransaction(Game game, Player sender, Player receiver, String requestId) {
@@ -386,20 +511,38 @@ public class BrokeredTransactionService {
             int requestId,
             List<String> brokerFactions,
             Set<String> approvals,
+            Set<String> betrayals,
             boolean accepted) {
 
         private static final String APPROVED_MARK = "+";
+        private static final String BETRAYED_MARK = "~";
         private static final String ACCEPTED_MARK = "!";
 
         boolean isWaitingOn(Player broker) {
-            return brokerFactions.contains(broker.getFaction()) && !approvals.contains(broker.getFaction());
+            String faction = broker.getFaction();
+            return brokerFactions.contains(faction) && !approvals.contains(faction) && !betrayals.contains(faction);
+        }
+
+        boolean everyBrokerAnswered() {
+            return brokerFactions.stream()
+                    .allMatch(faction -> approvals.contains(faction) || betrayals.contains(faction));
+        }
+
+        List<Player> sides() {
+            return List.of(sender, receiver);
+        }
+
+        Player otherSide(Player side) {
+            return side == sender ? receiver : sender;
         }
 
         List<Player> brokers(Game game) {
-            return brokerFactions.stream()
-                    .map(game::getPlayerFromColorOrFaction)
-                    .filter(Objects::nonNull)
-                    .toList();
+            return playersOf(game, brokerFactions);
+        }
+
+        List<Player> betrayers(Game game) {
+            return playersOf(
+                    game, brokerFactions.stream().filter(betrayals::contains).toList());
         }
 
         List<Player> waitingOn(Game game) {
@@ -411,18 +554,30 @@ public class BrokeredTransactionService {
         BrokeredTransaction withApprovalFrom(Player broker) {
             Set<String> updated = new LinkedHashSet<>(approvals);
             updated.add(broker.getFaction());
-            return new BrokeredTransaction(sender, receiver, requestId, brokerFactions, Set.copyOf(updated), accepted);
+            return new BrokeredTransaction(
+                    sender, receiver, requestId, brokerFactions, Set.copyOf(updated), betrayals, accepted);
+        }
+
+        BrokeredTransaction withBetrayalFrom(Player broker) {
+            Set<String> updated = new LinkedHashSet<>(betrayals);
+            updated.add(broker.getFaction());
+            return new BrokeredTransaction(
+                    sender, receiver, requestId, brokerFactions, approvals, Set.copyOf(updated), accepted);
         }
 
         BrokeredTransaction withAcceptance() {
-            return new BrokeredTransaction(sender, receiver, requestId, brokerFactions, approvals, true);
+            return new BrokeredTransaction(sender, receiver, requestId, brokerFactions, approvals, betrayals, true);
         }
 
         String encode() {
             return requestId + (accepted ? ACCEPTED_MARK : "") + "|"
-                    + brokerFactions.stream()
-                            .map(faction -> approvals.contains(faction) ? faction + APPROVED_MARK : faction)
-                            .collect(Collectors.joining(","));
+                    + brokerFactions.stream().map(this::encodeBroker).collect(Collectors.joining(","));
+        }
+
+        private String encodeBroker(String faction) {
+            if (approvals.contains(faction)) return faction + APPROVED_MARK;
+            if (betrayals.contains(faction)) return faction + BETRAYED_MARK;
+            return faction;
         }
 
         static BrokeredTransaction decode(Player sender, Player receiver, String stored) {
@@ -433,13 +588,37 @@ public class BrokeredTransactionService {
             if (!NumberUtils.isDigits(id)) return null;
             List<String> brokers = new ArrayList<>();
             Set<String> approved = new LinkedHashSet<>();
+            Set<String> betrayed = new LinkedHashSet<>();
             for (String entry : parts[1].split(",")) {
-                String faction = entry.endsWith(APPROVED_MARK) ? entry.substring(0, entry.length() - 1) : entry;
-                brokers.add(faction);
-                if (entry.endsWith(APPROVED_MARK)) approved.add(faction);
+                if (entry.endsWith(APPROVED_MARK)) {
+                    approved.add(withoutMark(entry));
+                    brokers.add(withoutMark(entry));
+                } else if (entry.endsWith(BETRAYED_MARK)) {
+                    betrayed.add(withoutMark(entry));
+                    brokers.add(withoutMark(entry));
+                } else {
+                    brokers.add(entry);
+                }
             }
             return new BrokeredTransaction(
-                    sender, receiver, Integer.parseInt(id), List.copyOf(brokers), Set.copyOf(approved), accepted);
+                    sender,
+                    receiver,
+                    Integer.parseInt(id),
+                    List.copyOf(brokers),
+                    Set.copyOf(approved),
+                    Set.copyOf(betrayed),
+                    accepted);
+        }
+
+        private static String withoutMark(String entry) {
+            return entry.substring(0, entry.length() - 1);
+        }
+
+        private static List<Player> playersOf(Game game, List<String> factions) {
+            return factions.stream()
+                    .map(game::getPlayerFromColorOrFaction)
+                    .filter(Objects::nonNull)
+                    .toList();
         }
     }
 }

@@ -8,6 +8,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.game.persistence.TestGameHarness;
+import ti4.service.transaction.BetrayalReplay.Haul;
 import ti4.service.transaction.BrokeredTransactionService.BrokeredTransaction;
 import ti4.testUtils.BaseTi4Test;
 
@@ -23,6 +25,7 @@ class BrokeredTransactionServiceTest extends BaseTi4Test {
     private Player jolnar;
     private Player hacan;
     private Player arborec;
+    private Player winnu;
 
     @BeforeEach
     void setUp() {
@@ -32,6 +35,7 @@ class BrokeredTransactionServiceTest extends BaseTi4Test {
         jolnar = addPlayer("2", "jolnar", "purple");
         hacan = addPlayer("3", "hacan", "yellow");
         arborec = addPlayer("4", "arborec", "green");
+        winnu = addPlayer("5", "winnu", "orange");
         hacan.addAbility("guild_ships");
     }
 
@@ -237,6 +241,217 @@ class BrokeredTransactionServiceTest extends BaseTi4Test {
         assertThat(reloaded.brokerFactions()).containsExactly("hacan", "arborec");
         assertThat(reloaded.approvals()).isEqualTo(Set.of("hacan"));
         assertThat(reloaded.accepted()).isTrue();
+    }
+
+    @Test
+    void aChainSurvivesARealSaveAndReload() {
+        // Approvals and Betrays are stored marks on each broker, so a reload must keep both.
+        try (var harness = TestGameHarness.forDefaultMap()) {
+            Game saved = harness.load();
+            List<Player> players = saved.getRealPlayers();
+            Player sender = players.get(0);
+            Player receiver = players.get(1);
+            List<Player> route = List.of(players.get(2), players.get(3), players.get(4));
+            BrokeredTransaction transaction = BrokeredTransactionService.markAccepted(
+                    saved, BrokeredTransactionService.startRequest(saved, sender, receiver, route));
+            BrokeredTransaction approved = BrokeredTransactionService.recordApproval(saved, transaction, route.get(0));
+            BrokeredTransactionService.recordBetrayal(saved, approved, route.get(2));
+
+            Game reloaded = harness.saveAndReload(saved);
+            BrokeredTransaction loaded = BrokeredTransaction.decode(
+                    reloaded.getPlayer(sender.getUserID()),
+                    reloaded.getPlayer(receiver.getUserID()),
+                    reloaded.getStoredValue(BrokeredTransactionService.pendingKey(sender, receiver)));
+
+            assertThat(loaded.brokerFactions())
+                    .containsExactlyElementsOf(
+                            route.stream().map(Player::getFaction).toList());
+            assertThat(loaded.approvals()).containsExactly(route.get(0).getFaction());
+            assertThat(loaded.betrayals()).containsExactly(route.get(2).getFaction());
+            assertThat(loaded.accepted()).isTrue();
+        }
+    }
+
+    @Test
+    void onlySidesSendingGoodsCanBeBetrayed() {
+        sol.addTransactionItem("sendingsol_receivingjolnar_Comms_3");
+        BrokeredTransaction oneWay =
+                accepted(BrokeredTransactionService.startRequest(game, sol, jolnar, List.of(hacan)));
+        assertThat(BrokeredTransactionService.sidesWithGoods(oneWay)).containsExactly(sol);
+
+        sol.addTransactionItem("sendingjolnar_receivingsol_TGs_2");
+        assertThat(BrokeredTransactionService.sidesWithGoods(oneWay)).containsExactly(sol, jolnar);
+        assertThat(BrokeredTransactionService.goodsFrom(oneWay, jolnar))
+                .containsExactly("sendingjolnar_receivingsol_TGs_2");
+    }
+
+    @Test
+    void debtAndDealTermsAreNotGoodsABrokerCanKeep() {
+        // An offer of only debt or deal terms gets no Betray button.
+        sol.addTransactionItem("sendingjolnar_receivingsol_SendDebt_2");
+        sol.addTransactionItem("sendingsol_receivingjolnar_details_Iwillvoteforyou");
+        BrokeredTransaction transaction =
+                accepted(BrokeredTransactionService.startRequest(game, sol, jolnar, List.of(hacan)));
+
+        assertThat(BrokeredTransactionService.sidesWithGoods(transaction)).isEmpty();
+    }
+
+    @Test
+    void whenSolsTurnComesFirstHacanReceivesFirstAndKeepsSolsGoods() {
+        // Sol → Hacan → Arborec → Jol-Nar, both ways, Hacan and Arborec both betray.
+        assertThat(BetrayalReplay.firstHauls(
+                        List.of(sol, hacan, arborec, jolnar),
+                        List.of(hacan, arborec),
+                        List.of(sol, jolnar),
+                        List.of(sol, jolnar, hacan, arborec)))
+                .containsExactly(new Haul(hacan, sol));
+    }
+
+    @Test
+    void whenJolNarsTurnComesFirstArborecReceivesFirstAndKeepsJolNarsGoods() {
+        assertThat(BetrayalReplay.firstHauls(
+                        List.of(sol, hacan, arborec, jolnar),
+                        List.of(hacan, arborec),
+                        List.of(sol, jolnar),
+                        List.of(jolnar, sol, hacan, arborec)))
+                .containsExactly(new Haul(arborec, jolnar));
+    }
+
+    @Test
+    void aHandOffCanHappenOnTheBrokersTurnToo() {
+        // On Hacan's turn Hacan may transact with Sol, so Sol's goods reach Hacan before Jol-Nar's turn.
+        assertThat(BetrayalReplay.firstHauls(
+                        List.of(sol, hacan, arborec, jolnar),
+                        List.of(hacan, arborec),
+                        List.of(sol, jolnar),
+                        List.of(hacan, jolnar, sol, arborec)))
+                .containsExactly(new Haul(hacan, sol));
+    }
+
+    @Test
+    void honestBrokersPassGoodsAlongUntilTheyReachTheBetrayer() {
+        // On Hacan's turn Sol hands to Hacan and Hacan hands on to Winnu; Winnu passes to Arborec on Winnu's turn.
+        assertThat(BetrayalReplay.firstHauls(
+                        List.of(sol, hacan, winnu, arborec, jolnar),
+                        List.of(arborec),
+                        List.of(sol),
+                        List.of(hacan, sol, winnu, arborec, jolnar)))
+                .containsExactly(new Haul(arborec, sol));
+    }
+
+    @Test
+    void theBetrayerClosestToTheSenderGetsTheSendersGoods() {
+        assertThat(BetrayalReplay.firstHauls(
+                        List.of(sol, hacan, winnu, arborec, jolnar),
+                        List.of(winnu, arborec),
+                        List.of(sol),
+                        List.of(arborec, jolnar, winnu, sol, hacan)))
+                .containsExactly(new Haul(winnu, sol));
+    }
+
+    @Test
+    void goodsFromBothSidesReachingABetrayerOnTheSameTurnAreAllKept() {
+        // On Hacan's turn both Sol and Jol-Nar hand their goods to Hacan.
+        assertThat(BetrayalReplay.firstHauls(
+                        List.of(sol, hacan, jolnar), List.of(hacan), List.of(sol, jolnar), List.of(hacan, sol, jolnar)))
+                .containsExactlyInAnyOrder(new Haul(hacan, sol), new Haul(hacan, jolnar));
+    }
+
+    @Test
+    void aBetrayerInTheMiddleKeepsBothSidesWhenBothNeighborsHandOverOnTheirTurn() {
+        // Sol's turn: Sol hands to Hacan. Jol-Nar's turn: Jol-Nar hands to Arborec.
+        // Winnu's turn: Winnu transacts with both neighbors and receives both sides' goods.
+        assertThat(BetrayalReplay.firstHauls(
+                        List.of(sol, hacan, winnu, arborec, jolnar),
+                        List.of(winnu),
+                        List.of(sol, jolnar),
+                        List.of(sol, jolnar, winnu, hacan, arborec)))
+                .containsExactlyInAnyOrder(new Haul(winnu, sol), new Haul(winnu, jolnar));
+    }
+
+    @Test
+    void theReplayStartsFromTheActivePlayerInInitiativeOrderAndSkipsPassedPlayers() {
+        sol.addSC(1);
+        jolnar.addSC(2);
+        hacan.addSC(3);
+        arborec.addSC(4);
+        winnu.addSC(5);
+        game.setActivePlayerID(hacan.getUserID());
+        jolnar.setPassed(true);
+
+        assertThat(BrokeredTransactionService.turnCycle(game)).containsExactly(hacan, arborec, winnu, sol, jolnar);
+
+        sol.addTransactionItem("sendingsol_receivingjolnar_Comms_3");
+        sol.addTransactionItem("sendingjolnar_receivingsol_TGs_2");
+        BrokeredTransaction transaction =
+                accepted(BrokeredTransactionService.startRequest(game, sol, jolnar, List.of(arborec, hacan)));
+        BrokeredTransaction plotted = BrokeredTransactionService.recordBetrayal(
+                game, BrokeredTransactionService.recordBetrayal(game, transaction, arborec), hacan);
+
+        // Hacan's turn: Jol-Nar has passed but still hands goods to Hacan on Hacan's turn.
+        assertThat(BrokeredTransactionService.firstHauls(game, plotted)).containsExactly(new Haul(hacan, jolnar));
+    }
+
+    @Test
+    void aBetrayalStaysSecretUntilEveryBrokerAnswers() {
+        // Arborec looks like any unanswered broker, and Hacan can still decline and call the offer off.
+        BrokeredTransaction transaction =
+                accepted(BrokeredTransactionService.startRequest(game, sol, jolnar, List.of(hacan, arborec)));
+
+        BrokeredTransaction plotted = BrokeredTransactionService.recordBetrayal(game, transaction, arborec);
+
+        assertThat(plotted.everyBrokerAnswered()).isFalse();
+        assertThat(plotted.waitingOn(game)).containsExactly(hacan, arborec);
+        assertThat(BrokeredTransactionService.awaitingAnswerFrom(game, hacan, answerId(transaction)))
+                .isNotNull();
+    }
+
+    @Test
+    void aDeclineHidesEveryBetrayal() {
+        BrokeredTransaction transaction =
+                accepted(BrokeredTransactionService.startRequest(game, sol, jolnar, List.of(hacan, arborec)));
+        BrokeredTransactionService.recordBetrayal(game, transaction, arborec);
+
+        // Declining clears the request, so nothing is left for the Betray to settle on.
+        game.removeStoredValue(BrokeredTransactionService.pendingKey(sol, jolnar));
+
+        assertThat(BrokeredTransactionService.awaitingAnswerFrom(game, arborec, answerId(transaction)))
+                .isNull();
+    }
+
+    @Test
+    void theLastAnswerSettlesTheBetrayal() {
+        BrokeredTransaction transaction =
+                accepted(BrokeredTransactionService.startRequest(game, sol, jolnar, List.of(hacan, arborec)));
+        BrokeredTransaction plotted = BrokeredTransactionService.recordBetrayal(game, transaction, arborec);
+
+        BrokeredTransaction answered = BrokeredTransactionService.recordApproval(game, plotted, hacan);
+
+        assertThat(answered.everyBrokerAnswered()).isTrue();
+        assertThat(answered.waitingOn(game))
+                .as("the betrayer never approves, so the offer cannot complete honestly")
+                .containsExactly(arborec);
+    }
+
+    @Test
+    void aBrokerWhoBetrayedCannotAnswerAgain() {
+        BrokeredTransaction transaction =
+                accepted(BrokeredTransactionService.startRequest(game, sol, jolnar, List.of(hacan, arborec)));
+
+        BrokeredTransactionService.recordBetrayal(game, transaction, arborec);
+
+        assertThat(BrokeredTransactionService.awaitingAnswerFrom(game, arborec, answerId(transaction)))
+                .isNull();
+    }
+
+    @Test
+    void betrayButtonsFromAnEarlierRequestAreStale() {
+        BrokeredTransaction first =
+                accepted(BrokeredTransactionService.startRequest(game, sol, jolnar, List.of(hacan)));
+        accepted(BrokeredTransactionService.startRequest(game, sol, jolnar, List.of(hacan)));
+
+        assertThat(BrokeredTransactionService.awaitingAnswerFrom(game, hacan, answerId(first)))
+                .isNull();
     }
 
     private BrokeredTransaction accepted(BrokeredTransaction transaction) {
