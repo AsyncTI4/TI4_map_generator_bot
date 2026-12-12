@@ -2,6 +2,7 @@ package ti4.game.persistence;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.charset.Charset;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -81,6 +82,46 @@ class GameUndoService {
         if (undoIndex <= 0) return null;
         int latestUndoIndex = cleanUpExcessUndoFilesAndReturnLatestIndex(game.getName());
         return lockAndUndo(game, undoIndex, latestUndoIndex);
+    }
+
+    static boolean undoWouldChangeCards(Game game) {
+        int latestUndoIndex = GameUndoNameService.getLatestUndoNumber(game.getName());
+        return undoWouldChangeCards(game, latestUndoIndex - 1, latestUndoIndex);
+    }
+
+    static boolean undoWouldChangeCards(Game game, int undoIndex) {
+        int latestUndoIndex = GameUndoNameService.getLatestUndoNumber(game.getName());
+        return undoWouldChangeCards(game, undoIndex, latestUndoIndex);
+    }
+
+    private static boolean undoWouldChangeCards(Game game, int undoIndex, int latestUndoIndex) {
+        if (latestUndoIndex <= 1) return false;
+        if (!undoFilesExist(game.getName(), undoIndex, latestUndoIndex)) return false;
+        Game earlier = readUndoState(game.getName(), undoIndex);
+        return earlier != null && cardsDiffer(game, earlier);
+    }
+
+    @Nullable
+    private static Game readUndoState(String gameName, int undoIndex) {
+        Path undoPath = Storage.getGameUndo(gameName, getUndoFileName(gameName, undoIndex));
+        if (!Files.exists(undoPath)) return null;
+        try {
+            return GameLoadService.readGame(Files.readAllLines(undoPath, Charset.defaultCharset()));
+        } catch (Exception e) {
+            BotLogger.error("Could not read undo save for " + gameName, e);
+            return null;
+        }
+    }
+
+    private static boolean cardsDiffer(Game game, Game earlier) {
+        for (Player earlierPlayer : earlier.getRealPlayers()) {
+            Player player = game.getPlayerFromColorOrFaction(earlierPlayer.getFaction());
+            if (player != null
+                    && (earlierPlayer.getAcCount() != player.getAcCount() || earlierPlayer.getSo() != player.getSo())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static Game lockAndUndo(Game gameToUndo, int undoIndex, int latestUndoIndex) {

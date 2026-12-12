@@ -1,17 +1,21 @@
 package ti4.discord.interactions.commands.game;
 
+import java.util.List;
+import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionMapping;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
+import ti4.game.Player;
 import ti4.game.persistence.GameManager;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.message.MessageHelper;
 import ti4.service.game.GameUndoNameService;
 import ti4.service.game.MegagameUndoService;
+import ti4.service.game.UndoCardsWarningService;
 
 class Undo extends GameStateSubcommand {
 
@@ -67,6 +71,19 @@ class Undo extends GameStateSubcommand {
             return;
         }
         targetUndoIndex--;
+
+        if (GameManager.undoWouldChangeCards(game, targetUndoIndex)) {
+            Player player = getPlayer();
+            String requester = player == null ? "someone" : FoWHelper.actorOrAnon(game, player, "someone");
+            String token =
+                    UndoCardsWarningService.registerRequester(event.getUser().getId());
+            MessageChannel channel = game.getMainGameChannel() == null ? event.getChannel() : game.getMainGameChannel();
+            MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
+                    channel,
+                    UndoCardsWarningService.warning(requester),
+                    List.of(UndoCardsWarningService.confirmToSave(targetUndoIndex, token)));
+            return;
+        }
 
         if (GameManager.undo(game, targetUndoIndex) == null) {
             MessageHelper.replyToMessage(

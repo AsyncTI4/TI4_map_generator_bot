@@ -159,6 +159,14 @@ public class GameManager {
         return true;
     }
 
+    public static boolean undoWouldChangeCards(Game game) {
+        return GameUndoService.undoWouldChangeCards(game);
+    }
+
+    public static boolean undoWouldChangeCards(Game game, int undoIndex) {
+        return GameUndoService.undoWouldChangeCards(game, undoIndex);
+    }
+
     @Nullable
     public static Game undo(Game game) {
         waitFor(gameNamesLoadedLatch);
