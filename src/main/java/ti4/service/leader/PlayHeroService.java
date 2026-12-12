@@ -48,6 +48,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.vangu
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.verydith.VerydithLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.veylor.VeylorLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.onyxxa.OnyxxaLeaderHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.tyris.TyrisLeaderHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.vyserix.VyserixLeaderHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.xan.XanHeroHandler;
 import ti4.game.Game;
@@ -355,8 +356,7 @@ public class PlayHeroService {
             case "tahero" -> TaLeadersHandler.postHeroButtons(game, player, event);
             case "migohero" -> MigoLeadersHandler.startMigoHero(event, game, player);
             case "bloomhero" -> BloomLeadersHandler.startFungalBloom(event, game, player);
-            case "tyrishero" ->
-                game.setStoredValue("tyrisHeroRound" + game.getRound() + "_" + player.getFaction(), "true");
+            case "tyrishero" -> TyrisLeaderHandler.activateHero(game, player);
             case "mirvedahero" -> {
                 List<Button> buttons = Helper.getPlanetPlaceUnitButtons(player, game, "pds", "placeOneNDone_skipbuild");
                 String message = "Please choose a planet to place a PDS";

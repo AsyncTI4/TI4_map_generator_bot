@@ -5847,7 +5847,7 @@ public class ButtonHelper {
                 && !player.hasPlanet("thundersedge")
                 && !game.playerHasLeaderUnlockedOrAlliance(player, "kelerescommander")
                 && !player.hasAbility("arrow_of_time")
-                && !TyrisLeaderHandler.isHeroActiveThisRound(game, player)) {
+                && !TyrisLeaderHandler.isHeroActiveThisTurn(game, player)) {
             MessageHelper.sendEphemeralMessageToEventChannel(
                     event,
                     "## " + player.getRepresentation()

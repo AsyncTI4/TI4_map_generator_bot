@@ -6,17 +6,21 @@ import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperCommanders;
 import ti4.helpers.Helper;
 import ti4.helpers.RelicHelper;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.emoji.UnitEmojis;
+import ti4.service.leader.PlayHeroService;
 
 @UtilityClass
 public class TyrisLeaderHandler {
+    private static final String HERO_BUTTON = "leader_tyrishero";
 
     public static void resolveMechAction(Player player, Game game, ButtonInteractionEvent event) {
         String successMessage = player.getFactionEmoji()
@@ -59,15 +63,33 @@ public class TyrisLeaderHandler {
                 buttons);
     }
 
-    public static boolean isHeroActiveThisRound(Game game, Player player) {
-        return !game.getStoredValue("tyrisHeroRound" + game.getRound() + "_" + player.getFaction())
-                .isEmpty();
+    @ButtonHandler(HERO_BUTTON)
+    public static void playHero(Game game, Player player, ButtonInteractionEvent event) {
+        if (!player.isActivePlayer() || !player.hasLeaderUnlocked("tyrishero")) {
+            MessageHelper.sendEphemeralMessageToEventChannel(
+                    event, "You can only use Fatebreaker Azhurak at the start of your turn with the hero unlocked.");
+            return;
+        }
+        PlayHeroService.playHero(event, game, player, player.unsafeGetLeader("tyrishero"));
+        ButtonHelper.deleteMessage(event);
+    }
+
+    public static void activateHero(Game game, Player player) {
+        game.setStoredValue("tyrisHeroTurn_" + player.getFaction(), heroTurn(game, player));
+    }
+
+    public static boolean isHeroActiveThisTurn(Game game, Player player) {
+        return heroTurn(game, player).equals(game.getStoredValue("tyrisHeroTurn_" + player.getFaction()));
+    }
+
+    private static String heroTurn(Game game, Player player) {
+        return game.getRound() + "_" + player.getInRoundTurnCount();
     }
 
     public static void offerHeroAtStartOfTurn(Game game, Player player) {
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.green(
-                player.factionButtonChecker() + "leader_tyrishero",
+                player.factionButtonChecker() + HERO_BUTTON,
                 "Use Fatebreaker Azhurak (Unlimited Actions)",
                 FactionEmojis.tyris));
         buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
