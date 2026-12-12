@@ -562,6 +562,18 @@ public class StartCombatService {
                 unlockButton);
     }
 
+    static boolean hasShipWithSustainDamage(Game game, UnitHolder space) {
+        for (UnitKey unit : space.getUnits().keySet()) {
+            Player owner = game.getPlayerFromColorOrFaction(unit.getColor());
+            if (owner == null) continue;
+            UnitModel model = owner.getPriorityUnitByAsyncID(unit.asyncID(), space);
+            if (model != null && model.getIsShip() && model.getSustainDamage()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static void initializeCombatThread(
             ThreadChannel threadChannel,
             Game game,
@@ -630,19 +642,9 @@ public class StartCombatService {
         game.setStoredValue("classifiedWeapons", "");
 
         // sigma homebrew
-        if (isSpaceCombat) {
-            boolean sustain = false;
-            UnitHolder space = tile.getUnitHolders().get(Constants.SPACE);
-            for (Units.UnitKey unit : space.getUnits().keySet()) {
-                Player player = game.getPlayerFromColorOrFaction(unit.getColor());
-                UnitModel removedUnit = player.getPriorityUnitByAsyncID(unit.asyncID(), space);
-                if (removedUnit.getIsShip() && removedUnit.getSustainDamage()) {
-                    sustain = true;
-                    break;
-                }
-            }
+        if (isSpaceCombat && hasShipWithSustainDamage(game, tile.getSpaceUnitHolder())) {
             for (Player player : game.getRealPlayers()) {
-                if (sustain && player.hasTech("sigma_cow")) {
+                if (player.hasTech("sigma_cow")) {
                     MessageHelper.sendMessageToChannel(
                             threadChannel, player.getRepresentation() + " may use _The Changer of Ways_.");
                 }
