@@ -65,12 +65,13 @@ public final class CommandBundleChecks {
         for (String key : new TreeSet<>(entries.stringPropertyNames())) {
             String value = entries.getProperty(key);
             if (!CommandLocalization.isLocalizable(key)) {
-                problems.add(
-                        file + ": " + key + " is not localizable; only descriptions and choice names are translated");
+                problems.add(file + ": " + key + " is not localizable");
             } else if (!english.containsKey(key)) {
                 problems.add(file + ": " + key + " is not in the English commands bundle (stale or misspelled key)");
             } else if (value.isBlank()) {
                 problems.add(file + ": " + key + " is blank");
+            } else if (!CommandLocalization.validName(key, value)) {
+                problems.add(file + ": " + key + " is not a valid slash-command name");
             } else if (value.length() > MAX_LOCALIZED_LENGTH) {
                 problems.add(file + ": " + key + " is " + value.length() + " characters, over Discord's "
                         + MAX_LOCALIZED_LENGTH);

@@ -29,7 +29,7 @@ import ti4.logging.BotLogger;
 
 /**
  * Slash-command localization must not change what is sent to Discord until a translated bundle exists, and once one
- * exists it may only add description and choice-name localizations. Test bundles live under i18n-test/ (outside the
+ * exists it may only add localization fields. Test bundles live under i18n-test/ (outside the
  * production i18n/ basename) and hold neutral placeholder text only.
  */
 class CommandLocalizationTest {
@@ -55,7 +55,7 @@ class CommandLocalizationTest {
         assertThat(localization.apply("pn.send.options.promissory_note_id.description"))
                 .containsOnlyKeys(DiscordLocale.RUSSIAN);
         assertThat(localization.apply("so.score.description")).containsOnlyKeys(DiscordLocale.RUSSIAN);
-        assertThat(localization.apply("ac.name")).isEmpty();
+        assertThat(localization.apply("ac.name")).containsOnlyKeys(DiscordLocale.RUSSIAN);
     }
 
     @Test
@@ -77,6 +77,51 @@ class CommandLocalizationTest {
         List<CommandData> built = GuildCommandRegistration.build(sources, empty, failOnAlert());
 
         assertEachIdenticalToPlainBuild(sources, built);
+    }
+
+    @Test
+    void russianNamesPreserveCommandRoutingAndChoiceValues() throws IOException {
+        List<CommandSource> sources = GuildCommandRegistration.productionSources();
+        List<CommandData> built =
+                GuildCommandRegistration.build(sources, CommandLocalization.production(), failOnAlert());
+        assertThat(built).hasSameSizeAs(sources);
+        List<String> found = new ArrayList<>();
+        List<JsonNode> roots = new ArrayList<>();
+        for (int i = 0; i < sources.size(); i++) {
+            JsonNode original =
+                    MAPPER.readTree(sources.get(i).builder().get().toData().toJson());
+            JsonNode localized = MAPPER.readTree(built.get(i).toData().toJson());
+            assertThat(stripLocalizations(localized))
+                    .as(sources.get(i).label())
+                    .isEqualTo(stripLocalizations(original));
+            collectLocalizations(localized, "", found);
+            if (localized.path("type").asInt(1) == 1) roots.add(localized);
+        }
+        assertDistinctNames(roots);
+        assertThat(found)
+                .contains(
+                        "/bothelper name_localizations ru=помощник",
+                        "/bothelper/create_game_channels name_localizations ru=создать_игру",
+                        "/bothelper/create_game_channels/game_fun_name name_localizations ru=название",
+                        "/bothelper/create_game_channels/player1 name_localizations ru=игрок1",
+                        "/bothelper/create_game_channels/language name_localizations ru=язык",
+                        "/bothelper/create_game_channels/language/Russian name_localizations ru=Русский",
+                        "/game/options name_localizations ru=настройки");
+        assertThat(found).noneMatch(entry -> entry.matches("/(admin|developer|testbed)(/| ).*"));
+    }
+
+    private static void assertDistinctNames(Iterable<JsonNode> siblings) {
+        Map<String, String> owners = new java.util.HashMap<>();
+        for (JsonNode item : siblings) {
+            String name = item.path("name").asText();
+            for (String label :
+                    List.of(name, item.path("name_localizations").path("ru").asText(name))) {
+                assertThat(owners.putIfAbsent(label, name))
+                        .as("Duplicate slash name %s", label)
+                        .isIn(null, name);
+            }
+            assertDistinctNames(item.path("options"));
+        }
     }
 
     @Test
@@ -114,14 +159,14 @@ class CommandLocalizationTest {
     }
 
     @Test
-    void onlyDescriptionAndChoiceNameKeysAreLocalizable() {
+    void slashNamesAreLocalizableAndInvalidNamesAreDropped() {
         assertThat(CommandLocalization.isLocalizable("help.description")).isTrue();
         assertThat(CommandLocalization.isLocalizable("help.fow.options.x.description"))
                 .isTrue();
         assertThat(CommandLocalization.isLocalizable("a.b.options.c.choices.on.name"))
                 .isTrue();
-        assertThat(CommandLocalization.isLocalizable("help.name")).isFalse();
-        assertThat(CommandLocalization.isLocalizable("help.fow.options.x.name")).isFalse();
+        assertThat(CommandLocalization.isLocalizable("help.name")).isTrue();
+        assertThat(CommandLocalization.isLocalizable("help.fow.options.x.name")).isTrue();
         assertThat(CommandLocalization.isLocalizable("Show Player Info.name")).isFalse();
 
         CommandLocalization localization = CommandLocalization.load(TEST_BASENAME, LOADER);
