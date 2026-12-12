@@ -1,0 +1,173 @@
+{
+  "id": "20261128-1639-faction-research-priors",
+  "kind": "ab",
+  "question": "Do the research tables from human games for Nekro, L1Z1X, Naalu, Jol-Nar, Yin and Winnu change how those factions score? (rerun after merging the latest AI PR, 11-28)",
+  "started": "2026-11-28T21:39:26.647425300Z",
+  "finished": "2026-11-29T06:00:41.493859Z",
+  "status": "finished",
+  "code": {
+    "commit": "d7d07b0c6a425b0eb02c0aacdfa74f83d8037ff9",
+    "commitSubject": "Merge branch 'claude/ai-player-nekro-72bbce' of https://github.com/AsyncTI4/TI4_map_generator_bot into claude/ai-faction-usage",
+    "commitDate": "2026-11-28T13:10:29-05:00",
+    "branch": "HEAD",
+    "worktree": "C:\\Users\\willh\\OneDrive\\Documents\\GitHub\\TI4_map_generator_bot\\.claude\\worktrees\\ab-run-20261128-134517-faction-research-priors",
+    "dirty": false,
+    "uncommittedFiles": []
+  },
+  "setup": {
+    "harness": "AiSelfPlayTest#sixAiSeatsPlayFullGames",
+    "games": 48,
+    "threads": 4,
+    "baseSeed": 20261121,
+    "seedFixed": true,
+    "experimentsUnderTest": [
+      "FACTION_RESEARCH_PRIORS"
+    ],
+    "experimentsKnown": [
+      "READY_PUBLIC_POINTS",
+      "WIN_THREAT_FEASIBLE",
+      "WIN_AWARE_POINTS",
+      "AGENDA_SABOTAGE",
+      "IMPERIAL_POINTS",
+      "CANNON_COVER_RISK",
+      "BLOCKADE_GROUND",
+      "EXPLOIT_GUARDS",
+      "SPEAKER_SALE",
+      "WIN_BREAK_DENIAL",
+      "ATTACK_MEMORY",
+      "PROMISE_DEALS",
+      "AGENDA_VALUE_TABLE",
+      "GALACTIC_THREAT_COST",
+      "AGENDA_HELD_BALLOTS",
+      "CONDITIONAL_VOTE_DEALS",
+      "DISCARD_BOUNTIES",
+      "AGENDA_ABSTAIN_CHOICE",
+      "GALACTIC_THREAT_TIMING",
+      "RIVAL_RIDER_STAKES",
+      "RIDER_EXTORTION",
+      "IMPERIAL_RIDER_HOLD",
+      "GALACTIC_THREAT_BY_VOTERS",
+      "PAY_THE_ANSWERER",
+      "BOAT_FLOAT",
+      "AVOIDANCE_BRIBES",
+      "DESPERATION_PUBLIC",
+      "DESPERATION_STATUS_SECRET",
+      "DESPERATION_ACTION_SECRET",
+      "RELATIONS_ANGER",
+      "VOTE_ANGER",
+      "STRENGTH_WEIGHTED_ANGER",
+      "ANGER_SPREAD",
+      "POOLED_BOOST_RESPLIT",
+      "STYX_TAKE",
+      "TECH_FOLLOW_KEEP",
+      "DIPLOMACY_READIED_PLANNING",
+      "XXCHA_LEADER_READIES",
+      "FACTION_RESEARCH_PRIORS",
+      "AGENDA_DECK_LOOKAHEAD"
+    ],
+    "experimentsOffByDefault": [
+      "DESPERATION_PUBLIC",
+      "DESPERATION_STATUS_SECRET",
+      "DESPERATION_ACTION_SECRET",
+      "AGENDA_DECK_LOOKAHEAD"
+    ],
+    "experimentsOffEverywhere": "",
+    "properties": {
+      "ai.selfplay.ab": "FACTION_RESEARCH_PRIORS",
+      "ai.selfplay.factionpool": "nekro,l1z1x,naalu,jolnar,yin,winnu",
+      "ai.selfplay.full": "true",
+      "ai.selfplay.games": "48",
+      "ai.selfplay.queue.id": "20261128-134517-faction-research-priors",
+      "ai.selfplay.record.dir": "C:\\Users\\willh\\OneDrive\\Documents\\GitHub\\TI4_map_generator_bot\\.claude\\worktrees\\ai-faction-usage\\docs\\ai\\experiments",
+      "ai.selfplay.record.label": "faction-research-priors",
+      "ai.selfplay.record.question": "Do the research tables from human games for Nekro, L1Z1X, Naalu, Jol-Nar, Yin and Winnu change how those factions score? (rerun after merging the latest AI PR, 11-28)",
+      "ai.selfplay.seed": "20261121",
+      "ai.selfplay.threads": "4"
+    },
+    "machine": {
+      "processors": 16,
+      "maxHeapMb": 12080,
+      "java": "26.0.1",
+      "os": "Windows 11 10.0",
+      "jvmArguments": [
+        "-Duser.language=en",
+        "-Duser.country=US"
+      ]
+    }
+  },
+  "batch": {
+    "games": 48,
+    "batchWallSeconds": 30074,
+    "endings": {
+      "VICTORY_POINTS": 48
+    },
+    "averageFinalRound": 5.979,
+    "averageLeaderPoints": 10.083,
+    "averageTablePoints": 45.563,
+    "averageGameWallSeconds": 2422.563,
+    "wallMillisPerTick": 508.864
+  },
+  "estimate": {
+    "finishedGames": 48,
+    "completePairs": 24,
+    "unfinishedGames": 0,
+    "pointDifference": {
+      "mean": -0.104,
+      "standardError": 0.167,
+      "t": -0.625,
+      "n": 24,
+      "null": 0
+    },
+    "treatmentWinShare": {
+      "mean": 0.521,
+      "standardError": 0.064,
+      "t": 0.327,
+      "n": 24,
+      "null": 0.5
+    },
+    "treatmentAveragePoints": 7.542,
+    "controlAveragePoints": 7.646
+  },
+  "data": "games.csv",
+  "verdict": "pending",
+  "queue": {
+    "id": "20261128-134517-faction-research-priors",
+    "submittedBy": "ai-faction-usage-session",
+    "sourceWorktree": "C:/Users/willh/OneDrive/Documents/GitHub/TI4_map_generator_bot/.claude/worktrees/ai-faction-usage",
+    "sourceBranch": "claude/ai-faction-usage",
+    "submittedAt": "2026-11-28T18:45:17.920Z",
+    "approvedAt": "2026-11-28T18:45:17.920Z",
+    "startedAt": "2026-11-28T21:37:52.153Z",
+    "finishedAt": "2026-11-29T06:00:44.223Z",
+    "waitHours": 2.88,
+    "runHours": 8.38,
+    "estimateHours": 19,
+    "exitCode": 0,
+    "status": "done",
+    "load": {
+      "samples": 101,
+      "cpuPercentAverage": 58,
+      "cpuPercentMax": 76,
+      "samplesWithOtherBuilds": 0,
+      "otherBuildWorktrees": [],
+      "otherJavaProcessesMax": 0
+    },
+    "mavenArguments": [
+      "-o",
+      "test",
+      "-Dspotless.skip=true",
+      "-Dtest=AiSelfPlayTest#sixAiSeatsPlayFullGames",
+      "-Dsurefire.failIfNoSpecifiedTests=false",
+      "-Dai.selfplay.full=true",
+      "-Dai.selfplay.games=48",
+      "-Dai.selfplay.threads=4",
+      "-Dai.selfplay.ab=FACTION_RESEARCH_PRIORS",
+      "-Dai.selfplay.factionpool=nekro,l1z1x,naalu,jolnar,yin,winnu",
+      "-Dai.selfplay.seed=20261121",
+      "-Dai.selfplay.record.dir=C:\\Users\\willh\\OneDrive\\Documents\\GitHub\\TI4_map_generator_bot\\.claude\\worktrees\\ai-faction-usage\\docs\\ai\\experiments",
+      "-Dai.selfplay.record.label=faction-research-priors",
+      "-Dai.selfplay.record.question=Do the research tables from human games for Nekro, L1Z1X, Naalu, Jol-Nar, Yin and Winnu change how those factions score? (rerun after merging the latest AI PR, 11-28)",
+      "-Dai.selfplay.queue.id=20261128-134517-faction-research-priors"
+    ]
+  }
+}

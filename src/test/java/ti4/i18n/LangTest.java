@@ -102,6 +102,9 @@ class LangTest extends BaseTi4Test {
             game.addPlayer("7100000123456789", "AI seat");
             assertThat(Lang.of(event, game)).isEqualTo(SupportedLanguage.EN);
             assertThat(Lang.of(player)).isEqualTo(SupportedLanguage.EN);
+            game.removePlayer("7100000123456789");
+            assertThat(Lang.of(event, game)).isEqualTo(SupportedLanguage.RU);
+            assertThat(Lang.of(player)).isEqualTo(SupportedLanguage.RU);
             settings.verifyNoInteractions();
         }
     }

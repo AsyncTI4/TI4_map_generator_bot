@@ -2757,6 +2757,10 @@ public final class ButtonHelperAbilities {
                 ButtonHelper.resolveInfantryRemoval(p2, 1, tile);
                 opponent = p2.getRepresentationNoPing();
                 colour = p2.getColor();
+                UnitHolder holder = tile.getUnitHolders().get(planet);
+                if (StartCombatService.onlyStructuresLeft(p2, holder)) {
+                    StartCombatService.offerStructureRemoval(game, p2, player, tile, holder);
+                }
                 break;
             }
         }
