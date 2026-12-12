@@ -25,6 +25,8 @@ public record TournamentGameSnapshot(
         String activeUserId,
         long onTurnMillis,
         long ageMillis,
+        long createdAtMillis,
+        long eventCounter,
         List<String> winnerUserIds,
         List<Seat> seats,
         Map<String, TournamentSliceValue.Slice> slices) {
@@ -39,7 +41,21 @@ public record TournamentGameSnapshot(
             int influence,
             int planets,
             int tradeGoods,
-            String commandTokens) {}
+            String commandTokens,
+            int actualHits,
+            int expectedHitsTimes10,
+            int totalExpenses,
+            int turns,
+            long turnTimeMillis) {
+
+        public double luck() {
+            return actualHits - expectedHitsTimes10 / 10.0;
+        }
+
+        public double hoursPerTurn() {
+            return turns == 0 ? 0 : turnTimeMillis / (double) turns / 3_600_000;
+        }
+    }
 
     private static final List<String> PHASE_ORDER = List.of("strategy", "action", "status", "agenda");
 
@@ -80,6 +96,8 @@ public record TournamentGameSnapshot(
                 activeUserId(game),
                 Math.max(0, onTurn),
                 Math.max(0, now - game.getCreationDateTime()),
+                game.getCreationDateTime(),
+                game.getEventSequenceCounter(),
                 winners,
                 seats,
                 withSlices ? TournamentSliceValue.byUserId(game) : Map.of());
@@ -102,11 +120,20 @@ public record TournamentGameSnapshot(
                 Helper.getPlayerInfluenceTotal(player, game),
                 player.getPlanets().size(),
                 player.getTg(),
-                player.getCCRepresentation());
+                player.getCCRepresentation(),
+                player.getActualHits(),
+                player.getExpectedHitsTimes10(),
+                player.getTotalExpenses(),
+                player.getNumberOfTurns(),
+                player.getTotalTurnTime());
     }
 
     public int leaderVictoryPoints() {
         return seats.stream().mapToInt(Seat::victoryPoints).max().orElse(0);
+    }
+
+    public int roundsPlayed() {
+        return Math.max(1, round);
     }
 
     public int phaseRank() {
