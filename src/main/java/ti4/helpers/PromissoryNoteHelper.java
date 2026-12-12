@@ -571,6 +571,7 @@ public class PromissoryNoteHelper {
             game.setStoredValue("declinedAfters", game.getStoredValue("declinedAfters") + owner.getFaction() + "_");
             game.setStoredValue("queuedAftersLockedFor" + owner.getFaction(), "Yes");
             game.setStoredValue("AssassinatedReps", game.getStoredValue("AssassinatedReps") + owner.getFaction());
+            AgendaWhensAftersHelper.silenceByPoliticalSecret(game, owner);
         }
         if ("fires".equalsIgnoreCase(id)) {
             player.addTech("ws");

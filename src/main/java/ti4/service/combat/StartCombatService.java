@@ -223,6 +223,35 @@ public class StartCombatService {
                 .ifPresent(enemyPlayer -> startSpaceCombat(game, player, enemyPlayer, tile, event));
     }
 
+    public static boolean onlyStructuresLeft(Player defender, UnitHolder unitHolder) {
+        String color = defender.getColor();
+        boolean pdsFights = unitHolder.getUnitCount(Units.UnitType.Pds, color) > 0
+                && defender.hasAnyUnit("titans_pds", "titans_pds2", "jotunn_pds", "jotunn_pds2");
+        boolean groundForces = unitHolder.getUnitCount(Units.UnitType.Mech, color) > 0
+                || unitHolder.getUnitCount(Units.UnitType.Infantry, color) > 0;
+        boolean structures = unitHolder.getUnitCount(Units.UnitType.Pds, color) > 0
+                || unitHolder.getUnitCount(Units.UnitType.Spacedock, color) > 0
+                || unitHolder.getUnitCount(Units.UnitType.Monument, color) > 0;
+        return !pdsFights && !groundForces && structures;
+    }
+
+    public static void offerStructureRemoval(
+            Game game, Player defender, Player invader, Tile tile, UnitHolder unitHolder) {
+        SupportedLanguage lang = Lang.forCorrectChannel(defender);
+        String msg = text(
+                representation("combat.start.removeStructures", defender).with("planet", Arg.raw(unitHolder.getName())),
+                lang,
+                game);
+        List<Button> buttons = new ArrayList<>();
+        buttons.add(Buttons.red(
+                defender.factionButtonChecker() + "removeAllStructures_" + unitHolder.getName(),
+                Msg.of("combat.start.removeStructures.button"),
+                lang));
+        MonumentsPoKButtonHandler.addSheConsumesWorldsButton(buttons, game, invader, tile, (Planet) unitHolder);
+        buttons.add(Buttons.gray("deleteButtons", Msg.of("combat.start.keepStructures.button"), lang));
+        MessageHelper.sendMessageToChannelWithButtons(defender.getCorrectChannel(), msg, buttons);
+    }
+
     public static boolean groundCombatCheck(
             Game game, UnitHolder unitHolder, Tile tile, GenericInteractionCreateEvent event) {
         List<Player> playersWithUnitsOnPlanet = ButtonHelper.getPlayersWithUnitsOnAPlanet(game, unitHolder);
@@ -361,27 +390,8 @@ public class StartCombatService {
                     "ground",
                     unitHolder.getName(),
                     true);
-            if ((unitHolder.getUnitCount(Units.UnitType.Pds, player2.getColor()) < 1
-                            || !player2.hasAnyUnit("titans_pds", "titans_pds2", "jotunn_pds", "jotunn_pds2"))
-                    && unitHolder.getUnitCount(Units.UnitType.Mech, player2.getColor()) < 1
-                    && unitHolder.getUnitCount(Units.UnitType.Infantry, player2.getColor()) < 1
-                    && (unitHolder.getUnitCount(Units.UnitType.Pds, player2.getColor()) > 0
-                            || unitHolder.getUnitCount(Units.UnitType.Spacedock, player2.getColor()) > 0
-                            || unitHolder.getUnitCount(Units.UnitType.Monument, player2.getColor()) > 0)) {
-                SupportedLanguage lang = Lang.forCorrectChannel(player2);
-                String msg2 = text(
-                        representation("combat.start.removeStructures", player2)
-                                .with("planet", Arg.raw(unitHolder.getName())),
-                        lang,
-                        game);
-                List<Button> buttons = new ArrayList<>();
-                buttons.add(Buttons.red(
-                        player2.factionButtonChecker() + "removeAllStructures_" + unitHolder.getName(),
-                        Msg.of("combat.start.removeStructures.button"),
-                        lang));
-                MonumentsPoKButtonHandler.addSheConsumesWorldsButton(buttons, game, player, tile, (Planet) unitHolder);
-                buttons.add(Buttons.gray("deleteButtons", Msg.of("combat.start.keepStructures.button"), lang));
-                MessageHelper.sendMessageToChannelWithButtons(player2.getCorrectChannel(), msg2, buttons);
+            if (onlyStructuresLeft(player2, unitHolder)) {
+                offerStructureRemoval(game, player2, player, tile, unitHolder);
             }
         } else {
             findOrCreateCombatThread(

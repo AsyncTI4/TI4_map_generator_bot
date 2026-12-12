@@ -3928,8 +3928,9 @@ public class Player extends PlayerProperties implements StoredValueHelper {
             return CheckUnitContainmentService.getTilesContainingPlayersUnits(game, this, UnitType.Flagship)
                     .getFirst();
         }
-        if (!getFaction().contains("franken") && game.getTile(AliasHandler.resolveTile(getFaction())) != null) {
-            return game.getTile(AliasHandler.resolveTile(getFaction()));
+        if (!getFaction().contains("franken")) {
+            Tile factionHome = game.getTile(AliasHandler.resolveTile(getFaction()));
+            if (factionHome != null) return factionHome;
         }
         for (Tile tile : game.getTileMap().values()) {
             if (tile.getPosition().equalsIgnoreCase(getPlayerStatsAnchorPosition()) && tile.isHomeSystem()) {

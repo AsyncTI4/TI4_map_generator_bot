@@ -15,6 +15,10 @@ public final class DoneLandingIds {
         return PREFIX + position + (movedAllUnitsPrompt ? MOVED_ALL_UNITS : "");
     }
 
+    public static boolean matches(String handlerId, String position) {
+        return of(position, false).equals(handlerId) || of(position, true).equals(handlerId);
+    }
+
     public static boolean echoesPrompt(String buttonID) {
         return !buttonID.endsWith(MOVED_ALL_UNITS);
     }

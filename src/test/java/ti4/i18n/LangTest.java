@@ -214,6 +214,23 @@ class LangTest extends BaseTi4Test {
     }
 
     @Test
+    void interactionsResumeThePreferredLanguageAfterTheLastAiSeatLeaves() {
+        enableForGame();
+        Game game = game("ru");
+        GenericInteractionCreateEvent interaction = event(DiscordLocale.RUSSIAN, GUILD_ID);
+        game.addPlayer("7100000123456789", "AI seat");
+
+        try (MockedStatic<UserSettingsManager> manager = userPreference("ru")) {
+            assertThat(Lang.of(interaction, game)).isEqualTo(SupportedLanguage.EN);
+            manager.verifyNoInteractions();
+
+            game.removePlayer("7100000123456789");
+            assertThat(Lang.of(game)).isEqualTo(SupportedLanguage.RU);
+            assertThat(Lang.of(interaction, game)).isEqualTo(SupportedLanguage.RU);
+        }
+    }
+
+    @Test
     void eventIsEnglishWhileTheFlagIsOff() {
         Game game = game("ru");
 
