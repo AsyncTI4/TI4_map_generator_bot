@@ -68,7 +68,8 @@ class TransactionHelperBrokerReminderTest extends BaseTi4Test {
 
         assertThat(reminder.key()).isEqualTo("transaction.legality.notNeighborsWithRoutes");
         assertThat(en(reminder))
-                .endsWith("\n-# You could transact through a chain of players: "
+                .endsWith("\n-# These players could broker a chain of transactions to "
+                        + jolnar.getRepresentation(false, false) + ": "
                         + hacan.getRepresentation(false, false) + " → " + xxcha.getRepresentation(false, false)
                         + ".");
     }

@@ -105,7 +105,8 @@ class BrokeredTransactionServiceTest extends BaseTi4Test {
 
     @Test
     void onlyTheRequestedBrokerCanAnswer() {
-        BrokeredTransaction transaction = BrokeredTransactionService.startRequest(game, sol, jolnar, List.of(hacan));
+        BrokeredTransaction transaction =
+                accepted(BrokeredTransactionService.startRequest(game, sol, jolnar, List.of(hacan)));
 
         BrokeredTransaction answered =
                 BrokeredTransactionService.awaitingAnswerFrom(game, hacan, answerId(transaction));
@@ -127,8 +128,10 @@ class BrokeredTransactionServiceTest extends BaseTi4Test {
     @Test
     void answersToAnEarlierRequestAreStale() {
         // After a decline the sender may ask the same broker again; the first request's buttons must not answer it.
-        BrokeredTransaction first = BrokeredTransactionService.startRequest(game, sol, jolnar, List.of(hacan));
-        BrokeredTransaction second = BrokeredTransactionService.startRequest(game, sol, jolnar, List.of(hacan));
+        BrokeredTransaction first =
+                accepted(BrokeredTransactionService.startRequest(game, sol, jolnar, List.of(hacan)));
+        BrokeredTransaction second =
+                accepted(BrokeredTransactionService.startRequest(game, sol, jolnar, List.of(hacan)));
 
         assertThat(second.requestId()).isGreaterThan(first.requestId());
         assertThat(BrokeredTransactionService.awaitingAnswerFrom(game, hacan, answerId(first)))
@@ -139,7 +142,8 @@ class BrokeredTransactionServiceTest extends BaseTi4Test {
 
     @Test
     void pendingRequestsAreTrackedPerDirection() {
-        BrokeredTransaction transaction = BrokeredTransactionService.startRequest(game, sol, jolnar, List.of(hacan));
+        BrokeredTransaction transaction =
+                accepted(BrokeredTransactionService.startRequest(game, sol, jolnar, List.of(hacan)));
 
         assertThat(BrokeredTransactionService.awaitingAnswerFrom(game, hacan, "purple_blue_" + transaction.requestId()))
                 .isNull();
@@ -148,7 +152,7 @@ class BrokeredTransactionServiceTest extends BaseTi4Test {
     @Test
     void aChainWaitsForEveryBrokerToApprove() {
         BrokeredTransaction transaction =
-                BrokeredTransactionService.startRequest(game, sol, jolnar, List.of(hacan, arborec));
+                accepted(BrokeredTransactionService.startRequest(game, sol, jolnar, List.of(hacan, arborec)));
 
         BrokeredTransaction afterHacan = BrokeredTransactionService.recordApproval(game, transaction, hacan);
 
@@ -167,40 +171,33 @@ class BrokeredTransactionServiceTest extends BaseTi4Test {
     }
 
     @Test
-    void theSenderCanWithdrawOnlyTheRequestStillPending() {
+    void brokersCannotAnswerBeforeTheReceiverAccepts() {
+        // Jol-Nar sees the offer first; the brokers are asked only after Jol-Nar accepts it.
         BrokeredTransaction transaction = BrokeredTransactionService.startRequest(game, sol, jolnar, List.of(hacan));
-        String withdrawId = "purple_" + transaction.requestId();
 
-        assertThat(BrokeredTransactionService.requestedBy(game, sol, withdrawId))
+        assertThat(BrokeredTransactionService.awaitingAnswerFrom(game, hacan, answerId(transaction)))
+                .isNull();
+
+        BrokeredTransactionService.markAccepted(game, transaction);
+
+        assertThat(BrokeredTransactionService.awaitingAnswerFrom(game, hacan, answerId(transaction)))
                 .isNotNull();
-        assertThat(BrokeredTransactionService.requestedBy(game, arborec, withdrawId))
-                .isNull();
     }
 
     @Test
-    void aWithdrawButtonLeftOverAfterApprovalMatchesNothing() {
-        // The offer is already with Jol-Nar; withdrawing now would clear the items it is made of.
-        BrokeredTransaction transaction = BrokeredTransactionService.startRequest(game, sol, jolnar, List.of(hacan));
-        BrokeredTransactionService.recordApproval(game, transaction, hacan);
+    void droppingAnUnacceptedOfferClearsItsRequest() {
+        BrokeredTransactionService.startRequest(game, sol, jolnar, List.of(hacan));
 
-        assertThat(BrokeredTransactionService.requestedBy(game, sol, "purple_" + transaction.requestId()))
-                .isNull();
-    }
+        BrokeredTransactionService.drop(game, sol, jolnar);
 
-    @Test
-    void aWithdrawButtonFromAnEarlierRequestMatchesNothing() {
-        // After a decline the sender picks a new route; the first request's Withdraw must not cancel the new one.
-        BrokeredTransaction first = BrokeredTransactionService.startRequest(game, sol, jolnar, List.of(hacan));
-        BrokeredTransactionService.startRequest(game, sol, jolnar, List.of(arborec));
-
-        assertThat(BrokeredTransactionService.requestedBy(game, sol, "purple_" + first.requestId()))
-                .isNull();
+        assertThat(game.getStoredValue(BrokeredTransactionService.pendingKey(sol, jolnar)))
+                .isEmpty();
     }
 
     @Test
     void approvalsSurviveASaveAndReload() {
         BrokeredTransaction transaction =
-                BrokeredTransactionService.startRequest(game, sol, jolnar, List.of(hacan, arborec));
+                accepted(BrokeredTransactionService.startRequest(game, sol, jolnar, List.of(hacan, arborec)));
         BrokeredTransactionService.recordApproval(game, transaction, hacan);
 
         BrokeredTransaction reloaded = BrokeredTransaction.decode(
@@ -209,5 +206,10 @@ class BrokeredTransactionServiceTest extends BaseTi4Test {
         assertThat(reloaded.requestId()).isEqualTo(transaction.requestId());
         assertThat(reloaded.brokerFactions()).containsExactly("hacan", "arborec");
         assertThat(reloaded.approvals()).isEqualTo(Set.of("hacan"));
+        assertThat(reloaded.accepted()).isTrue();
+    }
+
+    private BrokeredTransaction accepted(BrokeredTransaction transaction) {
+        return BrokeredTransactionService.markAccepted(game, transaction);
     }
 }

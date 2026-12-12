@@ -3509,6 +3509,7 @@ public class TransactionHelper {
                             .with("target", Arg.raw(p2.getRepresentation(false, false))));
             player.clearTransactionItemsWithPlayer(p2);
             clearEntanglement(game, player, p2);
+            BrokeredTransactionService.drop(game, player, p2);
             ButtonHelper.deleteMessage(event);
         }
     }
@@ -3523,6 +3524,7 @@ public class TransactionHelper {
                     withPlayer(Msg.of("transaction.reject.notice"), p1, PlayerForm.REPRESENTATION)
                             .with("target", Arg.raw(player.getRepresentation(false, false))));
             clearEntanglement(game, p1, player);
+            BrokeredTransactionService.drop(game, p1, player);
             ButtonHelper.deleteMessage(event);
         }
     }
@@ -3538,6 +3540,7 @@ public class TransactionHelper {
         }
         p1.clearTransactionItemsWithPlayer(p2);
         clearEntanglement(game, p1, p2);
+        BrokeredTransactionService.drop(game, p1, p2);
         ButtonHelper.deleteMessage(event);
     }
 
@@ -3555,6 +3558,10 @@ public class TransactionHelper {
                         event.getChannel(), Msg.of("transaction.accept.oldOffer"), Lang.of(player), game);
                 return;
             }
+        }
+        if (BrokeredTransactionService.holdForBrokers(game, p1, player)) {
+            ButtonHelper.deleteMessage(event);
+            return;
         }
         if (game.isFowMode()) {
             boolean blackMarket = buttonID.contains(BLACK_MARKET_MARKER) && !game.isTwilightsFallMode();
@@ -3634,6 +3641,7 @@ public class TransactionHelper {
         String faction = buttonID.split("_")[1];
         Player p2 = game.getPlayerFromColorOrFaction(faction);
         if (p2 != null) {
+            if (buttonID.startsWith("resetOffer_")) BrokeredTransactionService.drop(game, p2, player);
             startTransaction(game, player, p2, event.getMessageChannel(), buttonID.startsWith("transactWith_"));
             ButtonHelper.deleteMessage(event);
         }

@@ -115,7 +115,7 @@ public class GameOptionService {
         buttons.add(Buttons.DONE_DELETE_BUTTONS);
         MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
                 channel,
-                "Brokered transactions (house rule): when two players cannot transact, may they transact through one or more other players, each of whom approves it?\n-# Click to toggle.",
+                "Brokered transactions: when two players cannot transact, show buttons to ask other players to broker a chain of transactions between them?\n-# Click to toggle.",
                 buttons);
     }
 }

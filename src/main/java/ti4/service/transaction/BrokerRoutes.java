@@ -58,7 +58,9 @@ public class BrokerRoutes {
     }
 
     static String label(List<Player> route) {
-        return route.stream().map(Player::getUserName).collect(Collectors.joining(ROUTE_SEPARATOR));
+        return route.stream()
+                .map(broker -> broker.getFactionModel().getShortName())
+                .collect(Collectors.joining(ROUTE_SEPARATOR));
     }
 
     private static int fewestBrokers(

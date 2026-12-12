@@ -36,7 +36,6 @@ public class BrokeredTransactionService {
     private static final String SEND_DIRECTLY = "sendOfferDirectly_";
     private static final String APPROVE = "approveBrokeredTransaction_";
     private static final String DECLINE = "declineBrokeredTransaction_";
-    private static final String WITHDRAW = "withdrawBrokeredTransaction_";
     private static final int MAX_BUTTON_ID_LENGTH = 100;
 
     public static boolean isEnabled(Game game) {
@@ -69,11 +68,7 @@ public class BrokeredTransactionService {
                 .toList();
         Msg choice = Msg.of(routes.isEmpty() ? "transaction.broker.noneAvailable" : "transaction.broker.choose")
                 .with("target", Arg.player(receiver, PlayerForm.REPRESENTATION_NO_PING));
-        String message = String.join(
-                "\n",
-                render(header, lang, game),
-                render(choice, lang, game),
-                render(Msg.of("transaction.broker.direct"), lang, game));
+        String message = render(header, lang, game) + "\n" + render(choice, lang, game);
 
         List<Button> buttons = new ArrayList<>();
         for (List<Player> route : routes) {
@@ -95,12 +90,7 @@ public class BrokeredTransactionService {
     }
 
     private static Button routeButton(Player receiver, List<Player> route) {
-        String id = routeButtonId(receiver, route);
-        String label = BrokerRoutes.label(route);
-        if (route.size() == 1) {
-            return Buttons.blue(id, label, route.getFirst().getFactionEmoji());
-        }
-        return Buttons.blue(id, label);
+        return Buttons.blue(routeButtonId(receiver, route), BrokerRoutes.label(route));
     }
 
     @ButtonHandler(CHOOSE_ROUTE)
@@ -110,25 +100,58 @@ public class BrokeredTransactionService {
         Player receiver = named.getFirst();
         List<Player> brokers = named.subList(1, named.size());
 
-        BrokeredTransaction transaction = startRequest(game, player, receiver, brokers);
-        for (Player broker : brokers) {
-            askBroker(game, transaction, broker);
-        }
+        startRequest(game, player, receiver, brokers);
+        TransactionHelper.deliverOffer(game, player, receiver, event);
 
-        SupportedLanguage senderLang = Lang.of(player);
         Msg requested = Msg.of(
                         brokers.size() == 1 ? "transaction.broker.requested" : "transaction.broker.requestedChain")
                 .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
                 .with("broker", Arg.player(brokers.getFirst(), PlayerForm.REPRESENTATION_NO_PING))
                 .with("route", Arg.raw(BrokerRoutes.describe(brokers)))
                 .with("target", Arg.player(receiver, PlayerForm.REPRESENTATION_NO_PING));
-        List<Button> senderButtons = List.of(Buttons.red(
-                WITHDRAW + receiver.getColor() + "_" + transaction.requestId(),
-                Msg.of("transaction.broker.button.withdraw"),
-                senderLang));
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCardsInfoThread(), requested, senderLang, game, senderButtons);
-        ButtonHelper.deleteMessage(event);
+        MessageHelper.sendMessageToPlayerCardsInfoThread(player, requested);
+        MessageHelper.sendMessageToPlayerCardsInfoThread(
+                receiver,
+                Msg.of("transaction.broker.incoming")
+                        .with("sender", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
+                        .with("route", Arg.raw(BrokerRoutes.describe(brokers)))
+                        .with("count", brokers.size()));
+    }
+
+    public static boolean holdForBrokers(Game game, Player sender, Player receiver) {
+        BrokeredTransaction pending =
+                BrokeredTransaction.decode(sender, receiver, game.getStoredValue(pendingKey(sender, receiver)));
+        if (pending == null) return false;
+        if (!needsBroker(game, sender, receiver)) {
+            game.removeStoredValue(pendingKey(sender, receiver));
+            return false;
+        }
+        if (pending.accepted()) return true;
+        BrokeredTransaction accepted = markAccepted(game, pending);
+        String waiting = describePlayers(accepted.brokers(game));
+        MessageHelper.sendMessageToPlayerCardsInfoThread(
+                sender,
+                aboutTransaction(Msg.of("transaction.broker.accepted"), sender, accepted)
+                        .with("waiting", Arg.raw(waiting)));
+        MessageHelper.sendMessageToPlayerCardsInfoThread(
+                receiver,
+                aboutTransaction(Msg.of("transaction.broker.youAccepted"), receiver, accepted)
+                        .with("waiting", Arg.raw(waiting)));
+        for (Player broker : accepted.brokers(game)) {
+            askBroker(game, accepted, broker);
+        }
+        return true;
+    }
+
+    public static void drop(Game game, Player sender, Player receiver) {
+        String key = pendingKey(sender, receiver);
+        BrokeredTransaction pending = BrokeredTransaction.decode(sender, receiver, game.getStoredValue(key));
+        game.removeStoredValue(key);
+        if (pending == null || !pending.accepted()) return;
+        for (Player broker : pending.waitingOn(game)) {
+            MessageHelper.sendMessageToPlayerCardsInfoThread(
+                    broker, aboutTransaction(Msg.of("transaction.broker.withdrawn"), broker, pending));
+        }
     }
 
     private static void askBroker(Game game, BrokeredTransaction transaction, Player broker) {
@@ -155,6 +178,7 @@ public class BrokeredTransactionService {
     public static void sendDirectly(ButtonInteractionEvent event, Game game, Player player, String buttonID) {
         Player receiver = game.getPlayerFromColorOrFaction(buttonID.substring(SEND_DIRECTLY.length()));
         if (receiver == null) return;
+        game.removeStoredValue(pendingKey(player, receiver));
         TransactionHelper.deliverOffer(game, player, receiver, event);
         TransactionHelper.checkTransactionLegality(game, receiver, player);
     }
@@ -172,7 +196,8 @@ public class BrokeredTransactionService {
             MessageHelper.sendMessageToPlayerCardsInfoThread(
                     player, aboutTransaction(Msg.of("transaction.broker.youApprovedLast"), player, approved));
             announceApproval(game, approved);
-            TransactionHelper.deliverOffer(game, approved.sender(), approved.receiver(), event);
+            TransactionHelper.acceptTransactionOffer(approved.sender(), approved.receiver(), game, event);
+            ButtonHelper.deleteMessage(event);
             return;
         }
         String waiting = describePlayers(waitingOn);
@@ -180,13 +205,13 @@ public class BrokeredTransactionService {
                 player,
                 aboutTransaction(Msg.of("transaction.broker.youApproved"), player, approved)
                         .with("waiting", Arg.raw(waiting)));
-        MessageHelper.sendMessageToPlayerCardsInfoThread(
-                approved.sender(),
-                Msg.of("transaction.broker.partlyApproved")
-                        .with("player", Arg.player(approved.sender(), PlayerForm.REPRESENTATION))
-                        .with("broker", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
-                        .with("target", Arg.player(approved.receiver(), PlayerForm.REPRESENTATION_NO_PING))
-                        .with("waiting", Arg.raw(waiting)));
+        for (Player side : List.of(approved.sender(), approved.receiver())) {
+            MessageHelper.sendMessageToPlayerCardsInfoThread(
+                    side,
+                    aboutTransaction(Msg.of("transaction.broker.partlyApproved"), side, approved)
+                            .with("broker", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
+                            .with("waiting", Arg.raw(waiting)));
+        }
         ButtonHelper.deleteMessage(event);
     }
 
@@ -207,29 +232,15 @@ public class BrokeredTransactionService {
                     aboutTransaction(Msg.of("transaction.broker.declinedByOther"), otherBroker, transaction)
                             .with("broker", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING)));
         }
+        MessageHelper.sendMessageToPlayerCardsInfoThread(
+                transaction.receiver(),
+                aboutTransaction(Msg.of("transaction.broker.declinedToReceiver"), transaction.receiver(), transaction)
+                        .with("broker", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING)));
         Msg declined = Msg.of("transaction.broker.declined")
                 .with("player", Arg.player(transaction.sender(), PlayerForm.REPRESENTATION))
                 .with("broker", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
                 .with("target", Arg.player(transaction.receiver(), PlayerForm.REPRESENTATION_NO_PING));
         sendBrokerChoice(game, transaction.sender(), transaction.receiver(), declined);
-        ButtonHelper.deleteMessage(event);
-    }
-
-    @ButtonHandler(WITHDRAW)
-    public static void withdraw(ButtonInteractionEvent event, Game game, Player player, String buttonID) {
-        BrokeredTransaction transaction = requestedBy(game, player, buttonID.substring(WITHDRAW.length()));
-        if (transaction == null) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(), Msg.of("transaction.broker.staleRequest"), Lang.of(player), game);
-            ButtonHelper.deleteMessage(event);
-            return;
-        }
-        game.removeStoredValue(pendingKey(player, transaction.receiver()));
-        player.clearTransactionItemsWithPlayer(transaction.receiver());
-        for (Player broker : transaction.brokers(game)) {
-            MessageHelper.sendMessageToPlayerCardsInfoThread(
-                    broker, aboutTransaction(Msg.of("transaction.broker.withdrawn"), broker, transaction));
-        }
         ButtonHelper.deleteMessage(event);
     }
 
@@ -268,7 +279,8 @@ public class BrokeredTransactionService {
                 receiver,
                 requestId,
                 brokers.stream().map(Player::getFaction).toList(),
-                Set.of());
+                Set.of(),
+                false);
         game.setStoredValue(pendingKey(sender, receiver), transaction.encode());
         return transaction;
     }
@@ -278,14 +290,14 @@ public class BrokeredTransactionService {
         if (parts.length != 3) return null;
         BrokeredTransaction transaction = pendingTransaction(
                 game, game.getPlayerFromColorOrFaction(parts[0]), game.getPlayerFromColorOrFaction(parts[1]), parts[2]);
-        if (transaction == null || !transaction.isWaitingOn(broker)) return null;
+        if (transaction == null || !transaction.accepted() || !transaction.isWaitingOn(broker)) return null;
         return transaction;
     }
 
-    static BrokeredTransaction requestedBy(Game game, Player sender, String withdrawId) {
-        String[] parts = withdrawId.split("_");
-        if (parts.length != 2) return null;
-        return pendingTransaction(game, sender, game.getPlayerFromColorOrFaction(parts[0]), parts[1]);
+    static BrokeredTransaction markAccepted(Game game, BrokeredTransaction transaction) {
+        BrokeredTransaction accepted = transaction.withAcceptance();
+        game.setStoredValue(pendingKey(transaction.sender(), transaction.receiver()), accepted.encode());
+        return accepted;
     }
 
     static BrokeredTransaction recordApproval(Game game, BrokeredTransaction transaction, Player broker) {
@@ -329,9 +341,15 @@ public class BrokeredTransactionService {
     }
 
     record BrokeredTransaction(
-            Player sender, Player receiver, int requestId, List<String> brokerFactions, Set<String> approvals) {
+            Player sender,
+            Player receiver,
+            int requestId,
+            List<String> brokerFactions,
+            Set<String> approvals,
+            boolean accepted) {
 
         private static final String APPROVED_MARK = "+";
+        private static final String ACCEPTED_MARK = "!";
 
         boolean isWaitingOn(Player broker) {
             return brokerFactions.contains(broker.getFaction()) && !approvals.contains(broker.getFaction());
@@ -353,11 +371,15 @@ public class BrokeredTransactionService {
         BrokeredTransaction withApprovalFrom(Player broker) {
             Set<String> updated = new LinkedHashSet<>(approvals);
             updated.add(broker.getFaction());
-            return new BrokeredTransaction(sender, receiver, requestId, brokerFactions, Set.copyOf(updated));
+            return new BrokeredTransaction(sender, receiver, requestId, brokerFactions, Set.copyOf(updated), accepted);
+        }
+
+        BrokeredTransaction withAcceptance() {
+            return new BrokeredTransaction(sender, receiver, requestId, brokerFactions, approvals, true);
         }
 
         String encode() {
-            return requestId + "|"
+            return requestId + (accepted ? ACCEPTED_MARK : "") + "|"
                     + brokerFactions.stream()
                             .map(faction -> approvals.contains(faction) ? faction + APPROVED_MARK : faction)
                             .collect(Collectors.joining(","));
@@ -365,7 +387,10 @@ public class BrokeredTransactionService {
 
         static BrokeredTransaction decode(Player sender, Player receiver, String stored) {
             String[] parts = stored.split("\\|");
-            if (parts.length != 2 || !NumberUtils.isDigits(parts[0])) return null;
+            if (parts.length != 2) return null;
+            boolean accepted = parts[0].endsWith(ACCEPTED_MARK);
+            String id = accepted ? parts[0].substring(0, parts[0].length() - 1) : parts[0];
+            if (!NumberUtils.isDigits(id)) return null;
             List<String> brokers = new ArrayList<>();
             Set<String> approved = new LinkedHashSet<>();
             for (String entry : parts[1].split(",")) {
@@ -374,7 +399,7 @@ public class BrokeredTransactionService {
                 if (entry.endsWith(APPROVED_MARK)) approved.add(faction);
             }
             return new BrokeredTransaction(
-                    sender, receiver, Integer.parseInt(parts[0]), List.copyOf(brokers), Set.copyOf(approved));
+                    sender, receiver, Integer.parseInt(id), List.copyOf(brokers), Set.copyOf(approved), accepted);
         }
     }
 }
