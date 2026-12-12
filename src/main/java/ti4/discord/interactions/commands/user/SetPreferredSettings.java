@@ -69,10 +69,7 @@ class SetPreferredSettings extends Subcommand {
             hyperlaneStyle.addChoice(style.getLabel(), style.name());
         }
         addOptions(hyperlaneStyle);
-        OptionData language = new OptionData(
-                OptionType.STRING,
-                LANGUAGE,
-                "Your language for messages only you see, where language support is enabled");
+        OptionData language = new OptionData(OptionType.STRING, LANGUAGE, "Your language for messages only you see");
         language.addChoice("Game default", GAME_DEFAULT);
         for (SupportedLanguage supported : SupportedLanguage.playerSelectable()) {
             language.addChoice(supported.englishName(), supported.tag());

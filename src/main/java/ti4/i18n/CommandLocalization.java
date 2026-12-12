@@ -65,10 +65,7 @@ public final class CommandLocalization implements LocalizationFunction {
     }
 
     @Nullable
-    public static LocalizationFunction forGuild(@Nullable String guildId) {
-        if (!LanguageFeature.isEnabledForGuild(guildId)) {
-            return null;
-        }
+    public static LocalizationFunction production() {
         CommandLocalization production = Production.INSTANCE;
         return production.isEmpty() ? null : production;
     }

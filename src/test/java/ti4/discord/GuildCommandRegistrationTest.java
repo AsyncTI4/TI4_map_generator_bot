@@ -37,7 +37,6 @@ import ti4.discord.interactions.commands.ParentCommand;
 import ti4.discord.interactions.commands.SlashCommandManager;
 import ti4.discord.interactions.context.ContextCommand;
 import ti4.discord.interactions.context.ContextCommandManager;
-import ti4.i18n.LanguageAllowlist;
 import ti4.logging.BotLogger;
 
 class GuildCommandRegistrationTest {
@@ -61,32 +60,25 @@ class GuildCommandRegistrationTest {
     }
 
     @Test
-    void productionGuildPayloadIncludesExistingRussianDescriptionsWhenEnabledEverywhere() {
-        LanguageAllowlist allowlist = LanguageAllowlist.capture();
-        try {
-            allowlist.set("*");
-            Guild guild = mock(Guild.class);
-            CommandListUpdateAction action = mock(CommandListUpdateAction.class);
-            when(guild.getId()).thenReturn("333333333333333333");
-            when(guild.updateCommands()).thenReturn(action);
+    void productionGuildPayloadIncludesExistingRussianDescriptionsByDefault() {
+        Guild guild = mock(Guild.class);
+        CommandListUpdateAction action = mock(CommandListUpdateAction.class);
+        when(guild.getId()).thenReturn("333333333333333333");
+        when(guild.updateCommands()).thenReturn(action);
 
-            GuildCommandRegistration.register(guild);
+        GuildCommandRegistration.register(guild);
 
-            List<CommandData> commands = addedCommands(action);
-            assertThat(commands)
-                    .extracting(CommandData::getName)
-                    .containsExactlyElementsOf(masterPathThroughRegister().stream()
-                            .map(CommandData::getName)
-                            .toList());
-            assertThat(commands)
-                    .filteredOn(command -> "ac".equals(command.getName()))
-                    .singleElement()
-                    .satisfies(
-                            command -> assertThat(russianDescription(command)).isEqualTo("Карты действий"));
-            verify(guild, times(1)).updateCommands();
-        } finally {
-            allowlist.restore();
-        }
+        List<CommandData> commands = addedCommands(action);
+        assertThat(commands)
+                .extracting(CommandData::getName)
+                .containsExactlyElementsOf(masterPathThroughRegister().stream()
+                        .map(CommandData::getName)
+                        .toList());
+        assertThat(commands)
+                .filteredOn(command -> "ac".equals(command.getName()))
+                .singleElement()
+                .satisfies(command -> assertThat(russianDescription(command)).isEqualTo("Карты действий"));
+        verify(guild, times(1)).updateCommands();
     }
 
     @Test

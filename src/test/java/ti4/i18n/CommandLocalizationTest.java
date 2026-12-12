@@ -19,9 +19,7 @@ import net.dv8tion.jda.api.interactions.DiscordLocale;
 import net.dv8tion.jda.api.interactions.commands.build.CommandData;
 import net.dv8tion.jda.api.interactions.commands.localization.LocalizationFunction;
 import net.dv8tion.jda.api.interactions.commands.localization.ResourceBundleLocalizationFunction;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import ti4.discord.GuildCommandRegistration;
@@ -42,31 +40,16 @@ class CommandLocalizationTest {
     private static final String MALFORMED_BASENAME = "i18n-test/malformed/commands";
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
-    private LanguageAllowlist allowlist;
-
     @BeforeAll
     static void buildCommandsWithoutSpring() {
         CommandTreeFixture.slashCommands();
         CommandTreeFixture.contextCommands();
     }
 
-    @BeforeEach
-    void captureAllowlist() {
-        allowlist = LanguageAllowlist.capture();
-    }
-
-    @AfterEach
-    void restoreAllowlist() {
-        allowlist.restore();
-    }
-
     @Test
-    void russianCardCommandDescriptionsRequireAnAllowlistedGuild() {
-        allowlist.clear();
-        assertThat(CommandLocalization.forGuild("any")).isNull();
+    void russianCardCommandDescriptionsAreAvailableByDefault() {
 
-        allowlist.set("*");
-        LocalizationFunction localization = CommandLocalization.forGuild("any");
+        LocalizationFunction localization = CommandLocalization.production();
         assertThat(localization).isNotNull();
         assertThat(localization.apply("ac.description")).containsOnlyKeys(DiscordLocale.RUSSIAN);
         assertThat(localization.apply("pn.send.options.promissory_note_id.description"))
@@ -76,12 +59,10 @@ class CommandLocalizationTest {
     }
 
     @Test
-    void everyCommandIsByteIdenticalWithLocalizationDisabled() {
-        allowlist.clear();
+    void everyCommandIsByteIdenticalWithoutABundle() {
         List<CommandSource> sources = GuildCommandRegistration.productionSources();
 
-        List<CommandData> built =
-                GuildCommandRegistration.build(sources, CommandLocalization.forGuild("any"), failOnAlert());
+        List<CommandData> built = GuildCommandRegistration.build(sources, null, failOnAlert());
 
         assertEachIdenticalToPlainBuild(sources, built);
     }

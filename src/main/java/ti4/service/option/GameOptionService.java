@@ -8,7 +8,7 @@ import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.game.Game;
 import ti4.i18n.Lang;
-import ti4.i18n.LanguageFeature;
+import ti4.i18n.LanguageChangePolicy;
 import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 
@@ -22,9 +22,7 @@ public class GameOptionService {
         if (!game.isFowMode()) {
             sendRulesLinksButton(game, channel);
         }
-        if (LanguageFeature.isEnabled(game)) {
-            sendLanguageButtons(game, channel);
-        }
+        sendLanguageButtons(game, channel);
     }
 
     public static final String GAME_LANGUAGE_PREFIX = "gameLanguage_";
@@ -37,7 +35,7 @@ public class GameOptionService {
     public static List<Button> languageButtons(Game game) {
         SupportedLanguage current = Lang.of(game);
         List<SupportedLanguage> choices = new ArrayList<>(SupportedLanguage.playerSelectable());
-        if (LanguageFeature.pseudoAllowed()) {
+        if (LanguageChangePolicy.pseudoAllowed()) {
             choices.add(SupportedLanguage.PSEUDO);
         }
         List<Button> buttons = new ArrayList<>();

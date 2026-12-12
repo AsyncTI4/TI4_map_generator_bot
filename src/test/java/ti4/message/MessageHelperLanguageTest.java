@@ -12,12 +12,9 @@ import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import net.dv8tion.jda.api.interactions.DiscordLocale;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import ti4.game.Game;
-import ti4.i18n.LanguageAllowlist;
 import ti4.i18n.SupportedLanguage;
 import ti4.settings.users.UserSettings;
 import ti4.settings.users.UserSettingsManager;
@@ -28,19 +25,6 @@ class MessageHelperLanguageTest extends BaseTi4Test {
     private static final String GAME_NAME = "pbd4243";
     private static final String GUILD_ID = "900000000000000001";
     private static final String USER_ID = "200000000000000002";
-
-    private LanguageAllowlist allowlist;
-
-    @BeforeEach
-    void enableLanguagesForTheGame() {
-        allowlist = LanguageAllowlist.capture();
-        allowlist.set(GAME_NAME);
-    }
-
-    @AfterEach
-    void restoreSettings() {
-        allowlist.restore();
-    }
 
     @Test
     void shouldRenderAPublicFallbackInTheGameLanguage() {
@@ -59,16 +43,6 @@ class MessageHelperLanguageTest extends BaseTi4Test {
 
         try (MockedStatic<UserSettingsManager> ignored = userPreference("ru")) {
             assertThat(MessageHelper.ephemeralLanguage(event, englishGame())).isEqualTo(SupportedLanguage.RU);
-        }
-    }
-
-    @Test
-    void shouldStayEnglishWhileLanguagesAreDark() {
-        allowlist.clear();
-        GenericInteractionCreateEvent event = withRussianPresser(mock(ButtonInteractionEvent.class));
-
-        try (MockedStatic<UserSettingsManager> ignored = userPreference("ru")) {
-            assertThat(MessageHelper.ephemeralLanguage(event, englishGame())).isEqualTo(SupportedLanguage.EN);
         }
     }
 

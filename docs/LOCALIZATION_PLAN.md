@@ -62,7 +62,7 @@ There is no i18n infrastructure. `grep -rlE "setNameLocalization|setDescriptionL
 
 ### 3.1 Recommended design and why
 
-The plan takes its **ordering and safety model from the risk-first proposal**. Logic is decoupled from text first, the feature is dark-launched, each game has a kill switch, and shared channels never use a per-user language. It takes its **core abstractions from the clean-architecture proposal**: a typed `Msg`/`Arg` value rendered late at the destination, a single `Lang` resolver, an id-keyed data overlay, and a `SupportedLanguage` enum, so language 2 needs files only. It takes its **first visible deliverable and contributor workflow from the incremental proposal**. Slash-command descriptions and `/help` ship early, English fallback is always on, and coverage grows under a ratchet, so no contributor ever has to write Russian.
+The plan takes its **ordering and safety model from the risk-first proposal**. Logic is decoupled from text first, games default to English and can opt into Russian on any server, and shared channels never use a per-user language. It takes its **core abstractions from the clean-architecture proposal**: a typed `Msg`/`Arg` value rendered late at the destination, a single `Lang` resolver, an id-keyed data overlay, and a `SupportedLanguage` enum, so language 2 needs files only. It takes its **first visible deliverable and contributor workflow from the incremental proposal**. Slash-command descriptions and `/help` ship early, English fallback is always on, and coverage grows under a ratchet, so no contributor ever has to write Russian.
 
 Alternatives considered and rejected:
 - **Translate in the MessageHelper funnel.** Text that reaches `splitAndSentWithAction` is already a finished English sentence built from fragments, so it cannot be translated reliably. About 209 direct JDA sends also bypass the funnel.
@@ -362,14 +362,14 @@ Each row is one PR. Every PR leaves English output unchanged unless its row says
 - **`play_after_<rider>` ids** (`AgendaWhensAftersHelper`, `CryypterHelper`). They are internal English constants kept in the agenda vote map (`AgendaHelper` checks `specificVote.contains("Keleres Rider")`). Envoy riders already use `EnvoyRiderIds`. The ids stay. Only the 'playing ' + rider name echo moves to a `Msg`, in row 1-9.
 - **`resolvePreassignment_<name>` suffixes.** They are game stored-value keys (`ButtonHelper.resolvePreAssignment` stores them; they are read back as 'Pre Pass <faction>', 'Puppets On A String', 'Pass On Shenanigans' and others), so renaming them would need a save migration. The ids stay. The 'successfully preset ' + key echo maps each key to a `Msg` in its flow PR.
 
-**Phase 0B: translation infrastructure, all English.** Dark launch behind a feature flag. Output byte-identical.
+**Phase 0B: translation infrastructure, all English.** English stays the default on every server.
 
 | PR | Contents | After |
 |---|---|---|
 | 0B-1a | `icu4j` dependency; `SupportedLanguage` (with `PSEUDO`), `IcuMessageSource`, `IcuMessageSources`, `I18nConfiguration`, `Texts` with the no-context fallback; empty English bundles; `BundleIntegrityTest`, `MessageSourceUsageTest`, `TextsFallbackParityTest`, `IcuFormatConcurrencyTest`, `TranslationCoverageReport` | — |
 | 0B-1b | `Msg`, `Arg`, `Plural`; `UsedKeysTest`; §6 i18n rules added to AGENTS.md and the contributor guide (ICU `''` rule) | 0B-1a |
 | 0B-2 | `Game.language` end to end: `GameProperties`, save and load, `ManagedGame`, new Postgres column `language_tag`, `MAPPING_VERSION` 3; `Lang.of(Game)` (AI-seat games resolve to `en`); `GameLanguagePersistenceTest` | 0B-1a |
-| 0B-3 | Language feature flag (allowlist of games or guilds, default off); behind it: `UserSettings.language`, `/user set_preferred_settings` option, game-creation option, Game Options button (before round 1 only until 0A-9 is done, changes announced in the actions channel); `Lang.of(Player)` and `Lang.of(event, game)` | 0B-2 |
+| 0B-3 | Language selection on all servers: `UserSettings.language`, `/user set_preferred_settings` option, game-creation option, Game Options button (in round 1 before the first strategy card pick, changes announced in the actions channel); `Lang.of(Player)` and `Lang.of(event, game)` | 0B-2 |
 | 0B-4 | `Msg` overloads on `MessageHelper` and `Buttons` (truncation logs key and language), `DiscordLimits` guards, `DiscordLimitsI18nTest`; golden test that about 20 sends stay byte-identical; `RulesLinkInjector` runs only for English games | 0B-1b, 0B-2 |
 | 0B-5 | Sorting and paging through an ICU `Collator` for the resolved language (56 label and name sorts, the ` (A - M)` paging) | 0B-2 |
 | 0B-6 | Image text: Cyrillic fallback font, `ImageText` helper used by `OutlinedText` and `VerticalText`, the 47 raw `drawString` calls routed through it, explicit `Locale` on case changes; `ImageTextGlyphTest` | — |
@@ -385,7 +385,7 @@ Each row is one PR. Every PR leaves English output unchanged unless its row says
 | 0C-3 | Russian descriptions and choice names for player commands in `commands_ru.properties`, one translator PR per group (`/game`+`/player`; `/ac`, `/pn`, `/so`; `/status`, `/tech`, `/planet`; `/help`, `/search`, `/user`); the first one adds CODEOWNERS for `i18n/**/*_ru*`, `help/ru/**`, `data/i18n/ru/**`, `alias/ru/**` | 0C-2 |
 | 0C-4 | `/help` looks for `help/<lang>/` first; Russian `NewPlayerIntro`, `HowToPlayTI4` and `help.txt` | 0B-3 |
 
-0C-3 starts with Russian descriptions for all 129 metadata keys under `/ac`, `/pn` and `/so`. The existing guild allowlist controls registration.
+0C-3 starts with Russian descriptions for all 129 metadata keys under `/ac`, `/pn` and `/so`. All servers register localized descriptions.
 
 **Phase 1: core game flows, closed Russian beta.** For each flow, a developer PR moves the call sites onto English keys (no visible change), then a translator PR adds the Russian file, reviewed by a Russian reviewer.
 
@@ -396,11 +396,11 @@ Each row is one PR. Every PR leaves English output unchanged unless its row says
 | 1-1 … 1-11 | One flow each, split into one PR per file once a flow passes about 100 keys, in this order: turn start, end and pass; cron auto-pings and reminders; strategy card play and follow; tactical action, movement and production; combat; action cards and Sabotage; exploration; status phase and scoring; agenda voting; transactions; cards-info thread headers. Each lowers its package's ratchet floor | 1-0, 0B-8, 0A-8, and the 0A-9 item for that flow (agenda votes before 1-9, `ButtonHelperModifyUnits` checks before 1-4) |
 | 1-1-ru … 1-11-ru | Russian translations for each flow | its flow PR, 1-12 |
 | 1-12 | Russian style appendix to `BOT_MESSAGE_STYLING.md` and `docs/i18n/GLOSSARY_ru.md` | — |
-| 1-13 | Beta switch-on: AI-branch label dependencies re-measured, flag allowlist for volunteer games, games with AI seats forced to English, the "English leak" counter | 1-1…1-11, 1-0-ru, 1-1-ru…1-11-ru, 0A-9, 0B-3 |
+| 1-13 | Beta switch-on: AI-branch label dependencies re-measured, optional Russian on all servers, games with AI seats forced to English, the "English leak" counter | 1-1…1-11, 1-0-ru, 1-1-ru…1-11-ru, 0A-9, 0B-3 |
 
 1-12 introduces the [Russian style appendix](../BOT_MESSAGE_STYLING.md#russian-localization) and the [Russian glossary](i18n/GLOSSARY_ru.md) for translator and reviewer feedback.
 
-1-0-ru adds Russian overlays for the shared labels in `common`, `image`, and `fow`. They use the existing language allowlist and English fallback for untranslated keys.
+1-0-ru adds Russian overlays for the shared labels in `common`, `image`, and `fow`. Untranslated keys fall back to English.
 
 1-1-ru translates all 101 turn, pass, and end-of-turn templates. Existing stored summaries and English component names are passed through as written.
 
@@ -494,7 +494,7 @@ Exit criteria:
 - The full Maven build passes.
 - English behaviour is unchanged. Suggest a testbed check of production, status and agenda flows to the developer; do not create one.
 
-### Phase 0B: Infrastructure, all English (dark launch)
+### Phase 0B: Infrastructure, English by default
 
 Tasks:
 1. Add `icu4j` to `pom.xml`. Create the `ti4.i18n` package: `SupportedLanguage`, `Lang`, `Msg`, `Arg`, `Texts` (Spring bean with `getBean()`), `IcuMessageSource`, `IcuMessageSources` (the one factory and basename list), `I18nConfiguration`, `Plural`, `DataTranslations`, `LocalizedText`, `DiscordLimits`. The bean is named `icuMessageSource`, not `messageSource`, and no `spring.messages.*` properties are used. Add `TextsFallbackParityTest`, `MessageSourceUsageTest` and the concurrency test (§6).
@@ -505,7 +505,7 @@ Tasks:
    - `GameEntity`, on a **new** column `language_tag VARCHAR(16) DEFAULT 'en'` (Postgres runs ddl-auto with no Flyway, so never reuse an old column name);
    - `GameEntityMapper.MAPPING_VERSION` from 2 to 3, and `PersistedGameState`;
    - `GameSnapshots.copy` round-trips through save and load (`game/persistence/GameSnapshots.java:13-20`), so the field is copied for free. Verify this in a test, and do not add it to `copyTransientState`.
-3. Add `UserSettings.language` and the `language` option on `SetPreferredSettings`. Add a language option to `CreateGameService` and a language button in `GameOptionService`. All of these sit behind a feature flag (an allowlist of games or guilds), default off.
+3. Add `UserSettings.language` and the `language` option on `SetPreferredSettings`. Add a language option to `CreateGameService` and a language button in `GameOptionService`. These options are available on every server.
 4. Add the `Msg` overloads on MessageHelper and Buttons, plus `DiscordLimits` guards. Overlong modal titles and labels fail in tests and are truncated with a log at runtime.
 5. Sorting and paging. Switch the 56 label and name sorts (`compareToIgnoreCase` and `Comparator.comparing(...getLabel|getName)`) to an ICU `Collator` for the resolved language, starting with those that build paged menus. Do the same for the ` (A - M)` paging (`MessageHelper.java:599-604`, `ComponentPanel.java:169-170`, `ListSetting.java:185-186`).
 6. Make `RulesLinkInjector` run only for English games.
@@ -523,7 +523,7 @@ Exit criteria:
 - A `PSEUDO` game runs with no failures.
 - A map with Cyrillic player names renders real glyphs (`canDisplayUpTo == -1`).
 - `Game.language` survives save, load, Postgres reconciliation and snapshot copy.
-- The flag is off by default.
+- Games default to English.
 
 ### Phase 0C: Slash-command descriptions and /help (first Russian-visible ship)
 
@@ -565,7 +565,7 @@ Tasks:
 3. Turn the static `Buttons` constants these flows use into factory methods. Replace `pluralize` with `Plural`, and `%.Nf` with `Arg.number`, in migrated files. Add a localized FoW placeholder.
 4. Translate the `common.*` keys (Done, Decline, Yes/No, pagination, errors) and the `image.*` labels.
 5. Add a Russian appendix to `BOT_MESSAGE_STYLING.md` and `docs/i18n/GLOSSARY_ru.md` (§7).
-6. Re-measure the AI branch's English label dependencies. Enable the flag for volunteer beta games. Games with AI seats are forced to `en`.
+6. Re-measure the AI branch's English label dependencies. Players can select Russian on any server. Games with AI seats are forced to `en`.
 
 Exit criteria:
 - Beta tables finish at least 3 full games in Russian with no logic regressions.
@@ -695,7 +695,7 @@ All tests live in `src/test/java` and need no Spring context, like `SlashCommand
   - Four literal labels are 62 characters or longer, e.g. "Proceed to Strategy Phase (will refresh all cards and ping the priority player)" at 79.
   - The bigger risk is the about 1,205 dynamic labels that concatenate long Russian names. Silent truncation could make two buttons look identical. Use short labels, move detail into the message body or a select description, and rely on the limit test.
 - **Beta QA.**
-  - Volunteers play closed beta games and report issues in a dedicated channel.
+  - Volunteers play beta games and report issues in a dedicated channel.
   - Every flow PR gets a Russian reviewer's sign-off.
   - Testbed: `TestBedPress` stubs `getUserLocale` to ENGLISH_US, presses buttons by label, and `TestBedScriptRunner.java:368` matches `CARDS_INFO_LAST_TEXT` content. A Russian testbed run therefore needs id-based pressing first, and any testbed change needs the developer's explicit permission.
 

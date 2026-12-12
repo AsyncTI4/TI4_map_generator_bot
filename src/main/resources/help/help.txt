@@ -6,8 +6,8 @@ Use commands in the channel for your game. Type /, choose the command in Discord
 /game create_game_button — Create a signup button. Enter _ in game_fun_name for a random channel name.
 /game join — Join a game by name.
 /game leave — Leave the game.
-/game options — In games with localization enabled, choose the shared language in round 1 before anyone picks a strategy card. Games with AI seats use English.
-/user set_preferred_settings — Set language for private messages where localization is enabled. Choose Game default to follow the game language. Missing component names appear in English.
+/game options — Choose the shared language in round 1 before anyone picks a strategy card. Games with AI seats use English.
+/user set_preferred_settings — Choose your private message language. Choose Game default to follow the game language. Missing component names appear in English.
 /game info — Check the game settings and player list.
 /game add — Add up to eight players using player1 through player8.
 /game replace — Bring in a replacement for an existing player.
