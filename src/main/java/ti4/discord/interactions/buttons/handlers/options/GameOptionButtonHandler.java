@@ -9,7 +9,6 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.i18n.LanguageChangePolicy;
-import ti4.i18n.LanguageFeature;
 import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -96,12 +95,9 @@ final class GameOptionButtonHandler {
 
     @ButtonHandler(GameOptionService.GAME_LANGUAGE_PREFIX)
     public static void setGameLanguage(ButtonInteractionEvent event, Game game, String buttonID) {
-        if (!LanguageFeature.isEnabled(game)) {
-            return;
-        }
         SupportedLanguage language =
                 SupportedLanguage.fromTag(buttonID.substring(GameOptionService.GAME_LANGUAGE_PREFIX.length()));
-        if (language == SupportedLanguage.PSEUDO && !LanguageFeature.pseudoAllowed()) {
+        if (language == SupportedLanguage.PSEUDO && !LanguageChangePolicy.pseudoAllowed()) {
             return;
         }
         if (!LanguageChangePolicy.canChange(game)) {

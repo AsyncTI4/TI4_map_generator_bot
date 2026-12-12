@@ -91,6 +91,7 @@ import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.leader.HeroUnlockCheckService;
 import ti4.service.leader.RefreshLeaderService;
 import ti4.service.megagame.MegagameGroupService;
+import ti4.service.objectives.CustomObjective;
 import ti4.service.planet.AddPlanetService;
 import ti4.service.tech.ListTechService;
 import ti4.service.tech.PlayerTechService;
@@ -765,7 +766,7 @@ public final class ButtonHelperFactionSpecific {
         if (player.getHonorCounter() > 7) {
             if (!player.hasAbility("ascend")) {
                 player.addAbility("ascend");
-                Integer poIndex = game.addCustomPO("Ascend", 1);
+                Integer poIndex = game.addCustomPO(CustomObjective.ASCEND, 1);
                 game.scorePublicObjective(player.getUserID(), poIndex);
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
@@ -776,7 +777,7 @@ public final class ButtonHelperFactionSpecific {
         } else {
             if (player.hasAbility("ascend")) {
                 player.removeAbility("ascend");
-                int ascendPublicObjectiveID = game.getRevealedPublicObjectives().get("Ascend");
+                int ascendPublicObjectiveID = game.revealedIndex(CustomObjective.ASCEND);
                 game.unscorePublicObjective(player.getUserID(), ascendPublicObjectiveID);
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),

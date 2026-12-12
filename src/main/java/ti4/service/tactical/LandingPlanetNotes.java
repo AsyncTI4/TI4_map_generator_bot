@@ -3,7 +3,9 @@ package ti4.service.tactical;
 import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
+import ti4.game.Game;
 import ti4.game.Planet;
+import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.Constants;
 import ti4.model.PlanetModel;
@@ -13,27 +15,31 @@ import ti4.service.emoji.TechEmojis;
 
 public final class LandingPlanetNotes {
 
-    static final String ATTACHMENTS_EMOJI = "🇦";
-
     private static final List<String> TRAIT_ORDER = List.of("cultural", "hazardous", "industrial");
+    private static final List<String> ATTACHMENT_OBJECTIVES =
+            List.of("lost_outposts", "ancient_monuments", "ancient_monuments_omegaphase", "bsp_ancient_monuments");
 
     private LandingPlanetNotes() {}
 
-    public static String forTile(Tile tile) {
+    public static String forTile(Game game, Player player, Tile tile) {
+        boolean showAttachments = ATTACHMENT_OBJECTIVES.stream()
+                .filter(game.getRevealedPublicObjectives()::containsKey)
+                .map(id -> game.getScoredPublicObjectives().getOrDefault(id, List.of()))
+                .anyMatch(scorers -> !scorers.contains(player.getUserID()));
         return tile.getPlanetUnitHolders().stream()
                 .filter(planet -> !isDemilitarized(planet))
-                .map(LandingPlanetNotes::forPlanet)
+                .map(planet -> forPlanet(planet, showAttachments))
                 .collect(Collectors.joining());
     }
 
-    static String forPlanet(Planet planet) {
+    static String forPlanet(Planet planet, boolean showAttachments) {
         return "\n-# " + displayName(planet) + " "
                 + MiscEmojis.getResourceEmoji(planet.getResources())
                 + MiscEmojis.getInfluenceEmoji(planet.getInfluence())
                 + (planet.isLegendary() ? MiscEmojis.LegendaryPlanet.toString() : "")
                 + traitEmojis(planet)
                 + techSpecialtyEmojis(planet)
-                + (planet.getAttachments().isEmpty() ? "" : ATTACHMENTS_EMOJI);
+                + (showAttachments && planet.hasAttachment() ? " (attachment)" : "");
     }
 
     private static boolean isDemilitarized(Planet planet) {

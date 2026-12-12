@@ -7,6 +7,8 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.i18n.Arg;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 class UnrevealPublic extends GameStateSubcommand {
@@ -23,15 +25,18 @@ class UnrevealPublic extends GameStateSubcommand {
         Game game = getGame();
         OptionMapping option = event.getOption(Constants.PO_ID);
         if (option == null) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Please choose what public objective to unreveal");
+            MessageHelper.sendMessageToEventChannel(event, Msg.of("status.command.choosePoToUnreveal"), game);
             return;
         }
 
         boolean unrevealed = game.unrevealPublicObjective(option.getAsInt());
         if (!unrevealed) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "No such Public Objective ID found, please retry");
+            MessageHelper.sendMessageToEventChannel(event, Msg.of("status.command.poNotFound"), game);
         } else {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Public Objective unrevealed: " + option.getAsInt());
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Msg.of("status.command.poUnrevealed").with("id", Arg.raw(String.valueOf(option.getAsInt()))),
+                    game);
         }
     }
 }

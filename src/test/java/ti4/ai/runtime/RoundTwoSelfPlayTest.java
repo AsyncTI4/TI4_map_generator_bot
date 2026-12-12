@@ -18,10 +18,10 @@ import ti4.ai.AiSettings;
 import ti4.ai.brain.StrategyCard;
 import ti4.game.Game;
 import ti4.game.Player;
-import ti4.helpers.Constants;
 import ti4.model.Mapper;
 import ti4.model.PublicObjectiveModel;
 import ti4.service.game.StartPhaseService;
+import ti4.service.objectives.CustomObjective;
 import ti4.service.player.RefreshCardsService;
 import ti4.testUtils.BaseTi4Test;
 import ti4.testUtils.discord.FakeMessage;
@@ -376,7 +376,7 @@ class RoundTwoSelfPlayTest extends BaseTi4Test {
     }
 
     private static void takeCustodians(Game game) {
-        Integer custodians = game.getRevealedPublicObjectives().get(Constants.CUSTODIAN);
+        Integer custodians = game.revealedIndex(CustomObjective.CUSTODIANS);
         if (custodians != null)
             game.scorePublicObjective(game.getRealPlayers().getFirst().getUserID(), custodians);
     }

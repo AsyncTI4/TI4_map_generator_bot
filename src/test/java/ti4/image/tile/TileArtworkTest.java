@@ -8,6 +8,8 @@ import org.junit.jupiter.api.Test;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
+import ti4.i18n.SupportedLanguage;
+import ti4.image.io.ImageResources;
 import ti4.service.fow.FogViewer;
 import ti4.service.map.CustomHyperlaneService;
 import ti4.service.option.FOWOptionService.FOWOption;
@@ -40,6 +42,46 @@ class TileArtworkTest extends BaseTi4Test {
         assertThat(pixels(TileArtwork.hyperlaneImage(scene, tile))).isEqualTo(before);
         game.getCustomHyperlaneData().remove("101");
         assertThat(pixels(TileArtwork.hyperlaneImage(scene, tile))).isEqualTo(before);
+    }
+
+    @Test
+    void visibleTilesUseLocalizedArtAndFallbackForMissingFiles() {
+        Game game = new Game();
+        game.newGameSetup();
+        game.setName("tile-artwork-locale-test");
+        Tile jord = new Tile("01", "101");
+        Tile l1z1x = new Tile("06", "102");
+        game.setTile(jord);
+        game.setTile(l1z1x);
+        FogViewer viewer = FogViewer.unfogged(game);
+        var english = TileLayers.forPreparedViewer(game, viewer, null, SupportedLanguage.EN);
+        var russian = TileLayers.forPreparedViewer(game, viewer, null, SupportedLanguage.RU);
+
+        assertThat(ImageResources.tilePath(jord, SupportedLanguage.RU))
+                .containsPattern("tiles[/\\\\]ru[/\\\\]01_Jord\\.png");
+        assertThat(ImageResources.tilePath(l1z1x, SupportedLanguage.RU)).isEqualTo(ImageResources.tilePath(l1z1x));
+        assertThat(pixels(russian.draw(jord, TileStep.TileUnannotated)))
+                .isNotEqualTo(pixels(english.draw(jord, TileStep.TileUnannotated)));
+        assertThat(pixels(russian.draw(l1z1x, TileStep.TileUnannotated)))
+                .isEqualTo(pixels(english.draw(l1z1x, TileStep.TileUnannotated)));
+    }
+
+    @Test
+    void localizedArtDoesNotAlterFoggedTiles() {
+        Game game = new Game();
+        game.newGameSetup();
+        game.setName("tile-artwork-fog-locale-test");
+        game.setFowMode(true);
+        Player player = game.addPlayer("222", "sol");
+        Tile tile = new Tile("01", "101");
+        game.setTile(tile);
+        tile.setTileFog(player, true);
+        FogViewer viewer = new FogViewer(game, true, player);
+        var english = TileLayers.forPreparedViewer(game, viewer, null, SupportedLanguage.EN);
+        var russian = TileLayers.forPreparedViewer(game, viewer, null, SupportedLanguage.RU);
+
+        assertThat(pixels(russian.draw(tile, TileStep.TileUnannotated)))
+                .isEqualTo(pixels(english.draw(tile, TileStep.TileUnannotated)));
     }
 
     private static int[] pixels(BufferedImage image) {

@@ -68,6 +68,9 @@ import ti4.helpers.StatusHelper;
 import ti4.helpers.omega_phase.PriorityTrackHelper;
 import ti4.helpers.omega_phase.PriorityTrackHelper.PriorityTrackMode;
 import ti4.helpers.thirtyk.ThirtyKActionCardHooks;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.image.card.BannerGenerator;
 import ti4.image.map.MapRenderPipeline;
 import ti4.logging.BotLogger;
@@ -112,6 +115,13 @@ import ti4.spring.service.gameevent.TurnActionLog;
 
 @UtilityClass
 public class StartPhaseService {
+
+    public static String statusEndNextPhase(Game game) {
+        if (!game.isCustodiansScored() && !game.isOmegaPhaseMode()) {
+            return "strategy";
+        }
+        return game.isTwilightsFallMode() ? "benediction" : "agenda";
+    }
 
     public static void startPhase(GenericInteractionCreateEvent event, Game game, String phase) {
         switch (phase) {
@@ -200,6 +210,7 @@ public class StartPhaseService {
     }
 
     public static List<Button> getQueueSCPickButtons(Game game, Player player) {
+        SupportedLanguage language = Lang.of(player);
         List<Button> buttons = new ArrayList<>();
         String alreadyQueued = game.getStoredValue(player.getFaction() + "scpickqueue");
         Set<Integer> alreadyPicked = new HashSet<>();
@@ -218,7 +229,7 @@ public class StartPhaseService {
                 continue;
             }
             TI4Emoji scEmoji = CardEmojis.getSCBackFromInteger(x);
-            buttons.add(Buttons.green("queueScPick_" + num, Helper.getSCName(x, game), scEmoji));
+            buttons.add(Buttons.green("queueScPick_" + num, game.getSCName(x, language), scEmoji));
         }
         if (!hasQueue) buttons.add(Buttons.red("deleteButtons", "Decline to Queue"));
         buttons.add(Buttons.gray("restartSCQueue", "Restart Queue"));
@@ -226,6 +237,7 @@ public class StartPhaseService {
     }
 
     public static String getQueueSCMessage(Game game, Player player) {
+        SupportedLanguage language = Lang.of(player);
         int number = PickStrategyCardService.getSCPickOrderNumber(game, player);
         String alreadyQueued = game.getStoredValue(player.getFaction() + "scpickqueue");
         int numQueued = alreadyQueued.split("_").length;
@@ -250,7 +262,7 @@ public class StartPhaseService {
                 TI4Emoji scEmoji = CardEmojis.getSCBackFromInteger(Integer.parseInt(num));
                 msg.append(count)
                         .append(". ")
-                        .append(Helper.getSCName(Integer.parseInt(num), game))
+                        .append(game.getSCName(Integer.parseInt(num), language))
                         .append(' ')
                         .append(scEmoji)
                         .append('\n');
@@ -1031,13 +1043,15 @@ public class StartPhaseService {
             }
         }
         boolean custodiansTaken = game.isCustodiansScored();
-        Button passOnAbilities;
+        Button passOnAbilities = Buttons.red(
+                "pass_on_abilities",
+                Msg.of("status.end.readyFor.button").with("phase", statusEndNextPhase(game)),
+                Lang.of(game));
         if (custodiansTaken || game.isOmegaPhaseMode()) {
             String agenda = "Agenda Phase";
             if (game.isTwilightsFallMode()) {
                 agenda = "Benediction Phase";
             }
-            passOnAbilities = Buttons.red("pass_on_abilities", "Ready For " + agenda);
             message2 +=
                     "This is the moment when you should resolve:\n- _Political Stability_\n- _Ancient Burial Sites_\n";
             boolean crownPresent = false, mawPresent = false, neuraloopPresent = false, oraclePresent = false;
@@ -1054,7 +1068,6 @@ public class StartPhaseService {
             message2 += "Please click the \"Ready For " + agenda
                     + "\" button once you are done resolving these, or if you decline to do so.";
         } else {
-            passOnAbilities = Buttons.red("pass_on_abilities", "Ready For Strategy Phase");
             message2 += """
                     This is the moment when you should resolve:
                     - _Political Stability_

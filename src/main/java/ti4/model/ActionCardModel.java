@@ -8,7 +8,11 @@ import java.util.Optional;
 import lombok.Data;
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.MessageEmbed;
+import org.apache.commons.lang3.StringUtils;
 import ti4.game.Game;
+import ti4.i18n.ModelType;
+import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.model.Source.ComponentSource;
 import ti4.model.enums.AutomationStatus;
 import ti4.service.emoji.CardEmojis;
@@ -50,7 +54,16 @@ public class ActionCardModel implements ModelInterface, EmbeddableModel {
     }
 
     public String getNameRepresentation(Game game) {
-        return CardEmojis.getACEmoji(game) + (isWild(game) ? "" + CardEmojis.Event : "") + "_" + name + "_";
+        return getNameRepresentation(game, SupportedLanguage.EN);
+    }
+
+    private String getNameRepresentation(Game game, SupportedLanguage language) {
+        return CardEmojis.getACEmoji(game) + (isWild(game) ? "" + CardEmojis.Event : "") + "_" + localizedName(language)
+                + "_";
+    }
+
+    public String localizedName(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.ACTION_CARD, alias, "name", name, language);
     }
 
     public String getNameRepresentation() {
@@ -58,8 +71,11 @@ public class ActionCardModel implements ModelInterface, EmbeddableModel {
     }
 
     public String getRepresentation(Game game) {
-        String cardJustText = getRepresentationJustText(game);
-        return getNameRepresentation(game) + " - " + cardJustText + "\n";
+        return getRepresentation(game, SupportedLanguage.EN);
+    }
+
+    public String getRepresentation(Game game, SupportedLanguage language) {
+        return getNameRepresentation(game, language) + " - " + getRepresentationJustText(game, language) + "\n";
     }
 
     public String getRepresentation() {
@@ -67,15 +83,19 @@ public class ActionCardModel implements ModelInterface, EmbeddableModel {
     }
 
     public String getRepresentationJustText(Game game) {
-        boolean useWildText = hasWildText(game);
-        String cardText = useWildText ? wildWildText : text;
-        String cardWindow = useWildText ? wildWildWindow : window;
-        // isTwilightKart is Deprecated. remove entire if-statement once isTwilightKart is removed
+        return getRepresentationJustText(game, SupportedLanguage.EN);
+    }
+
+    public String getRepresentationJustText(Game game, SupportedLanguage language) {
+        String cardWindow = hasWildText(game) ? wildWildWindow : window;
+        return cardWindow + ": " + displayText(game, language);
+    }
+
+    private String displayText(Game game, SupportedLanguage language) {
         if (game != null && game.isTwilightKart() && "tf-starflare".equalsIgnoreCase(alias)) {
-            cardText =
-                    "Select a system that contains your ships and does not contain any planets, space stations, or printed wormholes. Then draw a random red-backed anomaly tile and replace the selected system with that tile.";
+            return Texts.getBean().format("ac.card.twilightKartStarflare", null, language);
         }
-        return cardWindow + ": " + cardText;
+        return hasWildText(game) ? wildWildText : text;
     }
 
     public String getRepresentationJustText() {
@@ -115,21 +135,21 @@ public class ActionCardModel implements ModelInterface, EmbeddableModel {
     }
 
     public MessageEmbed getRepresentationEmbed(boolean includeID, boolean includeFlavourText, Game game) {
+        return getRepresentationEmbed(includeID, includeFlavourText, game, SupportedLanguage.EN);
+    }
+
+    public MessageEmbed getRepresentationEmbed(
+            boolean includeID, boolean includeFlavourText, Game game, SupportedLanguage language) {
         EmbedBuilder eb = new EmbedBuilder();
 
         // TITLE
-        String title = CardEmojis.getACEmoji(game) + (isWild(game) ? "" + CardEmojis.Event : "") + "__**" + name
-                + "**__" + source.emoji();
-        eb.setTitle(title);
+        String prefix = CardEmojis.getACEmoji(game) + (isWild(game) ? "" + CardEmojis.Event : "") + "__**";
+        String suffix = "**__" + source.emoji();
+        int nameLimit = MessageEmbed.TITLE_MAX_LENGTH - prefix.length() - suffix.length();
+        eb.setTitle(prefix + StringUtils.abbreviate(String.valueOf(localizedName(language)), nameLimit) + suffix);
 
-        boolean useWildText = hasWildText(game);
-        String cardText = useWildText ? wildWildText : text;
-        // isTwilightKart is Deprecated. remove entire if-statement once isTwilightKart is removed
-        if (game != null && game.isTwilightKart() && "tf-starflare".equalsIgnoreCase(alias)) {
-            cardText =
-                    "Select a system that contains your ships and does not contain any planets, space stations, or printed wormholes. Then draw a random red-backed anomaly tile and replace the selected system with that tile.";
-        }
-        String cardWindow = useWildText ? wildWildWindow : window;
+        String cardText = displayText(game, language);
+        String cardWindow = hasWildText(game) ? wildWildWindow : window;
 
         // DESCRIPTION
         if (notes == null) {

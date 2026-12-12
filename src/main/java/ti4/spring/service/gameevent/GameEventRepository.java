@@ -1,5 +1,6 @@
 package ti4.spring.service.gameevent;
 
+import java.util.Collection;
 import java.util.List;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Modifying;
@@ -12,6 +13,9 @@ interface GameEventRepository extends CrudRepository<GameEventEntity, Long> {
 
     List<GameEventEntity> findByGameNameAndSeqLessThanEqualAndTimestampEpochMillisGreaterThanOrderBySeqAsc(
             String gameName, long seq, long timestampEpochMillis);
+
+    List<GameEventStatRow> findByGameNameAndSeqLessThanEqualAndArchetypeInOrderBySeqAsc(
+            String gameName, long seq, Collection<String> archetypes);
 
     @Query("select distinct e.gameName from GameEventEntity e where e.timestampEpochMillis > :since"
             + " order by e.gameName")

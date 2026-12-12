@@ -100,6 +100,9 @@ public class MyrrLeadersHandler {
     public static void startMyrrHero(GenericInteractionCreateEvent event, Game game, Player player) {
         game.setStoredValue(HERO_ACTIVE + player.getFaction(), "true");
         game.setStoredValue(HERO_UNITS + player.getFaction(), "");
+        MessageHelper.sendMessageToChannel(
+                event.getMessageChannel(),
+                "-# This is per individual unit. If you have multiple units of the same type, you will need to select them one at a time. You may want to sit down. This is going to take a while. You might want to get a snack too, just something to munch on while you move your units around. This was the only way to preserve the true intent of this hero.");
         sendHeroRemovalButtons(event, game, player);
     }
 
@@ -270,9 +273,6 @@ public class MyrrLeadersHandler {
         if (buttons.size() <= 24) {
             displayed.addAll(extraButtons);
         }
-        MessageHelper.sendMessageToChannel(
-                event.getMessageChannel(),
-                "-# This is per individual unit. If you have multiple units of the same type, you will need to select them one at a time. You may want to sit down. This is going to take a while. You might want to get a snack too, just something to munch on while you move your units around. This was the only way to preserve the true intent of this hero.");
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(), getHeroRemovalMessage(player, game), displayed);
     }

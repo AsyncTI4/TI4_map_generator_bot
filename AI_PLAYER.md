@@ -12,7 +12,7 @@ releasable versions; this document describes what exists today.
 ## Language support
 
 Adding an AI seat makes the whole game use English, including private prompts and
-interaction replies. The saved game language and human preferences stay intact.
+interaction replies. The saved game language stays intact.
 Removing the last AI seat restores normal language selection for new messages.
 Existing Discord messages keep their original text.
 
@@ -34,9 +34,9 @@ body and `AiConfusionService` can match a button label. The following steps woul
    the destination with `Lang`, keeping IDs and stored decision data independent of text.
 3. Replay the same prompts in English, pseudo-localization and Russian. Assert that
    the AI chooses the same custom IDs and hands off the same unresolved choices.
-   Include mixed player preferences and older messages without metadata. Hand off
+   Include players with different Discord locales and older messages without metadata. Hand off
    ambiguous prompts to the table instead of guessing from translated text.
-4. Remove the AI checks in `Lang` for live games, managed games, players and events
+4. Remove the AI checks in `Lang` for live and managed games
    together once those tests pass. Update `LangTest` and the segregation test accordingly.
 
 ## Using it

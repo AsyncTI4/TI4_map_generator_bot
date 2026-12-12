@@ -1,12 +1,18 @@
 package ti4.i18n;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.CALLS_REAL_METHODS;
+import static org.mockito.Mockito.mockStatic;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.FoWHelper;
@@ -164,6 +170,28 @@ class ArgRenderTest extends BaseTi4Test {
                 .isEqualTo(Mapper.getActionCard(id).getName());
         assertThat(ModelType.ACTION_CARD.englishName(id))
                 .isEqualTo(Mapper.getActionCard(id).getName());
+    }
+
+    @Test
+    void modelArgumentUsesTheRequestedLanguageAndBaseCardId(@TempDir Path overlays) throws IOException {
+        Path file = overlays.resolve("ru/action_cards/test.json");
+        Files.createDirectories(file.getParent());
+        Files.writeString(file, """
+                {"sabo1": {"name": "Проверка карты"}}
+                """);
+        LocalizedText localized = new LocalizedText(DataTranslations.load(overlays));
+        Texts texts = texts();
+        Msg translated = Msg.of("sample.braces").with("name", Arg.model(ModelType.ACTION_CARD, "sabo1extra1"));
+        Msg missing = Msg.of("sample.braces").with("name", Arg.model(ModelType.ACTION_CARD, "sabo2"));
+
+        try (var mapper = mockStatic(Mapper.class, CALLS_REAL_METHODS)) {
+            mapper.when(Mapper::getLocalizedText).thenReturn(localized);
+            assertThat(texts.render(translated, SupportedLanguage.RU, null)).endsWith("Проверка карты");
+            assertThat(texts.render(translated, SupportedLanguage.EN, null))
+                    .endsWith(Mapper.getActionCard("sabo1extra1").getName());
+            assertThat(texts.render(missing, SupportedLanguage.RU, null))
+                    .endsWith(Mapper.getActionCard("sabo2").getName());
+        }
     }
 
     @Test

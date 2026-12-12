@@ -19,9 +19,7 @@ import net.dv8tion.jda.api.interactions.DiscordLocale;
 import net.dv8tion.jda.api.interactions.commands.build.CommandData;
 import net.dv8tion.jda.api.interactions.commands.localization.LocalizationFunction;
 import net.dv8tion.jda.api.interactions.commands.localization.ResourceBundleLocalizationFunction;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import ti4.discord.GuildCommandRegistration;
@@ -42,44 +40,29 @@ class CommandLocalizationTest {
     private static final String MALFORMED_BASENAME = "i18n-test/malformed/commands";
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
-    private LanguageAllowlist allowlist;
-
     @BeforeAll
     static void buildCommandsWithoutSpring() {
         CommandTreeFixture.slashCommands();
         CommandTreeFixture.contextCommands();
     }
 
-    @BeforeEach
-    void captureAllowlist() {
-        allowlist = LanguageAllowlist.capture();
-    }
+    @Test
+    void russianCardCommandDescriptionsAreAvailableByDefault() {
 
-    @AfterEach
-    void restoreAllowlist() {
-        allowlist.restore();
+        LocalizationFunction localization = CommandLocalization.production();
+        assertThat(localization).isNotNull();
+        assertThat(localization.apply("ac.description")).containsOnlyKeys(DiscordLocale.RUSSIAN);
+        assertThat(localization.apply("pn.send.options.promissory_note_id.description"))
+                .containsOnlyKeys(DiscordLocale.RUSSIAN);
+        assertThat(localization.apply("so.score.description")).containsOnlyKeys(DiscordLocale.RUSSIAN);
+        assertThat(localization.apply("ac.name")).isEmpty();
     }
 
     @Test
-    void noTranslatedCommandBundleShipsToday() {
-        assertThat(CommandLocalization.load(CommandLocalization.BASENAME, LOADER)
-                        .isEmpty())
-                .isTrue();
-
-        allowlist.clear();
-        assertThat(CommandLocalization.forGuild("any")).isNull();
-
-        allowlist.set("*");
-        assertThat(CommandLocalization.forGuild("any")).isNull();
-    }
-
-    @Test
-    void everyCommandIsByteIdenticalWithTheWiringEnabledEverywhere() {
-        allowlist.set("*");
+    void everyCommandIsByteIdenticalWithoutABundle() {
         List<CommandSource> sources = GuildCommandRegistration.productionSources();
 
-        List<CommandData> built =
-                GuildCommandRegistration.build(sources, CommandLocalization.forGuild("any"), failOnAlert());
+        List<CommandData> built = GuildCommandRegistration.build(sources, null, failOnAlert());
 
         assertEachIdenticalToPlainBuild(sources, built);
     }
@@ -149,17 +132,17 @@ class CommandLocalizationTest {
     }
 
     /**
-     * Why CommandLocalization does not use JDA's ResourceBundleLocalizationFunction: with no commands_ru file,
-     * ResourceBundle.getBundle falls back to the base commands.properties, so JDA would send the English text as the
-     * Russian localization of every command and change the payload.
+     * A key omitted from a partial bundle still resolves through JDA's English base bundle.
+     * CommandLocalization omits the Russian locale for such keys.
      */
     @Test
     void jdasBundleFunctionWouldSendEnglishAsRussian() {
-        LocalizationFunction jda = ResourceBundleLocalizationFunction.fromBundles(
-                        CommandLocalization.BASENAME, DiscordLocale.RUSSIAN)
+        LocalizationFunction jda = ResourceBundleLocalizationFunction.fromBundles(TEST_BASENAME, DiscordLocale.RUSSIAN)
                 .build();
 
-        assertThat(jda.apply("help.description")).containsEntry(DiscordLocale.RUSSIAN, "Help");
+        assertThat(jda.apply("ac.description")).containsEntry(DiscordLocale.RUSSIAN, "Action Cards");
+        assertThat(CommandLocalization.load(TEST_BASENAME, LOADER).apply("ac.description"))
+                .isEmpty();
     }
 
     @Test

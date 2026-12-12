@@ -14,6 +14,7 @@ import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.SupportedLanguage;
 import ti4.model.AbilityModel;
 import ti4.model.BreakthroughModel;
 import ti4.model.ColorModel;
@@ -437,6 +438,11 @@ class PlayerAreaText {
 
     @Nullable
     static MessageEmbed embed(Game game, Player seat, Item item) {
+        return embed(game, seat, item, SupportedLanguage.EN);
+    }
+
+    @Nullable
+    static MessageEmbed embed(Game game, Player seat, Item item, SupportedLanguage language) {
         return switch (item.kind()) {
             case TECH, FACTION_TECH_NOT_RESEARCHED -> {
                 TechnologyModel model = Mapper.getTech(item.id());
@@ -486,7 +492,9 @@ class PlayerAreaText {
             }
             case BREAKTHROUGH -> {
                 BreakthroughModel model = seat.getBreakthroughModel(item.id());
-                yield model == null ? null : FrankenAlternateTextService.getBreakthroughEmbed(game, model, false);
+                yield model == null
+                        ? null
+                        : FrankenAlternateTextService.getBreakthroughEmbed(game, model, false, language);
             }
         };
     }

@@ -87,6 +87,7 @@
     "abilityWindow": "When you roll for a units' BOMBARDMENT ability",
     "abilityText": "For each hit produced, before applying modifiers, you may gain 1 commodity or convert 1 commodity to a trade good.",
     "unlockCondition": "Produce at least 2 hits during a BOMBARDMENT roll.",
+    "notes": "Dane ruling on destroy abilities, also known as the \"Lucky Shot\" rule, states that you cannot target your own units with destroy abilities, so you thus cannot BOMBARD your own units.",
     "source": "beans"
   },
   {

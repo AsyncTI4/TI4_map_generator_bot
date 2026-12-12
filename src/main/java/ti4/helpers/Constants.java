@@ -938,7 +938,6 @@ public final class Constants {
     public static final String PRINT_OMEGA_PHASE_RULES = "print_omega_phase_rules";
     public static final String PRIORITY_POSITION = "priority_position";
     public static final String VOICE_OF_THE_COUNCIL_ID = "voice_of_the_council_omegaphase";
-    public static final String VOICE_OF_THE_COUNCIL_PO = "Voice of the Council";
     public static final String RESET_VOICE_OF_THE_COUNCIL = "reset_voice_of_the_council";
     public static final String ELECT_VOICE_OF_THE_COUNCIL = "elect_voice_of_the_council";
     public static final String IMPERIUM_REX_ID = "imperium_rex_omegaphase";
@@ -963,9 +962,6 @@ public final class Constants {
     public static final String PO_ID = "public_id";
     public static final String PO_NAME = "public_name";
     public static final String PO_VP_WORTH = "public_vp_worth";
-    public static final String CUSTODIAN = "Custodian/Imperial";
-    public static final String IMPERIAL_RIDER = "Imperial Rider";
-    public static final String SOVEREIGN_CROWN = "Sovereign Crown";
     public static final String REVEALED_PO = "revealedPublicObjectives";
     public static final String CUSTOM_PO_VP = "customPublicVP";
     public static final String SCORED_PO = "scoredPublicObjectives";

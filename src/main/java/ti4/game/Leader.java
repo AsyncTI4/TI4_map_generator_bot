@@ -6,12 +6,14 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.awt.Color;
 import java.util.Comparator;
 import java.util.Optional;
+import javax.annotation.Nullable;
 import lombok.Getter;
 import lombok.Setter;
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import org.apache.commons.lang3.StringUtils;
 import ti4.helpers.Constants;
+import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.model.LeaderModel;
 import ti4.model.Mapper;
@@ -105,45 +107,25 @@ public class Leader {
 
     @JsonIgnore
     public MessageEmbed getLeaderEmbed() {
-        if (getLeaderModel().isEmpty()) {
-            return null;
-        }
-        EmbedBuilder eb = new EmbedBuilder();
-        MessageEmbed modelEmbed = getLeaderModel().get().getRepresentationEmbed(false, false, locked, false);
-        eb.copyFrom(modelEmbed);
-
-        if (tgCount > 0) {
-            String desc = modelEmbed.getDescription();
-            eb.setDescription(desc + "\n" + MiscEmojis.tg(tgCount));
-        }
-
-        if (exhausted) {
-            eb.setColor(Color.GRAY);
-        } else {
-            eb.setColor(Color.GREEN);
-        }
-
-        if (locked) {
-            eb.setColor(Color.RED);
-            eb.setAuthor("🔒 Locked");
-        }
-
-        if (active) {
-            eb.setColor(Color.BLUE);
-            eb.setAuthor("🔒 ACTIVE - Leader will be purged during Status Phase cleanup");
-        }
-
-        return eb.build();
+        return getLeaderEmbed(null, SupportedLanguage.EN);
     }
 
     @JsonIgnore
     public MessageEmbed getLeaderEmbed(Game game) {
-        if (getLeaderModel().isEmpty()) {
+        return getLeaderEmbed(game, SupportedLanguage.EN);
+    }
+
+    @JsonIgnore
+    public MessageEmbed getLeaderEmbed(@Nullable Game game, SupportedLanguage language) {
+        LeaderModel model = Mapper.getLeader(id);
+        if (model == null) {
             return null;
         }
         EmbedBuilder eb = new EmbedBuilder();
-        MessageEmbed modelEmbed = FrankenAlternateTextService.getLeaderEmbed(
-                game, getLeaderModel().get(), false, false, locked, false, game.isTwilightsFallMode());
+        MessageEmbed modelEmbed = game == null
+                ? model.getRepresentationEmbed(false, false, locked, false, false, language)
+                : FrankenAlternateTextService.getLeaderEmbed(
+                        game, model, false, false, locked, false, game.isTwilightsFallMode(), language);
         eb.copyFrom(modelEmbed);
 
         if (tgCount > 0) {

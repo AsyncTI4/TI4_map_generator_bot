@@ -4,15 +4,10 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.function.Function;
 import javax.annotation.Nullable;
-import net.dv8tion.jda.api.entities.channel.Channel;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import ti4.ResourceHelper;
-import ti4.game.Game;
-import ti4.game.persistence.GameManager;
-import ti4.game.persistence.ManagedGame;
 import ti4.i18n.Lang;
 import ti4.i18n.SupportedLanguage;
-import ti4.service.game.GameNameService;
 
 public final class HelpFiles {
 
@@ -41,7 +36,7 @@ public final class HelpFiles {
         if (!hasTranslation(fileName)) {
             return SupportedLanguage.EN;
         }
-        return Lang.of(event, gameOf(event));
+        return Lang.of(event, null);
     }
 
     @Nullable
@@ -63,19 +58,5 @@ public final class HelpFiles {
 
     private static String translatedName(String fileName, SupportedLanguage language) {
         return language.tag() + "/" + fileName;
-    }
-
-    @Nullable
-    private static Game gameOf(GenericInteractionCreateEvent event) {
-        Channel channel = event.getChannel();
-        if (channel == null) {
-            return null;
-        }
-        String gameName = GameNameService.getGameNameFromChannel(channel);
-        if (gameName == null) {
-            return null;
-        }
-        ManagedGame managedGame = GameManager.getManagedGame(gameName);
-        return managedGame == null ? null : managedGame.getGame();
     }
 }
