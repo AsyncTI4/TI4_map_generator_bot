@@ -91,6 +91,10 @@ _Avoid_: Trade, deal
 An agreement between Players that may include a Transaction and is binding only if its terms can be carried out immediately.
 _Avoid_: Contract
 
+**Brokered transaction**:
+A house rule, off by default and never used in Fog of War, that lets two Players who cannot transact still make a Transaction through other Players. Each of those Players is a **Broker**. The Brokers form a chain in which each Player can transact with the next, from the sender to the receiver, and every Broker must approve before the receiver sees the offer. Not in the published rules.
+_Avoid_: Relay trade, middleman trade
+
 ### Map and pieces
 
 **Map**:
