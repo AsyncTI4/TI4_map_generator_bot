@@ -1272,13 +1272,12 @@ public class StartPhaseService {
         if (game.getRound() == 1
                 && !game.isFowMode()
                 && game.getStoredValue("offeredOverrulePurge").isEmpty()) {
+            SupportedLanguage lang = Lang.of(game);
             List<Button> buttons = new ArrayList<>();
-            buttons.add(Buttons.red("purgeOverrule", "Purge Overrule"));
-            buttons.add(Buttons.gray("deleteButtons", "Keep Overrule"));
+            buttons.add(Buttons.red("purgeOverrule", Msg.of("setup.create.purge.button"), lang));
+            buttons.add(Buttons.gray("deleteButtons", Msg.of("setup.create.keep.button"), lang));
             MessageHelper.sendMessageToChannelWithButtons(
-                    game.getTableTalkChannel(),
-                    "If the table agrees, you can use this button to purge _Overrule_.",
-                    buttons);
+                    game.getTableTalkChannel(), Msg.of("setup.create.overrule"), game, buttons);
             game.setStoredValue("offeredOverrulePurge", "yes");
         }
     }
