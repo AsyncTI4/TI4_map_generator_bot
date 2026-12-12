@@ -50,7 +50,7 @@ class CreateGameServiceTest {
             messages.verify(() -> MessageHelper.sendMessageToChannelWithButtons(
                     eq(channel), eq(Msg.of("setup.create.map")), eq(game), buttons.capture()));
             assertThat(buttons.getValue())
-                    .extracting(Button::getId)
+                    .extracting(Button::getCustomId)
                     .containsExactly("miltySetup", "startDraftSystem_nucleusPreset", "addMapString~MDL");
             assertThat(buttons.getValue())
                     .extracting(Button::getLabel)
