@@ -252,7 +252,7 @@ public class TacticalActionService {
         FinishMovementButtons systemButtons = buildFinishMovementButtons(event, game, player, ctx);
         String message = buildFinishMovementMessage(game, player, ctx);
         if (systemButtons.offersLanding()) {
-            message += LandingPlanetNotes.forTile(ctx.tile);
+            message += LandingPlanetNotes.forTile(game, player, ctx.tile);
         }
         MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, systemButtons.buttons());
         if (ctx.unitsWereMoved) {
