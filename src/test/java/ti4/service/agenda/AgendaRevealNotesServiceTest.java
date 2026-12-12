@@ -152,6 +152,62 @@ class AgendaRevealNotesServiceTest extends BaseTi4Test {
     }
 
     @Test
+    void sanctionsSparesCraftyPlayersOnForButNotOnAgainst() {
+        // Yssaril's Crafty lets them hold any number of action cards, so the hand limit of 3 never applies;
+        // the Against outcome still discards 1 at random.
+        Player yssaril = game.addPlayer("200000000000000003", "Yssaril");
+        yssaril.setFaction("yssaril");
+        yssaril.setColor("green");
+        yssaril.addAbility("crafty");
+        giveActionCards(yssaril, 5);
+
+        assertThat(AgendaRevealNotesService.buildNotes(game, "sanctions")).endsWith(yssaril.getFactionEmoji() + " 0/1");
+    }
+
+    @Test
+    void sanctionsSparesIntergalacticLibraryLoansOwnersOnBothOutcomes() {
+        // The Xyrix tech makes the hand limit unaffected by laws and stops laws discarding their action cards.
+        Player xyrix = addXyrixPlayer();
+        xyrix.addTech("frmiscxyrixg");
+        giveActionCards(xyrix, 5);
+
+        assertThat(AgendaRevealNotesService.buildNotes(game, "sanctions")).endsWith(xyrix.getFactionEmoji() + " 0/0");
+    }
+
+    @Test
+    void sanctionsRaisesTheLimitToSixForAnUnlockedXyrixCommander() {
+        // Strificus the Seeker adds 3 to whatever the limit is, so Sanctions leaves them a limit of 6, not 3.
+        Player xyrix = addXyrixPlayer();
+        xyrix.addLeader("xyrixcommander");
+        xyrix.getLeader("xyrixcommander").orElseThrow().setLocked(false);
+        giveActionCards(xyrix, 8);
+
+        assertThat(AgendaRevealNotesService.buildNotes(game, "sanctions")).endsWith(xyrix.getFactionEmoji() + " 2/1");
+    }
+
+    @Test
+    void sanctionsKeepsTheLimitAtThreeWhileTheXyrixCommanderIsLocked() {
+        Player xyrix = addXyrixPlayer();
+        xyrix.addLeader("xyrixcommander");
+        giveActionCards(xyrix, 8);
+
+        assertThat(AgendaRevealNotesService.buildNotes(game, "sanctions")).endsWith(xyrix.getFactionEmoji() + " 5/1");
+    }
+
+    private Player addXyrixPlayer() {
+        Player xyrix = game.addPlayer("200000000000000004", "Xyrix");
+        xyrix.setFaction("xyrix");
+        xyrix.setColor("purple");
+        return xyrix;
+    }
+
+    private static void giveActionCards(Player player, int count) {
+        for (int i = 1; i <= count; i++) {
+            player.setActionCard("sabotage" + i);
+        }
+    }
+
+    @Test
     void otherAgendasAndFogGamesGetNoNotes() {
         assertThat(AgendaRevealNotesService.buildNotes(game, "mutiny")).isEmpty();
 

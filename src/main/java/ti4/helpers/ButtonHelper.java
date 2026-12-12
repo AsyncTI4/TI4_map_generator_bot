@@ -230,6 +230,11 @@ import ti4.website.AsyncTi4WebsiteHelper;
 @UtilityClass
 public class ButtonHelper {
 
+    private static final int AC_HAND_LIMIT = 7;
+    private static final int SANCTIONS_AC_HAND_LIMIT = 3;
+    private static final int ABSOL_SANCTIONS_FAVOURED_AC_HAND_LIMIT = 5;
+    private static final int UNLIMITED_AC_HAND = 999;
+
     public static void deleteTheOneButton(GenericInteractionCreateEvent event) {
         if (event instanceof ButtonInteractionEvent) {
             deleteButtonAndDeleteMessageIfEmpty(event);
@@ -2560,45 +2565,63 @@ public class ButtonHelper {
 
     public static int getACLimit(Game game, Player player) {
         if (player.hasAbility("crafty")) {
-            return 999;
+            return UNLIMITED_AC_HAND;
         }
-        int limit = 7;
-        if (!game.playerHasLeaderUnlockedOrAlliance(player, "xyrixcommander")
-                && !player.hasTech("frmiscxyrixg")
-                && isLawInPlay(game, "sanctions")
-                && !game.isAbsolMode()) {
-            limit = 3;
-        }
-        if (!game.playerHasLeaderUnlockedOrAlliance(player, "xyrixcommander")
-                && !player.hasTech("frmiscxyrixg")
-                && isLawInPlay(game, "absol_sanctions")) {
-            limit = 3;
-            if (game.getLawsInfo().get("absol_sanctions") != null
-                    && game.getLawsInfo().get("absol_sanctions").equalsIgnoreCase(player.getFaction())) {
-                limit = 5;
-            }
-            if (game.getStoredValue("controlTokensOnAgenda" + game.getLaws().get("absol_sanctions"))
-                    .contains(player.getColor())) {
-                limit = 5;
-            }
-        }
+        return baseACLimit(game, player) + acLimitBonus(game, player);
+    }
 
+    public static int getACLimitUnderSanctions(Game game, Player player) {
+        if (player.hasAbility("crafty")) {
+            return UNLIMITED_AC_HAND;
+        }
+        int base = areActionCardsImmuneToLaws(player) ? AC_HAND_LIMIT : SANCTIONS_AC_HAND_LIMIT;
+        return base + acLimitBonus(game, player);
+    }
+
+    public static boolean areActionCardsImmuneToLaws(Player player) {
+        return player.hasTech("frmiscxyrixg");
+    }
+
+    private static int baseACLimit(Game game, Player player) {
+        if (areActionCardsImmuneToLaws(player)) {
+            return AC_HAND_LIMIT;
+        }
+        if (isLawInPlay(game, "absol_sanctions")) {
+            return absolSanctionsACLimit(game, player);
+        }
+        if (isLawInPlay(game, "sanctions") && !game.isAbsolMode()) {
+            return SANCTIONS_AC_HAND_LIMIT;
+        }
+        return AC_HAND_LIMIT;
+    }
+
+    private static int absolSanctionsACLimit(Game game, Player player) {
+        String electedFaction = game.getLawsInfo().get("absol_sanctions");
+        boolean elected = electedFaction != null && electedFaction.equalsIgnoreCase(player.getFaction());
+        boolean controlsTokenOnLaw = game.getStoredValue(
+                        "controlTokensOnAgenda" + game.getLaws().get("absol_sanctions"))
+                .contains(player.getColor());
+        return elected || controlsTokenOnLaw ? ABSOL_SANCTIONS_FAVOURED_AC_HAND_LIMIT : SANCTIONS_AC_HAND_LIMIT;
+    }
+
+    private static int acLimitBonus(Game game, Player player) {
+        int bonus = 0;
         if (player.getTechs().contains("absol_nm")) {
-            limit += 3;
+            bonus += 3;
         }
         if (player.getRelics().contains("e6-g0_network")) {
-            limit += 2;
+            bonus += 2;
         }
         if (player.hasAbility("neurotropic_dormant")) {
-            limit += 1;
+            bonus += 1;
         }
         if (player.hasAbility("neurotropic_active")) {
-            limit += 2;
+            bonus += 2;
         }
         if (game.playerHasLeaderUnlockedOrAlliance(player, "xyrixcommander")) {
-            limit += 3;
+            bonus += 3;
         }
-        return limit;
+        return bonus;
     }
 
     public static void checkACLimit(Game game, Player player) {
