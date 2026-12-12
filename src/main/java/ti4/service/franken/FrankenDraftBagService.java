@@ -599,14 +599,15 @@ public class FrankenDraftBagService {
         gm.ifPresentOrElse(updateStatusMessage(game, msg, type), sendNewStatusMessage(game, msg, type));
     }
 
-    public static void updateFinishedBuildingMessage(Game game) {
+    public static boolean updateFinishedBuildingMessage(Game game) {
         BagDraft draft = game.getActiveBagDraft();
-        if (draft == null) return;
+        if (draft == null) return false;
 
         String msg = draft.getFinishedBuildingMessage();
         GameMessageType type = GameMessageType.BAG_DRAFT;
         Optional<GameMessage> gm = GameMessageManager.getOne(game.getName(), type);
         gm.ifPresentOrElse(updateStatusMessage(game, msg, type), sendNewStatusMessage(game, msg, type));
+        return true;
     }
 
     private static Consumer<GameMessage> updateStatusMessage(Game game, String newMsg, GameMessageType type) {

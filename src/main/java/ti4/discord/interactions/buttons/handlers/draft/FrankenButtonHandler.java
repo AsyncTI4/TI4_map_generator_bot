@@ -190,7 +190,10 @@ public class FrankenButtonHandler {
             sendFactionSummary(tabletalk == null ? game.getMainGameChannel() : tabletalk, summaryPages);
         }
 
-        FrankenDraftBagService.updateFinishedBuildingMessage(game);
+        if (!FrankenDraftBagService.updateFinishedBuildingMessage(game)) {
+            MessageHelper.sendEphemeralMessageToEventChannel(
+                    event, "I couldn't find an active bag draft. I still marked your faction as finished.");
+        }
         ButtonHelper.deleteMessage(event);
         for (Player p : game.getRealPlayers()) {
             if ("n".equals(p.getStoredValue(key))) return;

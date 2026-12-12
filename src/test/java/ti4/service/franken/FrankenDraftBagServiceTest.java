@@ -1,6 +1,6 @@
 package ti4.service.franken;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 import org.junit.jupiter.api.Test;
@@ -12,6 +12,6 @@ class FrankenDraftBagServiceTest {
         Game game = new Game();
         assertNull(game.getActiveBagDraft());
 
-        assertDoesNotThrow(() -> FrankenDraftBagService.updateFinishedBuildingMessage(game));
+        assertFalse(FrankenDraftBagService.updateFinishedBuildingMessage(game));
     }
 }
