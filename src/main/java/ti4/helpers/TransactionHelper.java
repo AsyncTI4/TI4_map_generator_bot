@@ -532,7 +532,8 @@ public class TransactionHelper {
                             receiver.addTech(furtherDetail);
 
                             ButtonHelperCommanders.resolveNekroCommanderCheck(receiver, furtherDetail, game);
-                            CommanderUnlockCheckService.checkPlayer(receiver, "nekro", "netrunners");
+                            CommanderUnlockCheckService.checkPlayer(receiver, "nekro");
+                            CommanderUnlockCheckService.checkAllPlayersInGame(game, "netrunners");
                         }
                         case "EntanglementAgent", "EntanglementCommander" ->
                             transferEntanglementLeader(sender, receiver, furtherDetail, game);
@@ -622,7 +623,8 @@ public class TransactionHelper {
         sender.removeTech(techID);
         receiver.addTech(techID);
         ButtonHelperCommanders.resolveNekroCommanderCheck(receiver, techID, game);
-        CommanderUnlockCheckService.checkPlayer(receiver, "nekro", "netrunners");
+        CommanderUnlockCheckService.checkPlayer(receiver, "nekro");
+        CommanderUnlockCheckService.checkAllPlayersInGame(game, "netrunners");
         TechInfoService.sendTechInfo(sender);
         TechInfoService.sendTechInfo(receiver);
         return true;
@@ -2813,6 +2815,7 @@ public class TransactionHelper {
             }
             case "Technology" -> {
                 p2.addTech(amountToTrans);
+                CommanderUnlockCheckService.checkAllPlayersInGame(game, "netrunners");
                 MessageHelper.sendMessageToCorrectChannel(
                         p2,
                         withPlayer(Msg.of("transaction.sent.technologyReceived"), p2, PlayerForm.REPRESENTATION)

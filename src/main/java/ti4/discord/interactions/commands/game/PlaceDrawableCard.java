@@ -87,7 +87,7 @@ class PlaceDrawableCard extends GameStateSubcommand {
 
     private boolean isCardTypeValid(String deckType, String cardId) {
         return switch (deckType) {
-            case ACTION_CARD -> Mapper.getActionCard(normalizeCardId(cardId)) != null;
+            case ACTION_CARD -> Mapper.isValidActionCard(cardId);
             case SECRET_OBJECTIVE -> Mapper.getSecretObjective(normalizeCardId(cardId)) != null;
             case RELIC -> Mapper.getRelic(cardId) != null;
             case EXPLORE -> Mapper.getExplore(cardId) != null;

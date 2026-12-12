@@ -349,6 +349,7 @@ public class CommanderUnlockCheckService {
                         .filter(color -> player.getTechs().stream()
                                 .map(Mapper::getTech)
                                 .filter(Objects::nonNull)
+                                .filter(tech -> !tech.isUnitUpgrade())
                                 .filter(tech -> tech.getTypes().contains(color))
                                 .anyMatch(tech -> game.getRealPlayersExcludingThis(player).stream()
                                         .anyMatch(other -> other.hasTech(tech.getAlias()))))

@@ -37,6 +37,7 @@ import ti4.model.TechnologyModel;
 import ti4.model.TechnologyModel.TechnologyType;
 import ti4.service.button.ReactionService;
 import ti4.service.emoji.FactionEmojis;
+import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.leader.agent.modules.homebrew.beans.NetrunnersAgent;
 import ti4.service.regex.RegexService;
 
@@ -162,6 +163,7 @@ public class ListTechService {
                     ButtonHelperCommanders.resolveMuaatCommanderCheck(player, game, event, "used the Entropic Scar.");
                 }
                 player.addTech(tech);
+                CommanderUnlockCheckService.checkAllPlayersInGame(game, "netrunners");
                 NetrunnersAbilityHandler.resolveNeuralInstrumentsDebt(player, game, event);
                 NetrunnersTechHandler.resolveDataMining(event, game, player, tech);
                 NetrunnersAgent.offerAfterGainingTech(event, game, player, tech);
