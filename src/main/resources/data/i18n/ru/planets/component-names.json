@@ -306,7 +306,8 @@
   },
   "lockedmallice": {
     "name": "Мэллис (неактивная)",
-    "shortName": "Мэллис"
+    "shortName": "Мэллис",
+    "legendaryAbilityName": "Штаб-Квартира Экстеррикс"
   },
   "lodor": {
     "name": "Лодор",
@@ -579,6 +580,9 @@
   "trenlak": {
     "name": "Трен'лак",
     "shortName": "Трен'лак"
+  },
+  "triad": {
+    "name": "Триада"
   },
   "tsionstation": {
     "name": "Станция Цион",

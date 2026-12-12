@@ -350,6 +350,30 @@
     "name": "Пролётные Диоды",
     "shortName": "Пролётные Диоды"
   },
+  "tf-amalgamation": {
+    "name": "Слияние"
+  },
+  "tf-ambush": {
+    "name": "Засада"
+  },
+  "tf-armada": {
+    "name": "Армада"
+  },
+  "tf-assimilate": {
+    "name": "Ассимиляция"
+  },
+  "tf-awaken": {
+    "name": "Пробуждение"
+  },
+  "tf-crafty": {
+    "name": "Коварство"
+  },
+  "tf-crucible": {
+    "name": "Горнило"
+  },
+  "tf-devotion": {
+    "name": "Фанатизм"
+  },
   "tf-dimensionaltear": {
     "name": "Пространственный разрыв"
   },
@@ -359,8 +383,83 @@
   "tf-fabrication": {
     "name": "Подделка"
   },
+  "tf-foresight": {
+    "name": "Предвидение"
+  },
+  "tf-guildships": {
+    "name": "Звездолёты Гильдии"
+  },
+  "tf-harrow": {
+    "name": "Ковровая Бомбардировка"
+  },
+  "tf-indoctrination": {
+    "name": "Пропаганда"
+  },
+  "tf-liberate": {
+    "name": "Освобождение"
+  },
+  "tf-mitosis": {
+    "name": "Митоз"
+  },
+  "tf-munitions": {
+    "name": "Резервный Боекомплект"
+  },
+  "tf-nomadic": {
+    "name": "Кочевники"
+  },
+  "tf-orbitaldrop": {
+    "name": "Орбитальный Десант"
+  },
+  "tf-peaceaccords": {
+    "name": "Мирные соглашения"
+  },
+  "tf-pillage": {
+    "name": "Мародёрство"
+  },
+  "tf-quantumentanglement": {
+    "name": "Квантовая Запутанность"
+  },
+  "tf-raidformation": {
+    "name": "Боевое Построение"
+  },
+  "tf-reclamation": {
+    "name": "Возвращение"
+  },
+  "tf-scavenge": {
+    "name": "Мусорщики"
+  },
+  "tf-scheming": {
+    "name": "Интриги"
+  },
+  "tf-slipstream": {
+    "name": "Гравитационный манёвр"
+  },
+  "tf-stalltactics": {
+    "name": "Отвлекающий Манёвр"
+  },
   "tf-starforge": {
     "name": "Звёздная кузня"
+  },
+  "tf-stymie": {
+    "name": "Безвыходное положение"
+  },
+  "tf-survivalinstinct": {
+    "name": "Инстинкт Выживания"
+  },
+  "tf-telepathic": {
+    "name": "Телепатия"
+  },
+  "tf-terraform": {
+    "name": "Терраформирование"
+  },
+  "tf-unrelenting": {
+    "name": "Безжалостность"
+  },
+  "tf-versatile": {
+    "name": "Гибкость"
+  },
+  "tf-voidborn": {
+    "name": "Рожденные в бездне"
   },
   "tp": {
     "name": "Транспаристальная Броня",
