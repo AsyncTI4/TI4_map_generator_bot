@@ -93,7 +93,10 @@ public final class Buttons {
     public static final Button DRAW_1_ACTION_CARD_DELETE = green("draw_1_ACDelete", "Draw 1 Action Card");
     public static final Button DIPLO_READY_2_PLANETS = green("diploRefresh2", "Ready 2 Planets");
     public static final Button DIPLO_READY_PLANETS = green("diploRefresh2", "Ready Planets");
+
+    @Deprecated
     public static final Button TRANSACTION = blue("transaction", "Transaction");
+
     public static final Button USE_PRODUCTION_BIOMES =
             blue("useProductionBiomes", "Use Production Biomes", FactionEmojis.Hacan);
 
@@ -133,10 +136,18 @@ public final class Buttons {
             green("deal2SOToAll", "Deal 2 Secret Objectives To All", CardEmojis.SecretObjectiveAlt);
 
     // Cards Info Buttons
+    @Deprecated
     public static final Button EDIT_SUMMARIES = blue("editEndOfRoundSummaries", "Edit Summaries");
+
+    @Deprecated
     public static final Button EDIT_NOTEPAD = blue("notepadEdit~MDL", "Edit Notes");
+
+    @Deprecated
     public static final Button POST_NOTEPAD = blue("notepadPost", "Post Notes");
+
+    @Deprecated
     public static final Button REFRESH_INFO = green("refreshInfoButtons", "Other Info");
+
     private static final Button REFRESH_AC_INFO = green("refreshACInfo", "Action Card Info", CardEmojis.ActionCard);
     private static final Button REFRESH_AC_INFO_TF =
             green("refreshACInfo", "Action Card Info", CardEmojis.TF_Action_Card);
@@ -360,6 +371,26 @@ public final class Buttons {
 
     public static Button cancel(SupportedLanguage lang) {
         return gray("deleteButtons", Msg.of("common.cancel.button"), lang);
+    }
+
+    public static Button transaction(SupportedLanguage lang) {
+        return blue("transaction", Msg.of("common.transaction.button"), lang);
+    }
+
+    public static Button editSummaries(SupportedLanguage lang) {
+        return blue("editEndOfRoundSummaries", Msg.of("common.editSummaries.button"), lang);
+    }
+
+    public static Button editNotepad(SupportedLanguage lang) {
+        return blue("notepadEdit~MDL", Msg.of("common.editNotepad.button"), lang);
+    }
+
+    public static Button postNotepad(SupportedLanguage lang) {
+        return blue("notepadPost", Msg.of("common.postNotepad.button"), lang);
+    }
+
+    public static Button refreshInfo(SupportedLanguage lang) {
+        return green("refreshInfoButtons", Msg.of("common.refreshInfo.button"), lang);
     }
 
     public static Button declineDeleteButtons(SupportedLanguage lang) {

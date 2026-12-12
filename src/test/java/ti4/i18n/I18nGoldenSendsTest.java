@@ -45,8 +45,7 @@ import ti4.testUtils.discord.FakeMessage;
  * Byte-identity check for the Msg overloads. Each case builds the legacy String exactly as a real call site does today
  * and sends it through the String overload, then sends the equivalent {@link Msg} (rendered from the test-only golden
  * bundle) through the new overload. Both sends go through the in-memory FakeDiscord, and the posted message contents,
- * and for button cases the button ids, labels, emoji and styles, must match exactly. The game is not on the
- * language allowlist, so Lang resolves to English, as it does for every game while the feature is dark.
+ * and for button cases the button ids, labels, emoji and styles, must match exactly. The game uses the default language.
  */
 class I18nGoldenSendsTest extends BaseTi4Test {
 
@@ -83,7 +82,7 @@ class I18nGoldenSendsTest extends BaseTi4Test {
     }
 
     @Test
-    void gameIsDarkSoLanguageIsEnglish() {
+    void defaultLanguageIsEnglish() {
         assertThat(Lang.of(game)).isEqualTo(SupportedLanguage.EN);
         assertThat(Lang.of(player)).isEqualTo(SupportedLanguage.EN);
     }

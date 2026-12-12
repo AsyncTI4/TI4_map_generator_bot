@@ -32,6 +32,7 @@ import ti4.helpers.thundersedge.TeHelperUnits;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.i18n.Texts;
@@ -46,6 +47,7 @@ import ti4.service.emoji.ExploreEmojis;
 import ti4.service.fow.FOWPlusService;
 import ti4.service.info.SecretObjectiveInfoService;
 import ti4.service.leader.CommanderUnlockCheckService;
+import ti4.service.objectives.CustomObjective;
 import ti4.service.planet.AddPlanetService;
 import ti4.service.relic.AlluringThroneService;
 import ti4.service.tech.ListTechService;
@@ -161,11 +163,8 @@ public class RelicHelper {
             Player player, GenericInteractionCreateEvent event, Game game, String relicID, String verb) {
         player.addRelic(relicID);
         RelicModel relicModel = Mapper.getRelic(relicID);
-        String relicName = relicModel == null ? relicID : relicModel.getName();
-        Msg gained = RelicExploreTexts.withRaw(
-                        RelicExploreTexts.withPlayer(Msg.of("explore.relic.gained"), player, PlayerForm.REPRESENTATION),
-                        "relic",
-                        relicName)
+        Msg gained = RelicExploreTexts.withPlayer(Msg.of("explore.relic.gained"), player, PlayerForm.REPRESENTATION)
+                .with("relic", Arg.model(ModelType.RELIC, relicID))
                 .with("verb", verb);
         String message = RelicExploreTexts.text(gained, player);
         if (game.isFowMode()) {
@@ -175,7 +174,9 @@ public class RelicHelper {
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
         } else {
             MessageHelper.sendMessageToChannelWithEmbed(
-                    player.getCorrectChannel(), message, relicModel.getRepresentationEmbed(false, true));
+                    player.getCorrectChannel(),
+                    message,
+                    relicModel.getRepresentationEmbed(false, true, RelicExploreTexts.lang(player)));
         }
         resolveDrawnRelicEffects(event, game, player, relicID);
         WhiteTfUnitHandler.resolveMonumentRelicDraw(event, game, player);
@@ -233,7 +234,7 @@ public class RelicHelper {
                 SecretObjectiveInfoService.sendSecretObjectiveInfo(game, player);
             }
             case "shard" -> {
-                Integer poIndex = game.addCustomPO("Shard of the Throne", 1);
+                Integer poIndex = game.addCustomPO(CustomObjective.SHARD_OF_THE_THRONE, 1);
                 game.scorePublicObjective(player.getUserID(), poIndex);
                 helpMessage.add(RelicExploreTexts.text(
                         RelicExploreTexts.withPlayer(
@@ -257,8 +258,8 @@ public class RelicHelper {
 
             case "absol_shardofthethrone1", "absol_shardofthethrone2", "absol_shardofthethrone3" -> {
                 int absolShardNum = Integer.parseInt(StringUtils.right(relicID, 1));
-                String customPOName = "Shard of the Throne (" + absolShardNum + ")";
-                Integer poIndex = game.addCustomPO(customPOName, 1);
+                String customPOName = CustomObjective.SHARD_OF_THE_THRONE.numberedLegacyName(absolShardNum);
+                Integer poIndex = game.addCustomPO(CustomObjective.SHARD_OF_THE_THRONE, absolShardNum, 1);
                 game.scorePublicObjective(player.getUserID(), poIndex);
                 helpMessage.add("Custom objective _" + customPOName + "_ has been added.\n" + player.getRepresentation()
                         + " scored _" + customPOName + "_.");
@@ -347,12 +348,13 @@ public class RelicHelper {
         boolean officialShard = false;
         switch (relicID) {
             case "shard" -> {
-                shardCustomPOName = "Shard of the Throne";
+                shardCustomPOName = game.customPOKey(CustomObjective.SHARD_OF_THE_THRONE)
+                        .orElse(CustomObjective.SHARD_OF_THE_THRONE.storageKey());
                 officialShard = true;
             }
             case "absol_shardofthethrone1", "absol_shardofthethrone2", "absol_shardofthethrone3" -> {
                 int absolShardNum = Integer.parseInt(StringUtils.right(relicID, 1));
-                shardCustomPOName = "Shard of the Throne (" + absolShardNum + ")";
+                shardCustomPOName = game.customPOKey(CustomObjective.SHARD_OF_THE_THRONE, absolShardNum);
             }
             case "thetriad" -> p1.removePlanet("triad");
             case "gedustation" -> p1.removePlanet("gedustation");
@@ -372,7 +374,8 @@ public class RelicHelper {
                         RelicExploreTexts.withPlayer(
                                 Msg.of("explore.relic.shard.lost"), p1, PlayerForm.REPRESENTATION));
             } else {
-                String msg = p1.getRepresentation() + " lost 1 point due to losing _" + shardCustomPOName + "_.";
+                String msg = p1.getRepresentation() + " lost 1 point due to losing _"
+                        + CustomObjective.englishName(shardCustomPOName) + "_.";
                 MessageHelper.sendMessageToChannel(p1.getCorrectChannel(), msg);
             }
         }
@@ -413,8 +416,6 @@ public class RelicHelper {
 
         String p1 = sender.getRepresentationNoPing();
         String p2 = receiver.getRepresentationNoPing();
-        String fragString = count + " " + trait + " " + ExploreEmojis.getFragEmoji(trait) + " relic fragment"
-                + (count == 1 ? "" : "s");
         String message = RelicExploreTexts.text(
                 Msg.of("explore.relic.fragments.sent")
                         .with("sender", Arg.raw(p1))
@@ -432,7 +433,14 @@ public class RelicHelper {
             MessageHelper.sendMessageToChannel(receiver.getPrivateChannel(), message);
 
             // Add extra message for transaction visibility
-            FoWHelper.pingPlayersTransaction(game, event, sender, receiver, fragString, null);
+            FoWHelper.pingPlayersTransaction(
+                    game,
+                    sender,
+                    receiver,
+                    Msg.of("transaction.fow.object.relicFragments")
+                            .with("count", Arg.count(count))
+                            .with("trait", Arg.raw(trait))
+                            .with("emoji", Arg.raw(String.valueOf(ExploreEmojis.getFragEmoji(trait)))));
         }
         TransactionHelper.checkTransactionLegality(game, sender, receiver);
         LieInWaitService.check(sender, receiver, game);

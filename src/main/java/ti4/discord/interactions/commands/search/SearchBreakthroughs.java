@@ -6,8 +6,9 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 import net.dv8tion.jda.api.interactions.commands.OptionMapping;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
-import ti4.model.BreakthroughModel;
 import ti4.model.Mapper;
 import ti4.model.Source.ComponentSource;
 
@@ -23,21 +24,19 @@ class SearchBreakthroughs extends SearchComponentModelSubcommand {
         ComponentSource source =
                 ComponentSource.fromString(event.getOption(Constants.SOURCE, null, OptionMapping::getAsString));
 
+        SupportedLanguage language = Lang.of(event, null);
         if (Mapper.isValidBreakthrough(searchString)) {
             event.getChannel()
-                    .sendMessageEmbeds(getEmbeds(Mapper.getBreakthrough(searchString)))
+                    .sendMessageEmbeds(
+                            Mapper.getBreakthrough(searchString).getRepresentationEmbedsWithLinkedUnit(true, language))
                     .queue(Consumers.nop(), BotLogger::catchRestError);
             return;
         }
 
         List<MessageEmbed> messageEmbeds = Mapper.getBreakthroughs().values().stream()
                 .filter(model -> model.search(searchString, source))
-                .flatMap(model -> getEmbeds(model).stream())
+                .flatMap(model -> model.getRepresentationEmbedsWithLinkedUnit(true, language).stream())
                 .toList();
         SearchHelper.sendSearchEmbedsToEventChannel(event, messageEmbeds);
-    }
-
-    private static List<MessageEmbed> getEmbeds(BreakthroughModel breakthrough) {
-        return breakthrough.getRepresentationEmbedsWithLinkedUnit(true);
     }
 }

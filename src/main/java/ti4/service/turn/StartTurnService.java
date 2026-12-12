@@ -1098,7 +1098,7 @@ public class StartTurnService {
                     factionChecker + "exhaustTech_dsuydag", "Exhaust Messiah Protocols", TechEmojis.BioticTech));
         }
 
-        Button transaction = Buttons.TRANSACTION;
+        Button transaction = Buttons.transaction(lang);
         startButtons.add(transaction);
         Button modify = Buttons.gray("getModifyTiles", StartTurnMessages.modifyUnitsButton(), lang);
         startButtons.add(modify);

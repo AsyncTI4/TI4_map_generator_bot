@@ -12,6 +12,8 @@ import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.Nullable;
 import ti4.helpers.Helper;
 import ti4.helpers.Storage;
+import ti4.i18n.ModelType;
+import ti4.i18n.SupportedLanguage;
 import ti4.model.Source.ComponentSource;
 import ti4.service.emoji.CardEmojis;
 
@@ -104,10 +106,15 @@ public class GalacticEventModel implements ModelInterface, EmbeddableModel {
     }
 
     public MessageEmbed getRepresentationEmbed(boolean includeID) {
+        return getRepresentationEmbed(includeID, SupportedLanguage.EN);
+    }
+
+    public MessageEmbed getRepresentationEmbed(boolean includeID, SupportedLanguage language) {
         EmbedBuilder eb = new EmbedBuilder();
 
-        String sb = CardEmojis.Event + "__**" + name + "**__" + source.emoji();
-        eb.setTitle(sb);
+        String displayName = Mapper.getLocalizedText().field(ModelType.GALACTIC_EVENT, alias, "name", name, language);
+        eb.setTitle(StringUtils.abbreviate(
+                CardEmojis.Event + "__**" + displayName + "**__" + source.emoji(), MessageEmbed.TITLE_MAX_LENGTH));
 
         eb.setDescription(getText());
         if (notes != null) {

@@ -1,0 +1,294 @@
+{
+  "aetherpassage": {
+    "name": "Полет Сквозь Эфир",
+    "shortName": "Полет Сквозь Эфир"
+  },
+  "amalgamation": {
+    "name": "Слияние",
+    "shortName": "Слияние"
+  },
+  "ambush": {
+    "name": "Засада",
+    "shortName": "Засада"
+  },
+  "analytical": {
+    "name": "Аналитический Ум",
+    "shortName": "Аналитический Ум"
+  },
+  "arbiters": {
+    "name": "Арбитры",
+    "shortName": "Арбитры"
+  },
+  "armada": {
+    "name": "Армада",
+    "shortName": "Армада"
+  },
+  "assimilate": {
+    "name": "Ассимиляция",
+    "shortName": "Ассимиляция"
+  },
+  "awaken": {
+    "name": "Пробуждение",
+    "shortName": "Пробуждение"
+  },
+  "bladesorchestra": {
+    "name": "Оркестр Клинка",
+    "shortName": "Оркестр Клинка"
+  },
+  "blood_ties": {
+    "name": "Кровные узы",
+    "shortName": "Кровные узы"
+  },
+  "brilliant": {
+    "name": "Гениальность",
+    "shortName": "Гениальность"
+  },
+  "coalescence": {
+    "name": "Срастание",
+    "shortName": "Срастание"
+  },
+  "council_patronage": {
+    "name": "Покровительство совета",
+    "shortName": "Покровительство совета"
+  },
+  "crafty": {
+    "name": "Коварство",
+    "shortName": "Коварство"
+  },
+  "creuss_gate": {
+    "name": "Врата Креусса",
+    "shortName": "Врата Креусса"
+  },
+  "dark_whispers": {
+    "name": "Шёпот из Тьмы",
+    "shortName": "Шёпот из Тьмы"
+  },
+  "devotion": {
+    "name": "Фанатизм",
+    "shortName": "Фанатизм"
+  },
+  "devour": {
+    "name": "Пожрать Врага",
+    "shortName": "Пожрать Врага"
+  },
+  "distant_suns": {
+    "name": "Далёкие Звезды",
+    "shortName": "Далёкие Звезды"
+  },
+  "edict": {
+    "name": "Эдикт",
+    "shortName": "Эдикт"
+  },
+  "fabrication": {
+    "name": "Подделка",
+    "shortName": "Подделка"
+  },
+  "foresight": {
+    "name": "Предвидение",
+    "shortName": "Предвидение"
+  },
+  "fragile": {
+    "name": "Хрупкость",
+    "shortName": "Хрупкость"
+  },
+  "future_sight": {
+    "name": "Взор в Будущее",
+    "shortName": "Взор в Будущее"
+  },
+  "galactic_threat": {
+    "name": "Галактическая Угроза",
+    "shortName": "Галактическая Угроза"
+  },
+  "galvanize": {
+    "name": "Закалка",
+    "shortName": "Закалка"
+  },
+  "gashlai_physiology": {
+    "name": "Физиология Гашлай",
+    "shortName": "Физиология Гашлай"
+  },
+  "guild_ships": {
+    "name": "Звездолёты Гильдии",
+    "shortName": "Звездолёты Гильдии"
+  },
+  "harrow": {
+    "name": "Ковровая Бомбардировка",
+    "shortName": "Ковровая Бомбардировка"
+  },
+  "hubris": {
+    "name": "Высокомерие",
+    "shortName": "Высокомерие"
+  },
+  "imperia": {
+    "name": "Империя",
+    "shortName": "Империя"
+  },
+  "incursion": {
+    "name": "Набеги",
+    "shortName": "Набеги"
+  },
+  "indoctrination": {
+    "name": "Пропаганда",
+    "shortName": "Пропаганда"
+  },
+  "laws_order": {
+    "name": "Главенство Закона",
+    "shortName": "Главенство Закона"
+  },
+  "liberate": {
+    "name": "Освобождение",
+    "shortName": "Освобождение"
+  },
+  "marionettes": {
+    "name": "Марионетки",
+    "shortName": "Марионетки"
+  },
+  "master_of_trade": {
+    "name": "Виртуозные Торговцы",
+    "shortName": "Виртуозные Торговцы"
+  },
+  "miniaturization": {
+    "name": "Миниатюризация",
+    "shortName": "Миниатюризация"
+  },
+  "mitosis": {
+    "name": "Митоз",
+    "shortName": "Митоз"
+  },
+  "munitions": {
+    "name": "Резервный Боекомплект",
+    "shortName": "Резервный Боекомплект"
+  },
+  "nocturne": {
+    "name": "Ноктюрн",
+    "shortName": "Ноктюрн"
+  },
+  "nomadic": {
+    "name": "Кочевники",
+    "shortName": "Кочевники"
+  },
+  "oceanbound": {
+    "name": "Живущие в Океанах",
+    "shortName": "Живущие в Океанах"
+  },
+  "orbital_drop": {
+    "name": "Орбитальный Десант",
+    "shortName": "Орбитальный Десант"
+  },
+  "peace_accords": {
+    "name": "Мирные соглашения",
+    "shortName": "Мирные соглашения"
+  },
+  "phoenixstandard": {
+    "name": "Штандарт Феникса",
+    "shortName": "Штандарт Феникса"
+  },
+  "pillage": {
+    "name": "Мародёрство",
+    "shortName": "Мародёрство"
+  },
+  "plotsplots": {
+    "name": "Планы Внутри Планов",
+    "shortName": "Планы Внутри Планов"
+  },
+  "propagation": {
+    "name": "Распространение",
+    "shortName": "Распространение"
+  },
+  "puppetsoftheblade": {
+    "name": "Марионетки Клинка",
+    "shortName": "Марионетки Клинка"
+  },
+  "quantum_entanglement": {
+    "name": "Квантовая Запутанность",
+    "shortName": "Квантовая Запутанность"
+  },
+  "quash": {
+    "name": "Аннулирование",
+    "shortName": "Аннулирование"
+  },
+  "raid_formation": {
+    "name": "Боевое Построение",
+    "shortName": "Боевое Построение"
+  },
+  "reclamation": {
+    "name": "Возвращение",
+    "shortName": "Возвращение"
+  },
+  "researchteam": {
+    "name": "Исследовательская Группа",
+    "shortName": "Исследовательская Группа"
+  },
+  "riftmeld": {
+    "name": "Технология Разрыва",
+    "shortName": "Технология Разрыва"
+  },
+  "scavenge": {
+    "name": "Мусорщики",
+    "shortName": "Мусорщики"
+  },
+  "scheming": {
+    "name": "Интриги",
+    "shortName": "Интриги"
+  },
+  "slipstream": {
+    "name": "Гравитационный манёвр",
+    "shortName": "Гравитационный манёвр"
+  },
+  "sorrow": {
+    "name": "Скорбь",
+    "shortName": "Скорбь"
+  },
+  "stall_tactics": {
+    "name": "Отвлекающий Манёвр",
+    "shortName": "Отвлекающий Манёвр"
+  },
+  "star_forge": {
+    "name": "Звёздная Кузня",
+    "shortName": "Звёздная Кузня"
+  },
+  "sundered": {
+    "name": "Разлучённые",
+    "shortName": "Разлучённые"
+  },
+  "survivalinstinct": {
+    "name": "Инстинкт Выживания",
+    "shortName": "Инстинкт Выживания"
+  },
+  "technological_singularity": {
+    "name": "Технологическая Сингулярность",
+    "shortName": "Технологическая Сингулярность"
+  },
+  "telepathic": {
+    "name": "Телепатия",
+    "shortName": "Телепатия"
+  },
+  "terragenesis": {
+    "name": "Террагенез",
+    "shortName": "Террагенез"
+  },
+  "the_company": {
+    "name": "Агентская Служба",
+    "shortName": "Агентская Служба"
+  },
+  "the_tribuni": {
+    "name": "Трибуны",
+    "shortName": "Трибуны"
+  },
+  "unrelenting": {
+    "name": "Безжалостность",
+    "shortName": "Безжалостность"
+  },
+  "versatile": {
+    "name": "Гибкость",
+    "shortName": "Гибкость"
+  },
+  "voidborn": {
+    "name": "Рожденные в бездне",
+    "shortName": "Рожденные в бездне"
+  },
+  "zeal": {
+    "name": "Рвение",
+    "shortName": "Рвение"
+  }
+}

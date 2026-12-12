@@ -13,6 +13,8 @@ import ti4.game.Game;
 import ti4.game.Leader;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.PromissoryNoteModel;
@@ -31,7 +33,8 @@ public class LeaderInfoService {
 
     public static void sendLeadersInfo(Game game, Player player) {
         // LEADERS
-        List<MessageEmbed> leaderEmbeds = getPlayersLeaderEmbeds(player);
+        SupportedLanguage language = Lang.of(player);
+        List<MessageEmbed> leaderEmbeds = getPlayersLeaderEmbeds(player, language);
         MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
                 player.getCardsInfoThread(), "**Leaders Information:**", leaderEmbeds, getLeaderButtons());
 
@@ -52,7 +55,7 @@ public class LeaderInfoService {
                                 if (playerLeader == null) {
                                     continue;
                                 }
-                                allianceEmbeds.add(playerLeader.getLeaderEmbed());
+                                allianceEmbeds.add(playerLeader.getLeaderEmbed(null, language));
                             }
                         }
                     }
@@ -78,7 +81,8 @@ public class LeaderInfoService {
                                     true,
                                     false,
                                     false,
-                                    game.isTwilightsFallMode()));
+                                    game.isTwilightsFallMode(),
+                                    language));
                         }
                     }
                 }
@@ -101,7 +105,7 @@ public class LeaderInfoService {
                         if (leader == null) {
                             continue;
                         }
-                        imperiaEmbeds.add(leader.getLeaderEmbed(game));
+                        imperiaEmbeds.add(leader.getLeaderEmbed(game, language));
                     }
                 }
             }
@@ -124,7 +128,7 @@ public class LeaderInfoService {
 
                 Leader commander = game.getRevenantLichCommander(lichPoolOwner, otherPlayer);
                 if (commander != null) {
-                    lichEmbeds.add(Game.getUnlockedLeaderCopy(commander).getLeaderEmbed(game));
+                    lichEmbeds.add(Game.getUnlockedLeaderCopy(commander).getLeaderEmbed(game, language));
                 }
             }
         }
@@ -142,10 +146,10 @@ public class LeaderInfoService {
         return buttons;
     }
 
-    private static List<MessageEmbed> getPlayersLeaderEmbeds(Player player) {
+    private static List<MessageEmbed> getPlayersLeaderEmbeds(Player player, SupportedLanguage language) {
         List<MessageEmbed> embeds = new ArrayList<>();
         for (Leader leader : player.getLeaders()) {
-            embeds.add(leader.getLeaderEmbed(player.getGame()));
+            embeds.add(leader.getLeaderEmbed(player.getGame(), language));
         }
         return embeds;
     }

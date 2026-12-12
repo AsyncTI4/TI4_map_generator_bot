@@ -11,6 +11,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Lang;
 import ti4.message.MessageHelper;
 import ti4.model.ActionCardModel;
 import ti4.model.Mapper;
@@ -60,7 +61,7 @@ class YssarilButtonHandler {
         MessageHelper.sendMessageToChannelWithEmbed(
                 yssaril.getCardsInfoThread(),
                 "For your reference, the text of the action cards offered reads as:",
-                ac.getRepresentationEmbed(false, false, game));
+                ac.getRepresentationEmbed(false, false, game, Lang.of(yssaril)));
     }
 
     @ButtonHandler("yssarilMinisterOfPolicy")

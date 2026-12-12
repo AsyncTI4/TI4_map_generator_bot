@@ -7,7 +7,10 @@ import java.util.Optional;
 import lombok.Data;
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.MessageEmbed;
+import org.apache.commons.lang3.StringUtils;
 import ti4.helpers.PatternHelper;
+import ti4.i18n.ModelType;
+import ti4.i18n.SupportedLanguage;
 import ti4.model.Source.ComponentSource;
 import ti4.model.enums.AutomationStatus;
 import ti4.service.emoji.ExploreEmojis;
@@ -103,9 +106,24 @@ public class ExploreModel implements ModelInterface, EmbeddableModel {
         return getRepresentationEmbed(false, false);
     }
 
+    public String localizedName(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.EXPLORE, id, "name", name, language);
+    }
+
     public MessageEmbed getRepresentationEmbed(boolean includeID, boolean showFlavorText) {
+        return getRepresentationEmbed(includeID, showFlavorText, SupportedLanguage.EN);
+    }
+
+    public MessageEmbed getRepresentationEmbed(SupportedLanguage language) {
+        return getRepresentationEmbed(false, false, language);
+    }
+
+    public MessageEmbed getRepresentationEmbed(boolean includeID, boolean showFlavorText, SupportedLanguage language) {
         EmbedBuilder eb = new EmbedBuilder();
-        eb.setTitle(getTypeEmoji() + "__" + name + "__" + source.emoji(), null);
+        String prefix = getTypeEmoji() + "__";
+        String suffix = "__" + source.emoji();
+        int nameLimit = MessageEmbed.TITLE_MAX_LENGTH - prefix.length() - suffix.length();
+        eb.setTitle(prefix + StringUtils.abbreviate(String.valueOf(localizedName(language)), nameLimit) + suffix, null);
         eb.setColor(getEmbedColor());
         eb.setDescription(text);
         if (notes != null) {

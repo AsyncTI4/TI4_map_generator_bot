@@ -155,10 +155,15 @@ class SendPN extends GameStateSubcommand {
 
         // FoW specific pinging
         if (game.isFowMode()) {
-            String extra = null;
-            if (id.endsWith("_sftt")) extra = "Scores changed.";
+            Msg extra = id.endsWith("_sftt") ? Msg.of("transaction.fow.scoresChanged") : null;
             FoWHelper.pingPlayersTransaction(
-                    game, event, player, targetPlayer, CardEmojis.PN + conditionalPNName + " promissory note", extra);
+                    game,
+                    player,
+                    targetPlayer,
+                    Msg.of("transaction.fow.object.promissoryNote")
+                            .with("emoji", Arg.raw(String.valueOf(CardEmojis.PN)))
+                            .with("name", Arg.raw(conditionalPNName)),
+                    extra);
         }
     }
 }
