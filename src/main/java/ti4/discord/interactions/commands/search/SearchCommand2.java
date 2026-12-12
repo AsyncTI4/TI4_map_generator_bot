@@ -9,7 +9,7 @@ import ti4.helpers.Constants;
 
 public class SearchCommand2 implements ParentCommand {
 
-    private final Map<String, Subcommand> subcommands = Stream.of(
+    private final Map<String, Subcommand> subcommands = Stream.<Subcommand>of(
                     // TO DO:
                     // - keep in this command /search commands, sources, emojis, games, forgames, mygames, mytitles
                     // - create a new command /search_comps for all the rest
@@ -19,6 +19,7 @@ public class SearchCommand2 implements ParentCommand {
                     new SearchEventsSubcommand(),
                     new SearchFactionsSubcommand(),
                     new SearchFactionComponentsSubcommand(),
+                    new SearchMonumentsSubcommand(),
                     // no /search franken_errata yet
                     // no /search generic_cards yet
                     // no /search map_templates yet
@@ -37,7 +38,7 @@ public class SearchCommand2 implements ParentCommand {
 
     @Override
     public String getDescription() {
-        return "Search commands, decks, events, factions, strategy cards, sources, emojis, titles";
+        return "Search commands, decks, events, factions, monuments, strategy cards, sources, emojis, titles";
     }
 
     @Override

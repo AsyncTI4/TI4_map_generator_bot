@@ -4,11 +4,16 @@ import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.XinPnHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.scrapyard.ScrapyardPromissoryHandler;
+import ti4.discord.interactions.buttons.handlers.faction.thundersedge.firmament.ObsidianPromissoryHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.PromissoryNoteHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.PromissoryNoteModel;
@@ -41,6 +46,7 @@ public class SendPromissoryService {
         if ("thpnscrapyard".equals(pnAlias)) {
             ScrapyardPromissoryHandler.offerUnusedCustomRigs(game, receiver);
         }
+        ObsidianPromissoryHandler.notifyMalevolencyReceived(receiver, pnAlias);
 
         // Report outcomes to relevant channels
         PromissoryNoteHelper.sendPromissoryNoteInfo(game, sender, false);
@@ -54,15 +60,24 @@ public class SendPromissoryService {
         if (game.isNoSwapMode()) {
             if (alias.endsWith("sftt")
                     && sender.getPromissoryNotesInPlayArea().contains(receiver.getColor() + "_sftt")) {
-                MessageHelper.sendMessageToChannel(
-                        sender.getCorrectChannel(),
-                        sender.getRepresentation()
-                                + ", you cannot swap _Supports For The Thrones_ in this game (it has banned _Support For The Throne_ swaps).");
+                MessageHelper.sendMessageToCorrectChannel(
+                        sender,
+                        Msg.of("transaction.pn.send.noThroneSwaps")
+                                .with("player", Arg.player(sender, PlayerForm.REPRESENTATION)));
                 return false;
             }
         }
         if (!sender.getPromissoryNotes().containsKey(alias)) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Error sending promissory note.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Msg.of("transaction.pn.send.error"),
+                    Lang.forCorrectChannel(sender),
+                    game);
+            return false;
+        }
+        if (HubrisAllianceRule.refuses(receiver, alias)) {
+            MessageHelper.sendMessageToChannel(
+                    sender.getCardsInfoThread(), HubrisAllianceRule.refusal(sender, receiver));
             return false;
         }
         if (sender.getPromissoryNotesInPlayArea().contains(alias)) {
@@ -70,7 +85,9 @@ public class SendPromissoryService {
             if (owner == null || owner == receiver) return true;
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "You cannot send promissory notes in your play area to anyone except the note's owner.");
+                    Msg.of("transaction.pn.send.playAreaOwnerOnly"),
+                    Lang.forCorrectChannel(sender),
+                    game);
             return false;
         }
         return true;
@@ -99,18 +116,15 @@ public class SendPromissoryService {
 
     private static void reportSentProm(
             Game game, Player sender, Player receiver, PromissoryNoteModel model, boolean reportLost) {
-        String reportMsgFmt = sender.getRepresentation() + " sent %s of " + receiver.getRepresentation() + ".";
-        String reportMsg;
-        if (model.isPlayedDirectlyToPlayArea() && !sender.isPlayerMemberOfAlliance(receiver)) {
-            reportMsg = String.format(reportMsgFmt, model.getNameRepresentation() + " directly to the play area");
-        } else {
-            reportMsg = String.format(reportMsgFmt, "a promissory note to the hand");
-        }
-        MessageHelper.sendMessageToChannel(receiver.getCorrectChannel(), reportMsg);
+        Msg report = model.isPlayedDirectlyToPlayArea() && !sender.isPlayerMemberOfAlliance(receiver)
+                ? Msg.of("transaction.pn.send.toPlayArea").with("pn", Arg.raw(model.getNameRepresentation()))
+                : Msg.of("transaction.pn.send.toHand");
+        report = report.with("sender", Arg.player(sender, PlayerForm.REPRESENTATION));
+        MessageHelper.sendMessageToCorrectChannel(
+                receiver, report.with("receiver", Arg.player(receiver, PlayerForm.REPRESENTATION)));
         if (game.isFowMode()) {
-            MessageHelper.sendMessageToChannel(
-                    sender.getCorrectChannel(),
-                    reportMsg.replace(receiver.getRepresentation(), receiver.getColorIfCanSeeStats(sender)));
+            MessageHelper.sendMessageToCorrectChannel(
+                    sender, report.with("receiver", Arg.raw(receiver.getColorIfCanSeeStats(sender))));
             String extra = null;
             if (model.getAlias().endsWith("_sftt")) extra = "Scores changed.";
             String whatSent = model.isPlayedDirectlyToPlayArea() ? model.getName() : "face down promissory note";
@@ -119,10 +133,14 @@ public class SendPromissoryService {
         if (reportLost) {
             MessageHelper.sendMessageToChannel(
                     sender.getCardsInfoThread(),
-                    "# " + sender.getRepresentation() + " you lost the promissory note _" + model.getName() + "_.");
+                    PromissoryNoteHelper.lostMessage(sender, model.getName()),
+                    Lang.of(sender),
+                    game);
             MessageHelper.sendMessageToChannel(
                     receiver.getCardsInfoThread(),
-                    "# " + receiver.getRepresentation() + " you gained the promissory note _" + model.getName() + "_.");
+                    PromissoryNoteHelper.gainedMessage(receiver, model.getName()),
+                    Lang.of(receiver),
+                    game);
         }
     }
 
@@ -146,11 +164,13 @@ public class SendPromissoryService {
     }
 
     private static void reportReturnedProm(Game game, Player sender, Player receiver, PromissoryNoteModel model) {
-        String reportMsg = sender.getRepresentation() + " returned " + model.getNameRepresentation() + " to "
-                + receiver.getRepresentation() + ".";
-        MessageHelper.sendMessageToChannel(receiver.getCorrectChannel(), reportMsg);
+        Msg reportMsg = Msg.of("transaction.pn.send.returned")
+                .with("sender", Arg.player(sender, PlayerForm.REPRESENTATION))
+                .with("pn", Arg.raw(model.getNameRepresentation()))
+                .with("receiver", Arg.player(receiver, PlayerForm.REPRESENTATION));
+        MessageHelper.sendMessageToCorrectChannel(receiver, reportMsg);
         if (game.isFowMode()) {
-            MessageHelper.sendMessageToChannel(sender.getCorrectChannel(), reportMsg);
+            MessageHelper.sendMessageToCorrectChannel(sender, reportMsg);
             String extra = null;
             if (model.getAlias().endsWith("_sftt")) extra = "Scores changed.";
             FoWHelper.pingPlayersTransaction(game, null, sender, receiver, CardEmojis.PN + model.getName(), extra);

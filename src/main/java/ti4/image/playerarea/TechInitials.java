@@ -3,6 +3,7 @@ package ti4.image.playerarea;
 import java.awt.Color;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
+import ti4.image.draw.ImageText;
 import ti4.image.io.Fonts;
 
 final class TechInitials {
@@ -21,7 +22,7 @@ final class TechInitials {
 
     static void drawLarge(Graphics2D g2, String letter, Color foreground, int x, int y) {
         g2.setFont(Fonts.ti(48));
-        int offset = 20 - g2.getFontMetrics().stringWidth(letter) / 2;
+        int offset = 20 - ImageText.stringWidth(g2, letter) / 2;
         drawOutlined(g2, letter, foreground, x + offset, y + 148, 2);
     }
 
@@ -54,10 +55,10 @@ final class TechInitials {
         g2.setColor(Color.BLACK);
         for (int i = -radius; i <= radius; i++) {
             for (int j = -radius; j <= radius; j++) {
-                g2.drawString(text, x + i, y + j);
+                ImageText.drawString(g2, text, x + i, y + j);
             }
         }
         g2.setColor(foreground);
-        g2.drawString(text, x, y);
+        ImageText.drawString(g2, text, x, y);
     }
 }

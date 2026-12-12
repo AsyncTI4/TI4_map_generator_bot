@@ -1,0 +1,80 @@
+# Localization ratchet floors, read by ti4.i18n.I18nRatchetTest.
+#
+# One line per migrated package: <package> <max>
+#   <max> is the most calls to MessageHelper.send*(...) or Buttons.blue|gray|green|red(...) with a String-literal
+#   display argument that the package may still contain. A count above the floor fails the build; send a Msg instead.
+#   When a PR lowers a package's count, lower its floor to match so it cannot grow back.
+#
+# A Phase 1 PR that migrates a package adds its line here, with the count the test prints in its per-package table.
+# ti4.service.turn: turn start, end and pass texts and the official start-of-turn buttons migrated; the rest is mostly homebrew labels.
+ti4.service.turn 33
+# ti4.cron: autoping, strategy card follow and tech summary reminders migrated; EndOldGamesCron sends no player text.
+ti4.cron 0
+# ti4.service.strategycard: PlayStrategyCardService messages and the official strategy card buttons migrated; the rest is homebrew labels and other services in the package (1-3b and later).
+ti4.service.strategycard 66
+# ti4.helpers.ButtonHelperSCs: the official follow, production, pre-decline, Imperial queue and Trade wash texts migrated (1-3b); the rest is homebrew strategy card sets (anarchy, lumi, monuments, facilities, Iterative Indexing).
+ti4.helpers.ButtonHelperSCs 69
+ti4.service.tactical 5
+ti4.service.tactical.movement 19
+ti4.service.tactical.planet 1
+ti4.service.tactical.postmovement 20
+ti4.discord.interactions.buttons.handlers.unit.TacticalActionButtonHandlers 0
+ti4.helpers.ButtonHelperTacticalAction 56
+# ti4.helpers.ButtonHelperModifyUnits: tactical landing, retreat and production texts (1-4c, 1-4d), combat hit assignment (1-5e, 1-5f) and the official Devotion, opposing-unit hit, Magen, Crimson hero, Gravleash and Assault Cannon texts (1-5h) migrated; homebrew remains.
+ti4.helpers.ButtonHelperModifyUnits 56
+# ti4.service.fow.FOWCombatThreadMirroring: the Fog of War combat thread mirror lines render per recipient (1-5h).
+ti4.service.fow.FOWCombatThreadMirroring 1
+# ti4.helpers.Helper and DeleteButtonsButtonHandler: the official production buttons, production summary, payment prompt and Done texts migrated (1-4d); the rest is homebrew or other flows.
+ti4.helpers.Helper 34
+ti4.discord.interactions.buttons.handlers.other.DeleteButtonsButtonHandler 6
+# ti4.service.combat.StartCombatService: combat start, thread intro, Space Cannon, ANTI-FIGHTER BARRAGE and official cards-info reminders migrated (1-5a), the official general combat buttons (1-5b); homebrew remains.
+ti4.service.combat.StartCombatService 170
+# ti4.helpers.CombatMessageHelper: the combat roll output (heading, unit roll lines, modifiers, totals) moved to combat.roll.* (1-5d).
+ti4.helpers.CombatMessageHelper 0
+# ti4.service.combat.CombatRollService: hit assignment (1-5e) and official roll notes (1-5g) migrated; homebrew remains.
+ti4.service.combat.CombatRollService 23
+# Combat button handlers (1-5i): retreat, cancel-a-hit, bombardment assignment, ready-for-dice and automate texts migrated; the rest is the homebrew Cargo Raiders and Last Stand labels and two button id splits the counter reads as literals.
+ti4.discord.interactions.buttons.handlers.combat 8
+ti4.discord.interactions.buttons.handlers.unit.AssignHitsButtonHandlers 0
+# ti4.helpers.ButtonHelper: the per-unit move, repair, sustain, destroy and remove buttons and the hit assignment list buttons migrated (1-5j); the rest of the class is later rows.
+ti4.helpers.ButtonHelper 436
+# Action cards (1-6a): the play flow, Sabotage window, hand, discard, draw, steal, Reverse Engineer, Twinning and Fog of War target pings moved to ac.* keys. 1-6b moved the per-card target prompts; ActionCardHelper keeps homebrew texts; the packages keep homebrew only (Hydromorphic, Riposte, Incubate, Cymiae, Scrap Metal, Astromantic Cloak, Ghost Protocol, Shameix's Bane, Oracle, Garbozia).
+ti4.helpers.ActionCardHelper 36
+ti4.service.actioncard 3
+ti4.discord.interactions.buttons.handlers.actioncards 13
+ti4.discord.interactions.commands.cardsac 1
+# ti4.helpers.ButtonHelperActionCards: the official action card resolutions moved to ac.resolve.* (1-6c); left are the homebrew Compose offer and the numbered strategy card fallback labels.
+ti4.helpers.ButtonHelperActionCards 4
+# ti4.helpers.thundersedge.TeHelperActionCards: the Thunder's Edge and Twilight's Fall action cards moved to ac.resolve.te.* (1-6d); left are the homebrew Black Market Dealing and Blue Reverie Overrule labels, the homebrew strategy card fallback label and the empty Brilliance header.
+ti4.helpers.thundersedge.TeHelperActionCards 4
+# ti4.service.explore: ExploreService's official planet, frontier and explore card texts moved to explore.* (1-7a); left are homebrew cards, factions and the Blue Reverie service.
+ti4.service.explore 93
+
+# Explore handlers, relics and commands (1-7b): the official explore resolutions, relic gain and loss, fragments, Silver Flame, Heart of Ixth, Neuraloop, Book of Latvinia, Stellar Converter and the /explore and /relic replies moved to explore.* keys; left are the homebrew War Forge Ruins, Scorched Depot, Seedy Space Port, Impressment Programs, A New Edifice and ATS Armaments texts, the Monument button, the theodisi relic services, the Codex relic list sentence and a cards-info newline join the counter reads as a literal.
+ti4.discord.interactions.buttons.handlers.explore 14
+ti4.service.relic 22
+ti4.discord.interactions.commands.explore 1
+ti4.discord.interactions.commands.relic 2
+ti4.helpers.RelicHelper 5
+ti4.helpers.ButtonHelperRelics 1
+# ti4.helpers.AgendaHelper: the official agenda voting texts moved to agenda.* (1-9a): debt reminders, pre-votes, vote prompts and buttons, tallies, the vote count, shenanigans, rider rewards, reveal, draw and placement notices; left are homebrew (ACD2 riders, Veylor, Xin, Atokera, Edyn, Florzen, Kyro, Xan, absol, Blue Reverie mandates, theodisi techs).
+ti4.helpers.AgendaHelper 40
+# Agenda whens, afters and riders (1-9b): the when/after queue prompts, pre-votes, rider placement, the Ixthian Artifact roll, the agenda look header and the /agenda command replies moved to agenda.* keys; left are the homebrew Hydromorphic, Conspirators, Tarrock, Inner Sanctum, Atokera, Edyn, Kyro, Unity Algorithm and Kleptocratic Politics texts, the Monuments Cathedral of Ixth lines, the homebrew labels of the Fog of War own-after buttons, the Quash and Keleres Hero names and the vote summary join.
+ti4.helpers.AgendaWhensAftersHelper 27
+ti4.helpers.AgendaRiderHelper 1
+ti4.service.agenda 2
+ti4.discord.interactions.commands.agenda 0
+# Agenda handlers and resolvers (1-9c): the official resolution, vote prompt, Checks and Balances, Colonial Redistribution, draw and per-agenda resolver texts moved to agenda.* keys; left are the homebrew docket bidding (Theodisi), Voice of Arvid, Veylor, Omega Phase, Discordant Stars and Machinations texts, and the Theodisi and Absol resolvers.
+ti4.discord.interactions.buttons.handlers.agenda 41
+ti4.discord.interactions.buttons.handlers.agenda.resolver 74
+# ti4.helpers.TransactionHelper: the official transaction texts moved to transaction.* (1-10a): offer summaries, shortfalls, the new and legacy item prompts and buttons, offer posting, the pillage notice, sent-item lines, refusals, rescind, reject and return-note notices; left are homebrew (Hydromorphic, Entanglement, Axis Orders, Star Charts, Mowshir Freeport units, Olradin policy reminders).
+ti4.helpers.TransactionHelper 19
+# Promissory notes and transaction services (1-10b): showing, playing, sending and returning promissory notes, the official resolutions (Military Support, Political Favor, Political Secret, Trade Agreement, Fires of the Gashlai, Black Ops, Black Market Forgery, Ragh's Call, Scepter of Dominion, Keleres Rider, Creuss IFF, Sever, Greyfire Mutagen), the Hubris refusal and the /pn and /transaction replies moved to transaction.* keys; left are homebrew promissory notes (DS, Promises Promises, WFTV, Beans, Theodisi, Xin, Brynfolk), the Arms Brokerage debt line and two Msg.with("receiver") calls the counter reads as literals.
+ti4.helpers.PromissoryNoteHelper 23
+ti4.service.transaction 2
+ti4.discord.interactions.commands.cardspn 1
+ti4.discord.interactions.commands.transaction 0
+# Cards-info thread (1-11): the refresh header, whisper help, button prompt, the official cards-info buttons, the Twilight's Fall genome reminder, known card hands and the /cards_info replies moved to cardsinfo.* keys; left are the homebrew buttons (Discordant Stars, Blue Reverie, Theodisi, Monuments, absol, Twilight DS techs, Refracture, Veiled Heart, Uydai, Augers, Myko omen dice).
+ti4.service.info.CardsInfoService 64
+ti4.discord.interactions.buttons.handlers.info.CardsInfoButtonHandler 0
+ti4.discord.interactions.commands.uncategorized.CardsInfoCommand 0

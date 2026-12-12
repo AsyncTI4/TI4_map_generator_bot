@@ -1,9 +1,11 @@
 package ti4.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import lombok.Data;
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.MessageEmbed;
@@ -20,6 +22,9 @@ import ti4.service.emoji.TI4Emoji;
 
 @Data
 public class LeaderModel implements ModelInterface, EmbeddableModel {
+
+    private static final Set<String> SSRUU_IDS = Set.of("yssarilagent", "yssarilagent_br");
+
     private String id;
     private String type;
     private String faction;
@@ -130,6 +135,16 @@ public class LeaderModel implements ModelInterface, EmbeddableModel {
 
     public String getTFAbilityTextIfAble() {
         return getTFAbilityText().orElse(abilityText);
+    }
+
+    @JsonIgnore
+    public boolean hasActionWindow() {
+        return "ACTION:".equalsIgnoreCase(getAbilityWindow());
+    }
+
+    @JsonIgnore
+    public boolean isSsruu() {
+        return SSRUU_IDS.contains(id);
     }
 
     public boolean isTfCard() {

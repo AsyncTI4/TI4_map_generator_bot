@@ -30,7 +30,6 @@ public final class PlayerAreaHeader {
     private static final int NEIGHBOUR_INDENT = 9;
     private static final int NEIGHBOUR_ICON_SIZE = 26;
     private static final int NEIGHBOUR_ICON_STEP = 27;
-    private static final int NEIGHBOUR_LABEL_WIDTH = 115;
 
     private final PlayerAreaContext ctx;
     private final AreaSlot slot;
@@ -213,8 +212,9 @@ public final class PlayerAreaHeader {
     private List<NeighbourToken> neighbourTokens() {
         Set<Player> neighbours = ctx.neighbours().withEquivalents(player);
         List<NeighbourToken> tokens = new ArrayList<>();
-        String label = neighbours.isEmpty() ? "No Neighbors" : "Neighbors: ";
-        tokens.add(new NeighbourToken(label, Fonts.ti(20), 0, null, 0, NEIGHBOUR_LABEL_WIDTH));
+        String label = FollowAndNeighboursLine.neighbourLabel(neighbours);
+        int labelWidth = FollowAndNeighboursLine.neighbourLabelWidth(ctx.language(), ctx.g2(), label);
+        tokens.add(new NeighbourToken(label, Fonts.ti(20), 0, null, 0, labelWidth));
         neighbours.stream()
                 .filter(neighbour -> neighbour.getFaction() != null)
                 .forEach(neighbour -> tokens.add(new NeighbourToken(null, null, 0, neighbour, 0, NEIGHBOUR_ICON_STEP)));

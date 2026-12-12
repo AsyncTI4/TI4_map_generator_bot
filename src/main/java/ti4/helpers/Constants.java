@@ -300,6 +300,7 @@ public final class Constants {
     // no /search franken_errata yet
     // no /search generic_cards yet
     public static final String SEARCH_LEADERS = "leaders";
+    public static final String SEARCH_MONUMENTS = "monuments";
     public static final String SEARCH_GENOMES = "genomes";
     public static final String SEARCH_PARADIGMS = "paradigms";
     // no /search map_templates yet
@@ -1414,7 +1415,9 @@ public final class Constants {
     public static final String WILD_WILD_GALAXY_MODE = "wild_wild_galaxy_mode";
     public static final String FEAST_OR_FAMINE_MODE = "feast_or_famine_mode";
     public static final String SECRETS_ONLY_MODE = "secrets_only_mode";
+    public static final String TACTICAL_FOG_MODE = "tactical_fog_mode";
     public static final String STELLAR_ATOMICS_MODE = "stellar_atomics_mode";
+    public static final String PLAYERS_CHOICE_MODE = "players_choice_mode";
     public static final String NO_SWAP_MODE = "no_swap_mode";
     public static final String VEILED_HEART_MODE = "veiled_heart_mode";
     public static final String LORE_MODE = "lore_mode";
@@ -1704,6 +1707,7 @@ public final class Constants {
     public static final String PLANET_FLAVOUR_TEXT = "planet_flavour_text";
     public static final String SOURCE = "source";
     public static final String INJECT_RULES_LINKS = "inject_rules_links";
+    public static final String LANGUAGE_TAG = "language_tag";
     public static final String FACTION_DISPLAY_NAME = "faction_display_name";
     public static final String USER = "user";
     public static final String SHOW_MAP_SETUP = "show_map_setup";

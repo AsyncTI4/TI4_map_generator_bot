@@ -6,8 +6,35 @@ decisions with rule-based heuristics, not an LLM. Any number of seats can be AI,
 seat at the table, so the bot can play a test game against itself. AI players ship in
 releasable versions; this document describes what exists today.
 
-[Using it](#using-it) · [Self-play](#self-play) · [How it works](#how-it-works) ·
+[Language support](#language-support) · [Using it](#using-it) · [Self-play](#self-play) · [How it works](#how-it-works) ·
 [Segregation](#segregation) · [Testing](#testing) · [Status](#status)
+
+## Language support
+
+Adding an AI seat makes the whole game use English, including private prompts and
+interaction replies. The saved game language and human preferences stay intact.
+Removing the last AI seat restores normal language selection for new messages.
+Existing Discord messages keep their original text.
+
+For marked completion buttons, `PromptButton.of` reads `DoneButtonKind` from the ID.
+It gives existing rules the legacy handler and canonical English label while keeping
+the original custom ID for the actual press. New rules should use the kind directly.
+
+Some decisions still depend on English. For example, `DatahubRules` checks the prompt
+body and `AiConfusionService` can match a button label. The following steps would let us support other languages.
+
+1. Audit uses of `AiPrompt.content()` and `PromptButton.label()`. Match actions by
+   handler ID, owner and game state. Where several prompts reuse the same buttons,
+   persist a prompt type and relevant IDs keyed by message ID when sending it.
+   Preserve the same visibility checks when reading that data after a restart.
+2. Move player-facing AI messages and handovers into message bundles. Render for
+   the destination with `Lang`, keeping IDs and stored decision data independent of text.
+3. Replay the same prompts in English, pseudo-localization and Russian. Assert that
+   the AI chooses the same custom IDs and hands off the same unresolved choices.
+   Include mixed player preferences and older messages without metadata. Hand off
+   ambiguous prompts to the table instead of guessing from translated text.
+4. Remove the AI checks in `Lang` for live games, managed games, players and events
+   together once those tests pass. Update `LangTest` and the segregation test accordingly.
 
 ## Using it
 
@@ -1832,11 +1859,12 @@ list. Today the seams are:
 | Seam | Why |
 | --- | --- |
 | `SlashCommandManager` registers `AiCommand` | the `/ai` command |
+| `Lang` checks `AiSeats.hasAiSeat` | AI games stay in English |
 | `TestBedService.findNonDeveloper` skips AI seats | test-bed games with an AI can still be reset and scripted |
 
 The other engine changes this work needed (the stand-in event, the Sabotage, War Machine, Flank Speed and Veto
 cancel fixes, the Nekro hero report channel, bombardment auto-assign, `RandomHelper` seeding and the rest) are
-already on `master`. Besides the two seams, the branch still changes these files outside `ti4.ai`, none of which
+already on `master`. Besides these seams, the branch still changes these files outside `ti4.ai`, none of which
 references it:
 - `GlobalSettings.ImplementedSettings.AI_PLAYERS_ENABLED`, the kill switch.
 - `GameClock`: game time read for game creation, save stamps (each save also moves the stamp forward by at least

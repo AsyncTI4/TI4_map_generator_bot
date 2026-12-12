@@ -50,6 +50,7 @@ nekroMonumentPlace -> nekroMonumentPlaceTarget_
 nekroMonumentPlace -> nekroMonumentPlace_
 no_after -> no_after_persistent
 no_when -> no_when_persistent
+place_ -> place_construction_
 playerPref_ -> playerPref_personalPingInterval
 refreshUnitInfo -> refreshUnitInfoAll
 resetSpend -> resetSpend_

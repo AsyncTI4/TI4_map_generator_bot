@@ -31,6 +31,7 @@ import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
 import ti4.helpers.thundersedge.DSHelperBreakthroughs;
+import ti4.i18n.Lang;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
@@ -53,6 +54,7 @@ import ti4.service.megagame.MegagameGroupService;
 import ti4.service.planet.AddPlanetService;
 import ti4.service.planet.FlipTileService;
 import ti4.service.planet.PlanetService;
+import ti4.service.transaction.HubrisAllianceRule;
 import ti4.service.unit.AddUnitService;
 import ti4.service.unit.CheckUnitContainmentService;
 import ti4.service.unit.DestroyUnitService;
@@ -1224,7 +1226,7 @@ public class ButtonHelperHeroes {
                     ". You also have the That Which Molds Flesh, the Vuil'raith commander, which allows you to produce 2 fighters/infantry that don't count towards PRODUCTION limit.\n";
         }
         MessageHelper.sendMessageToChannel(event.getChannel(), message.toString());
-        MessageHelper.sendMessageToChannel(
+        MessageHelper.sendSpendSummaryToChannel(
                 event.getChannel(), message3 + ButtonHelper.getListOfStuffAvailableToSpend(player, game, true));
         MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message2, buttons2);
         ButtonHelper.deleteMessage(event);
@@ -1372,7 +1374,7 @@ public class ButtonHelperHeroes {
                     factionChecker + "cabalHeroTile_" + tile.getPosition(),
                     "Roll For Units In " + tile.getRepresentationForButtons(game, player)));
         }
-        SortHelper.sortButtonsByTitle(empties);
+        SortHelper.sortButtonsByTitle(empties, Lang.of(game));
         return empties;
     }
 
@@ -1412,6 +1414,10 @@ public class ButtonHelperHeroes {
         if (id == null) {
             MessageHelper.sendMessageToChannel(
                     p1.getCorrectChannel(), "Could not resolve promissory note, so no promissory note was sent.");
+            return;
+        }
+        if (HubrisAllianceRule.refuses(p2, id)) {
+            MessageHelper.sendMessageToChannel(p1.getCardsInfoThread(), HubrisAllianceRule.refusal(p1, p2));
             return;
         }
         p1.removePromissoryNote(id);
@@ -1938,8 +1944,7 @@ public class ButtonHelperHeroes {
         for (String obj : game.getRevealedPublicObjectives().keySet()) {
             if (Mapper.getPublicObjective(obj) != null) {
                 buttons.add(Buttons.gray(
-                        player.factionButtonChecker() + "toldarHero_"
-                                + Mapper.getPublicObjective(obj).getName(),
+                        player.factionButtonChecker() + "toldarHero_" + obj,
                         Mapper.getPublicObjective(obj).getName()));
             }
         }
@@ -1952,7 +1957,26 @@ public class ButtonHelperHeroes {
         game.setStoredValue("toldarHeroObj", obj);
         game.setStoredValue("toldarHeroPlayer", player.getFaction());
         MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(), player.getRepresentation() + " successfully attached hero to " + obj + ".");
+                player.getCorrectChannel(),
+                player.getRepresentation() + " successfully attached hero to " + toldarHeroObjectiveName(obj) + ".");
+    }
+
+    private static String toldarHeroObjectiveName(String objectiveReference) {
+        PublicObjectiveModel objective = Mapper.getPublicObjective(objectiveReference);
+        return objective == null ? objectiveReference : objective.getName();
+    }
+
+    public static boolean isToldarHeroObjective(Game game, String publicObjectiveId) {
+        String attached = game.getStoredValue("toldarHeroObj");
+        if (attached.isEmpty() || publicObjectiveId == null) {
+            return false;
+        }
+        return attached.equalsIgnoreCase(publicObjectiveId) || legacyAttachedByName(attached, publicObjectiveId);
+    }
+
+    private static boolean legacyAttachedByName(String attachedName, String publicObjectiveId) {
+        PublicObjectiveModel objective = Mapper.getPublicObjective(publicObjectiveId);
+        return objective != null && attachedName.equalsIgnoreCase(objective.getName());
     }
 
     public static List<Button> getWinnuHeroSCButtons(Game game) {

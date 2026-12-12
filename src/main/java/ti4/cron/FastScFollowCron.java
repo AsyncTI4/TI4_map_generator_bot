@@ -17,6 +17,10 @@ import ti4.game.persistence.GameManager;
 import ti4.game.persistence.ManagedGame;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.GameMessage;
@@ -115,25 +119,18 @@ public class FastScFollowCron {
                 if (timeDifference > twelveHoursInMilliseconds
                         && timeDifference < twentyFourHoursInMilliseconds
                         && !"1".equalsIgnoreCase(timesPinged)) {
-                    StringBuilder sb = new StringBuilder()
-                            .append(player.getRepresentationUnfogged())
-                            .append(" You are getting this ping because ")
-                            .append(Helper.getSCName(sc, game))
-                            .append(
-                                    " has been played and now it has been half the allotted time and you haven't reacted. Please do so, or after another")
-                            .append(" half you will be marked as not following.");
+                    String strategyCardName = Helper.getSCName(sc, game);
                     game.setStoredValue("scPlayPingCount" + sc + player.getFaction(), "1");
                     changed = true;
-                    afterSave.accept(() -> appendScMessages(game, player, scMessage, sb));
+                    afterSave.accept(() -> sendHalfTimeReminder(game, player, scMessage, strategyCardName));
                 }
                 if (timeDifference > twentyFourHoursInMilliseconds && !"2".equalsIgnoreCase(timesPinged)) {
-                    String message = player.getRepresentationUnfogged() + Helper.getSCName(sc, game)
-                            + " has been played and now it has been the allotted time and they haven't reacted, so they have"
-                            + " been marked as not following.\n";
+                    Msg notFollowing = CronMessages.markedNotFollowing(player, Helper.getSCName(sc, game));
                     player.addFollowedSC(sc);
                     game.setStoredValue("scPlayPingCount" + sc + player.getFaction(), "2");
                     changed = true;
                     afterSave.accept(() -> {
+                        String message = Texts.getBean().render(notFollowing, Lang.forCorrectChannel(player), game);
                         ButtonHelper.sendMessageToRightStratThread(
                                 player, game, message, ButtonHelper.getStratName(sc));
                         ReactionService.addReaction(player, true, "not following.", "", scMessage.messageId(), game);
@@ -160,11 +157,17 @@ public class FastScFollowCron {
         return messagesByKey;
     }
 
-    private static void appendScMessages(Game game, Player player, GameMessage scMessage, StringBuilder sb) {
-        sb.append("Message link is: ")
-                .append(scMessage.asJumpLink(game.getMainGameChannel()))
+    private static void sendHalfTimeReminder(Game game, Player player, GameMessage scMessage, String strategyCardName) {
+        SupportedLanguage lang = Lang.of(player);
+        Texts texts = Texts.getBean();
+        StringBuilder sb = new StringBuilder()
+                .append(texts.render(CronMessages.strategyCardHalfTime(player, strategyCardName), lang, game))
+                .append(texts.render(
+                        CronMessages.strategyCardMessageLink(scMessage.asJumpLink(game.getMainGameChannel())),
+                        lang,
+                        game))
                 .append('\n');
-        StartTurnService.appendStrategyPoolReminderIfHelpful(sb, game, player);
+        StartTurnService.appendStrategyPoolReminderIfHelpful(sb, game, player, lang);
 
         MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), sb.toString());
     }

@@ -18,7 +18,7 @@
     "title": "The Awakened One",
     "abilityWindow": "When you cast votes on an agenda",
     "abilityText": "Cast an additional number of votes equal to the number of planets in systems that contain 1 or more of your nexus tokens.",
-    "unlockCondition": "Have ships in 2 different non-nebula anomalies.",
+    "unlockCondition": "Have ships in 2 different non-home anomalies.",
     "source": "beans"
   },
   {
@@ -141,8 +141,8 @@
     "type": "agent",
     "name": "Len",
     "title": "Appraiser",
-    "abilityWindow": "ACTION:",
-    "abilityText": "Exhaust this card and choose a player. That player may select a planet they control and reveal the top card from a matching exploration deck. If it is an attachment, attach it to that planet. Otherwise, discard it and gain 2 trade goods.",
+    "abilityWindow": "After a player explores a planet:",
+    "abilityText": "You may exhaust this card to allow that player to reveal 2 additional cards from that planet’s exploration deck. If one of the revealed cards is an attachment, they may attach it to that planet and discard the other card. Otherwise, they discard both cards.",
     "unlockCondition": "Always Unlocked",
     "source": "beans"
   },
@@ -165,7 +165,7 @@
     "title": "Architect Savant",
     "abilityName": "Planetary Revaluation - Perfect Efficiency",
     "abilityWindow": "ACTION:",
-    "abilityText": "Attach the Grand Design card to a planet in your home system. Explore and ready each planet with a design attached to it. Then, purge this card.",
+    "abilityText": "Attach the Grand Design card to a planet in your home system. Explore and ready it. Then, purge this card.",
     "unlockCondition": "Have 3 scored objectives.",
     "source": "beans"
   },
@@ -210,8 +210,8 @@
     "name": "Serael",
     "title": "The Shepherd",
     "unlockCondition": "Always Unlocked",
-    "abilityWindow": "After a player activates a non-home system",
-    "abilityText": "You may exhaust this card to allow that player to choose 1 system that contains a non-home anomaly. That player may treat that system as adjacent to the active system during this tactical action.",
+    "abilityWindow": "After a player activates a non-home system that contains an anomaly:",
+    "abilityText": "You may exhaust this card to allow that player to treat other systems that contain non-home anomalies as adjacent to the active system during this tactical action.",
     "source": "beans"
   },
   {
@@ -221,8 +221,8 @@
     "name": "Kaethos",
     "title": "The Unyielding",
     "abilityWindow": "Ongoing",
-    "abilityText": "You may treat anomalies as if they contained an ingress token.",
-    "unlockCondition": "Take control of a planet in The Fracture.",
+    "abilityText": "Apply +1 to the combat rolls of your ships when in an anomaly.",
+    "unlockCondition": "Have ships in 4 systems in or adjacent to an anomaly.",
     "source": "beans"
   },
   {
@@ -233,7 +233,7 @@
     "title": "The First Voice",
     "abilityName": "The Grand Convocation - Rebirth",
     "abilityWindow": "ACTION:",
-    "abilityText": "Place this card near the game board. During this game round, your ships may move out of anomalies that contain your command tokens. At the end of this game round, purge this card.",
+    "abilityText": "Place this card near the game board. During this game round, your ships may move out of non-home anomalies that contain your command tokens. At the end of this game round, purge this card.",
     "unlockCondition": "Have 3 scored objectives.",
     "source": "beans"
   },
@@ -244,7 +244,7 @@
     "name": "Thorberg Skafhógg",
     "title": "Höfuthsmithur",
     "abilityWindow": "At the end of a player's turn:",
-    "abilityText": "You may exhaust this card to allow that player to either place 1 PDS from their reinforcements onto a planet they control, or place 2 infantry from their reinforcements onto a planet that contains 1 or more of their PDS units. If that player was another player, gain 1 command token.",
+    "abilityText": "You may exhaust this card to allow that player to place 1 PDS from their reinforcements onto a planet they control. If that player was another player, place 2 infantry from your reinforcements on a planet containing 1 of your PDS units.",
     "unlockCondition": "Always Unlocked",
     "source": "beans",
     "flavorText": "Hvert vígi hefst með einum steini, og hver steinn með einu hamarshöggi."
@@ -355,7 +355,7 @@
     "name": "Oo'ka",
     "title": "The Gardener",
     "abilityWindow": "ACTION:",
-    "abilityText": "You may exhaust this card and select another player to allow that player to ready 1 planet they control. If they do, you may place 1 infantry into coexistence on a non-home planet that player controls.",
+    "abilityText": "Exhaust this card and choose a player. That player may ready 1 planet they control that contains 1 or more of their ground forces. If that player was another player, you may place 1 infantry into coexistence on that planet.",
     "unlockCondition": "Always Unlocked",
     "source": "beans",
     "flavorText": "A willing host always bears the richest fruit."
@@ -366,8 +366,8 @@
     "type": "commander",
     "name": "Vaa'kul",
     "title": "The Root-Speaker",
-    "abilityWindow": "When another player activates a system that contains a planet your units are coexisting on:",
-    "abilityText": "You may move 1 infantry from another planet you are coexisting on onto that planet.",
+    "abilityWindow": "When another player commits units to a planet containing your ground forces:",
+    "abilityText": "You may move up to 1 ground force from either an adjacent planet or a planet you are coexisting on onto that planet.",
     "unlockCondition": "Have units coexisting on 1 cultural, 1 hazardous, and 1 industrial planet.",
     "source": "beans",
     "flavorText": "A root severed in one place still drinks from another."
@@ -380,7 +380,7 @@
     "title": "The Blight",
     "abilityName": "Fungal Bloom - Rapid Dispersal",
     "abilityWindow": "ACTION:",
-    "abilityText": "Place 1 infantry from your reinforcements on each planet your units are coexisting on. Then, for each of those planets that contains 2 or more of your ground forces, you may place 1 infantry from your reinforcements into coexistence on a non-home planet in or adjacent to that system. Then, purge this card.",
+    "abilityText": "For each planet your units are coexisting on that contains 2 or more of your ground forces, you may place 1 infantry from your reinforcements into coexistence on a non-home planet in or adjacent to that system. Then, purge this card.",
     "unlockCondition": "Have 3 scored objectives.",
     "source": "beans",
     "flavorText": "Bloom."
@@ -403,8 +403,8 @@
     "type": "commander",
     "name": "Keyn of the Hollow",
     "title": "The Watcher in Silence",
-    "abilityWindow": "After an agenda is revealed:",
-    "abilityText": "You may predict aloud an outcome of that agenda. If your prediction is correct, you may damage or repair one of your units.",
+    "abilityWindow": "Ongoing",
+    "abilityText": "Apply +1 to your damaged ships combat rolls. Your ships gain +1 to their printed capacity value while not damaged.",
     "unlockCondition": "There are 3 damaged ships on the game board.",
     "source": "beans",
     "flavorText": "I have heard ten thousand final breaths. Not one was truly silent."

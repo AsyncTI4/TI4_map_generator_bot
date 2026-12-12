@@ -17,6 +17,8 @@ import ti4.helpers.ComponentActionHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.PlayerPreferenceHelper;
 import ti4.helpers.omega_phase.PriorityTrackHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.service.StatusCleanupService;
 import ti4.service.agenda.IsPlayerElectedService;
@@ -27,6 +29,7 @@ import ti4.service.objectives.RevealPublicObjectiveService;
 import ti4.service.objectives.SecretsOnlyService;
 import ti4.service.turn.PassService;
 import ti4.service.turn.StartTurnService;
+import ti4.service.turn.TurnMessages;
 
 @UtilityClass
 class GamePhaseButtonHandler {
@@ -44,11 +47,12 @@ class GamePhaseButtonHandler {
 
     @ButtonHandler("finishComponentAction_")
     public static void finishComponentAction(ButtonInteractionEvent event, Player player, Game game) {
-        String message = "Use buttons to end turn or do another action.";
-        List<Button> systemButtons = StartTurnService.getStartOfTurnButtons(player, game, true, event);
+        List<Button> systemButtons = StartTurnService.getStartOfTurnButtons(
+                player, game, true, event, TurnMessages.promptLanguage(event.getMessageChannel(), player));
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(), event.getMessage().getContentRaw());
-        MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, systemButtons);
+        TurnMessages.sendEndTurnPrompt(
+                event.getMessageChannel(), player, TurnMessages.endTurnPromptAnotherAction(), systemButtons);
         ButtonHelper.deleteMessage(event);
     }
 
@@ -60,12 +64,14 @@ class GamePhaseButtonHandler {
 
     @ButtonHandler("endOfTurnAbilities")
     public static void endOfTurnAbilities(ButtonInteractionEvent event, Player player, Game game) {
-        String msg = "Use buttons to do an end of turn ability";
         List<Button> buttons = ButtonHelper.getEndOfTurnAbilities(player, game);
         ButtonHelper.deleteMessage(event);
         if (!buttons.isEmpty()) {
-            buttons.addFirst(Buttons.red(player.factionButtonChecker() + "turnEnd", "End Turn"));
-            MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(event.getMessageChannel(), msg, buttons);
+            SupportedLanguage lang = Lang.forCorrectChannel(player);
+            buttons.addFirst(
+                    Buttons.red(player.factionButtonChecker() + "turnEnd", TurnMessages.endTurnButton(0), lang));
+            MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
+                    event.getMessageChannel(), TurnMessages.endOfTurnAbilitiesPrompt(), lang, game, buttons);
         } else {
             TurnEndButtonHandler.turnEnd(event, game, player);
         }
@@ -73,10 +79,11 @@ class GamePhaseButtonHandler {
 
     @ButtonHandler("passingAbilities")
     private static void passingAbilities(ButtonInteractionEvent event, Player player, Game game) {
-        String msg = "Use these buttons to do an ability when you pass.";
+        SupportedLanguage lang = Lang.forCorrectChannel(player);
         List<Button> buttons = ButtonHelper.getPassingAbilities(player, game);
-        buttons.addFirst(Buttons.red(player.factionButtonChecker() + "passForRound", "Pass"));
-        MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(event.getMessageChannel(), msg, buttons);
+        buttons.addFirst(Buttons.red(player.factionButtonChecker() + "passForRound", TurnMessages.passButton(0), lang));
+        MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
+                event.getMessageChannel(), TurnMessages.passingAbilitiesPrompt(), lang, game, buttons);
     }
 
     @ButtonHandler("run_status_cleanup")

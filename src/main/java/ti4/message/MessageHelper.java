@@ -62,11 +62,14 @@ import ti4.game.persistence.ManagedGame;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.StringHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.service.actioncard.SabotageService;
 import ti4.service.agenda.IsPlayerElectedService;
-import ti4.service.breakthrough.VisionariaSelectService;
 import ti4.service.button.ReactionService;
 import ti4.service.emoji.ApplicationEmojiService;
 import ti4.service.game.GameNameService;
@@ -96,6 +99,89 @@ public class MessageHelper {
 
     public static void sendMessageToEventChannel(GenericInteractionCreateEvent event, String messageText) {
         sendMessageToChannel(event.getMessageChannel(), messageText);
+    }
+
+    public static void sendMessageToChannel(MessageChannel channel, Msg message, @Nullable Game game) {
+        sendMessageToChannel(channel, renderForGame(message, game));
+    }
+
+    public static void sendMessageToChannel(
+            MessageChannel channel, Msg message, @Nullable Game game, List<Button> buttons) {
+        sendMessageToChannel(channel, renderForGame(message, game), buttons);
+    }
+
+    public static void sendMessageToChannelWithButtons(
+            MessageChannel channel, Msg message, @Nullable Game game, List<Button> buttons) {
+        sendMessageToChannelWithButtons(channel, renderForGame(message, game), buttons);
+    }
+
+    public static void sendMessageToChannel(
+            MessageChannel channel, Msg message, SupportedLanguage lang, @Nullable Game game) {
+        sendMessageToChannel(channel, render(message, lang, game));
+    }
+
+    public static void sendMessageToChannelWithButtons(
+            MessageChannel channel, Msg message, SupportedLanguage lang, @Nullable Game game, List<Button> buttons) {
+        sendMessageToChannelWithButtons(channel, render(message, lang, game), buttons);
+    }
+
+    public static void sendMessageToChannelWithButtonsAndNoUndo(
+            MessageChannel channel, Msg message, SupportedLanguage lang, @Nullable Game game, List<Button> buttons) {
+        sendMessageToChannelWithButtonsAndNoUndo(channel, render(message, lang, game), buttons);
+    }
+
+    public static void sendTurnButtonsToChannel(
+            MessageChannel channel, Msg message, SupportedLanguage lang, @Nullable Game game, List<Button> buttons) {
+        sendTurnButtonsToChannel(channel, render(message, lang, game), buttons);
+    }
+
+    public static void sendMessageToCorrectChannel(Player player, Msg message) {
+        sendMessageToChannel(player.getCorrectChannel(), renderForCorrectChannel(message, player));
+    }
+
+    public static void sendMessageToCorrectChannelWithButtons(Player player, Msg message, List<Button> buttons) {
+        sendMessageToChannelWithButtons(player.getCorrectChannel(), renderForCorrectChannel(message, player), buttons);
+    }
+
+    public static void sendMessageToEventChannel(
+            GenericInteractionCreateEvent event, Msg message, @Nullable Game game) {
+        sendMessageToEventChannel(event, renderForGame(message, game));
+    }
+
+    public static void sendEphemeralMessageToEventChannel(
+            GenericInteractionCreateEvent event, Msg message, @Nullable Game game) {
+        sendEphemeralMessageToEventChannel(event, render(message, ephemeralLanguage(event, game), game));
+    }
+
+    static SupportedLanguage ephemeralLanguage(GenericInteractionCreateEvent event, @Nullable Game game) {
+        if (event instanceof GenericComponentInteractionCreateEvent) {
+            return Lang.of(event, game);
+        }
+        return Lang.of(game);
+    }
+
+    public static void sendMessageToPlayerCardsInfoThread(@NotNull Player player, Msg message) {
+        sendMessageToPlayerCardsInfoThread(player, renderForPlayer(message, player));
+    }
+
+    public static boolean sendPrivateMessageToPlayer(Player player, Game game, Msg message) {
+        return sendPrivateMessageToPlayer(player, game, render(message, Lang.of(player), game));
+    }
+
+    private static String renderForGame(Msg message, @Nullable Game game) {
+        return render(message, Lang.of(game), game);
+    }
+
+    private static String renderForPlayer(Msg message, Player player) {
+        return render(message, Lang.of(player), player.getGame());
+    }
+
+    private static String renderForCorrectChannel(Msg message, Player player) {
+        return render(message, Lang.forCorrectChannel(player), player.getGame());
+    }
+
+    private static String render(Msg message, SupportedLanguage lang, @Nullable Game game) {
+        return Texts.getBean().render(message, lang, game);
     }
 
     public static void sendMessageToEventChannelWithButtons(
@@ -163,6 +249,24 @@ public class MessageHelper {
 
     public static void sendMessageToChannelWithButtons(
             MessageChannel channel, String messageText, List<Button> buttons) {
+        sendMessageToChannelWithButtons(channel, messageText, buttons, null);
+    }
+
+    public static void sendTurnButtonsToChannel(MessageChannel channel, String messageText, List<Button> buttons) {
+        sendMessageToChannelWithButtons(channel, messageText, buttons, GameMessageType.TURN);
+    }
+
+    public static void sendSpendSummaryToChannel(MessageChannel channel, String messageText) {
+        splitAndSentWithAction(messageText, channel, null, null, null, GameMessageType.SPEND_SUMMARY);
+    }
+
+    public static void sendSpendSummaryToChannelWithButtons(
+            MessageChannel channel, String messageText, List<Button> buttons) {
+        sendMessageToChannelWithButtons(channel, messageText, buttons, GameMessageType.SPEND_SUMMARY);
+    }
+
+    private static void sendMessageToChannelWithButtons(
+            MessageChannel channel, String messageText, List<Button> buttons, @Nullable GameMessageType managedType) {
         if (channel == null) return;
         String gameName = GameNameService.getGameNameFromChannel(channel);
         if (GameManager.isValid(gameName)
@@ -172,7 +276,7 @@ public class MessageHelper {
                 && channel.getName().contains("actions")) {
             buttons = addUndoButtonToList(buttons, gameName);
         }
-        sendMessageToChannelWithEmbedsAndButtons(channel, messageText, null, buttons);
+        splitAndSentWithAction(messageText, channel, null, null, buttons, managedType);
     }
 
     public static void sendMessageToChannelWithButtonsAndNoUndo(
@@ -247,6 +351,16 @@ public class MessageHelper {
         sendMessageToChannelWithFactionReact(channel, messageText, game, player, buttons, false);
     }
 
+    public static void sendManagedMessageWithFactionReact(
+            MessageChannel channel,
+            String messageText,
+            Game game,
+            Player player,
+            List<Button> buttons,
+            GameMessageType managedType) {
+        sendWithFactionReact(channel, messageText, game, player, null, buttons, false, null, managedType);
+    }
+
     private static void sendMessageToChannelWithFactionReact(
             MessageChannel channel,
             String messageText,
@@ -278,6 +392,19 @@ public class MessageHelper {
             List<Button> buttons,
             boolean saboable,
             @Nullable Consumer<Message> andThen) {
+        sendWithFactionReact(channel, messageText, game, player, embeds, buttons, saboable, andThen, null);
+    }
+
+    private static void sendWithFactionReact(
+            MessageChannel channel,
+            String messageText,
+            Game game,
+            Player player,
+            List<MessageEmbed> embeds,
+            List<Button> buttons,
+            boolean saboable,
+            @Nullable Consumer<Message> andThen,
+            @Nullable GameMessageType managedType) {
         Consumer<Message> addFactionReact = (message) -> {
             if (andThen != null) {
                 andThen.accept(message);
@@ -299,7 +426,7 @@ public class MessageHelper {
             }
             ReactionService.progressGameIfAllPlayersHaveReacted(message.getId(), game);
         };
-        splitAndSentWithAction(messageText, channel, addFactionReact, embeds, buttons);
+        splitAndSentWithAction(messageText, channel, addFactionReact, embeds, buttons, managedType);
     }
 
     public static void sendSCFollowMessageToChannel(MessageChannel channel, String messageText, Game game, int scNum) {
@@ -590,6 +717,11 @@ public class MessageHelper {
      */
     public static void sendPagedSelectMenus(
             MessageChannel channel, String menuId, List<SelectOption> options, String prompt) {
+        sendPagedSelectMenus(channel, menuId, options, prompt, SupportedLanguage.EN);
+    }
+
+    public static void sendPagedSelectMenus(
+            MessageChannel channel, String menuId, List<SelectOption> options, String prompt, SupportedLanguage lang) {
         if (channel == null || options.isEmpty()) return;
         List<List<SelectOption>> pages = ListUtils.partition(options, SelectMenu.OPTIONS_MAX_AMOUNT);
         for (List<SelectOption> page : pages) {
@@ -597,7 +729,7 @@ public class MessageHelper {
                     .addOptions(page)
                     .setRequiredRange(1, 1)
                     .build();
-            String pagePrompt = prompt + (pages.size() > 1 ? pageRangeLabel(page) : "");
+            String pagePrompt = prompt + (pages.size() > 1 ? pageRangeLabel(page, lang) : "");
             channel.sendMessage(pagePrompt)
                     .addComponents(ActionRow.of(menu))
                     .queue(Consumers.nop(), BotLogger::catchRestError);
@@ -605,10 +737,19 @@ public class MessageHelper {
     }
 
     /** " (A - M)" style suffix describing the range of labels on one select-menu page. */
-    private static String pageRangeLabel(List<SelectOption> page) {
+    private static String pageRangeLabel(List<SelectOption> page, SupportedLanguage lang) {
         String first = page.getFirst().getLabel();
         String last = page.getLast().getLabel();
-        return first.equals(last) ? " (" + first + ")" : " (" + first + " - " + last + ")";
+        return first.equals(last) ? pageLabel(first, lang) : pageRangeLabel(first, last, lang);
+    }
+
+    public static String pageLabel(String label, SupportedLanguage lang) {
+        return Texts.getBean().render(Msg.of("common.paging.single").with("label", label), lang, null);
+    }
+
+    public static String pageRangeLabel(String first, String last, SupportedLanguage lang) {
+        return Texts.getBean()
+                .render(Msg.of("common.paging.range").with("first", first).with("last", last), lang, null);
     }
 
     private static void replyToMessage(
@@ -717,6 +858,16 @@ public class MessageHelper {
             Consumer<Message> restAction,
             List<MessageEmbed> embeds,
             List<Button> buttons) {
+        splitAndSentWithAction(messageText, channel, restAction, embeds, buttons, null);
+    }
+
+    private static void splitAndSentWithAction(
+            String messageText,
+            MessageChannel channel,
+            Consumer<Message> restAction,
+            List<MessageEmbed> embeds,
+            List<Button> buttons,
+            @Nullable GameMessageType managedType) {
         if (channel == null) {
             return;
         }
@@ -747,7 +898,8 @@ public class MessageHelper {
                 thread.getManager()
                         .setArchived(false)
                         .queue(
-                                (v) -> splitAndSentWithAction(txt, channel, restAction, sanitizedEmbeds, butts),
+                                (v) -> splitAndSentWithAction(
+                                        txt, channel, restAction, sanitizedEmbeds, butts, managedType),
                                 BotLogger::catchRestError);
                 return;
             } else if (thread.isLocked()) {
@@ -764,11 +916,12 @@ public class MessageHelper {
 
         String finalMessageText = messageText;
         List<MessageCreateData> objects = getMessageCreateDataObjects(finalMessageText, sanitizedEmbeds, buttons);
+        boolean sentAsOneMessage = objects.size() == 1;
         sendMessagesWithRetry(
                 channel,
                 objects,
                 message -> {
-                    updateManagedMessages(finalMessageText, message, gameName);
+                    updateManagedMessages(finalMessageText, message, gameName, managedType, sentAsOneMessage);
                     if (restAction != null) {
                         restAction.accept(message);
                     }
@@ -777,37 +930,44 @@ public class MessageHelper {
                 1);
     }
 
-    private static void updateManagedMessages(String text, Message message, String gameName) {
+    private static void updateManagedMessages(
+            String text,
+            Message message,
+            String gameName,
+            @Nullable GameMessageType managedType,
+            boolean sentAsOneMessage) {
         ManagedGame managedGame = GameManager.getManagedGame(gameName);
         if (text == null || message == null || managedGame == null) return;
+        if (SpendSummaries.shouldTag(managedType, sentAsOneMessage)) {
+            SpendSummaries.tag(gameName, message, managedGame.getLastModifiedDate());
+        }
+        boolean turnMessage = isTurnMessage(managedType);
         if (managedGame.isFowMode()) {
-            replaceFogTurnMessage(text, message, managedGame);
+            replaceFogTurnMessage(turnMessage, message, managedGame);
             return;
         }
 
         String id = message.getId();
         long date = managedGame.getLastModifiedDate();
 
-        if (isTurnButtonMessage(text)) {
+        if (turnMessage) {
             String old = GameMessageManager.replace(gameName, new GameMessage(id, GameMessageType.TURN, date));
             if (old != null) {
                 message.getChannel().deleteMessageById(old).queue(Consumers.nop(), BotLogger::catchRestError);
             }
         }
 
-        if (text.contains(VisionariaSelectService.initialButtonHeader())) {
+        if (managedType == GameMessageType.VISIONARIA) {
             GameMessageManager.replace(gameName, new GameMessage(id, GameMessageType.VISIONARIA, date));
         }
     }
 
-    private static boolean isTurnButtonMessage(String text) {
-        return text.contains("Use buttons to do your turn")
-                || text.contains("Use buttons to end turn")
-                || text.contains("Use the buttons to end turn");
+    static boolean isTurnMessage(@Nullable GameMessageType managedType) {
+        return managedType == GameMessageType.TURN;
     }
 
-    private static void replaceFogTurnMessage(String text, Message message, ManagedGame managedGame) {
-        if (!isTurnButtonMessage(text) || !managedGame.isFogQol01()) return;
+    private static void replaceFogTurnMessage(boolean isTurnMessage, Message message, ManagedGame managedGame) {
+        if (!isTurnMessage || !managedGame.isFogQol01()) return;
         MessageChannel channel = message.getChannel();
         GameMessage turnMessage = new GameMessage(
                 message.getId(), GameMessageType.TURN, managedGame.getLastModifiedDate(), channel.getId());
@@ -1538,6 +1698,9 @@ public class MessageHelper {
     }
 
     static boolean shouldInjectRules(ManagedGame managedGame) {
-        return managedGame != null && managedGame.isInjectRules() && !managedGame.isFowMode();
+        return managedGame != null
+                && managedGame.isInjectRules()
+                && !managedGame.isFowMode()
+                && Lang.of(managedGame).isEnglish();
     }
 }

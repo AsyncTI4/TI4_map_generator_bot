@@ -24,6 +24,7 @@ import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.RandomHelper;
@@ -129,7 +130,9 @@ public class RevenantLeadersHandler {
         List<Button> buttons = new ArrayList<>();
         for (Player target : targets) {
             buttons.add(Buttons.green(
-                    player.factionButtonChecker() + SELECT_REVTHURVIALI_TARGET + target.getFaction(),
+                    player.factionButtonChecker()
+                            + SELECT_REVTHURVIALI_TARGET
+                            + FoWHelper.factionOrColorForButtonId(target),
                     "Place Infantry on " + target.getFactionNameOrColor(),
                     target.fogSafeEmoji()));
         }
@@ -150,7 +153,9 @@ public class RevenantLeadersHandler {
             ButtonHelper.deleteMessage(event);
             return;
         }
-        String buttonPrefix = player.factionButtonChecker() + PLACE_REVTHURVIALI_INFANTRY + target.getFaction();
+        String buttonPrefix = player.factionButtonChecker()
+                + PLACE_REVTHURVIALI_INFANTRY
+                + FoWHelper.factionOrColorForButtonId(target);
         PlanetTargetSpec targetSpec = PlanetTargetSpec.of(buttonPrefix)
                 .requiringController()
                 .where(planet -> {
@@ -187,12 +192,15 @@ public class RevenantLeadersHandler {
     public static void placeRevThurvialiInfantry(
             ButtonInteractionEvent event, Game game, Player player, String buttonID) {
         Player target = game.getRealPlayers().stream()
-                .filter(candidate -> buttonID.startsWith(PLACE_REVTHURVIALI_INFANTRY + candidate.getFaction() + "_"))
+                .filter(candidate -> buttonID.startsWith(
+                        PLACE_REVTHURVIALI_INFANTRY + FoWHelper.factionOrColorForButtonId(candidate) + "_"))
                 .findFirst()
                 .orElse(null);
         String buttonPrefix = target == null
                 ? null
-                : player.factionButtonChecker() + PLACE_REVTHURVIALI_INFANTRY + target.getFaction();
+                : player.factionButtonChecker()
+                        + PLACE_REVTHURVIALI_INFANTRY
+                        + FoWHelper.factionOrColorForButtonId(target);
         PlanetTargetSpec targetSpec = buttonPrefix == null
                 ? null
                 : PlanetTargetSpec.of(buttonPrefix).requiringController().where(candidate -> {
@@ -247,7 +255,9 @@ public class RevenantLeadersHandler {
                 Player remainingTarget = game.getPlayerFromColorOrFaction(faction);
                 if (remainingTarget != null) {
                     buttons.add(Buttons.green(
-                            player.factionButtonChecker() + SELECT_REVTHURVIALI_TARGET + remainingTarget.getFaction(),
+                            player.factionButtonChecker()
+                                    + SELECT_REVTHURVIALI_TARGET
+                                    + FoWHelper.factionOrColorForButtonId(remainingTarget),
                             "Place Infantry on " + remainingTarget.getFactionNameOrColor(),
                             remainingTarget.fogSafeEmoji()));
                 }
@@ -287,7 +297,7 @@ public class RevenantLeadersHandler {
         }
         buttons.add(Buttons.red(
                 player.factionButtonChecker() + USE_REVTHRONES_HERO + tile.getPosition() + "|" + unitHolderName + "|"
-                        + opponent.getFaction(),
+                        + FoWHelper.factionOrColorForButtonId(opponent),
                 "Use Revenant Thrones Hero",
                 FactionEmojis.revenant));
     }
@@ -324,7 +334,8 @@ public class RevenantLeadersHandler {
                 String stateText = state == UnitState.none ? "" : state.humanDescr() + " ";
                 buttons.add(Buttons.red(
                         player.factionButtonChecker() + RESOLVE_REVTHRONES_HERO + tile.getPosition() + "|"
-                                + holder.getName() + "|" + opponent.getFaction() + "|" + unitKey.unitType() + "|"
+                                + holder.getName() + "|" + FoWHelper.factionOrColorForButtonId(opponent) + "|"
+                                + unitKey.unitType() + "|"
                                 + state,
                         "Destroy 1 " + stateText + unitKey.humanReadableName() + " (" + hits + " Hit"
                                 + (hits == 1 ? "" : "s") + ")",
@@ -396,7 +407,11 @@ public class RevenantLeadersHandler {
                             + "deleteThis_groundcombat",
                     "Manually Assign " + hits + " Hit" + (hits == 1 ? "" : "s")));
         }
-        MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, hitButtons);
+        String opponentFogMessage = opponent.getRepresentation() + ", " + player.getRepresentationNoPing()
+                + " destroyed 1 " + unitKey.humanReadableName() + " with a hero to produce " + hits + " hit"
+                + (hits == 1 ? "" : "s") + ". Assign the produced hits.";
+        FoWHelper.sendButtonsToAffected(
+                game, event.getMessageChannel(), opponent, message, opponentFogMessage, hitButtons);
         ButtonHelper.deleteMessage(event);
     }
 
@@ -692,7 +707,8 @@ public class RevenantLeadersHandler {
             return;
         }
         buttons.add(Buttons.green(
-                player.factionButtonChecker() + USE_REVKRYXOS + tile.getPosition() + "|" + opponent.getFaction(),
+                player.factionButtonChecker() + USE_REVKRYXOS + tile.getPosition() + "|"
+                        + FoWHelper.factionOrColorForButtonId(opponent),
                 "Use Revenant Kryxos Hero",
                 FactionEmojis.revenant));
     }
@@ -1450,10 +1466,12 @@ public class RevenantLeadersHandler {
     public static List<Button> offerLichTokenChoices(Player player, Game game) {
         List<Button> targets = new ArrayList<>();
         for (Player target : game.getRealPlayersExcludingThis(player)) {
-            targets.add(Buttons.green(
-                    player.factionButtonChecker() + SELECT_LICH_TARGET + target.getColor(),
-                    target.getFaction(),
-                    FactionEmojis.getFactionIcon(target.getFaction())));
+            String buttonId = player.factionButtonChecker() + SELECT_LICH_TARGET + target.getColor();
+            targets.add(
+                    game.isFowMode()
+                            ? FoWHelper.fogSafeTargetButton(buttonId, "green", target)
+                            : Buttons.green(
+                                    buttonId, target.getFaction(), FactionEmojis.getFactionIcon(target.getFaction())));
         }
 
         return targets;
@@ -1474,9 +1492,7 @@ public class RevenantLeadersHandler {
             return;
         }
 
-        List<Leader> commanders = target.getLeaders().stream()
-                .filter(leader -> Constants.COMMANDER.equals(leader.getType()))
-                .toList();
+        List<Leader> commanders = commandersOf(target);
         if (commanders.isEmpty()) {
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "That player has no commander.");
             ButtonHelper.deleteMessage(event);
@@ -1490,8 +1506,10 @@ public class RevenantLeadersHandler {
         List<Button> buttons = commanders.stream()
                 .map(commander -> Buttons.green(
                         player.factionButtonChecker() + SELECT_LICH_COMMANDER + target.getColor() + "|"
-                                + commander.getId(),
-                        commander.getName(),
+                                + (game.isFowMode()
+                                        ? String.valueOf(commanders.indexOf(commander))
+                                        : commander.getId()),
+                        game.isFowMode() ? "Commander " + (commanders.indexOf(commander) + 1) : commander.getName(),
                         FactionEmojis.revenant))
                 .toList();
         MessageHelper.sendMessageToChannelWithButtons(
@@ -1500,6 +1518,21 @@ public class RevenantLeadersHandler {
                         + "'s commanders receives the lich token.",
                 buttons);
         ButtonHelper.deleteMessage(event);
+    }
+
+    private static List<Leader> commandersOf(Player target) {
+        return target.getLeaders().stream()
+                .filter(leader -> Constants.COMMANDER.equals(leader.getType()))
+                .toList();
+    }
+
+    private static Leader lichCommanderFromIdSegment(Player target, String segment) {
+        if (!segment.isEmpty() && segment.chars().allMatch(Character::isDigit)) {
+            List<Leader> commanders = commandersOf(target);
+            int index = Integer.parseInt(segment);
+            return index < commanders.size() ? commanders.get(index) : null;
+        }
+        return target.getLeaderByID(segment).orElse(null);
     }
 
     @ButtonHandler(SELECT_LICH_COMMANDER)
@@ -1511,9 +1544,8 @@ public class RevenantLeadersHandler {
         }
         String[] payload = buttonID.replace(SELECT_LICH_COMMANDER, "").split("\\|", 2);
         Player target = payload.length == 2 ? game.getPlayerFromColorOrFaction(payload[0]) : null;
-        Leader commander = target == null || payload.length != 2
-                ? null
-                : target.getLeaderByID(payload[1]).orElse(null);
+        Leader commander =
+                target == null || payload.length != 2 ? null : lichCommanderFromIdSegment(target, payload[1]);
         if (target == null || commander == null || !Constants.COMMANDER.equals(commander.getType())) {
             ButtonHelper.deleteMessage(event);
             return;
@@ -1533,7 +1565,10 @@ public class RevenantLeadersHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 player.getRepresentation() + " placed the lich token on " + target.getRepresentationNoPing() + "'s "
-                        + commander.getName() + " commander.");
+                        + (game.isFowMode() && !FoWHelper.canSeeStatsOfPlayer(game, target, player)
+                                ? ""
+                                : commander.getName() + " ")
+                        + "commander.");
         ButtonHelper.deleteMessage(event);
     }
 }

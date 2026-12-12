@@ -2,6 +2,7 @@ package ti4.discord.interactions.buttons.handlers.actioncards.theodisi;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
@@ -11,6 +12,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
 import ti4.message.MessageHelper;
 import ti4.service.explore.ExploreService;
@@ -49,6 +51,7 @@ class DarkEnergySpikeLLButtonHandler {
 
         Tile tile = game.getTileByPosition(buttonID.substring(SELECT_DARK_ENERGY_SPIKE_SYSTEM.length()));
         if (tile == null) return;
+        if (game.isFowMode() && !FoWHelper.getTilePositionsToShow(game, player).contains(tile.getPosition())) return;
 
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
@@ -61,8 +64,10 @@ class DarkEnergySpikeLLButtonHandler {
 
     private static List<Button> getSystemButtons(Game game, Player player) {
         List<Button> buttons = new ArrayList<>();
+        Set<String> visibleNow = game.isFowMode() ? FoWHelper.getTilePositionsToShow(game, player) : Set.of();
         for (Tile tile : game.getTileMap().values()) {
             if (tile.getTileModel() != null && tile.getTileModel().isHyperlane()) continue;
+            if (game.isFowMode() && !visibleNow.contains(tile.getPosition())) continue;
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + SELECT_DARK_ENERGY_SPIKE_SYSTEM + tile.getPosition(),
                     tile.getRepresentationForButtons(game, player)));

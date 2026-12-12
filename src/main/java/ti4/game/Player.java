@@ -32,6 +32,7 @@ import net.dv8tion.jda.api.components.textdisplay.TextDisplay;
 import net.dv8tion.jda.api.components.thumbnail.Thumbnail;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Member;
+import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.entities.Role;
 import net.dv8tion.jda.api.entities.User;
@@ -66,6 +67,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.thurv
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.lunarium.LunariumAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.planet.IxthLegendaryButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsDSButtonHandler;
+import ti4.discord.interactions.buttons.handlers.unit.monuments.TheodisiMonumentsHandler;
 import ti4.discord.interactions.routing.ComponentIdEnvelope;
 import ti4.discord.utility.DiscordChannelUtility;
 import ti4.discord.utility.DiscordErrorUtility;
@@ -132,6 +134,7 @@ import ti4.service.info.KnownCardsService.KnownCardType;
 import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.leader.agent.modules.homebrew.theodisi.RevenantAgent;
 import ti4.service.map.FractureService;
+import ti4.service.megagame.MegagameFactionRoles;
 import ti4.service.strategycard.PlayStrategyCardService;
 import ti4.service.turn.EndTurnService;
 import ti4.service.turn.StartTurnService;
@@ -139,6 +142,9 @@ import ti4.service.unit.CheckUnitContainmentService;
 import ti4.service.unit.UnitModelValueInjectionService;
 import ti4.service.user.AFKService;
 import ti4.settings.users.FogViewSettings;
+import ti4.settings.users.OverviewPlayerArea;
+import ti4.settings.users.PlayerAreaLayout;
+import ti4.settings.users.PlayerAreaStyle;
 import ti4.settings.users.UserSettings;
 import ti4.settings.users.UserSettingsManager;
 
@@ -1932,6 +1938,9 @@ public class Player extends PlayerProperties implements StoredValueHelper {
 
         if (game != null && game.isCommunityMode()) {
             Role roleForCommunity = getRoleForCommunity();
+            if (roleForCommunity == null && ping) {
+                roleForCommunity = MegagameFactionRoles.roleOf(game, this);
+            }
             if (roleForCommunity == null && !getTeamMateIDs().isEmpty()) {
                 StringBuilder sb = new StringBuilder((noFactionIcon ? "" : getFactionEmoji()));
                 for (String userID : getTeamMateIDs()) {
@@ -2546,9 +2555,9 @@ public class Player extends PlayerProperties implements StoredValueHelper {
 
         getFollowedSCs().add(sc);
         if (game != null) {
-            BloomAbilityHandler.offerSporefall(game, this, sc);
-            ThurvialiAbilityHandler.offerCelestialEnvoys(game, this, sc);
             if (editSCFollow) {
+                BloomAbilityHandler.offerSporefall(game, this, sc);
+                ThurvialiAbilityHandler.offerCelestialEnvoys(game, this, sc);
                 XyrixBreakthroughHandler.resolveSecondaryOfAnotherPlayersStrategyCard(game, this, sc);
             }
         }
@@ -2969,7 +2978,7 @@ public class Player extends PlayerProperties implements StoredValueHelper {
 
     public void gainCustodiaVigilia() {
         addPlanet("custodiavigilia");
-        exhaustPlanet("custodiavigilia");
+        exhaustPlanet("custodiavigilia", false);
 
         if (getPlanets().contains(Constants.MR)) {
             Planet mecatolRex = game.getPlanetsInfo().get(Constants.MR);
@@ -3133,6 +3142,8 @@ public class Player extends PlayerProperties implements StoredValueHelper {
 
         getExhaustedTechs().add(tech);
 
+        TheodisiMonumentsHandler.readyMagiciansRest(game, this, tech);
+
         if (game != null && hasUnexhaustedLeader("revenantagent")) {
             RevenantAgent.offerAfterExhaustingTech(this, tech);
         }
@@ -3186,10 +3197,18 @@ public class Player extends PlayerProperties implements StoredValueHelper {
     }
 
     public void exhaustPlanet(String planet) {
+        exhaustPlanet(planet, true);
+    }
+
+    public void exhaustPlanet(String planet, boolean offerSynapticGrafting) {
         if (getPlanets().contains(planet) && !getExhaustedPlanets().contains(planet)) {
             getExhaustedPlanets().add(planet);
+            TheodisiMonumentsHandler.recordStabilizationBeacon(game, this, planet, offerSynapticGrafting);
             TheodisiOutpostActionCardHandler.offerOutpostEffects(game, this, planet);
             TaBreakthroughHandler.offerSafeHavensInfantry(game, this, planet);
+            TheodisiMonumentsHandler.offerNewColony(game, this, planet, offerSynapticGrafting);
+            TheodisiMonumentsHandler.offerFlagella(game, this, planet, offerSynapticGrafting);
+            TheodisiMonumentsHandler.offerMotherOfBeasts(game, this, planet, offerSynapticGrafting);
             ThirtyKRelicHooks.onPlanetExhausted(game, this, planet);
             if ("mobilemountain".equals(planet)) {
                 StonebornUnitHandler.damageMobileMountain(game, this);
@@ -3202,6 +3221,9 @@ public class Player extends PlayerProperties implements StoredValueHelper {
             if (getPlanets().contains(planet)
                     && hasAbility("harvest_green")
                     && !getExhaustedAbilities().contains("harvest_green")
+                    && offerSynapticGrafting
+                    && !"setup".equalsIgnoreCase(game.getPhaseOfGame())
+                    && !"playersetup".equalsIgnoreCase(game.getPhaseOfGame())
                     && planetM != null
                     && !planetM.getTechSpecialities().isEmpty()) {
                 MigoHarvestHandler.offerGreenHarvest(this);
@@ -3356,6 +3378,30 @@ public class Player extends PlayerProperties implements StoredValueHelper {
 
     public void setFogOverviewCodes(boolean codes) {
         FogViewSettings.change(getUserID(), prefs -> prefs.withCodes(codes));
+    }
+
+    public PlayerAreaStyle getFogPlayerAreaStyle() {
+        return FogViewSettings.of(getUserID()).areaStyle();
+    }
+
+    public void setFogPlayerAreaStyle(PlayerAreaStyle style) {
+        FogViewSettings.change(getUserID(), prefs -> prefs.withAreaStyle(style));
+    }
+
+    public OverviewPlayerArea getFogOverviewPlayerArea() {
+        return FogViewSettings.of(getUserID()).overviewArea();
+    }
+
+    public void setFogOverviewPlayerArea(OverviewPlayerArea choice) {
+        FogViewSettings.change(getUserID(), prefs -> prefs.withOverviewArea(choice));
+    }
+
+    public PlayerAreaLayout getFogPlayerAreaLayout() {
+        return FogViewSettings.of(getUserID()).areaLayout();
+    }
+
+    public void setFogPlayerAreaLayout(PlayerAreaLayout layout) {
+        FogViewSettings.change(getUserID(), prefs -> prefs.withAreaLayout(layout));
     }
 
     public void updateTurnStats(long turnTime) {
@@ -3643,7 +3689,8 @@ public class Player extends PlayerProperties implements StoredValueHelper {
     }
 
     /**
-     * @return Player's private channel if Fog of War game, otherwise the GM channel
+     * @return In Fog of War the player's private channel (the GM room if it is missing); otherwise the main game
+     *     channel
      */
     public TextChannel getCorrectChannel() {
         TextChannel privateChannel = getPrivateChannel();
@@ -3651,7 +3698,7 @@ public class Player extends PlayerProperties implements StoredValueHelper {
             if (privateChannel != null) {
                 return privateChannel;
             }
-            return GMService.getGMChannel(game);
+            return GMService.channelForFogPlayerWithoutPrivateChannel(game, this);
         }
         return game.getMainGameChannel();
     }
@@ -3782,7 +3829,7 @@ public class Player extends PlayerProperties implements StoredValueHelper {
     private String getContainerTitle() {
         FactionModel model = getFactionModel();
 
-        String displayName = getDisplayName();
+        String displayName = StringUtils.abbreviate(getDisplayName(), Message.MAX_CONTENT_LENGTH);
         String faction = model == null ? "No Faction" : model.getFactionNameWithSourceEmoji();
         String name = !"null".equals(displayName) ? displayName + " " + faction : faction;
 

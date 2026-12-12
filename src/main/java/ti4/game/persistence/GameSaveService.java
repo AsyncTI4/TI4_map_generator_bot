@@ -571,6 +571,8 @@ class GameSaveService {
         writer.write(System.lineSeparator());
         writer.write(Constants.STELLAR_ATOMICS_MODE + " " + game.isStellarAtomicsMode());
         writer.write(System.lineSeparator());
+        writer.write(Constants.PLAYERS_CHOICE_MODE + " " + game.isPlayersChoiceMode());
+        writer.write(System.lineSeparator());
         writer.write(Constants.AGE_OF_FIGHTERS_MODE + " " + game.isAgeOfFightersMode());
         writer.write(System.lineSeparator());
         writer.write(Constants.ZEALOUS_ORTHODOXY_MODE + " " + game.isZealousOrthodoxyMode());
@@ -602,6 +604,8 @@ class GameSaveService {
         writer.write(Constants.FEAST_OR_FAMINE_MODE + " " + game.isFeastOrFamineMode());
         writer.write(System.lineSeparator());
         writer.write(Constants.SECRETS_ONLY_MODE + " " + game.isSecretsOnlyMode());
+        writer.write(System.lineSeparator());
+        writer.write(Constants.TACTICAL_FOG_MODE + " " + game.isTacticalFogMode());
         writer.write(System.lineSeparator());
         writer.write(Constants.COSMIC_PHENOMENAE_MODE + " " + game.isCosmicPhenomenaeMode());
         writer.write(System.lineSeparator());
@@ -646,6 +650,8 @@ class GameSaveService {
         writer.write(Constants.HOMEBREW_SC_MODE + " " + game.isHomebrewSCMode());
         writer.write(System.lineSeparator());
         writer.write(Constants.INJECT_RULES_LINKS + " " + game.isInjectRulesLinks());
+        writer.write(System.lineSeparator());
+        writer.write(Constants.LANGUAGE_TAG + " " + game.getLanguage());
         writer.write(System.lineSeparator());
         writer.write(Constants.SPIN_MODE + " " + game.getSpinMode());
         writer.write(System.lineSeparator());

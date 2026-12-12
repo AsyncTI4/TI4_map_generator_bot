@@ -5,6 +5,7 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Pattern;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.actionrow.ActionRow;
@@ -27,6 +28,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitType;
+import ti4.helpers.adjacency.Adjacency;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -177,8 +179,8 @@ public class LostLegaciesRelicHandler {
         }
         buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getMessageChannel(),
-                killer.getRepresentationNoPing()
+                game.isFowMode() ? killer.getCorrectChannel() : event.getMessageChannel(),
+                (game.isFowMode() ? killer.getRepresentationUnfogged() : killer.getRepresentationNoPing())
                         + ", choose 1 destroyed neutral unit to replace with _Horn of the Abyss_.\n"
                         + "-# Selecting a unit removes every other choice from this batch.",
                 buttons);
@@ -216,7 +218,9 @@ public class LostLegaciesRelicHandler {
     }
 
     public static List<Button> getHornOfTheAbyssSystemButtons(Game game, Player player) {
+        Set<String> visibleNow = game.isFowMode() ? FoWHelper.getTilePositionsToShow(game, player) : Set.of();
         return game.getTileMap().values().stream()
+                .filter(tile -> !game.isFowMode() || visibleNow.contains(tile.getPosition()))
                 .filter(tile -> !tile.getTileModel().isHyperlane())
                 .filter(tile -> !hasOtherPlayersShips(tile, game, player))
                 .sorted(Comparator.comparing(Tile::getPosition))
@@ -246,7 +250,11 @@ public class LostLegaciesRelicHandler {
 
         String position = buttonID.substring(CHOOSE_HORN_SYSTEM.length());
         Tile tile = game.getTileByPosition(position);
-        if (tile == null || tile.getTileModel().isHyperlane() || hasOtherPlayersShips(tile, game, player)) {
+        if (tile == null
+                || tile.getTileModel().isHyperlane()
+                || hasOtherPlayersShips(tile, game, player)
+                || (game.isFowMode()
+                        && !FoWHelper.getTilePositionsToShow(game, player).contains(position))) {
             return;
         }
 
@@ -728,7 +736,7 @@ public class LostLegaciesRelicHandler {
                 .filter(candidate -> candidate.getName().equalsIgnoreCase(planetName))
                 .findFirst()
                 .orElse(null);
-        var adjacentPositions = FoWHelper.getAdjacentTilesAndNotThisTile(game, tile.getPosition(), player, false);
+        var adjacentPositions = Adjacency.of(game, player).forEffects().from(tile.getPosition());
         int tokens = switch (boon) {
             case "economicboon" ->
                 (int) game.getTileMap().values().stream()

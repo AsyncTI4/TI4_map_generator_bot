@@ -19,9 +19,9 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.natau.NatauBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.kairn.KairnBreakthroughHandler;
-import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.oblivion.OblivionBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.revenant.RevenantBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.thrones.ThronesUnitHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.onyxxa.OnyxxaBreakthroughHandler;
 import ti4.discord.interactions.commands.CommandHelper;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
@@ -244,7 +244,7 @@ public final class BreakthroughCommandHelper {
                     }
                 }
             }
-            if ("onyxxabt".equalsIgnoreCase(bt.getID()) && btIDs.size() == 1) {
+            if (OnyxxaBreakthroughHandler.entersFractureWithoutRoll(bt.getID()) && btIDs.size() == 1) {
                 if (FractureService.enterPlayOrExplain(null, game, player, bt.getID())) {
                     MessageHelper.sendMessageToChannel(
                             player.getCorrectChannel(),
@@ -266,9 +266,6 @@ public final class BreakthroughCommandHelper {
                 player.addOwnedUnitByID("thrones_aurelion");
                 ThronesUnitHandler.offerAurelionPlacement(game, player);
             }
-            if ("oblivionbt".equalsIgnoreCase(bt.getID())) {
-                OblivionBreakthroughHandler.startCallOfTheVoid(game, player);
-            }
             if ("toldarbt".equalsIgnoreCase(bt.getID())
                     || "toldarbthonor".equalsIgnoreCase(bt.getID())
                     || "toldarbtdishonor".equalsIgnoreCase(bt.getID())) {
@@ -288,18 +285,26 @@ public final class BreakthroughCommandHelper {
         unlockBreakthroughs(game, player, Arrays.asList(btIDs));
     }
 
+    private static String rollFractureMessage(Game game) {
+        String hits = DiceEmojis.d10blue_1 + " or a " + DiceEmojis.d10blue_0;
+        if (game.isCosmicConvergenceMode()) {
+            return "_Cosmic Convergence_: use the button to roll 2 dice. If either is a " + hits
+                    + ", The Fracture expands.";
+        }
+        return "It looks like The Fracture isn't in play yet. Use the button to roll for The Fracture!"
+                + "\n If you roll a " + hits + ", The Fracture will appear.";
+    }
+
     private static void serveRollFractureButtons(Player player, String btID) {
         String id = player.factionButtonChecker() + "rollFracture_" + btID;
         Button rollFracture = Buttons.green(id, "Roll For The Fracture", MiscEmojis.RollDice);
-        String message = "It looks like The Fracture isn't in play yet. Use the button to roll for The Fracture!"
-                + "\n If you roll a " + DiceEmojis.d10blue_1 + " or a"
-                + DiceEmojis.d10blue_0 + ", The Fracture will appear.";
+        String message = rollFractureMessage(player.getGame());
         if ("cabalbt".equals(btID)) {
             rollFracture = rollFracture.withLabel("Spawn Fracture").withEmoji(FactionEmojis.Cabal.asEmoji());
             message =
                     "You can roll for other breakthroughs first and then spawn The Fracture with _Al'raith Ix Ianovar_.";
         }
-        if ("onyxxabt".equals(btID)) {
+        if (OnyxxaBreakthroughHandler.entersFractureWithoutRoll(btID)) {
             rollFracture = rollFracture.withLabel("Spawn Fracture").withEmoji(FactionEmojis.onyxxa.asEmoji());
             message = "You can roll for other breakthroughs first and then spawn The Fracture with _Styx and Stones_.";
         }

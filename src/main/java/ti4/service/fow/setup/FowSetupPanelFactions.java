@@ -31,6 +31,8 @@ import ti4.discord.interactions.routing.SelectionHandler;
 import ti4.draft.FrankenDraft;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Collation;
+import ti4.i18n.Lang;
 import ti4.logging.BotLogger;
 import ti4.message.componentsV2.ComponentPanel;
 import ti4.message.componentsV2.PanelForms;
@@ -422,7 +424,7 @@ final class FowSetupPanelFactions {
 
     private static PanelView banView(Game game, int requestedPage) {
         List<FactionModel> factions = FrankenDraft.getAllFrankenLegalFactions(game).stream()
-                .sorted(Comparator.comparing(FactionModel::getFactionName, String.CASE_INSENSITIVE_ORDER))
+                .sorted(Comparator.comparing(FactionModel::getFactionName, Collation.ignoringCase(Lang.of(game))))
                 .toList();
         List<String> banned = FowSetupFactionService.bannedFactionAliases(game);
         int pages = ComponentPanel.pageCount(factions.size(), BAN_MENUS_PER_PAGE);

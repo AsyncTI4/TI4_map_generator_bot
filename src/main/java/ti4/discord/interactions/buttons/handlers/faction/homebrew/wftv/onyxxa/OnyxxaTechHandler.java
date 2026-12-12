@@ -1,6 +1,7 @@
 package ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.onyxxa;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -36,6 +37,35 @@ import ti4.service.unit.ParsedUnit;
 public class OnyxxaTechHandler {
 
     public static final String SACRIFICIAL_COMMAND = "baconcy";
+    public static final String SACRIFICIAL_COMMAND_LEGACY = "baconcy_legacy";
+
+    private static final String USED_THIS_ACTION = "sacrificialCommandUsed";
+
+    public static void clearSacrificialCommandUses(Game game) {
+        game.getRealPlayers().forEach(player -> game.removeStoredValue(USED_THIS_ACTION + player.getFaction()));
+    }
+
+    private static boolean alreadyUsedThisAction(Game game, Player player) {
+        return player.hasTech(SACRIFICIAL_COMMAND)
+                && !game.getStoredValue(USED_THIS_ACTION + player.getFaction()).isEmpty();
+    }
+
+    private static void markSacrificialCommandUsedThisAction(Game game, Player player) {
+        game.setStoredValue(USED_THIS_ACTION + player.getFaction(), "true");
+    }
+
+    private static boolean refuseIfAlreadyUsed(ButtonInteractionEvent event, Game game, Player player) {
+        if (!alreadyUsedThisAction(game, player)) return false;
+        MessageHelper.sendMessageToChannel(
+                event.getMessageChannel(),
+                player.getRepresentation() + ", you have already used _Sacrificial Command_ this action.");
+        ButtonHelper.deleteMessage(event);
+        return true;
+    }
+
+    public static boolean hasSacrificialCommand(Player player) {
+        return player.hasTech(SACRIFICIAL_COMMAND) || player.hasTech(SACRIFICIAL_COMMAND_LEGACY);
+    }
 
     public static void offerStrategicInversion(Game game, Player player) {
         if (!player.hasTech("baconcg")) return;
@@ -72,6 +102,7 @@ public class OnyxxaTechHandler {
             }
             player.setStrategicCC(player.getStrategicCC() - 1);
             payment = " spent 1 command token from their strategy pool and";
+            offerSacrificialCommandRefundForStrategicInversion(game, player, scNum);
         }
         ButtonHelper.deleteMessage(event);
         List<Button> scButtons =
@@ -97,9 +128,89 @@ public class OnyxxaTechHandler {
     }
 
     public static void serveSacrificialCommandButtons(Game game, Player player, int scNum) {
-        if (resolvesPrimaryForFree(game, player, scNum)) return;
+        if (resolvesPrimaryForFree(game, player, scNum) || alreadyUsedThisAction(game, player)) return;
+        boolean legacy = player.hasTech(SACRIFICIAL_COMMAND_LEGACY);
+        Player unitOwner = legacy ? game.getActivePlayer() : game.getPlayerFromSC(scNum);
+        List<Button> buttons = sacrificialShipButtons(
+                game,
+                player,
+                getPositionsInOrAdjacentToUnitsOf(game, player, unitOwner),
+                "sacrificialShip_" + scNum + "_");
+        if (buttons.isEmpty()) return;
+        MessageHelper.sendMessageToChannelWithButtons(
+                player.getCardsInfoThread(),
+                player.getRepresentation() + " since you have _Sacrificial Command_ you may destroy 1 of your"
+                        + " non-fighter ships in or adjacent to a system that contains "
+                        + (legacy ? "the active player's units" : "units of the player whose strategy card it is")
+                        + " instead of spending a command token from your strategy pool on **"
+                        + game.getSCName(scNum) + "**. If you wish to do so, please choose which ship to destroy.",
+                buttons);
+    }
+
+    public static void offerSacrificialCommandRefundForStrategize(
+            Game game, Player player, Collection<Player> readiedCardHolders) {
+        if (!player.hasTech(SACRIFICIAL_COMMAND) || alreadyUsedThisAction(game, player)) return;
+        Set<String> positions = new HashSet<>();
+        readiedCardHolders.forEach(holder -> positions.addAll(getPositionsInOrAdjacentToUnitsOf(game, player, holder)));
+        offerSacrificialCommandRefund(
+                game,
+                player,
+                positions,
+                "_Strategize_",
+                "units of the player whose strategy card you resolve (an unchosen card has no such player)");
+    }
+
+    private static void offerSacrificialCommandRefundForStrategicInversion(Game game, Player player, int scNum) {
+        if (!player.hasTech(SACRIFICIAL_COMMAND) || alreadyUsedThisAction(game, player)) return;
+        offerSacrificialCommandRefund(
+                game,
+                player,
+                getPositionsInOrAdjacentToUnitsOf(game, player, game.getPlayerFromSC(scNum)),
+                "**" + game.getSCName(scNum) + "** (_Strategic Inversion_)",
+                "your units");
+    }
+
+    private static void offerSacrificialCommandRefund(
+            Game game, Player player, Set<String> positions, String spentOn, String condition) {
+        List<Button> buttons = sacrificialShipButtons(game, player, positions, "sacrificialRefund_");
+        if (buttons.isEmpty()) return;
+        MessageHelper.sendMessageToChannelWithButtons(
+                player.getCardsInfoThread(),
+                player.getRepresentation() + ", 1 command token was spent from your strategy pool on " + spentOn
+                        + ". Since you have _Sacrificial Command_, you may destroy 1 of your non-fighter ships in or"
+                        + " adjacent to a system that contains " + condition + " to spend that token from your"
+                        + " reinforcements instead. If you do, choose which ship to destroy and the token returns to"
+                        + " your strategy pool.",
+                buttons);
+    }
+
+    @ButtonHandler("sacrificialRefund_")
+    public static void resolveSacrificialCommandRefund(
+            ButtonInteractionEvent event, Game game, Player player, String buttonID) {
+        if (refuseIfAlreadyUsed(event, game, player)) return;
+        String[] parts = buttonID.replace("sacrificialRefund_", "").split("_");
+        Tile tile = game.getTileByPosition(parts[0]);
+        UnitKey unitKey = Units.getUnitKey(parts[1], player.getColorID());
+        if (tile == null || unitKey == null || tile.getSpaceUnitHolder().getUnitCount(unitKey) < 1) {
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(), player.getRepresentation() + ", that ship is no longer there.");
+            return;
+        }
+        DestroyUnitService.destroyUnit(event, tile, game, new ParsedUnit(unitKey), false);
+        markSacrificialCommandUsedThisAction(game, player);
+        player.setStrategicCC(player.getStrategicCC() + 1);
+        MessageHelper.sendMessageToChannel(
+                player.getCorrectChannel(),
+                player.getRepresentationUnfogged() + " destroyed 1 " + unitKey.humanReadableName() + " in "
+                        + tile.getRepresentationForButtons(game, player) + " with _Sacrificial Command_ and returned"
+                        + " the command token to their strategy pool.");
+        ButtonHelper.deleteMessage(event);
+    }
+
+    private static List<Button> sacrificialShipButtons(
+            Game game, Player player, Set<String> positions, String buttonPrefix) {
         List<Button> buttons = new ArrayList<>();
-        for (String position : getPositionsInOrAdjacentToActivePlayerUnits(game, player)) {
+        for (String position : positions) {
             Tile tile = game.getTileByPosition(position);
             if (tile == null) continue;
             for (UnitKey unitKey : tile.getSpaceUnitHolder().getUnitKeysForPlayer(player)) {
@@ -107,23 +218,16 @@ public class OnyxxaTechHandler {
                 UnitModel unitModel = player.getUnitFromUnitKey(unitKey);
                 if (unitModel == null || !unitModel.getIsShip()) continue;
                 buttons.add(Buttons.red(
-                        player.factionButtonChecker() + "sacrificialShip_" + scNum + "_" + position + "_"
-                                + unitKey.asyncID(),
+                        player.factionButtonChecker() + buttonPrefix + position + "_" + unitKey.asyncID(),
                         "Destroy " + unitKey.humanReadableName() + " in "
                                 + tile.getRepresentationForButtons(game, player)));
             }
         }
-        if (buttons.isEmpty()) return;
+        if (buttons.isEmpty()) return buttons;
         buttons.add(Buttons.DONE_DELETE_BUTTONS
                 .withLabel("Decline Sacrificial Command")
                 .withEmoji(FactionEmojis.onyxxa.asEmoji()));
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCardsInfoThread(),
-                player.getRepresentation() + " since you have _Sacrificial Command_ you may destroy 1 of your"
-                        + " non-fighter ships in or adjacent to a system that contains the active player's units"
-                        + " instead of spending a command token from your strategy pool on **"
-                        + game.getSCName(scNum) + "**. If you wish to do so, please choose which ship to destroy.",
-                buttons);
+        return buttons;
     }
 
     private static boolean resolvesPrimaryForFree(Game game, Player player, int scNum) {
@@ -133,6 +237,7 @@ public class OnyxxaTechHandler {
     @ButtonHandler("sacrificialShip_")
     public static void resolveSacrificialCommand(
             ButtonInteractionEvent event, Game game, Player player, String buttonID) {
+        if (refuseIfAlreadyUsed(event, game, player)) return;
         String[] parts = buttonID.replace("sacrificialShip_", "").split("_");
         int scNum = Integer.parseInt(parts[0]);
         Tile tile = game.getTileByPosition(parts[1]);
@@ -143,6 +248,7 @@ public class OnyxxaTechHandler {
             return;
         }
         DestroyUnitService.destroyUnit(event, tile, game, new ParsedUnit(unitKey), false);
+        markSacrificialCommandUsedThisAction(game, player);
         String scMessageId = StrategyCardMessageService.getStrategyCardMessage(game.getName(), game.getRound(), scNum)
                 .map(GameMessage::messageId)
                 .orElse(null);
@@ -177,13 +283,12 @@ public class OnyxxaTechHandler {
         ButtonHelper.deleteMessage(event);
     }
 
-    private static Set<String> getPositionsInOrAdjacentToActivePlayerUnits(Game game, Player player) {
+    private static Set<String> getPositionsInOrAdjacentToUnitsOf(Game game, Player player, Player unitOwner) {
         Set<String> positions = new HashSet<>();
-        Player activePlayer = game.getActivePlayer();
-        if (activePlayer == null) return positions;
+        if (unitOwner == null) return positions;
         Adjacency adjacency = Adjacency.of(game, player).forEffects().withSelf();
         for (Tile tile : game.getTileMap().values()) {
-            if (FoWHelper.playerHasUnitsInSystem(activePlayer, tile)) {
+            if (FoWHelper.playerHasUnitsInSystem(unitOwner, tile)) {
                 positions.addAll(adjacency.into(tile.getPosition()));
             }
         }

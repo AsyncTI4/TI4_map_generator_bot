@@ -23,9 +23,15 @@ import ti4.helpers.Constants;
 import ti4.helpers.DiceHelper.Die;
 import ti4.helpers.DisasterWatchHelper;
 import ti4.helpers.Helper;
+import ti4.helpers.RelicExploreTexts;
 import ti4.helpers.SecretObjectiveHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -49,8 +55,17 @@ public class SilverFlameService {
 
     private List<Button> silverFlameResolveButtons(Game game, Player player, Die resultDie) {
         String ffcc = player.factionButtonChecker();
-        Button good = Buttons.green(ffcc + "resolveSilverFlamePoint", "Gain 1 Victory Point", CardEmojis.Public1alt);
-        Button bad = Buttons.red(ffcc + "resolveSilverFlamePurge", "Purge your Home System", TileEmojis.TileRedBack);
+        SupportedLanguage lang = RelicExploreTexts.lang(player);
+        Button good = Buttons.green(
+                ffcc + "resolveSilverFlamePoint",
+                Msg.of("explore.relic.silverFlame.point.button"),
+                lang,
+                CardEmojis.Public1alt);
+        Button bad = Buttons.red(
+                ffcc + "resolveSilverFlamePurge",
+                Msg.of("explore.relic.silverFlame.purge.button"),
+                lang,
+                TileEmojis.TileRedBack);
 
         // TODO: other mykomentori related buttons
         // if (player.getPromissoryNotesInPlayArea().contains("dspnmyko") &&
@@ -79,7 +94,13 @@ public class SilverFlameService {
             Game silverFlameGame = GameManager.getManagedGame(gameName).getGame();
             resolveSilverFlameRoll(silverFlameGame, silverFlameGame.getPlayer(flamePlayer.getUserID()), target);
         };
-        String drumrollMessage = flamePlayer.getRepresentation() + " is rolling for " + rep() + "!";
+        String drumrollMessage = RelicExploreTexts.text(
+                RelicExploreTexts.withRaw(
+                        RelicExploreTexts.withPlayer(
+                                Msg.of("explore.relic.silverFlame.rolling"), flamePlayer, PlayerForm.REPRESENTATION),
+                        "relic",
+                        rep()),
+                flamePlayer);
         DrumrollService.doDrumroll(flamePlayer.getCorrectChannel(), drumrollMessage, 5, onCompletion);
     }
 
@@ -100,16 +121,26 @@ public class SilverFlameService {
             definitePoint = result.getResult() == 10;
         }
 
+        boolean allTheMarbles = definitePoint && (flamePlayer.getTotalVictoryPoints() + 1 == game.getVp());
         String resultMsg = "## " + flamePlayer.getRepresentation() + " rolled " + dice + " for _The Silver Flame_! ";
-        if (definitePoint && (flamePlayer.getTotalVictoryPoints() + 1 == game.getVp())) {
+        if (allTheMarbles) {
             resultMsg += "\nEnjoy all the marbles.";
         }
         DisasterWatchHelper.sendMessageInFlameWatch(game, resultMsg);
-        resultMsg += "\nPlease resolve with %s.";
         List<Button> buttons = silverFlameResolveButtons(game, flamePlayer, result);
-        resultMsg = String.format(resultMsg, buttons.size() == 1 ? "this button" : "these buttons");
 
-        MessageHelper.sendMessageToChannelWithButtons(flamePlayer.getCorrectChannel(), resultMsg, buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                flamePlayer,
+                RelicExploreTexts.withRaw(
+                                RelicExploreTexts.withPlayer(
+                                        Msg.of("explore.relic.silverFlame.rolled"),
+                                        flamePlayer,
+                                        PlayerForm.REPRESENTATION),
+                                "dice",
+                                dice)
+                        .with("marbles", allTheMarbles ? "yes" : "no")
+                        .with("buttons", buttons.size() == 1 ? "one" : "other"),
+                buttons);
     }
 
     @ButtonHandler("resolveSilverFlame")
@@ -124,18 +155,19 @@ public class SilverFlameService {
         String flame = "The Silver Flame";
         Integer id = game.getRevealedPublicObjectives().getOrDefault(flame, null);
 
-        String message;
-        if (id != null) {
-            game.scorePublicObjective(player.getUserID(), id);
-            message = player.getRepresentation() + " scored \"" + flame + "\".";
-        } else {
+        boolean added = id == null;
+        if (added) {
             id = game.addCustomPO(flame, 1);
-            game.scorePublicObjective(player.getUserID(), id);
-            message = "Custom PO \"" + flame + "\" has been added.";
-            message += "\n" + player.getRepresentation() + " scored \"" + flame + "\".";
         }
+        game.scorePublicObjective(player.getUserID(), id);
         Helper.checkEndGame(game, player);
-        MessageHelper.sendMessageToChannel(event.getMessageChannel(), message);
+        MessageHelper.sendMessageToChannel(
+                event.getMessageChannel(),
+                RelicExploreTexts.withPlayer(
+                                Msg.of("explore.relic.silverFlame.scored"), player, PlayerForm.REPRESENTATION)
+                        .with("added", added ? "yes" : "no"),
+                RelicExploreTexts.lang(player),
+                game);
         ButtonHelper.deleteAllButtons(event);
         FractureService.enterPlayOrExplain(null, game, player, null);
     }
@@ -143,7 +175,7 @@ public class SilverFlameService {
     private void resolveSilverFlamePurge(ButtonInteractionEvent event, Game game, Player player, String buttonID) {
         Tile homeSystem = player.getHomeSystemTile();
         if (homeSystem == null) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Where the heck is your home system???");
+            MessageHelper.sendMessageToCorrectChannel(player, Msg.of("explore.relic.silverFlame.noHomeSystem"));
             BotLogger.error(Constants.jazzPing() + " Missing Home System");
             return;
         }
@@ -161,7 +193,7 @@ public class SilverFlameService {
         }
 
         // purge units
-        StringBuilder purgedUnitList = new StringBuilder("Also purged the following units from the game:");
+        StringBuilder purgedUnitLines = new StringBuilder();
         for (Entry<UnitKey, Integer> entry : allUnitsCount.entrySet()) {
             UnitKey key = entry.getKey();
             Player owner = game.getPlayerFromColorOrFaction(key.colorID());
@@ -169,7 +201,7 @@ public class SilverFlameService {
 
             int quantity = entry.getValue();
             owner.setUnitCap(key.asyncID(), owner.getUnitCap(key.asyncID()) - quantity);
-            purgedUnitList
+            purgedUnitLines
                     .append("\n> ")
                     .append(owner.fogSafeEmoji())
                     .append(key.unitEmoji())
@@ -183,10 +215,16 @@ public class SilverFlameService {
                 + game.getName() + ".";
 
         if (!allUnitsCount.isEmpty()) {
-            message += "\n" + purgedUnitList;
+            message += "\nAlso purged the following units from the game:" + purgedUnitLines;
         }
         DisasterWatchHelper.sendMessageInFlameWatch(game, message);
-        MessageHelper.sendMessageToChannel(event.getMessageChannel(), message);
+        String localMessage = RelicExploreTexts.text(
+                RelicExploreTexts.withRaw(Msg.of("explore.relic.silverFlame.purged"), "relic", rep())
+                        .with("emoji", Arg.raw(player.fogSafeEmoji()))
+                        .with("game", Arg.raw(game.getName()))
+                        .with("units", allUnitsCount.isEmpty() ? "no" : "yes"),
+                player);
+        MessageHelper.sendMessageToChannel(event.getMessageChannel(), localMessage + purgedUnitLines);
 
         // remove all planets
         boolean controlsAPlanet = false;
@@ -210,13 +248,18 @@ public class SilverFlameService {
         if (controlsAPlanet && player.getSecretsUnscored().containsKey("bam")) {
             List<Button> scoreButtons = new ArrayList<>();
             String ffcc = player.factionButtonChecker();
+            SupportedLanguage ownerLang = Lang.of(player);
             scoreButtons.add(Buttons.green(
-                    ffcc + "scoreSilverFlameBAM", "Score Become A Martyr", CardEmojis.SecretObjectiveAlt));
-            scoreButtons.add(Buttons.DECLINE_DELETE_BUTTONS);
+                    ffcc + "scoreSilverFlameBAM",
+                    Msg.of("explore.relic.silverFlame.scoreMartyr.button"),
+                    ownerLang,
+                    CardEmojis.SecretObjectiveAlt));
+            scoreButtons.add(Buttons.declineDeleteButtons(ownerLang));
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCardsInfoThread(),
-                    "You have _Become A Martyr_, and have just catastrophically lost control of a planet in your home system. "
-                            + "Do you wish to score this secret objective?",
+                    Msg.of("explore.relic.silverFlame.offerMartyr"),
+                    ownerLang,
+                    game,
                     scoreButtons);
         }
     }
@@ -235,7 +278,7 @@ public class SilverFlameService {
         }
         if (idValue == null) {
             MessageHelper.sendEphemeralMessageToEventChannel(
-                    event, "Could not find _Become A Martyr_; please score manually.");
+                    event, Msg.of("explore.relic.silverFlame.martyrNotFound"), game);
             return;
         }
         MessageChannel channel = game.isFowMode() ? player.getCardsInfoThread() : game.getMainGameChannel();

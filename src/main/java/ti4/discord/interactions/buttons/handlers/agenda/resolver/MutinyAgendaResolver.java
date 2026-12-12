@@ -2,10 +2,13 @@ package ti4.discord.interactions.buttons.handlers.agenda.resolver;
 
 import java.util.List;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
+import ti4.discord.interactions.buttons.handlers.agenda.AgendaTexts;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.AgendaHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 public class MutinyAgendaResolver implements AgendaResolver {
@@ -30,17 +33,26 @@ public class MutinyAgendaResolver implements AgendaResolver {
         Integer poIndex = game.addCustomPO(objectiveName, agendaWentFor ? 1 : -1);
 
         StringBuilder message = new StringBuilder();
-        message.append("Custom objective _").append(objectiveName).append("_ has been added.\n");
+        message.append(AgendaTexts.text(
+                        AgendaTexts.withRaw(Msg.of("agenda.resolve.customObjective.added"), "objective", objectiveName),
+                        game))
+                .append("\n");
         for (var winningOrLosingPlayer : winningOrLosingPlayers) {
             if (winningOrLosingPlayer.getTotalVictoryPoints() < 1 && !agendaWentFor) {
                 continue;
             }
             game.scorePublicObjective(winningOrLosingPlayer.getUserID(), poIndex);
             if (!game.isFowMode()) {
-                message.append(winningOrLosingPlayer.getRepresentation())
-                        .append(" scored _")
-                        .append(objectiveName)
-                        .append("_.\n");
+                message.append(AgendaTexts.text(
+                                AgendaTexts.withRaw(
+                                        AgendaTexts.withPlayer(
+                                                Msg.of("agenda.resolve.customObjective.scored"),
+                                                winningOrLosingPlayer,
+                                                PlayerForm.REPRESENTATION),
+                                        "objective",
+                                        objectiveName),
+                                game))
+                        .append("\n");
             }
             Helper.checkEndGame(game, winningOrLosingPlayer);
             if (winningOrLosingPlayer.getTotalVictoryPoints() >= game.getVp()) {

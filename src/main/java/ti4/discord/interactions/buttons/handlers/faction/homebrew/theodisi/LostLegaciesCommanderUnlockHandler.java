@@ -18,6 +18,7 @@ import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.helpers.adjacency.Adjacency;
 import ti4.model.ExploreModel;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
@@ -314,7 +315,8 @@ public class LostLegaciesCommanderUnlockHandler {
             if (!tile.containsPlayersUnits(player)) {
                 continue;
             }
-            for (String adjacentPosition : FoWHelper.getAdjacentTiles(game, tile.getPosition(), player, false, false)) {
+            for (String adjacentPosition :
+                    Adjacency.of(game, player).forEffects().from(tile.getPosition())) {
                 Tile adjacentTile = game.getTileByPosition(adjacentPosition);
                 if (adjacentTile != null
                         && (adjacentTile.getTileModel() == null

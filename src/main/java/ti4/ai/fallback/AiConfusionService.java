@@ -81,15 +81,19 @@ public class AiConfusionService {
                 DelegationChoice choice = DelegationChoice.of(
                         seat.getUserID(), original.getChannel().getId(), original.getId(), index, customId);
                 options.add(button.withCustomId(choice.customId())
-                        .withLabel(StringUtils.abbreviate(button.getLabel(), LABEL_LENGTH)));
+                        .withLabel(abbreviateForDisplay(button.getLabel(), LABEL_LENGTH)));
             }
             index++;
         }
         return options;
     }
 
+    private static String abbreviateForDisplay(String text, int limit) {
+        return StringUtils.abbreviate(text.replace("\n", " "), limit);
+    }
+
     private static String delegationText(Player seat, Message original, String reason) {
-        String excerpt = StringUtils.abbreviate(original.getContentRaw().replace("\n", " "), EXCERPT_LENGTH);
+        String excerpt = abbreviateForDisplay(original.getContentRaw(), EXCERPT_LENGTH);
         String chooser = AiExperiments.enabled(seat, Experiment.EXPLOIT_GUARDS)
                 ? " **The game owner or a bot developer** may choose for it."
                 : " **Any player** may choose for it.";

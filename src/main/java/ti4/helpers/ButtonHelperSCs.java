@@ -1,10 +1,10 @@
 package ti4.helpers;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.OptionalInt;
 import java.util.Set;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
@@ -16,6 +16,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.function.Consumers;
 import org.jetbrains.annotations.NotNull;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.DoneButtonKind;
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.AdministrativeExemptionLLButtonHandler;
 import ti4.discord.interactions.buttons.handlers.agenda.resolver.TheodisiAgendaResolver;
 import ti4.discord.interactions.buttons.handlers.commandcounter.CommandCounterButtonHandler;
@@ -30,6 +31,7 @@ import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsBRButto
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsPoKButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsTEButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.TwilightsFallMonumentsButtonHandler;
+import ti4.discord.interactions.buttons.ids.ConstructionPlacementIds;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Leader;
@@ -42,6 +44,9 @@ import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
 import ti4.helpers.thirtyk.ThirtyKRelicHooks;
 import ti4.helpers.thirtyk.ThirtyKSecretHooks;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.message.GameMessage;
 import ti4.message.GameMessageManager;
@@ -78,9 +83,8 @@ public final class ButtonHelperSCs {
         tiles.forEach(
                 t -> buttons.add(Buttons.blue(prefix + t.getPosition(), t.getRepresentationForButtons(game, player))));
 
-        String message = player.getRepresentation()
-                + ", please choose the system where you wish to resolve the PRODUCTION ability of one of your space docks.";
-        MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, StrategyCardFollowMessages.chooseProductionSystem(player), buttons);
     }
 
     @ButtonHandler("constructionBuild_")
@@ -89,40 +93,70 @@ public final class ButtonHelperSCs {
         String pos = buttonID.replace("constructionBuild_", "");
         Tile tile = game.getTileByPosition(pos);
 
-        String infomsg =
-                player.getFactionEmoji() + " is resolving the primary ability of **Construction** to build in the "
-                        + tile.getRepresentation() + " system.";
-        ButtonHelper.sendMessageToRightStratThread(player, game, infomsg, "construction");
+        ButtonHelper.sendMessageToRightStratThread(
+                player,
+                game,
+                StrategyCardFollowMessages.render(
+                        StrategyCardFollowMessages.constructionBuilding(player, tile.getRepresentation()),
+                        Lang.of(game),
+                        game),
+                "construction");
 
         List<Button> buttons = Helper.getPlaceUnitButtons(event, player, game, tile, "construction", "place");
         int productionVal = Helper.getProductionValue(player, game, tile, true);
-        String message = player.getRepresentation() + ", use these buttons to produce.";
-        message += ButtonHelper.getListOfStuffAvailableToSpend(player, game) + "\nYou have " + productionVal
-                + " PRODUCTION value in this system.";
-        if (Helper.getProductionValue(player, game, tile, false) > productionVal) {
-            message += "\nYou may only use the PRODUCTION ability of __one__ of your space docks in this system.";
-        }
-        if (productionVal > 0 && game.playerHasLeaderUnlockedOrAlliance(player, "cabalcommander"))
-            message +=
-                    "\nYou also have the That Which Molds Flesh, the Vuil'raith commander, which allows you to produce 2 fighters/infantry that don't count towards PRODUCTION limit.";
-        if (productionVal > 0 && IsPlayerElectedService.isPlayerElected(game, player, "prophecy"))
-            message +=
-                    "\nA reminder that you have _Prophecy of Ixth_ and should produce at least 2 fighters if you wish to keep it. Its removal is not automated.";
+        SupportedLanguage lang = Lang.forCorrectChannel(player);
+        String message = productionPrompt(
+                StrategyCardFollowMessages.productionPromptConstruction(
+                        player, ButtonHelper.getListOfStuffAvailableToSpend(player, game)),
+                player,
+                game,
+                productionVal,
+                Helper.getProductionValue(player, game, tile, false) > productionVal,
+                lang);
 
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
-        MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), "Produce Units", buttons);
+        MessageHelper.sendSpendSummaryToChannel(player.getCorrectChannel(), message);
+        MessageHelper.sendMessageToChannelWithButtons(
+                player.getCorrectChannel(), StrategyCardFollowMessages.produceUnits(), lang, game, buttons);
+        offerProductionBiomes(game, player, tile);
+    }
 
-        if (player.hasUnit("tf-productionbiomes")
-                && ButtonHelper.getTilesOfPlayersSpecificUnits(game, player, UnitType.Spacedock)
-                        .contains(tile)) {
-            String msg = player.getRepresentation()
-                    + ", you have the Production Biomes spacedock unit upgrade, and so may spend a command counter to gain 4 trade goods that you can spend on this build."
-                    + " If you do, you will also choose another player, who will gain 2 trade goods.";
-            List<Button> buttons2 = new ArrayList<>();
-            buttons2.add(Buttons.USE_PRODUCTION_BIOMES);
-            MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons2);
+    private static String productionPrompt(
+            Msg opening,
+            Player player,
+            Game game,
+            int productionValue,
+            boolean onlyOneSpaceDockCounts,
+            SupportedLanguage lang) {
+        List<Msg> lines = new ArrayList<>();
+        lines.add(opening);
+        lines.add(StrategyCardFollowMessages.productionValue(productionValue));
+        if (onlyOneSpaceDockCounts) {
+            lines.add(StrategyCardFollowMessages.oneSpaceDock());
         }
+        if (productionValue > 0 && game.playerHasLeaderUnlockedOrAlliance(player, "cabalcommander")) {
+            lines.add(StrategyCardFollowMessages.cabalCommander());
+        }
+        if (productionValue > 0 && IsPlayerElectedService.isPlayerElected(game, player, "prophecy")) {
+            lines.add(StrategyCardFollowMessages.prophecyOfIxth());
+        }
+        List<String> rendered = new ArrayList<>();
+        for (Msg line : lines) {
+            rendered.add(StrategyCardFollowMessages.render(line, lang, game));
+        }
+        return String.join("\n", rendered);
+    }
+
+    private static void offerProductionBiomes(Game game, Player player, Tile tile) {
+        if (!player.hasUnit("tf-productionbiomes")
+                || !ButtonHelper.getTilesOfPlayersSpecificUnits(game, player, UnitType.Spacedock)
+                        .contains(tile)) {
+            return;
+        }
+        List<Button> buttons = new ArrayList<>();
+        buttons.add(Buttons.USE_PRODUCTION_BIOMES);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, StrategyCardFollowMessages.productionBiomes(player), buttons);
     }
 
     @ButtonHandler("warfareTeBuild")
@@ -153,47 +187,25 @@ public final class ButtonHelperSCs {
 
         Tile tile = player.getHomeSystemTile();
         if (tile == null) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    player.getRepresentation()
-                            + ", you have no home system to produce units in, so you cannot use the **Warfare** secondary.");
+            MessageHelper.sendMessageToCorrectChannel(player, StrategyCardFollowMessages.warfareNoHomeSystem(player));
             return;
         }
         List<Button> buttons = Helper.getPlaceUnitButtons(event, player, game, tile, "warfare", "place");
         int productionValue = Helper.getProductionValue(player, game, tile, singleDock);
-
-        String message = player.getRepresentation() + " Use the buttons to produce.";
-        message += ButtonHelper.getListOfStuffAvailableToSpend(player, game, true);
-        message += "\nYou have " + productionValue + " PRODUCTION value in this system.";
-
-        if (Helper.getProductionValue(player, game, tile, singleDock) > productionValue) {
-            message += "\nYou may only use the PRODUCTION ability of __one__ of your space docks in this system. ";
-        }
-        if (productionValue > 0 && game.playerHasLeaderUnlockedOrAlliance(player, "cabalcommander")) {
-            message +=
-                    "\nYou also have the That Which Molds Flesh, the Vuil'raith commander, which allows you to produce 2 fighters/infantry that don't count towards PRODUCTION limit.";
-        }
-        if (productionValue > 0 && IsPlayerElectedService.isPlayerElected(game, player, "prophecy")) {
-            message +=
-                    "\nA reminder that you have _Prophecy of Ixth_ and should produce at least 2 fighters if you wish to keep it. Its removal is not automated.";
-        }
-        if (!game.isFowMode()) {
-            MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), message);
-            MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), "Produce Units", buttons);
-        } else {
-            MessageHelper.sendMessageToChannel(player.getPrivateChannel(), message);
-            MessageHelper.sendMessageToChannelWithButtons(player.getPrivateChannel(), "Produce Units", buttons);
-        }
-        if (player.hasUnit("tf-productionbiomes")
-                && ButtonHelper.getTilesOfPlayersSpecificUnits(game, player, UnitType.Spacedock)
-                        .contains(tile)) {
-            String msg = player.getRepresentation()
-                    + ", you have the Production Biomes spacedock unit upgrade, and so may spend a command counter to gain 4 trade goods that you can spend on this build."
-                    + " If you do, you will also choose another player, who will gain 2 trade goods.";
-            List<Button> buttons2 = new ArrayList<>();
-            buttons2.add(Buttons.USE_PRODUCTION_BIOMES);
-            MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons2);
-        }
+        SupportedLanguage lang = Lang.of(player);
+        String message = productionPrompt(
+                StrategyCardFollowMessages.productionPrompt(
+                        player, ButtonHelper.getListOfStuffAvailableToSpend(player, game, true)),
+                player,
+                game,
+                productionValue,
+                false,
+                lang);
+        MessageChannel channel = game.isFowMode() ? player.getPrivateChannel() : player.getCardsInfoThread();
+        MessageHelper.sendSpendSummaryToChannel(channel, message);
+        MessageHelper.sendMessageToChannelWithButtons(
+                channel, StrategyCardFollowMessages.produceUnits(), lang, game, buttons);
+        offerProductionBiomes(game, player, tile);
     }
 
     @ButtonHandler("diploRefresh2")
@@ -213,7 +225,7 @@ public final class ButtonHelperSCs {
             scModel = MegagameGroupService.strategyCardByName(game, player, "diplomacy");
         }
         if (scModel == null) {
-            scModel = game.getStrategyCardModelByName("noctis").orElse(null);
+            scModel = game.getStrategyCardModelByAnyId("tf2").orElse(null);
         }
         if (!used
                 && scModel != null
@@ -235,14 +247,14 @@ public final class ButtonHelperSCs {
                         event,
                         game,
                         player,
-                        "is following **Diplomacy** without spending a command token due to _Diplomatic Immunity_.");
+                        reactionText(StrategyCardFollowMessages.diplomaticImmunity(), player, game));
             }
         }
         if (scModel != null && !player.getFollowedSCs().contains(scModel.getInitiative())) {
             ButtonHelperFactionSpecific.resolveVadenSCDebt(player, scModel.getInitiative(), game, event);
         }
         ReactionService.addReaction(event, game, player);
-        String message = player.getRepresentationUnfogged() + ", please choose the planets you wish to ready.";
+        Msg message = StrategyCardFollowMessages.choosePlanetsToReady(player);
 
         if (game.isMonumentsMode()) {
             if (scModel != null
@@ -264,23 +276,22 @@ public final class ButtonHelperSCs {
         }
 
         List<Button> buttons = Helper.getPlanetRefreshButtons(player, game);
-        Button doneRefreshing = Buttons.red(
-                player.factionButtonChecker() + "deleteButtons_diplomacy", "Done Readying Planets"); // spitItOut
-        buttons.add(doneRefreshing);
+        SupportedLanguage lang = game.isFowMode() ? Lang.of(event, game) : Lang.of(game);
+        buttons.add(StrategyCardFollowMessages.doneReadying(player, lang));
         if (game.isFowMode()) {
-            MessageHelper.sendMessageToEventChannelWithEphemeralButtons(event, message, buttons);
+            MessageHelper.sendMessageToEventChannelWithEphemeralButtons(
+                    event, StrategyCardFollowMessages.render(message, lang, game), buttons);
         } else {
-            ButtonHelper.sendMessageToRightStratThread(player, game, message, "diplomacy", buttons);
+            ButtonHelper.sendMessageToRightStratThread(
+                    player, game, StrategyCardFollowMessages.render(message, lang, game), "diplomacy", buttons);
         }
         if (player.hasAbility("peace_accords") && !game.isTwilightsFallMode()) {
             List<Button> buttons2 = ButtonHelperAbilities.getXxchaPeaceAccordsButtons(
                     game, player, event, player.factionButtonChecker());
             if (!buttons2.isEmpty()) {
                 buttons2.add(Buttons.DECLINE_DELETE_BUTTONS);
-                MessageHelper.sendMessageToChannelWithButtons(
-                        player.getCorrectChannel(),
-                        player.getRepresentationUnfogged() + ", please resolve **Peace Accords**.",
-                        buttons2);
+                MessageHelper.sendMessageToCorrectChannelWithButtons(
+                        player, StrategyCardFollowMessages.peaceAccords(player), buttons2);
             }
         }
     }
@@ -320,43 +331,45 @@ public final class ButtonHelperSCs {
                 ReactionService.addReaction(event, game, player, message);
             }
         }
-        Button getTactic = Buttons.green("increase_tactic_cc", "Gain 1 Tactic Token");
-        Button getFleet = Buttons.green("increase_fleet_cc", "Gain 1 Fleet Token");
-        Button getStrat = Buttons.green("increase_strategy_cc", "Gain 1 Strategy Token");
-        Button exhaust = Buttons.red("nekroTechExhaust", "Exhaust Planets");
-        Button doneGainingCC = Buttons.red("deleteButtons_technology", "Done Gaining Command Tokens");
+        SupportedLanguage lang = Lang.of(player);
         game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
-        String message = player.getRepresentationUnfogged() + ", your current command tokens are "
-                + player.getCCRepresentation() + ". Use buttons to gain command tokens.";
-        Button resetCC = Buttons.gray(player.factionButtonChecker() + "resetCCs", "Reset Command Tokens");
-        List<Button> buttons = Arrays.asList(getTactic, getFleet, getStrat, doneGainingCC, resetCC);
-        List<Button> buttons2 = Collections.singletonList(exhaust);
-        MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), message, buttons);
+        List<Button> buttons = StrategyCardFollowMessages.gainCommandTokenButtons("", lang);
+        buttons.add(DoneButtonKind.GAINING_CC.red("technology"));
+        buttons.add(StrategyCardFollowMessages.resetCommandTokens(player, lang));
+        List<Button> buttons2 = Collections.singletonList(StrategyCardFollowMessages.exhaustPlanets(lang));
         MessageHelper.sendMessageToChannelWithButtons(
-                player.getCardsInfoThread(), player.getRepresentation() + " Exhaust planets using this", buttons2);
+                player.getCardsInfoThread(),
+                StrategyCardFollowMessages.currentCommandTokens(player),
+                lang,
+                game,
+                List.copyOf(buttons));
+        MessageHelper.sendMessageToChannelWithButtons(
+                player.getCardsInfoThread(),
+                StrategyCardFollowMessages.exhaustPlanetsPrompt(player),
+                lang,
+                game,
+                buttons2);
     }
 
     @ButtonHandler("preDeclineSC_")
     public static void preDeclineSC(Game game, Player player, ButtonInteractionEvent event, String buttonID) {
         String sc = buttonID.split("_")[1];
         String decision = buttonID.split("_")[2];
+        SupportedLanguage lang = Lang.of(player);
+        String cardName = game.getStrategyCardModelByInitiative(Integer.parseInt(sc))
+                .get()
+                .getName();
         List<Button> scButtons = new ArrayList<>();
-        scButtons.add(Buttons.gray("getPreDeclineSCButtons_" + sc, "Undo Decision"));
-        String msg;
+        scButtons.add(StrategyCardFollowMessages.undoPreDecline(Integer.parseInt(sc), lang));
+        Msg msg;
         if ("no".equalsIgnoreCase(decision)) {
-            msg = "Deciding later for **"
-                    + game.getStrategyCardModelByInitiative(Integer.parseInt(sc))
-                            .get()
-                            .getName() + "**.";
+            msg = StrategyCardFollowMessages.decidingLater(cardName);
         } else {
-            msg = "Pre-passing on following **"
-                    + game.getStrategyCardModelByInitiative(Integer.parseInt(sc))
-                            .get()
-                            .getName() + "**.";
+            msg = StrategyCardFollowMessages.prePassing(cardName);
             game.setStoredValue("prePassOnSC" + sc + "Round" + game.getRound() + player.getFaction(), "yes");
         }
         event.getMessage()
-                .editMessage(msg)
+                .editMessage(StrategyCardFollowMessages.render(msg, lang, game))
                 .setComponents(ButtonHelper.turnButtonListIntoActionRowList(scButtons))
                 .queue(Consumers.nop(), BotLogger::catchRestError);
     }
@@ -365,15 +378,13 @@ public final class ButtonHelperSCs {
     public static void getPreDeclineSCButtons(Game game, Player player, ButtonInteractionEvent event, String buttonID) {
         int sc = Integer.parseInt(buttonID.split("_")[1]);
         game.removeStoredValue("prePassOnSC" + sc + "Round" + game.getRound() + player.getFaction());
-        String msg = "Use these to decide again.";
+        SupportedLanguage lang = Lang.of(player);
         List<Button> scButtons = new ArrayList<>();
-        scButtons.add(Buttons.red(
-                "preDeclineSC_" + sc + "_yes",
-                "Don't Follow "
-                        + game.getStrategyCardModelByInitiative(sc).get().getName()));
-        scButtons.add(Buttons.gray("preDeclineSC_" + sc + "_no", "Decide Later"));
+        scButtons.add(StrategyCardFollowMessages.dontFollow(
+                sc, game.getStrategyCardModelByInitiative(sc).get().getName(), lang));
+        scButtons.add(StrategyCardFollowMessages.decideLater(sc, lang));
         event.getMessage()
-                .editMessage(msg)
+                .editMessage(StrategyCardFollowMessages.render(StrategyCardFollowMessages.decideAgain(), lang, game))
                 .setComponents(ButtonHelper.turnButtonListIntoActionRowList(scButtons))
                 .queue(Consumers.nop(), BotLogger::catchRestError);
     }
@@ -382,9 +393,7 @@ public final class ButtonHelperSCs {
     public static void scoreImperial(Game game, Player player, ButtonInteractionEvent event) {
         if (player == null || game == null) return;
         if (!player.controlsMecatol(true) && !TheodisiAgendaResolver.hasSeatOfPower(game, player)) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    "Only the player who controls Mecatol Rex may score the **Imperial** victory point.");
+            MessageHelper.sendMessageToCorrectChannel(player, StrategyCardFollowMessages.notMecatolController());
             return;
         }
         boolean used = addUsedSCPlayer(event.getMessageId() + "score_imperial", game, player);
@@ -412,7 +421,7 @@ public final class ButtonHelperSCs {
             scModel = MegagameGroupService.strategyCardByName(game, player, "trade");
         }
         if (scModel == null) {
-            scModel = game.getStrategyCardModelByName("amicus").orElse(null);
+            scModel = game.getStrategyCardModelByAnyId("tf5").orElse(null);
         }
         int scNum = scModel.getInitiative();
         if ((used || player.getFollowedSCs().contains(scNum))
@@ -437,7 +446,8 @@ public final class ButtonHelperSCs {
         resolveBrTradeFollowBenefits(game, player, scModel, firstFollow);
 
         ReactionService.addReaction(event, game, player, message);
-        ReactionService.addReaction(event, game, player, " has replenished commodities.");
+        ReactionService.addReaction(
+                event, game, player, reactionText(StrategyCardFollowMessages.replenished(), player, game));
     }
 
     @ButtonHandler("sc_draw_so")
@@ -458,7 +468,7 @@ public final class ButtonHelperSCs {
             scModel = MegagameGroupService.strategyCardByName(game, player, "imperial");
         }
         if (scModel == null) {
-            scModel = game.getStrategyCardModelByName("aeterna").orElse(null);
+            scModel = game.getStrategyCardModelByAnyId("tf8").orElse(null);
         }
         if (!game.getPhaseOfGame().contains("agenda")
                 && !used
@@ -487,13 +497,16 @@ public final class ButtonHelperSCs {
         List<Player> players = PlayStrategyCardService.getPlayersInFollowOrder(game, imperialHolder);
         String key2 = "queueToDrawSOs";
         String key3 = "potentialBlockers";
-        String message = " drew a secret objective.";
+        SupportedLanguage lang = Lang.forCorrectChannel(player);
+        String message = reactionText(StrategyCardFollowMessages.drewSecret(), player, game);
         for (Player player2 : players) {
             if (player2 == player) {
                 game.drawSecretObjective(player.getUserID());
                 if (player.hasAbility("plausible_deniability")) {
                     game.drawSecretObjective(player.getUserID());
-                    message += " Drew a second secret objective due to **Plausible Deniability**.";
+                    message += " "
+                            + StrategyCardFollowMessages.render(
+                                    StrategyCardFollowMessages.drewSecondSecret(), lang, game);
                 }
                 if (player.hasAbility("multitasking")) {
                     LunariumAbilityHandler.offerFactionSheetCCButtons(game, player);
@@ -505,23 +518,23 @@ public final class ButtonHelperSCs {
                 break;
             }
             if (game.getStoredValue(key3).contains(player2.getFaction() + "*")) {
-                message =
-                        " wishes to draw a secret objective but has people ahead of them in speaker order who need to resolve first."
-                                + " They have been queued and will automatically draw a secret objective when everyone ahead of them is clear."
-                                + " They may cancel this by hitting \"No Follow\".";
+                message = StrategyCardFollowMessages.render(StrategyCardFollowMessages.secretQueued(), lang, game);
                 if (!game.isFowMode()) {
-                    message += "\n" + player2.getRepresentationUnfogged()
-                            + " is the one the game is currently waiting on.";
+                    message += "\n"
+                            + StrategyCardFollowMessages.render(
+                                    StrategyCardFollowMessages.secretQueueWaitingOn(player2), lang, game);
                     if (player2.getSecretsCountedTowardLimit() >= player2.getMaxSOCount()) {
-                        message +=
-                                " Remember it is not enough to simply draw a secret objective, they will also need to discard one.";
+                        message += " "
+                                + StrategyCardFollowMessages.render(
+                                        StrategyCardFollowMessages.secretQueueMustDiscard(), lang, game);
                     }
                 }
                 if (FoWHelper.isFogQol01(game)) {
                     GMService.logPlayerActivity(
                             game,
                             player2,
-                            player2.getRepresentationNoPing() + " is blocking the secret objective draw queue.");
+                            StrategyCardFollowMessages.render(
+                                    StrategyCardFollowMessages.blockingSecretQueue(player2), Lang.of(game), game));
                 }
                 game.setStoredValue(key2, game.getStoredValue(key2) + player.getFaction() + "*");
                 break;
@@ -552,12 +565,10 @@ public final class ButtonHelperSCs {
             scModel = MegagameGroupService.strategyCardByName(game, player, "trade");
         }
         if (scModel == null) {
-            scModel = game.getStrategyCardModelByName("amicus").orElse(null);
+            scModel = game.getStrategyCardModelByAnyId("tf5").orElse(null);
         }
         if (scModel == null) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    "Unable to locate the **Trade** strategy card. Commodity washing was not processed.");
+            MessageHelper.sendMessageToCorrectChannel(player, StrategyCardFollowMessages.tradeNotFound());
             return false;
         }
         if (!payForBrTradeFollow(game, player, event, scModel)) {
@@ -576,7 +587,8 @@ public final class ButtonHelperSCs {
         }
         player.addFollowedSC(tradeInitiative, event);
         resolveBrTradeFollowBenefits(game, player, scModel, firstFollow);
-        ReactionService.addReaction(event, game, player, "has replenished commodities.");
+        ReactionService.addReaction(
+                event, game, player, reactionText(StrategyCardFollowMessages.replenished(), player, game));
         ButtonHelper.resolveMinisterOfCommerceCheck(game, player, event);
         ButtonHelperAgents.cabalAgentInitiation(game, player);
         BloomStrainHandler.resolveRhizomaticActive(player, game);
@@ -590,8 +602,7 @@ public final class ButtonHelperSCs {
         int initComm = player.getCommodities();
         player.setCommodities(player.getCommodities() + player.getCommoditiesTotal());
 
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(), player.getRepresentationNoPing() + "has replenished commodities.");
+        MessageHelper.sendMessageToCorrectChannel(player, StrategyCardFollowMessages.replenishedWithoutTrade(player));
         ButtonHelper.resolveMinisterOfCommerceCheck(game, player, event);
         ButtonHelperAgents.cabalAgentInitiation(game, player);
         BloomStrainHandler.resolveRhizomaticActive(player, game);
@@ -611,27 +622,19 @@ public final class ButtonHelperSCs {
     private static boolean resolveRefreshAndWash(Game game, Player player, ButtonInteractionEvent event) {
         String messageID = event.getMessageId();
         if (player.hasAbility("military_industrial_complex")) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    player.getRepresentationUnfogged()
-                            + " since you cannot send players commodities due to your faction ability, washing here seems likely an error. Nothing has been processed as a result. Try a different route if this correction is wrong");
+            MessageHelper.sendMessageToCorrectChannel(
+                    player, StrategyCardFollowMessages.washMilitaryIndustrialComplex(player));
             return false;
         }
 
         if (player.getSCs().contains(5) && !game.isHomebrewSCMode()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    player.getRepresentationUnfogged()
-                            + " since you have the **Trade** strategy card, and the primary is done automatically when you play **Trade**, washing here seems likely an error. Nothing has been processed as a result. Try a different route if this correction is wrong.");
+            MessageHelper.sendMessageToCorrectChannel(player, StrategyCardFollowMessages.washWhileHoldingTrade(player));
             return false;
         }
 
         if (!game.isTwilightsFallMode() && !player.getPromissoryNotes().containsKey(player.getColor() + "_ta")) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(),
-                    player.getRepresentationUnfogged()
-                            + " since you do not currently hold your _Trade Agreement_, washing here seems likely an error and will mess with the _Trade Agreement_ resolution."
-                            + " Nothing has been processed as a result. Try a different route of washing your commodities if this correction is wrong.");
+            MessageHelper.sendMessageToPlayerCardsInfoThread(
+                    player, StrategyCardFollowMessages.washWithoutTradeAgreement(player));
             return false;
         }
 
@@ -648,12 +651,10 @@ public final class ButtonHelperSCs {
             scModel = MegagameGroupService.strategyCardByName(game, player, "trade");
         }
         if (scModel == null) {
-            scModel = game.getStrategyCardModelByName("amicus").orElse(null);
+            scModel = game.getStrategyCardModelByAnyId("tf5").orElse(null);
         }
         if (scModel == null) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    "Unable to locate the **Trade** strategy card. Commodity washing was not processed.");
+            MessageHelper.sendMessageToCorrectChannel(player, StrategyCardFollowMessages.tradeNotFound());
             return false;
         }
         if (!payForBrTradeFollow(game, player, event, scModel)) {
@@ -688,27 +689,18 @@ public final class ButtonHelperSCs {
                     p2.setTg(p2.getTg() + washedCommsPower);
                     p2.setCommodities(p2.getCommodities() - washedCommsPower);
                     ButtonHelperAbilities.pillageCheck(p2, game);
-                    MessageHelper.sendMessageToChannel(
-                            p2.getCorrectChannel(),
-                            p2.getRepresentationUnfogged() + ", " + washedCommsPower
-                                    + " of your commodities got washed in the process of washing "
-                                    + player.getRepresentationNoPing() + ".");
+                    MessageHelper.sendMessageToCorrectChannel(
+                            p2, StrategyCardFollowMessages.commoditiesWashedSome(p2, washedCommsPower, player));
                 } else {
                     p2.setTg(p2.getTg() + p2.getCommodities());
                     p2.setCommodities(0);
                     ButtonHelperAbilities.pillageCheck(p2, game);
-                    MessageHelper.sendMessageToChannel(
-                            p2.getCorrectChannel(),
-                            p2.getRepresentationUnfogged()
-                                    + ", your commodities got washed in the process of washing "
-                                    + player.getFactionEmojiOrColor() + ".");
+                    MessageHelper.sendMessageToCorrectChannel(
+                            p2, StrategyCardFollowMessages.commoditiesWashed(p2, player));
                 }
                 if (p2.getPromissoryNotesInPlayArea().contains("dark_pact")
                         && !player.getPromissoryNotesOwned().contains("dark_pact")) {
-                    MessageHelper.sendMessageToChannel(
-                            p2.getCorrectChannel(),
-                            p2.getRepresentationUnfogged()
-                                    + ", due to you having _Dark Pact_ in play, we are undoing the recent wash of your commodities as it may not be desired.");
+                    MessageHelper.sendMessageToCorrectChannel(p2, StrategyCardFollowMessages.darkPactUndo(p2));
                     p2.setTg(ogTG);
                     p2.setCommodities(ogComms);
                 }
@@ -725,7 +717,8 @@ public final class ButtonHelperSCs {
             }
         }
 
-        ReactionService.addReaction(event, game, player, "replenishing and washing.");
+        ReactionService.addReaction(
+                event, game, player, reactionText(StrategyCardFollowMessages.replenishingAndWashing(), player, game));
         ButtonHelper.resolveMinisterOfCommerceCheck(game, player, event);
         ButtonHelperAgents.cabalAgentInitiation(game, player);
         BloomStrainHandler.resolveRhizomaticActive(player, game);
@@ -748,9 +741,9 @@ public final class ButtonHelperSCs {
             ButtonHelperCommanders.resolveMuaatCommanderCheck(player, game, event, "followed **Trade**");
         }
 
-        String message = deductCC(game, player, tradeInitiative);
-        ReactionService.addReaction(event, game, player, message);
-        return !message.contains("**can't follow.**");
+        FollowTokenSpend spend = spendFollowToken(game, player, tradeInitiative);
+        ReactionService.addReaction(event, game, player, spend.text());
+        return spend.outcome() != FollowTokenSpend.Outcome.NO_TOKEN;
     }
 
     private static void resolveBrTradeFollowBenefits(
@@ -786,19 +779,13 @@ public final class ButtonHelperSCs {
         List<Button> buttons;
         buttons =
                 Helper.getPlaceUnitButtons(event, player, game, game.getTileByPosition(pos), "anarchy7Build", "place");
-        String message = player.getRepresentation() + " Use the buttons to produce units. ";
-        MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, buttons);
-
-        if (player.hasUnit("tf-productionbiomes")
-                && ButtonHelper.getTilesOfPlayersSpecificUnits(game, player, UnitType.Spacedock)
-                        .contains(game.getTileByPosition(pos))) {
-            String msg = player.getRepresentation()
-                    + ", you have the Production Biomes spacedock unit upgrade, and so may spend a command counter to gain 4 trade goods that you can spend on this build."
-                    + " If you do, you will also choose another player, who will gain 2 trade goods.";
-            List<Button> buttons2 = new ArrayList<>();
-            buttons2.add(Buttons.USE_PRODUCTION_BIOMES);
-            MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons2);
-        }
+        MessageHelper.sendMessageToChannelWithButtons(
+                event.getChannel(),
+                StrategyCardFollowMessages.productionPromptUnits(player),
+                Lang.forCorrectChannel(player),
+                game,
+                buttons);
+        offerProductionBiomes(game, player, game.getTileByPosition(pos));
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
@@ -1092,7 +1079,7 @@ public final class ButtonHelperSCs {
             scModel = MegagameGroupService.strategyCardByName(game, player, "warfare");
         }
         if (scModel == null) {
-            scModel = game.getStrategyCardModelByName("calamitas").orElse(null);
+            scModel = game.getStrategyCardModelByAnyId("tf6").orElse(null);
         }
         if (!used
                 && scModel != null
@@ -1112,21 +1099,19 @@ public final class ButtonHelperSCs {
         boolean singleDock = !game.isTwilightsFallMode() && !game.isThundersEdge();
         buttons = Helper.getPlaceUnitButtons(event, player, game, tile, "warfare", "place");
         int val = Helper.getProductionValue(player, game, tile, singleDock);
-        String message = player.getRepresentation()
-                + " Use the buttons to produce."
-                + ButtonHelper.getListOfStuffAvailableToSpend(player, game, true) + "\n"
-                + "You have " + val + " PRODUCTION value in this system.";
-        if (val > 0 && game.playerHasLeaderUnlockedOrAlliance(player, "cabalcommander")) {
-            message +=
-                    ". You also have the That Which Molds Flesh, the Vuil'raith commander, which allows you to produce 2 fighters/infantry that don't count towards PRODUCTION limit. ";
-        }
-        if (val > 0 && IsPlayerElectedService.isPlayerElected(game, player, "prophecy")) {
-            message +=
-                    "Reminder that you have _Prophecy of Ixth_ and should produce at least 2 fighters if you wish to keep it. Its removal is not automated.";
-        }
+        SupportedLanguage lang = Lang.of(player);
+        String message = productionPrompt(
+                StrategyCardFollowMessages.productionPrompt(
+                        player, ButtonHelper.getListOfStuffAvailableToSpend(player, game, true)),
+                player,
+                game,
+                val,
+                false,
+                lang);
 
-        MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), message);
-        MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), "Produce Units", buttons);
+        MessageHelper.sendSpendSummaryToChannel(player.getCardsInfoThread(), message);
+        MessageHelper.sendMessageToChannelWithButtons(
+                player.getCardsInfoThread(), StrategyCardFollowMessages.produceUnits(), lang, game, buttons);
     }
 
     @ButtonHandler("construction_")
@@ -1165,7 +1150,7 @@ public final class ButtonHelperSCs {
             scModel = MegagameGroupService.strategyCardByName(game, player, "construction");
         }
         if (scModel == null) {
-            scModel = game.getStrategyCardModelByName("civitas").orElse(null);
+            scModel = game.getStrategyCardModelByAnyId("tf4", "monumentstf4").orElse(null);
         }
         int scNum = scModel.getInitiative();
         boolean automationExists = scModel.usesAutomationForSCID("pok4construction")
@@ -1351,22 +1336,27 @@ public final class ButtonHelperSCs {
                     return;
                 }
                 if (unitKey == null) {
-                    MessageHelper.sendEphemeralMessageToEventChannel(event, "Unable to resolve that unit.");
+                    MessageHelper.sendEphemeralMessageToEventChannel(
+                            event, StrategyCardFollowMessages.unknownUnit(), game);
                     return;
                 }
-                String message = player.getRepresentationUnfogged() + ", please choose the planet you wish to put your "
-                        + unitKey.unitName() + " on for **Construction**.";
+                SupportedLanguage lang = Lang.of(event, game);
+                String message = StrategyCardFollowMessages.render(
+                        StrategyCardFollowMessages.constructionChoosePlanet(player, unitKey.unitName()), lang, game);
                 if (!player.getSCs().contains(4)
                         && !"te4construction".equals(scModel.getBotSCAutomationID())
                         && (!game.isMonumentsMode()
                                 || (!"monuments4construction".equals(scModel.getBotSCAutomationID())
                                         && !"monumentstf4".equals(scModel.getBotSCAutomationID())))) {
-                    message += "\n-# It will place a command token in the system as well.";
+                    message += "\n"
+                            + StrategyCardFollowMessages.render(
+                                    StrategyCardFollowMessages.placesCommandToken(), lang, game);
                 }
-                List<Button> buttons = Helper.getPlanetPlaceUnitButtons(player, game, unit, "place");
+                List<Button> buttons = ConstructionPlacementIds.forConstructionPrompt(
+                        Helper.getPlanetPlaceUnitButtons(player, game, unit, "place"));
                 if (buttons.isEmpty()) {
                     MessageHelper.sendEphemeralMessageToEventChannel(
-                            event, "You have no eligible planet on which to place that unit.");
+                            event, StrategyCardFollowMessages.noEligiblePlanet(), game);
                     return;
                 }
                 MessageHelper.sendMessageToEventChannelWithEphemeralButtons(event, message, buttons);
@@ -1645,55 +1635,43 @@ public final class ButtonHelperSCs {
             ButtonHelperFactionSpecific.resolveVadenSCDebt(player, leadershipInitiative, game, event);
         }
         player.addFollowedSC(leadershipInitiative, event);
-        String message = player.getRepresentationUnfogged() + ", please choose the planets you wish to exhaust.";
+        SupportedLanguage lang = Lang.of(player);
+        String message = StrategyCardFollowMessages.render(
+                StrategyCardFollowMessages.choosePlanetsToExhaust(player), lang, game);
         List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "inf");
         if (unfinished) {
             message = Helper.buildSpentThingsMessage(player, game, "inf");
         } else {
             game.setStoredValue("ledSpend" + player.getFaction(), "Yes");
         }
-        Button doneExhausting = Buttons.red("deleteButtons_leadership", "Done Exhausting Planets");
+        Button doneExhausting = DoneButtonKind.EXHAUSTING.red("leadership");
         buttons.add(doneExhausting);
         if (player.hasPlayablePromissoryInHand("thpnardentia")) {
             buttons.add(ArdentiaPromissoryHandler.getUsurpersLeaseButton(player));
         }
         int ccCount = Helper.getCCCount(game, player.getColor());
         int limit = player.getCommandTokenLimit();
-        if (!game.isFowMode()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(),
-                    "You have " + StringHelper.pluralize(limit - ccCount, "command token")
-                            + " in your reinforcements that you could gain, and "
-                            + StringHelper.pluralize(player.getTg(), "trade good") + " to spend.");
-            MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), message, buttons);
-        } else {
-            MessageHelper.sendMessageToChannel(
-                    player.getPrivateChannel(),
-                    "You have " + StringHelper.pluralize(limit - ccCount, "command token")
-                            + " in your reinforcements that you could gain, and "
-                            + StringHelper.pluralize(player.getTg(), "trade good") + " to spend.");
-            MessageHelper.sendMessageToChannelWithButtons(player.getPrivateChannel(), message, buttons);
-        }
+        MessageChannel leadershipChannel = game.isFowMode() ? player.getPrivateChannel() : player.getCardsInfoThread();
+        MessageHelper.sendMessageToChannel(
+                leadershipChannel,
+                StrategyCardFollowMessages.reinforcements(limit - ccCount, player.getTg()),
+                lang,
+                game);
+        MessageHelper.sendMessageToChannelWithButtons(leadershipChannel, message, buttons);
         // MessageHelper.sendMessageToEventChannelWithEphemeralButtons(event, message, buttons);
         ReactionService.addReaction(event, game, player);
-        message = player.getRepresentationUnfogged() + ", your current command tokens are "
-                + player.getCCRepresentation() + ". Use buttons to gain command tokens.";
         game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
         ThirtyKRelicHooks.onLeadershipGain(game, player);
-        Button getTactic = Buttons.green(player.factionButtonChecker() + "increase_tactic_cc", "Gain 1 Tactic Token");
-        Button getFleet = Buttons.green(player.factionButtonChecker() + "increase_fleet_cc", "Gain 1 Fleet Token");
-        Button getStrat =
-                Buttons.green(player.factionButtonChecker() + "increase_strategy_cc", "Gain 1 Strategy Token");
-        Button doneGainingCC =
-                Buttons.red(player.factionButtonChecker() + "deleteButtons_leadership", "Done Gaining Command Tokens");
-        Button resetCC = Buttons.gray(player.factionButtonChecker() + "resetCCs", "Reset Command Tokens");
-        List<Button> buttons2 = Arrays.asList(getTactic, getFleet, getStrat, doneGainingCC, resetCC);
+        List<Button> buttons2 = StrategyCardFollowMessages.gainCommandTokenButtons(player.factionButtonChecker(), lang);
+        buttons2.add(DoneButtonKind.GAINING_CC.red(player.factionButtonChecker(), "leadership"));
+        buttons2.add(StrategyCardFollowMessages.resetCommandTokens(player, lang));
         // MessageHelper.sendMessageToEventChannelWithEphemeralButtons(event, message, buttons2);
-        if (!game.isFowMode()) {
-            MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), message, buttons2);
-        } else {
-            MessageHelper.sendMessageToChannelWithButtons(player.getPrivateChannel(), message, buttons2);
-        }
+        MessageHelper.sendMessageToChannelWithButtons(
+                leadershipChannel,
+                StrategyCardFollowMessages.currentCommandTokens(player),
+                lang,
+                game,
+                List.copyOf(buttons2));
     }
 
     public static boolean addUsedSCPlayer(String messageID, Game game, Player player) {
@@ -1703,22 +1681,31 @@ public final class ButtonHelperSCs {
         return contains;
     }
 
+    static OptionalInt followedScNumber(String buttonID, String label) {
+        OptionalInt fromId = parseScNumber(StringUtils.substringAfterLast(buttonID, "_"));
+        return fromId.isPresent() ? fromId : legacyScNumberFromLabel(label);
+    }
+
+    private static OptionalInt legacyScNumberFromLabel(String label) {
+        if (label == null) return OptionalInt.empty();
+        return parseScNumber(StringUtils.right(label, 2).replace("#", ""));
+    }
+
+    private static OptionalInt parseScNumber(String text) {
+        try {
+            return OptionalInt.of(Integer.parseInt(text));
+        } catch (NumberFormatException e) {
+            return OptionalInt.empty();
+        }
+    }
+
     @ButtonHandler("scepterE_follow_")
     @ButtonHandler("thardentiag_follow_")
     public static void scepterAndCognitiveParallaxFollow(
             Game game, Player player, ButtonInteractionEvent event, String buttonID) {
-        String lastChar = StringUtils.right(event.getButton().getLabel(), 2).replace("#", "");
-        boolean setStatus = true;
-        int scNum = 1;
-        try {
-            scNum = Integer.parseInt(StringUtils.substringAfterLast(buttonID, "_"));
-        } catch (NumberFormatException e) {
-            try {
-                scNum = Integer.parseInt(lastChar);
-            } catch (NumberFormatException e2) {
-                setStatus = false;
-            }
-        }
+        OptionalInt followedSc = followedScNumber(buttonID, event.getButton().getLabel());
+        boolean setStatus = followedSc.isPresent();
+        int scNum = followedSc.orElse(1);
         if (setStatus) {
             if (!player.getFollowedSCs().contains(scNum)) {
                 ButtonHelperFactionSpecific.resolveVadenSCDebt(player, scNum, game, event);
@@ -1888,8 +1875,7 @@ public final class ButtonHelperSCs {
                     .queue(Consumers.nop(), BotLogger::catchRestError);
         } else {
             MessageHelper.sendMessageToChannel(
-                    channel,
-                    "Hey, something went wrong leaving a react. Try following anyways and if it spends a strategy token, given yourself one back with `/player cc`.");
+                    channel, StrategyCardFollowMessages.reactFailed(), Lang.forCorrectChannel(player), game);
         }
     }
 
@@ -1904,25 +1890,16 @@ public final class ButtonHelperSCs {
     @ButtonHandler("sc_no_follow_")
     public static void scNoFollow(Game game, Player player, @NotNull ButtonInteractionEvent event, String buttonID) {
         String messageID = event.getMessageId();
-        String lastchar = StringUtils.right(event.getButton().getLabel(), 2).replace("#", "");
-        int scNum = 1;
-        boolean setStatus = true;
-        String suffix = "";
-        try {
-            scNum = Integer.parseInt(StringUtils.substringAfterLast(buttonID, "_"));
-        } catch (NumberFormatException e) {
-            try {
-                scNum = Integer.parseInt(lastchar);
-            } catch (NumberFormatException e2) {
-                setStatus = false;
-            }
-        }
+        Msg notFollowing = StrategyCardFollowMessages.notFollowing();
+        OptionalInt followedSc = followedScNumber(buttonID, event.getButton().getLabel());
+        boolean setStatus = followedSc.isPresent();
+        int scNum = followedSc.orElse(1);
         if (setStatus && MegagameFollowGuard.refusesCard(event, game, player, scNum)) {
             return;
         }
         if (setStatus) {
             player.addFollowedSC(scNum, event, false);
-            suffix = " **" + Helper.getSCName(scNum, game) + "**";
+            notFollowing = StrategyCardFollowMessages.notFollowing(Helper.getSCName(scNum, game));
         }
 
         if (game.isTwilightsFallMode()) {
@@ -1934,7 +1911,7 @@ public final class ButtonHelperSCs {
                                 .replace(player.getFaction(), ""));
             }
         }
-        ReactionService.addReaction(event, game, player, "is not following" + suffix + ".");
+        ReactionService.addReaction(event, game, player, reactionText(notFollowing, player, game));
         String players = game.getStoredValue(messageID + "SCReacts");
 
         game.setStoredValue(messageID + "SCReacts", players.replace(player.getFaction(), ""));
@@ -1976,28 +1953,16 @@ public final class ButtonHelperSCs {
     @ButtonHandler("sc_follow_")
     public static void scFollow(Game game, Player player, @NotNull ButtonInteractionEvent event, String buttonID) {
         String messageID = event.getMessageId();
-        String lastChar = StringUtils.right(event.getButton().getLabel(), 2).replace("#", "");
-        int scNum = 1;
-        boolean setStatus = true;
-        try {
-            scNum = Integer.parseInt(StringUtils.substringAfterLast(buttonID, "_"));
-        } catch (NumberFormatException e) {
-            try {
-                scNum = Integer.parseInt(lastChar);
-            } catch (NumberFormatException e2) {
-                setStatus = false;
-            }
-        }
+        OptionalInt followedSc = followedScNumber(buttonID, event.getButton().getLabel());
+        boolean setStatus = followedSc.isPresent();
+        int scNum = followedSc.orElse(1);
         if (setStatus && MegagameFollowGuard.refusesCard(event, game, player, scNum)) {
             return;
         }
         if (player != null
                 && player.getSCs().contains(scNum)
                 && !OnyxxaAbilityHandler.isDetachmentCard(game, player, scNum)) {
-            String message = player.getRepresentation()
-                    + " you currently hold this strategy card and therefore should not be spending a command token here."
-                    + "\nYou may override this protection by running `/player stats strategy_cc:-1`.";
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
+            MessageHelper.sendMessageToCorrectChannel(player, StrategyCardFollowMessages.holdsCard(player));
             return;
         }
         boolean used = addUsedSCPlayer(messageID, game, player);
@@ -2021,10 +1986,11 @@ public final class ButtonHelperSCs {
                             || "noctis".equalsIgnoreCase(scModel.getName()));
             String message;
             if (followsDiplomacyForFree) {
-                message = "is following **Diplomacy** without spending a command token due to _Diplomatic Immunity_.";
+                message = reactionText(StrategyCardFollowMessages.diplomaticImmunity(), player, game);
             } else {
-                message = deductCC(game, player, scNum);
-                if (message.contains("1 command token has been spent from strategy pool")) {
+                FollowTokenSpend spend = spendFollowToken(game, player, scNum);
+                message = spend.text();
+                if (spend.outcome() == FollowTokenSpend.Outcome.SPENT) {
                     ButtonHelperCommanders.resolveMuaatCommanderCheck(
                             player, game, event, "followed **" + Helper.getSCName(scNum, game) + "**");
                 }
@@ -2042,16 +2008,37 @@ public final class ButtonHelperSCs {
 
     @NotNull
     public static String deductCC(Game game, Player player, int scNum) {
-        String scName = "a strategy card";
-        if (scNum != -1) scName = "**" + Helper.getSCName(scNum, game) + "**";
-        String msgStart = " following to perform the secondary ability of " + scName + ".";
+        return spendFollowToken(game, player, scNum).text();
+    }
 
+    static String reactionText(Msg msg, Player player, Game game) {
+        return StrategyCardFollowMessages.render(msg, Lang.forCorrectChannel(player), game);
+    }
+
+    static FollowTokenSpend spendFollowToken(Game game, Player player, int scNum) {
+        String card = scNum == -1 ? null : Helper.getSCName(scNum, game);
+        FollowTokenSpend.Outcome outcome = spendFollowTokenOutcome(game, player, scNum);
+        Msg msg = outcome.key() == null
+                ? StrategyCardFollowMessages.noFollowToken()
+                : StrategyCardFollowMessages.followToken(outcome.key(), card);
+        String text = reactionText(msg, player, game);
+        if (outcome == FollowTokenSpend.Outcome.NO_TOKEN) {
+            GMService.logPlayerActivity(
+                    game,
+                    player,
+                    player.getRepresentationUnfoggedNoPing()
+                            + StrategyCardFollowMessages.render(msg, Lang.of(game), game));
+        }
+        return new FollowTokenSpend(outcome, text);
+    }
+
+    private static FollowTokenSpend.Outcome spendFollowTokenOutcome(Game game, Player player, int scNum) {
         if (AdministrativeExemptionLLButtonHandler.useExemption(game, player)) {
-            return msgStart + " No command token was spent due to _Administrative Exemption_.";
+            return FollowTokenSpend.Outcome.ADMINISTRATIVE_EXEMPTION;
         }
 
         if (player.isElected("tk-endorse")) {
-            return msgStart + " You are elected for _Endorse_, so you do not spend a token.";
+            return FollowTokenSpend.Outcome.ENDORSE;
         }
 
         StrategyCardModel strategyCard = scNum == -1
@@ -2060,18 +2047,16 @@ public final class ButtonHelperSCs {
         if (ButtonHelper.isLawInPlay(game, "freemarketcapitalism")
                 && strategyCard != null
                 && strategyCard.usesAutomationForSCID("pok5trade")) {
-            return msgStart + " No command token was spent due to _Free Market Capitalism_.";
+            return FollowTokenSpend.Outcome.FREE_MARKET_CAPITALISM;
         }
 
         if (game.playerHasLeaderUnlockedOrAlliance(player, "netrunnerscommander") && scNum == 7) {
-            return msgStart + " No command token was spent due to **Tek Mir-un**, the Net-Runners commander.";
+            return FollowTokenSpend.Outcome.NET_RUNNERS_COMMANDER;
         }
 
         int strategicCC = player.getStrategicCC();
         if (strategicCC == 0) {
-            String msg = " have 0 command tokens in strategy pool, **can't follow.**";
-            GMService.logPlayerActivity(game, player, player.getRepresentationUnfoggedNoPing() + msg);
-            return msg;
+            return FollowTokenSpend.Outcome.NO_TOKEN;
         }
 
         strategicCC--;
@@ -2081,7 +2066,7 @@ public final class ButtonHelperSCs {
         if (scNum != -1 && player.hasAbility("strategic_fluidity")) {
             OnyxxaAbilityHandler.markFollowTokenPaid(game, player, scNum);
         }
-        return msgStart + " 1 command token has been spent from strategy pool.";
+        return FollowTokenSpend.Outcome.SPENT;
     }
 
     @ButtonHandler("sc_ac_draw")
@@ -2105,7 +2090,7 @@ public final class ButtonHelperSCs {
             scModel = MegagameGroupService.strategyCardByName(game, player, "politics");
         }
         if (scModel == null) {
-            scModel = game.getStrategyCardModelByName("Tyrannus").orElse(null);
+            scModel = game.getStrategyCardModelByAnyId("tf3").orElse(null);
         }
         boolean followedPolitics = !used
                 && scModel != null
@@ -2122,14 +2107,10 @@ public final class ButtonHelperSCs {
             String message = deductCC(game, player, scNum);
             ReactionService.addReaction(event, game, player, message);
         }
-        boolean hasSchemingAbility = player.hasAbility("scheming");
-        String message = hasSchemingAbility
-                ? "drew 3 action cards (**Scheming**) - please discard 1 action card from your hand."
-                : "drew 2 action cards.";
-        if (player.hasAbility("autonetic_memory")) {
-            message = player.getFactionEmoji() + " triggered **Autonetic Memory** option.";
-        }
-        ReactionService.addReaction(event, game, player, message);
+        Msg message = player.hasAbility("autonetic_memory")
+                ? StrategyCardFollowMessages.autoneticMemory(player)
+                : StrategyCardFollowMessages.drewActionCards(player.hasAbility("scheming"));
+        ReactionService.addReaction(event, game, player, reactionText(message, player, game));
         ActionCardHelper.drawActionCardsSilent(player, 2);
         if (followedPolitics) {
             KaltrimAgent.offerAfterPoliticsSecondary(game, player);

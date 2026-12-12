@@ -17,6 +17,7 @@ import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import net.dv8tion.jda.api.requests.restaction.MessageEditAction;
 import net.dv8tion.jda.api.utils.FileUpload;
+import net.dv8tion.jda.api.utils.messages.MessageEditBuilder;
 import ti4.logging.BotLogger;
 
 public class MessageV2Editor {
@@ -245,11 +246,19 @@ public class MessageV2Editor {
         replacer.startingChanges();
         MessageComponentTree newComponents = messageComponents.replace(replacer);
         Boolean madeChanges = replacer.finishedChanges();
+        boolean componentsV2 = message.isUsingComponentsV2();
         if (!madeChanges) {
             return false;
         }
+        if (componentsV2
+                && !new MessageEditBuilder()
+                        .useComponentsV2()
+                        .setComponents(newComponents.getComponents())
+                        .isValid()) {
+            return false;
+        }
         MessageEditAction editAction = message.editMessageComponents(newComponents);
-        if (message.isUsingComponentsV2()) {
+        if (componentsV2) {
             // This should be implicit, but it's not.
             editAction = editAction.useComponentsV2();
         }

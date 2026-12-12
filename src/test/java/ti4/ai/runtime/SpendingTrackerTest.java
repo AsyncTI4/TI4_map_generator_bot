@@ -6,6 +6,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import ti4.ai.AiTestGame;
 import ti4.ai.brain.StrategyCard;
+import ti4.discord.interactions.buttons.DoneButtonKind;
 import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.game.Tile;
@@ -82,8 +83,8 @@ class SpendingTrackerTest extends BaseTi4Test {
         press(xxcha, "spend_starpoint_inf");
         xxcha.setTacticalCC(4);
         press(xxcha, "FFCC_xxcha_increase_tactic_cc");
-        press(xxcha, "deleteButtons_leadership");
-        press(xxcha, "FFCC_xxcha_deleteButtons_leadership");
+        press(xxcha, DoneButtonKind.EXHAUSTING.customId("leadership"));
+        press(xxcha, "FFCC_xxcha_" + DoneButtonKind.GAINING_CC.customId("leadership"));
 
         int influence = planet("lodor").getInfluence() + planet("starpoint").getInfluence();
         assertThat(count("leadership.secondary.uses")).isEqualTo(1);

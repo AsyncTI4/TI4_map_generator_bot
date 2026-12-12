@@ -12,6 +12,7 @@ import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
@@ -231,7 +232,9 @@ public class HydromorphicCardHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationNoPing() + " has no eligible system for _Tidal Bounty_.");
+                    player.getRepresentationNoPing()
+                            + (game.isFowMode() ? " has no visible eligible system" : " has no eligible system")
+                            + " for _Tidal Bounty_.");
             return;
         }
         game.setStoredValue(TIDAL_BOUNTY + player.getFaction(), Integer.toString(discardedActionCards));
@@ -260,7 +263,9 @@ public class HydromorphicCardHandler {
         }
         int costLimit = getTidalBountyCostLimit(game, player);
         Tile tile = game.getTileByPosition(buttonID.substring(TIDAL_BOUNTY_SYSTEM.length()));
-        if (costLimit < 1 || tile == null || tile.isHomeSystem(game)) {
+        if (costLimit < 1
+                || !isTidalBountySystem(game, tile)
+                || !FoWHelper.knowsTile(game, player, tile.getPosition())) {
             ButtonHelper.deleteTheOneButton(event);
             return;
         }
@@ -287,11 +292,10 @@ public class HydromorphicCardHandler {
         Tile tile = values.length == 2 ? game.getTileByPosition(values[0]) : null;
         NeutralUnit unit = values.length == 2 ? findTidalBountyUnit(values[1]) : null;
         if (costLimit < 1
-                || tile == null
+                || !isTidalBountySystem(game, tile)
                 || unit == null
                 || unit.cost() > costLimit
-                || tile.isHomeSystem(game)
-                || tile.getTileModel().isHyperlane()) {
+                || !FoWHelper.knowsTile(game, player, tile.getPosition())) {
             ButtonHelper.deleteTheOneButton(event);
             return;
         }
@@ -326,13 +330,30 @@ public class HydromorphicCardHandler {
     }
 
     private static List<Button> getTidalBountySystemButtons(Game game, Player player) {
+        var visible = game.isFowMode() ? FoWHelper.getTilePositionsToShow(game, player) : null;
         return game.getTileMap().values().stream()
-                .filter(tile -> !tile.isHomeSystem(game))
-                .filter(tile -> !tile.getTileModel().isHyperlane())
+                .filter(tile -> FoWHelper.knowsTile(game, player, tile.getPosition()))
+                .filter(tile -> visible == null || visible.contains(tile.getPosition()))
+                .filter(tile -> isTidalBountySystem(game, tile))
                 .map(tile -> Buttons.gray(
                         player.factionButtonChecker() + TIDAL_BOUNTY_SYSTEM + tile.getPosition(),
                         tile.getRepresentationForButtons(game, player)))
                 .toList();
+    }
+
+    private static boolean isTidalBountySystem(Game game, Tile tile) {
+        if (tile == null || tile.isHomeSystem(game) || tile.getTileModel().isHyperlane()) return false;
+        return tile.getSpaceUnitHolder().getUnits().entrySet().stream()
+                .filter(entry -> entry.getValue() > 0)
+                .map(java.util.Map.Entry::getKey)
+                .filter(key -> game.findNeutral()
+                        .map(neutral -> !neutral.unitBelongsToPlayer(key))
+                        .orElse(true))
+                .noneMatch(key -> {
+                    Player owner = game.getPlayerFromColorOrFaction(key.colorID());
+                    var model = owner == null ? null : owner.getUnitFromUnitKey(key);
+                    return model == null ? isShip(key) : model.getIsShip();
+                });
     }
 
     private static boolean isShip(UnitKey unitKey) {

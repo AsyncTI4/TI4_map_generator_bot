@@ -2,6 +2,7 @@ package ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.ston
 
 import java.util.List;
 import ti4.draft.DraftCategory;
+import ti4.service.info.ExtraCardText;
 import ti4.service.info.ExtraCards;
 import ti4.service.info.FactionComponentExtras;
 
@@ -27,6 +28,19 @@ public final class StonebornComponentExtras implements FactionComponentExtras {
                         DraftCategory.COMMANDER,
                         "stoneborncommanderunleashed"),
                 ExtraCards.components(
-                        DraftCategory.HERO, "stonebornherodormant", DraftCategory.HERO, "stonebornherounleashed"));
+                        DraftCategory.HERO, "stonebornherodormant", DraftCategory.HERO, "stonebornherounleashed"),
+                ExtraCards.cards(
+                        DraftCategory.ABILITY,
+                        "trovantous",
+                        ExtraCardText.explores(
+                                faction(),
+                                "stonebornculturalfragment",
+                                "stonebornhazardousfragment",
+                                "stonebornindustrialfragment",
+                                "stonebornunknownfragment")),
+                ExtraCards.cards(
+                        DraftCategory.FLAGSHIP,
+                        "stoneborn_flagship",
+                        ExtraCardText.planets(faction(), "mobilemountain")));
     }
 }

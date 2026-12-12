@@ -164,6 +164,15 @@ CONFIGS = {
         "is_array_data": True,
         "blacklist": [],
     },
+    "strategy_cards": {
+        "input_folder": "src/main/resources/data/strategy_cards",
+        "output_file": "strategyCards.ts",
+        "type_import": "StrategyCardDefinition",
+        "export_name": "strategyCards",
+        "sort_key": "id",
+        "is_array_data": True,
+        "blacklist": [],
+    },
 }
 
 

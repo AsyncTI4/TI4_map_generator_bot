@@ -25,7 +25,6 @@ import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import net.dv8tion.jda.api.requests.RestAction;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.interactions.buttons.Buttons;
-import ti4.discord.utility.ContainerHelper;
 import ti4.draft.BagDraft;
 import ti4.draft.BagDraftEventRecorder;
 import ti4.draft.DraftBag;
@@ -153,7 +152,7 @@ public class FrankenDraftBagService {
             }
 
             MessageV2Builder builder = new MessageV2Builder(cardsInfoThread);
-            builder.append(getFrankenPlayerSummaryContainer(player));
+            builder.append(FrankenFactionDisplay.draftPage(player, 0));
             builder.send();
         }
         BagDraftEventRecorder.recordEnded(game);
@@ -169,15 +168,6 @@ public class FrankenDraftBagService {
             builder.append(Buttons.DEAL_2_SO);
             builder.send();
         }
-    }
-
-    public static Container getFrankenPlayerSummaryContainer(Player player) {
-        Container summary = player.getRepresentationContainer();
-        List<Button> buttons = new ArrayList<>(List.of(Buttons.FACTION_EMBED));
-        if (!"y".equals(player.getStoredValue("frankenBuilt"))) {
-            buttons.add(Buttons.red("finishedBuilding", "Finished Building Faction"));
-        }
-        return ContainerHelper.appendComponents(summary, ActionRow.of(buttons));
     }
 
     private static void setSpeakerOrder(Game game) {

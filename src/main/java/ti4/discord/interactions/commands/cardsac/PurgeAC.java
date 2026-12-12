@@ -10,6 +10,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ActionCardHelper;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -35,14 +36,14 @@ class PurgeAC extends GameStateSubcommand {
         }
 
         if (acID == null) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "No such action card ID found, please retry.");
+            MessageHelper.sendMessageToChannel(event.getChannel(), Msg.of("ac.errors.noSuchIdRetry"), getGame());
             return;
         }
 
         Game game = getGame();
         boolean removed = game.purgedActionCard(player.getUserID(), acIndex);
         if (!removed) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "No such action card ID found, please retry.");
+            MessageHelper.sendMessageToChannel(event.getChannel(), Msg.of("ac.errors.noSuchIdRetry"), getGame());
             return;
         }
         OblivionUnitHandler.doOblivionMechCheck(game, player);

@@ -5,6 +5,7 @@ import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.DoneButtonKind;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
@@ -32,7 +33,7 @@ class NekroFollowTechButtonHandler {
                 })
                 .toList();
         buttons.addAll(dwsCommanders);
-        Button doneExhausting = Buttons.red("deleteButtons_technology", "Done Exhausting Planets");
+        Button doneExhausting = DoneButtonKind.EXHAUSTING.red("technology");
         buttons.add(doneExhausting);
         if (!game.isFowMode()) {
             MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), message, buttons);

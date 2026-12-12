@@ -52,6 +52,7 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.omega_phase.PriorityTrackHelper.PriorityTrackMode;
+import ti4.i18n.SupportedLanguage;
 import ti4.json.JsonMapperManager;
 import ti4.json.UnitKeyMapKeyDeserializer;
 import ti4.json.UnitKeyMapKeySerializer;
@@ -658,6 +659,8 @@ class GameLoadService {
                 case Constants.OMEGA_PHASE_MODE -> game.setOmegaPhaseMode(parseBooleanOrDefault(info, false));
                 case Constants.HOMEBREW_SC_MODE -> game.setHomebrewSCMode(parseBooleanOrDefault(info, false));
                 case Constants.INJECT_RULES_LINKS -> game.setInjectRulesLinks(parseBooleanOrDefault(info, false));
+                case Constants.LANGUAGE_TAG ->
+                    game.setLanguage(SupportedLanguage.fromTag(info).tag());
                 case Constants.SPIN_MODE -> {
                     String value = "false".equalsIgnoreCase(info) ? "OFF" : info;
                     game.setSpinMode(value);
@@ -687,6 +690,7 @@ class GameLoadService {
                 case Constants.AGE_OF_COMMERCE_MODE -> game.setAgeOfCommerceMode(parseBooleanOrDefault(info, false));
                 case Constants.TOTAL_WAR_MODE -> game.setTotalWarMode(parseBooleanOrDefault(info, false));
                 case Constants.STELLAR_ATOMICS_MODE -> game.setStellarAtomicsMode(parseBooleanOrDefault(info, false));
+                case Constants.PLAYERS_CHOICE_MODE -> game.setPlayersChoiceMode(parseBooleanOrDefault(info, false));
                 case Constants.DANGEROUS_WILDS_MODE -> game.setDangerousWildsMode(parseBooleanOrDefault(info, false));
                 case Constants.AGE_OF_FIGHTERS_MODE -> game.setAgeOfFightersMode(parseBooleanOrDefault(info, false));
                 case Constants.ZEALOUS_ORTHODOXY_MODE ->
@@ -704,6 +708,7 @@ class GameLoadService {
                 case Constants.WILD_WILD_GALAXY_MODE -> game.setWildWildGalaxyMode(parseBooleanOrDefault(info, false));
                 case Constants.FEAST_OR_FAMINE_MODE -> game.setFeastOrFamineMode(parseBooleanOrDefault(info, false));
                 case Constants.SECRETS_ONLY_MODE -> game.setSecretsOnlyMode(parseBooleanOrDefault(info, false));
+                case Constants.TACTICAL_FOG_MODE -> game.setTacticalFogMode(parseBooleanOrDefault(info, false));
                 case Constants.WEIRD_WORMHOLES_MODE -> game.setWeirdWormholesMode(parseBooleanOrDefault(info, false));
                 case Constants.COSMIC_CONVERGENCE_MODE ->
                     game.setCosmicConvergenceMode(parseBooleanOrDefault(info, false));

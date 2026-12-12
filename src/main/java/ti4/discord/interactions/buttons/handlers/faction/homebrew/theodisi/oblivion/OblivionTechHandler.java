@@ -17,6 +17,7 @@ import ti4.game.UnitHolder;
 import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperModifyUnits;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
@@ -52,7 +53,8 @@ public class OblivionTechHandler {
         }
 
         buttons.add(Buttons.red(
-                player.factionButtonChecker() + USE_OBLIVION_CANNON + tile.getPosition() + "|" + opponent.getFaction(),
+                player.factionButtonChecker() + USE_OBLIVION_CANNON + tile.getPosition() + "|"
+                        + FoWHelper.factionOrColorForButtonId(opponent),
                 "Use Oblivion Cannon",
                 TechEmojis.WarfareTech));
     }
@@ -80,7 +82,7 @@ public class OblivionTechHandler {
                 String stateText = state == UnitState.none ? "" : state.humanDescr() + " ";
                 buttons.add(Buttons.red(
                         player.factionButtonChecker() + PURGE_OBLIVION_CANNON_SHIP + tile.getPosition() + "|"
-                                + opponent.getFaction() + "|" + unitKey.asyncID() + "|" + state,
+                                + FoWHelper.factionOrColorForButtonId(opponent) + "|" + unitKey.asyncID() + "|" + state,
                         "Purge 1 " + stateText + unitKey.humanReadableName() + " (" + hits + " Hit"
                                 + (hits == 1 ? "" : "s") + ")",
                         unitKey.unitEmoji()));

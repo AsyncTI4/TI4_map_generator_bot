@@ -23,8 +23,8 @@ public class VeylorBreakthroughHandler {
     public static Button offerFilibusterButton(Player player, Game game) {
         return Buttons.blue(
                 player.factionButtonChecker() + USE_FILIBUSTER,
-                "Exhaust Filibustered Legislation",
-                FactionEmojis.veylor);
+                game.isFowMode() ? "Use Ability" : "Exhaust Filibustered Legislation",
+                game.isFowMode() ? null : FactionEmojis.veylor);
     }
 
     public static Button offerDeclineFilibusterButton(Player player, String winner, boolean includeVeiledNetworking) {
@@ -79,8 +79,9 @@ public class VeylorBreakthroughHandler {
                 event,
                 event.getMessage().getContentRaw()
                         + "\n"
-                        + player.getRepresentationNoPing()
-                        + " declined to use _Filibustered Legislation_.",
+                        + (game.isFowMode()
+                                ? "A player declined to use an ability."
+                                : player.getRepresentationNoPing() + " declined to use _Filibustered Legislation_."),
                 resolutions);
     }
 }

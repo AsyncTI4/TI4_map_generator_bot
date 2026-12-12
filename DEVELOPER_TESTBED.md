@@ -333,7 +333,7 @@ Every step may also have a `label` for the report.
   thread), `<seat>:comms-inbox` (its anonymous comms inbox thread, once it exists).
 - **State paths:** `<seat>.` + `tg`, `commodities`, `ccs`, `tacticalCcs`, `fleetCcs`, `strategyCcs`, `vp`,
   `debt`, `scs`, `passed`, `followed` (cards 1-8), `followedAll` (every followed card, e.g. `11,21`),
-  `megagameGroup` (the seat's SC group letter), `fogView` (`filter=default,ghostHexes=true,overview=boxes,islands=2,labels=codes`; islands is 1–4 or `unlimited`), `acs` (count), `acIds`, `sos` (count), `soIds`, `pns`, `pnsInPlay`,
+  `megagameGroup` (the seat's SC group letter), `fogView` (`filter=default,ghostHexes=true,overview=boxes,islands=2,labels=codes`; islands is 1–4 or `unlimited`), `fogPlayerArea` (`map=ORIGINAL,overview=NONE`), `acs` (count), `acIds`, `sos` (count), `soIds`, `pns`, `pnsInPlay`,
   `sosScored`, `posScored`, `fragments`, `breakthroughs`, `leaders`, `techs`, `exhaustedTechs`, `purgedTechs`,
   `relics`, `exhaustedRelics`, `planets`, `exhaustedPlanets`, `exhaustedPlanetAbilities`, `commodityValue`
   (commodity value, not the commodities held);

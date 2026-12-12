@@ -19,6 +19,7 @@ import ti4.helpers.ActionCardHelper;
 import ti4.helpers.Constants;
 import ti4.json.JsonMapperManager;
 import ti4.service.fow.FOWPlusService;
+import ti4.service.fow.FogMemoryLabel;
 import ti4.service.fow.FogMemoryService;
 import ti4.service.fow.FogViewer;
 import ti4.service.fow.RiftSetModeService;
@@ -162,7 +163,7 @@ public class FogWebDataService {
             Tile memory = viewer.buildFogTile(position, viewer);
             if (memory == null) continue;
             tiles.put(position, memory);
-            fogTiles.put(position, StringUtils.defaultString(memory.getFogLabel(viewer)));
+            fogTiles.put(position, StringUtils.defaultString(FogMemoryLabel.displayText(memory.getFogLabel(viewer))));
         }
         game.setTileMap(tiles);
         return fogTiles;

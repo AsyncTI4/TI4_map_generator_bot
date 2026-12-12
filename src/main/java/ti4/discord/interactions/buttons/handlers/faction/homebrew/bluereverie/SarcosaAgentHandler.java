@@ -13,6 +13,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
+import ti4.helpers.adjacency.Adjacency;
 import ti4.message.MessageHelper;
 import ti4.service.combat.StartCombatService;
 import ti4.service.emoji.FactionEmojis;
@@ -106,7 +107,10 @@ public class SarcosaAgentHandler {
                 && game.getTileMap().values().stream()
                         .anyMatch(source -> FoWHelper.playerHasUnitsInSystem(target, source)
                                 && (source == destination
-                                        || FoWHelper.getAdjacentTiles(game, source.getPosition(), target, false)
+                                        || Adjacency.of(game, target)
+                                                .forEffects()
+                                                .withSelf()
+                                                .from(source.getPosition())
                                                 .contains(destination.getPosition())));
     }
 }

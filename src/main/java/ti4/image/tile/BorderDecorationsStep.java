@@ -18,6 +18,7 @@ import java.util.TreeSet;
 import javax.annotation.Nullable;
 import ti4.game.Game;
 import ti4.game.Tile;
+import ti4.image.draw.ImageText;
 import ti4.image.io.Fonts;
 import ti4.image.io.ImageHelper;
 import ti4.image.io.ImageResources;
@@ -220,7 +221,7 @@ final class BorderDecorationsStep implements TileStepPainter {
             arrow.rotate(3.141_592_653_589_793, imageCenterX, imageCenterY);
             textOffsetY = 25;
         }
-        arrow.drawString(secondaryTile, textOffsetX, textOffsetY);
+        ImageText.drawString(arrow, secondaryTile, textOffsetX, textOffsetY);
         arrow.setTransform(arrowTextTransform);
     }
 }

@@ -47,6 +47,11 @@ public class BreakthroughModel implements ModelInterface, EmbeddableModel {
     @ToString.Exclude
     private transient Optional<UnitModel> linkedUnit;
 
+    @JsonIgnore
+    public boolean hasActionAbility() {
+        return getText().contains("ACTION:");
+    }
+
     public boolean isValid() {
         return alias != null && name != null && source != null && text != null;
     }

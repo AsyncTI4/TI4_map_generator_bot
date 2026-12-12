@@ -45,3 +45,16 @@
 - "~~tech~~ _technology_";
 - "technology ~~skip~~ _specialty_";
 - "~~own~~ _control_ a planet";
+
+# Russian localization
+
+Use the [Russian glossary](docs/i18n/GLOSSARY_ru.md) for game terms and the [localization plan](docs/LOCALIZATION_PLAN.md#7-translation-sourcing-and-qa) for translation review and licensing.
+
+- Address players with «вы» and an action they can take. When `{player}` is a mention, emoji, or colour, prefer impersonal phrasing or a passive construction. For example, `{player}: получено 2 жетона приказов.`
+- Keep component names in the nominative and put them in «ёлочки» in prose. Use an ordinary noun before the name so that the noun carries the case, as in `разыграйте карту действия «{card}»`. Use the English model name until a localized name is available through the overlay.
+- Use sentence case for Russian buttons and omit the final period. Prefer short verbs such as `Выбрать систему` or `Завершить ход`. Use `За` and `Против` on agenda vote buttons and `«За»` and `«Против»` in vote summaries.
+- Keep card names italicized, strategy cards and faction abilities bold, and unit ability keywords in capitals. For example, use `_«{card}»_`, `**«{strategyCard}»**`, and `ПРОИЗВОДСТВО`. Keep reminder text on a new line after the Discord `-# ` marker.
+- Use the rank first in a leader description, such as `агент фракции «{faction}» — «{name}»`. If a leader has an extra qualifier, keep it in the localized template so that it can be placed next to the rank or name. In a button, use a short action and put the full leader name in the surrounding message.
+- Translate the full ICU pattern so that word order, inflection, punctuation, and Markdown can move together. Preserve the argument names. Russian cardinal plurals need `one`, `few`, `many`, and `other`. Check 1, 2, 5, 11, and 21. For example, `{count, plural, one{# жетон приказа} few{# жетона приказа} many{# жетонов приказов} other{# жетона приказа}}`.
+- Let ICU format decimal numbers so that Russian output uses a decimal comma. Use Discord `<t:…>` timestamps for times. Keep command paths, typed command prefixes, Discord channel names, and component IDs in their existing form.
+- Check the longest rendered button or select label with realistic arguments. For a map label, check the rendered glyphs and the available pixel width at the font size used by that surface.

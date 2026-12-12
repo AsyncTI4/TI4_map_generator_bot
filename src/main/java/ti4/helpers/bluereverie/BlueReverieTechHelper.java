@@ -28,6 +28,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.helpers.adjacency.Adjacency;
 import ti4.helpers.thundersedge.TeHelperActionCards;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -1076,7 +1077,10 @@ public class BlueReverieTechHelper {
         return sourceTile != null
                 && destinationTile != null
                 && (sourceTile == destinationTile
-                        || FoWHelper.getAdjacentTiles(game, sourceTile.getPosition(), player, false, true)
+                        || Adjacency.of(game, player)
+                                .forEffects()
+                                .withSelf()
+                                .from(sourceTile.getPosition())
                                 .contains(destinationTile.getPosition()));
     }
 
@@ -1243,7 +1247,11 @@ public class BlueReverieTechHelper {
                 + Helper.getPlanetRepresentation(planet, game) + ".";
         AddUnitService.addUnits(event, tile, game, player.getColor(), "mech " + planet);
         ButtonHelper.deleteMessage(event);
-        ButtonHelper.sendMessageToRightStratThread(player, game, msg1, parts[1]);
+        if (game.isFowMode()) {
+            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg1);
+        } else {
+            ButtonHelper.sendMessageToRightStratThread(player, game, msg1, parts[1]);
+        }
         CommanderUnlockCheckService.checkPlayer(player, "naaz");
     }
 

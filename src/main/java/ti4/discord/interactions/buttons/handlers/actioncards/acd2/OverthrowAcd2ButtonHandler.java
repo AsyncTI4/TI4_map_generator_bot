@@ -15,6 +15,7 @@ import ti4.message.MessageHelper;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.emoji.TI4Emoji;
 import ti4.service.strategycard.PlayStrategyCardService;
+import ti4.service.strategycard.StrategyCardPlayKind;
 import ti4.service.strategycard.StrategyCardSecondaryButtonService;
 
 @UtilityClass
@@ -32,7 +33,7 @@ class OverthrowAcd2ButtonHandler {
                 player.getRepresentationUnfogged()
                         + ", resolve an ability of 1 of the strategy cards of the player you took the planet from."
                         + " Perform the **primary** ability if that planet is in their home system, and the"
-                        + " **secondary** ability otherwise.",
+                        + " **secondary** ability otherwise. No command token is spent.",
                 buttons);
     }
 
@@ -61,7 +62,8 @@ class OverthrowAcd2ButtonHandler {
             Player player, Game game, ButtonInteractionEvent event, String buttonID) {
         int sc = Integer.parseInt(buttonID.split("_")[1]);
         ButtonHelper.deleteMessage(event);
-        PlayStrategyCardService.playSC(event, sc, game, game.getMainGameChannel(), player, true, true, "overthrown");
+        PlayStrategyCardService.playSC(
+                event, sc, game, game.getMainGameChannel(), player, true, true, StrategyCardPlayKind.OVERTHROWN);
     }
 
     private static List<Button> getPrimaryAbilityButtons(Game game, Player player) {

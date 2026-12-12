@@ -17,6 +17,8 @@ import ti4.ai.brain.StrategyCard;
 import ti4.ai.eval.BoardView;
 import ti4.ai.scoring.Pooling;
 import ti4.ai.strategy.StrategyCardRules;
+import ti4.discord.interactions.buttons.DoneButtonKind;
+import ti4.discord.interactions.routing.ComponentIdEnvelope;
 import ti4.game.Game;
 import ti4.game.Leader;
 import ti4.game.Planet;
@@ -245,10 +247,8 @@ final class SpendingTracker {
     }
 
     private static String handlerOf(String customId) {
-        String lower = customId.toLowerCase(Locale.ROOT);
-        if (!lower.startsWith("ffcc_")) return lower;
-        int factionEnd = lower.indexOf('_', "ffcc_".length());
-        return factionEnd < 0 ? lower : lower.substring(factionEnd + 1);
+        String handler = ComponentIdEnvelope.decode(customId).handlerId();
+        return DoneButtonKind.toLegacyHandlerId(handler).toLowerCase(Locale.ROOT);
     }
 
     private static String signatureOf(Game game) {

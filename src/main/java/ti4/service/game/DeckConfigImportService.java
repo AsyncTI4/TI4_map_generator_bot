@@ -1,8 +1,13 @@
 package ti4.service.game;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import lombok.Data;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
@@ -16,24 +21,12 @@ import ti4.message.MessageHelper;
 import ti4.model.DeckModel;
 import ti4.model.Mapper;
 
-/**
- * Imports a deck-set configuration exported by the external Ti-Async-Deckcard-tool "Deck-editor".
- *
- * <p>The config is a partial override: it carries only the deck slots the GM changed away from the
- * game-creation defaults, plus per-deck card exclusions. Slots that are absent or null are left
- * untouched. Setting a slot reuses {@link SetDeckService#setDeck}; exclusions reuse the existing
- * per-card removal methods on {@link Game}. Nothing else in the game is modified.
- */
 @UtilityClass
 public class DeckConfigImportService {
 
     private static final String EXPECTED_SCHEMA = "ti4-deck-editor-config";
+    private static final int MAX_UNKNOWN_IDS_LISTED = 10;
 
-    /**
-     * Applies {@code json} (a Deck-editor export) to {@code game}. Fault-tolerant: a bad slot or
-     * exclusion is reported and skipped rather than aborting the whole import. The caller's command
-     * carries {@code saveGame = true}, so the mutated game is persisted after this returns.
-     */
     public static boolean importDeckConfig(GenericInteractionCreateEvent event, Game game, String json) {
         DeckConfigIO config;
         try {
@@ -44,6 +37,21 @@ public class DeckConfigImportService {
             return false;
         }
 
+        String summary;
+        try {
+            summary = applyConfig(event, game, config);
+        } catch (Exception e) {
+            BotLogger.error(new LogOrigin(game), "Failed to import deck config " + Constants.solaxPing(), e);
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    "Failed to import deck config: " + e.getMessage() + "\n-# Solax has been pinged");
+            return false;
+        }
+        MessageHelper.sendMessageToChannel(event.getMessageChannel(), summary);
+        return true;
+    }
+
+    static String applyConfig(GenericInteractionCreateEvent event, Game game, DeckConfigIO config) {
         StringBuilder applied = new StringBuilder();
         StringBuilder problems = new StringBuilder();
 
@@ -55,15 +63,16 @@ public class DeckConfigImportService {
                     .append("') — attempting import anyway.\n");
         }
 
-        try {
-            applySlots(event, game, config, applied, problems);
-            applyExclusions(game, config, applied, problems);
-        } catch (Exception e) {
-            BotLogger.error(new LogOrigin(game), "Failed to import deck config " + Constants.solaxPing(), e);
-            MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    "Failed to import deck config: " + e.getMessage() + "\n-# Solax has been pinged");
-            return false;
+        Map<DeckConfigSlot, DeckModel> targets = resolveSlots(config, problems);
+        Map<DeckConfigSlot, List<String>> exclusions = resolveExclusions(game, config, targets, problems);
+        for (Map.Entry<DeckConfigSlot, DeckModel> target : targets.entrySet()) {
+            DeckConfigSlot slot = target.getKey();
+            List<String> excludedIds = exclusions.getOrDefault(slot, List.of());
+            if (slot.hasDrawPile()) {
+                rebuildSlot(game, slot, target.getValue(), excludedIds, applied, problems);
+            } else {
+                setSlotWithoutDrawPile(event, game, slot, target.getValue(), applied, problems);
+            }
         }
 
         StringBuilder summary = new StringBuilder("Deck config imported.\n");
@@ -71,25 +80,23 @@ public class DeckConfigImportService {
         if (!problems.isEmpty()) {
             summary.append("\nWarnings / skipped:\n").append(problems);
         }
-        MessageHelper.sendMessageToChannel(event.getMessageChannel(), summary.toString());
-        return true;
+        return summary.toString();
     }
 
-    private static void applySlots(
-            GenericInteractionCreateEvent event,
-            Game game,
-            DeckConfigIO config,
-            StringBuilder applied,
-            StringBuilder problems) {
-        Map<String, String> slots = config.getSlots();
-        if (slots == null) return;
+    private static Map<DeckConfigSlot, DeckModel> resolveSlots(DeckConfigIO config, StringBuilder problems) {
+        Map<DeckConfigSlot, DeckModel> targets = new LinkedHashMap<>();
+        if (config.getSlots() == null) return targets;
 
-        for (Map.Entry<String, String> entry : slots.entrySet()) {
+        for (Map.Entry<String, String> entry : config.getSlots().entrySet()) {
             String slotKey = entry.getKey();
             String alias = entry.getValue();
-            // Partial override: an omitted/null/blank slot is left exactly as the game has it.
             if (StringUtils.isBlank(alias)) continue;
 
+            DeckConfigSlot slot = DeckConfigSlot.ofKey(slotKey);
+            if (slot == null) {
+                problems.append("- Slot '").append(slotKey).append("': not a settable deck slot — skipped.\n");
+                continue;
+            }
             DeckModel deck = Mapper.getDeck(alias);
             if (deck == null || !deck.isValid()) {
                 problems.append("- Slot '")
@@ -99,86 +106,178 @@ public class DeckConfigImportService {
                         .append("' — skipped.\n");
                 continue;
             }
-
-            // The import command carries no reset_deck option, so this mirrors its prior always-false behavior.
-            boolean success = SetDeckService.setDeck(event, game, slotKey, deck, false);
-            if (success) {
-                applied.append("- ").append(slotKey).append(" → ").append(alias).append('\n');
-            } else {
+            if (deck.getType() != slot.getDeckType()) {
                 problems.append("- Slot '")
                         .append(slotKey)
-                        .append("': not a settable deck slot or validation failed — skipped.\n");
-            }
-        }
-    }
-
-    private static void applyExclusions(Game game, DeckConfigIO config, StringBuilder applied, StringBuilder problems) {
-        Map<String, List<String>> exclusions = config.getExclusions();
-        if (exclusions == null) return;
-
-        for (Map.Entry<String, List<String>> entry : exclusions.entrySet()) {
-            String alias = entry.getKey();
-            List<String> cardIds = entry.getValue();
-            if (cardIds == null || cardIds.isEmpty()) continue;
-
-            DeckModel deck = Mapper.getDeck(alias);
-            if (deck == null || deck.getType() == null) {
-                problems.append("- Exclusions for '")
+                        .append("': deck '")
                         .append(alias)
-                        .append("': unknown deck — ")
-                        .append(cardIds.size())
-                        .append(" exclusion(s) skipped.\n");
+                        .append("' has the wrong type (")
+                        .append(deck.getType().typeName())
+                        .append(") — skipped.\n");
                 continue;
             }
+            targets.put(slot, deck);
+        }
+        return targets;
+    }
 
-            int removed = 0;
-            for (String cardId : cardIds) {
-                if (StringUtils.isBlank(cardId)) continue;
-                Boolean result = removeCardFromGame(game, deck.getType(), cardId);
-                if (result == null) {
-                    problems.append("- Exclusion '")
-                            .append(cardId)
-                            .append("' (")
-                            .append(deck.getType())
-                            .append("): per-card exclusion not supported for this deck type — skipped.\n");
-                } else if (result) {
-                    removed++;
-                } else {
-                    problems.append("- Exclusion '")
-                            .append(cardId)
-                            .append("': not present in ")
-                            .append(alias)
-                            .append(" — nothing removed.\n");
-                }
+    private static Map<DeckConfigSlot, List<String>> resolveExclusions(
+            Game game, DeckConfigIO config, Map<DeckConfigSlot, DeckModel> targets, StringBuilder problems) {
+        Map<DeckConfigSlot, List<String>> exclusions = new LinkedHashMap<>();
+        if (config.getExclusions() == null) return exclusions;
+
+        for (Map.Entry<String, List<String>> entry : config.getExclusions().entrySet()) {
+            String alias = entry.getKey();
+            List<String> cardIds = entry.getValue() == null
+                    ? List.of()
+                    : entry.getValue().stream().filter(StringUtils::isNotBlank).toList();
+            if (cardIds.isEmpty()) continue;
+
+            DeckModel deck = Mapper.getDeck(alias);
+            DeckConfigSlot slot = deck == null ? null : DeckConfigSlot.ofDeckType(deck.getType());
+            if (slot == null) {
+                appendSkippedExclusions(problems, alias, cardIds, "unknown deck");
+                continue;
             }
-            if (removed > 0) {
-                applied.append("- Excluded ")
-                        .append(removed)
-                        .append(" card(s) from ")
-                        .append(alias)
-                        .append('\n');
+            if (!slot.hasDrawPile()) {
+                appendSkippedExclusions(
+                        problems, alias, cardIds, typeName(slot) + "s have no draw pile to exclude from");
+                continue;
             }
+            DeckModel deckAfterSlots = targets.get(slot);
+            String currentAlias = deckAfterSlots != null ? deckAfterSlots.getAlias() : slot.currentDeckId(game);
+            if (!alias.equals(currentAlias)) {
+                appendSkippedExclusions(
+                        problems,
+                        alias,
+                        cardIds,
+                        "not the game's current " + typeName(slot) + " (current: " + currentAlias + ")");
+                continue;
+            }
+            targets.putIfAbsent(slot, deck);
+            exclusions.put(slot, cardIds);
+        }
+        return exclusions;
+    }
+
+    private static void rebuildSlot(
+            Game game,
+            DeckConfigSlot slot,
+            DeckModel deck,
+            List<String> excludedIds,
+            StringBuilder applied,
+            StringBuilder problems) {
+        Set<String> deckCards = new LinkedHashSet<>(deck.getNewDeck());
+        Set<String> excluded = new LinkedHashSet<>();
+        List<String> unknownIds = new ArrayList<>();
+        for (String id : excludedIds) {
+            if (deckCards.contains(id)) {
+                excluded.add(id);
+            } else {
+                unknownIds.add(id);
+            }
+        }
+        appendUnknownIds(problems, deck, unknownIds);
+
+        List<String> cardsElsewhere = slot.cardsOutsideDrawPile(game);
+        List<String> drawPile = deck.getNewShuffledDeck();
+        drawPile.removeIf(excluded::contains);
+        int removedAsElsewhere = 0;
+        for (String id : cardsElsewhere) {
+            if (drawPile.remove(id)) removedAsElsewhere++;
+        }
+
+        if (!slot.isEveryCardLocationTracked() && game.hasStrategyPhaseStarted()) {
+            List<String> wouldReturn = untrackedMissingCards(game, slot, cardsElsewhere).stream()
+                    .filter(drawPile::contains)
+                    .distinct()
+                    .toList();
+            if (!wouldReturn.isEmpty()) {
+                problems.append("- ")
+                        .append(slot.getKey())
+                        .append(": not rebuilt — ")
+                        .append(wouldReturn.size())
+                        .append(" card(s) of ")
+                        .append(slot.currentDeckId(game))
+                        .append(
+                                " are missing without a record (purged in play, or excluded earlier) and the game has started: ")
+                        .append(listCapped(wouldReturn))
+                        .append(". Exclude them in the config, or use `/game set_deck` with `reset_deck`.\n");
+                return;
+            }
+        }
+
+        slot.install(game, deck, drawPile, excluded);
+        applied.append("- ")
+                .append(slot.getKey())
+                .append(": rebuilt ")
+                .append(deck.getAlias())
+                .append(" — ")
+                .append(slot.drawPile(game).size())
+                .append(" in draw pile (")
+                .append(excluded.size())
+                .append(" excluded, ")
+                .append(removedAsElsewhere)
+                .append(" in hands/discard/play)\n");
+    }
+
+    private static List<String> untrackedMissingCards(Game game, DeckConfigSlot slot, List<String> cardsElsewhere) {
+        DeckModel currentDeck = Mapper.getDeck(slot.currentDeckId(game));
+        if (currentDeck == null) return List.of();
+        List<String> missing = currentDeck.getNewDeck();
+        slot.drawPile(game).forEach(missing::remove);
+        cardsElsewhere.forEach(missing::remove);
+        return missing;
+    }
+
+    private static void setSlotWithoutDrawPile(
+            GenericInteractionCreateEvent event,
+            Game game,
+            DeckConfigSlot slot,
+            DeckModel deck,
+            StringBuilder applied,
+            StringBuilder problems) {
+        if (SetDeckService.setDeck(event, game, slot.getKey(), deck, false)) {
+            applied.append("- ")
+                    .append(slot.getKey())
+                    .append(": set to ")
+                    .append(deck.getAlias())
+                    .append('\n');
+        } else {
+            problems.append("- Slot '").append(slot.getKey()).append("': validation failed — skipped.\n");
         }
     }
 
-    /**
-     * Removes a single card from its live in-game deck. Returns {@code true} if removed,
-     * {@code false} if the id was not present, or {@code null} if per-card exclusion is unsupported
-     * for that deck type (technology decks are rebuilt on demand; events have no removal method).
-     */
-    private static Boolean removeCardFromGame(Game game, DeckModel.DeckType type, String cardId) {
-        return switch (type) {
-            case ACTION_CARD -> game.removeACFromGame(cardId);
-            case AGENDA -> game.removeAgendaFromGame(cardId);
-            case RELIC -> game.removeRelicFromGame(cardId);
-            case SECRET_OBJECTIVE -> game.removeSOFromGame(cardId);
-            case PUBLIC_STAGE_1_OBJECTIVE, PUBLIC_STAGE_2_OBJECTIVE -> game.removePOFromGame(cardId);
-            case EXPLORE -> {
-                game.purgeExplore(cardId);
-                yield true;
-            }
-            case TECHNOLOGY, EVENT, OTHER -> null;
-        };
+    private static void appendSkippedExclusions(
+            StringBuilder problems, String alias, List<String> cardIds, String reason) {
+        problems.append("- Exclusions for '")
+                .append(alias)
+                .append("' skipped (")
+                .append(cardIds.size())
+                .append(" cards): ")
+                .append(reason)
+                .append('\n');
+    }
+
+    private static void appendUnknownIds(StringBuilder problems, DeckModel deck, List<String> unknownIds) {
+        if (unknownIds.isEmpty()) return;
+        problems.append("- Exclusions for '")
+                .append(deck.getAlias())
+                .append("': ")
+                .append(unknownIds.size())
+                .append(" id(s) are not in that deck and were ignored: ")
+                .append(listCapped(unknownIds))
+                .append('\n');
+    }
+
+    private static String listCapped(List<String> ids) {
+        String listed = String.join(", ", ids.subList(0, Math.min(ids.size(), MAX_UNKNOWN_IDS_LISTED)));
+        int more = ids.size() - MAX_UNKNOWN_IDS_LISTED;
+        return more > 0 ? listed + " …and " + more + " more" : listed;
+    }
+
+    private static String typeName(DeckConfigSlot slot) {
+        return slot.getDeckType().typeName().toLowerCase(Locale.ROOT);
     }
 
     @Data

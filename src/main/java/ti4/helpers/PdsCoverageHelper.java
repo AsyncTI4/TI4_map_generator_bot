@@ -173,6 +173,11 @@ public final class PdsCoverageHelper {
                     diceCount.addFirst(diceCount.getFirst());
                 }
 
+                // Apply Starfall Array (duplicate best die)
+                if (player.hasRelic("starfall_array")) {
+                    diceCount.addFirst(diceCount.getFirst());
+                }
+
                 pdsDiceByPlayer.put(player.getUserID(), diceCount);
             }
         }
@@ -218,7 +223,10 @@ public final class PdsCoverageHelper {
         for (Units.UnitKey unit : space.getUnitKeys()) {
             if (!player.unitBelongsToPlayer(unit)) continue;
 
-            UnitModel removedUnit = player.getUnitsByAsyncID(unit.asyncID()).getFirst();
+            List<UnitModel> ownedModels = player.getUnitsByAsyncID(unit.asyncID());
+            if (ownedModels.isEmpty()) continue;
+
+            UnitModel removedUnit = ownedModels.getFirst();
             if (removedUnit.getIsShip()
                     && !removedUnit.getAsyncId().contains("ff")
                     && removedUnit.getSpaceCannonDieCount() == 0) {

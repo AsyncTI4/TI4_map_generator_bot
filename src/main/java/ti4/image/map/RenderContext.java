@@ -1,9 +1,13 @@
 package ti4.image.map;
 
 import javax.annotation.Nullable;
+import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.DisplayType;
+import ti4.helpers.FoWHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.SupportedLanguage;
 import ti4.image.draw.WebsiteOverlays;
 import ti4.image.playerarea.NeighbourMap;
 import ti4.service.fow.FogViewer;
@@ -22,6 +26,9 @@ final class RenderContext {
     private final BoardLayout board;
     private final MapCanvasLayout canvas;
     private final MapFocus focus;
+    private final Player areaPrefsOwner;
+    private final PlayerAreaOverride areaOverride;
+    private final SupportedLanguage language;
 
     private RenderContext(
             Game game,
@@ -34,8 +41,12 @@ final class RenderContext {
             int scoreTokenSpacing,
             BoardLayout board,
             MapCanvasLayout canvas,
-            MapFocus focus) {
+            MapFocus focus,
+            @Nullable Player areaPrefsOwner,
+            @Nullable PlayerAreaOverride areaOverride) {
         this.game = game;
+        this.areaPrefsOwner = areaPrefsOwner;
+        this.areaOverride = areaOverride;
         this.displayType = displayType;
         this.basicType = basicType;
         this.fog = fog;
@@ -46,6 +57,7 @@ final class RenderContext {
         this.board = board;
         this.canvas = canvas;
         this.focus = focus;
+        this.language = Lang.of(game);
     }
 
     static RenderContext build(MapRenderRequest request, FogViewer viewer) {
@@ -70,7 +82,20 @@ final class RenderContext {
                 scoreTokenSpacing,
                 board,
                 canvas,
-                request.focus());
+                request.focus(),
+                areaPrefsOwner(game, request.event(), viewer),
+                request.areaOverride());
+    }
+
+    @Nullable
+    private static Player areaPrefsOwner(Game game, @Nullable GenericInteractionCreateEvent event, FogViewer viewer) {
+        if (viewer.privateView()) {
+            return viewer.player();
+        }
+        if (event == null || !game.isFowMode() || !FoWHelper.isGameMasterInGmRoom(game, event)) {
+            return null;
+        }
+        return game.getPlayer(event.getUser().getId());
     }
 
     private static DisplayType effectiveDisplayType(Game game, @Nullable DisplayType requested) {
@@ -96,6 +121,7 @@ final class RenderContext {
                     traits,
                     techskips,
                     attachments,
+                    faunus,
                     shipless,
                     unlocked -> DisplayType.map;
             default -> DisplayType.all;
@@ -104,6 +130,10 @@ final class RenderContext {
 
     Game game() {
         return game;
+    }
+
+    SupportedLanguage language() {
+        return language;
     }
 
     DisplayType displayType() {
@@ -153,6 +183,16 @@ final class RenderContext {
     @Nullable
     MapFocus focus() {
         return focus;
+    }
+
+    @Nullable
+    Player areaPrefsOwner() {
+        return areaPrefsOwner;
+    }
+
+    @Nullable
+    PlayerAreaOverride areaOverride() {
+        return areaOverride;
     }
 
     @Nullable

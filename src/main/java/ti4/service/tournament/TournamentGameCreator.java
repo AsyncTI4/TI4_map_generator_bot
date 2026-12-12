@@ -4,16 +4,19 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.concurrent.TimeoutException;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.channel.concrete.Category;
 import net.dv8tion.jda.api.entities.channel.middleman.GuildMessageChannel;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import ti4.executors.CircuitBreaker;
 import ti4.executors.ExecutionLockManager;
 import ti4.executors.ExecutionLockType;
 import ti4.game.Game;
+import ti4.game.Player;
 import ti4.game.persistence.GameManager;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -33,6 +36,11 @@ public class TournamentGameCreator {
 
     static final int CHANNEL_NAME_LIMIT = 100;
     private static final int TIGL_PREFIX_ROOM = 5;
+    private static final long GAME_SPACING_MILLIS = 120_000;
+    private static final long THROTTLED_GAME_SPACING_MILLIS = 600_000;
+    private static final int WARN_AFTER_SECONDS = 4 * 3600;
+    private static final int CATEGORY_CHANNEL_LIMIT = 50;
+    private static final int CHANNELS_PER_GAME = 2;
     private static final TournamentJobGuard<Long> RUNNING = new TournamentJobGuard<>();
 
     public record Preflight(
@@ -49,18 +57,22 @@ public class TournamentGameCreator {
         }
     }
 
-    private record Step(String gameName, String skipped, String failure) {
+    private record Step(String gameName, String skipped, String failure, boolean discordThrottled) {
 
         static Step created(String gameName) {
-            return new Step(gameName, null, null);
+            return new Step(gameName, null, null, false);
+        }
+
+        static Step createdWhileThrottled(String gameName) {
+            return new Step(gameName, null, null, true);
         }
 
         static Step skip(String reason) {
-            return new Step(null, reason, null);
+            return new Step(null, reason, null, false);
         }
 
         static Step fail(String reason) {
-            return new Step(null, null, reason);
+            return new Step(null, null, reason, false);
         }
     }
 
@@ -83,7 +95,10 @@ public class TournamentGameCreator {
             pending++;
             if (customNames) {
                 String name = TournamentGameNames.customName(tournament, group.getKey());
-                if (TournamentGameNames.isTaken(name)) takenNames.add(name);
+                if (TournamentGameNames.isTaken(name)
+                        && !TournamentLeftovers.isLeftover(tournament, name, group.getValue())) {
+                    takenNames.add(name);
+                }
             }
             List<String> absent = new ArrayList<>();
             for (TournamentEntry entry : group.getValue()) {
@@ -120,19 +135,19 @@ public class TournamentGameCreator {
                 + " are needed. Pick another server in Settings.";
     }
 
-    public static String start(Tournament tournament) {
+    public static String start(Tournament tournament, String startedBy) {
         if (!CreateGameService.isGameCreationAllowed()) {
             return "Admins have temporarily turned off game creation.";
         }
         if (CircuitBreaker.isOpen()) return "The bot is pausing work after repeated errors. Try again later.";
         long id = tournament.getId();
-        if (!RUNNING.submit(id, "Tournament game creation " + id, 3600, () -> run(id))) {
+        if (!RUNNING.submit(id, "Tournament game creation " + id, WARN_AFTER_SECONDS, () -> run(id, startedBy))) {
             return "Games are already being created.";
         }
         return null;
     }
 
-    private static void run(long id) {
+    private static void run(long id, String startedBy) {
         TournamentService service = TournamentService.getBean();
         Tournament tournament = service.find(id).orElse(null);
         if (tournament == null) return;
@@ -154,8 +169,12 @@ public class TournamentGameCreator {
         String failure = null;
         try {
             Map<Integer, List<TournamentEntry>> groups = TournamentService.groups(service.entries(id));
-            for (Map.Entry<Integer, List<TournamentEntry>> group : groups.entrySet()) {
-                if (group.getValue().getFirst().getGameName() != null) continue;
+            List<Map.Entry<Integer, List<TournamentEntry>>> pending = groups.entrySet().stream()
+                    .filter(group -> group.getValue().getFirst().getGameName() == null)
+                    .toList();
+            for (int i = 0; i < pending.size(); i++) {
+                Map.Entry<Integer, List<TournamentEntry>> group = pending.get(i);
+                boolean last = i == pending.size() - 1;
                 long stepStart = System.currentTimeMillis();
                 Step step =
                         createOne(tournament, guild, reportChannel, group.getKey(), group.getValue(), groups.size());
@@ -168,10 +187,20 @@ public class TournamentGameCreator {
                     continue;
                 }
                 created.add(step.gameName());
+                long spacing = step.discordThrottled() ? THROTTLED_GAME_SPACING_MILLIS : GAME_SPACING_MILLIS;
+                String progress = "Creating games… " + created.size() + " done, latest **" + step.gameName() + "**.";
+                if (last) {
+                    TournamentPanel.refresh(id, progress);
+                    continue;
+                }
                 TournamentPanel.refresh(
-                        id, "Creating games… " + created.size() + " done, latest **" + step.gameName() + "**.");
-                if (!TournamentPacing.waitAfter(System.currentTimeMillis() - stepStart)) {
-                    failure = "Paused because the bot is under load.";
+                        id,
+                        progress + " Games are spaced out to stay under Discord's rate limits; next one in about "
+                                + spacing / 60_000 + " minutes.");
+                if (!TournamentPacing.waitAtLeast(System.currentTimeMillis() - stepStart, spacing)) {
+                    failure = Thread.interrupted()
+                            ? "The bot is shutting down or restarting."
+                            : "Paused because the bot is under load.";
                     break;
                 }
             }
@@ -179,8 +208,16 @@ public class TournamentGameCreator {
             BotLogger.error("Tournament game creation failed for tournament " + id, e);
             failure = "Unexpected error: " + e.getMessage();
         } finally {
+            if (failure != null) notifyStopped(startedBy, failure, created.size(), reportChannel);
             finish(id, created, skipped, failure, reportChannel);
         }
+    }
+
+    private static void notifyStopped(String startedBy, String failure, int created, GuildMessageChannel channel) {
+        MessageHelper.sendMessageToChannel(
+                channel,
+                "<@" + startedBy + "> Tournament game creation stopped after " + created + " new game(s).\n"
+                        + "Reason: " + failure + "\nPress **Create** on the panel again to continue.");
     }
 
     private static void finish(
@@ -231,6 +268,14 @@ public class TournamentGameCreator {
         return StringUtils.left(title, Math.max(0, maxLength - number.length())).strip() + number;
     }
 
+    static String failureReason(Throwable error) {
+        if (ExceptionUtils.indexOfType(error, TimeoutException.class) >= 0) {
+            return "Discord did not answer in time (rate limit)";
+        }
+        Throwable root = ExceptionUtils.getRootCause(error);
+        return StringUtils.defaultIfBlank(root.getMessage(), root.getClass().getSimpleName());
+    }
+
     private static void recordGame(Tournament tournament, int group, String gameName) {
         TournamentService.getBean().markGameCreated(tournament.getId(), group, gameName);
     }
@@ -255,7 +300,13 @@ public class TournamentGameCreator {
         String gameName =
                 customName ? TournamentGameNames.customName(tournament, group) : CreateGameService.getNextPbdGameName();
         if (customName && TournamentGameNames.isTaken(gameName)) {
-            return Step.skip("the name **" + gameName + "** is already used by a game or role.");
+            if (!TournamentLeftovers.isLeftover(tournament, gameName, entries)) {
+                return Step.skip("the name **" + gameName + "** is already used by a game or role.");
+            }
+            TournamentLeftovers.remove(guild, gameName);
+            MessageHelper.sendMessageToChannel(
+                    reportChannel,
+                    "Removed the unfinished **" + gameName + "** left by an earlier failed attempt. Making it again.");
         }
         String funName = funName(tournament, group, CHANNEL_NAME_LIMIT - gameName.length() - 1 - TIGL_PREFIX_ROOM);
         Category category = category(tournament, guild, group, groupCount);
@@ -263,11 +314,12 @@ public class TournamentGameCreator {
         boolean copySetup = source != null;
         Game game;
         try {
-            game = CreateGameService.createGameChannels(
+            game = CreateGameService.createTournamentGameChannels(
                     members, reportChannel, funName, gameName, members.getFirst(), category, !copySetup);
         } catch (Exception e) {
             BotLogger.error("Could not create tournament game " + gameName, e);
-            game = null;
+            return Step.fail("Creating **" + gameName + "** failed: " + failureReason(e)
+                    + ". Wait a few minutes before pressing Create again.");
         }
         if (game == null) {
             resetPbdNumber(gameName);
@@ -292,7 +344,14 @@ public class TournamentGameCreator {
             MessageHelper.sendMessageToChannel(
                     reportChannel, "Setup notes for **" + gameName + "**:\n" + String.join("\n", setupProblems));
         }
-        return Step.created(gameName);
+        return lacksCardsInfoThreads(created) ? Step.createdWhileThrottled(gameName) : Step.created(gameName);
+    }
+
+    private static boolean lacksCardsInfoThreads(Game game) {
+        return game.getPlayers().values().stream()
+                .filter(player -> !player.isNpc() && !player.isDummy())
+                .map(Player::getCardsInfoThreadID)
+                .anyMatch(id -> StringUtils.isBlank(id) || "null".equals(id));
     }
 
     private static Step createFog(
@@ -367,10 +426,12 @@ public class TournamentGameCreator {
         int perCategory = Math.max(1, tournament.getGamesPerCategory());
         int from = ((group - 1) / perCategory) * perCategory + 1;
         int to = Math.min(from + perCategory - 1, groupCount);
-        return TournamentDiscord.category(
-                guild,
-                StringUtils.left(
-                        tournament.getSeriesName() + " " + tournament.getRoundLabel() + " " + from + "-" + to, 100));
+        String block = tournament.getSeriesName() + " " + tournament.getRoundLabel() + " " + from + "-";
+        return guild.getCategories().stream()
+                .filter(category -> category.getName().regionMatches(true, 0, block, 0, block.length()))
+                .filter(category -> category.getChannels().size() + CHANNELS_PER_GAME <= CATEGORY_CHANNEL_LIMIT)
+                .findFirst()
+                .orElseGet(() -> TournamentDiscord.category(guild, StringUtils.left(block + to, 100)));
     }
 
     private static void resetPbdNumber(String gameName) {

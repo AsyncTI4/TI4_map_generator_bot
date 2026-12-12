@@ -30,8 +30,7 @@ public class TaAbilityHandler {
     private static final String PERFECT_ARCHITECTURE = "perfect_architecture";
     private static final String PERFECT_ARCHITECTURE_RESOLVE = "taPerfectArchitecture_";
     private static final String ATTACH_DESIGN_PREFIX = "taAttachDesign_";
-    private static final List<String> ATTACHABLE_DESIGNS =
-            List.of("designtranspose", "designprestige", "designabundance");
+    static final List<String> ATTACHABLE_DESIGNS = List.of("designtranspose", "designprestige", "designabundance");
 
     public static void sendPlanetaryReconfigurationStatus(Player player, Game game) {
         if (player == null
@@ -349,26 +348,5 @@ public class TaAbilityHandler {
             return design;
         }
         return attachment.getName().replace(" (Design)", "");
-    }
-
-    public static void resolveGrandDesign(Player player, Game game, String planetName) {
-        if (game == null || player == null) {
-            return;
-        }
-        Tile tile = game.getTileFromPlanet(planetName);
-        Planet planet = game.getPlanetsInfo().get(planetName);
-        if (planet == null || tile == null || !player.hasAbility(PLANETARY_RECONFIGURATION)) {
-            return;
-        }
-
-        if (planetHasGrandDesignAttached(tile, planetName)) {
-            List<Button> buttons = ButtonHelper.getPlanetExplorationButtons(game, planet, player);
-
-            MessageHelper.sendMessageToChannelWithButtons(
-                    player.getCorrectChannel(),
-                    player.getRepresentation() + ", you may explore " + Helper.getPlanetRepresentation(planetName, game)
-                            + ".",
-                    buttons);
-        }
     }
 }

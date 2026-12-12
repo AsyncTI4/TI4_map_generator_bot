@@ -8,8 +8,8 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
-import ti4.message.MessageHelper;
 import ti4.service.turn.StartTurnService;
+import ti4.service.turn.TurnMessages;
 
 @UtilityClass
 class DoAnotherActionButtonHandler {
@@ -17,9 +17,9 @@ class DoAnotherActionButtonHandler {
     @ButtonHandler("doAnotherAction")
     @ButtonHandler("finishComponentAction")
     public static void doAnotherAction(ButtonInteractionEvent event, Player player, Game game) {
-        String message = "Use buttons to end turn or do another action.";
         List<Button> systemButtons = StartTurnService.getStartOfTurnButtons(player, game, true, event);
-        MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, systemButtons);
+        TurnMessages.sendEndTurnPrompt(
+                event.getMessageChannel(), player, TurnMessages.endTurnPromptAnotherAction(), systemButtons);
         ButtonHelper.deleteMessage(event);
     }
 }

@@ -2,6 +2,7 @@ package ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
@@ -29,8 +30,10 @@ public class PharadnTechHandler {
         }
 
         List<Button> buttons = new ArrayList<>();
+        Set<String> visible = game.isFowMode() ? FoWHelper.getTilePositionsToShow(game, player) : Set.of();
         for (Tile tile : game.getTileMap().values()) {
-            if (!FoWHelper.knowsTile(game, player, tile.getPosition()) || !tile.isAnomaly(game, null)) {
+            if (!FoWHelper.knowsTile(game, player, tile.getPosition())
+                    || !FoWHelper.isKnownAnomaly(game, player, tile, visible)) {
                 continue;
             }
             buttons.add(Buttons.gray(
@@ -47,7 +50,7 @@ public class PharadnTechHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 player.getRepresentation()
-                        + ", please choose the anomaly you wish to make ineffective this tactical action.",
+                        + ", please choose the system whose anomaly effects you wish to negate this tactical action.",
                 buttons);
     }
 
@@ -60,6 +63,11 @@ public class PharadnTechHandler {
                 || RealityFieldImpactorService.hasBeenUsed(game)
                 || tile == null
                 || !FoWHelper.knowsTile(game, player, tile.getPosition())
+                || !FoWHelper.isKnownAnomaly(
+                        game,
+                        player,
+                        tile,
+                        game.isFowMode() ? FoWHelper.getTilePositionsToShow(game, player) : Set.of())
                 || !tile.isAnomaly(game, null)) {
             ButtonHelper.deleteMessage(event);
             return;
@@ -68,8 +76,8 @@ public class PharadnTechHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentation() + " used _Reality-Field Impactor_; "
+                player.getRepresentation() + " used _Reality-Field Impactor_; anomalies in "
                         + tile.getRepresentationForButtons(game, player)
-                        + " has no effect until this tactical action ends.");
+                        + " have no effect until this tactical action ends.");
     }
 }

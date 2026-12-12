@@ -15,6 +15,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.Mig
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.stoneborn.StonebornUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.thrones.ThronesUnitHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsTEButtonHandler;
+import ti4.discord.interactions.buttons.handlers.unit.monuments.WftvMonumentsHandler;
 import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
@@ -263,6 +264,11 @@ public class RemoveUnitService {
         if (allUnitsRemoved.stream()
                 .anyMatch(removedUnit -> removedUnit.unitKey().unitType() == UnitType.Monument)) {
             MonumentsService.syncZelianAsteroidFieldToken(game);
+        }
+        if (allUnitsRemoved.stream()
+                .anyMatch(removedUnit ->
+                        WftvMonumentsHandler.isStructure(removedUnit.getPlayer(game), removedUnit.unitKey()))) {
+            WftvMonumentsHandler.syncVaxelDeepworks(game);
         }
 
         tile.getUnitHolders()

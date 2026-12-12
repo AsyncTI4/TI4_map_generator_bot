@@ -15,6 +15,7 @@ import ti4.game.persistence.ManagedGame;
 import ti4.message.MessageHelper;
 import ti4.service.fow.GMService;
 import ti4.service.game.GameNameService;
+import ti4.spring.service.messagecache.SavedBotMessagesService;
 
 @UtilityClass
 public class SusSlashCommandService {
@@ -48,9 +49,10 @@ public class SusSlashCommandService {
             if (!"player cc".equalsIgnoreCase(event.getFullCommandName())) {
                 reportToSusSlashCommandLog(event, jumpUrl, gameName);
             }
-            String sb = event.getUser().getEffectiveName() + " privately used the command: " + "`"
-                    + event.getFullCommandName() + "`";
-            MessageHelper.sendMessageToChannel(managedGame.getMainGameChannel(), sb);
+            MessageHelper.splitAndSentWithAction(
+                    privateCommandNotice(event.getUser().getEffectiveName(), event.getFullCommandName()),
+                    managedGame.getMainGameChannel(),
+                    message -> SavedBotMessagesService.getBean().cacheImportant(message));
             String sb2 = event.getUser().getAsMention()
                     + " this is a reminder that you should use most commands that alter the game state in the game channels, not in private threads. This is so that all players can track the game state accurately. Your command has been reported to the admins, but no action will be taken unless it's determined to be a violation.";
             MessageHelper.sendMessageToChannel(event.getChannel(), sb2);
@@ -68,6 +70,10 @@ public class SusSlashCommandService {
                         false);
             }
         }
+    }
+
+    static String privateCommandNotice(String userName, String fullCommandName) {
+        return userName + " privately used the command: " + "`" + fullCommandName + "`";
     }
 
     private static boolean isReplaceOrLeaveCommand(SlashCommandInteractionEvent event) {

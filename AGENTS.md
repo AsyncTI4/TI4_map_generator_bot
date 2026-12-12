@@ -105,14 +105,22 @@ A single action row can hold **either** up to 5 buttons **or** one select menu â
   not auto-truncated and an over-length id will fail the send.
 - **Parent commands are capped at 25 subcommands, and several sit exactly at the cap.**
   Adding a 26th makes JDA throw `Cannot have more than 25 subcommands for a command!` from
-  [ParentCommand.register](src/main/java/ti4/discord/interactions/commands/ParentCommand.java)
-  â€” client-side, while building the command, before any request reaches Discord. That throw
-  lands inside the `try` in `JdaService.startBot`, which aborts registration of *every*
-  command for that guild and skips `guilds.add(guild)`, so the guild never enters the
-  whitelist. On 2026-09-20 that emptied the whitelist and the bot left every server it was
-  in. `SlashCommandLimitsTest` now fails the build first. Before adding a subcommand, check
+  [ParentCommand.buildCommandData](src/main/java/ti4/discord/interactions/commands/ParentCommand.java)
+  â€” client-side, while building the command, before any request reaches Discord. On
+  2026-09-20 that throw aborted registration of every command and skipped `guilds.add(guild)`,
+  which emptied the whitelist, and the bot left every server it was in. Registration now runs
+  through [GuildCommandRegistration](src/main/java/ti4/discord/GuildCommandRegistration.java):
+  a command that fails to build is skipped with a critical alert, the others still register,
+  a rejected bulk update alerts too, and `JdaService.startBot` always keeps the guild
+  whitelisted. The skipped command still vanishes from Discord, so `SlashCommandLimitsTest`
+  keeps failing the build first. Before adding a subcommand, check
   the parent's current count â€” if it is full, put the command under a different parent
   rather than freeing a slot.
+- **Regenerate the command catalogue after changing slash-command text.** After adding, removing or renaming a
+  slash command, subcommand or option, or changing any description or choice name, regenerate
+  `src/main/resources/i18n/commands.properties` with
+  `mvn -q -B test -Dtest=CommandsBundleDumper -Dcommands.bundle.write=true -Dsurefire.failIfNoSpecifiedTests=false`;
+  `CommandsBundleDriftTest` fails the build until you do.
 - **Reach Spring beans through a static `getBean()` on the bean's own class.** Non-Spring
   code (static helpers, listeners, commands) should call `MyService.getBean()`, not
   `SpringContext.getBean(MyService.class)` directly. Give the service
@@ -152,6 +160,8 @@ A single action row can hold **either** up to 5 buttons **or** one select menu â
   `Player.fogSafeEmoji()` / `getFactionEmojiOrColor()`. If none of them fits, suggest a cheap best-effort
   fix (e.g. `game.isFowMode() ? player.getCorrectChannel() : event.getMessageChannel()`). If even that
   isn't feasible, leave a compact TODO in the method saying what leaks, so it can be made fog safe later.
+  [FOG_AGENT_GUIDE.md](FOG_AGENT_GUIDE.md) has the full fog and FoW+ API, recipes, and the action, agenda,
+  trade and communication workflows.
 - **Ask adjacency through `ti4.helpers.adjacency.Adjacency`, in the direction of whoever acts.**
   `Adjacency.of(game, player).forMovement() / forVision() / forEffects()`, then `from(pos)` (what pos reaches),
   `into(pos)` (what reaches pos) or `either(pos)` (communication only). Links can be one-way, so the acting side
@@ -164,6 +174,13 @@ A single action row can hold **either** up to 5 buttons **or** one select menu â
   that player's `getCorrectChannel()` instead (the actions channel, or their private channel in Fog of War). Agent
   modules get this from `AgentLifecycle.deliver`; elsewhere, check
   `event.getMessageChannel().getType() == ChannelType.GUILD_PRIVATE_THREAD`.
+- **Logic never reads display text.** The bot is being localized, so button labels, message content,
+  embed titles and display names put in custom ids will not stay English. Decide behaviour from a
+  custom_id marker, a `GameMessageType` tag or a stored value, never from the text a player sees. When
+  you change an existing text check, keep the old one only as a small named legacy fallback for buttons and
+  messages already posted in live games. `TextAsLogicGuardTest` fails the build when a file gains a new
+  label, message-content or embed-title comparison; its allowlist is
+  `src/test/resources/text_as_logic_allowlist.txt`.
 - **Domain vocabulary lives in [GLOSSARY.md](GLOSSARY.md).** Use its terms in code, messages and
   PR text, and check it for TI4 rules, table slang (wash, plastic, guac, X-1) and Discord surface
   names. Add new terms there when you introduce a domain concept.
@@ -178,6 +195,25 @@ A single action row can hold **either** up to 5 buttons **or** one select menu â
     ending in `30k` or `jmsc`.
   - Wormholes: `WormholeModel`, wormhole tokens or attachments, `Tile.getWormholes`, `WormholeRule`
     in `ti4.helpers.adjacency`.
+- **New player-area blocks: add them to `CardStrip.BLOCKS` or the `RightBlocks` rows as usual, as a method reference.**
+  The opt-in V2 player area (fog view styles) reads those lists and shows every block it does not redraw itself as a
+  small tile of the classic drawing, captioned from the method name (`HallowedTokens::draw` â†’ "Hallowed tokens").
+  Nothing else needs touching. Optional: a nicer caption in `ClassicBlocks.CAPTIONS`, or a method name in
+  `ClassicBlocks.REDRAWN_BY_V2` when V2 gets its own look for it. Renaming a method listed there fails
+  `ClassicBlocksTest`. Things drawn outside those lists (header line, planet cards, unit sheet) do not reach V2.
+- **Localization (i18n).** The translation layer in `ti4.i18n` is dark (English only) until a flow is migrated.
+  - Bot text for a migrated flow goes in `src/main/resources/i18n/messages/<area>.properties`, keyed
+    `<area>.<flow>.<sentence>`: one whole sentence per key, never a fragment, and English text is never a key.
+  - Render through `Msg` / `Arg` / `Texts` (`Texts.getBean().render(msg, lang, game)`), never Spring `getMessage`.
+    Use `Plural` for counts in migrated code; `#` groups digits (1,000), so counts that can reach 1000 need
+    `{count, number, ::group-off}`.
+  - In patterns write a literal apostrophe as `''` and quote literal braces (`'{'`); a leading space needs `\u0020`.
+  - Never edit `*_ru` or any other non-English bundle: missing keys fall back to English. The maintainer supplies
+    translations.
+  - Never put display text in a `custom_id` or select value. Channel and thread names stay English, built from
+    English model names. Never localize `Constants` or slash option names.
+  - Pass `Game`/`Player` explicitly, also inside `.queue()` callbacks and cron jobs; there is no ThreadLocal locale.
+  - Never call `Locale.setDefault`; pass `Locale.ROOT` (or the target `Locale`) to case changes of output text.
 
 ### Testing of new functionality and/or bug fixes
 The repo includes a testbed: a developer-only feature for testing on a live Discord dev bot

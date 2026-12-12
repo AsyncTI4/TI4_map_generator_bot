@@ -1,6 +1,7 @@
 package ti4.service.fow;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -13,6 +14,7 @@ import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.routing.ComponentIdEnvelope;
 import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
@@ -26,6 +28,8 @@ import ti4.helpers.NewStuffHelper;
 import ti4.helpers.RandomHelper;
 import ti4.helpers.RegexHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Collation;
+import ti4.i18n.Lang;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -282,7 +286,7 @@ public class PlanetTargetService {
                         isSpace ? tile.getRepresentationForButtons(game, actor) : label.apply(holder.getName())));
             }
         }
-        buttons.sort((a, b) -> a.getLabel().compareToIgnoreCase(b.getLabel()));
+        buttons.sort(Comparator.comparing(Button::getLabel, Collation.ignoringCase(Lang.of(game))));
         return buttons;
     }
 
@@ -291,10 +295,7 @@ public class PlanetTargetService {
             ButtonInteractionEvent event, Game game, Player actor, String buttonID, UnitHolderTargetSpec spec) {
         // See handlePlanetPage's javadoc: pageNavPrefix as built can carry an FFCC_<faction>_ gate that
         // never reaches a handler, so matching must use the same stripped form the framework already applied.
-        String ffccGate = "FFCC_" + actor.getFaction() + "_";
-        String effectivePrefix = spec.pageNavPrefix().startsWith(ffccGate)
-                ? spec.pageNavPrefix().substring(ffccGate.length())
-                : spec.pageNavPrefix();
+        String effectivePrefix = prefixAsHandlersReceiveIt(spec.pageNavPrefix());
         if (!buttonID.startsWith(effectivePrefix)) return false;
         Matcher pageMatch =
                 Pattern.compile(RegexHelper.pageRegex()).matcher(buttonID.substring(effectivePrefix.length()));
@@ -525,7 +526,7 @@ public class PlanetTargetService {
             buttons.add(Buttons.gray(spec.targetButtonId(planetId), label.apply(planetId)));
         }
         // Sort by label so ordering carries no signal about why a planet is in the list.
-        buttons.sort((a, b) -> a.getLabel().compareToIgnoreCase(b.getLabel()));
+        buttons.sort(Comparator.comparing(Button::getLabel, Collation.ignoringCase(Lang.of(game))));
         return buttons;
     }
 
@@ -547,6 +548,10 @@ public class PlanetTargetService {
         return true;
     }
 
+    private static String prefixAsHandlersReceiveIt(String builtPrefix) {
+        return ComponentIdEnvelope.decode(builtPrefix).handlerId();
+    }
+
     /**
      * {@code buttonID}'s page number under {@code spec}'s nav prefix, or null if it isn't a page-nav id.
      *
@@ -557,10 +562,7 @@ public class PlanetTargetService {
      * stripped form, or a nav id from an FFCC_-gated spec would never be recognized as one.
      */
     static Integer pageNumberFor(String buttonID, Player actor, PlanetTargetSpec spec) {
-        String ffccGate = "FFCC_" + actor.getFaction() + "_";
-        String effectivePrefix = spec.pageNavPrefix().startsWith(ffccGate)
-                ? spec.pageNavPrefix().substring(ffccGate.length())
-                : spec.pageNavPrefix();
+        String effectivePrefix = prefixAsHandlersReceiveIt(spec.pageNavPrefix());
         if (!buttonID.startsWith(effectivePrefix)) return null;
         Matcher pageMatch =
                 Pattern.compile(RegexHelper.pageRegex()).matcher(buttonID.substring(effectivePrefix.length()));
@@ -619,6 +621,19 @@ public class PlanetTargetService {
         ResolvedTarget target = new ResolvedTarget(planetId, unitHolder, owner, tile);
         if (hiddenLegality != null && !hiddenLegality.test(target)) return null;
         return target;
+    }
+
+    public static Player ownerFromSegment(Game game, String buttonID, String token) {
+        if (!buttonID.startsWith(token)) return null;
+        String rest = buttonID.substring(token.length());
+        return game.getRealPlayers().stream()
+                .filter(player -> isOwnerSegment(rest, player.getColor()) || isOwnerSegment(rest, player.getFaction()))
+                .findFirst()
+                .orElse(null);
+    }
+
+    private static boolean isOwnerSegment(String rest, String segment) {
+        return rest.startsWith(segment + "_") || rest.matches(Pattern.quote(segment) + "page\\d+");
     }
 
     /** For components with no public-info rules of their own. */

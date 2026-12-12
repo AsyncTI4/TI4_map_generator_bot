@@ -71,6 +71,10 @@ import ti4.helpers.Constants;
 import ti4.helpers.Helper;
 import ti4.helpers.thirtyk.ThirtyKActionCardHooks;
 import ti4.helpers.thirtyk.ThirtyKSecretHooks;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.AgendaModel;
 import ti4.model.Mapper;
@@ -205,6 +209,8 @@ public class AgendaResolveButtonHandler {
         List<Player> riders = AgendaHelper.getWinningRiders(winner, game, event);
         ThirtyKActionCardHooks.resolveAgendaPredictions(game, winner, event);
         List<Player> voters = AgendaHelper.getWinningVoters(winner, game);
+        AgendaHelper.getPlayersWhoCastLosingVotes(winner, game)
+                .forEach(player -> CommanderUnlockCheckService.checkPlayer(player, "revenantveylor"));
         VeylorLeadersHandler.resolveVeylorHeroLosingVote(game, winner);
         VeylorAbilitiesHandler.resolveLobbyistDues(event, game, winner);
         VeylorLeadersHandler.resolveVeylorCommanderLosingVote(event, game, winner);
@@ -213,7 +219,7 @@ public class AgendaResolveButtonHandler {
         processRiders(game, riders);
         ThirtyKSecretHooks.onAgendaResolved(game);
         FogSecretHooks.onAgendaResolved(game, winner);
-        String resMes = buildResolutionMessage(game, winner);
+        Msg resMes = buildResolutionMessage(game, winner);
         int aCount = computeNextAgendaCount(game);
         List<Button> buttons = buildNextButtons(game, aCount);
         String voteMessage = buildVoteMessage(game, aCount);
@@ -225,7 +231,8 @@ public class AgendaResolveButtonHandler {
             if (waitingForTightScheduling) {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
-                        resMes + "\n" + game.getPing() + " Waiting for Veylor to resolve _Tight Scheduling_.");
+                        AgendaTexts.text(resMes, game) + "\n" + game.getPing()
+                                + " Waiting for Veylor to resolve _Tight Scheduling_.");
             } else {
                 sendNextStepUi(game, event, resMes, voteMessage, buttons);
             }
@@ -239,8 +246,7 @@ public class AgendaResolveButtonHandler {
         String key = "agendaRes" + game.getRound() + game.getDiscardAgendas().size()
                 + game.getLaws().size();
         if (game.getStoredValue(key).equalsIgnoreCase(winner + agendaId)) {
-            MessageHelper.sendMessageToChannel(
-                    game.getMainGameChannel(), "Double press suspected, stopping resolution here.");
+            AgendaTexts.toGame(game, Msg.of("agenda.resolve.doublePress"));
             return true;
         }
         game.setStoredValue(key, winner + agendaId);
@@ -253,11 +259,11 @@ public class AgendaResolveButtonHandler {
             Map<String, Integer> discardAgendas = game.getDiscardAgendas();
             AgendaModel agendaDetails = Mapper.getAgenda(id2);
             String agendaName = agendaDetails.getName();
-            MessageHelper.sendMessageToChannel(
-                    game.getMainGameChannel(),
-                    "# The hidden agenda was " + agendaName + "! You can find it added as a law or in the discard.");
+            AgendaTexts.toGame(game, AgendaTexts.withRaw(Msg.of("agenda.resolve.hiddenAgenda"), "agenda", agendaName));
             MessageHelper.sendMessageToChannelWithEmbed(
-                    game.getMainGameChannel(), "Hidden Agenda", agendaDetails.getRepresentationEmbed());
+                    game.getMainGameChannel(),
+                    AgendaTexts.text(Msg.of("agenda.resolve.hiddenAgenda.title"), game),
+                    agendaDetails.getRepresentationEmbed());
             return discardAgendas.get(id2);
         } else {
             return Integer.parseInt(agendaid);
@@ -281,10 +287,10 @@ public class AgendaResolveButtonHandler {
         for (Player playerWL : predictiveCheck) {
             if (game.getStoredValue("riskedPredictive").contains(playerWL.getFaction()) && playerWL.hasTech("pi")) {
                 playerWL.exhaustTech("pi");
-                MessageHelper.sendMessageToChannel(
-                        playerWL.getCorrectChannel(),
-                        playerWL.getRepresentation()
-                                + " _Predictive Intelligence_ was exhausted since you voted for a losing outcome while using it.");
+                MessageHelper.sendMessageToCorrectChannel(
+                        playerWL,
+                        AgendaTexts.withPlayer(
+                                Msg.of("agenda.resolve.predictiveIntelligence"), playerWL, PlayerForm.REPRESENTATION));
             }
         }
         game.setStoredValue("riskedPredictive", "");
@@ -297,11 +303,17 @@ public class AgendaResolveButtonHandler {
         if (game.getCurrentAgendaInfo().contains("For")) {
             if (!"for".equalsIgnoreCase(winner)) return;
             game.addLaw(aID, null);
-            MessageHelper.sendMessageToChannel(event.getChannel(), game.getPing() + " Added law to map!");
+            AgendaTexts.toChannel(
+                    event.getChannel(),
+                    game,
+                    AgendaTexts.withRaw(Msg.of("agenda.resolve.lawAdded"), "gamePing", game.getPing()));
             return;
         }
         game.addLaw(aID, winner);
-        MessageHelper.sendMessageToChannel(event.getChannel(), "# Added Law with " + winner + " as the elected!");
+        AgendaTexts.toChannel(
+                event.getChannel(),
+                game,
+                AgendaTexts.withRaw(Msg.of("agenda.resolve.lawAddedElected"), "elected", winner));
     }
 
     private static void handleSecretToPublicLaw(Game game, int aID, String winner, ButtonInteractionEvent event) {
@@ -320,25 +332,26 @@ public class AgendaResolveButtonHandler {
             }
         }
         if (playerWithSO == null) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Player not found");
+            AgendaTexts.toChannel(event.getChannel(), game, Msg.of("agenda.resolve.secret.playerNotFound"));
             return;
         }
         if (winner.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    event.getChannel(), "Can make only scored secret objective to public objective.");
+            AgendaTexts.toChannel(event.getChannel(), game, Msg.of("agenda.resolve.secret.notScored"));
             return;
         }
         game.addToSoToPoList(winner);
         playerWithSO.removeSecretScored(soID);
         Integer poIndex = game.addCustomPO(Mapper.getSecretObjectivesJustNames().get(winner), 1);
         game.scorePublicObjective(playerWithSO.getUserID(), poIndex);
-        String sb = "_" + Mapper.getSecretObjectivesJustNames().get(winner)
-                + "_ has been made in to a public objective (" + poIndex + ").";
-        if (!game.isFowMode()) {
-            sb += "\n-# " + playerWithSO.getRepresentationUnfogged()
-                    + " has been marked as having scored this, and it no longer counts towards their secret objective limit.";
-        }
-        MessageHelper.sendMessageToChannel(event.getChannel(), sb);
+        Msg madePublic = AgendaTexts.withPlayer(
+                        Msg.of("agenda.resolve.secret.madePublic"), playerWithSO, PlayerForm.UNFOGGED)
+                .with(
+                        "objective",
+                        Arg.raw(String.valueOf(
+                                Mapper.getSecretObjectivesJustNames().get(winner))))
+                .with("index", Arg.raw(String.valueOf(poIndex)))
+                .with("fow", game.isFowMode() ? "yes" : "no");
+        AgendaTexts.toChannel(event.getChannel(), game, madePublic);
         SecretObjectiveInfoService.sendSecretObjectiveInfo(game, playerWithSO, event);
     }
 
@@ -365,16 +378,15 @@ public class AgendaResolveButtonHandler {
     }
 
     private static void processRiders(Game game, List<Player> riders) {
-        String ridSum = "People had Riders to resolve.";
         Player machinations = null;
         for (Player rid : riders) {
-            String rep = rid.getRepresentationUnfogged();
-            String message;
+            Msg message;
             if (rid.hasAbility("future_sight")
                     && game.getStoredValue("executiveOrder").isEmpty()) {
-                message = rep
-                        + " you have a Rider to resolve or you voted for the correct outcome. Either way a trade good has been added to your total due to your **Future Sight** ability "
-                        + rid.gainTG(1, true) + ".";
+                message = AgendaTexts.withRaw(
+                        AgendaTexts.withPlayer(Msg.of("agenda.resolve.riders.futureSight"), rid, PlayerForm.UNFOGGED),
+                        "tgChange",
+                        rid.gainTG(1, true));
                 ButtonHelperAgents.resolveArtunoCheck(rid, 1);
                 for (Player player2 : game.getRealPlayers()) {
                     if (player2.getPromissoryNotesInPlayArea().contains("sigma_machinations")) {
@@ -382,7 +394,7 @@ public class AgendaResolveButtonHandler {
                     }
                 }
             } else {
-                message = rep + " you have a Rider to resolve.";
+                message = AgendaTexts.withPlayer(Msg.of("agenda.resolve.riders.toResolve"), rid, PlayerForm.UNFOGGED);
             }
             if (rid.hasTech("dsatokcr") && ButtonHelper.getNumberOfUnitsOnTheBoard(game, rid, "cruiser", true) < 8) {
                 MessageHelper.sendMessageToChannel(
@@ -418,7 +430,7 @@ public class AgendaResolveButtonHandler {
                                     + ".");
                 }
             } else {
-                MessageHelper.sendMessageToChannel(game.getMainGameChannel(), message);
+                AgendaTexts.toGame(game, message);
                 if (machinations != null) {
                     MessageHelper.sendMessageToChannel(
                             game.getMainGameChannel(),
@@ -429,18 +441,20 @@ public class AgendaResolveButtonHandler {
             }
         }
         if (game.isFowMode()) {
-            MessageHelper.sendMessageToChannel(game.getMainGameChannel(), "Sent pings to all those who Rider'd.");
+            AgendaTexts.toGame(game, Msg.of("agenda.resolve.riders.fogPinged"));
         } else if (!riders.isEmpty()) {
-            MessageHelper.sendMessageToChannel(game.getMainGameChannel(), ridSum);
+            AgendaTexts.toGame(game, Msg.of("agenda.resolve.riders.summary"));
         }
     }
 
-    private static String buildResolutionMessage(Game game, String winner) {
-        String resMes = "Resolving vote for \"" + StringUtils.capitalize(winner) + "\".";
+    private static Msg buildResolutionMessage(Game game, String winner) {
         if (game.getCurrentAgendaInfo().contains("Elect Strategy Card")) {
-            resMes = "Resolving vote for \"**" + Helper.getSCName(Integer.parseInt(winner), game) + "**\".";
+            return AgendaTexts.withRaw(
+                    Msg.of("agenda.resolve.resolvingStrategyCard"),
+                    "card",
+                    Helper.getSCName(Integer.parseInt(winner), game));
         }
-        return resMes;
+        return AgendaTexts.withRaw(Msg.of("agenda.resolve.resolving"), "outcome", StringUtils.capitalize(winner));
     }
 
     private static int computeNextAgendaCount(Game game) {
@@ -461,13 +475,16 @@ public class AgendaResolveButtonHandler {
                 + (veylorBtExtraAgenda ? 1 : 0)
                 + (RelitigateLLButtonHandler.hasExtraAgenda(game) ? 1 : 0);
         if (aCount <= agendaLimit || game.isAbsolMode()) {
-            buttons.add(Buttons.blue("flip_agenda", "Flip Agenda #" + aCount));
+            buttons.add(Buttons.blue(
+                    "flip_agenda",
+                    AgendaTexts.withRaw(Msg.of("agenda.resolve.flipAgenda.button"), "number", String.valueOf(aCount)),
+                    Lang.of(game)));
         }
         RiftSetModeService.includeCrucibleAgendaButton(buttons, game);
 
         if (!game.isOmegaPhaseMode()) {
             buttons.add(Buttons.green(
-                    "proceed_to_strategy", "Proceed to Strategy Phase (will run agenda cleanup and ping speaker)"));
+                    "proceed_to_strategy", Msg.of("agenda.resolve.proceedToStrategy.button"), Lang.of(game)));
         } else {
             Button proceedToScoring;
             Button electVoiceOfTheCouncil;
@@ -506,7 +523,7 @@ public class AgendaResolveButtonHandler {
     }
 
     private static String buildVoteMessage(Game game, int aCount) {
-        String voteMessage = "Click the buttons for next steps after you're done resolving Riders.";
+        String voteMessage = AgendaTexts.text(Msg.of("agenda.resolve.nextSteps"), game);
         if (game.isOmegaPhaseMode() && aCount == 3) {
             String previousElectee = game.getLawsInfo().get(Constants.VOICE_OF_THE_COUNCIL_ID);
             voteMessage += " The bot believes this is the third agenda, which in Omega Phase means you"
@@ -526,12 +543,16 @@ public class AgendaResolveButtonHandler {
     }
 
     private static void sendNextStepUi(
-            Game game, ButtonInteractionEvent event, String resMes, String voteMessage, List<Button> buttons) {
-        MessageHelper.sendMessageToChannel(event.getChannel(), resMes);
+            Game game, ButtonInteractionEvent event, Msg resMes, String voteMessage, List<Button> buttons) {
+        AgendaTexts.toChannel(event.getChannel(), game, resMes);
         Player executiveOrderPlayer = game.getPlayerFromColorOrFaction(game.getStoredValue("executiveOrder"));
         if (executiveOrderPlayer != null) {
-            voteMessage = executiveOrderPlayer.getRepresentation()
-                    + ", please use this buttons to proceed after fully resolving the agenda.";
+            voteMessage = AgendaTexts.text(
+                    AgendaTexts.withPlayer(
+                            Msg.of("agenda.resolve.executiveOrder.proceed"),
+                            executiveOrderPlayer,
+                            PlayerForm.REPRESENTATION),
+                    executiveOrderPlayer);
             buttons = StartTurnService.getStartOfTurnButtons(executiveOrderPlayer, game, true, event);
             game.removeStoredValue("executiveOrder");
             game.removeStoredValue("executiveOrderBr");

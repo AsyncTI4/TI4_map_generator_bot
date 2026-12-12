@@ -22,6 +22,7 @@ public class AttachmentModel implements ModelInterface, EmbeddableModel {
     private List<String> planetTypes = new ArrayList<>();
     private List<String> techSpeciality = new ArrayList<>();
     private Boolean isLegendary;
+    private String legendaryAbilityName;
     private int spaceCannonHitsOn;
     private int spaceCannonDieCount;
     private String abilityText;

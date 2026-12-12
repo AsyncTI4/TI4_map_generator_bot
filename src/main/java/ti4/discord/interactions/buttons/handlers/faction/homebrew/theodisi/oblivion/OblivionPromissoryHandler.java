@@ -53,7 +53,7 @@ public class OblivionPromissoryHandler {
     private static void sendShardTileChoices(Game game, Player player) {
         List<String> drawnTileIds = getStoredTiles(game, DRAWN_RED_TILES, player);
         List<String> legalTileIds = drawnTileIds.stream()
-                .filter(tileId -> OblivionTileHelper.hasLegalPlacement(game, tileId))
+                .filter(tileId -> OblivionTileHelper.hasLegalPlacement(game, player, tileId))
                 .toList();
         if (legalTileIds.isEmpty()) {
             clearShardState(game, player);

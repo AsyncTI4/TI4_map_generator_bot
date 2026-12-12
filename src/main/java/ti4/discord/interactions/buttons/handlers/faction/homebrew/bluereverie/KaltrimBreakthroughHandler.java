@@ -19,6 +19,7 @@ import ti4.helpers.PromissoryNoteHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.helpers.adjacency.Adjacency;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.PromissoryNoteModel;
@@ -115,7 +116,8 @@ public class KaltrimBreakthroughHandler {
         List<Button> repairButtons = getEchoOperativesRepairButtons(kaltrim, owner, game);
         String message =
                 kaltrim.getRepresentationNoPing() + ", choose 1 damaged ship to repair with _Echo Operatives_.";
-        String prefix = kaltrim.factionButtonChecker() + SELECT_ECHO_OPERATIVES_REPAIR + owner.getFaction() + "|";
+        String prefix = kaltrim.factionButtonChecker() + SELECT_ECHO_OPERATIVES_REPAIR
+                + FoWHelper.factionOrColorForButtonId(owner) + "|";
         if (NewStuffHelper.checkAndHandlePaginationChange(
                 event, event.getMessageChannel(), repairButtons, message, prefix, buttonID)) {
             return;
@@ -175,7 +177,7 @@ public class KaltrimBreakthroughHandler {
                     buttons.add(Buttons.green(
                             kaltrim.factionButtonChecker()
                                     + SELECT_ECHO_OPERATIVES_REPAIR
-                                    + owner.getFaction()
+                                    + FoWHelper.factionOrColorForButtonId(owner)
                                     + "|"
                                     + tile.getPosition()
                                     + "|"
@@ -219,7 +221,7 @@ public class KaltrimBreakthroughHandler {
     }
 
     private static boolean isAdjacentToOwnersUnits(Game game, Player kaltrim, Tile tile, Player owner) {
-        return FoWHelper.getAdjacentTiles(game, tile.getPosition(), kaltrim, false, true).stream()
+        return Adjacency.of(game, kaltrim).forEffects().withSelf().from(tile.getPosition()).stream()
                 .map(game::getTileByPosition)
                 .anyMatch(adjacentTile -> adjacentTile != null
                         && (!game.isFowMode()
@@ -291,7 +293,8 @@ public class KaltrimBreakthroughHandler {
         game.setStoredValue(echoOperativesRepairOwnerKey(kaltrim), owner.getFaction());
         String message =
                 kaltrim.getRepresentationNoPing() + ", choose 1 damaged ship to repair with _Echo Operatives_.";
-        String prefix = kaltrim.factionButtonChecker() + SELECT_ECHO_OPERATIVES_REPAIR + owner.getFaction() + "|";
+        String prefix = kaltrim.factionButtonChecker() + SELECT_ECHO_OPERATIVES_REPAIR
+                + FoWHelper.factionOrColorForButtonId(owner) + "|";
         MessageHelper.sendMessageToChannelWithButtons(
                 kaltrim.getCorrectChannel(), message, NewStuffHelper.buttonPagination(repairButtons, prefix, 0));
     }

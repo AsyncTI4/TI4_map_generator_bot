@@ -5,13 +5,14 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 import net.dv8tion.jda.api.interactions.commands.OptionMapping;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
-import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.BeansRelicHandler;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.RelicHelper;
 import ti4.helpers.thundersedge.TeHelperUnits;
+import ti4.i18n.Arg;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.RelicModel;
@@ -35,13 +36,14 @@ class RelicDrawSpecific extends GameStateSubcommand {
         List<String> allRelics = game.getAllRelics();
         if (!allRelics.contains(relicID) && !forced) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), "Invalid relic or relic not present in deck: `" + relicID + "`");
+                    event.getChannel(),
+                    Msg.of("explore.relic.command.notInDeck").with("relic", Arg.raw(relicID)),
+                    getGame());
             return;
         }
         allRelics.remove(relicID);
         Player player = getPlayer();
         player.addRelic(relicID);
-        BeansRelicHandler.onRelicGained(game, player, relicID);
         RelicModel relicModel = Mapper.getRelic(relicID);
         String message = player.getFactionEmoji() + " drew _" + relicModel.getName() + "_ from the relic deck";
         if (forced) {
@@ -51,7 +53,7 @@ class RelicDrawSpecific extends GameStateSubcommand {
         message += ".";
         MessageHelper.sendMessageToChannelWithEmbed(
                 event.getMessageChannel(), message, relicModel.getRepresentationEmbed(false, true));
-        RelicHelper.resolveRelicEffects(event, game, player, relicID);
+        RelicHelper.resolveDrawnRelicEffects(event, game, player, relicID);
         TeHelperUnits.serveIconoclastDeployAbility(game, player);
     }
 

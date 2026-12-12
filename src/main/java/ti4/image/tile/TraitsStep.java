@@ -6,6 +6,7 @@ import java.awt.Point;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import org.apache.commons.lang3.StringUtils;
 import ti4.game.Game;
 import ti4.game.Planet;
@@ -55,7 +56,7 @@ final class TraitsStep implements TileStepPainter {
         if (traits.size() == 1) {
             String t = traits.getFirst();
             return ImageResources.general(
-                    ("" + t.charAt(0)).toUpperCase() + t.substring(1).toLowerCase() + ".png");
+                    ("" + t.charAt(0)).toUpperCase(Locale.ROOT) + t.substring(1).toLowerCase() + ".png");
         }
         if (!traits.isEmpty()) {
             String t = "";

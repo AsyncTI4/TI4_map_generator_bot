@@ -10,3 +10,5 @@ src/main/resources/**
 !src/main/resources/config/
 !src/main/resources/config/application.yml
 !src/main/resources/logback.xml
+!src/main/resources/i18n/
+!src/main/resources/i18n/**

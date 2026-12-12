@@ -145,10 +145,8 @@
         "itemId": "salvage_collectors",
         "additionalComponents": [
             "ABILITY:trade_secrets",
-            "ABILITY:modifications"
-        ],
-        "optionalSwaps": [
-            "COMMANDER:ironcommander"
+            "ABILITY:modifications",
+            "ABILITY:trade_secrets"
         ],
         "source": "beans"
     },
@@ -161,12 +159,6 @@
     {
         "itemCategory": "ABILITY",
         "itemId": "modifications",
-        "undraftable": true,
-        "source": "beans"
-    },
-    {
-        "itemCategory": "COMMANDER",
-        "itemId": "ironcommander",
         "undraftable": true,
         "source": "beans"
     },
@@ -204,14 +196,6 @@
         "itemCategory": "STARTINGTECH",
         "itemId": "netrunners",
         "alternateText": "Choose 1 non-faction technology owned by 1 other player.",
-        "source": "beans"
-    },
-    {
-        "itemCategory": "ABILITY",
-        "itemId": "cataclysm",
-        "optionalSwaps": [
-            "COMMANDER:nataucommander"
-        ],
         "source": "beans"
     },
     {
@@ -274,7 +258,12 @@
     {
         "itemCategory": "STARTINGFLEET",
         "itemId": "deep",
-        "undraftable": true,
+        "additionalComponents": [
+            "ABILITY:origin_unknown"
+        ],
+        "optionalSwaps": [
+            "HERO:deephero"
+        ],
         "source": "beans"
     },
     {
@@ -304,8 +293,8 @@
         "source": "beans"
     },
     {
-        "itemCategory": "COMMANDER",
-        "itemId": "choircommander",
+        "itemCategory": "ABILITY",
+        "itemId": "hallowed_notes",
         "undraftable": true,
         "source": "beans"
     },
@@ -314,10 +303,8 @@
         "itemId": "bechoirylament",
         "additionalComponents": [
             "ABILITY:deaths_refrain",
-            "ABILITY:morbid_harmony"
-        ],
-        "optionalSwaps": [
-            "COMMANDER:choircommander"
+            "ABILITY:morbid_harmony",
+            "ABILITY:hallowed_notes"
         ],
         "source": "beans"
     },
@@ -326,7 +313,8 @@
         "itemId": "bechoirrlament",
         "additionalComponents": [
             "ABILITY:deaths_refrain",
-            "ABILITY:morbid_harmony"
+            "ABILITY:morbid_harmony",
+            "ABILITY:hallowed_notes"
         ],
         "optionalSwaps": [
             "COMMANDER:choircommander"
@@ -338,7 +326,8 @@
         "itemId": "choir_mechlament",
         "additionalComponents": [
             "ABILITY:deaths_refrain",
-            "ABILITY:morbid_harmony"
+            "ABILITY:morbid_harmony",
+            "ABILITY:hallowed_notes"
         ],
         "optionalSwaps": [
             "COMMANDER:choircommander"

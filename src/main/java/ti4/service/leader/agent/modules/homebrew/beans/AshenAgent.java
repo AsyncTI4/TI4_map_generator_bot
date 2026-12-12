@@ -65,14 +65,16 @@ public final class AshenAgent extends AgentModule<AshenAgent.Placement> {
 
     static List<Button> targetButtons(Game game, Player holder) {
         return game.getRealPlayers().stream()
-                .filter(target -> !eligibleUnitModels(target).isEmpty())
-                .filter(target -> !eligibleDestinations(game, target).isEmpty())
+                .filter(target ->
+                        game.isFowMode() || !eligibleUnitModels(target).isEmpty())
+                .filter(target ->
+                        game.isFowMode() || !eligibleDestinations(game, target).isEmpty())
                 .map(target -> Buttons.gray(
                         holder.factionButtonChecker()
                                 + USE_ON_TARGET
                                 + holder.getFaction()
                                 + STEP_SEPARATOR
-                                + target.getFaction(),
+                                + FoWHelper.factionOrColorForButtonId(target),
                         target.getColorDisplayName(),
                         target.fogSafeEmoji()))
                 .toList();
@@ -97,7 +99,7 @@ public final class AshenAgent extends AgentModule<AshenAgent.Placement> {
                             + " has no eligible non-fighter, non-infantry ship units for **Orrun**.");
             return;
         }
-        if (eligibleDestinations(game, target).isEmpty()) {
+        if (!game.isFowMode() && eligibleDestinations(game, target).isEmpty()) {
             MessageHelper.sendEphemeralMessageToEventChannel(
                     event,
                     target.getRepresentation(false, false)
@@ -106,10 +108,11 @@ public final class AshenAgent extends AgentModule<AshenAgent.Placement> {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 target.getCorrectChannel(),
-                target.getRepresentationUnfogged() + ", choose which eligible unit **Orrun** should place for you.",
+                target.getRepresentationUnfogged() + ", choose which eligible unit " + agentNameShownTo(game, target)
+                        + " should place for you.",
                 unitButtons(holder, target));
         MessageHelper.sendEphemeralMessageToEventChannel(
-                event, "Sent **Orrun** unit-choice buttons to " + target.getRepresentationUnfoggedNoPing() + ".");
+                event, "Sent **Orrun** unit-choice buttons to " + target.getRepresentationNoPing() + ".");
     }
 
     static List<Button> unitButtons(Player holder, Player target) {
@@ -118,7 +121,7 @@ public final class AshenAgent extends AgentModule<AshenAgent.Placement> {
             buttons.add(Buttons.gray(
                     target.factionButtonChecker()
                             + CHOOSE_UNIT
-                            + holder.getFaction()
+                            + FoWHelper.factionOrColorForButtonId(holder)
                             + STEP_SEPARATOR
                             + unitModel.getAsyncId(),
                     unitModel.getName(),
@@ -131,23 +134,27 @@ public final class AshenAgent extends AgentModule<AshenAgent.Placement> {
     static void chooseUnit(ButtonInteractionEvent event, Game game, Player target, String buttonID) {
         String[] parts = buttonID.substring(CHOOSE_UNIT.length()).split(STEP_SEPARATOR, 2);
         if (parts.length != 2) {
-            MessageHelper.sendEphemeralMessageToEventChannel(event, "Could not resolve that **Orrun** unit choice.");
+            MessageHelper.sendEphemeralMessageToEventChannel(
+                    event, "Could not resolve that " + agentNameShownTo(game, target) + " unit choice.");
             return;
         }
         Player holder = game.getPlayerFromColorOrFaction(parts[0]);
         if (holder == null || !holder.hasUnexhaustedLeader(ID)) {
-            MessageHelper.sendEphemeralMessageToEventChannel(event, NO_LONGER_AVAILABLE);
+            MessageHelper.sendEphemeralMessageToEventChannel(
+                    event, agentNameShownTo(game, target) + " is no longer available.");
             return;
         }
         UnitModel selectedUnit = target.getUnitFromAsyncID(parts[1]);
         if (!isEligibleUnitModel(selectedUnit)) {
-            MessageHelper.sendEphemeralMessageToEventChannel(event, "That unit is not eligible for **Orrun**.");
+            MessageHelper.sendEphemeralMessageToEventChannel(
+                    event, "That unit is not eligible for " + agentNameShownTo(game, target) + ".");
             return;
         }
         List<Tile> destinations = eligibleDestinations(game, target);
         if (destinations.isEmpty()) {
             MessageHelper.sendEphemeralMessageToEventChannel(
-                    event, "You no longer have any eligible destination systems for **Orrun**.");
+                    event,
+                    "You no longer have any eligible destination systems for " + agentNameShownTo(game, target) + ".");
             return;
         }
         List<Button> buttons = destinations.stream()
@@ -156,7 +163,7 @@ public final class AshenAgent extends AgentModule<AshenAgent.Placement> {
                                 + PLACE_DESTINATION
                                 + String.join(
                                         STEP_SEPARATOR,
-                                        holder.getFaction(),
+                                        FoWHelper.factionOrColorForButtonId(holder),
                                         selectedUnit.getAsyncId(),
                                         tile.getPosition()),
                         "Place " + selectedUnit.getName() + " in " + tile.getRepresentationForButtons(game, target)))
@@ -164,7 +171,7 @@ public final class AshenAgent extends AgentModule<AshenAgent.Placement> {
         MessageHelper.sendMessageToChannelWithButtons(
                 target.getCorrectChannel(),
                 target.getRepresentationUnfogged()
-                        + ", choose which eligible system **Orrun** should place your "
+                        + ", choose which eligible system " + agentNameShownTo(game, target) + " should place your "
                         + selectedUnit.getName()
                         + " in.",
                 buttons);
@@ -175,12 +182,14 @@ public final class AshenAgent extends AgentModule<AshenAgent.Placement> {
     static void placeUnit(ButtonInteractionEvent event, Game game, Player target, String buttonID) {
         String[] parts = buttonID.substring(PLACE_DESTINATION.length()).split(STEP_SEPARATOR, 3);
         if (parts.length != 3) {
-            MessageHelper.sendEphemeralMessageToEventChannel(event, "Could not resolve that **Orrun** choice.");
+            MessageHelper.sendEphemeralMessageToEventChannel(
+                    event, "Could not resolve that " + agentNameShownTo(game, target) + " choice.");
             return;
         }
         Player holder = game.getPlayerFromColorOrFaction(parts[0]);
         if (holder == null || !holder.hasUnexhaustedLeader(ID)) {
-            MessageHelper.sendEphemeralMessageToEventChannel(event, NO_LONGER_AVAILABLE);
+            MessageHelper.sendEphemeralMessageToEventChannel(
+                    event, agentNameShownTo(game, target) + " is no longer available.");
             return;
         }
         String payload = String.join(SEPARATOR, target.getFaction(), parts[1], parts[2]);
@@ -210,12 +219,13 @@ public final class AshenAgent extends AgentModule<AshenAgent.Placement> {
     @Override
     public Optional<String> unusableReason(Game game, Player user, Placement placement) {
         if (!isEligibleUnitModel(placement.unit())) {
-            return Optional.of("That unit is not eligible for **Orrun**");
+            return Optional.of("That unit is not eligible for " + agentNameShownTo(game, placement.target()));
         }
         String position = placement.destination().getPosition();
         if (eligibleDestinations(game, placement.target()).stream()
                 .noneMatch(tile -> tile.getPosition().equals(position))) {
-            return Optional.of("That destination is no longer eligible for **Orrun**");
+            return Optional.of(
+                    "That destination is no longer eligible for " + agentNameShownTo(game, placement.target()));
         }
         return Optional.empty();
     }
@@ -262,5 +272,9 @@ public final class AshenAgent extends AgentModule<AshenAgent.Placement> {
                 && unitModel.getIsShip()
                 && unitModel.getUnitType() != UnitType.Fighter
                 && unitModel.getUnitType() != UnitType.Infantry;
+    }
+
+    private static String agentNameShownTo(Game game, Player reader) {
+        return game.isFowMode() && !reader.hasLeader(ID) ? "an agent" : "**Orrun**";
     }
 }

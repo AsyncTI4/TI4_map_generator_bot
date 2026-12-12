@@ -89,14 +89,14 @@
         "id": "strategic_fluidity",
         "name": "Strategic Fluidity",
         "faction": "onyxxa",
-        "permanentEffect": "Once per action, when you would spend a token from your strategy pool to resolve the secondary ability of a strategy card other than Politics, you may spend an additional command token from your strategy pool to resolve the primary ability of that card instead.",
+        "permanentEffect": "Once per action, when you spend a command token to resolve the secondary ability of a strategy card other than Politics, you may spend an additional command token from your strategy pool to resolve the primary ability of that card instead.",
         "source": "wftv"
     },
     {
         "id": "detachment",
         "name": "Detachment",
         "faction": "onyxxa",
-        "permanentEffect": "During the strategy phase, you cannot choose or be given the “Politics” strategy card if there is another unchosen strategy card. When you perform a strategic action using the strategy card with the lowest initiative value in your play area, resolve your strategy card’s secondary ability instead of its primary ability.",
+        "permanentEffect": "During the strategy phase, you cannot choose or be given the “Politics” strategy card if there is another unchosen strategy card. When you perform a strategic action using the strategy card with the lowest initiative value in your play area, resolve its secondary ability if able; otherwise, resolve no ability.",
         "source": "wftv"
     },
     {

@@ -103,8 +103,9 @@ public class XytherisAbilityHandler {
         if (!roll.startsWith("available|")) {
             return List.of();
         }
-        String payloadPrefix = tile.getPosition() + "|" + rollType.name() + "|" + target.getFaction() + "|" + hits + "|"
-                + roll.substring("available|".length()) + "|";
+        String payloadPrefix =
+                tile.getPosition() + "|" + rollType.name() + "|" + FoWHelper.factionOrColorForButtonId(target) + "|"
+                        + hits + "|" + roll.substring("available|".length()) + "|";
         List<Button> buttons = new ArrayList<>();
         int maximumCancelledHits = Math.min(hits, getAvailableStingOfTheHiveMines(game));
         for (int amount = 1; amount <= maximumCancelledHits; amount++) {
@@ -273,8 +274,8 @@ public class XytherisAbilityHandler {
                         "getDamageButtons_" + tile.getPosition() + "_bombardment",
                         "Assign " + remainingHits + " Hit" + (remainingHits == 1 ? "" : "s")));
             }
-            message = target.getRepresentationUnfogged() + ", please assign the remaining " + remainingHits
-                    + " BOMBARDMENT hit" + (remainingHits == 1 ? "" : "s") + ".";
+            message = target.getRepresentation() + ", please assign the remaining " + remainingHits + " BOMBARDMENT hit"
+                    + (remainingHits == 1 ? "" : "s") + ".";
         }
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
@@ -286,7 +287,7 @@ public class XytherisAbilityHandler {
                         + " mine token"
                         + (mineCount == 1 ? "." : "s.")
                         + " Multiple mine tokens use a single map marker with their count displayed on it.");
-        MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, assignmentButtons);
+        FoWHelper.sendButtonsToAffected(game, event.getMessageChannel(), target, message, assignmentButtons);
         if (offerMineRemoval) {
             offerStingOfTheHiveAfterMovement(event, game, tile);
         }

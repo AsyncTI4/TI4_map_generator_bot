@@ -8,7 +8,9 @@ import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.DoneButtonKind;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.lunarium.LunariumAbilityHandler;
+import ti4.discord.interactions.buttons.handlers.faction.thundersedge.firmament.ObsidianPromissoryHandler;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
@@ -33,6 +35,7 @@ public class CommandCounterButtonHandler {
         int netGain = ButtonHelper.checkNetGain(player, originalCCs);
         String editedMessage = player.getRepresentation() + " command tokens have gone from " + originalCCs + " -> "
                 + player.getCCRepresentation() + ". Net gain of: " + netGain + ".";
+        CommandTokenChangeMessage.remember(game, player, event.getMessageId(), originalCCs);
         event.getMessage().editMessage(editedMessage).queue(Consumers.nop(), BotLogger::catchRestError);
         ButtonHelper.checkFleetInEveryTile(player, game);
     }
@@ -44,6 +47,7 @@ public class CommandCounterButtonHandler {
         int netGain = ButtonHelper.checkNetGain(player, originalCCs);
         String editedMessage = player.getRepresentation() + " command tokens have gone from " + originalCCs + " -> "
                 + player.getCCRepresentation() + ". Net gain of: " + netGain + ".";
+        CommandTokenChangeMessage.remember(game, player, event.getMessageId(), originalCCs);
         event.getMessage().editMessage(editedMessage).queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
@@ -54,6 +58,7 @@ public class CommandCounterButtonHandler {
         int netGain = ButtonHelper.checkNetGain(player, originalCCs);
         String editedMessage = player.getRepresentation() + " command tokens have gone from " + originalCCs + " -> "
                 + player.getCCRepresentation() + ". Net gain of: " + netGain + ".";
+        CommandTokenChangeMessage.remember(game, player, event.getMessageId(), originalCCs);
         event.getMessage().editMessage(editedMessage).queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
@@ -64,6 +69,7 @@ public class CommandCounterButtonHandler {
         int netGain = ButtonHelper.checkNetGain(player, originalCCs);
         String editedMessage = player.getRepresentation() + " command tokens have gone from " + originalCCs + " -> "
                 + player.getCCRepresentation() + ". Net gain of: " + netGain + ".";
+        CommandTokenChangeMessage.remember(game, player, event.getMessageId(), originalCCs);
         event.getMessage().editMessage(editedMessage).queue(Consumers.nop(), BotLogger::catchRestError);
         if (ButtonHelper.isLawInPlay(game, "regulations") && player.getEffectiveFleetCC() > 4) {
             String msg = player.getRepresentation() + ", reminder that _Fleet Regulations_ is a";
@@ -79,6 +85,7 @@ public class CommandCounterButtonHandler {
         int netGain = ButtonHelper.checkNetGain(player, originalCCs);
         String editedMessage = player.getRepresentation() + " command tokens have gone from " + originalCCs + " -> "
                 + player.getCCRepresentation() + ". Net gain of: " + netGain + ".";
+        CommandTokenChangeMessage.remember(game, player, event.getMessageId(), originalCCs);
         event.getMessage().editMessage(editedMessage).queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
@@ -89,6 +96,7 @@ public class CommandCounterButtonHandler {
         int netGain = ButtonHelper.checkNetGain(player, originalCCs);
         String editedMessage = player.getRepresentation() + " command tokens have gone from " + originalCCs + " -> "
                 + player.getCCRepresentation() + ". Net gain of: " + netGain + ".";
+        CommandTokenChangeMessage.remember(game, player, event.getMessageId(), originalCCs);
         event.getMessage().editMessage(editedMessage).queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
@@ -98,6 +106,7 @@ public class CommandCounterButtonHandler {
         ButtonHelper.resetCCs(player, originalCCs);
         String editedMessage = player.getRepresentation() + " command tokens have gone from " + originalCCs + " -> "
                 + player.getCCRepresentation() + ". Net gain of: 0.";
+        CommandTokenChangeMessage.remember(game, player, event.getMessageId(), originalCCs);
         event.getMessage().editMessage(editedMessage).queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
@@ -127,7 +136,7 @@ public class CommandCounterButtonHandler {
         Button loseTactic = Buttons.red(factionChecker + "decrease_tactic_cc", "Lose 1 Tactic Token");
         Button loseFleet = Buttons.red(factionChecker + "decrease_fleet_cc", "Lose 1 Fleet Token");
         Button loseStrat = Buttons.red(factionChecker + "decrease_strategy_cc", "Lose 1 Strategy Token");
-        Button doneGainingCC = Buttons.blue(factionChecker + "deleteButtons", "Done Redistributing Command Tokens");
+        Button doneGainingCC = DoneButtonKind.REDISTRIBUTING_CC.bareBlue(factionChecker);
         Button resetCC = Buttons.gray(factionChecker + "resetCCs", "Reset Command Tokens");
 
         List<Button> buttons =
@@ -158,14 +167,11 @@ public class CommandCounterButtonHandler {
 
         if ("statusHomework".equalsIgnoreCase(game.getPhaseOfGame())) {
             boolean cyber = false;
-            boolean malevolency = false;
+            boolean malevolency = ObsidianPromissoryHandler.losesFleetTokenToMalevolency(player);
             boolean mahactMalev = false;
             for (String pn : player.getPromissoryNotes().keySet()) {
                 if (!player.ownsPromissoryNote("ce") && "ce".equalsIgnoreCase(pn)) {
                     cyber = true;
-                }
-                if (!player.ownsPromissoryNote("malevolency") && "malevolency".equalsIgnoreCase(pn)) {
-                    malevolency = true;
                 }
             }
             if (malevolency && !player.getMahactCC().isEmpty()) {
@@ -210,10 +216,7 @@ public class CommandCounterButtonHandler {
                                 + StringHelper.pluralize(properGain, "command token") + " now due to: " + reasons
                                 + ".");
                 if (!player.getMahactCC().isEmpty() && mahactMalev) {
-                    String malevMsg = "## " + player.getRepresentationUnfogged() + " you should gain your normal";
-                    malevMsg += " amount of tokens now, and then you will have the option to lose your own or another";
-                    malevMsg += " player's command token from your fleet pool due to _Malevolency_. Plan accordingly.";
-                    MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), malevMsg);
+                    ObsidianPromissoryHandler.sendMahactFleetTokenReminder(player);
                 }
             }
             if (game.isCcNPlasticLimit()) {

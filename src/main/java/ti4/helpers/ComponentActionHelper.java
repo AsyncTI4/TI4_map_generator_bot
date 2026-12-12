@@ -17,6 +17,7 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.BeansRelicHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ashen.AshenBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.deep.DeepAbilityHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.vaettir.VaettirTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.aeterna.AeternaAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumLeadersHandler;
@@ -35,6 +36,7 @@ import ti4.discord.interactions.buttons.handlers.unit.monuments.BeansMonumentHan
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsDSButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsPoKButtonHandler;
+import ti4.discord.interactions.buttons.handlers.unit.monuments.TheodisiMonumentsHandler;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Leader;
@@ -74,6 +76,7 @@ import ti4.service.relic.MutagenService;
 import ti4.service.relic.QuantumEntanglerService;
 import ti4.service.relic.SilverFlameService;
 import ti4.service.turn.StartTurnService;
+import ti4.service.turn.TurnMessages;
 import ti4.service.unit.AddUnitService;
 import ti4.service.unit.CheckUnitContainmentService;
 import ti4.service.unit.DestroyUnitService;
@@ -109,6 +112,12 @@ public class ComponentActionHelper {
                     && game.isConventionsOfWarAbandonedMode()
                     && !ButtonHelper.getButtonsForConventions(p1, game).isEmpty();
             if (techText.contains("ACTION") || detAgeOfExp || x89Conventions) {
+                if ("aovaettirys".equalsIgnoreCase(tech)) {
+                    if (VaettirTechHandler.canUseYggdrasilsSacrifice(game, p1)) {
+                        compButtons.add(VaettirTechHandler.getSacrificeButton(p1));
+                    }
+                    continue;
+                }
                 if ("tharcanumbg".equalsIgnoreCase(tech) && !ArcanumTechHandler.canUseSealOfRevelation(game)) {
                     continue;
                 }
@@ -170,7 +179,7 @@ public class ComponentActionHelper {
         }
 
         for (BreakthroughModel bt : p1.getBreakthroughModels()) {
-            if (bt != null && bt.getText().contains("ACTION:")) {
+            if (bt != null && bt.hasActionAbility()) {
                 if (p1.hasReadyBreakthrough(bt.getAlias())) {
                     boolean validAction = switch (bt.getAlias()) {
                         case "arborecbt" ->
@@ -229,11 +238,10 @@ public class ComponentActionHelper {
                 }
 
                 String leaderName = leaderModel.getName();
-                String leaderAbilityWindow = leaderModel.getAbilityWindow();
 
                 TI4Emoji factionEmoji = LeaderEmojis.getLeaderEmoji(leader);
-                if ("ACTION:".equalsIgnoreCase(leaderAbilityWindow) || leaderName.contains("Ssruu")) {
-                    if (leaderName.contains("Ssruu")) {
+                if (leaderModel.hasActionWindow() || leaderModel.isSsruu()) {
+                    if (leaderModel.isSsruu()) {
                         String led = "muaatagent";
                         if (p1.hasExternalAccessToLeader(led)) {
                             Button lButton = Buttons.gray(
@@ -404,8 +412,7 @@ public class ComponentActionHelper {
                     || (!relic.contains("starchart")
                             && !MutagenService.isMutagen(relic)
                             && !"volatile_mutagenics".equals(relic)
-                            && (relicData.getText().contains("Action:")
-                                    || relicData.getText().contains("ACTION:")))) {
+                            && relicData.hasActionAbility())) {
                 Button rButton;
                 if (Constants.ENIGMATIC_DEVICE.equalsIgnoreCase(relic)) {
                     if (enigmaticSeen) {
@@ -523,7 +530,8 @@ public class ComponentActionHelper {
             TyrisLeaderHandler.addCommanderActionButton(p1, factionChecker, prefix, compButtons);
         }
         if (p1.hasAbility("mutineers")
-                && !ButtonHelperAbilities.getTilesToMutineers(game, p1).isEmpty()
+                && (game.isFowMode()
+                        || !ButtonHelperAbilities.getTilesToMutineers(game, p1).isEmpty())
                 && (p1.getStrategicCC() > 0 || p1.hasRelicReady("emelpar"))) {
             Button abilityButton =
                     Buttons.green(factionChecker + prefix + "ability_mutineers", "Mutineers", FactionEmojis.sarcosa);
@@ -568,7 +576,8 @@ public class ComponentActionHelper {
                     FactionEmojis.Naaz);
             compButtons.add(abilityButton);
         }
-        if (p1.hasAbility("ritual_of_ascension") && p1.getFragments().size() >= 2) {
+        if (p1.hasAbility("ritual_of_ascension")
+                && (p1.getFragments().size() >= 2 || TheodisiMonumentsHandler.hasAsterithFragmentChoice(game, p1))) {
             compButtons.add(ArcanumAbilityHandler.getRitualOfAscensionButton(event, game, p1));
         }
         if (p1.hasAbility("puppetsoftheblade")
@@ -637,7 +646,8 @@ public class ComponentActionHelper {
         }
 
         // Get Relic
-        if (p1.enoughFragsForRelic()) {
+        if (p1.enoughFragsForRelic()
+                || !TheodisiMonumentsHandler.getAsterithRelicButtons(game, p1).isEmpty()) {
             Button getRelicButton = Buttons.green(factionChecker + prefix + "getRelic_", "Get Relic");
             if (p1.hasAbility("a_new_edifice")) {
                 getRelicButton = Buttons.green(factionChecker + prefix + "getRelic_", "Purge Fragments to Explore");
@@ -690,6 +700,7 @@ public class ComponentActionHelper {
                 // DEPRECATED: uses the "exhaustTech_" stack of ButtonListener: `else if
                 // (buttonID.startsWith("exhaustTech_"))`
             }
+            case "vaettirSacrifice" -> VaettirTechHandler.offerYggdrasilsSacrifice(event, game, p1);
             case "leader" -> {
                 if (!Mapper.isValidLeader(buttonID)) {
                     MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Could not resolve leader.");
@@ -711,7 +722,6 @@ public class ComponentActionHelper {
                             "ardentiaagent",
                             "aeternaagent",
                             "veyloragent",
-                            "taagent",
                             "vanguardagent",
                             "sarcosaagent",
                             "stonebornagentdormant",
@@ -817,6 +827,8 @@ public class ComponentActionHelper {
                     MessageHelper.sendMessageToChannel(event.getMessageChannel(), successMessage);
                     String message = "Please choose the system you wish to replace 1 ship with.";
                     List<Button> buttons = ButtonHelperAbilities.getTilesToMutineers(game, p1);
+                    BlindSelectionService.filterForBlindPositionSelection(
+                            game, p1, buttons, p1.factionButtonChecker() + "mutineersStep2");
                     MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, buttons);
                 } else if ("muaatFS".equalsIgnoreCase(buttonID)) {
                     String successMessage =
@@ -837,8 +849,8 @@ public class ComponentActionHelper {
                     successMessage += "Produced 1 " + UnitEmojis.cruiser + " in tile "
                             + tile.getRepresentationForButtons(game, p1) + ".";
                     MessageHelper.sendMessageToChannel(event.getChannel(), successMessage);
-                    String message = "Use buttons to end turn or do another action";
-                    MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, buttons);
+                    TurnMessages.sendEndTurnPrompt(
+                            event.getChannel(), p1, TurnMessages.endTurnPromptAnotherAction(), buttons);
                     ButtonHelper.deleteMessage(event);
                 } else if ("muaatFSsigma".equalsIgnoreCase(buttonID)) {
                     String successMessage =
@@ -854,8 +866,8 @@ public class ComponentActionHelper {
                     List<Button> buttons = StartTurnService.getStartOfTurnButtons(p1, game, true, event);
                     successMessage += "Please add units manually.";
                     MessageHelper.sendMessageToChannel(event.getChannel(), successMessage);
-                    String message = "Use buttons to end turn or do another action";
-                    MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, buttons);
+                    TurnMessages.sendEndTurnPrompt(
+                            event.getChannel(), p1, TurnMessages.endTurnPromptAnotherAction(), buttons);
                     ButtonHelper.deleteMessage(event);
                 } else if ("lanefirMech".equalsIgnoreCase(buttonID)) {
                     String message3 = "Use buttons to drop 1 mech on a planet";
@@ -886,13 +898,15 @@ public class ComponentActionHelper {
                     }
                     purgeFragButtons.addAll(
                             ButtonHelperExplore.getSupermassiveFragmentPurgeButtons(p1, factionChecker));
+                    purgeFragButtons.addAll(
+                            TheodisiMonumentsHandler.getAsterithPurgeButtons(game, p1, purgeFragButtons));
                     Button transact3 = Buttons.red(factionChecker + "deleteButtons", "Done Purging");
                     purgeFragButtons.add(transact3);
                     MessageHelper.sendMessageToChannelWithButtons(
                             event.getMessageChannel(), message2, purgeFragButtons);
-                    String message = "Use buttons to end turn or do an action";
                     List<Button> systemButtons = StartTurnService.getStartOfTurnButtons(p1, game, true, event);
-                    MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, systemButtons);
+                    TurnMessages.sendEndTurnPrompt(
+                            event.getChannel(), p1, TurnMessages.endTurnPromptAnotherAction(), systemButtons);
                 } else if ("fabrication".equalsIgnoreCase(buttonID)) {
                     String message = "Please choose the fragment you wish to purge. ";
                     List<Button> purgeFragButtons = new ArrayList<>();
@@ -918,6 +932,8 @@ public class ComponentActionHelper {
                     }
                     purgeFragButtons.addAll(
                             ButtonHelperExplore.getSupermassiveFragmentPurgeButtons(p1, factionChecker));
+                    purgeFragButtons.addAll(
+                            TheodisiMonumentsHandler.getAsterithPurgeButtons(game, p1, purgeFragButtons));
                     Button transact2 = Buttons.green(factionChecker + "gain_CC", "Gain 1 Command Token");
                     purgeFragButtons.add(transact2);
                     Button transact3 =
@@ -964,8 +980,8 @@ public class ComponentActionHelper {
                     MessageHelper.sendMessageToChannelWithButtons(
                             event.getMessageChannel(), message, ButtonHelper.getAllTechsToReady(p1));
                     List<Button> buttons = StartTurnService.getStartOfTurnButtons(p1, game, true, event);
-                    String message2 = "Use buttons to end turn or do another action.";
-                    MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message2, buttons);
+                    TurnMessages.sendEndTurnPrompt(
+                            event.getChannel(), p1, TurnMessages.endTurnPromptAnotherAction(), buttons);
                 }
             }
             case "getRelic" -> {
@@ -1027,6 +1043,7 @@ public class ComponentActionHelper {
                     }
                 }
                 purgeFragButtons.addAll(ButtonHelperExplore.getSupermassiveFragmentPurgeButtons(p1, factionChecker));
+                TheodisiMonumentsHandler.addAsterithRelicPurgeButtons(game, p1, purgeFragButtons);
                 Button transact2 = Buttons.red(factionChecker + "drawRelicFromFrag", "Finish Purging and Draw Relic");
                 if (p1.hasAbility("a_new_edifice")) {
                     transact2 = Buttons.red(factionChecker + "drawRelicFromFrag", "Finish Purging and Explore");
@@ -1111,7 +1128,7 @@ public class ComponentActionHelper {
                         buttons);
             }
             case "mercenariesForHireAction" -> {
-                if (p1.getTg() < 2) {
+                if (p1.getTg() < 3) {
                     MessageHelper.sendMessageToChannel(
                             event.getMessageChannel(),
                             "You don't have three trade goods to pay your mercenaries. And Bad Things™ happen when you shortchange mercenaries.");
@@ -1559,8 +1576,8 @@ public class ComponentActionHelper {
     }
 
     public static void serveNextComponentActionButtons(GenericInteractionCreateEvent event, Game game, Player player) {
-        String message = "Use buttons to end turn or do another action.";
         List<Button> systemButtons = StartTurnService.getStartOfTurnButtons(player, game, true, event);
-        MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, systemButtons);
+        TurnMessages.sendEndTurnPrompt(
+                player.getCorrectChannel(), player, TurnMessages.endTurnPromptAnotherAction(), systemButtons);
     }
 }

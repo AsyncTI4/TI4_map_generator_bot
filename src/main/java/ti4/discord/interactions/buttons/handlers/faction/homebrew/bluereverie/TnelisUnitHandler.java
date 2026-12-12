@@ -15,6 +15,7 @@ import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperFactionSpecific;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitType;
@@ -80,7 +81,7 @@ public class TnelisUnitHandler {
                     target.getCorrectChannel(),
                     "One of your " + unit.humanReadableName() + " on "
                             + Helper.getPlanetRepresentation(planet.getName(), game)
-                            + " was destroyed by _Stealth Corps_.");
+                            + " was destroyed by " + (game.isFowMode() ? "a unit ability" : "_Stealth Corps_") + ".");
         }
         ButtonHelper.deleteMessage(event);
     }
@@ -159,7 +160,8 @@ public class TnelisUnitHandler {
                 }
                 buttons.add(Buttons.red(
                         player.factionButtonChecker() + DESTROY_STEALTH_CORPS_GROUND_FORCE + tile.getPosition() + "|"
-                                + planet.getName() + "|" + target.getFaction() + "|" + unit.asyncID(),
+                                + planet.getName() + "|" + FoWHelper.factionOrColorForButtonId(target) + "|"
+                                + unit.asyncID(),
                         "Destroy " + unit.humanReadableName() + " on "
                                 + Helper.getPlanetRepresentation(planet.getName(), game),
                         unit.unitEmoji()));

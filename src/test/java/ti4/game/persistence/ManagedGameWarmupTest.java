@@ -124,7 +124,7 @@ class ManagedGameWarmupTest extends BaseTi4Test {
     private static ManagedGameState preloadedState(String gameName) {
         return new ManagedGameState(
                 gameName, "rev-1", false, false, false, false, false, false, false, false, false, false, false, false,
-                true, false, 0, 0, null, 0, 0, 1, null, null, null, null, List.of(), Map.of());
+                true, false, 0, 0, null, 0, 0, 1, null, null, null, null, List.of(), Map.of(), "en");
     }
 
     private static ManagedGame saveAndGetManagedGame(Game game) {

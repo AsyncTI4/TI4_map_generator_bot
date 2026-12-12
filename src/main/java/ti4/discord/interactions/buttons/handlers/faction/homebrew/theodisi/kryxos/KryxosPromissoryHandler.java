@@ -6,6 +6,7 @@ import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.DoneButtonKind;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Planet;
@@ -158,11 +159,11 @@ public class KryxosPromissoryHandler {
         returnEvolutionaryEdict(game, player);
 
         MessageHelper.sendMessageToChannel(
-                game.getActionsChannel(),
+                game.isFowMode() ? player.getCorrectChannel() : game.getActionsChannel(),
                 player.getRepresentation() + " produced 1 " + unit.getBaseType() + " in their home system for " + cost
                         + " resources after the " + discount + "-resource _Evolutionary Edict_ discount.");
         List<Button> paymentButtons = new ArrayList<>(ButtonHelper.getExhaustButtonsWithTG(game, player, "res"));
-        paymentButtons.add(Buttons.red("deleteButtons_evolutionaryEdict", "Done Exhausting Planets"));
+        paymentButtons.add(DoneButtonKind.EXHAUSTING.red("evolutionaryEdict"));
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 player.getRepresentationUnfogged() + ", please choose the planets you wish to exhaust to pay a cost of "

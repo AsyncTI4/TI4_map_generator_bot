@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.Objects;
 import lombok.experimental.UtilityClass;
 import ti4.game.Game;
+import ti4.helpers.Units.UnitState;
 import ti4.json.JsonMapperManager;
 
 /**
@@ -97,15 +98,24 @@ public class CompactMapState {
             return data;
         }
 
-        List<Integer> states = entity.getUnitStates();
-        if (states == null || states.size() != 4) {
-            throw new IllegalArgumentException("A web map unit must have exactly four unit-state counts");
-        }
+        List<Integer> states = compactUnitStates(entity.getUnitStates());
         List<Object> data = new ArrayList<>(6);
         data.add(type);
         data.add(entity.getEntityId());
         data.addAll(states);
         return data;
+    }
+
+    static List<Integer> compactUnitStates(List<Integer> states) {
+        if (states == null || states.size() > UnitState.values().length) {
+            throw new IllegalArgumentException("A web map unit must have valid unit-state counts");
+        }
+        List<Integer> compact = new ArrayList<>(List.of(0, 0, 0, 0));
+        for (int i = 0; i < states.size(); i++) {
+            int index = i % 4;
+            compact.set(index, compact.get(index) + states.get(i));
+        }
+        return compact;
     }
 
     private static List<Object> serializeIntegerMap(Map<String, Integer> values) {

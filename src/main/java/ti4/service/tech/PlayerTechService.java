@@ -16,8 +16,10 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.contest.replay.service.CombatReplayService;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.DoneButtonKind;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.bloom.BloomTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.deep.DeepTechHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.dream.DreamFactionTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.MigoAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.netrunners.NetrunnersAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.netrunners.NetrunnersPromissoryHandler;
@@ -39,6 +41,9 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.tyris.Tyr
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.vyserix.VyserixLeaderHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.zephyrion.ZephyrionBountyHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsTEButtonHandler;
+import ti4.discord.interactions.buttons.handlers.unit.monuments.TheodisiMonumentsHandler;
+import ti4.discord.interactions.buttons.handlers.unit.monuments.WftvMonumentsHandler;
+import ti4.discord.interactions.buttons.ids.ExhaustTechIds;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Planet;
@@ -255,7 +260,9 @@ public class PlayerTechService {
     }
 
     public static void exhaustTechAndResolve(
-            GenericInteractionCreateEvent event, Game game, Player player, String tech) {
+            GenericInteractionCreateEvent event, Game game, Player player, String techWithMarker) {
+        ExhaustTechIds.Parsed exhaustId = ExhaustTechIds.parse(techWithMarker);
+        String tech = exhaustId.tech();
         String pos = "";
         String hyphalMigrationTarget = "";
         String wardstoneLatticeContext = "";
@@ -400,6 +407,7 @@ public class PlayerTechService {
                 deleteTheOneButtonIfButtonEvent(event);
             }
             case "betaqr" -> TaFactionTechHandler.resolveQuantumRestructuring(event, game, player);
+            case "bedreamneg" -> DreamFactionTechHandler.activateNonEuclideanGeometries(event, game, player);
             case "thobliviong" -> {
                 OblivionTechHandler.offerACPlayFromDiscardButtons(event, player, game);
                 deleteTheOneButtonIfButtonEvent(event);
@@ -526,7 +534,7 @@ public class PlayerTechService {
                 if (event instanceof ButtonInteractionEvent buttonEvent) {
                     tech = tech.replace("absol_", "");
                     ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(buttonEvent);
-                    if (buttonEvent.getButton().getLabel().contains("(")) {
+                    if (exhaustId.countsResources(buttonEvent.getButton().getLabel())) {
                         player.addSpentThing(tech + "_");
                     } else {
                         player.addSpentThing(tech);
@@ -976,6 +984,7 @@ public class PlayerTechService {
         NetrunnersUnitHandler.offerNimdaDeploy(game, player);
         if (isResearch) {
             MonumentsTEButtonHandler.offerEpiphanyResearchButtons(game, player, techM);
+            WftvMonumentsHandler.offerGnawedSchematics(game, player, techM);
             VyserixLeaderHandler.resolveCommanderOnResearch(game, player, techM);
             MigoAbilityHandler.offerCerebralArchive(game, player, techM);
         }
@@ -1006,6 +1015,7 @@ public class PlayerTechService {
         }
         if (techM.isUnitUpgrade()) {
             if (isResearch) {
+                TheodisiMonumentsHandler.offerWarzoneLaboratory(game, player, techM);
                 UnitModel upgradedUnit = Mapper.getUnitModelByTechUpgrade(techID);
                 if (player.hasPlayablePromissoryInHand("thpnkryxos")
                         && !player.ownsPromissoryNote("thpnkryxos")
@@ -1069,7 +1079,7 @@ public class PlayerTechService {
                             ". And reminder that you have _Prophecy of Ixth_ and should produce 2 fighters if you wish to keep it. Its removal is not automated.";
                 }
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), generalMsg);
-                MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message2 + ".");
+                MessageHelper.sendSpendSummaryToChannel(player.getCorrectChannel(), message2 + ".");
                 MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), "Produce Units", buttons);
             }
         }
@@ -1144,7 +1154,7 @@ public class PlayerTechService {
             }
             List<Button> buttons = StartTurnService.getStartOfTurnButtons(player, game, true, event);
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), text);
-            MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), buttonText, buttons);
+            MessageHelper.sendTurnButtonsToChannel(player.getCorrectChannel(), buttonText, buttons);
         }
         CommanderUnlockCheckService.checkPlayer(player, "jolnar", "nekro", "mirveda", "kryxos", "arcanum");
 
@@ -1236,7 +1246,7 @@ public class PlayerTechService {
                         p1.getFactionEmoji()))
                 .toList();
         if (techM.isUnitUpgrade() && player.hasTechReady("aida")) {
-            Button aiDEVButton = Buttons.red("exhaustTech_aida", "Exhaust AI Development Algorithm");
+            Button aiDEVButton = Buttons.red(ExhaustTechIds.plain("aida"), "Exhaust AI Development Algorithm");
             buttons.add(aiDEVButton);
         }
         if (techM.isUnitUpgrade() && player.hasTechReady("absol_aida")) {
@@ -1244,7 +1254,8 @@ public class PlayerTechService {
             if ("inf".equalsIgnoreCase(payType)) {
                 inf = "_inf";
             }
-            Button aiDEVButton = Buttons.red("exhaustTech_absol_aida" + inf, "Exhaust AI Development Algorithm");
+            Button aiDEVButton =
+                    Buttons.red(ExhaustTechIds.plain("absol_aida" + inf), "Exhaust AI Development Algorithm");
             buttons.add(aiDEVButton);
         }
         if (NetrunnersPromissoryHandler.canUseSharedNetworkAccess(player, techM)) {
@@ -1284,6 +1295,7 @@ public class PlayerTechService {
                 buttons.add(transact);
             }
             buttons.addAll(ButtonHelperExplore.getSupermassiveFragmentPurgeButtons(player, ""));
+            buttons.addAll(TheodisiMonumentsHandler.getAsterithPurgeButtons(game, player, buttons));
         }
         if (player.hasTechReady("is")) {
             Button inheritanceSystemsButton = Buttons.gray("exhaustTech_is", "Exhaust Inheritance Systems");
@@ -1310,7 +1322,7 @@ public class PlayerTechService {
         if (game.playerHasLeaderUnlockedOrAlliance(player, "yincommander")) {
             buttons.add(Buttons.gray("yinCommanderStep1_", "Remove Infantry via Yin Commander", FactionEmojis.Yin));
         }
-        buttons.add(Buttons.red("deleteButtons_technology", "Done Exhausting Planets"));
+        buttons.add(DoneButtonKind.EXHAUSTING.red("technology"));
         if (!player.hasAbility("propagation")) {
             MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message2, buttons);
         }

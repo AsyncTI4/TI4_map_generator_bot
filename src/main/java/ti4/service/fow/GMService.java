@@ -5,6 +5,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.dv8tion.jda.api.components.MessageTopLevelComponent;
@@ -69,9 +71,9 @@ public final class GMService {
             Buttons.gray("gmCheckPlayerHands_pns", "All PNs", CardEmojis.PN),
             Buttons.DONE_DELETE_BUTTONS);
 
+    private static final Set<String> SEATS_WARNED_ABOUT_PUBLIC_FALLBACK = ConcurrentHashMap.newKeySet();
+
     private static final String ACTIVITY_LOG_THREAD = "-activity-log";
-    private static final CompactOverviewGenerator.Options ACTIVITY_OVERVIEW = new CompactOverviewGenerator.Options(
-            CompactOverviewGenerator.Style.BOXES, CompactOverviewGenerator.Options.DEFAULT_REACH, true);
     private static final String STATUS_SUMMARY_THREAD = "Status Summaries";
 
     private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd MMM HH:mm:ss");
@@ -98,6 +100,24 @@ public final class GMService {
     public static TextChannel getGMChannel(Game game) {
         TextChannel gmRoom = gmRoomOrNull(game);
         return gmRoom == null ? game.getMainGameChannel() : gmRoom;
+    }
+
+    public static TextChannel channelForFogPlayerWithoutPrivateChannel(Game game, Player player) {
+        TextChannel gmRoom = gmRoomOrNull(game);
+        if (gmRoom != null) {
+            return gmRoom;
+        }
+        warnOnceThatPrivateMessagesGoToMainChannel(game, player);
+        return game.getMainGameChannel();
+    }
+
+    private static void warnOnceThatPrivateMessagesGoToMainChannel(Game game, Player player) {
+        String seat = game.getName() + "|" + player.getColor();
+        if (!SEATS_WARNED_ABOUT_PUBLIC_FALLBACK.add(seat)) {
+            return;
+        }
+        BotLogger.warning("Fog game " + game.getName() + " has no private channel for " + player.getColor()
+                + " and no GM room; that player's private messages are being posted in the main game channel.");
     }
 
     public static TextChannel gmRoomOrNull(Game game) {
@@ -183,10 +203,14 @@ public final class GMService {
 
     /** Posts a components-V2 component to the FoW activity-log thread (inside the GM channel). No-op outside FoW. */
     public static void postToActivityThread(Game game, MessageTopLevelComponent component) {
+        postToActivityThread(game, List.of(component));
+    }
+
+    public static void postToActivityThread(Game game, List<? extends MessageTopLevelComponent> components) {
         if (!game.isFowMode()) return;
         withActivityThread(game, threadChannel -> {
             MessageV2Builder builder = new MessageV2Builder(threadChannel);
-            builder.append(component);
+            components.forEach(builder::append);
             builder.send();
         });
     }
@@ -198,12 +222,20 @@ public final class GMService {
      */
     public static void refreshMapInActivityThread(Game game) {
         if (!game.isFowMode()) return;
-        MapRenderPipeline.queueImage(
+        GmViewSettings settings = GmViewSettings.of(game);
+        MapRenderPipeline.queueImages(
                 game,
                 "GM activity overview",
-                snapshot -> CompactOverviewGenerator.gmOverview(snapshot, null, ACTIVITY_OVERVIEW),
-                fileUpload -> withActivityThread(
-                        game, threadChannel -> MessageHelper.sendFileUploadToChannel(threadChannel, fileUpload)));
+                snapshot -> CompactOverviewGenerator.activityOverview(
+                        snapshot,
+                        settings.overviewOptions(),
+                        settings.playerInfo(),
+                        settings.areaStyle(),
+                        settings.areaLayout()),
+                fileUploads -> withActivityThread(
+                        game,
+                        threadChannel -> fileUploads.forEach(
+                                fileUpload -> MessageHelper.sendFileUploadToChannel(threadChannel, fileUpload))));
     }
 
     private static void jumpToLatestMessage(Player player, Consumer<String> callback) {

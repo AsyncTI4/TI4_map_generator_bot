@@ -436,7 +436,6 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         neutral.addTech("dd2");
         neutral.addTech("cv2");
         neutral.addTech("cr2");
-        neutral.addTech("dn2");
         neutral.addTech("ws");
         return neutral;
     }
@@ -1095,6 +1094,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         gameModes.put("Total War", isTotalWarMode());
         gameModes.put("Dangerous Wilds", isDangerousWildsMode());
         gameModes.put("Stellar Atomics", isStellarAtomicsMode());
+        gameModes.put("Players' Choice", isPlayersChoiceMode());
         gameModes.put("Civilized Society", isCivilizedSocietyMode());
         gameModes.put("Age Of Fighters", isAgeOfFightersMode());
         gameModes.put("Advent of the Warsun", isAdventOfTheWarsunMode());
@@ -1110,6 +1110,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         gameModes.put("Wild wild Galaxy", isWildWildGalaxyMode());
         gameModes.put("Feast or Famine", isFeastOrFamineMode());
         gameModes.put("Secrets Only", isSecretsOnlyMode());
+        gameModes.put("Tactical Fog", isTacticalFogMode());
         gameModes.put("Zealous Orthodoxy", isZealousOrthodoxyMode());
         gameModes.put("Mercenaries For Hire", isMercenariesForHireMode());
         gameModes.put("Age Of Commerce", isAgeOfCommerceMode());
@@ -1171,6 +1172,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
                 && !isTotalWarMode()
                 && !isDangerousWildsMode()
                 && !isStellarAtomicsMode()
+                && !isPlayersChoiceMode()
                 && !isCivilizedSocietyMode()
                 && !isAgeOfFightersMode()
                 && !isAdventOfTheWarsunMode()
@@ -3202,14 +3204,13 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         explore.addFirst(id);
     }
 
-    public void purgeExplore(String id) {
-        explore.remove(id);
-        discardExplore.remove(id);
+    public boolean purgeExplore(String id) {
+        return explore.remove(id) | discardExplore.remove(id);
     }
 
     public void addExplore(String id) {
         if (Mapper.getExplore(id) != null) {
-            int place = RandomHelper.current().nextInt(explore.size());
+            int place = RandomHelper.current().nextInt(explore.size() + 1);
             explore.add(place, id);
         }
         discardExplore.remove(id);
@@ -4159,6 +4160,10 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
     private void installAgendaDeck(DeckModel deck) {
         setAgendaDeckID(deck.getAlias());
         setAgendas(deck.getNewShuffledDeck());
+        setUpMandatesFor(deck);
+    }
+
+    public void setUpMandatesFor(DeckModel deck) {
         if ("agendas_br".equalsIgnoreCase(deck.getAlias())) {
             List<String> list = new ArrayList<>(Arrays.asList(
                     "prophecy",
@@ -4940,6 +4945,10 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
 
     public Optional<StrategyCardModel> getStrategyCardModelByInitiative(int scInitiative) {
         return getStrategyCardSet().getStrategyCardModelByInitiative(scInitiative);
+    }
+
+    public Optional<StrategyCardModel> getStrategyCardModelByAnyId(String... candidateIds) {
+        return getStrategyCardSet().getStrategyCardModelByAnyId(candidateIds);
     }
 
     public Optional<StrategyCardModel> getStrategyCardModelByName(String name) {

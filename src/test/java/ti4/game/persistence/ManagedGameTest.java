@@ -142,7 +142,8 @@ class ManagedGameTest extends BaseTi4Test {
                 tableTalkChannelId,
                 null,
                 participants,
-                Map.of());
+                Map.of(),
+                "en");
     }
 
     private static String uniqueUserId() {

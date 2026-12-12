@@ -99,7 +99,7 @@ public class ArdentiaAbilityHandler {
         ButtonHelper.deleteMessage(event);
 
         MessageHelper.sendMessageToChannel(
-                game.getActionsChannel(),
+                game.isFowMode() ? player.getCorrectChannel() : game.getActionsChannel(),
                 player.getRepresentation()
                         + " has used _Seize Command_ to add a control token from "
                         + otherPlayer.getFactionNameOrColor()

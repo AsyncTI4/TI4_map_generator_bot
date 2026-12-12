@@ -33,7 +33,8 @@ class MapPaintPurityTest extends BaseTi4Test {
             DisplayType.wormholes,
             DisplayType.traits,
             DisplayType.techskips,
-            DisplayType.attachments);
+            DisplayType.attachments,
+            DisplayType.faunus);
 
     private Game game;
     private Player first;

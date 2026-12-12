@@ -5,7 +5,7 @@ import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
-import ti4.helpers.AliasHandler;
+import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.message.MessageHelper;
@@ -17,8 +17,12 @@ class DacxiveButtonHandler {
     @ButtonHandler("dacxive_")
     public static void daxcive(ButtonInteractionEvent event, Player player, String buttonID, Game game) {
         String planet = buttonID.replace("dacxive_", "");
-        AddUnitService.addUnits(
-                event, game.getTile(AliasHandler.resolveTile(planet)), game, player.getColor(), "infantry " + planet);
+        Tile tile = game.getTileFromPlanet(planet);
+        if (tile == null) {
+            MessageHelper.sendEphemeralMessageToEventChannel(event, "That planet is no longer on the map.");
+            return;
+        }
+        AddUnitService.addUnits(event, tile, game, player.getColor(), "infantry " + planet);
         player.setDacxiveCounter(player.getDacxiveCounter() + 1);
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),

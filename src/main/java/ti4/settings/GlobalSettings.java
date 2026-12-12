@@ -29,7 +29,8 @@ public final class GlobalSettings {
         READY_TO_RECEIVE_COMMANDS, // Whether the bot is ready to receive commands
         BOT_LOG_WEBHOOK_URL, // Webhook URL to send rogue bot log messages to
         TESTBED_ENABLED,
-        AI_PLAYERS_ENABLED;
+        AI_PLAYERS_ENABLED,
+        LANGUAGE_ALLOWLIST;
 
         @Override
         public String toString() {

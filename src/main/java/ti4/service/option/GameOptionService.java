@@ -7,6 +7,9 @@ import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.game.Game;
+import ti4.i18n.Lang;
+import ti4.i18n.LanguageFeature;
+import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -19,6 +22,34 @@ public class GameOptionService {
         if (!game.isFowMode()) {
             sendRulesLinksButton(game, channel);
         }
+        if (LanguageFeature.isEnabled(game)) {
+            sendLanguageButtons(game, channel);
+        }
+    }
+
+    public static final String GAME_LANGUAGE_PREFIX = "gameLanguage_";
+
+    private static void sendLanguageButtons(Game game, MessageChannel channel) {
+        MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
+                channel, "Game language for shared channels and images.", languageButtons(game));
+    }
+
+    public static List<Button> languageButtons(Game game) {
+        SupportedLanguage current = Lang.of(game);
+        List<SupportedLanguage> choices = new ArrayList<>(SupportedLanguage.playerSelectable());
+        if (LanguageFeature.pseudoAllowed()) {
+            choices.add(SupportedLanguage.PSEUDO);
+        }
+        List<Button> buttons = new ArrayList<>();
+        for (SupportedLanguage language : choices) {
+            String id = GAME_LANGUAGE_PREFIX + language.tag();
+            buttons.add(
+                    language == current
+                            ? Buttons.green(id, language.englishName())
+                            : Buttons.gray(id, language.englishName()));
+        }
+        buttons.add(Buttons.DONE_DELETE_BUTTONS);
+        return buttons;
     }
 
     private static void sendFactionReactOptionButtons(MessageChannel channel) {

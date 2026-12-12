@@ -12,6 +12,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.StringHelper;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
@@ -80,7 +81,7 @@ public final class CrystellumAgent extends AgentModule<CrystellumAgent.Placement
         }
         List<Button> buttons = game.getRealPlayersExcludingThis(player).stream()
                 .map(target -> Buttons.gray(
-                        player.factionButtonChecker() + SELECT_TARGET + target.getFaction(),
+                        player.factionButtonChecker() + SELECT_TARGET + FoWHelper.factionOrColorForButtonId(target),
                         target.getColorDisplayName(),
                         target.fogSafeEmoji()))
                 .toList();
@@ -119,7 +120,7 @@ public final class CrystellumAgent extends AgentModule<CrystellumAgent.Placement
         if (nonFighterShips < 1) {
             MessageHelper.sendEphemeralMessageToEventChannel(
                     event,
-                    target.getRepresentationUnfoggedNoPing()
+                    target.getRepresentationNoPing()
                             + " has no non-fighter ships in the active system for Shardwright Veyla.");
             return;
         }
@@ -128,7 +129,7 @@ public final class CrystellumAgent extends AgentModule<CrystellumAgent.Placement
                 target.getRepresentationUnfogged()
                         + ", choose how many fighters to place in "
                         + activeSystem.getRepresentationForButtons(game, target)
-                        + " with Shardwright Veyla, the Crystellum agent.",
+                        + " with " + agentNameShownTo(game, target) + ".",
                 placementButtons(agentOwner, target, activeSystem, nonFighterShips));
     }
 
@@ -140,7 +141,7 @@ public final class CrystellumAgent extends AgentModule<CrystellumAgent.Placement
                             + PLACE_FIGHTERS
                             + String.join(
                                     SEPARATOR,
-                                    agentOwner.getFaction(),
+                                    FoWHelper.factionOrColorForButtonId(agentOwner),
                                     target.getFaction(),
                                     activeSystem.getPosition(),
                                     String.valueOf(amount)),
@@ -202,5 +203,9 @@ public final class CrystellumAgent extends AgentModule<CrystellumAgent.Placement
             message += " " + owner.getRepresentation() + " captured " + fighters + " from the supply.";
         }
         return AgentOutcome.notifyInFog(game, target, message, owner);
+    }
+
+    private static String agentNameShownTo(Game game, Player reader) {
+        return game.isFowMode() && !reader.hasLeader(ID) ? "an agent" : "Shardwright Veyla, the Crystellum agent";
     }
 }

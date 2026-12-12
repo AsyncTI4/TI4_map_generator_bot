@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
-import java.util.function.Predicate;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.MessageTopLevelComponent;
 import net.dv8tion.jda.api.components.actionrow.ActionRow;
@@ -73,8 +72,6 @@ public class PublicDraftInfoService {
         pingCurrentPlayer(draftManager, currentPlayer, clearOldHeaders, clearOldAttachments, extraButtons);
     }
 
-    // TODO: Support a version with no/null draftableType, which edits all draftables' buttons.
-    // This would be used when automatic picks happen.
     public static void edit(
             GenericInteractionCreateEvent event,
             DraftManager draftManager,
@@ -225,15 +222,12 @@ public class PublicDraftInfoService {
 
     private Consumer<MessageHistory> editDraftInfo(
             DraftManager draftManager, DraftableType draftableType, String newSummary) {
-        Draftable draftable = draftManager.getDraftable(draftableType);
-        if (draftable == null) {
-            throw new IllegalArgumentException("No draftable of type " + draftableType + " found");
+        Map<String, List<Button>> buttonsByHeader = new HashMap<>();
+        for (Draftable draftable : draftablesToRefresh(draftManager, draftableType)) {
+            buttonsByHeader.put(
+                    getSectionHeader(draftable.getDisplayName()),
+                    new ArrayList<>(getDraftButtons(draftManager, draftable)));
         }
-        Predicate<String> isDraftableType = txt -> {
-            String header = getSectionHeader(draftable.getDisplayName());
-            return txt.equals(header);
-        };
-        List<Button> draftableButtons = new ArrayList<>(getDraftButtons(draftManager, draftable));
 
         // Images are good place for representing several elements of the draft state.
         // Assume they're not siloed to any draftable, and always try to do them all.
@@ -248,7 +242,7 @@ public class PublicDraftInfoService {
         }
 
         return hist -> {
-            boolean summaryDone = false, categoryDone = false;
+            boolean summaryDone = false;
             for (Message msg : hist.getRetrievedHistory()) {
                 if (!msg.getAuthor().getId().equals(JdaService.getBotId())) continue;
                 String txt = msg.getContentRaw();
@@ -258,8 +252,8 @@ public class PublicDraftInfoService {
                     editMessage(msg, newSummary, null);
                 }
 
-                if (!categoryDone && isDraftableType.test(txt)) {
-                    categoryDone = true;
+                List<Button> draftableButtons = buttonsByHeader.remove(txt);
+                if (draftableButtons != null) {
                     editMessage(msg, null, draftableButtons);
                 }
 
@@ -283,6 +277,17 @@ public class PublicDraftInfoService {
                 }
             }
         };
+    }
+
+    private List<Draftable> draftablesToRefresh(DraftManager draftManager, DraftableType draftableType) {
+        if (draftableType == null) {
+            return draftManager.getDraftables();
+        }
+        Draftable draftable = draftManager.getDraftable(draftableType);
+        if (draftable == null) {
+            throw new IllegalArgumentException("No draftable of type " + draftableType + " found");
+        }
+        return List.of(draftable);
     }
 
     private void editMessage(Message msg, String newMessage, List<Button> newButtons) {

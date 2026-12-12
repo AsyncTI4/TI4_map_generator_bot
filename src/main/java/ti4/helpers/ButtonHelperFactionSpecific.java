@@ -32,6 +32,7 @@ import org.apache.commons.lang3.function.Consumers;
 import org.jetbrains.annotations.NotNull;
 import ti4.ResourceHelper;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.XinIntrigues;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.XinTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.revenant.RevenantBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.lunarium.LunariumAbilityHandler;
@@ -51,6 +52,7 @@ import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
 import ti4.helpers.thundersedge.DSHelperBreakthroughs;
+import ti4.i18n.Lang;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.AgendaModel;
@@ -94,6 +96,7 @@ import ti4.service.tech.ListTechService;
 import ti4.service.tech.PlayerTechService;
 import ti4.service.transaction.SendDebtService;
 import ti4.service.turn.StartTurnService;
+import ti4.service.turn.TurnMessages;
 import ti4.service.unit.AddUnitService;
 import ti4.service.unit.CheckUnitContainmentService;
 import ti4.service.unit.RemoveUnitService;
@@ -160,56 +163,20 @@ public final class ButtonHelperFactionSpecific {
             return;
         }
         StringBuilder message = new StringBuilder("__Available Intrigues__");
-        appendIntrigue(
-                message, game, "Levy", "2 Steel", "The active player resolves PRODUCTION of 1 unit in any system.");
-        appendIntrigue(
-                message,
-                game,
-                "Intervention",
-                "3 Steel",
-                "The active player removes 1 of their command tokens from the game board.");
-        appendIntrigue(message, game, "Omen", "4 Steel", "The active player draws 3 action cards.");
-        appendIntrigue(
-                message,
-                game,
-                "Recruit",
-                "5 Steel",
-                "The active player moves up to 3 of their ground forces to adjacent systems.");
-        appendIntrigue(
-                message, game, "Gambit", "4 Steel, 3 Star", "The active player resolves the Warfare primary ability.");
-        appendIntrigue(
-                message,
-                game,
-                "Commission",
-                "2 Star",
-                "The active player gains 2 trade goods and replenishes their commodities.");
-        appendIntrigue(message, game, "Legislation", "3 Star", "The active player looks at the top 3 agenda cards.");
-        appendIntrigue(message, game, "Cosmos", "4 Star", "The active player researches 1 technology.");
-        appendIntrigue(
-                message,
-                game,
-                "Secure",
-                "5 Star",
-                "The active player receives 2 promissory notes from each of 3 neighboring players.");
-        appendIntrigue(
-                message,
-                game,
-                "Mandate",
-                "3 Steel, 4 Star",
-                "The active player draws either 1 relic or 1 secret objective.");
+        XinIntrigues.ALL.forEach(intrigue -> appendIntrigue(message, game, intrigue));
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), message.toString());
     }
 
-    private static void appendIntrigue(StringBuilder message, Game game, String name, String cost, String effect) {
-        if (!game.getStoredValue("intrigue" + name).isEmpty()) {
+    private static void appendIntrigue(StringBuilder message, Game game, XinIntrigues.Intrigue intrigue) {
+        if (!game.getStoredValue("intrigue" + intrigue.name()).isEmpty()) {
             return;
         }
         message.append("\n- __")
-                .append(name)
+                .append(intrigue.name())
                 .append("__ — Cost: ")
-                .append(cost)
+                .append(intrigue.cost())
                 .append(". Effect: ")
-                .append(effect);
+                .append(intrigue.effect());
     }
 
     @ButtonHandler("intrigueCardOn")
@@ -466,7 +433,7 @@ public final class ButtonHelperFactionSpecific {
                 event.getChannel(),
                 player.getFactionEmoji()
                         + " is using _Subatomic Splicer_ to produce 1 recently destroyed ship in their home system (they can do this upon each death of a ship, but each payment is separate).");
-        MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, buttons);
+        MessageHelper.sendSpendSummaryToChannelWithButtons(event.getChannel(), message, buttons);
     }
 
     @ButtonHandler("c4redtech_")
@@ -1802,9 +1769,9 @@ public final class ButtonHelperFactionSpecific {
                 "Use buttons to decide on whom to use Clever Clever JR-XS455-O, the Relic/Yssaril agent.",
                 buttons2);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
-        String message = "Use buttons to end turn or do another action.";
         List<Button> systemButtons = StartTurnService.getStartOfTurnButtons(player, game, true, event);
-        MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, systemButtons);
+        TurnMessages.sendEndTurnPrompt(
+                event.getMessageChannel(), player, TurnMessages.endTurnPromptAnotherAction(), systemButtons);
     }
 
     @ButtonHandler("titansConstructionMechDeployStep1")
@@ -2025,9 +1992,9 @@ public final class ButtonHelperFactionSpecific {
                 + ", please use the buttons to produce."
                 + ButtonHelper.getListOfStuffAvailableToSpend(player, game, true);
         if (!game.isFowMode()) {
-            MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), message, buttons);
+            MessageHelper.sendSpendSummaryToChannelWithButtons(player.getCardsInfoThread(), message, buttons);
         } else {
-            MessageHelper.sendMessageToChannelWithButtons(player.getPrivateChannel(), message, buttons);
+            MessageHelper.sendSpendSummaryToChannelWithButtons(player.getPrivateChannel(), message, buttons);
         }
         if (player.hasUnit("tf-productionbiomes")
                 && ButtonHelper.getTilesOfPlayersSpecificUnits(game, player, UnitType.Spacedock)
@@ -2229,7 +2196,7 @@ public final class ButtonHelperFactionSpecific {
             if (ButtonHelper.getUnitHolderFromPlanetName(planet, game).getUnitCount(UnitType.Mech, hacan.getColor())
                     > 0) {
                 buttons.add(Buttons.gray(
-                        "hacanMechTradeStepOne_" + planet + "_" + receiver.getFaction(),
+                        "hacanMechTradeStepOne_" + planet + "_" + FoWHelper.factionOrColorForButtonId(receiver),
                         Helper.getPlanetRepresentation(planet, game)));
             }
         }
@@ -2485,9 +2452,6 @@ public final class ButtonHelperFactionSpecific {
                         + ", please choose which planet to relocate the Saar ground forces to.",
                 buttons);
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
-        if (event.getButton().getLabel().toLowerCase().contains("please choose which planet to")) {
-            ButtonHelper.deleteMessage(event);
-        }
     }
 
     @ButtonHandler("hacanMechTradeStepOne_")
@@ -2778,7 +2742,7 @@ public final class ButtonHelperFactionSpecific {
         List<Button> goAgainButtons = new ArrayList<>();
         Button button = Buttons.gray("transactWith_" + p2.getColor(), "Send Something Else to Player?");
         Button done = Buttons.gray("finishTransaction_" + p2.getColor(), "Done With This Transaction");
-        String ident = hacan.getFactionEmoji();
+        String ident = hacan.getFactionEmojiOrColor();
         String message2 = ident + " traded the planet " + Helper.getPlanetRepresentation(origPlanet, game)
                 + " to " + p2.getFactionEmojiOrColor()
                 + " and relocated the units to " + Helper.getPlanetRepresentation(newPlanet, game) + ".";
@@ -3222,7 +3186,7 @@ public final class ButtonHelperFactionSpecific {
                 event, player, game, game.getTileByPosition(pos), "sling", "placeOneNDone_dontskip");
         String message = player.getRepresentation() + ", please use the buttons to produce 1 ship. \n> "
                 + ButtonHelper.getListOfStuffAvailableToSpend(player, game);
-        MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
+        MessageHelper.sendSpendSummaryToChannelWithButtons(player.getCorrectChannel(), message, buttons);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
@@ -3572,16 +3536,16 @@ public final class ButtonHelperFactionSpecific {
                         p1, tile.getTileModel(), planet, false, CombatRollType.combatround));
 
         String message = CombatMessageHelper.displayCombatSummary(p1, tile, planet, CombatRollType.combatround);
-        message += CombatRollService.rollForUnits(
+        CombatRollService.CombatRollResult roll = CombatRollService.rollForUnitsResult(
                 units, rollMods, flatMods, tempMods, p1, p2, game, CombatRollType.combatround, event, tile, planet);
-        String hits = substringAfter(message, "Total hits ");
-        hits = hits.split(" ")[0].replace("*", "");
-        int h = Integer.parseInt(hits);
+        message += roll.message();
+        int h = roll.totalHits();
         if (message.endsWith(";\n")) {
             message = message.substring(0, message.length() - 2);
         }
         MessageHelper.sendMessageToChannel(
-                event.getMessageChannel(), message + "\nRolled against " + p2.getRepresentationNoPing() + ".");
+                event.getMessageChannel(),
+                message + "\nThe above result was rolled against " + p2.getRepresentationNoPing() + ".\n\n");
         if (h > 0) {
             String msg = p2.getRepresentationUnfogged() + ", you may use this to assign "
                     + StringHelper.pluralize(h, "hit") + ".";
@@ -3665,25 +3629,6 @@ public final class ButtonHelperFactionSpecific {
         }
         MessageHelper.sendMessageToChannel(
                 event.getChannel(), "Something went wrong - couldn't find the other player.");
-    }
-
-    @ButtonHandler("passMalevolencyTo")
-    public static void passMalevolencyTo(Player player, Game game, ButtonInteractionEvent event, String buttonID) {
-        Integer malevolencyIndex = player.getPromissoryNotes().get("malevolency");
-        if (malevolencyIndex == null) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    player.getRepresentationNoPing() + ", you do not have _Malevolency_ in your hand to pass.");
-            return;
-        }
-        Player p2 = game.getPlayerFromColorOrFaction(buttonID.split("_")[1]);
-        if (p2 == null) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "Could not resolve the neighbor, please pass _Malevolency_ manually.");
-            return;
-        }
-        String id = "naaluHeroSend_" + p2.getFaction() + "_" + malevolencyIndex;
-        ButtonHelperHeroes.resolveNaaluHeroSend(player, game, id, event);
     }
 
     @ButtonHandler("redCreussWashFull")
@@ -4975,7 +4920,7 @@ public final class ButtonHelperFactionSpecific {
                         tile.getRepresentationForButtons(game, player)));
             }
         }
-        SortHelper.sortButtonsByTitle(buttons);
+        SortHelper.sortButtonsByTitle(buttons, Lang.of(game));
         if (game.isFowMode()) {
             buttons.add(Buttons.red("blindIFFSelection_" + type + "~MDL", "Blind Tile"));
         }
@@ -4990,7 +4935,7 @@ public final class ButtonHelperFactionSpecific {
                         "severResolve_" + tile.getPosition(), tile.getRepresentationForButtons(game, player)));
             }
         }
-        SortHelper.sortButtonsByTitle(buttons);
+        SortHelper.sortButtonsByTitle(buttons, Lang.of(game));
 
         return buttons;
     }
@@ -5286,7 +5231,7 @@ public final class ButtonHelperFactionSpecific {
             String message = player.getRepresentation()
                     + " Use the buttons to produce 1 ship that was destroyed in the combat. "
                     + ButtonHelper.getListOfStuffAvailableToSpend(player, game);
-            MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
+            MessageHelper.sendSpendSummaryToChannelWithButtons(player.getCorrectChannel(), message, buttons);
         }
         String msg = player.getRepresentation() + " used _Salvage Operations_ to gain 1 trade good (you now have "
                 + StringHelper.pluralize(player.getTg(), "trade good") + ").";

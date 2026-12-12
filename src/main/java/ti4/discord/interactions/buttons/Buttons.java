@@ -10,6 +10,9 @@ import net.dv8tion.jda.api.entities.emoji.Emoji;
 import org.apache.commons.lang3.StringUtils;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.emoji.ExploreEmojis;
@@ -37,18 +40,38 @@ public final class Buttons {
             green("acquireAUnitTechWithInf", "Get a Unit Upgrade Technology");
     public static final Button GET_A_FREE_TECH = green("acquireAFreeTech", "Get a Technology");
     public static final Button REDISTRIBUTE_CCs = green("redistributeCCButtons", "Redistribute Command Tokens");
+
+    @Deprecated
     public static final Button DONE_DELETE_BUTTONS = gray("deleteButtons", "Done");
+
+    @Deprecated
     public static final Button CANCEL = gray("deleteButtons", "Cancel");
+
+    @Deprecated
     public static final Button DECLINE_DELETE_BUTTONS = red("deleteButtons", "Decline");
+
+    @Deprecated
     public static final Button DONE_RED_DELETE_BUTTONS = red("deleteButtons", "Done");
+
+    @Deprecated
     public static final Button DELETE_BUTTONS = red("deleteButtons", "Delete Buttons");
+
+    @Deprecated
     public static final Button CANCEL_DELETE_BUTTONS = red("deleteButtons", "Cancel");
-    public static final Button DONE_EXHAUSTING_PLANETS_DELETE_BUTTONS = red("deleteButtons", "Done Exhausting Planets");
-    public static final Button DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT =
-            red("deleteButtons_spitItOut", "Done Exhausting Planets");
+
+    @Deprecated
+    public static final Button DONE_EXHAUSTING_PLANETS_DELETE_BUTTONS = DoneButtonKind.EXHAUSTING.bareRed("");
+
+    @Deprecated
+    public static final Button DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT = DoneButtonKind.EXHAUSTING.red("spitItOut");
+
+    @Deprecated
     public static final Button DONE_EXHAUSTING_PLANETS_FINISH_COMPONENT_ACTION =
             red("finishComponentAction_spitItOut", "Done Exhausting Planets");
+
+    @Deprecated
     public static final Button DECLINE_DELETE_BUTTONS_GRAY = gray("deleteButtons", "Decline");
+
     public static final Button WARFARE_BUILD_AT_HOME = green("warfareBuild", "Build At Home");
     public static final Button WARFARE_TE_BUILD_AT_HOME = green("warfareTeBuild", "Build At Home");
     public static final Button SPEND_AND_GAIN_COMMAND_TOKENS =
@@ -73,18 +96,33 @@ public final class Buttons {
     public static final Button TRANSACTION = blue("transaction", "Transaction");
     public static final Button USE_PRODUCTION_BIOMES =
             blue("useProductionBiomes", "Use Production Biomes", FactionEmojis.Hacan);
+
+    @Deprecated
     public static final Button PASS_ON_AFTERS = blue("declineToQueueAnAfter", "Pass On \"After\"s");
+
+    @Deprecated
     public static final Button PASS_ON_WHENS = blue("declineToQueueAWhen", "Pass On \"When\"s");
+
     public static final Button GAIN_1_COMMODITY = blue("gain_1_comms", "Gain 1 Commodity", MiscEmojis.comm);
     public static final Button FLIP_AGENDA = blue("flip_agenda", "Flip Agenda");
+
+    @Deprecated
     public static final Button PRE_VOTE = green("preVote", "Pre-Vote");
+
+    @Deprecated
     public static final Button PRE_ABSTAIN = blue("resolvePreassignment_Abstain On Agenda", "Pre-Abstain");
+
     public static final Button ERASE_MY_VOTE = red("eraseMyVote", "Erase my vote & have me vote again");
     public static final Button ERASE_MY_RIDERS = red("eraseMyRiders", "Erase my riders");
     public static final Button DONT_DO_ANYTHING = red("deleteButtons", "Don't do anything");
     public static final Button DONT_ROLL_ANYTHING = red("deleteButtons", "Don't Roll Anything");
+
+    @Deprecated
     public static final Button PLAY_A_WHEN = red("queueAWhen", "Play A \"When\"");
+
+    @Deprecated
     public static final Button CANCEL_THE_HIT = gray("deleteButtons", "Cancel The Hit");
+
     public static final Button PROCEED_TO_SCORING_OBJECTIVES =
             gray("proceed_to_scoring", "Proceed to Scoring Objectives");
     public static final Button RESEARCH_A_TECHNOLOGY = gray("acquireATech_deleteThisMessage", "Research a Technology");
@@ -252,12 +290,143 @@ public final class Buttons {
         return makeButton(ButtonStyle.DANGER, buttonID, buttonLabel, emoji == null ? null : emoji.toString());
     }
 
+    public static Button blue(String buttonID, Msg label, SupportedLanguage lang) {
+        return makeLocalizedButton(ButtonStyle.PRIMARY, buttonID, label, lang, null);
+    }
+
+    public static Button blue(String buttonID, Msg label, SupportedLanguage lang, TI4Emoji emoji) {
+        return makeLocalizedButton(ButtonStyle.PRIMARY, buttonID, label, lang, emojiText(emoji));
+    }
+
+    public static Button blue(String buttonID, Msg label, SupportedLanguage lang, String emoji) {
+        return makeLocalizedButton(ButtonStyle.PRIMARY, buttonID, label, lang, emoji);
+    }
+
+    public static Button gray(String buttonID, Msg label, SupportedLanguage lang) {
+        return makeLocalizedButton(ButtonStyle.SECONDARY, buttonID, label, lang, null);
+    }
+
+    public static Button gray(String buttonID, Msg label, SupportedLanguage lang, TI4Emoji emoji) {
+        return makeLocalizedButton(ButtonStyle.SECONDARY, buttonID, label, lang, emojiText(emoji));
+    }
+
+    public static Button gray(String buttonID, Msg label, SupportedLanguage lang, String emoji) {
+        return makeLocalizedButton(ButtonStyle.SECONDARY, buttonID, label, lang, emoji);
+    }
+
+    public static Button green(String buttonID, Msg label, SupportedLanguage lang) {
+        return makeLocalizedButton(ButtonStyle.SUCCESS, buttonID, label, lang, null);
+    }
+
+    public static Button green(String buttonID, Msg label, SupportedLanguage lang, TI4Emoji emoji) {
+        return makeLocalizedButton(ButtonStyle.SUCCESS, buttonID, label, lang, emojiText(emoji));
+    }
+
+    public static Button green(String buttonID, Msg label, SupportedLanguage lang, String emoji) {
+        return makeLocalizedButton(ButtonStyle.SUCCESS, buttonID, label, lang, emoji);
+    }
+
+    public static Button red(String buttonID, Msg label, SupportedLanguage lang) {
+        return makeLocalizedButton(ButtonStyle.DANGER, buttonID, label, lang, null);
+    }
+
+    public static Button red(String buttonID, Msg label, SupportedLanguage lang, TI4Emoji emoji) {
+        return makeLocalizedButton(ButtonStyle.DANGER, buttonID, label, lang, emojiText(emoji));
+    }
+
+    public static Button red(String buttonID, Msg label, SupportedLanguage lang, String emoji) {
+        return makeLocalizedButton(ButtonStyle.DANGER, buttonID, label, lang, emoji);
+    }
+
+    public static Button doneDeleteButtons(SupportedLanguage lang) {
+        return gray("deleteButtons", Msg.of("common.done.button"), lang);
+    }
+
+    public static Button cancelTheHit(SupportedLanguage lang) {
+        return gray("deleteButtons", Msg.of("combat.hits.cancelTheHit.button"), lang);
+    }
+
+    public static Button doneExhaustingPlanets(SupportedLanguage lang) {
+        return DoneButtonKind.EXHAUSTING.bareRed("", lang);
+    }
+
+    public static Button doneExhaustingPlanetsSpitItOut(SupportedLanguage lang) {
+        return DoneButtonKind.EXHAUSTING.red("spitItOut", lang);
+    }
+
+    public static Button doneExhaustingPlanetsFinishComponentAction(SupportedLanguage lang) {
+        return red("finishComponentAction_spitItOut", DoneButtonKind.EXHAUSTING.labelMsg(), lang);
+    }
+
+    public static Button cancel(SupportedLanguage lang) {
+        return gray("deleteButtons", Msg.of("common.cancel.button"), lang);
+    }
+
+    public static Button declineDeleteButtons(SupportedLanguage lang) {
+        return red("deleteButtons", Msg.of("common.decline.button"), lang);
+    }
+
+    public static Button doneRedDeleteButtons(SupportedLanguage lang) {
+        return red("deleteButtons", Msg.of("common.done.button"), lang);
+    }
+
+    public static Button deleteButtons(SupportedLanguage lang) {
+        return red("deleteButtons", Msg.of("common.deleteButtons.button"), lang);
+    }
+
+    public static Button cancelDeleteButtons(SupportedLanguage lang) {
+        return red("deleteButtons", Msg.of("common.cancel.button"), lang);
+    }
+
+    public static Button declineDeleteButtonsGray(SupportedLanguage lang) {
+        return gray("deleteButtons", Msg.of("common.decline.button"), lang);
+    }
+
+    public static Button dontDoAnything(SupportedLanguage lang) {
+        return red("deleteButtons", Msg.of("common.dontDoAnything.button"), lang);
+    }
+
+    public static Button passOnWhens(SupportedLanguage lang) {
+        return blue("declineToQueueAWhen", Msg.of("agenda.whens.passOnWhens.button"), lang);
+    }
+
+    public static Button passOnAfters(SupportedLanguage lang) {
+        return blue("declineToQueueAnAfter", Msg.of("agenda.afters.passOnAfters.button"), lang);
+    }
+
+    public static Button playAWhen(SupportedLanguage lang) {
+        return red("queueAWhen", Msg.of("agenda.whens.playAWhen.button"), lang);
+    }
+
+    public static Button preVote(SupportedLanguage lang) {
+        return green("preVote", Msg.of("agenda.preVote.preVote.button"), lang);
+    }
+
+    public static Button preAbstain(SupportedLanguage lang) {
+        return blue("resolvePreassignment_Abstain On Agenda", Msg.of("agenda.preVote.preAbstain.button"), lang);
+    }
+
     public static Button rgToggle(boolean isDisable, String buttonID, String buttonLabel, TI4Emoji emoji) {
         if (isDisable) return red(buttonID, "Disable " + buttonLabel, emoji);
         return green(buttonID, "Enable " + buttonLabel, emoji);
     }
 
+    @Nullable
+    private static String emojiText(@Nullable TI4Emoji emoji) {
+        return emoji == null ? null : emoji.toString();
+    }
+
+    private static Button makeLocalizedButton(
+            ButtonStyle style, String id, Msg label, SupportedLanguage lang, @Nullable String emoji) {
+        String text = Texts.getBean().render(label, lang, null);
+        return makeButton(style, id, text, emoji, "label key [" + label.key() + "] (" + lang.tag() + ")");
+    }
+
     private static Button makeButton(ButtonStyle style, String id, String label, String emoji) {
+        return makeButton(style, id, label, emoji, "label");
+    }
+
+    private static Button makeButton(ButtonStyle style, String id, String label, String emoji, String labelSource) {
         Emoji e = getEmoji(emoji);
         if (id == null || id.isBlank()) {
             BotLogger.error("Illegal button attempt", new Throwable("Illegal button attempt"));
@@ -271,7 +440,8 @@ public final class Buttons {
             label = label.replace("Mez Lo Orz Fei Zsha/Rep Lo Orz Qet", "Mez Lo O.F.Z./Rep Lo O.Q.");
         }
         if (label != null && label.length() > 80) {
-            BotLogger.info("Button [" + id + "] label too long (" + label.length() + "), truncating: " + label);
+            BotLogger.info(
+                    "Button [" + id + "] " + labelSource + " too long (" + label.length() + "), truncating: " + label);
             label = label.substring(0, 77) + "...";
         }
         return Button.of(style, id, label, e);
@@ -285,14 +455,6 @@ public final class Buttons {
             BotLogger.error("Failed to load emoji [" + emoji + "]", e);
         }
         return null;
-    }
-
-    public static Button declineAndEdit(String buttonLabel, String editMessage) {
-        return gray("editMessage_" + editMessage, buttonLabel);
-    }
-
-    public static Button declineAndNotify(String buttonLabel, String notificationMessage) {
-        return gray("deleteMessage_" + notificationMessage, buttonLabel);
     }
 
     public static List<ActionRow> paginateButtons(

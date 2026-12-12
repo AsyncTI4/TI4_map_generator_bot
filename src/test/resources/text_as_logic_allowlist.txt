@@ -1,0 +1,48 @@
+# Known places where src/main/java still compares display text. Checked by ti4.TextAsLogicGuardTest.
+#
+# Format: <category> <path under src/main/java> <count> [note]
+#   category: content    = getContentRaw/Display/Stripped() compared with equals/contains/startsWith/endsWith
+#             label      = getLabel() compared, or passed to StringUtils.* / Objects.equals
+#             embedTitle = a MessageEmbed's getTitle() compared
+#   Each shape also counts when the accessor is first stored in a local (String x = ...getLabel();) and x is compared
+#   within the next few lines, lambdas included.
+#
+# Counts are per file so line drift never breaks the build. Never raise a count for new logic: key it on a
+# custom_id marker, a GameMessageType tag or a stored value. When a count drops, lower or delete the entry.
+
+# Legacy fallbacks: the new id/tag path decides first; the text check only serves messages posted before the change.
+content ti4/service/draft/AndcatReferenceCardsMessageHelper.java 1 legacy fallback (USER_SUMMARY_PREFIX)
+content ti4/service/draft/draftables/MantisTileDraftable.java 1 legacy fallback (MANTIS_TILE_PICKS tag first)
+content ti4/service/franken/AuctionFrankenDraftService.java 1 legacy fallback (FRANKEN_DRAFTED_HEADER tag first)
+content ti4/service/megagame/MegagameTradablesPanel.java 1 legacy fallback (MEGAGAME_TRADABLES tag first)
+content ti4/helpers/ButtonHelperModifyUnits.java 1 legacy fallback (place_construction_ id first, every producer sends it)
+
+# Legacy-only handlers: no current producer, only old buttons reach them.
+content ti4/discord/interactions/buttons/handlers/explore/ExploreButtonHandler.java 2 legacy-only, 'fragment' never written
+content ti4/helpers/ButtonHelperStats.java 1 legacy-only convert_N_comms 'explore'
+label ti4/discord/interactions/buttons/handlers/other/TradeGoodButtonHandler.java 2 legacy-only gain_1_tg 'inf'+'mech', never produced
+
+# Deferred in Phase 0A: still real text-as-logic, needs a per-message flag or tagging of many senders first.
+# Other 0A-9 items are not text comparisons and have no line here: custom public objectives by name (needs an id
+# registry and a save migration), getStrategyCardModelByName (English model names), play_after_<rider> and
+# resolvePreassignment_<name> ids (persisted keys). See LOCALIZATION_PLAN.md, 0A-9 status.
+content ti4/service/draft/PublicDraftInfoService.java 3 deferred finds own draft messages by summary/header text; tag with TaggedMessages when setup output migrates
+content ti4/service/milty/MiltyDraftDisplayService.java 4 deferred finds own draft messages by summary/header text; tag with TaggedMessages when setup output migrates
+
+# Not display text: compares a string the same call just built, a fixed marker, or a thread name.
+content ti4/helpers/NewStuffHelper.java 1 same message string just built
+content ti4/service/info/CardsInfoService.java 1 same message string just built
+content ti4/service/megagame/MegagameTradeOverviewService.java 1 thread-created notice equals thread name
+content ti4/discord/interactions/listeners/LazaxMinigameReactionListener.java 1 fixed subscription marker
+content ti4/spring/service/messagecache/SavedBotMessagesService.java 1 fixed code-fence marker ```sus
+content ti4/helpers/ButtonHelper.java 1 empty-message check
+label ti4/message/MessageHelper.java 2 page range text, first label equals last label
+label ti4/message/componentsV2/ComponentPanel.java 2 page range text, first label equals last label
+
+# Chat typed by players (easter eggs, endofround, LFG ping, [DELETE], fow whisper notices), not bot output.
+content ti4/discord/interactions/listeners/MessageListener.java 11 player-typed chat triggers
+
+# Developer-only testbed.
+content ti4/service/testbed/TestBedScriptRunner.java 1 testbed
+label ti4/service/testbed/TestBedPress.java 1 testbed, press by label or id
+label ti4/service/testbed/TestBedTurnButtons.java 1 testbed, label as staleness check

@@ -12,6 +12,7 @@ import ti4.discord.interactions.commands.statistics.GameStatisticsFilterer;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.SupportedLanguage;
 
 public record ManagedGameState(
         String name,
@@ -41,7 +42,8 @@ public record ManagedGameState(
         String tableTalkChannelId,
         String launchPostThreadId,
         List<Participant> participants,
-        Map<String, String> teamMateToPrimaryId) {
+        Map<String, String> teamMateToPrimaryId,
+        String languageTag) {
 
     private static final String TEAM_MATE_ENTRY_SEPARATOR = ",";
     private static final String TEAM_MATE_PRIMARY_SEPARATOR = ":";
@@ -53,6 +55,7 @@ public record ManagedGameState(
         teamMateToPrimaryId = teamMateToPrimaryId == null
                 ? Collections.emptyMap()
                 : Collections.unmodifiableMap(new TreeMap<>(teamMateToPrimaryId));
+        languageTag = SupportedLanguage.fromTag(languageTag).tag();
     }
 
     public static ManagedGameState of(Game game) {
@@ -90,7 +93,8 @@ public record ManagedGameState(
                 game.getPlayers().values().stream()
                         .map(ManagedGameState::toParticipant)
                         .toList(),
-                collectTeamMates(game));
+                collectTeamMates(game),
+                game.getLanguage());
     }
 
     public boolean matchesRevision(String fileRevisionKey) {

@@ -163,14 +163,18 @@ class TheodisiAgentsPart2Test extends BaseTi4Test {
     void hazorusDecodesTheTargetAndWhichSideOfTheCardIsUsed() {
         AgentModuleFixture fixture = new AgentModuleFixture("stoneborn");
         HazorusAgent hazorus = new HazorusAgent();
+        HazorusUnleashedAgent unleashed = new HazorusUnleashedAgent();
 
-        assertThat(hazorus.decode(fixture.game, fixture.user, "pi_hacan|stonebornagentunleashed"))
+        assertThat(unleashed.decode(fixture.game, fixture.user, "pi_hacan|stonebornagentunleashed"))
                 .contains(new HazorusAgent.Purge(fixture.target, HazorusAgent.UNLEASHED));
         assertThat(hazorus.decode(fixture.game, fixture.user, "pi_hacan|stonebornagentdormant"))
                 .contains(new HazorusAgent.Purge(fixture.target, HazorusAgent.DORMANT));
         assertThat(hazorus.decode(fixture.game, fixture.user, "pi_hacan|naluagent"))
                 .isEmpty();
-        assertThat(hazorus.decode(fixture.game, fixture.user, "pi_hacan")).isEmpty();
+        assertThat(hazorus.decode(fixture.game, fixture.user, "pi_hacan"))
+                .contains(new HazorusAgent.Purge(fixture.target, HazorusAgent.DORMANT));
+        assertThat(unleashed.decode(fixture.game, fixture.user, "pi_hacan"))
+                .contains(new HazorusAgent.Purge(fixture.target, HazorusAgent.UNLEASHED));
     }
 
     @Test

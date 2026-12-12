@@ -26,12 +26,10 @@ import net.dv8tion.jda.api.entities.User;
 import net.dv8tion.jda.api.entities.channel.concrete.Category;
 import net.dv8tion.jda.api.requests.GatewayIntent;
 import net.dv8tion.jda.api.requests.RestAction;
-import net.dv8tion.jda.api.requests.restaction.CommandListUpdateAction;
 import net.dv8tion.jda.api.utils.ChunkingFilter;
 import net.dv8tion.jda.api.utils.MemberCachePolicy;
 import net.dv8tion.jda.api.utils.cache.CacheFlag;
 import net.dv8tion.jda.api.utils.messages.MessageRequest;
-import org.apache.commons.lang3.function.Consumers;
 import ti4.AsyncTI4DiscordBot;
 import ti4.contest.cron.CombatReplayCron;
 import ti4.contest.cron.CombatReplayPromotionCron;
@@ -62,8 +60,6 @@ import ti4.cron.TechSummaryCron;
 import ti4.cron.UploadRecentStatsCron;
 import ti4.cron.UploadStatsCron;
 import ti4.cron.WinningPathCron;
-import ti4.discord.interactions.commands.SlashCommandManager;
-import ti4.discord.interactions.context.ContextCommandManager;
 import ti4.discord.interactions.listeners.ListenerManager;
 import ti4.discord.interactions.selections.SelectionManager;
 import ti4.executors.ExecutorServiceManager;
@@ -405,7 +401,7 @@ public class JdaService {
         return guild;
     }
 
-    private static boolean startBot(Guild guild) {
+    static boolean startBot(Guild guild) {
         if (guild == null) {
             return false;
         }
@@ -414,15 +410,11 @@ public class JdaService {
             BotLogger.init(); // requires guildPrimary bot-log channel existing
         }
         try {
-            CommandListUpdateAction commands = guild.updateCommands();
-            SlashCommandManager.getCommands().forEach(command -> command.register(commands));
-            ContextCommandManager.getCommands().forEach(cmd -> cmd.register(commands));
-            commands.queue(Consumers.nop(), BotLogger::catchRestError);
-            guilds.add(guild);
-        } catch (Exception e) {
-            BotLogger.error("\n# FAILED TO START BOT ", e);
-            return false;
+            GuildCommandRegistration.register(guild);
+        } catch (Throwable t) {
+            BotLogger.critical("Command registration failed for " + guild.getName(), t);
         }
+        guilds.add(guild);
         return true;
     }
 

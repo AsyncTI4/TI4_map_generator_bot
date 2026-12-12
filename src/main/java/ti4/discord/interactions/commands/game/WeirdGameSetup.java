@@ -23,6 +23,7 @@ import ti4.service.fow.FOWPlusService;
 import ti4.service.fow.FogPreset;
 import ti4.service.fow.GMService;
 import ti4.service.fow.RiftSetModeService;
+import ti4.service.fow.TacticalFogService;
 import ti4.service.game.MonumentsService;
 import ti4.service.objectives.SecretsOnlyService;
 import ti4.service.option.FOWOptionService.FOWOption;
@@ -80,6 +81,10 @@ public class WeirdGameSetup extends GameStateSubcommand {
                 OptionType.BOOLEAN,
                 Constants.SECRETS_ONLY_MODE,
                 "True to enable Secrets Only (Fog of War homebrew: no public objectives, recycled secrets, 10 VP)"));
+        addOptions(new OptionData(
+                OptionType.BOOLEAN,
+                Constants.TACTICAL_FOG_MODE,
+                "True to enable Tactical Fog (Fog of War scenario: the starting map is charted for everyone)"));
         addOptions(new OptionData(
                 OptionType.BOOLEAN,
                 FOWOption.RIFTSET_MODE.toString(),
@@ -196,6 +201,14 @@ public class WeirdGameSetup extends GameStateSubcommand {
                     event, "Secrets Only can only be used in Fog of War games. It was not enabled.");
         } else if (secretsOnlyMode != null) {
             SecretsOnlyService.setActive(event, game, secretsOnlyMode);
+        }
+
+        Boolean tacticalFogMode = event.getOption(Constants.TACTICAL_FOG_MODE, null, OptionMapping::getAsBoolean);
+        if (Boolean.TRUE.equals(tacticalFogMode) && !game.isFowMode()) {
+            MessageHelper.sendMessageToEventChannel(
+                    event, "Tactical Fog can only be used in Fog of War games. It was not enabled.");
+        } else if (tacticalFogMode != null) {
+            TacticalFogService.setActiveAndAnnounce(event, game, tacticalFogMode);
         }
 
         Boolean limitedMode = event.getOption(Constants.LIMITED_WHISPERS_MODE, null, OptionMapping::getAsBoolean);

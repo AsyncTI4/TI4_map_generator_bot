@@ -824,7 +824,8 @@ The self-play harness's own algorithms (determinizer, seeding, virtual clock, re
 
 ## Cross-references
 
-**Engine -> `ti4.ai` (textual references, the only two allowed by `AiSegregationTest`):**
+**Engine -> `ti4.ai` (textual references, allowed by `AiSegregationTest`):**
+- `Lang` -> `AiSeats.hasAiSeat(Game)` and `AiSeats.hasAiSeat(ManagedGame)`.
 - `SlashCommandManager` -> `new ai.discord.AiCommand()`.
 - `TestBedService.findNonDeveloper` -> `AiSeats.isAiSeat(Player)`.
 

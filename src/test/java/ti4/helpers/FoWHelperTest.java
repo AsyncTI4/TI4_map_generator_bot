@@ -2,15 +2,18 @@ package ti4.helpers;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
 
 import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.components.buttons.Button;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
 import ti4.discord.JdaService;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
+import ti4.message.MessageHelper;
 import ti4.service.option.FOWOptionService.FOWOption;
 import ti4.testUtils.BaseTi4Test;
 
@@ -55,6 +58,35 @@ class FoWHelperTest extends BaseTi4Test {
         // A split colour is someone else's units, so the red player still gets the ping.
         assertThat(FoWHelper.isNamedInPing(player, "Placed 2 splitred infantry in 706"))
                 .isFalse();
+    }
+
+    @Test
+    void isNamedInPing_matchesTheColorOnlyAsAWholeWord() {
+        // "scored" and "bloodred" contain "red"; the red player must still get those pings.
+        assertThat(FoWHelper.isNamedInPing(player, "A secret objective was scored nearby"))
+                .isFalse();
+        assertThat(FoWHelper.isNamedInPing(player, "Placed 2 bloodred infantry in 706"))
+                .isFalse();
+        assertThat(FoWHelper.isNamedInPing(player, "Red moved in.")).isTrue();
+        assertThat(FoWHelper.isNamedInPing(player, "<:red:123> landed")).isTrue();
+    }
+
+    // ---- ping helpers: fog only ---------------------------------------------------------------
+
+    @Test
+    void pingHelpers_outsideFog_sendNothing() {
+        // Outside fog every player "sees" everything, so an ungated ping would post to every player's
+        // cards-info thread. The helpers must stay silent so callers cannot forget the fog check.
+        game.setFowMode(false);
+        Player other = addViewer();
+        game.setTile(new Tile("18", "000"));
+        try (MockedStatic<MessageHelper> messages = mockStatic(MessageHelper.class)) {
+            FoWHelper.pingSystem(game, "000", "Something stirs.");
+            FoWHelper.pingAllPlayersWithFullStats(game, null, player, "gained 1 trade good");
+            FoWHelper.pingPlayersDifferentMessages(game, null, player, "full", "anon");
+            FoWHelper.pingPlayersTransaction(game, null, player, other, "1 trade good", "Someone traded.");
+            messages.verifyNoInteractions();
+        }
     }
 
     // ---- actorOrAnon: hide the actor under fog ---------------------------------------------

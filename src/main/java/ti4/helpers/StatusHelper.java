@@ -14,12 +14,16 @@ import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.vaettir.VaettirLeadersHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.vaettir.VaettirPromissoryHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.valdyrjur.ValdyrjurPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.oblivion.OblivionAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.revenant.RevenantPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.verydith.VerydithPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.veylor.VeylorAbilitiesHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.kalora.KaloraAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.lunarium.LunariumLeaderHandler;
+import ti4.discord.interactions.buttons.handlers.faction.thundersedge.firmament.PlotCardsService;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsPoKButtonHandler;
 import ti4.game.Game;
 import ti4.game.Leader;
@@ -73,6 +77,9 @@ public final class StatusHelper {
 
     public static void announceStatusPhase(Game game) {
         MessageHelper.sendMessageToChannel(game.getMainGameChannel(), "All players have passed.");
+        VaettirLeadersHandler.resolveCommander(game);
+        VaettirPromissoryHandler.returnRatatoskrsGuidance(game);
+        ValdyrjurPromissoryHandler.returnValkyriesFavor(game);
         if (game.isShowBanners()) {
             BannerGenerator.drawPhaseBanner(
                     "status", game.getRound(), game.getActionsChannel(), game.isOmegaPhaseMode() ? "omega" : null);
@@ -91,9 +98,7 @@ public final class StatusHelper {
                     int threshold = ListPlayerInfoService.getObjectiveThreshold(obbie, game);
                     int playerProgress = ListPlayerInfoService.getPlayerProgressOnObjective(obbie, game, player);
                     boolean toldarHero = false;
-                    if (Mapper.getPublicObjective(obbie)
-                            .getName()
-                            .equalsIgnoreCase(game.getStoredValue("toldarHeroObj"))) {
+                    if (ButtonHelperHeroes.isToldarHeroObjective(game, obbie)) {
                         if (!game.getStoredValue("toldarHeroPlayer").equalsIgnoreCase(player.getFaction())
                                 && AgendaHelper.getPlayersWithLeastPoints(game).contains(player)) {
                             toldarHero = true;
@@ -176,6 +181,7 @@ public final class StatusHelper {
         VeylorAbilitiesHandler.returnUnassignedTightSchedulingAgendas(game);
         VerydithPromissoryHandler.returnPactRenewedAtStartOfStatus(game);
         RevenantPromissoryHandler.returnRebrithAtStartOfStatus(game);
+        KaloraAbilityHandler.firstToScoreMessage(game);
         GameEventService.commit(game, GameEventType.PHASE_STARTED, null, Map.of("phase", "status"));
         PlayerAreaWarningService.warnAllPlayers(game);
         GameEventDraft.open(game);
@@ -326,9 +332,7 @@ public final class StatusHelper {
                     int threshold = ListPlayerInfoService.getObjectiveThreshold(obbie, game);
                     int playerProgress = ListPlayerInfoService.getPlayerProgressOnObjective(obbie, game, player);
                     boolean toldarHero = false;
-                    if (Mapper.getPublicObjective(obbie)
-                            .getName()
-                            .equalsIgnoreCase(game.getStoredValue("toldarHeroObj"))) {
+                    if (ButtonHelperHeroes.isToldarHeroObjective(game, obbie)) {
                         if (!game.getStoredValue("toldarHeroPlayer").equalsIgnoreCase(player.getFaction())
                                 && AgendaHelper.getPlayersWithLeastPoints(game).contains(player)) {
                             toldarHero = true;
@@ -579,9 +583,7 @@ public final class StatusHelper {
                     continue;
                 }
                 PromissoryNoteModel pnModel = Mapper.getPromissoryNotes().get(pn);
-                if (pnModel.getText().contains("eturn this card")
-                        && (pnModel.getText().contains("start of the status phase")
-                                || pnModel.getText().contains("beginning of the status phase"))) {
+                if (pnModel.returnsAtStartOfStatusPhase()) {
                     player.removePromissoryNote(pn);
                     pnOwner.setPromissoryNote(pn);
                     PromissoryNoteHelper.sendPromissoryNoteInfo(game, pnOwner, false);
@@ -681,14 +683,7 @@ public final class StatusHelper {
                     " Good things to share are highlights, plots, current relations with neighbors, or really anything you want (or nothing).";
             MessageHelper.sendMessageToChannelWithButton(p2.getCardsInfoThread(), endOfRoundMessage, editSummary);
 
-            Player obsidian = Helper.getPlayerFromAbility(game, "marionettes");
-            if (obsidian != null
-                    && obsidian.getPuppetedFactionsForPlot("seethe").contains(p2.getFaction())) {
-                String seetheMsg = obsidian.getRepresentation() + ", please destroy one infantry belonging to "
-                        + p2.getRepresentation() + ", using _Seethe_.";
-                List<Button> removeButtons = ButtonHelperModifyUnits.getRemoveThisTypeOfUnitButton(p2, game, "gf");
-                MessageHelper.sendMessageToChannel(obsidian.getCorrectChannel(), seetheMsg, removeButtons);
-            }
+            PlotCardsService.resolveSeetheAtStatusPhase(game, p2);
         }
         if (!missedFollows.isEmpty()) {
             MessageHelper.sendMessageToChannel(game.getMainGameChannel(), String.join("\n", missedFollows));
@@ -1213,8 +1208,8 @@ public final class StatusHelper {
         if (!isStatusScoring(game)) {
             return;
         }
-        KaloraAbilityHandler.resolveStatusPhaseScoring(game);
         List<GameSubEvent> subEvents = GameEventDraft.drain(game);
+        KaloraAbilityHandler.resolveStatusPhaseScoring(game, subEvents);
         if (subEvents.isEmpty()) {
             return;
         }

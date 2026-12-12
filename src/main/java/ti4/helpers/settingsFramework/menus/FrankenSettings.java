@@ -86,8 +86,7 @@ public class FrankenSettings extends SettingsMenu {
                         "Banned Factions",
                         "Ban faction",
                         "Unban faction",
-                        legalFactionOptions(game.isThundersEdge(), false, false, false, false)
-                                .entrySet(),
+                        legalFactionOptions(true, true, true, true, true).entrySet(),
                         empty,
                         empty) {
                     @Override
@@ -298,7 +297,12 @@ public class FrankenSettings extends SettingsMenu {
 
     @Override
     protected void updateTransientSettings() {
-        bannedFactions.setAllValues(getLegalFactionOptions());
+        Map<String, FactionModel> factionOptions = new LinkedHashMap<>(getLegalFactionOptions());
+        for (String faction : bannedFactions.getKeys()) {
+            FactionModel factionModel = Mapper.getFaction(faction);
+            if (factionModel != null) factionOptions.put(faction, factionModel);
+        }
+        bannedFactions.setAllValues(factionOptions);
     }
 
     void applyHomebrewSettings() {

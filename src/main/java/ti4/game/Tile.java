@@ -21,9 +21,9 @@ import lombok.Setter;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
-import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.natau.NatauAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.thrones.ThronesAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsBRButtonHandler;
+import ti4.discord.interactions.buttons.handlers.unit.monuments.TheodisiMonumentsHandler;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.CommandCounterHelper;
@@ -43,6 +43,7 @@ import ti4.model.TokenModel;
 import ti4.model.UnitModel;
 import ti4.model.WormholeModel;
 import ti4.service.emoji.TI4Emoji;
+import ti4.service.fow.TacticalFogService;
 import ti4.service.map.CustomHyperlaneService;
 
 public class Tile {
@@ -368,7 +369,9 @@ public class Tile {
         if (!game.isFowMode()) {
             return false;
         }
-        if (game.isLightFogMode() && player.getFogTiles().containsKey(getPosition())) {
+        if (game.isLightFogMode()
+                && player.getFogTiles().containsKey(getPosition())
+                && !TacticalFogService.isChartedOnly(game, player, getPosition())) {
             return false;
         }
         // default all tiles to being foggy to prevent unintended info leaks
@@ -525,8 +528,13 @@ public class Tile {
 
     @JsonIgnore
     public boolean isSupernova() {
+        return isSupernova(null, null);
+    }
+
+    @JsonIgnore
+    public boolean isSupernova(Game game, Player player) {
         if (hasAnyToken("token_supernova_async.png")) return true;
-        return getTileModel().isSupernova();
+        return getTileModel().isSupernova() || TheodisiMonumentsHandler.isThroneSupernova(game, player, this);
     }
 
     @JsonIgnore
@@ -728,16 +736,18 @@ public class Tile {
 
     @JsonIgnore
     public boolean isAnomaly(Game game, Player player) {
-        if (isAsteroidField() || isSupernova() || isNebula(game) || isGravityRift(game, player) || isScar(game)) {
+        if (isAsteroidField()
+                || isSupernova(game, player)
+                || TheodisiMonumentsHandler.hasThroneInSystem(game, this)
+                || isNebula(game)
+                || isGravityRift(game, player)
+                || isScar(game)) {
             return true;
         }
         if (game != null
                 && ThronesAbilityHandler.tracesOfRuinIsActive(game)
                 && getPlanetUnitHolders().stream()
                         .anyMatch(planet -> ThronesAbilityHandler.isThronePlanet(planet.getName()))) {
-            return true;
-        }
-        if (NatauAbilityHandler.hasNatauMech(game, this, player)) {
             return true;
         }
         return hasAnyToken("token_ds_wound.png", "token_ds_sigil.png", "token_anomalydummy.png");

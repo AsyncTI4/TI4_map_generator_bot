@@ -30,14 +30,14 @@ public final class OutlinedText {
             @Nullable Color outlineColor) {
         if (text == null) return;
         FontMetrics metrics = g2.getFontMetrics();
-        int left = alignX(x, metrics.stringWidth(text), horizontal);
+        int left = alignX(x, ImageText.stringWidth(g2, text), horizontal);
         int baseline = alignY(y, metrics.getAscent() - metrics.getDescent(), vertical);
         if (outlineColor == null && fill == null) {
             outlineColor = Color.BLACK;
             fill = Color.WHITE;
         }
         if (outlineColor == null) {
-            g2.drawString(text, left, baseline);
+            ImageText.drawString(g2, text, left, baseline);
             return;
         }
         drawOutlined(g2, text, left, baseline, outline == null ? DEFAULT_OUTLINE : outline, outlineColor, fill);
@@ -90,8 +90,7 @@ public final class OutlinedText {
         Stroke originalStroke = g2.getStroke();
         RenderingHints originalHints = g2.getRenderingHints();
 
-        Shape glyphs =
-                g2.getFont().createGlyphVector(g2.getFontRenderContext(), text).getOutline();
+        Shape glyphs = ImageText.outline(g2, text);
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g2.translate(x, y);
         g2.setColor(outlineColor);

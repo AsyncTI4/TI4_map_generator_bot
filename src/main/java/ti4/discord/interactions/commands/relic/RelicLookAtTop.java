@@ -6,6 +6,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.RelicModel;
@@ -21,7 +22,7 @@ class RelicLookAtTop extends GameStateSubcommand {
         Player player = getPlayer();
         List<String> relicDeck = game.getAllRelics();
         if (relicDeck.isEmpty()) {
-            MessageHelper.sendMessageToEventChannel(event, "Relic deck is empty");
+            MessageHelper.sendMessageToEventChannel(event, Msg.of("explore.relic.deckEmpty"), getGame());
             return;
         }
         String relicID = relicDeck.getFirst();
