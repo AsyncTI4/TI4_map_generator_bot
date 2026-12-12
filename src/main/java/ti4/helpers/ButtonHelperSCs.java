@@ -68,6 +68,7 @@ import ti4.service.leader.agent.modules.homebrew.bluereverie.KaltrimAgent;
 import ti4.service.megagame.MegagameFollowGuard;
 import ti4.service.megagame.MegagameGroupService;
 import ti4.service.objectives.ScorePublicObjectiveService;
+import ti4.service.strategycard.ImperialDrawQueue;
 import ti4.service.strategycard.PlayStrategyCardService;
 import ti4.service.strategycard.StrategyCardMessageService;
 import ti4.service.unit.AddUnitService;
@@ -496,9 +497,11 @@ public final class ButtonHelperSCs {
         }
         List<Player> players = PlayStrategyCardService.getPlayersInFollowOrder(game, imperialHolder);
         String key2 = "queueToDrawSOs";
-        String key3 = "potentialBlockers";
+        Player playerHoldingUpDraw =
+                ImperialDrawQueue.playerHoldingUp(game, players, player).orElse(null);
         SupportedLanguage lang = Lang.forCorrectChannel(player);
         String message = reactionText(StrategyCardFollowMessages.drewSecret(), player, game);
+        boolean drewSecret = false;
         for (Player player2 : players) {
             if (player2 == player) {
                 game.drawSecretObjective(player.getUserID());
@@ -515,9 +518,11 @@ public final class ButtonHelperSCs {
                     LunariumBreakthroughHandler.offerDarkSideExploitationButtons(game, player);
                 }
                 SecretObjectiveInfoService.sendSecretObjectiveInfo(game, player, event);
+                ImperialDrawQueue.recordResponse(game, player);
+                drewSecret = true;
                 break;
             }
-            if (game.getStoredValue(key3).contains(player2.getFaction() + "*")) {
+            if (player2 == playerHoldingUpDraw) {
                 message = StrategyCardFollowMessages.render(StrategyCardFollowMessages.secretQueued(), lang, game);
                 if (!game.isFowMode()) {
                     message += "\n"
@@ -541,6 +546,9 @@ public final class ButtonHelperSCs {
             }
         }
         ReactionService.addReaction(event, game, player, message);
+        if (drewSecret && !ImperialDrawQueue.mustDiscardAfterDrawing(game, player)) {
+            Helper.resolveQueueSavingFirst(game, "Imperial queue drawn after an earlier seat drew");
+        }
     }
 
     @ButtonHandler("sc_refresh")
@@ -1932,8 +1940,9 @@ public final class ButtonHelperSCs {
             key = "potentialBlockers";
             if (game.getStoredValue(key).contains(player.getFaction() + "*")) {
                 game.setStoredValue(key, game.getStoredValue(key).replace(player.getFaction() + "*", ""));
-                Helper.resolveQueueSavingFirst(game, "Imperial queue drawn after declining to follow");
             }
+            ImperialDrawQueue.recordResponse(game, player);
+            Helper.resolveQueueSavingFirst(game, "Imperial queue drawn after declining to follow");
         }
         int scNum2 = scNum;
         GameMessage gameMessage = GameMessageManager.getOne(

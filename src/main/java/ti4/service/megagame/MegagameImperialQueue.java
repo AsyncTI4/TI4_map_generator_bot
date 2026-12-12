@@ -5,6 +5,7 @@ import java.util.Objects;
 import lombok.experimental.UtilityClass;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.service.strategycard.ImperialDrawQueue;
 
 @UtilityClass
 public class MegagameImperialQueue {
@@ -20,14 +21,21 @@ public class MegagameImperialQueue {
             removeEntry(game, NOT_DISCARDING, member);
             removeEntry(game, QUEUE, member);
             removeEntry(game, BLOCKERS, member);
+            ImperialDrawQueue.recordResponse(game, member);
         }
         if (!game.isQueueSO()) {
             return;
         }
         for (Player member : order) {
+            boolean scoresInsteadOfDrawing = member == holder && member.controlsMecatol(true);
+            boolean cannotKeepADrawnSecret =
+                    member.getSoScored() == member.getMaxSOCount() && !game.isSecretsOnlyMode();
+            if (!scoresInsteadOfDrawing && !cannotKeepADrawnSecret) {
+                ImperialDrawQueue.awaitResponseFrom(game, member);
+            }
             boolean clear = member.getSecretsCountedTowardLimit() < member.getMaxSOCount()
-                    || (member.getSoScored() == member.getMaxSOCount() && !game.isSecretsOnlyMode())
-                    || (member == holder && member.controlsMecatol(true));
+                    || cannotKeepADrawnSecret
+                    || scoresInsteadOfDrawing;
             addEntry(game, clear ? NOT_DISCARDING : BLOCKERS, member);
         }
     }

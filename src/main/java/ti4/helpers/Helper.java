@@ -149,6 +149,7 @@ import ti4.service.megagame.MegagameImperialQueue;
 import ti4.service.milty.MiltyDraftManager;
 import ti4.service.milty.MiltyDraftTile;
 import ti4.service.objectives.ScorePublicObjectiveService;
+import ti4.service.strategycard.ImperialDrawQueue;
 import ti4.service.strategycard.PlayStrategyCardService;
 import ti4.service.unit.CheckUnitContainmentService;
 import ti4.service.unit.RemoveUnitService;
@@ -295,6 +296,13 @@ public final class Helper {
         List<Player> players = PlayStrategyCardService.getPlayersInFollowOrder(game, imperialHolder);
         for (Player player : players) {
             if (game.getStoredValue(key2).contains(player.getFaction() + "*")) {
+                Player playerHoldingUpDraw =
+                        ImperialDrawQueue.playerHoldingUp(game, players, player).orElse(null);
+                if (playerHoldingUpDraw != null) {
+                    draws.addBlocker(playerHoldingUpDraw);
+                    break;
+                }
+                ImperialDrawQueue.recordResponse(game, player);
                 game.drawSecretObjective(player.getUserID());
                 boolean plausibleDeniability = player.hasAbility("plausible_deniability");
                 if (plausibleDeniability) {

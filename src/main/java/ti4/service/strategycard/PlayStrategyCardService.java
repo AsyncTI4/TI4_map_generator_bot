@@ -1065,6 +1065,7 @@ public class PlayStrategyCardService {
 
         String key = "factionsThatAreNotDiscardingSOs";
         game.setStoredValue(key, game.getStoredValue(key) + player.getFaction() + "*");
+        ImperialDrawQueue.recordResponse(game, player);
     }
 
     private static void removeFollowButtons(List<Button> scButtons) {
@@ -1192,14 +1193,21 @@ public class PlayStrategyCardService {
         game.setStoredValue(key, "");
         game.setStoredValue(key2, "");
         game.setStoredValue(key3, "");
+        ImperialDrawQueue.clearAwaitedResponses(game);
         List<Player> players = getPlayersInFollowOrder(game, imperialHolder);
         if (game.isQueueSO()) {
             for (Player player : players) {
+                boolean scoresInsteadOfDrawing = player == imperialHolder
+                        && player.controlsMecatol(true)
+                        && !game.getPhaseOfGame().contains("agenda");
+                boolean cannotKeepADrawnSecret =
+                        player.getSoScored() == player.getMaxSOCount() && !game.isSecretsOnlyMode();
+                if (!scoresInsteadOfDrawing && !cannotKeepADrawnSecret) {
+                    ImperialDrawQueue.awaitResponseFrom(game, player);
+                }
                 if (player.getSecretsCountedTowardLimit() < player.getMaxSOCount()
-                        || (player.getSoScored() == player.getMaxSOCount() && !game.isSecretsOnlyMode())
-                        || (player == imperialHolder
-                                && player.controlsMecatol(true)
-                                && !game.getPhaseOfGame().contains("agenda"))) {
+                        || cannotKeepADrawnSecret
+                        || scoresInsteadOfDrawing) {
                     game.setStoredValue(key, game.getStoredValue(key) + player.getFaction() + "*");
                 } else {
                     game.setStoredValue(key3, game.getStoredValue(key3) + player.getFaction() + "*");
