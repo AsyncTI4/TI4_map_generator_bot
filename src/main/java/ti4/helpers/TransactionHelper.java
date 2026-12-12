@@ -3649,6 +3649,7 @@ public class TransactionHelper {
 
     public static void startTransaction(
             Game game, Player player, Player p2, MessageChannel channel, boolean showTransactables) {
+        BrokeredTransactionService.drop(game, player, p2);
         player.clearTransactionItemsWithPlayer(p2);
         SupportedLanguage lang = Lang.of(player);
         List<Button> buttons = getStuffToTransButtonsOld(game, player, p2, lang);

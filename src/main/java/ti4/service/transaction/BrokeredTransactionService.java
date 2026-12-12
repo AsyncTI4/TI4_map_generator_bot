@@ -4,7 +4,9 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import lombok.experimental.UtilityClass;
@@ -25,6 +27,8 @@ import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
+import ti4.model.Mapper;
+import ti4.model.PromissoryNoteModel;
 
 @UtilityClass
 public class BrokeredTransactionService {
@@ -37,6 +41,7 @@ public class BrokeredTransactionService {
     private static final String APPROVE = "approveBrokeredTransaction_";
     private static final String DECLINE = "declineBrokeredTransaction_";
     private static final int MAX_BUTTON_ID_LENGTH = 100;
+    private static final String PROMISSORY_NOTES = "PNs";
 
     public static boolean isEnabled(Game game) {
         return !game.getStoredValue(SETTING_KEY).isEmpty();
@@ -63,11 +68,17 @@ public class BrokeredTransactionService {
 
     private static void sendBrokerChoice(Game game, Player sender, Player receiver, Msg header) {
         SupportedLanguage lang = Lang.of(sender);
-        List<List<Player>> routes = BrokerRoutes.find(game, sender, receiver).stream()
-                .filter(route -> routeButtonId(receiver, route).length() <= MAX_BUTTON_ID_LENGTH)
-                .toList();
-        Msg choice = Msg.of(routes.isEmpty() ? "transaction.broker.noneAvailable" : "transaction.broker.choose")
-                .with("target", Arg.player(receiver, PlayerForm.REPRESENTATION_NO_PING));
+        Optional<PromissoryNoteModel> playAreaNote = noteBoundForPlayArea(game, sender, receiver);
+        List<List<Player>> routes = playAreaNote.isPresent()
+                ? List.of()
+                : BrokerRoutes.find(game, sender, receiver).stream()
+                        .filter(route -> routeButtonId(receiver, route).length() <= MAX_BUTTON_ID_LENGTH)
+                        .toList();
+        Msg choice = playAreaNote
+                .map(note -> Msg.of("transaction.broker.playAreaNote").with("note", Arg.raw(note.getName())))
+                .orElseGet(() -> Msg.of(
+                                routes.isEmpty() ? "transaction.broker.noneAvailable" : "transaction.broker.choose")
+                        .with("target", Arg.player(receiver, PlayerForm.REPRESENTATION_NO_PING)));
         String message = render(header, lang, game) + "\n" + render(choice, lang, game);
 
         List<Button> buttons = new ArrayList<>();
@@ -321,6 +332,33 @@ public class BrokeredTransactionService {
 
     static String pendingKey(Player sender, Player receiver) {
         return PENDING_KEY + "_" + sender.getFaction() + "_" + receiver.getFaction();
+    }
+
+    static Optional<PromissoryNoteModel> noteBoundForPlayArea(Game game, Player sender, Player receiver) {
+        return sender.getTransactionItemsWithPlayer(receiver).stream()
+                .map(item -> promissoryNoteIn(game, item))
+                .flatMap(Optional::stream)
+                .filter(PromissoryNoteModel::isPlayedDirectlyToPlayArea)
+                .findFirst();
+    }
+
+    private static Optional<PromissoryNoteModel> promissoryNoteIn(Game game, String item) {
+        String[] parts = item.split("_", 4);
+        if (parts.length < 4 || !PROMISSORY_NOTES.equals(parts[2]) || parts[3].startsWith("generic")) {
+            return Optional.empty();
+        }
+        Player holder = game.getPlayerFromColorOrFaction(parts[0].substring("sending".length()));
+        if (holder == null) return Optional.empty();
+        return promissoryNoteAlias(holder, parts[3]).map(Mapper::getPromissoryNote);
+    }
+
+    private static Optional<String> promissoryNoteAlias(Player holder, String detail) {
+        if (!NumberUtils.isDigits(detail)) return Optional.of(detail.replace("fin9", "_"));
+        int index = Integer.parseInt(detail);
+        return holder.getPromissoryNotes().entrySet().stream()
+                .filter(note -> note.getValue() == index)
+                .map(Map.Entry::getKey)
+                .findFirst();
     }
 
     private static List<Player> playersNamedIn(Game game, String colors) {

@@ -195,6 +195,36 @@ class BrokeredTransactionServiceTest extends BaseTi4Test {
     }
 
     @Test
+    void aNoteThatGoesStraightToThePlayAreaCannotBeBrokered() {
+        sol.setPromissoryNote("blue_an", 7);
+        sol.addTransactionItem("sendingsol_receivingjolnar_PNs_7");
+
+        assertThat(BrokeredTransactionService.noteBoundForPlayArea(game, sol, jolnar))
+                .hasValueSatisfying(note -> assertThat(note.getAlias()).isEqualTo("blue_an"));
+    }
+
+    @Test
+    void aNoteAskedForFromTheReceiverIsCheckedToo() {
+        sol.addTransactionItem("sendingjolnar_receivingsol_PNs_purplefin9sftt");
+
+        assertThat(BrokeredTransactionService.noteBoundForPlayArea(game, sol, jolnar))
+                .hasValueSatisfying(note -> assertThat(note.getAlias()).isEqualTo("purple_sftt"));
+    }
+
+    @Test
+    void notesKeptInHandAndUnspecifiedNotesCanBeBrokered() {
+        // Trade Convoys goes to the play area only when its holder plays it, so a Broker could pass it on.
+        sol.setPromissoryNote("blue_ta", 3);
+        sol.addTransactionItem("sendingsol_receivingjolnar_PNs_3");
+        sol.addTransactionItem("sendingsol_receivingjolnar_PNs_convoys");
+        sol.addTransactionItem("sendingsol_receivingjolnar_PNs_generic1");
+        sol.addTransactionItem("sendingsol_receivingjolnar_Comms_3");
+
+        assertThat(BrokeredTransactionService.noteBoundForPlayArea(game, sol, jolnar))
+                .isEmpty();
+    }
+
+    @Test
     void approvalsSurviveASaveAndReload() {
         BrokeredTransaction transaction =
                 accepted(BrokeredTransactionService.startRequest(game, sol, jolnar, List.of(hacan, arborec)));
