@@ -13,8 +13,6 @@ import ti4.service.emoji.TechEmojis;
 
 public final class LandingPlanetNotes {
 
-    static final String ATTACHMENTS_EMOJI = "🇦";
-
     private static final List<String> TRAIT_ORDER = List.of("cultural", "hazardous", "industrial");
 
     private LandingPlanetNotes() {}
@@ -33,7 +31,7 @@ public final class LandingPlanetNotes {
                 + (planet.isLegendary() ? MiscEmojis.LegendaryPlanet.toString() : "")
                 + traitEmojis(planet)
                 + techSpecialtyEmojis(planet)
-                + (planet.getAttachments().isEmpty() ? "" : ATTACHMENTS_EMOJI);
+                + (planet.hasAttachment() ? " (attachment)" : "");
     }
 
     private static boolean isDemilitarized(Planet planet) {

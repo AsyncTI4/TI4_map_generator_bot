@@ -36,6 +36,16 @@ class LandingPlanetNotesTest extends BaseTi4Test {
     }
 
     @Test
+    void sleeperTokenDoesNotMarkPlanetAsAttached() {
+        Planet mecatol = new Planet("mr", new Point(0, 0));
+        String original = LandingPlanetNotes.forPlanet(mecatol);
+
+        mecatol.addToken("token_sleeper.png");
+
+        assertEquals(original, LandingPlanetNotes.forPlanet(mecatol));
+    }
+
+    @Test
     void legendaryPlanetWithAttachmentShowsLegendaryBeforeTraitsAndAttachmentLast() {
         // Primor is a 2/1 legendary Cultural planet; Paradise World adds 2 influence.
         Planet primor = new Planet("primor", new Point(0, 0));
@@ -46,7 +56,7 @@ class LandingPlanetNotesTest extends BaseTi4Test {
                 + MiscEmojis.getInfluenceEmoji(3)
                 + MiscEmojis.LegendaryPlanet
                 + ExploreEmojis.Cultural
-                + LandingPlanetNotes.ATTACHMENTS_EMOJI;
+                + " (attachment)";
         assertEquals(expected, LandingPlanetNotes.forPlanet(primor));
     }
 }
