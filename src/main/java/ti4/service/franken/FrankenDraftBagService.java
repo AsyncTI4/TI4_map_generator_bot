@@ -600,7 +600,10 @@ public class FrankenDraftBagService {
     }
 
     public static void updateFinishedBuildingMessage(Game game) {
-        String msg = game.getActiveBagDraft().getFinishedBuildingMessage();
+        BagDraft draft = game.getActiveBagDraft();
+        if (draft == null) return;
+
+        String msg = draft.getFinishedBuildingMessage();
         GameMessageType type = GameMessageType.BAG_DRAFT;
         Optional<GameMessage> gm = GameMessageManager.getOne(game.getName(), type);
         gm.ifPresentOrElse(updateStatusMessage(game, msg, type), sendNewStatusMessage(game, msg, type));
