@@ -14,6 +14,7 @@ import ti4.helpers.NewStuffHelper;
 import ti4.message.MessageHelper;
 import ti4.model.TechnologyModel;
 import ti4.model.TechnologyModel.TechnologyType;
+import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.tech.ListTechService;
 
 @UtilityClass
@@ -75,6 +76,7 @@ public class DeepReachesStartingTechHandler {
             return;
         }
         player.addTech(techId);
+        CommanderUnlockCheckService.checkAllPlayersInGame(game, "netrunners");
         int remaining = getRemainingTechs(game, player) - 1;
         if (remaining <= 0) {
             game.removeStoredValue(REMAINING_TECHS + player.getFaction());

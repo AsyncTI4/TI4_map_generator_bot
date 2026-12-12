@@ -3,7 +3,7 @@ package ti4.service.tournament;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -11,8 +11,9 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
+import java.util.function.ToDoubleFunction;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.container.Container;
 import net.dv8tion.jda.api.components.container.ContainerChildComponent;
@@ -27,17 +28,18 @@ import net.dv8tion.jda.api.utils.messages.MessageCreateBuilder;
 import net.dv8tion.jda.api.utils.messages.MessageCreateData;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.function.Consumers;
+import ti4.image.chart.Chart;
+import ti4.image.chart.Charts;
+import ti4.image.chart.IconTableRenderer;
+import ti4.image.io.EncodedImage;
 import ti4.image.io.ImageEncoder;
 import ti4.logging.BotLogger;
 import ti4.message.componentsV2.ComponentPanel;
-import ti4.model.FactionModel;
-import ti4.model.Mapper;
+import ti4.service.tournament.TournamentFactionPlay.PlayerPlay;
 import ti4.service.tournament.TournamentFactionTable.Row;
 import ti4.service.tournament.TournamentGameSnapshot.Seat;
-import ti4.service.tournament.TournamentSliceValue.Anomaly;
 import ti4.service.tournament.TournamentSliceValue.Slice;
-import ti4.service.tournament.TournamentStatsImage.Bar;
-import ti4.service.tournament.TournamentStatsImage.Chart;
+import ti4.spring.service.gameevent.GameEventService;
 import ti4.spring.service.tournament.Tournament;
 import ti4.spring.service.tournament.TournamentEntry;
 import ti4.spring.service.tournament.TournamentService;
@@ -49,10 +51,9 @@ public class TournamentStats {
     private static final long DAY_MILLIS = 24 * 3600_000L;
     private static final int LIST_SIZE = 5;
     private static final int HIGHLIGHTS = 3;
-    private static final double CLOSE_TO_TABLE = 1.0;
+    private static final double NOISE_LEADER_POINTS = 4;
+    private static final double NOISE_RANK_GAP = 1;
     private static final int TEXT_BUDGET = Message.MAX_CONTENT_LENGTH_COMPONENT_V2 - 200;
-    private static final String CHART_FILE = "tournament_stats.png";
-    private static final String FACTIONS_FILE = "tournament_factions.png";
     private static final TournamentJobGuard<Long> RUNNING = new TournamentJobGuard<>();
     private static final Map<Long, Report> CACHE = new ConcurrentHashMap<>();
     private static final Comparator<TournamentGameSnapshot> BY_ROUND = Comparator.comparingInt(
@@ -61,7 +62,17 @@ public class TournamentStats {
             .thenComparing(Comparator.comparingLong(TournamentGameSnapshot::onTurnMillis)
                     .reversed());
 
-    public record Report(long createdAt, List<String> sections, byte[] chart, byte[] factionTable) {}
+    public record Report(long createdAt, List<String> sections, List<Picture> pictures) {}
+
+    public record Picture(String fileName, byte[] bytes) {
+
+        static Picture of(String name, BufferedImage image) {
+            EncodedImage encoded = ImageEncoder.forDiscord(image);
+            return new Picture(name + "." + encoded.format(), encoded.bytes());
+        }
+    }
+
+    record Chance(int hits, int of, double expected) {}
 
     record PlayerSlice(TournamentGameSnapshot game, Seat seat, Slice slice, double versusTable, int rank) {}
 
@@ -74,6 +85,7 @@ public class TournamentStats {
         }
         boolean started = RUNNING.submit(id, "Tournament stats " + id, 120, () -> {
             Report report = gather(tournament);
+            evictOld(report.createdAt());
             CACHE.put(id, report);
             deliver(tournament, event, report);
         });
@@ -84,6 +96,10 @@ public class TournamentStats {
                         : "The stats are already being gathered. They show up here when done.");
     }
 
+    private static void evictOld(long now) {
+        CACHE.values().removeIf(report -> now - report.createdAt() >= CACHE_MILLIS);
+    }
+
     private static Report gather(Tournament tournament) {
         List<TournamentEntry> entries = TournamentService.getBean().entries(tournament.getId());
         Map<Integer, String> games = new TreeMap<>();
@@ -92,12 +108,51 @@ public class TournamentStats {
             if (gameName != null) games.put(group, gameName);
         });
         List<TournamentGameSnapshot> snapshots = TournamentGameSnapshot.load(games, true);
+        Map<String, TournamentPlayStats> plays = plays(snapshots);
         long now = System.currentTimeMillis();
-        List<String> sections = sections(tournament, snapshots, games.size(), now);
-        BufferedImage chart = TournamentStatsImage.draw(charts(snapshots));
-        List<Row> factions = factionRows(snapshots, playerSlices(snapshots));
-        byte[] factionTable = factions.isEmpty() ? null : ImageEncoder.png(TournamentFactionTable.draw(factions));
-        return new Report(now, sections, ImageEncoder.png(chart), factionTable);
+        List<String> sections = sections(tournament, snapshots, plays, games.size(), now);
+        return new Report(now, sections, pictures(snapshots, plays));
+    }
+
+    private static Map<String, TournamentPlayStats> plays(List<TournamentGameSnapshot> games) {
+        Map<String, TournamentPlayStats> plays = new HashMap<>();
+        for (TournamentGameSnapshot game : games) {
+            try {
+                plays.put(
+                        game.gameName(),
+                        TournamentPlayStats.of(GameEventService.getBean()
+                                .statEvents(game.gameName(), game.eventCounter(), TournamentPlayStats.ARCHETYPES)));
+            } catch (RuntimeException e) {
+                BotLogger.error("Tournament stats could not read the events of " + game.gameName(), e);
+            }
+        }
+        return plays;
+    }
+
+    private static List<Picture> pictures(List<TournamentGameSnapshot> games, Map<String, TournamentPlayStats> plays) {
+        List<PlayerSlice> slices = playerSlices(games);
+        List<PlayerPlay> players = TournamentFactionPlay.players(games, plays);
+        List<TournamentFactionPlay> factionPlay = TournamentFactionPlay.of(players);
+        List<Picture> pictures = new ArrayList<>();
+        pictures.add(chartPicture("tournament_overview", TournamentStatCharts.overview(games, plays)));
+        if (!slices.isEmpty()) {
+            pictures.add(chartPicture("tournament_slices", TournamentStatCharts.slices(slices)));
+        }
+        if (factionPlay.stream().anyMatch(TournamentFactionPlay::enoughPicks)) {
+            pictures.add(chartPicture("tournament_factions", TournamentStatCharts.factions(factionPlay)));
+        }
+        pictures.add(chartPicture("tournament_games", TournamentStatCharts.games(games, plays, players)));
+        List<Row> factions = factionRows(games, slices);
+        if (!factions.isEmpty()) {
+            pictures.add(Picture.of("tournament_faction_results", TournamentFactionTable.draw(factions)));
+            pictures.add(Picture.of(
+                    "tournament_play_style", IconTableRenderer.draw(TournamentStatCharts.playStyle(factionPlay))));
+        }
+        return pictures;
+    }
+
+    private static Picture chartPicture(String name, List<Chart> charts) {
+        return Picture.of(name, Charts.render(charts, Charts.MAX_COLUMNS));
     }
 
     private static void deliver(Tournament tournament, ButtonInteractionEvent event, Report report) {
@@ -140,17 +195,24 @@ public class TournamentStats {
 
     private static List<ContainerChildComponent> images(Report report) {
         List<ContainerChildComponent> images = new ArrayList<>();
-        images.add(gallery(report.chart(), CHART_FILE));
-        if (report.factionTable() != null) images.add(gallery(report.factionTable(), FACTIONS_FILE));
+        for (Picture picture : report.pictures()) {
+            images.add(MediaGallery.of(
+                    MediaGalleryItem.fromFile(FileUpload.fromData(picture.bytes(), picture.fileName()))));
+        }
         return images;
-    }
-
-    private static MediaGallery gallery(byte[] png, String fileName) {
-        return MediaGallery.of(MediaGalleryItem.fromFile(FileUpload.fromData(png, fileName)));
     }
 
     static List<String> sections(
             Tournament tournament, List<TournamentGameSnapshot> games, int expectedGames, long now) {
+        return sections(tournament, games, Map.of(), expectedGames, now);
+    }
+
+    static List<String> sections(
+            Tournament tournament,
+            List<TournamentGameSnapshot> games,
+            Map<String, TournamentPlayStats> plays,
+            int expectedGames,
+            long now) {
         List<String> sections = new ArrayList<>();
         sections.add("## Tournament stats · " + tournament.displayName() + "\n-# As of <t:" + now / 1000 + ":t> · "
                 + games.size() + " of " + expectedGames + " games loaded.");
@@ -163,6 +225,7 @@ public class TournamentStats {
         sections.add(factions(factionRows(games, slices)));
         sections.add(pace(games));
         sections.add(slices(games, slices));
+        sections.add(play(games, plays));
         return sections;
     }
 
@@ -260,7 +323,7 @@ public class TournamentStats {
         return new Row(
                 faction,
                 seats.getFirst().factionEmoji(),
-                factionName(faction),
+                TournamentFactionPlay.name(faction),
                 seats.size(),
                 seats.stream().mapToInt(Seat::victoryPoints).average().orElse(0),
                 slices.isEmpty()
@@ -306,11 +369,6 @@ public class TournamentStats {
         return StringUtils.isBlank(row.emoji()) ? row.name() : row.emoji() + " " + row.name();
     }
 
-    private static String factionName(String faction) {
-        FactionModel model = Mapper.getFaction(faction);
-        return model == null ? faction : model.getFactionName();
-    }
-
     private static String pace(List<TournamentGameSnapshot> games) {
         List<TournamentGameSnapshot> running =
                 games.stream().filter(game -> !game.ended()).toList();
@@ -351,138 +409,136 @@ public class TournamentStats {
         if (players.isEmpty()) return "**Slices:** no slice data." + missing;
         List<String> lines = new ArrayList<>();
         lines.add("**Slices** (" + players.size() + " players)");
-        lines.add("-# Value as the slice generator scores it: resources ×0.8, influence ×0.9, flex ×1,"
-                + " legendary +1.5, tech skip +1, alpha/beta wormhole +0.5, other wormhole +1.5,"
-                + " gravity rift +0.5, supernova −1.");
         String bestSlice = bestSlice(players);
-        if (bestSlice != null) lines.add("-# Best slice at the table: " + bestSlice);
-        lines.add("-# Average VP by slice rank at the table: " + rankAverages(players));
-        String winners = winnersByRank(players);
-        if (winners != null) lines.add("-# Winners by slice rank: " + winners);
-        lines.add("-# Slice vs table average: " + versusBands(players));
-        lines.add("-# Tech skips vs VP: " + skipBands(players));
-        Map<Anomaly, List<Integer>> anomalies = new EnumMap<>(Anomaly.class);
-        for (PlayerSlice player : players) {
-            for (Anomaly anomaly : player.slice().anomalies()) {
-                anomalies
-                        .computeIfAbsent(anomaly, a -> new ArrayList<>())
-                        .add(player.seat().victoryPoints());
-            }
-        }
-        if (!anomalies.isEmpty()) {
-            List<String> parts = new ArrayList<>();
-            anomalies.forEach((anomaly, points) ->
-                    parts.add(anomaly.label + " " + points.size() + " (" + oneDecimal(average(points)) + " VP)"));
-            lines.add("-# Anomalies in slices: " + String.join(" · ", parts));
-        }
-        long wormholes = players.stream()
-                .filter(player -> player.slice().wormholes() > 0)
-                .count();
-        long legendaries = players.stream()
-                .filter(player -> player.slice().legendaries() > 0)
-                .count();
-        lines.add("-# Slices with a wormhole: " + wormholes + " · with a legendary planet: " + legendaries);
+        if (bestSlice != null) lines.add("-# " + bestSlice);
+        Map<Integer, Double> ranks = rankAverages(players);
+        List<String> rankParts = new ArrayList<>();
+        ranks.forEach((rank, points) -> rankParts.add(ordinal(rank) + " " + oneDecimal(points)));
+        double everyone = players.stream()
+                .mapToInt(player -> player.seat().victoryPoints())
+                .average()
+                .orElse(0);
+        lines.add("-# **Average VP by slice rank at the table:** " + String.join(" · ", rankParts) + " · everyone "
+                + oneDecimal(everyone) + "."
+                + (stillNoise(games, ranks) ? " Differences this small are still noise." : ""));
+        lines.add("-# The Slices picture below has the details. Slice value = how the slice generator scores a slice:"
+                + " resources ×0.8, influence ×0.9, flex ×1, legendary +1.5, tech skip +1, alpha/beta wormhole +0.5,"
+                + " other wormhole +1.5, gravity rift +0.5, supernova −1.");
         return String.join("\n", lines) + missing;
+    }
+
+    private static boolean stillNoise(List<TournamentGameSnapshot> games, Map<Integer, Double> ranks) {
+        double leaders = games.stream()
+                .mapToInt(TournamentGameSnapshot::leaderVictoryPoints)
+                .average()
+                .orElse(0);
+        double spread = ranks.values().stream()
+                        .mapToDouble(Double::doubleValue)
+                        .max()
+                        .orElse(0)
+                - ranks.values().stream().mapToDouble(Double::doubleValue).min().orElse(0);
+        return leaders < NOISE_LEADER_POINTS && spread < NOISE_RANK_GAP;
     }
 
     private static String bestSlice(List<PlayerSlice> players) {
         Map<String, List<PlayerSlice>> tables = players.stream()
                 .collect(Collectors.groupingBy(
                         player -> player.game().gameName(), LinkedHashMap::new, Collectors.toList()));
-        int running = 0;
-        int leading = 0;
-        int ended = 0;
-        int won = 0;
-        for (List<PlayerSlice> table : tables.values()) {
-            TournamentGameSnapshot game = table.getFirst().game();
-            List<PlayerSlice> best =
-                    table.stream().filter(player -> player.rank() == 1).toList();
-            if (game.ended()) {
-                ended++;
-                if (best.stream()
-                        .anyMatch(player ->
-                                game.winnerUserIds().contains(player.seat().userId()))) won++;
-            } else if (game.leaderVictoryPoints() > 0) {
-                running++;
-                if (best.stream().anyMatch(player -> player.seat().victoryPoints() == game.leaderVictoryPoints())) {
-                    leading++;
-                }
-            }
-        }
+        Chance leading = bestSliceChance(tables.values(), false);
+        Chance won = bestSliceChance(tables.values(), true);
         List<String> parts = new ArrayList<>();
-        if (running > 0) parts.add("leads or shares the lead in " + leading + " of " + running + " running games");
-        if (ended > 0) parts.add("won " + won + " of " + ended + " ended games");
-        return parts.isEmpty() ? null : String.join(" · ", parts);
+        if (leading.of() > 0) {
+            parts.add("leads or shares the lead in " + leading.hits() + " of " + leading.of() + " running games"
+                    + " (by chance about " + oneDecimal(leading.expected()) + ")");
+        }
+        if (won.of() > 0) {
+            parts.add("won " + won.hits() + " of " + won.of() + " ended games (by chance about "
+                    + oneDecimal(won.expected()) + ")");
+        }
+        return parts.isEmpty() ? null : "**Best slice at the table** " + String.join(" and ", parts) + ".";
     }
 
-    private static String rankAverages(List<PlayerSlice> players) {
+    static Chance bestSliceChance(Iterable<List<PlayerSlice>> tables, boolean ended) {
+        int hits = 0;
+        int of = 0;
+        double expected = 0;
+        for (List<PlayerSlice> table : tables) {
+            TournamentGameSnapshot game = table.getFirst().game();
+            if (game.ended() != ended || (!ended && game.leaderVictoryPoints() == 0)) continue;
+            List<PlayerSlice> best =
+                    table.stream().filter(player -> player.rank() == 1).toList();
+            long tops = table.stream().filter(player -> isTop(player, ended)).count();
+            if (tops == 0) continue;
+            of++;
+            if (best.stream().anyMatch(player -> isTop(player, ended))) hits++;
+            expected += chanceOfOverlap(table.size(), best.size(), (int) tops);
+        }
+        return new Chance(hits, of, expected);
+    }
+
+    private static boolean isTop(PlayerSlice player, boolean ended) {
+        TournamentGameSnapshot game = player.game();
+        if (ended) return game.winnerUserIds().contains(player.seat().userId());
+        return player.seat().victoryPoints() == game.leaderVictoryPoints();
+    }
+
+    static double chanceOfOverlap(int players, int best, int tops) {
+        double noneOfTheBest = 1;
+        for (int i = 0; i < tops; i++) {
+            noneOfTheBest *= Math.max(0, players - best - i) / (double) (players - i);
+        }
+        return 1 - noneOfTheBest;
+    }
+
+    private static Map<Integer, Double> rankAverages(List<PlayerSlice> players) {
         Map<Integer, List<Integer>> byRank = new TreeMap<>();
         for (PlayerSlice player : players) {
             byRank.computeIfAbsent(player.rank(), rank -> new ArrayList<>())
                     .add(player.seat().victoryPoints());
         }
-        List<String> parts = new ArrayList<>();
-        byRank.forEach((rank, points) -> parts.add(ordinal(rank) + " " + oneDecimal(average(points))));
-        return String.join(" · ", parts);
+        Map<Integer, Double> averages = new TreeMap<>();
+        byRank.forEach((rank, points) -> averages.put(rank, average(points)));
+        return averages;
     }
 
-    private static String winnersByRank(List<PlayerSlice> players) {
-        List<PlayerSlice> ended =
-                players.stream().filter(player -> player.game().ended()).toList();
-        if (ended.isEmpty()) return null;
-        Map<Integer, Integer> wins = new TreeMap<>();
-        for (PlayerSlice player : ended) {
-            boolean winner =
-                    player.game().winnerUserIds().contains(player.seat().userId());
-            wins.merge(player.rank(), winner ? 1 : 0, Integer::sum);
+    private static String play(List<TournamentGameSnapshot> games, Map<String, TournamentPlayStats> plays) {
+        long withEvents = games.stream()
+                .filter(game -> plays.getOrDefault(game.gameName(), TournamentPlayStats.NONE)
+                        .hasEvents())
+                .count();
+        List<TournamentFactionPlay> factions = TournamentFactionPlay.of(TournamentFactionPlay.players(games, plays));
+        List<String> lines = new ArrayList<>();
+        lines.add("**Play** (" + TournamentFactionTable.FEW_PICKS + "+ picks, per round played)");
+        addTopThree(lines, "Most VP", factions, TournamentFactionPlay::victoryPointsPerRound, row -> true);
+        addTopThree(
+                lines,
+                "Most combats",
+                factions,
+                row -> row.combatsPerRound() == null ? 0 : row.combatsPerRound(),
+                row -> row.combatsPerRound() != null);
+        addTopThree(lines, "Most spent", factions, TournamentFactionPlay::spentPerRound, row -> true);
+        if (withEvents < games.size()) {
+            lines.add("-# No game log for " + (games.size() - withEvents) + " of " + games.size()
+                    + " games: combats, techs, trades and pace leave those out.");
         }
-        List<String> parts = new ArrayList<>();
-        wins.forEach((rank, count) -> parts.add(ordinal(rank) + " " + count));
-        return String.join(" · ", parts);
+        return String.join("\n", lines);
     }
 
-    private static String versusBands(List<PlayerSlice> players) {
-        Map<String, List<Integer>> bands = new LinkedHashMap<>();
-        String below = "more than " + oneDecimal(CLOSE_TO_TABLE) + " below";
-        String close = "within " + oneDecimal(CLOSE_TO_TABLE);
-        String above = "more than " + oneDecimal(CLOSE_TO_TABLE) + " above";
-        List.of(below, close, above).forEach(band -> bands.put(band, new ArrayList<>()));
-        for (PlayerSlice player : players) {
-            double versus = player.versusTable();
-            String band = versus < -CLOSE_TO_TABLE ? below : versus > CLOSE_TO_TABLE ? above : close;
-            bands.get(band).add(player.seat().victoryPoints());
-        }
-        List<String> parts = new ArrayList<>();
-        bands.forEach((band, points) -> {
-            if (!points.isEmpty()) {
-                parts.add(band + " ×" + points.size() + ": " + oneDecimal(average(points)) + " VP");
-            }
-        });
-        return String.join(" · ", parts);
+    private static void addTopThree(
+            List<String> lines,
+            String title,
+            List<TournamentFactionPlay> factions,
+            ToDoubleFunction<TournamentFactionPlay> value,
+            Predicate<TournamentFactionPlay> include) {
+        String top = TournamentStatCharts.topThree(
+                factions,
+                value,
+                row -> StringUtils.isBlank(row.emoji()) ? row.name() : row.emoji() + " " + row.name(),
+                include.and(TournamentFactionPlay::enoughPicks));
+        if (top != null) lines.add("-# " + title + ": " + top);
     }
 
-    private static String skipBands(List<PlayerSlice> players) {
-        Map<Integer, List<Integer>> byCount = new TreeMap<>();
-        for (PlayerSlice player : players) {
-            int skips = Math.min(2, player.slice().techSkips());
-            byCount.computeIfAbsent(skips, count -> new ArrayList<>())
-                    .add(player.seat().victoryPoints());
-        }
-        List<String> parts = new ArrayList<>();
-        byCount.forEach((skips, points) ->
-                parts.add(skipLabel(skips) + " ×" + points.size() + ": " + oneDecimal(average(points)) + " VP"));
-        return String.join(" · ", parts);
-    }
-
-    private static String skipLabel(int skips) {
-        return switch (skips) {
-            case 0 -> "no skips";
-            case 1 -> "1 skip";
-            default -> "2+ skips";
-        };
-    }
-
-    private static String ordinal(int rank) {
+    static String ordinal(int rank) {
         int lastTwo = rank % 100;
         if (lastTwo >= 11 && lastTwo <= 13) return rank + "th";
         return switch (rank % 10) {
@@ -491,40 +547,6 @@ public class TournamentStats {
             case 3 -> rank + "rd";
             default -> rank + "th";
         };
-    }
-
-    static List<Chart> charts(List<TournamentGameSnapshot> games) {
-        int maxRound =
-                games.stream().mapToInt(TournamentGameSnapshot::round).max().orElse(0);
-        List<Bar> rounds = IntStream.rangeClosed(1, Math.max(1, maxRound))
-                .mapToObj(round -> new Bar(
-                        "R" + round,
-                        (int) games.stream()
-                                .filter(game -> game.round() == round && !game.ended())
-                                .count(),
-                        (int) games.stream()
-                                .filter(game -> game.round() == round && game.ended())
-                                .count()))
-                .toList();
-        int maxPoints = games.stream()
-                .flatMap(game -> game.seats().stream())
-                .mapToInt(Seat::victoryPoints)
-                .max()
-                .orElse(0);
-        int vpGoal =
-                games.stream().mapToInt(TournamentGameSnapshot::vpGoal).max().orElse(10);
-        List<Bar> victoryPoints = IntStream.rangeClosed(0, Math.max(maxPoints, vpGoal))
-                .mapToObj(points -> new Bar(
-                        String.valueOf(points),
-                        (int) games.stream()
-                                .flatMap(game -> game.seats().stream())
-                                .filter(seat -> seat.victoryPoints() == points)
-                                .count(),
-                        0))
-                .toList();
-        return List.of(
-                new Chart("Games by round", "Running", "Ended", rounds),
-                new Chart("Players by VP", "Players", null, victoryPoints));
     }
 
     private static double average(List<Integer> values) {

@@ -1,6 +1,7 @@
 package ti4.spring.service.gameevent;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
@@ -99,6 +100,20 @@ public class GameEventService {
                         game.getName(), game.getEventSequenceCounter(), sinceEpochMillis)
                 .stream()
                 .map(GameEventService::toDto)
+                .toList();
+    }
+
+    public List<GameStatEvent> statEvents(String gameName, long upToSeq, Collection<String> archetypes) {
+        if (DatabasePersistenceGate.isDisabled() || upToSeq <= 0) return List.of();
+        return gameEventRepository
+                .findByGameNameAndSeqLessThanEqualAndArchetypeInOrderBySeqAsc(gameName, upToSeq, archetypes)
+                .stream()
+                .map(row -> new GameStatEvent(
+                        row.getArchetype(),
+                        row.getFaction(),
+                        row.getRound(),
+                        row.getTimestampEpochMillis(),
+                        row.getPayload()))
                 .toList();
     }
 
