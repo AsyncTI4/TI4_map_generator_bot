@@ -69,16 +69,18 @@ public class BrokeredTransactionService {
     private static void sendBrokerChoice(Game game, Player sender, Player receiver, Msg header) {
         SupportedLanguage lang = Lang.of(sender);
         Optional<PromissoryNoteModel> playAreaNote = noteBoundForPlayArea(game, sender, receiver);
-        List<List<Player>> routes = playAreaNote.isPresent()
+        boolean relayable = BrokeredSettlement.canRelay(sender, receiver);
+        List<List<Player>> routes = playAreaNote.isPresent() || !relayable
                 ? List.of()
                 : BrokerRoutes.find(game, sender, receiver).stream()
                         .filter(route -> routeButtonId(receiver, route).length() <= MAX_BUTTON_ID_LENGTH)
                         .toList();
         Msg choice = playAreaNote
                 .map(note -> Msg.of("transaction.broker.playAreaNote").with("note", Arg.raw(note.getName())))
-                .orElseGet(() -> Msg.of(
-                                routes.isEmpty() ? "transaction.broker.noneAvailable" : "transaction.broker.choose")
-                        .with("target", Arg.player(receiver, PlayerForm.REPRESENTATION_NO_PING)));
+                .orElseGet(() -> relayable
+                        ? Msg.of(routes.isEmpty() ? "transaction.broker.noneAvailable" : "transaction.broker.choose")
+                                .with("target", Arg.player(receiver, PlayerForm.REPRESENTATION_NO_PING))
+                        : Msg.of("transaction.broker.unrelayable"));
         String message = render(header, lang, game) + "\n" + render(choice, lang, game);
 
         List<Button> buttons = new ArrayList<>();
@@ -207,7 +209,7 @@ public class BrokeredTransactionService {
             MessageHelper.sendMessageToPlayerCardsInfoThread(
                     player, aboutTransaction(Msg.of("transaction.broker.youApprovedLast"), player, approved));
             announceApproval(game, approved);
-            TransactionHelper.acceptTransactionOffer(approved.sender(), approved.receiver(), game, event);
+            BrokeredSettlement.settle(game, approved.sender(), approved.brokers(game), approved.receiver(), event);
             ButtonHelper.deleteMessage(event);
             return;
         }

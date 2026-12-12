@@ -92,7 +92,7 @@ An agreement between Players that may include a Transaction and is binding only 
 _Avoid_: Contract
 
 **Brokered transaction**:
-A game option, off by default and never used in Fog of War, that gives two Players who cannot transact buttons to ask other Players to broker a chain of Transactions between them. Each of those Players is a **Broker**. In the chain each Player can transact with the next, from the sender to the receiver. The receiver sees the offer at once; once they accept, every Broker must approve before it completes. A shortcut for legal Transactions: Players are trusted on the timing of each Transaction in the chain.
+A game option, off by default and never used in Fog of War, that gives two Players who cannot transact buttons to ask other Players to broker a chain of Transactions between them. Each of those Players is a **Broker**. In the chain each Player can transact with the next, from the sender to the receiver. The receiver sees the offer at once; once they accept, every Broker must approve. The bot then settles it as that chain of Transactions, one per step, so goods pass through each Broker's hands; debt passes straight between the sender and the receiver. Players are trusted on the timing of each Transaction in the chain.
 _Avoid_: Relay trade, middleman trade
 
 ### Map and pieces
