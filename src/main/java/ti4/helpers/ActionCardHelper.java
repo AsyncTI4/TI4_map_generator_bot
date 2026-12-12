@@ -1615,6 +1615,8 @@ public class ActionCardHelper {
             if ("parley".equals(automationID) || "tf-pax".equals(automationID)) {
                 codedButtons.add(
                         Buttons.green(player.factionButtonChecker() + "resolveParleyStep1", prompts.resolveLabel()));
+                MessageHelper.sendMessageToChannelWithButtons(
+                        channel2, prompts.declareWithPlayer(Target.PLANET_IF_MULTIPLE), codedButtons);
             }
 
             if ("f_deployment".equals(automationID)) {
@@ -2338,11 +2340,6 @@ public class ActionCardHelper {
 
             if ("courageous".equals(automationID)) {
                 MessageHelper.sendMessageToChannel(channel2, prompts.declareWithPlayer(Target.SHIP_IF_MULTIPLE));
-            }
-
-            if ("parley".equals(automationID)) {
-                MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, prompts.declareWithPlayer(Target.PLANET_IF_MULTIPLE), codedButtons);
             }
 
             if ("ghost_squad".equals(automationID)) {

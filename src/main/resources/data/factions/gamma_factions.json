@@ -225,7 +225,7 @@
     },
     {
         "alias": "veilstrike",
-        "factionName": "The Veilstrike Agitator Cells",
+        "factionName": "The Veilstrike Resistance",
         "homeSystem": "15",
         "startingFleet": "1 dd, 2 cv, 3 ff, 3 inf x, sd x",
         "commodities": 3,
@@ -243,7 +243,8 @@
         "abilities": [
             "propaganda_engines",
             "bartering",
-            "covert_operations"
+            "covert_operations",
+            "enemies_of_the_state"
         ],
         "leaders": [
             "veilstrikeagent",
@@ -549,9 +550,9 @@
     },
     {
         "alias": "project",
-        "factionName": "The Elysium Project",
-        "homeSystem": "55",
-        "startingFleet": "1 cv, 1 dn, 1 dd, 5 inf , sd elysium",
+        "factionName": "The Children of Elysium",
+        "homeSystem": "",
+        "startingFleet": "1 cv, 1 dn, 1 dd, 5 inf , sd elysiumy",
         "commodities": 2,
         "factionTech": [
             "ggpey",

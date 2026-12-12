@@ -1,6 +1,7 @@
 package ti4.service.tournament;
 
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -24,5 +25,14 @@ public class TournamentGameMasterAssigner {
             }
         }
         return assignments;
+    }
+
+    public static String leastBusy(
+            List<String> gameMasterIds, Collection<String> currentAssignments, Collection<String> players) {
+        return gameMasterIds.stream()
+                .filter(candidate -> !players.contains(candidate))
+                .min(Comparator.comparingLong(candidate ->
+                        currentAssignments.stream().filter(candidate::equals).count()))
+                .orElse(null);
     }
 }

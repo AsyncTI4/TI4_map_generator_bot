@@ -1008,7 +1008,7 @@ public class StartTurnService {
                     && !ButtonHelperFactionSpecific.getPharadnInf2ReleaseButtons(player, game)
                             .isEmpty()) {
                 startButtons.add(Buttons.gray(
-                        factionChecker + "startPharadnInfRevive", "Release 1 Infantry", FactionEmojis.pharadn));
+                        factionChecker + "startPharadnInfRevive", "DEPLOY 1 Infantry", FactionEmojis.pharadn));
             }
             if (player.hasUnit("tf-vortexer")
                     && !ButtonHelperFactionSpecific.getVortexerReleaseButtons(player, game)

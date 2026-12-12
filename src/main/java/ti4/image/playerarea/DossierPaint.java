@@ -7,6 +7,7 @@ import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.Shape;
+import java.awt.geom.Rectangle2D;
 import java.awt.geom.RoundRectangle2D;
 import java.util.Locale;
 import ti4.game.Game;
@@ -117,6 +118,26 @@ final class DossierPaint {
         g2.setColor(color);
         ImageText.drawString(g2, text, x, baseline);
         return x + ImageText.stringWidth(g2, text);
+    }
+
+    static int centredBaseline(Graphics2D g2, int size, int middle) {
+        Rectangle2D digit =
+                Fonts.ti(size).createGlyphVector(g2.getFontRenderContext(), "0").getVisualBounds();
+        return middle + (int) Math.round(-digit.getY() - digit.getHeight() / 2);
+    }
+
+    static int centredText(Graphics2D g2, String text, int size, Color color, int x, int middle) {
+        return text(g2, text, size, color, x, centredBaseline(g2, size, middle));
+    }
+
+    static void textCentredOn(Graphics2D g2, String text, int size, Color color, double centreX, double centreY) {
+        Rectangle2D bounds = Fonts.ti(size)
+                .createGlyphVector(g2.getFontRenderContext(), text)
+                .getVisualBounds();
+        g2.setFont(Fonts.ti(size));
+        g2.setColor(color);
+        g2.drawString(text, (float) (centreX - bounds.getX() - bounds.getWidth() / 2), (float)
+                (centreY - bounds.getY() - bounds.getHeight() / 2));
     }
 
     static int width(Graphics2D g2, String text, int size) {

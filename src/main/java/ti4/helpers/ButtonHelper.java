@@ -1317,6 +1317,10 @@ public class ButtonHelper {
                 || "solBtBuild".equalsIgnoreCase(kindOfBuild)) {
             return true;
         }
+        if (doesPlayerHaveFSHere("arborec_flagship", player, tile)
+                && kindOfBuild.toLowerCase().contains("arbohero")) {
+            return true;
+        }
         boolean tileHasShips = tile.containsPlayersUnitsWithModelCondition(player, UnitModel::getIsShip);
         if (player.hasAbility("voidmaker") && tile.getPlanetUnitHolders().isEmpty() && tileHasShips) {
             return true;

@@ -1,5 +1,6 @@
 package ti4.image.map;
 
+import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.util.ArrayList;
@@ -7,23 +8,32 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import ti4.game.Game;
+import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.helpers.RenderRandom;
 import ti4.i18n.Lang;
 import ti4.i18n.SupportedLanguage;
+import ti4.image.draw.ColorUtil;
+import ti4.image.draw.FactionIcons;
 import ti4.image.draw.PlayerTokens;
 import ti4.image.draw.WebsiteOverlays;
 import ti4.image.playerarea.ScoringBand;
 import ti4.image.playerarea.ScoringBand.Card;
+import ti4.image.playerarea.ScoringBand.OrderRow;
+import ti4.image.playerarea.ScoringBand.Ready;
+import ti4.image.playerarea.ScoringBand.Seat;
 import ti4.image.playerarea.ScoringBand.Stage;
 import ti4.image.playerarea.ScoringBand.Token;
 import ti4.model.Mapper;
 import ti4.model.PublicObjectiveModel;
+import ti4.service.megagame.MegagameGroupService;
 import ti4.settings.users.PlayerAreaStyle;
 
 final class ScoringBandSection {
 
     private static final int BOTTOM_MARGIN = 20;
+    private static final int SEAT_ICON = 60;
+    private static final int NO_STRATEGY_CARD = 100;
 
     private ScoringBandSection() {}
 
@@ -47,8 +57,8 @@ final class ScoringBandSection {
         List<Card> cards = entries.stream()
                 .map(entry -> card(game, fog, entry.objective(), entry.stage(), language))
                 .toList();
-        ScoringBand.Data data =
-                new ScoringBand.Data(game.getVp(), extendedGoal(game), highestScore(game), track(game, fog), cards);
+        ScoringBand.Data data = new ScoringBand.Data(
+                game.getVp(), extendedGoal(game), highestScore(game), track(game, fog), cards, turnOrder(game, fog));
         PlayerAreaStyle bandStyle = style == PlayerAreaStyle.GLANCE ? PlayerAreaStyle.EMOJI : style;
         ScoringBand.Drawn drawn = ScoringBand.draw(g2, bandStyle, data, x, y, width);
         registerOverlays(game, overlays, entries, drawn.cardBounds());
@@ -56,6 +66,73 @@ final class ScoringBandSection {
     }
 
     private record Entry(Objective objective, Stage stage) {}
+
+    static List<OrderRow> turnOrder(Game game, FogView fog) {
+        List<Player> seats = game.getRealPlayers().stream()
+                .filter(player -> !fog.isPrivate() || player == fog.viewer() || fog.canSeeStats(player))
+                .sorted(Player.comparingInitiative())
+                .toList();
+        if (fog.isPrivate() && seats.stream().allMatch(player -> player == fog.viewer())) {
+            return List.of();
+        }
+        if (!MegagameGroupService.isActive(game)) {
+            return List.of(new OrderRow("", seats(game, fog, seats)));
+        }
+        List<OrderRow> rows = new ArrayList<>();
+        List<Player> grouped = new ArrayList<>();
+        for (String group : MegagameGroupService.groups(game)) {
+            List<Player> members = seats.stream()
+                    .filter(MegagameGroupService.members(game, group)::contains)
+                    .toList();
+            grouped.addAll(members);
+            rows.add(new OrderRow("Group " + group, seats(game, fog, members)));
+        }
+        List<Player> ungrouped =
+                seats.stream().filter(player -> !grouped.contains(player)).toList();
+        rows.add(new OrderRow(ungrouped.isEmpty() ? "" : "No group", seats(game, fog, ungrouped)));
+        return List.copyOf(rows);
+    }
+
+    private static List<Seat> seats(Game game, FogView fog, List<Player> players) {
+        boolean marksActive = !fog.isPrivate() && "action".equals(game.getPhaseOfGame());
+        return players.stream()
+                .map(player -> seat(game, fog, player, marksActive))
+                .toList();
+    }
+
+    private static Seat seat(Game game, FogView fog, Player player, boolean marksActive) {
+        int initiative = player.getInitiative();
+        boolean active = marksActive && player.getUserID().equals(game.getActivePlayerID());
+        return new Seat(
+                token(game, fog, player),
+                FactionIcons.scaled(player, SEAT_ICON, SEAT_ICON),
+                initiative,
+                initiativeColour(game, initiative),
+                player.isPassed(),
+                player.isSpeaker(),
+                active,
+                ready(game, player));
+    }
+
+    private static Color initiativeColour(Game game, int initiative) {
+        if (initiative <= 0 || initiative >= NO_STRATEGY_CARD) {
+            return Color.LIGHT_GRAY;
+        }
+        return ColorUtil.getSCColor(initiative, game, true);
+    }
+
+    private static Ready ready(Game game, Player player) {
+        int resources = 0;
+        int influence = 0;
+        for (String planetId : player.getReadiedPlanets()) {
+            Planet planet = game.getPlanetsInfo().get(planetId);
+            if (planet != null) {
+                resources += planet.getResources();
+                influence += planet.getInfluence();
+            }
+        }
+        return new Ready(resources, influence);
+    }
 
     private static Map<Integer, List<Token>> track(Game game, FogView fog) {
         List<Player> players = new ArrayList<>(game.getRealPlayers());
