@@ -435,7 +435,6 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         neutral.addTech("dd2");
         neutral.addTech("cv2");
         neutral.addTech("cr2");
-        neutral.addTech("dn2");
         neutral.addTech("ws");
         return neutral;
     }
