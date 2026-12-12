@@ -65,7 +65,7 @@ class BrokeredTransactionServiceTest extends BaseTi4Test {
     }
 
     @Test
-    void playersWhoCannotTransactNeedABrokerWhenTheHouseRuleIsOn() {
+    void playersWhoCannotTransactNeedABrokerWhenTheOptionIsOn() {
         BrokeredTransactionService.setEnabled(game, true);
 
         assertThat(BrokeredTransactionService.needsBroker(game, sol, jolnar)).isTrue();
@@ -96,7 +96,7 @@ class BrokeredTransactionServiceTest extends BaseTi4Test {
     }
 
     @Test
-    void turningTheHouseRuleOffClearsIt() {
+    void turningTheOptionOffClearsIt() {
         BrokeredTransactionService.setEnabled(game, true);
         BrokeredTransactionService.setEnabled(game, false);
 
