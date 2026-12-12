@@ -12,6 +12,7 @@ import java.util.PropertyResourceBundle;
 import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import net.dv8tion.jda.api.interactions.DiscordLocale;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
@@ -21,6 +22,8 @@ import ti4.logging.BotLogger;
 public final class CommandLocalization implements LocalizationFunction {
 
     public static final String BASENAME = "i18n/commands";
+
+    private static final Pattern SLASH_NAME = Pattern.compile("[-_\\p{Ll}\\p{Lo}\\p{Lm}\\p{N}]{1,32}");
 
     private static final int MAX_LOCALIZED_LENGTH =
             Math.min(OptionData.MAX_DESCRIPTION_LENGTH, OptionData.MAX_CHOICE_NAME_LENGTH);
@@ -89,6 +92,7 @@ public final class CommandLocalization implements LocalizationFunction {
             if (value == null || value.isBlank()) {
                 return;
             }
+            if (!validName(key, value)) return;
             if (value.length() > MAX_LOCALIZED_LENGTH) {
                 warnOverlongOnce(key, locale, value.length());
                 return;
@@ -99,7 +103,14 @@ public final class CommandLocalization implements LocalizationFunction {
     }
 
     static boolean isLocalizable(String key) {
-        return key.endsWith(".description") || (key.contains(".choices.") && key.endsWith(".name"));
+        return key.endsWith(".description")
+                || (key.endsWith(".name") && (key.contains(".choices.") || !key.contains(" ")));
+    }
+
+    static boolean validName(String key, String value) {
+        return !key.endsWith(".name")
+                || key.contains(".choices.")
+                || SLASH_NAME.matcher(value).matches();
     }
 
     @Nullable

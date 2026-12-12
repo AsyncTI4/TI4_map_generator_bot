@@ -31,11 +31,18 @@ class CommandKeysTest {
     }
 
     @Test
-    void followsJdasKeySchemeAndSkipsNames() {
+    void followsJdasKeySchemeForNamesAndDescriptions() {
         SortedMap<String, String> entries = CommandKeys.localizableEntries(sample());
 
         assertThat(entries)
-                .containsExactlyEntriesOf(new TreeMap<>(Map.of(
+                .containsEntry("game.name", "game")
+                .containsEntry("game.setup.name", "setup")
+                .containsEntry("game.setup.options.faction.name", "faction")
+                .containsEntry("game.map.name", "map")
+                .containsEntry("game.map.show.name", "show")
+                .hasSize(12);
+        assertThat(entries)
+                .containsAllEntriesOf(new TreeMap<>(Map.of(
                         "game.description", "Game commands",
                         "game.setup.description", "Set up a game",
                         "game.setup.options.faction.description", "Faction to play",
