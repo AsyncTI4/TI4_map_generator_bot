@@ -186,7 +186,7 @@ public class MorphaUnitHandler {
                 player.getRepresentation() + " used _Cytoplasmic Transports_ to produce 1 carrier in "
                         + tile.getRepresentationForButtons(game, player)
                         + ". You must pay its cost.\n> "
-                        + ButtonHelper.getListOfStuffAvailableToSpend(player, game),
+                        + ButtonHelper.getListOfStuffAvailableToSpend(player, game, tile),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }

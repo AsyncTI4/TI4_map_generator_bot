@@ -1069,8 +1069,8 @@ public class PlayerTechService {
                 }
                 buttons = Helper.getPlaceUnitButtons(event, player, game, tile, "obsessivedesigns", "place");
                 int val = Helper.getProductionValue(player, game, tile, true);
-                String message2 = msg + ButtonHelper.getListOfStuffAvailableToSpend(player, game) + "\n" + "You have "
-                        + val + " PRODUCTION value in this system.";
+                String message2 = msg + ButtonHelper.getListOfStuffAvailableToSpend(player, game, tile) + "\n"
+                        + "You have " + val + " PRODUCTION value in this system.";
                 if (val > 0 && game.playerHasLeaderUnlockedOrAlliance(player, "cabalcommander")) {
                     message2 = message2
                             + ". You also have the That Which Molds Flesh, the Vuil'raith commander,"

@@ -503,7 +503,9 @@ public final class ButtonHelperTacticalAction {
             message3 += text(Msg.of("tactical.build.prophecy"), player, game) + "\n";
         }
         MessageHelper.sendSpendSummaryToChannel(
-                event.getChannel(), message3 + ButtonHelper.getListOfStuffAvailableToSpend(player, game, true));
+                event.getChannel(),
+                message3
+                        + ButtonHelper.getListOfStuffAvailableToSpend(player, game, game.getTileByPosition(pos), true));
 
         MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, buttons);
         if (player.hasUnit("tf-productionbiomes")

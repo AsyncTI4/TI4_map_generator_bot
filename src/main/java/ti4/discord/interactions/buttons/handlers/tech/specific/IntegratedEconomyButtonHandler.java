@@ -31,7 +31,7 @@ class IntegratedEconomyButtonHandler {
                 + " is using _Integrated Economy_ on " + Helper.getPlanetRepresentation(planet, game)
                 + ". Use the buttons to produce units with a combined cost up to the planet (" + resources
                 + ") resources.\n"
-                + ButtonHelper.getListOfStuffAvailableToSpend(player, game);
+                + ButtonHelper.getListOfStuffAvailableToSpend(player, game, tile);
         MessageHelper.sendSpendSummaryToChannel(player.getCorrectChannel(), message);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), "Produce Units", buttons);
         ButtonHelper.deleteMessage(event);

@@ -428,7 +428,7 @@ public final class ButtonHelperFactionSpecific {
                 event, player, game, player.getHomeSystemTile(), "sling", "placeOneNDone_dontskip");
         String message = player.getRepresentation()
                 + ", please use these buttons to produce 1 ship that was just destroyed in your home system (you still need to pay, and each ship is a separate payment).\n> "
-                + ButtonHelper.getListOfStuffAvailableToSpend(player, game);
+                + ButtonHelper.getListOfStuffAvailableToSpend(player, game, player.getHomeSystemTile());
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
                 player.getFactionEmoji()
@@ -1990,7 +1990,7 @@ public final class ButtonHelperFactionSpecific {
         buttons = Helper.getPlaceUnitButtons(event, player, game, tile, warfareOrTactical + "asn", "place");
         String message = player.getRepresentation()
                 + ", please use the buttons to produce."
-                + ButtonHelper.getListOfStuffAvailableToSpend(player, game, true);
+                + ButtonHelper.getListOfStuffAvailableToSpend(player, game, tile, true);
         if (!game.isFowMode()) {
             MessageHelper.sendSpendSummaryToChannelWithButtons(player.getCardsInfoThread(), message, buttons);
         } else {
@@ -3185,7 +3185,7 @@ public final class ButtonHelperFactionSpecific {
         List<Button> buttons = Helper.getPlaceUnitButtons(
                 event, player, game, game.getTileByPosition(pos), "sling", "placeOneNDone_dontskip");
         String message = player.getRepresentation() + ", please use the buttons to produce 1 ship. \n> "
-                + ButtonHelper.getListOfStuffAvailableToSpend(player, game);
+                + ButtonHelper.getListOfStuffAvailableToSpend(player, game, game.getTileByPosition(pos));
         MessageHelper.sendSpendSummaryToChannelWithButtons(player.getCorrectChannel(), message, buttons);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
@@ -5230,7 +5230,7 @@ public final class ButtonHelperFactionSpecific {
             buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
             String message = player.getRepresentation()
                     + " Use the buttons to produce 1 ship that was destroyed in the combat. "
-                    + ButtonHelper.getListOfStuffAvailableToSpend(player, game);
+                    + ButtonHelper.getListOfStuffAvailableToSpend(player, game, tile);
             MessageHelper.sendSpendSummaryToChannelWithButtons(player.getCorrectChannel(), message, buttons);
         }
         String msg = player.getRepresentation() + " used _Salvage Operations_ to gain 1 trade good (you now have "

@@ -1265,7 +1265,7 @@ public class ExploreService {
             case "frln1", "frln2", "frln3" -> {
                 message = new StringBuilder(text(
                         withPlayer(Msg.of("explore.freelancers.resolve"), player, PlayerForm.REPRESENTATION)
-                                .with("spend", raw(ButtonHelper.getListOfStuffAvailableToSpend(player, game, false))),
+                                .with("spend", raw(ButtonHelper.getListOfStuffAvailableToSpend(player, game, tile))),
                         player,
                         game));
                 Button gainTG = Buttons.green(

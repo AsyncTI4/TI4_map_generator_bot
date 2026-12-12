@@ -20,14 +20,18 @@ public class ParticleSynthesisService {
     }
 
     public static int productionDiscount(Game game, Player player, Tile tile) {
+        int discount = discountBeforeProducing(game, player, tile);
+        if (producedWormholeFlagship(game, player)) {
+            discount--;
+        }
+        return Math.max(0, discount);
+    }
+
+    public static int discountBeforeProducing(Game game, Player player, Tile tile) {
         if (tile == null || !player.hasUnlockedBreakthrough(BREAKTHROUGH_ID)) {
             return 0;
         }
-        int wormholes = tile.getWormholes(game).size();
-        if (producedWormholeFlagship(game, player)) {
-            wormholes--;
-        }
-        return Math.max(0, wormholes);
+        return tile.getWormholes(game).size();
     }
 
     private static boolean producedWormholeFlagship(Game game, Player player) {
