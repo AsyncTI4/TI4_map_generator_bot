@@ -9,6 +9,7 @@ import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.apache.commons.lang3.StringUtils;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.thurviali.ThurvialiAbilityHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.thurviali.ThurvialiBreakthroughHandler;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Planet;
@@ -249,8 +250,12 @@ public final class HopeOfTheCosmosAgent extends AgentModule<HopeOfTheCosmosAgent
             ButtonHelper.deleteMessage(event);
             return;
         }
+        boolean alreadyCoexisting = game.getPlanetsPlayerIsCoexistingOn(mover).contains(destination.getName());
         moveIntoCoexistence(event, game, mover, source, sourceTile, destination, destinationTile);
         ThurvialiAbilityHandler.checkRadiantGrafting(game);
+        if (!alreadyCoexisting && game.getPlanetsPlayerIsCoexistingOn(mover).contains(destination.getName())) {
+            ThurvialiBreakthroughHandler.offerNeurografting(event, game, mover, destination);
+        }
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 mover.getRepresentationNoPing()

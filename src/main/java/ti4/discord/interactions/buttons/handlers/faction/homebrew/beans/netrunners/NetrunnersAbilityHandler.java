@@ -31,7 +31,10 @@ public class NetrunnersAbilityHandler {
     private static final String PROXY_NETWORK_TARGET = "proxyNetworkTarget_";
 
     public static void resolveNeuralInstrumentsDebt(Player player, Game game, GenericInteractionCreateEvent event) {
-        if ("setup".equalsIgnoreCase(game.getPhaseOfGame())) {
+        if ("setup".equalsIgnoreCase(game.getPhaseOfGame())
+                || "playerSetup".equalsIgnoreCase(game.getPhaseOfGame())
+                || !game.hasStrategyPhaseStarted()
+                || "n".equals(player.getStoredValue("frankenBuilt"))) {
             return;
         }
         for (Player p2 : game.getRealPlayers()) {
