@@ -103,6 +103,8 @@ class HelpFilesTest {
     @ParameterizedTest
     @ValueSource(
             strings = {
+                "help.txt",
+                "setup_templates.txt",
                 "Documentation.txt",
                 "HowToPlayTI4.txt",
                 "NewPlayerIntro.txt",
@@ -123,11 +125,19 @@ class HelpFilesTest {
     }
 
     @Test
-    void russianReadFallsBackWhenNoTranslationShips() {
+    void russianSetupTemplatesPreserveEveryMapString() {
         String english = HelpFiles.read("setup_templates.txt", SupportedLanguage.EN);
-        assertThat(english).isNotBlank();
-        assertThat(HelpFiles.read("setup_templates.txt", SupportedLanguage.RU)).isEqualTo(english);
+        String russian = HelpFiles.read("setup_templates.txt", SupportedLanguage.RU);
+        var mapStrings =
+                english.lines().filter(line -> line.matches("[0-9abg ]+")).toList();
+        assertThat(mapStrings).hasSize(7);
+        assertThat(russian.lines().filter(line -> line.matches("[0-9abg ]+"))).containsExactlyElementsOf(mapStrings);
+    }
+
+    @Test
+    void missingHelpFileReturnsNull() {
         assertThat(HelpFiles.read("NoSuchHelpFile.txt", SupportedLanguage.EN)).isNull();
+        assertThat(HelpFiles.read("NoSuchHelpFile.txt", SupportedLanguage.RU)).isNull();
     }
 
     @Test
@@ -145,7 +155,7 @@ class HelpFilesTest {
         GenericInteractionCreateEvent event = mock(GenericInteractionCreateEvent.class);
         try (MockedStatic<GameNameService> gameNames = mockStatic(GameNameService.class);
                 MockedStatic<Lang> lang = mockStatic(Lang.class)) {
-            assertThat(HelpFiles.languageFor(event, "setup_templates.txt")).isEqualTo(SupportedLanguage.EN);
+            assertThat(HelpFiles.languageFor(event, "NoSuchHelpFile.txt")).isEqualTo(SupportedLanguage.EN);
 
             gameNames.verify(() -> GameNameService.getGameNameFromChannel(any(Channel.class)), never());
             lang.verifyNoInteractions();
