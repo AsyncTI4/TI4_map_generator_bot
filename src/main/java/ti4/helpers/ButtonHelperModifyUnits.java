@@ -95,6 +95,7 @@ import ti4.service.leader.agent.modules.homebrew.GhotiAgent;
 import ti4.service.leader.agent.modules.homebrew.MortheusAgent;
 import ti4.service.leader.agent.modules.homebrew.bluereverie.EdynBrAgent;
 import ti4.service.leader.genome.ExperimentalGenome;
+import ti4.service.map.PlayerAreaWarningService;
 import ti4.service.objectives.fog.FogSecretHooks;
 import ti4.service.planet.FlipTileService;
 import ti4.service.planet.PlanetService;
@@ -1452,6 +1453,7 @@ public final class ButtonHelperModifyUnits {
                             game),
                     List.of(button));
         }
+        PlayerAreaWarningService.warnPlayer(game, player);
     }
 
     public static List<Button> getRalnelCommanderButtons(Player player, Game game, String pos1) {

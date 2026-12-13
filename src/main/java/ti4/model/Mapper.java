@@ -7,6 +7,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -36,6 +37,8 @@ import ti4.helpers.AliasHandler;
 import ti4.helpers.Constants;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
+import ti4.i18n.DataTranslations;
+import ti4.i18n.LocalizedText;
 import ti4.json.JsonMapperManager;
 import ti4.logging.BotLogger;
 import ti4.model.DeckModel.DeckType;
@@ -54,6 +57,9 @@ import tools.jackson.databind.module.SimpleModule;
 
 @UtilityClass
 public class Mapper {
+
+    @Getter
+    private static volatile LocalizedText localizedText = new LocalizedText(DataTranslations.empty());
 
     private static volatile Properties decals = new Properties();
     private static volatile Properties general = new Properties();
@@ -184,6 +190,11 @@ public class Mapper {
         colorsByAnyName = indexColorsByAnyName(colors);
         unitAsyncIds = Collections.unmodifiableSet(
                 units.values().stream().map(UnitModel::getAsyncId).collect(Collectors.toSet()));
+        try {
+            localizedText = new LocalizedText(DataTranslations.load(Path.of(ResourceHelper.getDataFolder("i18n"))));
+        } catch (IOException e) {
+            BotLogger.error("Could not load data translation overlays", e);
+        }
     }
 
     private static Properties readData(String propertyFileName) throws IOException {

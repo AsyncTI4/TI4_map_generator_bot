@@ -186,7 +186,8 @@ public class BastionTechService {
                 message = message.substring(0, message.length() - 2);
             }
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), message + "\nRolled against " + p2.getRepresentationNoPing() + ".");
+                    event.getMessageChannel(),
+                    message + "\nThe above result was rolled against " + p2.getRepresentationNoPing() + ".\n\n");
             if (h > 0) {
                 String msg = p2.getRepresentationUnfogged() + ", you may auto-assign "
                         + StringHelper.pluralize(h, "hit") + ".";
@@ -218,7 +219,8 @@ public class BastionTechService {
                 }
             }
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), message + "\nRolled against " + p1.getRepresentationNoPing() + ".");
+                    event.getMessageChannel(),
+                    message + "\nThe above result was rolled against " + p1.getRepresentationNoPing() + ".\n\n");
             if (h > 0) {
                 String msg = p1.getRepresentationUnfogged() + ", you may autoassign " + StringHelper.pluralize(h, "hit")
                         + ".";

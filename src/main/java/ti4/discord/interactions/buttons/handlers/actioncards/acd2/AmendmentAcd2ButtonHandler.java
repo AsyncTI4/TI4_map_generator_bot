@@ -11,10 +11,12 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Lang;
 import ti4.message.MessageHelper;
 import ti4.model.ActionCardModel;
 import ti4.model.Mapper;
 import ti4.model.PublicObjectiveModel;
+import ti4.service.objectives.CustomObjective;
 import ti4.service.objectives.RevealPublicObjectiveService;
 
 @UtilityClass
@@ -42,7 +44,9 @@ class AmendmentAcd2ButtonHandler {
                 ? "Someone played the action card _Amendment_."
                 : player.getRepresentation() + " played the action card _Amendment_.";
         MessageHelper.sendMessageToChannelWithEmbed(
-                game.getMainGameChannel(), actionCardPlayMessage, actionCard.getRepresentationEmbed(false, true, game));
+                game.getMainGameChannel(),
+                actionCardPlayMessage,
+                actionCard.getRepresentationEmbed(false, true, game, Lang.of(game)));
 
         List<Button> buttons = new ArrayList<>();
         for (Map.Entry<String, Integer> po : game.getRevealedPublicObjectives().entrySet()) {
@@ -76,7 +80,7 @@ class AmendmentAcd2ButtonHandler {
             Player player, Game game, ButtonInteractionEvent event, String buttonID) {
         String poID = buttonID.replace("amendmentChooseObjective_", "");
         PublicObjectiveModel poModel = Mapper.getPublicObjective(poID);
-        String poName = poModel != null ? poModel.getName() : poID;
+        String poName = poModel != null ? poModel.getName() : CustomObjective.englishName(poID);
         int poPoints =
                 poModel != null ? poModel.getPoints() : game.getCustomPublicVP().getOrDefault(poID, 0);
 

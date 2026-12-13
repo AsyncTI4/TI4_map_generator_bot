@@ -45,7 +45,10 @@ import ti4.helpers.Helper;
 import ti4.helpers.RandomHelper;
 import ti4.helpers.TIGLHelper;
 import ti4.helpers.ThreadArchiveHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.image.io.ImageHelper;
 import ti4.image.io.ImageResources;
 import ti4.image.io.ImageUploads;
@@ -435,64 +438,57 @@ public class CreateGameService {
 
         MessageChannel actionsChannel = game.getActionsChannel();
         if (offerSetupChoices) {
-            offerMapSetupChoices(actionsChannel);
+            offerMapSetupChoices(game);
         }
         ButtonHelper.offerPlayerSetupButtons(actionsChannel, game);
-        MessageHelper.sendMessageToChannel(
-                actionsChannel,
-                "Reminder that all games played on this server must abide by the [AsyncTI4 Code of Conduct](https://discord.com/channels/943410040369479690/1082164664844169256/1270758780367274006)");
+        MessageHelper.sendMessageToChannel(actionsChannel, Msg.of("setup.create.conduct"), game);
         if (offerSetupChoices) {
-            offerGameModeAndExpansionChoices(actionsChannel);
+            offerGameModeAndExpansionChoices(game);
         }
     }
 
-    public static void offerMapSetupChoices(MessageChannel actionsChannel) {
-        Button miltyButton = Buttons.green("miltySetup", "Start Milty Setup");
-        Button nucleusButton = Buttons.green("startDraftSystem_nucleusPreset", "Start Nucleus Setup");
-        Button addMapString = Buttons.green("addMapString~MDL", "Add Prebuilt Map String");
+    public static void offerMapSetupChoices(Game game) {
+        MessageChannel actionsChannel = game.getActionsChannel();
+        SupportedLanguage lang = Lang.of(game);
+        Button miltyButton = Buttons.green("miltySetup", Msg.of("setup.create.milty.button"), lang);
+        Button nucleusButton =
+                Buttons.green("startDraftSystem_nucleusPreset", Msg.of("setup.create.nucleus.button"), lang);
+        Button addMapString = Buttons.green("addMapString~MDL", Msg.of("setup.create.map.button"), lang);
         MessageHelper.sendMessageToChannelWithButtons(
-                actionsChannel,
-                "How would you like to set up the players and map?",
-                List.of(miltyButton, nucleusButton, addMapString));
+                actionsChannel, Msg.of("setup.create.map"), game, List.of(miltyButton, nucleusButton, addMapString));
     }
 
-    private static void offerGameModeAndExpansionChoices(MessageChannel actionsChannel) {
+    private static void offerGameModeAndExpansionChoices(Game game) {
+        MessageChannel actionsChannel = game.getActionsChannel();
+        SupportedLanguage lang = Lang.of(game);
         List<Button> setupButtons = new ArrayList<>();
-        setupButtons.add(Buttons.green("offerGameOptionButtons", "Aesthetic Options"));
-        setupButtons.add(Buttons.green("getHomebrewButtons", "Supported Homebrew"));
+        setupButtons.add(Buttons.green("offerGameOptionButtons", Msg.of("setup.create.options.button"), lang));
+        setupButtons.add(Buttons.green("getHomebrewButtons", Msg.of("setup.create.homebrew.button"), lang));
         // MessageHelper.sendMessageToChannelWithButton(
         //         actionsChannel, "Want to change Game options?\n-# `/game options`", offerOptions);
 
         // HomebrewService.offerGameHomebrewButtons(actionsChannel);
 
-        setupButtons.add(Buttons.green("offerTEOptionButtons", "Galactic Events"));
+        setupButtons.add(Buttons.green("offerTEOptionButtons", Msg.of("setup.create.events.button"), lang));
         // MessageHelper.sendMessageToChannelWithButton(actionsChannel, "Enable Galactic Events", teOptions);
 
-        setupButtons.add(Buttons.green("startTFGame", "Start Twilight's Fall Game"));
+        setupButtons.add(Buttons.green("startTFGame", Msg.of("setup.create.twilightFall.button"), lang));
         // MessageHelper.sendMessageToChannelWithButton(
         //         actionsChannel,
         //         "If you want to start a Twilight's Fall Game (alternate game mode included in Thunder's Edge) use
         // this button",
         //         tfOptions);
 
-        setupButtons.add(Buttons.green("frankenSetup", "Start Franken Setup"));
-        MessageHelper.sendMessageToChannelWithButtons(
-                actionsChannel, "These buttons can help you setup alternate game modes.", setupButtons);
+        setupButtons.add(Buttons.green("frankenSetup", Msg.of("setup.create.franken.button"), lang));
+        MessageHelper.sendMessageToChannelWithButtons(actionsChannel, Msg.of("setup.create.modes"), game, setupButtons);
 
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.red("setupBaseGameMode", "Start Base Game Only Setup"));
-        buttons.add(Buttons.green("chooseExp_newPoK", "New PoK"));
-        buttons.add(Buttons.gray("chooseExp_oldPoK", "Old PoK"));
-        buttons.add(Buttons.blue("chooseExp_te", "Thunder's Edge + New PoK"));
-        String expMsg = """
-                ## Which expansion are you using for this game? (Required)
-                -# This will adjust available components accordingly. To elaborate on the options:
-                > **New PoK** - Use components from Prophecy of Kings and Thunder's Edge, but don't include the new factions, breakthroughs, action cards, or The Fracture. This mode has the new relics, finalized Codex cards (except Xxcha hero), new tiles, and new Strategy Cards.
-                > **Old PoK** - Use only components from Prophecy of Kings expansion + Codicies 1-4.5
-                > **Thunder's Edge + New PoK** - Use components from both expansions, including all mechanics from Thunder's Edge. It is the default if you do not press any of these buttons.\
-
-                -# Please realize that these are broad overviews and that some small components may not fit perfectly into these categories.""";
-        MessageHelper.sendMessageToChannelWithButtons(actionsChannel, expMsg, buttons);
+        buttons.add(Buttons.red("setupBaseGameMode", Msg.of("setup.create.base.button"), lang));
+        buttons.add(Buttons.green("chooseExp_newPoK", Msg.of("setup.create.newPok.button"), lang));
+        buttons.add(Buttons.gray("chooseExp_oldPoK", Msg.of("setup.create.oldPok.button"), lang));
+        buttons.add(Buttons.blue("chooseExp_te", Msg.of("setup.create.thunder.button"), lang));
+        Msg expMsg = Msg.of("setup.create.expansions");
+        MessageHelper.sendMessageToChannelWithButtons(actionsChannel, expMsg, game, buttons);
     }
 
     private static void introductionToBotMapUpdatesThread(Game game) {
@@ -500,20 +496,17 @@ public class CreateGameService {
         if (botThread == null) {
             return;
         }
-        String botGetStartedMessage = game.getPing() + " - bot/map channel\n"
-                + "This channel is for bot slash commands and updating the map, to help keep the actions channel clean.\n"
-                + "### __Use the following commands to get started:__\n"
-                + "> `/map add_tile_list` and insert your TTPG map string\n"
-                + "> `/player setup` to set player faction and color\n"
-                + "> `/game setup` to set player count and additional options\n"
-                + "> `/game set_order` to set the starting speaker order if you're using a weird map\n"
-                + "> `/milty setup` to bring up a menu for handling a specific milty draft\n"
-                + "> `/milty quickstart` to quickly launch a milty draft that doesnt deviate too much\n\n"
-                + "### __Other helpful commands:__\n"
-                + "> `/game replace` to replace a player in the game with a new one\n";
+        String botGetStartedMessage =
+                Texts.getBean().render(Msg.of("setup.create.bot").with("ping", game.getPing()), Lang.of(game), game);
         MessageHelper.sendMessageToChannelAndPin(botThread, botGetStartedMessage);
         MessageHelper.sendMessageToChannelAndPin(
-                botThread, "Website Live Map: https://www.AsyncTI4.com/game/" + game.getName());
+                botThread,
+                Texts.getBean()
+                        .render(
+                                Msg.of("setup.create.liveMap")
+                                        .with("url", "https://www.AsyncTI4.com/game/" + game.getName()),
+                                Lang.of(game),
+                                game));
     }
 
     private static void sendMessageAboutAggressionMetas(Game game) {
@@ -535,18 +528,15 @@ public class CreateGameService {
     }
 
     private static void introductionToActionsChannel(Game game) {
-        String actionsGetStartedMessage = game.getPing() + " - actions channel\n"
-                + "This channel is for taking actions in the game, primarily using buttons or the odd slash command.\n"
-                + "Generally, you don't want to chat in here once the game starts, as ideally this channel is a clean ledger of what has happened in the game for others to quickly read.\n";
+        String actionsGetStartedMessage = Texts.getBean()
+                .render(Msg.of("setup.create.actions").with("ping", game.getPing()), Lang.of(game), game);
         MessageHelper.sendMessageToChannelAndPin(game.getActionsChannel(), actionsGetStartedMessage);
     }
 
     private static void introductionToTableTalkChannel(Game game) {
         TextChannel chatChannel = game.getTableTalkChannel();
-        String tabletalkGetStartedMessage = game.getPing() + " - table talk channel\n"
-                + "This channel is for typical over the table conversation, as you would over the table while playing the game in real life.\n"
-                + "If this group has agreed to whispers (secret conversations), you can create private threads off this channel, or utilize the bots in built whispers (explained in more detail in your cards info once you're set up).\n"
-                + "Typical things that go here are: general conversation, deal proposals, memes - everything that isn't either an actual action in the game or a bot command\n";
+        String tabletalkGetStartedMessage = Texts.getBean()
+                .render(Msg.of("setup.create.tableTalk").with("ping", game.getPing()), Lang.of(game), game);
         // +
         // game.getPing()
         // + " if you are playing with strangers, you should take a few moments at the start here to discuss how you're
@@ -592,10 +582,11 @@ public class CreateGameService {
                                 for (Player p : newPlayers) {
                                     msg.append(p.getRepresentation());
                                 }
-                                msg.append(getNewPlayerInfoText());
+                                msg.append(getNewPlayerInfoText(Lang.of(game)));
                                 String message = msg.toString();
                                 if (botThread != null) {
-                                    message = message.replace("the bot-map-updates thread", botThread.getJumpUrl());
+                                    message = message.replace("the bot-map-updates thread", botThread.getJumpUrl())
+                                            .replace("`#bot-map-updates`", botThread.getJumpUrl());
                                 }
                                 MessageHelper.sendMessageToChannel(introThread, message);
                                 BufferedImage colorsImage = ImageHelper.readScaled(

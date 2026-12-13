@@ -8,6 +8,7 @@ import ti4.helpers.AgendaHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.message.MessageHelper;
+import ti4.service.objectives.CustomObjective;
 
 public class AbsolSeedsAgendaResolver implements ForAgainstAgendaResolver {
     @Override
@@ -22,7 +23,7 @@ public class AbsolSeedsAgendaResolver implements ForAgainstAgendaResolver {
                 game.getMainGameChannel(), "Custom public objective _Seed of an Empire_ has been added.");
         if (winOrLose.size() == 1) {
             Player playerWL = winOrLose.getFirst();
-            Integer poIndex = game.addCustomPO("Seed of an Empire", 1);
+            Integer poIndex = game.addCustomPO(CustomObjective.SEED_OF_AN_EMPIRE, 1);
             game.scorePublicObjective(playerWL.getUserID(), poIndex);
             MessageHelper.sendMessageToChannel(
                     playerWL.getCorrectChannel(), playerWL.getRepresentation() + " scored _Seed of an Empire_.");
@@ -50,7 +51,7 @@ public class AbsolSeedsAgendaResolver implements ForAgainstAgendaResolver {
                 game.getMainGameChannel(), "Custom public objective _Seed of an Empire_ has been added.");
         if (winOrLose.size() == 1) {
             Player playerWL = winOrLose.getFirst();
-            Integer poIndex = game.addCustomPO("Seed of an Empire", 1);
+            Integer poIndex = game.addCustomPO(CustomObjective.SEED_OF_AN_EMPIRE, 1);
             game.scorePublicObjective(playerWL.getUserID(), poIndex);
             MessageHelper.sendMessageToChannel(
                     playerWL.getCorrectChannel(), playerWL.getRepresentation() + " scored _Seed of an Empire_.");

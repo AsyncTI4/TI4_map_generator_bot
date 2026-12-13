@@ -886,11 +886,15 @@ public class TheodisiMonumentsHandler {
     }
 
     public static void resolveTempleOfTheVoid(Game game, Player player) {
-        if (!MonumentsService.isMonumentOnBoard(game, player, "oblivion_monument")) return;
+        Tile monumentTile = MonumentsService.getMonumentTile(game, player, "oblivion_monument");
+        if (monumentTile == null) return;
+        var adjacent = Adjacency.of(game, player).forEffects().from(monumentTile.getPosition());
         String frontier = Mapper.getTokenID(Constants.FRONTIER);
         int placed = 0;
         for (Tile tile : game.getTileMap().values()) {
-            if ((tile.getTileModel() != null && tile.getTileModel().isHyperlane())
+            if (tile == monumentTile
+                    || !adjacent.contains(tile.getPosition())
+                    || (tile.getTileModel() != null && tile.getTileModel().isHyperlane())
                     || !tile.getPlanetUnitHolders().isEmpty()
                     || tile.getSpaceUnitHolder().getTokenList().contains(frontier)) continue;
             tile.addToken(frontier, Constants.SPACE);
@@ -899,7 +903,7 @@ public class TheodisiMonumentsHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 player.getRepresentationNoPing() + " placed " + (game.isFowMode() ? "" : placed + " ")
-                        + "frontier tokens in systems without planets using _Temple of the Void_.");
+                        + "frontier tokens in systems without planets adjacent to the _Temple of the Void_ system.");
     }
 
     public static void readyMagiciansRest(Game game, Player player, String techId) {

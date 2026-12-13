@@ -210,6 +210,7 @@ import ti4.service.megagame.MegagameGroupService;
 import ti4.service.megagame.MegagameScThreads;
 import ti4.service.megagame.MegagameWarnings;
 import ti4.service.milty.MiltyDraftTile;
+import ti4.service.objectives.CustomObjective;
 import ti4.service.planet.AddPlanetService;
 import ti4.service.planet.PlanetService;
 import ti4.service.strategycard.StrategyCardThreads;
@@ -1319,6 +1320,10 @@ public class ButtonHelper {
                 || "genericBuild".equalsIgnoreCase(kindOfBuild)
                 || "muaatagent".equalsIgnoreCase(kindOfBuild)
                 || "solBtBuild".equalsIgnoreCase(kindOfBuild)) {
+            return true;
+        }
+        if (doesPlayerHaveFSHere("arborec_flagship", player, tile)
+                && kindOfBuild.toLowerCase().contains("arbohero")) {
             return true;
         }
         boolean tileHasShips = tile.containsPlayersUnitsWithModelCondition(player, UnitModel::getIsShip);
@@ -6214,10 +6219,8 @@ public class ButtonHelper {
         if (game.isOrdinianC1Mode()) {
             Tile cTile = getTileWithCoatl(game);
             Player cControler = getPlayerWhoControlsCoatl(game);
-            String coatlControl = "Coatl Control";
-            String coatlHS = "Coatl HS";
-            int coatlControlID = game.getRevealedPublicObjectives().get(coatlControl);
-            int coatlHSID = game.getRevealedPublicObjectives().get(coatlHS);
+            int coatlControlID = game.revealedIndex(CustomObjective.COATL_CONTROL);
+            int coatlHSID = game.revealedIndex(CustomObjective.COATL_HS);
             boolean scored;
             for (Player p2 : game.getRealPlayers()) {
                 if (p2.getHomeSystemTile() == cTile) {
@@ -9475,7 +9478,7 @@ public class ButtonHelper {
             player.removeRelic("emphidia");
             player.removeExhaustedRelic("emphidia");
         }
-        Integer poIndex = game.addCustomPO("The Crown of Emphidia", 1);
+        Integer poIndex = game.addCustomPO(CustomObjective.CROWN_OF_EMPHIDIA, 1);
         game.scorePublicObjective(player.getUserID(), poIndex);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(), player.getRepresentation() + " scored _The Crown of Emphidia_.");

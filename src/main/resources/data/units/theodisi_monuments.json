@@ -148,7 +148,7 @@
         "faction": "oblivion",
         "isStructure": true,
         "isMonument": true,
-        "ability": "This unit is placed on a planet adjacent to a system containing no planets. When you pass, place 1 frontier token in each system that contains no planets."
+        "ability": "This unit is placed on a planet adjacent to a system containing no planets. When you pass, place 1 frontier token in each system adjacent to this unit's system that contains no planets."
     },
     {
         "id": "revenant_monument",

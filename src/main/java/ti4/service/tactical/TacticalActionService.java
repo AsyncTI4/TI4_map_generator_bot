@@ -187,7 +187,6 @@ public class TacticalActionService {
                             tile.getPosition(),
                             player.getFactionEmojiOrColor() + " activated a system using _Borrowed Authority_.");
                 }
-                ArdentiaTechHandler.offerOverlordMatrixButton(game, tile);
             }
             game.removeStoredValue("borrowedAuthorityColor");
             return true;
@@ -201,7 +200,6 @@ public class TacticalActionService {
         if (!skipPlacingAbilities) {
             CommandCounterHelper.addCC(
                     event, player, tile, true, game.getStoredValue("absolLux").isEmpty());
-            ArdentiaTechHandler.offerOverlordMatrixButton(game, tile);
             return true;
         }
         return false;
@@ -252,7 +250,7 @@ public class TacticalActionService {
         FinishMovementButtons systemButtons = buildFinishMovementButtons(event, game, player, ctx);
         String message = buildFinishMovementMessage(game, player, ctx);
         if (systemButtons.offersLanding()) {
-            message += LandingPlanetNotes.forTile(ctx.tile);
+            message += LandingPlanetNotes.forTile(game, player, ctx.tile);
         }
         MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, systemButtons.buttons());
         if (ctx.unitsWereMoved) {
@@ -305,6 +303,7 @@ public class TacticalActionService {
                 || updatedTile.getSpaceUnitHolder().getUnitCount(UnitType.Mech, player) > 0
                 || ValhavnUnitHandler.hasBilrostPds(player)
                 || NatauDeployButton.canDeploy(game, player, updatedTile.getPosition())
+                || ArdentiaUnitHandler.canDeployIronClaw(game, player, updatedTile)
                 || (player.hasUnit("crimson_mech")
                         && tile.getSpaceUnitHolder().getTokenList().contains(Constants.TOKEN_BREACH_ACTIVE));
 

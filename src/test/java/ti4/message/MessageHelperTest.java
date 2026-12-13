@@ -10,7 +10,6 @@ import net.dv8tion.jda.api.utils.messages.MessageCreateBuilder;
 import net.dv8tion.jda.api.utils.messages.MessageCreateData;
 import org.junit.jupiter.api.Test;
 import ti4.game.persistence.ManagedGame;
-import ti4.i18n.LanguageAllowlist;
 
 class MessageHelperTest {
 
@@ -132,33 +131,14 @@ class MessageHelperTest {
     }
 
     @Test
-    void shouldInjectRulesOnlyIntoEnglishGamesWhenLanguagesAreOn() {
+    void shouldInjectRulesOnlyIntoEnglishGames() {
         // Rules links point at English pages and match English terms, so translated games skip them.
-        LanguageAllowlist allowlist = LanguageAllowlist.capture();
-        try {
-            allowlist.set("*");
-            assertThat(MessageHelper.shouldInjectRules(managedGame(true, false, "en")))
-                    .isTrue();
-            assertThat(MessageHelper.shouldInjectRules(managedGame(true, false, "ru")))
-                    .isFalse();
-            assertThat(MessageHelper.shouldInjectRules(managedGame(true, false, "en-XA")))
-                    .isFalse();
-        } finally {
-            allowlist.restore();
-        }
-    }
-
-    @Test
-    void shouldInjectRulesIntoAStoredRussianGameWhileLanguagesAreDark() {
-        // With the allowlist missing every game resolves to English, so output stays as it is today.
-        LanguageAllowlist allowlist = LanguageAllowlist.capture();
-        try {
-            allowlist.clear();
-            assertThat(MessageHelper.shouldInjectRules(managedGame(true, false, "ru")))
-                    .isTrue();
-        } finally {
-            allowlist.restore();
-        }
+        assertThat(MessageHelper.shouldInjectRules(managedGame(true, false, "en")))
+                .isTrue();
+        assertThat(MessageHelper.shouldInjectRules(managedGame(true, false, "ru")))
+                .isFalse();
+        assertThat(MessageHelper.shouldInjectRules(managedGame(true, false, "en-XA")))
+                .isFalse();
     }
 
     private static ManagedGame managedGame(boolean injectRules, boolean fowMode, String languageTag) {

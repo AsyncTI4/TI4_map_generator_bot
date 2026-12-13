@@ -15,6 +15,8 @@ import net.dv8tion.jda.api.entities.channel.Channel;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.MockedStatic;
 import ti4.helpers.Storage;
 import ti4.i18n.Lang;
@@ -98,26 +100,54 @@ class HelpFilesTest {
                 .isTrue();
     }
 
-    @Test
-    void repositoryShipsNoTranslatedHelpFilesYet() {
-        // Guards the "identical to master" claim: with no help/<lang>/ files, /help never loads a game.
-        for (String file : List.of(
+    @ParameterizedTest
+    @ValueSource(
+            strings = {
+                "help.txt",
+                "setup_templates.txt",
+                "Documentation.txt",
                 "HowToPlayTI4.txt",
+                "NewPlayerIntro.txt",
                 "Absol.txt",
                 "DS.txt",
                 "FoWHelp.txt",
                 "FoWPlusHelp.txt",
                 "Monuments.txt",
-                "NewPlayerIntro.txt")) {
-            assertThat(HelpFiles.hasTranslation(file)).as(file).isFalse();
-        }
+                "WhatsTIGL.txt",
+                "FoWGMIntro.txt",
+                "FoWMainChannelIntro.txt",
+                "FoWPrivateChannelIntro.txt"
+            })
+    void readsShippedHelpInEachLanguage(String file) {
+        String english = HelpFiles.read(file, SupportedLanguage.EN);
+        assertThat(english).isNotBlank();
+        assertThat(HelpFiles.read(file, SupportedLanguage.RU)).isNotBlank().isNotEqualTo(english);
     }
 
     @Test
-    void readReturnsTheEnglishFileText() {
-        assertThat(HelpFiles.read(FILE, SupportedLanguage.EN)).isNotBlank();
-        assertThat(HelpFiles.read(FILE, SupportedLanguage.RU)).isEqualTo(HelpFiles.read(FILE, SupportedLanguage.EN));
+    void russianSetupTemplatesPreserveEveryMapString() {
+        String english = HelpFiles.read("setup_templates.txt", SupportedLanguage.EN);
+        String russian = HelpFiles.read("setup_templates.txt", SupportedLanguage.RU);
+        var mapStrings =
+                english.lines().filter(line -> line.matches("[0-9abg ]+")).toList();
+        assertThat(mapStrings).hasSize(7);
+        assertThat(russian.lines().filter(line -> line.matches("[0-9abg ]+"))).containsExactlyElementsOf(mapStrings);
+    }
+
+    @Test
+    void missingHelpFileReturnsNull() {
         assertThat(HelpFiles.read("NoSuchHelpFile.txt", SupportedLanguage.EN)).isNull();
+        assertThat(HelpFiles.read("NoSuchHelpFile.txt", SupportedLanguage.RU)).isNull();
+    }
+
+    @Test
+    void languageForUsesResolvedLanguageWhenTranslationShips() {
+        GenericInteractionCreateEvent event = mock(GenericInteractionCreateEvent.class);
+        try (MockedStatic<Lang> lang = mockStatic(Lang.class)) {
+            lang.when(() -> Lang.of(event, null)).thenReturn(SupportedLanguage.RU);
+
+            assertThat(HelpFiles.languageFor(event, FILE)).isEqualTo(SupportedLanguage.RU);
+        }
     }
 
     @Test
@@ -125,7 +155,7 @@ class HelpFilesTest {
         GenericInteractionCreateEvent event = mock(GenericInteractionCreateEvent.class);
         try (MockedStatic<GameNameService> gameNames = mockStatic(GameNameService.class);
                 MockedStatic<Lang> lang = mockStatic(Lang.class)) {
-            assertThat(HelpFiles.languageFor(event, FILE)).isEqualTo(SupportedLanguage.EN);
+            assertThat(HelpFiles.languageFor(event, "NoSuchHelpFile.txt")).isEqualTo(SupportedLanguage.EN);
 
             gameNames.verify(() -> GameNameService.getGameNameFromChannel(any(Channel.class)), never());
             lang.verifyNoInteractions();

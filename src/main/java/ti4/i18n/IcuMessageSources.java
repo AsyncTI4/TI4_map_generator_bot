@@ -23,9 +23,11 @@ public final class IcuMessageSources {
             "button");
 
     public static final String IMAGE_BASENAME = "i18n/image";
+    public static final String DATA_VOCAB_BASENAME = "i18n/data_vocab";
 
     public static final List<String> BASENAMES = Stream.concat(
-                    MESSAGE_AREAS.stream().map(IcuMessageSources::messageBasename), Stream.of(IMAGE_BASENAME))
+                    MESSAGE_AREAS.stream().map(IcuMessageSources::messageBasename),
+                    Stream.of(IMAGE_BASENAME, DATA_VOCAB_BASENAME))
             .toList();
 
     private IcuMessageSources() {}

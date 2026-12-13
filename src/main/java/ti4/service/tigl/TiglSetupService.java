@@ -12,10 +12,10 @@ import ti4.discord.JdaService;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.commands.CommandHelper;
 import ti4.game.Game;
-import ti4.helpers.Constants;
 import ti4.helpers.TIGLHelper;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.MiscEmojis;
+import ti4.service.objectives.CustomObjective;
 
 @UtilityClass
 public class TiglSetupService {
@@ -266,7 +266,7 @@ public class TiglSetupService {
     }
 
     private static boolean objectiveSetupIsStillIntact(Game game) {
-        return game.getRevealedPublicObjectives().keySet().stream().allMatch(Constants.CUSTODIAN::equals);
+        return game.getRevealedPublicObjectives().keySet().stream().allMatch(CustomObjective.CUSTODIANS::matches);
     }
 
     private static void addStageViolation(List<String> violations, int actual, int stage) {
