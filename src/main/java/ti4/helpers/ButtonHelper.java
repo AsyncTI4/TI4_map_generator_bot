@@ -220,6 +220,7 @@ import ti4.service.transaction.HubrisAllianceRule;
 import ti4.service.transaction.SendDebtService;
 import ti4.service.transaction.SendPromissoryService;
 import ti4.service.turn.EndTurnService;
+import ti4.service.turn.StartTurnMessages;
 import ti4.service.turn.StartTurnService;
 import ti4.service.turn.TurnMessages;
 import ti4.service.unit.AddUnitService;
@@ -838,23 +839,27 @@ public class ButtonHelper {
                 && (player.hasAbility("amalgamation")
                         || player.hasAbility("devour")
                         || player.hasAbility("riftmeld"))) {
-            buttons.add(Buttons.gray("getReleaseButtons", "Release captured units", FactionEmojis.Cabal));
+            buttons.add(Buttons.gray(
+                    "getReleaseButtons", Msg.of("common.browse.release.button"), Lang.of(game), FactionEmojis.Cabal));
         }
         if (player.hasUnexhaustedLeader("experimentalagent") && !whatIsItFor.contains("inf")) {
             buttons.add(ExperimentalGenome.button(player));
         }
         if (player.getNombox().hasUnits() && player.hasAbility("mark_of_pharadn")) {
-            buttons.add(Buttons.gray("getReleaseButtons", "Release captured units", FactionEmojis.pharadn));
+            buttons.add(Buttons.gray(
+                    "getReleaseButtons", Msg.of("common.browse.release.button"), Lang.of(game), FactionEmojis.pharadn));
         }
         if ("res".equalsIgnoreCase(whatIsItFor)
                 && TwilightsFallMonumentsButtonHandler.canSpendBlacktfCapturedInfantry(game, player)) {
             buttons.add(Buttons.gray(
                     player.factionButtonChecker() + "spendBlacktfCapturedInfantry",
-                    "Spend 1 Captured Infantry",
+                    Msg.of("common.browse.captured.button"),
+                    Lang.of(game),
                     FactionEmojis.blacktf));
         }
         if (player.getNombox().hasUnits() && (player.hasAbility("forged_in_fire"))) {
-            buttons.add(Buttons.gray("getReleaseButtons", "Release captured units", FactionEmojis.ashen));
+            buttons.add(Buttons.gray(
+                    "getReleaseButtons", Msg.of("common.browse.release.button"), Lang.of(game), FactionEmojis.ashen));
         }
         if (player.hasUnexhaustedLeader("khraskagent")
                 && (whatIsItFor.contains("inf") || whatIsItFor.contains("both"))) {
@@ -862,7 +867,11 @@ public class ButtonHelper {
         }
         if (player.hasAbility("diplomats")
                 && !ButtonHelperAbilities.getDiplomatButtons(game, player).isEmpty()) {
-            buttons.add(Buttons.gray("getDiplomatsButtons", "Use Diplomats Ability", FactionEmojis.freesystems));
+            buttons.add(Buttons.gray(
+                    "getDiplomatsButtons",
+                    Msg.of("common.browse.diplomats.button"),
+                    Lang.of(game),
+                    FactionEmojis.freesystems));
         }
         if (whatIsItFor.contains("tech") && MigoPromissoryHandler.hasExtractionScience(player, game)) {
             buttons.add(MigoPromissoryHandler.getExtractionScienceSpendButton(player, whatIsItFor));
@@ -1090,17 +1099,26 @@ public class ButtonHelper {
                 if (Helper.checkEndGame(game, game.getRealPlayers().getFirst())) {
                     List<Button> buttons = new ArrayList<>();
                     if (!game.isFowMode()) {
-                        buttons.add(Buttons.green("gameEnd", "End Game"));
-                        buttons.add(Buttons.blue("rematch", "Rematch (make new game with same players/channels)"));
+                        buttons.add(Buttons.green("gameEnd", Msg.of("status.reactions.end.button"), Lang.of(game)));
+                        buttons.add(Buttons.blue("rematch", Msg.of("status.reactions.rematch.button"), Lang.of(game)));
                     } else {
-                        buttons.add(Buttons.green("gameEndConfirmation", "End and Delete Game"));
+                        buttons.add(Buttons.green(
+                                "gameEndConfirmation", Msg.of("common.browse.endDelete.button"), Lang.of(game)));
                     }
-                    buttons.add(Buttons.red("deleteButtons", "Mistake, delete these"));
+                    buttons.add(Buttons.red("deleteButtons", Msg.of("common.browse.mistake.button"), Lang.of(game)));
                     MessageHelper.sendMessageToChannelWithButtons(
                             game.getMainGameChannel(),
-                            "# " + game.getPing() + " it appears as though "
-                                    + game.getRealPlayers().getFirst().getRepresentationNoPing()
-                                    + " has won the game!\nPress the **End Game** button when you are done with the channels, or ignore this if it was a mistake/more complicated.",
+                            Texts.getBean()
+                                    .render(
+                                            Msg.of("common.browse.victory")
+                                                    .with("ping", game.getPing())
+                                                    .with(
+                                                            "winner",
+                                                            game.getRealPlayers()
+                                                                    .getFirst()
+                                                                    .getRepresentationNoPing()),
+                                            Lang.of(game),
+                                            game),
                             buttons);
                 }
             }
@@ -1421,7 +1439,7 @@ public class ButtonHelper {
             if (p2.getPromissoryNotes().containsKey(player.getColor() + "_ta")) {
                 List<Button> buttons = new ArrayList<>();
                 buttons.add(Buttons.green("useTA_" + player.getColor(), "Use Trade Agreement"));
-                buttons.add(Buttons.red("deleteButtons", "Decline to Use Trade Agreement"));
+                buttons.add(Buttons.red("deleteButtons", Msg.of("common.browse.decline.button"), Lang.of(game)));
                 String message = p2.getRepresentationUnfogged()
                         + ", a player whose _Trade Agreement_ you hold has replenished their commodities; do you wish to play the _Trade Agreement_?";
                 MessageHelper.sendMessageToChannelWithButtons(p2.getCardsInfoThread(), message, buttons);
@@ -1431,39 +1449,84 @@ public class ButtonHelper {
 
     @ButtonHandler(value = "offerDeckButtons", save = false)
     public static void offerDeckButtons(ButtonInteractionEvent event, Game game) {
+        MessageHelper.sendMessageToChannelWithButtons(
+                event.getMessageChannel(), Msg.of("common.browse.pick"), game, deckButtons(game));
+    }
+
+    static List<Button> deckButtons(Game game) {
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.gray("showDeck_frontier", "Frontier", ExploreEmojis.Frontier));
-        buttons.add(Buttons.blue("showDeck_cultural", "Cultural", ExploreEmojis.Cultural));
-        buttons.add(Buttons.red("showDeck_hazardous", "Hazardous", ExploreEmojis.Hazardous));
-        buttons.add(Buttons.green("showDeck_industrial", "Industrial", ExploreEmojis.Industrial));
-        buttons.add(Buttons.gray("showDeck_all", "All Explores"));
-        buttons.add(Buttons.blue("showDeck_propulsion", "Propulsion Technologies", TechEmojis.PropulsionTech));
-        buttons.add(Buttons.red("showDeck_warfare", "Warfare Technologies", TechEmojis.WarfareTech));
-        buttons.add(Buttons.gray("showDeck_cybernetic", "Cybernetic Technologies", TechEmojis.CyberneticTech));
-        buttons.add(Buttons.green("showDeck_biotic", "Biotic Technologies", TechEmojis.BioticTech));
-        buttons.add(Buttons.green("showDeck_unitupgrade", "Unit Upgrade Technologies", TechEmojis.UnitUpgradeTech));
-        buttons.add(Buttons.gray("showDeck_ac", "Action Card Discards", CardEmojis.ActionCard));
-        buttons.add(Buttons.gray("showDeck_unplayedAC", "Unplayed Action Cards", CardEmojis.ActionCard));
+        buttons.add(Buttons.gray(
+                "showDeck_frontier", Msg.of("common.browse.frontier.button"), Lang.of(game), ExploreEmojis.Frontier));
+        buttons.add(Buttons.blue(
+                "showDeck_cultural", Msg.of("common.browse.cultural.button"), Lang.of(game), ExploreEmojis.Cultural));
+        buttons.add(Buttons.red(
+                "showDeck_hazardous",
+                Msg.of("common.browse.hazardous.button"),
+                Lang.of(game),
+                ExploreEmojis.Hazardous));
+        buttons.add(Buttons.green(
+                "showDeck_industrial",
+                Msg.of("common.browse.industrial.button"),
+                Lang.of(game),
+                ExploreEmojis.Industrial));
+        buttons.add(Buttons.gray("showDeck_all", Msg.of("common.browse.all.button"), Lang.of(game)));
+        buttons.add(Buttons.blue(
+                "showDeck_propulsion",
+                Msg.of("common.browse.propulsion.button"),
+                Lang.of(game),
+                TechEmojis.PropulsionTech));
+        buttons.add(Buttons.red(
+                "showDeck_warfare", Msg.of("common.browse.warfare.button"), Lang.of(game), TechEmojis.WarfareTech));
+        buttons.add(Buttons.gray(
+                "showDeck_cybernetic",
+                Msg.of("common.browse.cybernetic.button"),
+                Lang.of(game),
+                TechEmojis.CyberneticTech));
+        buttons.add(Buttons.green(
+                "showDeck_biotic", Msg.of("common.browse.biotic.button"), Lang.of(game), TechEmojis.BioticTech));
+        buttons.add(Buttons.green(
+                "showDeck_unitupgrade",
+                Msg.of("common.browse.upgrades.button"),
+                Lang.of(game),
+                TechEmojis.UnitUpgradeTech));
+        buttons.add(Buttons.gray(
+                "showDeck_ac", Msg.of("common.browse.discards.button"), Lang.of(game), CardEmojis.ActionCard));
+        buttons.add(Buttons.gray(
+                "showDeck_unplayedAC", Msg.of("common.browse.unplayed.button"), Lang.of(game), CardEmojis.ActionCard));
         if (!game.isFowMode() && HydromorphicHelper.isDeckAvailable(game)) {
-            buttons.add(
-                    Buttons.gray("showDeck_hydromorphic", "Hydromorphic Unplayed Cards", CardEmojis.HydromorphicCard));
+            buttons.add(Buttons.gray(
+                    "showDeck_hydromorphic",
+                    Msg.of("common.browse.hydro.button"),
+                    Lang.of(game),
+                    CardEmojis.HydromorphicCard));
         }
-        buttons.add(Buttons.gray("showDeck_agenda", "Agenda Discards", CardEmojis.Agenda));
-        buttons.add(Buttons.gray("showDeck_relic", "Relics", ExploreEmojis.Relic));
-        buttons.add(Buttons.gray("showDeck_unscoredSO", "Unscored Secret Objectives", CardEmojis.SecretObjective));
-        buttons.add(Buttons.gray("showObjInfo_both", "All Revealed Objectives in Game", CardEmojis.Public1));
-        buttons.add(Buttons.gray("showDeck_tiles", "Remaining Tiles", TileEmojis.TileBlueBack));
-        MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), "Pick a deck to show:", buttons);
+        buttons.add(Buttons.gray(
+                "showDeck_agenda", Msg.of("common.browse.agenda.button"), Lang.of(game), CardEmojis.Agenda));
+        buttons.add(Buttons.gray(
+                "showDeck_relic", Msg.of("common.browse.relics.button"), Lang.of(game), ExploreEmojis.Relic));
+        buttons.add(Buttons.gray(
+                "showDeck_unscoredSO",
+                Msg.of("common.browse.secrets.button"),
+                Lang.of(game),
+                CardEmojis.SecretObjective));
+        buttons.add(Buttons.gray(
+                "showObjInfo_both", Msg.of("common.browse.public.button"), Lang.of(game), CardEmojis.Public1));
+        buttons.add(Buttons.gray(
+                "showDeck_tiles", Msg.of("common.browse.tiles.button"), Lang.of(game), TileEmojis.TileBlueBack));
+        return buttons;
     }
 
     @ButtonHandler(value = "showSpliceDecks", save = false)
-    public static void showSpliceDecks(ButtonInteractionEvent event) {
+    public static void showSpliceDecks(ButtonInteractionEvent event, Game game) {
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.gray("showDeck_genome", "Genomes (Agents)"));
-        buttons.add(Buttons.blue("showDeck_units", "Units", TechEmojis.UnitUpgradeTech));
-        buttons.add(Buttons.red("showDeck_ability", "Abilities (Techs)", TechEmojis.BioticTech));
-        buttons.add(Buttons.green("showDeck_paradigm", "Paradigms (Heroes)"));
-        MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), "Pick a deck to show:", buttons);
+        buttons.add(Buttons.gray("showDeck_genome", Msg.of("common.browse.genomes.button"), Lang.of(game)));
+        buttons.add(Buttons.blue(
+                "showDeck_units", Msg.of("common.browse.units.button"), Lang.of(game), TechEmojis.UnitUpgradeTech));
+        buttons.add(Buttons.red(
+                "showDeck_ability", Msg.of("common.browse.abilities.button"), Lang.of(game), TechEmojis.BioticTech));
+        buttons.add(Buttons.green("showDeck_paradigm", Msg.of("common.browse.heroes.button"), Lang.of(game)));
+        MessageHelper.sendMessageToChannelWithButtons(
+                event.getMessageChannel(), Msg.of("common.browse.pick"), game, buttons);
     }
 
     // Implemented in ShowAgendasButtonHandler for some reason!?
@@ -1485,10 +1548,11 @@ public class ButtonHelper {
                     Constants.UNIT_UPGRADE -> ShowTechDeckService.displayTechDeck(game, event, deck);
             case Constants.CULTURAL, Constants.INDUSTRIAL, Constants.HAZARDOUS, Constants.FRONTIER, "all" -> {
                 List<String> types = new ArrayList<>();
-                String msg = "You may click this button to get the full text.";
+                String msg = Texts.getBean().render(Msg.of("common.browse.details"), Lang.of(game), game);
                 List<Button> buttons = new ArrayList<>();
-                buttons.add(Buttons.green("showTextOfDeck_" + deck, "Show Full Text"));
-                buttons.add(Buttons.red("deleteButtons", "No Thanks"));
+                buttons.add(
+                        Buttons.green("showTextOfDeck_" + deck, Msg.of("common.browse.full.button"), Lang.of(game)));
+                buttons.add(Buttons.red("deleteButtons", Msg.of("common.browse.no.button"), Lang.of(game)));
                 if ("all".equalsIgnoreCase(deck)) { // Show all explores
                     types.add(Constants.CULTURAL);
                     types.add(Constants.INDUSTRIAL);
@@ -1502,7 +1566,10 @@ public class ButtonHelper {
             }
             case "tiles" -> EventHelper.showRemainingTiles(game, event);
             default ->
-                MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Deck Button Not Implemented: " + deck);
+                MessageHelper.sendMessageToChannel(
+                        event.getMessageChannel(),
+                        Texts.getBean()
+                                .render(Msg.of("common.browse.unsupported").with("deck", deck), Lang.of(game), game));
         }
         deleteMessage(event);
     }
@@ -3627,17 +3694,31 @@ public class ButtonHelper {
     }
 
     public static void offerMMBoon(Player p1, Game game) {
-        MessageHelper.sendMessageToChannel(p1.getCorrectChannel(), p1.getFactionEmoji() + " has earned a boon.");
-        List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.gray("redeemMMBoon_5tg", "Gain 5 Tg", MiscEmojis.tg));
-        buttons.add(Buttons.gray("redeemMMBoon_secondary", "Resolve SC Secondary"));
-        buttons.add(Buttons.gray("redeemMMBoon_commander", "Get Random Commander and Agent"));
-        buttons.add(Buttons.gray("redeemMMBoon_relic", "Get Relic", ExploreEmojis.Relic));
-        buttons.add(Buttons.gray("redeemMMBoon_ac", "Discard AC and draw to 7"));
-        buttons.add(Buttons.gray("redeemMMBoon_ingress", "Ingress"));
-        buttons.add(Buttons.gray("redeemMMBoon_uu", "Gain Unit Upgrade"));
         MessageHelper.sendMessageToChannel(
-                p1.getCorrectChannel(), p1.getRepresentation() + " choose your reward.", buttons);
+                p1.getCorrectChannel(),
+                Texts.getBean()
+                        .render(
+                                Msg.of("common.browse.earned").with("player", p1.getFactionEmoji()),
+                                Lang.of(game),
+                                game));
+        List<Button> buttons = new ArrayList<>();
+        buttons.add(
+                Buttons.gray("redeemMMBoon_5tg", Msg.of("common.browse.goods.button"), Lang.of(game), MiscEmojis.tg));
+        buttons.add(Buttons.gray("redeemMMBoon_secondary", Msg.of("common.browse.follow.button"), Lang.of(game)));
+        buttons.add(Buttons.gray("redeemMMBoon_commander", Msg.of("common.browse.leaders.button"), Lang.of(game)));
+        buttons.add(Buttons.gray(
+                "redeemMMBoon_relic", Msg.of("common.actionMenu.get.button"), Lang.of(game), ExploreEmojis.Relic));
+        buttons.add(Buttons.gray("redeemMMBoon_ac", Msg.of("common.browse.draw.button"), Lang.of(game)));
+        buttons.add(Buttons.gray("redeemMMBoon_ingress", "Ingress"));
+        buttons.add(Buttons.gray("redeemMMBoon_uu", Msg.of("common.browse.upgrade.button"), Lang.of(game)));
+        MessageHelper.sendMessageToChannel(
+                p1.getCorrectChannel(),
+                Texts.getBean()
+                        .render(
+                                Msg.of("common.actionMenu.reward").with("player", p1.getRepresentation()),
+                                Lang.of(game),
+                                game),
+                buttons);
     }
 
     @ButtonHandler("draw7AC")
@@ -6150,13 +6231,20 @@ public class ButtonHelper {
                         }
                     }
                 } else {
-                    ringButtons.add(Buttons.green(factionChecker + "ring_" + ringN + "_left", "Left Half"));
-                    ringButtons.add(Buttons.green(factionChecker + "ring_" + ringN + "_right", "Right Half"));
+                    ringButtons.add(Buttons.green(
+                            factionChecker + "ring_" + ringN + "_left",
+                            Msg.of("common.browse.left.button"),
+                            Lang.of(game)));
+                    ringButtons.add(Buttons.green(
+                            factionChecker + "ring_" + ringN + "_right",
+                            Msg.of("common.browse.right.button"),
+                            Lang.of(game)));
                 }
             }
         }
-        ringButtons.add(Buttons.red(DifferentDestinationIds.FROM_RING_PICKER, "Get a Different Ring"));
-        ringButtons.add(Buttons.red("resetTacticalMovement", "Reset all unit movement"));
+        ringButtons.add(Buttons.red(
+                DifferentDestinationIds.FROM_RING_PICKER, Msg.of("common.browse.ring.button"), Lang.of(game)));
+        ringButtons.add(Buttons.red("resetTacticalMovement", Msg.of("common.browse.reset.button"), Lang.of(game)));
         return ringButtons;
     }
 
@@ -9122,9 +9210,13 @@ public class ButtonHelper {
     public static void declinePath(ButtonInteractionEvent event, Player player) {
         deleteMessage(event);
         player.setPathTokenCounter(Math.max(0, player.getPathTokenCounter() - 1));
-        String msg1 =
-                player.getRepresentation() + " chose to decline the **Path**. Their current **Path** token count is "
-                        + player.getPathTokenCounter() + ".";
+        String msg1 = Texts.getBean()
+                .render(
+                        Msg.of("turn.path.decline")
+                                .with("player", player.getRepresentation())
+                                .with("count", player.getPathTokenCounter()),
+                        Lang.of(player.getGame()),
+                        player.getGame());
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg1);
     }
 
@@ -9133,21 +9225,28 @@ public class ButtonHelper {
         deleteMessage(event);
 
         player.setPathTokenCounter(Math.min(8, player.getPathTokenCounter() + 1));
-        String msg1 =
-                player.getRepresentation() + " chose to accept the **Path**. Their current **Path** token count is "
-                        + player.getPathTokenCounter() + ".";
+        String msg1 = Texts.getBean()
+                .render(
+                        Msg.of("turn.path.accept")
+                                .with("player", player.getRepresentation())
+                                .with("count", player.getPathTokenCounter()),
+                        Lang.of(player.getGame()),
+                        player.getGame());
         if (player.getPlanets().contains("uikos")) {
             player.setHarvestCounter(player.getHarvestCounter() + 1);
-            msg1 += "\nThe number of commodities on the legendary planet Uikos card is currently "
-                    + player.getHarvestCounter() + ".";
+            msg1 += Texts.getBean()
+                    .render(
+                            Msg.of("turn.path.uikos").with("count", player.getHarvestCounter()),
+                            Lang.of(player.getGame()),
+                            player.getGame());
         }
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg1);
     }
 
     public static List<Button> getPathButtons(Game game, Player player) {
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.blue("setPath_Tactical Action", "Tactical Action"));
-        buttons.add(Buttons.green("setPath_Component Action", "Component Action"));
+        buttons.add(Buttons.blue("setPath_Tactical Action", Msg.of("common.browse.tactical.button"), Lang.of(game)));
+        buttons.add(Buttons.green("setPath_Component Action", Msg.of("common.browse.component.button"), Lang.of(game)));
         boolean hadAnyUnplayedSCs = false;
         for (Integer SC : player.getSCs()) {
             if (!game.getPlayedSCs().contains(SC)) {
@@ -9155,9 +9254,10 @@ public class ButtonHelper {
             }
         }
         if (hadAnyUnplayedSCs) {
-            buttons.add(Buttons.gray("setPath_Strategic Action", "Strategic Action"));
+            buttons.add(
+                    Buttons.gray("setPath_Strategic Action", Msg.of("common.browse.strategic.button"), Lang.of(game)));
         } else {
-            buttons.add(Buttons.red("setPath_Pass Action", "Pass"));
+            buttons.add(Buttons.red("setPath_Pass Action", Msg.of("turn.pass.pass.button"), Lang.of(game)));
         }
 
         return buttons;
@@ -9168,20 +9268,32 @@ public class ButtonHelper {
         deleteMessage(event);
         String path = buttonID.split("_")[1];
         game.setStoredValue("pathOf" + player.getFaction(), path);
-        String msg1 = player.getRepresentationNoPing() + " successfully set their **Path**.";
+        String msg1 = Texts.getBean()
+                .render(Msg.of("turn.path.set").with("player", player.getRepresentationNoPing()), Lang.of(game), game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg1);
-        MessageHelper.sendEphemeralMessageToEventChannel(event, "Set **Path** to " + path);
+        MessageHelper.sendEphemeralMessageToEventChannel(
+                event,
+                Texts.getBean()
+                        .render(
+                                Msg.of("turn.path.choice").with("path", StartTurnMessages.pathName(player, path)),
+                                Lang.of(game),
+                                game));
     }
 
     @ButtonHandler("listPath")
     public static void listPath(ButtonInteractionEvent event, Player player) {
         if (player.getPathTokenCounter() < 1) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "You do not have any **Path** tokens.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Texts.getBean().render(Msg.of("turn.path.none"), Lang.of(player.getGame()), player.getGame()));
         } else {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "You have " + player.getPathTokenCounter() + " **Path** token"
-                            + (player.getPathTokenCounter() == 1 ? "" : "s") + ".");
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("turn.path.count").with("count", player.getPathTokenCounter()),
+                                    Lang.of(player.getGame()),
+                                    player.getGame()));
         }
     }
 
@@ -9189,18 +9301,33 @@ public class ButtonHelper {
     public static void redistributePath(ButtonInteractionEvent event, Game game, Player player) {
         if (player.getPathTokenCounter() < 1) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "You do not have the **Path** tokens to do this.");
+                    event.getMessageChannel(),
+                    Texts.getBean().render(Msg.of("turn.path.shortage"), Lang.of(game), game));
             return;
         }
         player.setPathTokenCounter(player.getPathTokenCounter() - 1);
-        String msg1 = player.getRepresentation()
-                + " chose to remove a **Path** token in order to redistribute one command token. Their current **Path** token count is "
-                + player.getPathTokenCounter() + ".";
+        String msg1 = Texts.getBean()
+                .render(
+                        Msg.of("turn.path.spend")
+                                .with("player", player.getRepresentation())
+                                .with("count", player.getPathTokenCounter()),
+                        Lang.of(game),
+                        game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg1);
-        Button deleteButton = Buttons.red("FFCC_" + player.getFaction() + "_deleteButtons", "Delete These Buttons");
-        String message = player.getRepresentation(false, true) + ", use buttons to redistribute.";
+        Button deleteButton = Buttons.red(
+                "FFCC_" + player.getFaction() + "_deleteButtons", Msg.of("common.browse.delete.button"), Lang.of(game));
+        String message = Texts.getBean()
+                .render(
+                        Msg.of("turn.path.move").with("player", player.getRepresentation(false, true)),
+                        Lang.of(game),
+                        game);
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getMessageChannel(), message, List.of(Buttons.REDISTRIBUTE_CCs, deleteButton));
+                event.getMessageChannel(),
+                message,
+                List.of(
+                        Buttons.REDISTRIBUTE_CCs.withLabel(Texts.getBean()
+                                .render(Msg.of("tactical.end.redistribute.button"), Lang.of(game), game)),
+                        deleteButton));
         if (player.hasAbility("narrow_way")
                 && game.getStoredValue("narrowWayRemaining_" + player.getFaction())
                         .isEmpty()) {
@@ -9414,12 +9541,12 @@ public class ButtonHelper {
     public static void cashInPathTokens(ButtonInteractionEvent event, Game game, Player player) {
         deleteButtonAndDeleteMessageIfEmpty(event);
         player.setPathTokenCounter(player.getPathTokenCounter() - 5);
-        String msg1 = player.getRepresentation()
-                + " chose to turn in 5 **Path** tokens in order to resolve the secondary ability of any strategy card. They can spend 3 more to do it without spending a token.";
+        String msg1 = Texts.getBean()
+                .render(Msg.of("turn.path.cash").with("player", player.getRepresentation()), Lang.of(game), game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg1);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                "Use buttons to resolve a secondary.",
+                Texts.getBean().render(Msg.of("turn.path.resolve"), Lang.of(game), game),
                 ButtonHelperHeroes.getSecondaryButtons(game));
     }
 
@@ -9428,7 +9555,7 @@ public class ButtonHelper {
         deleteButtonAndDeleteMessageIfEmpty(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                "Use buttons to choose your next turn's **Path**.",
+                Texts.getBean().render(Msg.of("turn.path.next"), Lang.of(game), game),
                 getPathButtons(game, player));
     }
 
