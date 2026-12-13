@@ -11,6 +11,11 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.GameMessage;
 import ti4.message.GameMessageManager;
@@ -30,7 +35,7 @@ public class FowScoringStatusService {
             MessageHelper.splitAndSentWithAction(
                     statusText(game, player),
                     channel,
-                    List.of(Buttons.gray(REFRESH_BUTTON, "Refresh My Status")),
+                    List.of(Buttons.gray(REFRESH_BUTTON, Msg.of("status.summary.fowRefresh.button"), Lang.of(player))),
                     message -> trackMessage(game, player, channel, message.getId()));
         }
     }
@@ -59,6 +64,9 @@ public class FowScoringStatusService {
     }
 
     private static String statusText(Game game, Player player) {
-        return "## Your Scoring Status (Round " + game.getRound() + ")\n" + Helper.getPlayerScoringStatus(game, player);
+        SupportedLanguage lang = Lang.of(player);
+        String header = Texts.getBean()
+                .render(Msg.of("status.summary.fowHeader").with("round", Arg.count(game.getRound())), lang, game);
+        return header + "\n" + Helper.getPlayerScoringStatus(game, player, lang);
     }
 }

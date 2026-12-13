@@ -129,6 +129,7 @@ public class PlayerTechService {
         }
         boolean gainedTech = !player.hasTech(techID);
         player.addTech(techID);
+        if (gainedTech) CommanderUnlockCheckService.checkAllPlayersInGame(game, "netrunners");
         BlueReverieHelper.checkXinHarmony(game, player);
         if (gainedTech) {
             WhiteTfUnitHandler.offerMechRemoval(event, game, player, techID);
@@ -977,6 +978,7 @@ public class PlayerTechService {
             CommanderUnlockCheckService.checkPlayer(player, "zealots");
         }
         player.addTech(techID);
+        CommanderUnlockCheckService.checkAllPlayersInGame(game, "netrunners");
         BlueReverieHelper.checkXinHarmony(game, player);
         NetrunnersAbilityHandler.resolveNeuralInstrumentsDebt(player, game, event);
         NetrunnersTechHandler.resolveDataMining(event, game, player, techID);

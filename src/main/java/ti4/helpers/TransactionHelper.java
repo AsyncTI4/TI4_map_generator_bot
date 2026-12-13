@@ -532,7 +532,8 @@ public class TransactionHelper {
                             receiver.addTech(furtherDetail);
 
                             ButtonHelperCommanders.resolveNekroCommanderCheck(receiver, furtherDetail, game);
-                            CommanderUnlockCheckService.checkPlayer(receiver, "nekro", "netrunners");
+                            CommanderUnlockCheckService.checkPlayer(receiver, "nekro");
+                            CommanderUnlockCheckService.checkAllPlayersInGame(game, "netrunners");
                         }
                         case "EntanglementAgent", "EntanglementCommander" ->
                             transferEntanglementLeader(sender, receiver, furtherDetail, game);
@@ -622,7 +623,8 @@ public class TransactionHelper {
         sender.removeTech(techID);
         receiver.addTech(techID);
         ButtonHelperCommanders.resolveNekroCommanderCheck(receiver, techID, game);
-        CommanderUnlockCheckService.checkPlayer(receiver, "nekro", "netrunners");
+        CommanderUnlockCheckService.checkPlayer(receiver, "nekro");
+        CommanderUnlockCheckService.checkAllPlayersInGame(game, "netrunners");
         TechInfoService.sendTechInfo(sender);
         TechInfoService.sendTechInfo(receiver);
         return true;
@@ -2813,6 +2815,7 @@ public class TransactionHelper {
             }
             case "Technology" -> {
                 p2.addTech(amountToTrans);
+                CommanderUnlockCheckService.checkAllPlayersInGame(game, "netrunners");
                 MessageHelper.sendMessageToCorrectChannel(
                         p2,
                         withPlayer(Msg.of("transaction.sent.technologyReceived"), p2, PlayerForm.REPRESENTATION)
@@ -2881,28 +2884,33 @@ public class TransactionHelper {
     }
 
     private static final Map<String, String> LEGACY_SEND_CATEGORIES_FOR_FOG_OBSERVERS = Map.ofEntries(
-            Map.entry("TGs", "trade goods"),
-            Map.entry("Comms", "commodities"),
-            Map.entry("ClearDebt", "debt"),
-            Map.entry("SendDebt", "debt"),
-            Map.entry("ACs", "an action card"),
-            Map.entry("SOs", "a secret objective"),
-            Map.entry("Technology", "a technology"),
-            Map.entry("Relics", "a relic"),
-            Map.entry("shipOrders", "an Axis Order"),
-            Map.entry("starCharts", "a Star Chart"),
-            Map.entry("Hydromorphic", "a Hydromorphic card"),
-            Map.entry("EntanglementAgent", "an agent"),
-            Map.entry("EntanglementCommander", "a commander"),
-            Map.entry("EntanglementTechnology", "a faction technology"));
+            Map.entry("TGs", "transaction.fow.object.tradeGoods"),
+            Map.entry("Comms", "transaction.fow.object.commodities"),
+            Map.entry("ClearDebt", "transaction.fow.object.debt"),
+            Map.entry("SendDebt", "transaction.fow.object.debt"),
+            Map.entry("ACs", "transaction.fow.object.actionCard"),
+            Map.entry("SOs", "transaction.fow.object.secretObjective"),
+            Map.entry("Technology", "transaction.fow.object.technology"),
+            Map.entry("Relics", "transaction.fow.object.relic"),
+            Map.entry("shipOrders", "transaction.fow.object.axisOrder"),
+            Map.entry("starCharts", "transaction.fow.object.starChart"),
+            Map.entry("EntanglementAgent", "transaction.fow.object.agent"),
+            Map.entry("EntanglementCommander", "transaction.fow.object.commander"),
+            Map.entry("EntanglementTechnology", "transaction.fow.object.factionTechnology"));
+
+    private static final String HYDROMORPHIC_SEND = "Hydromorphic";
 
     private static void tellFogObserversAboutLegacySend(
             Game game, ButtonInteractionEvent event, Player sender, Player receiver, String thingSent) {
-        String category = LEGACY_SEND_CATEGORIES_FOR_FOG_OBSERVERS.get(thingSent);
-        if (category == null) {
+        if (HYDROMORPHIC_SEND.equals(thingSent)) {
+            FoWHelper.pingPlayersTransaction(game, event, sender, receiver, "a Hydromorphic card", null);
             return;
         }
-        FoWHelper.pingPlayersTransaction(game, event, sender, receiver, category, null);
+        String categoryKey = LEGACY_SEND_CATEGORIES_FOR_FOG_OBSERVERS.get(thingSent);
+        if (categoryKey == null) {
+            return;
+        }
+        FoWHelper.pingPlayersTransaction(game, sender, receiver, Msg.of(categoryKey));
     }
 
     private static Msg sentLine(Msg msg, Player sender, Player receiver) {

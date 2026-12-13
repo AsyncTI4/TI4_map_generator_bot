@@ -5,6 +5,8 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.DisplayType;
+import ti4.i18n.Lang;
+import ti4.i18n.SupportedLanguage;
 import ti4.service.fow.FogViewer;
 
 record TileScene(
@@ -12,10 +14,24 @@ record TileScene(
         @Nullable DisplayType displayType,
         FogViewer viewer,
         RenderWarnings warnings,
-        HyperlaneView hyperlanes) {
-
+        HyperlaneView hyperlanes,
+        SupportedLanguage language) {
     TileScene(Game game, @Nullable DisplayType displayType, FogViewer viewer, RenderWarnings warnings) {
-        this(game, displayType, viewer, warnings, new HyperlaneView(game, viewer));
+        this(
+                game,
+                displayType,
+                viewer,
+                warnings,
+                viewer.privateView() && viewer.player() != null ? Lang.of(viewer.player()) : Lang.of(game));
+    }
+
+    TileScene(
+            Game game,
+            @Nullable DisplayType displayType,
+            FogViewer viewer,
+            RenderWarnings warnings,
+            SupportedLanguage language) {
+        this(game, displayType, viewer, warnings, new HyperlaneView(game, viewer), language);
     }
 
     boolean isPrivateView() {

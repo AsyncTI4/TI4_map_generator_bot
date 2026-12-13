@@ -22,8 +22,7 @@ import net.dv8tion.jda.api.utils.data.DataObject;
  * {@code options} segment precedes every non-subcommand option, and a {@code choices} segment precedes every choice
  * (keyed by its display name, not its value).
  *
- * <p>Only descriptions and choice names are catalogued. Command, subcommand and option names stay English, and context
- * commands (which have no description) contribute nothing.
+ * <p>Only slash commands contribute entries. The default names remain the routing keys.
  */
 final class CommandKeys {
 
@@ -103,6 +102,7 @@ final class CommandKeys {
             }
             DataObject json = command.toData();
             List<String> path = new ArrayList<>(List.of(json.getString("name")));
+            put(path, "name", json.getString("name"));
             put(path, "description", json.getString("description", null));
             walkOptions(json, path);
         }
@@ -121,6 +121,7 @@ final class CommandKeys {
                     optionPath.add("options");
                 }
                 optionPath.add(option.getString("name"));
+                put(optionPath, "name", option.getString("name"));
                 put(optionPath, "description", option.getString("description", null));
                 walkOptions(option, optionPath);
                 walkChoices(option, optionPath);

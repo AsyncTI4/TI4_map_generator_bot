@@ -24,8 +24,7 @@ class CommandBundleChecksTest {
                         "commands_ru.properties: game.info.description is 101 characters, over Discord's 100",
                         "commands_ru.properties: game.infoo.description is not in the English commands bundle"
                                 + " (stale or misspelled key)",
-                        "commands_ru.properties: game.name is not localizable; only descriptions and choice names"
-                                + " are translated");
+                        "commands_ru.properties: game.name is not a valid slash-command name");
     }
 
     @Test

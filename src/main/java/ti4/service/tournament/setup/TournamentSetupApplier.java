@@ -63,7 +63,7 @@ public class TournamentSetupApplier {
             settings.setRandomSetup(false);
             settings.postMessageAndButtons(channel);
         } else {
-            CreateGameService.offerMapSetupChoices(channel);
+            CreateGameService.offerMapSetupChoices(target);
         }
     }
 

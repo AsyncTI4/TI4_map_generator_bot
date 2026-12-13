@@ -13,7 +13,6 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
-import ti4.helpers.Helper;
 import ti4.helpers.UnusedCommanderHelper;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -30,7 +29,7 @@ class BrokeredAllianceAcd2ButtonHandler {
     @ButtonHandler("resolveBrokeredAlliance")
     public static void resolveBrokeredAlliance(Player player, Game game, ButtonInteractionEvent event) {
         ButtonHelper.deleteMessage(event);
-        List<Button> paymentButtons = new ArrayList<>(Helper.getPlanetExhaustButtons(player, game, "inf"));
+        List<Button> paymentButtons = ButtonHelper.getExhaustButtonsWithTG(game, player, "inf");
         paymentButtons.add(Buttons.DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),

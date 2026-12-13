@@ -7,6 +7,7 @@ import ti4.helpers.AgendaHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
 import ti4.message.MessageHelper;
+import ti4.service.objectives.CustomObjective;
 
 public final class VoiceOfTheCouncilHelper {
     public static void ResetVoiceOfTheCouncil(Game game) {
@@ -18,16 +19,14 @@ public final class VoiceOfTheCouncilHelper {
 
         game.addLaw(Constants.VOICE_OF_THE_COUNCIL_ID, null);
 
-        if (game.getCustomPublicVP().containsKey(Constants.VOICE_OF_THE_COUNCIL_PO)) {
-            game.removeCustomPO(Constants.VOICE_OF_THE_COUNCIL_PO);
-        }
+        game.removeCustomPO(CustomObjective.VOICE_OF_THE_COUNCIL);
 
-        game.addCustomPO(Constants.VOICE_OF_THE_COUNCIL_PO, 1);
+        game.addCustomPO(CustomObjective.VOICE_OF_THE_COUNCIL, 1);
     }
 
     public static void ElectVoiceOfTheCouncil(Game game, Player player) {
         var lawID = game.getLaws().get(Constants.VOICE_OF_THE_COUNCIL_ID);
-        var poID = game.getRevealedPublicObjectives().get(Constants.VOICE_OF_THE_COUNCIL_PO);
+        var poID = game.revealedIndex(CustomObjective.VOICE_OF_THE_COUNCIL);
         if (lawID == null || poID == null) {
             MessageHelper.sendMessageToChannel(
                     game.getActionsChannel(),
@@ -36,7 +35,7 @@ public final class VoiceOfTheCouncilHelper {
         }
 
         var previousElectee = game.getLawsInfo().get(Constants.VOICE_OF_THE_COUNCIL_ID);
-        game.getScoredPublicObjectives().remove(Constants.VOICE_OF_THE_COUNCIL_PO);
+        game.customPOKey(CustomObjective.VOICE_OF_THE_COUNCIL).ifPresent(game.getScoredPublicObjectives()::remove);
         game.reviseLaw(lawID, player.getFaction());
         game.scorePublicObjective(player.getUserID(), poID);
 
@@ -53,7 +52,7 @@ public final class VoiceOfTheCouncilHelper {
 
     public static void RevealVoiceOfTheCouncil(Game game, GenericInteractionCreateEvent event) {
         game.revealAgenda(Constants.VOICE_OF_THE_COUNCIL_ID, true);
-        game.getScoredPublicObjectives().remove(Constants.VOICE_OF_THE_COUNCIL_PO);
+        game.customPOKey(CustomObjective.VOICE_OF_THE_COUNCIL).ifPresent(game.getScoredPublicObjectives()::remove);
 
         game.putAgendaBackIntoDeckOnTop(Constants.VOICE_OF_THE_COUNCIL_ID);
         AgendaHelper.revealAgenda(event, false, game, event.getMessageChannel());

@@ -1,6 +1,7 @@
 package ti4.service.tournament;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -20,6 +21,10 @@ import ti4.model.Mapper;
 import ti4.model.TileHelper;
 import ti4.service.draft.DraftTileManager;
 import ti4.service.milty.MiltyDraftTile;
+import ti4.service.statistics.milty.MiltySeatRing;
+import ti4.service.statistics.milty.SliceProfile;
+import ti4.service.statistics.milty.SliceShapes;
+import ti4.service.statistics.milty.SliceShapes.Shape;
 
 @UtilityClass
 public class TournamentSliceValue {
@@ -44,7 +49,24 @@ public class TournamentSliceValue {
             int techSkips,
             int wormholes,
             int legendaries,
-            Set<Anomaly> anomalies) {}
+            Set<Anomaly> anomalies,
+            Map<Shape, SliceProfile> shapes) {
+
+        public Slice(
+                double value,
+                int resources,
+                int influence,
+                int techSkips,
+                int wormholes,
+                int legendaries,
+                Set<Anomaly> anomalies) {
+            this(value, resources, influence, techSkips, wormholes, legendaries, anomalies, Map.of());
+        }
+
+        Slice withShapes(Map<Shape, SliceProfile> shapes) {
+            return new Slice(value, resources, influence, techSkips, wormholes, legendaries, anomalies, shapes);
+        }
+    }
 
     public static Map<String, Slice> byUserId(Game game) {
         MapTemplateModel template = Mapper.getMapTemplate(game.getMapTemplateID());
@@ -54,7 +76,9 @@ public class TournamentSliceValue {
             Integer seat = seat(template, player);
             if (seat == null) continue;
             List<MiltyDraftTile> tiles = sliceTiles(game, template, seat);
-            if (!tiles.isEmpty()) slices.put(player.getUserID(), describe(tiles));
+            if (!tiles.isEmpty()) {
+                slices.put(player.getUserID(), describe(tiles).withShapes(shapes(game, template, seat)));
+            }
         }
         return slices;
     }
@@ -98,6 +122,27 @@ public class TournamentSliceValue {
             tiles.add(DraftTileManager.findTile(tile.getTileID()));
         }
         return tiles;
+    }
+
+    private static Map<Shape, SliceProfile> shapes(Game game, MapTemplateModel template, int seat) {
+        int seats = Objects.requireNonNullElse(template.getPlayerCount(), 0);
+        Integer flank = MiltySeatRing.flankingSeat(seat, seats, template, SliceShapes.FIFTH_TILE_INDEX);
+        return SliceShapes.of(
+                tileIdsInDraftOrder(game, template, seat),
+                flank == null ? null : tileIdsInDraftOrder(game, template, flank));
+    }
+
+    private static List<String> tileIdsInDraftOrder(Game game, MapTemplateModel template, int seat) {
+        String[] tileIds = new String[SliceShapes.SLICE_SIZE];
+        for (MapTemplateTile templateTile : template.getTemplateTiles()) {
+            Integer index = templateTile.getMiltyTileIndex();
+            if (index == null || !Objects.equals(templateTile.getPlayerNumber(), seat)) continue;
+            if (index < 0 || index >= tileIds.length) return null;
+            Tile tile = game.getTileByPosition(templateTile.getPos());
+            if (tile == null) return null;
+            tileIds[index] = tile.getTileID();
+        }
+        return Arrays.stream(tileIds).anyMatch(Objects::isNull) ? null : List.of(tileIds);
     }
 
     static Slice describe(List<MiltyDraftTile> tiles) {

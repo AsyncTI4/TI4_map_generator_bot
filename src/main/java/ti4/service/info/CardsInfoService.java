@@ -205,7 +205,7 @@ public class CardsInfoService {
         if (game.isMonumentsMode() && player.hasUnit("nekro_monument")) {
             buttons.add(NekroMonumentService.getCopyMonumentButton(player));
         }
-        Button transaction = Buttons.TRANSACTION;
+        Button transaction = Buttons.transaction(lang);
         buttons.add(transaction);
         if (MegagameTradeInfoService.isAvailable(game)) {
             buttons.add(MegagameTradeInfoService.openButton());
@@ -746,7 +746,7 @@ public class CardsInfoService {
                     Msg.of("cardsinfo.passOnNextTurn.button"),
                     lang));
         }
-        buttons.add(Buttons.REFRESH_INFO);
+        buttons.add(Buttons.refreshInfo(lang));
 
         List<String> phasesBeforeAction = List.of("miltydraft", "action", "strategy", "playerSetup");
         boolean hasSummary = false;
@@ -755,10 +755,10 @@ public class CardsInfoService {
         }
         if (game.getRound() > 1 || !phasesBeforeAction.contains(game.getPhaseOfGame()) || hasSummary) {
             // after the Action Phase round 1, show the edit summary button by default
-            buttons.add(Buttons.EDIT_SUMMARIES);
+            buttons.add(Buttons.editSummaries(lang));
         }
-        buttons.add(Buttons.POST_NOTEPAD);
-        buttons.add(Buttons.EDIT_NOTEPAD);
+        buttons.add(Buttons.postNotepad(lang));
+        buttons.add(Buttons.editNotepad(lang));
         buttons.add(Buttons.green("cardsInfo", Msg.of("cardsinfo.refresh.button"), lang));
         if (!KnownCardsService.getKnownCardHandEmbeds(game, player).isEmpty()) {
             buttons.add(Buttons.gray(

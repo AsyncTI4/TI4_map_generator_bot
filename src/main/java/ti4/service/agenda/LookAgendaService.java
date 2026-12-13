@@ -10,6 +10,7 @@ import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.AgendaModel;
@@ -19,18 +20,20 @@ import ti4.model.Mapper;
 public class LookAgendaService {
 
     public static void lookAtAgendas(Game game, Player player, int count, boolean lookFromBottom) {
+        SupportedLanguage language = Lang.of(player);
         String sb = Texts.getBean()
                 .render(
                         Msg.of("agenda.look.header")
                                 .with("player", Arg.player(player, PlayerForm.UNFOGGED))
                                 .with("count", Arg.count(count)),
-                        Lang.of(player),
+                        language,
                         game);
-        List<MessageEmbed> agendaEmbeds = getAgendaEmbeds(count, lookFromBottom, game);
+        List<MessageEmbed> agendaEmbeds = getAgendaEmbeds(count, lookFromBottom, game, language);
         MessageHelper.sendMessageEmbedsToCardsInfoThread(player, sb, agendaEmbeds);
     }
 
-    private static List<MessageEmbed> getAgendaEmbeds(int count, boolean fromBottom, Game game) {
+    private static List<MessageEmbed> getAgendaEmbeds(
+            int count, boolean fromBottom, Game game, SupportedLanguage language) {
         List<MessageEmbed> agendaEmbeds = new ArrayList<>();
         if (count > game.getAgendas().size()) {
             count = game.getAgendas().size();
@@ -40,9 +43,9 @@ public class LookAgendaService {
             if (agendaID != null) {
                 AgendaModel agenda = Mapper.getAgenda(agendaID);
                 if (game.getSentAgendas().get(agendaID) != null) {
-                    agendaEmbeds.add(AgendaModel.agendaIsInSomeonesHandEmbed());
+                    agendaEmbeds.add(AgendaModel.agendaIsInSomeonesHandEmbed(language));
                 } else {
-                    agendaEmbeds.add(agenda.getRepresentationEmbed());
+                    agendaEmbeds.add(agenda.getRepresentationEmbed(language));
                 }
             }
         }

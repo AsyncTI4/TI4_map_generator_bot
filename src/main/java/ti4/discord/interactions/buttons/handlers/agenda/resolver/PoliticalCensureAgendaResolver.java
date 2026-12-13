@@ -8,6 +8,7 @@ import ti4.helpers.Helper;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
+import ti4.service.objectives.CustomObjective;
 
 public record PoliticalCensureAgendaResolver(String agendaId) implements AgendaResolver {
 
@@ -18,7 +19,7 @@ public record PoliticalCensureAgendaResolver(String agendaId) implements AgendaR
             return;
         }
         StringBuilder message = new StringBuilder();
-        Integer poIndex = game.addCustomPO("Political Censure", 1);
+        Integer poIndex = game.addCustomPO(CustomObjective.POLITICAL_CENSURE, 1);
         message.append(AgendaTexts.text(
                         AgendaTexts.withRaw(
                                 Msg.of("agenda.resolve.customObjective.added"), "objective", "Political Censure"),

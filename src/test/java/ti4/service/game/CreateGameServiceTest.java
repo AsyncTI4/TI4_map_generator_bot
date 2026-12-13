@@ -3,6 +3,7 @@ package ti4.service.game;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
@@ -10,25 +11,52 @@ import static org.mockito.Mockito.when;
 
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
+import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.User;
+import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.mockito.MockedStatic;
 import ti4.discord.JdaService;
 import ti4.game.Game;
+import ti4.i18n.Msg;
+import ti4.message.MessageHelper;
 import ti4.settings.users.UserSettings;
 import ti4.spring.service.usersettings.UserSettingsService;
 
 class CreateGameServiceTest {
 
     private boolean originalTestingMode;
+
+    @Test
+    void mapSetupUsesTheGameLanguageAndKeepsTheButtonIds() {
+        Game game = mock(Game.class);
+        when(game.getLanguage()).thenReturn("ru");
+        when(game.getPlayers()).thenReturn(new LinkedHashMap<>());
+        var channel = mock(TextChannel.class);
+        when(game.getActionsChannel()).thenReturn(channel);
+        try (MockedStatic<MessageHelper> messages = mockStatic(MessageHelper.class)) {
+            CreateGameService.offerMapSetupChoices(game);
+            ArgumentCaptor<List<Button>> buttons = ArgumentCaptor.captor();
+            messages.verify(() -> MessageHelper.sendMessageToChannelWithButtons(
+                    eq(channel), eq(Msg.of("setup.create.map")), eq(game), buttons.capture()));
+            assertThat(buttons.getValue())
+                    .extracting(Button::getCustomId)
+                    .containsExactly("miltySetup", "startDraftSystem_nucleusPreset", "addMapString~MDL");
+            assertThat(buttons.getValue())
+                    .extracting(Button::getLabel)
+                    .allMatch(label -> label.matches(".*\\p{IsCyrillic}.*"));
+        }
+    }
 
     @BeforeEach
     void routeLogsToConsole() {

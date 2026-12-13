@@ -15,6 +15,8 @@ import ti4.game.Game;
 import ti4.game.Leader;
 import ti4.game.Player;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
+import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.BreakthroughModel;
@@ -87,6 +89,7 @@ class ListPlayerInfoButtonHandler {
             event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
             return;
         }
+        SupportedLanguage language = Lang.of(player);
         List<MessageEmbed> messageEmbeds = new ArrayList<>();
         StringBuilder sb = new StringBuilder();
         for (Player p2 : game.getRealPlayers()) {
@@ -97,21 +100,28 @@ class ListPlayerInfoButtonHandler {
                 case "allFaction" -> {
                     sb.append(PlayerStatsService.getPlayersCurrentStatsText(p2, game));
                     for (String ability : p2.getAbilities()) {
-                        messageEmbeds.add(
-                                FrankenAlternateTextService.getAbilityEmbed(game, Mapper.getAbility(ability)));
+                        messageEmbeds.add(FrankenAlternateTextService.getAbilityEmbed(
+                                game, Mapper.getAbility(ability), language));
                     }
                     for (Leader lead : p2.getLeadersIncludingPurged()) {
                         messageEmbeds.add(FrankenAlternateTextService.getLeaderEmbed(
-                                game, lead.getLeaderModel().get(), true, true, true, true, game.isTwilightsFallMode()));
+                                game,
+                                lead.getLeaderModel().get(),
+                                true,
+                                true,
+                                true,
+                                true,
+                                game.isTwilightsFallMode(),
+                                language));
                     }
                     for (String tech : p2.getFactionTechs()) {
                         messageEmbeds.add(FrankenAlternateTextService.getTechnologyEmbed(
-                                game, Mapper.getTech(tech), false, false));
+                                game, Mapper.getTech(tech), false, false, language));
                     }
                     for (String unit : p2.getUnitsOwned()) {
                         if (unit.contains("_") || unit.contains("tf-") || unit.contains("tk-")) {
-                            messageEmbeds.add(
-                                    FrankenAlternateTextService.getUnitEmbed(game, Mapper.getUnit(unit), false));
+                            messageEmbeds.add(FrankenAlternateTextService.getUnitEmbed(
+                                    game, Mapper.getUnit(unit), false, language));
                         }
                     }
                     for (String relic : p2.getRelics()) {
@@ -123,7 +133,7 @@ class ListPlayerInfoButtonHandler {
                     }
                     for (String tech : p2.getTechs()) {
                         messageEmbeds.add(FrankenAlternateTextService.getTechnologyEmbed(
-                                game, Mapper.getTech(tech), false, false));
+                                game, Mapper.getTech(tech), false, false, language));
                     }
                     for (String pn : p2.getPromissoryNotesOwned()) {
                         if (!pn.contains(p2.getColor() + "_")) {
@@ -131,12 +141,12 @@ class ListPlayerInfoButtonHandler {
                                     game, Mapper.getPromissoryNote(pn), false, false, false));
                         }
                     }
-                    messageEmbeds.addAll(breakthroughEmbeds(game, p2));
+                    messageEmbeds.addAll(breakthroughEmbeds(game, p2, language));
                 }
                 case "abilities" -> {
                     for (String ability : p2.getAbilities()) {
-                        messageEmbeds.add(
-                                FrankenAlternateTextService.getAbilityEmbed(game, Mapper.getAbility(ability)));
+                        messageEmbeds.add(FrankenAlternateTextService.getAbilityEmbed(
+                                game, Mapper.getAbility(ability), language));
                     }
                 }
                 case "stats" -> sb.append(PlayerStatsService.getPlayersCurrentStatsText(p2, game));
@@ -148,14 +158,14 @@ class ListPlayerInfoButtonHandler {
                 case "ftech" -> {
                     for (String tech : p2.getFactionTechs()) {
                         messageEmbeds.add(FrankenAlternateTextService.getTechnologyEmbed(
-                                game, Mapper.getTech(tech), false, false));
+                                game, Mapper.getTech(tech), false, false, language));
                     }
                 }
-                case "breakthrough" -> messageEmbeds.addAll(breakthroughEmbeds(game, p2));
+                case "breakthrough" -> messageEmbeds.addAll(breakthroughEmbeds(game, p2, language));
                 case "tech" -> {
                     for (String tech : p2.getTechs()) {
                         messageEmbeds.add(FrankenAlternateTextService.getTechnologyEmbed(
-                                game, Mapper.getTech(tech), false, false));
+                                game, Mapper.getTech(tech), false, false, language));
                     }
                 }
                 case "planet" -> {
@@ -182,11 +192,12 @@ class ListPlayerInfoButtonHandler {
                                     true,
                                     true,
                                     true,
-                                    game.isTwilightsFallMode()));
+                                    game.isTwilightsFallMode(),
+                                    language));
                         }
                     }
                 }
-                case "units" -> messageEmbeds.addAll(UnitInfoService.getUnitMessageEmbeds(p2, false));
+                case "units" -> messageEmbeds.addAll(UnitInfoService.getUnitMessageEmbeds(p2, false, language));
             }
         }
 
@@ -194,11 +205,11 @@ class ListPlayerInfoButtonHandler {
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
-    private static List<MessageEmbed> breakthroughEmbeds(Game game, Player player) {
+    private static List<MessageEmbed> breakthroughEmbeds(Game game, Player player, SupportedLanguage language) {
         List<MessageEmbed> embeds = new ArrayList<>();
         for (BreakthroughModel bt : player.getBreakthroughModels()) {
-            embeds.addAll(
-                    bt.withLinkedUnitEmbed(FrankenAlternateTextService.getBreakthroughEmbed(game, bt, false), false));
+            embeds.addAll(bt.withLinkedUnitEmbed(
+                    FrankenAlternateTextService.getBreakthroughEmbed(game, bt, false, language), false, language));
             if ("arvaxibt".equals(bt.getAlias())) {
                 embeds.add(ArvaxiBreakthroughHandler.mobilizationEngineEmbed(game));
             }

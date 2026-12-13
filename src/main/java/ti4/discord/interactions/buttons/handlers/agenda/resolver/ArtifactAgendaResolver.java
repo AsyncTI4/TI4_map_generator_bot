@@ -26,7 +26,7 @@ public record ArtifactAgendaResolver(String agendaId) implements ForAgainstAgend
             if (tile != null) {
                 FileUpload systemWithContext = SystemContextImage.upload(game, event, 1, tile.getPosition());
                 String message = "# _Ixthian Artifact_ has resolved! " + watchPartyPing + "\n"
-                        + AgendaSummaryHelper.getSummaryOfVotes(game, true).replace("# _Ixthian Artifact_\n", "")
+                        + AgendaSummaryHelper.getSummaryOfVotesWithoutHeader(game)
                         + "\nSurrounding Mecatol Rex in " + game.getName() + ".";
                 MessageHelper.sendMessageWithFile(watchParty, systemWithContext, message, false);
             }
