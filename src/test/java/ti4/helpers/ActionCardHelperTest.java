@@ -77,7 +77,9 @@ class ActionCardHelperTest {
         String refusal = ActionCardHelper.resolveActionCard(
                 mock(GenericInteractionCreateEvent.class), game, player, "deadly_plot", 1, mock(MessageChannel.class));
 
-        assertThat(refusal).contains("_Deadly Plot_ can only be played during the agenda phase");
+        assertThat(refusal)
+                .isEqualTo("You are trying to play _Deadly Plot_ on an agenda revealed outside the agenda phase."
+                        + " _Deadly Plot_ may only be played during the agenda phase.");
         assertThat(player.getActionCards()).containsKey("deadly_plot");
         assertThat(game.getDiscardActionCards()).doesNotContainKey("deadly_plot");
     }

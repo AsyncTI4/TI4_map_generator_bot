@@ -924,10 +924,7 @@ public class ActionCardHelper {
         }
 
         if (isDeadlyPlotOutsideAgendaPhase(game, acID)) {
-            return text(
-                    withPlayer(Msg.of("ac.errors.deadlyPlotOutsideAgendaPhase"), player, PlayerForm.REPRESENTATION),
-                    Lang.forCorrectChannel(player),
-                    game);
+            return text(Msg.of("ac.errors.deadlyPlotOutsideAgendaPhase"), Lang.forCorrectChannel(player), game);
         }
 
         if (actionCard.isActionWindow() && game.getPlayer(activePlayerID) != player && !game.isTwilightsFallMode()) {
