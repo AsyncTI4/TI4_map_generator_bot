@@ -22,6 +22,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.BiFunction;
+import java.util.function.UnaryOperator;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -1080,6 +1081,10 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
     }
 
     public String getGameModesText() {
+        return getGameModesText(UnaryOperator.identity());
+    }
+
+    public String getGameModesText(UnaryOperator<String> displayName) {
         boolean isNormalGame = isNormalGame();
         Map<String, Boolean> gameModes = new HashMap<>();
         gameModes.put(SourceEmojis.TI4PoK + "Normal", isNormalGame);
@@ -1158,6 +1163,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         return gameModes.entrySet().stream()
                 .filter(Entry::getValue)
                 .map(Entry::getKey)
+                .map(name -> getTags().contains(name) ? name : displayName.apply(name))
                 .collect(Collectors.joining(", "));
     }
 

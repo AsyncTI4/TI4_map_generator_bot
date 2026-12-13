@@ -174,20 +174,36 @@ public class TacticalActionService {
                         borrowedFrom == null ? borrowedAuthorityColor : borrowedFrom.getFactionNameOrColor();
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        player.getRepresentation() + " returned " + borrowedFromName
-                                + "'s command token from their **Seize Command** debt pool to use _Borrowed Authority_.");
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("tactical.authority.returned")
+                                                .with("player", player.getRepresentation())
+                                                .with("owner", borrowedFromName),
+                                        Lang.of(game),
+                                        game));
                 if (borrowedFrom != null) {
                     MessageHelper.sendMessageToChannel(
                             borrowedFrom.getCorrectChannel(),
-                            borrowedFrom.getRepresentationUnfogged() + ", your command token was placed in "
-                                    + tile.getRepresentationForButtons(game, borrowedFrom)
-                                    + " for _Borrowed Authority_.");
+                            Texts.getBean()
+                                    .render(
+                                            Msg.of("tactical.authority.placed")
+                                                    .with("player", borrowedFrom.getRepresentationUnfogged())
+                                                    .with(
+                                                            "system",
+                                                            tile.getRepresentationForButtons(game, borrowedFrom)),
+                                            Lang.of(game),
+                                            game));
                 }
                 if (game.isFowMode()) {
                     FoWHelper.pingSystem(
                             game,
                             tile.getPosition(),
-                            player.getFactionEmojiOrColor() + " activated a system using _Borrowed Authority_.");
+                            Texts.getBean()
+                                    .render(
+                                            Msg.of("tactical.authority.fog")
+                                                    .with("player", player.getFactionEmojiOrColor()),
+                                            Lang.of(game),
+                                            game));
                 }
                 ArdentiaTechHandler.offerOverlordMatrixButton(game, tile);
             }

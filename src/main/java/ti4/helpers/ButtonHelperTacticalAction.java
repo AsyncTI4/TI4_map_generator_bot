@@ -217,7 +217,11 @@ public final class ButtonHelperTacticalAction {
 
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    player.getRepresentation() + ", you may exhaust _Petra Unleashed_ to explore 1 planet you control.",
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("tactical.finish.petra").with("player", player.getRepresentation()),
+                                    Lang.of(game),
+                                    game),
                     buttons);
         }
         Tile activeTile = game.getTileByPosition(game.getActiveSystem());
@@ -245,8 +249,11 @@ public final class ButtonHelperTacticalAction {
                     }
                 }
                 trapButtons.add(Buttons.DECLINE_DELETE_BUTTONS);
-                String msg =
-                        player.getRepresentationUnfogged() + " you can use the buttons to place a trap on a planet";
+                String msg = Texts.getBean()
+                        .render(
+                                Msg.of("tactical.finish.trap").with("player", player.getRepresentationUnfogged()),
+                                Lang.of(game),
+                                game);
                 if (trapButtons.size() > 1) {
                     MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, trapButtons);
                 }
@@ -302,14 +309,21 @@ public final class ButtonHelperTacticalAction {
                     && !KairnTechHandler.hasUsedSurveyorsLens(game, player)) {
                 MessageHelper.sendMessageToChannelWithButton(
                         player.getCorrectChannel(),
-                        player.getRepresentation()
-                                + ", you have _Surveyor's Lens_ and as such may exhaust it to explore a planet in the active system:",
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("tactical.finish.lens").with("player", player.getRepresentation()),
+                                        Lang.of(game),
+                                        game),
                         KairnTechHandler.getSurveyorsLensButton(player));
             }
             if (player.hasTechReady("ththronesb")) {
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        player.getRepresentation() + ", you have _Specter Step_ and may resolve it now:",
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("tactical.finish.step").with("player", player.getRepresentation()),
+                                        Lang.of(game),
+                                        game),
                         ThronesTechHandler.getSpecterStepButtons(player));
             }
             if (player.hasAbility("colony_outposts")
@@ -318,8 +332,11 @@ public final class ButtonHelperTacticalAction {
                             .isEmpty()) {
                 MessageHelper.sendMessageToChannelWithButton(
                         player.getCorrectChannel(),
-                        player.getRepresentation()
-                                + ", you have _Colony Outposts_ and explored a planet during this tactical action.\nYou may spend a strategy token to find an attachment in that planet's exploration deck and attach it to that planet:",
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("tactical.finish.outpost").with("player", player.getRepresentation()),
+                                        Lang.of(game),
+                                        game),
                         KairnAbilityHandler.offerColonyOutposts(player));
             }
             Tile activeSystem = game.getTileByPosition(game.getActiveSystem());
@@ -343,8 +360,12 @@ public final class ButtonHelperTacticalAction {
                         excavatorPlanets.add(Buttons.DECLINE_DELETE_BUTTONS);
                         MessageHelper.sendMessageToChannelWithButtons(
                                 player.getCorrectChannel(),
-                                player.getRepresentation()
-                                        + ", you may explore one of these planets because it contains exactly 2 Excavators (Kairn mechs).",
+                                Texts.getBean()
+                                        .render(
+                                                Msg.of("tactical.finish.excavators")
+                                                        .with("player", player.getRepresentation()),
+                                                Lang.of(game),
+                                                game),
                                 excavatorPlanets);
                     }
                 }
@@ -374,8 +395,12 @@ public final class ButtonHelperTacticalAction {
                 MessageHelper.sendMessageToChannelWithButton(player.getCorrectChannel(), warfareDone, redistro);
                 if ("evenfall_sc".equalsIgnoreCase(game.getScSetID())
                         && ButtonHelper.doesPlayerControlRexOrOpponentHS(player, game)) {
-                    String warfareDone2 = player.getRepresentationUnfogged()
-                            + ", your **Warfare** action is finished, so a dreadnaught, a cruiser and 2 fighters has been automatically added to mecatol rex or an enemy HS if you control them. This has been automatically done.";
+                    String warfareDone2 = Texts.getBean()
+                            .render(
+                                    Msg.of("tactical.finish.warfare")
+                                            .with("player", player.getRepresentationUnfogged()),
+                                    Lang.of(game),
+                                    game);
                     for (Tile tile : game.getTileMap().values()) {
                         boolean control = false;
                         if (tile.isHomeSystem(game)
@@ -1205,20 +1230,32 @@ public final class ButtonHelperTacticalAction {
                         && MonumentsService.isMonumentReady(game, player, "dihmohn_monument")) {
                     MessageHelper.sendMessageToChannelWithButton(
                             player.getCorrectChannel(),
-                            player.getRepresentation()
-                                    + ", you may exhaust _Flotilla Cyclotron_ to give units in "
-                                    + MonumentsService.getMonumentTile(game, player, "dihmohn_monument")
-                                            .getRepresentation()
-                                    + " +1 to their move values until the end of your tactical action.",
+                            Texts.getBean()
+                                    .render(
+                                            Msg.of("tactical.finish.cyclotron")
+                                                    .with("player", player.getRepresentation())
+                                                    .with(
+                                                            "system",
+                                                            MonumentsService.getMonumentTile(
+                                                                            game, player, "dihmohn_monument")
+                                                                    .getRepresentation()),
+                                            Lang.of(game),
+                                            game),
                             MonumentsDSButtonHandler.offerCyclotronButton(player));
                 }
                 if (monumentOwner == player && MonumentsService.isMonumentOnBoard(game, player, "ghoti_monument")) {
                     MessageHelper.sendMessageToChannel(
                             player.getCorrectChannel(),
-                            "This is a reminder that "
-                                    + MonumentsService.getMonumentTile(game, player, "ghoti_monument")
-                                            .getRepresentation()
-                                    + " may be treated as having no planets during movement.");
+                            Texts.getBean()
+                                    .render(
+                                            Msg.of("tactical.finish.empty")
+                                                    .with(
+                                                            "system",
+                                                            MonumentsService.getMonumentTile(
+                                                                            game, player, "ghoti_monument")
+                                                                    .getRepresentation()),
+                                            Lang.of(game),
+                                            game));
                 }
                 if (MonumentsService.isMonumentOnBoard(game, monumentOwner, "lizho_monument")
                         && tile == MonumentsService.getMonumentTile(game, monumentOwner, "lizho_monument")) {

@@ -107,7 +107,7 @@ public class SecretObjectiveInfoService {
         return getSecretObjectiveCardInfo(game, player, Lang.of(player));
     }
 
-    private static String phaseLabel(String phase, SupportedLanguage language) {
+    public static String phaseLabel(String phase, SupportedLanguage language) {
         return Texts.getBean().render(Msg.of("cardsinfo.secret.phase").with("phase", phase), language, null);
     }
 
@@ -221,8 +221,8 @@ public class SecretObjectiveInfoService {
         return sb.toString();
     }
 
-    public static String getSecretObjectiveRepresentationNoNewLine(String soID) {
-        return getSecretObjectiveRepresentation(soID, false, SupportedLanguage.EN);
+    public static String getSecretObjectiveRepresentationNoNewLine(String soID, SupportedLanguage language) {
+        return getSecretObjectiveRepresentation(soID, false, language);
     }
 
     public static String getSecretObjectiveRepresentation(String soID) {

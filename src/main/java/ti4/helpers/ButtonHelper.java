@@ -3434,20 +3434,34 @@ public class ButtonHelper {
         Tile tile = game.getTileByPosition(pos);
         String tileRep = tile.getRepresentationForButtons(game, player);
         String ident = game.isFowMode() ? player.getFactionEmojiOrColor() : player.getRepresentationNoPing();
-        String msg = ident + " removed command token from " + tileRep;
+        String msg = Texts.getBean()
+                .render(
+                        Msg.of("tactical.token.removed").with("player", ident).with("system", tileRep),
+                        Lang.of(game),
+                        game);
         if (whatIsItFor.contains("mahactAgent")) {
             String faction = whatIsItFor.replace("mahactAgent", "");
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
             Player mahact = player;
             player = game.getPlayerFromColorOrFaction(faction);
             if (game.isFowMode()) {
-                msg = player.getRepresentationUnfogged()
-                        + ", this is a notice that someone removed your command token from " + tileRep;
+                msg = Texts.getBean()
+                        .render(
+                                Msg.of("tactical.token.hidden")
+                                        .with("player", player.getRepresentationUnfogged())
+                                        .with("system", tileRep),
+                                Lang.of(game),
+                                game);
             } else {
-                msg = player.getRepresentationUnfogged() + ", this is a notice that " + msg + " using ";
-                msg += (mahact.hasUnexhaustedLeader("yssarilagent") ? "Clever Clever " : "");
-                msg += "Jae Mir Kan, the Mahact" + (mahact.hasUnexhaustedLeader("yssarilagent") ? "/Yssaril" : "");
-                msg += " agent";
+                msg = Texts.getBean()
+                        .render(
+                                Msg.of("tactical.token.agent")
+                                        .with("player", player.getRepresentationUnfogged())
+                                        .with("actor", ident)
+                                        .with("system", tileRep)
+                                        .with("copy", mahact.hasUnexhaustedLeader("yssarilagent") ? "yes" : "no"),
+                                Lang.of(game),
+                                game);
             }
         }
 
@@ -3456,11 +3470,22 @@ public class ButtonHelper {
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
             player = game.getPlayerFromColorOrFaction(faction);
             if (game.isFowMode()) {
-                msg = player.getRepresentationUnfogged()
-                        + ", this is a notice that someone removed your command token from " + tileRep;
+                msg = Texts.getBean()
+                        .render(
+                                Msg.of("tactical.token.hidden")
+                                        .with("player", player.getRepresentationUnfogged())
+                                        .with("system", tileRep),
+                                Lang.of(game),
+                                game);
             } else {
-                msg = player.getRepresentationUnfogged() + ", this is a notice that " + msg
-                        + " owned by you by using Flux";
+                msg = Texts.getBean()
+                        .render(
+                                Msg.of("tactical.token.flux")
+                                        .with("player", player.getRepresentationUnfogged())
+                                        .with("actor", ident)
+                                        .with("system", tileRep),
+                                Lang.of(game),
+                                game);
             }
         }
         msg += ".";
@@ -3471,11 +3496,14 @@ public class ButtonHelper {
         if ("mahactCommander".equalsIgnoreCase(whatIsItFor)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    ident + " used Il Na Viroset, the Mahact Commander"
-                            + " and spent a command token from their tactic pool (leaving them with "
-                            + (player.getTacticalCC() - 1) + " remaining) to remove their command token from "
-                            + tile.getRepresentationForButtons(game, player)
-                            + ". This ends their turn, but they may still resolve any \"end of turn\" abilities.");
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("tactical.token.mahact")
+                                            .with("player", ident)
+                                            .with("count", player.getTacticalCC() - 1)
+                                            .with("system", tile.getRepresentationForButtons(game, player)),
+                                    Lang.of(game),
+                                    game));
             player.setTacticalCC(player.getTacticalCC() - 1);
             List<Button> conclusionButtons = new ArrayList<>();
             conclusionButtons.add(getEndTurnButton(game, player));
@@ -3489,12 +3517,16 @@ public class ButtonHelper {
             List<Button> redistributeButton = new ArrayList<>();
             Button redistribute = Buttons.green(
                     player.factionButtonChecker() + "redistributeCCButtons_deleteThisMessage",
-                    "Redistribute & Gain Command Tokens");
+                    Msg.of("tactical.token.warfare.button"),
+                    Lang.of(game));
             redistributeButton.add(redistribute);
             MessageHelper.sendMessageToChannelWithButtons(
                     event.getMessageChannel(),
-                    player.getRepresentation()
-                            + ", you may redistribute command tokens with these buttons after picking up a command token from the game board.",
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("tactical.token.warfare").with("player", player.getRepresentation()),
+                                    Lang.of(game),
+                                    game),
                     redistributeButton);
         }
         resolveAfterCommandTokenRemoved(game, player, tile);
@@ -3506,13 +3538,17 @@ public class ButtonHelper {
                 if (player == toldar) {
                     continue;
                 }
-                String msg2 = player.getRepresentation() + ", in order to remove your command token from tile "
-                        + tile.getRepresentationForButtons()
-                        + " you need to first spend 1 command token from your command sheet, due to the ability of the Errant, the Toldar flagship."
-                        + " If you don't wish to spend this command token, then your token will stay in the system. Use buttons to decide.";
+                String msg2 = Texts.getBean()
+                        .render(
+                                Msg.of("tactical.token.errant")
+                                        .with("player", player.getRepresentation())
+                                        .with("system", tile.getRepresentationForButtons()),
+                                Lang.of(game),
+                                game);
                 List<Button> buttons = new ArrayList<>();
-                buttons.add(Buttons.gray("placeCCBack_" + tile.getPosition(), "Don't Spend"));
-                buttons.add(Buttons.red("lose1CC", "Spend 1 Command Token"));
+                buttons.add(Buttons.gray(
+                        "placeCCBack_" + tile.getPosition(), Msg.of("tactical.token.decline.button"), Lang.of(game)));
+                buttons.add(Buttons.red("lose1CC", Msg.of("tactical.token.spend.button"), Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg2, buttons);
             }
         }
@@ -3542,8 +3578,13 @@ public class ButtonHelper {
         conclusionButtons.add(getEndTurnButton(game, target));
         List<Button> buttons = getGainCCButtons(target);
         String trueIdentity = target.getRepresentationUnfogged();
-        String message2 = trueIdentity + ", your current command tokens are " + target.getCCRepresentation()
-                + ". Use buttons to gain command tokens.";
+        String message2 = Texts.getBean()
+                .render(
+                        Msg.of("tactical.token.gain")
+                                .with("player", trueIdentity)
+                                .with("tokens", target.getCCRepresentation()),
+                        Lang.of(game),
+                        game);
         game.setStoredValue("originalCCsFor" + target.getFaction(), target.getCCRepresentation());
         MessageHelper.sendMessageToChannelWithButtons(target.getCorrectChannel(), message2, buttons);
         MessageHelper.sendMessageToChannelWithButtons(
@@ -6720,6 +6761,18 @@ public class ButtonHelper {
         return buttons;
     }
 
+    public static String explorationLabel(Game game, String planet, String trait, boolean showTrait) {
+        return abbreviate(
+                Texts.getBean()
+                        .render(
+                                Msg.of("explore.planet.label")
+                                        .with("planet", planet)
+                                        .with("trait", showTrait ? trait : "none"),
+                                Lang.of(game),
+                                game),
+                80);
+    }
+
     public static List<Button> getPlanetExplorationButtons(Game game, Planet planet, Player player) {
         return getPlanetExplorationButtons(game, planet, player, false, false);
     }
@@ -6745,16 +6798,22 @@ public class ButtonHelper {
             if (List.of("cultural", "industrial", "hazardous").contains(trait)) {
                 String source = impressment ? "dsdihmy_" : (scanlink ? "scanlink_" : "filler_");
                 String buttonId = player.factionButtonChecker() + "movedNExplored_" + source + planetId + "_" + trait;
-                String buttonLabel = "Explore " + planetRepresentation
-                        + (explorationTraits.size() > 1 ? " As " + StringUtils.capitalize(trait) : "");
+                String buttonLabel = explorationLabel(game, planetRepresentation, trait, explorationTraits.size() > 1);
                 buttons.add(Buttons.gray(buttonId, buttonLabel, ExploreEmojis.getTraitEmoji(trait)));
                 StonebornTechHandler.addDormantXenolithExploreButton(buttons, player, planetId, trait);
                 XyrixTomeHandler.addIndustrializationExploreButton(buttons, game, player, planetId);
                 if (player.hasUnlockedBreakthrough("kolleccbt") && player.hasReadyBreakthrough("kolleccbt")) {
                     String buttonId2 = player.factionButtonChecker() + "movedNExplored_" + source + planetId + "_"
                             + trait + "kolleccbt";
-                    String buttonLabel2 =
-                            "Explore " + trait + " Discard On " + planetRepresentation + " With Breakthrough";
+                    String buttonLabel2 = abbreviate(
+                            Texts.getBean()
+                                    .render(
+                                            Msg.of("explore.planet.discard")
+                                                    .with("trait", trait)
+                                                    .with("planet", planetRepresentation),
+                                            Lang.of(game),
+                                            game),
+                            80);
                     buttons.add(Buttons.gray(buttonId2, buttonLabel2, ExploreEmojis.getTraitEmoji(trait)));
                 }
             }
@@ -6763,8 +6822,13 @@ public class ButtonHelper {
             String trait = "frontier";
 
             String buttonId = player.factionButtonChecker() + "movedNExplored_filler_" + planetId + "_" + trait;
-            String buttonLabel =
-                    "Explore " + planetRepresentation + " As " + StringUtils.capitalize(trait) + " using Breakthrough.";
+            String buttonLabel = abbreviate(
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("explore.planet.frontier").with("planet", planetRepresentation),
+                                    Lang.of(game),
+                                    game),
+                    80);
             buttons.add(Buttons.gray(buttonId, buttonLabel, ExploreEmojis.Frontier));
         }
         if (game.isMonumentsMode()) {
@@ -6789,9 +6853,11 @@ public class ButtonHelper {
                     channel = p2.getPrivateChannel();
                 }
                 RemoveCommandCounterService.fromTile(p2.getColor(), tile, game);
-                String message = p2.getRepresentationUnfogged()
-                        + " due to having Xuange, the Empyrean commander, your command token from the active system has been returned to your reinforcements."
-                        + " Reminder that this is optional but was done automatically.";
+                String message = Texts.getBean()
+                        .render(
+                                Msg.of("tactical.token.xuange").with("player", p2.getRepresentationUnfogged()),
+                                Lang.of(game),
+                                game);
                 MessageHelper.sendMessageToChannel(channel, message);
             }
         }
