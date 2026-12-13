@@ -879,6 +879,10 @@ public class ActionCardHelper {
         }
     }
 
+    private static boolean isDeadlyPlotOutsideAgendaPhase(Game game, String acID) {
+        return "deadly_plot".equals(acID) && AgendaHelper.isAgendaResolvingOutsideAgendaPhase(game);
+    }
+
     public static String resolveActionCard(
             GenericInteractionCreateEvent event,
             Game game,
@@ -917,6 +921,10 @@ public class ActionCardHelper {
                 && game.isHiddenAgendaMode()
                 && game.getStoredValue("executiveOrder").isEmpty()) {
             return "You cannot make transactions during the agenda phase in Hidden Agenda mode. Cancelling this action card automatically";
+        }
+
+        if (isDeadlyPlotOutsideAgendaPhase(game, acID)) {
+            return text(Msg.of("ac.errors.deadlyPlotOutsideAgendaPhase"), Lang.forCorrectChannel(player), game);
         }
 
         if (actionCard.isActionWindow() && game.getPlayer(activePlayerID) != player && !game.isTwilightsFallMode()) {
