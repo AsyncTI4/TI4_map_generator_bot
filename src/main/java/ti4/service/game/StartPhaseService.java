@@ -209,7 +209,13 @@ public class StartPhaseService {
             case "action" -> startActionPhase(event, game);
             case "playerSetup" -> ButtonHelper.offerPlayerSetupButtons(event.getMessageChannel(), game);
             default ->
-                MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Could not find phase: `" + phase + "`");
+                MessageHelper.sendMessageToChannel(
+                        event.getMessageChannel(),
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("status.phaseEffects.unknown").with("phase", phase),
+                                        Lang.of(game),
+                                        game));
         }
     }
 
@@ -475,39 +481,63 @@ public class StartPhaseService {
                 if (exhausted.size() >= 2) {
                     MessageHelper.sendMessageToChannel(
                             player2.getCardsInfoThread(),
-                            player2.getRepresentationUnfogged() + ", because _New Constitution_ resolved \"For\", "
-                                    + String.join(", ", exhausted.subList(0, exhausted.size() - 1))
-                                    + " and "
-                                    + exhausted.getLast() + " have been exhausted.");
+                            Texts.getBean()
+                                    .render(
+                                            Msg.of("status.phaseEffects.constitutionMany")
+                                                    .with("player", player2.getRepresentationUnfogged())
+                                                    .with(
+                                                            "others",
+                                                            String.join(
+                                                                    ", ", exhausted.subList(0, exhausted.size() - 1)))
+                                                    .with("last", exhausted.getLast()),
+                                            Lang.of(game),
+                                            game));
                 } else if (exhausted.size() == 1) {
                     MessageHelper.sendMessageToChannel(
                             player2.getCardsInfoThread(),
-                            player2.getRepresentationUnfogged() + ", because _New Constitution_ resolved \"For\", "
-                                    + exhausted.getFirst() + " has been exhausted.");
+                            Texts.getBean()
+                                    .render(
+                                            Msg.of("status.phaseEffects.constitutionOne")
+                                                    .with("player", player2.getRepresentationUnfogged())
+                                                    .with("planet", exhausted.getFirst()),
+                                            Lang.of(game),
+                                            game));
                 } else {
                     MessageHelper.sendMessageToChannel(
                             player2.getCardsInfoThread(),
-                            player2.getRepresentationUnfogged() + ", though _New Constitution_ resolved \"For\","
-                                    + " you control no planets in your home system to exhaust.");
+                            Texts.getBean()
+                                    .render(
+                                            Msg.of("status.phaseEffects.constitutionNone")
+                                                    .with("player", player2.getRepresentationUnfogged()),
+                                            Lang.of(game),
+                                            game));
                 }
             }
             MessageHelper.sendMessageToChannel(
                     game.getMainGameChannel(),
-                    "Exhausted all home system planets due _New Constitution_ resolving \"For\".");
+                    Texts.getBean().render(Msg.of("status.phaseEffects.constitution"), Lang.of(game), game));
         }
         if (!game.getStoredValue("agendaChecksNBalancesAgainst").isEmpty()) {
             game.setStoredValue("agendaChecksNBalancesAgainst", "");
             for (Player player2 : game.getRealPlayers()) {
-                String message = player2.getRepresentationUnfogged();
+                String message;
                 List<Button> buttons = Helper.getPlanetRefreshButtons(player2, game);
                 if (buttons.size() <= 3) {
-                    message +=
-                            ", you had no more than 3 planets exhausted. Planets readied because of _Checks and Balances_ resolving \"Against\".";
+                    message = Texts.getBean()
+                            .render(
+                                    Msg.of("status.phaseEffects.ready")
+                                            .with("player", player2.getRepresentationUnfogged()),
+                                    Lang.of(game),
+                                    game);
                     PlanetService.refreshAllPlanets(player2);
                     buttons = new ArrayList<>();
                 } else {
-                    message +=
-                            ", please choose up to 3 planets you wish to ready because of _Checks and Balances_ resolving \"Against\".";
+                    message = Texts.getBean()
+                            .render(
+                                    Msg.of("status.phaseEffects.choose")
+                                            .with("player", player2.getRepresentationUnfogged()),
+                                    Lang.of(game),
+                                    game);
                     buttons.add(Buttons.red(
                             "deleteButtons_spitItOut",
                             Msg.of("status.actions.ready.button"),
@@ -516,7 +546,8 @@ public class StartPhaseService {
                 MessageHelper.sendMessageToChannelWithButtons(player2.getCorrectChannel(), message, buttons);
             }
             MessageHelper.sendMessageToChannel(
-                    game.getMainGameChannel(), "Sent buttons to ready 3 planets due to _Checks and Balances_.");
+                    game.getMainGameChannel(),
+                    Texts.getBean().render(Msg.of("status.phaseEffects.refresh"), Lang.of(game), game));
         }
         if (!game.getStoredValue("agendaArmsReduction").isEmpty()) {
             game.setStoredValue("agendaArmsReduction", "");
@@ -534,29 +565,44 @@ public class StartPhaseService {
                 if (exhausted.size() >= 2) {
                     MessageHelper.sendMessageToChannel(
                             player2.getCardsInfoThread(),
-                            player2.getRepresentationUnfogged() + ", because _Arms Reduction_ resolved \"Against\", "
-                                    + String.join(", ", exhausted.subList(0, exhausted.size() - 1))
-                                    + " and "
-                                    + exhausted.getLast() + " have been exhausted.");
+                            Texts.getBean()
+                                    .render(
+                                            Msg.of("status.phaseEffects.armsMany")
+                                                    .with("player", player2.getRepresentationUnfogged())
+                                                    .with(
+                                                            "others",
+                                                            String.join(
+                                                                    ", ", exhausted.subList(0, exhausted.size() - 1)))
+                                                    .with("last", exhausted.getLast()),
+                                            Lang.of(game),
+                                            game));
                 } else if (exhausted.size() == 1) {
                     MessageHelper.sendMessageToChannel(
                             player2.getCardsInfoThread(),
-                            player2.getRepresentationUnfogged() + ", because _Arms Reduction_ resolved \"Against\", "
-                                    + exhausted.getFirst() + " has been exhausted.");
+                            Texts.getBean()
+                                    .render(
+                                            Msg.of("status.phaseEffects.armsOne")
+                                                    .with("player", player2.getRepresentationUnfogged())
+                                                    .with("planet", exhausted.getFirst()),
+                                            Lang.of(game),
+                                            game));
                 }
             }
             MessageHelper.sendMessageToChannel(
                     game.getMainGameChannel(),
-                    "Exhausted all planets with technology specialties due to _Arms Reduction_ resolving \"Against\".");
+                    Texts.getBean().render(Msg.of("status.phaseEffects.arms"), Lang.of(game), game));
         }
 
         if (!game.getStoredValue("agendaRevolution").isEmpty()) {
             game.setStoredValue("agendaRevolution", "");
             for (Player player2 : game.getRealPlayers()) {
-                String message = player2.getRepresentationUnfogged() + ", please exhaust "
-                        + player2.getTechs().size() + " planet"
-                        + (player2.getTechs().size() == 1 ? "" : "s")
-                        + " (1 for each technology you own) because of _Anti-Intellectual Revolution_ resolving \"Against\".";
+                String message = Texts.getBean()
+                        .render(
+                                Msg.of("status.phaseEffects.revolution")
+                                        .with("player", player2.getRepresentationUnfogged())
+                                        .with("count", player2.getTechs().size()),
+                                Lang.of(game),
+                                game);
 
                 List<Button> buttons = Helper.getPlanetExhaustButtons(player2, game);
                 buttons.add(Buttons.red(
@@ -567,8 +613,7 @@ public class StartPhaseService {
             }
             MessageHelper.sendMessageToChannel(
                     game.getMainGameChannel(),
-                    "Each player must exhaust 1 planet for each technology they own due to"
-                            + " _Anti-Intellectual Revolution_ resolving \"against\". Buttons for this have been sent to each player's `#card-info` thread.");
+                    Texts.getBean().render(Msg.of("status.phaseEffects.revolutionSent"), Lang.of(game), game));
         }
 
         if (!game.getStoredValue("agendaRepGov").isEmpty()) {
@@ -585,30 +630,44 @@ public class StartPhaseService {
                     if (exhausted.size() >= 2) {
                         MessageHelper.sendMessageToChannel(
                                 player2.getCardsInfoThread(),
-                                player2.getRepresentationUnfogged()
-                                        + ", because you voted \"Against\" on _Representative Government_, "
-                                        + String.join(", ", exhausted.subList(0, exhausted.size() - 1))
-                                        + " and "
-                                        + exhausted.getLast() + " have been exhausted.");
+                                Texts.getBean()
+                                        .render(
+                                                Msg.of("status.phaseEffects.representativeMany")
+                                                        .with("player", player2.getRepresentationUnfogged())
+                                                        .with(
+                                                                "others",
+                                                                String.join(
+                                                                        ", ",
+                                                                        exhausted.subList(0, exhausted.size() - 1)))
+                                                        .with("last", exhausted.getLast()),
+                                                Lang.of(game),
+                                                game));
                     } else if (exhausted.size() == 1) {
                         MessageHelper.sendMessageToChannel(
                                 player2.getCardsInfoThread(),
-                                player2.getRepresentationUnfogged()
-                                        + ", because you voted \"Against\" on _Representative Government_, "
-                                        + exhausted.getFirst() + " has been exhausted.");
+                                Texts.getBean()
+                                        .render(
+                                                Msg.of("status.phaseEffects.representativeOne")
+                                                        .with("player", player2.getRepresentationUnfogged())
+                                                        .with("planet", exhausted.getFirst()),
+                                                Lang.of(game),
+                                                game));
                     } else {
                         MessageHelper.sendMessageToChannel(
                                 player2.getCardsInfoThread(),
-                                player2.getRepresentationUnfogged()
-                                        + ", though you voted \"Against\" on  _Representative Government_,"
-                                        + " you have no cultural planets to exhaust.");
+                                Texts.getBean()
+                                        .render(
+                                                Msg.of("status.phaseEffects.representativeNone")
+                                                        .with("player", player2.getRepresentationUnfogged()),
+                                                Lang.of(game),
+                                                game));
                     }
                 }
             }
             game.setStoredValue("agendaRepGov", "");
             MessageHelper.sendMessageToChannel(
                     game.getMainGameChannel(),
-                    "Exhausted all cultural planets of those who voted \"Against\" on _Representative Government_.");
+                    Texts.getBean().render(Msg.of("status.phaseEffects.representative"), Lang.of(game), game));
         }
         if (game.isFowMode()) {
             // See the "Started Round" send above - same GM-room leak, same fix.
