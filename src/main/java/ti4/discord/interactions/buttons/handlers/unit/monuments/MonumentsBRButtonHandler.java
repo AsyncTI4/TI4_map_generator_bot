@@ -458,7 +458,7 @@ public class MonumentsBRButtonHandler {
         int productionValue = Helper.getProductionValue(player, game, tile, false);
 
         String message = player.getRepresentation() + ", use these buttons to produce.\n"
-                + ButtonHelper.getListOfStuffAvailableToSpend(player, game)
+                + ButtonHelper.getListOfStuffAvailableToSpend(player, game, tile)
                 + "\nYou have " + productionValue + " PRODUCTION value in this system.";
 
         MessageHelper.sendSpendSummaryToChannel(event.getMessageChannel(), message);
