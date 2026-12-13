@@ -15,11 +15,35 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.settings.users.UserSettingsManager;
 
 @UtilityClass
 public class GameSurveyService {
+
+    static String displayAnswer(Game game, String answer) {
+        Msg label = switch (answer) {
+            case "No Whispers" -> Msg.of("status.survey.answer.none");
+            case "Limited Whispers" -> Msg.of("status.survey.answer.limited");
+            case "Unlimited Whispers" -> Msg.of("status.survey.answer.all");
+            case "Purge Supports" -> Msg.of("status.survey.answer.purge");
+            case "Ban Support Swaps" -> Msg.of("status.survey.answer.swaps");
+            case "Keep Default Rules" -> Msg.of("status.survey.answer.standard");
+            case "Unanimous Agreement" -> Msg.of("status.survey.answer.unanimous");
+            case "Majority Agreement" -> Msg.of("status.survey.answer.majority");
+            case "3rd Party Arbitration" -> Msg.of("status.survey.answer.moderator");
+            case "Might Win Make In Any Position" -> Msg.of("status.survey.answer.any");
+            case "May Winmake If Cannot Win" -> Msg.of("status.survey.answer.lost");
+            case "Will Not Winmake" -> Msg.of("status.survey.answer.never");
+            case "Dislike Space Risk More" -> Msg.of("status.survey.answer.risk");
+            case "Dislike Boat Float More" -> Msg.of("status.survey.answer.passive");
+            case "No Strong Feelings" -> Msg.of("status.survey.answer.both");
+            case "No Preference", "No Prefeference" -> Msg.of("status.survey.answer.empty");
+            default -> null;
+        };
+        return label == null ? answer : Texts.getBean().render(label, Lang.of(game), game);
+    }
 
     private static List<Button> getUserSurveyButtons(String buttonID) {
         String questionNum = buttonID.split("_")[2];
@@ -75,15 +99,13 @@ public class GameSurveyService {
             }
             game.setStoredValue("removeSupports", "true");
 
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Purged _Supports For The Thrones_ from the game.");
+            MessageHelper.sendMessageToChannel(event.getChannel(), Msg.of("status.survey.purged"), game);
         } else {
             List<Button> buttons = new ArrayList<>();
-            buttons.add(Buttons.red("purgeSupportsconfirmed", "Purge Supports"));
-            buttons.add(Buttons.gray("deleteButtons", "Oops Mistake"));
+            buttons.add(Buttons.red("purgeSupportsconfirmed", Msg.of("status.actions.purge.button"), Lang.of(game)));
+            buttons.add(Buttons.gray("deleteButtons", Msg.of("setup.create.mistake.button"), Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(
-                    event.getChannel(),
-                    "Please confirm that you are pressing this button to purge all _Supports for the Thrones_ from the game.",
-                    buttons);
+                    event.getChannel(), Msg.of("status.survey.confirm"), game, buttons);
         }
     }
 
@@ -111,16 +133,14 @@ public class GameSurveyService {
     public static void noSupportSwaps(ButtonInteractionEvent event, String buttonID, Game game) {
         game.setNoSwapMode(true);
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannel(
-                event.getChannel(), "Made it so you cannot swap _Supports For The Thrones_ in this game.");
+        MessageHelper.sendMessageToChannel(event.getChannel(), Msg.of("status.survey.noSwaps"), game);
     }
 
     @ButtonHandler("setLimitedWhispers")
     public static void setLimitedWhispers(ButtonInteractionEvent event, String buttonID, Game game) {
         game.setLimitedWhispersMode(true);
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannel(
-                event.getChannel(), "Made it so you can send hidden (redacted) deals via the transaction button.");
+        MessageHelper.sendMessageToChannel(event.getChannel(), Msg.of("status.survey.hidden"), game);
     }
 
     @ButtonHandler(value = "answerSurvey_", save = false)

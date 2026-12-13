@@ -9,6 +9,8 @@ import org.jetbrains.annotations.NotNull;
 import ti4.game.Game;
 import ti4.helpers.settingsFramework.settings.ChoiceSetting;
 import ti4.helpers.settingsFramework.settings.SettingInterface;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.model.DeckModel;
 import ti4.model.Mapper;
 import ti4.model.StrategyCardSetModel;
@@ -35,12 +37,12 @@ public class DeckSettings extends SettingsMenu {
     // ---------------------------------------------------------------------------------------------------------------------------------
     // Constructor & Initialization
     // ---------------------------------------------------------------------------------------------------------------------------------
-    private static ChoiceSetting<DeckModel> deckChoice(String id, String defaultDeck, DeckModel.DeckType deckType) {
+    private ChoiceSetting<DeckModel> deckChoice(String id, String defaultDeck, DeckModel.DeckType deckType) {
         List<DeckModel> decks = Mapper.getDecks().values().stream()
                 .filter(deck -> deck.getType() == deckType)
                 .toList();
 
-        ChoiceSetting<DeckModel> choice = new ChoiceSetting<>(id, deckType.typeName(), defaultDeck);
+        ChoiceSetting<DeckModel> choice = new ChoiceSetting<>(id, draftText("setup.deck." + id), defaultDeck);
         choice.setEmoji(deckType.deckEmoji());
         choice.setShow(DeckModel::getName);
         choice.setAllValues(decks.stream().collect(Collectors.toMap(DeckModel::getAlias, x -> x)));
@@ -48,11 +50,7 @@ public class DeckSettings extends SettingsMenu {
     }
 
     DeckSettings(JsonNode json, SettingsMenu parent, @NotNull Game game) {
-        super(
-                "decks",
-                "Card Decks",
-                "Manually adjust which decks your game will use. This should be automatic, for the most part",
-                parent);
+        super("decks", Msg.of("setup.menu.decks.title"), Msg.of("setup.menu.decks.description"), parent, Lang.of(game));
 
         // Get default deck IDs for this game
         String defaultStage1 = game.getStage1PublicDeckID();
@@ -76,7 +74,7 @@ public class DeckSettings extends SettingsMenu {
         explores = deckChoice("Explores", defaultExplores, DeckModel.DeckType.EXPLORE);
 
         // Initialize strat cards to default values
-        stratCards = new ChoiceSetting<>("StratCards", "Strat Card Set", defaultSCs);
+        stratCards = new ChoiceSetting<>("StratCards", draftText("setup.deck.StratCards"), defaultSCs);
         stratCards.setEmoji(CardEmojis.SCFrontBlank);
         stratCards.setAllValues(Mapper.getStrategyCardSets());
         stratCards.setShow(StrategyCardSetModel::getName);

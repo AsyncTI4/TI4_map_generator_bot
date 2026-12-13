@@ -8279,11 +8279,21 @@ public class ButtonHelper {
 
     public static List<Button> getGainCCButtons(Player player) {
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.green(player.factionButtonChecker() + "increase_tactic_cc", "Gain 1 Tactic Token"));
-        buttons.add(Buttons.green(player.factionButtonChecker() + "increase_fleet_cc", "Gain 1 Fleet Token"));
-        buttons.add(Buttons.green(player.factionButtonChecker() + "increase_strategy_cc", "Gain 1 Strategy Token"));
-        buttons.add(DoneButtonKind.GAINING_CC.bareRed(player.factionButtonChecker()));
-        buttons.add(Buttons.gray(player.factionButtonChecker() + "resetCCs", "Reset Tokens"));
+        buttons.add(Buttons.green(
+                player.factionButtonChecker() + "increase_tactic_cc",
+                Msg.of("common.tokens.gainTactic.button"),
+                Lang.of(player)));
+        buttons.add(Buttons.green(
+                player.factionButtonChecker() + "increase_fleet_cc",
+                Msg.of("common.tokens.gainFleet.button"),
+                Lang.of(player)));
+        buttons.add(Buttons.green(
+                player.factionButtonChecker() + "increase_strategy_cc",
+                Msg.of("common.tokens.gainStrategy.button"),
+                Lang.of(player)));
+        buttons.add(DoneButtonKind.GAINING_CC.bareRed(player.factionButtonChecker(), Lang.of(player)));
+        buttons.add(Buttons.gray(
+                player.factionButtonChecker() + "resetCCs", Msg.of("common.tokens.reset.button"), Lang.of(player)));
         player.getGame().setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
         return buttons;
     }
@@ -8294,23 +8304,36 @@ public class ButtonHelper {
 
     private static List<Button> getLoseCCButtons(Player player, DoneButtonKind doneKind, boolean includeMahact) {
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.red(player.factionButtonChecker() + "decrease_tactic_cc", "Lose 1 Tactic Token"));
-        buttons.add(Buttons.red(player.factionButtonChecker() + "decrease_fleet_cc", "Lose 1 Fleet Token"));
+        buttons.add(Buttons.red(
+                player.factionButtonChecker() + "decrease_tactic_cc",
+                Msg.of("common.tokens.loseTactic.button"),
+                Lang.of(player)));
+        buttons.add(Buttons.red(
+                player.factionButtonChecker() + "decrease_fleet_cc",
+                Msg.of("common.tokens.loseFleet.button"),
+                Lang.of(player)));
         if (includeMahact) {
             buttons.addAll(MahactTokenService.removeFleetTokenOptions(player.getGame(), player, false, true));
         }
-        buttons.add(Buttons.red(player.factionButtonChecker() + "decrease_strategy_cc", "Lose 1 Strategy Token"));
-        buttons.add(doneKind.bareRed(player.factionButtonChecker()));
-        buttons.add(Buttons.gray(player.factionButtonChecker() + "resetCCs", "Reset Tokens"));
+        buttons.add(Buttons.red(
+                player.factionButtonChecker() + "decrease_strategy_cc",
+                Msg.of("common.tokens.loseStrategy.button"),
+                Lang.of(player)));
+        buttons.add(doneKind.bareRed(player.factionButtonChecker(), Lang.of(player)));
+        buttons.add(Buttons.gray(
+                player.factionButtonChecker() + "resetCCs", Msg.of("common.tokens.reset.button"), Lang.of(player)));
         player.getGame().setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
         return buttons;
     }
 
     public static List<Button> getLoseFleetCCButtons(Player player) {
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.red(player.factionButtonChecker() + "decrease_fleet_cc", "Lose 1 Fleet Token"));
+        buttons.add(Buttons.red(
+                player.factionButtonChecker() + "decrease_fleet_cc",
+                Msg.of("common.tokens.loseFleet.button"),
+                Lang.of(player)));
         buttons.addAll(MahactTokenService.removeFleetTokenOptions(player.getGame(), player, false, true));
-        buttons.add(DoneButtonKind.LOSING_FLEET.bareRed(player.factionButtonChecker()));
+        buttons.add(DoneButtonKind.LOSING_FLEET.bareRed(player.factionButtonChecker(), Lang.of(player)));
         return buttons;
     }
 

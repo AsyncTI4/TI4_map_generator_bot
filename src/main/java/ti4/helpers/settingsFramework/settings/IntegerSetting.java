@@ -8,6 +8,7 @@ import lombok.Setter;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.i18n.Msg;
 import tools.jackson.databind.JsonNode;
 
 @Getter
@@ -51,12 +52,18 @@ public class IntegerSetting extends SettingInterface {
     }
 
     protected String longValue() {
-        return val + " *(limits=[" + min + "-" + max + "], default=" + defaultValue + ")*";
+        return val + " "
+                + display(Msg.of("setup.control.bounds")
+                        .with("min", min)
+                        .with("max", max)
+                        .with("value", defaultValue));
     }
 
     protected List<Button> buttons(String idPrefix) {
-        Button inc = Buttons.green(idPrefix + "inc" + id, "Increase " + name).withEmoji(emojiUp);
-        Button dec = Buttons.red(idPrefix + "dec" + id, "Decrease " + name).withEmoji(emojiDown);
+        Button inc = Buttons.green(idPrefix + "inc" + id, control("setup.control.increase"))
+                .withEmoji(emojiUp);
+        Button dec = Buttons.red(idPrefix + "dec" + id, control("setup.control.decrease"))
+                .withEmoji(emojiDown);
         List<Button> ls = new ArrayList<>();
         if (val + delta <= max) ls.add(inc);
         if (val - delta >= min) ls.add(dec);
@@ -67,13 +74,15 @@ public class IntegerSetting extends SettingInterface {
     // Helper Methods
     // ---------------------------------------------------------------------------------------------------------------------------------
     private String increment() {
-        if (val + delta > max) return "[" + name + " cannot go above " + max + "]";
+        if (val + delta > max)
+            return display(Msg.of("setup.limit.max").with("name", name).with("value", max));
         val += delta;
         return null;
     }
 
     private String decrement() {
-        if (val - delta < min) return "[" + name + " cannot go below " + min + "]";
+        if (val - delta < min)
+            return display(Msg.of("setup.limit.min").with("name", name).with("value", min));
         val -= delta;
         return null;
     }

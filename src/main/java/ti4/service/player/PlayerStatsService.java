@@ -14,9 +14,10 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.FoWHelper;
-import ti4.helpers.StringHelper;
 import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.StrategyCardModel;
 import ti4.service.emoji.ColorEmojis;
@@ -145,15 +146,15 @@ public class PlayerStatsService {
             GenericInteractionCreateEvent event, Game game, Player player, int scNumber) {
         Map<Integer, Integer> strategyCardToTradeGoodCount = game.getScTradeGoods();
         if (player.getColor() == null || "null".equals(player.getColor()) || player.getFaction() == null) {
-            MessageHelper.sendMessageToChannel(
-                    (MessageChannel) event.getChannel(),
-                    "Can only pick strategy card if both faction and color have been picked.");
+            MessageHelper.sendMessageToChannel((MessageChannel) event.getChannel(), Msg.of("scs.pick.faction"), game);
             return false;
         }
         if (!strategyCardToTradeGoodCount.containsKey(scNumber)) {
             MessageHelper.sendMessageToChannel(
                     (MessageChannel) event.getChannel(),
-                    "Strategy Card must be from possible ones in game: " + strategyCardToTradeGoodCount.keySet());
+                    Msg.of("scs.pick.valid")
+                            .with("cards", strategyCardToTradeGoodCount.keySet().toString()),
+                    game);
             return false;
         }
 
@@ -161,7 +162,9 @@ public class PlayerStatsService {
         for (Player playerStats : players.values()) {
             if (playerStats.getSCs().contains(scNumber)) {
                 MessageHelper.sendMessageToChannel(
-                        (MessageChannel) event.getChannel(), game.getSCName(scNumber) + " is already picked.");
+                        (MessageChannel) event.getChannel(),
+                        Msg.of("scs.pick.busy").with("card", game.getSCName(scNumber, Lang.of(game))),
+                        game);
                 return false;
             }
             if (scNumber == 9 && !RiftSetModeService.canPickSacrifice(player, game)) {
@@ -171,7 +174,10 @@ public class PlayerStatsService {
         if (MegagameGroupService.isActive(game) && !MegagameGroupService.sameGroup(game, player, scNumber)) {
             MessageHelper.sendMessageToChannel(
                     (MessageChannel) event.getChannel(),
-                    game.getSCName(scNumber) + " (" + scNumber + ") belongs to another strategy card group.");
+                    Msg.of("scs.pick.group")
+                            .with("card", game.getSCName(scNumber, Lang.of(game)))
+                            .with("number", scNumber),
+                    game);
             return false;
         }
 
@@ -180,8 +186,13 @@ public class PlayerStatsService {
         SupportedLanguage gameLanguage = Lang.of(game);
         SupportedLanguage channelLanguage = Lang.forCorrectChannel(player);
         if (game.isFowMode()) {
-            String messageToSend = ColorEmojis.getColorEmojiWithName(player.getColor()) + " picked "
-                    + game.getSCName(scNumber, gameLanguage) + ".";
+            String messageToSend = Texts.getBean()
+                    .render(
+                            Msg.of("scs.pick.chosen")
+                                    .with("player", ColorEmojis.getColorEmojiWithName(player.getColor()))
+                                    .with("card", game.getSCName(scNumber, gameLanguage)),
+                            gameLanguage,
+                            game);
             FoWHelper.pingAllPlayersWithFullStats(game, event, player, messageToSend);
         }
 
@@ -192,30 +203,40 @@ public class PlayerStatsService {
         if (!game.isTwilightsFallMode()
                 && scModel.usesAutomationForSCID("pok5trade")
                 && !player.getPromissoryNotes().containsKey(player.getColor() + "_ta")) {
-            String message = player.getRepresentationUnfogged()
-                    + " heads up, you just picked **" + scModel.localizedName(Lang.of(player))
-                    + "** but don't currently hold your _Trade Agreement_.";
-            MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), message);
+            MessageHelper.sendMessageToChannel(
+                    player.getCardsInfoThread(),
+                    Msg.of("scs.pick.agreement")
+                            .with("player", player.getRepresentationUnfogged())
+                            .with("card", scModel.localizedName(Lang.of(player))),
+                    game);
         }
 
         Integer tgCount = strategyCardToTradeGoodCount.get(scNumber);
-        String msg = player.getRepresentationUnfogged() + " picked "
-                + scModel.getEmojiWordRepresentation(channelLanguage) + ".";
-        MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
+        MessageHelper.sendMessageToChannel(
+                player.getCorrectChannel(),
+                Msg.of("scs.pick.chosen")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with("card", scModel.getEmojiWordRepresentation(channelLanguage)),
+                game);
         if (tgCount != null && tgCount != 0) {
             int tg = player.getTg();
             if (player.hasTech("tf-futurepath")) {
                 tgCount *= 3;
             }
             tg += tgCount;
+            Msg gain = Msg.of("scs.pick.gain").with("count", tgCount);
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation() + " gained " + StringHelper.pluralize(tgCount, "trade good")
-                            + " from picking **" + game.getSCName(scNumber, channelLanguage) + "**.");
+                    gain.with("player", player.getRepresentation())
+                            .with("card", game.getSCName(scNumber, channelLanguage)),
+                    game);
             if (game.isFowMode()) {
-                String messageToSend = ColorEmojis.getColorEmojiWithName(player.getColor()) + " gained "
-                        + StringHelper.pluralize(tgCount, "trade good") + " from picking **"
-                        + game.getSCName(scNumber, gameLanguage) + "**.";
+                String messageToSend = Texts.getBean()
+                        .render(
+                                gain.with("player", ColorEmojis.getColorEmojiWithName(player.getColor()))
+                                        .with("card", game.getSCName(scNumber, gameLanguage)),
+                                gameLanguage,
+                                game);
                 FoWHelper.pingAllPlayersWithFullStats(game, event, player, messageToSend);
             }
             player.setTg(tg);
