@@ -441,7 +441,7 @@
         "combatDieCount": 1,
         "sustainDamage": true,
         "isGroundForce": true,
-        "ability": "Steel: Capture infantry destroyed on this planet. At the start of a round of combat, you may return 2 of your captured infantry to repair this unit. (Star: After a player commits units to this planet, you may choose for your units on this planet to coexist. Production 1)"
+        "ability": "Steel: Capture infantry destroyed on this planet. At the start of a round of combat, you may return 2 of your captured infantry to repair this unit. (Star: After a player commits units to this planet, you may choose for your units on this planet to coexist, if they were not already. Production 1)"
     },
     {
         "id": "xin_mechsteel",
@@ -473,7 +473,7 @@
         "combatDieCount": 1,
         "sustainDamage": true,
         "isGroundForce": true,
-        "ability": "After a player commits units to this planet, you may choose for your units on this planet to coexist.",
+        "ability": "After a player commits units to this planet, you may choose for your units on this planet to coexist, if they were not already.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/units/br/mechs/SentinelStar.webp?raw=true"
     },
     {
