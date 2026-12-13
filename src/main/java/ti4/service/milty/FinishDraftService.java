@@ -15,6 +15,9 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.MapTemplateHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.MessageHelper;
@@ -67,11 +70,11 @@ class FinishDraftService {
                             allowed.remove(pd.getFaction());
                         }
                         List<Button> buttons = new ArrayList<>();
-                        String message = player.getPing() + " choose a flavor of keleres:";
+                        String message = player.getPing() + " "
+                                + Texts.getBean().render(Msg.of("setup.milty.end.choose"), Lang.of(game), game);
                         if (allowed.isEmpty()) {
                             MessageHelper.sendMessageToPlayerCardsInfoThread(
-                                    player,
-                                    "*Hrrnnggh*\nThis is awkward, all of the Keleres flavors got drafted. I'll let you pick any of them, but don't do that again!");
+                                    player, Texts.getBean().render(Msg.of("setup.milty.end.any"), Lang.of(game), game));
                             allowed.addAll(Set.of("mentak", "xxcha", "argent"));
                         }
                         for (String flavor : allowed) {
@@ -99,13 +102,13 @@ class FinishDraftService {
             if (keleresExists) {
                 MessageHelper.sendMessageToChannel(
                         game.getActionsChannel(),
-                        "## " + game.getPing()
-                                + " be sure to wait for Keleres to setup before dealing out secret objectives.");
+                        "## " + game.getPing() + " "
+                                + Texts.getBean().render(Msg.of("setup.milty.end.wait"), Lang.of(game), game));
             }
             game.getMiltyDraftManager().setFinished(true);
         } catch (Exception e) {
             StringBuilder error = new StringBuilder(
-                    "Something went wrong and the map could not be built automatically. Here are the slice strings if you wish to try doing it manually: ");
+                    Texts.getBean().render(Msg.of("setup.milty.end.manual"), Lang.of(game), game) + " ");
             List<PlayerDraft> speakerOrdered = manager.getDraft().values().stream()
                     .sorted(Comparator.comparing(PlayerDraft::getPosition))
                     .toList();

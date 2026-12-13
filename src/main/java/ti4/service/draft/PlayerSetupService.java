@@ -43,6 +43,8 @@ import ti4.helpers.TitlesHelper;
 import ti4.helpers.Units;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
 import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.FactionModel;
 import ti4.model.MapPositionMapper;
@@ -83,21 +85,32 @@ public class PlayerSetupService {
                 if (color != null && color.equals(playerInfo.getColor())) {
                     MessageHelper.sendMessageToChannel(
                             event.getMessageChannel(),
-                            "Setup Warning - Player: " + playerInfo.getUserName() + " already uses color: " + color
-                                    + ". So, we will give you a different color...");
+                            Texts.getBean()
+                                    .render(
+                                            Msg.of("setup.afterDraft.color")
+                                                    .with("player", playerInfo.getUserName())
+                                                    .with("color", color),
+                                            Lang.of(game),
+                                            game));
                     // if color is null, we set it later
                     color = null;
                 }
                 if (faction.equals(playerInfo.getFaction())) {
                     MessageHelper.sendMessageToChannel(
                             event.getMessageChannel(),
-                            "Setup Failed - Player: " + playerInfo.getUserName() + " already uses faction:" + faction);
+                            Texts.getBean()
+                                    .render(
+                                            Msg.of("setup.afterDraft.faction")
+                                                    .with("player", playerInfo.getUserName())
+                                                    .with("faction", faction),
+                                            Lang.of(game),
+                                            game));
                     return;
                 }
                 if ("franken1".equalsIgnoreCase(faction) || "franken2".equalsIgnoreCase(faction)) {
                     MessageHelper.sendMessageToChannel(
                             event.getMessageChannel(),
-                            "Setup Failed - Franken1 and Franken2 have issues and should not be used by anyone going forward. Try a different franken number");
+                            Texts.getBean().render(Msg.of("setup.afterDraft.franken"), Lang.of(game), game));
                     return;
                 }
             }
@@ -106,15 +119,15 @@ public class PlayerSetupService {
         if (color != null && !ColorChangeHelper.isColorAllowedForPlayer(color, player)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "Setup Warning - Color " + color + " is reserved for its creator."
-                            + " So, we will give you a different color...");
+                    Texts.getBean()
+                            .render(Msg.of("setup.afterDraft.reserved").with("color", color), Lang.of(game), game));
             color = null;
         }
 
         if (player.isRealPlayer() && player.getSo() > 0) {
             String message = player.getRepresentationNoPing()
-                    + " has secret objectives that would get lost to the void if they were setup again."
-                    + " If they wish to change color, use `/player change_color`. If they wish to setup as another faction, they must discard their secret objective first.";
+                    + " " + Texts.getBean().render(Msg.of("setup.afterDraft.secrets"), Lang.of(game), game)
+                    + " " + Texts.getBean().render(Msg.of("setup.afterDraft.changeColor"), Lang.of(game), game);
             MessageHelper.sendMessageToChannel(event.getMessageChannel(), message);
             SecretObjectiveInfoService.sendSecretObjectiveInfo(game, player);
             return;
@@ -138,7 +151,7 @@ public class PlayerSetupService {
         if (factionModel.getSource() == Source.ComponentSource.miltymod && !game.isMiltyModMode()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "MiltyMod factions are a Homebrew Faction. Please enable the MiltyMod Game Mode first if you wish to use MiltyMod factions");
+                    Texts.getBean().render(Msg.of("setup.afterDraft.mod"), Lang.of(game), game));
             return;
         }
 
@@ -149,14 +162,19 @@ public class PlayerSetupService {
             if (!game.isTwilightsFallMode() && game.isThundersEdge()) {
                 List<MessageEmbed> embeds = new ArrayList<>();
                 for (var bt : player.getBreakthroughModels()) embeds.add(bt.getRepresentationEmbed());
-                MessageHelper.sendMessageToChannelWithEmbeds(player.getCardsInfoThread(), "Breakthrough info", embeds);
+                MessageHelper.sendMessageToChannelWithEmbeds(
+                        player.getCardsInfoThread(),
+                        Texts.getBean().render(Msg.of("setup.afterDraft.breakthrough"), Lang.of(game), game),
+                        embeds);
             }
         }
 
         // HOME SYSTEM
         if (!MapPositionMapper.isTilePositionValid(game, positionHS)) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "Tile position: `" + positionHS + "` is not valid. Stopping Setup.");
+                    event.getMessageChannel(),
+                    Texts.getBean()
+                            .render(Msg.of("setup.afterDraft.tile").with("position", positionHS), Lang.of(game), game));
             return;
         }
 
@@ -277,7 +295,9 @@ public class PlayerSetupService {
             game.setSpeakerUserID(player.getUserID());
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    MiscEmojis.SpeakerToken + " Speaker assigned to: " + player.getRepresentation());
+                    MiscEmojis.SpeakerToken + " "
+                            + Texts.getBean().render(Msg.of("setup.afterDraft.speaker"), Lang.of(game), game) + " "
+                            + player.getRepresentation());
         }
         if (!game.isTwilightsFallMode()) {
             // STARTING PNs
@@ -353,10 +373,12 @@ public class PlayerSetupService {
                 // Lost Legacies starting-tech restrictions are handled by their faction handler.
             } else if (player.getFaction().contains("keleres")) {
                 Button getTech = Buttons.green(
-                        player.factionButtonChecker() + "getKeleresTechOptions", "Get Keleres Technology Options");
+                        player.factionButtonChecker() + "getKeleresTechOptions",
+                        Msg.of("setup.afterDraft.keleres.button"),
+                        Lang.of(game));
                 String msg = player.getRepresentationUnfogged()
-                        + " after every other faction gets their starting technologies,"
-                        + " press this button to for Keleres to get their starting technologies.";
+                        + " " + Texts.getBean().render(Msg.of("setup.afterDraft.techWait"), Lang.of(game), game)
+                        + " " + Texts.getBean().render(Msg.of("setup.afterDraft.techClick"), Lang.of(game), game);
                 MessageHelper.sendMessageToChannelWithButton(player.getCorrectChannel(), msg, getTech);
             } else {
                 // STARTING TECH OPTIONS
@@ -377,10 +399,15 @@ public class PlayerSetupService {
                     }
 
                     List<Button> buttons = ListTechService.getTechButtons(techs, player, "free");
-                    String msg =
-                            player.getRepresentationUnfogged() + " use the buttons to choose your starting technology:";
+                    String msg = player.getRepresentationUnfogged() + " "
+                            + Texts.getBean().render(Msg.of("setup.afterDraft.chooseTech"), Lang.of(game), game);
                     if (techs.isEmpty()) {
-                        buttons = List.of(Buttons.GET_A_FREE_TECH, Buttons.DONE_DELETE_BUTTONS);
+                        buttons = List.of(
+                                Buttons.green(
+                                        "acquireAFreeTech",
+                                        Msg.of("scs.technology.getTechnology.button"),
+                                        Lang.of(game)),
+                                Buttons.doneDeleteButtons(Lang.of(game)));
                         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
                         if (factionModel.getStartingTechAmount() > 1) {
                             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
@@ -413,7 +440,8 @@ public class PlayerSetupService {
             buttons.add(Buttons.PLACE_A_TOMB_TOKEN);
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    player.getRepresentation() + ", please place up to 14 Tomb tokens for **Ancient Empire**.",
+                    player.getRepresentation()
+                            + Texts.getBean().render(Msg.of("setup.afterDraft.tomb"), Lang.of(game), game),
                     buttons);
         }
         if (player.hasAbility("tomebound_tutelage")) {
@@ -521,7 +549,7 @@ public class PlayerSetupService {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     player.getRepresentationUnfogged()
-                            + ", I have automatically set all of your Policies to the positive side, but you can flip any of them now with these buttons.");
+                            + Texts.getBean().render(Msg.of("setup.afterDraft.policies"), Lang.of(game), game));
             ButtonHelperHeroes.offerOlradinHeroFlips(player);
             ButtonHelperHeroes.offerOlradinHeroFlips(player);
             ButtonHelperHeroes.offerOlradinHeroFlips(player);
@@ -530,14 +558,15 @@ public class PlayerSetupService {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     player.getRepresentationUnfogged()
-                            + " you may peek at the next objective in your `#cards-info` thread (by your promissory note). "
-                            + "This holds true for anyone with _Read the Fates_. Don't do this until after secret objectives are dealt and discarded.");
+                            + " " + Texts.getBean().render(Msg.of("setup.afterDraft.peek"), Lang.of(game), game) + " "
+                            + Texts.getBean().render(Msg.of("setup.afterDraft.fates"), Lang.of(game), game));
         }
         if (player.hasAbility("phoenix_rising")) {
             AddUnitService.addUnits(event, player.getNomboxTile(), game, player.getColor(), "12 infantry");
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation() + " added 12 captured infantry to their faction sheet.");
+                    player.getRepresentation() + " "
+                            + Texts.getBean().render(Msg.of("setup.afterDraft.infantry"), Lang.of(game), game));
         }
         if (player.hasAbility("mechanized_military")) {
             String unitID = AliasHandler.resolveUnit("mech");
@@ -557,9 +586,9 @@ public class PlayerSetupService {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     player.getRepresentation()
-                            + ", use the buttons below to setup your starting fleet."
-                            + " You must place non-fighter ships with a combined cost of 8, fighters and infantry with a combined cost of 3, and 2 structures."
-                            + "\nYou do not have to pay for them.");
+                            + Texts.getBean().render(Msg.of("setup.afterDraft.fleet"), Lang.of(game), game)
+                            + " " + Texts.getBean().render(Msg.of("setup.afterDraft.cost"), Lang.of(game), game)
+                            + Texts.getBean().render(Msg.of("setup.afterDraft.free"), Lang.of(game), game));
             ButtonHelper.offerBuildOrRemove(player, game, player.getHomeSystemTile());
         }
         if (player.hasAbility("call_of_the_haunted")) {
@@ -579,26 +608,27 @@ public class PlayerSetupService {
             player.addRelic("half_moonphase");
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation() + " added the 5 _Moon Phase_ cards to their play area.");
+                    player.getRepresentation() + " "
+                            + Texts.getBean().render(Msg.of("setup.afterDraft.moon"), Lang.of(game), game));
         }
         if (player.hasAbility("initiation")) {
             LunariumAbilityHandler.setFactionSheetCCs(game, player, 1);
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation()
-                            + " placed 1 command token on their faction sheet due to **Initiation**.");
+                    player.getRepresentation() + " "
+                            + Texts.getBean().render(Msg.of("setup.afterDraft.initiation"), Lang.of(game), game));
         }
         if (player.hasAbility("thrones_of_ruin")) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    "Select the Throne planet you would like to place in your home system:");
+                    Texts.getBean().render(Msg.of("setup.afterDraft.throne"), Lang.of(game), game));
             ThronesAbilityHandler.getUnplacedThronePlanetButtons(event, game, player);
         }
         if (player.hasAbility("matters_of_state")) {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
                     player.getRepresentation()
-                            + ", please choose which side you want your starting balance token to be on.",
+                            + Texts.getBean().render(Msg.of("setup.afterDraft.balance"), Lang.of(game), game),
                     ButtonHelper.getBalanceButtons(player));
         }
         if (player.hasAbility("harvest")) {
@@ -618,16 +648,29 @@ public class PlayerSetupService {
 
         if (!game.isFowMode()) {
             MessageHelper.sendMessageToChannel(
-                    game.getMainGameChannel(), "Player: " + player.getRepresentationNoPing() + " has been set up");
+                    game.getMainGameChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("setup.afterDraft.ready").with("player", player.getRepresentationNoPing()),
+                                    Lang.of(game),
+                                    game));
         } else {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Player was set up.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Texts.getBean().render(Msg.of("setup.afterDraft.done"), Lang.of(game), game));
         }
 
         if (!game.isFowMode()) {
             String username = player.getUserName();
             StringBuilder sb = TitlesHelper.getPlayerTitles(player.getUserID(), username, false);
             if (!sb.toString().contains("No titles yet")) {
-                String msg = "In previous games, " + username + " has earned the titles of: \n" + sb;
+                String msg = Texts.getBean()
+                        .render(
+                                Msg.of("setup.afterDraft.titles")
+                                        .with("player", username)
+                                        .with("titles", sb.toString()),
+                                Lang.of(game),
+                                game);
                 MessageHelper.sendMessageToChannel(game.getMainGameChannel(), msg);
             }
         }
@@ -660,10 +703,11 @@ public class PlayerSetupService {
                 List<Button> buttons = new ArrayList<>();
                 buttons.add(Buttons.green(
                         "rapidMobilization_" + player.getFaction(),
-                        "Do Rapid Mobilization For " + player.getFaction()));
+                        Texts.getBean().render(Msg.of("setup.afterDraft.rapid"), Lang.of(game), game) + " "
+                                + player.getFaction()));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        "You cannot do _Rapid Mobilization_ __yet__, but once the map is setup, you can use this button to do so.",
+                        Texts.getBean().render(Msg.of("setup.afterDraft.wait"), Lang.of(game), game),
                         buttons);
             }
         }

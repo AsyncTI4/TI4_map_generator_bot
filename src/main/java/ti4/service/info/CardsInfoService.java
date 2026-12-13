@@ -120,7 +120,7 @@ public class CardsInfoService {
         MessageHelper.sendMessageToPlayerCardsInfoThread(player, Msg.of("cardsinfo.whisperHelp"));
     }
 
-    private static Msg header(Player player, GenericInteractionCreateEvent event) {
+    static Msg header(Player player, GenericInteractionCreateEvent event) {
         Msg header = Msg.of("cardsinfo.header").with("player", Arg.player(player, PlayerForm.REPRESENTATION));
         if (event instanceof SlashCommandInteractionEvent slash) {
             return header.with("kind", "slash").with("command", Arg.raw(slash.getCommandString()));

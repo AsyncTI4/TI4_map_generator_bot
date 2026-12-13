@@ -8,13 +8,14 @@ import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import ti4.discord.interactions.buttons.Buttons;
-import ti4.discord.interactions.commands.CommandHelper;
 import ti4.game.Game;
 import ti4.game.Leader;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.PromissoryNoteModel;
@@ -26,8 +27,7 @@ import ti4.service.franken.FrankenAlternateTextService;
 public class LeaderInfoService {
 
     public static void sendLeadersInfo(Game game, Player player, GenericInteractionCreateEvent event) {
-        String headerText = player.getRepresentationNoPing() + " Somebody" + CommandHelper.getHeaderText(event);
-        MessageHelper.sendMessageToPlayerCardsInfoThread(player, headerText);
+        MessageHelper.sendMessageToPlayerCardsInfoThread(player, CardsInfoService.header(player, event));
         sendLeadersInfo(game, player);
     }
 
@@ -36,7 +36,10 @@ public class LeaderInfoService {
         SupportedLanguage language = Lang.of(player);
         List<MessageEmbed> leaderEmbeds = getPlayersLeaderEmbeds(player, language);
         MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
-                player.getCardsInfoThread(), "**Leaders Information:**", leaderEmbeds, getLeaderButtons());
+                player.getCardsInfoThread(),
+                Texts.getBean().render(Msg.of("cardsinfo.leader.title"), Lang.of(player), game),
+                leaderEmbeds,
+                getLeaderButtons(player));
 
         // PROMISSORY NOTES
         List<MessageEmbed> allianceEmbeds = new ArrayList<>();
@@ -64,7 +67,9 @@ public class LeaderInfoService {
         }
         if (!allianceEmbeds.isEmpty()) {
             MessageHelper.sendMessageToChannelWithEmbeds(
-                    player.getCardsInfoThread(), "**Alliance Commanders:**", allianceEmbeds);
+                    player.getCardsInfoThread(),
+                    Texts.getBean().render(Msg.of("cardsinfo.leader.alliance"), Lang.of(player), game),
+                    allianceEmbeds);
         }
 
         // ADD YSSARIL AGENT REFERENCE
@@ -91,7 +96,8 @@ public class LeaderInfoService {
         if (!yssarilEmbeds.isEmpty()) {
             MessageHelper.sendMessageToChannelWithEmbeds(
                     player.getCardsInfoThread(),
-                    LeaderEmojis.YssarilAgent + "**Clever, Clever Agents:**",
+                    LeaderEmojis.YssarilAgent
+                            + Texts.getBean().render(Msg.of("cardsinfo.leader.agents"), Lang.of(player), game),
                     yssarilEmbeds);
         }
 
@@ -113,7 +119,11 @@ public class LeaderInfoService {
         if (!imperiaEmbeds.isEmpty()) {
             MessageHelper.sendMessageToChannelWithEmbeds(
                     player.getCardsInfoThread(),
-                    "**Commanders from " + FactionEmojis.Mahact + " Imperia:**",
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("cardsinfo.leader.Mahact").with("icon", FactionEmojis.Mahact.toString()),
+                                    Lang.of(player),
+                                    game),
                     imperiaEmbeds);
         }
 
@@ -135,14 +145,18 @@ public class LeaderInfoService {
         if (!lichEmbeds.isEmpty()) {
             MessageHelper.sendMessageToChannelWithEmbeds(
                     player.getCardsInfoThread(),
-                    "**Commanders from " + FactionEmojis.revenant + " Allure of Darkness:**",
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("cardsinfo.leader.revenant").with("icon", FactionEmojis.revenant.toString()),
+                                    Lang.of(player),
+                                    game),
                     lichEmbeds);
         }
     }
 
-    private static List<Button> getLeaderButtons() {
+    private static List<Button> getLeaderButtons(Player player) {
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.REFRESH_LEADER_INFO);
+        buttons.add(Buttons.localizedInfoButton(Buttons.REFRESH_LEADER_INFO, Lang.of(player)));
         return buttons;
     }
 

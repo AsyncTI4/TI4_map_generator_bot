@@ -460,8 +460,13 @@ public class PlayStrategyCardService {
                 if (IsPlayerElectedService.isPlayerElected(game, player3, "tk-endorse")) {
                     MessageHelper.sendMessageToChannel(
                             player3.getCardsInfoThread(),
-                            player3.getRepresentationUnfogged() + ", you may follow **" + stratCardName
-                                    + "** without spending a token because of _Endorse_.");
+                            Texts.getBean()
+                                    .render(
+                                            Msg.of("scs.follow.offer.endorse")
+                                                    .with("player", player3.getRepresentationUnfogged())
+                                                    .with("card", stratCardName),
+                                            Lang.of(player3),
+                                            game));
                     continue;
                 }
 
@@ -487,8 +492,13 @@ public class PlayStrategyCardService {
                     empNMahButtons.addFirst(cognitiveParallax);
                     MessageHelper.sendMessageToChannelWithButtons(
                             player3.getCardsInfoThread(),
-                            player3.getRepresentationUnfogged() + ", you may follow **" + stratCardName
-                                    + "** with _Cognitive Parallax Engine_",
+                            Texts.getBean()
+                                    .render(
+                                            Msg.of("scs.follow.offer.cognitive")
+                                                    .with("player", player3.getRepresentationUnfogged())
+                                                    .with("card", stratCardName),
+                                            Lang.of(player3),
+                                            game),
                             empNMahButtons);
                 }
                 if (player3.hasPlanet("alexandria")
@@ -496,8 +506,13 @@ public class PlayStrategyCardService {
                         && player3.getTacticalCC() + player3.getFleetCC() + player3.getStrategicCC() > 0) {
                     MessageHelper.sendMessageToChannelWithButtons(
                             player3.getCardsInfoThread(),
-                            player3.getRepresentationUnfogged() + ", you may follow **" + stratCardName
-                                    + "** with _Iterative Indexing_.",
+                            Texts.getBean()
+                                    .render(
+                                            Msg.of("scs.follow.offer.iterative")
+                                                    .with("player", player3.getRepresentationUnfogged())
+                                                    .with("card", stratCardName),
+                                            Lang.of(player3),
+                                            game),
                             List.of(alexandria, deleteB));
                 }
                 if (player3.hasUnexhaustedLeader("mahactagent")) {
@@ -576,7 +591,7 @@ public class PlayStrategyCardService {
                 && "evenfall_sc".equalsIgnoreCase(game.getScSetID())
                 && ButtonHelper.doesPlayerControlRexOrOpponentHS(player, game)) {
             String warfareDone2 = player.getRepresentationUnfogged()
-                    + ", a mech and 3 infantry have been added to every home system planet you own and rex.";
+                    + Texts.getBean().render(Msg.of("scs.follow.evenfall"), Lang.of(game), game);
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), warfareDone2);
             for (Tile tile : game.getTileMap().values()) {
                 if (tile.isHomeSystem(game)) {

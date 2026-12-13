@@ -192,7 +192,10 @@ public class StartPhaseService {
                         }
                     }
                     if (!summary.isEmpty()) {
-                        summary.insert(0, "**__Round " + x + " Summary__**\n");
+                        summary.insert(
+                                0,
+                                Texts.getBean()
+                                        .render(Msg.of("status.window.round").with("round", x), Lang.of(game), game));
                         endOfGameSummary.append(summary);
                     }
                 }
@@ -681,7 +684,14 @@ public class StartPhaseService {
         }
         GameEventService.commit(game, GameEventType.PHASE_STARTED, null, Map.of("phase", "strategy"));
         PlayerAreaWarningService.warnAllPlayers(game);
-        GMService.logActivity(game, "**Strategy** Phase for Round " + game.getRound() + " started.", true);
+        GMService.logActivity(
+                game,
+                Texts.getBean()
+                        .render(
+                                Msg.of("status.window.log.Strategy").with("round", game.getRound()),
+                                Lang.of(game),
+                                game),
+                true);
         LoreService.showPhaseStartLore(game, "strategy");
         FowCommunicationThreadService.checkAllCommThreads(game);
         SpinService.executeSpinsForTrigger(game, SpinService.AutoTrigger.STRATEGY);
@@ -754,12 +764,12 @@ public class StartPhaseService {
                     buttons.add(transact);
                     buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
                     String cyberMessage = player2.getRepresentationUnfogged()
-                            + ", reminder that this is the window to play _Scepter of Dominion_ if you wish.";
+                            + Texts.getBean().render(Msg.of("status.window.scepter"), Lang.of(game), game);
                     MessageHelper.sendMessageToChannelWithButtons(player2.getCardsInfoThread(), cyberMessage, buttons);
                     if (!game.isFowMode()) {
                         MessageHelper.sendMessageToChannel(
                                 game.getMainGameChannel(),
-                                "You should all pause for a potential _Scepter of Dominion_ play here if you think it relevant.");
+                                Texts.getBean().render(Msg.of("status.window.wait"), Lang.of(game), game));
                     }
                 }
             }
@@ -792,15 +802,22 @@ public class StartPhaseService {
     private static void handleStartOfStrategyForAcd2(Game game) {
         boolean deflectionDiscarded = game.isACInDiscard("Deflection");
         boolean revolutionDiscarded = game.isACInDiscard("Revolution");
-        StringJoiner stringJoiner = new StringJoiner(" and ");
+        StringJoiner stringJoiner =
+                new StringJoiner(" " + Texts.getBean().render(Msg.of("status.window.and"), Lang.of(game), game) + " ");
         if (!deflectionDiscarded) stringJoiner.add("_Deflection_");
         if (!revolutionDiscarded) stringJoiner.add("_Revolution_");
         String acd2Shenanigans;
         if (stringJoiner.length() > 0) {
-            acd2Shenanigans = "This is the window for " + stringJoiner + "! " + game.getPing();
+            acd2Shenanigans = Texts.getBean()
+                    .render(
+                            Msg.of("status.window.cards")
+                                    .with("cards", stringJoiner.toString())
+                                    .with("ping", game.getPing()),
+                            Lang.of(game),
+                            game);
             handleStartOfStrategyForAcd2Player(game);
         } else {
-            acd2Shenanigans = "_Deflection_ and _Revolution_ are in the discard pile. Feel free to move forward.";
+            acd2Shenanigans = Texts.getBean().render(Msg.of("status.window.discarded"), Lang.of(game), game);
         }
         MessageHelper.sendMessageToChannel(game.getMainGameChannel(), acd2Shenanigans);
     }
@@ -810,12 +827,14 @@ public class StartPhaseService {
             if (player.getPlayableActionCards().contains("deflection")) {
                 MessageHelper.sendMessageToChannel(
                         player.getCardsInfoThread(),
-                        player.getRepresentationUnfogged() + ", a reminder this is the window to play _Deflection_.");
+                        player.getRepresentationUnfogged()
+                                + Texts.getBean().render(Msg.of("status.window.deflection"), Lang.of(game), game));
             }
             if (player.getPlayableActionCards().contains("revolution")) {
                 MessageHelper.sendMessageToChannel(
                         player.getCardsInfoThread(),
-                        player.getRepresentationUnfogged() + ", a reminder this is the window to play _Revolution_.");
+                        player.getRepresentationUnfogged()
+                                + Texts.getBean().render(Msg.of("status.window.revolution"), Lang.of(game), game));
             }
         }
     }
@@ -829,16 +848,20 @@ public class StartPhaseService {
                 }
                 String old = game.getStoredValue(p2.getUserID() + "anonDeclare");
                 if (!old.isEmpty() && !old.toLowerCase().contains("strong")) {
-                    preferences.append(old).append("; ");
+                    preferences
+                            .append(GameSurveyService.displayAnswer(game, old))
+                            .append("; ");
                 }
             }
             if (!preferences.isEmpty()) {
                 preferences = new StringBuilder(preferences.substring(0, preferences.length() - 2));
-                preferences = new StringBuilder(
-                        player.getRepresentationUnfogged()
-                                + " this is a reminder that at the start of the game, your fellow players stated a preference for the following environments:\n"
-                                + preferences
-                                + "\nYou are under no special obligation to abide by that preference, but it may be a nice thing to keep in mind as you play");
+                preferences = new StringBuilder(Texts.getBean()
+                        .render(
+                                Msg.of("status.window.preferences")
+                                        .with("player", player.getRepresentationUnfogged())
+                                        .with("preferences", preferences.toString()),
+                                Lang.of(game),
+                                game));
                 MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), preferences.toString());
             }
         }
@@ -858,7 +881,7 @@ public class StartPhaseService {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCardsInfoThread(),
                     player.getRepresentationUnfogged()
-                            + ", a reminder this is the window to play The Oracle, the Naalu Hero. You may use the buttons to start the process.",
+                            + Texts.getBean().render(Msg.of("status.window.oracle"), Lang.of(game), game),
                     buttons);
         }
         playerLeader = player.getLeader("poisonhero").orElse(null);
@@ -875,7 +898,7 @@ public class StartPhaseService {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCardsInfoThread(),
                     player.getRepresentationUnfogged()
-                            + ", a reminder this is the window to play the Poison Hero. You may use the buttons to start the process.",
+                            + Texts.getBean().render(Msg.of("status.window.poison"), Lang.of(game), game),
                     buttons);
         }
 
@@ -883,17 +906,19 @@ public class StartPhaseService {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
                     player.getRepresentationUnfogged()
-                            + ", a reminder this is the window to purge _Maw of Worlds_, after you do your status homework things."
-                            + " _Maw of Worlds_ is technically start of agenda, but can be done now for efficiency.");
+                            + Texts.getBean().render(Msg.of("status.window.maw"), Lang.of(game), game)
+                            + " " + Texts.getBean().render(Msg.of("status.window.timing"), Lang.of(game), game));
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCardsInfoThread(),
-                    player.getRepresentationUnfogged() + ", you may use these buttons to resolve _Maw Of Worlds_.",
-                    ButtonHelper.getMawButtons());
+                    player.getRepresentationUnfogged()
+                            + Texts.getBean().render(Msg.of("status.window.resolveMaw"), Lang.of(game), game),
+                    ButtonHelper.getMawButtons(Lang.of(game)));
         }
         if (player.hasTech("bio")) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged() + " may resolve _Bioplasmosis_ now.");
+                    player.getRepresentationUnfogged() + " "
+                            + Texts.getBean().render(Msg.of("status.window.bio"), Lang.of(game), game));
             ButtonHelper.resolveTransitDiodesStep1(game, player);
         }
         if (game.isCustodiansScored() && player.hasTech("dsrohdy")) {
@@ -915,7 +940,8 @@ public class StartPhaseService {
         if (player.getRelics() != null && player.hasRelic("twilight_mirror") && game.isCustodiansScored()) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    player.getRepresentationUnfogged() + ", a reminder this is the window to purge _Twilight Mirror_.");
+                    player.getRepresentationUnfogged()
+                            + Texts.getBean().render(Msg.of("status.window.mirror"), Lang.of(game), game));
             List<Button> playerButtons = new ArrayList<>();
             playerButtons.add(Buttons.green(
                     "resolveTwilightMirror",
@@ -925,7 +951,8 @@ public class StartPhaseService {
             playerButtons.add(Buttons.declineDeleteButtons(Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCardsInfoThread(),
-                    player.getRepresentationUnfogged() + " You may use these buttons to resolve _Twilight Mirror_.",
+                    player.getRepresentationUnfogged() + " "
+                            + Texts.getBean().render(Msg.of("status.window.useMirror"), Lang.of(game), game),
                     playerButtons);
         }
         if (player.getRelics() != null && player.hasRelic("emphidia")) {
@@ -941,12 +968,12 @@ public class StartPhaseService {
                     MessageHelper.sendMessageToChannel(
                             player.getCardsInfoThread(),
                             player.getRepresentationUnfogged()
-                                    + ", reminder this is the window to purge _The Crown of Emphidia_ if you wish to.");
+                                    + Texts.getBean().render(Msg.of("status.window.crown"), Lang.of(game), game));
                     MessageHelper.sendMessageToChannelWithButtons(
                             player.getCardsInfoThread(),
                             player.getRepresentationUnfogged()
-                                    + ", you may use these buttons to resolve _The Crown of Emphidia_.",
-                            ButtonHelper.getCrownButtons());
+                                    + Texts.getBean().render(Msg.of("status.window.resolveCrown"), Lang.of(game), game),
+                            ButtonHelper.getCrownButtons(Lang.of(game)));
                 }
             }
         }
@@ -955,20 +982,21 @@ public class StartPhaseService {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
                     player.getRepresentationUnfogged()
-                            + ", a reminder that this is the window to play _Political Stability_.");
+                            + Texts.getBean().render(Msg.of("status.window.political"), Lang.of(game), game));
         }
 
         if (player.getPlayableActionCards().contains("abs") && game.isCustodiansScored()) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
                     player.getRepresentationUnfogged()
-                            + ", a reminder that this is the window to play _Ancient Burial Sites_.");
+                            + Texts.getBean().render(Msg.of("status.window.ancient"), Lang.of(game), game));
         }
 
         ObsidianPromissoryHandler.sendStatusPhaseReminder(player);
         for (String pn : player.getPromissoryNotes().keySet()) {
             if (!player.ownsPromissoryNote("sigma_machinations") && "sigma_machinations".equalsIgnoreCase(pn)) {
-                String cyberMessage = player.getRepresentationUnfogged() + ", a reminder to use _Machinations_.";
+                String cyberMessage = player.getRepresentationUnfogged()
+                        + Texts.getBean().render(Msg.of("status.window.machinations"), Lang.of(game), game);
                 MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), cyberMessage);
             }
         }
@@ -980,8 +1008,8 @@ public class StartPhaseService {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCardsInfoThread(),
                     player.getRepresentation()
-                            + ", you may spend resources to place trade goods on _The Imperial Vault_."
-                            + "\n-# Each 3 resources spent places 1 trade good on the monument.",
+                            + Texts.getBean().render(Msg.of("status.window.vault"), Lang.of(game), game)
+                            + Texts.getBean().render(Msg.of("status.window.vaultCost"), Lang.of(game), game),
                     List.of(
                             Buttons.green(
                                     player.factionButtonChecker() + "winnuMonumentSpendResources",
@@ -1007,7 +1035,14 @@ public class StartPhaseService {
         game.setPhaseOfGame("statusHomework");
         VeylorAbilitiesHandler.returnUnassignedTightSchedulingAgendas(game);
         game.setStoredValue("startTimeOfRound" + game.getRound() + "StatusHomework", System.currentTimeMillis() + "");
-        GMService.logActivity(game, "**StatusHomework** Phase for Round " + game.getRound() + " started.", true);
+        GMService.logActivity(
+                game,
+                Texts.getBean()
+                        .render(
+                                Msg.of("status.window.log.StatusHomework").with("round", game.getRound()),
+                                Lang.of(game),
+                                game),
+                true);
         for (Player player : game.getRealPlayers()) {
             ActionCardHelper.sendAmendmentReminder(player);
         }
@@ -1060,10 +1095,12 @@ public class StartPhaseService {
                 absButtons.add(Buttons.green(
                         player.factionButtonChecker() + "cymiaeHeroStep1_"
                                 + (game.getRealPlayers().size() + 1),
-                        "Resolve Absol Minister Of Policy"));
+                        Msg.of("status.window.minister.button"),
+                        Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        player.getRepresentation() + " please resolve Absol Minister Of Policy",
+                        player.getRepresentation() + " "
+                                + Texts.getBean().render(Msg.of("status.window.minister"), Lang.of(game), game),
                         absButtons);
             }
         }
@@ -1294,7 +1331,11 @@ public class StartPhaseService {
             MonumentsBRButtonHandler.offerArmageddonProject(game, player);
         }
         GameEventService.commit(game, GameEventType.PHASE_STARTED, null, Map.of("phase", "action"));
-        GMService.logActivity(game, "**Action** Phase for Round " + game.getRound() + " started.", true);
+        GMService.logActivity(
+                game,
+                Texts.getBean()
+                        .render(Msg.of("status.window.log.Action").with("round", game.getRound()), Lang.of(game), game),
+                true);
         for (Player p2 : game.getRealPlayers()) {
 
             ButtonHelperActionCards.checkForAssigningCoup(game, p2);

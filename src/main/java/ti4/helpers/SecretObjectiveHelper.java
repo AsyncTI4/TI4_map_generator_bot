@@ -11,6 +11,7 @@ import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
+import org.apache.commons.lang3.StringUtils;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.XinTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.revenant.RevenantBreakthroughHandler;
@@ -21,7 +22,9 @@ import ti4.game.Game;
 import ti4.game.Leader;
 import ti4.game.Player;
 import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.SecretObjectiveModel;
@@ -341,9 +344,10 @@ public class SecretObjectiveHelper {
 
     public static void sendSODiscardButtons(Player player, String suffix) {
         List<Button> buttons = getSODiscardButtonsWithSuffix(player, suffix);
-        String message = "Use buttons to discard a secret objective:";
+        String message =
+                Texts.getBean().render(Msg.of("cardsinfo.secret.discardPrompt"), Lang.of(player), player.getGame());
         if ("redraw".equals(suffix)) {
-            message += "\n> - A new secret objective will be automatically drawn for you.";
+            message += Texts.getBean().render(Msg.of("cardsinfo.secret.redraw"), Lang.of(player), player.getGame());
         }
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), message, buttons);
     }
@@ -364,7 +368,9 @@ public class SecretObjectiveHelper {
                 if (soName != null) {
                     soButtons.add(Buttons.blue(
                             "discardSecret_" + idValue + suffix,
-                            "Discard (" + idValue + ") " + soName,
+                            Msg.of("cardsinfo.secret.discardItem.button")
+                                    .with("objective", StringUtils.abbreviate("(" + idValue + ") " + soName, 70)),
+                            language,
                             CardEmojis.SecretObjective));
                 }
             }

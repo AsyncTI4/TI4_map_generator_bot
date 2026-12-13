@@ -115,6 +115,7 @@ import ti4.helpers.thundersedge.TeHelperTechs;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.image.tile.SystemContextImage;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -580,13 +581,15 @@ public final class ButtonHelperTacticalAction {
         }
 
         if (unitsWereMoved && game.isCallOfTheVoidMode() && tile.isFracture()) {
-            String msg = player.getRepresentation()
-                    + " you should gain 1 command token due to moving in The Fracture while the _Call of the Void_ galactic event is in play.";
+            String msg = player.getRepresentation() + " "
+                    + Texts.getBean().render(Msg.of("tactical.activation.void"), Lang.of(game), game);
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
             List<Button> buttons = ButtonHelper.getGainCCButtons(player);
             String trueIdentity = player.getRepresentationUnfogged();
-            String message2 = trueIdentity + ", your current command tokens are " + player.getCCRepresentation()
-                    + ". Use these buttons to gain 1 command tokens.";
+            String message2 =
+                    trueIdentity + Texts.getBean().render(Msg.of("tactical.activation.tokens"), Lang.of(game), game)
+                            + " " + player.getCCRepresentation()
+                            + Texts.getBean().render(Msg.of("tactical.activation.gain"), Lang.of(game), game);
             MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message2, buttons);
             game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
         }
@@ -596,9 +599,10 @@ public final class ButtonHelperTacticalAction {
             flagshipMoved = true;
         }
         if (unitsWereMoved && flagshipMoved && player.hasUnit("dihmohn_flagship")) {
-            Button produce = Buttons.blue("dihmohnfs_" + game.getActiveSystem(), "Produce 2 Units");
+            Button produce = Buttons.blue(
+                    "dihmohnfs_" + game.getActiveSystem(), Msg.of("tactical.activation.produce.button"), Lang.of(game));
             String msg = player.getRepresentation()
-                    + ", the Maximus (Dih-Mohn Flagship) moved into the active system, so you may produce up to 2 units with a combined cost of 4 or less.";
+                    + Texts.getBean().render(Msg.of("tactical.activation.maximus"), Lang.of(game), game);
             MessageHelper.sendMessageToChannelWithButton(player.getCorrectChannel(), msg, produce);
         }
         if (unitsWereMoved && player.hasUnit("ta_flagship")) {
@@ -612,14 +616,15 @@ public final class ButtonHelperTacticalAction {
             List<Button> buttons = new ArrayList<>();
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "deployOoze_" + tile.getPosition(),
-                    "Deploy The Ooze",
+                    Msg.of("tactical.activation.ooze.button"),
+                    Lang.of(game),
                     FactionEmojis.morpha));
             buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
                     player.getRepresentation()
-                            + ", _The Ooze_ is not on the board. You may discard 1 Action Card to place it in the active system."
-                            + "\n-# It will be returned to reinforcements at the end of this tactical action.",
+                            + Texts.getBean().render(Msg.of("tactical.activation.ooze"), Lang.of(game), game)
+                            + Texts.getBean().render(Msg.of("tactical.activation.return"), Lang.of(game), game),
                     buttons);
         }
         EidolonMaximumService.sendEidolonMaximumFlipButtons(game, player);
@@ -926,8 +931,7 @@ public final class ButtonHelperTacticalAction {
                 message += " " + text(Msg.of("tactical.activate.ringReminder"), player, game);
             }
             if (player.hasTech("fsd")) {
-                message +=
-                        "\n-# Reminder: You have _Fractal Spike Drives_; units you transport may move out of systems containing your command tokens, and you may treat wormholes as either ingress tokens or gravity rifts.";
+                message += Texts.getBean().render(Msg.of("tactical.activation.fractal"), Lang.of(game), game);
             }
             List<Button> ringButtons = ButtonHelper.getPossibleRings(player, game);
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, ringButtons);
@@ -1020,13 +1024,14 @@ public final class ButtonHelperTacticalAction {
         if (PoliticalMarriageLLButtonHandler.blocksActivation(game, player, tile)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "_Political Marriage_ prevents you from activating this system this turn.");
+                    Texts.getBean().render(Msg.of("tactical.activation.marriage"), Lang.of(game), game));
             return;
         }
         if (!game.getStoredValue("borrowedAuthorityColor").isEmpty()
                 && !ButtonHelper.canActivateTile(game, player, tile)) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "That system cannot be activated with _Borrowed Authority_.");
+                    event.getMessageChannel(),
+                    Texts.getBean().render(Msg.of("tactical.activation.authority"), Lang.of(game), game));
             return;
         }
         if (TransitRiderLLButtonHandler.isActive(game, player)
@@ -1035,11 +1040,14 @@ public final class ButtonHelperTacticalAction {
                                 .isEmpty())) {
             if (TransitRiderLLButtonHandler.fizzleOnUnseenOccupiedSystem(event, game, player, tile)) return;
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "That system cannot be activated with _Transit Rider_.");
+                    event.getMessageChannel(),
+                    Texts.getBean().render(Msg.of("tactical.activation.transit"), Lang.of(game), game));
             return;
         }
         if (!game.getStoredValue("ardentiaSubjugate").isEmpty() && tile.isHomeSystem(game)) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Subjugate must activate a non-home system.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Texts.getBean().render(Msg.of("tactical.activation.subjugate"), Lang.of(game), game));
             return;
         }
         NatauAgent.clearAgentAdjacency(game, player);
@@ -1057,17 +1065,19 @@ public final class ButtonHelperTacticalAction {
         if (RefractureRulesService.canUseFenrir(game, player)) {
             MessageHelper.sendMessageToChannelWithButton(
                     player.getCorrectChannel(),
-                    player.getRepresentationNoPing() + ", you may exhaust _Homotopic Engines_.",
+                    player.getRepresentationNoPing()
+                            + Texts.getBean().render(Msg.of("tactical.activation.engines"), Lang.of(game), game),
                     Buttons.green(
                             player.factionButtonChecker() + "planetAbilityExhaust_fenrir",
-                            "Use Homotopic Engines",
+                            Msg.of("tactical.activation.engines.button"),
+                            Lang.of(game),
                             PlanetEmojis.getPlanetEmojiOrNull("fenrir")));
         }
         if (ButtonHelper.isLawInPlay(game, "lightspeedregulations")) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     player.getRepresentation()
-                            + ", _Light Speed Regulations_ is in play. Technologies that increase move values have no effect.");
+                            + Texts.getBean().render(Msg.of("tactical.activation.speed"), Lang.of(game), game));
         }
         DeepUnitHandler.offerDrown(game, player, tile);
         DeepBreakthroughHandler.offerEventHorizon(game, player);
@@ -1091,10 +1101,12 @@ public final class ButtonHelperTacticalAction {
                 && !player.getExhaustedPlanetsAbilities().contains("jotunheim")) {
             MessageHelper.sendMessageToChannelWithButton(
                     player.getCorrectChannel(),
-                    player.getRepresentationNoPing() + ", you may exhaust _Hrungnir's Husk_.",
+                    player.getRepresentationNoPing()
+                            + Texts.getBean().render(Msg.of("tactical.activation.husk"), Lang.of(game), game),
                     Buttons.green(
                             player.factionButtonChecker() + "planetAbilityExhaust_jotunheim",
-                            "Use Hrungnir's Husk",
+                            Msg.of("tactical.activation.husk.button"),
+                            Lang.of(game),
                             PlanetEmojis.getPlanetEmojiOrNull("jotunheim")));
         }
         for (Player valhavnPlayer : game.getRealPlayers()) {
@@ -1109,15 +1121,19 @@ public final class ButtonHelperTacticalAction {
                                 valhavnPlayer.factionButtonChecker()
                                         + "placeOneNDone_skipbuild_mech_"
                                         + planet.getName(),
-                                "Place 1 Mech on " + Helper.getPlanetRepresentation(planet.getName(), game)));
+                                Texts.getBean().render(Msg.of("tactical.activation.mech"), Lang.of(game), game) + " "
+                                        + Helper.getPlanetRepresentation(planet.getName(), game)));
                     }
                 }
 
                 MessageHelper.sendMessageToChannelWithButtons(
                         valhavnPlayer.getCorrectChannel(),
                         valhavnPlayer.getRepresentationNoPing() + ", "
-                                + (game.isFowMode() ? "another player" : player.getRepresentationNoPing())
-                                + " activated a system containing one of your PDS units. You may place 1 mech with one of those units.",
+                                + (game.isFowMode()
+                                        ? Texts.getBean()
+                                                .render(Msg.of("tactical.activation.anonymous"), Lang.of(game), game)
+                                        : player.getRepresentationNoPing())
+                                + " " + Texts.getBean().render(Msg.of("tactical.activation.pds"), Lang.of(game), game),
                         buttons);
             }
         }
@@ -1131,7 +1147,8 @@ public final class ButtonHelperTacticalAction {
                 buttons.add(Buttons.DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT);
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        player.getRepresentation() + ", you must spend 1 influence to activate this system.",
+                        player.getRepresentation()
+                                + Texts.getBean().render(Msg.of("tactical.activation.influence"), Lang.of(game), game),
                         buttons);
             }
         }
@@ -1139,13 +1156,14 @@ public final class ButtonHelperTacticalAction {
             List<Button> buttons = new ArrayList<>();
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "exhaustTech_aobrynfolkhb",
-                    "Use Hearthcall Beacon",
+                    Msg.of("tactical.activation.beacon.button"),
+                    Lang.of(game),
                     FactionEmojis.brynfolk));
             buttons.add(Buttons.DELETE_BUTTONS);
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
                     player.getRepresentation()
-                            + ", you may exhaust _Hearthcall Beacon_ to apply +1 to the move value of each of your ships during this tactical action.",
+                            + Texts.getBean().render(Msg.of("tactical.activation.beacon"), Lang.of(game), game),
                     buttons);
         }
         if (game.isMonumentsMode()) {
@@ -1178,8 +1196,9 @@ public final class ButtonHelperTacticalAction {
                     MessageHelper.sendMessageToChannel(
                             player.getCorrectChannel(),
                             player.getRepresentation()
-                                    + ", you activated the system containing _Jatta's Palace_ and must now discard an action card, if able.\n"
-                                    + "-# Buttons to discard were sent to your `#cards-info`.");
+                                    + Texts.getBean().render(Msg.of("tactical.activation.palace"), Lang.of(game), game)
+                                    + Texts.getBean()
+                                            .render(Msg.of("tactical.activation.discard"), Lang.of(game), game));
                 }
                 if (monumentOwner == player
                         && MonumentsService.isMonumentOnBoard(game, player, "dihmohn_monument")
@@ -1217,7 +1236,8 @@ public final class ButtonHelperTacticalAction {
                             monumentOwner.getCorrectChannel(),
                             monumentOwner.getRepresentation()
                                     + ", " + (player == monumentOwner ? " you " : player.getRepresentation())
-                                    + " activated the system containing _Vault of New Phrad_ and thus may flip it.",
+                                    + " "
+                                    + Texts.getBean().render(Msg.of("tactical.activation.vault"), Lang.of(game), game),
                             MonumentsDSButtonHandler.getVaultFlipButtons(monumentOwner));
                 }
                 if (monumentOwner != player
@@ -1225,8 +1245,8 @@ public final class ButtonHelperTacticalAction {
                         && tile == MonumentsService.getMonumentTile(game, monumentOwner, "kaltrim_monument")) {
                     MessageHelper.sendMessageToChannelWithButtons(
                             player.getCorrectChannel(),
-                            player.getRepresentation()
-                                    + " you must spend 1 command token from one of your pools to activate this system.",
+                            player.getRepresentation() + " "
+                                    + Texts.getBean().render(Msg.of("tactical.activation.cost"), Lang.of(game), game),
                             ButtonHelper.getLoseCCButtons(player));
                 }
                 if (MonumentsService.isMonumentOnBoard(game, monumentOwner, "xin_monument")
@@ -1293,7 +1313,8 @@ public final class ButtonHelperTacticalAction {
                 }
                 for (String attachment : planet.getTokenList()) {
                     if (attachment.contains("sigma_weirdway")) {
-                        message.append("\nSystem contains the Weirdway; applying -1 to the move value of your ships.");
+                        message.append(
+                                Texts.getBean().render(Msg.of("tactical.activation.weirdway"), Lang.of(game), game));
                         break;
                     }
                 }
@@ -1315,8 +1336,9 @@ public final class ButtonHelperTacticalAction {
         }
         game.setStoredValue(
                 "currentActionSummary" + player.getFaction(),
-                game.getStoredValue("currentActionSummary" + player.getFaction()) + " Activated "
-                        + tile.getRepresentationForButtons(game, player) + ".");
+                game.getStoredValue("currentActionSummary" + player.getFaction()) + " "
+                        + Texts.getBean().render(Msg.of("tactical.activation.summaryActivated"), Lang.of(game), game)
+                        + " " + tile.getRepresentationForButtons(game, player) + ".");
         GameEventDraft.open(game);
         if ((game.playerHasLeaderUnlockedOrAlliance(player, "celdauricommander") || player.hasTech("tf-starbasewebway"))
                 && CheckUnitContainmentService.getTilesContainingPlayersUnits(game, player, UnitType.Spacedock)
@@ -1456,15 +1478,26 @@ public final class ButtonHelperTacticalAction {
                         .contains(activeSystem)) continue;
 
                 String id = player.factionButtonChecker() + "useVisionariaArchive_" + archive.getColor();
-                Button use = Buttons.red(id, "Use Visionaria Archive", MiscEmojis.tf_ability);
-                String msg = player.getRepresentation()
-                        + " you can use _Visionaria Archive_ and spend 3 trade goods to draw 1 ability.";
+                Button use = Buttons.red(
+                        id, Msg.of("tactical.activation.archive.button"), Lang.of(game), MiscEmojis.tf_ability);
+                String msg = player.getRepresentation() + " "
+                        + Texts.getBean().render(Msg.of("tactical.activation.archive"), Lang.of(game), game);
                 if (player != archive) {
-                    msg += " If you do, " + archive.getRepresentationNoPing() + " will also draw 1 ability.";
+                    msg += " "
+                            + Texts.getBean()
+                                    .render(
+                                            Msg.of("tactical.activation.also")
+                                                    .with("player", archive.getRepresentationNoPing()),
+                                            Lang.of(game),
+                                            game);
                 }
-                msg += "\n-# You currently have " + player.getTg() + " trade goods.";
+                msg += Texts.getBean()
+                        .render(Msg.of("tactical.activation.goods").with("count", player.getTg()), Lang.of(game), game);
 
-                List<Button> buttons = List.of(use, Buttons.DONE_DELETE_BUTTONS.withLabel("Decline"));
+                List<Button> buttons = List.of(
+                        use,
+                        Buttons.DONE_DELETE_BUTTONS.withLabel(
+                                Texts.getBean().render(Msg.of("tactical.activation.decline"), Lang.of(game), game)));
                 MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(archive.getCorrectChannel(), msg, buttons);
             }
 
@@ -1479,11 +1512,14 @@ public final class ButtonHelperTacticalAction {
                 if (ButtonHelperFactionSpecific.vortexButtonAvailable(game, key)) {
                     String id = remnant.factionButtonChecker() + "placeOneNDone_skipbuild_cruiser_"
                             + activeSystem.getPosition();
-                    String label = "Deploy Saturn Remnant";
+                    String label = Texts.getBean().render(Msg.of("tactical.activation.deploy"), Lang.of(game), game);
                     Button deploy = Buttons.green(id, label, FactionEmojis.Titans);
                     String msg = remnant.getRepresentationUnfogged()
-                            + ", you can deploy a Saturn Remnant in the active system:";
-                    List<Button> buttons = List.of(deploy, Buttons.DONE_DELETE_BUTTONS.withLabel("Decline"));
+                            + Texts.getBean().render(Msg.of("tactical.activation.saturn"), Lang.of(game), game);
+                    List<Button> buttons = List.of(
+                            deploy,
+                            Buttons.DONE_DELETE_BUTTONS.withLabel(Texts.getBean()
+                                    .render(Msg.of("tactical.activation.decline"), Lang.of(game), game)));
                     MessageHelper.sendMessageToChannelWithButtons(remnant.getCorrectChannel(), msg, buttons);
                 }
             }
@@ -1493,20 +1529,30 @@ public final class ButtonHelperTacticalAction {
                     List<Button> buttons = new ArrayList<>();
                     String buildID = flaah.factionButtonChecker() + "umbatTile_" + activeSystem.getPosition();
                     int amt = activeSystem.getSpaceUnitHolder().getUnitCount(UnitType.Carrier, flaah) * 2;
-                    buttons.add(
-                            Buttons.green(buildID, "Build " + amt + " units with Flaah Hyphae", FactionEmojis.Arborec));
-                    buttons.add(Buttons.DONE_DELETE_BUTTONS.withLabel("Decline"));
+                    buttons.add(Buttons.green(
+                            buildID,
+                            Msg.of("tactical.activation.flaah.button").with("count", amt),
+                            Lang.of(game),
+                            FactionEmojis.Arborec));
+                    buttons.add(Buttons.DONE_DELETE_BUTTONS.withLabel(
+                            Texts.getBean().render(Msg.of("tactical.activation.decline"), Lang.of(game), game)));
                     MessageHelper.sendMessageToChannelWithButtons(
                             flaah.getCorrectChannel(),
-                            flaah.getRepresentation() + " use buttons to resolve a build for Flaah Hyphae.",
+                            flaah.getRepresentation() + " "
+                                    + Texts.getBean().render(Msg.of("tactical.activation.build"), Lang.of(game), game),
                             buttons);
                 }
             }
             if (player.hasAbility("safe_harbor") && FoWHelper.otherPlayersHaveUnitsInSystem(player, tile, game)) {
                 List<Button> buttons = new ArrayList<>();
-                buttons.add(Buttons.green(player.factionButtonChecker() + "useSafeHarbor_" + pos, "Use Safe Harbor"));
-                buttons.add(Buttons.DONE_DELETE_BUTTONS.withLabel("No Thanks"));
-                String msg = player.getRepresentation() + ", you may use the button to use your safe harbor ability.";
+                buttons.add(Buttons.green(
+                        player.factionButtonChecker() + "useSafeHarbor_" + pos,
+                        Msg.of("tactical.activation.harbor.button"),
+                        Lang.of(game)));
+                buttons.add(Buttons.DONE_DELETE_BUTTONS.withLabel(
+                        Texts.getBean().render(Msg.of("tactical.activation.no"), Lang.of(game), game)));
+                String msg = player.getRepresentation()
+                        + Texts.getBean().render(Msg.of("tactical.activation.harbor"), Lang.of(game), game);
                 MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
             }
 
@@ -1630,7 +1676,9 @@ public final class ButtonHelperTacticalAction {
             List<Button> buttons = ButtonHelperFactionSpecific.getRohDhnaRecycleButtons(game, tile, player);
             if (!buttons.isEmpty()) {
                 MessageHelper.sendMessageToChannelWithButtons(
-                        player.getCorrectChannel(), "Please choose which unit to recycle.", buttons);
+                        player.getCorrectChannel(),
+                        Texts.getBean().render(Msg.of("tactical.activation.recycle"), Lang.of(game), game),
+                        buttons);
             }
         }
         if (player.hasRelic("absol_plenaryorbital")
@@ -1640,7 +1688,9 @@ public final class ButtonHelperTacticalAction {
             List<Button> buttons4 = ButtonHelper.getAbsolOrbitalButtons(game, tile, player);
             if (!buttons4.isEmpty()) {
                 MessageHelper.sendMessageToChannelWithButtons(
-                        player.getCorrectChannel(), "You can place down the _Plenary Orbital_.", buttons4);
+                        player.getCorrectChannel(),
+                        Texts.getBean().render(Msg.of("tactical.activation.orbital"), Lang.of(game), game),
+                        buttons4);
             }
         }
         if (VoidTetherService.meetsCriteria(game, player, tile)) {

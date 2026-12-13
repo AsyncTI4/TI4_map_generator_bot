@@ -9366,17 +9366,17 @@ public class ButtonHelper {
                 getPathButtons(game, player));
     }
 
-    public static List<Button> getMawButtons() {
+    public static List<Button> getMawButtons(SupportedLanguage lang) {
         List<Button> playerButtons = new ArrayList<>();
-        playerButtons.add(Buttons.green("resolveMaw", "Purge Maw of Worlds"));
-        playerButtons.add(Buttons.DECLINE_DELETE_BUTTONS);
+        playerButtons.add(Buttons.green("resolveMaw", Msg.of("status.window.purgeMaw.button"), lang));
+        playerButtons.add(Buttons.declineDeleteButtons(lang));
         return playerButtons;
     }
 
-    public static List<Button> getCrownButtons() {
+    public static List<Button> getCrownButtons(SupportedLanguage lang) {
         List<Button> playerButtons = new ArrayList<>();
-        playerButtons.add(Buttons.green("resolveCrownOfE", "Purge Crown of Emphidia"));
-        playerButtons.add(Buttons.DECLINE_DELETE_BUTTONS);
+        playerButtons.add(Buttons.green("resolveCrownOfE", Msg.of("status.window.purgeCrown.button"), lang));
+        playerButtons.add(Buttons.declineDeleteButtons(lang));
         return playerButtons;
     }
 

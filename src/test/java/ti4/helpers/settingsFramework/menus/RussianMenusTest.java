@@ -11,6 +11,7 @@ import ti4.helpers.settingsFramework.settings.IntegerRangeSetting;
 import ti4.i18n.SupportedLanguage;
 import ti4.service.option.TEOptionService;
 import ti4.service.strategycard.PlayStrategyCardService;
+import ti4.service.strategycard.StrategyCardSecondaryButtonService;
 import ti4.testUtils.BaseTi4Test;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -110,6 +111,9 @@ class RussianMenusTest extends BaseTi4Test {
         var other = en.getPlayer("user1");
         checkButtons(ButtonHelper.getGainCCButtons(other), ButtonHelper.getGainCCButtons(player));
         for (int sc = 1; sc <= 8; sc++) {
+            checkButtons(
+                    StrategyCardSecondaryButtonService.getSecondaryAbilityButtons(en, sc),
+                    StrategyCardSecondaryButtonService.getSecondaryAbilityButtons(ru, sc));
             checkButtons(
                     PlayStrategyCardService.getStrategyCardButtons(sc, en, other),
                     PlayStrategyCardService.getStrategyCardButtons(sc, ru, player));
