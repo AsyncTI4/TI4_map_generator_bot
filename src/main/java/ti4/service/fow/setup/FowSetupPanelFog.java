@@ -95,7 +95,7 @@ final class FowSetupPanelFog {
                         APPLY_PREFIX + preset.getId(),
                         Msg.of("fow.panel.apply.button").with("preset", preset.title(game)),
                         Lang.of(game)),
-                FowSetupPanel.backButton());
+                FowSetupPanel.backButton(game));
         return PanelView.subView(body, List.of(ActionRow.of(buttons)), false);
     }
 
@@ -113,7 +113,7 @@ final class FowSetupPanelFog {
         if (tab == FOWOptionCategory.FLOW) {
             tools.add(Buttons.blue("gmQolSettings~MDL", Msg.of("fow.panel.qol.button"), Lang.of(game)));
         }
-        tools.add(FowSetupPanel.backButton());
+        tools.add(FowSetupPanel.backButton(game));
         return PanelView.subView(
                 body,
                 List.of(ActionRow.of(FOWOptionService.tabButtons(game, tab, TAB_PREFIX)), ActionRow.of(tools)),
@@ -126,7 +126,7 @@ final class FowSetupPanelFog {
                 ? Buttons.red(FOWPLUS_SET_PREFIX + false, Msg.of("fow.panel.disable.button"), Lang.of(game))
                 : Buttons.green(FOWPLUS_SET_PREFIX + true, Msg.of("fow.panel.enable.button"), Lang.of(game));
         List<ContainerChildComponent> body = List.of(TextDisplay.of(FOWOptionService.fowPlusText(game)));
-        return PanelView.subView(body, List.of(ActionRow.of(toggle, FowSetupPanel.backButton())), false);
+        return PanelView.subView(body, List.of(ActionRow.of(toggle, FowSetupPanel.backButton(game))), false);
     }
 
     @ButtonHandler(value = PRESET_PREFIX)
