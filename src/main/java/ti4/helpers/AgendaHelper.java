@@ -741,7 +741,7 @@ public final class AgendaHelper {
         return !game.isACInDiscard("Deadly Plot") && !isAgendaResolvingOutsideAgendaPhase(game);
     }
 
-    private static boolean isAgendaResolvingOutsideAgendaPhase(Game game) {
+    public static boolean isAgendaResolvingOutsideAgendaPhase(Game game) {
         return !game.getStoredValue("executiveOrder").isEmpty();
     }
 
