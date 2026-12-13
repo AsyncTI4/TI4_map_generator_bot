@@ -9,6 +9,10 @@ import ti4.game.Game;
 import ti4.game.Leader;
 import ti4.game.Player;
 import ti4.helpers.RandomHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.leader.UnlockLeaderService;
@@ -29,9 +33,22 @@ public class CulturalExchangeProgramService {
             takeLeadersOf(game, player, faction);
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation()
-                            + ", due to _Cultural Exchange Program_, you have received the leaders of "
-                            + Mapper.getFaction(faction).getFactionName() + " this game.");
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("setup.choice.exchange")
+                                            .with("player", player.getRepresentation())
+                                            .with(
+                                                    "faction",
+                                                    Mapper.getLocalizedText()
+                                                            .field(
+                                                                    ModelType.FACTION,
+                                                                    faction,
+                                                                    "name",
+                                                                    Mapper.getFaction(faction)
+                                                                            .getFactionName(),
+                                                                    Lang.of(game))),
+                                    Lang.of(game),
+                                    game));
         }
     }
 

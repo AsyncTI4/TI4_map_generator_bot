@@ -25,10 +25,12 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.ThreadGetter;
 import ti4.helpers.async.JimboHandlers;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.json.JsonMapperManager;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
-import ti4.service.fow.FOWPlusService;
 import ti4.service.fow.FogPreset;
 import ti4.service.fow.FogPresetService;
 import ti4.service.fow.GMService;
@@ -335,7 +337,7 @@ public final class FowSetupWizardService {
                 The four preset buttons (Standard/Fog+/Normal/Beginner) each set every fog option in one \
                 click, so the result never depends on what was picked before. GM turn map, Fog QoL 01, \
                 Status summary, the map layout options and the rules options are only changed by presets \
-                that turn them on. "Fine-tune Options" opens `/fow fow_options`, the full per-option menu, \
+                that turn them on. Msg.of("fow.panel.fine.button"),Lang.of(game) opens `/fow fow_options`, the full per-option menu, \
                 so you can start from a preset and then flip specific options afterward.
                 Once you've picked something, use the **Show Game As...** button in `/fow gm` (targeting \
                 one of the real players) to sanity-check what that player would actually see on the \
@@ -631,19 +633,19 @@ public final class FowSetupWizardService {
     // ---------------------------------------------------------------------------------------
 
     private static void renderFogType(Game game, FowSetupWizardState state, StringBuilder sb, List<Button> buttons) {
-        sb.append("Pick a fog preset, then fine-tune individual options if you want. ")
-                .append("Each preset shows what it changes before you apply it.\n\n")
-                .append(FogPresetService.presetList())
-                .append("\n\n")
-                .append(FogPresetService.status(game))
-                .append(" · FoW+ ")
-                .append(FOWPlusService.isActive(game) ? "on" : "off")
+        sb.append(Texts.getBean()
+                        .render(
+                                Msg.of("fow.panel.instructions")
+                                        .with("presets", FogPresetService.presetList(game))
+                                        .with("status", FOWOptionService.status(game)),
+                                Lang.of(game),
+                                game))
                 .append("\n");
 
         for (FogPreset preset : FogPreset.values()) {
-            buttons.add(Buttons.blue(FOG_TYPE_PREFIX + preset.getId(), preset.getTitle()));
+            buttons.add(Buttons.blue(FOG_TYPE_PREFIX + preset.getId(), preset.title(game)));
         }
-        buttons.add(Buttons.gray("fowSetupFogOptions", "Fine-tune Options"));
+        buttons.add(Buttons.gray("fowSetupFogOptions", Msg.of("fow.panel.fine.button"), Lang.of(game)));
     }
 
     @ButtonHandler(value = FOG_TYPE_PREFIX, save = false)
@@ -654,7 +656,10 @@ public final class FowSetupWizardService {
                 event.getMessageChannel(),
                 FogPresetService.preview(game, preset),
                 List.of(
-                        Buttons.green(FOG_TYPE_APPLY_PREFIX + preset.getId(), "Apply " + preset.getTitle()),
+                        Buttons.green(
+                                FOG_TYPE_APPLY_PREFIX + preset.getId(),
+                                Msg.of("fow.panel.apply.button").with("preset", preset.title(game)),
+                                Lang.of(game)),
                         Buttons.CANCEL));
     }
 

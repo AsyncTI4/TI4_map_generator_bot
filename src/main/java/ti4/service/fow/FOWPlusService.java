@@ -37,6 +37,9 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.MapPositionMapper;
@@ -104,27 +107,43 @@ public final class FOWPlusService {
             - Cannot remove tokens from tiles you cannot see
             - Explore deck set to `explores_fowplus`""";
 
+    public static String playChanges(Game game) {
+        return Texts.getBean().render(Msg.of("fow.plus.changes"), Lang.of(game), game);
+    }
+
     public static void setActive(Game game, boolean active) {
         if (active) {
             enable(game);
-            MessageHelper.sendMessageToChannel(GMService.getGMChannel(game), """
-                    ### FoW+ mode activated. Following options are forced:
-                    - No comms in agenda phase
-                    - Hide total votes and vote order
-                    - Player stats only visible from HS
-                    - Hide explore/relic decks
-                    - Hide unexplored (0b) map tiles
-                    - Hide anchored player info areas
-                    ### In addition, following changes are in effect:
-                    """ + FOWPLUS_PLAY_CHANGES);
+            MessageHelper.sendMessageToChannel(
+                    GMService.getGMChannel(game),
+                    Texts.getBean()
+                            .render(Msg.of("fow.plus.enabled").with("rules", playChanges(game)), Lang.of(game), game));
         } else {
             boolean deckRestored = disable(game);
             MessageHelper.sendMessageToChannel(
                     GMService.getGMChannel(game),
-                    "### FoW+ mode disabled.\nUse `/fow fow_options` to reset options.\n"
-                            + (deckRestored
-                                    ? "Explore deck set back to `" + game.getExplorationDeckID() + "`."
-                                    : "Use `/game set_deck` to reset explore deck."));
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("fow.plus.ended")
+                                            .with(
+                                                    "result",
+                                                    deckRestored
+                                                            ? Texts.getBean()
+                                                                    .render(
+                                                                            Msg.of("fow.plus.restored")
+                                                                                    .with(
+                                                                                            "deck",
+                                                                                            game
+                                                                                                    .getExplorationDeckID()),
+                                                                            Lang.of(game),
+                                                                            game)
+                                                            : Texts.getBean()
+                                                                    .render(
+                                                                            Msg.of("fow.plus.reset"),
+                                                                            Lang.of(game),
+                                                                            game)),
+                                    Lang.of(game),
+                                    game));
         }
     }
 

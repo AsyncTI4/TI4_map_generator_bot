@@ -89,9 +89,14 @@ public class ScorePublicObjectiveService {
                         && p2.getAbilityNeighbours().contains(player)) {
                     p2.setTg(p2.getTg() + 1);
                     // TODO: message names the Tnelis commander (Fillipo Rois); should it be the Syndicate commander?
-                    String msg = p2.getRepresentationUnfogged() + ", you gained 1 trade good"
-                            + " due to your neighbor scoring a public objective while you have Fillipo Rois, the Tnelis commander."
-                            + " Your trade goods went from " + (p2.getTg() - 1) + " -> " + p2.getTg() + ".";
+                    String msg = Texts.getBean()
+                            .render(
+                                    Msg.of("status.scoringBonus.neighbor")
+                                            .with("player", p2.getRepresentationUnfogged())
+                                            .with("before", p2.getTg() - 1)
+                                            .with("after", p2.getTg()),
+                                    Lang.of(game),
+                                    game);
                     MessageHelper.sendMessageToChannel(p2.getCorrectChannel(), msg);
                     ButtonHelperAbilities.pillageCheck(p2, game);
                     // TODO: p2 gained the trade good; should this be resolveArtunoCheck(p2, 1)?
@@ -157,10 +162,13 @@ public class ScorePublicObjectiveService {
         if (player.hasAbility("dark_purpose") && !poName.toLowerCase().contains("custodian")) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation() + " gains 1 command token from **Dark Purpose**.");
+                    player.getRepresentation() + " "
+                            + Texts.getBean().render(Msg.of("status.scoringBonus.dark"), Lang.of(game), game));
             List<Button> buttons = ButtonHelper.getGainCCButtons(player);
-            String message2 = player.getRepresentationUnfogged() + ", your current command tokens are "
-                    + player.getCCRepresentation() + ". Use buttons to gain 1 command token.";
+            String message2 = player.getRepresentationUnfogged()
+                    + Texts.getBean().render(Msg.of("status.scoringBonus.tokens"), Lang.of(game), game) + " "
+                    + player.getCCRepresentation()
+                    + Texts.getBean().render(Msg.of("status.scoringBonus.gain"), Lang.of(game), game);
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message2, buttons);
         }
         if (game.isMuaatManiaMode()) {
@@ -207,7 +215,8 @@ public class ScorePublicObjectiveService {
             if (p2 != null && !p2.getFaction().equalsIgnoreCase(player.getFaction())) {
                 MessageHelper.sendMessageToChannel(
                         p2.getCorrectChannel(),
-                        p2.getRepresentation() + " draws 1 secret objective due to their Toldar hero ability.");
+                        p2.getRepresentation() + " "
+                                + Texts.getBean().render(Msg.of("status.scoringBonus.draw"), Lang.of(game), game));
                 DrawSecretService.drawSO(event, game, p2);
             }
         }
