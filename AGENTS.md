@@ -184,6 +184,9 @@ A single action row can hold **either** up to 5 buttons **or** one select menu â
     ending in `30k` or `jmsc`.
   - Wormholes: `WormholeModel`, wormhole tokens or attachments, `Tile.getWormholes`, `WormholeRule`
     in `ti4.helpers.adjacency`.
+- **Charts: draw them with `ti4.image.chart`, never with hand-drawn Graphics2D.** Build a `BarChart`, `ScatterChart`
+  or `LineChart` (or an `IconTable` for a faction table) and render it with `Charts.render` / `IconTableRenderer.draw`;
+  encode with `ImageEncoder.forDiscord`, since a starfield PNG is ~2 MB and a WebP ~150 KB.
 - **New player-area blocks: add them to `CardStrip.BLOCKS` or the `RightBlocks` rows as usual, as a method reference.**
   The opt-in V2 player area (fog view styles) reads those lists and shows every block it does not redraw itself as a
   small tile of the classic drawing, captioned from the method name (`HallowedTokens::draw` â†’ "Hallowed tokens").

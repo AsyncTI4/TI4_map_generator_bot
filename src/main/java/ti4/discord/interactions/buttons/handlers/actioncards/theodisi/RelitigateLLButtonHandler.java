@@ -44,7 +44,7 @@ public class RelitigateLLButtonHandler {
         if (buttons.isEmpty()) {
             game.removeStoredValue(RELITIGATE);
             MessageHelper.sendMessageToChannel(
-                    channel,
+                    game.isFowMode() ? player.getCorrectChannel() : channel,
                     player.getRepresentationNoPing()
                             + " had preset _Relitigate_, but there are no agendas in the discard pile.");
             return false;

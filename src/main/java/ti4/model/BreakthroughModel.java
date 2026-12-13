@@ -16,7 +16,10 @@ import lombok.ToString;
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 import ti4.game.Game;
+import ti4.i18n.ModelType;
+import ti4.i18n.SupportedLanguage;
 import ti4.model.Source.ComponentSource;
 import ti4.model.TechnologyModel.TechnologyType;
 import ti4.service.emoji.FactionEmojis;
@@ -116,6 +119,16 @@ public class BreakthroughModel implements ModelInterface, EmbeddableModel {
         return Optional.ofNullable(synergy.get(1)).orElse(TechnologyType.NONE);
     }
 
+    public String localizedName(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.BREAKTHROUGH, alias, "name", name, language);
+    }
+
+    public String localizedShortName(SupportedLanguage language) {
+        String displayName = localizedName(language);
+        String fallback = name.equals(displayName) ? getShortName() : displayName;
+        return Mapper.getLocalizedText().shortName(ModelType.BREAKTHROUGH, alias, fallback, language);
+    }
+
     public String getNameRepresentation() {
         return getFactionEmoji() + " _" + name + "_ " + getSynergyEmojis() + " " + source.emoji();
     }
@@ -141,20 +154,36 @@ public class BreakthroughModel implements ModelInterface, EmbeddableModel {
     }
 
     public List<MessageEmbed> getRepresentationEmbedsWithLinkedUnit(boolean includeID) {
-        return withLinkedUnitEmbed(getRepresentationEmbed(includeID), includeID);
+        return getRepresentationEmbedsWithLinkedUnit(includeID, SupportedLanguage.EN);
+    }
+
+    public List<MessageEmbed> getRepresentationEmbedsWithLinkedUnit(boolean includeID, SupportedLanguage language) {
+        return withLinkedUnitEmbed(getRepresentationEmbed(includeID, language), includeID, language);
     }
 
     public List<MessageEmbed> withLinkedUnitEmbed(MessageEmbed breakthroughEmbed, boolean includeID) {
+        return withLinkedUnitEmbed(breakthroughEmbed, includeID, SupportedLanguage.EN);
+    }
+
+    public List<MessageEmbed> withLinkedUnitEmbed(
+            MessageEmbed breakthroughEmbed, boolean includeID, SupportedLanguage language) {
         List<MessageEmbed> embeds = new ArrayList<>(List.of(breakthroughEmbed));
-        getLinkedUnit().ifPresent(unit -> embeds.add(unit.getRepresentationEmbed(includeID)));
+        getLinkedUnit().ifPresent(unit -> embeds.add(unit.getRepresentationEmbed(includeID, language)));
         return embeds;
     }
 
     public MessageEmbed getRepresentationEmbed(boolean includeID) {
+        return getRepresentationEmbed(includeID, SupportedLanguage.EN);
+    }
+
+    public MessageEmbed getRepresentationEmbed(boolean includeID, SupportedLanguage language) {
         EmbedBuilder eb = new EmbedBuilder();
 
         // TITLE
-        eb.setTitle(getFactionEmoji() + " **__" + name + "__** " + source.emoji());
+        String prefix = getFactionEmoji() + " **__";
+        String suffix = "__** " + source.emoji();
+        int titleLimit = MessageEmbed.TITLE_MAX_LENGTH - prefix.length() - suffix.length();
+        eb.setTitle(prefix + StringUtils.abbreviate(localizedName(language), titleLimit) + suffix);
 
         // DESCRIPTION
         String description = "SYNERGY: " + getSynergyEmojis() + "\n" + text;

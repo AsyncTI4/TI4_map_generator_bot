@@ -1,6 +1,7 @@
 package ti4.image.playerarea;
 
 import java.awt.Color;
+import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -9,6 +10,7 @@ import ti4.discord.interactions.buttons.handlers.relics.theodisi.LostLegaciesRel
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsBRButtonHandler;
 import ti4.game.Player;
 import ti4.helpers.RelicHelper;
+import ti4.i18n.ModelType;
 import ti4.image.draw.FactionIcons;
 import ti4.image.draw.PaImage;
 import ti4.image.draw.PlayerTokens;
@@ -100,18 +102,26 @@ final class RelicCards {
             FactionIcons.drawFaction(g2, "relic", x - 1, y + 108, 42, 42);
         }
 
-        if (isOrReplaces(relicModel, relicID, "emelpar")) {
+        drawRelicName(ctx, relicModel, relicID, x, y);
+    }
+
+    static void drawRelicName(PlayerAreaContext ctx, RelicModel relic, String relicID, int x, int y) {
+        Graphics2D g2 = ctx.g2();
+        String english = relic.getShortName();
+        String name = Mapper.getLocalizedText().shortName(ModelType.RELIC, relicID, english, ctx.language());
+        boolean shrink = relic.getShrinkName();
+        Font font = Fonts.ti(shrink ? 16 : 18);
+        if (!english.equals(name)) {
+            VerticalText.drawFitted(g2, name, x, y + 30, 120, CARD_STEP - 2, font, true);
+        } else if (isOrReplaces(relic, relicID, "emelpar")) {
             String emelpar = RelicHelper.sillySpelling();
             int spaceIndex = emelpar.lastIndexOf(' ');
             emelpar = emelpar.substring(0, spaceIndex) + "\n" + emelpar.substring(spaceIndex);
             g2.setFont(Fonts.ti(18));
             VerticalText.drawOneOrTwoLines(g2, emelpar, x + 7, y + 30, 120, true);
-        } else if (relicModel.getShrinkName()) {
-            g2.setFont(Fonts.ti(16));
-            VerticalText.drawOneOrTwoLines(g2, relicModel.getShortName(), x + 9, y + 30, 120, true);
         } else {
-            g2.setFont(Fonts.ti(18));
-            VerticalText.drawOneOrTwoLines(g2, relicModel.getShortName(), x + 7, y + 30, 120, true);
+            g2.setFont(font);
+            VerticalText.drawOneOrTwoLines(g2, english, x + (shrink ? 9 : 7), y + 30, 120, true);
         }
     }
 
@@ -133,8 +143,15 @@ final class RelicCards {
         try {
             BufferedImage relicImage = ImageHelper.read(resourcePath);
             if (relicImage == null) {
-                g2.setFont(Fonts.ti(20));
-                VerticalText.drawTwoLines(g2, relicModel.getShortName(), x + 5, y + 140, 130);
+                String english = relicModel.getShortName();
+                String name = Mapper.getLocalizedText().shortName(ModelType.RELIC, relicID, english, ctx.language());
+                Font font = Fonts.ti(20);
+                if (english.equals(name)) {
+                    g2.setFont(font);
+                    VerticalText.drawTwoLines(g2, english, x + 5, y + 140, 130);
+                } else {
+                    VerticalText.drawFitted(g2, name, x, y + 140, 130, CARD_STEP - 2, font);
+                }
             } else {
                 g2.drawImage(relicImage, x, y, null);
             }

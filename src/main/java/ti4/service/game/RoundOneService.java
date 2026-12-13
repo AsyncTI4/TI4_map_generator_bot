@@ -6,8 +6,6 @@ import java.util.List;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
-import net.dv8tion.jda.api.utils.FileUpload;
-import ti4.ResourceHelper;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.game.Game;
 import ti4.game.Planet;
@@ -18,8 +16,6 @@ import ti4.helpers.Constants;
 import ti4.helpers.Helper;
 import ti4.helpers.RandomHelper;
 import ti4.helpers.adjacency.Adjacency;
-import ti4.image.io.ImageHelper;
-import ti4.image.io.ImageUploads;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -37,29 +33,6 @@ public class RoundOneService {
             BotLogger.info(
                     Constants.privateStaticVoidPing() + " Action Card Deck 2 game has begun: " + game.gameJumpLinks());
         }
-        if (!game.isFowMode()) {
-            StringBuilder message =
-                    new StringBuilder("Here are the quick reference cards for the factions in this game.");
-            List<FileUpload> files = new ArrayList<>();
-            for (Player player : game.getRealPlayers()) {
-                String path = ResourceHelper.getResourceFromFolder(
-                        "quick_reference/" + (game.isThundersEdge() ? "TE/" : "PoK/"),
-                        player.getFaction().toLowerCase() + ".png");
-                if (path == null) {
-                    message.append("\n- Could not get quick reference for ")
-                            .append(player.getFaction())
-                            .append(".");
-                } else {
-                    files.add(ImageUploads.createFileUpload(ImageHelper.read(path), player.getFaction() + "_ref"));
-                }
-            }
-            if (!files.isEmpty() && files.size() <= 10) {
-                message.append(
-                        "\n-# A reminder that these reference cards are general overviews, and not specific mechanical text.");
-                MessageHelper.sendMessageWithFiles(game.getActionsChannel(), files, message.toString(), true, false);
-            }
-        }
-
         if ((!game.getStoredValue("useOldPok").isEmpty())) {
             game.validateAndSetRelicDeck(Mapper.getDeck("relics_pok"));
             game.resetRelics();
@@ -71,6 +44,7 @@ public class RoundOneService {
             game.removeRelicFromGame("thesilverflame");
             game.validateAndSetActionCardDeck(event, Mapper.getDeck("action_cards_pok"));
         }
+        RoundOneFactionReferences.send(game);
         if (game.isSecretsOnlyMode()) {
             SecretsOnlyService.addModeCards(game);
         }

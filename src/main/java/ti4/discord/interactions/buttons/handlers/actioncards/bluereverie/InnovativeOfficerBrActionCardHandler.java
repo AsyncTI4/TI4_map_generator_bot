@@ -105,7 +105,7 @@ public class InnovativeOfficerBrActionCardHandler {
                                 + "|"
                                 + planet.getName()
                                 + "|"
-                                + target.getFaction(),
+                                + FoWHelper.factionOrColorForButtonId(target),
                         "gray",
                         target,
                         player))

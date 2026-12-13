@@ -1,13 +1,21 @@
 package ti4.i18n;
 
+import java.util.Arrays;
+import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
+import javax.annotation.Nullable;
 import ti4.model.AbilityModel;
 import ti4.model.ActionCardModel;
 import ti4.model.AgendaModel;
+import ti4.model.BreakthroughModel;
+import ti4.model.ColorableModelInterface;
 import ti4.model.ExploreModel;
 import ti4.model.FactionModel;
+import ti4.model.GalacticEventModel;
 import ti4.model.LeaderModel;
 import ti4.model.Mapper;
+import ti4.model.ModelInterface;
 import ti4.model.PlanetModel;
 import ti4.model.PromissoryNoteModel;
 import ti4.model.PublicObjectiveModel;
@@ -15,31 +23,50 @@ import ti4.model.RelicModel;
 import ti4.model.SecretObjectiveModel;
 import ti4.model.StrategyCardModel;
 import ti4.model.TechnologyModel;
+import ti4.model.TileHelper;
+import ti4.model.TileModel;
 import ti4.model.UnitModel;
 
 public enum ModelType {
-    ACTION_CARD(id -> nameOf(Mapper.getActionCard(id), ActionCardModel::getName)),
-    AGENDA(id -> nameOf(Mapper.getAgenda(id), AgendaModel::getName)),
-    PROMISSORY_NOTE(id -> nameOf(Mapper.getPromissoryNote(id), PromissoryNoteModel::getName)),
-    SECRET_OBJECTIVE(id -> nameOf(Mapper.getSecretObjective(id), SecretObjectiveModel::getName)),
-    PUBLIC_OBJECTIVE(id -> nameOf(Mapper.getPublicObjective(id), PublicObjectiveModel::getName)),
-    RELIC(id -> nameOf(Mapper.getRelic(id), RelicModel::getName)),
-    EXPLORE(id -> nameOf(Mapper.getExplore(id), ExploreModel::getName)),
-    TECHNOLOGY(id -> nameOf(Mapper.getTech(id), TechnologyModel::getName)),
-    UNIT(id -> nameOf(Mapper.getUnit(id), UnitModel::getName)),
-    PLANET(id -> nameOf(Mapper.getPlanet(id), PlanetModel::getName)),
-    LEADER(id -> nameOf(Mapper.getLeader(id), LeaderModel::getName)),
-    FACTION(id -> nameOf(Mapper.getFaction(id), FactionModel::getFactionName)),
-    STRATEGY_CARD(id -> nameOf(Mapper.getStrategyCard(id), StrategyCardModel::getName)),
-    ABILITY(id -> nameOf(Mapper.getAbility(id), AbilityModel::getName));
+    ACTION_CARD(
+            "action_cards",
+            id -> Mapper.isValidActionCard(id) ? Mapper.getActionCard(id) : null,
+            ActionCardModel::getName),
+    AGENDA("agendas", Mapper::getAgenda, AgendaModel::getName),
+    PROMISSORY_NOTE("promissory_notes", Mapper::getPromissoryNote, PromissoryNoteModel::getName, "shortName"),
+    SECRET_OBJECTIVE("secret_objectives", Mapper::getSecretObjective, SecretObjectiveModel::getName),
+    PUBLIC_OBJECTIVE("public_objectives", Mapper::getPublicObjective, PublicObjectiveModel::getName),
+    RELIC("relics", Mapper::getRelic, RelicModel::getName, "shortName"),
+    EXPLORE("explores", Mapper::getExplore, ExploreModel::getName),
+    TECHNOLOGY("technologies", Mapper::getTech, TechnologyModel::getName, "shortName"),
+    UNIT("units", Mapper::getUnit, UnitModel::getName),
+    PLANET("planets", Mapper::getPlanet, PlanetModel::getName, "shortName", "legendaryAbilityName", "artworkName"),
+    LEADER("leaders", Mapper::getLeader, LeaderModel::getName, "shortName", "tfName", "tfShortName"),
+    FACTION("factions", Mapper::getFaction, FactionModel::getFactionName, "shortName"),
+    STRATEGY_CARD("strategy_cards", Mapper::getStrategyCard, StrategyCardModel::getName),
+    ABILITY("abilities", Mapper::getAbility, AbilityModel::getName, "shortName"),
+    SYSTEM("systems", TileHelper::getTileById, TileModel::getNameNullSafe),
+    GALACTIC_EVENT("galactic_events", Mapper::getGalacticEvent, GalacticEventModel::getName),
+    BREAKTHROUGH("breakthroughs", Mapper::getBreakthrough, BreakthroughModel::getName, "shortName");
 
+    private final String dataFolder;
+    private final Function<String, ? extends ModelInterface> modelLookup;
     private final Function<String, String> englishNameLookup;
+    private final Set<String> additionalDisplayFields;
 
-    ModelType(Function<String, String> englishNameLookup) {
-        this.englishNameLookup = englishNameLookup;
+    <M extends ModelInterface> ModelType(
+            String dataFolder, Function<String, M> modelLookup, Function<M, String> name, String... fields) {
+        this.dataFolder = dataFolder;
+        this.modelLookup = modelLookup;
+        englishNameLookup = id -> {
+            M model = modelLookup.apply(id);
+            return model == null ? null : name.apply(model);
+        };
+        additionalDisplayFields = Set.of(fields);
     }
 
-    public String englishName(String id) {
+    @Nullable
+    public String englishName(@Nullable String id) {
         if (id == null || id.isBlank()) {
             return id;
         }
@@ -47,7 +74,49 @@ public enum ModelType {
         return name == null ? id : name;
     }
 
-    private static <M> String nameOf(M model, Function<M, String> name) {
-        return model == null ? null : name.apply(model);
+    static Optional<ModelType> forDataFolder(String folder) {
+        return Arrays.stream(values())
+                .filter(type -> type.dataFolder.equals(folder))
+                .findFirst();
+    }
+
+    @Nullable
+    static ModelType of(ModelInterface model) {
+        return switch (model) {
+            case ActionCardModel ignored -> ACTION_CARD;
+            case AgendaModel ignored -> AGENDA;
+            case PromissoryNoteModel ignored -> PROMISSORY_NOTE;
+            case SecretObjectiveModel ignored -> SECRET_OBJECTIVE;
+            case PublicObjectiveModel ignored -> PUBLIC_OBJECTIVE;
+            case RelicModel ignored -> RELIC;
+            case ExploreModel ignored -> EXPLORE;
+            case TechnologyModel ignored -> TECHNOLOGY;
+            case UnitModel ignored -> UNIT;
+            case PlanetModel ignored -> PLANET;
+            case LeaderModel ignored -> LEADER;
+            case FactionModel ignored -> FACTION;
+            case StrategyCardModel ignored -> STRATEGY_CARD;
+            case AbilityModel ignored -> ABILITY;
+            case TileModel ignored -> SYSTEM;
+            case GalacticEventModel ignored -> GALACTIC_EVENT;
+            case BreakthroughModel ignored -> BREAKTHROUGH;
+            default -> null;
+        };
+    }
+
+    boolean supportsDisplayField(String field) {
+        return "name".equals(field) || additionalDisplayFields.contains(field);
+    }
+
+    @Nullable
+    String baseId(String id) {
+        if (id.isBlank()) {
+            return null;
+        }
+        ModelInterface model = modelLookup.apply(id);
+        if (model == null) {
+            return null;
+        }
+        return model instanceof ColorableModelInterface<?> colorable ? colorable.baseAlias() : model.getAlias();
     }
 }

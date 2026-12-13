@@ -61,7 +61,9 @@ public class WftvMonumentsHandler {
         if (technology == null || !MonumentsService.isMonumentReady(game, player, GNAWED_SCHEMATICS)) {
             return;
         }
-        Set<TechnologyType> ignorableColours = getGnawedSchematicsColours(game, player, technology);
+        Set<TechnologyType> ignorableColours = game.isFowMode()
+                ? getPrerequisiteColours(technology)
+                : getGnawedSchematicsColours(game, player, technology);
         if (ignorableColours.isEmpty()) {
             return;
         }
@@ -80,7 +82,7 @@ public class WftvMonumentsHandler {
                 buttons);
     }
 
-    static Set<TechnologyType> getGnawedSchematicsColours(Game game, Player player, TechnologyModel technology) {
+    private static Set<TechnologyType> getPrerequisiteColours(TechnologyModel technology) {
         Set<TechnologyType> prerequisiteColours = new LinkedHashSet<>();
         for (char letter : technology.getRequirements().orElse("").toCharArray()) {
             TechnologyType colour = PREREQUISITE_COLOURS.get(letter);
@@ -88,6 +90,11 @@ public class WftvMonumentsHandler {
                 prerequisiteColours.add(colour);
             }
         }
+        return prerequisiteColours;
+    }
+
+    static Set<TechnologyType> getGnawedSchematicsColours(Game game, Player player, TechnologyModel technology) {
+        Set<TechnologyType> prerequisiteColours = getPrerequisiteColours(technology);
         if (prerequisiteColours.isEmpty()) {
             return Set.of();
         }
@@ -144,6 +151,15 @@ public class WftvMonumentsHandler {
         if (colour == null
                 || technology == null
                 || !MonumentsService.exhaustMonument(game, player, GNAWED_SCHEMATICS)) {
+            ButtonHelper.deleteMessage(event);
+            return;
+        }
+        if (game.isFowMode()
+                && !getGnawedSchematicsColours(game, player, technology).contains(colour)) {
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(),
+                    "_Gnawed Schematics_ had no effect. If you needed it to research " + technology.getName()
+                            + ", undo that research.");
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -235,7 +251,7 @@ public class WftvMonumentsHandler {
     public static boolean canQueueRostrumOfDues(Player player) {
         Game game = player.getGame();
         return MonumentsService.isMonumentReady(game, player, ROSTRUM_OF_DUES)
-                && !getRostrumOfDuesPlanets(game, player).isEmpty();
+                && !getRostrumOfDuesOfferPlanets(game, player).isEmpty();
     }
 
     public static Button getRostrumOfDuesAfterButton() {
@@ -246,7 +262,7 @@ public class WftvMonumentsHandler {
         if (!ROSTRUM_OF_DUES.equals(monumentId)) {
             return;
         }
-        List<Planet> planets = getRostrumOfDuesPlanets(game, player);
+        List<Planet> planets = getRostrumOfDuesOfferPlanets(game, player);
         if (planets.isEmpty() || !MonumentsService.exhaustMonument(game, player, ROSTRUM_OF_DUES)) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
@@ -268,6 +284,29 @@ public class WftvMonumentsHandler {
                 player.getRepresentationUnfogged()
                         + ", choose the planets to exhaust with _Rostrum of Dues_. You get extra votes equal to their combined influence on this agenda.",
                 buttons);
+    }
+
+    private static List<Planet> getRostrumOfDuesOfferPlanets(Game game, Player player) {
+        if (!game.isFowMode()) return getRostrumOfDuesPlanets(game, player);
+        Tile monumentTile = MonumentsService.getMonumentTile(game, player, ROSTRUM_OF_DUES);
+        if (monumentTile == null) return List.of();
+        List<Planet> planets = new ArrayList<>();
+        for (String position :
+                Adjacency.of(game, player).forEffects().withSelf().into(monumentTile.getPosition())) {
+            Tile tile = game.getTileByPosition(position);
+            if (tile == null) continue;
+            for (Planet planet : tile.getPlanetUnitHolders()) {
+                Player owner = game.getPlayerThatControlsPlanet(planet.getName());
+                if (owner != null
+                        && owner != player
+                        && owner.isRealPlayer()
+                        && (owner.getReadiedPlanets().contains(planet.getName())
+                                || !FoWHelper.canSeeStatsOfPlayer(game, owner, player))) {
+                    planets.add(planet);
+                }
+            }
+        }
+        return planets;
     }
 
     static List<Planet> getRostrumOfDuesPlanets(Game game, Player player) {

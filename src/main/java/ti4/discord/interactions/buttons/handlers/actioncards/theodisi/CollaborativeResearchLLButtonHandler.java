@@ -35,7 +35,7 @@ class CollaborativeResearchLLButtonHandler {
         List<Button> buttons = new ArrayList<>();
         for (Player target : game.getRealPlayers()) {
             if (target != player && !target.isEliminated()) {
-                String id = player.factionButtonChecker() + TARGET + target.getFaction();
+                String id = player.factionButtonChecker() + TARGET + FoWHelper.factionOrColorForButtonId(target);
                 buttons.add(FoWHelper.fogSafeTargetButton(id, "gray", target));
             }
         }
@@ -58,7 +58,7 @@ class CollaborativeResearchLLButtonHandler {
         List<Button> buttons = new ArrayList<>();
         for (Player target : game.getRealPlayers()) {
             if (target != player && !target.isEliminated()) {
-                String id = player.factionButtonChecker() + TARGET + target.getFaction();
+                String id = player.factionButtonChecker() + TARGET + FoWHelper.factionOrColorForButtonId(target);
                 buttons.add(FoWHelper.fogSafeTargetButton(id, "gray", target));
             }
         }
@@ -125,17 +125,22 @@ class CollaborativeResearchLLButtonHandler {
         game.removeStoredValue(STATE + player.getFaction());
         PlayerTechService.getTech(game, player, event, "getTech_" + techID + "__noPay");
         PlayerTechService.addTech(event, game, target, techID);
-        MessageHelper.sendMessageToChannel(
-                event.getMessageChannel(),
-                player.getRepresentationNoPing() + " researched " + tech.getNameRepresentation()
-                        + " with _Collaborative Research_, so " + target.getRepresentationNoPing()
-                        + " gained it as well.");
+        String techName = tech.getNameRepresentation();
+        String result = player.getRepresentationNoPing() + " researched " + techName
+                + " with _Collaborative Research_, so " + target.getRepresentationNoPing() + " gained it as well.";
+        MessageHelper.sendMessageToChannel(event.getMessageChannel(), result);
+        FoWHelper.notifyAffectedInFog(
+                game,
+                target,
+                player.getColorIfCanSeeStats(target) + " researched " + techName
+                        + " with _Collaborative Research_, so you gained it as well.");
         ButtonHelper.deleteMessage(event);
     }
 
     private static void sendPaymentButtons(Game game, Player owner, Player target, ButtonInteractionEvent event) {
-        MessageChannel actionsChannel =
-                game.getMainGameChannel() == null ? event.getMessageChannel() : game.getMainGameChannel();
+        MessageChannel actionsChannel = game.isFowMode() || game.getMainGameChannel() == null
+                ? event.getMessageChannel()
+                : game.getMainGameChannel();
         List<Button> ownerButtons = new ArrayList<>();
         if (owner.getTg() >= 2) {
             ownerButtons.add(Buttons.green(owner.factionButtonChecker() + OWNER_SPEND, "Spend 2 Trade Goods"));
@@ -150,9 +155,20 @@ class CollaborativeResearchLLButtonHandler {
         List<Button> targetButtons = new ArrayList<>();
         if (target.getTg() >= 2) {
             targetButtons.add(Buttons.green(
-                    target.factionButtonChecker() + TARGET_SPEND + owner.getFaction(), "Spend 2 Trade Goods"));
+                    target.factionButtonChecker() + TARGET_SPEND + FoWHelper.factionOrColorForButtonId(owner),
+                    "Spend 2 Trade Goods"));
         }
-        targetButtons.add(Buttons.red(target.factionButtonChecker() + TARGET_DECLINE + owner.getFaction(), "Decline"));
+        targetButtons.add(Buttons.red(
+                target.factionButtonChecker() + TARGET_DECLINE + FoWHelper.factionOrColorForButtonId(owner),
+                "Decline"));
+        if (game.isFowMode()) {
+            MessageHelper.sendMessageToChannelWithButtons(
+                    target.getCorrectChannel(),
+                    target.getRepresentationUnfogged() + ", " + owner.getColorIfCanSeeStats(target)
+                            + " selected you for _Collaborative Research_. Choose whether to spend 2 trade goods.",
+                    targetButtons);
+            return;
+        }
         MessageHelper.sendMessageToChannelWithButtons(
                 actionsChannel,
                 target.getRepresentationNoPing() + ", " + owner.getRepresentationNoPing()
@@ -188,9 +204,15 @@ class CollaborativeResearchLLButtonHandler {
 
         if ("declined".equals(state[1]) || "declined".equals(state[2])) {
             game.removeStoredValue(STATE + owner.getFaction());
-            MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    "_Collaborative Research_ ended because " + decidingPlayer.getRepresentationNoPing()
+            String ended = "_Collaborative Research_ ended because " + decidingPlayer.getRepresentationNoPing()
+                    + " declined to spend 2 trade goods.";
+            MessageHelper.sendMessageToChannel(event.getMessageChannel(), ended);
+            Player other = ownerDecision ? target : owner;
+            FoWHelper.notifyAffectedInFog(
+                    game,
+                    other,
+                    "_Collaborative Research_ ended because "
+                            + (other == owner ? decidingPlayer.getColor() : decidingPlayer.getColorIfCanSeeStats(other))
                             + " declined to spend 2 trade goods.");
             return;
         }
@@ -199,16 +221,24 @@ class CollaborativeResearchLLButtonHandler {
         List<Button> buttons = getResearchButtons(game, owner, target);
         if (buttons.isEmpty()) {
             game.removeStoredValue(STATE + owner.getFaction());
-            MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
+            String noTech = "Both players spent 2 trade goods for _Collaborative Research_, but "
+                    + (game.isFowMode() ? owner.getColorIfCanSeeStats(decidingPlayer) : owner.getRepresentationNoPing())
+                    + " has no eligible technology to research.";
+            MessageHelper.sendMessageToChannel(event.getMessageChannel(), noTech);
+            Player other = ownerDecision ? target : owner;
+            FoWHelper.notifyAffectedInFog(
+                    game,
+                    other,
                     "Both players spent 2 trade goods for _Collaborative Research_, but "
-                            + owner.getRepresentationNoPing() + " has no eligible technology to research.");
+                            + owner.getColorIfCanSeeStats(other) + " has no eligible technology to research.");
             return;
         }
-        String message = owner.getRepresentationNoPing()
+        String message = (game.isFowMode() ? owner.getRepresentationUnfogged() : owner.getRepresentationNoPing())
                 + ", choose a technology to research for _Collaborative Research_. The selected player will gain it after you do.";
         MessageHelper.sendMessageToChannelWithButtons(
-                game.getMainGameChannel() == null ? event.getMessageChannel() : game.getMainGameChannel(),
+                game.isFowMode()
+                        ? owner.getCorrectChannel()
+                        : game.getMainGameChannel() == null ? event.getMessageChannel() : game.getMainGameChannel(),
                 message,
                 NewStuffHelper.buttonPagination(buttons, owner.factionButtonChecker() + RESEARCH, 0));
     }

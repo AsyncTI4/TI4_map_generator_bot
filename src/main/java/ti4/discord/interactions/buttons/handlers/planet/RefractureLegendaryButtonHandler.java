@@ -320,7 +320,9 @@ public class RefractureLegendaryButtonHandler {
         String position = buttonID.replace("moveCharon_", "");
         Tile destination = game.getTileByPosition(position);
         Tile origin = game.getTileFromPlanet(CHARON_PLANET);
-        if (!RefractureRulesService.canMoveCharonTo(game, player, destination)
+        if (!player.getPlanets().contains(CHARON_PLANET)
+                || destination == null
+                || destination.isHomeSystem(game)
                 || origin == null
                 || origin == destination) {
             MessageHelper.sendEphemeralMessageToEventChannel(event, "_Charon_ can no longer move there.");

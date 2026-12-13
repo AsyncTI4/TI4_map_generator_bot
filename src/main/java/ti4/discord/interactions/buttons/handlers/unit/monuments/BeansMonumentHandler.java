@@ -174,7 +174,7 @@ public class BeansMonumentHandler {
             }
             String buttonId = producingPlayer.factionButtonChecker()
                     + USE_IRON_TIDE
-                    + monumentOwner.getFaction()
+                    + FoWHelper.factionOrColorForButtonId(monumentOwner)
                     + "_"
                     + productionTile.getPosition();
             String message = game.isFowMode()
@@ -214,7 +214,8 @@ public class BeansMonumentHandler {
             }
             List<Button> buttons = List.of(
                     Buttons.gray(
-                            SabotageButtonIds.format("netrunners", actionCardId, actionCardPlayer.getFaction()),
+                            SabotageButtonIds.format(
+                                    "netrunners", actionCardId, FoWHelper.factionOrColorForButtonId(actionCardPlayer)),
                             "Cancel " + actionCardTitle + " With Ghost Protocol"),
                     Buttons.DELETE_BUTTONS);
             MessageHelper.sendMessageToChannelWithButtons(
@@ -269,7 +270,7 @@ public class BeansMonumentHandler {
             }
             String buttonId = activatingPlayer.factionButtonChecker()
                     + USE_NATAU_MONUMENT
-                    + monumentOwner.getFaction()
+                    + FoWHelper.factionOrColorForButtonId(monumentOwner)
                     + "|"
                     + activeTile.getPosition();
             String message = game.isFowMode()
@@ -282,7 +283,9 @@ public class BeansMonumentHandler {
             MessageHelper.sendMessageToChannelWithButtons(
                     activatingPlayer.getCorrectChannel(),
                     message,
-                    List.of(Buttons.green(buttonId, "Use Amaluun's Blessing"), Buttons.DECLINE_DELETE_BUTTONS));
+                    List.of(
+                            Buttons.green(buttonId, game.isFowMode() ? "Pay 1 Trade Good" : "Use Amaluun's Blessing"),
+                            Buttons.DECLINE_DELETE_BUTTONS));
         }
     }
 
@@ -519,6 +522,11 @@ public class BeansMonumentHandler {
                         + monumentOwner.getRepresentationNoPing()
                         + " for +1 PRODUCTION and -2 cost with _The Breaker's Yard_.";
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), message);
+        FoWHelper.notifyAffectedInFog(
+                game,
+                monumentOwner,
+                monumentOwner.getRepresentation()
+                        + ", another player gave you 1 trade good with _The Breaker's Yard_.");
         ButtonHelper.deleteMessage(event);
     }
 
@@ -546,6 +554,11 @@ public class BeansMonumentHandler {
                         + monumentOwner.getRepresentationNoPing()
                         + " and will ignore this anomaly's effects during this tactical action.";
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), message);
+        FoWHelper.notifyAffectedInFog(
+                game,
+                monumentOwner,
+                monumentOwner.getRepresentation()
+                        + ", another player gave you 1 trade good with _Amaluun's Blessing_.");
         ButtonHelper.deleteMessage(event);
     }
 
@@ -741,7 +754,8 @@ public class BeansMonumentHandler {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 target.getCorrectChannel(),
-                target.getRepresentationNoPing() + ", please choose the exhausted planet to ready with _Symbiote_.",
+                (game.isFowMode() ? target.getRepresentationUnfogged() : target.getRepresentationNoPing())
+                        + ", please choose the exhausted planet to ready with _Symbiote_.",
                 buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -771,6 +785,7 @@ public class BeansMonumentHandler {
                         + " and " + monumentOwner.getRepresentationNoPing()
                         + " placed 1 infantry into coexistence there with _Symbiote_.";
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), message);
+        FoWHelper.notifyAffectedInFog(game, monumentOwner, monumentOwner.getRepresentation() + ", " + message);
         ButtonHelper.deleteMessage(event);
     }
 
@@ -805,7 +820,8 @@ public class BeansMonumentHandler {
         List<Button> buttons = getChoirMonumentSystemButtons(game, player, target);
         MessageHelper.sendMessageToChannelWithButtons(
                 target.getCorrectChannel(),
-                target.getRepresentationNoPing() + ", please select the system in which to resolve _Silent Soliloquy_.",
+                (game.isFowMode() ? target.getRepresentationUnfogged() : target.getRepresentationNoPing())
+                        + ", please select the system in which to resolve _Silent Soliloquy_.",
                 NewStuffHelper.buttonPagination(
                         buttons, target.factionButtonChecker() + SELECT_CHOIR_MONUMENT_SYSTEM, 0));
         ButtonHelper.deleteMessage(event);
@@ -1181,7 +1197,9 @@ public class BeansMonumentHandler {
                 .filter(target -> !getBloomMonumentPlanetButtons(game, monumentOwner, target)
                         .isEmpty())
                 .map(target -> FoWHelper.fogSafeTargetButton(
-                        monumentOwner.factionButtonChecker() + SELECT_BLOOM_MONUMENT_PLAYER + target.getFaction(),
+                        monumentOwner.factionButtonChecker()
+                                + SELECT_BLOOM_MONUMENT_PLAYER
+                                + FoWHelper.factionOrColorForButtonId(target),
                         "green",
                         target,
                         monumentOwner))
@@ -1196,7 +1214,9 @@ public class BeansMonumentHandler {
                 .filter(target -> !getChoirMonumentSystemButtons(game, monumentOwner, target)
                         .isEmpty())
                 .map(target -> FoWHelper.fogSafeTargetButton(
-                        monumentOwner.factionButtonChecker() + SELECT_CHOIR_MONUMENT_PLAYER + target.getFaction(),
+                        monumentOwner.factionButtonChecker()
+                                + SELECT_CHOIR_MONUMENT_PLAYER
+                                + FoWHelper.factionOrColorForButtonId(target),
                         "green",
                         target,
                         monumentOwner))
@@ -1213,8 +1233,8 @@ public class BeansMonumentHandler {
                 .filter(tile -> isEligibleChoirMonumentSystem(game, monumentOwner, target, tile))
                 .sorted(Comparator.comparing(Tile::getPosition))
                 .map(tile -> Buttons.green(
-                        target.factionButtonChecker() + SELECT_CHOIR_MONUMENT_SYSTEM + monumentOwner.getFaction() + "|"
-                                + tile.getPosition(),
+                        target.factionButtonChecker() + SELECT_CHOIR_MONUMENT_SYSTEM
+                                + FoWHelper.factionOrColorForButtonId(monumentOwner) + "|" + tile.getPosition(),
                         tile.getRepresentationForButtons(game, target)))
                 .toList();
     }
@@ -1228,8 +1248,9 @@ public class BeansMonumentHandler {
         return holder.getUnitKeys().stream()
                 .filter(unitKey -> isEligibleChoirMonumentRepairShip(game, target, holder, unitKey))
                 .map(unitKey -> Buttons.green(
-                        target.factionButtonChecker() + REPAIR_CHOIR_MONUMENT_SHIP + monumentOwner.getFaction() + "|"
-                                + selectedTile.getPosition() + "|" + unitKey.asyncID() + "|" + unitKey.colorID(),
+                        target.factionButtonChecker() + REPAIR_CHOIR_MONUMENT_SHIP
+                                + FoWHelper.factionOrColorForButtonId(monumentOwner) + "|" + selectedTile.getPosition()
+                                + "|" + unitKey.asyncID() + "|" + unitKey.colorID(),
                         "Repair " + game.getUnitFromUnitKey(unitKey).getName()))
                 .toList();
     }
@@ -1272,7 +1293,7 @@ public class BeansMonumentHandler {
         buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
         MessageHelper.sendMessageToChannelWithButtons(
                 monumentOwner.getCorrectChannel(),
-                monumentOwner.getRepresentationNoPing()
+                (game.isFowMode() ? monumentOwner.getRepresentationUnfogged() : monumentOwner.getRepresentationNoPing())
                         + ", you may damage or repair 1 ship in _Silent Soliloquy_'s system.",
                 buttons);
     }
@@ -1319,8 +1340,8 @@ public class BeansMonumentHandler {
                 .filter(Objects::nonNull)
                 .filter(planet -> isEligibleBloomMonumentPlanet(game, monumentOwner, target, planet))
                 .map(planet -> Buttons.green(
-                        target.factionButtonChecker() + SELECT_BLOOM_MONUMENT_PLANET + monumentOwner.getFaction() + "|"
-                                + planet.getName(),
+                        target.factionButtonChecker() + SELECT_BLOOM_MONUMENT_PLANET
+                                + FoWHelper.factionOrColorForButtonId(monumentOwner) + "|" + planet.getName(),
                         Helper.getPlanetRepresentation(planet.getName(), game)))
                 .toList();
     }

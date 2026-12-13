@@ -131,7 +131,13 @@ class VoteButtonHandler {
                 outcomeActionRow = AgendaRiderHelper.getSystemOutcomeButtons(
                         game, null, "outcome", agendaDetails.toLowerCase().contains("fracture"));
             } else if (agendaDetails.contains("Relic") || agendaDetails.contains("relic")) {
-                outcomeActionRow = AgendaRiderHelper.getRelicOutcomeButtons(game, null, "outcome");
+                outcomeActionRow = AgendaRiderHelper.getRelicOutcomeButtons(game, null, "outcome", player);
+                if (outcomeActionRow.isEmpty() && game.isFowMode()) {
+                    outcomeActionRow.add(Buttons.red(
+                            player.factionButtonChecker() + "resolveAgendaVote_0",
+                            AgendaHelper.chooseToAbstainButton(player.getFlexibleDisplayName(), false, true),
+                            Lang.of(player)));
+                }
             } else if (agendaDetails.contains("Leader Type") || agendaDetails.contains("leader type")) {
                 outcomeActionRow = AgendaRiderHelper.getLeaderTypeOutcomeButtons(null, "outcome");
             } else if (agendaDetails.contains("Secret") || agendaDetails.contains("secret")) {

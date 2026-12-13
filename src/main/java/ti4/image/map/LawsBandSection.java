@@ -4,11 +4,15 @@ import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import javax.annotation.Nullable;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.DisplayType;
+import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
+import ti4.i18n.SupportedLanguage;
 import ti4.image.draw.PlayerTokens;
 import ti4.image.draw.WebsiteOverlays;
 import ti4.image.playerarea.LawsBand;
@@ -69,6 +73,7 @@ final class LawsBandSection {
     }
 
     private static void addLaws(Game game, FogView fog, List<Card> cards, List<AgendaModel> agendas) {
+        SupportedLanguage language = Lang.of(game);
         Map<String, String> lawsInfo = game.getLawsInfo();
         for (Map.Entry<String, Integer> law : game.getLaws().entrySet()) {
             String lawId = law.getKey();
@@ -78,6 +83,10 @@ final class LawsBandSection {
             }
             if (title == null) {
                 continue;
+            }
+            String localized = Mapper.getLocalizedText().field(ModelType.AGENDA, lawId, "name", null, language);
+            if (localized != null) {
+                title = localized.toUpperCase(Locale.ROOT);
             }
             String text = Mapper.getAgendaText(lawId);
             if (text == null) {
@@ -93,7 +102,7 @@ final class LawsBandSection {
                     law.getValue(),
                     title,
                     text == null ? "" : text,
-                    electedPlayer == null ? electedLabel(elected) : null,
+                    electedPlayer == null ? electedLabel(elected, language) : null,
                     electsPlayer && !hidden ? electedPlayer : null,
                     hidden,
                     tokensOnAgenda(game, fog, law.getValue())));
@@ -102,16 +111,16 @@ final class LawsBandSection {
     }
 
     @Nullable
-    private static String electedLabel(@Nullable String elected) {
+    private static String electedLabel(@Nullable String elected, SupportedLanguage language) {
         if (elected == null || elected.isEmpty()) {
             return null;
         }
         PlanetModel planet = Mapper.getPlanet(elected);
         if (planet != null) {
-            return planet.getName();
+            return planet.localizedName(language);
         }
         SecretObjectiveModel secret = Mapper.getSecretObjective(elected);
-        return secret == null ? elected : secret.getName();
+        return secret == null ? elected : secret.localizedName(language);
     }
 
     private static List<Token> tokensOnAgenda(Game game, FogView fog, int lawNumber) {

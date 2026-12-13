@@ -11,6 +11,7 @@ import ti4.helpers.CalendarHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.RenderRandom;
 import ti4.helpers.Units.UnitKey;
+import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.model.Mapper;
@@ -28,7 +29,21 @@ public final class ImageResources {
     }
 
     @Nullable
+    public static String tile(String name, SupportedLanguage language) {
+        if (language != SupportedLanguage.EN && language != SupportedLanguage.PSEUDO) {
+            String localized = find("tiles/" + language.tag() + "/", name);
+            if (localized != null) return localized;
+        }
+        return tile(name);
+    }
+
+    @Nullable
     public static String tilePath(Tile tile) {
+        return tilePath(tile, SupportedLanguage.EN);
+    }
+
+    @Nullable
+    public static String tilePath(Tile tile, SupportedLanguage language) {
         String tileID = tile.getTileID();
         String tileName = Mapper.getTileID(tileID);
         if (("44".equals(tileID) || ("45".equals(tileID)))
@@ -41,7 +56,7 @@ public final class ImageResources {
                 tileName = tileName.replace(".png", "_xmas.png");
             }
         }
-        String tilePath = tile(tileName);
+        String tilePath = tile(tileName, language);
         if (tilePath == null) {
             BotLogger.warning("Could not find tile: " + tileID);
         }
@@ -50,7 +65,12 @@ public final class ImageResources {
 
     @Nullable
     public static String tilePath(TileModel tileModel) {
-        return tile(Mapper.getTileID(tileModel.getId()));
+        return tilePath(tileModel, SupportedLanguage.EN);
+    }
+
+    @Nullable
+    public static String tilePath(TileModel tileModel, SupportedLanguage language) {
+        return tile(Mapper.getTileID(tileModel.getId()), language);
     }
 
     @Nullable

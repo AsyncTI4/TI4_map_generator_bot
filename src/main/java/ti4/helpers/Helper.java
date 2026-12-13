@@ -148,6 +148,7 @@ import ti4.service.megagame.MegagameGroupService;
 import ti4.service.megagame.MegagameImperialQueue;
 import ti4.service.milty.MiltyDraftManager;
 import ti4.service.milty.MiltyDraftTile;
+import ti4.service.objectives.CustomObjective;
 import ti4.service.objectives.ScorePublicObjectiveService;
 import ti4.service.strategycard.ImperialDrawQueue;
 import ti4.service.strategycard.PlayStrategyCardService;
@@ -248,7 +249,7 @@ public final class Helper {
         List<Button> proceedButtons = new ArrayList<>();
         String msg = "These buttons can help with bugs/issues that occur during the Agenda Phase.";
         proceedButtons.add(Buttons.red("proceedToVoting", "Skip Waiting"));
-        proceedButtons.add(Buttons.TRANSACTION);
+        proceedButtons.add(Buttons.transaction(Lang.of(game)));
         proceedButtons.add(Buttons.ERASE_MY_VOTE);
         proceedButtons.add(Buttons.ERASE_MY_RIDERS);
         MessageHelper.sendMessageToChannelWithButtons(game.getMainGameChannel(), msg, proceedButtons);
@@ -358,10 +359,12 @@ public final class Helper {
         if ("action".equalsIgnoreCase(game.getPhaseOfGame())) {
             return "";
         }
-        StringBuilder rep = new StringBuilder("# __Scoring Summary__\n");
+        SupportedLanguage lang = Lang.of(game);
         if (game.getRealPlayers().size() > 10) {
-            return "This game is too large to display a scoring summary. Shame.";
+            return Texts.getBean().render(Msg.of("status.summary.tooLarge"), lang, game);
         }
+        StringBuilder rep =
+                new StringBuilder(Texts.getBean().render(Msg.of("status.summary.header"), lang, game) + "\n");
         var playersInScoringOrder = game.hasFullPriorityTrackMode()
                 ? PriorityTrackHelper.getPriorityTrack(game)
                 : game.getActionPhaseTurnOrder();
@@ -377,13 +380,18 @@ public final class Helper {
                         .append(player.getRepresentation(false, false))
                         .append('\n');
             }
-            rep.append(getPlayerScoringStatus(game, player));
+            rep.append(getPlayerScoringStatus(game, player, lang));
         }
 
         return rep.toString();
     }
 
     public static String getPlayerScoringStatus(Game game, Player player) {
+        return getPlayerScoringStatus(game, player, Lang.of(game));
+    }
+
+    public static String getPlayerScoringStatus(Game game, Player player, SupportedLanguage lang) {
+        String queued = Texts.getBean().render(Msg.of("status.summary.queued"), lang, game);
         String poMessage = "";
         String soMessage = CardEmojis.SecretObjective + " ";
         String po = game.getStoredValue(player.getFaction() + "round" + game.getRound() + "PO");
@@ -397,7 +405,7 @@ public final class Helper {
                 poMessage += "❓";
             }
             if ("Queued".equalsIgnoreCase(po)) {
-                poMessage += "Queued";
+                poMessage += queued;
             }
             if ("None".equalsIgnoreCase(po)) {
                 poMessage += "🙅";
@@ -420,7 +428,7 @@ public final class Helper {
                 soMessage += "❓";
             }
             if ("Queued".equalsIgnoreCase(so)) {
-                soMessage += "Queued";
+                soMessage += queued;
             }
             if ("None".equalsIgnoreCase(so)) {
                 soMessage += "🙅";
@@ -908,6 +916,7 @@ public final class Helper {
     }
 
     public static List<Button> getRemainingSCButtons(Game game, Player playerPicker, boolean checkTart) {
+        SupportedLanguage language = Lang.forCorrectChannel(playerPicker);
         List<Button> scButtons = new ArrayList<>();
         boolean scGroups = MegagameGroupService.isActive(game);
 
@@ -927,7 +936,7 @@ public final class Helper {
             if (held) continue;
             TI4Emoji scEmoji = CardEmojis.getSCBackFromInteger(sc);
             Button button;
-            String label = getSCName(sc, game);
+            String label = game.getSCName(sc, language);
             if (game.getScTradeGoods().get(sc) > 0 && !game.isFowMode()) {
                 label +=
                         " [Has " + StringHelper.pluralize(game.getScTradeGoods().get(sc), "Trade Good") + "]";
@@ -1515,16 +1524,32 @@ public final class Helper {
         SharedResourcesLLButtonHandler.clear(game, player);
     }
 
+    public static String paymentPromptWithSpentThings(String prompt, Player player, Game game, String resOrInfOrBoth) {
+        if (player.getSpentThingsThisWindow().isEmpty()) {
+            return prompt;
+        }
+        String header =
+                render(Msg.of("tactical.production.discountsAlreadyApplied"), Lang.forCorrectChannel(player), game)
+                        + "\n";
+        String withSpentThings = prompt + "\n" + buildSpentThingsMessage(player, game, resOrInfOrBoth, header);
+        return withSpentThings.length() <= Message.MAX_CONTENT_LENGTH ? withSpentThings : prompt;
+    }
+
     public static String buildSpentThingsMessage(Player player, Game game, String resOrInfOrBoth) {
-        String message = buildSpentThingsMessage(player, game, resOrInfOrBoth, false);
+        return buildSpentThingsMessage(
+                player, game, resOrInfOrBoth, player.getRepresentationNoPing() + " exhausted the following: \n");
+    }
+
+    private static String buildSpentThingsMessage(Player player, Game game, String resOrInfOrBoth, String header) {
+        String message = buildSpentThingsMessage(player, game, resOrInfOrBoth, header, false);
         if (message.length() <= Message.MAX_CONTENT_LENGTH) {
             return message;
         }
-        return buildSpentThingsMessage(player, game, resOrInfOrBoth, true);
+        return buildSpentThingsMessage(player, game, resOrInfOrBoth, header, true);
     }
 
     private static String buildSpentThingsMessage(
-            Player player, Game game, String resOrInfOrBoth, boolean withoutPlanetEmojis) {
+            Player player, Game game, String resOrInfOrBoth, String header, boolean withoutPlanetEmojis) {
         Function<String, String> planetWithResourcesAndInfluence = withoutPlanetEmojis
                 ? planet -> getPlanetRepresentation(planet, game)
                 : planet -> getPlanetRepresentationPlusEmojiPlusResourceInfluence(planet, game);
@@ -1535,7 +1560,7 @@ public final class Helper {
                 ? planet -> getPlanetRepresentation(planet, game)
                 : planet -> getPlanetRepresentationPlusEmojiPlusInfluence(planet, game);
         List<String> spentThings = player.getSpentThingsThisWindow();
-        StringBuilder msg = new StringBuilder(player.getRepresentationNoPing() + " exhausted the following: \n");
+        StringBuilder msg = new StringBuilder(header);
         int res = 0;
         int inf = 0;
         if (resOrInfOrBoth.contains("tech")) {
@@ -4203,7 +4228,7 @@ public final class Helper {
                         player.removeRelic("emphidia");
                         player.removeExhaustedRelic("emphidia");
 
-                        Integer poIndex = game.addCustomPO("The Crown of Emphidia", 1);
+                        Integer poIndex = game.addCustomPO(CustomObjective.CROWN_OF_EMPHIDIA, 1);
                         game.scorePublicObjective(player.getUserID(), poIndex);
                         MessageHelper.sendMessageToChannel(
                                 player.getCorrectChannel(),

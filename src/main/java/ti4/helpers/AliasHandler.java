@@ -14,6 +14,7 @@ import java.util.Set;
 import java.util.StringTokenizer;
 import lombok.Getter;
 import ti4.ResourceHelper;
+import ti4.i18n.ModelType;
 import ti4.logging.BotLogger;
 import ti4.model.ColorModel;
 import ti4.model.Mapper;
@@ -193,11 +194,7 @@ public final class AliasHandler {
         if (TileHelper.getTileById(name) != null) { // name is already an ID
             return name;
         }
-        String tileId = allTileAliases.get(name.toLowerCase());
-        if (tileId != null) {
-            return tileId;
-        }
-        return name;
+        return resolveWithTranslation(name, allTileAliases, ModelType.SYSTEM);
     }
 
     /**
@@ -212,8 +209,7 @@ public final class AliasHandler {
     }
 
     public static String resolveFaction(String name) {
-        String aliasID = factionAliasList.get(name.toLowerCase());
-        return Objects.requireNonNullElse(aliasID, name);
+        return resolveWithTranslation(name, factionAliasList, ModelType.FACTION);
     }
 
     public static String resolveColor(String name) {
@@ -232,6 +228,8 @@ public final class AliasHandler {
     }
 
     public static String resolvePlanet(String name) {
+        String localizedId = Mapper.getLocalizedText().exactRussianId(ModelType.PLANET, name);
+        if (localizedId != null) return localizedId;
         if (name.contains(" ")) {
             // if there is a space " " then cut off remainder
             name = name.substring(0, name.lastIndexOf(' '));
@@ -258,33 +256,33 @@ public final class AliasHandler {
     }
 
     public static String resolveTech(String name) {
-        String aliasID = techAliasList.get(name.toLowerCase());
-        return Objects.requireNonNullElse(aliasID, name);
+        return resolveWithTranslation(name, techAliasList, ModelType.TECHNOLOGY);
     }
 
     public static String resolveActionCard(String name) {
-        String aliasID = actionCardAliasList.get(name.toLowerCase());
-        return Objects.requireNonNullElse(aliasID, name);
+        return resolveWithTranslation(name, actionCardAliasList, ModelType.ACTION_CARD);
     }
 
     public static String resolveAgenda(String name) {
-        String aliasID = agendaAliasList.get(name.toLowerCase());
-        return Objects.requireNonNullElse(aliasID, name);
+        return resolveWithTranslation(name, agendaAliasList, ModelType.AGENDA);
     }
 
     public static String resolveExploration(String name) {
-        String aliasID = explorationAliasList.get(name.toLowerCase());
-        return Objects.requireNonNullElse(aliasID, name);
+        return resolveWithTranslation(name, explorationAliasList, ModelType.EXPLORE);
     }
 
     public static String resolvePromissory(String name) {
-        String aliasID = promissoryAliasList.get(name.toLowerCase());
-        return Objects.requireNonNullElse(aliasID, name);
+        return resolveWithTranslation(name, promissoryAliasList, ModelType.PROMISSORY_NOTE);
     }
 
     public static String resolveRelic(String name) {
-        String aliasID = relicAliasList.get(name.toLowerCase());
-        return Objects.requireNonNullElse(aliasID, name);
+        return resolveWithTranslation(name, relicAliasList, ModelType.RELIC);
+    }
+
+    private static String resolveWithTranslation(String name, Map<String, String> aliases, ModelType type) {
+        String alias = aliases.get(name.toLowerCase());
+        if (alias != null) return alias;
+        return Objects.requireNonNullElse(Mapper.getLocalizedText().exactRussianId(type, name), name);
     }
 
     public static String resolveObjective(String name) {

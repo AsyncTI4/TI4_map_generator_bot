@@ -8,6 +8,8 @@ import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import ti4.discord.interactions.commands.CommandHelper;
 import ti4.game.Player;
+import ti4.i18n.Lang;
+import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.model.AbilityModel;
 import ti4.model.Mapper;
@@ -27,12 +29,14 @@ public class AbilityInfoService {
     }
 
     private static List<MessageEmbed> getAbilityMessageEmbeds(Player player) {
+        SupportedLanguage language = Lang.of(player);
         List<MessageEmbed> messageEmbeds = new ArrayList<>();
         for (AbilityModel model : player.getAbilities().stream()
                 .map(Mapper::getAbility)
                 .sorted(Comparator.comparing(AbilityModel::getAlias))
                 .toList()) {
-            MessageEmbed representationEmbed = FrankenAlternateTextService.getAbilityEmbed(player.getGame(), model);
+            MessageEmbed representationEmbed =
+                    FrankenAlternateTextService.getAbilityEmbed(player.getGame(), model, language);
             messageEmbeds.add(representationEmbed);
         }
         return messageEmbeds;

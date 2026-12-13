@@ -9,11 +9,14 @@ import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.geom.AffineTransform;
 import java.util.Locale;
+import javax.annotation.Nullable;
 
 public final class VerticalText {
 
     private static final double NEGATIVE_NINETY_DEGREES_RADIANS = -1.570_796_326_794_896_6;
     private static final int MAX_WRAPPED_COLUMNS = 9;
+    private static final int MIN_FITTED_FONT_SIZE = 11;
+    private static final String ELLIPSIS = "…";
 
     private VerticalText() {}
 
@@ -63,6 +66,86 @@ public final class VerticalText {
         }
         drawTwoLines(g2, breakNearestTheMiddle(upper), x, y, maxWidth, rightAlign);
     }
+
+    public static void drawFitted(
+            Graphics2D g2, String text, int x, int y, int length, int thickness, Font preferredFont) {
+        drawFitted(g2, text, x, y, length, thickness, preferredFont, false);
+    }
+
+    public static void drawFitted(
+            Graphics2D g2,
+            String text,
+            int x,
+            int y,
+            int length,
+            int thickness,
+            Font preferredFont,
+            boolean rightAlign) {
+        Graphics2D graphics = (Graphics2D) g2.create();
+        try {
+            int top = rightAlign ? y : y - length;
+            int anchor = rightAlign ? y + 1 : y - 1;
+            graphics.clipRect(x, top, thickness, length + 1);
+            FittedLabel label = fitLabel(graphics, text, length, thickness, preferredFont);
+            FontMetrics metrics = graphics.getFontMetrics(label.font());
+            int firstX = x + metrics.getAscent() + 1 - metrics.getHeight() / 2;
+            draw(graphics, label.first(), firstX, anchor, label.font(), rightAlign);
+            if (label.second() != null) {
+                draw(graphics, label.second(), firstX + lineSpacing(metrics), anchor, label.font(), rightAlign);
+            }
+        } finally {
+            graphics.dispose();
+        }
+    }
+
+    static FittedLabel fitLabel(Graphics2D g2, String text, int length, int thickness, Font preferredFont) {
+        String upper = text.strip().replaceAll("\\s+", " ").toUpperCase(Locale.ROOT);
+        Font font = preferredFont.canDisplayUpTo(upper) == -1 ? preferredFont : ImageText.fallbackFor(preferredFont);
+        int minimumSize = Math.min(font.getSize(), MIN_FITTED_FONT_SIZE);
+        int availableLength = length - 2;
+        for (int size = font.getSize(); size >= minimumSize; size--) {
+            g2.setFont(font.deriveFont((float) size));
+            if (ImageText.stringWidth(g2, upper) <= availableLength) {
+                return new FittedLabel(g2.getFont(), upper, null);
+            }
+            if (fitsTwoColumns(g2, thickness)) {
+                FittedLabel split = splitLabel(g2, upper, availableLength);
+                if (split != null) return split;
+            }
+        }
+        if (!fitsTwoColumns(g2, thickness)) {
+            return new FittedLabel(g2.getFont(), abbreviate(g2, upper, availableLength), null);
+        }
+        String first = ImageText.trimToWidth(g2, upper, availableLength);
+        String remainder = upper.substring(first.length()).stripLeading();
+        return new FittedLabel(g2.getFont(), first.stripTrailing(), abbreviate(g2, remainder, availableLength));
+    }
+
+    @Nullable
+    private static FittedLabel splitLabel(Graphics2D g2, String upper, int length) {
+        String prefix = ImageText.trimToWidth(g2, upper, length);
+        int space = upper.lastIndexOf(' ', prefix.length());
+        if (space > 0) {
+            String second = upper.substring(space + 1);
+            if (ImageText.stringWidth(g2, second) <= length) {
+                return new FittedLabel(g2.getFont(), upper.substring(0, space), second);
+            }
+        }
+        String remainder = upper.substring(prefix.length()).stripLeading();
+        if (ImageText.stringWidth(g2, remainder) > length || prefix.isEmpty()) return null;
+        return new FittedLabel(g2.getFont(), prefix.stripTrailing(), remainder);
+    }
+
+    private static boolean fitsTwoColumns(Graphics2D g2, int thickness) {
+        return 2 * lineSpacing(g2.getFontMetrics()) + 2 <= thickness;
+    }
+
+    private static String abbreviate(Graphics2D g2, String text, int length) {
+        int width = length - ImageText.stringWidth(g2, ELLIPSIS);
+        return ImageText.trimToWidth(g2, text, width).stripTrailing() + ELLIPSIS;
+    }
+
+    record FittedLabel(Font font, String first, @Nullable String second) {}
 
     public static void drawWrappedColumns(Graphics2D g2, String text, int x, int y, int maxWidth) {
         FontMetrics metrics = g2.getFontMetrics();

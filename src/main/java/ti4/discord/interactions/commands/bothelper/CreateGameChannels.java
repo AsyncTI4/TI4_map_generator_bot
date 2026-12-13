@@ -16,7 +16,6 @@ import ti4.discord.interactions.commands.Subcommand;
 import ti4.game.Game;
 import ti4.game.persistence.GameManager;
 import ti4.helpers.Constants;
-import ti4.i18n.LanguageFeature;
 import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.service.game.CreateGameService;
@@ -51,8 +50,7 @@ class CreateGameChannels extends Subcommand {
                         Constants.CATEGORY,
                         "Override default Category #category-name (PBD #XYZ-ZYX)")
                 .setAutoComplete(true));
-        OptionData language = new OptionData(
-                OptionType.STRING, LANGUAGE, "Game language, where language support is enabled (default English)");
+        OptionData language = new OptionData(OptionType.STRING, LANGUAGE, "Game language (default English)");
         for (SupportedLanguage supported : SupportedLanguage.playerSelectable()) {
             language.addChoice(supported.englishName(), supported.tag());
         }
@@ -159,7 +157,7 @@ class CreateGameChannels extends Subcommand {
         }
         String gameFunName = event.getOption(Constants.GAME_FUN_NAME).getAsString();
 
-        SupportedLanguage language = chosenLanguage(event, guild);
+        SupportedLanguage language = chosenLanguage(event);
         Game game = CreateGameService.createGameChannels(
                 members, event, gameFunName, gameName, gameOwner, categoryChannel, language);
         if (game != null) {
@@ -167,10 +165,7 @@ class CreateGameChannels extends Subcommand {
         }
     }
 
-    private static SupportedLanguage chosenLanguage(SlashCommandInteractionEvent event, Guild guild) {
-        if (!LanguageFeature.isEnabledForGuild(guild.getId())) {
-            return SupportedLanguage.EN;
-        }
+    private static SupportedLanguage chosenLanguage(SlashCommandInteractionEvent event) {
         return SupportedLanguage.fromTag(event.getOption(LANGUAGE, null, OptionMapping::getAsString));
     }
 }

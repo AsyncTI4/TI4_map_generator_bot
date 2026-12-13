@@ -20,6 +20,7 @@ import ti4.settings.users.PlayerAreaStyle;
 public final class DossierAreas {
 
     private static final int GAP = 20;
+    private static final int DOSSIER_GAP = 8;
     private static final int MARGIN = 20;
     private static final int STANDALONE_ORIGINAL_WIDTH = 3000;
     private static final int STANDALONE_ESTIMATE_PER_PLAYER = 900;
@@ -55,22 +56,24 @@ public final class DossierAreas {
             return drawSpectators(ctx, topLeft.x, bottom + GAP, totalWidth);
         }
         int columns = layout.sideBySide(ctx.game().isFowMode())
-                ? Math.max(1, (available + GAP) / (Dossier.MIN_WIDTH + GAP))
+                ? Math.max(1, (available + DOSSIER_GAP) / (Dossier.MIN_WIDTH + DOSSIER_GAP))
                 : Math.max(1, (available + FULL_WIDTH_MAX - 1) / FULL_WIDTH_MAX);
-        int width = (available - (columns - 1) * GAP) / columns;
+        int width = (available - (columns - 1) * DOSSIER_GAP) / columns;
+        List<Dossier> dossiers = new ArrayList<>();
+        for (Player player : players) {
+            dossiers.add(Dossier.of(ctx, player, style, width, columns > 1));
+        }
+        Dossier.alignTopBars(dossiers);
         int y = topLeft.y;
-        for (int start = 0; start < players.size(); start += columns) {
-            List<Dossier> row = new ArrayList<>();
-            for (int index = start; index < Math.min(start + columns, players.size()); index++) {
-                row.add(Dossier.of(ctx, players.get(index), style, width));
-            }
+        for (int start = 0; start < dossiers.size(); start += columns) {
+            List<Dossier> row = dossiers.subList(start, Math.min(start + columns, dossiers.size()));
             int rowHeight = row.stream().mapToInt(Dossier::height).max().orElse(0);
             for (int column = 0; column < row.size(); column++) {
-                row.get(column).draw(g2, topLeft.x + column * (width + GAP), y);
+                row.get(column).draw(g2, topLeft.x + column * (width + DOSSIER_GAP), y);
             }
-            y += rowHeight + GAP;
+            y += rowHeight + DOSSIER_GAP;
         }
-        return drawSpectators(ctx, topLeft.x, y, totalWidth);
+        return drawSpectators(ctx, topLeft.x, y + GAP - DOSSIER_GAP, totalWidth);
     }
 
     private static int drawSpectators(PlayerAreaContext ctx, int x, int y, int totalWidth) {
@@ -143,7 +146,7 @@ public final class DossierAreas {
         int seats = Math.max(1, seatCount);
         int width = style == PlayerAreaStyle.ORIGINAL || style == PlayerAreaStyle.GLANCE || !layout.sideBySide(true)
                 ? STANDALONE_ORIGINAL_WIDTH
-                : 2 * MARGIN + Math.min(2, seats) * (Dossier.MIN_WIDTH + GAP) - GAP;
+                : 2 * MARGIN + Math.min(2, seats) * (Dossier.MIN_WIDTH + DOSSIER_GAP) - DOSSIER_GAP;
         Painted painted =
                 paint(game, fogViewer, style, layout, width, 2 * MARGIN + seats * STANDALONE_ESTIMATE_PER_PLAYER);
         if (painted.bottom() + MARGIN > painted.canvas().getHeight()) {

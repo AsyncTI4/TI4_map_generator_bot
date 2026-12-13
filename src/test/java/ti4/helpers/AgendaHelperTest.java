@@ -37,6 +37,20 @@ class AgendaHelperTest extends BaseTi4Test {
     }
 
     @Test
+    void deadlyPlotIsPlayableDuringTheAgendaPhase() {
+        assertThat(AgendaHelper.isDeadlyPlotPlayable(new Game())).isTrue();
+    }
+
+    @Test
+    void deadlyPlotIsNotPlayableOnAnExecutiveOrderAgenda() {
+        // Executive Order resolves an agenda during the action phase; Deadly Plot only works "during the agenda phase".
+        Game game = new Game();
+        game.setStoredValue("executiveOrder", "keleresm");
+
+        assertThat(AgendaHelper.isDeadlyPlotPlayable(game)).isFalse();
+    }
+
+    @Test
     void getSummaryOfVotesUsesPlanetNameForElectPlanetOutcome() {
         Game game = new Game();
         Player player = playerWithFaction(game, "arborec");

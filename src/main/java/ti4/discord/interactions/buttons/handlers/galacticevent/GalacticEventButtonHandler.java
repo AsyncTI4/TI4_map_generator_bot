@@ -16,6 +16,7 @@ import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
+import ti4.service.objectives.CustomObjective;
 import ti4.service.option.PlayersChoiceEventService;
 import ti4.service.option.TEOptionService;
 
@@ -161,7 +162,7 @@ class GalacticEventButtonHandler {
         if ("StellarAtomics".equalsIgnoreCase(mode)) {
             game.setStellarAtomicsMode(enable);
             if (enable) {
-                int poIndex = game.addCustomPO("Stellar Atomics", 0);
+                int poIndex = game.addCustomPO(CustomObjective.STELLAR_ATOMICS, 0);
                 for (Player playerWL : game.getRealPlayers()) {
                     game.scorePublicObjective(playerWL.getUserID(), poIndex);
                 }

@@ -1,6 +1,7 @@
 package ti4.image.playerarea;
 
 import java.awt.Color;
+import java.awt.Font;
 import java.awt.Graphics2D;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -13,6 +14,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.tyris.Tyr
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.ModelType;
 import ti4.image.draw.ColorUtil;
 import ti4.image.draw.FactionIcons;
 import ti4.image.draw.PaImage;
@@ -146,7 +148,7 @@ final class TechCards {
 
         g2.setColor(isExhausted ? Color.GRAY : Color.WHITE);
         if (isPurged) g2.setColor(Color.RED);
-        drawName(g2, techModel, x, y);
+        drawName(ctx, techModel, x, y);
         if ("dslaner".equalsIgnoreCase(tech) || "tf-dslaner".equalsIgnoreCase(tech)) {
             VerticalText.draw(g2, "" + player.getAtsCount(), x + 15, y + 140, Fonts.ti(16));
         }
@@ -169,13 +171,18 @@ final class TechCards {
         };
     }
 
-    static void drawName(Graphics2D g2, TechnologyModel techModel, int x, int y) {
-        if (techModel.getShrinkName()) {
-            g2.setFont(Fonts.ti(16));
-            VerticalText.drawOneOrTwoLines(g2, techModel.getShortName(), x + 9, y + 116, 116);
+    static void drawName(PlayerAreaContext ctx, TechnologyModel tech, int x, int y) {
+        Graphics2D g2 = ctx.g2();
+        boolean shrink = tech.getShrinkName();
+        Font font = Fonts.ti(shrink ? 16 : 18);
+        String english = tech.getShortName();
+        String name =
+                Mapper.getLocalizedText().shortName(ModelType.TECHNOLOGY, tech.getAlias(), english, ctx.language());
+        if (english.equals(name)) {
+            g2.setFont(font);
+            VerticalText.drawOneOrTwoLines(g2, english, x + (shrink ? 9 : 7), y + 116, 116);
         } else {
-            g2.setFont(Fonts.ti(18));
-            VerticalText.drawOneOrTwoLines(g2, techModel.getShortName(), x + 7, y + 116, 116);
+            VerticalText.drawFitted(g2, name, x, y + 116, 116, CARD_STEP - 2, font);
         }
     }
 
@@ -200,7 +207,7 @@ final class TechCards {
             PaImage.draw(g2, cardX, y, "pa_tech_techicons_generictf_" + (isExhausted ? "exh" : "rdy") + ".png");
             TechnologyModel techModel = Mapper.getTech(tech);
             TechInitials.drawLarge(g2, initials.substring(t, t + 1), isExhausted ? Color.GRAY : Color.WHITE, cardX, y);
-            drawName(g2, techModel, cardX, y);
+            drawName(ctx, techModel, cardX, y);
             CardRect.draw(ctx, cardX - 2, y - 2, CardRect.WIDTH, CardRect.HEIGHT, techModel);
             deltaX += CARD_STEP;
         }

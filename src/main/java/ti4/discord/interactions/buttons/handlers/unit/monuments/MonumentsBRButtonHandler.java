@@ -211,9 +211,7 @@ public class MonumentsBRButtonHandler {
                                 || (neutral != null
                                         && FoWHelper.knowsTile(game, player, system.getPosition())
                                         && FoWHelper.playerHasUnitsInSystem(neutral, system)))
-                        .flatMap(system ->
-                                FoWHelper.getAdjacentTilesAndNotThisTile(game, system.getPosition(), player, false)
-                                        .stream())
+                        .flatMap(system -> Adjacency.of(game, player).forEffects().from(system.getPosition()).stream())
                         .anyMatch(tile.getPosition()::equals);
     }
 

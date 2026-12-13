@@ -27,6 +27,7 @@ import ti4.model.metadata.AutoPingMetadataManager;
 import ti4.service.event.EventAuditService;
 import ti4.service.franken.AuctionFrankenDraftService;
 import ti4.service.game.GameNameService;
+import ti4.service.map.PlayerAreaPreview;
 import ti4.service.megagame.MegagameGmAccess;
 import ti4.service.testbed.TestBedService;
 import ti4.service.tournament.TournamentSetupAccess;
@@ -67,6 +68,7 @@ public abstract class ListenerContext {
         String componentID = getComponentID();
         return "showGameAgain".equalsIgnoreCase(componentID)
                 || (componentID != null && componentID.contains("refreshViewOfSystem"))
+                || componentID.startsWith(PlayerAreaPreview.BUTTON_PREFIX)
                 || (AuctionFrankenDraftService.ACTION_PREFIX + ";showDrafted").equals(componentID)
                 || componentID.startsWith(CombatSideBetButtonIds.PREFIX)
                 || componentID.startsWith(CombatDoubleOrBustButtonIds.PREFIX)

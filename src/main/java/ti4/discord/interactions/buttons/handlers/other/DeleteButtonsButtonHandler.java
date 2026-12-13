@@ -42,7 +42,6 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
-import ti4.helpers.AliasHandler;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperCommanders;
@@ -52,8 +51,6 @@ import ti4.helpers.ButtonHelperTacticalAction;
 import ti4.helpers.CommandCounterHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.PromissoryNoteHelper;
-import ti4.helpers.Units.UnitKey;
-import ti4.helpers.Units.UnitType;
 import ti4.helpers.bluereverie.BlueReverieTechHelper;
 import ti4.helpers.thirtyk.ThirtyKExploreHooks;
 import ti4.helpers.thirtyk.ThirtyKRelicHooks;
@@ -64,11 +61,10 @@ import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.message.SpendSummaries;
-import ti4.model.Mapper;
-import ti4.model.UnitModel;
 import ti4.service.abilities.MahactTokenService;
 import ti4.service.breakthrough.AutoFactoriesService;
 import ti4.service.breakthrough.EidolonMaximumService;
+import ti4.service.breakthrough.ParticleSynthesisService;
 import ti4.service.breakthrough.TheIconService;
 import ti4.service.combat.StartCombatService;
 import ti4.service.emoji.FactionEmojis;
@@ -465,29 +461,10 @@ class DeleteButtonsButtonHandler {
                     player.addSpentThing("manifest");
                     game.removeStoredValue("manifestDiscount");
                 }
-
-                if (player.hasUnlockedBreakthrough("ghostbt")
-                        && tile != null
-                        && !tile.getWormholes(game).isEmpty()) {
-                    Map<String, Integer> producedUnits = player.getCurrentProducedUnits();
-                    int adjust = 0;
-                    for (Map.Entry<String, Integer> entry : producedUnits.entrySet()) {
-                        String unit2 = entry.getKey().split("_")[0];
-                        UnitKey unitKey = Mapper.getUnitKey(AliasHandler.resolveUnit(unit2), player.getColor());
-                        UnitModel producedUnit =
-                                player.getUnitsByAsyncID(unitKey.asyncID()).getFirst();
-
-                        if (producedUnit.getUnitType() == UnitType.Flagship && player.ownsUnit("ghost_flagship")) {
-                            adjust = 1;
-                        }
-                    }
-                    if (tile.getWormholes(game).size() - adjust > 0) {
-                        player.addSpentThing(
-                                "ghostbt" + (tile.getWormholes(game).size() - adjust));
-                    }
-                }
+                ParticleSynthesisService.applyProductionDiscount(game, player, tile);
                 buttons.add(doneExhausting);
-                MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message2, buttons);
+                String paymentPrompt = Helper.paymentPromptWithSpentThings(message2, player, game, "res");
+                MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), paymentPrompt, buttons);
                 if (tile != null
                         && player.hasAbility("rally_to_the_cause")
                         && player.getHomeSystemTile() == tile
