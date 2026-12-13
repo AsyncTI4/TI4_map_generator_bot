@@ -26,7 +26,7 @@ public class ArdentiaTechHandler {
     public static void offerOverlordMatrixButton(Game game, Tile tile) {
         for (Player player : game.getRealPlayers()) {
             boolean hasUnitsInActivatedSystem = FoWHelper.playerHasUnitsInSystem(player, tile);
-            if (!player.hasTechReady("thardentiar") || player.getTacticalCC() == 0 || !hasUnitsInActivatedSystem) {
+            if (!player.hasTechReady(OVERLORD) || !hasUnitsInActivatedSystem) {
                 continue;
             }
             MessageHelper.sendMessageToChannelWithButtons(
