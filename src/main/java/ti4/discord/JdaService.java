@@ -43,6 +43,7 @@ import ti4.cron.CloseLaunchThreadsCron;
 import ti4.cron.CronManager;
 import ti4.cron.DiskUsageCron;
 import ti4.cron.EndOldGamesCron;
+import ti4.cron.EnglishLeakReportCron;
 import ti4.cron.FastScFollowCron;
 import ti4.cron.FlushUserActiveHoursCron;
 import ti4.cron.GameDatabaseReconciliationCron;
@@ -341,6 +342,7 @@ public class JdaService {
         GameMessageCleanupCron.register();
         CardsInfoPinCleanupCron.register();
         LogButtonRuntimeStatisticsCron.register();
+        EnglishLeakReportCron.register();
         FlushUserActiveHoursCron.register();
         TechSummaryCron.register();
         SabotageAutoReactCron.register();
