@@ -29,6 +29,7 @@ import ti4.ai.secrets.SecretDraws;
 import ti4.ai.strategy.PrimaryValues;
 import ti4.ai.strategy.StrategyCardRules;
 import ti4.ai.tactical.TacticalRules;
+import ti4.ai.turn.ComponentChoice;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Helper;
@@ -57,6 +58,27 @@ public class MathisMathinusRules {
     private static final String FIELD = "~";
     private static final long STEP_WAIT_MILLIS = 60_000L;
     private static final long CLOCK_SKEW_MILLIS = 5_000L;
+    private static final String NAME = "Mathis Mathinus";
+
+    public static Optional<ComponentChoice> option(AiTurnContext context, List<AiPrompt> thisTurn) {
+        if (!canStart(context) || menu(context, thisTurn).isEmpty()) return Optional.empty();
+        Game game = context.game();
+        Player seat = context.seat();
+        Optional<Integer> imperial = imperialInitiative(game);
+        if (imperial.isEmpty()) return Optional.empty();
+        boolean auditFixes = AiExperiments.auditFixes(seat);
+        int points = auditFixes ? imperialPoints(game, seat) : imperialPointsBeforeAudit(game, seat);
+        boolean wins = auditFixes ? winsNow(game, seat) : winsBeforeAudit(game, seat, points);
+        if (points < 1 && !wins) return Optional.empty();
+        String why = scoringNow(points);
+        int initiative = imperial.get();
+        return Optional.of(new ComponentChoice(
+                NAME,
+                ScoringStakes.scoreValue(game, seat, points),
+                ComponentChoice.HERO_KEEP,
+                wins,
+                (turn, prompts) -> open(turn, prompts, initiative, why)));
+    }
 
     record Choice(int initiative, StrategyCard card, double value) {}
 
@@ -68,9 +90,11 @@ public class MathisMathinusRules {
                 auditFixes ? imperialPoints(game, context.seat()) : imperialPointsBeforeAudit(game, context.seat());
         boolean wins = auditFixes ? winsNow(game, context.seat()) : winsBeforeAudit(game, context.seat(), points);
         if (points < DECISIVE_POINTS && !wins) return Optional.empty();
-        return imperialInitiative(game)
-                .flatMap(imperial ->
-                        open(context, thisTurn, imperial, "to score " + points + " points with Imperial now"));
+        return imperialInitiative(game).flatMap(imperial -> open(context, thisTurn, imperial, scoringNow(points)));
+    }
+
+    private static String scoringNow(int points) {
+        return "to score " + points + " points with Imperial now";
     }
 
     public static Optional<AiDecision> beforePassing(AiTurnContext context, List<AiPrompt> thisTurn) {
@@ -258,10 +282,14 @@ public class MathisMathinusRules {
                 && state(context).isEmpty();
     }
 
+    private static Optional<Match> menu(AiTurnContext context, List<AiPrompt> thisTurn) {
+        return Prompts.owned(thisTurn, context.faction(), COMPONENT_ACTION::equals)
+                .filter(match -> !context.alreadyPressed(match.prompt(), match.button()));
+    }
+
     private static Optional<AiDecision> open(
             AiTurnContext context, List<AiPrompt> thisTurn, int initiative, String why) {
-        Optional<Match> menu = Prompts.owned(thisTurn, context.faction(), COMPONENT_ACTION::equals)
-                .filter(match -> !context.alreadyPressed(match.prompt(), match.button()));
+        Optional<Match> menu = menu(context, thisTurn);
         if (menu.isEmpty()) return Optional.empty();
         remember(context, MENU, context.now());
         context.memory().put(CARD_KEY + context.turnKey(), String.valueOf(initiative));

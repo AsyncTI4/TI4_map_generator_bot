@@ -24,7 +24,7 @@ class Bounties extends GameStateSubcommand {
             return;
         }
         if (!player.hasAbility("marked_prey")) {
-            String currentBounties = String.join(", ", ZephyrionBountyHandler.getBountiesForPlayer(game));
+            String currentBounties = String.join(", ", ZephyrionBountyHandler.getBountyLabels(game));
             MessageHelper.sendMessageToEventChannel(
                     event, "Current bounties: " + (currentBounties.isEmpty() ? "none." : currentBounties + "."));
             return;

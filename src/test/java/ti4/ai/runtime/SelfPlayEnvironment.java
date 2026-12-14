@@ -20,6 +20,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import org.mockito.MockSettings;
@@ -132,6 +133,14 @@ final class SelfPlayEnvironment implements AutoCloseable {
     // Replaces one seat decision, for rollouts that try another choice at a decision point; it clears itself once it
     // returns a decision other than the one it was given.
     volatile java.util.function.BiFunction<AiTurnContext, AiDecision, AiDecision> decisionOverride;
+    // Refuses presses whose custom id it accepts, before they reach the engine, so a lookahead can hold the game at a
+    // horizon (for example before the next public objective is revealed). Each refused press is counted.
+    volatile Predicate<String> pressVeto = customId -> false;
+    // Undoes what the seat's rules wrote during the decision now being overridden; set before each decision.
+    volatile Runnable undoDecide = () -> {};
+    // While set, an override that replaces a decision stays armed; the override disarms itself.
+    volatile boolean keepOverride;
+    final java.util.concurrent.atomic.AtomicInteger vetoedPresses = new java.util.concurrent.atomic.AtomicInteger();
     // Set by the game when -Dai.selfplay.trajectories names a folder; null otherwise.
     volatile TrajectoryLog trajectory;
     // Hears every save of the game (GameManager.save, undo and reload all queue a database sync), for the recorder and
@@ -393,6 +402,10 @@ final class SelfPlayEnvironment implements AutoCloseable {
 
     private Object actuator(InvocationOnMock invocation) throws Throwable {
         boolean press = "press".equals(invocation.getMethod().getName());
+        if (press && pressVeto.test(((AiActuator.PressTarget) invocation.getArgument(1)).customId())) {
+            vetoedPresses.incrementAndGet();
+            return new AiActuator.Result(AiActuator.Outcome.REJECTED, "held at the lookahead horizon");
+        }
         Optional<TradeRecord> offered =
                 press ? offerAboutToBeAccepted(invocation.getArgument(0), invocation.getArgument(1)) : Optional.empty();
         Optional<OverrulePick> overruled = press
@@ -534,11 +547,28 @@ final class SelfPlayEnvironment implements AutoCloseable {
                 && "action".equalsIgnoreCase(context.game().getPhaseOfGame());
     }
 
+    // While an override is armed, what a seat's rules may write while deciding (its memory and the per-game AI state:
+    // a strategy card it means to play, secondaries it waits for, announced intents) is kept, so an override that
+    // replaces the decision can first undo what the replaced decision wrote (undoDecide).
+    private void rememberStateBeforeDecide(AiTurnContext context) {
+        if (decisionOverride == null) {
+            undoDecide = () -> {};
+            return;
+        }
+        Map<String, String> memory = context.memory().snapshot();
+        String gameName = context.game().getName();
+        AiGameState.Snapshot state = AiGameState.snapshot(gameName);
+        undoDecide = () -> {
+            context.memory().restore(memory);
+            AiGameState.restore(gameName, state);
+        };
+    }
+
     private AiDecision overridden(AiTurnContext context, AiDecision decision) {
         java.util.function.BiFunction<AiTurnContext, AiDecision, AiDecision> override = decisionOverride;
         if (override == null) return decision;
         AiDecision replaced = override.apply(context, decision);
-        if (replaced != decision) decisionOverride = null;
+        if (replaced != decision && !keepOverride) decisionOverride = null;
         return replaced;
     }
 
@@ -559,6 +589,7 @@ final class SelfPlayEnvironment implements AutoCloseable {
                 TrajectoryLog log = trajectory;
                 Map<String, String> memoryBefore =
                         log == null ? null : context.memory().snapshot();
+                rememberStateBeforeDecide(context);
                 AiDecision decision = overridden(context, ScoringWindowsLog.decide(context, brain::decide));
                 if (log != null) log.decided(context, memoryBefore, decision);
                 decisionListener.accept(context, decision);

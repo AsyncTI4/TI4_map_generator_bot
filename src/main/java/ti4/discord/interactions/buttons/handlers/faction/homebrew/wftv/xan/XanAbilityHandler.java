@@ -8,6 +8,7 @@ import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.stoneborn.StonebornUnitHandler;
+import ti4.discord.interactions.buttons.ids.ConstructionPlacementIds;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
@@ -33,7 +34,8 @@ public class XanAbilityHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 msg,
-                Helper.getPlaceUnitButtons(event, player, game, tile, "ministerBuild", "place"));
+                ConstructionPlacementIds.forConstructionPrompt(
+                        Helper.getPlaceUnitButtons(event, player, game, tile, "ministerBuild", "place")));
     }
 
     public static Button getTransformationProtocolTriggerButton(Player player, Game game) {

@@ -18,6 +18,7 @@ import ti4.ai.perception.AiPrompt.PromptSource;
 import ti4.ai.strategy.ReadyingValue;
 import ti4.ai.tactical.TacticalPlan;
 import ti4.ai.tactical.TacticalRules;
+import ti4.ai.turn.ComponentChoice;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.Constants;
@@ -265,5 +266,99 @@ class XxchaAgentTimingTest extends BaseTi4Test {
         tacticalPlanScoring(0.3);
 
         assertThat(insteadOfTacticalAction()).isEmpty();
+    }
+
+    private Optional<ComponentChoice> option() {
+        AiTurnContext context = context();
+        return XxchaAgentRules.option(context, Prompts.thisTurn(context));
+    }
+
+    // The ranker gets the agent at the readied planet's value whatever the tactical plan scores: comparing the two is
+    // the ranker's job. The cascade still takes the stronger tactical action first.
+    @Test
+    void offersTheAgentAtTheReadiedPlanetsValueWhateverTheTacticalPlan() {
+        xxcha.exhaustPlanet("archonren");
+        xxcha.exhaustPlanet("archontau");
+        holdExhausted("01", "201", "jord");
+        tacticalPlanScoring(50);
+        double jord = ReadyingValue.bestSingle(test.game, xxcha, xxcha.getExhaustedPlanets())
+                .orElseThrow()
+                .value();
+
+        Optional<ComponentChoice> option = option();
+
+        assertThat(option).isPresent();
+        assertThat(option.get().gain()).isEqualTo(jord);
+        assertThat(option.get().spend()).isZero();
+        assertThat(option.get().must()).isFalse();
+        assertThat(insteadOfTacticalAction()).isEmpty();
+    }
+
+    // An unscored spend objective keeps the agent for the status phase, so its only worth now is the stall, which the
+    // ranker adds itself: the option carries no gain of its own.
+    @Test
+    void offersTheAgentOnlyAsTheStallWhileASpendObjectiveKeepsIt() {
+        xxcha.exhaustPlanet("archonren");
+        xxcha.exhaustPlanet("archontau");
+        holdExhausted("01", "201", "jord");
+        holdExhausted("38", "202", "abyz");
+        reveal("monument");
+
+        Optional<ComponentChoice> option = option();
+
+        assertThat(option).isPresent();
+        assertThat(option.get().gain()).isZero();
+    }
+
+    @Test
+    void noOptionWithoutAnExhaustedPlanet() {
+        assertThat(option()).isEmpty();
+    }
+
+    // option() must be pure: it neither plans nor remembers a tactical action, nor starts the agent's walk.
+    @Test
+    void theOptionLeavesMemoryUntouched() {
+        holdExhausted("38", "201", "abyz");
+        AiTurnContext context = context();
+        Map<String, String> before = context.memory().snapshot();
+
+        option();
+
+        assertThat(context.memory().snapshot()).isEqualTo(before);
+        assertThat(TacticalRules.rememberedPlan(context())).isEmpty();
+    }
+
+    // Taking the option opens the component action menu and walks on to the agent's button.
+    @Test
+    void takingTheOptionOpensTheComponentMenuAndUsesTheAgent() {
+        xxcha.exhaustPlanet("archonren");
+        xxcha.exhaustPlanet("archontau");
+        holdExhausted("01", "201", "jord");
+        AiTurnContext context = context();
+        ComponentChoice option =
+                XxchaAgentRules.option(context, Prompts.thisTurn(context)).orElseThrow();
+
+        assertThat(pressed(option.take().apply(context, Prompts.thisTurn(context))))
+                .isEqualTo("FFCC_xxcha_componentAction");
+        ti4.ai.perception.AiPrompt menu =
+                prompt("menu", PromptSource.AI_THREAD, NOW, "FFCC_xxcha_componentActionRes_leader_xxchaagent");
+        assertThat(pressed(XxchaAgentRules.next(test.contextFor(xxcha, Set.of(), NOW, menu))))
+                .isEqualTo("FFCC_xxcha_componentActionRes_leader_xxchaagent");
+    }
+
+    @Test
+    void noOptionOnceTheAgentIsExhausted() {
+        holdExhausted("38", "201", "abyz");
+        xxcha.getLeader("xxchaagent").orElseThrow().setExhausted(true);
+
+        assertThat(option()).isEmpty();
+    }
+
+    @Test
+    void noOptionOutsideItsOwnTurn() {
+        holdExhausted("38", "201", "abyz");
+        test.isActive(test.sol, "action");
+
+        assertThat(option()).isEmpty();
     }
 }

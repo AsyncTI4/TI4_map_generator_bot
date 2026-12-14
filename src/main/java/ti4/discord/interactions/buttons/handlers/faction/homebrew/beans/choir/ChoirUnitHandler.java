@@ -14,6 +14,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitKey;
 import ti4.message.MessageHelper;
@@ -218,7 +219,8 @@ public class ChoirUnitHandler {
                 }
                 buttons.add(Buttons.red(
                         player.factionButtonChecker() + RESOLVE + LAMENT + "|" + tile.getPosition() + "|"
-                                + planet.getName() + "|" + target.getFaction() + "|" + unitKey.asyncID(),
+                                + planet.getName() + "|" + FoWHelper.factionOrColorForButtonId(target) + "|"
+                                + unitKey.asyncID(),
                         "Destroy 1 " + unit.getName()));
             }
         }

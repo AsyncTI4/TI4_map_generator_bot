@@ -32,6 +32,10 @@ public class PromiseBook {
     private static final int MAX_DECODED = 256;
     private static final Map<String, List<Promise>> DECODED = new ConcurrentHashMap<>();
 
+    public static String stored(Game game) {
+        return game.getStoredValue(KEY);
+    }
+
     public static List<Promise> all(Game game) {
         String stored = game.getStoredValue(KEY);
         if (DECODED.size() > MAX_DECODED) DECODED.clear();

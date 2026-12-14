@@ -16,6 +16,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
+import ti4.helpers.adjacency.Adjacency;
 import ti4.message.MessageHelper;
 import ti4.service.combat.CombatRollService;
 import ti4.service.unit.DestroyUnitService;
@@ -76,7 +77,7 @@ public class PonthousLeadersHandler {
             return;
         }
 
-        for (String adjacentPos : FoWHelper.getAdjacentTilesAndNotThisTile(game, tile.getPosition(), player, false)) {
+        for (String adjacentPos : Adjacency.of(game, player).forEffects().from(tile.getPosition())) {
             Tile adjacentTile = game.getTileByPosition(adjacentPos);
             if (adjacentTile == null
                     || adjacentTile.getTileModel().isHyperlane()
@@ -132,10 +133,12 @@ public class PonthousLeadersHandler {
                         + "deleteThis_spacecombat",
                 "Manually Assign " + hits + " Hit" + (hits == 1 ? "" : "s")));
 
-        MessageHelper.sendMessageToChannelWithButtons(
+        FoWHelper.sendButtonsToAffected(
+                game,
                 event.getMessageChannel(),
-                opponent.getRepresentationUnfogged() + ", please assign " + hits + " produced hit"
-                        + (hits == 1 ? "" : "s") + ". These hits are produced against your non-fighter ships.",
+                opponent,
+                opponent.getRepresentation() + ", please assign " + hits + " produced hit" + (hits == 1 ? "" : "s")
+                        + ". These hits are produced against your non-fighter ships.",
                 hitButtons);
 
         ButtonHelper.deleteMessage(event);

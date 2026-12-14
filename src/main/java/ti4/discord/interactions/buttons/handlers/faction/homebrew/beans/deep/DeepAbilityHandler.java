@@ -2,6 +2,7 @@ package ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.deep;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
@@ -12,6 +13,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
+import ti4.helpers.FoWHelper;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.emoji.ExploreEmojis;
@@ -56,8 +58,10 @@ public class DeepAbilityHandler {
         String tilePos = buttonID.replace("offerDarkMatterLinkChoices_", "");
         Tile tile = game.getTileByPosition(tilePos);
         List<Button> buttons = new ArrayList<>();
+        Set<String> visible = game.isFowMode() ? FoWHelper.getTilePositionsToShow(game, player) : null;
         for (Tile eligibleTile : game.getTileMap().values()) {
             if (tile == null
+                    || (visible != null && !visible.contains(eligibleTile.getPosition()))
                     || tile.getPosition().equals(eligibleTile.getPosition())
                     || eligibleTile.getTileModel().isHyperlane()
                     || !eligibleTile.getPlanetUnitHolders().isEmpty()

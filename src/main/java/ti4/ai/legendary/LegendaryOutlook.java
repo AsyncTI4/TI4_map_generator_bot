@@ -23,6 +23,7 @@ import ti4.ai.tactical.ProductionPlanner;
 import ti4.ai.tactical.TacticalPlan;
 import ti4.ai.tactical.TacticalPlanner;
 import ti4.ai.tactical.TacticalRules;
+import ti4.ai.turn.TurnActionChooser;
 import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
@@ -221,6 +222,7 @@ class LegendaryOutlook {
     }
 
     static double anotherAction(AiTurnContext context) {
+        if (TurnActionChooser.skipsSecondActions(context.seat())) return NOT_USABLE;
         if (!TacticalRules.actionTaken(context)
                 || TacticalRules.secondActionStarted(context)
                 || !TacticalRules.secondTacticalActionIsWorthIt(context)) {

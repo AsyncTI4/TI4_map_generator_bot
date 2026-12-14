@@ -23,6 +23,7 @@ import ti4.model.StrategyCardSetModel;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.emoji.TI4Emoji;
 import ti4.service.emoji.TechEmojis;
+import ti4.service.objectives.CustomObjective;
 
 @UtilityClass
 public class GameSummaryService {
@@ -41,7 +42,8 @@ public class GameSummaryService {
             "Uncharted Space",
             "Milty Mod",
             "Homebrew Strategy Cards");
-    private static final Set<String> SCENARIO_MODES = Set.of("Ordinian", "Liberation", "Erwan's Gambit", "Alliance");
+    private static final Set<String> SCENARIO_MODES =
+            Set.of("Ordinian", "Liberation", "Erwan's Gambit", "Alliance", "Tactical Fog");
     private static final Set<String> MODES_SHOWN_AS_VARIANT =
             Set.of("Fog of War", "Light Fog", "Franken", "Homebrew", "Normal");
 
@@ -182,7 +184,9 @@ public class GameSummaryService {
 
     private static String objectiveName(String objectiveId) {
         PublicObjectiveModel objective = Mapper.getPublicObjective(objectiveId);
-        return objective == null || StringUtils.isBlank(objective.getName()) ? objectiveId : objective.getName();
+        return objective == null || StringUtils.isBlank(objective.getName())
+                ? CustomObjective.englishName(objectiveId)
+                : objective.getName();
     }
 
     public static String agendaName(String agendaId) {

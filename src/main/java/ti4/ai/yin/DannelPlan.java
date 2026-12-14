@@ -18,6 +18,7 @@ import ti4.ai.scoring.ScoringReserve;
 import ti4.ai.scoring.ScoringStakes;
 import ti4.ai.scoring.WinOdds;
 import ti4.ai.tactical.CombatForecast;
+import ti4.ai.turn.TurnActionChooser;
 import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
@@ -43,7 +44,12 @@ public class DannelPlan {
 
     public record Landing(String planet, String owner, int infantry, double value) {}
 
-    public record Plan(List<Landing> landings, double net) {}
+    public record Plan(List<Landing> landings, double gain, double hold) {
+
+        public double net() {
+            return gain - hold;
+        }
+    }
 
     private record Candidate(Planet planet, Tile tile, String owner, double stake) {
 
@@ -90,7 +96,7 @@ public class DannelPlan {
         List<Landing> chosen = picks.get(budget).get(slots);
         if (chosen.isEmpty()) return Optional.empty();
         boolean pointPlay = chosen.stream().anyMatch(landing -> landing.value() >= POINT_PLAY * WinOdds.MAJORITY);
-        return Optional.of(new Plan(chosen, value[budget][slots] - holdValue(game, pointPlay)));
+        return Optional.of(new Plan(chosen, value[budget][slots], holdValue(game, pointPlay)));
     }
 
     public static double styxLandingWin(Game game, Player seat) {
@@ -151,7 +157,7 @@ public class DannelPlan {
         List<Landing> chosen = picks.get(budget);
         if (chosen.isEmpty()) return Optional.empty();
         boolean pointPlay = chosen.stream().anyMatch(landing -> landing.value() >= POINT_PLAY * WinOdds.MAJORITY);
-        return Optional.of(new Plan(chosen, value[budget] - holdValueBeforeAudit(game, pointPlay)));
+        return Optional.of(new Plan(chosen, value[budget], holdValueBeforeAudit(game, pointPlay)));
     }
 
     private static List<Landing> landingOptions(
@@ -300,6 +306,9 @@ public class DannelPlan {
                         && !game.getPlayedSCs().contains(initiative));
         boolean overrule = seat.getActionCards().keySet().stream().anyMatch(id -> id.startsWith(OVERRULE));
         if (!imperial && !overrule) return 0;
-        return VP + (seat.hasTech(FLEET_LOGISTICS) ? FLEET_LOGISTICS_BONUS : 0);
+        return VP
+                + (seat.hasTech(FLEET_LOGISTICS) && !TurnActionChooser.skipsSecondActions(seat)
+                        ? FLEET_LOGISTICS_BONUS
+                        : 0);
     }
 }

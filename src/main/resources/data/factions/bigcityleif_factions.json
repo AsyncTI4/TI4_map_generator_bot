@@ -1,0 +1,139 @@
+[
+    {
+        "alias": "nayeenshii",
+        "factionName": "The Nayeenshii Assassins",
+        "homeSystem": "bcl01",
+        "startingFleet": "1 cv, 2 cr, 3 inf diijii, 3 ff, 1 sd diijii, 1 pds diijii",
+        "commodities": 3,
+        "factionTech": [
+            "bclnayeenshiicr",
+            "bclnayeenshiir",
+            "bclnayeenshiig"
+        ],
+        "startingTech": [
+            "nm",
+            "aida"
+        ],
+        "homePlanets": [
+            "diijii"
+        ],
+        "abilities": [
+            "assassination",
+            "hozho_secret_labs"
+        ],
+        "leaders": [
+            "nayeenshiiagent",
+            "nayeenshiicommander",
+            "nayeenshiihero"
+        ],
+        "promissoryNotes": [
+            "bclpnnayeenshii"
+        ],
+        "units": [
+            "fighter",
+            "destroyer",
+            "nayeenshii_cruiser",
+            "carrier",
+            "dreadnought",
+            "nayeenshii_flagship",
+            "infantry",
+            "nayeenshii_mech",
+            "pds",
+            "spacedock"
+        ],
+        "complexity": "Medium",
+        "preferredColours": ["red", "blk", "ppl"],
+        "source": "bigcityleif"
+    },
+    {
+        "alias": "thrankir",
+        "factionName": "The Horrors of Thrankir",
+        "homeSystem": "bcl02",
+        "startingFleet": "1 dn, 1 cv, 1 cr, 2 ff, 1 inf bezebo, 1 inf dorro, 1 inf bahkt",
+        "commodities": 0,
+        "factionTech": [
+            "bclthrankirinf",
+            "bclthrankirg"
+        ],
+        "startingTech": [
+            "pa",
+            "det"
+        ],
+        "homePlanets": [
+            "bezebo",
+            "dorro",
+            "bahkt"
+        ],
+        "abilities": [
+            "harvester_of_night",
+            "event_horizon_thrankir",
+            "intangible"
+        ],
+        "leaders": [
+            "thrankiragent",
+            "thrankircommander",
+            "thrankirhero"
+        ],
+        "promissoryNotes": [
+            "bclpnthrankir"
+        ],
+        "units": [
+            "fighter",
+            "destroyer",
+            "cruiser",
+            "carrier",
+            "dreadnought",
+            "thrankir_flagship",
+            "thrankir_infantry",
+            "thrankir_mech",
+            "pds",
+            "spacedock"
+        ],
+        "complexity": "Medium",
+        "source": "bigcityleif"
+    },
+    {
+        "alias": "zixxx",
+        "factionName": "Thunders of Zixxx",
+        "homeSystem": "bcl03",
+        "startingFleet": "1 cv, 2 dd, 3 ff, 3 inf zixxx, 1 sd zixxx, 1 pds zixxx",
+        "commodities": 3,
+        "factionTech": [
+            "bclzixxxg",
+            "bclzixxxb"
+        ],
+        "startingTech": [
+            "ps",
+            "amd"
+        ],
+        "homePlanets": [
+            "zixxx"
+        ],
+        "abilities": [
+            "lightning_nature",
+            "zion_batteries"
+        ],
+        "leaders": [
+            "zixxxagent",
+            "zixxxcommander",
+            "zixxxhero"
+        ],
+        "promissoryNotes": [
+            "bclpnzixxx"
+        ],
+        "units": [
+            "fighter",
+            "destroyer",
+            "cruiser",
+            "carrier",
+            "dreadnought",
+            "zixxx_flagship",
+            "infantry",
+            "zixxx_mech",
+            "pds",
+            "spacedock"
+        ],
+        "complexity": "Medium",
+        "source": "bigcityleif"
+    }
+]

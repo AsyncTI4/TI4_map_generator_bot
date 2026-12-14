@@ -10,6 +10,9 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
 import ti4.model.Mapper;
@@ -50,7 +53,11 @@ class ExploreDiscardFragment extends GameStateSubcommand {
 
         if (fragmentsToDiscard.size() < count) {
             MessageHelper.sendMessageToEventChannel(
-                    event, "Could not find " + count + " fragments to discard from " + player.getFaction() + ".");
+                    event,
+                    Msg.of("explore.command.notEnoughFragments")
+                            .with("count", Arg.raw(String.valueOf(count)))
+                            .with("faction", Arg.raw(player.getFaction())),
+                    getGame());
             return;
         }
 
@@ -60,7 +67,12 @@ class ExploreDiscardFragment extends GameStateSubcommand {
         }
 
         ExploreModel fragmentModel = Mapper.getExplore(fragmentsToDiscard.getFirst());
-        String message = player.getRepresentation() + " discarded " + count + " " + fragmentModel.getName() + ".";
-        MessageHelper.sendMessageToEventChannel(event, message);
+        MessageHelper.sendMessageToEventChannel(
+                event,
+                Msg.of("explore.command.discardedFragments")
+                        .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
+                        .with("count", Arg.raw(String.valueOf(count)))
+                        .with("fragment", Arg.raw(fragmentModel.getName())),
+                getGame());
     }
 }

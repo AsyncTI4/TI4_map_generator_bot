@@ -14,6 +14,7 @@ import ti4.ai.scoring.PaymentRules;
 import ti4.ai.scoring.ScoringReserve;
 import ti4.ai.scoring.SpendCost;
 import ti4.ai.scoring.Wallet;
+import ti4.ai.strategy.CardValueScale;
 import ti4.ai.strategy.StrategyCardRules;
 import ti4.ai.strategy.StrategyTokenCost;
 import ti4.ai.tactical.GroundDrops;
@@ -23,6 +24,7 @@ import ti4.ai.tactical.Stall;
 import ti4.ai.tactical.TacticalPlan;
 import ti4.ai.tactical.TacticalPlanner;
 import ti4.ai.tactical.TacticalRules;
+import ti4.ai.turn.ComponentChoice;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Units.UnitType;
@@ -84,7 +86,23 @@ public class OrbitalDropRules {
         }
     }
 
-    record Plan(String planet, boolean mech, double net) {}
+    record Plan(String planet, boolean mech, double gain, double stall, double tokenCost) {
+
+        double net() {
+            return gain + stall - tokenCost;
+        }
+    }
+
+    public static Optional<ComponentChoice> option(AiTurnContext context, List<AiPrompt> thisTurn) {
+        if (!canStart(context) || menu(context, thisTurn).isEmpty()) return Optional.empty();
+        return plan(context, knownTacticalPlan(context))
+                .map(plan -> new ComponentChoice(
+                        "Orbital Drop",
+                        plan.gain(),
+                        Math.max(CardValueScale.HELD_TOKEN, plan.tokenCost()),
+                        false,
+                        (turn, prompts) -> open(turn, prompts, plan, "as its best-ranked turn action")));
+    }
 
     public static Optional<AiDecision> insteadOfTacticalAction(AiTurnContext context, List<AiPrompt> thisTurn) {
         if (!canStart(context)) return Optional.empty();
@@ -135,8 +153,9 @@ public class OrbitalDropRules {
         for (Drop drop : GroundDrops.drops(game, seat, tactical)) {
             double mechNet = mechPayable ? mechNet(game, seat, drop) : 0;
             boolean withMech = mechNet >= MIN_MECH_NET;
-            double net = drop.infantry() + (withMech ? mechNet : 0) + stall - cost.getAsDouble();
-            if (best == null || net > best.net()) best = new Plan(drop.planet(), withMech, net);
+            Plan candidate = new Plan(
+                    drop.planet(), withMech, drop.infantry() + (withMech ? mechNet : 0), stall, cost.getAsDouble());
+            if (best == null || candidate.net() > best.net()) best = candidate;
         }
         return Optional.ofNullable(best).filter(found -> found.net() >= MIN_NET);
     }
@@ -184,6 +203,10 @@ public class OrbitalDropRules {
                 && current(context).isEmpty();
     }
 
+    private static Optional<TacticalPlan> knownTacticalPlan(AiTurnContext context) {
+        return TacticalRules.rememberedPlan(context).or(() -> TacticalPlanner.best(context.game(), context.seat()));
+    }
+
     private static Optional<TacticalPlan> tacticalPlan(AiTurnContext context) {
         return TacticalRules.rememberedPlan(context).or(() -> {
             Optional<TacticalPlan> computed = TacticalPlanner.best(context.game(), context.seat());
@@ -192,9 +215,13 @@ public class OrbitalDropRules {
         });
     }
 
-    private static Optional<AiDecision> open(AiTurnContext context, List<AiPrompt> thisTurn, Plan plan, String when) {
-        Optional<Match> menu = Prompts.owned(thisTurn, context.faction(), COMPONENT_ACTION::equals)
+    private static Optional<Match> menu(AiTurnContext context, List<AiPrompt> thisTurn) {
+        return Prompts.owned(thisTurn, context.faction(), COMPONENT_ACTION::equals)
                 .filter(match -> !context.alreadyPressed(match.prompt(), match.button()));
+    }
+
+    private static Optional<AiDecision> open(AiTurnContext context, List<AiPrompt> thisTurn, Plan plan, String when) {
+        Optional<Match> menu = menu(context, thisTurn);
         if (menu.isEmpty()) return Optional.empty();
         remember(context, new Flow(Stage.MENU, context.now(), plan.planet(), plan.mech()));
         return Optional.of(menu.get().press("use Orbital Drop for 2 infantry on " + plan.planet() + " " + when));

@@ -10,6 +10,7 @@ import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.message.MessageHelper;
 import ti4.service.game.TeamMateAccessService;
+import ti4.service.megagame.MegagameFactionRoles;
 
 class RemoveTeamMate extends GameStateSubcommand {
 
@@ -30,6 +31,7 @@ class RemoveTeamMate extends GameStateSubcommand {
         player.removeTeamMateID(targetPlayer.getId());
         if (wasOnTeam) {
             TeamMateAccessService.revokeAccess(game, player, targetPlayer.getId());
+            MegagameFactionRoles.takeRoleFromFormerTeamMate(game, player, targetPlayer.getId());
         }
         String message = "Removed " + targetPlayer.getAsMention() + " from " + player.getFaction() + "'s team";
         if (game.isFowMode()) {

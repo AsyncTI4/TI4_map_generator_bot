@@ -8,9 +8,11 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.Mig
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.MigoLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.MigoUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.brynfolk.BrynfolkAbilityHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.vaettir.VaettirAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.verydith.VerydithLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.veylor.VeylorUnitHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsBRButtonHandler;
+import ti4.discord.interactions.buttons.handlers.unit.monuments.TheodisiMonumentsHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelperFactionSpecific;
@@ -30,6 +32,7 @@ class TransientGameInfoUpdater {
             ButtonHelperFactionSpecific.checkIihqAttachment(game);
             DiscordantStarsHelper.checkGardenWorlds(game);
             DiscordantStarsHelper.checkTFTerraform(game);
+            TheodisiMonumentsHandler.syncNewColonyTraits(game);
             DiscordantStarsHelper.checkBRTaranisCrest(game);
             DiscordantStarsHelper.checkSigil(game);
             DiscordantStarsHelper.checkOlradinMech(game);
@@ -41,6 +44,7 @@ class TransientGameInfoUpdater {
             BlueReverieTechHelper.syncEcologicalEngineeringAttachments(game);
             MigoUnitHandler.syncNevermen(game);
             MigoLeadersHandler.syncMigoCommanderBonus(game);
+            VaettirAbilityHandler.syncOldGrowthRootCards(game);
             for (Player player : game.getRealPlayers()) {
                 BrynfolkAbilityHandler.syncBlotLegendaryAbility(player, game);
                 BloomAbilityHandler.syncCoexistingAbilities(game, player);

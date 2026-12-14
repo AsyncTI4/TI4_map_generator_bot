@@ -12,6 +12,7 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -83,9 +84,10 @@ public final class ArcanumAgent extends AgentModule<ArcanumAgent.TechSwap> {
         }
         List<Button> targetButtons = game.getRealPlayers().stream()
                 .filter(target -> target != holder)
-                .filter(target -> !returnTechButtons(game, holder, target).isEmpty())
+                .filter(target -> game.isFowMode()
+                        || !returnTechButtons(game, holder, target).isEmpty())
                 .map(target -> Buttons.green(
-                        holder.factionButtonChecker() + CHOOSE_TARGET + target.getFaction(),
+                        holder.factionButtonChecker() + CHOOSE_TARGET + FoWHelper.factionOrColorForButtonId(target),
                         target.getFactionNameOrColor(),
                         target.getFactionEmojiOrColor()))
                 .toList();
@@ -111,6 +113,10 @@ public final class ArcanumAgent extends AgentModule<ArcanumAgent.TechSwap> {
         Player target = game.getPlayerFromColorOrFaction(buttonID.substring(CHOOSE_TARGET.length()));
         List<Button> returnTechButtons = returnTechButtons(game, holder, target);
         if (target == null || returnTechButtons.isEmpty()) {
+            if (target != null && game.isFowMode()) {
+                MessageHelper.sendEphemeralMessageToEventChannel(
+                        event, "That player has no eligible technology to return.");
+            }
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -118,8 +124,9 @@ public final class ArcanumAgent extends AgentModule<ArcanumAgent.TechSwap> {
             swap(event, game, holder, target, returnedTechId(returnTechButtons.getFirst()));
             return;
         }
-        String message = target.getRepresentation()
-                + ", _Veyla, the Arcanum agent_ is being used on you. Choose a non-faction technology to return.";
+        String message = target.getRepresentation() + ", "
+                + (game.isFowMode() ? "an agent" : "_Veyla, the Arcanum agent_")
+                + " is being used on you. Choose a non-faction technology to return.";
         MessageHelper.sendMessageToChannelWithButtons(
                 target.getCorrectChannel(), message, firstPage(returnTechButtons, returnTechPrefix(holder, target)));
         ButtonHelper.deleteMessage(event);
@@ -133,8 +140,9 @@ public final class ArcanumAgent extends AgentModule<ArcanumAgent.TechSwap> {
             ButtonHelper.deleteMessage(event);
             return;
         }
-        String message = target.getRepresentation()
-                + ", _Veyla, the Arcanum agent_ is being used on you. Choose a non-faction technology to return.";
+        String message = target.getRepresentation() + ", "
+                + (game.isFowMode() ? "an agent" : "_Veyla, the Arcanum agent_")
+                + " is being used on you. Choose a non-faction technology to return.";
         if (NewStuffHelper.checkAndHandlePaginationChange(
                 event,
                 event.getMessageChannel(),
@@ -202,7 +210,10 @@ public final class ArcanumAgent extends AgentModule<ArcanumAgent.TechSwap> {
     }
 
     private static String returnTechPrefix(Player holder, Player target) {
-        return target.factionButtonChecker() + SELECT_RETURN_TECH + holder.getFaction() + SEPARATOR;
+        return target.factionButtonChecker()
+                + SELECT_RETURN_TECH
+                + FoWHelper.factionOrColorForButtonId(holder)
+                + SEPARATOR;
     }
 
     static List<TechnologyModel> replacementTechs(Game game, Player target, TechnologyModel returnedTech) {

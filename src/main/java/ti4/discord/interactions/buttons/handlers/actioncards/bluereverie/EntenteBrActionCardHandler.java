@@ -55,7 +55,8 @@ public class EntenteBrActionCardHandler {
                         && !target.isEliminated()
                         && !target.getSCs().isEmpty())
                 .map(target -> FoWHelper.fogSafeTargetButton(
-                        player.factionButtonChecker() + SELECT_TARGET + strategyCard + "|" + target.getFaction(),
+                        player.factionButtonChecker() + SELECT_TARGET + strategyCard + "|"
+                                + FoWHelper.factionOrColorForButtonId(target),
                         "gray",
                         target))
                 .toList();
@@ -90,14 +91,15 @@ public class EntenteBrActionCardHandler {
         target.addSC(strategyCard);
         List<Button> buttons = target.getSCs().stream()
                 .map(sc -> Buttons.gray(
-                        target.factionButtonChecker() + SELECT_RETURN + player.getFaction() + "|" + strategyCard + "|"
-                                + sc,
+                        target.factionButtonChecker() + SELECT_RETURN + FoWHelper.factionOrColorForButtonId(player)
+                                + "|" + strategyCard + "|" + sc,
                         Helper.getSCName(sc, game)))
                 .toList();
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 target.getCorrectChannel(),
-                target.getRepresentationNoPing() + " received " + Helper.getSCName(strategyCard, game) + " from "
+                (game.isFowMode() ? target.getRepresentationUnfogged() : target.getRepresentationNoPing())
+                        + " received " + Helper.getSCName(strategyCard, game) + " from "
                         + player.getRepresentationNoPing() + " for _Entente_. Choose the strategy card to give them.",
                 buttons);
     }

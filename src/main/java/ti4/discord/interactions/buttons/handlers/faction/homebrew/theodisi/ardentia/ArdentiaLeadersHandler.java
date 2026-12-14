@@ -2,6 +2,7 @@ package ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arde
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
@@ -13,6 +14,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAgents;
+import ti4.helpers.FoWHelper;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -38,13 +40,13 @@ public class ArdentiaLeadersHandler {
         ButtonHelper.deleteMessage(event);
 
         MessageHelper.sendMessageToChannelWithButtons(
-                game.getActionsChannel(),
+                game.isFowMode() ? player.getCorrectChannel() : game.getActionsChannel(),
                 "Please choose where to gain 1 command token.",
                 ButtonHelper.getGainCCButtons(player));
 
         if (player.hasAbility("seize_command")) {
             MessageHelper.sendMessageToChannelWithButton(
-                    game.getActionsChannel(),
+                    game.isFowMode() ? player.getCorrectChannel() : game.getActionsChannel(),
                     "You may use **Seize Command**.",
                     ArdentiaAbilityHandler.getSeizeCommandButton(player));
         }
@@ -60,7 +62,9 @@ public class ArdentiaLeadersHandler {
         for (Player otherPlayer : game.getRealPlayers()) {
             if (!ButtonHelper.getTilesWithYourCC(otherPlayer, game, event).isEmpty()) {
                 targets.add(Buttons.gray(
-                        player.factionButtonChecker() + ARDENTIA_HERO_TARGET + otherPlayer.getFaction(),
+                        player.factionButtonChecker()
+                                + ARDENTIA_HERO_TARGET
+                                + FoWHelper.factionOrColorForButtonId(otherPlayer),
                         otherPlayer.getFactionNameOrColor(),
                         otherPlayer.getFactionEmojiOrColor()));
             }
@@ -91,11 +95,13 @@ public class ArdentiaLeadersHandler {
         }
 
         List<Button> tileButtons = new ArrayList<>();
+        Set<String> visibleNow = game.isFowMode() ? FoWHelper.getTilePositionsToShow(game, player) : null;
         for (Tile tile : ButtonHelper.getTilesWithYourCC(target, game, event)) {
+            if (visibleNow != null && !visibleNow.contains(tile.getPosition())) continue;
             tileButtons.add(Buttons.green(
                     player.factionButtonChecker()
                             + ARDENTIA_HERO_REMOVE
-                            + target.getFaction() + "|"
+                            + FoWHelper.factionOrColorForButtonId(target) + "|"
                             + tile.getPosition(),
                     tile.getRepresentationForButtons(game, player)));
         }

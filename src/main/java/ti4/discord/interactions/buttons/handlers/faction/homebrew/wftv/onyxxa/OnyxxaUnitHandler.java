@@ -20,6 +20,9 @@ import ti4.service.emoji.FactionEmojis;
 @UtilityClass
 public class OnyxxaUnitHandler {
 
+    public static final String IGNEOUS_KHAN = "onyxxa_flagship";
+    public static final String IGNEOUS_KHAN_LEGACY = "onyxxa_flagship_legacy";
+
     public static int getObeliskCombatModifier(Player player, UnitHolder unitHolder) {
         int totalMechs = unitHolder.getUnitCount(UnitType.Mech, player.getColor());
         return Math.max(0, totalMechs - 1);
@@ -29,21 +32,35 @@ public class OnyxxaUnitHandler {
         if (tile == null) {
             return false;
         }
+        String flagship = player.hasUnit(IGNEOUS_KHAN_LEGACY) ? IGNEOUS_KHAN_LEGACY : IGNEOUS_KHAN;
         return Adjacency.of(game, player).forEffects().withSelf().into(tile.getPosition()).stream()
                 .map(game::getTileByPosition)
-                .anyMatch(nearbyTile -> ButtonHelper.doesPlayerHaveFSHere("onyxxa_flagship", player, nearbyTile));
+                .anyMatch(nearbyTile -> ButtonHelper.doesPlayerHaveFSHere(flagship, player, nearbyTile));
     }
 
-    public static void offerFlagshipWinButton(Player player, String msg) {
+    public static void offerFlagshipToNearbyOwners(Game game, Tile tile, List<Player> combatants) {
+        for (Player player : game.getRealPlayers()) {
+            if (combatants.contains(player) || !player.hasUnit(IGNEOUS_KHAN)) continue;
+            if (!isFlagshipInOrAdjacentSystem(game, player, tile)) continue;
+            offerFlagshipButton(
+                    player,
+                    player.getRepresentationUnfogged() + ", a space combat is starting in "
+                            + tile.getRepresentationForButtons(game, player));
+        }
+    }
+
+    public static void offerFlagshipButton(Player player, String msg) {
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.gray(
                 player.factionButtonChecker() + "onyxxaFlagshipWin",
                 "Spend 1 Influence for Command Token",
                 FactionEmojis.onyxxa));
+        String timing = player.hasUnit(IGNEOUS_KHAN_LEGACY)
+                ? "if you win this space combat"
+                : "at the end of this space combat";
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                msg
-                        + ", a reminder that if you win this space combat, you may spend 1 influence to gain 1 command token.",
+                msg + ", a reminder that " + timing + ", you may spend 1 influence to gain 1 command token.",
                 buttons);
     }
 

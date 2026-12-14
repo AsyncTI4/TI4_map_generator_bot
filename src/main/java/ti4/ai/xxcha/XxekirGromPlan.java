@@ -62,6 +62,8 @@ public class XxekirGromPlan {
 
     record Placement(String unit, String planet) {}
 
+    record Play(double gain, String why) {}
+
     record Outlook(
             boolean unlocksSpend,
             boolean completesObjective,
@@ -147,10 +149,14 @@ public class XxekirGromPlan {
     }
 
     static Optional<String> actionReason(Game game, Player seat) {
+        return actionPlay(game, seat).map(Play::why);
+    }
+
+    static Optional<Play> actionPlay(Game game, Player seat) {
         return planning(() -> {
             Outlook outlook = compute(game, seat);
             if (!outlook.worthAnAction(SpendOutlook.spendingAhead(game, seat))) return Optional.empty();
-            return Optional.of(reason(outlook));
+            return Optional.of(new Play(outlook.value(), reason(outlook)));
         });
     }
 

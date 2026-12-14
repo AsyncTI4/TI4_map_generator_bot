@@ -10,6 +10,7 @@ import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.message.MessageHelper;
 import ti4.service.turn.EndTurnService;
+import ti4.service.turn.TurnMessages;
 
 class TurnEnd extends GameStateSubcommand {
 
@@ -30,8 +31,7 @@ class TurnEnd extends GameStateSubcommand {
         if (game.isFowMode() && !player.equals(game.getActivePlayer())) {
             OptionMapping confirm = event.getOption(Constants.CONFIRM);
             if (confirm == null || !"YES".equals(confirm.getAsString())) {
-                MessageHelper.sendMessageToEventChannel(
-                        event, "You are not the active player. Confirm End Turn with YES.");
+                MessageHelper.sendMessageToEventChannel(event, TurnMessages.confirmEndTurnWhenNotActive(), game);
                 return;
             }
         }

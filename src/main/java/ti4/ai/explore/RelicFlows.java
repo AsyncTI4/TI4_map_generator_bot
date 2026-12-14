@@ -9,7 +9,9 @@ import ti4.ai.brain.AiTurnContext;
 import ti4.ai.brain.Prompts;
 import ti4.ai.brain.Prompts.Match;
 import ti4.ai.perception.AiPrompt;
+import ti4.ai.scoring.ObjectiveValue;
 import ti4.ai.tactical.Stall;
+import ti4.ai.turn.ComponentChoice;
 
 @UtilityClass
 class RelicFlows {
@@ -26,6 +28,31 @@ class RelicFlows {
             new JuniorFlow(),
             new StellarConverterFlow(),
             new LatviniaFlow());
+
+    static Optional<ComponentChoice> option(AiTurnContext context, List<AiPrompt> thisTurn) {
+        if (!ComponentFlow.canOpen(context, thisTurn)) return Optional.empty();
+        return best(context).map(candidate -> choice(context, candidate.flow(), candidate.net()));
+    }
+
+    private static ComponentChoice choice(AiTurnContext context, RelicFlow flow, double net) {
+        return new ComponentChoice(
+                flow.name(),
+                net,
+                0,
+                scoresTheWinningPoint(context, flow, net),
+                (turn, prompts) -> use(turn, prompts, flow));
+    }
+
+    private static boolean scoresTheWinningPoint(AiTurnContext context, RelicFlow flow, double net) {
+        return flow instanceof LatviniaFlow
+                && net >= ObjectiveValue.VICTORY_POINT_VALUE
+                && ComponentChoice.wins(context.game(), context.seat(), 1);
+    }
+
+    private static Optional<AiDecision> use(AiTurnContext context, List<AiPrompt> thisTurn, RelicFlow flow) {
+        if (ComponentFlow.taken(context)) return Optional.empty();
+        return open(context, thisTurn, flow, "use the " + flow.name());
+    }
 
     static Optional<AiDecision> insteadOfTacticalAction(AiTurnContext context, List<AiPrompt> thisTurn) {
         if (ComponentFlow.taken(context)) return Optional.empty();

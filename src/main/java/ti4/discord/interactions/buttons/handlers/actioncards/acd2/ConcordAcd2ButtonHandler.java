@@ -24,6 +24,7 @@ import ti4.service.emoji.CardEmojis;
 import ti4.service.info.KnownCardsService;
 import ti4.service.info.KnownCardsService.KnownCardType;
 import ti4.service.info.SecretObjectiveInfoService;
+import ti4.service.transaction.HubrisAllianceRule;
 
 @UtilityClass
 class ConcordAcd2ButtonHandler {
@@ -171,7 +172,7 @@ class ConcordAcd2ButtonHandler {
         String pnId = promissoryNote.getKey();
         PromissoryNoteModel model = Mapper.getPromissoryNote(pnId);
         Player owner = game.getPNOwner(pnId);
-        if (model == null || owner == null || (receiver.hasAbility("hubris") && pnId.endsWith("_an"))) {
+        if (model == null || owner == null || HubrisAllianceRule.hidesFromSender(game, receiver, pnId)) {
             return null;
         }
 

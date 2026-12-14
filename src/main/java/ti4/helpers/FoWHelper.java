@@ -9,7 +9,9 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.dv8tion.jda.api.components.buttons.Button;
@@ -34,6 +36,11 @@ import ti4.helpers.adjacency.Adjacency;
 import ti4.helpers.adjacency.AdjacencyPurpose;
 import ti4.helpers.adjacency.GridRule;
 import ti4.helpers.adjacency.WormholeRule;
+import ti4.i18n.Arg;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -42,6 +49,8 @@ import ti4.model.TileModel;
 import ti4.model.WormholeModel.Wormhole;
 import ti4.service.combat.StartCombatService;
 import ti4.service.fow.FOWPlusService;
+import ti4.service.fow.FogMemoryLabel;
+import ti4.service.fow.TacticalFogService;
 import ti4.service.game.GameNameService;
 import ti4.service.option.FOWOptionService.FOWOption;
 import ti4.service.unit.CheckUnitContainmentService;
@@ -256,6 +265,36 @@ public final class FoWHelper {
         }
     }
 
+    public static void notifyAffectedInFog(Game game, @Nullable Player affected, String message) {
+        if (game.isFowMode() && affected != null && affected.isRealPlayer() && !affected.isNeutral()) {
+            String ping = affected.getPing();
+            String pingedMessage = ping.isEmpty() ? message : ping + " " + message;
+            MessageHelper.sendMessageToChannel(affected.getCorrectChannel(), pingedMessage);
+        }
+    }
+
+    public static void sendButtonsToAffected(
+            Game game, MessageChannel actorChannel, Player affected, String message, List<Button> buttons) {
+        sendButtonsToAffected(game, actorChannel, affected, message, message, buttons);
+    }
+
+    public static void sendButtonsToAffected(
+            Game game,
+            MessageChannel actorChannel,
+            Player affected,
+            String message,
+            String affectedFogMessage,
+            List<Button> buttons) {
+        if (!game.isFowMode()) {
+            MessageHelper.sendMessageToChannelWithButtons(actorChannel, message, buttons);
+            return;
+        }
+        MessageHelper.sendMessageToChannel(actorChannel, message);
+        String ping = affected.getPing();
+        String pingedMessage = ping.isEmpty() ? affectedFogMessage : ping + " " + affectedFogMessage;
+        MessageHelper.sendMessageToChannelWithButtons(affected.getCorrectChannel(), pingedMessage, buttons);
+    }
+
     /**
      * Announces a two-player interaction, with fog handled. Under fog, sends a private "you did X"
      * message to the {@code actor} and a private "X happened to you" message to the {@code affected}
@@ -263,12 +302,10 @@ public final class FoWHelper {
      * channel. Replaces
      * {@code if (fowMode) { send(actor, …); send(affected, …); } else { send(actor, publicMsg); }}.
      *
-     * <p><b>Only use this when the original non-fog message went to the actor's channel.</b> The
-     * non-fog send goes to {@code actor.getCorrectChannel()}, which is not always the public main
-     * channel — in a normal game where players have private channels,
-     * {@link Player#getCorrectChannel()} returns the actor's private channel. If the non-fog message
-     * instead needs to reach the {@code affected} player or the public main channel, keep explicit
-     * routing — this helper would send it to the wrong place.
+     * <p><b>Only use this when the original non-fog message went to the main game channel.</b> The
+     * non-fog send goes to {@code actor.getCorrectChannel()}, which outside fog is the main game
+     * channel for every player. If the non-fog message instead went to the event channel, a thread or a
+     * cards-info thread, keep explicit routing — this helper would move it.
      */
     public static void notifyActorAndAffectedElsePublic(
             Game game,
@@ -283,6 +320,10 @@ public final class FoWHelper {
         } else {
             MessageHelper.sendMessageToChannel(actor.getCorrectChannel(), publicMessage);
         }
+    }
+
+    public static String factionOrColorForButtonId(Player player) {
+        return player.getGame().isFowMode() ? player.getColor() : player.getFaction();
     }
 
     public static boolean canSeeStatsOfFaction(Game game, String faction, Player viewingPlayer) {
@@ -361,6 +402,7 @@ public final class FoWHelper {
         }
 
         player.setFogInitialized(true);
+        TacticalFogService.refreshChart(game);
 
         // Get all tiles with the player in it
         Set<String> tilesWithPlayerUnitsPlanets = new HashSet<>();
@@ -485,6 +527,14 @@ public final class FoWHelper {
                 || getTilePositionsToShow(game, player).contains(position);
     }
 
+    public static boolean isKnownAnomaly(Game game, @NotNull Player player, Tile tile, Set<String> visiblePositions) {
+        if (!game.isFowMode() || visiblePositions.contains(tile.getPosition())) {
+            return tile.isAnomaly(game, null);
+        }
+        String rememberedTileId = player.getFogTiles().get(tile.getPosition());
+        return rememberedTileId != null && new Tile(rememberedTileId, tile.getPosition()).isAnomaly();
+    }
+
     /**
      * Whether the player could know that this planet exists: either they can see (or have seen) the system it
      * sits in, or they can see the stats of whoever controls it, which discloses that player's planets.
@@ -518,7 +568,7 @@ public final class FoWHelper {
             }
             if (!tileToUpdate.hasFog(player)
                     || tileToUpdate.isSupernova() && game.getFowOption(FOWOption.BRIGHT_NOVAS)) {
-                player.updateFogTile(tileToUpdate, "Rnd " + game.getRound());
+                player.updateFogTile(tileToUpdate, FogMemoryLabel.roundSeen(game.getRound()));
             }
         }
     }
@@ -970,6 +1020,9 @@ public final class FoWHelper {
     }
 
     public static void pingSystem(Game game, String position, String message, boolean viewSystemButton) {
+        if (!game.isFowMode()) {
+            return;
+        }
         Tile tile = game.getTileByPosition(position);
         if (tile == null) {
             return;
@@ -993,13 +1046,20 @@ public final class FoWHelper {
     }
 
     public static boolean isNamedInPing(Player player, String message) {
-        String text = message.toLowerCase();
-        String color = player.getColor().toLowerCase();
-        return text.contains(color) && !text.contains("split" + color);
+        return mentionsColorAsWholeWord(message, player.getColor());
+    }
+
+    private static boolean mentionsColorAsWholeWord(String text, String color) {
+        return Pattern.compile("(?<![a-z])" + Pattern.quote(color) + "(?![a-z])", Pattern.CASE_INSENSITIVE)
+                .matcher(text)
+                .find();
     }
 
     public static void pingAllPlayersWithFullStats(
             Game game, GenericInteractionCreateEvent event, Player playerWithChange, String message) {
+        if (!game.isFowMode()) {
+            return;
+        }
         var playersToPing = game.getRealPlayers().stream()
                 .filter(viewer -> initializeAndCheckStatVisibility(game, playerWithChange, viewer))
                 .collect(Collectors.toSet());
@@ -1010,12 +1070,28 @@ public final class FoWHelper {
         }
     }
 
+    public static void pingAllPlayersWithFullStats(
+            Game game, GenericInteractionCreateEvent event, Player playerWithChange, Msg message) {
+        if (!game.isFowMode()) {
+            return;
+        }
+        var playersToPing = game.getRealPlayers().stream()
+                .filter(viewer -> initializeAndCheckStatVisibility(game, playerWithChange, viewer))
+                .collect(Collectors.toSet());
+        for (Player viewer : playersToPing) {
+            MessageHelper.sendPrivateMessageToPlayer(viewer, game, message);
+        }
+    }
+
     public static void pingPlayersDifferentMessages(
             Game game,
             GenericInteractionCreateEvent event,
             Player playerWithChange,
             String messageForFullInfo,
             String messageForAll) {
+        if (!game.isFowMode()) {
+            return;
+        }
         Set<Player> playersWithVisiblity = game.getRealPlayers().stream()
                 .filter(viewer -> initializeAndCheckStatVisibility(game, playerWithChange, viewer))
                 .collect(Collectors.toSet());
@@ -1039,6 +1115,38 @@ public final class FoWHelper {
             String transactedObject,
             String noVisibilityMessage // for stuff like SFTT
             ) {
+        pingPlayersTransaction(
+                game, sendingPlayer, receivingPlayer, lang -> transactedObject, lang -> noVisibilityMessage);
+    }
+
+    public static void pingPlayersTransaction(
+            Game game, Player sendingPlayer, Player receivingPlayer, Msg transactedObject) {
+        pingPlayersTransaction(game, sendingPlayer, receivingPlayer, transactedObject, null);
+    }
+
+    public static void pingPlayersTransaction(
+            Game game,
+            Player sendingPlayer,
+            Player receivingPlayer,
+            Msg transactedObject,
+            @Nullable Msg noVisibilityMessage) {
+        pingPlayersTransaction(
+                game,
+                sendingPlayer,
+                receivingPlayer,
+                lang -> Texts.getBean().render(transactedObject, lang, game),
+                lang -> noVisibilityMessage == null ? null : Texts.getBean().render(noVisibilityMessage, lang, game));
+    }
+
+    private static void pingPlayersTransaction(
+            Game game,
+            Player sendingPlayer,
+            Player receivingPlayer,
+            Function<SupportedLanguage, String> transactedObject,
+            Function<SupportedLanguage, String> noVisibilityMessage) {
+        if (!game.isFowMode()) {
+            return;
+        }
         // iterate through the player list. this may result in some extra pings, we'll
         // sort that out later
         for (Player player_ : game.getRealPlayers()) {
@@ -1050,26 +1158,31 @@ public final class FoWHelper {
             boolean senderVisible = canSeeStatsOfPlayer(game, sendingPlayer, player_);
             boolean receiverVisible = canSeeStatsOfPlayer(game, receivingPlayer, player_);
 
-            StringBuilder sb = new StringBuilder();
-            // first off let's give full info for someone that can see both sides
-            if (senderVisible) {
-                sb.append(sendingPlayer.getRepresentation());
-            } else {
-                sb.append("Someone");
-            }
-            sb.append(" sent ").append(transactedObject).append(" to ");
-            if (receiverVisible) {
-                sb.append(receivingPlayer.getRepresentation());
-            } else {
-                sb.append("someone");
-            }
-
-            String message = sb.toString();
+            SupportedLanguage lang = Lang.of(player_);
+            String message = Texts.getBean()
+                    .render(
+                            Msg.of("transaction.fow.sent")
+                                    .with(
+                                            "sender",
+                                            transactionSide(
+                                                    sendingPlayer, senderVisible, Arg.FOG_SOMEONE_CAPITAL, lang, game))
+                                    .with("object", Arg.raw(transactedObject.apply(lang)))
+                                    .with(
+                                            "receiver",
+                                            transactionSide(
+                                                    receivingPlayer, receiverVisible, Arg.FOG_SOMEONE, lang, game)),
+                            lang,
+                            game);
             if (!senderVisible && !receiverVisible) {
-                message = noVisibilityMessage;
+                message = noVisibilityMessage.apply(lang);
             }
             MessageHelper.sendPrivateMessageToPlayer(player_, game, message);
         }
+    }
+
+    private static Arg.Value transactionSide(
+            Player player, boolean visible, String fogKey, SupportedLanguage lang, Game game) {
+        return Arg.raw(visible ? player.getRepresentation() : Texts.getBean().render(Msg.of(fogKey), lang, game));
     }
 
     private static boolean initializeAndCheckStatVisibility(Game game, Player player, Player viewer) {

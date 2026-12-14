@@ -13,6 +13,7 @@ import ti4.ai.eval.ImaginedTurn;
 import ti4.ai.eval.RelicValue;
 import ti4.ai.perception.AiPrompt;
 import ti4.ai.tactical.Stall;
+import ti4.ai.turn.ComponentChoice;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelperExplore;
 
@@ -35,15 +36,27 @@ class FragmentRules {
             Map.of("CRF", "cultural", "IRF", "industrial", "HRF", "hazardous", UNKNOWN, "frontier");
     private static final List<String> TRAIT_KINDS = List.of("CRF", "IRF", "HRF");
 
+    static Optional<ComponentChoice> option(AiTurnContext context, List<AiPrompt> thisTurn) {
+        if (!canMakeRelic(context.seat()) || !ComponentFlow.canOpen(context, thisTurn)) return Optional.empty();
+        return Optional.of(
+                new ComponentChoice("relic fragments", earlyUseValue(context), 0, false, FragmentRules::purgeForRelic));
+    }
+
     static Optional<AiDecision> insteadOfTacticalAction(AiTurnContext context, List<AiPrompt> thisTurn) {
         if (!canMakeRelic(context.seat())) return Optional.empty();
         if (ComponentFlow.tacticalActionBeats(
-                context,
-                RelicValue.draw(context.game(), context.seat()) * EARLY_USE_SHARE
-                        + Stall.value(context.game(), context.seat()))) {
+                context, earlyUseValue(context) + Stall.value(context.game(), context.seat()))) {
             return Optional.empty();
         }
         return open(context, thisTurn, "purge relic fragments instead of a weak tactical action");
+    }
+
+    static double earlyUseValue(AiTurnContext context) {
+        return RelicValue.draw(context.game(), context.seat()) * EARLY_USE_SHARE;
+    }
+
+    private static Optional<AiDecision> purgeForRelic(AiTurnContext context, List<AiPrompt> thisTurn) {
+        return open(context, thisTurn, "purge relic fragments for a relic");
     }
 
     static Optional<AiDecision> beforePassing(AiTurnContext context, List<AiPrompt> thisTurn) {

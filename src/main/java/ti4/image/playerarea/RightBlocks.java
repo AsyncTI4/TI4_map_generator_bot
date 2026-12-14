@@ -7,9 +7,9 @@ final class RightBlocks {
 
     private static final int EDGE_BUFFER = 10;
 
-    private static final List<RightBlock> FIRST_ROW = List.of(UnitValues::draw, Nombox::draw, PlotCards::draw);
+    static final List<RightBlock> FIRST_ROW = List.of(UnitValues::draw, Nombox::draw, PlotCards::draw);
 
-    private static final List<RightBlock> SECOND_ROW = List.of(
+    static final List<RightBlock> SECOND_ROW = List.of(
             Reinforcements::draw,
             MonumentSlot::draw,
             StasisCards::drawGenSynthesis,
@@ -19,6 +19,7 @@ final class RightBlocks {
             WinnuVault::draw,
             CrimsonRebellionTokens::draw,
             GalvanizeTokens::draw,
+            HallowedTokens::draw,
             TheodisiTokenSupplies::draw,
             DreamNexusTokens::draw,
             SleeperTokens::draw,

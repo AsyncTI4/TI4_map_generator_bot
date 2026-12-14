@@ -126,7 +126,7 @@ class RetreatRulesTest extends BaseTi4Test {
         test.units(battle, "lodor", test.nekro, UnitType.Infantry, 1);
 
         assertThat(pressedId(next(groundChoice(1)).orElseThrow()))
-                .isEqualTo("FFCC_nekro_retreatGroundUnits_" + position + "_" + AiTestGame.HOME + "_1_infantry_lodor");
+                .isEqualTo("FFCC_nekro_retreatGroundUnits_" + position + "_" + AiTestGame.HOME + "_1_infantry_lodor_u");
 
         test.units(battle, "lodor", test.nekro, UnitType.Infantry, 2);
         battle.removeUnit("space", Units.getUnitKey(UnitType.Infantry, "blue"), 3);
@@ -245,7 +245,7 @@ class RetreatRulesTest extends BaseTi4Test {
         List<String> labels = new ArrayList<>();
         for (int count = 1; count <= most; count++) {
             ids.add("FFCC_nekro_retreatGroundUnits_" + position + "_" + AiTestGame.HOME + "_" + count
-                    + "_infantry_lodor");
+                    + "_infantry_lodor_u");
             labels.add("Retreat " + count + " Infantry on Lodor");
         }
         ids.add("FFCC_nekro_deleteButtons");

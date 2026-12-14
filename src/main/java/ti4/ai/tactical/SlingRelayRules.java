@@ -16,6 +16,7 @@ import ti4.ai.scoring.PaymentRules;
 import ti4.ai.scoring.ScoringReserve;
 import ti4.ai.scoring.SpendCost;
 import ti4.ai.tactical.ProductionPlanner.BuildOrder;
+import ti4.ai.turn.ComponentChoice;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
@@ -26,6 +27,7 @@ import ti4.helpers.Units.UnitType;
 public class SlingRelayRules {
 
     static final String SLING_KEY = "slingRelay|";
+    static final String NAME = "Sling Relay";
     private static final String SLING_RELAY = "sr";
     private static final String COMPONENT_ACTION = "componentAction";
     private static final String EXHAUST = "exhaustTech_sr";
@@ -50,14 +52,25 @@ public class SlingRelayRules {
                 .flatMap(choice -> open(context, thisTurn, choice, "instead of passing"));
     }
 
+    public static Optional<ComponentChoice> option(AiTurnContext context, List<AiPrompt> thisTurn) {
+        if (!ready(context) || componentMenu(context, thisTurn).isEmpty()) return Optional.empty();
+        double perResource = ProductionPlanner.fillerValuePerResource(context.game());
+        return bestAction(context.game(), context.seat(), perResource, 0)
+                .map(choice -> new ComponentChoice(
+                        NAME,
+                        actionValue(choice, perResource, 0),
+                        0,
+                        false,
+                        (turn, prompts) -> open(turn, prompts, choice, actionReason(choice))));
+    }
+
     public static Optional<AiDecision> insteadOfTacticalAction(AiTurnContext context, List<AiPrompt> thisTurn) {
         if (!ready(context)) return Optional.empty();
         Game game = context.game();
         Player seat = context.seat();
         double perResource = ProductionPlanner.fillerValuePerResource(game);
         double stall = Stall.value(game, seat);
-        Optional<Choice> choice =
-                options(game, seat).max(Comparator.comparingDouble(option -> actionValue(option, perResource, stall)));
+        Optional<Choice> choice = bestAction(game, seat, perResource, stall);
         if (choice.isEmpty()) return Optional.empty();
         double sling = actionValue(choice.get(), perResource, stall);
         Optional<TacticalPlan> plan = TacticalRules.rememberedPlan(context).or(() -> {
@@ -66,23 +79,34 @@ public class SlingRelayRules {
             return computed;
         });
         if (plan.isPresent() && plan.get().score() >= sling) return Optional.empty();
-        String reason = choice.get().ship().scoring() ? "for an objective, without locking it" : "and wait and see";
-        return open(context, thisTurn, choice.get(), reason);
+        return open(context, thisTurn, choice.get(), actionReason(choice.get()));
     }
 
     private static boolean ready(AiTurnContext context) {
         return context.seat().hasTechReady(SLING_RELAY) && !context.memory().has(SLING_KEY + context.turnKey());
     }
 
-    private static double actionValue(Choice choice, double perResource, double stall) {
+    static Optional<Choice> bestAction(Game game, Player seat, double perResource, double stall) {
+        return options(game, seat).max(Comparator.comparingDouble(option -> actionValue(option, perResource, stall)));
+    }
+
+    static double actionValue(Choice choice, double perResource, double stall) {
         BuildOrder ship = choice.ship();
         double value = ship.value() - perResource * ship.cost() + stall;
         return ship.scoring() ? value + UNLOCKED_SHIP_VALUE : value;
     }
 
+    private static String actionReason(Choice choice) {
+        return choice.ship().scoring() ? "for an objective, without locking it" : "and wait and see";
+    }
+
+    private static Optional<Match> componentMenu(AiTurnContext context, List<AiPrompt> thisTurn) {
+        return Prompts.owned(thisTurn, context.faction(), COMPONENT_ACTION::equals);
+    }
+
     private static Optional<AiDecision> open(
             AiTurnContext context, List<AiPrompt> thisTurn, Choice choice, String reason) {
-        Optional<Match> component = Prompts.owned(thisTurn, context.faction(), COMPONENT_ACTION::equals);
+        Optional<Match> component = componentMenu(context, thisTurn);
         BuildOrder ship = choice.ship();
         String cost = String.valueOf((int) Math.ceil(ship.cost()));
         component.ifPresent(match -> context.memory()

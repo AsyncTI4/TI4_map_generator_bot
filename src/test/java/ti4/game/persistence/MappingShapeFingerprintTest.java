@@ -35,7 +35,7 @@ class MappingShapeFingerprintTest {
     // anywhere in that tree fails the test until MAPPING_VERSION is raised and the fingerprint updated.
     // MappingFingerprintTest covers changes to how values are derived.
     private static final String EXPECTED_FINGERPRINT =
-            "152cbd98f80a4b7a7b229dafa15e93166aef5a76b5e5767066cfb825b2819e70";
+            "41d48cdce2f844831be78d35a365b1f5b8761e8719c0ad378387a0c935bfdfd2";
     private static final List<Class<?>> STORED_ROOTS = List.of(
             ManagedGameState.class,
             PersistedGameState.class,

@@ -6,6 +6,7 @@ import java.awt.image.BufferedImage;
 import java.util.List;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.image.draw.ImageText;
 import ti4.image.draw.PlayerTokens;
 import ti4.image.draw.WebsiteOverlays;
 import ti4.image.io.ImageHelper;
@@ -52,7 +53,7 @@ class ObjectiveBox {
     public void display(Game game, Graphics2D graphics, FogView fog, WebsiteOverlays overlays, Objective objective) {
         setColor(graphics, objective);
 
-        graphics.drawString(objective.getDisplayText(game), x, y + textVerticalOffset);
+        ImageText.drawString(graphics, objective.getDisplayText(game), x, y + textVerticalOffset);
         graphics.drawRect(x - horizontalBoxOffset, y - spacingBetweenBoxes, boxWidth, objectiveBoxHeight);
         if ((objective.revealed() || game.isRedTapeMode() || game.isCivilizedSocietyMode())
                 && Mapper.getPublicObjective(objective.key()) != null) {
@@ -71,8 +72,7 @@ class ObjectiveBox {
     public static Integer getMaxTextWidth(Game game, Graphics2D graphics, List<Objective> objectives) {
         int maxTextWidth = 0;
         for (Objective objective : objectives) {
-            maxTextWidth =
-                    Math.max(maxTextWidth, graphics.getFontMetrics().stringWidth(objective.getDisplayText(game)));
+            maxTextWidth = Math.max(maxTextWidth, ImageText.stringWidth(graphics, objective.getDisplayText(game)));
         }
         return maxTextWidth;
     }

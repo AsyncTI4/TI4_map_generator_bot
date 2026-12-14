@@ -60,11 +60,11 @@ class CombatReplayTileRendererTest extends BaseTi4Test {
         assertNotNull(renderedGame.getPlayerFromColorOrFaction(mentak.getFaction()));
         assertNull(renderedGame.getPlayerFromColorOrFaction(jolnar.getFaction()));
         assertEquals(
-                List.of(0, 1, 0, 0),
+                List.of(0, 1, 0, 0, 0, 0, 0, 0),
                 renderedTile.getSpaceUnitHolder().getUnitsByState().get(solDreadnought));
         assertNull(renderedTile.getSpaceUnitHolder().getUnitsByState().get(mentakCruiser));
         assertEquals(
-                List.of(1, 0, 0, 0),
+                List.of(1, 0, 0, 0, 0, 0, 0, 0),
                 renderedTile.getUnitHolderFromPlanet("mrte").getUnitsByState().get(mentakInfantry));
     }
 

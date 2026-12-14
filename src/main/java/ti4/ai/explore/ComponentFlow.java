@@ -37,6 +37,10 @@ class ComponentFlow {
         return Prompts.owned(thisTurn, context.faction(), COMPONENT_ACTION::equals);
     }
 
+    static boolean canOpen(AiTurnContext context, List<AiPrompt> thisTurn) {
+        return !taken(context) && menu(context, thisTurn).isPresent();
+    }
+
     static boolean tacticalActionBeats(AiTurnContext context, double actionValue) {
         Optional<TacticalPlan> plan = TacticalRules.rememberedPlan(context).or(() -> {
             Optional<TacticalPlan> computed = TacticalPlanner.best(context.game(), context.seat());

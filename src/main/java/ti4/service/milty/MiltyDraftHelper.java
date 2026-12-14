@@ -15,6 +15,7 @@ import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.game.UnitHolder;
+import ti4.helpers.EronousTiles;
 import ti4.helpers.MapTemplateHelper;
 import ti4.image.draft.SliceSheet;
 import ti4.image.io.ImageUploads;
@@ -240,6 +241,7 @@ public class MiltyDraftHelper {
         MiltyDraftManager manager = new MiltyDraftManager();
         manager.init(sources);
         manager.loadSlicesFromString(input);
+        EronousTiles.refuseInPresetSlices(manager.getSlices());
         return manager.getSlices();
     }
 }

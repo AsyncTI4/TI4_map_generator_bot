@@ -9,6 +9,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 class AddLaw extends GameStateSubcommand {
@@ -29,7 +30,7 @@ class AddLaw extends GameStateSubcommand {
     public void execute(SlashCommandInteractionEvent event) {
         OptionMapping option = event.getOption(Constants.AGENDA_ID);
         if (option == null) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "No agenda ID defined.");
+            MessageHelper.sendMessageToEventChannel(event, Msg.of("agenda.command.noAgendaId"), getGame());
             return;
         }
 
@@ -51,9 +52,9 @@ class AddLaw extends GameStateSubcommand {
 
         boolean success = game.addLaw(option.getAsInt(), optionText);
         if (success) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Law added.");
+            MessageHelper.sendMessageToEventChannel(event, Msg.of("agenda.command.lawAdded"), game);
         } else {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Law ID not found.");
+            MessageHelper.sendMessageToEventChannel(event, Msg.of("agenda.command.lawIdNotFound"), getGame());
         }
     }
 

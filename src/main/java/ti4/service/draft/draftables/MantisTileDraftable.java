@@ -9,9 +9,9 @@ import java.util.function.Consumer;
 import lombok.Getter;
 import lombok.Setter;
 import net.dv8tion.jda.api.components.buttons.Button;
+import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
-import org.apache.commons.lang3.function.Consumers;
 import ti4.draft.DraftCategory;
 import ti4.draft.DraftItem;
 import ti4.draft.items.BlueTileDraftItem;
@@ -24,6 +24,8 @@ import ti4.helpers.settingsFramework.menus.MantisTileDraftableSettings;
 import ti4.helpers.settingsFramework.menus.SettingsMenu;
 import ti4.helpers.settingsFramework.menus.SourceSettings;
 import ti4.logging.BotLogger;
+import ti4.message.GameMessageType;
+import ti4.message.TaggedMessages;
 import ti4.model.DraftErrataModel;
 import ti4.model.MapTemplateModel;
 import ti4.model.MapTemplateModel.MapTemplateTile;
@@ -78,6 +80,7 @@ public class MantisTileDraftable extends Draftable {
 
     public static final DraftableType TYPE = DraftableType.of("MantisTile");
     private static final String ChoiceKeyPrefix = "tile";
+    private static final String PICKED_TILES_PREFIX = "You picked the tiles: ";
 
     public DraftCategory getItemCategory(String choiceKey) {
         if (choiceKey == null) return null;
@@ -261,7 +264,7 @@ public class MantisTileDraftable extends Draftable {
             return;
         }
 
-        StringBuilder summary = new StringBuilder("You picked the tiles: ");
+        StringBuilder summary = new StringBuilder(PICKED_TILES_PREFIX);
         List<DraftChoice> picks =
                 draftManager.getPlayerStates().get(playerUserId).getPicks(TYPE);
         if (picks == null || picks.isEmpty()) {
@@ -279,19 +282,26 @@ public class MantisTileDraftable extends Draftable {
             return; // Not sure this needs to be logged anywhere
         }
 
+        Game game = draftManager.getGame();
+        Set<String> taggedIds = TaggedMessages.taggedIds(game.getName(), GameMessageType.MANTIS_TILE_PICKS);
+        Consumer<Message> tagSummary =
+                msg -> TaggedMessages.tag(game, GameMessageType.MANTIS_TILE_PICKS, playerUserId, msg);
         cardsInfoChannel
                 .getHistory()
                 .retrievePast(10)
                 .queue(messages -> messages.stream()
                         .filter(msg -> !msg.isUsingComponentsV2())
-                        .filter(msg -> msg.getContentRaw().startsWith("You picked the tiles: "))
+                        .filter(TaggedMessages.taggedOr(taggedIds, MantisTileDraftable::isLegacyPickedTilesSummary))
                         .findFirst()
                         .ifPresentOrElse(
-                                msg -> msg.editMessage(summary.toString())
-                                        .queue(Consumers.nop(), BotLogger::catchRestError),
+                                msg -> msg.editMessage(summary.toString()).queue(tagSummary, BotLogger::catchRestError),
                                 () -> cardsInfoChannel
                                         .sendMessage(summary.toString())
-                                        .queue(Consumers.nop(), BotLogger::catchRestError)));
+                                        .queue(tagSummary, BotLogger::catchRestError)));
+    }
+
+    private static boolean isLegacyPickedTilesSummary(Message message) {
+        return message.getContentRaw().startsWith(PICKED_TILES_PREFIX);
     }
 
     @Override

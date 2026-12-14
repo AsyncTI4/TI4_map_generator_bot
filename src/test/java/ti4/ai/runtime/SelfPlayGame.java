@@ -426,6 +426,12 @@ final class SelfPlayGame {
 
     private AiLane lane;
 
+    boolean isDraftingATrade(Player player) {
+        return lane != null
+                && ti4.ai.trade.TradeDrafts.inProgress(
+                        lane.seat(player.getUserID()).memory());
+    }
+
     // The first action phase lets the active seat start its turn's deals in the same tick that begins the phase, before
     // a
     // scenario can force its state; this gives every seat back its turn's deal budget and its used trading windows.
@@ -686,6 +692,11 @@ final class SelfPlayGame {
         lane = snapshot.lane() == null ? null : snapshot.lane().copy();
         env.clock.set(snapshot.clock());
         RandomHelper.useForThisThread((java.util.Random) deserialized(snapshot.random()));
+        // The AI's global breaker counts failed presses on the real clock, which no snapshot holds: playouts run back
+        // to
+        // back would add up one timeline's failures (a lookahead's vetoed horizon press ends each one) until every AI
+        // stopped acting.
+        AiTickRunner.clearRecentFailures();
     }
 
     private static byte[] serialized(java.io.Serializable value) {
@@ -723,6 +734,18 @@ final class SelfPlayGame {
     void forgetObservedGame() {
         observedGame = null;
         observedManaged = null;
+    }
+
+    // Drops what a seat's AI remembers from its own hidden hand (memory, recent choices, last decision inputs), for a
+    // determinized lookahead; pressed buttons are kept so old prompts are not pressed again.
+    void forgetPrivateHistory(String seatId) {
+        if (lane != null) lane.seat(seatId).forgetPrivateHistory();
+    }
+
+    // True while a seat's AI has nothing remembered from its own hidden hand; leak tests check this after a
+    // determinization.
+    boolean remembersNothingPrivate(String seatId) {
+        return lane == null || lane.seat(seatId).hasNoPrivateHistory();
     }
 
     private void saveObserved(Game game, String reason) {

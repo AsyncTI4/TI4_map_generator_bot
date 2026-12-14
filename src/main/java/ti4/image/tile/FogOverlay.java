@@ -15,6 +15,7 @@ import ti4.image.draw.OutlinedText;
 import ti4.image.draw.TextWrap;
 import ti4.image.io.ImageHelper;
 import ti4.image.io.ImageResources;
+import ti4.service.fow.FogMemoryLabel;
 
 final class FogOverlay {
 
@@ -37,10 +38,11 @@ final class FogOverlay {
         if (label == null) {
             return;
         }
-        if (label.startsWith("Rnd")) {
-            drawRoundLabel(g, label);
+        String text = FogMemoryLabel.displayText(label);
+        if (FogMemoryLabel.marksRoundSeen(label)) {
+            drawRoundLabel(g, text);
         } else {
-            drawCentredLabel(g, label);
+            drawCentredLabel(g, text);
         }
     }
 

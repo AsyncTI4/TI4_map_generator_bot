@@ -10,6 +10,7 @@ import java.util.Set;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.image.draw.ColorUtil;
+import ti4.image.draw.ImageText;
 import ti4.image.io.Fonts;
 
 final class StrategyCardRow {
@@ -44,10 +45,10 @@ final class StrategyCardRow {
             }
             int tradeGoods = ctx.fog().isPrivate() || scPicked.contains(sc) ? 0 : scTGs.getValue();
             g2.setFont(Fonts.ti(64));
-            int width = g2.getFontMetrics().stringWidth(Integer.toString(sc));
+            int width = ImageText.stringWidth(g2, Integer.toString(sc));
             if (tradeGoods > 0) {
                 g2.setFont(Fonts.ti(24));
-                width = Math.max(width, g2.getFontMetrics().stringWidth("TG:" + tradeGoods));
+                width = Math.max(width, ImageText.stringWidth(g2, "TG:" + tradeGoods));
             }
             labels.add(new Label(sc, tradeGoods, width));
         }
@@ -60,7 +61,7 @@ final class StrategyCardRow {
         int sc = label.sc();
         String scText = Integer.toString(sc);
         g2.setFont(Fonts.ti(64));
-        int textWidth = g2.getFontMetrics().stringWidth(scText);
+        int textWidth = ImageText.stringWidth(g2, scText);
         boolean scPicked = game.getPlayers().values().stream()
                 .anyMatch(player -> player.getSCs().contains(sc));
 
@@ -69,7 +70,7 @@ final class StrategyCardRow {
             if (!game.getStoredValue("exhaustedSC" + sc).isEmpty()) {
                 g2.setColor(Color.GRAY);
             }
-            g2.drawString(scText, x, baseline);
+            ImageText.drawString(g2, scText, x, baseline);
             ctx.overlays()
                     .add(
                             game.getStrategyCardModelByInitiative(sc).orElse(null),
@@ -81,14 +82,14 @@ final class StrategyCardRow {
                 g2.setFont(Fonts.ti(24));
                 g2.setColor(Color.WHITE);
                 String tgMsg = "TG:" + label.tradeGoods();
-                int tgMsgTextWidth = g2.getFontMetrics().stringWidth(tgMsg);
-                g2.drawString(tgMsg, x + textWidth / 2 - tgMsgTextWidth / 2, baseline + 30);
+                int tgMsgTextWidth = ImageText.stringWidth(g2, tgMsg);
+                ImageText.drawString(g2, tgMsg, x + textWidth / 2 - tgMsgTextWidth / 2, baseline + 30);
             }
         }
         if (fogPrivate && game.getScPlayed().getOrDefault(sc, false)) {
             g2.setColor(Color.GRAY);
             g2.setFont(Fonts.ti(64));
-            g2.drawString(scText, x, baseline);
+            ImageText.drawString(g2, scText, x, baseline);
         }
     }
 }

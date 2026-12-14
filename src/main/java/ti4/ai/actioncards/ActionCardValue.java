@@ -94,6 +94,10 @@ public class ActionCardValue {
         return bestPlay(game, seat, PlayMoment.IN_TURN, window);
     }
 
+    private static final Comparator<Candidate> BY_MARGIN = Comparator.comparingDouble(Candidate::margin)
+            .thenComparingDouble(Candidate::value)
+            .thenComparing(Candidate::alias, Comparator.reverseOrder());
+
     private static Optional<Candidate> bestPlay(Game game, Player seat, PlayMoment moment, Window... windows) {
         if (AiSettings.usesLegacyActionCards(seat)) return Optional.empty();
         return seat.getActionCards().keySet().stream()
@@ -102,9 +106,25 @@ public class ActionCardValue {
                 .filter(candidate -> candidate.value()
                         >= HandPressure.share(game, seat, moment, candidate.alias())
                                 * ActionCardPrior.keepPrior(candidate.alias()))
-                .max(Comparator.comparingDouble(Candidate::margin)
-                        .thenComparingDouble(Candidate::value)
-                        .thenComparing(Candidate::alias, Comparator.reverseOrder()));
+                .max(BY_MARGIN);
+    }
+
+    public record TurnOption(String alias, double gain, double keep, boolean urgent) {}
+
+    public static List<TurnOption> turnOptions(Game game, Player seat) {
+        if (!ActionCardRules.mayPlayNow(game, seat)) return List.of();
+        List<Window> windows = List.of(Window.ECONOMY, Window.COMPONENT_ACTION);
+        double stall = Stall.actionValue(game, seat);
+        return seat.getActionCards().keySet().stream()
+                .map(alias -> candidate(game, seat, alias, windows, PlayMoment.IN_TURN))
+                .flatMap(Optional::stream)
+                .map(candidate -> new TurnOption(
+                        candidate.alias(),
+                        candidate.value() - stall,
+                        HandPressure.share(game, seat, PlayMoment.IN_TURN, candidate.alias())
+                                * ActionCardPrior.keepPrior(candidate.alias()),
+                        candidate.urgent()))
+                .toList();
     }
 
     private static Optional<Candidate> candidate(

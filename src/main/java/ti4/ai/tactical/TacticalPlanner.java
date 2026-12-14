@@ -27,6 +27,7 @@ import javax.annotation.Nullable;
 import lombok.experimental.UtilityClass;
 import ti4.ai.AiExperiments;
 import ti4.ai.brain.DecisionMemo;
+import ti4.ai.brain.Reentry;
 import ti4.ai.brain.SaveMemo;
 import ti4.ai.eval.AnomalyRules;
 import ti4.ai.eval.BoardView;
@@ -67,11 +68,13 @@ import ti4.ai.scoring.ScoringReserve;
 import ti4.ai.scoring.ScoringStakes;
 import ti4.ai.scoring.SpendCost;
 import ti4.ai.scoring.Wallet;
+import ti4.ai.scoring.WinOdds;
 import ti4.ai.secrets.ActionSecretTiming;
 import ti4.ai.strategy.CardValueScale;
 import ti4.ai.strategy.MecatolCash;
 import ti4.ai.strategy.OpeningHold;
 import ti4.ai.strategy.TechPath;
+import ti4.ai.strategy.TokenPurchase;
 import ti4.ai.tactical.DefenseOutlook.Blend;
 import ti4.ai.tactical.IncomingForces.Exclusion;
 import ti4.ai.tactical.TacticalPlan.Kind;
@@ -141,6 +144,7 @@ public class TacticalPlanner {
     private static final double FOREIGN_PLANET_PENALTY = 1.0;
     private static final double FRONTIER_POSITION_VALUE = 1.0;
     private static final String DARK_ENERGY_TAP = "det";
+    private static final String SHARED_ATTACKS = "tactical.attack.shared";
     private static final String HAZARDOUS = "hazardous";
     private static final int INFANTRY = 0;
     private static final int MECH = 1;
@@ -215,18 +219,35 @@ public class TacticalPlanner {
         }
     }
 
+    public static List<TacticalPlan> affordable(Game game, Player seat, List<SetupHint> hints) {
+        if (seat.getTacticalCC() <= 0) return List.of();
+        return Affordable.of(new Context(game, seat, Set.of(), hints)).withinBudget();
+    }
+
+    private record Affordable(List<TacticalPlan> all, List<TacticalPlan> withinBudget, int reservedTokens) {
+
+        static Affordable of(Context context) {
+            Game game = context.game;
+            Player seat = context.seat;
+            int reservedTokens = ScoringReserve.of(game, seat).tokens();
+            List<TacticalPlan> ranked = candidates(context, tile -> activatable(game, seat, tile), STALL_MIN_SCORE);
+            boolean keepsReserve = coversReserve(seat, reservedTokens);
+            if (!keepsReserve) reservedTokens = 0;
+            List<TacticalPlan> all = keepsReserve ? ranked : outweighingTheReserve(game, seat, ranked);
+            return new Affordable(all, withinTokenBudget(all, seat.getTacticalCC() - reservedTokens), reservedTokens);
+        }
+    }
+
     private static Optional<TacticalPlan> bestAffordable(Game game, Player seat, List<SetupHint> hints) {
         if (seat.getTacticalCC() <= 0) return Optional.empty();
-        int reservedTokens = ScoringReserve.of(game, seat).tokens();
         Context context = new Context(game, seat, Set.of(), hints);
-        List<TacticalPlan> ranked = candidates(context, tile -> activatable(game, seat, tile), STALL_MIN_SCORE);
-        boolean keepsReserve = coversReserve(seat, reservedTokens);
-        if (!keepsReserve) reservedTokens = 0;
-        List<TacticalPlan> all = keepsReserve ? ranked : outweighingTheReserve(game, seat, ranked);
+        Affordable affordable = Affordable.of(context);
+        int reservedTokens = affordable.reservedTokens();
+        List<TacticalPlan> all = affordable.all();
         Optional<TacticalPlan> hold = holdForWarfareBuild(context, all).or(() -> holdForGravityDrive(context, all));
         if (hold.isPresent()) return hold;
         if (stallsWithAStrategyCard(context, all)) return Optional.empty();
-        List<TacticalPlan> plans = withinTokenBudget(all, seat.getTacticalCC() - reservedTokens);
+        List<TacticalPlan> plans = affordable.withinBudget();
         if (plans.isEmpty()) return Optional.empty();
         TacticalPlan top = plans.getFirst();
         boolean anotherActionAfter =
@@ -5753,9 +5774,35 @@ public class TacticalPlanner {
         Optional<TacticalPlan> attackPlan(Tile tile) {
             Optional<TacticalPlan> known = attacks.get(tile.getPosition());
             if (known != null) return known;
-            Optional<TacticalPlan> computed = bestAttack(this, tile);
+            Optional<TacticalPlan> computed = sharedAttack(tile);
             attacks.put(tile.getPosition(), computed);
             return computed;
+        }
+
+        private Optional<TacticalPlan> sharedAttack(Tile tile) {
+            if (!Reentry.holdsNone()) return bestAttack(this, tile);
+            return DecisionMemo.remember(
+                    () -> bestAttack(this, tile),
+                    SHARED_ATTACKS,
+                    game,
+                    game.getLastModifiedDate(),
+                    unsavedState(game),
+                    Objects.toString(PromiseBook.stored(game), ""),
+                    seat,
+                    tile.getPosition(),
+                    freed,
+                    tokenFree,
+                    FleetLimit.ships(seat),
+                    MoveBoost.extra(seat),
+                    ShipSpeed.flankSpeedPlayed(game, seat, activeSystem(game)),
+                    MoveEnablers.key(game, seat),
+                    MovementAssumptions.key(),
+                    SkippedSpaceCombat.assumedFaction(),
+                    DecidingSeat.currentUserId(),
+                    ImaginedTurn.cacheMark(seat),
+                    ImaginedTurn.seatFaction(),
+                    TokenPurchase.estimatingPlans(),
+                    WinOdds.pricingMecatolTake());
         }
 
         ObjectiveValue objectives() {

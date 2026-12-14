@@ -6,6 +6,7 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.helpers.Constants;
 import ti4.helpers.PromissoryNoteHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 class PNInfo extends GameStateSubcommand {
@@ -19,6 +20,6 @@ class PNInfo extends GameStateSubcommand {
     @Override
     public void execute(SlashCommandInteractionEvent event) {
         PromissoryNoteHelper.sendPromissoryNoteInfo(getGame(), getPlayer(), true, event);
-        MessageHelper.sendMessageToEventChannel(event, "Promissory note info sent.");
+        MessageHelper.sendMessageToEventChannel(event, Msg.of("transaction.command.pnInfoSent"), getGame());
     }
 }

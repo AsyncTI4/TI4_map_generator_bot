@@ -7,6 +7,10 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.actioncard.DisableService;
 
@@ -19,15 +23,19 @@ class DisableButtonHandler {
         if (tile == null || !DisableService.hasOpposingPds(game, tile, player)) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    player.getRepresentationUnfogged()
-                            + ", the active system contains no PDS belonging to your opponents, so _Disable_ has nothing to disable.");
+                    Msg.of("ac.disable.nothingToDisable").with("player", Arg.player(player, PlayerForm.UNFOGGED)),
+                    Lang.forCorrectChannel(player),
+                    game);
             return;
         }
         DisableService.activate(game, tile, player);
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 game.isFowMode() ? player.getCorrectChannel() : event.getChannel(),
-                player.getFactionEmojiOrColor() + " resolved _Disable_: the PDS in " + tile.getRepresentation()
-                        + " that belong to your opponents lose PLANETARY SHIELD and SPACE CANNON during this invasion.");
+                Msg.of("ac.disable.resolved")
+                        .with("player", Arg.player(player, PlayerForm.FACTION_EMOJI_OR_COLOR))
+                        .with("system", Arg.raw(tile.getRepresentation())),
+                Lang.forCorrectChannel(player),
+                game);
     }
 }

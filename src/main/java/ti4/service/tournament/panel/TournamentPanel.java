@@ -1,6 +1,7 @@
 package ti4.service.tournament.panel;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -59,7 +60,8 @@ public final class TournamentPanel {
         PLAYERS("Players"),
         GROUPS("Groups"),
         SETUP("Game setup"),
-        CREATE("Create");
+        CREATE("Create"),
+        DURING("During");
 
         final String label;
 
@@ -137,14 +139,20 @@ public final class TournamentPanel {
         if (tournament.isFogMode() && TournamentDiscord.isPanelPublic(tournament)) {
             view = view.withLead(TextDisplay.of(PUBLIC_FOG_WARNING)).withWarning(true);
         }
-        List<ActionRow> navigation = List.of(
-                ActionRow.of(ComponentPanel.tabButtons(
-                        List.of(Tab.values()),
-                        context.tab(),
-                        tab -> PanelIds.of(TAB, context.id(), tab.name()),
-                        tab -> tab.label)),
-                ActionRow.of(utilityButtons(context, view.pageCount())));
+        List<ActionRow> navigation = new ArrayList<>(ActionRow.partitionOf(ComponentPanel.tabButtons(
+                visibleTabs(context),
+                context.tab(),
+                tab -> PanelIds.of(TAB, context.id(), tab.name()),
+                tab -> tab.label)));
+        navigation.add(ActionRow.of(utilityButtons(context, view.pageCount())));
         return ComponentPanel.compose(header(context), notice, view, navigation);
+    }
+
+    private static List<Tab> visibleTabs(Context context) {
+        boolean hasGames = TournamentPanelDuring.hasGames(context.entries());
+        return Arrays.stream(Tab.values())
+                .filter(tab -> tab != Tab.DURING || hasGames)
+                .toList();
     }
 
     private static PanelView viewFor(Context context) {
@@ -154,6 +162,7 @@ public final class TournamentPanel {
             case GROUPS -> TournamentPanelGroups.view(context);
             case SETUP -> TournamentPanelSetup.view(context);
             case CREATE -> TournamentPanelCreate.view(context);
+            case DURING -> TournamentPanelDuring.view(context);
         };
     }
 

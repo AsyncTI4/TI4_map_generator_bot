@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
+import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.apache.commons.lang3.StringUtils;
 import ti4.discord.interactions.buttons.Buttons;
@@ -17,6 +18,7 @@ import ti4.helpers.AliasHandler;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.CommandCounterHelper;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
@@ -42,7 +44,7 @@ public class ZephyrionLeaderHandler {
                 }
                 if (otherPlayer.getFaction().equalsIgnoreCase(faction)) {
                     buttons.add(Buttons.gray(
-                            "zephAgentRes_" + faction + "_" + ship,
+                            "zephAgentRes_" + (game.isFowMode() ? otherPlayer.getColor() : faction) + "_" + ship,
                             StringUtils.capitalize(ship),
                             otherPlayer.getFactionEmojiOrColor()));
                 }
@@ -72,8 +74,10 @@ public class ZephyrionLeaderHandler {
             }
         }
         if (validTiles.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    game.getMainGameChannel(),
+            announce(
+                    game,
+                    player,
+                    p2,
                     p2.getRepresentationNoPing() + " has no " + StringUtils.capitalize(unitTypeString)
                             + " in a system that contains 1 of their command tokens, so nothing is destroyed.");
             ButtonHelper.deleteMessage(event);
@@ -95,7 +99,7 @@ public class ZephyrionLeaderHandler {
                         StringUtils.capitalize(unitTypeString) + " in " + tile.getRepresentationForButtons(game, p2)));
             }
             MessageHelper.sendMessageToChannelWithButtons(
-                    game.getMainGameChannel(),
+                    targetChannel(game, p2),
                     p2.getRepresentation() + ", choose which ship to destroy.",
                     destroyButtons);
             ButtonHelper.deleteMessage(event);
@@ -121,14 +125,34 @@ public class ZephyrionLeaderHandler {
 
         UnitKey unitKey = Mapper.getUnitKey(AliasHandler.resolveUnit(unitTypeString), p2.getColorID());
         DestroyUnitService.destroyUnit(event, tile, game, unitKey, 1, tile.getSpaceUnitHolder(), false);
-        MessageHelper.sendMessageToChannel(
-                game.getMainGameChannel(),
-                p2.getRepresentationNoPing() + " destroyed 1 " + StringUtils.capitalize(unitTypeString) + " in "
-                        + tile.getRepresentationForButtons(game, p2) + ".");
+        String destroyed =
+                p2.getRepresentationNoPing() + " destroyed 1 " + StringUtils.capitalize(unitTypeString) + " in ";
+        if (game.isFowMode()) {
+            FoWHelper.notifyPlayerAndAffectedInFog(
+                    game,
+                    player,
+                    destroyed + tile.getRepresentationForButtons(game, player) + ".",
+                    p2,
+                    destroyed + tile.getRepresentationForButtons(game, p2) + ".");
+        } else {
+            announce(game, player, p2, destroyed + tile.getRepresentationForButtons(game, p2) + ".");
+        }
         payDestroyedShipCost(p2, unitTypeString);
 
         offerCapacityRemovalButtons(event, game, p2, tile);
         ButtonHelper.deleteMessage(event);
+    }
+
+    private static MessageChannel targetChannel(Game game, Player target) {
+        return game.isFowMode() ? target.getCorrectChannel() : game.getMainGameChannel();
+    }
+
+    private static void announce(Game game, Player actor, Player target, String message) {
+        if (!game.isFowMode()) {
+            MessageHelper.sendMessageToChannel(game.getMainGameChannel(), message);
+            return;
+        }
+        FoWHelper.notifyPlayerAndAffectedInFog(game, actor, target, message);
     }
 
     private static void payDestroyedShipCost(Player p2, String unitTypeString) {
@@ -174,7 +198,7 @@ public class ZephyrionLeaderHandler {
         }
         buttons.add(Buttons.DONE_DELETE_BUTTONS);
         MessageHelper.sendMessageToChannelWithButtons(
-                game.getMainGameChannel(),
+                targetChannel(game, p2),
                 p2.getRepresentation() + ", remove units that exceed capacity and gain 1 trade good each.",
                 buttons);
     }
@@ -195,7 +219,7 @@ public class ZephyrionLeaderHandler {
         player.gainTG(1, true);
         ButtonHelperAgents.resolveArtunoCheck(player, 1);
         MessageHelper.sendMessageToChannel(
-                game.getMainGameChannel(),
+                targetChannel(game, player),
                 player.getRepresentationNoPing() + " removed 1 " + StringUtils.capitalize(unitTypeString)
                         + " and gained 1 trade good.");
 

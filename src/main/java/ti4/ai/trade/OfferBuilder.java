@@ -289,6 +289,7 @@ class OfferBuilder {
         Draft draft = build.draft();
         if (draft.purpose() == Purpose.EXTORTION) Extortion.addDetails(build.game(), build.seat(), build.partner());
         PendingOffers.record(build.context(), build.partner(), draft.purpose(), draft.target());
+        Negotiations.sent(build.context(), build.partner(), draft.purpose(), draft.target());
         TradeLegality.useWindow(build.context(), build.partner(), draft.purpose());
         Draft.clear(build.context().memory());
         return Optional.of(AiDecision.press(
@@ -366,8 +367,8 @@ class OfferBuilder {
             context.memory().put(TradeCardRules.settledKey(build.game(), build.partner()), ABORTED);
         }
         Draft.clear(context.memory());
-        if (build.current().isEmpty()) return Optional.empty();
         Optional<Step> builder = BuilderPrompts.newestBuilder(context, build.partner(), Long.MIN_VALUE);
+        if (build.current().isEmpty()) return builder.flatMap(step -> endTransaction(build, step));
         Optional<PromptButton> reset = builder.flatMap(
                 step -> step.button(BuilderPrompts.RESET + build.partner().getColor()));
         if (reset.isPresent()) {
@@ -386,11 +387,10 @@ class OfferBuilder {
         AiTurnContext context = build.context();
         long since = build.draft().lastPressAt() - BuilderPrompts.SAME_STEP_TOLERANCE_MILLIS;
         Optional<Step> builder = BuilderPrompts.newestBuilder(context, build.partner(), since);
-        Optional<PromptButton> delete = builder.flatMap(step -> step.button(BuilderPrompts.DELETE));
-        if (delete.isPresent()) {
+        Optional<AiDecision> end = builder.flatMap(step -> endTransaction(build, step));
+        if (end.isPresent()) {
             Draft.clear(context.memory());
-            return Optional.of(
-                    AiDecision.press(builder.get().prompt(), delete.get(), "trade: delete the abandoned transaction"));
+            return end;
         }
         if (build.now() - build.draft().lastPressAt() < STEP_WAIT_MILLIS) {
             return Optional.of(new AiDecision.Wait(
@@ -433,10 +433,14 @@ class OfferBuilder {
                     "trade: clear the transaction with " + build.partner().getFaction());
         }
         Draft.clear(build.context().memory());
-        return builder.button(BuilderPrompts.DELETE)
-                .map(delete -> AiDecision.press(
+        return endTransaction(build, builder);
+    }
+
+    private static Optional<AiDecision> endTransaction(Build build, Step builder) {
+        return BuilderPrompts.endButton(builder, build.seat(), build.partner())
+                .map(end -> AiDecision.press(
                         builder.prompt(),
-                        delete,
+                        end,
                         "trade: delete the transaction with " + build.partner().getFaction()));
     }
 

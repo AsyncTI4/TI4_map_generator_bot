@@ -9,6 +9,7 @@ import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.handlers.unit.monuments.TheodisiMonumentsHandler;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
@@ -47,6 +48,16 @@ public class StonebornBreakthroughHandler {
 
     @ButtonHandler(SELECT_FRAGMENT)
     public static void selectFragment(ButtonInteractionEvent event, Game game, Player player, String buttonID) {
+        selectFragment(event, game, player, buttonID, false);
+    }
+
+    @ButtonHandler("refragmentAsterith_")
+    public static void selectAsterithFragment(ButtonInteractionEvent event, Game game, Player player, String buttonID) {
+        selectFragment(event, game, player, SELECT_FRAGMENT + buttonID.substring("refragmentAsterith_".length()), true);
+    }
+
+    private static void selectFragment(
+            ButtonInteractionEvent event, Game game, Player player, String buttonID, boolean asterith) {
         RefragmentState state = getState(game, player);
         if (state == null || !player.hasUnlockedBreakthrough(state.breakthrough())) {
             ButtonHelper.deleteMessage(event);
@@ -75,7 +86,11 @@ public class StonebornBreakthroughHandler {
             return;
         }
 
-        ButtonHelperExplore.resolvePurgedFragments(game, player, event, List.of(fragment));
+        if (asterith) {
+            if (!TheodisiMonumentsHandler.useAsterith(game, player, model.getType(), event)) return;
+        } else {
+            ButtonHelperExplore.resolvePurgedFragments(game, player, event, List.of(fragment));
+        }
         if (isUnknownFragment(model)) {
             game.setStoredValue(stateKey(player), state.breakthrough() + "||" + gainCount(state.breakthrough()));
             offerTraitSelection(event, game, player);
@@ -201,7 +216,7 @@ public class StonebornBreakthroughHandler {
     }
 
     private static List<Button> fragmentButtons(Player player) {
-        return player.getFragments().stream()
+        List<Button> buttons = new ArrayList<>(player.getFragments().stream()
                 .map(Mapper::getExplore)
                 .filter(Objects::nonNull)
                 .filter(model -> Constants.FRAGMENT.equalsIgnoreCase(model.getResolution()))
@@ -209,7 +224,10 @@ public class StonebornBreakthroughHandler {
                         player.factionButtonChecker() + SELECT_FRAGMENT + model.getAlias(),
                         "Purge " + model.getName(),
                         ExploreEmojis.getFragEmoji(model.getType())))
-                .toList();
+                .toList());
+        buttons.addAll(
+                TheodisiMonumentsHandler.getAsterithFragmentButtons(player.getGame(), player, "refragmentAsterith_"));
+        return buttons;
     }
 
     private static List<Button> purgedFragmentButtons(Game game, Player player, String excludedTrait) {

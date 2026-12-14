@@ -13,6 +13,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.CommandCounterHelper;
+import ti4.helpers.FoWHelper;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.leader.agent.AgentLifecycle;
@@ -138,7 +139,7 @@ public final class RevenantVerydithAgent extends AgentModule<RevenantVerydithAge
     static List<Button> targetButtons(Game game, Player player) {
         return game.getRealPlayersExcludingThis(player).stream()
                 .map(target -> Buttons.green(
-                        ownedButtonId(player, ID, OTHER + target.getFaction()),
+                        ownedButtonId(player, ID, OTHER + FoWHelper.factionOrColorForButtonId(target)),
                         target.getFactionNameOrColor(),
                         target.fogSafeEmoji()))
                 .toList();

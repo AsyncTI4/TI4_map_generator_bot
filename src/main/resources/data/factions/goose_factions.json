@@ -40,7 +40,7 @@
             "jotunn_pds",
             "spacedock"
         ],
-        "complexity": "Medium",
+        "complexity": "Moderate",
         "preferredColours": ["ice", "blu", "gray", "nvy"],
         "source": "goose"
     },
@@ -87,7 +87,7 @@
             "pds",
             "spacedock"
         ],
-        "complexity": "Medium",
+        "complexity": "Moderate",
         "preferredColours": ["red", "blk", "copper", "brown"],
         "source": "goose"
     },
@@ -140,7 +140,7 @@
     },
     {
         "alias": "valdyrjur",
-        "factionName": "Valdyrjur Vanguard",
+        "factionName": "The Valdyrjur Vanguard",
         "homeSystem": "ao13",
         "startingFleet": "1 cv, 1 dn, 1 dd, 2 ff, 3 inf valhalla, 1 sd valhalla",
         "commodities": 4,
@@ -180,7 +180,7 @@
             "pds",
             "spacedock"
         ],
-        "complexity": "Medium",
+        "complexity": "Moderate",
         "preferredColours": ["gold", "ylw", "red", "blu"],
         "source": "goose"
     }

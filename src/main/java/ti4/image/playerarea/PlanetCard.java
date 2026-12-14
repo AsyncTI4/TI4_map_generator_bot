@@ -1,9 +1,11 @@
 package ti4.image.playerarea;
 
 import java.awt.Color;
+import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import org.apache.commons.lang3.StringUtils;
@@ -11,8 +13,10 @@ import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.ModelType;
 import ti4.image.draw.ColorUtil;
 import ti4.image.draw.FactionIcons;
+import ti4.image.draw.ImageText;
 import ti4.image.draw.PaImage;
 import ti4.image.draw.VerticalText;
 import ti4.image.io.Fonts;
@@ -73,17 +77,26 @@ final class PlanetCard {
             drawResourcesAndInfluence(ctx, planet, statusOfPlanet, cardX, y);
 
             g2.setColor(isExhausted ? Color.GRAY : Color.WHITE);
-            if (planetModel.getShrinkNamePNAttach()) {
-                VerticalText.draw(g2, planetModel.getShortName().toUpperCase(), cardX + 9, y + 144, Fonts.ti(16));
-            } else {
-                VerticalText.draw(g2, planetModel.getShortName().toUpperCase(), cardX + 7, y + 144, Fonts.ti(18));
-            }
+            drawName(ctx, planetModel, cardX, y);
             drawCommodities(ctx, player, planet, cardX, y);
             return deltaX + CARD_STEP;
         } catch (Exception e) {
             BotLogger.error(new LogOrigin(player), "could not print out planet: " + planetName.toLowerCase(), e);
         }
         return deltaX;
+    }
+
+    static void drawName(PlayerAreaContext ctx, PlanetModel planet, int x, int y) {
+        Graphics2D g2 = ctx.g2();
+        boolean shrink = planet.getShrinkNamePNAttach();
+        Font font = Fonts.ti(shrink ? 16 : 18);
+        String english = planet.getShortName();
+        String name = Mapper.getLocalizedText().shortName(ModelType.PLANET, planet.getAlias(), english, ctx.language());
+        if (english.equals(name)) {
+            VerticalText.draw(g2, english.toUpperCase(Locale.ROOT), x + (shrink ? 9 : 7), y + 144, font);
+        } else {
+            VerticalText.drawFitted(g2, name, x, y + 144, 144, DETAIL_X, font);
+        }
     }
 
     private static Coexistence coexistence(Player player, String planetName) {
@@ -236,19 +249,19 @@ final class PlanetCard {
         drawDetail(g2, x + DETAIL_X, y + 125, infFileName);
 
         g2.setFont(Fonts.ti(16));
-        int offset = 11 - g2.getFontMetrics().stringWidth("" + resources) / 2;
+        int offset = 11 - ImageText.stringWidth(g2, "" + resources) / 2;
         if (gardenWorld) {
             g2.setColor(Color.BLACK);
             for (int i = -1; i <= 1; i++) {
                 for (int j = -1; j <= 1; j++) {
-                    g2.drawString("" + resources, x + DETAIL_X + offset + i, y + 119 + j);
+                    ImageText.drawString(g2, "" + resources, x + DETAIL_X + offset + i, y + 119 + j);
                 }
             }
         }
         g2.setColor(Color.WHITE);
-        g2.drawString("" + resources, x + DETAIL_X + offset, y + 119);
-        offset = 10 - g2.getFontMetrics().stringWidth("" + influence) / 2;
-        g2.drawString("" + influence, x + 27 + offset, y + 141);
+        ImageText.drawString(g2, "" + resources, x + DETAIL_X + offset, y + 119);
+        offset = 10 - ImageText.stringWidth(g2, "" + influence) / 2;
+        ImageText.drawString(g2, "" + influence, x + 27 + offset, y + 141);
     }
 
     private static void drawCommodities(PlayerAreaContext ctx, Player player, Planet planet, int x, int y) {
@@ -258,18 +271,18 @@ final class PlanetCard {
             int comms = Integer.parseInt(game.getStoredValue("CommsOnPlanet" + planet.getName()));
             g2.setColor(Color.GRAY);
             g2.setFont(Fonts.ti(26));
-            int offset = 20 - g2.getFontMetrics().stringWidth("" + comms) / 2;
+            int offset = 20 - ImageText.stringWidth(g2, "" + comms) / 2;
             if (game.isFacilitiesMode()) {
                 g2.setColor(ColorUtil.TradeGoodColor);
             }
-            g2.drawString(Integer.toString(comms), x + 15 + offset, y + 67);
+            ImageText.drawString(g2, Integer.toString(comms), x + 15 + offset, y + 67);
         }
         if (player.getHarvestCounter() > 0 && "uikos".equalsIgnoreCase(planet.getName())) {
             int harvest = player.getHarvestCounter();
             g2.setFont(Fonts.ti(26));
-            int offset = 20 - g2.getFontMetrics().stringWidth("" + harvest) / 2;
+            int offset = 20 - ImageText.stringWidth(g2, "" + harvest) / 2;
             g2.setColor(Color.GRAY);
-            g2.drawString(Integer.toString(harvest), x + offset - 10, y + 69);
+            ImageText.drawString(g2, Integer.toString(harvest), x + offset - 10, y + 69);
         }
     }
 

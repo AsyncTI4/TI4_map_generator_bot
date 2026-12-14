@@ -14,10 +14,10 @@ import ti4.game.Game;
 import ti4.game.Leader;
 import ti4.game.Planet;
 import ti4.game.Player;
-import ti4.helpers.Constants;
 import ti4.model.Mapper;
 import ti4.model.PublicObjectiveModel;
 import ti4.service.info.ListPlayerInfoService;
+import ti4.service.objectives.CustomObjective;
 
 @Data
 public class WebScoreBreakdown {
@@ -77,21 +77,16 @@ public class WebScoreBreakdown {
     private static final String RELIC_STYX = "styx";
 
     // Custom public objective names (used in game.getRevealedPublicObjectives())
-    private static final String CUSTOM_PO_SHARD = "Shard of the Throne";
-    private static final String CUSTOM_PO_SHARD_PREFIX = "Shard of the Throne (";
     private static final String CUSTOM_PO_SUPPORT_FOR_THRONE = "support_for_the_throne";
     private static final String CUSTOM_PO_STYX = "A Song Like Marrow";
 
     // Hardcoded metadata for losable agendas
-    private static final Set<String> LOSABLE_AGENDAS = Set.of("political_censure", "mutiny");
+    private static final List<String> LOSABLE_AGENDA_PREFIXES = List.of("political censure", "mutiny");
 
     // Known relic and special keys to skip when processing customPublicVP
     private static final Set<String> KNOWN_RELIC_AND_SPECIAL_KEYS = Set.of(
-            Constants.CUSTODIAN,
-            Constants.IMPERIAL_RIDER,
             RELIC_SHARD,
             RELIC_SHARD_ABSOL,
-            CUSTOM_PO_SHARD,
             RELIC_CROWN,
             RELIC_CROWN_BALDRICK,
             RELIC_LATVINIA,
@@ -143,13 +138,13 @@ public class WebScoreBreakdown {
                 }
 
                 // Handle custodians - can be multi-scored (check BEFORE the Mapper check)
-                if (Constants.CUSTODIAN.equals(poKey)) {
+                if (CustomObjective.CUSTODIANS.matches(poKey)) {
                     addMultiScoredEntries(player, scoringPlayers, EntryType.CUSTODIAN, game, custodianEntries);
                     continue;
                 }
 
                 // Handle imperial - can be multi-scored (check BEFORE the Mapper check)
-                if (Constants.IMPERIAL_RIDER.equals(poKey)) {
+                if (CustomObjective.IMPERIAL_RIDER.matches(poKey)) {
                     addMultiScoredEntries(player, scoringPlayers, EntryType.IMPERIAL, game, imperialEntries);
                     continue;
                 }
@@ -237,7 +232,7 @@ public class WebScoreBreakdown {
 
                 // Skip custodian/imperial/relics which we already handled as specific types
                 // Note: Shard can appear as both relic ID and custom PO name in the map
-                if (KNOWN_RELIC_AND_SPECIAL_KEYS.contains(key) || key.startsWith(CUSTOM_PO_SHARD_PREFIX)) {
+                if (KNOWN_RELIC_AND_SPECIAL_KEYS.contains(key) || isHandledCustomObjective(key)) {
                     continue;
                 }
 
@@ -254,12 +249,13 @@ public class WebScoreBreakdown {
 
                 // Check if this is a multi-scored custom objective
                 int count = Collections.frequency(scoringPlayers, player.getUserID());
-                boolean losable = isAgendaLosable(key);
+                String englishName = CustomObjective.englishName(key);
+                boolean losable = isAgendaLosable(englishName);
 
                 for (int i = 0; i < count; i++) {
-                    ScoreBreakdownEntry entry =
-                            createEntry(EntryType.AGENDA, null, key, EntryState.SCORED, losable, vp, null, null);
-                    entry.setDescription(key);
+                    ScoreBreakdownEntry entry = createEntry(
+                            EntryType.AGENDA, null, englishName, EntryState.SCORED, losable, vp, null, null);
+                    entry.setDescription(englishName);
                     agendaEntries.add(entry);
                 }
             }
@@ -318,7 +314,7 @@ public class WebScoreBreakdown {
                 }
 
                 // Skip special objectives
-                if (Constants.CUSTODIAN.equals(poKey) || Constants.IMPERIAL_RIDER.equals(poKey)) {
+                if (CustomObjective.CUSTODIANS.matches(poKey) || CustomObjective.IMPERIAL_RIDER.matches(poKey)) {
                     continue;
                 }
 
@@ -572,8 +568,15 @@ public class WebScoreBreakdown {
         return "";
     }
 
+    private static boolean isHandledCustomObjective(String key) {
+        return CustomObjective.CUSTODIANS.matches(key)
+                || CustomObjective.IMPERIAL_RIDER.matches(key)
+                || CustomObjective.SHARD_OF_THE_THRONE.matches(key);
+    }
+
     private static boolean isAgendaLosable(String agendaKey) {
-        return LOSABLE_AGENDAS.contains(agendaKey);
+        String normalized = agendaKey.toLowerCase().replace('_', ' ');
+        return LOSABLE_AGENDA_PREFIXES.stream().anyMatch(normalized::startsWith);
     }
 
     private static boolean hasPlayerScoredObjective(Player player, String objectiveKey, Game game) {

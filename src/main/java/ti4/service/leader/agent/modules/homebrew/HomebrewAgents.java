@@ -23,9 +23,12 @@ import ti4.service.leader.agent.modules.homebrew.bluereverie.XinAgent;
 import ti4.service.leader.agent.modules.homebrew.frmisc.XyrixAgent;
 import ti4.service.leader.agent.modules.homebrew.goose.BrynfolkAgent;
 import ti4.service.leader.agent.modules.homebrew.goose.JotunnAgent;
+import ti4.service.leader.agent.modules.homebrew.goose.VaettirAgent;
+import ti4.service.leader.agent.modules.homebrew.goose.ValdyrjurAgent;
 import ti4.service.leader.agent.modules.homebrew.theodisi.ArcanumAgent;
 import ti4.service.leader.agent.modules.homebrew.theodisi.GolgiAgent;
 import ti4.service.leader.agent.modules.homebrew.theodisi.HazorusAgent;
+import ti4.service.leader.agent.modules.homebrew.theodisi.HazorusUnleashedAgent;
 import ti4.service.leader.agent.modules.homebrew.theodisi.HopeOfTheCosmosAgent;
 import ti4.service.leader.agent.modules.homebrew.theodisi.KairnAgent;
 import ti4.service.leader.agent.modules.homebrew.theodisi.MyrrAgent;
@@ -108,6 +111,8 @@ public final class HomebrewAgents implements AgentCatalog {
                             new AtokeraAgent(),
                             new BrynfolkAgent(),
                             new JotunnAgent(),
+                            new ValdyrjurAgent(),
+                            new VaettirAgent(),
                             new EdynBrAgent(),
                             new CrystellumAgent(),
                             new ChoirAgent(),
@@ -116,6 +121,7 @@ public final class HomebrewAgents implements AgentCatalog {
                             new PonthousAgent(),
                             new ScrapyardAgent(),
                             new HazorusAgent(),
+                            new HazorusUnleashedAgent(),
                             new GolgiAgent(),
                             new HopeOfTheCosmosAgent(),
                             new AshenAgent(),

@@ -21,6 +21,8 @@ import ti4.discord.interactions.routing.SelectionHandler;
 import ti4.game.Game;
 import ti4.helpers.Constants;
 import ti4.helpers.URLReaderHelper;
+import ti4.i18n.Collation;
+import ti4.i18n.Lang;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.DeckModel;
@@ -113,7 +115,7 @@ final class FowSetupDecksService {
         DeckSlot slot = slotFor(slotKey);
         if (slot == null) return;
 
-        List<SelectOption> selectOptions = deckOptions(slot);
+        List<SelectOption> selectOptions = deckOptions(game, slot);
         if (selectOptions.isEmpty()) {
             MessageHelper.sendMessageToChannel(event.getMessageChannel(), "No decks of that type are defined.");
             return;
@@ -125,11 +127,11 @@ final class FowSetupDecksService {
                 "Pick a " + slot.label() + " deck:");
     }
 
-    static List<SelectOption> deckOptions(DeckSlot slot) {
+    static List<SelectOption> deckOptions(Game game, DeckSlot slot) {
         List<SelectOption> selectOptions = new ArrayList<>();
         Mapper.getDecks().values().stream()
                 .filter(deck -> deck.getType() == slot.type())
-                .sorted(Comparator.comparing(DeckModel::getName))
+                .sorted(Comparator.comparing(DeckModel::getName, Collation.natural(Lang.of(game))))
                 .forEach(deck -> {
                     SelectOption option = SelectOption.of(StringUtils.left(deck.getName(), 100), deck.getAlias());
                     if (StringUtils.isNotBlank(deck.getDescription())) {
@@ -164,15 +166,15 @@ final class FowSetupDecksService {
     @ButtonHandler("fowSetupDeckPickSC")
     static void openStrategyCardSetSelect(ButtonInteractionEvent event, Game game) {
         if (!FowSetupWizardService.requireGM(event, game)) return;
-        List<SelectOption> selectOptions = strategyCardSetOptions();
+        List<SelectOption> selectOptions = strategyCardSetOptions(game);
         MessageHelper.sendPagedSelectMenus(
                 event.getMessageChannel(), "fowSetupDeckSelectSC", selectOptions, "Pick a Strategy Card Set:");
     }
 
-    static List<SelectOption> strategyCardSetOptions() {
+    static List<SelectOption> strategyCardSetOptions(Game game) {
         List<SelectOption> selectOptions = new ArrayList<>();
         Mapper.getStrategyCardSets().values().stream()
-                .sorted(Comparator.comparing(StrategyCardSetModel::getName))
+                .sorted(Comparator.comparing(StrategyCardSetModel::getName, Collation.natural(Lang.of(game))))
                 .forEach(scSet -> {
                     SelectOption option = SelectOption.of(StringUtils.left(scSet.getName(), 100), scSet.getAlias());
                     if (scSet.getDescription().filter(StringUtils::isNotBlank).isPresent()) {

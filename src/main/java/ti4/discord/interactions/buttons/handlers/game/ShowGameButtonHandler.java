@@ -19,6 +19,7 @@ import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.ShowGameService;
 import ti4.service.fow.MapSegmentService;
+import ti4.service.map.PlayerAreaPreview;
 import ti4.settings.users.RefreshMapStyle;
 import ti4.settings.users.UserSettingsManager;
 
@@ -29,16 +30,53 @@ class ShowGameButtonHandler {
     private static final String SHOW_MAP = "showMap";
     private static final String SHOW_PLAYER_AREAS = "showPlayerAreas";
     private static final String SHOW_FULL_MAP = "showFullMap";
+    private static final String PREVIEW_CLASSIC = PlayerAreaPreview.BUTTON_PREFIX + "Classic";
+    private static final String PREVIEW_V2 = PlayerAreaPreview.BUTTON_PREFIX + "V2";
 
     @ButtonHandler(value = REFRESH, save = false)
     public static void simpleShowGame(Game game, ButtonInteractionEvent event, String buttonID) {
         if (!mayRenderHere(game, event)) return;
         String segment = MapSegmentService.segmentFrom(buttonID, REFRESH);
+        if (PlayerAreaPreview.isOffered(game, event.getUser().getId())) {
+            offerPlayerAreaPreview(event, segment);
+            return;
+        }
+        showRefreshedMap(game, event, segment);
+    }
+
+    private static void showRefreshedMap(Game game, ButtonInteractionEvent event, @Nullable String segment) {
         if (refreshMapStyle(event).isSplit()) {
             offerMapParts(game, event, segment);
             return;
         }
         ShowGameService.simpleShowGame(game, event, DisplayType.all, segment);
+    }
+
+    private static void offerPlayerAreaPreview(ButtonInteractionEvent event, @Nullable String segment) {
+        List<Button> buttons = List.of(
+                Buttons.gray(MapSegmentService.withSegment(PREVIEW_CLASSIC, segment), "Classic Map"),
+                Buttons.blue(MapSegmentService.withSegment(PREVIEW_V2, segment), "Player Area V2 (only you)"));
+        MessageHelper.sendMessageToEventChannelWithEphemeralButtons(
+                event, "Which player areas do you want to see?", buttons);
+    }
+
+    @ButtonHandler(value = PREVIEW_CLASSIC, save = false)
+    public static void showClassicFromPreview(Game game, ButtonInteractionEvent event, String buttonID) {
+        if (!mayRenderHere(game, event)) return;
+        showRefreshedMap(game, event, MapSegmentService.segmentFrom(buttonID, PREVIEW_CLASSIC));
+    }
+
+    @ButtonHandler(value = PREVIEW_V2, save = false)
+    public static void showPlayerAreaPreview(Game game, ButtonInteractionEvent event, String buttonID) {
+        if (!mayRenderHere(game, event)) return;
+        String userId = event.getUser().getId();
+        if (!PlayerAreaPreview.isOffered(game, userId)) return;
+        MapRenderPipeline.queueWithPlayerAreaOverride(
+                game,
+                event,
+                MapSegmentService.segmentFrom(buttonID, PREVIEW_V2),
+                PlayerAreaPreview.overrideFor(userId),
+                fileUpload -> MessageHelper.sendEphemeralFileInResponseToButtonPress(fileUpload, event));
     }
 
     private static void offerMapParts(Game game, ButtonInteractionEvent event, @Nullable String segment) {

@@ -374,16 +374,16 @@ public class MegagameTradeOverviewService {
                 .thenCompose(channel -> sendIntro(channel, gameRole)
                         .thenCompose(intro -> initialPanel == null
                                 ? CompletableFuture.completedFuture(null)
-                                : postPanelUnder(channel, intro, initialPanel))
+                                : postPanelUnder(game, channel, intro, initialPanel))
                         .thenApply(_ -> channel));
     }
 
     private static CompletableFuture<Void> postPanelUnder(
-            TextChannel channel, Message intro, List<List<MessageEmbed>> pages) {
+            Game game, TextChannel channel, Message intro, List<List<MessageEmbed>> pages) {
         return channel.createThreadChannel(PANEL_THREAD, intro.getIdLong())
                 .setAutoArchiveDuration(PANEL_ARCHIVE)
                 .submit()
-                .thenCompose(thread -> MegagameTradablesPanel.postNew(thread, pages))
+                .thenCompose(thread -> MegagameTradablesPanel.postNew(game, thread, pages))
                 .exceptionally(error -> {
                     BotLogger.error("Could not post the Tradables panel in " + channel.getName(), error);
                     return null;

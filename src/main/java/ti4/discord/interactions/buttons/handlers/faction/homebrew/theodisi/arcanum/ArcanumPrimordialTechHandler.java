@@ -4,11 +4,13 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.DoneButtonKind;
 import ti4.discord.interactions.buttons.ids.AutoAssignGroundHitsButtonIds;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
@@ -37,6 +39,7 @@ import ti4.service.combat.StartCombatService;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.emoji.TechEmojis;
 import ti4.service.emoji.UnitEmojis;
+import ti4.service.fow.FOWPlusService;
 import ti4.service.unit.AddUnitService;
 import ti4.service.unit.DestroyUnitService;
 import ti4.service.unit.ParsedUnit;
@@ -396,11 +399,13 @@ public class ArcanumPrimordialTechHandler {
 
     // Power Word: Plane Shift
     public static boolean canUsePowerWordPlaneShift(Game game, Player player) {
-        return game != null
-                && player != null
-                && player == game.getActivePlayer()
-                && player.hasTechReady(PLANE_SHIFT)
-                && game.getTileMap().values().stream().anyMatch(ArcanumPrimordialTechHandler::isPlaneShiftSystem);
+        if (game == null || player == null || player != game.getActivePlayer() || !player.hasTechReady(PLANE_SHIFT)) {
+            return false;
+        }
+        Set<String> visible = game.isFowMode() ? FoWHelper.getTilePositionsToShow(game, player) : null;
+        return game.getTileMap().values().stream()
+                .anyMatch(tile ->
+                        isPlaneShiftSystem(tile) && canPlaneShiftInto(game, player, tile.getPosition(), visible));
     }
 
     public static void resolvePowerWordPlaneShift(GenericInteractionCreateEvent event, Game game, Player player) {
@@ -455,7 +460,7 @@ public class ArcanumPrimordialTechHandler {
 
         String position = buttonID.substring(PLANE_SHIFT_SELECT_SYSTEM.length());
         Tile tile = game.getTileByPosition(position);
-        if (!isPlaneShiftSystem(tile)) {
+        if (!isPlaneShiftSystem(tile) || !canPlaneShiftInto(game, player, position, null)) {
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -494,8 +499,9 @@ public class ArcanumPrimordialTechHandler {
 
     private static List<Button> getPlaneShiftSystemButtons(Game game, Player player) {
         List<Button> buttons = new ArrayList<>();
+        Set<String> visible = game.isFowMode() ? FoWHelper.getTilePositionsToShow(game, player) : null;
         for (Tile tile : game.getTileMap().values()) {
-            if (isPlaneShiftSystem(tile)) {
+            if (isPlaneShiftSystem(tile) && canPlaneShiftInto(game, player, tile.getPosition(), visible)) {
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + PLANE_SHIFT_SELECT_SYSTEM + tile.getPosition(),
                         tile.getRepresentationForButtons(game, player),
@@ -503,6 +509,16 @@ public class ArcanumPrimordialTechHandler {
             }
         }
         return buttons;
+    }
+
+    private static String disintegrateNameShownTo(Game game) {
+        return game.isFowMode() ? "a technology" : "_Power Word: Disintegrate_";
+    }
+
+    private static boolean canPlaneShiftInto(Game game, Player player, String position, Set<String> visible) {
+        if (!game.isFowMode()) return true;
+        return FoWHelper.knowsTile(game, player, position)
+                && FOWPlusService.canActivatePosition(position, player, game, visible);
     }
 
     private static boolean isPlaneShiftSystem(Tile tile) {
@@ -524,7 +540,8 @@ public class ArcanumPrimordialTechHandler {
             return List.of();
         }
 
-        String payload = tile.getPosition() + "|" + combatHolder.getName() + "|" + opponent.getFaction();
+        String payload =
+                tile.getPosition() + "|" + combatHolder.getName() + "|" + FoWHelper.factionOrColorForButtonId(opponent);
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.red(
                 player.factionButtonChecker() + DISINTEGRATE_HIT + payload, "Produce 1 Hit", TechEmojis.WarfareTech));
@@ -574,9 +591,12 @@ public class ArcanumPrimordialTechHandler {
                             + "deleteThis_groundcombat",
                     "Manually Assign 1 Hit"));
         }
-        MessageHelper.sendMessageToChannelWithButtons(
+        FoWHelper.sendButtonsToAffected(
+                game,
                 event.getMessageChannel(),
-                combat.opponent().getRepresentationNoPing() + ", assign 1 hit from _Power Word: Disintegrate_.",
+                combat.opponent(),
+                combat.opponent().getRepresentationNoPing() + ", assign 1 hit from " + disintegrateNameShownTo(game)
+                        + ".",
                 buttons);
     }
 
@@ -607,7 +627,7 @@ public class ArcanumPrimordialTechHandler {
                                 + "|"
                                 + combat.holder().getName()
                                 + "|"
-                                + player.getFaction()
+                                + FoWHelper.factionOrColorForButtonId(player)
                                 + "|"
                                 + unitKey.unitType().value
                                 + "|"
@@ -622,10 +642,12 @@ public class ArcanumPrimordialTechHandler {
 
         player.exhaustTech(DISINTEGRATE);
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
-        MessageHelper.sendMessageToChannelWithButtons(
+        FoWHelper.sendButtonsToAffected(
+                game,
                 event.getMessageChannel(),
-                combat.opponent().getRepresentationNoPing()
-                        + ", choose 1 participating unit to destroy due to _Power Word: Disintegrate_.",
+                combat.opponent(),
+                combat.opponent().getRepresentationNoPing() + ", choose 1 participating unit to destroy due to "
+                        + disintegrateNameShownTo(game) + ".",
                 buttons);
     }
 
@@ -666,10 +688,13 @@ public class ArcanumPrimordialTechHandler {
 
         DestroyUnitService.destroyUnit(event, tile, game, new ParsedUnit(unitKey, 1, holder.getName()), true, state);
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannel(
-                event.getMessageChannel(),
-                player.getRepresentationNoPing() + " destroyed 1 "
-                        + unitKey.humanReadableName().toLowerCase() + " due to _Power Word: Disintegrate_.");
+        String destroyed = player.getRepresentationNoPing() + " destroyed 1 "
+                + unitKey.humanReadableName().toLowerCase() + " due to ";
+        MessageHelper.sendMessageToChannel(event.getMessageChannel(), destroyed + disintegrateNameShownTo(game) + ".");
+        if (game.isFowMode()) {
+            MessageHelper.sendMessageToChannel(
+                    techOwner.getCorrectChannel(), destroyed + "_Power Word: Disintegrate_.");
+        }
     }
 
     private static DisintegrateCombat getDisintegrateCombat(
@@ -890,9 +915,7 @@ public class ArcanumPrimordialTechHandler {
                 Buttons.blue(
                         player.factionButtonChecker() + FABRICATE_SELECT_SYSTEM + source.getPosition() + "|choose",
                         "Choose Another System"),
-                Buttons.red(
-                        player.factionButtonChecker() + "deleteButtons_" + source.getPosition(),
-                        "Done Producing Units"),
+                DoneButtonKind.PRODUCING.red(player.factionButtonChecker(), source.getPosition()),
                 Buttons.gray(player.factionButtonChecker() + "resetProducedThings", "Reset Build"));
         String message = player.getRepresentation() + ", use the normal production buttons to produce in "
                 + destination.getRepresentationForButtons(game, player) + ". Your shared **Mass Production** limit is "

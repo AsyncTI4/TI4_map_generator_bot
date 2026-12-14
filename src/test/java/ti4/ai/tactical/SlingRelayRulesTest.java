@@ -1,17 +1,21 @@
 package ti4.ai.tactical;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 import static ti4.ai.AiTestGame.NOW;
 import static ti4.ai.AiTestGame.pressedId;
 import static ti4.ai.AiTestGame.prompt;
 
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import ti4.ai.AiTestGame;
 import ti4.ai.perception.AiPrompt;
 import ti4.ai.perception.AiPrompt.PromptSource;
 import ti4.ai.scoring.PaymentRules;
+import ti4.ai.tactical.ProductionPlanner.BuildOrder;
+import ti4.ai.turn.ComponentChoice;
 import ti4.game.Tile;
 import ti4.helpers.Units.UnitType;
 import ti4.testUtils.BaseTi4Test;
@@ -127,5 +131,54 @@ class SlingRelayRulesTest extends BaseTi4Test {
 
         assertThat(pressedId(SlingRelayRules.next(test.context(menu)).orElseThrow()))
                 .isEqualTo("FFCC_nekro_exhaustTech_sr");
+    }
+
+    // The turn ranker sees Sling Relay at the best ship's value net of its resources, plus the objective bonus when
+    // the ship scores, but with no stall term: the ranker adds the stall once for every option. Asking leaves the
+    // AI's memory untouched; taking it opens the component actions, and after that it is no longer on offer.
+    @Test
+    void offersSlingRelayToTheTurnRankerWithoutAStallTerm() {
+        test.claimableSystemsBeside(AiTestGame.HOME, 1);
+        AiPrompt turn =
+                prompt("turn", PromptSource.PUBLIC, NOW, "FFCC_nekro_tacticalAction", "FFCC_nekro_componentAction");
+        double perResource = ProductionPlanner.fillerValuePerResource(test.game);
+        BuildOrder ship = SlingRelayRules.bestAction(test.game, test.nekro, perResource, 0)
+                .orElseThrow()
+                .ship();
+        double expected = ship.value() - perResource * ship.cost() + (ship.scoring() ? 1.0 : 0.0);
+        Map<String, String> before = test.memory.snapshot();
+
+        ComponentChoice choice =
+                SlingRelayRules.option(test.context(turn), List.of(turn)).orElseThrow();
+
+        assertThat(choice.name()).isEqualTo("Sling Relay");
+        assertThat(choice.gain()).isCloseTo(expected, within(1e-9));
+        assertThat(choice.spend()).isZero();
+        assertThat(choice.must()).isFalse();
+        assertThat(test.memory.snapshot()).isEqualTo(before);
+
+        assertThat(pressedId(
+                        choice.take().apply(test.context(turn), List.of(turn)).orElseThrow()))
+                .isEqualTo("FFCC_nekro_componentAction");
+        assertThat(SlingRelayRules.option(test.context(turn), List.of(turn))).isEmpty();
+    }
+
+    // An exhausted Sling Relay has nothing to offer.
+    @Test
+    void offersNothingOnceSlingRelayIsExhausted() {
+        test.nekro.exhaustTech("sr");
+        AiPrompt turn =
+                prompt("turn", PromptSource.PUBLIC, NOW, "FFCC_nekro_tacticalAction", "FFCC_nekro_componentAction");
+
+        assertThat(SlingRelayRules.option(test.context(turn), List.of(turn))).isEmpty();
+    }
+
+    // Without the component action button this turn there is no way to use it.
+    @Test
+    void offersNothingWithoutTheComponentActionButton() {
+        AiPrompt turn =
+                prompt("turn", PromptSource.PUBLIC, NOW, "FFCC_nekro_tacticalAction", "FFCC_nekro_passForRound");
+
+        assertThat(SlingRelayRules.option(test.context(turn), List.of(turn))).isEmpty();
     }
 }

@@ -65,4 +65,12 @@ class GameMessageEntityTest {
         assertThat(converter.convertToDatabaseColumn(null)).isNull();
         assertThat(converter.convertToEntityAttribute(null)).isNull();
     }
+
+    @Test
+    void typeConverterReadsATypeFromANewerBuildAsNull() {
+        // After a rollback the older build must skip rows of types it does not know instead of throwing, or every
+        // GameMessage operation for that game and the cleanup cron would fail.
+        assertThat(new GameMessageTypeConverter().convertToEntityAttribute("FROM_A_NEWER_BUILD"))
+                .isNull();
+    }
 }

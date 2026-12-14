@@ -2,6 +2,7 @@ package ti4.discord.interactions.buttons.handlers.agenda.resolver;
 
 import java.util.Objects;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
+import ti4.discord.interactions.buttons.handlers.agenda.AgendaTexts;
 import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
@@ -9,8 +10,11 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperAgents;
-import ti4.helpers.StringHelper;
 import ti4.helpers.Units.UnitKey;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.unit.DestroyUnitService;
 
@@ -54,21 +58,17 @@ public class DisarmamentAgendaResolver implements AgendaResolver {
                         ButtonHelperAbilities.pillageCheck(player, game);
                     }
                 }
+                Msg destroyed = AgendaTexts.withPlayer(
+                                Msg.of("agenda.resolve.disarmament.destroyed"), player, PlayerForm.REPRESENTATION)
+                        .with("units", Arg.raw(units.toString()))
+                        .with("planet", Arg.raw(winner))
+                        .with("count", Arg.count(count))
+                        .with("fow", game.isFowMode() ? "yes" : "no");
                 if (game.isFowMode()) {
-                    MessageHelper.sendMessageToChannel(
-                            player.getPrivateChannel(),
-                            "Destroyed all ground forces (" + units + ") on " + winner + ", and gave "
-                                    + player.getRepresentation() + " " + StringHelper.pluralize(count, "trade good")
-                                    + ".");
-                    MessageHelper.sendMessageToChannel(
-                            game.getMainGameChannel(),
-                            "Destroyed all ground forces on the elected planet. The owner of said units has been justly compensated.");
+                    MessageHelper.sendMessageToChannel(player.getPrivateChannel(), destroyed, Lang.of(player), game);
+                    AgendaTexts.toGame(game, Msg.of("agenda.resolve.disarmament.fogPublic"));
                 } else {
-                    MessageHelper.sendMessageToChannel(
-                            game.getMainGameChannel(),
-                            "Destroyed all ground forces (" + units + ") on " + winner + ", and gave "
-                                    + player.getRepresentation() + " " + StringHelper.pluralize(count, "trade good")
-                                    + " in compensation.");
+                    AgendaTexts.toGame(game, destroyed);
                 }
             }
         }

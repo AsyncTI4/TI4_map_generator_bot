@@ -205,6 +205,29 @@ class GameHorizonTest extends BaseTi4Test {
         }
     }
 
+    // The A/B runs of 2026-12-02/03 crashed every seat in round 4 (seed 20261127 then LOOPED): win odds priced a Styx
+    // take, the strike estimate valued Nekro's copied tech, and its Fracture march value asked applyFutureBonus, which
+    // asked lastRoundChance again. Here WinOdds stands in for that whole path by calling back into the future bonus.
+    // The nested call must answer without asking WinOdds again, and the outer answer must still come from WinOdds.
+    @Test
+    void aFutureBonusPricedInsideTheLastRoundCheckDoesNotAskItAgain() {
+        lastRoundTable();
+        score(test.sol, 8);
+        int[] asked = {0};
+        try (MockedStatic<WinOdds> odds = Mockito.mockStatic(WinOdds.class, Mockito.CALLS_REAL_METHODS)) {
+            odds.when(() -> WinOdds.reachesGoal(any(), any(), any())).thenAnswer(call -> {
+                asked[0]++;
+                double nested = GameHorizon.applyFutureBonus(test.game, test.nekro, () -> 5);
+                assertThat(nested).isEqualTo(5);
+                return 1.0;
+            });
+
+            assertThat(GameHorizon.lastRoundChance(test.game, test.nekro)).isEqualTo(1.0);
+        }
+
+        assertThat(asked[0]).isEqualTo(test.game.getRealPlayers().size());
+    }
+
     // Once this round's status scoring is done (the agenda phase) nobody finished, so another round follows.
     @Test
     void afterStatusScoringAnotherRoundFollows() {

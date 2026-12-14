@@ -11,6 +11,8 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.AgendaHelper;
 import ti4.helpers.Constants;
+import ti4.i18n.Arg;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -29,14 +31,14 @@ class RevealSpecificAgenda extends GameStateSubcommand {
     public void execute(SlashCommandInteractionEvent event) {
         String agendaID = event.getOption(Constants.AGENDA_ID, "", OptionMapping::getAsString);
         if (!Mapper.isValidAgenda(agendaID)) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "No such Agenda ID found, please retry");
+            MessageHelper.sendMessageToEventChannel(event, Msg.of("agenda.command.noSuchAgendaId"), getGame());
             return;
         }
 
         Game game = getGame();
         boolean force = event.getOption(Constants.FORCE, Boolean.FALSE, OptionMapping::getAsBoolean);
         if (!game.revealAgenda(agendaID, force)) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Agenda not found in deck, please retry");
+            MessageHelper.sendMessageToEventChannel(event, Msg.of("agenda.command.notInDeck"), game);
             return;
         }
 
@@ -52,7 +54,8 @@ class RevealSpecificAgenda extends GameStateSubcommand {
         Map<String, Integer> discardAgendas = game.getDiscardAgendas();
         Integer uniqueID = discardAgendas.get(agendaID);
         if (uniqueID == null) {
-            MessageHelper.sendMessageToChannel(channel, "Agenda `" + agendaID + "` not found in discard, please retry");
+            MessageHelper.sendMessageToChannel(
+                    channel, Msg.of("agenda.command.notInDiscard").with("id", Arg.raw(agendaID)), game);
             return;
         }
         game.putAgendaBackIntoDeckOnTop(uniqueID);

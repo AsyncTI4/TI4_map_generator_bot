@@ -8,6 +8,8 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.AgendaHelper;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.unit.AddUnitService;
 
@@ -23,20 +25,22 @@ class ColonialButtonHandler {
         if (tile != null) {
             AddUnitService.addUnits(event, tile, game, p2.getColor(), "1 inf " + planet);
         }
-        String reminder = " Reminder that this is technically optional and was done automatically for conveinence.";
         if (game.isFowMode()) {
             // The colour and the raw planet id both went to the main channel unconditionally. In fog the
             // recipient learns their own placement; everyone else only needs to know it happened.
-            MessageHelper.sendMessageToChannel(
-                    p2.getCorrectChannel(),
-                    "1 of your infantry was added to " + AgendaHelper.getAgendaOutcomeName(game, planet, true) + "."
-                            + reminder);
-            MessageHelper.sendMessageToChannel(
-                    game.getMainGameChannel(), "An infantry was added to the elected planet." + reminder);
+            MessageHelper.sendMessageToCorrectChannel(
+                    p2,
+                    AgendaTexts.withRaw(
+                            Msg.of("agenda.colonial.ownInfantry"),
+                            "planet",
+                            AgendaHelper.getAgendaOutcomeName(game, planet, true)));
+            AgendaTexts.toGame(game, Msg.of("agenda.colonial.fogPublic"));
         } else {
-            MessageHelper.sendMessageToChannel(
-                    game.getMainGameChannel(),
-                    "1 " + p2.getColor() + " infantry was added to " + planet + "." + reminder);
+            AgendaTexts.toGame(
+                    game,
+                    Msg.of("agenda.colonial.added")
+                            .with("color", Arg.raw(p2.getColor()))
+                            .with("planet", Arg.raw(planet)));
         }
         ButtonHelper.deleteMessage(event);
     }

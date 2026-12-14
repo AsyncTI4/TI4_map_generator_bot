@@ -18,6 +18,7 @@ import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
@@ -316,7 +317,10 @@ public class VanguardLeadersHandler {
             return;
         }
         Tile tile = game.getTileByPosition(buttonID.substring(SELECT_HERO_SYSTEM.length()));
-        if (tile == null || tile.isHomeSystem(game) || tile.getTileModel().isHyperlane()) {
+        if (tile == null
+                || tile.isHomeSystem(game)
+                || tile.getTileModel().isHyperlane()
+                || !FoWHelper.knowsTile(game, player, tile.getPosition())) {
             return;
         }
         game.setStoredValue(HERO_SYSTEM + player.getFaction(), tile.getPosition());
@@ -366,9 +370,21 @@ public class VanguardLeadersHandler {
                     event.getMessageChannel(),
                     player.getRepresentationNoPing() + " resolved _Final Aegis - Last Line_ in "
                             + tile.getRepresentationForButtons(game, player) + ", placing " + shipNames + ".");
+            notifyPlayersInHeroSystemInFog(game, player, tile, shipNames);
             StartCombatService.combatCheck(game, event, tile);
         }
         ButtonHelper.deleteMessage(event);
+    }
+
+    private static void notifyPlayersInHeroSystemInFog(Game game, Player player, Tile tile, String shipNames) {
+        if (!game.isFowMode()) return;
+        for (Player other : ButtonHelper.getPlayersWithUnitsInTheSystem(game, tile)) {
+            if (other == player || !other.isRealPlayer()) continue;
+            MessageHelper.sendMessageToChannel(
+                    other.getCorrectChannel(),
+                    other.getRepresentation() + ", neutral ships (" + shipNames + ") were placed in "
+                            + tile.getRepresentationForButtons(game, other) + ".");
+        }
     }
 
     public static void clearCommanderState(Game game) {
@@ -388,6 +404,7 @@ public class VanguardLeadersHandler {
 
     private static List<Button> getHeroSystemButtons(Game game, Player player) {
         return game.getTileMap().values().stream()
+                .filter(tile -> FoWHelper.knowsTile(game, player, tile.getPosition()))
                 .filter(tile -> !tile.isHomeSystem(game))
                 .filter(tile -> !tile.getTileModel().isHyperlane())
                 .map(tile -> Buttons.green(

@@ -542,7 +542,7 @@
         "name": "Enigmatic Device",
         "type": "Frontier",
         "resolution": "Instant",
-        "text": "Place this card faceup in your play area.\nACTION: You may spend 6 resource and purge this card to research 1 technology.",
+        "text": "Place this card faceup in your play area.\nACTION: You may spend 6 resources and purge this card to research 1 technology.",
         "flavorText": "*A needle longer than a dreadnought but no wider than a landcar flew through the void, its surface glowing with a pale violet light.*",
         "source": "pok"
     },
@@ -551,7 +551,7 @@
         "name": "Enigmatic Device",
         "type": "Frontier",
         "resolution": "Instant",
-        "text": "Place this card faceup in your play area.\nACTION: You may spend 6 resource and purge this card to research 1 technology.",
+        "text": "Place this card faceup in your play area.\nACTION: You may spend 6 resources and purge this card to research 1 technology.",
         "flavorText": "*The silver pinwheel spun slowly in the midst of the nebula, each kilometer-long blade glittering faintly with reflected starlight.*",
         "source": "pok"
     },

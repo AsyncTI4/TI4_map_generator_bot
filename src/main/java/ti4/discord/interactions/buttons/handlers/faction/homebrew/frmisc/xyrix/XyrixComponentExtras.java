@@ -29,7 +29,7 @@ public final class XyrixComponentExtras implements FactionComponentExtras {
                         "xyrix",
                         tome.getSource(),
                         tome.getName(),
-                        "***First game round:*** " + tome.getFirstRoundText() + "\n***Otherwise:*** " + tome.getText(),
+                        "*First game round:* " + tome.getFirstRoundText() + "\n*Otherwise:* " + tome.getText(),
                         null))
                 .toList();
     }

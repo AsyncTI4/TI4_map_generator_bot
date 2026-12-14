@@ -182,7 +182,7 @@ public class DreamBreakthroughHandler {
         BreakthroughCommandHelper.exhaustBreakthrough(player, DREAM_SPACE_CONVERGENCE);
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
-                game.getActionsChannel(),
+                game.isFowMode() ? player.getCorrectChannel() : game.getActionsChannel(),
                 player.getRepresentation() + ", removed their command token from "
                         + tile.getRepresentationForButtons(game, player) + " with _Dream-Space Convergence_.");
     }

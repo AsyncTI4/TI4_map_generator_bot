@@ -18,6 +18,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.Mig
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ta.TaAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.brynfolk.BrynfolkAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.verydith.VerydithLeadersHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.onyxxa.OnyxxaBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.onyxxa.OnyxxaLeaderHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.vyserix.VyserixAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.xan.XanLeaderHandler;
@@ -61,6 +62,7 @@ import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.leader.UnlockLeaderService;
 import ti4.service.leader.agent.AgentLifecycle;
 import ti4.service.leader.agent.modules.homebrew.VaylerianAgent;
+import ti4.service.objectives.CustomObjective;
 import ti4.service.objectives.fog.FogSecretHooks;
 import ti4.service.unit.AddUnitService;
 import ti4.service.unit.CheckUnitContainmentService;
@@ -109,7 +111,7 @@ public class AddPlanetService {
             // Setup exhausts Ponthous without opening its optional ready-planet window.
             player.getExhaustedPlanets().add(planet);
         } else {
-            player.exhaustPlanet(planet);
+            player.exhaustPlanet(planet, false);
         }
         if ("mirage".equals(planet)
                 || "avernus".equals(planet)
@@ -267,9 +269,8 @@ public class AddPlanetService {
                     CommanderUnlockCheckService.checkPlayer(player_, "uydai");
                     List<String> relics = new ArrayList<>(player_.getRelics());
                     if ("mr".equalsIgnoreCase(planet)) {
-                        String customPOName = "Ixthian Rex Point";
-                        if (game.getRevealedPublicObjectives().get(customPOName) != null) {
-                            int shardID = game.getRevealedPublicObjectives().get(customPOName);
+                        if (game.isRevealed(CustomObjective.IXTHIAN_REX_POINT)) {
+                            int shardID = game.revealedIndex(CustomObjective.IXTHIAN_REX_POINT);
                             game.unscorePublicObjective(player_.getUserID(), shardID);
                             game.scorePublicObjective(player.getUserID(), shardID);
                             String msg2 = player_.getRepresentation() + " lost Mecatol Rex and lost a victory point. "
@@ -291,12 +292,11 @@ public class AddPlanetService {
                             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg2);
                             player_.removeRelic(relic);
                             player.addRelic(relic);
-                            String customPOName = "Shard of the Throne";
+                            Integer shardID = game.revealedIndex(CustomObjective.SHARD_OF_THE_THRONE);
                             if (relic.contains("absol_")) {
                                 int absolShardNum = Integer.parseInt(StringUtils.right(relic, 1));
-                                customPOName = "Shard of the Throne (" + absolShardNum + ")";
+                                shardID = game.revealedIndex(CustomObjective.SHARD_OF_THE_THRONE, absolShardNum);
                             }
-                            int shardID = game.getRevealedPublicObjectives().get(customPOName);
                             game.unscorePublicObjective(player_.getUserID(), shardID);
                             game.scorePublicObjective(player.getUserID(), shardID);
                             Helper.checkEndGame(game, player);
@@ -336,7 +336,8 @@ public class AddPlanetService {
                         buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
                         MessageHelper.sendMessageToChannel(
                                 player.getCorrectChannel(),
-                                player.getRepresentation() + " you can place a " + player_.getFactionEmoji()
+                                (game.isFowMode() ? player.getRepresentationUnfogged() : player.getRepresentation())
+                                        + " you can place a " + player_.fogSafeEmoji()
                                         + " infantry into coexistence on "
                                         + Mapper.getPlanet(planet).getName() + " due to the Taranis Crest relic.",
                                 buttons);
@@ -517,12 +518,15 @@ public class AddPlanetService {
             VerydithLeadersHandler.checkVerydithCommander(game);
         }
 
-        if (game.playerHasLeaderUnlockedOrAlliance(player, "onyxxacommander")
+        if (game.playerHasLeaderUnlockedOrAlliance(player, OnyxxaLeaderHandler.KREEL_LEGACY)
                 && alreadyOwned
                 && !setup
                 && tile != null
                 && tile.isFracture()) {
             OnyxxaLeaderHandler.onGainFracturePlanet(event, player, game, previousOwner);
+        }
+        if (!setup) {
+            OnyxxaBreakthroughHandler.recordFracturePlanetTaken(game, player, previousOwner, tile, planet);
         }
         if (game.playerHasLeaderUnlockedOrAlliance(player, "naazcommander") && !setup) {
             if (alreadyOwned && "mirage".equalsIgnoreCase(planet)) {
@@ -781,7 +785,16 @@ public class AddPlanetService {
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
         }
         CommanderUnlockCheckService.checkPlayer(
-                player, "sol", "vaylerian", "olradin", "xxcha", "sardakk", "revenantoblivion", "kairn", "migo");
+                player,
+                "sol",
+                "vaylerian",
+                "olradin",
+                "xxcha",
+                "sardakk",
+                "revenantoblivion",
+                "kairn",
+                "migo",
+                "vaettir");
         MigoLeadersHandler.syncMigoCommanderBonus(game);
         CommanderUnlockCheckService.checkAllPlayersInGame(game, "freesystems");
         if (game.mecatols().contains(planet) && player.controlsMecatol(true)) {

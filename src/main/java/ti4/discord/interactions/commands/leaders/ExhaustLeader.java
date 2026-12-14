@@ -4,6 +4,7 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 import net.dv8tion.jda.api.interactions.commands.OptionMapping;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
+import ti4.discord.interactions.buttons.handlers.unit.monuments.TheodisiMonumentsHandler;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Leader;
@@ -61,6 +62,9 @@ class ExhaustLeader extends GameStateSubcommand {
             AgentLifecycle.press(leaderID, event, game, player);
         } else {
             ExhaustLeaderService.exhaustLeader(game, player, playerLeader, tgCount);
+            if (Constants.AGENT.equals(playerLeader.getType())) {
+                TheodisiMonumentsHandler.offerHallOfReverence(game);
+            }
         }
     }
 }

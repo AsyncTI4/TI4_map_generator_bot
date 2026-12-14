@@ -38,6 +38,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.reven
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.stoneborn.StonebornAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.veylor.VeylorAbilitiesHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.arvaxi.ArvaxiAbilityHandler;
+import ti4.discord.interactions.buttons.handlers.faction.thundersedge.firmament.ObsidianPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsBRButtonHandler;
 import ti4.game.Game;
 import ti4.game.Leader;
@@ -67,6 +68,9 @@ import ti4.helpers.StatusHelper;
 import ti4.helpers.omega_phase.PriorityTrackHelper;
 import ti4.helpers.omega_phase.PriorityTrackHelper.PriorityTrackMode;
 import ti4.helpers.thirtyk.ThirtyKActionCardHooks;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.image.card.BannerGenerator;
 import ti4.image.map.MapRenderPipeline;
 import ti4.logging.BotLogger;
@@ -111,6 +115,13 @@ import ti4.spring.service.gameevent.TurnActionLog;
 
 @UtilityClass
 public class StartPhaseService {
+
+    public static String statusEndNextPhase(Game game) {
+        if (!game.isCustodiansScored() && !game.isOmegaPhaseMode()) {
+            return "strategy";
+        }
+        return game.isTwilightsFallMode() ? "benediction" : "agenda";
+    }
 
     public static void startPhase(GenericInteractionCreateEvent event, Game game, String phase) {
         switch (phase) {
@@ -199,6 +210,7 @@ public class StartPhaseService {
     }
 
     public static List<Button> getQueueSCPickButtons(Game game, Player player) {
+        SupportedLanguage language = Lang.of(player);
         List<Button> buttons = new ArrayList<>();
         String alreadyQueued = game.getStoredValue(player.getFaction() + "scpickqueue");
         Set<Integer> alreadyPicked = new HashSet<>();
@@ -217,7 +229,7 @@ public class StartPhaseService {
                 continue;
             }
             TI4Emoji scEmoji = CardEmojis.getSCBackFromInteger(x);
-            buttons.add(Buttons.green("queueScPick_" + num, Helper.getSCName(x, game), scEmoji));
+            buttons.add(Buttons.green("queueScPick_" + num, game.getSCName(x, language), scEmoji));
         }
         if (!hasQueue) buttons.add(Buttons.red("deleteButtons", "Decline to Queue"));
         buttons.add(Buttons.gray("restartSCQueue", "Restart Queue"));
@@ -225,6 +237,7 @@ public class StartPhaseService {
     }
 
     public static String getQueueSCMessage(Game game, Player player) {
+        SupportedLanguage language = Lang.of(player);
         int number = PickStrategyCardService.getSCPickOrderNumber(game, player);
         String alreadyQueued = game.getStoredValue(player.getFaction() + "scpickqueue");
         int numQueued = alreadyQueued.split("_").length;
@@ -249,7 +262,7 @@ public class StartPhaseService {
                 TI4Emoji scEmoji = CardEmojis.getSCBackFromInteger(Integer.parseInt(num));
                 msg.append(count)
                         .append(". ")
-                        .append(Helper.getSCName(Integer.parseInt(num), game))
+                        .append(game.getSCName(Integer.parseInt(num), language))
                         .append(' ')
                         .append(scEmoji)
                         .append('\n');
@@ -430,7 +443,7 @@ public class StartPhaseService {
                     && !game.getStoredValue("tightSchedulingAgendas_" + player2.getFaction())
                             .isEmpty()) {
                 MessageHelper.sendMessageToChannel(
-                        game.getActionsChannel(),
+                        game.isFowMode() ? player2.getCorrectChannel() : game.getActionsChannel(),
                         player2.getRepresentation()
                                 + " **REMINDER**: please finish resolving _Tight Scheduling_. Buttons are in your cards info thread.");
             }
@@ -438,7 +451,7 @@ public class StartPhaseService {
                 var commanderButtons = KairnLeadershandler.offerSerelVennButtons(player2, game);
                 if (!commanderButtons.isEmpty()) {
                     MessageHelper.sendMessageToChannelWithButtons(
-                            event.getMessageChannel(),
+                            game.isFowMode() ? player2.getCorrectChannel() : event.getMessageChannel(),
                             player2.getRepresentation()
                                     + ", due to Serel Venn, the Kairn commander, you may explore 1 non-home, non-legendary planet as any trait.",
                             commanderButtons);
@@ -931,20 +944,8 @@ public class StartPhaseService {
                             + ", a reminder that this is the window to play _Ancient Burial Sites_.");
         }
 
+        ObsidianPromissoryHandler.sendStatusPhaseReminder(player);
         for (String pn : player.getPromissoryNotes().keySet()) {
-            if (!player.ownsPromissoryNote("malevolency") && "malevolency".equalsIgnoreCase(pn)) {
-                boolean mahactMalev = !player.getMahactCC().isEmpty();
-                if (mahactMalev) {
-                    String malevMsg = "## " + player.getRepresentationUnfogged() + " you should gain your normal"
-                            + " amount of tokens now, and then you will have the option to lose your own or another"
-                            + " player's command token from your fleet pool due to _Malevolency_. Plan accordingly.";
-                    MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), malevMsg);
-                } else {
-                    String malevMsg = "## " + player.getRepresentationUnfogged() + ", a reminder";
-                    malevMsg += " you should gain 1 fewer command token here due to _Malevolency_.";
-                    MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), malevMsg);
-                }
-            }
             if (!player.ownsPromissoryNote("sigma_machinations") && "sigma_machinations".equalsIgnoreCase(pn)) {
                 String cyberMessage = player.getRepresentationUnfogged() + ", a reminder to use _Machinations_.";
                 MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), cyberMessage);
@@ -985,6 +986,9 @@ public class StartPhaseService {
         VeylorAbilitiesHandler.returnUnassignedTightSchedulingAgendas(game);
         game.setStoredValue("startTimeOfRound" + game.getRound() + "StatusHomework", System.currentTimeMillis() + "");
         GMService.logActivity(game, "**StatusHomework** Phase for Round " + game.getRound() + " started.", true);
+        for (Player player : game.getRealPlayers()) {
+            ActionCardHelper.sendAmendmentReminder(player);
+        }
         // first do cleanup if necessary
         int playersWithSCs = 0;
         for (Player player : game.getRealPlayers()) {
@@ -1039,13 +1043,15 @@ public class StartPhaseService {
             }
         }
         boolean custodiansTaken = game.isCustodiansScored();
-        Button passOnAbilities;
+        Button passOnAbilities = Buttons.red(
+                "pass_on_abilities",
+                Msg.of("status.end.readyFor.button").with("phase", statusEndNextPhase(game)),
+                Lang.of(game));
         if (custodiansTaken || game.isOmegaPhaseMode()) {
             String agenda = "Agenda Phase";
             if (game.isTwilightsFallMode()) {
                 agenda = "Benediction Phase";
             }
-            passOnAbilities = Buttons.red("pass_on_abilities", "Ready For " + agenda);
             message2 +=
                     "This is the moment when you should resolve:\n- _Political Stability_\n- _Ancient Burial Sites_\n";
             boolean crownPresent = false, mawPresent = false, neuraloopPresent = false, oraclePresent = false;
@@ -1062,7 +1068,6 @@ public class StartPhaseService {
             message2 += "Please click the \"Ready For " + agenda
                     + "\" button once you are done resolving these, or if you decline to do so.";
         } else {
-            passOnAbilities = Buttons.red("pass_on_abilities", "Ready For Strategy Phase");
             message2 += """
                     This is the moment when you should resolve:
                     - _Political Stability_

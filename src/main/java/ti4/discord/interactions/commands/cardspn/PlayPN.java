@@ -8,6 +8,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.PromissoryNoteHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -50,7 +51,7 @@ class PlayPN extends GameStateSubcommand {
                     if (pnName.contains(value) || pn.getKey().contains(value)) {
                         if (foundSimilarName && !cardName.equals(pnName)) {
                             MessageHelper.sendMessageToEventChannel(
-                                    event, "Multiple cards with similar name found, please use ID.");
+                                    event, Msg.of("transaction.command.multipleMatches"), getGame());
                             return;
                         }
                         pnID = pn.getKey();
@@ -62,7 +63,7 @@ class PlayPN extends GameStateSubcommand {
         }
 
         if (pnID == null) {
-            MessageHelper.sendMessageToEventChannel(event, "No such promissory note ID found, please retry.");
+            MessageHelper.sendMessageToEventChannel(event, Msg.of("transaction.command.noSuchId"), getGame());
             return;
         }
 

@@ -7,6 +7,8 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.i18n.Arg;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 class ExploreReset extends GameStateSubcommand {
@@ -25,7 +27,7 @@ class ExploreReset extends GameStateSubcommand {
     @Override
     public void execute(SlashCommandInteractionEvent event) {
         if (!"YES".equals(event.getOption(Constants.CONFIRM).getAsString())) {
-            MessageHelper.sendMessageToEventChannel(event, "Confirmation not received to reset exploration decks.");
+            MessageHelper.sendMessageToEventChannel(event, Msg.of("explore.command.resetNotConfirmed"), getGame());
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     event.getOption(Constants.CONFIRM).getAsString());
@@ -36,10 +38,11 @@ class ExploreReset extends GameStateSubcommand {
         OptionMapping reqType = event.getOption(Constants.TRAIT);
         if (reqType != null) {
             game.resetExploresOfCertainType(reqType.getAsString());
-            MessageHelper.sendMessageToEventChannel(event, "Exploration deck for " + reqType.getAsString() + " reset.");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Msg.of("explore.command.resetDeck").with("trait", Arg.raw(reqType.getAsString())), game);
         } else {
             game.resetExplore();
-            MessageHelper.sendMessageToEventChannel(event, "Exploration decks reset.");
+            MessageHelper.sendMessageToEventChannel(event, Msg.of("explore.command.resetAll"), game);
         }
     }
 }

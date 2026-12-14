@@ -4,6 +4,8 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
@@ -11,7 +13,11 @@ import lombok.Data;
 import lombok.Getter;
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.MessageEmbed;
+import org.apache.commons.lang3.StringUtils;
 import ti4.helpers.Constants;
+import ti4.i18n.ModelType;
+import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.model.Source.ComponentSource;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.emoji.FactionEmojis;
@@ -120,18 +126,28 @@ public class AgendaModel implements ModelInterface, EmbeddableModel {
         };
     }
 
+    public String localizedName(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.AGENDA, alias, "name", name, language);
+    }
+
     public String getRepresentation(@Nullable Integer uniqueID) {
+        return getRepresentation(uniqueID, SupportedLanguage.EN);
+    }
+
+    public String getRepresentation(@Nullable Integer uniqueID, SupportedLanguage language) {
         StringBuilder sb = new StringBuilder();
 
         sb.append("**__");
         if (uniqueID != null) {
             sb.append("(").append(uniqueID).append(") - ");
         }
-        sb.append(name).append("__** ");
+        sb.append(localizedName(language)).append("__** ");
         sb.append(source.emoji());
         sb.append('\n');
 
-        sb.append("> **").append(type).append(":** *").append(target).append("*\n");
+        sb.append("> ")
+                .append(heading(String.valueOf(type), String.valueOf(target), language))
+                .append('\n');
         if (!getText1().isEmpty()) {
             String arg = getText1().replace("For:", "**For:**");
             sb.append("> ").append(arg).append('\n');
@@ -157,16 +173,27 @@ public class AgendaModel implements ModelInterface, EmbeddableModel {
     }
 
     public MessageEmbed getRepresentationEmbed(boolean includeID) {
+        return getRepresentationEmbed(includeID, SupportedLanguage.EN);
+    }
+
+    public MessageEmbed getRepresentationEmbed(SupportedLanguage language) {
+        return getRepresentationEmbed(false, language);
+    }
+
+    public MessageEmbed getRepresentationEmbed(boolean includeID, SupportedLanguage language) {
         EmbedBuilder eb = new EmbedBuilder();
-        String name = this.name == null ? "" : this.name;
-        eb.setTitle(getEmoji() + "__" + name + "__" + source.emoji(), null);
+        String prefix = getEmoji() + "__";
+        String suffix = "__" + source.emoji();
+        int nameLimit = MessageEmbed.TITLE_MAX_LENGTH - prefix.length() - suffix.length();
+        String name = StringUtils.defaultString(localizedName(language));
+        eb.setTitle(prefix + StringUtils.abbreviate(name, nameLimit) + suffix, null);
         switch (getCategory()) {
             case "edict" -> eb.setColor(Color.yellow);
             default -> eb.setColor(Color.blue);
         }
 
         // DESCRIPTION
-        StringBuilder text = new StringBuilder("**" + getType() + ":** *" + getTarget() + "*\n");
+        StringBuilder text = new StringBuilder(heading(getType(), getTarget(), language)).append('\n');
         if (!getText1().isEmpty()) {
             String arg = getText1().replace("For:", "__**For:**__");
             text.append(arg).append('\n');
@@ -184,14 +211,29 @@ public class AgendaModel implements ModelInterface, EmbeddableModel {
         return eb.build();
     }
 
+    private static String heading(String type, String target, SupportedLanguage language) {
+        String typeKey = type.toLowerCase(Locale.ROOT).replace(' ', '_');
+        String targetKey = target.toLowerCase(Locale.ROOT).replace('/', '_').replace(' ', '_');
+        return Texts.getBean()
+                .format(
+                        "agenda.card.heading",
+                        Map.of("typeKey", typeKey, "targetKey", targetKey, "type", type, "target", target),
+                        language);
+    }
+
     public static MessageEmbed agendaIsInSomeonesHandEmbed() {
+        return agendaIsInSomeonesHandEmbed(SupportedLanguage.EN);
+    }
+
+    public static MessageEmbed agendaIsInSomeonesHandEmbed(SupportedLanguage language) {
         EmbedBuilder eb = new EmbedBuilder();
-        String name = "No info available";
+        Texts texts = Texts.getBean();
+        String name = texts.format("agenda.card.hiddenTitle", null, language);
         eb.setTitle(CardEmojis.Agenda + "__" + name + "__", null);
         eb.setColor(Color.blue);
 
         // DESCRIPTION
-        eb.setDescription("This agenda is in somebody's hand");
+        eb.setDescription(texts.format("agenda.card.hiddenDescription", null, language));
         return eb.build();
     }
 

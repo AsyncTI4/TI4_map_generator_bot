@@ -111,7 +111,63 @@ Two studies on 2026-11-10 and 2026-11-11 (code reading, logs and local game data
     it away (delete `ContinuationAb*` and its README section) if it cannot match whole-game A/B at lower cost.
 - [ ] **5. One-round own-seat lookahead, logging only.** Imagine each top plan on a board copy and rank again. Needs
   fresh memo scopes: `DecisionMemo` keys carry no game and `Player.equals` compares only the user id.
+  - Status-horizon probe built 2026-11-21, not yet run: `StatusHorizonProbeTest` (`-Dai.selfplay.horizon=true`). On a
+    seat's action turn late in round R, it ranks the turn options across tactical, strategic and component actions
+    (`TurnActionRanker`, step 5a) and `LookaheadSelection` picks what to play out (user's spec, 2026-11-22): the top 3
+    options worth at least `MIN_VALUE` (2 TG after their cost), plus the best strategy card if it is not among them.
+    With no such option the ranking's own choice stands (a weak move or the end of the turn); with exactly one, or a
+    forced (game-winning) one, it is taken without a lookahead. The AI's own choice is played next to them. Each is played over hidden worlds
+    (`HiddenWorld`) to the end of round R's status-phase scoring, refusing every objective reveal (`StatusHorizon`).
+    The final boards are ranked (`BoardScore`, user's order, 2026-11-21): own points first, then own economy (tokens,
+    trade goods, units, technology, plus planets), then how poor the best rival's board is (points, then economy). The
+    top option is the one the lookahead would take; the report says whether it is the AI's own. See the test README.
+  - Hidden information: `HiddenWorld` gives the same world for the same seed to any two games that differ only in
+    hidden state (`HiddenWorldTest`, which fails if the sort before shuffling is removed). Notes in other seats' hands
+    are pooled across owners, because trade summaries never say whose note moved; that puts notes in hands that never
+    traded for them (model bias, not a leak).
+  - Live-policy leak found while building it: `Extortion.tribute` / `stockOf`, `MilitarySupport.holdsForeign`,
+    `PaymentValue`, `NotesForTrade` and `OracleRules` read other seats' real promissory hands. The probe's root-line
+    check (the AI's own turn action must not change across worlds) should catch these when they decide the turn.
+  - First run (needs a yes): seed 9300, round 3, at most 3 seats still in, 8 worlds for each of up to 4 options plus the
+    AI's own choice and its A/A replay (about 40-50 CPU-min). Pass: no LEAK, A/A identical in every world, at most one drop per option, one root
+    line. Then read the ranking, the tie rate, paired SD and CPU per sample, and size K (n ~ 7.84 SD^2 / delta^2)
+    before asking for any batch.
   - Check: under 5% of activations change, or flipped decisions don't gain in step 4's test, means stop and skip 8-9.
+- [ ] **5a. One ranking for the turn action** (`AiExperiments.TURN_RANKING`, off by default; user's spec 2026-11-21).
+  Before the lookahead takes "the top 5 ranked actions", the turn action itself is chosen from one ranked list.
+  - Today `StandardBrain.takeTurn` is a cascade: the first rule that wants to act wins. Some component rules step aside
+    when the best tactical plan scores at least their value; strategy cards follow a timing plan and are never compared.
+  - Under the flag, at the start of the turn (`StandardBrain.rankedFirstAction` → `TurnActionChooser.first`), every
+    option gets `key = gain − spend` in trade goods and the best is taken (`ti4.ai.turn.TurnActionRanker`):
+    - Tactical: `TacticalPlanner.best` with the seat's setup hints, then further targets of `TacticalPlanner.affordable`,
+      up to 5; charged the tactic token (`StrategyCardOptions.tacticTokenCost`, at least 2.4).
+    - Strategic: each held, unplayed card at its action-phase plan value (`StrategyCardOptions.at`, after the single
+      `StrategyCardReplanner.refresh`); no timing deferral (user: play it as soon as it beats the best move). Held back:
+      Technology the seat is holding, Imperial kept for Overrule, Construction before a planned move out. Forced: an
+      opening Technology the seat asked for.
+    - Component: action cards (`ActionCardValue.turnOptions`: play value without its stall, minus the keep value) and
+      each component rule's `option()` (Trade Convoys, Sling Relay, Production Biomes, relic flows and fragments,
+      Enigmatic Device, Mathis Mathinus, Lazax Gate Folding, Xxekir Grom, the Xxcha agent, the Sol hero, Dannel, Orbital
+      Drop), each at the value its old tactical comparison used, without its stall. Heroes are charged a keep value of
+      0.25 VP (`ComponentChoice.HERO_KEEP`); Production Biomes its strategy token at 2.4. No "can wait" discount (user).
+      Transit Diodes and Darktalon Treilla still run ahead of the ranking (no value yet).
+    - Forced options (a play that wins the game, an urgent card) come first. Otherwise the best option is taken when
+      `key + Stall.actionValue > 0`; if none clears that, the forced strategy card play and the before-passing chain run
+      unchanged.
+  - No second action under the separate flag `NO_SECOND_ACTIONS` (Fleet Logistics, the Thunder's Edge legendary
+    planet, Master Plan, Thunder's Edge Warfare first): the user will add urgency first (take Mecatol then use Imperial at once; lift a token with
+    Unexpected Action then move on a home system).
+  - Tests: `TurnActionRankerTest`, `TurnRankingBrainTest`, an `option()` test per ported rule. Not yet measured in
+    self-play: next, a shadow count of how often the ranking disagrees with the cascade, then an A/B (needs a yes).
+  - Shadow batch, 2026-11-22 (6 games, seed 9300, -Dai.shadow): of 1,070 first actions the ranking picks another kind
+    in 43% (about 35% once "nothing to do, then the card fallback" is set aside, which ends the same). The main change
+    is strategy cards played earlier instead of a tactical action (21.6%: Construction, Trade, Politics, Leadership,
+    Technology; rounds 2-4). The user chose not to charge a card for the stall it gives up. Component disagreements in
+    that run were overstated: the shadow ranked after the cascade had marked its component used (fixed, ranked first
+    now; not rerun).
+  - The status-horizon probe now takes its options from this ranking through `LookaheadSelection` (step 5).
+  - Not ranked yet (no TG value): Transit Diodes and Darktalon Treilla (still run ahead of the ranking), the legendary
+    planet abilities and Avernus (only before passing), so the lookahead cannot play them out either.
 - [ ] **6. Token lock and gathering as planner features** (independent of step 5).
   - Token lock: score a plan with what the remaining tokens can still do this round; add a candidate that attacks with
     the smallest force that wins.
@@ -128,6 +184,45 @@ Two studies on 2026-11-10 and 2026-11-11 (code reading, logs and local game data
 - [ ] **9. Pace-scaled budget and the middle tier** (multi-round strike plans, more hidden-card samples), only if 8
   gains. Store pace in the save, not in memory.
 - [ ] **10. Real-engine playouts, offline only**, for tuning and calibration (endgame first, from round 4).
+
+## Experiments to A/B (branch `claude/ai-turn-ranking`, 2026-11-22)
+
+Each chunk has its own switch, so each can be measured alone. Live flags are `AiExperiments`, off by default, and the
+mixed-brain harness turns them on per seat with `-Dai.selfplay.ab=FLAG[,FLAG]` (control half of each seed pair off).
+
+| Chunk | Switch | What changes in play | Checked before A/B |
+| --- | --- | --- | --- |
+| A. Ranked first action | `TURN_RANKING` | At the start of the turn the best of all tactical, strategic and component options (one TG value: gain − spend, token charged, cards at plan value) is taken instead of the cascade's first willing rule | Unit tests per ported rule and for the ranker; shadow batch: 43% kind changes (≈35% real), mostly strategy cards played earlier |
+| B. No second actions | `NO_SECOND_ACTIONS` | No Fleet Logistics, Thunder's Edge or Master Plan second action, and no Thunder's Edge Warfare played first for a follow-up; Dannel drops its Fleet Logistics bonus | `TurnRankingBrainTest.noSecondActionsIsItsOwnFlag` (each flag alone and both) |
+| C. Lookahead | harness only (no live flag) | On a ranked turn with two or more strong options, play out the `LookaheadSelection` candidates to the end of the round's status scoring and take the best board | Probe never run yet; needs its first run (no LEAK, A/A identical, one root line) before any A/B |
+
+Suggested order:
+1. A/B 1: `TURN_RANKING,NO_SECOND_ACTIONS` (the user's combined spec) against the default brain.
+2. A/B 2: `NO_SECOND_ACTIONS` alone, to price what dropping second actions costs.
+3. If 1 is not worse, A/B 3: `TURN_RANKING` alone (second actions by the cascade).
+4. Lookahead (C): first the probe run; then a lookahead A/B only if the probe shows it changes and plausibly improves
+   decisions. A lookahead decision costs about (candidates + the AI's own choice) × worlds × one playout to the end of
+   the round's scoring; at 4 + 1 options, 8 worlds and roughly one CPU-minute per late-round playout (estimated, not
+   measured) that is about 40 CPU-minutes per decision, so a whole-game A/B is only affordable for one treated seat,
+   late in the round (at most 3 seats still in), with fewer worlds, or as a continuation A/B from snapshots.
+
+Belongs on the AI PR even if A and C fail (harness and fixes, independent of the experiments):
+- `HiddenWorld` and `HiddenWorldTest`: a leak-free hidden-information sample (sorted pools, pooled notes, known cards
+  kept, third-party knowledge cleared); a better base for any rollout or continuation work than `Determinizer`.
+- `StatusHorizon`, `SelfPlayEnvironment.pressVeto` and the reveal guard: stop a playout at a round's scoring.
+- `SelfPlayEnvironment.undoDecide` / `keepOverride`, `SelfPlayGame.forgetPrivateHistory` with
+  `AiSeatState.forgetPrivateHistory` / `hasNoPrivateHistory`: harness tools for forcing and rolling back decisions.
+- The mid-action variant of `EnvironmentSnapshotTest`.
+- `BoardScore`: a final-board score for continuation and lookahead studies.
+- The master merge.
+- To fix on the AI PR regardless (found while building this, not yet fixed): the live policy reads other seats'
+  hidden promissory hands (`Extortion.tribute` / `stockOf`, `MilitarySupport.holdsForeign`, `PaymentValue`,
+  `NotesForTrade`, `OracleRules`).
+
+Only worth keeping if A holds up: `ti4.ai.turn` (ranker, chooser, options, `LookaheadSelection`, `TurnShadow`),
+`StrategyCardOptions`, `ActionCardValue.turnOptions`, `ActionCardRules.playAsTurnAction`, the `option()` methods on
+the component rules, `TacticalPlanner.affordable`, the `StandardBrain.takeTurn` split, and the status-horizon probe's
+use of the ranking.
 
 ## Done along the way
 
@@ -213,6 +308,17 @@ Two studies on 2026-11-10 and 2026-11-11 (code reading, logs and local game data
   (jobs 20261129-182603/182605): all 4 games identical, but 8,510 against 8,070 CPU-s (+5%, nearly all game 4).
   The forecast never ranks among the top spans of a slow tick; the 3,740 s census figure counted nested time. Not
   worth its key upkeep. The baseline repeated the previous check within 1%.
+- 2026-11-30: late-round cost. A slow tick costs about 5x more by round 4 because tactical.for.attack grows from 4%
+  to about 65% of slow-tick time: each call goes from 1.7 to 18 ms while calls per tick only go from about 118 to 190.
+  More reachable tiles hold a rival (a bare owned planet counts), each target has more origins and held-back
+  variants, fights are bigger, and each option imagines rival turns through DefenseOutlook.threat and EnemyIntent
+  (55-75% of attack CPU in a profile). No leak: round 1-2 tick cost does not rise with the order games start in.
+- 2026-11-30: same-seed checks at 12 games, 12 threads, seed 7700 (jobs 20261130-111819 and 142907), all 12 games
+  identical each time. Raising the small clear-all cache caps (dc81d8d41e) cost 1.1% CPU (29,507 against 29,174
+  CPU-s) and was put back; CombatOdds emptied 43 times over the batch. Sharing exclusion-world incoming forces per
+  tick and attack plans across rankings within a decision (13a51cd977, attack plans only shared when no reentry
+  guard is held) took 1.1% off the caps run (29,182 CPU-s). Kept. Caching will not cut the late-round cost much
+  further: the remaining work is real and grows with the board.
 
 ## Unknowns
 

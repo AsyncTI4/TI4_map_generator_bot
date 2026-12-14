@@ -3,6 +3,7 @@ package ti4.discord.interactions.buttons.handlers.planet;
 import static org.apache.commons.lang3.StringUtils.countMatches;
 
 import lombok.experimental.UtilityClass;
+import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.interactions.commands.planet.PlanetExhaustAbility;
@@ -12,6 +13,7 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.logging.BotLogger;
+import ti4.message.EditedPrompts;
 import ti4.service.planet.PlanetService;
 
 @UtilityClass
@@ -34,14 +36,25 @@ class PlanetExhaustButtonHandler {
         }
 
         PlanetService.refreshPlanet(p2, planetName);
-        String totalVotesSoFar = event.getMessage().getContentRaw();
-        if (totalVotesSoFar.contains("Readied")) {
-            totalVotesSoFar += ", " + Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game);
-        } else {
-            totalVotesSoFar = player.getFactionEmojiOrColor() + " Readied "
-                    + Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game);
+        Message prompt = event.getMessage();
+        boolean alreadyEdited = EditedPrompts.wasEdited(game, prompt);
+        String readiedTally = readiedTally(
+                prompt.getContentRaw(),
+                alreadyEdited,
+                player.getFactionEmojiOrColor(),
+                Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game));
+        prompt.editMessage(readiedTally).queue(Consumers.nop(), BotLogger::catchRestError);
+        if (!alreadyEdited) {
+            EditedPrompts.markEdited(game, prompt);
         }
-        event.getMessage().editMessage(totalVotesSoFar).queue(Consumers.nop(), BotLogger::catchRestError);
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
+    }
+
+    static String readiedTally(
+            String currentContent, boolean alreadyEdited, String readierEmojiOrColor, String planetRepresentation) {
+        if (alreadyEdited) {
+            return currentContent + ", " + planetRepresentation;
+        }
+        return readierEmojiOrColor + " Readied " + planetRepresentation;
     }
 }

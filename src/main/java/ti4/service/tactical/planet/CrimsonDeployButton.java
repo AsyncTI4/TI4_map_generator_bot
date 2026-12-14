@@ -14,6 +14,7 @@ import ti4.model.UnitModel;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.tactical.LandingContext;
 import ti4.service.tactical.PlanetAbilityButton;
+import ti4.service.tactical.TacticalMessages;
 
 public final class CrimsonDeployButton implements PlanetAbilityButton {
     public boolean enabled(LandingContext ctx) {
@@ -35,7 +36,10 @@ public final class CrimsonDeployButton implements PlanetAbilityButton {
 
     public List<Button> build(LandingContext ctx) {
         String id = "revenantDeploy_" + ctx.planetName;
-        String label = "Deploy Mech On " + ctx.planetRep;
-        return List.of(Buttons.green(id, label, FactionEmojis.Crimson));
+        return List.of(Buttons.green(
+                id,
+                TacticalMessages.deployMechButton(ctx.planetRep),
+                TacticalMessages.lang(ctx.mainPlayer),
+                FactionEmojis.Crimson));
     }
 }

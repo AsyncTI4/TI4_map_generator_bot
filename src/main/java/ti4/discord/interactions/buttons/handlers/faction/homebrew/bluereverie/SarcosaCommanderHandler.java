@@ -3,6 +3,7 @@ package ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
@@ -109,8 +110,10 @@ public class SarcosaCommanderHandler {
     }
 
     private static List<Button> getEligibleSystemButtons(Game game, Player player, String prefix) {
+        Set<String> visibleNow = game.isFowMode() ? FoWHelper.getTilePositionsToShow(game, player) : null;
         return game.getTileMap().values().stream()
                 .filter(tile -> isEligibleSystem(game, player, tile))
+                .filter(tile -> visibleNow == null || visibleNow.contains(tile.getPosition()))
                 .sorted(Comparator.comparing(Tile::getPosition))
                 .map(tile -> Buttons.gray(
                         player.factionButtonChecker() + prefix + tile.getPosition(),

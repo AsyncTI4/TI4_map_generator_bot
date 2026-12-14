@@ -140,6 +140,7 @@ public enum FactionEmojis implements TI4Emoji {
     bloom,
     choir,
 
+    // goose
     brynfolk,
     jotunn,
     vaettir,
@@ -169,6 +170,11 @@ public enum FactionEmojis implements TI4Emoji {
     stoneborn,
     morpha,
     thurviali,
+
+    // bigcityleif
+    nayeenshii,
+    thrankir,
+    zixxx,
 
     // nomadfalcon
     erock,
@@ -384,6 +390,9 @@ public enum FactionEmojis implements TI4Emoji {
             case "stoneborn" -> stoneborn;
             case "morpha" -> morpha;
             case "thurviali" -> thurviali;
+            case "nayeenshii" -> nayeenshii;
+            case "thrankir" -> thrankir;
+            case "zixxx" -> zixxx;
             case "diaspora" -> Arborec;
             case "hlr" -> L1Z1X;
             case "clade" -> Naalu;

@@ -1,7 +1,9 @@
 package ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.aeterna;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
@@ -13,6 +15,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.DiceHelper;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.PromissoryNoteHelper;
 import ti4.helpers.Units.UnitType;
 import ti4.message.MessageHelper;
@@ -196,9 +199,9 @@ public class AeternaPromissoryHandler {
                 && context[0].equals(currentCombat.tilePosition())
                 && context[1].equals(currentCombat.unitHolderName())
                 && context[2].equals(Integer.toString(game.getRound()))
-                && context[3].equals(activePlayer.getFaction())
+                && context[3].equals(FoWHelper.factionOrColorForButtonId(activePlayer))
                 && context[4].equals(Integer.toString(activePlayer.getInRoundTurnCount()))
-                && context[5].equals(combatants)
+                && context[5].equals(combatantsForButtonId(game, combatants))
                 && currentCombat.factions().contains(player.getFaction());
     }
 
@@ -208,7 +211,23 @@ public class AeternaPromissoryHandler {
         return tile.getPosition() + "|" + combatHolder + "|" + game.getRound() + "|"
                 + (activePlayer == null
                         ? "none|0"
-                        : activePlayer.getFaction() + "|" + activePlayer.getInRoundTurnCount())
-                + "|" + (combatants.isEmpty() ? player.getFaction() + "_" + opponent.getFaction() : combatants);
+                        : FoWHelper.factionOrColorForButtonId(activePlayer) + "|" + activePlayer.getInRoundTurnCount())
+                + "|"
+                + (combatants.isEmpty()
+                        ? FoWHelper.factionOrColorForButtonId(player) + "_"
+                                + FoWHelper.factionOrColorForButtonId(opponent)
+                        : combatantsForButtonId(game, combatants));
+    }
+
+    private static String combatantsForButtonId(Game game, String combatants) {
+        if (!game.isFowMode()) {
+            return combatants;
+        }
+        return Arrays.stream(combatants.split("_"))
+                .map(faction -> {
+                    Player combatant = game.getPlayerFromColorOrFaction(faction);
+                    return combatant == null ? faction : combatant.getColor();
+                })
+                .collect(Collectors.joining("_"));
     }
 }

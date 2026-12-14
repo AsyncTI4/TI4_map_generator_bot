@@ -55,6 +55,14 @@ public class StrategyCardSetModel implements ModelInterface {
                 .findFirst();
     }
 
+    public Optional<StrategyCardModel> getStrategyCardModelByAnyId(String... candidateIds) {
+        List<String> candidates = List.of(candidateIds);
+        return scIDs.stream()
+                .filter(candidates::contains)
+                .map(Mapper::getStrategyCard)
+                .findFirst();
+    }
+
     public Optional<StrategyCardModel> getStrategyCardModelByName(String name) {
         return scIDs.stream()
                 .map(Mapper::getStrategyCard)

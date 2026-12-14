@@ -8,6 +8,7 @@ import lombok.experimental.UtilityClass;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.model.Mapper;
+import ti4.service.objectives.CustomObjective;
 
 @UtilityClass
 public class WinningPathHelper {
@@ -76,8 +77,9 @@ public class WinningPathHelper {
     }
 
     private static String normalizeVictoryPointKey(String poID) {
-        String normalized =
-                NON_LOWERCASE_LETTER_PATTERN.matcher(poID.toLowerCase()).replaceAll("");
+        String normalized = NON_LOWERCASE_LETTER_PATTERN
+                .matcher(CustomObjective.englishName(poID).toLowerCase())
+                .replaceAll("");
         if (normalized.contains("seed")) return WinningPathBreakdown.SEED;
         if (normalized.contains("mutiny")) return WinningPathBreakdown.MUTINY;
         if (normalized.contains("shard")) return WinningPathBreakdown.SHARD;

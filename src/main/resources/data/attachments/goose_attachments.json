@@ -1,15 +1,18 @@
 [
     {
-        "id": "saga",
+        "id": "sagatoken",
         "name": "Saga",
         "imagePath": "attachment_sagatoken.png",
         "isLegendary": true,
+        "legendaryAbilityName": "Valkyrie Longhouse",
+        "abilityText": "Valkyrie Longhouse: When you produce units on this planet, you may exhaust this ability to add this planet's influence to the PRODUCTION value of your units and reduce the combined cost of the produced units by 2.",
         "source": "goose"
     },
     {
         "id": "root_cultural",
         "name": "Cultural Root",
         "imagePath": "attachment_root_cultural.png",
+        "planetTypes": ["cultural"],
         "isFakeAttachment": true,
         "source": "goose"
     },
@@ -17,6 +20,7 @@
         "id": "root_industrial",
         "name": "Industrial Root",
         "imagePath": "attachment_root_industrial.png",
+        "planetTypes": ["industrial"],
         "isFakeAttachment": true,
         "source": "goose"
     },
@@ -24,6 +28,7 @@
         "id": "root_hazardous",
         "name": "Hazardous Root",
         "imagePath": "attachment_root_hazardous.png",
+        "planetTypes": ["hazardous"],
         "isFakeAttachment": true,
         "source": "goose"
     },

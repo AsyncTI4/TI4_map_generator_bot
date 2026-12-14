@@ -1,7 +1,5 @@
 package ti4.service.draft;
 
-import java.nio.file.Files;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -13,14 +11,12 @@ import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import org.apache.commons.lang3.StringUtils;
-import ti4.ResourceHelper;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.DeepReachesStartingTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.bloom.BloomAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.choir.ChoirAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.deep.DeepUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.MigoAbilityHandler;
-import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.natau.NatauAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.frmisc.xyrix.XyrixTomeHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.luminous.opa.OpaAbilitiesHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.LostLegaciesStartingTechsHandler;
@@ -29,6 +25,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.reven
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.scrapyard.ScrapyardAbilitiesHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.thrones.ThronesAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.lunarium.LunariumAbilityHandler;
+import ti4.discord.interactions.commands.help.HelpFiles;
 import ti4.discord.interactions.commands.tokens.AddTokenCommand;
 import ti4.game.Game;
 import ti4.game.Planet;
@@ -45,6 +42,7 @@ import ti4.helpers.PromissoryNoteHelper;
 import ti4.helpers.TitlesHelper;
 import ti4.helpers.Units;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
+import ti4.i18n.Lang;
 import ti4.message.MessageHelper;
 import ti4.model.FactionModel;
 import ti4.model.MapPositionMapper;
@@ -62,6 +60,7 @@ import ti4.service.info.TechInfoService;
 import ti4.service.info.UnitInfoService;
 import ti4.service.leader.UnlockLeaderService;
 import ti4.service.map.FractureService;
+import ti4.service.objectives.CustomObjective;
 import ti4.service.planet.AddPlanetService;
 import ti4.service.planet.PlanetService;
 import ti4.service.player.PlayerColorService;
@@ -141,10 +140,6 @@ public class PlayerSetupService {
                     event.getMessageChannel(),
                     "MiltyMod factions are a Homebrew Faction. Please enable the MiltyMod Game Mode first if you wish to use MiltyMod factions");
             return;
-        }
-
-        if (player.hasAbility("cataclysm")) {
-            NatauAbilityHandler.beginCataclysm(event, player, game);
         }
 
         String breakthrough = factionModel.getBreakthrough();
@@ -506,11 +501,11 @@ public class PlayerSetupService {
             }
         }
         if (game.isStellarAtomicsMode()) {
-            if (game.getRevealedPublicObjectives().get("Stellar Atomics") != null) {
-                int stellarID = game.getRevealedPublicObjectives().get("Stellar Atomics");
+            if (game.isRevealed(CustomObjective.STELLAR_ATOMICS)) {
+                int stellarID = game.revealedIndex(CustomObjective.STELLAR_ATOMICS);
                 game.scorePublicObjective(player.getUserID(), stellarID);
             } else {
-                int poIndex = game.addCustomPO("Stellar Atomics", 0);
+                int poIndex = game.addCustomPO(CustomObjective.STELLAR_ATOMICS, 0);
                 for (Player playerWL : game.getRealPlayers()) {
                     game.scorePublicObjective(playerWL.getUserID(), poIndex);
                 }
@@ -689,14 +684,9 @@ public class PlayerSetupService {
                 && game.getStoredValue("monumentsSetupAnnouncementSent").isEmpty()) {
             game.setStoredValue("monumentsSetupAnnouncementSent", "true");
             String helpFileName = "Monuments.txt";
-            String path = ResourceHelper.getHelpFile(helpFileName);
-            try {
-                String message = Files.readString(Paths.get(path));
-                MessageHelper.sendMessageToChannel(game.getTableTalkChannel(), message);
-            } catch (Exception e) {
-                MessageHelper.sendMessageToChannel(
-                        game.getTableTalkChannel(), "HELP FILE " + helpFileName + " IS BLANK");
-            }
+            String message = HelpFiles.read(helpFileName, Lang.of(game));
+            MessageHelper.sendMessageToChannel(
+                    game.getTableTalkChannel(), message == null ? "HELP FILE " + helpFileName + " IS BLANK" : message);
         }
     }
 

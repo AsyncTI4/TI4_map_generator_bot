@@ -100,6 +100,18 @@
         "requirements": "YY",
         "faction": "onyxxa",
         "source": "wftv",
+        "text": "Once per action, when you would spend a token from your strategy pool to resolve the primary or secondary ability of a player's strategy card, you may destroy 1 of your non-fighter ships in or adjacent to a system that contains that player's units to spend that token from your reinforcements instead.",
+        "notes": "This can also be used on your own SC."
+    },
+    {
+        "alias": "baconcy_legacy",
+        "name": "Sacrificial Command Ψ",
+        "types": [
+            "CYBERNETIC"
+        ],
+        "requirements": "YY",
+        "faction": "onyxxa",
+        "source": "deprecated",
         "text": "Once per action, when you would spend a token from your strategy pool to resolve the primary or secondary ability of a strategy card, you may destroy 1 of your non-fighter ships in or adjacent to a system that contains the active player's units. If you do, spend that token from your reinforcements instead.",
         "notes": "This can also be used on your own SC."
     },

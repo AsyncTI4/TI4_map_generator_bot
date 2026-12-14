@@ -41,10 +41,10 @@ public class BloomStrainHandler {
 
     public static void addCarnivorousActiveButton(
             List<Button> buttons, Game game, Player player, Planet planet, Tile tile) {
-        if (player.hasAbility("carnivorous_active") && planet != null) {
+        if ((player.hasAbility("carnivorous_dormant") || player.hasAbility("carnivorous_active")) && planet != null) {
             buttons.add(Buttons.red(
                     player.factionButtonChecker() + CARNIVOROUS_PLACE + tile.getPosition() + "|" + planet.getName(),
-                    "Use Carnivorous Active",
+                    "Use Carnivorous",
                     FactionEmojis.bloom));
         }
     }
@@ -58,7 +58,7 @@ public class BloomStrainHandler {
                 ? null
                 : tile.getUnitHolders().get(payload[1]) instanceof Planet candidate ? candidate : null;
         StartCombatService.CurrentCombat combat = StartCombatService.getCurrentCombat(game);
-        if (!player.hasAbility("carnivorous_active")
+        if (!(player.hasAbility("carnivorous_dormant") || player.hasAbility("carnivorous_active"))
                 || planet == null
                 || combat == null
                 || !tile.getPosition().equals(combat.tilePosition())
@@ -71,7 +71,7 @@ public class BloomStrainHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 player.getRepresentationNoPing() + " placed 1 infantry on "
-                        + Helper.getPlanetRepresentation(planet.getName(), game) + " with _Carnivorous Active_.");
+                        + Helper.getPlanetRepresentation(planet.getName(), game) + " with _Carnivorous_.");
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
     }
 }

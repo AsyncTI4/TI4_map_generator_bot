@@ -135,6 +135,17 @@ final class AiSeatState {
         stuckAnnounced = false;
     }
 
+    synchronized void forgetPrivateHistory() {
+        memory = new AiMemory();
+        decisions.clear();
+        lastInputs = null;
+        clearFallbacks();
+    }
+
+    synchronized boolean hasNoPrivateHistory() {
+        return memory.snapshot().isEmpty() && decisions.isEmpty() && lastInputs == null;
+    }
+
     void forgetAfterUndo() {
         memory = new AiMemory();
         pressedKeys.clear();

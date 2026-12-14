@@ -18,6 +18,7 @@ import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.apache.commons.lang3.function.Consumers;
+import org.apache.commons.lang3.math.NumberUtils;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.draft.BagDraft;
@@ -46,6 +47,7 @@ import ti4.service.fow.GMService;
 import ti4.service.franken.FrankenAbilityService;
 import ti4.service.franken.FrankenBreakthroughService;
 import ti4.service.franken.FrankenDraftBagService;
+import ti4.service.franken.FrankenFactionDisplay;
 import ti4.service.franken.FrankenFactionService;
 import ti4.service.franken.FrankenFactionTechService;
 import ti4.service.franken.FrankenHomeService;
@@ -152,10 +154,19 @@ public class FrankenButtonHandler {
 
     @ButtonHandler(value = "factionEmbedRefresh", save = false)
     private static void factionEmbedRefresh(ButtonInteractionEvent event, Player player) {
-        Container container = FrankenDraftBagService.getFrankenPlayerSummaryContainer(player);
+        showFactionPage(event, player, 0);
+    }
 
+    @ButtonHandler(value = FrankenFactionDisplay.PAGE_BUTTON_PREFIX, save = false)
+    private static void factionDisplayPage(ButtonInteractionEvent event, Player player, String buttonID) {
+        int page = NumberUtils.toInt(buttonID.substring(FrankenFactionDisplay.PAGE_BUTTON_PREFIX.length()));
+        showFactionPage(event, player, page);
+    }
+
+    private static void showFactionPage(ButtonInteractionEvent event, Player player, int page) {
+        Container container = FrankenFactionDisplay.draftPage(player, page);
         MessageV2Editor editor = new MessageV2Editor();
-        editor.replace(replaceContainer(container), container);
+        editor.replace(FrankenButtonHandler::isFactionDisplay, container);
         if (!editor.applyToMessage(event.getMessage())) {
             MessageV2Builder builder = new MessageV2Builder(event.getMessageChannel());
             builder.append(container);
@@ -168,15 +179,15 @@ public class FrankenButtonHandler {
         String key = "frankenBuilt";
         player.setStoredValue(key, "y");
 
-        Container c = player.getRepresentationContainer();
+        List<Container> summaryPages = FrankenFactionDisplay.summaryPages(player);
         if (game.isFowMode()) {
             // FoW games have no table talk channel,
             // and collected for the GMs in the activity-log thread.
-            sendFactionSummary(player.getCorrectChannel(), c, true);
-            GMService.postToActivityThread(game, c);
+            sendFactionSummary(player.getCorrectChannel(), summaryPages);
+            GMService.postToActivityThread(game, summaryPages);
         } else {
             TextChannel tabletalk = game.getTableTalkChannel();
-            sendFactionSummary(tabletalk == null ? game.getMainGameChannel() : tabletalk, c, true);
+            sendFactionSummary(tabletalk == null ? game.getMainGameChannel() : tabletalk, summaryPages);
         }
 
         FrankenDraftBagService.updateFinishedBuildingMessage(game);
@@ -196,10 +207,10 @@ public class FrankenButtonHandler {
         builder.send();
     }
 
-    private static void sendFactionSummary(MessageChannel channel, Container container, boolean pin) {
+    private static void sendFactionSummary(MessageChannel channel, List<Container> summaryPages) {
         if (channel == null) return;
-        MessageV2Builder builder = new MessageV2Builder(channel, pin);
-        builder.append(container);
+        MessageV2Builder builder = new MessageV2Builder(channel, true);
+        summaryPages.forEach(builder::append);
         builder.send();
     }
 
@@ -284,6 +295,11 @@ public class FrankenButtonHandler {
                 .toList();
     }
 
+    private static boolean isFactionDisplay(Component component) {
+        return component instanceof Container container
+                && getContainerButtonIDs(container).contains(Buttons.FACTION_EMBED.getCustomId());
+    }
+
     private static Predicate<Component> replaceContainer(Container c2) {
         List<String> newButtons = getContainerButtonIDs(c2);
         return comp -> {
@@ -298,10 +314,6 @@ public class FrankenButtonHandler {
                 }
                 for (String id : newButtons) {
                     if (!oldButtons.contains(id)) {
-                        return true;
-                    }
-                    // definitely always replace the faction embed container
-                    if (id.equals(Buttons.FACTION_EMBED.getCustomId())) {
                         return true;
                     }
                 }
@@ -323,8 +335,8 @@ public class FrankenButtonHandler {
             }
         }
 
-        Container summary = FrankenDraftBagService.getFrankenPlayerSummaryContainer(player);
-        editor.replace(replaceContainer(summary), summary);
+        Container summary = FrankenFactionDisplay.draftPage(player, 0);
+        editor.replace(FrankenButtonHandler::isFactionDisplay, summary);
 
         editor.applyAroundMessage(event.getMessage(), limit, null);
     }

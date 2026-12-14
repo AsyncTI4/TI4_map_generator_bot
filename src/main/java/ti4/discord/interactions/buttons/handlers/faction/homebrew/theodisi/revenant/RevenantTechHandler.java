@@ -174,7 +174,9 @@ public class RevenantTechHandler {
         }
 
         buttons.add(Buttons.green(
-                defender.factionButtonChecker() + USE_ETERNAL_AEGIS + attacker.getFaction() + "|" + tile.getPosition()
+                defender.factionButtonChecker() + USE_ETERNAL_AEGIS + FoWHelper.factionOrColorForButtonId(attacker)
+                        + "|"
+                        + tile.getPosition()
                         + "|" + combatOnHolder.getName() + "|" + hits,
                 "Eternal Aegis: Cancel " + canceledHits + " Hit" + (canceledHits == 1 ? "" : "s")));
     }
@@ -196,7 +198,9 @@ public class RevenantTechHandler {
             ButtonHelper.deleteMessage(event);
             return;
         }
-        String attackerRound = game.getStoredValue("combatRoundTracker" + parts[0] + parts[1] + parts[2]);
+        Player attacker = game.getPlayerFromColorOrFaction(parts[0]);
+        String attackerFaction = attacker == null ? parts[0] : attacker.getFaction();
+        String attackerRound = game.getStoredValue("combatRoundTracker" + attackerFaction + parts[1] + parts[2]);
         int canceledHits = Math.min(hits, getEternalAegisCancellationCount(player));
         if (tile == null
                 || combatOnHolder == null
@@ -208,7 +212,7 @@ public class RevenantTechHandler {
         }
 
         int remainingHits = hits - canceledHits;
-        String cancellationMessage = player.getRepresentationUnfogged() + " canceled " + canceledHits + " hit"
+        String cancellationMessage = player.getRepresentation() + " canceled " + canceledHits + " hit"
                 + (canceledHits == 1 ? "" : "s") + " with _Eternal Aegis_.";
         if (remainingHits == 0) {
             event.getMessage()

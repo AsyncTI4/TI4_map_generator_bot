@@ -3,6 +3,7 @@ package ti4.service.leader.agent.modules.homebrew.beans;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.Buttons;
@@ -11,6 +12,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.FoWHelper;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.leader.agent.AgentLifecycle;
@@ -47,12 +49,12 @@ public final class DreamAgent extends AgentModule<Player> {
         if (dreamPlayer == null || !dreamPlayer.hasUnexhaustedLeader(ID)) return;
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.gray(
-                ownedButtonId(dreamPlayer, ID, activePlayer.getFaction()),
+                ownedButtonId(dreamPlayer, ID, FoWHelper.factionOrColorForButtonId(activePlayer)),
                 useLabel(dreamPlayer, ID, "Dream Agent"),
                 FactionEmojis.dream));
         buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
         MessageHelper.sendMessageToChannelWithButtons(
-                game.getActionsChannel(),
+                game.isFowMode() ? dreamPlayer.getCorrectChannel() : game.getActionsChannel(),
                 dreamPlayer.getRepresentation()
                         + ", you may exhaust Xal'thuun, the Dreaming Throne agent, to choose a non-home anomaly to ignore during this tactical action.",
                 buttons);
@@ -73,7 +75,7 @@ public final class DreamAgent extends AgentModule<Player> {
         List<Button> buttons = game.getRealPlayers().stream()
                 .filter(target -> !target.getFaction().equalsIgnoreCase(dreamPlayer.getFaction()))
                 .map(target -> Buttons.gray(
-                        ownedButtonId(dreamPlayer, ID, target.getFaction()),
+                        ownedButtonId(dreamPlayer, ID, FoWHelper.factionOrColorForButtonId(target)),
                         target.getColorDisplayName(),
                         target.fogSafeEmoji()))
                 .toList();
@@ -124,7 +126,10 @@ public final class DreamAgent extends AgentModule<Player> {
         game.setStoredValue(PENDING_OWNER_KEY, use.user().getFaction());
 
         List<Button> buttons = new ArrayList<>();
+        Set<String> visible = game.isFowMode() ? FoWHelper.getTilePositionsToShow(game, activePlayer) : Set.of();
         for (Tile tile : anomalyTiles(game)) {
+            if (!FoWHelper.knowsTile(game, activePlayer, tile.getPosition())
+                    || !FoWHelper.isKnownAnomaly(game, activePlayer, tile, visible)) continue;
             buttons.add(Buttons.green(
                     CHOOSE_ANOMALY + activePlayer.getFaction() + "_" + tile.getPosition(),
                     tile.getRepresentationForButtons(game, activePlayer)));

@@ -33,6 +33,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.PatternHelper;
 import ti4.helpers.RandomHelper;
+import ti4.helpers.StringHelper;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.message.componentsV2.MessageV2Builder;
@@ -54,6 +55,7 @@ public class FrankenDrazDraft extends FrankenDraft {
     public static final String WFTV_FACTION_LIMITS_KEY = "frankenDrazWftvFactionLimits";
     private static final int DEFAULT_MONUMENT_LIMIT = 2;
     private static final int DEFAULT_FACTION_LIMIT = 6;
+    private static final int POST_DRAFT_TEXT_DISPLAY_MAX_LENGTH = Message.MAX_CONTENT_LENGTH - 200;
     private static final Set<String> EXCLUDED_FACTIONS =
             Set.of("lazax", "admins", "franken", "keleresm", "keleresx", "miltymod", "qulane", "neutral", "obsidian");
     private static final List<DraftCategory> POST_DRAFT_COMPONENT_CATEGORIES = List.of(
@@ -71,6 +73,8 @@ public class FrankenDrazDraft extends FrankenDraft {
             DraftCategory.STARTINGTECH,
             DraftCategory.STARTINGFLEET,
             DraftCategory.MONUMENT);
+
+    private record PostDraftCategoryPage(List<DraftItem> items, List<ContainerChildComponent> components) {}
 
     public FrankenDrazDraft(Game owner) {
         super(owner);
@@ -518,26 +522,44 @@ public class FrankenDrazDraft extends FrankenDraft {
             groups.add(current);
         }
 
-        List<Container> containers = new ArrayList<>();
-        for (int i = 0; i < groups.size(); i++) {
-            String title = category.title(player.getGame());
-            if (groups.size() > 1) {
-                title += " (" + (i + 1) + "/" + groups.size() + ")";
+        List<PostDraftCategoryPage> pages = new ArrayList<>();
+        for (List<DraftItem> group : groups) {
+            List<ContainerChildComponent> components = getPostDraftCategoryComponents(player, group);
+            Container candidate = buildPostDraftCategoryContainer(
+                    player, category, group, category.title(player.getGame()), components);
+            if (isOversized(candidate)) {
+                pages.addAll(splitPostDraftCategoryPage(player, category, group, components));
+            } else {
+                pages.add(new PostDraftCategoryPage(group, components));
             }
-            containers.add(buildPostDraftCategoryContainer(player, category, groups.get(i), title));
+        }
+
+        List<Container> containers = new ArrayList<>();
+        for (int i = 0; i < pages.size(); i++) {
+            String title = category.title(player.getGame());
+            if (pages.size() > 1) {
+                title += " (" + (i + 1) + "/" + pages.size() + ")";
+            }
+            PostDraftCategoryPage page = pages.get(i);
+            containers.add(buildPostDraftCategoryContainer(player, category, page.items(), title, page.components()));
         }
         return containers;
     }
 
     private Container buildPostDraftCategoryContainer(
             Player player, DraftCategory category, List<DraftItem> items, String title) {
-        List<ContainerChildComponent> components = new ArrayList<>();
-        components.add(TextDisplay.of(title));
+        return buildPostDraftCategoryContainer(
+                player, category, items, title, getPostDraftCategoryComponents(player, items));
+    }
 
-        for (DraftItem item : items) {
-            if (components.size() > 1) components.add(Separator.createDivider(Spacing.LARGE));
-            components.addAll(item.getTextDisplays(player.getGame(), player, true));
-        }
+    private Container buildPostDraftCategoryContainer(
+            Player player,
+            DraftCategory category,
+            List<DraftItem> items,
+            String title,
+            List<ContainerChildComponent> itemComponents) {
+        List<ContainerChildComponent> components = new ArrayList<>(List.of(TextDisplay.of(title)));
+        components.addAll(itemComponents);
 
         if (!isManualSetupCategory(category)) {
             components.addAll(ActionRow.partitionOf(getApplyButtons(player, category, items)));
@@ -545,6 +567,51 @@ public class FrankenDrazDraft extends FrankenDraft {
         components.add(ActionRow.of(Buttons.red(
                 player.factionButtonChecker() + "frankenDrazCloseCategory;" + category.name(), "Close Category")));
         return Container.of(components);
+    }
+
+    private List<ContainerChildComponent> getPostDraftCategoryComponents(Player player, List<DraftItem> items) {
+        List<ContainerChildComponent> components = new ArrayList<>();
+        for (DraftItem item : items) {
+            if (!components.isEmpty()) components.add(Separator.createDivider(Spacing.LARGE));
+            components.addAll(item.getTextDisplays(player.getGame(), player, true));
+        }
+        return components;
+    }
+
+    private List<PostDraftCategoryPage> splitPostDraftCategoryPage(
+            Player player, DraftCategory category, List<DraftItem> items, List<ContainerChildComponent> components) {
+        List<PostDraftCategoryPage> pages = new ArrayList<>();
+        List<ContainerChildComponent> current = new ArrayList<>();
+        for (ContainerChildComponent component : splitOversizedTextDisplays(components)) {
+            current.add(component);
+            Container candidate =
+                    buildPostDraftCategoryContainer(player, category, items, category.title(player.getGame()), current);
+            if (isOversized(candidate) && current.size() > 1) {
+                current.removeLast();
+                pages.add(new PostDraftCategoryPage(items, current));
+                current = new ArrayList<>(List.of(component));
+            }
+        }
+        if (!current.isEmpty()) {
+            pages.add(new PostDraftCategoryPage(items, current));
+        }
+        return pages;
+    }
+
+    private static List<ContainerChildComponent> splitOversizedTextDisplays(List<ContainerChildComponent> components) {
+        List<ContainerChildComponent> splitComponents = new ArrayList<>();
+        for (ContainerChildComponent component : components) {
+            if (component instanceof TextDisplay textDisplay
+                    && textDisplay.getContent().length() > POST_DRAFT_TEXT_DISPLAY_MAX_LENGTH) {
+                for (String textChunk :
+                        StringHelper.chunkMessage(textDisplay.getContent(), POST_DRAFT_TEXT_DISPLAY_MAX_LENGTH)) {
+                    splitComponents.add(TextDisplay.of(textChunk));
+                }
+            } else {
+                splitComponents.add(component);
+            }
+        }
+        return splitComponents;
     }
 
     private List<Button> getApplyButtons(Player player, DraftCategory category, List<DraftItem> items) {

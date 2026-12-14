@@ -15,6 +15,7 @@ import ti4.ai.tactical.Stall;
 import ti4.ai.tactical.TacticalPlan;
 import ti4.ai.tactical.TacticalPlanner;
 import ti4.ai.tactical.TacticalRules;
+import ti4.ai.turn.ComponentChoice;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
@@ -33,6 +34,7 @@ public class LazaxGateFolding {
     private static final String KEY = "lazaxGateFolding|";
     private static final String MENU = "menu";
     private static final String DONE = "done";
+    private static final String NAME = "Lazax Gate Folding";
 
     public static Set<String> movementLinks(Game game, Player player, String position) {
         String mecatol = foldedMecatol(game, player);
@@ -51,6 +53,16 @@ public class LazaxGateFolding {
     private static boolean hasAlphaOrBeta(Game game, String position) {
         Tile tile = game.getTileByPosition(position);
         return tile != null && tile.getTileModel() != null && FoWHelper.doesTileHaveAlphaOrBeta(game, position);
+    }
+
+    public static Optional<ComponentChoice> option(AiTurnContext context, List<AiPrompt> thisTurn) {
+        if (!mayUse(context) || menu(context, thisTurn).isEmpty()) return Optional.empty();
+        return Optional.of(new ComponentChoice(
+                NAME,
+                INFANTRY_ON_MECATOL,
+                0,
+                false,
+                (turn, prompts) -> open(turn, prompts, "as its best turn action")));
     }
 
     public static Optional<AiDecision> insteadOfTacticalAction(AiTurnContext context, List<AiPrompt> thisTurn) {
@@ -88,9 +100,13 @@ public class LazaxGateFolding {
                 && !context.memory().has(key(context));
     }
 
-    private static Optional<AiDecision> open(AiTurnContext context, List<AiPrompt> thisTurn, String when) {
-        Optional<Match> menu = Prompts.owned(thisTurn, context.faction(), COMPONENT_ACTION::equals)
+    private static Optional<Match> menu(AiTurnContext context, List<AiPrompt> thisTurn) {
+        return Prompts.owned(thisTurn, context.faction(), COMPONENT_ACTION::equals)
                 .filter(match -> !context.alreadyPressed(match.prompt(), match.button()));
+    }
+
+    private static Optional<AiDecision> open(AiTurnContext context, List<AiPrompt> thisTurn, String when) {
+        Optional<Match> menu = menu(context, thisTurn);
         if (menu.isEmpty()) return Optional.empty();
         context.memory().put(key(context), MENU);
         return Optional.of(menu.get().press("place 1 infantry on Mecatol Rex with Lazax Gate Folding " + when));

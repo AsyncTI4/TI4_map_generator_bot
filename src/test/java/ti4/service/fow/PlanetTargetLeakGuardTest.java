@@ -38,9 +38,15 @@ class PlanetTargetLeakGuardTest {
     /** How many lines after the loop header still count as "this loop builds the buttons". */
     private static final int WINDOW = 14;
 
+    private static final String ENUMERATION =
+            "(getPlanets|getPlanetsAllianceMode|getReadiedPlanets|getExhaustedPlanets)\\s*\\(\\s*\\)";
+
     private static final Pattern LOOP =
-            Pattern.compile("for\\s*\\(\\s*(?:final\\s+)?String\\s+\\w+\\s*:\\s*(\\w+)\\s*\\.\\s*"
-                    + "(getPlanets|getPlanetsAllianceMode|getReadiedPlanets|getExhaustedPlanets)\\s*\\(\\s*\\)");
+            Pattern.compile("for\\s*\\(\\s*(?:final\\s+)?String\\s+\\w+\\s*:\\s*(\\w+)\\s*\\.\\s*" + ENUMERATION);
+
+    /** The same leak written as a stream: {@code p2.getPlanets().stream().map(p -> Buttons...)}. */
+    private static final Pattern STREAM =
+            Pattern.compile("\\b(\\w+)\\s*\\.\\s*" + ENUMERATION + "\\s*\\.\\s*stream\\s*\\(\\s*\\)");
 
     /**
      * Receivers that are the viewer themselves. Listing your own planets back to you leaks nothing.
@@ -84,7 +90,33 @@ class PlanetTargetLeakGuardTest {
             "DSHelperBreakthroughs.java#target",
             "TeHelperActionCards.java#p2",
             "ButtonHelperCommanders.java#target",
-            "ButtonHelperFactionSpecific.java#p2");
+            "ButtonHelperFactionSpecific.java#p2",
+            // Streams: the hand-built list is only the non-fog input to PlanetTargetService.targetButtons.
+            "XinPnHandler.java#holder", // Statecraft Mentor
+            "RevenantLeadersHandler.java#target", // Tainted Beacon
+            "DeepwroughtAgent.java#researcher", // fog branch returns the PlanetTargetService list first
+            "XxchaAgent.java#planetOwner", // fog branch uses PlanetTargetService; Yssaril copy is a TODO there
+            "BloomAbilityHandler.java#resolver", // Sporefall
+            "BloomPromissoryHandler.java#partner", // Starter Culture, holder picks
+            "BloomPromissoryHandler.java#holder", // Starter Culture, partner picks
+            "TheodisiAgendaResolver.java#strategyCardOwner", // Minister of Relations, fog path is ministerRelationsSpec
+            "NetrunnersBreakthroughHandler.java#target", // Emotet
+            // Streams: the player chooses from their own planets in their own channel.
+            "ChoirLeadersHandler.java#choirPlayer", // Lyra of the Crypt
+            "BeansMonumentHandler.java#target", // Symbiote
+            "BloomAgent.java#target", // Oo'ka, delivered to the target by AgentLifecycle.deliver
+            "OlradinAgent.java#target",
+            "PharadnAgent.java#target",
+            "HopeOfTheCosmosAgent.java#mover", // destinations use knownPlanetIds
+            "RevenantStratumAgent.java#target"); // Necrolith
+
+    /**
+     * Real fog leaks that are not fixed yet. Listed here so the guard can land without hiding them among the
+     * benign entries. Remove an entry when its flow goes through PlanetTargetService.
+     */
+    private static final Set<String> KNOWN_LEAKS = Set.of(
+            // Hand of the Emperor: the relic user sees the chosen player's whole planet list.
+            "BeansRelicHandler.java#planetOwner");
 
     @Test
     void noNewHandRolledPlanetButtonLoops() throws IOException {
@@ -107,14 +139,17 @@ class PlanetTargetLeakGuardTest {
         List<String> offenders = new ArrayList<>();
         for (int i = 0; i < lines.size(); i++) {
             Matcher matcher = LOOP.matcher(lines.get(i));
-            if (!matcher.find()) continue;
+            if (!matcher.find()) {
+                matcher = STREAM.matcher(lines.get(i));
+                if (!matcher.find()) continue;
+            }
 
             String receiver = matcher.group(1);
             if (SELF_RECEIVERS.contains(receiver)) {
                 continue;
             }
             String key = fileName(file) + "#" + receiver;
-            if (ALLOWED.contains(key)) continue;
+            if (ALLOWED.contains(key) || KNOWN_LEAKS.contains(key)) continue;
 
             for (int j = i + 1; j < Math.min(lines.size(), i + 1 + WINDOW); j++) {
                 if (lines.get(j).contains("Buttons.")) {

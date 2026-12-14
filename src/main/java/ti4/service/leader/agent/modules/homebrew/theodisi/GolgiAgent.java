@@ -12,6 +12,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ActionCardHelper.ACStatus;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
 import ti4.message.MessageHelper;
 import ti4.model.ActionCardModel;
@@ -61,7 +62,7 @@ public final class GolgiAgent extends AgentModule<Player> {
     static List<Button> targetButtons(Game game, Player holder) {
         return game.getRealPlayersExcludingThis(holder).stream()
                 .map(target -> Buttons.green(
-                        ownedButtonId(holder, ID, target.getFaction()),
+                        ownedButtonId(holder, ID, FoWHelper.factionOrColorForButtonId(target)),
                         target.getFactionNameOrColor(),
                         target.getFactionEmojiOrColor()))
                 .toList();
@@ -84,7 +85,7 @@ public final class GolgiAgent extends AgentModule<Player> {
         if (NewStuffHelper.turnPage(
                 event,
                 buttonID,
-                discardPrompt(target),
+                discardPrompt(game, target),
                 () -> discardButtons(game, target, agentOwner),
                 List.of(),
                 discardPrefix(target, agentOwner))) {
@@ -101,7 +102,7 @@ public final class GolgiAgent extends AgentModule<Player> {
                 game,
                 target.getRepresentationNoPing() + ", choose 1 Action Card to give to "
                         + agentOwner.getRepresentationNoPing()
-                        + " for Golgi, the Morpha agent.");
+                        + " for " + agentNameShownToTarget(game) + ".");
         game.removeStoredValue(targetKey(agentOwner));
         ButtonHelper.deleteMessage(event);
     }
@@ -130,20 +131,27 @@ public final class GolgiAgent extends AgentModule<Player> {
         game.setStoredValue(targetKey(owner), target.getFaction());
         NewStuffHelper.sendPaginated(
                 target.getCorrectChannel(),
-                discardPrompt(target),
+                discardPrompt(game, target),
                 discardButtons(game, target, owner),
                 List.of(),
                 discardPrefix(target, owner));
         return AgentOutcome.none().deletingPressedMessage();
     }
 
-    private static String discardPrompt(Player target) {
-        return target.getRepresentationNoPing()
-                + ", choose the discarded Action Card to take for Golgi, the Morpha agent.";
+    private static String discardPrompt(Game game, Player target) {
+        return target.getRepresentationNoPing() + ", choose the discarded Action Card to take for "
+                + agentNameShownToTarget(game) + ".";
+    }
+
+    private static String agentNameShownToTarget(Game game) {
+        return game.isFowMode() ? "an agent" : "Golgi, the Morpha agent";
     }
 
     private static String discardPrefix(Player target, Player agentOwner) {
-        return target.factionButtonChecker() + TAKE_DISCARD + agentOwner.getFaction() + SEPARATOR;
+        return target.factionButtonChecker()
+                + TAKE_DISCARD
+                + FoWHelper.factionOrColorForButtonId(agentOwner)
+                + SEPARATOR;
     }
 
     static List<Button> discardButtons(Game game, Player target, Player agentOwner) {

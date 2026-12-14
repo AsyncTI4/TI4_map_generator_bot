@@ -17,6 +17,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.netrunne
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.netrunners.NetrunnersTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.netrunners.NetrunnersUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumUnitHandler;
+import ti4.discord.interactions.buttons.handlers.unit.monuments.TheodisiMonumentsHandler;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Planet;
@@ -36,6 +37,7 @@ import ti4.model.TechnologyModel;
 import ti4.model.TechnologyModel.TechnologyType;
 import ti4.service.button.ReactionService;
 import ti4.service.emoji.FactionEmojis;
+import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.leader.agent.modules.homebrew.beans.NetrunnersAgent;
 import ti4.service.regex.RegexService;
 
@@ -161,6 +163,7 @@ public class ListTechService {
                     ButtonHelperCommanders.resolveMuaatCommanderCheck(player, game, event, "used the Entropic Scar.");
                 }
                 player.addTech(tech);
+                CommanderUnlockCheckService.checkAllPlayersInGame(game, "netrunners");
                 NetrunnersAbilityHandler.resolveNeuralInstrumentsDebt(player, game, event);
                 NetrunnersTechHandler.resolveDataMining(event, game, player, tech);
                 NetrunnersAgent.offerAfterGainingTech(event, game, player, tech);
@@ -462,6 +465,9 @@ public class ListTechService {
         }
         if (game.playerHasLeaderUnlockedOrAlliance(player, "augerscommander")) {
             requirements = Y.matcher(requirements).replaceFirst("");
+        }
+        if (tech.isUnitUpgrade() && TheodisiMonumentsHandler.getReadyWarzonePlanet(game, player) != null) {
+            wilds++;
         }
         if (tech.getFirstType() == TechnologyType.UNITUPGRADE) {
             if (player.hasTechReady("aida") || player.hasTechReady("absol_aida")) {

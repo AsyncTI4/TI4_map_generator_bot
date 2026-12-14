@@ -10,6 +10,8 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Arg;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.relic.SendRelicService;
 
@@ -38,14 +40,20 @@ class RelicSend extends GameStateSubcommand {
         }
 
         if (player1.equals(player2)) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "The two players provided are the same player");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(), Msg.of("explore.relic.command.samePlayer"), getGame());
             return;
         }
 
         String relicID = event.getOption(Constants.RELIC, null, OptionMapping::getAsString);
         List<String> player1Relics = player1.getRelics();
         if (!player1Relics.contains(relicID)) {
-            MessageHelper.sendMessageToEventChannel(event, player1.getUserName() + " does not have relic: " + relicID);
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Msg.of("explore.relic.command.playerLacksRelic")
+                            .with("user", Arg.raw(player1.getUserName()))
+                            .with("relic", Arg.raw(relicID)),
+                    getGame());
             return;
         }
 

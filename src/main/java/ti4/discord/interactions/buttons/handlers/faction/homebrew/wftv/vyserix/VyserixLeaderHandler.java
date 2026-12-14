@@ -131,6 +131,15 @@ public class VyserixLeaderHandler {
                 player.getRepresentation() + " attached _Triangulation_ to "
                         + Helper.getPlanetRepresentation(planet, game)
                         + ". It now counts as having all four technology specialties.");
+        Player planetOwner = game.getPlayerThatControlsPlanet(planet);
+        if (game.isFowMode() && planetOwner != null && planetOwner != player) {
+            MessageHelper.sendMessageToChannel(
+                    planetOwner.getCorrectChannel(),
+                    planetOwner.getRepresentation() + ", " + player.getRepresentationNoPing()
+                            + " attached an attachment"
+                            + " to " + Helper.getPlanetRepresentation(planet, game)
+                            + ". It now counts as having all four technology specialties.");
+        }
         if (player.getPlanets().contains(planet)) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),

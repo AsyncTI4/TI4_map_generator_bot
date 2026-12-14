@@ -5,6 +5,7 @@ import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.apache.commons.lang3.function.Consumers;
+import ti4.discord.interactions.buttons.ids.DoneLandingIds;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
@@ -81,7 +82,7 @@ class UnitManagementButtonHandler {
                 event, player, game, game.getTileByPosition(pos), type, "placeOneNDone_dontskip");
         String message = player.getRepresentation() + ", use the buttons to produce 1 unit.\n> "
                 + ButtonHelper.getListOfStuffAvailableToSpend(player, game);
-        MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, buttons);
+        MessageHelper.sendSpendSummaryToChannelWithButtons(event.getChannel(), message, buttons);
         ButtonHelper.deleteMessage(event);
     }
 
@@ -100,7 +101,8 @@ class UnitManagementButtonHandler {
     @ButtonHandler("refreshLandingButtons")
     public static void refreshLandingButtons(ButtonInteractionEvent event, Player player, Game game) {
         Tile tile = game.getTileByPosition(game.getActiveSystem());
-        List<Button> systemButtons = TacticalActionService.getLandingTroopsButtons(game, player, tile);
+        List<Button> systemButtons = TacticalActionService.getLandingTroopsButtons(
+                game, player, tile, DoneLandingIds.onMovedAllUnitsPrompt(event.getMessage()));
         event.getMessage()
                 .editMessage(event.getMessage().getContentRaw())
                 .setComponents(ButtonHelper.turnButtonListIntoActionRowList(systemButtons))

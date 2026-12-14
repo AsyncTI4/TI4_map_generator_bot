@@ -414,6 +414,36 @@ public class Planet extends UnitHolder {
     }
 
     @JsonIgnore
+    public String getLegendaryAbilityName() {
+        PlanetModel model = getPlanetModel();
+        if (model != null && isNotBlank(model.getLegendaryAbilityName())) {
+            return model.getLegendaryAbilityName();
+        }
+        for (String token : tokenList) {
+            AttachmentModel attachment = Mapper.getAttachmentInfo(token);
+            if (attachment != null && attachment.isLegendary() && isNotBlank(attachment.getLegendaryAbilityName())) {
+                return attachment.getLegendaryAbilityName();
+            }
+        }
+        return null;
+    }
+
+    @JsonIgnore
+    public String getLegendaryAbilityText() {
+        PlanetModel model = getPlanetModel();
+        if (model != null && isNotBlank(model.getLegendaryAbilityText())) {
+            return model.getLegendaryAbilityText();
+        }
+        for (String token : tokenList) {
+            AttachmentModel attachment = Mapper.getAttachmentInfo(token);
+            if (attachment != null && attachment.isLegendary() && isNotBlank(attachment.getAbilityText())) {
+                return attachment.getAbilityText();
+            }
+        }
+        return null;
+    }
+
+    @JsonIgnore
     public boolean isHomePlanet() {
         return getPlanetModel().getFactionHomeworld() != null;
     }

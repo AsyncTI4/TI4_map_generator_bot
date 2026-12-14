@@ -35,6 +35,7 @@ public class NekroLeaderRules {
     private static final String AGENT_NAME = "Nekro Malleon";
     private static final String USE_AGENT = "exhaustAgent_nekroagent";
     private static final String AGENT_KEY = "nekroAgent|";
+    private static final String AGENT_USED_AT_KEY = "nekroAgentUsedAt|";
     private static final String AGENT_DONE = "done";
     private static final String COST_KEY = "nekroAgentCost|";
     private static final String COST_PAID = "paid";
@@ -92,6 +93,7 @@ public class NekroLeaderRules {
                 .filter(match -> !context.alreadyPressed(match.prompt(), match.button()));
         if (use.isEmpty()) return Optional.empty();
         context.memory().put(AGENT_KEY + context.turnKey(), String.valueOf(context.now()));
+        context.memory().put(AGENT_USED_AT_KEY + context.turnKey(), String.valueOf(context.now()));
         return Optional.of(use.get().press("use Nekro Malleon to trade an action card for 2 trade goods"));
     }
 
@@ -149,7 +151,7 @@ public class NekroLeaderRules {
 
     private static boolean followsOwnAgentUse(AiTurnContext context, AiPrompt tokens) {
         return context.memory()
-                .get(AGENT_KEY + context.turnKey())
+                .get(AGENT_USED_AT_KEY + context.turnKey())
                 .filter(StringUtils::isNumeric)
                 .map(Long::parseLong)
                 .filter(since -> tokens.createdAtMillis() >= since - CLOCK_SKEW_MILLIS)

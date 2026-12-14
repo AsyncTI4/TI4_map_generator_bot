@@ -1,5 +1,6 @@
 package ti4.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
@@ -11,6 +12,8 @@ import org.apache.commons.lang3.StringUtils;
 import ti4.draft.DraftCategory;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.ModelType;
+import ti4.i18n.SupportedLanguage;
 import ti4.model.Source.ComponentSource;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.emoji.FactionEmojis;
@@ -40,6 +43,11 @@ public class PromissoryNoteModel implements ColorableModelInterface<PromissoryNo
      */
     public boolean isDupe() {
         return sourcePNModel != null;
+    }
+
+    @Override
+    public String baseAlias() {
+        return sourcePNModel == null ? getAlias() : sourcePNModel.getAlias();
     }
 
     public boolean isColorable() {
@@ -73,6 +81,10 @@ public class PromissoryNoteModel implements ColorableModelInterface<PromissoryNo
 
     public String getId() {
         return alias;
+    }
+
+    public String localizedName(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.PROMISSORY_NOTE, alias, "name", name, language);
     }
 
     public String getShortName() {
@@ -125,6 +137,24 @@ public class PromissoryNoteModel implements ColorableModelInterface<PromissoryNo
         return Optional.ofNullable(playArea).orElse(false);
     }
 
+    @JsonIgnore
+    public boolean returnsAtStartOfStatusPhase() {
+        return getText().contains("eturn this card")
+                && (getText().contains("start of the status phase")
+                        || getText().contains("beginning of the status phase"));
+    }
+
+    @JsonIgnore
+    public boolean returnsAtEndOfStatusPhase() {
+        return getText().toLowerCase().contains("return this card")
+                && getText().toLowerCase().contains("end of the status phase");
+    }
+
+    @JsonIgnore
+    public boolean returnsWhenActivatingSystemWithOwnerUnits() {
+        return getText().contains("return this card") && getText().contains("you activate a system that contains");
+    }
+
     public boolean isPlayedDirectlyToPlayArea() {
         if (playArea == null) {
             return false;
@@ -139,25 +169,32 @@ public class PromissoryNoteModel implements ColorableModelInterface<PromissoryNo
     }
 
     public MessageEmbed getRepresentationEmbed(boolean justShowName, boolean includeID, boolean includeHelpfulText) {
+        return getRepresentationEmbed(justShowName, includeID, includeHelpfulText, SupportedLanguage.EN);
+    }
+
+    public MessageEmbed getRepresentationEmbed(SupportedLanguage language) {
+        return getRepresentationEmbed(false, false, false, language);
+    }
+
+    public MessageEmbed getRepresentationEmbed(
+            boolean justShowName, boolean includeID, boolean includeHelpfulText, SupportedLanguage language) {
         EmbedBuilder eb = new EmbedBuilder();
 
         // TITLE
-        StringBuilder title = new StringBuilder();
-        title.append(CardEmojis.PN);
+        StringBuilder prefix = new StringBuilder().append(CardEmojis.PN);
         if (!StringUtils.isBlank(getFaction().orElse("")))
-            title.append(FactionEmojis.getFactionIcon(getFaction().get()));
-        title.append("_").append(name).append("_");
-        if (!StringUtils.isBlank(getColor().orElse(""))) {
-            title.append(" (");
-            if ("<color>".equals(color)) {
-                title.append("generic");
-            } else {
-                title.append(color);
-            }
-            title.append(")");
+            prefix.append(FactionEmojis.getFactionIcon(getFaction().get()));
+        prefix.append('_');
+
+        StringBuilder suffix = new StringBuilder("_");
+        if (StringUtils.isNotBlank(color)) {
+            suffix.append(" (")
+                    .append("<color>".equals(color) ? "generic" : color)
+                    .append(')');
         }
-        title.append(source.emoji());
-        eb.setTitle(title.toString());
+        suffix.append(source.emoji());
+        int nameLimit = MessageEmbed.TITLE_MAX_LENGTH - prefix.length() - suffix.length();
+        eb.setTitle(prefix + StringUtils.abbreviate(String.valueOf(localizedName(language)), nameLimit) + suffix);
 
         if (justShowName) return eb.build();
 

@@ -277,7 +277,7 @@ class OfferBuilderTest extends BaseTi4Test {
         assertThat(pressed(reset)).isEqualTo("resetOffer_blue");
         assertThat(pressedMessage(reset)).isEqualTo(builder.messageId());
         nekro.clearTransactionItemsWithPlayer(sol);
-        assertThat(pressed(tick(builder, offering()))).isEqualTo("deleteButtons");
+        assertThat(pressed(tick(builder, offering()))).isEqualTo("endTransaction_black_blue");
         assertThat(OfferBuilder.active(context())).isFalse();
     }
 
@@ -293,7 +293,7 @@ class OfferBuilderTest extends BaseTi4Test {
                 .isEqualTo("transaction");
         assertThat(pressed(tick(playerPicker()))).isEqualTo("FFCC_nekro_transactWith_sol");
         nekro.clearTransactionItemsWithPlayer(sol);
-        assertThat(pressed(tick(offering()))).isEqualTo("deleteButtons");
+        assertThat(pressed(tick(offering()))).isEqualTo("endTransaction_black_blue");
         assertThat(OfferBuilder.active(context())).isFalse();
 
         start(deal("sendingsol_receivingnekro_Comms_3", "sendingnekro_receivingsol_Comms_3"), Purpose.SETTLEMENT);
@@ -325,6 +325,35 @@ class OfferBuilderTest extends BaseTi4Test {
         now += OfferBuilder.DRAFT_MAX_AGE_MILLIS;
 
         assertThat(tick(playerPicker())).isEmpty();
+        assertThat(OfferBuilder.active(context())).isFalse();
+    }
+
+    // An abandoned draft with nothing in it yet still deletes its builder: a panel left up stays in the cards-info
+    // thread with live buttons for the rest of the game.
+    @Test
+    void deletesTheBuilderOfAnEmptyDraftItAbandons() {
+        start(deal("sendingsol_receivingnekro_Comms_3", "sendingnekro_receivingsol_Comms_3"), Purpose.SETTLEMENT);
+        tick(playerPicker());
+        AiPrompt builder = offering();
+        now += OfferBuilder.DRAFT_MAX_AGE_MILLIS;
+
+        Optional<AiDecision> decision = tick(builder);
+
+        assertThat(pressed(decision)).isEqualTo("endTransaction_black_blue");
+        assertThat(pressedMessage(decision)).isEqualTo(builder.messageId());
+        assertThat(OfferBuilder.active(context())).isFalse();
+    }
+
+    // On an asking builder the delete button is endTransaction_<sol>_<nekro>, which clears Sol's items, an offer Sol
+    // already sent included. The AI leaves that panel alone rather than wipe the partner's side.
+    @Test
+    void leavesAnAskingBuilderAloneWhenItAbandonsAnEmptyDraft() {
+        start(deal("sendingsol_receivingnekro_Comms_3", "sendingnekro_receivingsol_Comms_3"), Purpose.SETTLEMENT);
+        tick(playerPicker());
+        AiPrompt builder = asking();
+        now += OfferBuilder.DRAFT_MAX_AGE_MILLIS;
+
+        assertThat(tick(builder)).isEmpty();
         assertThat(OfferBuilder.active(context())).isFalse();
     }
 

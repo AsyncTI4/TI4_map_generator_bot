@@ -22,6 +22,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.dream.Dr
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.iron.IronSalvageRelicHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.MigoTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.natau.NatauAbilityHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.natau.NatauPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumPrimordialTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.morpha.HydromorphicCardHandler;
@@ -30,6 +31,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.arvaxi.Ar
 import ti4.discord.interactions.buttons.handlers.planet.IxthLegendaryButtonHandler;
 import ti4.discord.interactions.buttons.handlers.relics.bluereverie.BlueReverieArtifactRelicHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.BeansMonumentHandler;
+import ti4.discord.interactions.buttons.handlers.unit.monuments.TheodisiMonumentsHandler;
 import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
@@ -45,6 +47,8 @@ import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.bluereverie.BlueReverieTechHelper;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.fow.FOWPlusService;
@@ -120,15 +124,16 @@ public class TacticalActionOutputService {
                 .map(game::getTileByPosition)
                 .map(tile -> buildMessageForSingleSystem(game, player, tile, condensed, false))
                 .toList());
-        String remainder = buildShortSummary(game, positions);
+        String remainder = buildShortSummary(game, player, positions);
         if (remainder != null) summaries.add(remainder);
         return summaries;
     }
 
     private String buildMessageForTacticalAction(Game game, Player player) {
-        StringBuilder sb = new StringBuilder("## Tactical Action in system ");
         Tile activeSystem = getActiveSystem(game);
-        sb.append(activeSystem.getRepresentationForButtons(game, player)).append(":\n\n");
+        StringBuilder sb = new StringBuilder(TacticalMessages.render(
+                TacticalMessages.summaryHeader(activeSystem.getRepresentationForButtons(game, player)), player, game));
+        sb.append("\n\n");
 
         Set<String> positions = positionsMovedFrom(game);
         List<String> summaries = summariesPerSystem(game, player, positions, false);
@@ -138,9 +143,10 @@ public class TacticalActionOutputService {
     }
 
     private String buildCondensedMessageForTacticalAction(Game game, Player player) {
-        StringBuilder sb = new StringBuilder("## Tactical Action in system ");
         Tile activeSystem = getActiveSystem(game);
-        sb.append(activeSystem.getRepresentationForButtons(game, player)).append(":\n\n");
+        StringBuilder sb = new StringBuilder(TacticalMessages.render(
+                TacticalMessages.summaryHeader(activeSystem.getRepresentationForButtons(game, player)), player, game));
+        sb.append("\n\n");
 
         Set<String> positions = positionsMovedFrom(game);
         List<String> summaries = summariesPerSystem(game, player, positions, true);
@@ -154,7 +160,6 @@ public class TacticalActionOutputService {
 
     private String buildMessageForSingleSystem(
             Game game, Player player, Tile tile, boolean condensed, boolean inclSummary) {
-        String linePrefix = "> ";
         int distance = CheckDistanceHelper.getDistanceBetweenTwoTiles(
                 game, player, tile.getPosition(), game.getActiveSystem(), true);
         int riftDistance = CheckDistanceHelper.getDistanceBetweenTwoTiles(
@@ -182,25 +187,19 @@ public class TacticalActionOutputService {
                 .map(Entry::getKey)
                 .collect(Collectors.toSet());
 
-        String header = (condensed ? "-# From system " : "From system ");
-        StringBuilder summary = new StringBuilder(header).append(tile.getRepresentationForButtons(game, player));
+        SupportedLanguage lang = TacticalMessages.lang(player);
+        StringBuilder summary = new StringBuilder(TacticalMessages.render(
+                TacticalMessages.fromSystem(tile.getRepresentationForButtons(game, player), condensed), lang, game));
         if (distance < 95) {
-            if (!condensed) {
-                summary.append(" (")
-                        .append(distance)
-                        .append(" tile")
-                        .append(distance == 1 ? "" : "s")
-                        .append(" away)")
-                        .append('\n');
-            } else {
-                summary.append(" (").append(distance).append(" away)").append('\n');
-            }
+            summary.append(TacticalMessages.render(TacticalMessages.distance(distance, condensed), lang, game))
+                    .append('\n');
         } else {
-            summary.append("(NO LEGAL PATH FOUND)").append('\n');
+            summary.append(TacticalMessages.render(Msg.of("tactical.summary.noLegalPath"), lang, game))
+                    .append('\n');
         }
         if (movingUnitsFromTile.isEmpty()) {
             if (condensed) return null;
-            return summary + "> Nothing";
+            return summary + TacticalMessages.render(Msg.of("tactical.summary.nothing"), lang, game);
         }
 
         List<String> lines = new ArrayList<>();
@@ -233,14 +232,17 @@ public class TacticalActionOutputService {
                     color = " " + key.getColor() + " ";
                 }
                 for (UnitState state : UnitState.values()) {
-                    int amt = states.get(state.ordinal());
+                    int amt = UnitHolder.getUnitStateCount(states, state);
                     if (amt == 0) continue;
 
                     String stateStr = (state == UnitState.none) ? "" : " " + state.stateEmoji();
-                    String unitMoveStr = linePrefix + " moved " + amt + color + stateStr + " " + key.unitEmoji();
+                    String unitMoveStr = TacticalMessages.render(
+                            TacticalMessages.moved(amt, color, stateStr, String.valueOf(key.unitEmoji())), lang, game);
 
-                    String unitHolderStr =
-                            (uh instanceof Planet p) ? " from the planet " + p.getRepresentation(game) : "";
+                    String unitHolderStr = (uh instanceof Planet p)
+                            ? TacticalMessages.render(
+                                    TacticalMessages.fromPlanet(p.getRepresentation(game)), lang, game)
+                            : "";
                     unitMoveStr += unitHolderStr;
 
                     String distanceStr =
@@ -259,13 +261,12 @@ public class TacticalActionOutputService {
         if (!powerWordWishMoveNote.isEmpty()) summary.append('\n').append(powerWordWishMoveNote);
         String resonanceDriveMoveNote = CrystellumTechHandler.getResonanceDriveMoveNote(game, player);
         if (!resonanceDriveMoveNote.isEmpty()) summary.append('\n').append(resonanceDriveMoveNote);
-        String extraSummary = buildShortSummary(game, Set.of(tile.getPosition()));
+        String extraSummary = buildShortSummary(game, player, Set.of(tile.getPosition()));
         if (extraSummary != null && inclSummary) summary.append('\n').append(extraSummary);
         return summary.toString();
     }
 
-    private String buildShortSummary(Game game, Set<String> excludeTiles) {
-        StringBuilder sb = new StringBuilder("-# Units from elsewhere: ");
+    private String buildShortSummary(Game game, Player player, Set<String> excludeTiles) {
         Map<UnitKey, Integer> quantities = new HashMap<>();
         for (var entry : game.getTacticalActionDisplacement().entrySet()) {
             String pos = entry.getKey().split("-")[0];
@@ -285,8 +286,7 @@ public class TacticalActionOutputService {
             units.add(unitStr);
         }
         if (units.isEmpty()) return null;
-        sb.append(String.join(", ", units));
-        return sb.toString();
+        return TacticalMessages.render(TacticalMessages.fromElsewhere(String.join(", ", units)), player, game);
     }
 
     private String validateMoveValue(
@@ -307,38 +307,34 @@ public class TacticalActionOutputService {
         boolean carrierIgnoresAnomalies =
                 IronSalvageRelicHandler.carrierIgnoresAnomalies(game, player, unit.unitType());
         boolean chainedIgnoresAnomalies = NatauAbilityHandler.chainedIgnoresAnomalies(player, unit);
+        boolean ruptureIgnoresAnomalies = NatauPromissoryHandler.ignoresAnomalies(player);
         boolean alluringThroneIgnoresAnomalies = unit.unitType() == UnitType.Flagship
                 && AlluringThroneService.illustrionFlagshipIgnoresAnomalies(game, player, tile);
         boolean ignoresAnomalies = planeShiftIgnoresAnomalies
                 || bifrostBridgeIgnoresAnomalies
                 || carrierIgnoresAnomalies
                 || chainedIgnoresAnomalies
+                || ruptureIgnoresAnomalies
                 || alluringThroneIgnoresAnomalies;
         if (distance > moveValue && distance < 90 && !game.isL1Hero()) {
-            output.append(" (distance exceeds move value (")
-                    .append(distance)
-                    .append(" > ")
-                    .append(moveValue)
-                    .append(")");
-
+            String bonus = "none";
             boolean tempestaAvailable = canApplyTempestaMoveBonus(game, player);
             if (tempestaAvailable) {
                 maxBonus++;
             }
             if (player.hasTech("gd")) {
                 maxBonus++;
-                output.append(
-                        tempestaAvailable
-                                ? ", may have used _Gravity Drive_ or _Tempesta_)"
-                                : ", may have used _Gravity Drive_)");
+                bonus = tempestaAvailable ? "possibleGravityDriveOrTempesta" : "possibleGravityDrive";
             } else if (BlueReverieTechHelper.consumeGravityDriveBonus(game, player)) {
                 maxBonus++;
-                output.append(", used _Gravity Drive_)");
+                bonus = "usedGravityDrive";
             } else if (tempestaAvailable) {
-                output.append(", may have used _Tempesta_)");
+                bonus = "possibleTempesta";
             } else if (!player.hasTech("gd_br") && !game.isTwilightsFallMode()) {
-                output.append(", __does not have _Gravity Drive___)");
+                bonus = "missingGravityDrive";
             }
+            output.append(
+                    TacticalMessages.render(TacticalMessages.exceedsMove(distance, moveValue, bonus), player, game));
             String cyclotronTilePosition = game.getStoredValue("dihmohnCyclotron_" + player.getFaction());
             if (!cyclotronTilePosition.isEmpty()) {
                 Tile cyclotronTile = game.getTileByPosition(cyclotronTilePosition);
@@ -364,8 +360,7 @@ public class TacticalActionOutputService {
             if (player.hasUnlockedBreakthrough("winnubt")
                     && game.getTileByPosition(game.getActiveSystem()).hasLegendary()) {
                 maxBonus++;
-                output.append(
-                        " (has _Imperator_ for +1 movement for one ship when moving into a legendary planet's system)");
+                output.append(TacticalMessages.render(Msg.of("tactical.summary.imperator"), player, game));
             }
             if (player.getTechs().contains("dsgledb")) {
                 maxBonus++;
@@ -385,9 +380,8 @@ public class TacticalActionOutputService {
                                                             : " (this flagship ignores gravity-rift effects due to _Alluring Throne_)");
                 } else {
                     // Don't automatically count rifts, allowing the player to verify the chosen path.
-                    output.append(" (gravity rifts along a path could add +")
-                            .append(distance - riftDistance)
-                            .append(" movement if used)");
+                    output.append(TacticalMessages.render(
+                            TacticalMessages.gravityRifts(distance - riftDistance), player, game));
                     if (player.hasRelic("circletofthevoid")) {
                         output.append(" (does not roll for rifts due to Circlet of the Void)");
                     }
@@ -421,9 +415,8 @@ public class TacticalActionOutputService {
         if (unitModel != null
                 && unitModel.getIsShip()
                 && player.hasAbility("sacred_passage")
-                && isSacredPassageOrigin(game, player, tile, allMovingUnits)) {
-            output.append(
-                    " (Receives +1 from _Sacred Passage_ due to starting its movement in The Fracture or an anomaly.)");
+                && isSacredPassageOrigin(game, player, tile)) {
+            output.append(" (Receives +1 from _Sacred Passage_ due to starting its movement in an anomaly.)");
         }
         if (unitModel != null
                 && "bloom_cruiser2".equals(unitModel.getId())
@@ -516,7 +509,9 @@ public class TacticalActionOutputService {
                 && !RealityFieldImpactorService.nullifies(game, tile)
                 && !DreamAbilitiesHandler.ignoresNebula(player, game, tile)
                 && !DreamAgent.playerIgnoresAnomaly(game, player, tile)
+                && !NatauPromissoryHandler.ignoresAnomalies(player)
                 && !BeansMonumentHandler.playerIgnoresNatauMonumentAnomaly(game, player, tile)
+                && !TheodisiMonumentsHandler.ignoresThroneAnomalies(game, player, tile)
                 && !player.hasAbility("voidborn")
                 && !player.hasTech("absol_amd")
                 && !player.getRelics().contains("circletofthevoid")
@@ -618,9 +613,7 @@ public class TacticalActionOutputService {
                 && model.getUnitType() == UnitType.Destroyer) {
             baseMoveValue++;
         }
-        if (model.getIsShip()
-                && player.hasAbility("sacred_passage")
-                && isSacredPassageOrigin(game, player, tile, allMovingUnits)) {
+        if (model.getIsShip() && player.hasAbility("sacred_passage") && isSacredPassageOrigin(game, player, tile)) {
             bonusMoveValue++;
         }
         if (player.getFaction().equals(game.getStoredValue("hearthcallMoveBonus"))) {
@@ -630,12 +623,8 @@ public class TacticalActionOutputService {
         return baseMoveValue + bonusMoveValue;
     }
 
-    private boolean isSacredPassageOrigin(Game game, Player player, Tile tile, Set<UnitKey> movingUnitsFromTile) {
-        return tile.isFracture()
-                || tile.isAnomaly(game, player)
-                || (player.hasUnit("natau_mech")
-                        && movingUnitsFromTile != null
-                        && movingUnitsFromTile.stream().anyMatch(unit -> unit.unitType() == UnitType.Mech));
+    private boolean isSacredPassageOrigin(Game game, Player player, Tile tile) {
+        return tile.isAnomaly(game, player);
     }
 
     private Tile getActiveSystem(Game game) {

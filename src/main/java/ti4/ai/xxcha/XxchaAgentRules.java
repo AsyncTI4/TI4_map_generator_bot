@@ -16,6 +16,7 @@ import ti4.ai.tactical.Stall;
 import ti4.ai.tactical.TacticalPlan;
 import ti4.ai.tactical.TacticalPlanner;
 import ti4.ai.tactical.TacticalRules;
+import ti4.ai.turn.ComponentChoice;
 import ti4.game.Game;
 import ti4.game.Player;
 
@@ -34,6 +35,11 @@ public class XxchaAgentRules {
     private static final double MIN_VALUE = 1.0;
     private static final double MIN_EARLY_VALUE = 1.5;
     private static final double MIN_EARLY_VALUE_WITH_OBJECTIVE = 3.0;
+    private static final String NAME = "Ggrocuto Rinn";
+    private static final String AS_THE_STALL = "as the stalling action";
+    private static final String BEFORE_THE_SPEND = "before the spend it pays for";
+    private static final double STALL_ONLY_GAIN = 0;
+    private static final double NO_SPEND = 0;
 
     enum Stage {
         MENU,
@@ -74,24 +80,42 @@ public class XxchaAgentRules {
         return open(context, thisTurn, pick.get(), "instead of passing");
     }
 
+    public static Optional<ComponentChoice> option(AiTurnContext context, List<AiPrompt> thisTurn) {
+        if (!canStart(context) || menu(context, thisTurn).isEmpty()) return Optional.empty();
+        Game game = context.game();
+        Player seat = context.seat();
+        List<ReadyingValue.Pick> picks = readyingPicks(game, seat);
+        if (picks.isEmpty()) return Optional.empty();
+        Optional<ReadyingValue.Pick> beforeASpend = pickBeforeASpend(game, seat, picks);
+        ReadyingValue.Pick pick = beforeASpend.orElse(picks.getFirst());
+        String when = beforeASpend.isPresent() ? BEFORE_THE_SPEND : AS_THE_STALL;
+        double gain = beforeASpend.map(ReadyingValue.Pick::value).orElse(STALL_ONLY_GAIN);
+        return Optional.of(
+                new ComponentChoice(NAME, gain, NO_SPEND, false, (turn, prompts) -> open(turn, prompts, pick, when)));
+    }
+
     public static Optional<AiDecision> insteadOfTacticalAction(AiTurnContext context, List<AiPrompt> thisTurn) {
         if (!canStart(context)) return Optional.empty();
         Game game = context.game();
         Player seat = context.seat();
-        List<ReadyingValue.Pick> picks = ReadyingValue.eachAlone(game, seat, exhaustedPlanets(seat));
+        List<ReadyingValue.Pick> picks = readyingPicks(game, seat);
         if (picks.isEmpty()) return Optional.empty();
         Optional<TacticalPlan> plan = tacticalPlan(context);
         if (plan.isEmpty()) return Optional.empty();
         double stall = Stall.actionValue(game, seat);
         if (plan.get().score() < TacticalPlanner.MIN_SCORE) {
             if (stall <= 0) return Optional.empty();
-            return open(context, thisTurn, picks.getFirst(), "as the stalling action");
+            return open(context, thisTurn, picks.getFirst(), AS_THE_STALL);
         }
         Optional<ReadyingValue.Pick> beforeASpend = pickBeforeASpend(game, seat, picks);
         if (beforeASpend.isEmpty() || plan.get().score() >= beforeASpend.get().value() + stall) {
             return Optional.empty();
         }
-        return open(context, thisTurn, beforeASpend.get(), "before the spend it pays for");
+        return open(context, thisTurn, beforeASpend.get(), BEFORE_THE_SPEND);
+    }
+
+    private static List<ReadyingValue.Pick> readyingPicks(Game game, Player seat) {
+        return ReadyingValue.eachAlone(game, seat, exhaustedPlanets(seat));
     }
 
     private static Optional<ReadyingValue.Pick> pickBeforeASpend(
@@ -115,10 +139,14 @@ public class XxchaAgentRules {
         });
     }
 
+    private static Optional<Match> menu(AiTurnContext context, List<AiPrompt> thisTurn) {
+        return Prompts.owned(thisTurn, context.faction(), COMPONENT_ACTION::equals)
+                .filter(match -> !context.alreadyPressed(match.prompt(), match.button()));
+    }
+
     private static Optional<AiDecision> open(
             AiTurnContext context, List<AiPrompt> thisTurn, ReadyingValue.Pick pick, String when) {
-        Optional<Match> menu = Prompts.owned(thisTurn, context.faction(), COMPONENT_ACTION::equals)
-                .filter(match -> !context.alreadyPressed(match.prompt(), match.button()));
+        Optional<Match> menu = menu(context, thisTurn);
         if (menu.isEmpty()) return Optional.empty();
         remember(context, new Flow(Stage.MENU, context.now(), context.seat().getFaction(), pick.planet()));
         return Optional.of(menu.get().press("ready " + pick.planet() + " with Ggrocuto Rinn " + when));

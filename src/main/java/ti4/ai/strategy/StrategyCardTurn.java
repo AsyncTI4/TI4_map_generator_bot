@@ -67,7 +67,7 @@ public class StrategyCardTurn {
         return replanned + "play " + plan.get().describe();
     }
 
-    private static Optional<AiDecision> play(AiTurnContext context, List<AiPrompt> thisTurn, int initiative) {
+    static Optional<AiDecision> play(AiTurnContext context, List<AiPrompt> thisTurn, int initiative) {
         for (AiPrompt prompt : thisTurn) {
             Optional<PromptButton> button = prompt.firstEnabled(candidate -> candidate.isOwnedBy(context.faction())
                     && candidate.handlerId().startsWith(STRATEGIC_ACTION)

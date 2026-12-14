@@ -1,0 +1,22 @@
+{
+  "name": "fog-player-area-2p",
+  "description": "Fog game for the player area styles: you are Sol (speaker) with techs, spent planets, a relic, fragments and leaders in every state; Hacan sits next to Sol's home so each can see the other's stats.",
+  "fog": true,
+  "you": {
+    "faction": "sol",
+    "home": "301",
+    "speaker": true,
+    "techs": ["amd", "gd", "nm", "sar"],
+    "planets": ["mr", "abyz", "fria"],
+    "relics": ["shard"],
+    "fragments": ["crf1", "hrf1"],
+    "leaders": { "unlock": ["commander"], "exhaust": ["agent"] },
+    "tg": 3,
+    "commodities": 1,
+    "ccs": "3/3/2",
+    "units": { "302": "cv" }
+  },
+  "seats": [
+    { "faction": "hacan", "home": "310", "tg": 5, "units": { "302": "dd" } }
+  ]
+}

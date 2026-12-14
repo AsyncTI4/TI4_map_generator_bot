@@ -1363,7 +1363,7 @@
         "baseType": "spacedock",
         "asyncId": "sd",
         "name": "Mycelium Ring I",
-        "upgradesToUnitId": "mykomentori_spacedock",
+        "upgradesToUnitId": "mykomentori_spacedock2",
         "source": "ds",
         "faction": "mykomentori",
         "productionValue": "+2",

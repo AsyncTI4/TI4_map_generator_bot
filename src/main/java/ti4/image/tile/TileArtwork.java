@@ -4,11 +4,13 @@ import static ti4.image.tile.TileGeometry.TILE_PADDING;
 
 import java.awt.image.BufferedImage;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import javax.annotation.Nullable;
 import ti4.game.Game;
 import ti4.game.Tile;
 import ti4.helpers.adjacency.GridRule;
+import ti4.i18n.SupportedLanguage;
 import ti4.image.io.ImageHelper;
 import ti4.image.io.ImageResources;
 import ti4.model.HyperlaneStyle;
@@ -31,7 +33,7 @@ final class TileArtwork {
         ShipPosition shipPositions = layer.shipPositions();
         if (tile.isAnomaly(game, null) && shipPositions != null) {
             BufferedImage anomalyImage = ImageHelper.read(ImageResources.tile("tile_anomaly.png"));
-            if (OFFSET_ANOMALY_BORDER_LAYOUTS.contains(shipPositions.toString().toUpperCase())) {
+            if (OFFSET_ANOMALY_BORDER_LAYOUTS.contains(shipPositions.toString().toUpperCase(Locale.ROOT))) {
                 layer.drawOnHex(anomalyImage, TileLayer.SPIRAL_OFFSET_X, TileLayer.SPIRAL_OFFSET_Y);
             } else {
                 layer.drawOnHex(anomalyImage, 0, 0);
@@ -43,7 +45,7 @@ final class TileArtwork {
         if (CustomHyperlaneService.isCustomHyperlaneTile(tile)) {
             return hyperlaneImage(scene, tile);
         }
-        String artPath = systemArtPath(scene.game(), tile);
+        String artPath = systemArtPath(scene, tile);
         BufferedImage art = ImageHelper.read(artPath);
         if (art == null) {
             return art;
@@ -66,14 +68,15 @@ final class TileArtwork {
                 style);
     }
 
-    private static String systemArtPath(Game game, Tile tile) {
-        if (game.isLiberationC4Mode() && "51".equals(tile.getTileID())) {
-            return ImageResources.tile("51r_Creuss.png");
+    private static String systemArtPath(TileScene scene, Tile tile) {
+        SupportedLanguage language = scene.hidesFogged(tile) ? SupportedLanguage.EN : scene.language();
+        if (scene.game().isLiberationC4Mode() && "51".equals(tile.getTileID())) {
+            return ImageResources.tile("51r_Creuss.png", language);
         }
-        if (game.isLiberationC4Mode() && "17".equals(tile.getTileID())) {
-            return ImageResources.tile("17r_DeltaWH.png");
+        if (scene.game().isLiberationC4Mode() && "17".equals(tile.getTileID())) {
+            return ImageResources.tile("17r_DeltaWH.png", language);
         }
-        return ImageResources.tilePath(tile);
+        return ImageResources.tilePath(tile, language);
     }
 
     private static boolean isUnexplored(TileScene scene, Tile tile) {

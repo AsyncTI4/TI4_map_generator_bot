@@ -6,12 +6,14 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import ti4.game.Game;
 import ti4.game.Leader;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.image.draw.ColorUtil;
 import ti4.image.draw.FactionIcons;
+import ti4.image.draw.ImageText;
 import ti4.image.draw.PaImage;
 import ti4.image.draw.Strokes;
 import ti4.image.draw.VerticalText;
@@ -85,7 +87,6 @@ final class LeaderCards {
     }
 
     private static int drawLeader(PlayerAreaContext ctx, Leader leader, int x, int y) {
-        Game game = ctx.game();
         Graphics2D g2 = ctx.g2();
         boolean isExhaustedLocked = leader.isExhausted() || leader.isLocked();
         g2.setColor(isExhaustedLocked ? Color.GRAY : Color.WHITE);
@@ -99,8 +100,8 @@ final class LeaderCards {
         if (leader.getTgCount() != 0) {
             g2.setColor(ColorUtil.TradeGoodColor);
             g2.setFont(Fonts.ti(32));
-            int offset = 20 - g2.getFontMetrics().stringWidth("" + leader.getTgCount()) / 2;
-            g2.drawString(Integer.toString(leader.getTgCount()), x + offset, y + 25);
+            int offset = 20 - ImageText.stringWidth(g2, "" + leader.getTgCount()) / 2;
+            ImageText.drawString(g2, Integer.toString(leader.getTgCount()), x + offset, y + 25);
         } else {
             drawPips(g2, leader, isExhaustedLocked, x, y);
         }
@@ -111,20 +112,25 @@ final class LeaderCards {
             VerticalText.drawOneOrTwoLines(g2, leader.getId(), x + 7, y + 30, 120, true);
             return x + CARD_STEP;
         }
-        boolean shrink = game.isTwilightsFallMode() ? leaderModel.getTFShrinkName() : leaderModel.getShrinkName();
-        String name = game.isTwilightsFallMode() ? leaderModel.getTFShortName() : leaderModel.getShortName();
-
-        if ("yssarilagent".equalsIgnoreCase(leader.getId()) && !game.isTwilightsFallMode()) {
-            VerticalText.draw(g2, "Clever, Clever".toUpperCase(), x + 8, y + 30, Fonts.ti(14), true);
-            VerticalText.draw(g2, "Ssruu".toUpperCase(), x + 23, y + 30, Fonts.ti(18), true);
-        } else if (shrink) {
-            g2.setFont(Fonts.ti(16));
-            VerticalText.drawOneOrTwoLines(g2, name, x + 9, y + 30, 120, true);
-        } else {
-            g2.setFont(Fonts.ti(18));
-            VerticalText.drawOneOrTwoLines(g2, name, x + 7, y + 30, 120, true);
-        }
+        drawName(ctx, leaderModel, x, y);
         return x + CARD_STEP;
+    }
+
+    static void drawName(PlayerAreaContext ctx, LeaderModel leader, int x, int y) {
+        Graphics2D g2 = ctx.g2();
+        boolean twilightsFall = ctx.game().isTwilightsFallMode();
+        boolean shrink = twilightsFall ? leader.getTFShrinkName() : leader.getShrinkName();
+        String english = twilightsFall ? leader.getTFShortName() : leader.getShortName();
+        String name = leader.localizedShortName(twilightsFall, ctx.language());
+        if (!english.equals(name)) {
+            VerticalText.drawFitted(g2, name, x, y + 30, 120, CARD_STEP - 2, Fonts.ti(shrink ? 16 : 18), true);
+        } else if ("yssarilagent".equalsIgnoreCase(leader.getAlias()) && !twilightsFall) {
+            VerticalText.draw(g2, "Clever, Clever".toUpperCase(Locale.ROOT), x + 8, y + 30, Fonts.ti(14), true);
+            VerticalText.draw(g2, "Ssruu".toUpperCase(Locale.ROOT), x + 23, y + 30, Fonts.ti(18), true);
+        } else {
+            g2.setFont(Fonts.ti(shrink ? 16 : 18));
+            VerticalText.drawOneOrTwoLines(g2, english, x + (shrink ? 9 : 7), y + 30, 120, true);
+        }
     }
 
     private static String leaderFactionIcon(Leader leader) {

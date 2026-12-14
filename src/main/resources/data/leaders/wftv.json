@@ -156,9 +156,20 @@
         "name": "Strategist Kreel",
         "title": "The Outsider",
         "abilityWindow": "",
-        "abilityText": "After you draw a relic, gain 1 command token. After you gain control of a planet in The Fracture that was controlled by a player other than Onyxxa, gain 1 relic.",
+        "abilityText": "During movement, you treat systems that are adjacent to ingress tokens as adjacent to egress systems.",
         "unlockCondition": "Resolve the primary ability of a strategy card in 1 of your neighbors' play areas.",
         "source": "wftv"
+    },
+    {
+        "id": "onyxxacommander_legacy",
+        "faction": "onyxxa",
+        "type": "commander",
+        "name": "Strategist Kreel Ψ",
+        "title": "The Outsider",
+        "abilityWindow": "",
+        "abilityText": "After you draw a relic, gain 1 command token. After you gain control of a planet in The Fracture that was controlled by a player other than Onyxxa, gain 1 relic.",
+        "unlockCondition": "Resolve the primary ability of a strategy card in 1 of your neighbors' play areas.",
+        "source": "deprecated"
     },
     {
         "id": "onyxxahero",
@@ -166,11 +177,23 @@
         "type": "hero",
         "name": "Grandmaster Xel'Kor",
         "title": "Ancient One",
+        "abilityName": "Petrification - Fluid as Stone",
+        "abilityWindow": "ACTION:",
+        "abilityText": "Remove 1 of your command tokens from the game board. Then, place 1 command token from each of 2 other players' reinforcements in systems that contain your units and purge this card.",
+        "unlockCondition": "Have 3 scored objectives.",
+        "source": "wftv"
+    },
+    {
+        "id": "onyxxahero_legacy",
+        "faction": "onyxxa",
+        "type": "hero",
+        "name": "Grandmaster Xel'Kor Ψ",
+        "title": "Ancient One",
         "abilityName": "Continental Drift - Fluid as Stone",
         "abilityWindow": "ACTION:",
         "abilityText": "Move up to 1 ship from each system that contains 1 or more of your ships into an adjacent system. Then, resolve space combat in each system that contains both yours and another player's ships and purge this card.",
         "unlockCondition": "Have 3 scored objectives.",
-        "source": "wftv"
+        "source": "deprecated"
     },
     {
         "id": "tyrisagent",

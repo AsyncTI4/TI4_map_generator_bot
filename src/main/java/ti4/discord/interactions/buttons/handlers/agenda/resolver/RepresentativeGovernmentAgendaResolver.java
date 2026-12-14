@@ -2,10 +2,11 @@ package ti4.discord.interactions.buttons.handlers.agenda.resolver;
 
 import java.util.List;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
+import ti4.discord.interactions.buttons.handlers.agenda.AgendaTexts;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.AgendaHelper;
-import ti4.message.MessageHelper;
+import ti4.i18n.Msg;
 
 public class RepresentativeGovernmentAgendaResolver implements AgendaResolver {
     @Override
@@ -20,9 +21,7 @@ public class RepresentativeGovernmentAgendaResolver implements AgendaResolver {
             for (Player playerWL : winOrLose) {
                 game.setStoredValue("agendaRepGov", game.getStoredValue("agendaRepGov") + playerWL.getFaction());
             }
-            MessageHelper.sendMessageToChannel(
-                    game.getMainGameChannel(),
-                    "Will exhaust cultural planets of all players who voted \"Against\" at start of next Strategy Phase.");
+            AgendaTexts.toGame(game, Msg.of("agenda.resolve.repGov.against"));
         }
     }
 }

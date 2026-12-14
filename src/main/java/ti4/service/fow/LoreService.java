@@ -53,6 +53,7 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.RandomHelper;
 import ti4.helpers.SortHelper;
 import ti4.helpers.URLReaderHelper;
+import ti4.i18n.Lang;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.MapPositionMapper;
@@ -596,7 +597,7 @@ public final class LoreService {
                 loreButtons.add(Buttons.red("gmLoreEdit_" + target + "~MDL", buttonLabel, emoji));
             }
         }
-        SortHelper.sortButtonsByTitle(loreButtons);
+        SortHelper.sortButtonsByTitle(loreButtons, Lang.of(game));
         return loreButtons;
     }
 

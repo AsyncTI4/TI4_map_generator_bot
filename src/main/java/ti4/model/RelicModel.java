@@ -1,5 +1,6 @@
 package ti4.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
@@ -7,6 +8,9 @@ import java.util.Optional;
 import lombok.Data;
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.MessageEmbed;
+import org.apache.commons.lang3.StringUtils;
+import ti4.i18n.ModelType;
+import ti4.i18n.SupportedLanguage;
 import ti4.model.Source.ComponentSource;
 import ti4.model.enums.AutomationStatus;
 import ti4.service.emoji.ExploreEmojis;
@@ -55,6 +59,15 @@ public class RelicModel implements ModelInterface, EmbeddableModel {
         return getIsFakeRelic();
     }
 
+    @JsonIgnore
+    public boolean hasActionAbility() {
+        return getText().contains("Action:") || getText().contains("ACTION:");
+    }
+
+    public String localizedName(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.RELIC, alias, "name", name, language);
+    }
+
     public String getShortName() {
         if (getHomebrewReplacesID().isEmpty()) {
             return Optional.ofNullable(shortName).orElse(name);
@@ -88,11 +101,20 @@ public class RelicModel implements ModelInterface, EmbeddableModel {
     }
 
     public MessageEmbed getRepresentationEmbed(boolean includeID, boolean includeFlavourText) {
+        return getRepresentationEmbed(includeID, includeFlavourText, SupportedLanguage.EN);
+    }
+
+    public MessageEmbed getRepresentationEmbed(SupportedLanguage language) {
+        return getRepresentationEmbed(false, false, language);
+    }
+
+    public MessageEmbed getRepresentationEmbed(
+            boolean includeID, boolean includeFlavourText, SupportedLanguage language) {
         EmbedBuilder eb = new EmbedBuilder();
-        StringBuilder title = new StringBuilder();
-        if (!isFakeRelic()) title.append(ExploreEmojis.Relic);
-        title.append("__").append(name).append("__").append(source.emoji());
-        eb.setTitle(title.toString(), null);
+        String prefix = (isFakeRelic() ? "" : ExploreEmojis.Relic.toString()) + "__";
+        String suffix = "__" + source.emoji();
+        int nameLimit = MessageEmbed.TITLE_MAX_LENGTH - prefix.length() - suffix.length();
+        eb.setTitle(prefix + StringUtils.abbreviate(String.valueOf(localizedName(language)), nameLimit) + suffix, null);
 
         eb.setDescription(text);
         if (notes != null) {

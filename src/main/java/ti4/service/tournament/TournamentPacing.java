@@ -59,10 +59,14 @@ public class TournamentPacing {
     }
 
     public static boolean waitAfter(long stepMillis) {
+        return waitAtLeast(stepMillis, 0);
+    }
+
+    public static boolean waitAtLeast(long stepMillis, long minimumPauseMillis) {
         if (CircuitBreaker.isOpen()) return false;
         long gatewayPing = JdaService.jda == null ? 0 : JdaService.jda.getGatewayPing();
         try {
-            Thread.sleep(pauseAfter(stepMillis, gatewayPing));
+            Thread.sleep(Math.max(minimumPauseMillis, pauseAfter(stepMillis, gatewayPing)));
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             return false;

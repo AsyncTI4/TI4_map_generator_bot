@@ -67,6 +67,7 @@ class ManagedGamePreloadTest {
                 null,
                 null,
                 List.of(),
-                Map.of());
+                Map.of(),
+                "en");
     }
 }

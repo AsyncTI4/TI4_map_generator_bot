@@ -20,6 +20,7 @@ import ti4.helpers.RenderRandom;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.image.draw.FactionIcons;
+import ti4.image.draw.ImageText;
 import ti4.image.draw.PaImage;
 import ti4.image.io.Fonts;
 import ti4.image.io.ImageHelper;
@@ -167,7 +168,7 @@ final class Nombox {
             if (justNumber) {
                 g2.setFont(Fonts.ti(40));
                 g2.setColor(Color.WHITE);
-                g2.drawString(Integer.toString(countOfUnits), position.x, position.y);
+                ImageText.drawString(g2, Integer.toString(countOfUnits), position.x, position.y);
                 break;
             }
             position.y -= (countOfUnits * 7);

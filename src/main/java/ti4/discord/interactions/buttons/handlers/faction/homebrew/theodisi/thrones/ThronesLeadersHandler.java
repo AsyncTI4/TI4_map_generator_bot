@@ -23,7 +23,7 @@ import ti4.service.emoji.FactionEmojis;
 @UtilityClass
 public class ThronesLeadersHandler {
     private static final String CHOOSE_THRONE = "chooseThronePlanetForHero_";
-    private static final List<String> THRONE_PLANETS = List.of("cineron", "gyraxis", "lethara", "skarnath");
+    static final List<String> THRONE_PLANETS = List.of("cineron", "gyraxis", "lethara", "skarnath");
     private static final String DONE_CHOOSING_THRONE = "doneChoosingThronePlanets";
 
     // Veythros

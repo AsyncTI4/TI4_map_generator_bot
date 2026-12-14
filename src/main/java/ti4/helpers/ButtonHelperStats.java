@@ -5,6 +5,7 @@ import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.bloom.BloomStrainHandler;
+import ti4.discord.interactions.buttons.handlers.faction.thundersedge.firmament.PlotCardsService;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsDSButtonHandler;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
@@ -193,25 +194,7 @@ public final class ButtonHelperStats {
                     player.getCorrectChannel(), axis, ButtonHelperAbilities.getBuyableAxisOrders(player, game));
         }
         CommanderUnlockCheckService.checkPlayer(player, "mykomentori");
-        Player obsidian = Helper.getPlayerFromAbility(game, "marionettes");
-        if (obsidian != null && obsidian.getPuppetedFactionsForPlot("siphon").contains(player.getFaction())) {
-            String siphonMsg;
-            if (game.isFowMode()) {
-                siphonMsg = obsidian.getRepresentation()
-                        + ", the puppeted player for _Siphon_ has gained commodities, so you gain " + realGain
-                        + " trade goods. ";
-            } else {
-                siphonMsg = obsidian.getRepresentation()
-                        + ", your puppet, " + player.getRepresentationNoPing()
-                        + ", has gained commodities, and so you have _Siphon_'d " + realGain
-                        + " trade goods. ";
-            }
-            siphonMsg += "(" + obsidian.getTg() + "->" + (obsidian.getTg() + realGain) + ")";
-            MessageHelper.sendMessageToChannel(obsidian.getCorrectChannel(), siphonMsg);
-            obsidian.setTg(obsidian.getTg() + realGain);
-
-            ButtonHelperAbilities.pillageCheck(obsidian, game);
-        }
+        PlotCardsService.resolveSiphon(game, player, realGain);
     }
 
     public static void sendGainCCButtons(Game game, Player player, boolean redistribute) {

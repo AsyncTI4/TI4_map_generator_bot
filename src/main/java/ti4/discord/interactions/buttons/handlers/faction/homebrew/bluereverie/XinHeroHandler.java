@@ -10,6 +10,7 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.SecretObjectiveHelper;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
@@ -39,16 +40,18 @@ public class XinHeroHandler {
         List<Button> buttons = new ArrayList<>();
         if (getSecondaryStrategyCards(game, target).size() > 0) {
             buttons.add(Buttons.gray(
-                    player.factionButtonChecker() + SELECT_EFFECT + target.getFaction() + "_secondary",
+                    player.factionButtonChecker() + SELECT_EFFECT + FoWHelper.factionOrColorForButtonId(target)
+                            + "_secondary",
                     "Resolve a Strategy Card Secondary"));
         }
         if (!XinTechHandler.hasAstromanticCloakSteel(target)) {
             buttons.add(Buttons.gray(
-                    player.factionButtonChecker() + SELECT_EFFECT + target.getFaction() + "_secrets",
+                    player.factionButtonChecker() + SELECT_EFFECT + FoWHelper.factionOrColorForButtonId(target)
+                            + "_secrets",
                     "Look at Secret Objectives"));
         }
         buttons.add(Buttons.red(
-                player.factionButtonChecker() + SELECT_EFFECT + target.getFaction() + "_skip",
+                player.factionButtonChecker() + SELECT_EFFECT + FoWHelper.factionOrColorForButtonId(target) + "_skip",
                 "Skip " + target.getColor()));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
@@ -131,7 +134,8 @@ public class XinHeroHandler {
     private void offerSecondaryButtons(ButtonInteractionEvent event, Game game, Player player, Player target) {
         List<Button> buttons = getSecondaryStrategyCards(game, target).stream()
                 .map(sc -> Buttons.gray(
-                        player.factionButtonChecker() + SELECT_SECONDARY + target.getFaction() + "_" + sc,
+                        player.factionButtonChecker() + SELECT_SECONDARY + FoWHelper.factionOrColorForButtonId(target)
+                                + "_" + sc,
                         "Secondary of " + game.getSCName(sc),
                         FactionEmojis.xin))
                 .toList();
@@ -151,7 +155,7 @@ public class XinHeroHandler {
         List<Button> buttons = getEligiblePlayers(game, player).stream()
                 .filter(target -> !isResolved(player, target))
                 .map(target -> Buttons.gray(
-                        player.factionButtonChecker() + SELECT_TARGET + target.getFaction(),
+                        player.factionButtonChecker() + SELECT_TARGET + FoWHelper.factionOrColorForButtonId(target),
                         target.getFactionNameOrColor(),
                         target.getFactionEmojiOrColor()))
                 .toList();

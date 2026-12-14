@@ -2,7 +2,6 @@ package ti4.service.leader.agent.modules.homebrew.theodisi;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.apache.commons.lang3.StringUtils;
@@ -20,7 +19,7 @@ import ti4.service.leader.agent.AgentModule;
 import ti4.service.leader.agent.AgentOutcome;
 import ti4.service.leader.agent.AgentUse;
 
-public final class HazorusAgent extends AgentModule<HazorusAgent.Purge> {
+public class HazorusAgent extends AgentModule<HazorusAgent.Purge> {
 
     static final String DORMANT = "stonebornagentdormant";
     static final String UNLEASHED = "stonebornagentunleashed";
@@ -33,12 +32,11 @@ public final class HazorusAgent extends AgentModule<HazorusAgent.Purge> {
     public record Purge(Player target, String version) {}
 
     public HazorusAgent() {
-        super(DORMANT, "Hazorus, the Stoneborn");
+        this(DORMANT);
     }
 
-    @Override
-    public Set<String> aliasIds() {
-        return Set.of(UNLEASHED);
+    protected HazorusAgent(String agentId) {
+        super(agentId, "Hazorus, the Stoneborn");
     }
 
     public static Button startTurnButton(Player player) {
@@ -104,7 +102,7 @@ public final class HazorusAgent extends AgentModule<HazorusAgent.Purge> {
     }
 
     private static String payload(Player target, String version) {
-        return target.getFaction() + SEPARATOR + version;
+        return FoWHelper.factionOrColorForButtonId(target) + SEPARATOR + version;
     }
 
     private static String readyVersion(Player player) {
@@ -116,9 +114,14 @@ public final class HazorusAgent extends AgentModule<HazorusAgent.Purge> {
 
     @Override
     public Optional<Purge> decode(Game game, Player user, String payload) {
-        String version = StringUtils.substringAfterLast(payload, SEPARATOR);
-        Player target = game.getPlayerFromColorOrFaction(StringUtils.substringBeforeLast(payload, SEPARATOR));
-        if (target == null || !VERSIONS.contains(version)) {
+        String version = StringUtils.contains(payload, SEPARATOR)
+                ? StringUtils.substringAfterLast(payload, SEPARATOR)
+                : agentId();
+        String targetId = StringUtils.contains(payload, SEPARATOR)
+                ? StringUtils.substringBeforeLast(payload, SEPARATOR)
+                : payload;
+        Player target = game.getPlayerFromColorOrFaction(targetId);
+        if (target == null || !agentId().equals(version)) {
             return Optional.empty();
         }
         return Optional.of(new Purge(target, version));

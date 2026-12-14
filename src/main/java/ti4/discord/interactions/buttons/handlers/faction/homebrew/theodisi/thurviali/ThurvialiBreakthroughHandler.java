@@ -11,6 +11,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -150,7 +151,9 @@ public class ThurvialiBreakthroughHandler {
             }
 
             buttons.add(Buttons.green(
-                    player.factionButtonChecker() + SELECT_NEUROGRAFTING_TARGET + target.getFaction(),
+                    player.factionButtonChecker()
+                            + SELECT_NEUROGRAFTING_TARGET
+                            + FoWHelper.factionOrColorForButtonId(target),
                     "Research from " + target.getColor(),
                     target.getFactionEmojiOrColor()));
         }
@@ -170,7 +173,7 @@ public class ThurvialiBreakthroughHandler {
             buttons.add(Buttons.green(
                     player.factionButtonChecker()
                             + SELECT_NEUROGRAFTING_TECH
-                            + target.getFaction()
+                            + FoWHelper.factionOrColorForButtonId(target)
                             + "|"
                             + technology.getAlias(),
                     technology.getName(),

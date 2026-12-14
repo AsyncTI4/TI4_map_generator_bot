@@ -20,44 +20,51 @@ public class UnusedCommanderHelper {
     public static String getUnusedCommander(Game game, Set<String> excludedCommanders) {
         List<String> commanders = new ArrayList<>();
         List<FactionModel> allFactions = Mapper.getFactionsValues().stream()
-                .filter(f -> f.getSource().isOfficial()
-                        || (game.isDiscordantStarsMode() && f.getSource().isDs())
-                        || (game.isBlueReverieMode() && f.getSource().isBr()))
+                .filter(f -> FactionPool.isInPool(game, f.getSource()))
                 .toList();
 
         for (FactionModel faction : allFactions) {
-            String commanderName = faction.getAlias() + "commander";
-            if (commanderName.contains("keleres")) {
-                commanderName = "kelerescommander";
+            if (isFactionOutOfMercenaryPool(game, faction)) continue;
+            for (String commanderName : sheetLeadersOfType(faction, "commander")) {
+                if ((game.isFrankenGame() && "mahactcommander".equalsIgnoreCase(commanderName))
+                        || Constants.CALL_OF_THE_HAUNTED_LEADERS.contains(commanderName)
+                        || (Helper.getPlayerFromLeader(game, commanderName) != null)
+                        || commanders.contains(commanderName)
+                        || "unknown"
+                                .equalsIgnoreCase(
+                                        Mapper.getLeader(commanderName).getAbilityText())
+                        || game.getStoredValue("mercCommander").contains(commanderName)
+                        || excludedCommanders.contains(commanderName)
+                        || Mapper.getLeader(commanderName)
+                                .getAbilityText()
+                                .toLowerCase()
+                                .contains("fracture")) {
+                    continue;
+                }
+                commanders.add(commanderName);
             }
-            if (game.getFactions().contains(faction.getAlias())
-                    || (game.isFrankenGame() && "mahactcommander".equalsIgnoreCase(commanderName))
-                    || ("obsidian".equalsIgnoreCase(faction.getAlias())
-                            && game.getFactions().contains("firmament"))
-                    || ("firmament".equalsIgnoreCase(faction.getAlias())
-                            && game.getFactions().contains("obsidian"))
-                    || (game.isMinorFactionsMode() && game.getTile(faction.getHomeSystem()) != null)
-                    || Constants.CALL_OF_THE_HAUNTED_LEADERS.contains(commanderName)
-                    || (Helper.getPlayerFromLeader(game, commanderName) != null)
-                    || commanders.contains(commanderName)
-                    || Mapper.getLeader(commanderName) == null
-                    || "unknown"
-                            .equalsIgnoreCase(Mapper.getLeader(commanderName).getAbilityText())
-                    || game.getStoredValue("mercCommander").contains(commanderName)
-                    || excludedCommanders.contains(commanderName)
-                    || Mapper.getLeader(commanderName)
-                            .getAbilityText()
-                            .toLowerCase()
-                            .contains("fracture")) {
-                continue;
-            }
-            commanders.add(commanderName);
         }
         if (!commanders.isEmpty()) {
             Collections.shuffle(commanders, RandomHelper.current());
             return commanders.getFirst();
         }
         return "";
+    }
+
+    private static boolean isFactionOutOfMercenaryPool(Game game, FactionModel faction) {
+        return game.getFactions().contains(faction.getAlias())
+                || ("obsidian".equalsIgnoreCase(faction.getAlias())
+                        && game.getFactions().contains("firmament"))
+                || ("firmament".equalsIgnoreCase(faction.getAlias())
+                        && game.getFactions().contains("obsidian"))
+                || (game.isMinorFactionsMode() && game.getTile(faction.getHomeSystem()) != null);
+    }
+
+    private static List<String> sheetLeadersOfType(FactionModel faction, String type) {
+        return faction.getLeaders().stream()
+                .filter(id -> Mapper.getLeader(id) != null)
+                .filter(id -> type.equalsIgnoreCase(Mapper.getLeader(id).getType()))
+                .toList();
     }
 
     public static String getUnusedAgent(Game game) {

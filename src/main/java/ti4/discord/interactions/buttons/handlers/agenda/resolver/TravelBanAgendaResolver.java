@@ -3,6 +3,7 @@ package ti4.discord.interactions.buttons.handlers.agenda.resolver;
 import java.util.HashSet;
 import java.util.Set;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
+import ti4.discord.interactions.buttons.handlers.agenda.AgendaTexts;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
@@ -12,7 +13,7 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
-import ti4.message.MessageHelper;
+import ti4.i18n.Msg;
 import ti4.service.unit.DestroyUnitService;
 
 public class TravelBanAgendaResolver implements AgendaResolver {
@@ -40,8 +41,7 @@ public class TravelBanAgendaResolver implements AgendaResolver {
                     }
                 }
             }
-            MessageHelper.sendMessageToChannel(
-                    game.getMainGameChannel(), "Removed all PDS in or adjacent to wormholes.");
+            AgendaTexts.toGame(game, Msg.of("agenda.resolve.travelBan.against"));
         }
     }
 }

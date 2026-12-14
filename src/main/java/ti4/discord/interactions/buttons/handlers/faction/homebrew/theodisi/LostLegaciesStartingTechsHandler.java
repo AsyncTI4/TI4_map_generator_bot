@@ -13,6 +13,7 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.RandomHelper;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -116,7 +117,9 @@ public class LostLegaciesStartingTechsHandler {
                 .filter(other -> other != player)
                 .filter(other -> !other.getTechs().isEmpty())
                 .map(other -> Buttons.green(
-                        player.factionButtonChecker() + SELECT_THURVIALI_STARTING_TECH_PLAYER + other.getFaction(),
+                        player.factionButtonChecker()
+                                + SELECT_THURVIALI_STARTING_TECH_PLAYER
+                                + FoWHelper.factionOrColorForButtonId(other),
                         "Gain " + other.getColor() + " Starting Technologies",
                         other.getFactionEmojiOrColor()))
                 .toList();

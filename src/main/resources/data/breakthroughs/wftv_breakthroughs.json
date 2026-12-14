@@ -57,8 +57,20 @@
             "BIOTIC",
             "CYBERNETIC"
         ],
-        "text": "This breakthrough causes The Fracture to enter play without a roll, if it is not already in play. Your ships can move through systems that contain an ingress token and other players' ships. At the start of a ground combat on a planet in The Fracture or in the wormhole nexus, you may choose any number of your infantry on that planet; replace each of those infantry with 1 mech from your reinforcements.",
+        "text": "This breakthrough causes The Fracture to enter play without a roll, if it is not already in play. After you draw 1 or more relics, gain 1 command token. At the end of a tactical action in which you gained control of 1 or more planets in The Fracture that were controlled by other players, gain 1 relic for each of those planets.",
         "source": "wftv"
+    },
+    {
+        "alias": "onyxxabt_legacy",
+        "name": "Styx and Stones Ψ",
+        "shortName": "Styx and\nStones Ψ",
+        "faction": "onyxxa",
+        "synergy": [
+            "BIOTIC",
+            "CYBERNETIC"
+        ],
+        "text": "This breakthrough causes The Fracture to enter play without a roll, if it is not already in play. Your ships can move through systems that contain an ingress token and other players' ships. At the start of a ground combat on a planet in The Fracture or in the wormhole nexus, you may choose any number of your infantry on that planet; replace each of those infantry with 1 mech from your reinforcements.",
+        "source": "deprecated"
     },
     {
         "alias": "zephyrionbt",

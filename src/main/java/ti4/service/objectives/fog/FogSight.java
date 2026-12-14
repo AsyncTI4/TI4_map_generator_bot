@@ -11,6 +11,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.FoWHelper;
 import ti4.model.TileModel;
+import ti4.service.fow.TacticalFogService;
 
 @UtilityClass
 class FogSight {
@@ -21,6 +22,7 @@ class FogSight {
 
     static Set<String> found(Game game, Player player) {
         Set<String> found = new HashSet<>(player.getFogTiles().keySet());
+        found.removeIf(position -> TacticalFogService.isChartedOnly(game, player, position));
         found.addAll(visible(game, player));
         found.removeIf(position -> !isCountableSystem(game.getTileByPosition(position)));
         return found;

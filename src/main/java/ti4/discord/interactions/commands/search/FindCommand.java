@@ -13,7 +13,9 @@ public class FindCommand implements ParentCommand {
             new OptionData(OptionType.STRING, Constants.SEARCH_TYPE, "What kind of component to search")
                     .setRequired(true)
                     .setAutoComplete(true),
-            new OptionData(OptionType.STRING, Constants.SEARCH, "Free text or exact id").setRequired(true),
+            new OptionData(OptionType.STRING, Constants.SEARCH, "Free text or exact id")
+                    .setRequired(true)
+                    .setAutoComplete(true),
             new OptionData(
                             OptionType.STRING,
                             Constants.SOURCE,

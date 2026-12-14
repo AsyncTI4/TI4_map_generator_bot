@@ -13,6 +13,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ComponentActionHelper;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.RelicHelper;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -38,8 +39,10 @@ public class QuantumEntanglerService {
         List<Button> buttons = game.getRealPlayers().stream()
                 .filter(target -> target != player)
                 .map(target -> Buttons.green(
-                        player.factionButtonChecker() + CHOOSE_TARGET + target.getFaction(),
-                        "Select " + target.getFactionEmoji() + " " + target.getFactionNameOrColor()))
+                        player.factionButtonChecker() + CHOOSE_TARGET + FoWHelper.factionOrColorForButtonId(target),
+                        game.isFowMode()
+                                ? "Select " + target.getFactionNameOrColor()
+                                : "Select " + target.getFactionEmoji() + " " + target.getFactionNameOrColor()))
                 .toList();
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
@@ -76,7 +79,7 @@ public class QuantumEntanglerService {
                 player.getRepresentationNoPing() + " drew 3 relics with _Quantum Entangler_. Choose 1 to give to "
                         + target.getRepresentationNoPing() + ".",
                 getRelicEmbeds(relics),
-                getRelicButtons(player, relics, CHOOSE_FOR_TARGET + target.getFaction() + "|"));
+                getRelicButtons(player, relics, CHOOSE_FOR_TARGET + FoWHelper.factionOrColorForButtonId(target) + "|"));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -109,10 +112,14 @@ public class QuantumEntanglerService {
                         + " with _Quantum Entangler_.");
         MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
                 target.getCorrectChannel(),
-                target.getRepresentationNoPing() + ", choose 1 of the remaining relics to give to "
+                (game.isFowMode()
+                                ? target.getRepresentationUnfogged() + ", you received _"
+                                        + Mapper.getRelic(relic).getName() + "_ with _Quantum Entangler_. "
+                                        + "Choose 1 of the remaining relics to give to "
+                                : target.getRepresentationNoPing() + ", choose 1 of the remaining relics to give to ")
                         + player.getRepresentationNoPing() + " with _Quantum Entangler_.",
                 getRelicEmbeds(drawn),
-                getRelicButtons(target, drawn, CHOOSE_FOR_OWNER + player.getFaction() + "|"));
+                getRelicButtons(target, drawn, CHOOSE_FOR_OWNER + FoWHelper.factionOrColorForButtonId(player) + "|"));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -147,6 +154,7 @@ public class QuantumEntanglerService {
                         ? "."
                         : ". _" + Mapper.getRelic(purgedRelic).getName() + "_ was purged.");
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), message);
+        FoWHelper.notifyAffectedInFog(game, owner, message);
         clearPendingState(game, owner, false);
         ButtonHelper.deleteMessage(event);
         ComponentActionHelper.serveNextComponentActionButtons(event, game, owner);

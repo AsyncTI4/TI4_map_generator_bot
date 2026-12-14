@@ -3,12 +3,14 @@ package ti4.discord.interactions.buttons.handlers.agenda.resolver;
 import java.util.ArrayList;
 import java.util.List;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
+import ti4.discord.interactions.buttons.handlers.agenda.AgendaTexts;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.DisasterWatchHelper;
-import ti4.message.MessageHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Msg;
 import ti4.service.emoji.MiscEmojis;
 
 public class EconomicEqualityAgendaResolver implements AgendaResolver {
@@ -36,9 +38,11 @@ public class EconomicEqualityAgendaResolver implements AgendaResolver {
                 ButtonHelperAbilities.pillageCheck(playerB, game);
             }
         }
-        MessageHelper.sendMessageToChannel(
-                game.getMainGameChannel(),
-                game.getPing() + ", all players' trade goods have been set to " + finalTG + ".");
+        AgendaTexts.toGame(
+                game,
+                Msg.of("agenda.resolve.economicEquality.set")
+                        .with("gamePing", Arg.raw(game.getPing()))
+                        .with("tg", Arg.raw(String.valueOf(finalTG))));
         if (!comrades.isEmpty()) {
             for (Player playerB : comrades) {
                 DisasterWatchHelper.sendMessageInDisasterWatch(

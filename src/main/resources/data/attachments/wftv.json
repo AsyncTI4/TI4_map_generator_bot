@@ -5,5 +5,45 @@
         "imagePath": "attachment_vyserixhero.png",
         "techSpeciality": ["biotic", "propulsion", "cybernetic", "warfare"],
         "source": "wftv"
+    },
+    {
+        "id": "vaxel_deepworks_1",
+        "name": "Vaxel Deepworks +1",
+        "imagePath": "attachment_vaxel_deepworks_1.png",
+        "isFakeAttachment": true,
+        "resourcesModifier": 1,
+        "source": "wftv"
+    },
+    {
+        "id": "vaxel_deepworks_2",
+        "name": "Vaxel Deepworks +2",
+        "imagePath": "attachment_vaxel_deepworks_2.png",
+        "isFakeAttachment": true,
+        "resourcesModifier": 2,
+        "source": "wftv"
+    },
+    {
+        "id": "vaxel_deepworks_3",
+        "name": "Vaxel Deepworks +3",
+        "imagePath": "attachment_vaxel_deepworks_3.png",
+        "isFakeAttachment": true,
+        "resourcesModifier": 3,
+        "source": "wftv"
+    },
+    {
+        "id": "vaxel_deepworks_4",
+        "name": "Vaxel Deepworks +4",
+        "imagePath": "attachment_vaxel_deepworks_4.png",
+        "isFakeAttachment": true,
+        "resourcesModifier": 4,
+        "source": "wftv"
+    },
+    {
+        "id": "vaxel_deepworks_5",
+        "name": "Vaxel Deepworks +5",
+        "imagePath": "attachment_vaxel_deepworks_5.png",
+        "isFakeAttachment": true,
+        "resourcesModifier": 5,
+        "source": "wftv"
     }
 ]

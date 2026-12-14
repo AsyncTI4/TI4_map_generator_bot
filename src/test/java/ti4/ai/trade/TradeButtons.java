@@ -56,7 +56,7 @@ final class TradeButtons {
             ids.add("getNewTransaction_" + p2.getColor() + "_" + p1.getColor());
             ids.add("sendOffer_" + p1.getColor());
         }
-        ids.add("deleteButtons");
+        ids.add("endTransaction_" + pair);
         return hidden(id, created, ids);
     }
 

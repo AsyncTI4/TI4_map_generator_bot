@@ -22,7 +22,7 @@ public final class IronAgent extends TargetedAgent {
         return AgentOutcome.offer(
                 Message.addressedTo(
                                 target,
-                                IronLeadersHandler.PRODUCTION_SYSTEM_PROMPT,
+                                IronLeadersHandler.productionSystemPrompt(use.game(), target),
                                 IronLeadersHandler.agentProductionSystemButtons(use.game(), target))
                         .withPagedButtons(),
                 use.noteToUser(target, " has no system containing one of their units with PRODUCTION."));

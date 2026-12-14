@@ -11,6 +11,7 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -103,7 +104,8 @@ public final class QhetAgent extends AgentModule<Player> {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 player.getRepresentationNoPing() + " gained " + tech.getNameRepresentation()
-                        + " with Zhroth Khuvad. It returns to the technology deck at the end of this tactical action.");
+                        + " with " + agentNameShownTo(game, player)
+                        + ". It returns to the technology deck at the end of this tactical action.");
     }
 
     public static void returnTemporaryUnitUpgrades(Game game) {
@@ -123,8 +125,12 @@ public final class QhetAgent extends AgentModule<Player> {
                     player.getCorrectChannel(),
                     player.getRepresentationNoPing() + " returned "
                             + (tech == null ? state[2] : tech.getNameRepresentation())
-                            + " to the technology deck after Zhroth Khuvad's effect.");
+                            + " to the technology deck after " + agentNameShownTo(game, player) + "'s effect.");
         }
+    }
+
+    private static String agentNameShownTo(Game game, Player reader) {
+        return game.isFowMode() && !reader.hasLeader(ID) ? "an agent" : "Zhroth Khuvad";
     }
 
     private static List<TechnologyModel> eligibleUnitUpgrades(Game game, Player player) {
@@ -142,7 +148,8 @@ public final class QhetAgent extends AgentModule<Player> {
                 message,
                 NewStuffHelper.buttonPagination(
                         unitUpgradeButtons(activePlayer, agentOwner, upgrades),
-                        activePlayer.factionButtonChecker() + SELECT_TECH + agentOwner.getFaction() + "|",
+                        activePlayer.factionButtonChecker() + SELECT_TECH
+                                + FoWHelper.factionOrColorForButtonId(agentOwner) + "|",
                         0));
     }
 
@@ -151,9 +158,10 @@ public final class QhetAgent extends AgentModule<Player> {
         List<Button> buttons = new ArrayList<>();
         for (TechnologyModel tech : upgrades) {
             buttons.add(Buttons.gray(
-                    activePlayer.factionButtonChecker() + SELECT_TECH + agentOwner.getFaction() + "|" + tech.getAlias(),
+                    activePlayer.factionButtonChecker() + SELECT_TECH + FoWHelper.factionOrColorForButtonId(agentOwner)
+                            + "|" + tech.getAlias(),
                     tech.getName(),
-                    FactionEmojis.qhet));
+                    agentOwner.getGame().isFowMode() ? agentOwner.fogSafeEmoji() : FactionEmojis.qhet.toString()));
         }
         return buttons;
     }

@@ -249,15 +249,25 @@ public class Units {
         dmg, // . . 0001
         glv, // . . 0010
         dmg_glv, // 0011
+        hll,
+        dmg_hll,
+        glv_hll,
+        dmg_glv_hll,
         ;
 
         public static final int DMG = 0b0000001;
         public static final int GLV = 0b0000010;
+        public static final int HLL = 0b0000100;
 
         public static UnitState of(boolean damaged, boolean galvanized) {
+            return of(damaged, galvanized, false);
+        }
+
+        public static UnitState of(boolean damaged, boolean galvanized, boolean hallowed) {
             int ord = 0;
             ord |= damaged ? DMG : 0;
             ord |= galvanized ? GLV : 0;
+            ord |= hallowed ? HLL : 0;
             return values()[ord];
         }
 
@@ -269,24 +279,28 @@ public class Units {
             return (ordinal() & GLV) > 0;
         }
 
+        public boolean isHallowed() {
+            return (ordinal() & HLL) > 0;
+        }
+
         public static List<UnitState> defaultRemoveOrder() {
-            return List.of(dmg, none, dmg_glv, glv);
+            return List.of(dmg_hll, dmg, hll, none, dmg_glv_hll, dmg_glv, glv_hll, glv);
         }
 
         public static List<UnitState> defaultAddOrder() {
-            return List.of(glv, dmg_glv, none, dmg);
+            return List.of(glv_hll, glv, dmg_glv_hll, dmg_glv, hll, none, dmg_hll, dmg);
         }
 
         public static List<UnitState> defaultAddStatusOrder() {
-            return List.of(none, dmg, glv, dmg_glv);
+            return List.of(none, dmg, glv, dmg_glv, hll, dmg_hll, glv_hll, dmg_glv_hll);
         }
 
         public static List<UnitState> defaultRemoveStatusOrder() {
-            return List.of(dmg, dmg_glv, glv, none);
+            return List.of(dmg_hll, dmg, dmg_glv_hll, dmg_glv, glv_hll, glv, hll, none);
         }
 
         public static List<UnitState> unitRenderOrder() {
-            return List.of(none, dmg, glv, dmg_glv);
+            return List.of(none, dmg, glv, dmg_glv, hll, dmg_hll, glv_hll, dmg_glv_hll);
         }
 
         public static List<Integer> emptyList() {
@@ -301,6 +315,10 @@ public class Units {
                 case dmg -> "Damaged";
                 case glv -> "Galvanized";
                 case dmg_glv -> "Dmg+Galv";
+                case hll -> "Hallowed";
+                case dmg_hll -> "Dmg+Hallowed";
+                case glv_hll -> "Galv+Hallowed";
+                case dmg_glv_hll -> "Dmg+Galv+Hallowed";
             };
         }
 
@@ -310,6 +328,7 @@ public class Units {
                 case dmg -> UnitEmojis.Damaged;
                 case glv -> UnitEmojis.Galvanized;
                 case dmg_glv -> UnitEmojis.DamagedGalvanized;
+                case hll, dmg_hll, glv_hll, dmg_glv_hll -> null;
             };
         }
 
@@ -319,6 +338,7 @@ public class Units {
                 case dmg -> UnitEmojis.Damaged;
                 case glv -> UnitEmojis.Galvanized;
                 case dmg_glv -> UnitEmojis.DamagedGalvanized;
+                case hll, dmg_hll, glv_hll, dmg_glv_hll -> UnitEmojis.Blank;
             };
         }
     }
@@ -329,6 +349,10 @@ public class Units {
             case "dmg", "damaged", "damage" -> UnitState.dmg;
             case "glv", "galvanized", "galv" -> UnitState.glv;
             case "dmg_glv" -> UnitState.dmg_glv;
+            case "hll", "hallowed", "hallow" -> UnitState.hll;
+            case "dmg_hll" -> UnitState.dmg_hll;
+            case "glv_hll" -> UnitState.glv_hll;
+            case "dmg_glv_hll" -> UnitState.dmg_glv_hll;
             case null, default -> null;
         };
     }

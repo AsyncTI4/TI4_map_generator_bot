@@ -17,6 +17,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.DiceHelper;
 import ti4.helpers.DiceHelper.Die;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.Units.UnitType;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
@@ -101,8 +102,10 @@ public class VanguardTechHandler {
                                         + "_spacecombat",
                                 "Manually Assign Hit"));
 
-        MessageHelper.sendMessageToChannelWithButtons(
+        FoWHelper.sendButtonsToAffected(
+                game,
                 event.getMessageChannel(),
+                opponent,
                 opponent.getRepresentationNoPing() + ", _Enhanced Plating_ produced 1 hit against your units.",
                 buttons);
     }

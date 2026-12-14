@@ -100,6 +100,8 @@ import ti4.ai.tech.TechRules;
 import ti4.ai.trace.Thinking;
 import ti4.ai.trace.TimingReport;
 import ti4.ai.trade.TradeRules;
+import ti4.ai.turn.TurnActionChooser;
+import ti4.ai.turn.TurnShadow;
 import ti4.ai.winnu.LazaxGateFolding;
 import ti4.ai.winnu.MathisMathinusRules;
 import ti4.ai.winnu.ReclaimerRules;
@@ -639,11 +641,11 @@ public class StandardBrain implements FactionBrain {
         Optional<AiDecision> troAgent = TroAgentRules.afterTacticalAction(context);
         if (troAgent.isPresent()) return troAgent;
         List<AiPrompt> thisTurn = promptsThisTurn(context);
-        Optional<AiDecision> masterPlan = ActionCardRules.masterPlan(context, secondActionIsWorthIt(context, thisTurn));
-        if (masterPlan.isPresent()) return masterPlan;
-        Optional<AiDecision> secondAction =
-                TacticalRules.secondAction(context, thisTurn).or(() -> secondStrategicAction(context, thisTurn));
-        if (secondAction.isPresent()) return secondAction;
+        boolean ranked = TurnActionChooser.ranks(context.seat());
+        if (!TurnActionChooser.skipsSecondActions(context.seat())) {
+            Optional<AiDecision> secondAction = secondActionByCascade(context, thisTurn);
+            if (secondAction.isPresent()) return secondAction;
+        }
         boolean earlyPick = AiExperiments.auditFixes(context.seat());
         Optional<AiDecision> pick =
                 earlyPick && TacticalRules.pickingSystem(context) ? TacticalRules.start(context) : Optional.empty();
@@ -663,6 +665,31 @@ public class StandardBrain implements FactionBrain {
         if (pick.isPresent()) return pick;
         if (!earlyPick && TacticalRules.pickingSystem(context)) return TacticalRules.start(context);
         if (TacticalRules.actionTaken(context)) return Optional.empty();
+        Optional<TurnShadow.Ranked> shadow = ranked ? Optional.empty() : TurnShadow.rankBefore(context, thisTurn);
+        Optional<AiDecision> firstAction =
+                ranked ? rankedFirstAction(context, thisTurn) : firstActionByCascade(context, thisTurn);
+        shadow.ifPresent(found -> TurnShadow.record(context, found, firstAction));
+        if (firstAction.isPresent()) return firstAction;
+        return endTheTurn(context, thisTurn);
+    }
+
+    private static Optional<AiDecision> secondActionByCascade(AiTurnContext context, List<AiPrompt> thisTurn) {
+        Optional<AiDecision> masterPlan = ActionCardRules.masterPlan(context, secondActionIsWorthIt(context, thisTurn));
+        if (masterPlan.isPresent()) return masterPlan;
+        return TacticalRules.secondAction(context, thisTurn).or(() -> secondStrategicAction(context, thisTurn));
+    }
+
+    private static Optional<AiDecision> rankedFirstAction(AiTurnContext context, List<AiPrompt> thisTurn) {
+        Optional<AiDecision> diodes = TransitDiodesRules.start(context, thisTurn);
+        if (diodes.isPresent()) return diodes;
+        Optional<AiDecision> hero = DarktalonTreillaRules.insteadOfTacticalAction(context, thisTurn);
+        if (hero.isPresent()) return hero;
+        Optional<AiDecision> helmsman = HelmsmanRules.insteadOfTacticalAction(context, thisTurn);
+        if (helmsman.isPresent()) return helmsman;
+        return TurnActionChooser.first(context, thisTurn);
+    }
+
+    private Optional<AiDecision> firstActionByCascade(AiTurnContext context, List<AiPrompt> thisTurn) {
         Optional<AiDecision> diodes = TransitDiodesRules.start(context, thisTurn);
         if (diodes.isPresent()) return diodes;
         Optional<AiDecision> hero = DarktalonTreillaRules.insteadOfTacticalAction(context, thisTurn);
@@ -698,8 +725,10 @@ public class StandardBrain implements FactionBrain {
         Optional<AiDecision> orbitalDrop = OrbitalDropRules.insteadOfTacticalAction(context, thisTurn);
         if (orbitalDrop.isPresent()) return orbitalDrop;
         SardakkHeroRules.planTacticalAction(context);
-        Optional<AiDecision> tactical = TacticalRules.start(context);
-        if (tactical.isPresent()) return tactical;
+        return TacticalRules.start(context);
+    }
+
+    private Optional<AiDecision> endTheTurn(AiTurnContext context, List<AiPrompt> thisTurn) {
         for (AiPrompt prompt : thisTurn) {
             Optional<PromptButton> play = prompt.firstEnabled(button -> button.isOwnedBy(context.faction())
                     && button.handlerId().startsWith("strategicAction_")
@@ -809,7 +838,7 @@ public class StandardBrain implements FactionBrain {
     private static Optional<AiDecision> warfareBeforeFollowUp(AiTurnContext context, List<AiPrompt> thisTurn) {
         Game game = context.game();
         Player seat = context.seat();
-        if (!seat.hasTech(FLEET_LOGISTICS)) return Optional.empty();
+        if (!seat.hasTech(FLEET_LOGISTICS) || TurnActionChooser.skipsSecondActions(seat)) return Optional.empty();
         boolean attack = TacticalPlanner.bestForWarfare(game, seat)
                 .filter(plan -> plan.kind() == TacticalPlan.Kind.ATTACK)
                 .isPresent();

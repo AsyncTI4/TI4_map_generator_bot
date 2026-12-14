@@ -376,5 +376,28 @@
         "itemId": "fluid_transfer",
         "undraftable": true,
         "source": "theodisi"
+    },
+    {
+        "itemCategory": "MONUMENT",
+        "itemId": "stoneborn_monument",
+        "additionalComponents": [
+            "ABILITY:adaptive",
+            "ABILITY:fragmentum_unleashed"
+        ],
+        "source": "theodisi"
+    },
+    {
+        "itemCategory": "MONUMENT",
+        "itemId": "morpha_monument",
+        "additionalComponents": [
+            "ABILITY:fluid_transfer"
+        ],
+        "source": "theodisi"
+    },
+    {
+        "itemCategory": "MONUMENT",
+        "itemId": "stoneborn_monumentback",
+        "undraftable": true,
+        "source": "theodisi"
     }
 ]
