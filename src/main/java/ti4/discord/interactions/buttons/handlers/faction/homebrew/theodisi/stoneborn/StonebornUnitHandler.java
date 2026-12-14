@@ -106,7 +106,13 @@ public class StonebornUnitHandler {
             return;
         }
         String selectedCard = cards.remove(selectedCardIndex);
-        cards.forEach(game::addExplore);
+        cards.forEach(card -> {
+            if (game.getAllExploreDiscard().contains(card)) game.addExplore(card);
+        });
+        if (!game.getAllExploreDiscard().contains(selectedCard)
+                && game.getAllExplores().contains(selectedCard)) {
+            game.discardExplore(selectedCard);
+        }
         game.shuffleExplores();
         game.removeStoredValue(getGolemExploreCardsKey(player));
         Tile tile = game.getTileFromPlanet(state[0]);
@@ -140,8 +146,15 @@ public class StonebornUnitHandler {
             Game game, Player player, ButtonInteractionEvent event, String planetName, String trait, int exploreCount) {
         List<String> cards = new ArrayList<>();
         for (int i = 0; i < exploreCount; i++) {
+            int retries = 2
+                            * (game.getExploreDeck(trait).size()
+                                    + game.getExploreDiscard(trait).size())
+                    + 1;
             String card = game.drawExplore(trait);
-            if (card == null) {
+            while (card != null && cards.contains(card) && retries-- > 0) {
+                card = game.drawExplore(trait);
+            }
+            if (card == null || cards.contains(card)) {
                 break;
             }
             cards.add(card);
@@ -180,7 +193,9 @@ public class StonebornUnitHandler {
     public static void resetGolemExplore(Game game, Player player) {
         String[] state = game.getStoredValue(getGolemExploreCardsKey(player)).split("\\|", 2);
         if (state.length == 2 && !state[1].isEmpty()) {
-            List.of(state[1].split(",")).forEach(game::addExplore);
+            List.of(state[1].split(",")).forEach(card -> {
+                if (game.getAllExploreDiscard().contains(card)) game.addExplore(card);
+            });
             game.shuffleExplores();
         }
         game.removeStoredValue(getGolemExploreCardsKey(player));
