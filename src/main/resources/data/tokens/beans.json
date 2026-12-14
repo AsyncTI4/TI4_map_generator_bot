@@ -1,5 +1,60 @@
 [
     {
+        "id": "beansenigmaasteroids",
+        "imagePath": "token_beans_enigma_asteroids.png",
+        "spaceOrPlanet": "space",
+        "aliasList": [
+            "beansenigmaasteroids"
+        ],
+        "source": "beans"
+    },
+    {
+        "id": "beansenigmasupernova",
+        "imagePath": "token_beans_enigma_supernova.png",
+        "spaceOrPlanet": "space",
+        "aliasList": [
+            "beansenigmasupernova"
+        ],
+        "source": "beans"
+    },
+    {
+        "id": "beansenigmanebula",
+        "imagePath": "token_beans_enigma_nebula.png",
+        "spaceOrPlanet": "space",
+        "aliasList": [
+            "beansenigmanebula"
+        ],
+        "source": "beans"
+    },
+    {
+        "id": "beansenigmagravityrift",
+        "imagePath": "token_beans_enigma_gravityrift.png",
+        "spaceOrPlanet": "space",
+        "aliasList": [
+            "beansenigmagravityrift"
+        ],
+        "source": "beans"
+    },
+    {
+        "id": "beansenigmascar",
+        "imagePath": "token_beans_enigma_scar.png",
+        "spaceOrPlanet": "space",
+        "aliasList": [
+            "beansenigmascar"
+        ],
+        "source": "beans"
+    },
+    {
+        "id": "beansenigma",
+        "imagePath": "token_beans_enigma.png",
+        "spaceOrPlanet": "space",
+        "aliasList": [
+            "beansenigma",
+            "enigma"
+        ],
+        "source": "beans"
+    },
+    {
         "id": "libertalia",
         "imagePath": "token_beans_libertalia.png",
         "spaceOrPlanet": "space",

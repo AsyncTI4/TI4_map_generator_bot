@@ -36,6 +36,7 @@ import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.MassHypnos
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.RiggedExplosivesLLButtonHandler;
 import ti4.discord.interactions.buttons.handlers.combat.CancelGroundHitsButtonId;
 import ti4.discord.interactions.buttons.handlers.combat.SpaceCannonDefenceHitButtons;
+import ti4.discord.interactions.buttons.handlers.explore.beans.BeansExploreHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.BeansRelicHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ashen.AshenBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ashen.AshenLeadersHandler;
@@ -2055,6 +2056,8 @@ public class CombatRollService {
                 if (xytherisHeroBonus) {
                     modifier += 4;
                 }
+                modifier += BeansExploreHandler.fortificationsUnitAbilityBonus(
+                        game, player, unit, entry.getKey().getRight(), rollType);
                 return hitsOn - modifier;
             }));
         }
@@ -2082,6 +2085,17 @@ public class CombatRollService {
             int thirtyKBonus = ThirtyKExploreHooks.spaceCannonRollBonus(game, rollType, unitModel, perUnitHolder);
             modifierToHit += thirtyKBonus;
             resultBuilder.append(ThirtyKExploreHooks.spaceCannonBonusNote(unitModel, thirtyKBonus));
+            int fortificationsBonus = BeansExploreHandler.fortificationsUnitAbilityBonus(
+                    game, player, unitModel, perUnitHolder, rollType);
+            modifierToHit += fortificationsBonus;
+            if (fortificationsBonus > 0) {
+                resultBuilder
+                        .append("_Fortifications_ adds +")
+                        .append(fortificationsBonus)
+                        .append(" to ")
+                        .append(unitModel.getName())
+                        .append(" rolls.\n");
+            }
             List<NamedCombatModifierModel> availableExtraRolls = extraRolls.stream()
                     .filter(m -> !consumedBestMods.contains(m.getModifier().getAlias()))
                     .collect(Collectors.toList());
@@ -3986,6 +4000,7 @@ public class CombatRollService {
                         rollType,
                         activeSystem,
                         h);
+                mod += BeansExploreHandler.fortificationsUnitAbilityBonus(game, player, m, h, rollType);
                 perKeyToHit.put(key, toHit - mod);
             }
             Set<Integer> distinctToHits = new HashSet<>(perKeyToHit.values());

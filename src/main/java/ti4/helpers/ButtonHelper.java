@@ -56,6 +56,7 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.DoneButtonKind;
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.TransitRiderLLButtonHandler;
 import ti4.discord.interactions.buttons.handlers.agenda.resolver.TheodisiAgendaResolver;
+import ti4.discord.interactions.buttons.handlers.explore.beans.BeansExploreHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.BeansRelicHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.choir.ChoirBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.choir.ChoirLeadersHandler;
@@ -5314,6 +5315,10 @@ public class ButtonHelper {
     public static List<Button> getEndOfTurnAbilities(Player player, Game game) {
         List<Button> endButtons = new ArrayList<>();
 
+        if (player.hasRelic("beans_temporal_distortion")) {
+            endButtons.add(BeansExploreHandler.temporalDistortionButton(player));
+        }
+
         Button cenotaphCircuitButton = ChoirBreakthroughHandler.getCenotaphCircuitButton(game, player);
         if (cenotaphCircuitButton != null) {
             endButtons.add(cenotaphCircuitButton);
@@ -7933,6 +7938,7 @@ public class ButtonHelper {
                 tileModel,
                 game,
                 rollType,
+                combatOnHolder,
                 Constants.COMBAT_MODIFIERS);
         List<NamedCombatModifierModel> extraRolls = CombatModHelper.getModifiers(
                 player,

@@ -3526,6 +3526,7 @@ public final class ButtonHelperFactionSpecific {
                 tile.getTileModel(),
                 game,
                 CombatRollType.bombardment,
+                planet,
                 CombatModType.result_modifier.toString());
 
         // Temp modifiers (bunker)
