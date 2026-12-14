@@ -1,5 +1,26 @@
 [
     {
+        "id": "beanspreserve",
+        "name": "Archeological Preserve",
+        "abilityText": "When you explore this planet, you may spend 2 influence to draw and resolve an additional card from its exploration deck.",
+        "imagePath": "attachment_beanspreserve.png",
+        "source": "beans"
+    },
+    {
+        "id": "beansfortifications",
+        "name": "Fortifications",
+        "abilityText": "Apply +1 to the result of each of your unit's combat and unit ability rolls in this system for each planet in this system.",
+        "imagePath": "attachment_beansfortifications.png",
+        "source": "beans"
+    },
+    {
+        "id": "beansworkforce",
+        "name": "Efficient Workforce",
+        "abilityText": "Add +X to each unit's PRODUCTION value on this planet, where X is the influence value of this planet, to a minimum of 1.",
+        "imagePath": "attachment_beansworkforce.png",
+        "source": "beans"
+    },
+    {
         "id": "designabundance",
         "name": "Abundance (Design)",
         "abilityText": "ATTACH: This planet's resource value is increased by 2.",

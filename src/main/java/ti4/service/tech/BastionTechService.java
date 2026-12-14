@@ -165,6 +165,7 @@ public class BastionTechService {
                     tile.getTileModel(),
                     game,
                     CombatRollType.bombardment,
+                    planet,
                     CombatModType.result_modifier.toString());
 
             // Temp modifiers (bunker)

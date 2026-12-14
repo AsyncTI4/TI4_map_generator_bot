@@ -350,6 +350,9 @@ public class ListTechService {
         Game game = player.getGame();
         String requirements = tech.getRequirements().orElse("");
         int wilds = 0;
+        if (tech.isUnitUpgrade() && player.hasRelic("beans_buried_supercomputer")) {
+            wilds++;
+        }
         if (ButtonHelperCommanders.getVeldyrCommanderTechs(player, game, false).contains(tech.getAlias())) {
             wilds++;
         }
