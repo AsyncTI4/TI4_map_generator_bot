@@ -133,13 +133,14 @@ public class AgendaRevealNotesService {
         for (Player player : game.getRealPlayers()) {
             int infantryLost = plowsharesInfantryLost(game, player);
             if (infantryLost > 0) {
-                destroyed.add(player.getFactionEmoji() + " " + infantryLost + " (+" + infantryLost + " TG)");
+                destroyed.add(player.getFactionEmoji() + " " + infantryLost);
             }
             int planets = planetsThatCanReceiveInfantry(game, player);
             if (planets > 0) placed.add(player.getFactionEmoji() + " " + planets);
         }
         return List.of(
-                "For: infantry destroyed: " + (destroyed.isEmpty() ? "none." : String.join(", ", destroyed)),
+                "For: infantry destroyed and trade goods gained: "
+                        + (destroyed.isEmpty() ? "none." : String.join(", ", destroyed)),
                 "Against: infantry placed: " + (placed.isEmpty() ? "none." : String.join(", ", placed)));
     }
 

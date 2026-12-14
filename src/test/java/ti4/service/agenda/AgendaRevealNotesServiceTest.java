@@ -91,7 +91,7 @@ class AgendaRevealNotesServiceTest extends BaseTi4Test {
         lodor.addUnit("lodor", Units.getUnitKey(UnitType.Infantry, Mapper.getColorID(sol.getColor())), 3);
 
         assertThat(AgendaRevealNotesService.buildNotes(game, "plowshares"))
-                .contains("For: infantry destroyed: " + sol.getFactionEmoji() + " 2 (+2 TG)")
+                .contains("For: infantry destroyed and trade goods gained: " + sol.getFactionEmoji() + " 2")
                 .contains("Against: infantry placed: " + sol.getFactionEmoji() + " 1");
     }
 
