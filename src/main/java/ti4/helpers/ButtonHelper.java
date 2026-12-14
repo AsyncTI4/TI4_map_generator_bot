@@ -1,6 +1,14 @@
 package ti4.helpers;
 
 import static org.apache.commons.lang3.StringUtils.*;
+import static ti4.helpers.ButtonHelperTexts.emojiArg;
+import static ti4.helpers.ButtonHelperTexts.nameArg;
+import static ti4.helpers.ButtonHelperTexts.planetArg;
+import static ti4.helpers.ButtonHelperTexts.render;
+import static ti4.helpers.ButtonHelperTexts.sendToCardsInfo;
+import static ti4.helpers.ButtonHelperTexts.sendToCorrectChannel;
+import static ti4.helpers.ButtonHelperTexts.systemArg;
+import static ti4.helpers.ButtonHelperTexts.unfoggedArg;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -324,43 +332,6 @@ public class ButtonHelper {
             }
         }
         return null;
-    }
-
-    private static String render(Msg msg, SupportedLanguage lang, Game game) {
-        return Texts.getBean().render(msg, lang, game);
-    }
-
-    private static void sendToCorrectChannel(Player player, Msg msg) {
-        MessageHelper.sendMessageToCorrectChannel(player, msg);
-    }
-
-    private static void sendToCorrectChannel(Player player, Msg msg, List<Button> buttons) {
-        MessageHelper.sendMessageToCorrectChannelWithButtons(player, msg, buttons);
-    }
-
-    private static void sendToCardsInfo(Player player, Msg msg, List<Button> buttons) {
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCardsInfoThread(), msg, Lang.of(player), player.getGame(), buttons);
-    }
-
-    private static Arg.Value planetArg(String planet, Game game) {
-        return Arg.raw(Helper.getPlanetRepresentation(planet, game));
-    }
-
-    private static Arg.Value systemArg(Tile tile, Game game, Player player) {
-        return Arg.raw(tile.getRepresentationForButtons(game, player));
-    }
-
-    private static Arg.Value nameArg(Player player) {
-        return Arg.raw(player.getRepresentation());
-    }
-
-    private static Arg.Value unfoggedArg(Player player) {
-        return Arg.raw(player.getRepresentationUnfogged());
-    }
-
-    private static Arg.Value emojiArg(Player player) {
-        return Arg.raw(player.getFactionEmoji());
     }
 
     private static String infantryGroup(int amount) {

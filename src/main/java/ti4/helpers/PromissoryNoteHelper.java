@@ -417,7 +417,7 @@ public class PromissoryNoteHelper {
             ButtonHelperFactionSpecific.offerGledgeBaseButtons(player, game);
         }
         if ("iff".equalsIgnoreCase(id)) {
-            List<Button> buttons = new ArrayList<>(ButtonHelperFactionSpecific.getCreussIFFTypeOptions());
+            List<Button> buttons = new ArrayList<>(ButtonHelperFactionSpecific.getCreussIFFTypeOptions(game));
             MessageHelper.sendMessageToCorrectChannelWithButtons(
                     player,
                     withPlayer(Msg.of("transaction.pn.creussIff.prompt"), player, PlayerForm.UNFOGGED),

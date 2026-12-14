@@ -917,7 +917,7 @@ public class PlayerTechService {
             }
             case "wg" -> { // Wormhole Generator
                 deleteIfButtonEvent(event);
-                List<Button> buttons = new ArrayList<>(ButtonHelperFactionSpecific.getCreussIFFTypeOptions());
+                List<Button> buttons = new ArrayList<>(ButtonHelperFactionSpecific.getCreussIFFTypeOptions(game));
                 String message = Texts.getBean()
                         .render(
                                 Msg.of("common.techAction.wormhole").with("player", player.getRepresentationUnfogged()),
@@ -928,7 +928,7 @@ public class PlayerTechService {
             }
             case "absol_wg" -> { // Absol's Wormhole Generator
                 deleteIfButtonEvent(event);
-                List<Button> buttons = new ArrayList<>(ButtonHelperFactionSpecific.getCreussIFFTypeOptions());
+                List<Button> buttons = new ArrayList<>(ButtonHelperFactionSpecific.getCreussIFFTypeOptions(game));
                 String message = Texts.getBean()
                         .render(
                                 Msg.of("common.techAction.wormhole").with("player", player.getRepresentationUnfogged()),
