@@ -50,12 +50,12 @@ public class EnglishLeakCounter {
                 origin().ifPresent(origin -> count(origin, text, buttons));
             }
         } catch (RuntimeException e) {
-            BotLogger.error("Could not check a message for English text", e);
+            BotLogger.error("Could not check a message for English text: " + e);
         }
     }
 
     private static boolean isInRussianGame(@Nullable Channel channel) {
-        if (channel == null || channel.getName() == null) return false;
+        if (channel == null || channel.getName() == null || !GameManager.isGameListLoaded()) return false;
         String gameName = GameNameService.getGameNameFromChannel(channel);
         return gameName != null && Lang.of(GameManager.getManagedGame(gameName)) == SupportedLanguage.RU;
     }

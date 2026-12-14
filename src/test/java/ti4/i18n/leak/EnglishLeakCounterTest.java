@@ -3,8 +3,10 @@ package ti4.i18n.leak;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
@@ -17,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import ti4.game.persistence.GameManager;
 import ti4.game.persistence.ManagedGame;
+import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.game.GameNameService;
 import ti4.testUtils.BaseTi4Test;
@@ -42,6 +45,7 @@ class EnglishLeakCounterTest extends BaseTi4Test {
         names.when(() -> GameNameService.getGameNameFromChannel(any(Channel.class)))
                 .thenReturn("pbd1");
         games.when(() -> GameManager.getManagedGame(anyString())).thenReturn(game);
+        games.when(GameManager::isGameListLoaded).thenReturn(true);
     }
 
     @AfterEach
@@ -90,6 +94,30 @@ class EnglishLeakCounterTest extends BaseTi4Test {
         sendEnglish();
         EnglishLeakCounter.check(null, ENGLISH, null);
         assertThat(EnglishLeakCounter.drainReport()).isEmpty();
+    }
+
+    // A standby bot has no game list yet, and looking a game up would block until it takes over.
+    @Test
+    void nothingIsLookedUpBeforeTheGameListIsLoaded() {
+        games.when(GameManager::isGameListLoaded).thenReturn(false);
+        sendEnglish();
+
+        names.verifyNoInteractions();
+        games.verify(() -> GameManager.getManagedGame(anyString()), never());
+        assertThat(EnglishLeakCounter.drainReport()).isEmpty();
+    }
+
+    // Logging a stack trace posts through MessageHelper, which would run the failing check again.
+    @Test
+    void aFailedLookupIsLoggedWithoutAStackTrace() {
+        names.when(() -> GameNameService.getGameNameFromChannel(any(Channel.class)))
+                .thenThrow(new IllegalStateException("broken"));
+        try (MockedStatic<BotLogger> logger = mockStatic(BotLogger.class)) {
+            sendEnglish();
+
+            logger.verify(() -> BotLogger.error(contains("broken")));
+            logger.verifyNoMoreInteractions();
+        }
     }
 
     private void sendEnglish() {
