@@ -5,6 +5,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Stream;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
@@ -235,7 +236,9 @@ public class ButtonHelperExplore {
         }
         unavailableFragments.addAll(BeansRelicHandler.getOuroborosFragmentsInPlay(game));
 
-        return explorationDeck.getNewDeck().stream()
+        return Stream.concat(
+                        explorationDeck.getNewDeck().stream(),
+                        StonebornAbilityHandler.getDrawnStonebornFragments(game).stream())
                 .distinct()
                 .filter(fragmentId ->
                         !fragmentId.equals(excludedFragment) && !unavailableFragments.contains(fragmentId))

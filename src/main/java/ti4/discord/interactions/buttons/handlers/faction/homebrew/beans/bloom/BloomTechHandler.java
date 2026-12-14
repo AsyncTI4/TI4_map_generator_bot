@@ -98,6 +98,7 @@ public class BloomTechHandler {
                 || bloomPlayer == committer
                 || destination == null
                 || destination.getUnitHolderFromPlanet(planetName) == null
+                || !BloomAbilityHandler.hasOtherPlayersUnits(game, bloomPlayer, planetName)
                 || bloomPlayer.getPlanets().contains(planetName)) {
             return false;
         }
