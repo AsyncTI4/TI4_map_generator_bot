@@ -78,12 +78,8 @@ class CreateGameButton extends Subcommand {
         buttons.add(Buttons.gray(
                 "addSillyName~MDL", Msg.of("setup.createGameButton.setGameName.button"), Lang.of(event, null)));
 
-        String message = Texts.getBean()
-                .render(
-                        Msg.of("common.action.createGameButton.verify")
-                                .with("actor", CreateGameButtonHandler.generateMemberListMessage(members, gameFunName)),
-                        Lang.of(event, null),
-                        null);
+        String message = CreateGameButtonHandler.generateMemberListMessage(members, gameFunName)
+                + "\n\nPlease hit this button after confirming that the members are the correct ones.";
         MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, buttons);
     }
 }

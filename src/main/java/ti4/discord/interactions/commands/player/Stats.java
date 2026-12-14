@@ -176,14 +176,8 @@ class Stats extends GameStateSubcommand {
                 String newCCString = player.getTacticalCC() + "/" + player.getFleetCC() + "/" + player.getStrategicCC();
                 MessageHelper.sendMessageToEventChannel(
                         event,
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("common.action.stats.tokens")
-                                                .with("player", player.getRepresentation())
-                                                .with("originalCCString", originalCCString)
-                                                .with("newCCString", newCCString),
-                                        Lang.of(game),
-                                        game));
+                        player.getRepresentation() + " updated command tokens: " + originalCCString + " -> "
+                                + newCCString + ".");
             }
             if (optionT != null || optionF != null || optionS != null) {
                 Helper.isCCCountCorrect(player);
@@ -195,14 +189,7 @@ class Stats extends GameStateSubcommand {
         optionMappings.remove(optionS);
         if (optionMappings.isEmpty()) return;
 
-        MessageHelper.sendMessageToEventChannel(
-                event,
-                Texts.getBean()
-                        .render(
-                                Msg.of("common.action.stats.changedStats")
-                                        .with("player", player.getRepresentationUnfogged()),
-                                Lang.of(game),
-                                game));
+        MessageHelper.sendMessageToEventChannel(event, player.getRepresentationUnfogged() + " player stats changed:");
 
         OptionMapping optionTG = event.getOption(Constants.TG);
         if (optionTG != null) {
@@ -223,12 +210,7 @@ class Stats extends GameStateSubcommand {
                     && ButtonHelperAbilities.getBuyableAxisOrders(player, game).size() > 1) {
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("common.action.stats.orders")
-                                                .with("player", player.getRepresentationUnfogged()),
-                                        Lang.of(game),
-                                        game),
+                        player.getRepresentationUnfogged() + ", you have the opportunity to buy _Axis Orders_.",
                         ButtonHelperAbilities.getBuyableAxisOrders(player, game));
             }
             CommanderUnlockCheckService.checkPlayer(player, "mykomentori");
@@ -254,8 +236,7 @@ class Stats extends GameStateSubcommand {
         Integer turnCount = event.getOption(Constants.TURN_COUNT, null, OptionMapping::getAsInt);
         if (turnCount != null) {
             player.setInRoundTurnCount(turnCount);
-            String message = Texts.getBean()
-                    .render(Msg.of("common.action.stats.count").with("turnCount", turnCount), Lang.of(game), game);
+            String message = ">  set **Turn Count** to " + turnCount;
             MessageHelper.sendMessageToEventChannel(event, message);
         }
 
@@ -350,7 +331,8 @@ class Stats extends GameStateSubcommand {
             boolean value = optionNPC.getAsBoolean();
             if (game.isCompetitiveTIGLGame() && value) {
                 MessageHelper.sendMessageToEventChannel(
-                        event, Texts.getBean().render(Msg.of("common.action.stats.league"), Lang.of(game), game));
+                        event,
+                        "NPC status is not allowed in competitive TIGL games. Please see the game out or petition a bothelper for permission to seek a replacement.");
                 return;
             }
             player.setNpc(value);
@@ -387,25 +369,16 @@ class Stats extends GameStateSubcommand {
                         player.factionButtonChecker() + "removePlayerPermissions_" + player.getFaction(),
                         "Remove View Permissions For " + player.getUserName()));
                 buttons.add(Buttons.red("deleteButtons", Msg.of("common.game.stay.button"), Lang.of(game)));
-                String msg = Texts.getBean()
-                        .render(
-                                Msg.of("common.action.stats.leave").with("player", player.getRepresentation()),
-                                Lang.of(game),
-                                game);
+                String msg = player.getRepresentation()
+                        + ", do you wish to remove yourself from the game channels? If so, press this button.";
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg, buttons);
 
-                msg = Texts.getBean()
-                        .render(
-                                Msg.of("common.action.stats.warning").with("player", player.getRepresentation()),
-                                Lang.of(game),
-                                game);
+                msg = player.getRepresentation()
+                        + ", you should know that NPC is only to be used in doomed scenarios, where your chances of winning are seemingly below 1%. You should be near eliminated or several rounds behind in scoring before using this (or perhaps have a real life reason to dip).";
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
 
-                msg = Texts.getBean()
-                        .render(
-                                Msg.of("common.action.stats.notice").with("actor", game.getPing()),
-                                Lang.of(game),
-                                game);
+                msg = game.getPing()
+                        + ", a player has turned NPC. NPCs will auto pass on everything, and their only actions will be to pick the lowest initiative strategy card, play it as soon as possible, and then pass. If this doesn't sound quite right for this situation, we invite you to seek a replacement on the hub server channel #finding-replacements.";
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
             }
         }

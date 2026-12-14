@@ -56,7 +56,7 @@ class RevealSpecificEvent extends GameStateSubcommand {
     private static void revealEvent(GenericInteractionCreateEvent event, MessageChannel channel, String eventID) {
         EventModel eventModel = Mapper.getEvent(eventID);
         if (eventModel != null) {
-            channel.sendMessageEmbeds(eventModel.getRepresentationEmbed(false, null, Lang.of(event, null)))
+            channel.sendMessageEmbeds(eventModel.getRepresentationEmbed())
                     .queue(Consumers.nop(), BotLogger::catchRestError);
         } else {
             MessageHelper.sendMessageToEventChannel(

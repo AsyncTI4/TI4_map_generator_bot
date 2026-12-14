@@ -90,7 +90,7 @@ class PlayEvent extends GameStateSubcommand {
         player.removeEvent(eventModel.getAlias());
 
         game.getActionsChannel()
-                .sendMessageEmbeds(eventModel.getRepresentationEmbed(false, null, Lang.of(game)))
+                .sendMessageEmbeds(eventModel.getRepresentationEmbed())
                 .queue(Consumers.nop(), BotLogger::catchRestError);
 
         Integer discardedEventNumericalID = game.getDiscardedEvents().get(eventModel.getAlias());

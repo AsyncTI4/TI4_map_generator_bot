@@ -10,9 +10,7 @@ import net.dv8tion.jda.api.entities.MessageEmbed;
 import org.apache.commons.lang3.StringUtils;
 import ti4.helpers.PatternHelper;
 import ti4.i18n.ModelType;
-import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.model.Source.ComponentSource;
 import ti4.model.enums.AutomationStatus;
 import ti4.service.emoji.ExploreEmojis;
@@ -137,13 +135,7 @@ public class ExploreModel implements ModelInterface, EmbeddableModel {
             StringBuilder sb = new StringBuilder();
             if (getAttachmentId().isPresent())
                 sb.append("Attachment: ").append(getAttachmentId().get()).append('\n');
-            sb.append(Texts.getBean()
-                    .render(
-                            Msg.of("common.embed.source")
-                                    .with("id", String.valueOf(id))
-                                    .with("source", String.valueOf(source)),
-                            language,
-                            null));
+            sb.append("ID: ").append(id).append("  Source: ").append(source);
             eb.setFooter(sb.toString());
         }
 

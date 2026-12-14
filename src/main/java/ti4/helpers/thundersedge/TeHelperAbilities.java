@@ -93,13 +93,8 @@ public final class TeHelperAbilities {
         RegexService.runMatcher(regex, buttonID, matcher -> {
             Tile tile = game.getTileByPosition(matcher.group("pos"));
             tile.getSpaceUnitHolder().removeToken(Constants.TOKEN_BREACH_ACTIVE);
-            String msg = Texts.getBean()
-                    .render(
-                            Msg.of("common.action.teHelperAbilities.active")
-                                    .with("player", player.getRepresentation(false, false))
-                                    .with("target", tile.getRepresentationForButtons(game, player)),
-                            Lang.of(game),
-                            game);
+            String msg = player.getRepresentation(false, false) + " removed an active Breach from "
+                    + tile.getRepresentationForButtons(game, player) + ".";
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
             ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         });
@@ -111,13 +106,8 @@ public final class TeHelperAbilities {
         RegexService.runMatcher(regex, buttonID, matcher -> {
             Tile tile = game.getTileByPosition(matcher.group("pos"));
             tile.getSpaceUnitHolder().removeToken(Constants.TOKEN_BREACH_INACTIVE);
-            String msg = Texts.getBean()
-                    .render(
-                            Msg.of("common.action.teHelperAbilities.inactive")
-                                    .with("player", player.getRepresentation(false, false))
-                                    .with("target", tile.getRepresentationForButtons(game, player)),
-                            Lang.of(game),
-                            game);
+            String msg = player.getRepresentation(false, false) + " removed an inactive Breach from "
+                    + tile.getRepresentationForButtons(game, player) + ".";
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
             ButtonHelper.deleteMessage(event);
         });
@@ -195,15 +185,8 @@ public final class TeHelperAbilities {
 
             String unitName = uk.unitType().humanReadableName();
             String planetName = Helper.getPlanetRepresentation(planet, game);
-            String message = Texts.getBean()
-                    .render(
-                            Msg.of("common.action.teHelperAbilities.landed")
-                                    .with("player", player.getRepresentation(false, false))
-                                    .with("count", count)
-                                    .with("unitName", unitName)
-                                    .with("planetName", planetName),
-                            Lang.of(game),
-                            game);
+            String message = player.getRepresentation(false, false) + " landed " + count + " " + unitName + " on "
+                    + planetName + ".";
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
 
             UnitHolder space = tile.getSpaceUnitHolder();
@@ -316,11 +299,8 @@ public final class TeHelperAbilities {
         if ((matcher = Pattern.compile(regex1).matcher(buttonID)).matches()) {
             Tile tile = game.getTileByPosition(matcher.group("pos"));
             List<Button> buttons = getSurvivalInstinctSystemButtons(game, player, tile, survivalMap);
-            String message = Texts.getBean()
-                    .render(
-                            Msg.of("common.action.teHelperAbilities.source").with("player", player.getRepresentation()),
-                            Lang.of(game),
-                            game);
+            String message = player.getRepresentation()
+                    + ", please choose a system to source **Survival Instinct** from, or click \"Done Moving\".";
             message += unitSummary(game, player, survivalMap);
             MessageHelper.editMessageWithButtons(event, message, buttons);
 
@@ -329,11 +309,8 @@ public final class TeHelperAbilities {
             Tile source = game.getTileByPosition(matcher.group("source"));
             List<Button> buttons = getSurvivalInstinctUnitButtonsForSystem(
                     game, player, tile, source, survivalMap.get(matcher.group("source")));
-            String message = Texts.getBean()
-                    .render(
-                            Msg.of("common.action.teHelperAbilities.units").with("player", player.getRepresentation()),
-                            Lang.of(game),
-                            game);
+            String message = player.getRepresentation()
+                    + ", please choose which units you wish to move from the system using **Survival Instinct**, or click \"Done With This System\" to move from a different system.";
             message += unitSummary(game, player, survivalMap);
             MessageHelper.editMessageWithButtons(event, message, buttons);
 
@@ -367,11 +344,8 @@ public final class TeHelperAbilities {
 
             List<Button> buttons =
                     getSurvivalInstinctUnitButtonsForSystem(game, player, destination, source, survivalMap.get(pos));
-            String message = Texts.getBean()
-                    .render(
-                            Msg.of("common.action.teHelperAbilities.units").with("player", player.getRepresentation()),
-                            Lang.of(game),
-                            game);
+            String message = player.getRepresentation()
+                    + ", please choose which units you wish to move from the system using **Survival Instinct**, or click \"Done With This System\" to move from a different system.";
             message += unitSummary(game, player, survivalMap);
             MessageHelper.editMessageWithButtons(event, message, buttons);
         } else {
@@ -403,13 +377,9 @@ public final class TeHelperAbilities {
                 AddUnitService.addUnits(event, tile, game, player.getColor(), unitStrTo);
             }
             game.removeStoredValue("survivalInstinctMap");
-            String msg = Texts.getBean()
-                    .render(
-                            Msg.of("common.action.teHelperAbilities.moved")
-                                    .with("player", player.getRepresentation())
-                                    .with("value", unitSummary(game, player, survivalMap)),
-                            Lang.of(game),
-                            game);
+            String msg = player.getRepresentation()
+                    + " moved the following units into the active system with **Survival Instinct**:"
+                    + unitSummary(game, player, survivalMap);
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
             ButtonHelper.deleteMessage(event);
         } else {
@@ -507,13 +477,10 @@ public final class TeHelperAbilities {
                     Buttons.gray("deleteButtons", Msg.of("common.game.keep.button"), Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.action.teHelperAbilities.stranded")
-                                            .with("player", player.getRepresentationUnfogged())
-                                            .with("target", tile.getRepresentationForButtons(game, player)),
-                                    Lang.of(game),
-                                    game),
+                    player.getRepresentationUnfogged() + ", you no longer have any ships in "
+                            + tile.getRepresentationForButtons(game, player)
+                            + ", so the structures in its space area have nothing to transport them."
+                            + " You should remove them.",
                     buttons);
         }
     }

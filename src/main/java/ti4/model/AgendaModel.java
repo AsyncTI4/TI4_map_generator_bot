@@ -16,7 +16,6 @@ import net.dv8tion.jda.api.entities.MessageEmbed;
 import org.apache.commons.lang3.StringUtils;
 import ti4.helpers.Constants;
 import ti4.i18n.ModelType;
-import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.i18n.Texts;
 import ti4.model.Source.ComponentSource;
@@ -208,12 +207,7 @@ public class AgendaModel implements ModelInterface, EmbeddableModel {
         }
         eb.setDescription(text.toString());
 
-        if (includeID)
-            eb.setFooter(Texts.getBean()
-                    .render(
-                            Msg.of("common.embed.source").with("id", alias).with("source", String.valueOf(source)),
-                            language,
-                            null));
+        if (includeID) eb.setFooter("ID: " + alias + "  Source: " + source);
         return eb.build();
     }
 

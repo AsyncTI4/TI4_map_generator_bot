@@ -313,14 +313,7 @@ public class LeaderModel implements ModelInterface, EmbeddableModel {
 
         // FOOTER
         StringBuilder footer = new StringBuilder();
-        if (includeID)
-            footer.append(Texts.getBean()
-                    .render(
-                            Msg.of("common.embed.cardSource")
-                                    .with("id", String.valueOf(id))
-                                    .with("source", String.valueOf(source)),
-                            language,
-                            null));
+        if (includeID) footer.append("ID: ").append(id).append("    Source: ").append(source);
         eb.setFooter(footer.toString());
 
         eb.setColor(Color.black);

@@ -46,14 +46,7 @@ class AbilityExhaust extends GameStateSubcommand {
         }
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Texts.getBean()
-                        .render(
-                                Msg.of("common.action.abilityExhaust.exhaust")
-                                        .with("player", player.getRepresentationNoPing())
-                                        .with(
-                                                "name",
-                                                Mapper.getAbility(abilityId).getName()),
-                                Lang.of(player.getGame()),
-                                player.getGame()));
+                player.getRepresentationNoPing() + " exhausted _"
+                        + Mapper.getAbility(abilityId).getName() + "_.");
     }
 }

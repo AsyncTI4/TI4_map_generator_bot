@@ -106,33 +106,23 @@ public class AddAllianceMember extends GameStateSubcommand {
                                     Lang.of(game),
                                     game));
         }
-        String msg = Texts.getBean()
-                .render(
-                        Msg.of("common.action.addAllianceMember.notify")
-                                .with("player", player.getRepresentationUnfogged())
-                                .with("target", otherPlayer.getRepresentationUnfogged()),
-                        Lang.of(game),
-                        game);
+        String msg = player.getRepresentationUnfogged() + otherPlayer.getRepresentationUnfogged()
+                + " pinging you into this.";
         MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), msg);
         MessageHelper.sendMessageToChannel(otherPlayer.getCardsInfoThread(), msg);
 
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Texts.getBean()
-                        .render(
-                                Msg.of("common.action.addAllianceMember.allied")
-                                        .with("player", otherPlayer.getFaction())
-                                        .with("target", player.getFaction()),
-                                Lang.of(game),
-                                game));
+                "Added " + otherPlayer.getFaction() + " as part of " + player.getFaction()
+                        + "'s alliance. This works 2 ways.");
 
         if (game.getStoredValue("allianceMsgSent").isEmpty()) {
             game.setStoredValue("allianceMsgSent", "Yes");
-            String msg2 = Texts.getBean()
-                    .render(
-                            Msg.of("common.action.addAllianceMember.handbook").with("actor", game.getPing()),
-                            Lang.of(game),
-                            game);
+            String msg2 =
+                    game.getPing() + " you are starting an alliance game, which has many gray areas in the rules. "
+                            + "You may consider using this handbook, which is not official but was compiled by knowledgable players and does attempt to cover all the gray areas and make them clear. "
+                            + "If you all agree to rely upon it for rulings, it can function as a useful aid in your game.\n\n"
+                            + "https://tijunkies.com/resources/alliance-handbook/";
             if (game.getTableTalkChannel() != null) {
                 MessageHelper.sendMessageToChannelAndPin(game.getTableTalkChannel(), msg2);
             }

@@ -16,9 +16,6 @@ import ti4.discord.interactions.commands.Subcommand;
 import ti4.game.persistence.GameManager;
 import ti4.game.persistence.ManagedGame;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.game.CreateGameService;
@@ -44,20 +41,12 @@ class Observer extends Subcommand {
                 event.getOption("add_remove", "", OptionMapping::getAsString).toLowerCase();
 
         if (!GameManager.isValid(gameName)) {
-            MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.action.observer.missing").with("gameName", gameName),
-                                    Lang.of(event, null),
-                                    null));
+            MessageHelper.sendMessageToChannel(event.getChannel(), "Game not found: " + gameName);
             return;
         }
 
         if (!"add".equals(addOrRemove) && !"remove".equals(addOrRemove)) {
-            MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.action.observer.operation"), Lang.of(event, null), null));
+            MessageHelper.sendMessageToChannel(event.getChannel(), "Must specify whether to 'add' or 'remove'");
             return;
         }
 
@@ -66,11 +55,8 @@ class Observer extends Subcommand {
         if (guild == null) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.action.observer.server").with("gameName", gameName),
-                                    Lang.of(event, null),
-                                    null));
+                    "Could not determine the server for game: " + gameName
+                            + ". Please make sure the game channels still exist.");
             return;
         }
 
@@ -86,11 +72,8 @@ class Observer extends Subcommand {
                         .isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.action.observer.join").with("name", guild.getName()),
-                                    Lang.of(event, null),
-                                    null));
+                    "User was not a member of the Game's server (" + guild.getName()
+                            + ")\nPlease run this command again once the user joins the server.");
             return;
         }
 
@@ -134,14 +117,8 @@ class Observer extends Subcommand {
         if (!skipMessage) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.action.observer.grant")
-                                            .with("player", user.getAsMention())
-                                            .with("name", channel.getName())
-                                            .with("detail", channel.getJumpUrl()),
-                                    Lang.of(event, null),
-                                    null));
+                    "Observer permissions granted on " + user.getAsMention() + " to channel " + channel.getName() + ": "
+                            + channel.getJumpUrl());
         }
     }
 
@@ -160,14 +137,8 @@ class Observer extends Subcommand {
         if (!skipMessage) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.action.observer.revoke")
-                                            .with("player", user.getAsMention())
-                                            .with("name", channel.getName())
-                                            .with("detail", channel.getJumpUrl()),
-                                    Lang.of(event, null),
-                                    null));
+                    "Observer permissions revoked on " + user.getAsMention() + " to channel " + channel.getName() + ": "
+                            + channel.getJumpUrl());
         }
     }
 }

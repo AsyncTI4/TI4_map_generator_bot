@@ -8,9 +8,6 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.game.TeamMateAccessService;
 import ti4.service.megagame.MegagameFactionRoles;
@@ -36,13 +33,7 @@ class RemoveTeamMate extends GameStateSubcommand {
             TeamMateAccessService.revokeAccess(game, player, targetPlayer.getId());
             MegagameFactionRoles.takeRoleFromFormerTeamMate(game, player, targetPlayer.getId());
         }
-        String message = Texts.getBean()
-                .render(
-                        Msg.of("common.action.removeTeamMate.team")
-                                .with("player", targetPlayer.getAsMention())
-                                .with("target", player.getFaction()),
-                        Lang.of(game),
-                        game);
+        String message = "Removed " + targetPlayer.getAsMention() + " from " + player.getFaction() + "'s team";
         if (game.isFowMode()) {
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
             return;

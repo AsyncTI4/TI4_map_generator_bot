@@ -169,11 +169,8 @@ public class StartScenario extends GameStateSubcommand {
             }
             MessageHelper.sendMessageToChannel(
                     p.getCardsInfoThread(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.action.startScenario.bid").with("player", p.getRepresentation()),
-                                    Lang.of(game),
-                                    game),
+                    p.getRepresentation()
+                            + " please select the amount of resources you want to bid on the auctioned item.",
                     buttons);
         }
         ButtonHelper.deleteMessage(event);
@@ -217,12 +214,7 @@ public class StartScenario extends GameStateSubcommand {
                 Player winner = highPlayers.getFirst();
                 MessageHelper.sendMessageToChannel(
                         winner.getCorrectChannel(),
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("common.action.startScenario.pay")
-                                                .with("player", winner.getRepresentation()),
-                                        Lang.of(game),
-                                        game),
+                        winner.getRepresentation() + " you won the auction! Use buttons to spend resources. ",
                         ButtonHelper.getExhaustButtonsWithTG(game, player, "res"));
                 String object = game.getStoredValue("auctionObject");
                 String type = object.split("_")[0];
@@ -236,13 +228,7 @@ public class StartScenario extends GameStateSubcommand {
                 Player hacan = game.getPlayerFromColorOrFaction("hacan");
                 MessageHelper.sendMessageToChannel(
                         game.getMainGameChannel(),
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("common.action.startScenario.won")
-                                                .with("player", winner.getRepresentation())
-                                                .with("highest", highest),
-                                        Lang.of(game),
-                                        game));
+                        winner.getRepresentation() + " won the auction with a bid of " + highest + " resources");
                 hacan.gainTG(2, true);
                 ComponentActionHelper.serveNextComponentActionButtons(event, game, hacan);
             } else {
@@ -261,12 +247,7 @@ public class StartScenario extends GameStateSubcommand {
                 }
                 MessageHelper.sendMessageToChannel(
                         mentak.getCorrectChannel(),
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("common.action.startScenario.winner")
-                                                .with("player", mentak.getRepresentation()),
-                                        Lang.of(game),
-                                        game),
+                        mentak.getRepresentation() + " please select the player you wish to win the auction.",
                         buttons);
             }
         } else {
@@ -286,11 +267,7 @@ public class StartScenario extends GameStateSubcommand {
         Player winner = game.getPlayerFromColorOrFaction(buttonID.split("_")[1]);
         MessageHelper.sendMessageToChannel(
                 winner.getCorrectChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("common.action.startScenario.pay").with("player", winner.getRepresentation()),
-                                Lang.of(game),
-                                game),
+                winner.getRepresentation() + " you won the auction! Use buttons to spend resources. ",
                 ButtonHelper.getExhaustButtonsWithTG(game, player, "res"));
         String object = game.getStoredValue("auctionObject");
         String type = object.split("_")[0];
@@ -387,15 +364,9 @@ public class StartScenario extends GameStateSubcommand {
             allRelics.remove(relicID);
             nomad.addRelic(relicID);
             RelicModel relicModel = Mapper.getRelic(relicID);
-            String message = Texts.getBean()
-                    .render(
-                            Msg.of("common.action.startScenario.relic")
-                                    .with("player", nomad.getFactionEmoji())
-                                    .with("name", relicModel.localizedName(Lang.of(game))),
-                            Lang.of(game),
-                            game);
+            String message = nomad.getFactionEmoji() + " Drew Relic: " + relicModel.getName();
             MessageHelper.sendMessageToChannelWithEmbed(
-                    event.getMessageChannel(), message, relicModel.getRepresentationEmbed(false, true, Lang.of(game)));
+                    event.getMessageChannel(), message, relicModel.getRepresentationEmbed(false, true));
         }
 
         Player naaz = game.getPlayerFromColorOrFaction("naaz");
@@ -404,15 +375,9 @@ public class StartScenario extends GameStateSubcommand {
             allRelics.remove(relicID);
             naaz.addRelic(relicID);
             RelicModel relicModel = Mapper.getRelic(relicID);
-            String message = Texts.getBean()
-                    .render(
-                            Msg.of("common.action.startScenario.relic")
-                                    .with("player", naaz.getFactionEmoji())
-                                    .with("name", relicModel.localizedName(Lang.of(game))),
-                            Lang.of(game),
-                            game);
+            String message = naaz.getFactionEmoji() + " Drew Relic: " + relicModel.getName();
             MessageHelper.sendMessageToChannelWithEmbed(
-                    event.getMessageChannel(), message, relicModel.getRepresentationEmbed(false, true, Lang.of(game)));
+                    event.getMessageChannel(), message, relicModel.getRepresentationEmbed(false, true));
         }
 
         Player sol = game.getPlayerFromColorOrFaction("sol");
@@ -629,29 +594,15 @@ public class StartScenario extends GameStateSubcommand {
                 allRelics.remove(relicID);
                 mentak.addRelic(relicID);
                 RelicModel relicModel = Mapper.getRelic(relicID);
-                String message = Texts.getBean()
-                        .render(
-                                Msg.of("common.action.startScenario.relic")
-                                        .with("player", mentak.getFactionEmoji())
-                                        .with("name", relicModel.localizedName(Lang.of(game))),
-                                Lang.of(game),
-                                game);
+                String message = mentak.getFactionEmoji() + " Drew Relic: " + relicModel.getName();
                 MessageHelper.sendMessageToChannelWithEmbed(
-                        mentak.getCorrectChannel(),
-                        message,
-                        relicModel.getRepresentationEmbed(false, true, Lang.of(game)));
+                        mentak.getCorrectChannel(), message, relicModel.getRepresentationEmbed(false, true));
                 String tech = drawRandomFactionTech(game);
                 mentak.addTech(tech);
                 TechnologyModel tM = Mapper.getTech(tech);
-                String message2 = Texts.getBean()
-                        .render(
-                                Msg.of("common.action.startScenario.tech")
-                                        .with("player", mentak.getFactionEmoji())
-                                        .with("name", tM.localizedName(Lang.of(game))),
-                                Lang.of(game),
-                                game);
+                String message2 = mentak.getFactionEmoji() + " Drew Technology: " + tM.getName();
                 MessageHelper.sendMessageToChannelWithEmbed(
-                        mentak.getCorrectChannel(), message2, tM.getRepresentationEmbed(false, true, Lang.of(game)));
+                        mentak.getCorrectChannel(), message2, tM.getRepresentationEmbed(false, true));
             }
             mentak.setTg(2);
             mentak.addAbility("safe_harbor");

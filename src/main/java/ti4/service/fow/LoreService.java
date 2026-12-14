@@ -1238,30 +1238,30 @@ public final class LoreService {
                 : null;
     }
 
-    private static final List<Msg> UNKNOWN_LORE_TARGETS = List.of(
-            Msg.of("common.lore.title.fromDeepUnknown"),
-            Msg.of("common.lore.title.fromSilentBeyond"),
-            Msg.of("common.lore.title.fromHiddenRealms"),
-            Msg.of("common.lore.title.fromShroudedExpanse"),
-            Msg.of("common.lore.title.fromDarkHorizon"),
-            Msg.of("common.lore.title.fromNamelessVoid"),
-            Msg.of("common.lore.title.fromFadingEchoes"),
-            Msg.of("common.lore.title.fromForgottenReach"),
-            Msg.of("common.lore.title.fromDistantSilence"),
-            Msg.of("common.lore.title.fromElsewhere"),
-            Msg.of("common.lore.title.fromAfar"),
-            Msg.of("common.lore.title.fromBeyond"),
-            Msg.of("common.lore.title.fromNowhere"),
-            Msg.of("common.lore.title.ofNamelessOrigins"),
-            Msg.of("common.lore.title.ofShroudedMystery"),
-            Msg.of("common.lore.title.ofUnknownDepths"),
-            Msg.of("common.lore.title.ofSilentVastness"),
-            Msg.of("common.lore.title.ofHiddenSecrets"),
-            Msg.of("common.lore.title.ofDarkEnigmas"),
-            Msg.of("common.lore.title.ofFadingLegends"),
-            Msg.of("common.lore.title.ofForgottenTales"),
-            Msg.of("common.lore.title.ofUnseenRealms"),
-            Msg.of("common.lore.title.ofNoKnownOrigin"));
+    private static final List<String> UNKNOWN_LORE_TARGETS = Arrays.asList(
+            "from Deep Unknown",
+            "from Silent Beyond",
+            "from Hidden Realms",
+            "from Shrouded Expanse",
+            "from Dark Horizon",
+            "from Nameless Void",
+            "from Fading Echoes",
+            "from Forgotten Reach",
+            "from Distant Silence",
+            "from Elsewhere",
+            "from Afar",
+            "from Beyond",
+            "from Nowhere",
+            "of Nameless Origins",
+            "of Shrouded Mystery",
+            "of Unknown Depths",
+            "of Silent Vastness",
+            "of Hidden Secrets",
+            "of Dark Enigmas",
+            "of Fading Legends",
+            "of Forgotten Tales",
+            "of Unseen Realms",
+            "of No Known Origin");
 
     private static MessageEmbed buildLoreEmbed(Game game, String target, LoreEntry lore, boolean isSystemLore) {
         // Player-facing content always uses the base system/planet — a GM's "#tag" disambiguator is
@@ -1269,20 +1269,13 @@ public final class LoreService {
         String base = splitTargetKey(target).base();
         Tile tile = isSystemLore ? game.getTileByPosition(base) : game.getTileFromPlanet(base);
         PlanetModel planet = isSystemLore ? null : Mapper.getPlanet(base);
-        String titleTile = "";
+        String titleTile = "of ";
         if (isPhaseTarget(base)) {
             // Phases are public knowledge, so the title names the phase even for RECEIVER.ALL —
             // the anonymous random title exists to hide *where* lore was found, which doesn't apply.
-            titleTile = switch (base.toLowerCase(java.util.Locale.ROOT)) {
-                case "action" -> Texts.getBean().render(Msg.of("common.lore.title.action"), Lang.of(game), game);
-                case "strategy" -> Texts.getBean().render(Msg.of("common.lore.title.strategy"), Lang.of(game), game);
-                case "status" -> Texts.getBean().render(Msg.of("common.lore.title.status"), Lang.of(game), game);
-                case "agenda" -> Texts.getBean().render(Msg.of("common.lore.title.agenda"), Lang.of(game), game);
-                default -> throw new IllegalStateException(base);
-            };
+            titleTile = "of the " + StringUtils.capitalize(base) + " Phase";
         } else if (lore.receiver == RECEIVER.ALL) {
-            titleTile =
-                    Texts.getBean().render(RandomHelper.pickRandomFromList(UNKNOWN_LORE_TARGETS), Lang.of(game), game);
+            titleTile = RandomHelper.pickRandomFromList(UNKNOWN_LORE_TARGETS);
         } else if (isSystemLore && tile != null && tile.getTileModel() != null) {
             titleTile += base + " - " + tile.getTileModel().getNameNullSafe() + " "
                     + tile.getTileModel().getEmoji();
@@ -1301,11 +1294,7 @@ public final class LoreService {
         }
 
         EmbedBuilder eb = new EmbedBuilder();
-        String title = isPhaseTarget(base) || lore.receiver == RECEIVER.ALL
-                ? titleTile
-                : Texts.getBean()
-                        .render(Msg.of("common.lore.title.target").with("target", titleTile), Lang.of(game), game);
-        eb.setTitle(org.apache.commons.lang3.StringUtils.abbreviate(title, MessageEmbed.TITLE_MAX_LENGTH));
+        eb.setTitle("⭐ Lore " + titleTile);
         eb.setDescription(lore.loreText);
         eb.setFooter(lore.getDisplayFooter());
         eb.setColor(embedColor);

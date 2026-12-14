@@ -11,9 +11,6 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 class SCUnpick extends GameStateSubcommand {
@@ -40,12 +37,6 @@ class SCUnpick extends GameStateSubcommand {
         game.updateActivePlayer(player);
         game.setPhaseOfGame("strategy");
         MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("common.action.sCUnpick.pick").with("player", player.getRepresentation()),
-                                Lang.of(game),
-                                game),
-                scButtons);
+                player.getCorrectChannel(), player.getRepresentation() + ", please pick a strategy card.", scButtons);
     }
 }
