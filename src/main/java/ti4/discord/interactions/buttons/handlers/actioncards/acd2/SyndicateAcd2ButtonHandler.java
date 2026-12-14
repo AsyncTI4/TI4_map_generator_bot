@@ -17,6 +17,7 @@ import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.info.KnownCardsService;
@@ -72,7 +73,8 @@ class SyndicateAcd2ButtonHandler {
         String payload = buttonID.replace("syndicateAssign_", "");
         int separator = payload.indexOf('_');
         if (separator < 0) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve _Syndicate_.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Syndicate_"), game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -82,7 +84,9 @@ class SyndicateAcd2ButtonHandler {
         Player target = game.getPlayerFromColorOrFaction(targetFaction);
         if (target == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "Could not find the target player for _Syndicate_.");
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.missingTarget").with("card", "_Syndicate_"),
+                    game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -90,7 +94,7 @@ class SyndicateAcd2ButtonHandler {
         List<String> revealedCards = getSyndicateStoredCards(game);
         if (!revealedCards.remove(cardId)) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "That card is no longer available for _Syndicate_.");
+                    player.getCorrectChannel(), Msg.of("ac.effect.cardGone").with("card", "_Syndicate_"), game);
             ButtonHelper.deleteMessage(event);
             return;
         }

@@ -45,7 +45,7 @@ public class RelicInfoService {
     private static List<Button> getRelicButtons(Player player) {
         List<Button> buttons = new ArrayList<>();
         if (player.hasRelic(VoiceOfArvidHandler.RELIC_ID)) {
-            buttons.add(VoiceOfArvidHandler.playButton());
+            buttons.add(VoiceOfArvidHandler.playButton(player.getGame()));
         }
         buttons.add(Buttons.localizedInfoButton(Buttons.REFRESH_RELIC_INFO, Lang.of(player)));
         return buttons;

@@ -14,6 +14,8 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.unit.AddUnitService;
 import ti4.service.unit.RemoveUnitService;
@@ -62,7 +64,7 @@ class MassTransferenceAcd2ButtonHandler {
                     player.getRepresentationUnfogged() + ", you control no planets to place the unit on.");
             return;
         }
-        buttons.add(Buttons.CANCEL_DELETE_BUTTONS);
+        buttons.add(Buttons.cancelDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 player.getRepresentationUnfogged() + ", choose which planet you control to place the "
@@ -77,7 +79,8 @@ class MassTransferenceAcd2ButtonHandler {
 
         String[] state = game.getStoredValue(stateKey(player)).split("_", 3);
         if (state.length < 3) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve _Mass Transference_.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Mass Transference_"), game);
             return;
         }
         int remaining;
@@ -92,7 +95,8 @@ class MassTransferenceAcd2ButtonHandler {
         Planet sourceUH = game.getUnitHolderFromPlanet(sourcePlanet);
         Tile destTile = game.getTileFromPlanet(destPlanet);
         if (type == null || sourceTile == null || sourceUH == null || destTile == null) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve _Mass Transference_.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Mass Transference_"), game);
             return;
         }
 
@@ -139,7 +143,7 @@ class MassTransferenceAcd2ButtonHandler {
                             + ", you have no units left on planets in the active system for _Mass Transference_.");
             return;
         }
-        buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+        buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         String remainingText = remaining == 1 ? "1 unit remaining" : remaining + " units remaining";
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),

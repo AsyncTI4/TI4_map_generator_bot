@@ -25,6 +25,9 @@ import ti4.helpers.Units.UnitType;
 import ti4.helpers.thirtyk.ThirtyKAcState;
 import ti4.helpers.thirtyk.ThirtyKCards;
 import ti4.helpers.thirtyk.ThirtyKDistance;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
 import ti4.model.FactionModel;
@@ -478,7 +481,8 @@ public class ThirtyKBoardAcButtonHandler {
                 || holder == null
                 || player.getTg() < 2
                 || !player.getPlanets().contains(planet)) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "You cannot pay for _Distant Maps_ now.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(), Msg.of("ac.effect.cannotPay").with("card", "_Distant Maps_"), game);
             return;
         }
         ButtonHelper.deleteMessage(event);
@@ -704,9 +708,11 @@ public class ThirtyKBoardAcButtonHandler {
         if (onlyStructures) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    "Only structures stand on " + planetRepresentation
-                            + ". Resolve the neutral invasion by hand; use `/combat start_combat` if a combat is"
-                            + " needed.");
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("ac.effect.structures").with("planet", planetRepresentation),
+                                    Lang.of(game),
+                                    game));
             return;
         }
         if (defenders.isEmpty()) return;
@@ -714,9 +720,11 @@ public class ThirtyKBoardAcButtonHandler {
         if (defenders.size() > 1) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    "More players have ground forces on " + planetRepresentation
-                            + ". After this combat, the surviving neutral infantry fight each of them in turn; start"
-                            + " those combats with `/combat start_combat`.");
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("ac.effect.survivors").with("planet", planetRepresentation),
+                                    Lang.of(game),
+                                    game));
         }
     }
 
@@ -768,8 +776,7 @@ public class ThirtyKBoardAcButtonHandler {
         Tile home = player.getHomeSystemTile();
         FactionModel faction = player.getFactionModel();
         if (home == null || faction == null || faction.getStartingFleet() == null) {
-            MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "Could not find your home system or starting units.");
+            MessageHelper.sendMessageToChannel(event.getMessageChannel(), Msg.of("ac.effect.noHome"), game);
             return;
         }
         ButtonHelper.deleteMessage(event);

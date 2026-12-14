@@ -12,6 +12,19 @@ import ti4.model.Mapper;
 import ti4.testUtils.BaseTi4Test;
 
 class VoiceOfArvidHandlerTest extends BaseTi4Test {
+    @Test
+    void preparationButtonUsesGameLanguageAndKeepsItsId() {
+        Game game = new Game();
+        game.setName("arvid-language-test");
+        game.setLanguage("ru");
+        var button = VoiceOfArvidHandler.playButton(game);
+        assertEquals("voiceOfArvidPlay", button.getCustomId());
+        assertEquals("Подготовить The Voice of Arvid (megagame)", button.getLabel());
+        game.setLanguage("en");
+        assertEquals(
+                "Prepare The Voice of Arvid (megagame)",
+                VoiceOfArvidHandler.playButton(game).getLabel());
+    }
 
     @Test
     void megagameRelicIsInItsOwnDeck() {
