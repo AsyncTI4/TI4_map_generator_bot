@@ -32,10 +32,10 @@ jobs:
 
           for container in $running_tibot_containers; do
             echo "Draining TIBot container $container"
-            docker exec "$container" sh -c 'wget -qO- --post-data="" http://127.0.0.1:8081/api/public/deploy/drain || true; for i in $(seq 1 15); do wget -q -O - http://127.0.0.1:8081/api/public/ready >/dev/null 2>&1 || break; sleep 1; done' || true
+            timeout --kill-after=5 20 docker exec "$container" sh -c 'wget -qO- --post-data="" http://127.0.0.1:8081/api/public/deploy/drain || true; for i in $(seq 1 15); do wget -q -O - http://127.0.0.1:8081/api/public/ready >/dev/null 2>&1 || break; sleep 1; done' || true
 
-            echo "Stopping TIBot container $container... giving 600 seconds to shutdown"
-            docker stop --time 600 "$container"
+            echo "Stopping TIBot container $container... giving 60 seconds to shutdown"
+            docker stop --time 60 "$container"
           done
 
           stopped_tibot_containers="$(docker ps -a -q --filter "label=com.docker.compose.project=${COMPOSE_PROJECT_NAME}" --filter "label=com.docker.compose.service=tibot" || true)"
