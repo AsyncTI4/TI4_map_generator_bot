@@ -19,9 +19,6 @@ import ti4.helpers.RandomHelper;
 import ti4.helpers.settingsFramework.menus.DraftSystemSettings;
 import ti4.helpers.settingsFramework.menus.PublicSnakeDraftSettings;
 import ti4.helpers.settingsFramework.menus.SettingsMenu;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.MessageHelper;
@@ -29,7 +26,6 @@ import ti4.service.draft.DraftButtonService;
 import ti4.service.draft.DraftChoice;
 import ti4.service.draft.DraftManager;
 import ti4.service.draft.DraftManager.CommandSource;
-import ti4.service.draft.DraftMessages;
 import ti4.service.draft.DraftOrchestrator;
 import ti4.service.draft.DraftPlayerManager;
 import ti4.service.draft.Draftable;
@@ -153,7 +149,7 @@ public class PublicSnakeDraftOrchestrator extends DraftOrchestrator {
                 playerOrder,
                 currentPlayerUserId,
                 getNextPlayer(playerOrder),
-                List.of(getReprintDraftButton(draftManager)));
+                List.of(getReprintDraftButton()));
     }
 
     @Override
@@ -168,23 +164,13 @@ public class PublicSnakeDraftOrchestrator extends DraftOrchestrator {
         // Picks are made one player at a time, with all buttons visible.
         // Ensure this is the current player
         if (!playerUserId.equals(getCurrentPlayer(playerOrder))) {
-            return DraftButtonService.USER_MISTAKE_PREFIX
-                    + Texts.getBean()
-                            .render(
-                                    Msg.of("setup.draft.snake.wrongTurn"),
-                                    Lang.of(draftManager.getGame()),
-                                    draftManager.getGame());
+            return DraftButtonService.USER_MISTAKE_PREFIX + "It's not your turn to draft.";
         }
         // Ensure no one else has picked this choice
         if (!draftManager
                 .getPlayersWithChoiceKey(choice.type(), choice.choiceKey())
                 .isEmpty()) {
-            return DraftButtonService.USER_MISTAKE_PREFIX
-                    + Texts.getBean()
-                            .render(
-                                    Msg.of("setup.draft.snake.taken"),
-                                    Lang.of(draftManager.getGame()),
-                                    draftManager.getGame());
+            return DraftButtonService.USER_MISTAKE_PREFIX + "That choice has already been taken.";
         }
 
         // Persist the choice in Player State.
@@ -195,38 +181,16 @@ public class PublicSnakeDraftOrchestrator extends DraftOrchestrator {
         // Send announcement of pick
         Player player = draftManager.getGame().getPlayer(playerUserId);
         StringBuilder sb = new StringBuilder();
-        sb.append(player.getPing())
-                .append(" "
-                        + Texts.getBean()
-                                .render(
-                                        Msg.of("setup.draft.snake.picked"),
-                                        Lang.of(draftManager.getGame()),
-                                        draftManager.getGame())
-                        + " ");
+        sb.append(player.getPing()).append(" drafted ");
         if (source == CommandSource.DETERMINISTIC_PICK) {
-            sb.append(Texts.getBean()
-                            .render(
-                                    Msg.of("setup.draft.snake.auto"),
-                                    Lang.of(draftManager.getGame()),
-                                    draftManager.getGame())
-                    + " ");
+            sb.append("(automatically) ");
         } else if (source == CommandSource.SLASH_COMMAND) {
-            sb.append(Texts.getBean()
-                            .render(
-                                    Msg.of("setup.draft.snake.forced"),
-                                    Lang.of(draftManager.getGame()),
-                                    draftManager.getGame())
-                    + " ");
+            sb.append("(forcefully) ");
         } else if (source == CommandSource.QUEUED_PICK) {
-            sb.append(Texts.getBean()
-                            .render(
-                                    Msg.of("setup.draft.snake.queued"),
-                                    Lang.of(draftManager.getGame()),
-                                    draftManager.getGame())
-                    + " ");
+            sb.append("(from queue) ");
         }
 
-        sb.append(DraftMessages.choice(draftManager.getGame(), choice)).append("!");
+        sb.append(choice.formattedName()).append("!");
         MessageHelper.sendMessageToChannel(draftManager.getGame().getMainGameChannel(), sb.toString());
 
         // Move the draft to the next player
@@ -258,7 +222,7 @@ public class PublicSnakeDraftOrchestrator extends DraftOrchestrator {
                 getNextPlayer(playerOrder),
                 source.isAutomatic() ? null : choice.type());
         PublicDraftInfoService.pingCurrentPlayer(
-                draftManager, nextPlayerUserId, List.of(), List.of(), List.of(getReprintDraftButton(draftManager)));
+                draftManager, nextPlayerUserId, List.of(), List.of(), List.of(getReprintDraftButton()));
 
         Player activePlayer = draftManager.getGame().getPlayer(nextPlayerUserId);
         draftManager.getGame().updateActivePlayer(activePlayer);
@@ -391,11 +355,10 @@ public class PublicSnakeDraftOrchestrator extends DraftOrchestrator {
         return BUTTON_PREFIX;
     }
 
-    private Button getReprintDraftButton(DraftManager draftManager) {
+    private Button getReprintDraftButton() {
         return Buttons.gray(
                 DraftButtonService.DRAFT_BUTTON_SERVICE_PREFIX + getButtonPrefix() + "reprintdraft",
-                Msg.of("setup.draft.reprint.button"),
-                Lang.of(draftManager.getGame()));
+                "Show draft again");
     }
 
     @Override
@@ -409,7 +372,7 @@ public class PublicSnakeDraftOrchestrator extends DraftOrchestrator {
                     playerOrder,
                     getCurrentPlayer(playerOrder),
                     getNextPlayer(playerOrder),
-                    List.of(getReprintDraftButton(draftManager)));
+                    List.of(getReprintDraftButton()));
             return null;
         }
         if (buttonId.startsWith(PublicSnakePickQueue.QUEUE_ACTION)) {

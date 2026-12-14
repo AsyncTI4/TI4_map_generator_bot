@@ -7,9 +7,6 @@ import java.util.Objects;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Helper;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 public final class PriorityTrackHelper {
@@ -40,9 +37,7 @@ public final class PriorityTrackHelper {
         // Ensure player exists in the game
         var players = game.getPlayers().values();
         if (players.stream().noneMatch(p -> Objects.equals(p.getUserID(), player.getUserID()))) {
-            MessageHelper.sendMessageToChannel(
-                    game.getActionsChannel(),
-                    Texts.getBean().render(Msg.of("common.game.playerAbsent"), Lang.of(game), game));
+            MessageHelper.sendMessageToChannel(game.getActionsChannel(), "Player not found in the game.");
             return;
         }
 
@@ -50,20 +45,13 @@ public final class PriorityTrackHelper {
         if (priority != null) {
             if (priority < -1) {
                 MessageHelper.sendMessageToChannel(
-                        game.getActionsChannel(),
-                        Texts.getBean()
-                                .render(Msg.of("common.priorityTrack.priorityMustBeBetween1"), Lang.of(game), game));
+                        game.getActionsChannel(), "Priority must be between 1 and the number of players (or just -1).");
                 return;
             }
 
             if (priority > players.size()) {
                 MessageHelper.sendMessageToChannel(
-                        game.getActionsChannel(),
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("common.priorityTrack.priorityCannotExceedNumberPlayers"),
-                                        Lang.of(game),
-                                        game));
+                        game.getActionsChannel(), "Priority cannot exceed the number of players.");
                 return;
             }
 
@@ -134,8 +122,7 @@ public final class PriorityTrackHelper {
             player.setPriorityPosition(-1);
         }
 
-        MessageHelper.sendMessageToChannel(
-                game.getActionsChannel(), Texts.getBean().render(Msg.of("common.game.priority"), Lang.of(game), game));
+        MessageHelper.sendMessageToChannel(game.getActionsChannel(), "The priority track has been cleared.");
     }
 
     public static List<Player> getPriorityTrack(Game game) {

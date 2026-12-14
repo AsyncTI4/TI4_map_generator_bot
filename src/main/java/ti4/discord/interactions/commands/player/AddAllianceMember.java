@@ -9,9 +9,6 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.abilities.MahactTokenService;
 
@@ -32,8 +29,7 @@ public class AddAllianceMember extends GameStateSubcommand {
         Game game = getGame();
         Player player = getPlayer();
         if (!player.isRealPlayer()) {
-            MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.playerLookup"), Lang.of(game), game));
+            MessageHelper.sendMessageToEventChannel(event, "Player could not be found");
             return;
         }
         Player otherPlayer = CommandHelper.getOtherPlayerFromEvent(game, event);
@@ -88,51 +84,37 @@ public class AddAllianceMember extends GameStateSubcommand {
             MahactTokenService.addMahactToken(game, player, otherPlayer.getColor());
             MessageHelper.sendMessageToChannel(
                     otherPlayer.getCorrectChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.addAllianceMember.headsUpAllianceGameMahact")
-                                            .with("otherPlayer", String.valueOf(otherPlayer.getRepresentation())),
-                                    Lang.of(game),
-                                    game));
+                    "Heads up, " + otherPlayer.getRepresentation()
+                            + ", in an alliance game with Mahact as an alliance partner, you do not get Mahact's alliance. "
+                            + " They instead grab a command token from your reinforcements and put it in their fleet pool."
+                            + " This is because Dane thought Mahact's commander was too powerful to share.");
         }
         if (otherPlayer.hasAbility("edict")) {
             MahactTokenService.addMahactToken(game, otherPlayer, player.getColor());
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.addAllianceMember.headsUpAllianceGameMahactAs")
-                                            .with("player", String.valueOf(player.getRepresentation())),
-                                    Lang.of(game),
-                                    game));
+                    "Heads up, " + player.getRepresentation()
+                            + ", in an alliance game with Mahact as an alliance partner, you do not get Mahact's alliance. "
+                            + " They instead grab a command token from your reinforcements and put it in their fleet pool."
+                            + " This is because Dane thought Mahact's commander was too powerful to share.");
         }
-        String msg = Texts.getBean()
-                .render(
-                        Msg.of("common.action.addAllianceMember.notify")
-                                .with("player", player.getRepresentationUnfogged())
-                                .with("target", otherPlayer.getRepresentationUnfogged()),
-                        Lang.of(game),
-                        game);
+        String msg = player.getRepresentationUnfogged() + otherPlayer.getRepresentationUnfogged()
+                + " pinging you into this.";
         MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), msg);
         MessageHelper.sendMessageToChannel(otherPlayer.getCardsInfoThread(), msg);
 
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Texts.getBean()
-                        .render(
-                                Msg.of("common.action.addAllianceMember.allied")
-                                        .with("player", otherPlayer.getFaction())
-                                        .with("target", player.getFaction()),
-                                Lang.of(game),
-                                game));
+                "Added " + otherPlayer.getFaction() + " as part of " + player.getFaction()
+                        + "'s alliance. This works 2 ways.");
 
         if (game.getStoredValue("allianceMsgSent").isEmpty()) {
             game.setStoredValue("allianceMsgSent", "Yes");
-            String msg2 = Texts.getBean()
-                    .render(
-                            Msg.of("common.action.addAllianceMember.handbook").with("actor", game.getPing()),
-                            Lang.of(game),
-                            game);
+            String msg2 =
+                    game.getPing() + " you are starting an alliance game, which has many gray areas in the rules. "
+                            + "You may consider using this handbook, which is not official but was compiled by knowledgable players and does attempt to cover all the gray areas and make them clear. "
+                            + "If you all agree to rely upon it for rulings, it can function as a useful aid in your game.\n\n"
+                            + "https://tijunkies.com/resources/alliance-handbook/";
             if (game.getTableTalkChannel() != null) {
                 MessageHelper.sendMessageToChannelAndPin(game.getTableTalkChannel(), msg2);
             }

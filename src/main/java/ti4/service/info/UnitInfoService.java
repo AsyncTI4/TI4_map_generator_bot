@@ -7,12 +7,11 @@ import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.commands.CommandHelper;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.i18n.Lang;
-import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.UnitModel;
@@ -25,22 +24,23 @@ public class UnitInfoService {
 
     public static void sendUnitInfo(
             Game game, Player player, GenericInteractionCreateEvent event, boolean showAllUnits) {
-        MessageHelper.sendMessageToPlayerCardsInfoThread(player, CardsInfoService.header(player, event));
+        String headerText = player.getRepresentationNoPing() + " Somebody" + CommandHelper.getHeaderText(event);
+        MessageHelper.sendMessageToPlayerCardsInfoThread(player, headerText);
         sendUnitInfo(player, showAllUnits);
     }
 
     public static void sendUnitInfo(Player player, boolean showAllUnits) {
         MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
                 player.getCardsInfoThread(),
-                Texts.getBean().render(Msg.of("cardsinfo.hand.units"), Lang.of(player), player.getGame()),
+                "__**Unit Info:**__",
                 getUnitMessageEmbeds(player, showAllUnits, Lang.of(player)),
-                getUnitInfoButtons(player));
+                getUnitInfoButtons());
     }
 
-    private static List<Button> getUnitInfoButtons(Player player) {
+    private static List<Button> getUnitInfoButtons() {
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.localizedInfoButton(Buttons.REFRESH_UNIT_INFO, Lang.of(player)));
-        buttons.add(Buttons.localizedInfoButton(Buttons.REFRESH_ALL_UNIT_INFO, Lang.of(player)));
+        buttons.add(Buttons.REFRESH_UNIT_INFO);
+        buttons.add(Buttons.REFRESH_ALL_UNIT_INFO);
         return buttons;
     }
 

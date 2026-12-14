@@ -11,9 +11,6 @@ import ti4.game.Player;
 import ti4.helpers.AgendaHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 
@@ -50,13 +47,11 @@ public class VeylorBreakthroughHandler {
         AgendaHelper.resolveWithNoEffect(event, game);
 
         MessageHelper.sendMessageToChannel(
-                event.getMessageChannel(),
-                Texts.getBean().render(Msg.of("common.veylorBreakthrough.allPlayersMayReady1"), Lang.of(game), game));
+                event.getMessageChannel(), "All players may ready 1 planet because of _Filibustered Legislation_.");
 
         for (Player p : game.getRealPlayers()) {
             List<Button> buttons = Helper.getPlanetRefreshButtons(p, game);
-            buttons.add(
-                    Buttons.red("deleteButtons_spitItOut", Msg.of("common.game.planetsDone.button"), Lang.of(game)));
+            buttons.add(Buttons.red("deleteButtons_spitItOut", "Done Readying Planets"));
             MessageHelper.sendMessageToChannelWithButtons(
                     p.getCorrectChannel(), p.getRepresentation() + ", please choose a planet to ready.", buttons);
         }

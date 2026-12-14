@@ -7,9 +7,6 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.draft.DraftCategory;
 import ti4.draft.FrankenDrazDraft;
 import ti4.game.Game;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 class FrankenDrazFactionLimit extends GameStateSubcommand {
@@ -25,27 +22,18 @@ class FrankenDrazFactionLimit extends GameStateSubcommand {
         Game game = getGame();
         if (game.getActiveBagDraft() != null && !(game.getActiveBagDraft() instanceof FrankenDrazDraft)) {
             MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean()
-                            .render(Msg.of("setup.frankenDrazFactionLimit.commandCanOnlyBeUsed"), Lang.of(game), game));
+                    event, "This command can only be used before a draft starts or in a FrankenDraz draft.");
             return;
         }
 
         int limit = event.getOption(LIMIT).getAsInt();
         if (limit < 1) {
-            MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.limit"), Lang.of(game), game));
+            MessageHelper.sendMessageToEventChannel(event, "Faction limit must be at least 1.");
             return;
         }
 
         game.setStoredValue("frankenLimit" + DraftCategory.FACTION, String.valueOf(limit));
         MessageHelper.sendMessageToEventChannel(
-                event,
-                Texts.getBean()
-                        .render(
-                                Msg.of("setup.frankenDrazFactionLimit.frankendrazFactionDraftLimitSet")
-                                        .with("limit", String.valueOf(limit)),
-                                Lang.of(game),
-                                game));
+                event, "FrankenDraz faction draft limit set to " + limit + " per player.");
     }
 }

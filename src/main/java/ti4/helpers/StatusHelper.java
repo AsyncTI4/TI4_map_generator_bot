@@ -208,14 +208,7 @@ public final class StatusHelper {
         PlayerAreaWarningService.warnAllPlayers(game);
         GameEventDraft.open(game);
         game.setStoredValue("startTimeOfRound" + game.getRound() + "StatusScoring", System.currentTimeMillis() + "");
-        GMService.logActivity(
-                game,
-                Texts.getBean()
-                        .render(
-                                Msg.of("status.window.log.StatusScoring").with("round", game.getRound()),
-                                Lang.of(game),
-                                game),
-                true);
+        GMService.logActivity(game, "**StatusScoring** Phase for Round " + game.getRound() + " started.", true);
         for (Player player : game.getRealPlayers()) {
             SecretObjectiveInfoService.sendSecretObjectiveInfo(game, player);
             List<String> relics = new ArrayList<>(player.getRelics());
@@ -308,13 +301,13 @@ public final class StatusHelper {
                 MessageHelper.sendMessageToChannel(
                         player.getCardsInfoThread(),
                         player.getRepresentationUnfogged()
-                                + Texts.getBean().render(Msg.of("status.window.eerie"), Lang.of(game), game));
+                                + ", a reminder this is the window to use the _Eerie Predictions_.");
             }
             if (player.hasAbility("ignorant_discoveries") && player.getStrategicCC() > 0) {
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
                         player.getRepresentation()
-                                + Texts.getBean().render(Msg.of("status.window.ignorant"), Lang.of(game), game),
+                                + ", you may use the button below to resolve _Ignorant Discoveries_. A strategy token will automatically be deducted.",
                         OblivionAbilityHandler.getIgnorantDiscoveriesButtons(event, player));
             }
         }
@@ -612,14 +605,11 @@ public final class StatusHelper {
             for (Player p2 : vaden.getAbilityNeighbours()) {
                 if (p2.getTg() > 0 && vaden.getDebtTokenCount(p2.getColor(), Constants.VADEN_DEBT_POOL) > 0) {
                     String msg = p2.getRepresentationUnfogged()
-                            + Texts.getBean().render(Msg.of("status.window.debts"), Lang.of(game), game)
-                            + " " + Texts.getBean().render(Msg.of("status.window.loans"), Lang.of(game), game);
+                            + ", you have the opportunity to pay off **Binding Debts** here."
+                            + " You may pay 1 trade good to get 2 debt tokens forgiven, from the \"Shark Loans\" pool.";
                     List<Button> buttons = new ArrayList<>();
-                    buttons.add(Buttons.green(
-                            "bindingDebtsRes_" + vaden.getFaction(),
-                            Msg.of("status.window.pay.button"),
-                            Lang.of(game)));
-                    buttons.add(Buttons.red("deleteButtons", Msg.of("status.window.stay.button"), Lang.of(game)));
+                    buttons.add(Buttons.green("bindingDebtsRes_" + vaden.getFaction(), "Pay 1 Trade Good"));
+                    buttons.add(Buttons.red("deleteButtons", "Stay Indebted"));
                     MessageHelper.sendMessageToChannelWithButtons(p2.getCardsInfoThread(), msg, buttons);
                 }
             }
@@ -651,7 +641,7 @@ public final class StatusHelper {
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
                         player.getRepresentationUnfogged()
-                                + Texts.getBean().render(Msg.of("status.window.datapool"), Lang.of(game), game),
+                                + ", you may use the button to pay 3 trade goods and get a technology, using _Sentient Datapool_.",
                         List.of(Buttons.GET_A_TECH, Buttons.DONE_DELETE_BUTTONS));
             }
 
@@ -659,7 +649,7 @@ public final class StatusHelper {
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
                         player.getRepresentationUnfogged()
-                                + Texts.getBean().render(Msg.of("status.window.psychographics"), Lang.of(game), game));
+                                + ", this is a reminder that you can score an additional public objective instead of a secret objective due to your Psychographics.");
             }
             if (player.hasTech("tf-sentientdatapool") && player.getTg() > 3) {
                 MessageHelper.sendMessageToCorrectChannelWithButtons(
@@ -678,12 +668,12 @@ public final class StatusHelper {
                     && playerLeader != null
                     && !playerLeader.isLocked()) {
                 List<Button> buttons = new ArrayList<>();
-                buttons.add(Buttons.green("kyroHeroInitiation", Msg.of("status.window.kyro.button"), Lang.of(game)));
+                buttons.add(Buttons.green("kyroHeroInitiation", "Play Kyro Hero"));
                 buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCardsInfoThread(),
                         player.getRepresentation()
-                                + Texts.getBean().render(Msg.of("status.window.kyro"), Lang.of(game), game),
+                                + ", a reminder this is the window to play Speygh, the Kyro hero. You may use the buttons to start the process.",
                         buttons);
             }
 
@@ -711,7 +701,7 @@ public final class StatusHelper {
                                     game,
                                     player,
                                     withPlayer("status.middle.crown.resolve", player, PlayerForm.REPRESENTATION),
-                                    ButtonHelper.getCrownButtons(Lang.of(game)));
+                                    ButtonHelper.getCrownButtons());
                         }
                     }
                 }
@@ -965,14 +955,13 @@ public final class StatusHelper {
             List<Button> buttons = List.of(
                     Buttons.gray(
                             player.factionButtonChecker() + "edynCommanderSODraw",
-                            Msg.of("status.window.drawInstead.button"),
-                            Lang.of(game),
+                            "Draw Secret Objective Instead of Scoring Public Objective",
                             FactionEmojis.edyn),
                     Buttons.DONE_DELETE_BUTTONS);
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getPrivateChannel(),
                     player.getRepresentationUnfogged()
-                            + Texts.getBean().render(Msg.of("status.window.kadryn"), Lang.of(game), game),
+                            + ", you may use Kadryn, the Edyn commander, to draw a secret objective instead of scoring a public objective.",
                     buttons);
         }
     }
@@ -1041,8 +1030,7 @@ public final class StatusHelper {
             if (game.playerHasLeaderUnlockedOrAlliance(player, "edyncommander") && !game.isFowMode()) {
                 poButtons.add(Buttons.gray(
                         "edynCommanderSODraw",
-                        Msg.of("status.window.drawInstead.button"),
-                        Lang.of(game),
+                        "Draw Secret Objective Instead of Scoring Public Objective",
                         FactionEmojis.edyn));
                 break;
             }
@@ -1100,18 +1088,15 @@ public final class StatusHelper {
             }
             if (game.getStoredValue(key3).contains(player2.getFaction() + "*")
                     || game.getStoredValue(key3b).contains(player2.getFaction() + "*")) {
-                message = " " + Texts.getBean().render(Msg.of("status.window.queued"), Lang.of(game), game) + " ";
+                message = " has been queued to score a public objective. ";
                 if (!game.isFowMode()) {
-                    message += player2.getRepresentationUnfogged() + " "
-                            + Texts.getBean().render(Msg.of("status.window.waiting"), Lang.of(game), game);
+                    message += player2.getRepresentationUnfogged() + " is the one the game is currently waiting on.";
                 }
                 if (FoWHelper.isFogQol01(game)) {
                     GMService.logPlayerActivity(
                             game,
                             player2,
-                            player2.getRepresentationNoPing() + " "
-                                    + Texts.getBean()
-                                            .render(Msg.of("status.window.blockingPublic"), Lang.of(game), game));
+                            player2.getRepresentationNoPing() + " is blocking the public objective scoring queue.");
                 }
                 String poID = buttonID.replace(Constants.PO_SCORING, "");
                 try {
@@ -1208,12 +1193,8 @@ public final class StatusHelper {
                             GMService.logPlayerActivity(
                                     game,
                                     player2,
-                                    player2.getRepresentationNoPing() + " "
-                                            + Texts.getBean()
-                                                    .render(
-                                                            Msg.of("status.window.blockingSecret"),
-                                                            Lang.of(game),
-                                                            game));
+                                    player2.getRepresentationNoPing()
+                                            + " is blocking the secret objective scoring queue.");
                         }
                         if (!"action".equalsIgnoreCase(game.getPhaseOfGame())) {
                             game.setStoredValue(player.getFaction() + "round" + game.getRound() + "SO", "Queued");

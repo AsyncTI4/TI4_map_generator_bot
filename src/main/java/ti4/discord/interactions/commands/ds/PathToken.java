@@ -5,9 +5,6 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 class PathToken extends GameStateSubcommand {
@@ -23,12 +20,6 @@ class PathToken extends GameStateSubcommand {
     public void execute(SlashCommandInteractionEvent event) {
         int count = Math.max(event.getOption("count").getAsInt(), 0);
         getPlayer().setPathTokenCounter(count);
-        MessageHelper.sendMessageToChannel(
-                event.getChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("common.pathToken.setPathTokenCount").with("count", String.valueOf(count)),
-                                Lang.of(getGame()),
-                                getGame()));
+        MessageHelper.sendMessageToChannel(event.getChannel(), "Set path token count to " + count + ".");
     }
 }

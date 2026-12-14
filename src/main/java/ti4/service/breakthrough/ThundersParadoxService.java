@@ -14,7 +14,6 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.RegexHelper;
-import ti4.i18n.Lang;
 import ti4.message.MessageHelper;
 import ti4.model.LeaderModel;
 import ti4.model.Mapper;
@@ -54,7 +53,7 @@ public class ThundersParadoxService {
             MessageHelper.sendMessageToChannelWithEmbed(
                     player.getCorrectChannel(),
                     null,
-                    player.getBreakthroughModel("nomadbt").getRepresentationEmbed(false, Lang.of(player)));
+                    player.getBreakthroughModel("nomadbt").getRepresentationEmbed());
             String message = player.getRepresentation() + " is using " + paradoxRep()
                     + ". Use the buttons to choose one of your agents to exhaust.";
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);

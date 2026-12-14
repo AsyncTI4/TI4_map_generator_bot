@@ -19,9 +19,6 @@ import ti4.helpers.StringHelper;
 import ti4.helpers.settingsFramework.settings.BooleanSetting;
 import ti4.helpers.settingsFramework.settings.ReadOnlyTextSetting;
 import ti4.helpers.settingsFramework.settings.SettingInterface;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import tools.jackson.databind.JsonNode;
 
@@ -43,11 +40,11 @@ public class PublicSnakeDraftSettings extends SettingsMenu {
     private static final String MENU_ID = "dsPublicSnake";
 
     public PublicSnakeDraftSettings(Game game, JsonNode json, SettingsMenu parent) {
-        super(MENU_ID, Msg.of("setup.menu.snake.title"), Msg.of("setup.menu.snake.description"), parent, Lang.of(game));
+        super(MENU_ID, "Public Snake Draft", "Control how the public snake draft works", parent);
 
         // Initialize Settings to default values
-        presetDraftOrder = new BooleanSetting("Static Order?", draftText("setup.setting.StaticOrder"), false);
-        orderedPlayerInfo = new ReadOnlyTextSetting("The Order", draftText("setup.setting.TheOrder"), "");
+        presetDraftOrder = new BooleanSetting("Static Order?", "use static order", false);
+        orderedPlayerInfo = new ReadOnlyTextSetting("The Order", "static order", "");
         orderedPlayerIds = null;
 
         // Load JSON if applicable
@@ -84,7 +81,7 @@ public class PublicSnakeDraftSettings extends SettingsMenu {
         List<Button> ls = new ArrayList<>(super.specialButtons());
 
         if (presetDraftOrder.isVal()) {
-            ls.add(Buttons.gray(idPrefix + "setOrder", draftText("setup.draft.order.button")));
+            ls.add(Buttons.gray(idPrefix + "setOrder", "🔀 Change draft order"));
         }
 
         return ls;
@@ -115,7 +112,7 @@ public class PublicSnakeDraftSettings extends SettingsMenu {
                     for (String playerId : orderedPlayerIds) {
                         if (!playerIdsInDraft.contains(playerId)) {
                             orderedPlayerIds = null;
-                            orderedPlayerInfo.setDisplay(draftText("setup.draft.notSet.help"));
+                            orderedPlayerInfo.setDisplay("(not set)");
                             return;
                         }
                     }
@@ -138,7 +135,7 @@ public class PublicSnakeDraftSettings extends SettingsMenu {
                 }
                 orderedPlayerInfo.setDisplay(display.toString());
             } else {
-                orderedPlayerInfo.setDisplay(draftText("setup.draft.notSet.help"));
+                orderedPlayerInfo.setDisplay("(not set)");
             }
         } else {
             orderedPlayerIds = null;
@@ -165,7 +162,7 @@ public class PublicSnakeDraftSettings extends SettingsMenu {
         }
 
         orderedPlayerIds = null;
-        String content = draftText("setup.draft.first.help");
+        String content = "Select the first player in the draft order";
 
         if (event instanceof ButtonInteractionEvent buttonEvent) {
             List<MessageTopLevelComponent> components = new ArrayList<>();
@@ -236,16 +233,7 @@ public class PublicSnakeDraftSettings extends SettingsMenu {
             }
 
             int draftSize = orderedPlayerIds.size();
-            String content = Texts.getBean()
-                    .render(
-                            Msg.of("setup.draft.nextPlayer")
-                                    .with(
-                                            "ordinal",
-                                            menuLanguage.isEnglish()
-                                                    ? StringHelper.ordinal(draftSize + 1)
-                                                    : String.valueOf(draftSize + 1)),
-                            menuLanguage,
-                            null);
+            String content = "Select the " + StringHelper.ordinal(draftSize + 1) + " player in the draft order.";
             if (event instanceof ButtonInteractionEvent buttonEvent) {
                 List<MessageTopLevelComponent> components = new ArrayList<>();
                 for (List<Button> row : ListUtils.partition(buttons, 5)) {

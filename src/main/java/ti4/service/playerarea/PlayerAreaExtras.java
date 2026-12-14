@@ -18,7 +18,6 @@ import ti4.helpers.Constants;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
-import ti4.i18n.Lang;
 import ti4.image.io.ImageResources;
 import ti4.model.GenericCardModel;
 import ti4.model.Mapper;
@@ -168,7 +167,7 @@ public final class PlayerAreaExtras {
 
     private static Part plotPart(
             Game game, Player player, Map.Entry<String, Integer> plot, boolean faceUp, boolean hideTargets) {
-        String name = faceUp ? plotName(game, plot.getKey()) : "Plot " + plot.getValue();
+        String name = faceUp ? plotName(plot.getKey()) : "Plot " + plot.getValue();
         List<Icon> targets = player.getPlotCardsFactionsRaw().getOrDefault(plot.getKey(), List.of()).stream()
                 .map(game::getPlayerFromColorOrFaction)
                 .filter(Objects::nonNull)
@@ -177,9 +176,9 @@ public final class PlayerAreaExtras {
         return new Part(targets, name, "", false);
     }
 
-    private static String plotName(Game game, String alias) {
+    private static String plotName(String alias) {
         GenericCardModel plot = Mapper.getPlot(alias);
-        return plot == null ? alias : plot.localizedName(Lang.of(game));
+        return plot == null ? alias : plot.getName();
     }
 
     private static Optional<Extra> sleepers(Game game, Player player) {

@@ -17,9 +17,6 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitKey;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.leader.CommanderUnlockCheckService;
@@ -53,8 +50,8 @@ public class DreamUnitsHandler {
 
     private static void sendLiturgyMenu(Game game, Player player) {
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.green("dream_offer_add_nexus", Msg.of("common.game.nexusAdd.button"), Lang.of(game)));
-        buttons.add(Buttons.blue("dream_offer_move_nexus", Msg.of("common.game.nexusMove.button"), Lang.of(game)));
+        buttons.add(Buttons.green("dream_offer_add_nexus", "Add Nexus Token"));
+        buttons.add(Buttons.blue("dream_offer_move_nexus", "Move Nexus Token"));
         buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
 
         MessageHelper.sendMessageToChannelWithButtons(
@@ -206,13 +203,11 @@ public class DreamUnitsHandler {
                 || getNexusTokenCount(game) >= 3
                 || DreamAbilitiesHandler.hasNexusToken(tile)
                 || !getLiturgyDestinations(game, player, activeTile).contains(tile)) {
-            MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.nexusInvalidPlacement"), Lang.of(game), game));
+            MessageHelper.sendMessageToEventChannel(event, "That is not a valid nexus token placement.");
             return;
         }
         if (!addNexusTokenToTile(game, tile)) {
-            MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.nexusInvalidPlacement"), Lang.of(game), game));
+            MessageHelper.sendMessageToEventChannel(event, "That is not a valid nexus token placement.");
             return;
         }
         ButtonHelper.deleteMessage(event);
@@ -226,8 +221,7 @@ public class DreamUnitsHandler {
     public static void moveNexusToken(ButtonInteractionEvent event, Game game, Player player, String buttonID) {
         String[] parts = TO_.split(buttonID.replace("dream_move_nexus", ""));
         if (parts.length != 2) {
-            MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.nexusRequest"), Lang.of(game), game));
+            MessageHelper.sendMessageToEventChannel(event, "Could not parse nexus move request.");
             return;
         }
         Tile fromTile = game.getTileByPosition(parts[0]);
@@ -239,13 +233,11 @@ public class DreamUnitsHandler {
                 || DreamAbilitiesHandler.hasNexusToken(toTile)
                 || fromTile.getPosition().equals(toTile.getPosition())
                 || !getLiturgyDestinations(game, player, activeTile).contains(toTile)) {
-            MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.nexusInvalidMove"), Lang.of(game), game));
+            MessageHelper.sendMessageToEventChannel(event, "That is not a valid nexus token move.");
             return;
         }
         if (!moveNexusTokenBetweenTiles(player, fromTile, toTile)) {
-            MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.nexusAbsent"), Lang.of(game), game));
+            MessageHelper.sendMessageToEventChannel(event, "The source system does not contain a nexus token.");
             return;
         }
         ButtonHelper.deleteMessage(event);
@@ -397,20 +389,14 @@ public class DreamUnitsHandler {
         if (!player.hasUnit("dream_mech")) return;
         String[] parts = FROM_.split(buttonID.replace("dream_recurring_mech_paid_", ""), 2);
         if (parts.length != 2) {
-            MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean()
-                            .render(Msg.of("common.dreamUnits.couldNotParseRecurringPayment"), Lang.of(game), game));
+            MessageHelper.sendMessageToEventChannel(event, "Could not parse that _Recurring_ payment confirmation.");
             return;
         }
 
         int remaining = Integer.parseInt(parts[0]);
         List<Button> buttons = getRecurringMechPlanetButtons(game, player, remaining, parts[1]);
         if (buttons.isEmpty()) {
-            MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean()
-                            .render(Msg.of("common.dreamUnits.thereNoValidPlanetsRecurring"), Lang.of(game), game));
+            MessageHelper.sendMessageToEventChannel(event, "There are no valid planets for _The Recurring_ anymore.");
             return;
         }
 
@@ -427,22 +413,13 @@ public class DreamUnitsHandler {
         if (!player.hasUnit("dream_mech")) return;
         String[] parts = TO_.split(buttonID.replace("dream_recurring_mech_", ""), 2);
         if (parts.length != 2) {
-            MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean()
-                            .render(Msg.of("common.dreamUnits.couldNotParseRecurringPlacement"), Lang.of(game), game));
+            MessageHelper.sendMessageToEventChannel(event, "Could not parse that _Recurring_ placement.");
             return;
         }
         int remaining = Integer.parseInt(parts[0]);
         String[] planetParts = FROM_.split(parts[1], 2);
         if (planetParts.length != 2) {
-            MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.dreamUnits.couldNotParseRecurringDestination"),
-                                    Lang.of(game),
-                                    game));
+            MessageHelper.sendMessageToEventChannel(event, "Could not parse that _Recurring_ destination.");
             return;
         }
 
@@ -451,9 +428,7 @@ public class DreamUnitsHandler {
         if (tile == null
                 || getRecurringMechPlanetButtons(game, player, remaining, planetParts[1]).stream()
                         .noneMatch(button -> button.getCustomId().equals(buttonID))) {
-            MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean().render(Msg.of("common.dreamUnits.notValidPlanetRecurring"), Lang.of(game), game));
+            MessageHelper.sendMessageToEventChannel(event, "That is not a valid planet for _The Recurring_.");
             return;
         }
 

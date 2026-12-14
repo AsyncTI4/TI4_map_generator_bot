@@ -9,8 +9,6 @@ import ti4.executors.ExecutionLockType;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.persistence.ConsumeGameUtility;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -31,10 +29,7 @@ class SpendToWinCorrelationStatisticsService {
                 .append(" out of ")
                 .append(num);
         MessageHelper.sendMessageToThread(
-                (MessageChannelUnion) event.getMessageChannel(),
-                Msg.of("common.spendToWinCorrelationStatistics.gameExpenses"),
-                Lang.of(event, null),
-                names.toString());
+                (MessageChannelUnion) event.getMessageChannel(), "Game Expenses", names.toString());
     }
 
     private static void calculate(

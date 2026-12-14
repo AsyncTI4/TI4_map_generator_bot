@@ -14,9 +14,6 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
@@ -56,7 +53,7 @@ public class VanguardAbilitiesHandler {
         if (player.getTg() < 3) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    Texts.getBean().render(Msg.of("common.vanguardAbilities.doNotAtLeast3"), Lang.of(game), game));
+                    "You do not have at least 3 trade goods to use _Enhanced Fundamentals_ right now.");
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -73,8 +70,7 @@ public class VanguardAbilitiesHandler {
         if (techs.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    Texts.getBean()
-                            .render(Msg.of("common.vanguardAbilities.doNotAnyTechnologiesZero"), Lang.of(game), game));
+                    "You do not have any technologies with zero prerequisites that you can research.");
             ButtonHelper.deleteMessage(event);
             return;
         }

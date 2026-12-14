@@ -22,8 +22,6 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.game.persistence.ConsumeGameUtility;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.FactionModel;
 import ti4.model.Mapper;
@@ -89,10 +87,7 @@ public class SliceTileWinRateStatisticsService {
                 ExecutionLockType.READ);
 
         MessageHelper.sendMessageToThread(
-                event.getChannel(),
-                Msg.of("common.sliceTileWinRateStatistics.sliceTileWinRates"),
-                Lang.of(event, null),
-                buildReport(gameCount.get(), stats));
+                event.getChannel(), "Slice tile win rates", buildReport(gameCount.get(), stats));
     }
 
     static boolean isEligibleGameType(Game game) {

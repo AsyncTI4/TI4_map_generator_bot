@@ -19,9 +19,6 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.SecretObjectiveHelper;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.CardEmojis;
@@ -197,9 +194,7 @@ public class Expeditions {
                         Buttons.green(player.factionButtonChecker() + "placeThundersEdge", "Place Thunder's Edge");
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
                 MessageHelper.sendMessageToChannelWithButton(
-                        player.getCorrectChannel(),
-                        Texts.getBean().render(Msg.of("common.game.edgeStart"), Lang.of(game), game),
-                        button);
+                        player.getCorrectChannel(), "Use the button to begin placing Thunder's Edge:", button);
             }
             BreakthroughCommandHelper.unlockAllBreakthroughs(game, player);
         }
@@ -223,11 +218,7 @@ public class Expeditions {
                         player.getCorrectChannel(), String.format(whichExp, "technology specialty"));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("common.expeditions.choosePlanetTechnologySpecialtyWish"),
-                                        Lang.of(game),
-                                        game),
+                        "Please choose the planet with a technology specialty that you wish to exhaust.",
                         buttons);
             }
             case "tradeGoods" -> {
@@ -239,8 +230,7 @@ public class Expeditions {
                     output =
                             "You do not have enough trade goods to do this automatically. Use these buttons to spend trade goods.";
                     buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "tgsonly");
-                    buttons.add(Buttons.red(
-                            "deleteButtons_spitItOut", Msg.of("common.game.goodsDone.button"), Lang.of(game)));
+                    buttons.add(Buttons.red("deleteButtons_spitItOut", "Done Spending Trade Goods"));
                 } else {
                     player.setTg(player.getTg() - 3);
                     output = player.getRepresentation() + " Automatically deducted 3 trade goods (" + oldTg + "->"
@@ -254,9 +244,7 @@ public class Expeditions {
                 buttons.add(Buttons.DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT);
                 MessageHelper.sendMessageToChannel(channel, String.format(whichExp, "5 resources"));
                 MessageHelper.sendMessageToChannelWithButtons(
-                        channel,
-                        Texts.getBean().render(Msg.of("common.game.fiveResources"), Lang.of(game), game),
-                        buttons);
+                        channel, "Use these buttons to spend 5 resources.", buttons);
             }
             case "fiveInf" -> {
                 success = true;
@@ -264,9 +252,7 @@ public class Expeditions {
                 buttons.add(Buttons.DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT);
                 MessageHelper.sendMessageToChannel(channel, String.format(whichExp, "5 influence"));
                 MessageHelper.sendMessageToChannelWithButtons(
-                        channel,
-                        Texts.getBean().render(Msg.of("common.game.fiveInfluence"), Lang.of(game), game),
-                        buttons);
+                        channel, "Use these buttons to spend 5 influence.", buttons);
             }
             case "secret" -> {
                 success = true;
@@ -276,13 +262,7 @@ public class Expeditions {
                     output += "\n-# Use the buttons below to discard an unscored secret objective.";
                     MessageHelper.sendMessageToChannel(channel, output);
                     MessageHelper.sendMessageToEventChannelWithEphemeralButtons(
-                            event,
-                            Texts.getBean()
-                                    .render(
-                                            Msg.of("common.expeditions.useTheseButtonsDiscardSecret"),
-                                            Lang.of(game),
-                                            game),
-                            soButtons);
+                            event, "Use these buttons to discard a secret objective:", soButtons);
                 } else {
                     output +=
                             "\n-# you may not have an unscored secret to discard... use `/game undo` if this was a mistake";
@@ -320,7 +300,7 @@ public class Expeditions {
                         Buttons.green(player.factionButtonChecker() + "placeThundersEdge", "Place Thunder's Edge");
                 MessageHelper.sendMessageToChannel(channel, message);
                 MessageHelper.sendMessageToChannelWithButton(
-                        channel, Texts.getBean().render(Msg.of("common.game.edgeStart"), Lang.of(game), game), button);
+                        channel, "Use the button to begin placing Thunder's Edge:", button);
             }
             BreakthroughCommandHelper.unlockAllBreakthroughs(game, player);
         }

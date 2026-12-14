@@ -9,9 +9,6 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.CommandCounterHelper;
 import ti4.helpers.FoWHelper;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.image.io.ImageResources;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
@@ -49,13 +46,7 @@ public class RemoveCommandCounterService {
         String ccPath = ImageResources.commandToken(ccID);
         if (ccPath == null) {
             MessageHelper.sendMessageToChannel(
-                    game.getMainGameChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.commandCounter.commandCounterNotValidAndNot")
-                                            .with("color", String.valueOf(color)),
-                                    Lang.of(game),
-                                    game));
+                    game.getMainGameChannel(), "Command Counter: " + color + " is not valid and not supported.");
         }
         if (game.isFowMode()) {
             String colorMention = ColorEmojis.getColorEmojiWithName(color);
@@ -71,12 +62,7 @@ public class RemoveCommandCounterService {
                 int cc = player.getTacticalCC();
                 if (cc == 0) {
                     MessageHelper.sendMessageToChannel(
-                            event.getChannel(),
-                            Texts.getBean()
-                                    .render(
-                                            Msg.of("common.removeCommandCounter.donTCommandTokenTactic"),
-                                            Lang.of(game),
-                                            game));
+                            event.getChannel(), "You don't have a command token in your tactic pool.");
                     break;
                 } else if (!CommandCounterHelper.hasCC(event, color, tile)) {
                     cc -= 1;

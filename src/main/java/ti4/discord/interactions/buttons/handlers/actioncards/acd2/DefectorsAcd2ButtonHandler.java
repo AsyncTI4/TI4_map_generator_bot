@@ -20,7 +20,6 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Units.UnitKey;
-import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.MapPositionMapper;
 import ti4.model.Mapper;
@@ -69,7 +68,7 @@ class DefectorsAcd2ButtonHandler {
         Player target = game.getPlayerFromColorOrFaction(faction);
         if (target == null || player.is(target)) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.target").with("card", "_Defectors_"), game);
+                    player.getCorrectChannel(), "Could not resolve that _Defectors_ target.");
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -104,9 +103,7 @@ class DefectorsAcd2ButtonHandler {
         Player target = getDefectorsStoredTarget(game, player);
         if (target == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("ac.effect.missingTarget").with("card", "_Defectors_"),
-                    game);
+                    player.getCorrectChannel(), "Could not find the target player for _Defectors_.");
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -134,8 +131,7 @@ class DefectorsAcd2ButtonHandler {
         Player target = getDefectorsStoredTarget(game, player);
         String sourcePos = game.getStoredValue(defectorsSourceKey(player));
         if (target == null || sourcePos.isBlank()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.continue").with("card", "_Defectors_"), game);
+            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not continue resolving _Defectors_.");
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -185,7 +181,7 @@ class DefectorsAcd2ButtonHandler {
         List<String> pendingShips = getStoredStringList(game, defectorsPendingKey(player));
         if (pendingShips.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.ships").with("card", "_Defectors_"), game);
+                    player.getCorrectChannel(), "There are no ships left to place for _Defectors_.");
             ButtonHelper.deleteMessage(event);
             clearDefectorsState(game, player);
             return;
@@ -225,8 +221,7 @@ class DefectorsAcd2ButtonHandler {
         Player target = getDefectorsStoredTarget(game, player);
         String sourcePos = game.getStoredValue(defectorsSourceKey(player));
         if (pendingShips.isEmpty() || target == null || sourcePos.isBlank()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.complete").with("card", "_Defectors_"), game);
+            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not complete _Defectors_.");
             ButtonHelper.deleteMessage(event);
             clearDefectorsState(game, player);
             return;

@@ -6,7 +6,6 @@ import java.util.ArrayList;
 import java.util.List;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import org.junit.jupiter.api.Test;
-import ti4.i18n.SupportedLanguage;
 import ti4.testUtils.BaseTi4Test;
 
 class FactionModelTest extends BaseTi4Test {
@@ -29,21 +28,9 @@ class FactionModelTest extends BaseTi4Test {
     }
 
     @Test
-    void russianFactionDraftUsesPublishedNames() {
-        var cards = Mapper.getFaction("sol").fancyEmbeds(SupportedLanguage.RU);
-        assertTrue(cards.getFirst().getTitle().contains("Федерация Сол"));
-        assertTrue(cards.stream()
-                .flatMap(card -> card.getFields().stream())
-                .anyMatch(field -> "__Начальный флот__".equals(field.getName())));
-    }
-
-    @org.junit.jupiter.params.ParameterizedTest
-    @org.junit.jupiter.params.provider.EnumSource(
-            value = SupportedLanguage.class,
-            names = {"EN", "RU"})
-    void testFancyEmbedsStayWithinDiscordLimits(SupportedLanguage language) {
+    void testFancyEmbedsStayWithinDiscordLimits() {
         for (FactionModel faction : Mapper.getFactionsValues()) {
-            for (MessageEmbed embed : faction.fancyEmbeds(language)) {
+            for (MessageEmbed embed : faction.fancyEmbeds()) {
                 assertTrue(
                         embed.getLength() <= MessageEmbed.EMBED_MAX_LENGTH_BOT,
                         faction.getAlias() + ": fancy embed exceeds Discord's total character limit");

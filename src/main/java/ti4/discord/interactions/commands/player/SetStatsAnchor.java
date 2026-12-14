@@ -7,9 +7,6 @@ import org.apache.commons.lang3.StringUtils;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Player;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.MapPositionMapper;
 
@@ -32,25 +29,12 @@ class SetStatsAnchor extends GameStateSubcommand {
                 event.getOption(Constants.TILE_NAME).getAsString().toLowerCase(), " ");
 
         if (!MapPositionMapper.isTilePositionValid(getGame(), tileID)) {
-            MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.setStatsAnchor.tileIdNotValid")
-                                            .with("tileID", String.valueOf(tileID)),
-                                    Lang.of(getGame()),
-                                    getGame()));
+            MessageHelper.sendMessageToEventChannel(event, "Tile ID `" + tileID + "` is not valid");
             return;
         }
 
         Player player = getPlayer();
         player.setPlayerStatsAnchorPosition(tileID);
-        MessageHelper.sendMessageToEventChannel(
-                event,
-                Texts.getBean()
-                        .render(
-                                Msg.of("common.action.setStatsAnchor.anchor").with("tileID", tileID),
-                                Lang.of(player.getGame()),
-                                player.getGame()));
+        MessageHelper.sendMessageToEventChannel(event, tileID + " is now your stats anchor");
     }
 }

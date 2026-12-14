@@ -23,9 +23,7 @@ import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.thundersedge.TeHelperUnits;
 import ti4.i18n.ModelType;
-import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.model.Source.ComponentSource;
 import ti4.service.combat.CombatRollType;
 import ti4.service.emoji.ExploreEmojis;
@@ -269,42 +267,18 @@ public class UnitModel implements ModelInterface, EmbeddableModel {
             eb.setDescription("-# " + getSubtitle().get() + " " + getPlanetPlacementRestrictions());
         }
 
-        String values = getValuesText(language);
-        if (!values.isEmpty())
-            eb.addField(Texts.getBean().render(Msg.of("common.embed.values"), language, null), values, true);
-        String dice = getDiceText(language);
-        if (!dice.isEmpty())
-            eb.addField(Texts.getBean().render(Msg.of("common.embed.rolls"), language, null), dice, true);
-        String other = getOtherText(language);
-        if (!other.isEmpty())
-            eb.addField(Texts.getBean().render(Msg.of("common.embed.traits"), language, null), other, true);
+        if (!getValuesText().isEmpty()) eb.addField("Values:", getValuesText(), true);
+        if (!getDiceText().isEmpty()) eb.addField("Dice Rolls:", getDiceText(), true);
+        if (!getOtherText().isEmpty()) eb.addField("Traits:", getOtherText(), true);
         if (notes != null) {
-            eb.addField(
-                    Texts.getBean().render(Msg.of("common.embed.ability"), language, null),
-                    getAbility().orElse("") + "\n-# [" + notes + "]",
-                    false);
+            eb.addField("Ability:", getAbility().orElse("") + "\n-# [" + notes + "]", false);
         } else if (getAbility().isPresent()) {
-            eb.addField(
-                    Texts.getBean().render(Msg.of("common.embed.ability"), language, null),
-                    getAbility().get(),
-                    false);
+            eb.addField("Ability:", getAbility().get(), false);
         }
-        if (getUnlock().isPresent())
-            eb.addField(
-                    Texts.getBean().render(Msg.of("common.embed.unlock"), language, null),
-                    getUnlock().get(),
-                    false);
+        if (getUnlock().isPresent()) eb.addField("Unlock:", getUnlock().get(), false);
         // if (getImageURL() != null) eb.setThumbnail(getImageURL());
 
-        if (includeAliases)
-            eb.setFooter(Texts.getBean()
-                    .render(
-                            Msg.of("common.embed.unit.footer")
-                                    .with("id", id)
-                                    .with("aliases", String.valueOf(getAsyncIDAliases()))
-                                    .with("source", String.valueOf(source)),
-                            language,
-                            null));
+        if (includeAliases) eb.setFooter("UnitID: " + id + "\nAliases: " + getAsyncIDAliases() + "\nSource: " + source);
 
         return eb.build();
     }
@@ -544,154 +518,102 @@ public class UnitModel implements ModelInterface, EmbeddableModel {
         return asyncId + "=" + aliases;
     }
 
-    private String getValuesText(SupportedLanguage language) {
-        return getCostText(language) + getMoveText(language) + getProductionText(language) + getCapacityText(language);
+    private String getValuesText() {
+        return getCostText() + getMoveText() + getProductionText() + getCapacityText();
     }
 
-    private String getDiceText(SupportedLanguage language) {
-        return getCombatText(language) + getAFBText(language) + getBombardText(language) + getSpaceCannonText(language);
+    private String getDiceText() {
+        return getCombatText() + getAFBText() + getBombardText() + getSpaceCannonText();
     }
 
-    private String getOtherText(SupportedLanguage language) {
-        return getPlanetaryShieldText(language) + getSustainDamageText(language);
+    private String getOtherText() {
+        return getPlanetaryShieldText() + getSustainDamageText();
     }
 
-    private String getCostText(SupportedLanguage language) {
+    private String getCostText() {
         if (cost >= 1) {
-            return Texts.getBean()
-                    .render(
-                            Msg.of("common.embed.unit.cost")
-                                    .with("value", MiscEmojis.getResourceEmoji(Math.round(cost))),
-                            language,
-                            null);
+            return "Cost: " + MiscEmojis.getResourceEmoji(Math.round(cost)) + "\n";
         } else if (cost == 0.5) {
-            return Texts.getBean()
-                    .render(
-                            Msg.of("common.embed.unit.costPair")
-                                    .with("value", MiscEmojis.Resources_1)
-                                    .with("unit", getUnitEmoji()),
-                            language,
-                            null);
+            return "Cost: " + MiscEmojis.Resources_1 + " per 2 " + getUnitEmoji() + "\n";
         }
         return "";
     }
 
-    private String getMoveText(SupportedLanguage language) {
+    private String getMoveText() {
         if (moveValue > 0) {
-            return Texts.getBean().render(Msg.of("common.embed.unit.move").with("value", moveValue), language, null);
+            return "Move: " + moveValue + "\n";
         }
         return "";
     }
 
-    private String getProductionText(SupportedLanguage language) {
+    private String getProductionText() {
         if ("res".equals(basicProduction)) {
-            return Texts.getBean()
-                    .render(
-                            Msg.of("common.embed.unit.productionMultiple")
-                                    .with("value", MiscEmojis.resources)
-                                    .with("dice", productionValue),
-                            language,
-                            null);
+            return "PRODUCTION: " + MiscEmojis.resources + "+" + productionValue + "\n";
         }
         if (basicProduction != null) {
-            return Texts.getBean()
-                    .render(
-                            Msg.of("common.embed.unit.productionSpecial").with("value", productionValue),
-                            language,
-                            null);
+            return "PRODUCTION: *️⃣+" + productionValue + "\n";
         }
         if (productionValue > 0) {
-            return Texts.getBean()
-                    .render(Msg.of("common.embed.unit.production").with("value", productionValue), language, null);
+            return "PRODUCTION: " + productionValue + "\n";
         }
         return "";
     }
 
-    private String getCapacityText(SupportedLanguage language) {
+    private String getCapacityText() {
         if (capacityValue > 0) {
-            return Texts.getBean()
-                    .render(Msg.of("common.embed.unit.capacity").with("value", capacityValue), language, null);
+            return "Capacity: " + capacityValue + "\n";
         }
         return "";
     }
 
-    private String getCombatText(SupportedLanguage language) {
+    private String getCombatText() {
         if (combatDieCount == 1) {
-            return Texts.getBean()
-                    .render(Msg.of("common.embed.unit.combat").with("value", combatHitsOn), language, null);
+            return "Combat: " + combatHitsOn + "\n";
         } else if (combatDieCount > 1) {
-            return Texts.getBean()
-                    .render(
-                            Msg.of("common.embed.unit.combatMultiple")
-                                    .with("value", combatHitsOn)
-                                    .with("dice", combatDieCount),
-                            language,
-                            null);
+            return "Combat: " + combatHitsOn + " (x" + combatDieCount + ")\n";
         } else if ("winnu_flagship".equals(id)) {
-            return Texts.getBean()
-                    .render(Msg.of("common.embed.unit.combatWinnu").with("value", combatHitsOn), language, null);
+            return "Combat: " + combatHitsOn + " (x # of opponent's non-fighter ships)\n";
         }
         return "";
     }
 
-    private String getAFBText(SupportedLanguage language) {
+    private String getAFBText() {
         if (afbDieCount == 1) {
-            return Texts.getBean()
-                    .render(Msg.of("common.embed.unit.antifighter").with("value", afbHitsOn), language, null);
+            return "ANTI-FIGHTER BARRAGE " + afbHitsOn + "\n";
         } else if (afbDieCount >= 2) {
-            return Texts.getBean()
-                    .render(
-                            Msg.of("common.embed.unit.antifighterMultiple")
-                                    .with("value", afbHitsOn)
-                                    .with("dice", afbDieCount),
-                            language,
-                            null);
+            return "ANTI-FIGHTER BARRAGE " + afbHitsOn + " (x" + afbDieCount + ")\n";
         }
         return "";
     }
 
-    private String getBombardText(SupportedLanguage language) {
+    private String getBombardText() {
         if (bombardDieCount == 1) {
-            return Texts.getBean()
-                    .render(Msg.of("common.embed.unit.bombardment").with("value", bombardHitsOn), language, null);
+            return "BOMBARDMENT: " + bombardHitsOn + "\n";
         } else if (bombardDieCount >= 2) {
-            return Texts.getBean()
-                    .render(
-                            Msg.of("common.embed.unit.bombardmentMultiple")
-                                    .with("value", bombardHitsOn)
-                                    .with("dice", bombardDieCount),
-                            language,
-                            null);
+            return "BOMBARDMENT: " + bombardHitsOn + " (x" + bombardDieCount + ")\n";
         }
         return "";
     }
 
-    private String getSpaceCannonText(SupportedLanguage language) {
+    private String getSpaceCannonText() {
         if (spaceCannonDieCount == 1) {
-            return Texts.getBean()
-                    .render(Msg.of("common.embed.unit.space").with("value", spaceCannonHitsOn), language, null);
+            return "SPACE CANNON " + spaceCannonHitsOn + "\n";
         } else if (spaceCannonDieCount >= 2) {
-            return Texts.getBean()
-                    .render(
-                            Msg.of("common.embed.unit.spaceMultiple")
-                                    .with("value", spaceCannonHitsOn)
-                                    .with("dice", spaceCannonDieCount),
-                            language,
-                            null);
+            return "SPACE CANNON " + spaceCannonHitsOn + " (x" + spaceCannonDieCount + ")\n";
         }
         return "";
     }
 
-    private String getPlanetaryShieldText(SupportedLanguage language) {
+    private String getPlanetaryShieldText() {
         if (getPlanetaryShield()) {
-            return Texts.getBean().render(Msg.of("common.embed.unit.planetary"), language, null);
+            return "PLANETARY SHIELD\n";
         }
         return "";
     }
 
-    private String getSustainDamageText(SupportedLanguage language) {
+    private String getSustainDamageText() {
         if (getSustainDamage()) {
-            return Texts.getBean().render(Msg.of("common.embed.unit.sustain"), language, null);
+            return "SUSTAIN DAMAGE\n";
         }
         return "";
     }

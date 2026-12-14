@@ -35,8 +35,7 @@ class LocalizedObjectiveTest extends BaseTi4Test {
         var english = publicObjective.getRepresentationEmbed(true);
         assertThat(russian.getTitle()).contains("Монополизируйте Рынок");
         assertThat(russian.getDescription()).isEqualTo(english.getDescription());
-        assertThat(russian.getFooter().getText())
-                .isEqualTo(english.getFooter().getText().replace("Source: ", "Источник: "));
+        assertThat(russian.getFooter()).isEqualTo(english.getFooter());
 
         var secret = Mapper.getSecretObjective("ans");
         assertThat(secret.getRepresentationEmbed(SupportedLanguage.RU).getTitle())

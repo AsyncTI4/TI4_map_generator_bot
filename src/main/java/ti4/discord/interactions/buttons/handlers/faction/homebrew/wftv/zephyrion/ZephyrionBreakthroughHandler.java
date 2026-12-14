@@ -17,9 +17,6 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.UnusedAgentHelper;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.LeaderModel;
 import ti4.model.Mapper;
@@ -132,8 +129,7 @@ public class ZephyrionBreakthroughHandler {
         Player opponent = game.getPlayerFromColorOrFaction(opponentFaction);
         if (opponent == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Texts.getBean().render(Msg.of("common.game.opponentManual"), Lang.of(game), game));
+                    player.getCorrectChannel(), "Could not find opponent, please resolve manually.");
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -203,8 +199,7 @@ public class ZephyrionBreakthroughHandler {
         Player opponent = game.getPlayerFromColorOrFaction(opponentFaction);
         if (opponent == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Texts.getBean().render(Msg.of("common.game.opponentManual"), Lang.of(game), game));
+                    player.getCorrectChannel(), "Could not find opponent, please resolve manually.");
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -212,12 +207,7 @@ public class ZephyrionBreakthroughHandler {
         Leader agent = agentFromIdSegment(opponent, agentID);
         if (agent == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.zephyrionBreakthrough.couldNotFindAgentResolve"),
-                                    Lang.of(game),
-                                    game));
+                    player.getCorrectChannel(), "Could not find agent, please resolve manually.");
             ButtonHelper.deleteMessage(event);
             return;
         }

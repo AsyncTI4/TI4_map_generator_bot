@@ -10,9 +10,6 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.CardEmojis;
 
@@ -31,24 +28,14 @@ class SCUnplay extends GameStateSubcommand {
         Player player = getPlayer();
         Set<Integer> playersSCs = player.getSCs();
         if (playersSCs.isEmpty()) {
-            MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.game.strategyMissing"),
-                                    Lang.of(player.getGame()),
-                                    player.getGame()));
+            MessageHelper.sendMessageToEventChannel(event, "No strategy card has been selected.");
             return;
         }
 
         if (playersSCs.size() != 1 && event.getOption(Constants.STRATEGY_CARD) == null) { // Only one SC selected
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.game.strategySpecify"),
-                                    Lang.of(player.getGame()),
-                                    player.getGame()));
+                    "Player has more than one strategy card. Please try again, using the `strategy_card` option.");
             return;
         }
 
@@ -69,13 +56,7 @@ class SCUnplay extends GameStateSubcommand {
 
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Texts.getBean()
-                        .render(
-                                Msg.of("common.sCUnplay.strategyCardHasBeenFlipped")
-                                        .with(
-                                                "cardEmojis",
-                                                String.valueOf(CardEmojis.getSCFrontFromInteger(scToUnplay))),
-                                Lang.of(game),
-                                game));
+                "Strategy card has been flipped: " + CardEmojis.getSCBackFromInteger(scToUnplay) + " to "
+                        + CardEmojis.getSCFrontFromInteger(scToUnplay) + " (unplayed).");
     }
 }

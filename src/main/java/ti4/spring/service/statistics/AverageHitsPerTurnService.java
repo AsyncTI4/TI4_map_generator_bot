@@ -14,8 +14,6 @@ import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Service;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.spring.context.SpringContext;
 import ti4.spring.service.persistence.PlayerEntity;
@@ -56,11 +54,7 @@ public class AverageHitsPerTurnService {
 
         String result = toResultString(sortedResults, tiers) + getOverallAverageString(usersToAccumulators.values());
 
-        MessageHelper.sendMessageToThread(
-                event.getChannel(),
-                Msg.of("common.averageHitsPerTurn.averageExpectedHitsPerTurn"),
-                Lang.of(event, null),
-                result);
+        MessageHelper.sendMessageToThread(event.getChannel(), "Average Expected Hits Per Turn", result);
     }
 
     private static String getOverallAverageString(Collection<HitsPerTurnAccumulator> accumulators) {

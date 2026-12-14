@@ -11,8 +11,6 @@ import ti4.executors.ExecutionLockType;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.persistence.ConsumeGameUtility;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.FactionModel;
 import ti4.model.Mapper;
@@ -56,10 +54,7 @@ class FactionStyxPercentStatisticsService {
                 });
 
         MessageHelper.sendMessageToThread(
-                (MessageChannelUnion) event.getMessageChannel(),
-                Msg.of("common.factionStyxPercentStatistics.factionStyxPercent"),
-                Lang.of(event, null),
-                sb.toString());
+                (MessageChannelUnion) event.getMessageChannel(), "Faction Styx Percent", sb.toString());
     }
 
     private static void getFactionStyxPercent(

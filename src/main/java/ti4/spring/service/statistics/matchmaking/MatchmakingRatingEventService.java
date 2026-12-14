@@ -23,9 +23,6 @@ import net.dv8tion.jda.api.entities.channel.unions.MessageChannelUnion;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionMapping;
 import org.springframework.stereotype.Service;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.spring.context.SpringContext;
 import ti4.spring.service.persistence.PlayerEntity;
@@ -78,20 +75,13 @@ public class MatchmakingRatingEventService {
             SlashCommandInteractionEvent event, String username, List<MatchmakingRatingHistoryEntry> history) {
         if (history.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.matchmakingRatingEvent.noCompletedNonAllianceGames")
-                                            .with("username", String.valueOf(username)),
-                                    Lang.of(event, null),
-                                    null));
+                    event.getMessageChannel(), "No completed non-alliance games found for " + username + ".");
             return;
         }
 
         MessageHelper.sendMessageToThread(
                 (MessageChannelUnion) event.getMessageChannel(),
-                Msg.of("common.matchmakingRatingEvent.mmrHistory").with("username", String.valueOf(username)),
-                Lang.of(event, null),
+                "MMR history: " + username,
                 ratingHistoryBlocks(username, history));
     }
 
@@ -347,8 +337,7 @@ public class MatchmakingRatingEventService {
 
         MessageHelper.sendMessageToThread(
                 (MessageChannelUnion) event.getMessageChannel(),
-                Msg.of("common.matchmakingRatingEvent.playerMatchmakingRatings"),
-                Lang.of(event, null),
+                "Player Matchmaking Ratings",
                 stringBuilder.toString());
     }
 

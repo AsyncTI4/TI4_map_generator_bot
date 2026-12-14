@@ -23,9 +23,6 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperHeroes;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.AbilityModel;
 import ti4.model.GenericCardModel;
@@ -70,12 +67,8 @@ public class FrankenAbilityService {
                 player.setUnitCap(unitID, 12);
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("setup.frankenAbility.setDestroyerMax12Due")
-                                                .with("player", String.valueOf(player.getRepresentation())),
-                                        Lang.of(player.getGame()),
-                                        player.getGame()));
+                        "Set destroyer max to 12 for " + player.getRepresentation()
+                                + " due to the **Private Fleet** ability.");
             }
             if ("policies".equalsIgnoreCase(abilityID)) {
                 player.removeAbility("policies");
@@ -97,12 +90,8 @@ public class FrankenAbilityService {
                 player.setUnitCap(unitID, 4);
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("setup.frankenAbility.setSpaceDockMax4")
-                                                .with("player", String.valueOf(player.getRepresentation())),
-                                        Lang.of(player.getGame()),
-                                        player.getGame()));
+                        "Set space dock max to 4 for " + player.getRepresentation()
+                                + " due to the **Industrialists** ability.");
             }
             if ("teeming".equalsIgnoreCase(abilityID)) {
                 String unitID = AliasHandler.resolveUnit("dreadnought");
@@ -111,23 +100,15 @@ public class FrankenAbilityService {
                 player.setUnitCap(unitID, 5);
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("setup.frankenAbility.setDreadnoughtUnitMax7")
-                                                .with("player", String.valueOf(player.getRepresentation())),
-                                        Lang.of(player.getGame()),
-                                        player.getGame()));
+                        "Set dreadnought unit max to 7 and mech unit max to 5 for " + player.getRepresentation()
+                                + " due to the **Teeming** ability.");
             }
             if ("diplomats".equalsIgnoreCase(abilityID)) {
                 ButtonHelperAbilities.resolveFreePeopleAbility(player.getGame());
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("setup.frankenAbility.setUpFreePeopleAbility")
-                                                .with("player", String.valueOf(player.getRepresentationUnfogged())),
-                                        Lang.of(player.getGame()),
-                                        player.getGame()));
+                        "Set up **Free People** ability markers. " + player.getRepresentationUnfogged()
+                                + ", any planet with a **Free People** token on it will show up as spendable in your various spends. Once spent, the token will be removed.");
             }
             if ("the_lady_and_the_lord".equalsIgnoreCase(abilityID)) {
                 player.addOwnedUnitByID("ghemina_flagship_lady");

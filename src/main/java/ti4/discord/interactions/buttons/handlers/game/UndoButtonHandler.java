@@ -18,9 +18,6 @@ import ti4.game.persistence.GameManager;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.Storage;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.MessageHelper;
@@ -42,11 +39,9 @@ class UndoButtonHandler {
             if (p != null && player != p && !"null".equals(colorOrFaction)) {
                 // if the last button was pressed by a non-faction player, allow anyone to undo
                 // it
-                String msg = Texts.getBean()
-                        .render(
-                                Msg.of("common.undo.other").with("command", game.getLatestCommand()),
-                                Lang.of(game),
-                                game);
+                String msg =
+                        "You were not the player who pressed the latest button. Use `/game undo` if you truly wish to undo "
+                                + game.getLatestCommand() + ".";
                 MessageHelper.sendMessageToChannel(event.getChannel(), msg);
                 return;
             }
@@ -82,14 +77,14 @@ class UndoButtonHandler {
         Game undo = GameManager.undo(game);
         if (undo == null) {
             event.getHook()
-                    .sendMessage(Texts.getBean().render(Msg.of("common.undo.failed"), Lang.of(game), game))
+                    .sendMessage("Failed to undo.")
                     .setEphemeral(true)
                     .queue(Consumers.nop(), BotLogger::catchRestError);
             return;
         }
 
         StringBuilder msg =
-                new StringBuilder(Texts.getBean().render(Msg.of("common.undo.success"), Lang.of(game), game));
+                new StringBuilder("You undid something, the details of which can be found in the `#undo-log` thread");
         List<ThreadChannel> threadChannels = game.getMainGameChannel().getThreadChannels();
         for (ThreadChannel threadChannel_ : threadChannels) {
             if (threadChannel_.getName().equals(game.getName() + "-undo-log")) {

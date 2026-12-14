@@ -10,7 +10,6 @@ import ti4.game.Tile;
 import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperActionCards;
-import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.explore.ExploreService;
 
@@ -31,8 +30,7 @@ class ExplorationRiderAcd2ButtonHandler {
         int secondSeparator = payload.indexOf('_', firstSeparator + 1);
         int lastSeparator = payload.lastIndexOf('_');
         if (firstSeparator < 0 || secondSeparator < 0 || lastSeparator <= secondSeparator) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Exploration Rider_"), game);
+            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve _Exploration Rider_.");
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -41,8 +39,7 @@ class ExplorationRiderAcd2ButtonHandler {
         try {
             remainingExplores = Integer.parseInt(payload.substring(0, firstSeparator));
         } catch (NumberFormatException e) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Exploration Rider_"), game);
+            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve _Exploration Rider_.");
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -54,8 +51,7 @@ class ExplorationRiderAcd2ButtonHandler {
         Tile tile = game.getTileFromPlanet(planet);
         if (tile == null
                 || !ButtonHelperActionCards.isExplorationRiderEligiblePlanet(player, game, planet, selectedPlanets)) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Exploration Rider_"), game);
+            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve _Exploration Rider_.");
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -74,8 +70,7 @@ class ExplorationRiderAcd2ButtonHandler {
         String payload = buttonID.replace("resolveExplorationRiderDrawAc_", "");
         int separator = payload.indexOf('_');
         if (separator < 0) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Exploration Rider_"), game);
+            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve _Exploration Rider_.");
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -84,8 +79,7 @@ class ExplorationRiderAcd2ButtonHandler {
         try {
             remainingExplores = Integer.parseInt(payload.substring(0, separator));
         } catch (NumberFormatException e) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Exploration Rider_"), game);
+            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve _Exploration Rider_.");
             ButtonHelper.deleteMessage(event);
             return;
         }

@@ -33,9 +33,6 @@ import ti4.draft.items.MonumentDraftItem;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.GameMessageManager;
 import ti4.message.GameMessageType;
@@ -46,7 +43,6 @@ import ti4.model.DraftErrataModel;
 import ti4.service.draft.DraftButtonService;
 import ti4.service.draft.MantisMapBuildContext;
 import ti4.service.draft.MantisMapBuildService;
-import ti4.service.emoji.CardEmojis;
 import ti4.service.fow.GMService;
 import ti4.service.franken.FrankenAbilityService;
 import ti4.service.franken.FrankenBreakthroughService;
@@ -82,27 +78,22 @@ public class FrankenButtonHandler {
         if (item.getItemCategory() == DraftCategory.MONUMENT
                 && !MonumentDraftItem.isAvailable(player.getGame(), item.getItemId())) {
             MessageHelper.sendEphemeralMessageToEventChannel(
-                    event,
-                    Texts.getBean()
-                            .render(Msg.of("setup.bag.unavailable"), Lang.of(player.getGame()), player.getGame()));
+                    event, "That Monument is not available in this Franken draft.");
             return;
         }
         applyFrankenItemToPlayer(event, player, item);
         // Handle Errata
         if (!player.getGame().isTwilightsFallMode()) {
             if (item.hasAdditionalComponents()) { // Auto-add Additional Components
-                MessageHelper.sendEphemeralMessageToEventChannel(
-                        event,
-                        Texts.getBean()
-                                .render(Msg.of("setup.bag.extras"), Lang.of(player.getGame()), player.getGame()));
+                MessageHelper.sendEphemeralMessageToEventChannel(event, "Some additional items were added:");
                 for (DraftErrataModel i : item.getErrata().getAdditionalComponents()) {
                     DraftItem addl = DraftItem.generate(i.getItemCategory(), i.getItemId());
                     applyFrankenItemToPlayer(event, player, addl);
                 }
             }
             if (item.hasOptionalSwaps()) { // Offer Optional Swaps
-                StringBuilder msg = new StringBuilder(Texts.getBean()
-                        .render(Msg.of("setup.bag.optional"), Lang.of(player.getGame()), player.getGame()));
+                StringBuilder msg =
+                        new StringBuilder("Added the following optional swaps to their respective categories:");
                 for (DraftErrataModel i : item.getErrata().getOptionalSwaps()) {
                     DraftItem addl = DraftItem.generate(i.getItemCategory(), i.getItemId());
                     if (addl.getItemCategory() == DraftCategory.MONUMENT
@@ -136,10 +127,7 @@ public class FrankenButtonHandler {
         removeFrankenItemFromPlayer(event, player, item);
         if (!player.getGame().isTwilightsFallMode()) {
             if (item.hasAdditionalComponents()) { // Auto-add Additional Components
-                MessageHelper.sendEphemeralMessageToEventChannel(
-                        event,
-                        Texts.getBean()
-                                .render(Msg.of("setup.bag.removed"), Lang.of(player.getGame()), player.getGame()));
+                MessageHelper.sendEphemeralMessageToEventChannel(event, "Some additional items were removed:");
                 for (DraftErrataModel i : item.getErrata().getAdditionalComponents()) {
                     DraftItem addl = DraftItem.generate(i.getItemCategory(), i.getItemId());
                     removeFrankenItemFromPlayer(event, player, addl);
@@ -147,7 +135,7 @@ public class FrankenButtonHandler {
             }
             if (item.hasOptionalSwaps()) { // Remove Optional Swaps
                 StringBuilder msg = new StringBuilder(
-                        Texts.getBean().render(Msg.of("setup.bag.swaps"), Lang.of(player.getGame()), player.getGame()));
+                        "## ⚠️ REMOVED the following optional swaps from their respective categories:");
                 for (DraftErrataModel i : item.getErrata().getOptionalSwaps()) {
                     DraftItem addl = DraftItem.generate(i.getItemCategory(), i.getItemId());
                     msg.append("\n> ").append(addl.getTitle(player.getGame()));
@@ -156,12 +144,7 @@ public class FrankenButtonHandler {
                     if (!player.getDraftHand().Contents.contains(addl)) {
                         // doesn't have the item available from multiple sources
                         removeFrankenItemFromPlayer(event, player, addl);
-                        msg.append(" "
-                                + Texts.getBean()
-                                        .render(
-                                                Msg.of("setup.bag.removedFaction"),
-                                                Lang.of(player.getGame()),
-                                                player.getGame()));
+                        msg.append(" ---> AND removed it from your faction.");
                     }
                 }
                 MessageHelper.sendEphemeralMessageToEventChannel(event, msg.toString());
@@ -219,10 +202,8 @@ public class FrankenButtonHandler {
         if (game.isTwilightsFallMode()) {
             return;
         }
-        builder.append(
-                Texts.getBean().render(Msg.of("setup.bag.ready").with("ping", game.getPing()), Lang.of(game), game));
-        builder.append(Buttons.green(
-                "deal2SOToAll", Msg.of("setup.map.deal.button"), Lang.of(game), CardEmojis.SecretObjectiveAlt));
+        builder.append(game.getPing() + " Every player has chosen their components! Press this button to continue.");
+        builder.append(Buttons.DEAL_2_SO);
         builder.send();
     }
 
@@ -257,14 +238,7 @@ public class FrankenButtonHandler {
             case STARTINGTECH -> FrankenStartingTechService.addStartingTech(event, player, itemID);
             case PLOT -> FrankenPlotService.addPlot(event, player, itemID);
             case HOMESYSTEM -> FrankenHomeService.replaceHomeSystem(event, player, item);
-            default ->
-                MessageHelper.sendMessageToEventChannel(
-                        event,
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("setup.bag.add").with("category", item.getItemCategory()),
-                                        Lang.of(player.getGame()),
-                                        player.getGame()));
+            default -> MessageHelper.sendMessageToEventChannel(event, "Can't add: " + item.getItemCategory());
         }
     }
 
@@ -288,14 +262,7 @@ public class FrankenButtonHandler {
             case STARTINGTECH -> FrankenStartingTechService.removeStartingTech(event, player, itemID);
             case PLOT -> FrankenPlotService.removePlot(event, player, itemID);
             case HOMESYSTEM -> FrankenHomeService.removeHomeSystem(event, player, item);
-            default ->
-                MessageHelper.sendMessageToEventChannel(
-                        event,
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("setup.bag.remove").with("category", item.getItemCategory()),
-                                        Lang.of(player.getGame()),
-                                        player.getGame()));
+            default -> MessageHelper.sendMessageToEventChannel(event, "Can't remove: " + item.getItemCategory());
         }
     }
 
@@ -405,25 +372,22 @@ public class FrankenButtonHandler {
 
                     MessageHelper.sendMessageToChannel(
                             draft.findExistingBagChannel(player),
-                            Texts.getBean().render(Msg.of("setup.bag.wait"), Lang.of(game), game));
+                            "Your Draft Bag is ready to pass and you are waiting for the other players to finish drafting.");
                     MessageHelper.sendMessageToChannel(
                             player.getCardsInfoThread(),
-                            Msg.of("setup.bag.passing").with("cards", FrankenDraftBagService.getBagReceipt(player)),
-                            game);
+                            "You are passing the following cards to your right:\n"
+                                    + FrankenDraftBagService.getBagReceipt(player));
                     FrankenDraftBagService.displayPlayerHand(game, player);
                     if (draft.isDraftStageComplete()) {
                         if (draft instanceof InauguralSpliceFrankenDraft) {
                             // The Inaugural Splice is AFTER secret/public objectives, BEFORE the strategy phase, so
                             // need a button to start that now
-                            Button startStrategyPhaseButton = Buttons.green(
-                                    "startOfGameStrategyPhase", Msg.of("status.reactions.start.button"), Lang.of(game));
+                            Button startStrategyPhaseButton =
+                                    Buttons.green("startOfGameStrategyPhase", "Start Strategy Phase");
                             MessageHelper.sendMessageToChannel(
                                     game.getActionsChannel(),
-                                    Texts.getBean()
-                                            .render(
-                                                    Msg.of("setup.bag.splice").with("ping", game.getPing()),
-                                                    Lang.of(game),
-                                                    game),
+                                    game.getPing() + ", the inaugural splice is complete!\n\n"
+                                            + "Once all players have selected their kept abilities, genome and unit, press this button to start the game.",
                                     List.of(startStrategyPhaseButton));
                             FrankenDraftBagService.applyDraftBags(event, game, false);
                         } else {
@@ -434,19 +398,13 @@ public class FrankenButtonHandler {
                             if (draft instanceof TwilightsFallFrankenDraft) {
                                 draftType = "Twilight's Fall Draft";
                             }
-                            String msg = Texts.getBean()
-                                    .render(
-                                            Msg.of("setup.bag.complete")
-                                                    .with("ping", game.getPing())
-                                                    .with("draft", draftType),
-                                            Lang.of(game),
-                                            game);
+                            String msg = game.getPing() + " the draft stage of the " + draftType + " is complete. ";
+                            msg += "Use the buttons below to choose how to set up the map. ";
+                            msg += "Once the map is finalized, select your components from your drafted hand.";
 
                             List<Button> buttons = new ArrayList<>();
-                            buttons.add(Buttons.green(
-                                    "startFrankenSliceBuild", Msg.of("setup.bag.random.button"), Lang.of(game)));
-                            buttons.add(Buttons.green(
-                                    "startFrankenMantisBuild", Msg.of("setup.bag.mantis.button"), Lang.of(game)));
+                            buttons.add(Buttons.green("startFrankenSliceBuild", "Randomize Your Slices (Sorta)"));
+                            buttons.add(Buttons.green("startFrankenMantisBuild", "Mantis Build Slices"));
                             MessageHelper.sendMessageToChannel(game.getActionsChannel(), msg, buttons);
 
                             FrankenDraftBagService.applyDraftBags(event, game);
@@ -460,35 +418,25 @@ public class FrankenButtonHandler {
                             if (draft instanceof InauguralSpliceFrankenDraft) {
                                 // The Inaugural Splice is AFTER secret/public objectives, BEFORE the strategy phase, so
                                 // need a button to start that now
-                                Button startStrategyPhaseButton = Buttons.green(
-                                        "startOfGameStrategyPhase",
-                                        Msg.of("status.reactions.start.button"),
-                                        Lang.of(game));
+                                Button startStrategyPhaseButton =
+                                        Buttons.green("startOfGameStrategyPhase", "Start Strategy Phase");
                                 MessageHelper.sendMessageToChannel(
                                         game.getActionsChannel(),
-                                        Texts.getBean()
-                                                .render(
-                                                        Msg.of("setup.bag.splice")
-                                                                .with("ping", game.getPing()),
-                                                        Lang.of(game),
-                                                        game),
+                                        game.getPing() + ", the inaugural splice is complete!\n\n"
+                                                + "Once all players have selected their kept abilities, genome and unit, press this button to start the game.",
                                         List.of(startStrategyPhaseButton));
                                 FrankenDraftBagService.applyDraftBags(event, game, false);
                             } else {
                                 if (draft instanceof FrankenDrazDraft frankenDrazDraft) {
                                     FrankenDrazDraft.expandFactionPackages(game);
                                 }
-                                Button randomizeButton = Buttons.green(
-                                        "startFrankenSliceBuild", Msg.of("setup.bag.random.button"), Lang.of(game));
-                                Button mantisButton = Buttons.green(
-                                        "startFrankenMantisBuild", Msg.of("setup.bag.mantis.button"), Lang.of(game));
+                                Button randomizeButton =
+                                        Buttons.green("startFrankenSliceBuild", "Randomize Your Slices (Sorta)");
+                                Button mantisButton = Buttons.green("startFrankenMantisBuild", "Mantis Build Slices");
                                 MessageHelper.sendMessageToChannel(
                                         game.getActionsChannel(),
-                                        Texts.getBean()
-                                                .render(
-                                                        Msg.of("setup.bag.map").with("ping", game.getPing()),
-                                                        Lang.of(game),
-                                                        game),
+                                        game.getPing()
+                                                + " the draft stage of the FrankenDraft is complete. Choose how to set up the map. Once the map is finalized, select your abilities from your drafted hands.",
                                         List.of(randomizeButton, mantisButton));
 
                                 FrankenDraftBagService.applyDraftBags(event, game);
@@ -500,11 +448,8 @@ public class FrankenButtonHandler {
                         if (passCounter > game.getRealPlayers().size() * 2) {
                             MessageHelper.sendMessageToChannel(
                                     game.getActionsChannel(),
-                                    Texts.getBean()
-                                            .render(
-                                                    Msg.of("setup.bag.blocked").with("ping", game.getPing()),
-                                                    Lang.of(game),
-                                                    game));
+                                    game.getPing()
+                                            + " an error has occurred where nobody is able to draft any cards, but there are cards still in the bag. Please notify @developer");
                             break;
                         }
                     }
@@ -523,21 +468,15 @@ public class FrankenButtonHandler {
             if (player.getDraftHand().Contents.contains(selectedItem)) {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("setup.bag.automatic").with("item", selectedItem.getShortDescription()),
-                                        Lang.of(game),
-                                        game));
+                        "You have already automatically drafted " + selectedItem.getShortDescription()
+                                + ". Please wait now until the rest of the players finish drafting.");
                 ButtonHelper.deleteAllButtons(event);
                 return;
             }
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("setup.bag.illegal").with("item", selectedItem.getShortDescription()),
-                                    Lang.of(game),
-                                    game));
+                    "Something went wrong. You are not allowed to draft " + selectedItem.getShortDescription()
+                            + " right now. Please select another item.");
             return;
         }
         currentBag.Contents.removeIf((DraftItem bagItem) -> bagItem.getAlias().equals(action));

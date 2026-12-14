@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
@@ -24,9 +23,6 @@ import ti4.helpers.ButtonHelperTwilightsFall;
 import ti4.helpers.Constants;
 import ti4.helpers.RandomHelper;
 import ti4.helpers.Units.UnitType;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.message.componentsV2.MessageV2Builder;
 import ti4.model.Mapper;
@@ -54,25 +50,39 @@ public class TEOptionService {
     @ButtonHandler("startTFGame")
     public static void startTFGame(Game game, ButtonInteractionEvent event) {
         // ButtonHelper.deleteMessage(event);
-        String msg = Texts.getBean().render(Msg.of("setup.twilight.draft"), Lang.of(game), game);
+        String msg = """
+            There are currently two draft options for Twilight's Fall.
+
+            There is a bag draft option, \
+            where you draft everything (tiles, mahact king faction, speaker position, starting fleet, starting HS initial abilities, etc), \
+            and then there is a milty draft option where you draft slice, mahact king faction, and a pack of 3 faction cards (from which you \
+            get speaker position, starting home system, and starting fleet.) After you finish the milty draft option, you'll do a bag draft (called in the rules an Inaugurul Splice) where \
+            you draft abilities/units/genomes.
+
+            The second option is closer to Rules As Written, the first is closer to a classic franken draft.""";
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.gray("startTFDraft_bag", Msg.of("setup.twilight.bag.button"), Lang.of(game)));
+        buttons.add(Buttons.gray("startTFDraft_bag", "Use Bag Draft of Everything"));
         // Milty/Nucleus draft slices, tiles and speaker order - in FoW the GM hand-builds the map and sets
         // seat/speaker order via `/fow setup` instead, and tile/draft-order categories are already forced to
         // 0 for FoW (FrankenDraft.isFowExcludedCategory), so those two drafts have nothing left to draft.
         if (!game.isFowMode()) {
+            buttons.add(
+                    Buttons.gray("startDraftSystem_andcatPresetMilty", "Start Milty Draft + Later Inaugural Splice"));
             buttons.add(Buttons.gray(
-                    "startDraftSystem_andcatPresetMilty", Msg.of("setup.twilight.milty.button"), Lang.of(game)));
-            buttons.add(Buttons.gray(
-                    "startDraftSystem_andcatPresetNucleus", Msg.of("setup.twilight.nucleus.button"), Lang.of(game)));
+                    "startDraftSystem_andcatPresetNucleus", "Start Nucleus Draft + Later Inaugural Splice"));
         } else {
             // The splice is normally phase 2 after a milty/nucleus draft. In FoW the wizard already does what
             // those drafts would (map, factions, positions, seat/speaker order), so the splice on its own is
             // the RAW-style option here - players still draft their abilities/units/genomes.
-            buttons.add(Buttons.gray("startTFDraft_splice", Msg.of("setup.twilight.splice.button"), Lang.of(game)));
-            msg += Texts.getBean().render(Msg.of("setup.twilight.fog"), Lang.of(game), game);
+            buttons.add(Buttons.gray("startTFDraft_splice", "Inaugural Splice Only (abilities/units/genomes)"));
+            msg += """
+
+
+                -# Fog of War: Milty/Nucleus aren't offered - they draft slices, tiles and speaker \
+                order, which the `/fow setup` wizard handles itself. Use **Inaugural Splice Only** for the \
+                RAW-style flow once the wizard has assigned factions and positions.""";
         }
-        buttons.add(Buttons.red("editTFHomebrew", Msg.of("setup.twilight.options.button"), Lang.of(game)));
+        buttons.add(Buttons.red("editTFHomebrew", "Enable TF Homebrew options"));
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), msg, buttons);
     }
 
@@ -100,12 +110,12 @@ public class TEOptionService {
 
     @ButtonHandler(value = "editTFHomebrew", save = false)
     private static void postTwilightFallHomebrewOptions(ButtonInteractionEvent event, Game game) {
-        String msg = Texts.getBean().render(Msg.of("setup.twilight.homebrew"), Lang.of(game), game);
+        String msg = "Use the buttons to enable or disable various homebrew options:";
         List<ContainerChildComponent> sections = getTFHomebrewInfo(game);
         MessageV2Builder builder = new MessageV2Builder(homebrewChannel(game));
         builder.append(msg);
         builder.append(Container.of(sections));
-        builder.append(Buttons.doneDeleteButtons(Lang.of(game)));
+        builder.append(Buttons.DONE_DELETE_BUTTONS);
         builder.send();
 
         // MessageHelper.sendMessageToChannelWithButtons(game.getMainGameChannel(), msg, buttons);
@@ -150,12 +160,11 @@ public class TEOptionService {
                 if (game.isTkDestroyerCup()) {
                     List<Button> buttons = new ArrayList<>();
                     game.removeStoredValue("bannedUnits");
-                    buttons.add(Buttons.green(
-                            "twilightDSSetup_pruned", Msg.of("setup.twilight.four.button"), Lang.of(game)));
-                    buttons.add(Buttons.blue("deleteButtons", Msg.of("setup.twilight.all.button"), Lang.of(game)));
+                    buttons.add(Buttons.green("twilightDSSetup_pruned", "Just 4 units of each type"));
+                    buttons.add(Buttons.blue("deleteButtons", "All the Units"));
                     MessageHelper.sendMessageToChannel(
                             homebrewChannel(game),
-                            Texts.getBean().render(Msg.of("setup.twilight.prune"), Lang.of(game), game),
+                            "Some people find there's too many units and would prefer to prune the deck to just 4 random units of each type (normal deck has 31 units, TK (Destroyer Cup) + normal is 60 units, pruned is 43 units)",
                             buttons);
                 }
             }
@@ -180,13 +189,11 @@ public class TEOptionService {
                 if (game.isTwilightDS()) {
                     game.setHomebrew(true);
                     List<Button> buttons = new ArrayList<>();
-                    buttons.add(
-                            Buttons.green("twilightDSSetup_justds", Msg.of("setup.twilight.ds.button"), Lang.of(game)));
-                    buttons.add(Buttons.blue(
-                            "twilightDSSetup_mixture", Msg.of("setup.twilight.both.button"), Lang.of(game)));
+                    buttons.add(Buttons.green("twilightDSSetup_justds", "Just DS Abilities"));
+                    buttons.add(Buttons.blue("twilightDSSetup_mixture", "Mixture of Normal and DS abilities"));
                     MessageHelper.sendMessageToChannel(
                             homebrewChannel(game),
-                            Texts.getBean().render(Msg.of("setup.twilight.choose"), Lang.of(game), game),
+                            "Do you want to use just DS abilities or a mixture of Normal and DS abilities?",
                             buttons);
                 }
             }
@@ -196,7 +203,7 @@ public class TEOptionService {
                     MonumentsService.applyTwilightsFallMonuments(game);
                     MessageHelper.sendMessageToChannel(
                             homebrewChannel(game),
-                            Texts.getBean().render(Msg.of("setup.twilight.added"), Lang.of(game), game));
+                            "Added Monuments+ secret objectives and the Monuments+ Twilight's Fall strategy card set.");
                 }
             }
         }
@@ -205,7 +212,17 @@ public class TEOptionService {
     }
 
     private static void postTkNovaSetupOptions(Game game) {
-        String msg = Texts.getBean().render(Msg.of("setup.twilight.nova"), Lang.of(game), game);
+        String msg = """
+                The Nova Cup provides a set of alternate Mahact Kings which \
+                can be used in addition to or in place of the Vanilla Kings.
+                Which sets of Mahact Kings do you want to include in your game?
+                - **Both, but only 1 per Color (Default):** Include both sets. However, each color is only included once. \
+                (For each color, a coin is tossed to determine which set's king of that color is used.)
+                - **Both, no restrictions:** Include all 16 Kings with no color restrictions. For example, \
+                the red vanilla king and the alternate red king added in the Nova Cup can end up in the same game.
+                - **Only Nova Kings:** Only include the 8 Kings added in the Nova Cup.
+                - **Only Vanilla King:** Only include the 8 original, official Kings from vanilla TF.
+                """;
         /*
         Not implemented:
                - **Both, but lock Colors:** Include all 16 Kings. However, when, for example, the
@@ -214,18 +231,10 @@ public class TEOptionService {
                After everyone has drafted a color, each player can choose which king of that color they want to play.
         */
         List<Map.Entry<String, String>> options = List.of(
-                Map.entry(
-                        "onePerColor",
-                        Texts.getBean().render(Msg.of("setup.twilight.onePerColor.button"), Lang.of(game), game)),
-                Map.entry(
-                        "unrestricted",
-                        Texts.getBean().render(Msg.of("setup.twilight.unrestricted.button"), Lang.of(game), game)),
-                Map.entry(
-                        "onlyNova",
-                        Texts.getBean().render(Msg.of("setup.twilight.onlyNova.button"), Lang.of(game), game)),
-                Map.entry(
-                        "onlyVanilla",
-                        Texts.getBean().render(Msg.of("setup.twilight.onlyVanilla.button"), Lang.of(game), game)));
+                Map.entry("onePerColor", "Both, but only 1 per Color (Default)"),
+                Map.entry("unrestricted", "Both, no restrictions"),
+                Map.entry("onlyNova", "Only Nova Kings"),
+                Map.entry("onlyVanilla", "Only Vanilla Kings"));
         List<Button> buttons = new ArrayList<>();
         for (Map.Entry<String, String> entry : options) {
             String buttonID = "tkNovaSetup_" + entry.getKey();
@@ -255,9 +264,7 @@ public class TEOptionService {
         String choice = buttonID.split("_")[1];
         switch (choice.toLowerCase()) {
             case "justds" -> {
-                MessageHelper.sendMessageToChannel(
-                        homebrewChannel(game),
-                        Texts.getBean().render(Msg.of("setup.twilight.only"), Lang.of(game), game));
+                MessageHelper.sendMessageToChannel(homebrewChannel(game), "Chose to just use DS abilities");
                 List<String> allCards = Mapper.getDeck("techs_tf").getNewShuffledDeck();
                 game.removeStoredValue("bannedTechs");
                 for (String tech : allCards) {
@@ -266,8 +273,7 @@ public class TEOptionService {
             }
             case "mixture" -> {
                 MessageHelper.sendMessageToChannel(
-                        homebrewChannel(game),
-                        Texts.getBean().render(Msg.of("setup.twilight.mixed"), Lang.of(game), game));
+                        homebrewChannel(game), "Chose to just use a mixture of DS and normal abilities");
                 List<String> allCards = Mapper.getDeck("techs_tf").getNewShuffledDeck();
                 game.removeStoredValue("bannedTechs");
                 for (TechnologyModel tech : Mapper.getTechs().values()) {
@@ -276,8 +282,7 @@ public class TEOptionService {
                     }
                 }
                 Collections.shuffle(allCards, RandomHelper.current());
-                StringBuilder msg = new StringBuilder(
-                        Texts.getBean().render(Msg.of("setup.twilight.abilities"), Lang.of(game), game));
+                StringBuilder msg = new StringBuilder("The following abilities have been banned:\n");
                 for (int x = 0; x < allCards.size() / 2; x++) {
                     BanService.appendStoredValue(game, "bannedTechs", allCards.get(x));
                     msg.append(Mapper.getTech(allCards.get(x)).getName()).append("\n");
@@ -285,13 +290,10 @@ public class TEOptionService {
                 MessageHelper.sendMessageToChannel(homebrewChannel(game), msg.toString());
             }
             case "pruned" -> {
-                MessageHelper.sendMessageToChannel(
-                        homebrewChannel(game),
-                        Texts.getBean().render(Msg.of("setup.twilight.pruned"), Lang.of(game), game));
+                MessageHelper.sendMessageToChannel(homebrewChannel(game), "Chose to just use a pruned deck of units.");
                 List<String> allCards = Mapper.getDeck("twilight_kart_units").getNewShuffledDeck();
                 game.removeStoredValue("bannedUnits");
-                StringBuilder msg =
-                        new StringBuilder(Texts.getBean().render(Msg.of("setup.twilight.units"), Lang.of(game), game));
+                StringBuilder msg = new StringBuilder("The following units have been banned:\n");
                 Map<UnitType, Integer> unitCount = new HashMap<>();
 
                 for (String unit : allCards) {
@@ -329,15 +331,20 @@ public class TEOptionService {
         }
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("setup.create.expansionSelected").with("expansion", choice.toLowerCase(Locale.ROOT)),
-                game);
+                "Set game to use "
+                        + ("newPok".equalsIgnoreCase(choice)
+                                ? "New PoK"
+                                : "oldPok".equalsIgnoreCase(choice) ? "Old PoK" : "Thunder's Edge + New PoK")
+                        + " components.");
     }
 
     @ButtonHandler(value = "offerTEOptionButtons", save = false)
     public static void offerTEOptionButtons(Game game, MessageChannel channel) {
         List<Button> galacticEventButtons = getGalacticEventButtons(game);
         MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
-                channel, Msg.of("setup.events.prompt"), Lang.of(game), game, galacticEventButtons);
+                channel,
+                "Enable or Disable Galactic Events\n-# See [here](https://twilight-imperium.fandom.com/wiki/Galactic_Events) for details",
+                galacticEventButtons);
 
         // String msg =
         //         "Thunder's Edge contains a new version of mecatol rex, which is legendary (it's ability allows you to
@@ -367,237 +374,135 @@ public class TEOptionService {
         List<Button> galacticEventButtons = new ArrayList<>();
 
         if (game.isMinorFactionsMode()) {
-            galacticEventButtons.add(Buttons.red(
-                    "enableDaneMode_minorFactions_disable",
-                    Msg.of("setup.events.minorFactions.disable.button"),
-                    Lang.of(game)));
+            galacticEventButtons.add(Buttons.red("enableDaneMode_minorFactions_disable", "Disable Minor Factions"));
         } else {
-            galacticEventButtons.add(Buttons.green(
-                    "enableDaneMode_minorFactions_enable",
-                    Msg.of("setup.events.minorFactions.enable.button"),
-                    Lang.of(game)));
+            galacticEventButtons.add(Buttons.green("enableDaneMode_minorFactions_enable", "Enable Minor Factions"));
         }
         if (game.isHiddenAgendaMode()) {
-            galacticEventButtons.add(Buttons.red(
-                    "enableDaneMode_hiddenAgenda_disable",
-                    Msg.of("setup.events.hiddenAgenda.disable.button"),
-                    Lang.of(game)));
+            galacticEventButtons.add(Buttons.red("enableDaneMode_hiddenAgenda_disable", "Disable Hidden Agenda"));
         } else {
-            galacticEventButtons.add(Buttons.green(
-                    "enableDaneMode_hiddenAgenda_enable",
-                    Msg.of("setup.events.hiddenAgenda.enable.button"),
-                    Lang.of(game)));
+            galacticEventButtons.add(Buttons.green("enableDaneMode_hiddenAgenda_enable", "Enable Hidden Agenda"));
         }
         if (game.isAgeOfExplorationMode()) {
-            galacticEventButtons.add(Buttons.red(
-                    "enableDaneMode_ageOfExploration_disable",
-                    Msg.of("setup.events.ageOfExploration.disable.button"),
-                    Lang.of(game)));
+            galacticEventButtons.add(
+                    Buttons.red("enableDaneMode_ageOfExploration_disable", "Disable Age of Exploration"));
         } else {
-            galacticEventButtons.add(Buttons.green(
-                    "enableDaneMode_ageOfExploration_enable",
-                    Msg.of("setup.events.ageOfExploration.enable.button"),
-                    Lang.of(game)));
+            galacticEventButtons.add(
+                    Buttons.green("enableDaneMode_ageOfExploration_enable", "Enable Age of Exploration"));
         }
         if (game.isTotalWarMode()) {
-            galacticEventButtons.add(Buttons.red(
-                    "enableDaneMode_totalWar_disable", Msg.of("setup.events.totalWar.disable.button"), Lang.of(game)));
+            galacticEventButtons.add(Buttons.red("enableDaneMode_totalWar_disable", "Disable Total War"));
         } else {
-            galacticEventButtons.add(Buttons.green(
-                    "enableDaneMode_totalWar_enable", Msg.of("setup.events.totalWar.enable.button"), Lang.of(game)));
+            galacticEventButtons.add(Buttons.green("enableDaneMode_totalWar_enable", "Enable Total War"));
         }
         if (game.isDangerousWildsMode()) {
-            galacticEventButtons.add(Buttons.red(
-                    "enableDaneMode_DangerousWilds_disable",
-                    Msg.of("setup.events.dangerousWilds.disable.button"),
-                    Lang.of(game)));
+            galacticEventButtons.add(Buttons.red("enableDaneMode_DangerousWilds_disable", "Disable Dangerous Wilds"));
         } else {
-            galacticEventButtons.add(Buttons.green(
-                    "enableDaneMode_DangerousWilds_enable",
-                    Msg.of("setup.events.dangerousWilds.enable.button"),
-                    Lang.of(game)));
+            galacticEventButtons.add(Buttons.green("enableDaneMode_DangerousWilds_enable", "Enable Dangerous Wilds"));
         }
         if (game.isAgeOfFightersMode()) {
-            galacticEventButtons.add(Buttons.red(
-                    "enableDaneMode_AgeOfFighters_disable",
-                    Msg.of("setup.events.ageOfFighters.disable.button"),
-                    Lang.of(game)));
+            galacticEventButtons.add(Buttons.red("enableDaneMode_AgeOfFighters_disable", "Disable Age Of Fighters"));
         } else {
-            galacticEventButtons.add(Buttons.green(
-                    "enableDaneMode_AgeOfFighters_enable",
-                    Msg.of("setup.events.ageOfFighters.enable.button"),
-                    Lang.of(game)));
+            galacticEventButtons.add(Buttons.green("enableDaneMode_AgeOfFighters_enable", "Enable Age Of Fighters"));
         }
         if (game.isMercenariesForHireMode()) {
-            galacticEventButtons.add(Buttons.red(
-                    "enableDaneMode_MercenariesForHire_disable",
-                    Msg.of("setup.events.mercenariesForHire.disable.button"),
-                    Lang.of(game)));
+            galacticEventButtons.add(
+                    Buttons.red("enableDaneMode_MercenariesForHire_disable", "Disable Mercenaries For Hire"));
         } else {
-            galacticEventButtons.add(Buttons.green(
-                    "enableDaneMode_MercenariesForHire_enable",
-                    Msg.of("setup.events.mercenariesForHire.enable.button"),
-                    Lang.of(game)));
+            galacticEventButtons.add(
+                    Buttons.green("enableDaneMode_MercenariesForHire_enable", "Enable Mercenaries For Hire"));
         }
         if (game.isZealousOrthodoxyMode()) {
-            galacticEventButtons.add(Buttons.red(
-                    "enableDaneMode_ZealousOrthodoxy_disable",
-                    Msg.of("setup.events.zealousOrthodoxy.disable.button"),
-                    Lang.of(game)));
+            galacticEventButtons.add(
+                    Buttons.red("enableDaneMode_ZealousOrthodoxy_disable", "Disable Zealous Orthodoxy"));
         } else {
-            galacticEventButtons.add(Buttons.green(
-                    "enableDaneMode_ZealousOrthodoxy_enable",
-                    Msg.of("setup.events.zealousOrthodoxy.enable.button"),
-                    Lang.of(game)));
+            galacticEventButtons.add(
+                    Buttons.green("enableDaneMode_ZealousOrthodoxy_enable", "Enable Zealous Orthodoxy"));
         }
         if (game.isCulturalExchangeProgramMode()) {
-            galacticEventButtons.add(Buttons.red(
-                    "enableDaneMode_CulturalExchangeProgram_disable",
-                    Msg.of("setup.events.culturalExchangeProgram.disable.button"),
-                    Lang.of(game)));
+            galacticEventButtons.add(
+                    Buttons.red("enableDaneMode_CulturalExchangeProgram_disable", "Disable Cultural Exchange Program"));
         } else {
-            galacticEventButtons.add(Buttons.green(
-                    "enableDaneMode_CulturalExchangeProgram_enable",
-                    Msg.of("setup.events.culturalExchangeProgram.enable.button"),
-                    Lang.of(game)));
+            galacticEventButtons.add(
+                    Buttons.green("enableDaneMode_CulturalExchangeProgram_enable", "Enable Cultural Exchange Program"));
         }
         if (game.isRapidMobilizationMode()) {
-            galacticEventButtons.add(Buttons.red(
-                    "enableDaneMode_RapidMobilization_disable",
-                    Msg.of("setup.events.rapidMobilization.disable.button"),
-                    Lang.of(game)));
+            galacticEventButtons.add(
+                    Buttons.red("enableDaneMode_RapidMobilization_disable", "Disable Rapid Mobilization"));
         } else {
-            galacticEventButtons.add(Buttons.green(
-                    "enableDaneMode_RapidMobilization_enable",
-                    Msg.of("setup.events.rapidMobilization.enable.button"),
-                    Lang.of(game)));
+            galacticEventButtons.add(
+                    Buttons.green("enableDaneMode_RapidMobilization_enable", "Enable Rapid Mobilization"));
         }
         if (game.isCosmicPhenomenaeMode()) {
-            galacticEventButtons.add(Buttons.red(
-                    "enableDaneMode_Cosmic_disable", Msg.of("setup.events.cosmic.disable.button"), Lang.of(game)));
+            galacticEventButtons.add(Buttons.red("enableDaneMode_Cosmic_disable", "Disable Cosmic Phenomenae"));
         } else {
-            galacticEventButtons.add(Buttons.green(
-                    "enableDaneMode_Cosmic_enable", Msg.of("setup.events.cosmic.enable.button"), Lang.of(game)));
+            galacticEventButtons.add(Buttons.green("enableDaneMode_Cosmic_enable", "Enable Cosmic Phenomenae"));
         }
         if (game.isMonumentToTheAgesMode()) {
-            galacticEventButtons.add(Buttons.red(
-                    "enableDaneMode_Monument_disable", Msg.of("setup.events.monument.disable.button"), Lang.of(game)));
+            galacticEventButtons.add(Buttons.red("enableDaneMode_Monument_disable", "Disable Monuments to the Ages"));
         } else {
-            galacticEventButtons.add(Buttons.green(
-                    "enableDaneMode_Monument_enable", Msg.of("setup.events.monument.enable.button"), Lang.of(game)));
+            galacticEventButtons.add(Buttons.green("enableDaneMode_Monument_enable", "Enable Monuments to the Ages"));
         }
         if (game.isWeirdWormholesMode()) {
-            galacticEventButtons.add(Buttons.red(
-                    "enableDaneMode_WeirdWormholes_disable",
-                    Msg.of("setup.events.weirdWormholes.disable.button"),
-                    Lang.of(game)));
+            galacticEventButtons.add(Buttons.red("enableDaneMode_WeirdWormholes_disable", "Disable Weird Wormholes"));
         } else {
-            galacticEventButtons.add(Buttons.green(
-                    "enableDaneMode_WeirdWormholes_enable",
-                    Msg.of("setup.events.weirdWormholes.enable.button"),
-                    Lang.of(game)));
+            galacticEventButtons.add(Buttons.green("enableDaneMode_WeirdWormholes_enable", "Enable Weird Wormholes"));
         }
         if (game.isCosmicConvergenceMode()) {
-            galacticEventButtons.add(Buttons.red(
-                    "enableDaneMode_CosmicConvergence_disable",
-                    Msg.of("setup.events.cosmicConvergence.disable.button"),
-                    Lang.of(game)));
+            galacticEventButtons.add(
+                    Buttons.red("enableDaneMode_CosmicConvergence_disable", "Disable Cosmic Convergence"));
         } else {
-            galacticEventButtons.add(Buttons.green(
-                    "enableDaneMode_CosmicConvergence_enable",
-                    Msg.of("setup.events.cosmicConvergence.enable.button"),
-                    Lang.of(game)));
+            galacticEventButtons.add(
+                    Buttons.green("enableDaneMode_CosmicConvergence_enable", "Enable Cosmic Convergence"));
         }
         if (game.isWildWildGalaxyMode()) {
-            galacticEventButtons.add(Buttons.red(
-                    "enableDaneMode_WildGalaxy_disable",
-                    Msg.of("setup.events.wildGalaxy.disable.button"),
-                    Lang.of(game)));
+            galacticEventButtons.add(Buttons.red("enableDaneMode_WildGalaxy_disable", "Disable Wild, Wild Galaxy"));
         } else {
-            galacticEventButtons.add(Buttons.green(
-                    "enableDaneMode_WildGalaxy_enable",
-                    Msg.of("setup.events.wildGalaxy.enable.button"),
-                    Lang.of(game)));
+            galacticEventButtons.add(Buttons.green("enableDaneMode_WildGalaxy_enable", "Enable Wild, Wild Galaxy"));
         }
         if (game.isCallOfTheVoidMode()) {
-            galacticEventButtons.add(Buttons.red(
-                    "enableDaneMode_CallOfTheVoid_disable",
-                    Msg.of("setup.events.callOfTheVoid.disable.button"),
-                    Lang.of(game)));
+            galacticEventButtons.add(Buttons.red("enableDaneMode_CallOfTheVoid_disable", "Disable Call of the Void"));
         } else {
-            galacticEventButtons.add(Buttons.green(
-                    "enableDaneMode_CallOfTheVoid_enable",
-                    Msg.of("setup.events.callOfTheVoid.enable.button"),
-                    Lang.of(game)));
+            galacticEventButtons.add(Buttons.green("enableDaneMode_CallOfTheVoid_enable", "Enable Call of the Void"));
         }
         if (game.isConventionsOfWarAbandonedMode()) {
-            galacticEventButtons.add(Buttons.red(
-                    "enableDaneMode_Conventions_disable",
-                    Msg.of("setup.events.conventions.disable.button"),
-                    Lang.of(game)));
+            galacticEventButtons.add(
+                    Buttons.red("enableDaneMode_Conventions_disable", "Disable Conventions of War Abandoned"));
         } else {
-            galacticEventButtons.add(Buttons.green(
-                    "enableDaneMode_Conventions_enable",
-                    Msg.of("setup.events.conventions.enable.button"),
-                    Lang.of(game)));
+            galacticEventButtons.add(
+                    Buttons.green("enableDaneMode_Conventions_enable", "Enable Conventions of War Abandoned"));
         }
         if (game.isAdventOfTheWarsunMode()) {
-            galacticEventButtons.add(Buttons.red(
-                    "enableDaneMode_AdventOfTheWarsun_disable",
-                    Msg.of("setup.events.adventOfTheWarsun.disable.button"),
-                    Lang.of(game)));
+            galacticEventButtons.add(
+                    Buttons.red("enableDaneMode_AdventOfTheWarsun_disable", "Disable Advent of the Warsun"));
         } else {
-            galacticEventButtons.add(Buttons.green(
-                    "enableDaneMode_AdventOfTheWarsun_enable",
-                    Msg.of("setup.events.adventOfTheWarsun.enable.button"),
-                    Lang.of(game)));
+            galacticEventButtons.add(
+                    Buttons.green("enableDaneMode_AdventOfTheWarsun_enable", "Enable Advent of the Warsun"));
         }
         if (game.isCivilizedSocietyMode()) {
-            galacticEventButtons.add(Buttons.red(
-                    "enableDaneMode_CivilizedSociety_disable",
-                    Msg.of("setup.events.civilizedSociety.disable.button"),
-                    Lang.of(game)));
+            galacticEventButtons.add(
+                    Buttons.red("enableDaneMode_CivilizedSociety_disable", "Disable Civilized Society"));
         } else {
-            galacticEventButtons.add(Buttons.green(
-                    "enableDaneMode_CivilizedSociety_enable",
-                    Msg.of("setup.events.civilizedSociety.enable.button"),
-                    Lang.of(game)));
+            galacticEventButtons.add(
+                    Buttons.green("enableDaneMode_CivilizedSociety_enable", "Enable Civilized Society"));
         }
         if (game.isStellarAtomicsMode()) {
-            galacticEventButtons.add(Buttons.red(
-                    "enableDaneMode_StellarAtomics_disable",
-                    Msg.of("setup.events.stellarAtomics.disable.button"),
-                    Lang.of(game)));
+            galacticEventButtons.add(Buttons.red("enableDaneMode_StellarAtomics_disable", "Disable Stellar Atomics"));
         } else {
-            galacticEventButtons.add(Buttons.green(
-                    "enableDaneMode_StellarAtomics_enable",
-                    Msg.of("setup.events.stellarAtomics.enable.button"),
-                    Lang.of(game)));
+            galacticEventButtons.add(Buttons.green("enableDaneMode_StellarAtomics_enable", "Enable Stellar Atomics"));
         }
         if (game.isAgeOfCommerceMode()) {
-            galacticEventButtons.add(Buttons.red(
-                    "enableDaneMode_ageOfCommerce_disable",
-                    Msg.of("setup.events.ageOfCommerce.disable.button"),
-                    Lang.of(game)));
+            galacticEventButtons.add(Buttons.red("enableDaneMode_ageOfCommerce_disable", "Disable Age of Commerce"));
         } else {
-            galacticEventButtons.add(Buttons.green(
-                    "enableDaneMode_ageOfCommerce_enable",
-                    Msg.of("setup.events.ageOfCommerce.enable.button"),
-                    Lang.of(game)));
+            galacticEventButtons.add(Buttons.green("enableDaneMode_ageOfCommerce_enable", "Enable Age of Commerce"));
         }
         if (game.isPlayersChoiceMode()) {
-            galacticEventButtons.add(Buttons.red(
-                    "enableDaneMode_PlayersChoice_disable",
-                    Msg.of("setup.events.playersChoice.disable.button"),
-                    Lang.of(game)));
+            galacticEventButtons.add(Buttons.red("enableDaneMode_PlayersChoice_disable", "Disable Players' Choice"));
         } else {
-            galacticEventButtons.add(Buttons.green(
-                    "enableDaneMode_PlayersChoice_enable",
-                    Msg.of("setup.events.playersChoice.enable.button"),
-                    Lang.of(game)));
+            galacticEventButtons.add(Buttons.green("enableDaneMode_PlayersChoice_enable", "Enable Players' Choice"));
         }
 
-        galacticEventButtons.add(Buttons.doneDeleteButtons(Lang.of(game)));
+        galacticEventButtons.add(Buttons.DONE_DELETE_BUTTONS);
 
         return galacticEventButtons;
     }

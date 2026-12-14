@@ -12,8 +12,6 @@ import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.game.CreateGameButtonHandler;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 
 @UtilityClass
@@ -41,29 +39,21 @@ public class CreateGameLaunchPostService {
 
     public static void postLaunchButtons(
             ThreadChannel channel, List<Member> members, String gameFunName, Consumer<Message> onPosted) {
-        var language = Lang.forChannel(channel);
         List<ActionRow> rows = new ArrayList<>();
         rows.add(ActionRow.of(
-                Buttons.green("joinGameList", Msg.of("setup.createGameButton.joinGame.button"), language),
-                Buttons.red("leaveGameList", Msg.of("setup.createGameButton.leaveGame.button"), language),
-                Buttons.gray("editPlayers~MDL", Msg.of("setup.createGameButton.addPlayers.button"), language),
-                Buttons.gray("removePlayers~MDL", Msg.of("setup.createGameButton.removePlayers.button"), language),
-                Buttons.gray("addSillyName~MDL", Msg.of("setup.createGameButton.setGameName.button"), language)));
+                Buttons.green("joinGameList", "Join Game"),
+                Buttons.red("leaveGameList", "Leave Game"),
+                Buttons.gray("editPlayers~MDL", "Add Players"),
+                Buttons.gray("removePlayers~MDL", "Remove Players"),
+                Buttons.gray("addSillyName~MDL", "Set Game Name")));
         String parentName = channel.getParentChannel().getName();
         if (MAKING_NEW_GAMES_CHANNEL.equalsIgnoreCase(parentName)
                 || MAKING_TIGL_GAMES_CHANNEL.equalsIgnoreCase(parentName)) {
             rows.add(ActionRow.of(
-                    Buttons.green(
-                            "searchForPlayers~MDL",
-                            Msg.of("setup.createGameLaunchPost.joinMatchmaking.button"),
-                            language),
-                    Buttons.red(
-                            "leaveMatchmaking",
-                            Msg.of("setup.createGameLaunchPost.leaveMatchmaking.button"),
-                            language)));
+                    Buttons.green("searchForPlayers~MDL", "Join Matchmaking"),
+                    Buttons.red("leaveMatchmaking", "Leave Matchmaking")));
         }
-        rows.add(
-                ActionRow.of(Buttons.blue("launchGame", Msg.of("setup.createGameButton.launchGame.button"), language)));
+        rows.add(ActionRow.of(Buttons.blue("launchGame", "Launch Game")));
 
         String message =
                 CREATE_GAME_FLOW_MESSAGE + CreateGameButtonHandler.generateMemberListMessage(members, gameFunName);

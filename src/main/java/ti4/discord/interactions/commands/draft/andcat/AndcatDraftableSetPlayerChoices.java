@@ -7,9 +7,6 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Player;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.draft.AndcatReferenceCardsMessageHelper;
@@ -76,12 +73,7 @@ class AndcatDraftableSetPlayerChoices extends GameStateSubcommand {
         if (refPackage == null) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("setup.andcatDraftableClearPlayerChoices.couldNotFindPackagePlayer")
-                                            .with("player", String.valueOf(player.getRepresentationNoPing())),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                    "Could not find package for player " + player.getRepresentationNoPing() + "'s picks.");
             return;
         }
         String homeSystemFaction =
@@ -96,35 +88,17 @@ class AndcatDraftableSetPlayerChoices extends GameStateSubcommand {
         // Ensure factions exist
         if (Mapper.getFaction(homeSystemFaction) == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("setup.andcatDraftableSetPlayerChoices.couldNotFindFactionHomesystem")
-                                            .with("homeSystemFaction", String.valueOf(homeSystemFaction)),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                    event.getChannel(), "Could not find faction for homesystem: " + homeSystemFaction);
             return;
         }
         if (Mapper.getFaction(startingFleetFaction) == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("setup.andcatDraftableSetPlayerChoices.couldNotFindFactionStarting")
-                                            .with("startingFleetFaction", String.valueOf(startingFleetFaction)),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                    event.getChannel(), "Could not find faction for starting fleet: " + startingFleetFaction);
             return;
         }
         if (Mapper.getFaction(priorityNumberFaction) == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("setup.andcatDraftableSetPlayerChoices.couldNotFindFactionPriority")
-                                            .with("priorityNumberFaction", String.valueOf(priorityNumberFaction)),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                    event.getChannel(), "Could not find faction for priority number: " + priorityNumberFaction);
             return;
         }
         if (homeSystemFaction.equals(startingFleetFaction)
@@ -132,11 +106,7 @@ class AndcatDraftableSetPlayerChoices extends GameStateSubcommand {
                 || startingFleetFaction.equals(priorityNumberFaction)) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("setup.andcatDraftableSetPlayerChoices.factionsHomesystemStartingFleetAnd"),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                    "Factions for homesystem, starting fleet, and priority number must be different.");
             return;
         }
 
@@ -144,40 +114,22 @@ class AndcatDraftableSetPlayerChoices extends GameStateSubcommand {
         if (!refPackage.factions().contains(homeSystemFaction)) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("setup.andcatDraftableSetPlayerChoices.homesystemFactionNotPartPackage")
-                                            .with("homeSystemFaction", String.valueOf(homeSystemFaction))
-                                            .with("refPackage", String.valueOf(refPackage.key()))
-                                            .with("refPackage3", String.valueOf(refPackage.factions())),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                    "Homesystem faction " + homeSystemFaction + " is not part of package " + refPackage.key() + ": "
+                            + refPackage.factions());
             return;
         }
         if (!refPackage.factions().contains(startingFleetFaction)) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("setup.andcatDraftableSetPlayerChoices.startingFleetFactionNotPart")
-                                            .with("startingFleetFaction", String.valueOf(startingFleetFaction))
-                                            .with("refPackage", String.valueOf(refPackage.key()))
-                                            .with("refPackage3", String.valueOf(refPackage.factions())),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                    "Starting fleet faction " + startingFleetFaction + " is not part of package " + refPackage.key()
+                            + ": " + refPackage.factions());
             return;
         }
         if (!refPackage.factions().contains(priorityNumberFaction)) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("setup.andcatDraftableSetPlayerChoices.priorityNumberFactionNotPart")
-                                            .with("priorityNumberFaction", String.valueOf(priorityNumberFaction))
-                                            .with("refPackage", String.valueOf(refPackage.key()))
-                                            .with("refPackage3", String.valueOf(refPackage.factions())),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                    "Priority number faction " + priorityNumberFaction + " is not part of package " + refPackage.key()
+                            + ": " + refPackage.factions());
             return;
         }
 
@@ -191,17 +143,11 @@ class AndcatDraftableSetPlayerChoices extends GameStateSubcommand {
         draftable.getReferenceCardPackages().put(refPackage.key(), updatedPackage);
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("setup.andcatDraftableSetPlayerChoices.setChoicesPlayerPackageHomesystem")
-                                        .with("player", String.valueOf(player.getRepresentationNoPing()))
-                                        .with("refPackage", String.valueOf(refPackage.key()))
-                                        .with("homeSystemFaction", String.valueOf(homeSystemFaction))
-                                        .with("startingFleetFaction", String.valueOf(startingFleetFaction))
-                                        .with("priorityNumberFaction", String.valueOf(priorityNumberFaction))
-                                        .with("locked", lockChoices ? "yes" : "no"),
-                                Lang.of(getGame()),
-                                getGame()));
+                "Set choices for player " + player.getRepresentationNoPing() + " for package "
+                        + refPackage.key() + ": Homesystem=" + homeSystemFaction
+                        + ", Starting Fleet=" + startingFleetFaction
+                        + ", Priority Number=" + priorityNumberFaction
+                        + (lockChoices ? " (locked)" : ""));
 
         // If the draft is showing as finished, try to setup players now
         if (draftManager.whatsStoppingDraftEnd() == null && draftManager.whatsStoppingSetup() == null) {

@@ -13,8 +13,6 @@ import ti4.executors.ExecutionLockType;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.persistence.ConsumeGameUtility;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -62,10 +60,7 @@ class PlayerExpectedWinDeltaStatisticsService {
         }
 
         MessageHelper.sendMessageToThread(
-                (MessageChannelUnion) event.getMessageChannel(),
-                Msg.of("common.playerExpectedWinDeltaStatistics.playerWinPerformance"),
-                Lang.of(event, null),
-                sb.toString());
+                (MessageChannelUnion) event.getMessageChannel(), "Player Win Performance", sb.toString());
     }
 
     private static double getPerformance(double actualWins, double expectedWins) {

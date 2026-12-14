@@ -17,8 +17,6 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.interactions.commands.Subcommand;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -305,9 +303,6 @@ class SearchSources extends Subcommand {
 
         // Send answer
         MessageHelper.sendMessageToThread(
-                event.getChannel(),
-                Msg.of("common.searchSources.sourcesCheck"),
-                Lang.of(event, null),
-                uniqueComponentSourcesTextList.toString());
+                event.getChannel(), "Sources check", uniqueComponentSourcesTextList.toString());
     }
 }

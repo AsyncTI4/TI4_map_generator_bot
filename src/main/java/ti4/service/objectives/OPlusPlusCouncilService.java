@@ -23,9 +23,6 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.RandomHelper;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.message.componentsV2.MessageV2Builder;
@@ -127,20 +124,12 @@ public class OPlusPlusCouncilService {
                 .orElse(null);
         if (player == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("common.oPlusPlusCouncil.couldnTFindGameAnymore"), Lang.of(game), game));
+                    event.getChannel(), "Couldn't find you in this game anymore - nothing was confirmed.");
             return;
         }
 
         if (player.isOplusplusCouncilConfirmed()) {
-            MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.oPlusPlusCouncil.veAlreadyConfirmedObjectiveChoices"),
-                                    Lang.of(game),
-                                    game));
+            MessageHelper.sendMessageToChannel(event.getChannel(), "You've already confirmed your objective choices.");
             return;
         }
 
@@ -326,12 +315,8 @@ public class OPlusPlusCouncilService {
         if (thread == null) {
             MessageHelper.sendMessageToChannel(
                     game.getActionsChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.oPlusPlusCouncil.couldnTFindOrCreate")
-                                            .with("player", String.valueOf(player.getRepresentation())),
-                                    Lang.of(game),
-                                    game));
+                    "Couldn't find or create a cards-info thread for " + player.getRepresentation()
+                            + " - they were dealt objectives but never got their purge menus.");
             return;
         }
 

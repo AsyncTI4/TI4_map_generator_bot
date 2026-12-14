@@ -22,7 +22,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.BiFunction;
-import java.util.function.UnaryOperator;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -95,10 +94,7 @@ import ti4.helpers.settingsFramework.menus.GameSettings;
 import ti4.helpers.settingsFramework.menus.GameSetupSettings;
 import ti4.helpers.settingsFramework.menus.MiltySettings;
 import ti4.helpers.settingsFramework.menus.SourceSettings;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.json.JsonMapperManager;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
@@ -1084,10 +1080,6 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
     }
 
     public String getGameModesText() {
-        return getGameModesText(UnaryOperator.identity());
-    }
-
-    public String getGameModesText(UnaryOperator<String> displayName) {
         boolean isNormalGame = isNormalGame();
         Map<String, Boolean> gameModes = new HashMap<>();
         gameModes.put(SourceEmojis.TI4PoK + "Normal", isNormalGame);
@@ -1166,7 +1158,6 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         return gameModes.entrySet().stream()
                 .filter(Entry::getValue)
                 .map(Entry::getKey)
-                .map(name -> getTags().contains(name) ? name : displayName.apply(name))
                 .collect(Collectors.joining(", "));
     }
 
@@ -3044,7 +3035,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
 
         if (acsToShuffle.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    getActionsChannel(), Texts.getBean().render(Msg.of("common.deck.noDiscard"), Lang.of(this), this));
+                    getActionsChannel(), "Unable to reshuffle the action card deck because the discard pile is empty.");
             return false;
         }
 
@@ -3054,10 +3045,10 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
                 .collect(Collectors.joining("\n"));
         Collections.shuffle(getActionCards(), RandomHelper.current());
         acsToShuffle.forEach(this::removeFromDiscard); // clear out the shuffled back cards
-        String msg =
-                Texts.getBean().render(Msg.of("common.deck.reshuffled").with("ping", getPing()), Lang.of(this), this);
+        String msg = "# " + getPing()
+                + ", the action card deck has run out of cards, and so the discard pile has been shuffled to form a new action card deck.";
         if (!isFowMode()) {
-            msg += Texts.getBean().render(Msg.of("common.deck.list").with("names", names), Lang.of(this), this);
+            msg += "The shuffled cards are:\n" + names;
         }
         MessageHelper.sendMessageToChannel(getMainGameChannel(), msg);
         return true;
@@ -3091,7 +3082,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         }
 
         MessageHelper.sendMessageToChannel(
-                getActionsChannel(), Texts.getBean().render(Msg.of("common.deck.noAction"), Lang.of(this), this));
+                getActionsChannel(), "Unable to draw an action card: both the deck and discard pile are empty.");
         return player.getActionCards();
     }
 
@@ -3122,7 +3113,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
 
         if (discardedEvents.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    getActionsChannel(), Texts.getBean().render(Msg.of("common.deck.noEvent"), Lang.of(this), this));
+                    getActionsChannel(), "Unable to draw an event: both the deck and discard pile are empty.");
             return null;
         }
 
@@ -3400,23 +3391,18 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         }
 
         MessageHelper.sendMessageToChannel(
-                getActionsChannel(), Texts.getBean().render(Msg.of("common.deck.noAction"), Lang.of(this), this));
+                getActionsChannel(), "Unable to draw an action card: both the deck and discard pile are empty.");
         return null;
     }
 
     public static void checkSOLimit(Player player) {
         if (player.getSecretsCountedTowardLimit() > player.getMaxSOCount()
                 && !player.getSecretsUnscored().isEmpty()) {
-            String msg = Texts.getBean()
-                    .render(
-                            Msg.of("common.deck.limit")
-                                    .with("player", player.getRepresentationUnfogged())
-                                    .with("limit", player.getMaxSOCount()),
-                            Lang.of(player.getGame()),
-                            player.getGame());
+            String msg = player.getRepresentationUnfogged() + " you have more secret objectives than the limit ("
+                    + player.getMaxSOCount()
+                    + ") and should discard one. If your game is playing with a higher secret objective limit, you may change that in `/game setup`.";
             MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), msg);
-            String secretScoreMsg = Texts.getBean()
-                    .render(Msg.of("common.deck.discardSecret"), Lang.of(player.getGame()), player.getGame());
+            String secretScoreMsg = "Click a button below to discard your secret objective.";
             List<Button> soButtons = SecretObjectiveHelper.getUnscoredSecretObjectiveDiscardButtons(player);
             if (!soButtons.isEmpty()) {
                 MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), secretScoreMsg, soButtons);
@@ -3966,15 +3952,8 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
             if (isOmegaPhaseMode()) {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("common.deck.omega")
-                                                .with(
-                                                        "command",
-                                                        "/homebrew omegaphase "
-                                                                + Constants.RESET_OMEGA_PHASE_OBJECTIVES),
-                                        Lang.of(this),
-                                        this));
+                        "This game is using Omega Phase, so the objective setup was ignored. If there's a problem with it, use `/homebrew omegaphase "
+                                + Constants.RESET_OMEGA_PHASE_OBJECTIVES + "`");
             } else {
                 setUpPeekableObjectives(stage1Count, 1);
                 setUpPeekableObjectives(stage2Count, 2);
@@ -3984,7 +3963,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         if (isAbsolMode() && !deckSettings.getAgendas().getChosenKey().contains("absol")) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.deck.agenda"), Lang.of(this), this));
+                    "This game seems to be using Absol mode, so the agenda deck you chose will be overridden.");
             success &= validateAndSetAgendaDeck(event, Mapper.getDeck("agendas_absol"));
         } else {
             success &= validateAndSetAgendaDeck(event, deckSettings.getAgendas().getValue());
@@ -3993,7 +3972,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         if (isAbsolMode() && !deckSettings.getRelics().getChosenKey().contains("absol")) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.deck.relic"), Lang.of(this), this));
+                    "This game seems to be using Absol mode, so the relic deck you chose will be overridden.");
             success &= validateAndSetRelicDeck(Mapper.getDeck("relics_absol"));
         } else {
             success &= validateAndSetRelicDeck(deckSettings.getRelics().getValue());
@@ -4012,8 +3991,8 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         if (revealedPublicObjectives.size() > 1) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("common.deck.public").with("deck", deck.getName()), Lang.of(this), this));
+                    "Cannot change public objective deck to **" + deck.getName()
+                            + "** while there are revealed public objectives.");
             return false;
         }
 
@@ -4031,8 +4010,8 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         if (revealedPublicObjectives.size() > 1) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("common.deck.public").with("deck", deck.getName()), Lang.of(this), this));
+                    "Cannot change public objective deck to **" + deck.getName()
+                            + "** while there are revealed public objectives.");
             return false;
         }
 
@@ -4124,14 +4103,14 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         if (!getDiscardActionCards().isEmpty() && !isTwilightsFallMode()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.deck.discard"), Lang.of(this), this));
+                    "Since there were action cards in the discard pile, will just shuffle any new action cards into the existing deck.");
             shuffledExtrasIn = true;
         } else {
             for (Player player : players.values()) {
                 if (!player.getActionCards().isEmpty()) {
                     MessageHelper.sendMessageToChannel(
                             event.getMessageChannel(),
-                            Texts.getBean().render(Msg.of("common.deck.hands"), Lang.of(this), this));
+                            "Since there were action cards in players hands, will just shuffle any new action cards into the existing deck.");
                     shuffledExtrasIn = true;
                     break;
                 }
@@ -4194,11 +4173,8 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
             if (!player.getSecrets().isEmpty()) {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("common.deck.secret").with("deck", deck.getName()),
-                                        Lang.of(this),
-                                        this));
+                        "Cannot change secret objective deck to **" + deck.getName()
+                                + "** while there are secret objectives in player hands.");
                 return false;
             }
         }
@@ -4213,8 +4189,8 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         if (!discardExplore.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("common.deck.explore").with("deck", deck.getName()), Lang.of(this), this));
+                    "Cannot change exploration deck to **" + deck.getName()
+                            + "** while there are exploration cards in the discard piles.");
             return false;
         }
         setExplorationDeckID(deck.getAlias());
@@ -4228,8 +4204,8 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         if (!discardAgendas.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("common.deck.politics").with("deck", deck.getName()), Lang.of(this), this));
+                    "Cannot change agenda deck to **" + deck.getName()
+                            + "** while there are agendas in the discard pile.");
             return false;
         }
         installAgendaDeck(deck);
@@ -4328,8 +4304,8 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         if (!discardedEvents.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("common.deck.events").with("deck", deck.getName()), Lang.of(this), this));
+                    "Cannot change event deck to **" + deck.getName()
+                            + "** while there are events in the discard pile.");
             return false;
         }
         setEventDeckID(deck.getAlias());

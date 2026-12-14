@@ -625,24 +625,15 @@ public class StartTurnService {
         }
         if (!doneActionThisTurn && RefractureRulesService.canDoubleDemeterCapacity(game, player)) {
             startButtons.add(Buttons.gray(
-                    factionChecker + "refractureDemeterDoubleCapacity",
-                    Msg.of("turn.options.demeter.button"),
-                    lang,
-                    MiscEmojis.LegendaryPlanet));
+                    factionChecker + "refractureDemeterDoubleCapacity", "Use Demeter II", MiscEmojis.LegendaryPlanet));
         }
         if (RefractureRulesService.canOfferMaahes(game, player)) {
-            startButtons.add(Buttons.gray(
-                    factionChecker + "refractureMaahesStart",
-                    Msg.of("turn.options.maahes.button"),
-                    lang,
-                    MiscEmojis.LegendaryPlanet));
+            startButtons.add(
+                    Buttons.gray(factionChecker + "refractureMaahesStart", "Use Maahes", MiscEmojis.LegendaryPlanet));
         }
         if (RefractureRulesService.canUseExperiment(game, player)) {
             startButtons.add(Buttons.gray(
-                    factionChecker + "refractureExperimentStart",
-                    Msg.of("turn.options.experiment.button"),
-                    lang,
-                    MiscEmojis.LegendaryPlanet));
+                    factionChecker + "refractureExperimentStart", "Use Experiment", MiscEmojis.LegendaryPlanet));
         }
         Button economicBoonButton = LostLegaciesRelicHandler.getEconomicBoonStartTurnButton(game, player);
         if (economicBoonButton != null) startButtons.add(economicBoonButton);
@@ -714,10 +705,7 @@ public class StartTurnService {
         }
         if (!doneActionThisTurn && player.hasTech("beironmf")) {
             startButtons.add(Buttons.gray(
-                    player.factionButtonChecker() + "ironUseModularFleet",
-                    Msg.of("turn.options.modular.button"),
-                    lang,
-                    FactionEmojis.iron));
+                    player.factionButtonChecker() + "ironUseModularFleet", "Use Modular Fleet", FactionEmojis.iron));
         }
         if (player.hasAbility("sting_of_the_hive") && XytherisAbilityHandler.hasStingOfTheHiveMines(game)) {
             startButtons.add(XytherisAbilityHandler.getStingOfTheHiveMineLedgerButton(player));
@@ -738,36 +726,28 @@ public class StartTurnService {
         }
         if (player.hasTechReady("dsbelky")) {
             startButtons.add(Buttons.gray(
-                    factionChecker + "exhaustTech_dsbelky",
-                    Msg.of("turn.options.matrix.button"),
-                    lang,
-                    TechEmojis.CyberneticTech));
+                    factionChecker + "exhaustTech_dsbelky", "Use Synchrony Matrix", TechEmojis.CyberneticTech));
         }
         if (!doneActionThisTurn
                 && player.hasPlanet("alfheim")
                 && !player.getExhaustedPlanetsAbilities().contains("alfheim")) {
             startButtons.add(Buttons.gray(
                     factionChecker + "planetAbilityExhaust_alfheim",
-                    Msg.of("turn.options.spritely.button"),
-                    lang,
+                    "Use Spritely Subterfuge",
                     MiscEmojis.LegendaryPlanet));
         }
         if (!doneActionThisTurn
                 && player.hasPlanet("asgard")
                 && !player.getExhaustedPlanetsAbilities().contains("asgard")) {
             startButtons.add(Buttons.gray(
-                    factionChecker + "planetAbilityExhaust_asgard",
-                    Msg.of("turn.options.bifrost.button"),
-                    lang,
-                    MiscEmojis.LegendaryPlanet));
+                    factionChecker + "planetAbilityExhaust_asgard", "Use Bifrost Bridge", MiscEmojis.LegendaryPlanet));
         }
         if (!doneActionThisTurn
                 && player.hasPlanet("vanaheim")
                 && !player.getExhaustedPlanetsAbilities().contains("vanaheim")) {
             startButtons.add(Buttons.gray(
                     factionChecker + "planetAbilityExhaust_vanaheim",
-                    Msg.of("turn.options.freyr.button"),
-                    lang,
+                    "Use Freyr's Fortifications",
                     MiscEmojis.LegendaryPlanet));
         }
         if (MonumentsService.isMonumentReady(game, player, "l1z1x_monument")) {
@@ -841,8 +821,7 @@ public class StartTurnService {
             if (player.hasReadyBreakthrough("dreambt") && DreamBreakthroughHandler.hasDreamBtNexusMove(game, player)) {
                 startButtons.add(Buttons.gray(
                         factionChecker + "componentActionRes_exhaustBT_dreambt",
-                        Msg.of("turn.options.dream.button"),
-                        lang,
+                        "Exhaust Dream-Space Convergence",
                         FactionEmojis.dream));
             }
             String prefix = "componentActionRes_";
@@ -960,12 +939,10 @@ public class StartTurnService {
             }
         }
         if (game.playerHasLeaderUnlockedOrAlliance(player, "uydaicommander")) {
-            startButtons.add(
-                    Buttons.gray("uydaiCommander", Msg.of("turn.options.uydai.button"), lang, FactionEmojis.uydai));
+            startButtons.add(Buttons.gray("uydaiCommander", "Pay 1tg For Uydai Commander", FactionEmojis.uydai));
         }
         if (player.getPathTokenCounter() > 0) {
-            startButtons.add(
-                    Buttons.gray("redistributePath", Msg.of("turn.options.path.button"), lang, FactionEmojis.uydai));
+            startButtons.add(Buttons.gray("redistributePath", "Redistribute 1 CC With Path", FactionEmojis.uydai));
         }
         if (doneActionThisTurn) {
             ButtonHelperFactionSpecific.checkBlockadeStatusOfEverything(player, game, event);
@@ -978,8 +955,7 @@ public class StartTurnService {
                 AutoPingMetadataManager.setupQuickPing(game.getName());
             }
             if (player.hasAbility("matters_of_state")) {
-                String message2 = player.getRepresentationUnfogged() + " "
-                        + Texts.getBean().render(Msg.of("turn.options.balance"), lang, game);
+                String message2 = player.getRepresentationUnfogged() + " please gain or flip 1 balance token.";
                 List<Button> buttons2 = ButtonHelper.getBalanceButtons(player);
                 MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message2, buttons2);
             }
@@ -1028,16 +1004,13 @@ public class StartTurnService {
                     && !ButtonHelper.isCoatlHealed(game)
                     && player == ButtonHelper.getPlayerWhoControlsCoatl(game)) {
                 startButtons.add(Buttons.gray(
-                        factionChecker + "healCoatl", Msg.of("turn.options.heal.button"), lang, FactionEmojis.Argent));
+                        factionChecker + "healCoatl", "Heal Coatl (Costs 6 Resources)", FactionEmojis.Argent));
             }
             if (player.hasTech("dspharinf")
                     && !ButtonHelperFactionSpecific.getPharadnInf2ReleaseButtons(player, game)
                             .isEmpty()) {
                 startButtons.add(Buttons.gray(
-                        factionChecker + "startPharadnInfRevive",
-                        Msg.of("turn.options.deploy.button"),
-                        lang,
-                        FactionEmojis.pharadn));
+                        factionChecker + "startPharadnInfRevive", "DEPLOY 1 Infantry", FactionEmojis.pharadn));
             }
             if (player.hasUnit("tf-vortexer")
                     && !ButtonHelperFactionSpecific.getVortexerReleaseButtons(player, game)
@@ -1050,10 +1023,7 @@ public class StartTurnService {
             }
             if (player.hasTech("dscymiy") && !player.getExhaustedTechs().contains("dscymiy")) {
                 startButtons.add(Buttons.gray(
-                        factionChecker + "exhaustTech_dscymiy",
-                        Msg.of("turn.options.worm.button"),
-                        lang,
-                        FactionEmojis.cymiae));
+                        factionChecker + "exhaustTech_dscymiy", "Exhaust Recursive Worm", FactionEmojis.cymiae));
             }
             if (player.hasUnexhaustedLeader("florzenagent")) {
                 FlorzenAgent.button(game, player).ifPresent(startButtons::add);
@@ -1080,8 +1050,7 @@ public class StartTurnService {
             if (player.hasTech("batyriy") && !player.getExhaustedTechs().contains("batyriy")) {
                 startButtons.add(Buttons.gray(
                         factionChecker + "exhaustTech_batyriy",
-                        Msg.of("turn.options.temporal.button"),
-                        lang,
+                        "Exhaust Temporal Displacement",
                         TechEmojis.CyberneticTech));
             }
             if (player.hasTech("dsolrar")
@@ -1089,15 +1058,13 @@ public class StartTurnService {
                     && !game.isTwilightsFallMode()) {
                 startButtons.add(Buttons.gray(
                         factionChecker + "exhaustTech_dsolrar",
-                        Msg.of("turn.options.flag.button"),
-                        lang,
+                        "Exhaust False Flag Operations",
                         FactionEmojis.olradin));
             }
             if (player.hasTech("tf-dsolrar") && !player.getExhaustedTechs().contains("tf-dsolrar")) {
                 startButtons.add(Buttons.gray(
                         factionChecker + "exhaustTech_tf-dsolrar",
-                        Msg.of("turn.options.flag.button"),
-                        lang,
+                        "Exhaust False Flag Operations",
                         FactionEmojis.olradin));
             }
             if (player.hasUnexhaustedLeader("kolleccagent")) {
@@ -1121,20 +1088,16 @@ public class StartTurnService {
                 && !player.getExhaustedTechs().contains("tf-predictivecommand")) {
             startButtons.add(Buttons.gray(
                     factionChecker + "exhaustTech_tf-predictivecommand",
-                    Msg.of("turn.options.predictive.button"),
-                    lang,
+                    "Exhaust Predictive Command",
                     FactionEmojis.mykomentori));
         }
         if (player.hasTech("tf-radiantsigils") && !player.getExhaustedTechs().contains("tf-radiantsigils")) {
-            startButtons.add(Buttons.gray(
-                    "exhaustTech_tf-radiantsigils", Msg.of("turn.options.radiant.button"), lang, FactionEmojis.edyn));
+            startButtons.add(
+                    Buttons.gray("exhaustTech_tf-radiantsigils", "Exhaust Radiant Sigils", FactionEmojis.edyn));
         }
         if (player.hasTechReady("dsuydag")) {
             startButtons.add(Buttons.green(
-                    factionChecker + "exhaustTech_dsuydag",
-                    Msg.of("turn.options.messiah.button"),
-                    lang,
-                    TechEmojis.BioticTech));
+                    factionChecker + "exhaustTech_dsuydag", "Exhaust Messiah Protocols", TechEmojis.BioticTech));
         }
 
         Button transaction = Buttons.transaction(lang);
@@ -1151,8 +1114,7 @@ public class StartTurnService {
         if (player.hasRelicReady("superweaponavailyn")) {
             startButtons.add(Buttons.gray(
                     factionChecker + "exhaustSuperweapon_availyn",
-                    Msg.of("turn.options.fighters.button"),
-                    lang,
+                    "Produce 3 Fighters With Availyn",
                     FactionEmojis.belkosea));
         }
         if (player.hasUnexhaustedLeader("pharadnagent")) {
@@ -1160,14 +1122,11 @@ public class StartTurnService {
         }
         if (player.hasReadyBreakthrough("pharadnbt")) {
             startButtons.add(Buttons.gray(
-                    player.factionButtonChecker() + "hiddenVaultsDestroy",
-                    Msg.of("turn.options.destroy.button"),
-                    lang,
-                    FactionEmojis.pharadn));
+                    player.factionButtonChecker() + "hiddenVaultsDestroy", "Destroy Units", FactionEmojis.pharadn));
         }
         if (player.hasRelicReady("e6-g0_network")) {
-            startButtons.add(
-                    Buttons.green(factionChecker + "exhauste6g0network", Msg.of("turn.options.relic.button"), lang));
+            startButtons.add(Buttons.green(
+                    factionChecker + "exhauste6g0network", "Exhaust E6-G0 Network Relic to Draw 1 Acton Card"));
         }
         if (player.hasUnexhaustedLeader("nekroagent") && player.getAcCount() > 0) {
             startButtons.add(NekroAgent.button(player));
@@ -1176,21 +1135,19 @@ public class StartTurnService {
             startButtons.add(RecursiveGenome.button(player));
         }
         if (player.hasReadyBreakthrough("lanefirbt")) {
-            startButtons.add(
-                    Buttons.gray("useLanefirBt", Msg.of("turn.options.lanefir.button"), lang, FactionEmojis.lanefir));
+            startButtons.add(Buttons.gray("useLanefirBt", "Use Lanefir Breakthrough", FactionEmojis.lanefir));
         }
         if (player.hasUnexhaustedLeader("hyperagent")) {
             startButtons.add(Buttons.gray(
                     "getAgentSelection_hyperagent", StartTurnMessages.hyperGenomeButton(), lang, FactionEmojis.Mentak));
         }
         if (player.hasTechReady("l4_br")) {
-            startButtons.add(
-                    Buttons.gray("repairUnitsL4", Msg.of("turn.options.repair.button"), lang, FactionEmojis.Letnev));
+            startButtons.add(Buttons.gray("repairUnitsL4", "Repair All Your Damaged Units", FactionEmojis.Letnev));
         }
 
         if (game.isVeiledHeartMode()
                 && !game.getStoredValue("veiledCards" + player.getFaction()).isEmpty()) {
-            startButtons.add(Buttons.green("revealVeiledCards", Msg.of("turn.options.reveal.button"), lang));
+            startButtons.add(Buttons.green("revealVeiledCards", "Reveal Veiled Cards"));
         }
 
         GameMessageManager.remove(game.getName(), GameMessageType.TURN)

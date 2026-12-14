@@ -6,10 +6,7 @@ import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import ti4.draft.DraftCategory;
 import ti4.game.Game;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.model.AbilityModel;
 import ti4.model.BreakthroughModel;
 import ti4.model.DraftErrataModel;
@@ -97,7 +94,7 @@ public class FrankenAlternateTextService {
     }
 
     public static MessageEmbed getBreakthroughEmbed(Game game, BreakthroughModel model, boolean includeID) {
-        return getBreakthroughEmbed(game, model, includeID, Lang.of(game));
+        return getBreakthroughEmbed(game, model, includeID, SupportedLanguage.EN);
     }
 
     public static MessageEmbed getBreakthroughEmbed(
@@ -109,17 +106,13 @@ public class FrankenAlternateTextService {
 
         EmbedBuilder eb = new EmbedBuilder();
         eb.copyFrom(embed);
-        eb.setDescription(Texts.getBean()
-                        .render(
-                                Msg.of("common.embed.synergy").with("symbols", model.getSynergyEmojis()),
-                                language,
-                                game)
-                + "\n" + getAlternateText(DraftCategory.BREAKTHROUGH, model.getAlias()));
+        eb.setDescription("SYNERGY: " + model.getSynergyEmojis() + "\n"
+                + getAlternateText(DraftCategory.BREAKTHROUGH, model.getAlias()));
         return eb.build();
     }
 
     public static MessageEmbed getUnitEmbed(Game game, UnitModel model, boolean includeAliases) {
-        return getUnitEmbed(game, model, includeAliases, Lang.of(game));
+        return getUnitEmbed(game, model, includeAliases, SupportedLanguage.EN);
     }
 
     public static MessageEmbed getUnitEmbed(
@@ -146,10 +139,7 @@ public class FrankenAlternateTextService {
         }
 
         if (abilityFieldIndex < 0) {
-            eb.addField(
-                    Texts.getBean().render(Msg.of("common.embed.ability"), language, game),
-                    getAlternateText(category, model.getAlias()),
-                    false);
+            eb.addField("Ability:", getAlternateText(category, model.getAlias()), false);
         }
         return eb.build();
     }

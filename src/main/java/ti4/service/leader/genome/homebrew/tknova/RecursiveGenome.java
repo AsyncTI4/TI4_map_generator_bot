@@ -11,9 +11,6 @@ import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperAgents;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.leader.agent.AgentOutcome;
@@ -47,9 +44,7 @@ public final class RecursiveGenome extends LeaningGenome<PlayerPickerAgent.Choic
             case DRAW_ACTION_CARD -> drawActionCard(event, player);
             case GAIN_TRADE_GOODS -> gainTradeGoods(event, game, player);
             default ->
-                MessageHelper.sendMessageToChannel(
-                        event.getMessageChannel(),
-                        Texts.getBean().render(Msg.of("common.game.genomeUnknown"), Lang.of(game), game));
+                MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Unknown Recursive Genome choice.");
         }
     }
 

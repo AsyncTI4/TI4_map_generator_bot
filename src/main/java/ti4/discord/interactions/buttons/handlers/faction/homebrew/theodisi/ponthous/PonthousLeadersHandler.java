@@ -17,9 +17,6 @@ import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.adjacency.Adjacency;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.combat.CombatRollService;
 import ti4.service.unit.DestroyUnitService;
@@ -96,13 +93,9 @@ public class PonthousLeadersHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("common.ponthousLeaders.destroyedAllUnitsPurgedAll")
-                                        .with("planet", planet.getRepresentation(game))
-                                        .with("count", h),
-                                Lang.of(game),
-                                game),
+                "Destroyed all units on " + planet.getRepresentation(game)
+                        + ", purged all its attachments, and its planet card. Please choose the adjacent system in which to produce "
+                        + h + " hit" + (h == 1 ? "" : "s") + ".",
                 buttons);
 
         ButtonHelper.deleteMessage(event);
@@ -129,10 +122,7 @@ public class PonthousLeadersHandler {
 
         Player opponent = CombatRollService.getOpponent(player, List.of(adjacentTile.getSpaceUnitHolder()), game);
         if (opponent == null) {
-            MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean()
-                            .render(Msg.of("common.ponthousLeaders.noOpposingShipsWereFound"), Lang.of(game), game));
+            MessageHelper.sendMessageToEventChannel(event, "No opposing ships were found in the selected system.");
             return;
         }
 

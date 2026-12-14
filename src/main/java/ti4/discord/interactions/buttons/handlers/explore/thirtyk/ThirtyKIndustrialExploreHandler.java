@@ -16,9 +16,6 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperStats;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.AttachmentModel;
 import ti4.model.Mapper;
@@ -87,12 +84,7 @@ public class ThirtyKIndustrialExploreHandler {
         }
         if (planet.getUnitCount(UnitType.Infantry, player) == 0) {
             MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("explore.thirtyKIndustrialExplore.thereNoMechPlanetBut"),
-                                    Lang.of(game),
-                                    game));
+                    event, "There is no mech on this planet, but you have no infantry there to replace.");
             return;
         }
         MessageHelper.sendMessageToEventChannelWithButtons(
@@ -115,13 +107,9 @@ public class ThirtyKIndustrialExploreHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), "mech " + planetID);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("explore.thirtyKIndustrialExplore.followingManualLetterRefits1")
-                                        .with("player", String.valueOf(player.getRepresentationNoPing()))
-                                        .with("planet", String.valueOf(Helper.getPlanetRepresentation(planetID, game))),
-                                Lang.of(game),
-                                game));
+                "Following the manual to the letter, " + player.getRepresentationNoPing()
+                        + " refits 1 infantry into 1 mech on " + Helper.getPlanetRepresentation(planetID, game)
+                        + " (_Military Procedural Documents_).");
         ButtonHelper.deleteMessage(event);
     }
 
@@ -165,22 +153,16 @@ public class ThirtyKIndustrialExploreHandler {
         if (attachments > 0) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("explore.thirtyKIndustrialExplore.surveyReportsPourFromOther")
-                                            .with("count", attachments),
-                                    Lang.of(game),
-                                    game));
+                    "Survey reports pour in from " + attachments + " attachment" + (attachments == 1 ? "" : "s")
+                            + " on nearby planets: gain " + attachments + " commodit"
+                            + (attachments == 1 ? "y" : "ies") + " (_Established Surveying_).");
             ButtonHelperStats.gainComms(event, game, player, attachments, false);
             return;
         }
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Texts.getBean()
-                        .render(
-                                Msg.of("explore.thirtyKIndustrialExplore.noNearbyIndustryReportSo"),
-                                Lang.of(game),
-                                game));
+                "No nearby industry to report on, so the surveyors dig deeper: the next industrial exploration card is"
+                        + " resolved (_Established Surveying_).");
         revealNextIndustrial(event, game, player, planetID);
     }
 
@@ -197,8 +179,7 @@ public class ThirtyKIndustrialExploreHandler {
             GenericInteractionCreateEvent event, Game game, Player player, String planetID) {
         String next = game.drawExplore(INDUSTRIAL);
         if (next == null) {
-            MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.industrial"), Lang.of(game), game));
+            MessageHelper.sendMessageToEventChannel(event, "The industrial exploration deck is empty.");
             return;
         }
         Tile tile = game.getTileFromPlanet(planetID);

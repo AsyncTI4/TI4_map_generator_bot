@@ -11,7 +11,6 @@ import ti4.game.Game;
 import ti4.game.Leader;
 import ti4.game.Player;
 import ti4.helpers.AgendaWhensAftersHelper;
-import ti4.i18n.Lang;
 import ti4.model.ActionCardModel;
 import ti4.model.Mapper;
 import ti4.model.PromissoryNoteModel;
@@ -92,9 +91,11 @@ public class HandCheckService {
     private static String unscoredSecrets(Game game) {
         StringBuilder sb = new StringBuilder();
         for (Player player : game.getRealPlayers()) {
-            sb.append(player.getRepresentationUnfoggedNoPing())
-                    .append(" ")
-                    .append(SecretObjectiveInfoService.unscoredSecrets(game, player, Lang.of(game), 1))
+            String allSecrets = SecretObjectiveInfoService.getSecretObjectiveCardInfo(game, player);
+            sb.append("__")
+                    .append(player.getRepresentationUnfoggedNoPing())
+                    .append(" Unscored")
+                    .append(StringUtils.substringAfter(allSecrets, "Unscored"))
                     .append('\n');
         }
         return sb.toString();

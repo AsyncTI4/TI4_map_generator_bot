@@ -32,9 +32,6 @@ class FogGameSummaryServiceTest extends BaseTi4Test {
 
     @Test
     void fogVariantDistinguishesFogPlusLightAndFranken() {
-        game.setLanguage("ru");
-        assertThat(FogGameSummaryService.buildEmbeds(game, false).getFirst().getDescription())
-                .contains("Туман войны");
         assertThat(FogGameSummaryService.fogVariant(game)).isEqualTo("Fog");
 
         game.setFowOption(FOWOption.FOW_PLUS, true);

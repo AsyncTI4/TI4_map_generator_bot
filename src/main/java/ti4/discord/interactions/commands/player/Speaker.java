@@ -7,9 +7,6 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.MiscEmojis;
 
@@ -27,13 +24,7 @@ class Speaker extends GameStateSubcommand {
         Game game = getGame();
         Player player = getPlayer();
         game.setSpeakerUserID(player.getUserID());
-        String msg = Texts.getBean()
-                .render(
-                        Msg.of("common.action.speaker.speaker")
-                                .with("actor", MiscEmojis.SpeakerToken)
-                                .with("target", player.getRepresentationNoPing()),
-                        Lang.of(game),
-                        game);
+        String msg = MiscEmojis.SpeakerToken + " Speaker assigned to: " + player.getRepresentationNoPing();
         MessageHelper.sendMessageToEventChannel(event, msg);
     }
 }

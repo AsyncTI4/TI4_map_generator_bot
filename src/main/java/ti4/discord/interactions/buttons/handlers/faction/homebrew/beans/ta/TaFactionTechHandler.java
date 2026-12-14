@@ -15,9 +15,6 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ComponentActionHelper;
 import ti4.helpers.Helper;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.planet.PlanetService;
@@ -146,15 +143,11 @@ public class TaFactionTechHandler {
         List<String> costPlanets = new ArrayList<>(player.getReadiedPlanets());
         List<String> targetPlanets = new ArrayList<>(player.getExhaustedPlanets());
         if (costPlanets.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Texts.getBean().render(Msg.of("common.game.noReady"), Lang.of(game), game));
+            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "There are no readied planets available.");
             return;
         }
         if (targetPlanets.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Texts.getBean().render(Msg.of("common.game.noExhausted"), Lang.of(game), game));
+            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "There are no exhausted planets to ready.");
             return;
         }
 

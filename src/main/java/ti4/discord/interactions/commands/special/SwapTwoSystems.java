@@ -11,9 +11,6 @@ import ti4.game.Game;
 import ti4.game.Tile;
 import ti4.helpers.Constants;
 import ti4.helpers.RandomHelper;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.fow.FowCommunicationThreadService;
 import ti4.service.fow.RiftSetModeService;
@@ -39,27 +36,13 @@ class SwapTwoSystems extends GameStateSubcommand {
 
         Tile tileFrom = "RND".equalsIgnoreCase(from) ? getRandomTile() : CommandHelper.getTile(event, game);
         if (tileFrom == null) {
-            MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.swapTwoSystems.couldNotFindTile")
-                                            .with("from", String.valueOf(from)),
-                                    Lang.of(game),
-                                    game));
+            MessageHelper.sendMessageToChannel(event.getChannel(), "Could not find tile: " + from);
             return;
         }
 
         Tile tileTo = "RND".equalsIgnoreCase(to) ? getRandomTile() : CommandHelper.getTile(event, game, to);
         if (tileTo == null) {
-            MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.swapTwoSystems.couldNotFindTileByTo")
-                                            .with("to", String.valueOf(to)),
-                                    Lang.of(game),
-                                    game));
+            MessageHelper.sendMessageToChannel(event.getChannel(), "Could not find tile: " + to);
             return;
         }
 

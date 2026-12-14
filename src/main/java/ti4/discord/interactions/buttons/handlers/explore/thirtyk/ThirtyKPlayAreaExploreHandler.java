@@ -16,9 +16,6 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperStats;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.thirtyk.ThirtyKCards;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.PublicObjectiveModel;
@@ -65,15 +62,8 @@ public class ThirtyKPlayAreaExploreHandler {
         player.addRelic(baseId);
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Texts.getBean()
-                        .render(
-                                Msg.of("explore.thirtyKPlayAreaExplore.findCratedCataloguedAndKept")
-                                        .with(
-                                                "relic",
-                                                String.valueOf(
-                                                        Mapper.getRelic(baseId).getName())),
-                                Lang.of(game),
-                                game));
+                "The find is crated, catalogued and kept close: _"
+                        + Mapper.getRelic(baseId).getName() + "_ now sits face up in your play area.");
     }
 
     public static List<Button> getStartOfTurnButtons(Player player) {
@@ -132,12 +122,7 @@ public class ThirtyKPlayAreaExploreHandler {
         ButtonHelper.deleteMessage(event);
         if (techs.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("explore.thirtyKPlayAreaExplore.meetPrerequisitesNoTechnologyColour"),
-                                    Lang.of(game),
-                                    game));
+                    event.getMessageChannel(), "You meet the prerequisites for no technology of that colour.");
             return;
         }
         purgeCard(event, player, cardID);
@@ -236,13 +221,9 @@ public class ThirtyKPlayAreaExploreHandler {
         }
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("explore.thirtyKPlayAreaExplore.hostagesGoHomeHandsomeFee")
-                                        .with("player", String.valueOf(player.getRepresentationNoPing()))
-                                        .with("name", String.valueOf(name)),
-                                Lang.of(game),
-                                game));
+                "The hostages go home for a handsome fee: " + player.getRepresentationNoPing()
+                        + " purges _Rich Hostages_ and _" + name
+                        + "_ costs 3 less (ready anything you over-spent).");
         ButtonHelper.deleteMessage(event);
     }
 
@@ -263,12 +244,9 @@ public class ThirtyKPlayAreaExploreHandler {
         if (winner.isNeutral()) {
             MessageHelper.sendMessageToChannel(
                     loser.getCorrectChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("explore.thirtyKPlayAreaExplore.crewsSalvageWreckageMacguffinOutpost")
-                                            .with("loser", String.valueOf(loser.getRepresentationNoPing())),
-                                    Lang.of(game),
-                                    game));
+                    "Your crews salvage the wreckage of the _MacGuffin Outpost_ convoy: "
+                            + loser.getRepresentationNoPing() + " gains 2 trade goods. The neutral victors gain"
+                            + " nothing.");
             return;
         }
         ButtonHelperStats.gainTGs(event, game, winner, 2, false);

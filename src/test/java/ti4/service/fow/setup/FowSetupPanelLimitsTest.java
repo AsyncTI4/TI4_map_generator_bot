@@ -74,10 +74,7 @@ class FowSetupPanelLimitsTest extends BaseTi4Test {
     @EnumSource(FowSetupStep.class)
     void everyStepFits(FowSetupStep step) {
         state.setStep(step);
-        for (String language : List.of("en", "ru")) {
-            game.setLanguage(language);
-            assertFits(FowSetupPanel.build(game, state, LONG_NOTICE));
-        }
+        assertFits(FowSetupPanel.build(game, state, LONG_NOTICE));
     }
 
     @ParameterizedTest
@@ -162,14 +159,14 @@ class FowSetupPanelLimitsTest extends BaseTi4Test {
         second.setFaction(game, "winnu");
         second.setColor("blue");
 
-        assertBuilds(() -> FowSetupPanelBasics.mapJsonModal(game));
+        assertBuilds(FowSetupPanelBasics::mapJsonModal);
         assertBuilds(FowSetupPanelDecks::importModal);
-        assertBuilds(() -> FowSetupPanelFactions.dealModal(game));
+        assertBuilds(FowSetupPanelFactions::dealModal);
         assertBuilds(() -> FowSetupPanelFactions.allianceModal(game));
         assertBuilds(() -> FowSetupPanelOptions.scoringModal(game));
-        assertBuilds(() -> FowSetupPanelPlayers.diceModal(game, state));
-        assertBuilds(() -> FowSetupPanelFactions.positionModal(
-                game, "fowWizPosResolve_" + first.getUserID(), "Home Position", first));
+        assertBuilds(() -> FowSetupPanelPlayers.diceModal(state));
+        assertBuilds(() ->
+                FowSetupPanelFactions.positionModal("fowWizPosResolve_" + first.getUserID(), "Home Position", first));
     }
 
     private void assertSubViewFits(FowSetupStep step, String subView) {

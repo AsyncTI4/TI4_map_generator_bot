@@ -27,8 +27,6 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.PromissoryNoteHelper;
 import ti4.helpers.SpinRingsHelper;
 import ti4.helpers.Units.UnitType;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.PromissoryNoteModel;
@@ -70,8 +68,7 @@ public class StatusCleanupService {
                                             + " If you don't wish to spend this command token, then your token will stay in the system. Use buttons to decide.";
                             List<Button> buttons = new ArrayList<>();
                             buttons.add(Buttons.gray("placeCCBack_" + tile.getPosition(), "Don't Spend"));
-                            buttons.add(
-                                    Buttons.red("lose1CC", Msg.of("common.game.commandSpend.button"), Lang.of(game)));
+                            buttons.add(Buttons.red("lose1CC", "Spend 1 Command Token"));
                             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
                         }
                     }
@@ -168,8 +165,7 @@ public class StatusCleanupService {
                 List<String> afters = AgendaWhensAftersHelper.getPossibleAfterNames(player);
                 if ((player.isAutoPassOnWhensAfters() && whens.isEmpty() && afters.isEmpty()) || player.isNpc()) {
                     List<Button> buttons = new ArrayList<>();
-                    buttons.add(Buttons.red(
-                            "undoPassOnAllWhensNAfters", Msg.of("common.game.undoPass.button"), Lang.of(game)));
+                    buttons.add(Buttons.red("undoPassOnAllWhensNAfters", "Undo Pass"));
                     MessageHelper.sendMessageToChannelWithButtons(
                             player.getCardsInfoThread(),
                             player.getRepresentation()

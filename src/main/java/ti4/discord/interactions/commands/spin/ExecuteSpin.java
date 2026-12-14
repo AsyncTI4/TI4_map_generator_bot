@@ -11,9 +11,6 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
 import ti4.helpers.RandomHelper;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.fow.GMService;
 import ti4.service.map.SpinService;
@@ -61,14 +58,7 @@ class ExecuteSpin extends GameStateSubcommand {
                         .filter(setting -> setting.id().equals(trigger))
                         .forEach(settingsToExecute::add);
                 if (spinSettings.isEmpty()) {
-                    MessageHelper.sendMessageToChannel(
-                            event.getMessageChannel(),
-                            Texts.getBean()
-                                    .render(
-                                            Msg.of("common.executeSpin.invalidTrigger")
-                                                    .with("trigger", String.valueOf(trigger)),
-                                            Lang.of(game),
-                                            game));
+                    MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Invalid trigger `" + trigger + "`");
                     return;
                 }
             }
@@ -79,13 +69,7 @@ class ExecuteSpin extends GameStateSubcommand {
                 SpinSetting customSetting = SpinSetting.fromString(customString, null);
                 if (!customSetting.isValid()) {
                     MessageHelper.sendMessageToChannel(
-                            event.getMessageChannel(),
-                            Texts.getBean()
-                                    .render(
-                                            Msg.of("common.executeSpin.invalidCustomSettings")
-                                                    .with("customString", String.valueOf(customString)),
-                                            Lang.of(game),
-                                            game));
+                            event.getMessageChannel(), "Invalid custom settings: `" + customString + "`");
                     return;
                 }
                 settingsToExecute.add(customSetting);

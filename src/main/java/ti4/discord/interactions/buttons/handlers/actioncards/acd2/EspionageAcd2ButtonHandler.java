@@ -14,7 +14,6 @@ import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.PromissoryNoteHelper;
-import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.emoji.CardEmojis;
@@ -54,8 +53,7 @@ class EspionageAcd2ButtonHandler {
     public static void resolveEspionageTarget(Player player, Game game, ButtonInteractionEvent event, String buttonID) {
         Player target = game.getPlayerFromColorOrFaction(buttonID.replace("espionageTarget_", ""));
         if (target == null || target == player) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Espionage_"), game);
+            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve _Espionage_.");
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -100,8 +98,7 @@ class EspionageAcd2ButtonHandler {
         Player target = player;
         Player initiator = game.getPlayerFromColorOrFaction(buttonID.replace("espionageAllow_", ""));
         if (initiator == null || initiator == target) {
-            MessageHelper.sendMessageToChannel(
-                    target.getCardsInfoThread(), Msg.of("ac.effect.failed").with("card", "_Espionage_"), game);
+            MessageHelper.sendMessageToChannel(target.getCardsInfoThread(), "Could not resolve _Espionage_.");
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -142,8 +139,7 @@ class EspionageAcd2ButtonHandler {
         String payload = buttonID.replace("espionageChoose_", "");
         int separator = payload.lastIndexOf('_');
         if (separator < 0) {
-            MessageHelper.sendMessageToChannel(
-                    initiator.getCardsInfoThread(), Msg.of("ac.effect.failed").with("card", "_Espionage_"), game);
+            MessageHelper.sendMessageToChannel(initiator.getCardsInfoThread(), "Could not resolve _Espionage_.");
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -153,9 +149,7 @@ class EspionageAcd2ButtonHandler {
         String actionCardId = getActionCardIdByIndex(target, acIndex);
         if (target == null || acIndex == null || actionCardId == null) {
             MessageHelper.sendMessageToChannel(
-                    initiator.getCardsInfoThread(),
-                    Msg.of("ac.effect.actionGone").with("card", "_Espionage_"),
-                    game);
+                    initiator.getCardsInfoThread(), "That action card is no longer available for _Espionage_.");
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -185,8 +179,7 @@ class EspionageAcd2ButtonHandler {
         // player == the target refusing the look; receiver == the initiator.
         Player receiver = game.getPlayerFromColorOrFaction(buttonID.replace("espionageSendPN_", ""));
         if (receiver == null) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(), Msg.of("ac.effect.failed").with("card", "_Espionage_"), game);
+            MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), "Could not resolve _Espionage_.");
             ButtonHelper.deleteMessage(event);
             return;
         }

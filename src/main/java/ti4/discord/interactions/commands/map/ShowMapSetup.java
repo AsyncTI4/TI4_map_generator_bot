@@ -4,9 +4,6 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 import net.dv8tion.jda.api.interactions.commands.OptionMapping;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import ti4.discord.interactions.commands.GameStateSubcommand;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 class ShowMapSetup extends GameStateSubcommand {
@@ -20,13 +17,6 @@ class ShowMapSetup extends GameStateSubcommand {
     public void execute(SlashCommandInteractionEvent event) {
         var game = getGame();
         game.setShowMapSetup(event.getOption("show", Boolean.FALSE, OptionMapping::getAsBoolean));
-        MessageHelper.sendMessageToEventChannel(
-                event,
-                Texts.getBean()
-                        .render(
-                                Msg.of("common.showMapSetup.setupOptionSet")
-                                        .with("game", String.valueOf(game.isShowMapSetup())),
-                                Lang.of(getGame()),
-                                getGame()));
+        MessageHelper.sendMessageToEventChannel(event, "Setup option set to: " + game.isShowMapSetup());
     }
 }

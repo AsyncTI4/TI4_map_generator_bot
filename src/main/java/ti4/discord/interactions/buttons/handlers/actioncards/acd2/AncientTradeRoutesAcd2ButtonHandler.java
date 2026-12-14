@@ -12,9 +12,6 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.FoWHelper;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 
@@ -27,35 +24,23 @@ class AncientTradeRoutesAcd2ButtonHandler {
         player.setCommodities(player.getCommodities() + 2);
         ButtonHelperAgents.toldarAgentInitiation(game, player, 2);
         MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("ac.effect.commodities").with("player", player.getFactionEmoji()),
-                                Lang.of(game),
-                                game));
+                player.getCorrectChannel(), player.getFactionEmoji() + " gained 2 commodities.");
         for (Player p2 : game.getRealPlayers()) {
             if (p2 == player) {
                 continue;
             }
             buttons.add(FoWHelper.fogSafeTargetButton("ancientTradeRoutesStep2_" + p2.getFaction(), "gray", p2));
         }
-        buttons.add(Buttons.red("deleteButtons", Msg.of("ac.effect.give.button"), Lang.of(game)));
+        buttons.add(Buttons.red("deleteButtons", "Don't Give Commodities"));
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("ac.effect.recipient").with("player", player.getRepresentationUnfogged()),
-                                Lang.of(game),
-                                game),
+                player.getRepresentationUnfogged() + ", please choose the player you wish to give 2 commodities to.",
                 buttons);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("ac.effect.different").with("player", player.getRepresentationUnfogged()),
-                                Lang.of(game),
-                                game),
+                player.getRepresentationUnfogged()
+                        + ", please choose a __different__ player you wish to give 2 commodities to.",
                 buttons);
     }
 
@@ -69,13 +54,8 @@ class AncientTradeRoutesAcd2ButtonHandler {
         ButtonHelperAgents.toldarAgentInitiation(game, p2, 2);
         MessageHelper.sendMessageToChannel(
                 p2.getCorrectChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("ac.effect.trade")
-                                        .with("player", p2.getFactionEmoji())
-                                        .with("partner", player.getFactionEmojiOrColor()),
-                                Lang.of(game),
-                                game));
+                p2.getFactionEmoji() + " gained 2 commodities due to _Ancient Trade Routes_ and may transact with "
+                        + player.getFactionEmojiOrColor() + " for this turn.");
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
 }

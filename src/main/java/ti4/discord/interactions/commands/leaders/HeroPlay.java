@@ -10,9 +10,6 @@ import ti4.game.Leader;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.leader.PlayHeroService;
 
@@ -37,32 +34,19 @@ class HeroPlay extends GameStateSubcommand {
 
         if (playerLeader == null) {
             MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.heroPlay.leaderCouldNotBeFound")
-                                            .with("leader", String.valueOf(leader)),
-                                    Lang.of(game),
-                                    game));
+                    event, "Leader '" + leader + "'' could not be found. The leader might have been purged earlier.");
             return;
         }
 
         if (playerLeader.isLocked()) {
             MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.heroPlay.leaderLockedUseCommandUnlock")
-                                            .with("leader", String.valueOf(leader)),
-                                    Lang.of(game),
-                                    game));
+                    event, "Leader is locked, use command to unlock `/leaders unlock leader:" + leader + "`");
             MessageHelper.sendMessageToEventChannel(event, Helper.getLeaderLockedRepresentation(playerLeader));
             return;
         }
 
         if (!Constants.HERO.equals(playerLeader.getType())) {
-            MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.notHero"), Lang.of(game), game));
+            MessageHelper.sendMessageToEventChannel(event, "Leader is not a hero");
             return;
         }
 

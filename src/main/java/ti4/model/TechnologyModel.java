@@ -16,7 +16,6 @@ import net.dv8tion.jda.api.entities.MessageEmbed;
 import org.apache.commons.lang3.StringUtils;
 import ti4.helpers.PatternHelper;
 import ti4.i18n.ModelType;
-import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.i18n.Texts;
 import ti4.model.Source.ComponentSource;
@@ -261,11 +260,7 @@ public class TechnologyModel implements ModelInterface, EmbeddableModel {
     }
 
     public String getRepresentation(boolean includeCardText) {
-        return getRepresentation(includeCardText, SupportedLanguage.EN);
-    }
-
-    public String getRepresentation(boolean includeCardText, SupportedLanguage language) {
-        String techName = language == SupportedLanguage.EN ? name : localizedName(language);
+        String techName = name;
         TechnologyType techType = getType();
         String techFaction = getFaction().orElse("");
         String factionEmoji = "";
@@ -328,13 +323,7 @@ public class TechnologyModel implements ModelInterface, EmbeddableModel {
         // FOOTER
         StringBuilder footer = new StringBuilder();
         if (includeID)
-            footer.append(Texts.getBean()
-                    .render(
-                            Msg.of("common.embed.cardSource")
-                                    .with("id", String.valueOf(alias))
-                                    .with("source", String.valueOf(source)),
-                            language,
-                            null));
+            footer.append("ID: ").append(alias).append("    Source: ").append(source);
         eb.setFooter(footer.toString());
 
         eb.setColor(getEmbedColor());
@@ -342,10 +331,6 @@ public class TechnologyModel implements ModelInterface, EmbeddableModel {
     }
 
     public String getNameRepresentation() {
-        return getNameRepresentation(SupportedLanguage.EN);
-    }
-
-    public String getNameRepresentation(SupportedLanguage language) {
         StringBuilder title = new StringBuilder();
         String factionEmoji = "";
         String techFaction = getFaction().orElse("");
@@ -355,7 +340,7 @@ public class TechnologyModel implements ModelInterface, EmbeddableModel {
         title.append(factionEmoji)
                 .append(techEmoji)
                 .append(" _")
-                .append(language == SupportedLanguage.EN ? name : localizedName(language))
+                .append(name)
                 .append("_ ")
                 .append(source.emoji());
         return title.toString();

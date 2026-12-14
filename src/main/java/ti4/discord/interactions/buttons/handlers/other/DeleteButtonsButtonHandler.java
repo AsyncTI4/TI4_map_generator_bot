@@ -56,7 +56,6 @@ import ti4.helpers.thirtyk.ThirtyKExploreHooks;
 import ti4.helpers.thirtyk.ThirtyKRelicHooks;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
@@ -356,11 +355,7 @@ class DeleteButtonsButtonHandler {
                         && !"arboHeroBuild".equalsIgnoreCase(buttonID)
                         && !"solBtBuild".equalsIgnoreCase(buttonID)
                         && !buttonID.contains("integrated")) {
-                    buttons.add(Buttons.green(
-                            "exhaustTech_dsbenty",
-                            Msg.of("common.game.replicators.button"),
-                            Lang.of(game),
-                            FactionEmojis.bentor));
+                    buttons.add(Buttons.green("exhaustTech_dsbenty", "Use Merged Replicators", FactionEmojis.bentor));
                 }
                 if (ButtonHelper.getNumberOfUnitUpgrades(player) > 0
                         && player.hasTechReady("aida")
@@ -387,8 +382,7 @@ class DeleteButtonsButtonHandler {
                             TechEmojis.CyberneticTech));
                 }
                 if (IxthLegendaryButtonHandler.canUseImperialShipyard(player, tile)) {
-                    buttons.add(Buttons.red(
-                            "useAlpertCostReduction", Msg.of("common.game.shipyard.button"), Lang.of(game)));
+                    buttons.add(Buttons.red("useAlpertCostReduction", "Use Imperial Shipyard"));
                 }
                 if (player.hasTechReady("tf-sledfactories")
                         && !"muaatagent".equalsIgnoreCase(buttonID)
@@ -402,10 +396,10 @@ class DeleteButtonsButtonHandler {
                             TechEmojis.CyberneticTech));
                 }
                 if (player.hasRelic("boon_of_the_cerulean_god")) {
-                    buttons.add(Buttons.red("useRelic_boon", Msg.of("common.game.cerulean.button"), Lang.of(game)));
+                    buttons.add(Buttons.red("useRelic_boon", "Use Boon Of The Cerulean God Relic"));
                 }
                 if (player.hasTechReady("absol_st")) {
-                    buttons.add(Buttons.red("useTech_absol_st", Msg.of("common.game.sarween.button"), Lang.of(game)));
+                    buttons.add(Buttons.red("useTech_absol_st", "Use Sarween Tools"));
                 }
                 if (player.hasUnexhaustedLeader("winnuagent")
                         && !"muaatagent".equalsIgnoreCase(buttonID)

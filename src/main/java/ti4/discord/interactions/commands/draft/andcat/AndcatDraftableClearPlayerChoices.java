@@ -6,9 +6,6 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Player;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.draft.AndcatReferenceCardsMessageHelper;
 import ti4.service.draft.DraftChoice;
@@ -51,12 +48,7 @@ class AndcatDraftableClearPlayerChoices extends GameStateSubcommand {
         if (refPackage == null) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("setup.andcatDraftableClearPlayerChoices.couldNotFindPackagePlayer")
-                                            .with("player", String.valueOf(player.getRepresentationNoPing())),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                    "Could not find package for player " + player.getRepresentationNoPing() + "'s picks.");
             return;
         }
 
@@ -65,13 +57,8 @@ class AndcatDraftableClearPlayerChoices extends GameStateSubcommand {
         draftable.getReferenceCardPackages().put(refPackage.key(), updatedPackage);
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("setup.andcatDraftableClearPlayerChoices.clearedChoicesPlayerPackage")
-                                        .with("player", String.valueOf(player.getRepresentationNoPing()))
-                                        .with("refPackage", String.valueOf(refPackage.key())),
-                                Lang.of(getGame()),
-                                getGame()));
+                "Cleared choices for player " + player.getRepresentationNoPing() + " for package " + refPackage.key()
+                        + ".");
 
         AndcatReferenceCardsMessageHelper refPackageMessageHelper = new AndcatReferenceCardsMessageHelper(draftable);
         refPackageMessageHelper.updatePackageButtons(event, draftManager, player, updatedPackage);

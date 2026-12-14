@@ -19,8 +19,6 @@ import ti4.helpers.RandomHelper;
 import ti4.helpers.settingsFramework.menus.DraftSystemSettings;
 import ti4.helpers.settingsFramework.menus.MahactKingDraftableSettings;
 import ti4.helpers.settingsFramework.menus.SettingsMenu;
-import ti4.i18n.Msg;
-import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.model.FactionModel;
 import ti4.model.Mapper;
@@ -137,17 +135,15 @@ public class MahactKingDraftable extends SinglePickDraftable {
     }
 
     @Override
-    public List<Button> getCustomChoiceButtons(List<String> restrictChoiceKeys, SupportedLanguage language) {
+    public List<Button> getCustomChoiceButtons(List<String> restrictChoiceKeys) {
         List<Button> buttons = new ArrayList<>();
         if (restrictChoiceKeys == null) {
-            buttons.add(Buttons.blue(makeButtonId("remaininginfo"), Msg.of("setup.draft.remaining.button"), language));
-            buttons.add(Buttons.blue(makeButtonId("pickedinfo"), Msg.of("setup.draft.picked.button"), language));
-            buttons.add(Buttons.blue(makeButtonId("allinfo"), Msg.of("setup.draft.all.button"), language));
+            buttons.add(Buttons.blue(makeButtonId("remaininginfo"), "Remaining faction info"));
+            buttons.add(Buttons.blue(makeButtonId("pickedinfo"), "Picked faction info"));
+            buttons.add(Buttons.blue(makeButtonId("allinfo"), "All faction info"));
         } else if (!restrictChoiceKeys.isEmpty()) {
             buttons.add(Buttons.blue(
-                    makeButtonId("info_" + String.join("_", restrictChoiceKeys)),
-                    Msg.of("setup.draft.available.button"),
-                    language));
+                    makeButtonId("info_" + String.join("_", restrictChoiceKeys)), "Available faction info"));
         }
         return buttons;
     }

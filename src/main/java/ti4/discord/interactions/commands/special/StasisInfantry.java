@@ -8,9 +8,6 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Player;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.player.PlayerStatsService;
 
@@ -53,14 +50,7 @@ class StasisInfantry extends GameStateSubcommand {
                 MessageHelper.sendMessageToChannel(event.getMessageChannel(), messageToSend);
             }
         } catch (Exception e) {
-            MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.stasisInfantry.couldNotParseNumber")
-                                            .with("constants", String.valueOf(Constants.COUNT)),
-                                    Lang.of(event, null),
-                                    null));
+            MessageHelper.sendMessageToEventChannel(event, "Could not parse number for: " + Constants.COUNT);
         }
     }
 

@@ -11,9 +11,6 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperStats;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.emoji.MiscEmojis;
@@ -29,24 +26,19 @@ class MysteriousBrokersAcd2ButtonHandler {
         for (String relicId : player.getActualRelics()) {
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "mysteriousBrokersPurge_" + relicId,
-                    Msg.of("ac.effect.purgeRelic.button")
-                            .with("relic", Mapper.getRelic(relicId).getName()),
-                    Lang.of(player.getGame())));
+                    "Purge " + Mapper.getRelic(relicId).getName()));
         }
         int tgGain = neighborsNotPassed(player);
         buttons.add(Buttons.blue(
                 player.factionButtonChecker() + "mysteriousBrokersTg",
-                Msg.of("ac.effect.gain.button").with("count", tgGain),
-                Lang.of(player.getGame()),
+                "Gain " + tgGain + " Trade Good" + (tgGain == 1 ? "" : "s"),
                 MiscEmojis.tg));
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("ac.effect.brokers").with("player", player.getRepresentationUnfogged()),
-                                Lang.of(player.getGame()),
-                                player.getGame()),
+                player.getRepresentationUnfogged() + ", choose how to resolve _Mysterious Brokers_. You may purge a"
+                        + " relic to gain a relic, or instead gain trade goods equal to your neighbors that have not"
+                        + " passed.",
                 buttons);
     }
 
@@ -54,10 +46,7 @@ class MysteriousBrokersAcd2ButtonHandler {
     public static void mysteriousBrokersPurge(Player player, ButtonInteractionEvent event, String buttonID) {
         String relicId = buttonID.replace("mysteriousBrokersPurge_", "");
         if (!player.hasRelic(relicId)) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("ac.effect.failed").with("card", "_Mysterious Brokers_"),
-                    player.getGame());
+            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve _Mysterious Brokers_.");
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -68,24 +57,11 @@ class MysteriousBrokersAcd2ButtonHandler {
         player.removeExhaustedRelic(relicId);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("ac.effect.purgedRelic")
-                                        .with("player", player.getRepresentationUnfogged())
-                                        .with("relic", relicName),
-                                Lang.of(player.getGame()),
-                                player.getGame()));
+                player.getRepresentationUnfogged() + " purged _" + relicName + "_ for _Mysterious Brokers_.");
         MessageHelper.sendMessageToChannelWithButton(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("ac.effect.drawRelic").with("player", player.getRepresentationUnfogged()),
-                                Lang.of(player.getGame()),
-                                player.getGame()),
-                Buttons.green(
-                        player.factionButtonChecker() + "drawRelic",
-                        Msg.of("scs.actions.relic.button"),
-                        Lang.of(player)));
+                player.getRepresentationUnfogged() + ", use the button to draw your relic.",
+                Buttons.green(player.factionButtonChecker() + "drawRelic", "Draw Relic"));
     }
 
     @ButtonHandler("mysteriousBrokersTg")
@@ -95,11 +71,8 @@ class MysteriousBrokersAcd2ButtonHandler {
         if (tgGain == 0) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("ac.effect.noGoods").with("player", player.getRepresentationUnfogged()),
-                                    Lang.of(game),
-                                    game));
+                    player.getRepresentationUnfogged()
+                            + " has no neighbors that have not passed, so _Mysterious Brokers_ grants no trade goods.");
             return;
         }
         ButtonHelperStats.gainTGs(event, game, player, tgGain, false);

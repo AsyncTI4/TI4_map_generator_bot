@@ -13,9 +13,7 @@ import org.jetbrains.annotations.Nullable;
 import ti4.helpers.Helper;
 import ti4.helpers.Storage;
 import ti4.i18n.ModelType;
-import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.model.Source.ComponentSource;
 import ti4.service.emoji.CardEmojis;
 
@@ -124,12 +122,7 @@ public class GalacticEventModel implements ModelInterface, EmbeddableModel {
         }
 
         eb.setColor(Color.black);
-        if (includeID)
-            eb.setFooter(Texts.getBean()
-                    .render(
-                            Msg.of("common.embed.source").with("id", alias).with("source", String.valueOf(source)),
-                            language,
-                            null));
+        if (includeID) eb.setFooter("ID: " + alias + "  Source: " + source);
         return eb.build();
     }
 

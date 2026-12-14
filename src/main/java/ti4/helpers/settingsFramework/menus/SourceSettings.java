@@ -13,8 +13,6 @@ import ti4.game.Game;
 import ti4.helpers.EronousTiles;
 import ti4.helpers.settingsFramework.settings.BooleanSetting;
 import ti4.helpers.settingsFramework.settings.SettingInterface;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.model.Mapper;
 import ti4.model.Source.ComponentSource;
@@ -56,37 +54,33 @@ public class SourceSettings extends SettingsMenu {
     SourceSettings(Game game, JsonNode json, SettingsMenu parent) {
         super(
                 "source",
-                Msg.of("setup.menu.sources.title"),
-                Msg.of("setup.menu.sources.description"),
-                parent,
-                Lang.of(game));
+                "Expansions and Homebrew",
+                "Adjust various settings related to expansions and homebrew that you wish to use",
+                parent);
 
         // Initialize Settings to default values
-        base = new BooleanSetting("BaseGame", draftText("setup.setting.BaseGame"), true);
-        pok = new BooleanSetting("PoK", draftText("setup.setting.PoK"), true);
-        codexes = new BooleanSetting("Codexes", draftText("setup.setting.Codexes"), true);
-        betaTestMode = new BooleanSetting("Beta", draftText("setup.setting.Beta"), game.isTestBetaFeaturesMode());
-        discoStars =
-                new BooleanSetting("DiscoStars", draftText("setup.setting.DiscoStars"), game.isDiscordantStarsMode());
-        teDemo = new BooleanSetting("ThundersEdge", draftText("setup.setting.ThundersEdge"), game.isThundersEdge());
+        base = new BooleanSetting("BaseGame", "Base Game", true);
+        pok = new BooleanSetting("PoK", "Prophecy of Kings", true);
+        codexes = new BooleanSetting("Codexes", "Codex 1-4", true);
+        betaTestMode = new BooleanSetting("Beta", "Beta Mode", game.isTestBetaFeaturesMode());
+        discoStars = new BooleanSetting("DiscoStars", "DS Factions", game.isDiscordantStarsMode());
+        teDemo = new BooleanSetting("ThundersEdge", "Thunders Edge", game.isThundersEdge());
         unchartedSpace = new BooleanSetting("UnchartSpace", "Uncharted Space", game.isUnchartedSpaceStuff());
-        lostLegaciesTiles = new BooleanSetting(
-                "LostLegaciesTiles", draftText("setup.setting.LostLegaciesTiles"), game.isLostLegaciesTiles());
+        lostLegaciesTiles = new BooleanSetting("LostLegaciesTiles", "Lost Legacies Tiles", game.isLostLegaciesTiles());
         blueReverie = new BooleanSetting("BlueReverie", "Blue Reverie", game.isBlueReverieMode());
-        absol = new BooleanSetting("Absol", draftText("setup.setting.Absol"), game.isAbsolMode());
+        absol = new BooleanSetting("Absol", "Absol Mod", game.isAbsolMode());
         ignis = new BooleanSetting(
                 "Ignis",
-                draftText("setup.setting.Ignis"),
+                "Ignis Aurora Mod",
                 game.getTechnologyDeckID().toLowerCase().contains("baldrick"));
-        eronous = new BooleanSetting("Eronous", draftText("setup.setting.Eronous"), false);
+        eronous = new BooleanSetting("Eronous", "Eronous Tiles", false);
         whispers = new BooleanSetting("WhispersVoid", "Whispers from the Void", false);
         deepreaches = new BooleanSetting("DeepReaches", "Deep Reaches", false);
         lostLegacies = new BooleanSetting("LostLegacies", "Lost Legacies", false);
         monuments = new BooleanSetting("Monuments", "Monuments+", game.isMonumentsMode());
         echoesOfYggdrasil = new BooleanSetting("EchoesOfYggdrasil", "Echoes of Yggdrasil", false);
         refracture = new BooleanSetting("Refracture", "Refracture", game.isRefractureMode());
-        actionCardDeck2 =
-                new BooleanSetting("ActionCardDeck2", draftText("setup.setting.ActionCardDeck2"), game.isAcd2());
+        actionCardDeck2 = new BooleanSetting("ActionCardDeck2", "Action Card Deck 2", game.isAcd2());
         // Emojis
         base.setEmoji(SourceEmojis.TI4BaseGame);
         pok.setEmoji(SourceEmojis.TI4PoK);
@@ -104,14 +98,15 @@ public class SourceSettings extends SettingsMenu {
         monuments.setEmoji(SourceEmojis.Monuments);
 
         // Other Initialization
-        discoStars.setExtraInfo(draftText("setup.draft.ds.help"));
-        blueReverie.setExtraInfo(draftText("setup.draft.br.help"));
-        unchartedSpace.setExtraInfo(draftText("setup.draft.us.help"));
-        lostLegaciesTiles.setExtraInfo(draftText("setup.draft.ll.help"));
-        lostLegacies.setExtraInfo(draftText("setup.draft.llf.help"));
-        monuments.setExtraInfo(draftText("setup.draft.mon.help"));
-        echoesOfYggdrasil.setExtraInfo(draftText("setup.draft.echo.help"));
-        refracture.setExtraInfo(draftText("setup.draft.ref.help"));
+        discoStars.setExtraInfo("Adds Discordant Stars factions only.");
+        blueReverie.setExtraInfo("Adds Blue Reverie factions only.");
+        unchartedSpace.setExtraInfo("Adds Uncharted Space content.");
+        lostLegaciesTiles.setExtraInfo("Adds Lost Legacies tiles to the draft tile pool.");
+        lostLegacies.setExtraInfo("Adds Lost Legacies factions only.");
+        monuments.setExtraInfo(
+                "Adds faction monuments plus Monuments action cards, agendas, secrets, and strategy cards.");
+        echoesOfYggdrasil.setExtraInfo("Adds the nine Echoes of Yggdrasil tiles to the draft tile pool.");
+        refracture.setExtraInfo("Enables Refracture layouts and Neutral Reference II.");
         // miltymod.setExtraInfo("NOTE: this is NOT \"milty draft\", this is a homebrew mod that replaces components in
         // the game");
 

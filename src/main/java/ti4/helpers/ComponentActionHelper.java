@@ -1,7 +1,5 @@
 package ti4.helpers;
 
-import static org.apache.commons.lang3.StringUtils.abbreviate;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -49,9 +47,6 @@ import ti4.helpers.Units.UnitType;
 import ti4.helpers.thirtyk.ThirtyKRelics;
 import ti4.helpers.thundersedge.DSHelperBreakthroughs;
 import ti4.helpers.thundersedge.TeHelperBreakthroughs;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.BreakthroughModel;
@@ -148,21 +143,14 @@ public class ComponentActionHelper {
                         || "tf-stalltactics".equalsIgnoreCase(tech)) {
                     continue;
                 }
-                Button tButton = Buttons.red(
-                        factionChecker + "exhaustTech_" + tech,
-                        Msg.of("common.actionMenu.exhaust.button").with("name", techName),
-                        Lang.of(game),
-                        techEmoji);
+                Button tButton = Buttons.red(factionChecker + "exhaustTech_" + tech, "Exhaust " + techName, techEmoji);
                 compButtons.add(tButton);
             }
         }
         if (game.isStellarAtomicsMode()
                 && game.isRevealed(CustomObjective.STELLAR_ATOMICS)
                 && game.isScoredBy(CustomObjective.STELLAR_ATOMICS, p1.getUserID())) {
-            compButtons.add(Buttons.red(
-                    factionChecker + prefix + "stellarAtomicsAction_",
-                    Msg.of("common.actionMenu.atomics.button"),
-                    Lang.of(game)));
+            compButtons.add(Buttons.red(factionChecker + prefix + "stellarAtomicsAction_", "Use Stellar Atomics"));
         }
         if (game.isMercenariesForHireMode()) {
             if (game.getStoredValue("mercCommander").isEmpty()) {
@@ -174,29 +162,19 @@ public class ComponentActionHelper {
                     factionChecker + prefix + "mercenariesForHireAction_", "Spend 3 Trade Goods For " + commanderName));
         }
         if (ButtonHelper.getNumberOfStarCharts(p1) > 1) {
-            compButtons.add(Buttons.red(
-                    factionChecker + prefix + "doStarCharts_",
-                    Msg.of("common.actionMenu.charts.button"),
-                    Lang.of(game)));
+            compButtons.add(Buttons.red(factionChecker + prefix + "doStarCharts_", "Purge 2 Star Charts"));
         }
         if (MutagenService.getMutagenCount(p1) > 1) {
-            compButtons.add(Buttons.red(
-                    factionChecker + prefix + "doMutagens_",
-                    Msg.of("common.actionMenu.mutagens.button"),
-                    Lang.of(game)));
+            compButtons.add(Buttons.red(factionChecker + prefix + "doMutagens_", "Purge 2 Mutagens"));
         }
         if (p1.hasRelic("volatile_mutagenics")) {
-            compButtons.add(Buttons.red(
-                    factionChecker + prefix + "doVolatileMutagenics_",
-                    Msg.of("common.actionMenu.volatile.button"),
-                    Lang.of(game)));
+            compButtons.add(
+                    Buttons.red(factionChecker + prefix + "doVolatileMutagenics_", "Purge Volatile Mutagenics"));
         }
 
         if (game.isTotalWarMode() && ButtonHelperActionCards.getAllCommsInHS(p1, game) > 9) {
-            Button tButton = Buttons.gray(
-                    factionChecker + prefix + "doTotalWarPoint_",
-                    Msg.of("common.actionMenu.totalWar.button"),
-                    Lang.of(game));
+            Button tButton =
+                    Buttons.gray(factionChecker + prefix + "doTotalWarPoint_", "Gain 1 Victory Point (Total War)");
             compButtons.add(tButton);
         }
 
@@ -229,11 +207,7 @@ public class ComponentActionHelper {
                         TI4Emoji btEmoji = bt.getFactionEmoji();
                         Button btButton = Buttons.green(
                                 factionChecker + prefix + "exhaustBT_" + bt.getAlias(),
-                                ("scrapyardbt".equals(bt.getAlias())
-                                                ? Msg.of("common.actionMenu.use.button")
-                                                : Msg.of("common.actionMenu.exhaust.button"))
-                                        .with("name", bt.getName()),
-                                Lang.of(game),
+                                ("scrapyardbt".equals(bt.getAlias()) ? "Use " : "Exhaust ") + bt.getName(),
                                 btEmoji);
                         compButtons.add(btButton);
                     }
@@ -247,9 +221,7 @@ public class ComponentActionHelper {
                     && !p1.getExhaustedPlanetsAbilities().contains(planet)
                     && (!"fabricatestation".equals(planet) || p1.hasTech("tharcanumpmy"))) {
                 compButtons.add(Buttons.green(
-                        factionChecker + "planetAbilityExhaust_" + planet,
-                        Msg.of("common.actionMenu.planet.button").with("name", prettyPlanet),
-                        Lang.of(game)));
+                        factionChecker + "planetAbilityExhaust_" + planet, "Use " + prettyPlanet + " Ability"));
             }
         }
 
@@ -274,7 +246,7 @@ public class ComponentActionHelper {
                         if (p1.hasExternalAccessToLeader(led)) {
                             Button lButton = Buttons.gray(
                                     factionChecker + prefix + "leader_" + led,
-                                    copyAgentLabel(game, leaderName, "Muaat"),
+                                    "Use " + leaderName + " as Muaat Agent",
                                     factionEmoji);
                             compButtons.add(lButton);
                         }
@@ -282,7 +254,7 @@ public class ComponentActionHelper {
                         if (p1.hasExternalAccessToLeader(led)) {
                             Button lButton = Buttons.gray(
                                     factionChecker + prefix + "leader_" + led,
-                                    copyAgentLabel(game, leaderName, "Naalu"),
+                                    "Use " + leaderName + " as Naalu Agent",
                                     factionEmoji);
                             compButtons.add(lButton);
                         }
@@ -290,7 +262,7 @@ public class ComponentActionHelper {
                         if (p1.hasExternalAccessToLeader(led)) {
                             Button lButton = Buttons.gray(
                                     factionChecker + prefix + "leader_" + led,
-                                    copyAgentLabel(game, leaderName, "Arborec"),
+                                    "Use " + leaderName + " as Arborec Agent",
                                     factionEmoji);
                             compButtons.add(lButton);
                         }
@@ -298,7 +270,7 @@ public class ComponentActionHelper {
                         if (p1.hasExternalAccessToLeader(led)) {
                             Button lButton = Buttons.gray(
                                     factionChecker + prefix + "leader_" + led,
-                                    copyAgentLabel(game, leaderName, "Crimson"),
+                                    "Use " + leaderName + " as Crimson Agent",
                                     factionEmoji);
                             compButtons.add(lButton);
                         }
@@ -306,7 +278,7 @@ public class ComponentActionHelper {
                         if (p1.hasExternalAccessToLeader(led)) {
                             Button lButton = Buttons.gray(
                                     factionChecker + prefix + "leader_" + led,
-                                    copyAgentLabel(game, leaderName, "Zephyrion"),
+                                    "Use " + leaderName + " as Zephyrion Agent",
                                     factionEmoji);
                             compButtons.add(lButton);
                         }
@@ -314,7 +286,7 @@ public class ComponentActionHelper {
                         if (p1.hasExternalAccessToLeader(led)) {
                             Button lButton = Buttons.gray(
                                     factionChecker + prefix + "leader_" + led,
-                                    copyAgentLabel(game, leaderName, "Ralnel"),
+                                    "Use " + leaderName + " as Ralnel Agent",
                                     factionEmoji);
                             compButtons.add(lButton);
                         }
@@ -322,7 +294,7 @@ public class ComponentActionHelper {
                         if (p1.hasExternalAccessToLeader(led)) {
                             Button lButton = Buttons.gray(
                                     factionChecker + prefix + "leader_" + led,
-                                    copyAgentLabel(game, leaderName, "Bentor"),
+                                    "Use " + leaderName + " as Bentor Agent",
                                     factionEmoji);
                             compButtons.add(lButton);
                         }
@@ -330,7 +302,7 @@ public class ComponentActionHelper {
                         if (p1.hasExternalAccessToLeader(led)) {
                             Button lButton = Buttons.gray(
                                     factionChecker + prefix + "leader_" + led,
-                                    copyAgentLabel(game, leaderName, "Kolume"),
+                                    "Use " + leaderName + " as Kolume Agent",
                                     factionEmoji);
                             compButtons.add(lButton);
                         }
@@ -339,7 +311,7 @@ public class ComponentActionHelper {
                         if (p1.hasExternalAccessToLeader(led)) {
                             Button lButton = Buttons.gray(
                                     factionChecker + prefix + "leader_" + led,
-                                    copyAgentLabel(game, leaderName, "Axis"),
+                                    "Use " + leaderName + " as Axis Agent",
                                     factionEmoji);
                             compButtons.add(lButton);
                         }
@@ -347,7 +319,7 @@ public class ComponentActionHelper {
                         if (p1.hasExternalAccessToLeader(led)) {
                             Button lButton = Buttons.gray(
                                     factionChecker + prefix + "leader_" + led,
-                                    copyAgentLabel(game, leaderName, "Xxcha"),
+                                    "Use " + leaderName + " as Xxcha Agent",
                                     factionEmoji);
                             compButtons.add(lButton);
                         }
@@ -355,28 +327,20 @@ public class ComponentActionHelper {
                         if (p1.hasExternalAccessToLeader(led)) {
                             Button lButton = Buttons.gray(
                                     factionChecker + prefix + "leader_" + led,
-                                    copyAgentLabel(game, leaderName, "Onyxxa"),
+                                    "Use " + leaderName + " as Onyxxa Agent",
                                     factionEmoji);
                             compButtons.add(lButton);
                         }
                         led = "yssarilagent";
                         Button lButton = Buttons.gray(
                                 factionChecker + prefix + "leader_" + led,
-                                abbreviate(
-                                        Texts.getBean()
-                                                .render(
-                                                        Msg.of("common.actionMenu.manualAgent")
-                                                                .with("leader", leaderName),
-                                                        Lang.of(game),
-                                                        game),
-                                        80),
+                                "Use " + leaderName + " as Unimplemented Component Agent",
                                 factionEmoji);
                         compButtons.add(lButton);
                         if (ButtonHelperFactionSpecific.doesAnyoneElseHaveJr(game, p1)) {
                             Button jrButton = Buttons.gray(
                                     factionChecker + "yssarilAgentAsJr",
-                                    Msg.of("common.actionMenu.copyJr.button").with("name", leaderName),
-                                    Lang.of(game),
+                                    "Use " + leaderName + " as JR-XS455-O",
                                     factionEmoji);
                             compButtons.add(jrButton);
                         }
@@ -384,17 +348,7 @@ public class ComponentActionHelper {
                     } else {
                         Button lButton = Buttons.gray(
                                 factionChecker + prefix + "leader_" + leaderID,
-                                abbreviate(
-                                        Texts.getBean()
-                                                .render(
-                                                        Msg.of("common.actionMenu.leader")
-                                                                .with("name", leaderName)
-                                                                .with(
-                                                                        "type",
-                                                                        StringUtils.capitalize(leaderModel.getType())),
-                                                        Lang.of(game),
-                                                        game),
-                                        80),
+                                "Use " + leaderName + " (" + StringUtils.capitalize(leaderModel.getType()) + ")",
                                 factionEmoji);
                         compButtons.add(lButton);
                     }
@@ -407,21 +361,15 @@ public class ComponentActionHelper {
                 && p1.getTacticalCC() > 0
                 && !ButtonHelper.getTilesWithYourCC(p1, game, event).isEmpty()) {
 
-            Button lButton = Buttons.gray(
-                    factionChecker + "mahactCommander",
-                    Msg.of("common.actionMenu.mahact.button"),
-                    Lang.of(game),
-                    FactionEmojis.Mahact);
+            Button lButton =
+                    Buttons.gray(factionChecker + "mahactCommander", "Use Mahact Commander", FactionEmojis.Mahact);
             compButtons.add(lButton);
         }
         if (p1.hasUnit("tk-heartofdominium") && p1.getTacticalCC() > 0) {
             List<Tile> tiles = ButtonHelper.getTilesOfPlayersSpecificUnits(game, p1, UnitType.Flagship);
             if (tiles.stream().anyMatch(t -> CommandCounterHelper.hasCC(p1, t))) {
-                Button lButton = Buttons.gray(
-                        factionChecker + "mahactCommander",
-                        Msg.of("common.actionMenu.heart.button"),
-                        Lang.of(game),
-                        UnitEmojis.flagship);
+                Button lButton =
+                        Buttons.gray(factionChecker + "mahactCommander", "Use Heart of Dominium", UnitEmojis.flagship);
                 compButtons.add(lButton);
             }
         }
@@ -444,9 +392,7 @@ public class ComponentActionHelper {
             }
             RelicModel relicData = Mapper.getRelic(relic);
             if (relicData == null) {
-                MessageHelper.sendMessageToChannel(
-                        event.getMessageChannel(),
-                        Texts.getBean().render(Msg.of("common.actionMenu.missingRelic"), Lang.of(game), game));
+                MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Could not find that relic.");
                 continue;
             }
             if ("temporaldissidence".equals(relic)) {
@@ -472,15 +418,13 @@ public class ComponentActionHelper {
                     if (enigmaticSeen) {
                         continue;
                     }
-                    String label = Texts.getBean().render(Msg.of("common.actionMenu.device"), Lang.of(game), game);
+                    String label = "Purge Enigmatic Device";
                     if (game.isTwilightsFallMode()) {
                         if (p1.getTechs().contains("wavelength")
                                 && p1.getTechs().contains("antimatter")) {
-                            label += " "
-                                    + Texts.getBean().render(Msg.of("common.actionMenu.tokens"), Lang.of(game), game);
+                            label += " (for 2 Command tokens)";
                         } else {
-                            label +=
-                                    " " + Texts.getBean().render(Msg.of("common.actionMenu.tech"), Lang.of(game), game);
+                            label += " (for faction tech)";
                         }
                     }
                     rButton = Buttons.red(factionChecker + prefix + "relic_" + relic, label);
@@ -501,10 +445,7 @@ public class ComponentActionHelper {
                             if (!"circletofthevoid".equalsIgnoreCase(relic)
                                     || ButtonHelperActionCards.hasCircletTargets(game, p1)) {
                                 rButton = Buttons.blue(
-                                        factionChecker + prefix + "relic_" + relic,
-                                        Msg.of("common.actionMenu.exhaust.button")
-                                                .with("name", relicData.getName()),
-                                        Lang.of(game));
+                                        factionChecker + prefix + "relic_" + relic, "Exhaust " + relicData.getName());
                             } else {
                                 continue;
                             }
@@ -512,10 +453,8 @@ public class ComponentActionHelper {
                             continue;
                         }
                     } else {
-                        rButton = Buttons.red(
-                                factionChecker + prefix + "relic_" + relic,
-                                Msg.of("common.actionMenu.purge.button").with("name", relicData.getName()),
-                                Lang.of(game));
+                        rButton =
+                                Buttons.red(factionChecker + prefix + "relic_" + relic, "Purge " + relicData.getName());
                     }
                 }
                 // TODO: the relic id is stellarconverter; does this "no targets" check ever match?
@@ -545,10 +484,7 @@ public class ComponentActionHelper {
                         && !"bapnconc".equalsIgnoreCase(pn)) {
                     PromissoryNoteModel pnModel = Mapper.getPromissoryNotes().get(pn);
                     String pnName = pnModel.getName();
-                    Button pnButton = Buttons.red(
-                            factionChecker + prefix + "pn_" + pn,
-                            Msg.of("common.actionMenu.use.button").with("name", pnName),
-                            Lang.of(game));
+                    Button pnButton = Buttons.red(factionChecker + prefix + "pn_" + pn, "Use " + pnName);
                     compButtons.add(pnButton);
                 }
             }
@@ -562,11 +498,8 @@ public class ComponentActionHelper {
         }
 
         if (game.isErwansGambitMode() && getTilePlayerCanTurnInBounty(game, p1) != null) {
-            compButtons.add(Buttons.green(
-                    factionChecker + prefix + "turnInBounty",
-                    Msg.of("common.actionMenu.bounty.button"),
-                    Lang.of(game),
-                    UnitEmojis.Galvanized));
+            compButtons.add(
+                    Buttons.green(factionChecker + prefix + "turnInBounty", "Turn In Bounty", UnitEmojis.Galvanized));
         }
 
         // Abilities
@@ -605,8 +538,7 @@ public class ComponentActionHelper {
             compButtons.add(abilityButton);
         }
         if (ButtonHelperSCs.findUsedFacilities(game, p1).contains("facilitycorefactory")) {
-            Button abilityButton = Buttons.green(
-                    factionChecker + "corefacilityAction", Msg.of("common.actionMenu.core.button"), Lang.of(game));
+            Button abilityButton = Buttons.green(factionChecker + "corefacilityAction", "Use Core Facility Action");
             compButtons.add(abilityButton);
         }
         if (p1.hasLeader("pharadncommander")
@@ -614,11 +546,7 @@ public class ComponentActionHelper {
                 && ButtonHelperCommanders.getPharadnCommanderUnlockButtons(p1, game)
                                 .size()
                         > 5) {
-            Button abilityButton = Buttons.green(
-                    "unlockPharadnCommander",
-                    Msg.of("common.actionMenu.commander.button"),
-                    Lang.of(game),
-                    FactionEmojis.pharadn);
+            Button abilityButton = Buttons.green("unlockPharadnCommander", "Unlock Commander", FactionEmojis.pharadn);
             compButtons.add(abilityButton);
         }
         if (p1.hasUnit("lanefir_mech")
@@ -626,8 +554,7 @@ public class ComponentActionHelper {
                 && ButtonHelper.getNumberOfUnitsOnTheBoard(game, p1, "mech", true) < 4) {
             Button abilityButton = Buttons.green(
                     factionChecker + prefix + "ability_lanefirMech",
-                    Msg.of("common.actionMenu.forMech.button"),
-                    Lang.of(game),
+                    "Purge 1 Fragment For Mech",
                     FactionEmojis.lanefir);
             compButtons.add(abilityButton);
         }
@@ -645,8 +572,7 @@ public class ComponentActionHelper {
         if (p1.hasAbility("fabrication") && !p1.getFragments().isEmpty()) {
             Button abilityButton = Buttons.green(
                     factionChecker + prefix + "ability_fabrication",
-                    Msg.of("common.actionMenu.forToken.button"),
-                    Lang.of(game),
+                    "Purge 1 Fragment for 1 Token",
                     FactionEmojis.Naaz);
             compButtons.add(abilityButton);
         }
@@ -658,8 +584,7 @@ public class ComponentActionHelper {
                 && p1.getPlotCardsFactions().values().stream().anyMatch(ary -> ary != null && !ary.isEmpty())) {
             Button abilityButton = Buttons.green(
                     factionChecker + prefix + "ability_puppetsoftheblade",
-                    Msg.of("common.actionMenu.obsidian.button"),
-                    Lang.of(game),
+                    "Become The Obsidian",
                     FactionEmojis.Obsidian);
             compButtons.add(abilityButton);
         }
@@ -667,8 +592,7 @@ public class ComponentActionHelper {
         if (p1.hasAbility("classified_developments")) {
             Button abilityButton = Buttons.green(
                     factionChecker + prefix + "ability_classifieddevelopments",
-                    Msg.of("common.actionMenu.weapon.button"),
-                    Lang.of(game),
+                    "Spend 5 For Superweapon",
                     FactionEmojis.belkosea);
             compButtons.add(abilityButton);
         }
@@ -686,10 +610,7 @@ public class ComponentActionHelper {
                 && !CheckUnitContainmentService.getTilesContainingPlayersUnits(game, p1, UnitType.Flagship)
                         .isEmpty()) {
             Button abilityButton = Buttons.green(
-                    factionChecker + prefix + "ability_muaatFS",
-                    Msg.of("common.actionMenu.flagship.button"),
-                    Lang.of(game),
-                    FactionEmojis.Muaat);
+                    factionChecker + prefix + "ability_muaatFS", "Use Flagship Ability", FactionEmojis.Muaat);
             compButtons.add(abilityButton);
         }
         if (p1.getUnitsOwned().contains("sigma_muaat_flagship_1")
@@ -697,10 +618,7 @@ public class ComponentActionHelper {
                 && !CheckUnitContainmentService.getTilesContainingPlayersUnits(game, p1, UnitType.Flagship)
                         .isEmpty()) {
             Button abilityButton = Buttons.green(
-                    factionChecker + prefix + "ability_muaatFSsigma",
-                    Msg.of("common.actionMenu.flagship.button"),
-                    Lang.of(game),
-                    FactionEmojis.Muaat);
+                    factionChecker + prefix + "ability_muaatFSsigma", "Use Flagship Ability", FactionEmojis.Muaat);
             compButtons.add(abilityButton);
         }
 
@@ -730,13 +648,9 @@ public class ComponentActionHelper {
         // Get Relic
         if (p1.enoughFragsForRelic()
                 || !TheodisiMonumentsHandler.getAsterithRelicButtons(game, p1).isEmpty()) {
-            Button getRelicButton = Buttons.green(
-                    factionChecker + prefix + "getRelic_", Msg.of("common.actionMenu.get.button"), Lang.of(game));
+            Button getRelicButton = Buttons.green(factionChecker + prefix + "getRelic_", "Get Relic");
             if (p1.hasAbility("a_new_edifice")) {
-                getRelicButton = Buttons.green(
-                        factionChecker + prefix + "getRelic_",
-                        Msg.of("common.actionMenu.explore.button"),
-                        Lang.of(game));
+                getRelicButton = Buttons.green(factionChecker + prefix + "getRelic_", "Purge Fragments to Explore");
             }
             compButtons.add(getRelicButton);
         } else {
@@ -756,29 +670,15 @@ public class ComponentActionHelper {
         // absol
         if (IsPlayerElectedService.isPlayerElected(game, p1, "absol_minswar")
                 && !game.getStoredValue("absolMOW").contains(p1.getFaction())) {
-            Button absolButton = Buttons.gray(
-                    factionChecker + prefix + "absolMOW_", Msg.of("common.actionMenu.minister.button"), Lang.of(game));
+            Button absolButton = Buttons.gray(factionChecker + prefix + "absolMOW_", "Minister of War Action");
             compButtons.add(absolButton);
         }
         // Generic
-        Button genButton = Buttons.gray(
-                factionChecker + prefix + "generic_", Msg.of("common.actionMenu.generic.button"), Lang.of(game));
+        Button genButton = Buttons.gray(factionChecker + prefix + "generic_", "Generic Component Action");
         compButtons.add(genButton);
-        compButtons.add(Buttons.cancelDeleteButtons(Lang.of(game)));
+        compButtons.add(Buttons.CANCEL_DELETE_BUTTONS);
 
         return compButtons;
-    }
-
-    private static String copyAgentLabel(Game game, String leaderName, String faction) {
-        return abbreviate(
-                Texts.getBean()
-                        .render(
-                                Msg.of("common.actionMenu.copy")
-                                        .with("leader", leaderName)
-                                        .with("faction", faction),
-                                Lang.of(game),
-                                game),
-                80);
     }
 
     public static boolean shouldExhaustBreakthroughOnPress(String breakthroughID) {
@@ -803,9 +703,7 @@ public class ComponentActionHelper {
             case "vaettirSacrifice" -> VaettirTechHandler.offerYggdrasilsSacrifice(event, game, p1);
             case "leader" -> {
                 if (!Mapper.isValidLeader(buttonID)) {
-                    MessageHelper.sendMessageToChannel(
-                            event.getMessageChannel(),
-                            Texts.getBean().render(Msg.of("common.actionMenu.missingLeader"), Lang.of(game), game));
+                    MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Could not resolve leader.");
                     return;
                 }
                 if (buttonID.contains("agent")) {
@@ -834,12 +732,7 @@ public class ComponentActionHelper {
                             "deepagent");
                     if (leadersThatNeedSpecialSelection.contains(buttonID)) {
                         List<Button> buttons = ButtonHelper.getButtonsForAgentSelection(game, buttonID);
-                        String message = Texts.getBean()
-                                .render(
-                                        Msg.of("common.actionMenu.agent")
-                                                .with("player", p1.getRepresentationUnfogged()),
-                                        Lang.of(game),
-                                        game);
+                        String message = p1.getRepresentationUnfogged() + ", please choose the user of the agent.";
                         MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, buttons);
                     } else {
                         AgentLifecycle.press(buttonID, event, game, p1);
@@ -875,11 +768,8 @@ public class ComponentActionHelper {
                         tiles = ButtonHelper.getTilesWithShipsInTheSystem(p1, game);
                     }
                     List<Button> buttons = new ArrayList<>();
-                    String message = Texts.getBean()
-                            .render(
-                                    Msg.of("common.actionMenu.forge").with("player", p1.getRepresentationNoPing()),
-                                    Lang.of(game),
-                                    game);
+                    String message = p1.getRepresentationNoPing()
+                            + " is using their **Star Forge** ability.\n Please choose the system you wish to **Star Forge** in.";
                     for (Tile tile : tiles) {
                         Button starTile = Buttons.green(
                                 "starforgeTile_" + tile.getPosition(), tile.getRepresentationForButtons(game, p1));
@@ -890,22 +780,14 @@ public class ComponentActionHelper {
                     ArdentiaAbilityHandler.startBorrowedAuthority(event, p1, game);
                 } else if ("classifiedDevelopments".equalsIgnoreCase(buttonID)) {
                     List<Button> buttons = ButtonHelperAbilities.getSuperWeaponButtonsPart1(p1, game);
-                    String message = Texts.getBean()
-                            .render(
-                                    Msg.of("common.actionMenu.place").with("player", p1.getRepresentation()),
-                                    Lang.of(game),
-                                    game);
+                    String message =
+                            p1.getRepresentation() + ", please choose the planet you wish to put a Superweapon on.";
                     MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, buttons);
                 } else if ("Contraband".equalsIgnoreCase(buttonID)) {
-                    String message = Texts.getBean().render(Msg.of("common.actionMenu.auction"), Lang.of(game), game);
+                    String message = "Please choose whether you want to put up a relic or faction tech for action.";
                     List<Button> buttons = new ArrayList<>();
-                    buttons.add(Buttons.green(
-                            "beginAuction_relic",
-                            Msg.of("common.actionMenu.relic.button"),
-                            Lang.of(game),
-                            ExploreEmojis.Relic));
-                    buttons.add(Buttons.blue(
-                            "beginAuction_tech", Msg.of("common.actionMenu.factionTech.button"), Lang.of(game)));
+                    buttons.add(Buttons.green("beginAuction_relic", "Relic", ExploreEmojis.Relic));
+                    buttons.add(Buttons.blue("beginAuction_tech", "Faction Tech"));
                     p1.addExhaustedAbility("contraband_auction");
                     MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, buttons);
                 } else if ("orbitalDrop".equalsIgnoreCase(buttonID)) {
@@ -921,7 +803,7 @@ public class ComponentActionHelper {
                                 + "_ to **Orbital Drop**.";
                     }
                     MessageHelper.sendMessageToChannel(event.getMessageChannel(), successMessage);
-                    String message = Texts.getBean().render(Msg.of("common.actionMenu.infantry"), Lang.of(game), game);
+                    String message = "Please choose the planet you wish to place 2 infantry on.";
                     List<Button> buttons = new ArrayList<>(
                             Helper.getPlanetPlaceUnitButtons(p1, game, "2gf", "placeOneNDone_skipbuildorbital"));
                     MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, buttons);
@@ -943,7 +825,7 @@ public class ComponentActionHelper {
                                 factionEmoji + " used the _" + RelicHelper.sillySpelling() + "_ to **Mutineers**.";
                     }
                     MessageHelper.sendMessageToChannel(event.getMessageChannel(), successMessage);
-                    String message = Texts.getBean().render(Msg.of("common.actionMenu.replace"), Lang.of(game), game);
+                    String message = "Please choose the system you wish to replace 1 ship with.";
                     List<Button> buttons = ButtonHelperAbilities.getTilesToMutineers(game, p1);
                     BlindSelectionService.filterForBlindPositionSelection(
                             game, p1, buttons, p1.factionButtonChecker() + "mutineersStep2");
@@ -982,53 +864,43 @@ public class ComponentActionHelper {
                             event,
                             "built with " + FactionEmojis.Muaat + " " + UnitEmojis.flagship + "The Inferno");
                     List<Button> buttons = StartTurnService.getStartOfTurnButtons(p1, game, true, event);
-                    successMessage += Texts.getBean().render(Msg.of("common.actionMenu.units"), Lang.of(game), game);
+                    successMessage += "Please add units manually.";
                     MessageHelper.sendMessageToChannel(event.getChannel(), successMessage);
                     TurnMessages.sendEndTurnPrompt(
                             event.getChannel(), p1, TurnMessages.endTurnPromptAnotherAction(), buttons);
                     ButtonHelper.deleteMessage(event);
                 } else if ("lanefirMech".equalsIgnoreCase(buttonID)) {
-                    String message3 = Texts.getBean().render(Msg.of("common.actionMenu.mech"), Lang.of(game), game);
+                    String message3 = "Use buttons to drop 1 mech on a planet";
                     List<Button> buttons = new ArrayList<>(
                             Helper.getPlanetPlaceUnitButtons(p1, game, "mech", "placeOneNDone_skipbuild"));
                     MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message3, buttons);
-                    String message2 =
-                            Texts.getBean().render(Msg.of("common.actionMenu.fragment"), Lang.of(game), game) + " ";
+                    String message2 = "Please choose the fragment you wish to purge. ";
                     List<Button> purgeFragButtons = new ArrayList<>();
                     if (ButtonHelperExplore.getNormalFragmentCount(p1, Constants.CULTURAL) > 0) {
-                        Button transact = Buttons.blue(
-                                factionChecker + "purge_Frags_CRF_1",
-                                Msg.of("status.secret.cultural.button"),
-                                Lang.of(game));
+                        Button transact =
+                                Buttons.blue(factionChecker + "purge_Frags_CRF_1", "Purge 1 Cultural Fragment");
                         purgeFragButtons.add(transact);
                     }
                     if (ButtonHelperExplore.getNormalFragmentCount(p1, Constants.INDUSTRIAL) > 0) {
-                        Button transact = Buttons.green(
-                                factionChecker + "purge_Frags_IRF_1",
-                                Msg.of("status.secret.industrial.button"),
-                                Lang.of(game));
+                        Button transact =
+                                Buttons.green(factionChecker + "purge_Frags_IRF_1", "Purge 1 Industrial Fragment");
                         purgeFragButtons.add(transact);
                     }
                     if (ButtonHelperExplore.getNormalFragmentCount(p1, Constants.HAZARDOUS) > 0) {
-                        Button transact = Buttons.red(
-                                factionChecker + "purge_Frags_HRF_1",
-                                Msg.of("status.secret.hazardous.button"),
-                                Lang.of(game));
+                        Button transact =
+                                Buttons.red(factionChecker + "purge_Frags_HRF_1", "Purge 1 Hazardous Fragment");
                         purgeFragButtons.add(transact);
                     }
                     if (ButtonHelperExplore.getNormalFragmentCount(p1, Constants.FRONTIER) > 0) {
-                        Button transact = Buttons.gray(
-                                factionChecker + "purge_Frags_URF_1",
-                                Msg.of("status.secret.frontier.button"),
-                                Lang.of(game));
+                        Button transact =
+                                Buttons.gray(factionChecker + "purge_Frags_URF_1", "Purge 1 Frontier Fragment");
                         purgeFragButtons.add(transact);
                     }
                     purgeFragButtons.addAll(
                             ButtonHelperExplore.getSupermassiveFragmentPurgeButtons(p1, factionChecker));
                     purgeFragButtons.addAll(
                             TheodisiMonumentsHandler.getAsterithPurgeButtons(game, p1, purgeFragButtons));
-                    Button transact3 = Buttons.red(
-                            factionChecker + "deleteButtons", Msg.of("status.secret.finish.button"), Lang.of(game));
+                    Button transact3 = Buttons.red(factionChecker + "deleteButtons", "Done Purging");
                     purgeFragButtons.add(transact3);
                     MessageHelper.sendMessageToChannelWithButtons(
                             event.getMessageChannel(), message2, purgeFragButtons);
@@ -1036,48 +908,36 @@ public class ComponentActionHelper {
                     TurnMessages.sendEndTurnPrompt(
                             event.getChannel(), p1, TurnMessages.endTurnPromptAnotherAction(), systemButtons);
                 } else if ("fabrication".equalsIgnoreCase(buttonID)) {
-                    String message =
-                            Texts.getBean().render(Msg.of("common.actionMenu.fragment"), Lang.of(game), game) + " ";
+                    String message = "Please choose the fragment you wish to purge. ";
                     List<Button> purgeFragButtons = new ArrayList<>();
                     if (ButtonHelperExplore.getNormalFragmentCount(p1, Constants.CULTURAL) > 0) {
-                        Button transact = Buttons.blue(
-                                factionChecker + "purge_Frags_CRF_1",
-                                Msg.of("status.secret.cultural.button"),
-                                Lang.of(game));
+                        Button transact =
+                                Buttons.blue(factionChecker + "purge_Frags_CRF_1", "Purge 1 Cultural Fragment");
                         purgeFragButtons.add(transact);
                     }
                     if (ButtonHelperExplore.getNormalFragmentCount(p1, Constants.INDUSTRIAL) > 0) {
-                        Button transact = Buttons.green(
-                                factionChecker + "purge_Frags_IRF_1",
-                                Msg.of("status.secret.industrial.button"),
-                                Lang.of(game));
+                        Button transact =
+                                Buttons.green(factionChecker + "purge_Frags_IRF_1", "Purge 1 Industrial Fragment");
                         purgeFragButtons.add(transact);
                     }
                     if (ButtonHelperExplore.getNormalFragmentCount(p1, Constants.HAZARDOUS) > 0) {
-                        Button transact = Buttons.red(
-                                factionChecker + "purge_Frags_HRF_1",
-                                Msg.of("status.secret.hazardous.button"),
-                                Lang.of(game));
+                        Button transact =
+                                Buttons.red(factionChecker + "purge_Frags_HRF_1", "Purge 1 Hazardous Fragment");
                         purgeFragButtons.add(transact);
                     }
                     if (ButtonHelperExplore.getNormalFragmentCount(p1, Constants.FRONTIER) > 0) {
-                        Button transact = Buttons.gray(
-                                factionChecker + "purge_Frags_URF_1",
-                                Msg.of("status.secret.frontier.button"),
-                                Lang.of(game));
+                        Button transact =
+                                Buttons.gray(factionChecker + "purge_Frags_URF_1", "Purge 1 Frontier Fragment");
                         purgeFragButtons.add(transact);
                     }
                     purgeFragButtons.addAll(
                             ButtonHelperExplore.getSupermassiveFragmentPurgeButtons(p1, factionChecker));
                     purgeFragButtons.addAll(
                             TheodisiMonumentsHandler.getAsterithPurgeButtons(game, p1, purgeFragButtons));
-                    Button transact2 = Buttons.green(
-                            factionChecker + "gain_CC", Msg.of("common.actionMenu.gain.button"), Lang.of(game));
+                    Button transact2 = Buttons.green(factionChecker + "gain_CC", "Gain 1 Command Token");
                     purgeFragButtons.add(transact2);
-                    Button transact3 = Buttons.red(
-                            factionChecker + "finishComponentAction",
-                            Msg.of("common.actionMenu.finish.button"),
-                            Lang.of(game));
+                    Button transact3 =
+                            Buttons.red(factionChecker + "finishComponentAction", "Done Resolving Fabrication");
                     purgeFragButtons.add(transact3);
                     MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, purgeFragButtons);
                     DSHelperBreakthroughs.doLanefirBtCheck(game, p1);
@@ -1087,34 +947,19 @@ public class ComponentActionHelper {
                     if (!acButtons.isEmpty()) {
                         MessageHelper.sendMessageToChannel(
                                 p1.getCorrectChannel(),
-                                Texts.getBean()
-                                        .render(
-                                                Msg.of("common.actionMenu.stall")
-                                                        .with("player", p1.getRepresentation()),
-                                                Lang.of(game),
-                                                game));
+                                p1.getRepresentation() + " is stalling with their **Stall Tactics** ability.");
                         MessageHelper.sendMessageToChannelWithButtons(
                                 p1.getCardsInfoThread(),
-                                Texts.getBean()
-                                        .render(
-                                                Msg.of("common.actionMenu.discard")
-                                                        .with("player", p1.getRepresentationUnfogged()),
-                                                Lang.of(game),
-                                                game),
+                                p1.getRepresentationUnfogged() + ", please discard an action card.",
                                 acButtons);
                     } else {
                         MessageHelper.sendMessageToChannel(
                                 p1.getCardsInfoThread(),
-                                Texts.getBean()
-                                        .render(
-                                                Msg.of("common.actionMenu.noCard")
-                                                        .with("player", p1.getRepresentation()),
-                                                Lang.of(game),
-                                                game));
+                                p1.getRepresentation() + ", you don't have any action cards to discard.");
                     }
                 } else if ("mantlecracking".equalsIgnoreCase(buttonID)) {
                     List<Button> buttons = ButtonHelperAbilities.getMantleCrackingButtons(p1, game);
-                    String message = Texts.getBean().render(Msg.of("common.actionMenu.mantle"), Lang.of(game), game);
+                    String message = "Please choose the planet you wish to Mantle Crack.";
                     MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, buttons);
                 } else if ("meditation".equalsIgnoreCase(buttonID)) {
                     if (p1.getStrategicCC() > 0) {
@@ -1131,7 +976,7 @@ public class ComponentActionHelper {
                         p1.addExhaustedRelic("emelpar");
                         MessageHelper.sendMessageToChannel(event.getMessageChannel(), successMessage);
                     }
-                    String message = Texts.getBean().render(Msg.of("common.actionMenu.ready"), Lang.of(game), game);
+                    String message = "Please choose the technology you wish to ready.";
                     MessageHelper.sendMessageToChannelWithButtons(
                             event.getMessageChannel(), message, ButtonHelper.getAllTechsToReady(p1));
                     List<Button> buttons = StartTurnService.getStartOfTurnButtons(p1, game, true, event);
@@ -1140,8 +985,7 @@ public class ComponentActionHelper {
                 }
             }
             case "getRelic" -> {
-                String message =
-                        Texts.getBean().render(Msg.of("common.actionMenu.fragments"), Lang.of(game), game) + " ";
+                String message = "Please choose the fragments you wish to purge. ";
                 List<Button> purgeFragButtons = new ArrayList<>();
                 int culturalFragments = ButtonHelperExplore.getNormalFragmentCount(p1, Constants.CULTURAL);
                 int industrialFragments = ButtonHelperExplore.getNormalFragmentCount(p1, Constants.INDUSTRIAL);
@@ -1158,10 +1002,8 @@ public class ComponentActionHelper {
                 if ((p1.hasAbility("fabrication") || p1.getPromissoryNotes().containsKey("bmf"))) {
                     numToBeat -= 1;
                     if (p1.getPromissoryNotes().containsKey("bmf") && game.getPNOwner("bmf") != p1) {
-                        Button transact = Buttons.blue(
-                                factionChecker + "resolvePNPlay_bmfNotHand",
-                                Msg.of("common.actionMenu.forgery.button"),
-                                Lang.of(game));
+                        Button transact =
+                                Buttons.blue(factionChecker + "resolvePNPlay_bmfNotHand", "Play Black Market Forgery");
                         purgeFragButtons.add(transact);
                     }
                 }
@@ -1169,10 +1011,8 @@ public class ComponentActionHelper {
                     for (int x = Math.max(1, numToBeat - supermassiveCultural + 1);
                             (x < culturalFragments + 1 && x < 4);
                             x++) {
-                        Button transact = Buttons.blue(
-                                factionChecker + "purge_Frags_CRF_" + x,
-                                Msg.of("common.actionMenu.cultural.button").with("count", x),
-                                Lang.of(game));
+                        Button transact =
+                                Buttons.blue(factionChecker + "purge_Frags_CRF_" + x, "Cultural Fragments (" + x + ")");
                         purgeFragButtons.add(transact);
                     }
                 }
@@ -1181,9 +1021,7 @@ public class ComponentActionHelper {
                             (x < industrialFragments + 1 && x < 4);
                             x++) {
                         Button transact = Buttons.green(
-                                factionChecker + "purge_Frags_IRF_" + x,
-                                Msg.of("common.actionMenu.industrial.button").with("count", x),
-                                Lang.of(game));
+                                factionChecker + "purge_Frags_IRF_" + x, "Industrial Fragments (" + x + ")");
                         purgeFragButtons.add(transact);
                     }
                 }
@@ -1191,43 +1029,31 @@ public class ComponentActionHelper {
                     for (int x = Math.max(1, numToBeat - supermassiveHazardous + 1);
                             (x < hazardousFragments + 1 && x < 4);
                             x++) {
-                        Button transact = Buttons.red(
-                                factionChecker + "purge_Frags_HRF_" + x,
-                                Msg.of("common.actionMenu.hazardous.button").with("count", x),
-                                Lang.of(game));
+                        Button transact =
+                                Buttons.red(factionChecker + "purge_Frags_HRF_" + x, "Hazardous Fragments (" + x + ")");
                         purgeFragButtons.add(transact);
                     }
                 }
 
                 if (frontierFragments > 0) {
                     for (int x = 1; x < frontierFragments + 1; x++) {
-                        Button transact = Buttons.gray(
-                                factionChecker + "purge_Frags_URF_" + x,
-                                Msg.of("common.actionMenu.frontier.button").with("count", x),
-                                Lang.of(game));
+                        Button transact =
+                                Buttons.gray(factionChecker + "purge_Frags_URF_" + x, "Frontier Fragments (" + x + ")");
                         purgeFragButtons.add(transact);
                     }
                 }
                 purgeFragButtons.addAll(ButtonHelperExplore.getSupermassiveFragmentPurgeButtons(p1, factionChecker));
                 TheodisiMonumentsHandler.addAsterithRelicPurgeButtons(game, p1, purgeFragButtons);
-                Button transact2 = Buttons.red(
-                        factionChecker + "drawRelicFromFrag",
-                        Msg.of("common.actionMenu.finishDraw.button"),
-                        Lang.of(game));
+                Button transact2 = Buttons.red(factionChecker + "drawRelicFromFrag", "Finish Purging and Draw Relic");
                 if (p1.hasAbility("a_new_edifice")) {
-                    transact2 = Buttons.red(
-                            factionChecker + "drawRelicFromFrag",
-                            Msg.of("common.actionMenu.finishExplore.button"),
-                            Lang.of(game));
+                    transact2 = Buttons.red(factionChecker + "drawRelicFromFrag", "Finish Purging and Explore");
                 }
                 purgeFragButtons.add(transact2);
                 MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, purgeFragButtons);
             }
             case "generic" -> {
                 GameEventService.commit(game, GameEventType.CARD_PLAY_ABILITY, p1, Map.of("cardId", "generic"));
-                MessageHelper.sendMessageToChannel(
-                        event.getMessageChannel(),
-                        Texts.getBean().render(Msg.of("common.actionMenu.generic"), Lang.of(game), game));
+                MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Doing unspecified component action.");
             }
             case "absolMOW" -> {
                 String factionEmoji = p1.getFactionEmoji();
@@ -1248,15 +1074,13 @@ public class ComponentActionHelper {
                 List<Button> buttons = ButtonHelper.getButtonsToRemoveYourCC(p1, game, event, "absol");
                 MessageChannel channel = p1.getCorrectChannel();
                 MessageHelper.sendMessageToChannelWithButtons(
-                        channel,
-                        Texts.getBean().render(Msg.of("common.actionMenu.remove"), Lang.of(game), game),
-                        buttons);
+                        channel, "Please choose which system you wish to remove your command token from.", buttons);
                 game.setStoredValue("absolMOW", p1.getFaction());
             }
             case "actionCards" -> {
-                String secretScoreMsg = Texts.getBean().render(Msg.of("common.actionMenu.play"), Lang.of(game), game);
+                String secretScoreMsg = "Click a button below to play an action card.";
                 List<Button> acButtons = ActionCardHelper.getActionPlayActionCardButtons(p1);
-                acButtons.add(Buttons.doneDeleteButtons(Lang.of(game)));
+                acButtons.add(Buttons.DONE_DELETE_BUTTONS);
                 List<MessageCreateData> messageList =
                         MessageHelper.getMessageCreateDataObjects(secretScoreMsg, acButtons);
                 for (MessageCreateData message : messageList) {
@@ -1306,8 +1130,7 @@ public class ComponentActionHelper {
                 if (p1.getTg() < 3) {
                     MessageHelper.sendMessageToChannel(
                             event.getMessageChannel(),
-                            Texts.getBean()
-                                    .render(Msg.of("common.componentAction.donTThreeTradeGoods"), Lang.of(game), game));
+                            "You don't have three trade goods to pay your mercenaries. And Bad Things™ happen when you shortchange mercenaries.");
                     return;
                 }
                 String leaderID = game.getStoredValue("mercCommander");
@@ -1334,8 +1157,7 @@ public class ComponentActionHelper {
                         }
                     } else {
                         MessageHelper.sendMessageToChannel(
-                                p1.getCorrectChannel(),
-                                Texts.getBean().render(Msg.of("common.actionMenu.mercenaries"), Lang.of(game), game));
+                                p1.getCorrectChannel(), "## There are no more commanders in the mercenary pile.");
                     }
                 } else {
                     MessageHelper.sendMessageToChannel(
@@ -1360,8 +1182,7 @@ public class ComponentActionHelper {
                 boolean implemented = TeHelperBreakthroughs.handleBreakthroughExhaust(event, game, p1, buttonID);
 
                 if (!implemented) {
-                    String unimplemented =
-                            Texts.getBean().render(Msg.of("common.actionMenu.manual"), Lang.of(game), game);
+                    String unimplemented = "IDK how to do this yet. Please resolve manually.";
                     MessageHelper.sendMessageToChannel(event.getMessageChannel(), unimplemented);
                 }
             }
@@ -1387,23 +1208,12 @@ public class ComponentActionHelper {
             case "turnInBounty" -> {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("common.actionMenu.claim").with("player", p1.getFactionEmoji()),
-                                        Lang.of(game),
-                                        game));
+                        p1.getFactionEmoji() + " has decided to turn in a bounty for 1 VP or 6 Trade goods.");
                 List<Button> buttons = new ArrayList<>();
-                buttons.add(Buttons.blue(
-                        "redeemBounty_6tg", Msg.of("common.actionMenu.trade.button"), Lang.of(game), MiscEmojis.tg));
-                buttons.add(Buttons.green("redeemBounty_vp", Msg.of("common.actionMenu.point.button"), Lang.of(game)));
+                buttons.add(Buttons.blue("redeemBounty_6tg", "Gain 6 Tg", MiscEmojis.tg));
+                buttons.add(Buttons.green("redeemBounty_vp", "Gain Victory Point"));
                 MessageHelper.sendMessageToChannel(
-                        p1.getCorrectChannel(),
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("common.actionMenu.reward").with("player", p1.getRepresentation()),
-                                        Lang.of(game),
-                                        game),
-                        buttons);
+                        p1.getCorrectChannel(), p1.getRepresentation() + " choose your reward.", buttons);
                 Tile tile = getTilePlayerCanTurnInBounty(game, p1);
                 tile.getSpaceUnitHolder().removeAllGalvanize();
             }
@@ -1546,12 +1356,7 @@ public class ComponentActionHelper {
         if (!Mapper.isValidRelic(relicID) || !player.hasRelic(relicID)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.componentAction.invalidRelicOrPlayerDoes")
-                                            .with("relicID", String.valueOf(relicID)),
-                                    Lang.of(game),
-                                    game));
+                    "Invalid relic or player does not have specified relic: `" + relicID + "`");
             return;
         }
         if (MutagenService.isMutagen(relicID)) {
@@ -1578,9 +1383,7 @@ public class ComponentActionHelper {
             player.addExhaustedRelic(relicID);
             purgeOrExhaust = "exhausted";
             MessageHelper.sendMessageToChannelWithButtons(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.actionMenu.target"), Lang.of(game), game),
-                    buttons2);
+                    event.getMessageChannel(), "Use buttons to choose who to use JR-XS455-O on.", buttons2);
 
             // OFFER TCS
             for (Player p2 : game.getRealPlayers()) {
@@ -1589,7 +1392,7 @@ public class ComponentActionHelper {
                     buttons3.add(Buttons.green(
                             "exhaustTCS_" + relicID + "_" + player.getFaction(),
                             "Exhaust Temporal Command Suite to Ready " + relicID));
-                    buttons3.add(Buttons.declineDeleteButtons(Lang.of(game)));
+                    buttons3.add(Buttons.DECLINE_DELETE_BUTTONS);
                     String msg = p2.getRepresentationUnfogged()
                             + " you have the opportunity to exhaust _Temporal Command Suite_ to ready " + relicID
                             + " and potentially resolve a transaction.";
@@ -1602,7 +1405,7 @@ public class ComponentActionHelper {
             List<Button> buttons2 = ButtonHelperActionCards.getCircletButtons(game, player);
             MessageHelper.sendMessageToChannelWithButtons(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.actionMenu.frontier"), Lang.of(game), game),
+                    "Use buttons to choose which system contains the frontier token you wish to explore.",
                     buttons2);
         } else if ("endurance_steroids".equalsIgnoreCase(relicID)) {
             player.addExhaustedRelic(relicID);
@@ -1610,17 +1413,17 @@ public class ComponentActionHelper {
             List<Button> buttons2 = ButtonHelper.getGainCCButtons(player);
             MessageHelper.sendMessageToChannelWithButtons(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.actionMenu.endurance"), Lang.of(game), game),
+                    "Use buttons to gain a command token from _Endurance Steroids_.",
                     buttons2);
         } else if ("the_incursion_gate".equalsIgnoreCase(relicID)) {
             player.addExhaustedRelic(relicID);
             purgeOrExhaust = "exhausted";
             List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "res");
-            Button DoneExhausting = Buttons.doneExhaustingPlanetsFinishComponentAction(Lang.of(game));
+            Button DoneExhausting = Buttons.DONE_EXHAUSTING_PLANETS_FINISH_COMPONENT_ACTION;
             buttons.add(DoneExhausting);
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.actionMenu.exhaustManual"), Lang.of(game), game),
+                    "Ha! As if I'd automate something like this. Please resolve manually. Here's some exhaust buttons though.",
                     buttons);
         } else if ("ancient_radar".equalsIgnoreCase(relicID)) {
             List<Button> buttons = LostLegaciesRelicHandler.getAncientRadarPlanets(event, game, player);
@@ -1680,12 +1483,10 @@ public class ComponentActionHelper {
             case "enigmaticdevice" -> {
                 if (game.isTwilightsFallMode()) {
                     List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "res");
-                    Button DoneExhausting = Buttons.doneExhaustingPlanetsFinishComponentAction(Lang.of(game));
+                    Button DoneExhausting = Buttons.DONE_EXHAUSTING_PLANETS_FINISH_COMPONENT_ACTION;
                     buttons.add(DoneExhausting);
                     MessageHelper.sendMessageToChannel(
-                            event.getMessageChannel(),
-                            Texts.getBean().render(Msg.of("common.actionMenu.resources"), Lang.of(game), game),
-                            buttons);
+                            event.getMessageChannel(), "Use this to spend 6 resources.", buttons);
                     List<String> factionTechs = new ArrayList<>();
                     factionTechs.add("antimatter");
                     factionTechs.add("wavelength");
@@ -1710,9 +1511,7 @@ public class ComponentActionHelper {
                         game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
                     } else {
                         MessageHelper.sendMessageToChannel(
-                                event.getMessageChannel(),
-                                Texts.getBean().render(Msg.of("common.actionMenu.factionTech"), Lang.of(game), game),
-                                buttons);
+                                event.getMessageChannel(), "Gain one of your faction tech.", buttons);
                     }
                 } else {
                     ButtonHelperActionCards.resolveResearch(game, player, event);
@@ -1725,14 +1524,12 @@ public class ComponentActionHelper {
             case "decrypted_cartoglyph" -> DiscordantStarsHelper.drawBlueBackTiles(event, game, player, 3);
             case "throne_of_the_false_emperor" -> {
                 List<Button> buttons = new ArrayList<>();
-                buttons.add(Buttons.green("drawRelic", Msg.of("common.actionMenu.draw.button"), Lang.of(game)));
-                buttons.add(Buttons.blue("thronePoint", Msg.of("common.actionMenu.scoreOther.button"), Lang.of(game)));
-                buttons.add(Buttons.red("deleteButtons", Msg.of("common.actionMenu.scoreOwn.button"), Lang.of(game)));
-                message = Texts.getBean()
-                        .render(
-                                Msg.of("common.actionMenu.throne").with("player", player.getRepresentation()),
-                                Lang.of(game),
-                                game);
+                buttons.add(Buttons.green("drawRelic", "Draw a Relic"));
+                buttons.add(Buttons.blue("thronePoint", "Score a Secret Objective Another Player Has Scored"));
+                buttons.add(Buttons.red("deleteButtons", "Score 1 of Your Unscored Secret Objectives"));
+                message = player.getRepresentation()
+                        + ", please choose one of the options. Reminder than you can't score more secret objectives than normal with this relic (even if they're someone else's), and you can't score the same secret objective twice."
+                        + " If scoring one of your unscored secret objectives, just score it via the normal process after pressing the button.";
                 MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, buttons);
             }
             case "hamitstreasure" -> BeansRelicHandler.resolveHamitsTreasure(game, player, event);
@@ -1751,21 +1548,12 @@ public class ComponentActionHelper {
                 ButtonHelperAgents.resolveArtunoCheck(player, player.getTg() - oldTg);
             }
             case "stellarconverter" -> {
-                message = Texts.getBean()
-                        .render(
-                                Msg.of("common.actionMenu.annihilate")
-                                        .with("player", player.getRepresentationUnfogged()),
-                                Lang.of(game),
-                                game);
+                message = player.getRepresentationUnfogged() + ", please choose the planet you wish to annihilate.";
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(), message, ButtonHelper.getButtonsForStellar(player, game));
             }
             case "passturn" ->
-                MessageHelper.sendMessageToChannelWithButton(
-                        event.getChannel(),
-                        null,
-                        Buttons.REDISTRIBUTE_CCs.withLabel(Texts.getBean()
-                                .render(Msg.of("tactical.end.redistribute.button"), Lang.of(game), game)));
+                MessageHelper.sendMessageToChannelWithButton(event.getChannel(), null, Buttons.REDISTRIBUTE_CCs);
             case "titanprototype",
                     "absol_jr",
                     "circletofthevoid",
@@ -1782,8 +1570,7 @@ public class ComponentActionHelper {
             case "quantum_entangler" -> QuantumEntanglerService.offerQuantumEntanglerTargets(event, game, player);
             default ->
                 MessageHelper.sendMessageToChannel(
-                        event.getChannel(),
-                        Texts.getBean().render(Msg.of("common.actionMenu.relicManual"), Lang.of(game), game));
+                        event.getChannel(), "This relic is not tied to any automation. Please resolve manually.");
         }
     }
 

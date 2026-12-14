@@ -20,9 +20,6 @@ import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.RandomHelper;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.Source.ComponentSource;
@@ -84,8 +81,7 @@ public class OpaAbilitiesHandler {
         if (asteroidCandidates.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("common.opaAbilities.noEligibleAsteroidFieldAnomaly"), Lang.of(game), game));
+                    "No eligible asteroid field anomaly tiles were available for **Occupational Hazard**.");
             ButtonHelper.deleteMessage(event);
             return;
         }

@@ -120,7 +120,7 @@ final class FowSetupPanelDecks {
         List<Button> buttons = new ArrayList<>();
         buttons.addAll(ComponentPanel.pageButtons(
                 target -> PAGE_PREFIX + slotKey + "_" + target, page, pages, "◀ More", "More ▶"));
-        buttons.add(FowSetupPanel.backButton(game));
+        buttons.add(FowSetupPanel.backButton());
         rows.add(ActionRow.of(buttons));
         String text = "### Pick a " + label + "\n**Current:** " + current
                 + (options.isEmpty() ? "\nNo options of this type are defined." : "");

@@ -9,9 +9,6 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -62,13 +59,7 @@ class PlaceDrawableCard extends GameStateSubcommand {
         List<String> deck = getDeck(game, deckType);
         if (deck == null || !isCardTypeValid(deckType, cardId)) {
             MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("setup.placeDrawableCard.cardIdNotValidSelected")
-                                            .with("cardId", String.valueOf(cardId)),
-                                    Lang.of(game),
-                                    game));
+                    event, "That card ID is not valid for the selected deck: `" + cardId + "`.");
             return;
         }
 
@@ -79,14 +70,7 @@ class PlaceDrawableCard extends GameStateSubcommand {
             deck.addLast(cardId);
         }
         MessageHelper.sendMessageToEventChannel(
-                event,
-                Texts.getBean()
-                        .render(
-                                Msg.of("setup.placeDrawableCard.placedCardOtherDeck")
-                                        .with("position", String.valueOf(position))
-                                        .with("deckType", String.valueOf(deckType.replace('_', ' '))),
-                                Lang.of(game),
-                                game));
+                event, "Placed a card on the " + position + " of the " + deckType.replace('_', ' ') + " deck.");
     }
 
     private List<String> getDeck(Game game, String deckType) {

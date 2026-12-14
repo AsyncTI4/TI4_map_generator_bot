@@ -32,9 +32,6 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
@@ -246,15 +243,13 @@ public final class TeHelperTechs {
             Tile tile = game.getTileByPosition(position);
             if (victim == null || tile == null) {
                 MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(),
-                        Texts.getBean().render(Msg.of("common.game.parasiteExpired"), Lang.of(game), game));
+                        player.getCorrectChannel(), "This Neural Parasite button is no longer valid.");
                 return;
             }
             UnitHolder uh = tile.getUnitHolders().get(uhName);
             if (uh == null) {
                 MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(),
-                        Texts.getBean().render(Msg.of("common.game.parasiteExpired"), Lang.of(game), game));
+                        player.getCorrectChannel(), "This Neural Parasite button is no longer valid.");
                 return;
             }
             String location = "in the space area of " + tile.getRepresentationForButtons(game, player);
@@ -319,23 +314,11 @@ public final class TeHelperTechs {
             Tile t = game.getTileByPosition(pos);
             t.getSpaceUnitHolder().addToken(Constants.TOKEN_INGRESS);
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.teHelperTechs.ingressTokenAdded")
-                                            .with("t", String.valueOf(t.getRepresentation())),
-                                    Lang.of(game),
-                                    game));
+                    player.getCorrectChannel(), "Ingress token added to " + t.getRepresentation() + ".");
             initializePlanesplitterStep2(game, player, event);
             ButtonHelper.deleteMessage(event);
         } else {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.teHelperTechs.error").with("buttonID", String.valueOf(buttonID)),
-                                    Lang.of(game),
-                                    game));
+            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Error with " + buttonID);
         }
     }
 
@@ -397,13 +380,7 @@ public final class TeHelperTechs {
             Tile t = game.getTileByPosition(pos);
             t.getSpaceUnitHolder().removeToken(Constants.TOKEN_INGRESS);
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.teHelperTechs.ingressTokenRemovedFrom")
-                                            .with("t", String.valueOf(t.getRepresentation())),
-                                    Lang.of(game),
-                                    game));
+                    player.getCorrectChannel(), "Ingress token removed from " + t.getRepresentation() + ".");
             ButtonHelper.deleteMessage(event);
         }
     }

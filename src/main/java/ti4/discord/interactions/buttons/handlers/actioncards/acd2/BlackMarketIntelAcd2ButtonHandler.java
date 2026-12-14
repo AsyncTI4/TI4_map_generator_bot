@@ -12,7 +12,6 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
-import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.SecretObjectiveModel;
@@ -89,14 +88,16 @@ class BlackMarketIntelAcd2ButtonHandler {
         Player target = game.getPlayerFromColorOrFaction(targetFaction);
 
         if (target == null) {
-            MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), Msg.of("ac.effect.noRecipient"), game);
+            MessageHelper.sendMessageToChannel(
+                    player.getCardsInfoThread(), "Could not find target player; secret objective was not transferred.");
             ButtonHelper.deleteMessage(event);
             return;
         }
 
         Integer soIdentifier = player.getSecretsUnscored().get(soID);
         if (soIdentifier == null) {
-            MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), Msg.of("ac.effect.noSecret"), game);
+            MessageHelper.sendMessageToChannel(
+                    player.getCardsInfoThread(), "Could not find that secret objective in your hand.");
             ButtonHelper.deleteMessage(event);
             return;
         }

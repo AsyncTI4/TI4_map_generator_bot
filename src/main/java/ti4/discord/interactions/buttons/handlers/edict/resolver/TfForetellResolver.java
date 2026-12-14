@@ -11,9 +11,6 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ObjectiveHelper;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.CardEmojis;
 
@@ -25,18 +22,15 @@ public class TfForetellResolver implements EdictResolver {
         List<Button> buttons = new ArrayList<>();
         for (int loc = 1; loc <= game.getPublicObjectives1Peekable().size(); loc++) {
             String id = player.factionButtonChecker() + "foretellPeak_1_" + loc;
-            String label =
-                    Texts.getBean().render(Msg.of("agenda.edict.stage1").with("position", loc), Lang.of(game), game);
+            String label = "Stage 1, Position " + loc;
             buttons.add(Buttons.green(id, label, CardEmojis.Public1alt));
         }
         for (int loc = 1; loc <= game.getPublicObjectives2Peekable().size(); loc++) {
             String id = player.factionButtonChecker() + "foretellPeak_2_" + loc;
-            String label =
-                    Texts.getBean().render(Msg.of("agenda.edict.stage2").with("position", loc), Lang.of(game), game);
+            String label = "Stage 2, Position " + loc;
             buttons.add(Buttons.blue(id, label, CardEmojis.Public2alt));
         }
-        buttons.add(Buttons.DONE_DELETE_BUTTONS.withLabel(
-                Texts.getBean().render(Msg.of("agenda.edict.finish"), Lang.of(game), game)));
+        buttons.add(Buttons.DONE_DELETE_BUTTONS.withLabel("Done Peeking"));
         return buttons;
     }
 
@@ -44,7 +38,8 @@ public class TfForetellResolver implements EdictResolver {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(), playerPing(player), buttons(game, player));
         MessageHelper.sendMessageToChannel(
-                game.getMainGameChannel(), Texts.getBean().render(Msg.of("agenda.edict.rule"), Lang.of(game), game));
+                game.getMainGameChannel(),
+                "## A rules note: the speaker can choose which objective to reveal during status phase. Normally this doesnt matter, but if certain objectives have been peeked at with foretell, the speaker can purposely choose to reveal or not reveal those particular objectives (provided there are other valid options to choose from).");
     }
 
     @ButtonHandler("foretellPeak_")

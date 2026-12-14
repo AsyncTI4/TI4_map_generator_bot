@@ -21,9 +21,6 @@ import ti4.helpers.Units;
 import ti4.helpers.adjacency.Adjacency;
 import ti4.helpers.thirtyk.ThirtyKCards;
 import ti4.helpers.thirtyk.ThirtyKSecrets;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.MessageHelper;
@@ -293,14 +290,10 @@ public class ListPlayerInfoService {
 
     public static void displayerScoringProgression(
             Game game, boolean onlyThisGameObj, MessageChannel channel, String stage1sOrTwos) {
-        MessageHelper.sendMessageToChannel(channel, scoringReport(game, onlyThisGameObj, stage1sOrTwos));
-    }
-
-    static String scoringReport(Game game, boolean onlyThisGameObj, String stage1sOrTwos) {
         StringBuilder msg = new StringBuilder();
         int x = 1;
         if (onlyThisGameObj) {
-            msg.append(Texts.getBean().render(Msg.of("cardsinfo.progress.public"), Lang.of(game), game));
+            msg.append("### Public Objectives\n");
             for (String id : game.getRevealedPublicObjectives().keySet()) {
                 if (Mapper.getPublicObjective(id) != null) {
                     msg.append(representScoring(game, id, x)).append("\n\n");
@@ -332,7 +325,7 @@ public class ListPlayerInfoService {
                 }
             }
         }
-        return msg.toString();
+        MessageHelper.sendMessageToChannel(channel, msg.toString());
     }
 
     public static String representScoring(Game game, String objID, int x) {
@@ -342,17 +335,15 @@ public class ListPlayerInfoService {
     private static String representScoring(Game game, String objID, int x, boolean secret) {
         StringBuilder representation;
         if (secret) {
-            representation = new StringBuilder(x + ". "
-                    + SecretObjectiveInfoService.getSecretObjectiveRepresentation(objID, Lang.of(game)) + "> ");
+            representation = new StringBuilder(
+                    x + ". " + SecretObjectiveInfoService.getSecretObjectiveRepresentation(objID) + "> ");
         } else {
             PublicObjectiveModel model = Mapper.getPublicObjective(objID);
-            representation = new StringBuilder();
-            if (x > 0) representation.append(x).append(". ");
-            representation
-                    .append(model.getRepresentation(false))
-                    .append(" ")
-                    .append(pointsLabel(game, model.getPoints()))
-                    .append("\n> ");
+            if (x > 0) {
+                representation = new StringBuilder(x + ". " + model.getRepresentation() + "\n> ");
+            } else {
+                representation = new StringBuilder(model.getRepresentation() + "\n> ");
+            }
         }
         if (!game.isFowMode()) {
             for (Player player : game.getRealPlayers()) {
@@ -406,13 +397,8 @@ public class ListPlayerInfoService {
         return representation.toString();
     }
 
-    private static String pointsLabel(Game game, int points) {
-        return Texts.getBean().render(Msg.of("cardsinfo.progress.vp").with("points", points), Lang.of(game), game);
-    }
-
     private static String representSecrets(Game game) {
-        StringBuilder representation = new StringBuilder(
-                Texts.getBean().render(Msg.of("cardsinfo.progress.secrets"), Lang.of(game), game) + " ");
+        StringBuilder representation = new StringBuilder("### Scored Secret Objective Count\n> ");
         if (!game.isFowMode()) {
             for (Player player : game.getRealPlayers()) {
                 representation.append(player.getFactionEmoji()).append(": ").append(player.getSoScored());
@@ -426,8 +412,7 @@ public class ListPlayerInfoService {
     }
 
     private static String representSupports(Game game) {
-        StringBuilder representation = new StringBuilder(
-                Texts.getBean().render(Msg.of("cardsinfo.progress.support"), Lang.of(game), game) + " ");
+        StringBuilder representation = new StringBuilder("### _Supports For The Thrones_ Victory Points\n> ");
         if (!game.isFowMode()) {
             for (Player player : game.getRealPlayers()) {
                 representation
@@ -459,8 +444,7 @@ public class ListPlayerInfoService {
     }
 
     private static String representTransferablePoints(Game game) {
-        StringBuilder representation = new StringBuilder(
-                Texts.getBean().render(Msg.of("cardsinfo.progress.transferable"), Lang.of(game), game));
+        StringBuilder representation = new StringBuilder("### Transferable Victory Points");
         if (!game.isFowMode()) {
             for (var objective : game.getCustomPublicVP().entrySet()) {
                 String mutablePointRepresentation = getTransferablePointRepresentation(objective.getKey());
@@ -473,24 +457,23 @@ public class ListPlayerInfoService {
                 representation
                         .append("\n> ")
                         .append(mutablePointRepresentation)
-                        .append(" ")
-                        .append(pointsLabel(game, objective.getValue()))
+                        .append(" (")
+                        .append(objective.getValue())
+                        .append(" VP)")
                         .append(": ")
                         .append(scoringPlayers.stream()
                                 .map(game::getPlayer)
                                 .filter(Objects::nonNull)
                                 .map(Player::getRepresentationNoPing)
                                 .reduce((a, b) -> a + ", " + b)
-                                .orElse(Texts.getBean()
-                                        .render(Msg.of("cardsinfo.progress.vacant"), Lang.of(game), game)));
+                                .orElse("Not currently held"));
             }
         }
         return representation.toString();
     }
 
     private static String representTotalVPs(Game game) {
-        StringBuilder representation = new StringBuilder(
-                Texts.getBean().render(Msg.of("cardsinfo.progress.total"), Lang.of(game), game) + " ");
+        StringBuilder representation = new StringBuilder("## Total Victory Points\n> ");
         if (!game.isFowMode()) {
             for (Player player : game.getRealPlayers()) {
                 representation

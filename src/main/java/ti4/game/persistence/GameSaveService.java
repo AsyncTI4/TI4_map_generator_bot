@@ -39,9 +39,6 @@ import ti4.helpers.settingsFramework.menus.BaseGameMiniMiltySettings;
 import ti4.helpers.settingsFramework.menus.DraftSystemSettings;
 import ti4.helpers.settingsFramework.menus.FrankenSettings;
 import ti4.helpers.settingsFramework.menus.MiltySettings;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.json.JsonMapperManager;
 import ti4.json.UnitKeyMapKeyDeserializer;
 import ti4.json.UnitKeyMapKeySerializer;
@@ -95,8 +92,7 @@ class GameSaveService {
             game.setRevisionKey(previousRevision);
             BotLogger.critical(new LogOrigin(game), "Could not save map: " + game.getName(), e);
             MessageHelper.sendMessageToChannel(
-                    game.getActionsChannel(),
-                    Texts.getBean().render(Msg.of("common.gameSave.failedSaveGameDuringLast"), Lang.of(game), game));
+                    game.getActionsChannel(), "Failed to save the game during the last command.");
             return false;
         } finally {
             deleteTemporaryFileIfNeeded(temporarySavePath);

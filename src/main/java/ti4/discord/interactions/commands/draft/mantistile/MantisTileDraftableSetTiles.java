@@ -10,9 +10,6 @@ import ti4.draft.DraftItem;
 import ti4.draft.items.BlueTileDraftItem;
 import ti4.draft.items.RedTileDraftItem;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.TileHelper;
 import ti4.model.TileModel;
@@ -31,7 +28,7 @@ class MantisTileDraftableSetTiles extends GameStateSubcommand {
         if (draftable == null) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.game.mantisRequired"), Lang.of(getGame()), getGame()));
+                    "Mantis tile isn't draftable; you may need `/draft manage add_draftable MantisTile`.");
             return;
         }
         if (event.getOption("tiles") == null) {
@@ -52,25 +49,12 @@ class MantisTileDraftableSetTiles extends GameStateSubcommand {
         for (String tileID : tileIDs) {
             TileModel tile = TileHelper.getTileById(tileID);
             if (tile == null) {
-                MessageHelper.sendMessageToChannel(
-                        event.getChannel(),
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("setup.mantisTileDraftableSetTiles.unknownTileId")
-                                                .with("tileID", String.valueOf(tileID)),
-                                        Lang.of(getGame()),
-                                        getGame()));
+                MessageHelper.sendMessageToChannel(event.getChannel(), "Unknown tile ID: " + tileID + ".");
                 return;
             }
             if (tile.getTileBack() != TileBack.BLUE && tile.getTileBack() != TileBack.RED) {
                 MessageHelper.sendMessageToChannel(
-                        event.getChannel(),
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("setup.mantisTileDraftableSetTiles.tileIdNotBlueOr")
-                                                .with("tileID", String.valueOf(tileID)),
-                                        Lang.of(getGame()),
-                                        getGame()));
+                        event.getChannel(), "Tile ID " + tileID + " is not a blue or red tile.");
                 return;
             }
             if (tile.getTileBack() == TileBack.BLUE) {
@@ -81,12 +65,6 @@ class MantisTileDraftableSetTiles extends GameStateSubcommand {
         }
 
         MessageHelper.sendMessageToChannel(
-                event.getChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("setup.mantisTileDraftableSetTiles.setDraftUseProvidedTiles")
-                                        .with("tileIDs", String.valueOf(tileIDs.size())),
-                                Lang.of(getGame()),
-                                getGame()));
+                event.getChannel(), "Set the draft to use the provided " + tileIDs.size() + " tiles.");
     }
 }

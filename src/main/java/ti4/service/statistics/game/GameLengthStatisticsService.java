@@ -13,8 +13,6 @@ import ti4.game.Game;
 import ti4.game.persistence.ConsumeGameUtility;
 import ti4.helpers.Helper;
 import ti4.helpers.SortHelper;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -52,10 +50,7 @@ class GameLengthStatisticsService {
                     .append('\n');
         }
         MessageHelper.sendMessageToThread(
-                (MessageChannelUnion) event.getMessageChannel(),
-                Msg.of("common.gameLengthStatistics.gameLengths"),
-                Lang.of(event, null),
-                longMsg.toString());
+                (MessageChannelUnion) event.getMessageChannel(), "Game Lengths", longMsg.toString());
     }
 
     private void calculate(

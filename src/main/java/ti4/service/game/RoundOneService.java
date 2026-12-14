@@ -16,9 +16,6 @@ import ti4.helpers.Constants;
 import ti4.helpers.Helper;
 import ti4.helpers.RandomHelper;
 import ti4.helpers.adjacency.Adjacency;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -83,9 +80,7 @@ public class RoundOneService {
         buttons.add(Buttons.green("startOfGameObjReveal", message));
 
         MessageHelper.sendMessageToChannelWithButtons(
-                game.getMainGameChannel(),
-                Texts.getBean().render(Msg.of("setup.roundOne.pressButtonAfterEveryoneHas"), Lang.of(game), game),
-                buttons);
+                game.getMainGameChannel(), "Press this button after everyone has discarded.", buttons);
         Player speaker = null;
         if (game.getPlayer(game.getSpeakerUserID()) != null) {
             speaker = game.getPlayers().get(game.getSpeakerUserID());
@@ -93,7 +88,7 @@ public class RoundOneService {
         if (speaker == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("setup.roundOne.speakerNotYetAssignedSecret"), Lang.of(game), game));
+                    "Speaker is not yet assigned. Secret objectives have been dealt, but please assign speaker soon (command is `/player speaker`).");
         }
 
         for (Player player : game.getRealPlayers()) {

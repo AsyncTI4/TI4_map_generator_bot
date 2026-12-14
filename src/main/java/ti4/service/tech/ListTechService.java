@@ -30,8 +30,6 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.RegexHelper;
 import ti4.helpers.RelicHelper;
 import ti4.helpers.Units.UnitKey;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.StrategyCardModel;
@@ -291,13 +289,11 @@ public class ListTechService {
         }
 
         if (dwsBt) {
-            buttons.add(Buttons.gray(
-                    "acquireATechWithDwsBt_second", Msg.of("common.game.otherTech.button"), Lang.of(game)));
+            buttons.add(Buttons.gray("acquireATechWithDwsBt_second", "Get Other Technology"));
         } else if (game.isComponentAction()) {
-            buttons.add(Buttons.gray("acquireATech", Msg.of("common.game.otherTech.button"), Lang.of(game)));
+            buttons.add(Buttons.gray("acquireATech", "Get Other Technology"));
         } else {
-            buttons.add(
-                    Buttons.gray("acquireATechWithSC_second", Msg.of("common.game.otherTech.button"), Lang.of(game)));
+            buttons.add(Buttons.gray("acquireATechWithSC_second", "Get Other Technology"));
         }
         String message = player.getRepresentation() + ", please choose which technology you wish to get.";
         if (MigoPromissoryHandler.hasExtractionScience(player, game)) {

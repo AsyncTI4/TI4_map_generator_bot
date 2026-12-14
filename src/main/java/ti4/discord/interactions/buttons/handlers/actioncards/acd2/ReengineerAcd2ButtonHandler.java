@@ -12,7 +12,6 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
-import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.emoji.CardEmojis;
@@ -47,7 +46,7 @@ class ReengineerAcd2ButtonHandler {
         String lastDiscard = lastDiscard(game, player);
         if (lastDiscard == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(), Msg.of("ac.effect.noDiscard").with("card", "_Reengineer_"), game);
+                    player.getCardsInfoThread(), "There is no action card in the discard pile for _Reengineer_.");
         } else {
             String name = Mapper.getActionCard(lastDiscard).getName();
             game.pickActionCard(player.getUserID(), game.getDiscardActionCards().get(lastDiscard));

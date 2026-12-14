@@ -5,9 +5,6 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.draft.DraftButtonService;
 import ti4.service.draft.DraftChoice;
@@ -40,14 +37,7 @@ class DraftManagerMakePick extends GameStateSubcommand {
                 event.getOption(Constants.DRAFTABLE_CHOICE_KEY_OPTION).getAsString();
         Draftable draftable = draftManager.getDraftable(draftableType);
         if (draftable == null) {
-            MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("setup.draftManagerMakePick.noDraftableType")
-                                            .with("draftableType", String.valueOf(draftableType)),
-                                    Lang.of(game),
-                                    game));
+            MessageHelper.sendMessageToChannel(event.getChannel(), "No draftable of type: " + draftableType);
             return;
         }
         try {
@@ -55,13 +45,7 @@ class DraftManagerMakePick extends GameStateSubcommand {
             if (choice == null) {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("setup.draftManagerMakePick.noChoiceKeyDraftableType")
-                                                .with("choiceKey", String.valueOf(choiceKey))
-                                                .with("draftableType", String.valueOf(draftableType)),
-                                        Lang.of(game),
-                                        game));
+                        "No choice with key: " + choiceKey + " in draftable of type: " + draftableType);
                 return;
             }
             String outcome = draftManager.routeCommand(
@@ -70,25 +54,11 @@ class DraftManagerMakePick extends GameStateSubcommand {
                     draftable.makeCommandKey(choiceKey),
                     CommandSource.SLASH_COMMAND);
             if (DraftButtonService.isError(outcome)) {
-                MessageHelper.sendMessageToChannel(
-                        event.getChannel(),
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("setup.draftManagerMakePick.couldNotMakePick")
-                                                .with("outcome", String.valueOf(outcome)),
-                                        Lang.of(game),
-                                        game));
+                MessageHelper.sendMessageToChannel(event.getChannel(), "Could not make pick: " + outcome);
             }
             // TODO: Handle magic strings from routeCommand, such as "delete button"
         } catch (IllegalArgumentException e) {
-            MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("setup.draftManagerMakePick.couldNotMakePickByError")
-                                            .with("error", String.valueOf(e.getMessage())),
-                                    Lang.of(game),
-                                    game));
+            MessageHelper.sendMessageToChannel(event.getChannel(), "Could not make pick: " + e.getMessage());
         }
     }
 }

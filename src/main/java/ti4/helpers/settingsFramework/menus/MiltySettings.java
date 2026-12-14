@@ -16,8 +16,6 @@ import ti4.helpers.settingsFramework.settings.BooleanSetting;
 import ti4.helpers.settingsFramework.settings.ChoiceSetting;
 import ti4.helpers.settingsFramework.settings.IntegerSetting;
 import ti4.helpers.settingsFramework.settings.SettingInterface;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
 import ti4.model.MapTemplateModel;
 import ti4.model.Mapper;
 import ti4.model.Source.ComponentSource;
@@ -53,17 +51,17 @@ public class MiltySettings extends SettingsMenu {
     // Constructor & Initialization
     // ---------------------------------------------------------------------------------------------------------------------------------
     public MiltySettings(@NotNull Game game, JsonNode json) {
-        super("main", Msg.of("setup.menu.draft.title"), Msg.of("setup.menu.draft.description"), null, Lang.of(game));
+        super("main", "Draft Settings", "Edit draft settings, then start the draft!", null);
         this.game = game;
 
         // Initialize default values
-        draftMode = new ChoiceSetting<>("DraftType", draftText("setup.setting.DraftType"), "milty");
+        draftMode = new ChoiceSetting<>("DraftType", "Draft Type", "milty");
         draftMode.setEmoji(MiltyDraftEmojis.sliceA);
         draftMode.setAllValues(
                 Arrays.stream(DraftingMode.values()).collect(Collectors.toMap(DraftingMode::toString, x -> x)));
         draftMode.setShow(DraftingMode::toString);
-        randomGalacticEvents = new IntegerSetting("RandomEvents", draftText("setup.setting.RandomEvents"), 0, 0, 3, 1);
-        trueRandomGalaxy = new BooleanSetting("TrueRandomGalaxy", draftText("setup.setting.TrueRandomGalaxy"), false);
+        randomGalacticEvents = new IntegerSetting("RandomEvents", "Random Galactic Events", 0, 0, 3, 1);
+        trueRandomGalaxy = new BooleanSetting("TrueRandomGalaxy", "True Random Galaxy", false);
 
         // TODO: Need a REAL way to set this up
         if (game.getMapTemplateID() != null) {
@@ -132,9 +130,9 @@ public class MiltySettings extends SettingsMenu {
         String prefix = menuAction + "_" + navId() + "_";
 
         if (randomSetup) {
-            buttons.add(Buttons.green(prefix + "startRandomSetup", draftText("setup.draft.startRandom.button")));
+            buttons.add(Buttons.green(prefix + "startRandomSetup", "Start Random Setup!"));
         } else {
-            buttons.add(Buttons.green(prefix + "startMilty", draftText("setup.draft.startMilty.button")));
+            buttons.add(Buttons.green(prefix + "startMilty", "Start Milty Draft!"));
         }
         return buttons;
     }

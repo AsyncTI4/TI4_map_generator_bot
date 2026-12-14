@@ -687,19 +687,17 @@ public final class AgendaHelper {
             message.append('\n')
                     .append(
                             game.isFowMode()
-                                    ? Texts.getBean().render(Msg.of("agenda.extra.before"), Lang.of(game), game)
-                                    : filibusterPlayer.getRepresentationNoPing() + " "
-                                            + Texts.getBean()
-                                                    .render(Msg.of("agenda.extra.filibuster"), Lang.of(game), game));
+                                    ? "A player may use an ability before this agenda is resolved."
+                                    : filibusterPlayer.getRepresentationNoPing()
+                                            + " may exhaust _Filibustered Legislation_ before this agenda is resolved.");
         }
         if (veiledNetworkingPlayer != null) {
             message.append('\n')
                     .append(
                             game.isFowMode()
-                                    ? Texts.getBean().render(Msg.of("agenda.extra.cancel"), Lang.of(game), game)
-                                    : veiledNetworkingPlayer.getRepresentationNoPing() + " "
-                                            + Texts.getBean()
-                                                    .render(Msg.of("agenda.extra.veiled"), Lang.of(game), game));
+                                    ? "A player may spend 1 strategy token to resolve this agenda with no effect."
+                                    : veiledNetworkingPlayer.getRepresentationNoPing()
+                                            + " may spend 1 strategy token to resolve _Veiled Networking_ (Steel).");
         }
         if (filibusterPlayer != null && veiledNetworkingPlayer != null) {
             message.append('\n').append(text(Msg.of("agenda.resolve.speakerOrderReminder"), game));
@@ -1039,10 +1037,7 @@ public final class AgendaHelper {
                     if (winningR != null && specificVote.contains("Sanction")) {
                         List<Player> loseFleetPlayers = getWinningVoters(winner, game);
                         for (Player p2 : loseFleetPlayers) {
-                            MahactTokenService.removeFleetCC(
-                                    game,
-                                    p2,
-                                    Texts.getBean().render(Msg.of("agenda.extra.sanction"), Lang.of(game), game));
+                            MahactTokenService.removeFleetCC(game, p2, "due to voting the same way as a _Sanction_");
                         }
                     }
 
@@ -1054,9 +1049,8 @@ public final class AgendaHelper {
                             ButtonHelperAbilities.pillageCheck(p2, game);
                             MessageHelper.sendMessageToChannel(
                                     p2.getCorrectChannel(),
-                                    p2.getRepresentation() + " "
-                                            + Texts.getBean()
-                                                    .render(Msg.of("agenda.extra.lobby"), Lang.of(game), game));
+                                    p2.getRepresentation()
+                                            + " you gained trade goods due to voting the same way as _Corporate Lobbying_.");
                             ButtonHelper.checkFleetInEveryTile(p2, game);
                         }
                     }
@@ -1076,10 +1070,8 @@ public final class AgendaHelper {
                         MessageHelper.sendMessageToChannel(
                                 game.getMainGameChannel(),
                                 FoWHelper.actorOrAnon(game, winningR, "Someone")
-                                        + " "
-                                        + Texts.getBean().render(Msg.of("agenda.extra.sanctum"), Lang.of(game), game)
-                                        + " "
-                                        + Texts.getBean().render(Msg.of("agenda.extra.draw"), Lang.of(game), game));
+                                        + " correctly predicted the outcome with _Inner Sanctum_. "
+                                        + "Each player who voted for that outcome drew 1 action card.");
                     }
 
                     if (winningR != null
@@ -1088,7 +1080,7 @@ public final class AgendaHelper {
                         MessageHelper.sendMessageToChannelWithButtons(
                                 winningR.getCorrectChannel(),
                                 winningR.getRepresentation()
-                                        + Texts.getBean().render(Msg.of("agenda.extra.klepto"), Lang.of(game), game),
+                                        + ", please resolve _Kleptocratic Politics_ by using the buttons below. You do not spend a command token when doing this, if it removes one just use /player stats to add one back.",
                                 ButtonHelperHeroes.getSecondaryButtons(game));
                     }
 
@@ -1157,8 +1149,7 @@ public final class AgendaHelper {
                             MessageHelper.sendMessageToChannelWithButtons(
                                     channel,
                                     identity
-                                            + Texts.getBean()
-                                                    .render(Msg.of("agenda.extra.schematics"), Lang.of(game), game),
+                                            + ", please resolve _Schematics Rider_ by using the button to get the pre-selected technology.",
                                     List.of(Buttons.GET_A_TECH));
                         }
                         if (specificVote.contains("Leadership Rider")) {
@@ -1260,7 +1251,7 @@ public final class AgendaHelper {
                         }
                         if (specificVote.contains("Armament Rider")) {
                             String message = identity
-                                    + Texts.getBean().render(Msg.of("agenda.extra.armament"), Lang.of(game), game);
+                                    + ", you have an _Armament Rider_ to resolve. Please choose the system in which you wish to produce 2 units each with cost 4 or less.";
 
                             List<Tile> tiles = CheckUnitContainmentService.getTilesContainingPlayersUnits(
                                     game, winningR, UnitType.Spacedock);
@@ -1275,7 +1266,7 @@ public final class AgendaHelper {
                         }
                         if (specificVote.contains("Production Rider")) {
                             String message = identity
-                                    + Texts.getBean().render(Msg.of("agenda.extra.production"), Lang.of(game), game);
+                                    + ", you have a _Production Rider_ to resolve. Please choose the system in which you wish to produce up to 2 units each with cost 4 or less.";
 
                             List<Tile> tiles = CheckUnitContainmentService.getTilesContainingPlayersUnits(
                                     game, winningR, UnitType.Spacedock);
@@ -1290,37 +1281,31 @@ public final class AgendaHelper {
                         }
                         if (specificVote.contains("Defense Rider")) {
                             String message = identity
-                                    + Texts.getBean().render(Msg.of("agenda.extra.defense"), Lang.of(game), game);
+                                    + ", you have a _Defense Rider_ to resolve. Please choose up to 2 planets on which you wish to place PDS.";
                             List<Button> buttons = List.of(Buttons.green(
-                                    winningR.factionButtonChecker() + "resolveDefenseRider",
-                                    Msg.of("agenda.extra.defense.button"),
-                                    Lang.of(game)));
+                                    winningR.factionButtonChecker() + "resolveDefenseRider", "Resolve Defense Rider"));
                             MessageHelper.sendMessageToChannelWithButtons(channel, message, buttons);
                         }
 
                         if (specificVote.contains("Project Rider")) {
                             List<Button> buttons = List.of(Buttons.green(
                                     winningR.factionButtonChecker() + "resolveProjectRiderReward",
-                                    Msg.of("agenda.extra.project.button"),
-                                    Lang.of(game)));
+                                    "Resolve Project Rider"));
                             MessageHelper.sendMessageToChannelWithButtons(
                                     channel,
                                     identity
-                                            + Texts.getBean()
-                                                    .render(Msg.of("agenda.extra.project"), Lang.of(game), game),
+                                            + ", you have a _Project Rider_ to resolve. Use the button to retrieve the action cards you selected when you played it.",
                                     buttons);
                         }
 
                         if (specificVote.contains("Classified Rider")) {
                             List<Button> buttons = List.of(Buttons.green(
                                     winningR.factionButtonChecker() + "resolveClassifiedRider",
-                                    Msg.of("agenda.extra.classified.button"),
-                                    Lang.of(game)));
+                                    "Resolve Classified Rider"));
                             MessageHelper.sendMessageToChannelWithButtons(
                                     channel,
                                     identity
-                                            + Texts.getBean()
-                                                    .render(Msg.of("agenda.extra.classified"), Lang.of(game), game),
+                                            + ", you have a _Classified Rider_ to resolve. Use the button to choose 1 of the top 3 secret objectives.",
                                     buttons);
                         }
 
@@ -1338,44 +1323,34 @@ public final class AgendaHelper {
                         if (specificVote.contains("Frontier Rider")) {
                             ButtonHelperStats.replenishComms(event, game, winningR, true);
                             String message = identity
-                                    + Texts.getBean().render(Msg.of("agenda.extra.frontier"), Lang.of(game), game)
-                                    + " " + Texts.getBean().render(Msg.of("agenda.extra.explore"), Lang.of(game), game);
+                                    + ", due to having a winning _Frontier Rider_, your commodities have been replenished"
+                                    + " and you may explore a frontier token on the game board.";
                             // Emptiness must be judged on the raw list: the display list always carries a
                             // Blind Target button in fog.
                             if (!ButtonHelperActionCards.hasFrontierTokenTargets(game, winningR)) {
                                 MessageHelper.sendMessageToChannel(
-                                        channel,
-                                        message + " "
-                                                + Texts.getBean()
-                                                        .render(
-                                                                Msg.of("agenda.extra.noFrontier"),
-                                                                Lang.of(game),
-                                                                game));
+                                        channel, message + " There are no frontier tokens available to explore.");
                             } else {
                                 MessageHelper.sendMessageToChannelWithButtons(
                                         channel,
-                                        message + " "
-                                                + Texts.getBean()
-                                                        .render(Msg.of("agenda.extra.system"), Lang.of(game), game),
+                                        message + " Choose the system you wish to explore.",
                                         ButtonHelperActionCards.getFrontierTokenButtons(game, winningR));
                             }
                         }
                         if (specificVote.contains("Relic Rider")) {
                             MessageHelper.sendMessageToChannel(
                                     channel,
-                                    identity + " "
-                                            + Texts.getBean()
-                                                    .render(Msg.of("agenda.extra.relic"), Lang.of(game), game));
+                                    identity + " due to having a winning _Relic Rider_, you have gained a Relic.");
                             RelicHelper.drawRelicAndNotify(winningR, event, game);
                         }
                         if (specificVote.contains("Exploration Rider (LL)")) {
                             String message = identity
-                                    + Texts.getBean().render(Msg.of("agenda.extra.explorationLL"), Lang.of(game), game);
+                                    + ", you have a winning _Exploration Rider_. Choose one controlled planet of each trait to explore.";
                             MessageHelper.sendMessageToChannel(channel, message);
                             ExplorationRiderLLButtonHandler.offerReward(game, winningR);
                         } else if (specificVote.contains("Exploration Rider")) {
                             String message = identity
-                                    + Texts.getBean().render(Msg.of("agenda.extra.exploration"), Lang.of(game), game);
+                                    + ", you have a winning _Exploration Rider_. Choose a non-cultural planet to explore.";
                             MessageHelper.sendMessageToChannel(channel, message);
                             ButtonHelperActionCards.sendExplorationRiderButtons(winningR, game, 3, Set.of());
                         }
@@ -1394,30 +1369,24 @@ public final class AgendaHelper {
                             if (!getWinningVoters(winner, game).contains(winningR)
                                     && !getLosingVoters(winner, game).contains(winningR)) {
                                 List<Button> buttons = ButtonHelper.getGainCCButtons(winningR);
-                                String message = identity
-                                        + Texts.getBean().render(Msg.of("agenda.extra.tokens"), Lang.of(game), game)
-                                        + " "
+                                String message = identity + ", your current command tokens are "
                                         + winningR.getCCRepresentation()
-                                        + Texts.getBean()
-                                                .render(Msg.of("agenda.extra.gainTokens"), Lang.of(game), game);
+                                        + ". Use buttons to gain command tokens.";
                                 game.setStoredValue(
                                         "originalCCsFor" + winningR.getFaction(), winningR.getCCRepresentation());
                                 MessageHelper.sendMessageToChannel(
                                         channel,
                                         identity
-                                                + Texts.getBean()
-                                                        .render(Msg.of("agenda.extra.ordagka"), Lang.of(game), game));
+                                                + ", please resolve Ordagka, the Atokera commander, by using the button to gain 1 command token.");
                                 MessageHelper.sendMessageToChannelWithButtons(channel, message, buttons);
                             }
                         }
                         if (specificVote.contains("Tarrock Ability")) {
-                            String message = winningR.getFactionEmoji() + " "
-                                    + Texts.getBean().render(Msg.of("agenda.extra.drawSecret"), Lang.of(game), game);
+                            String message = winningR.getFactionEmoji() + " drew a secret objective.";
                             game.drawSecretObjective(winningR.getUserID());
                             if (winningR.hasAbility("plausible_deniability")) {
                                 game.drawSecretObjective(winningR.getUserID());
-                                message += " "
-                                        + Texts.getBean().render(Msg.of("agenda.extra.second"), Lang.of(game), game);
+                                message += " Drew a second secret objective due to **Plausible Deniability**.";
                             }
                             if (winningR.hasAbility("multitasking")) {
                                 LunariumAbilityHandler.offerFactionSheetCCButtons(game, winningR);
@@ -1430,7 +1399,7 @@ public final class AgendaHelper {
                         }
                         if (specificVote.contains("Kyro Rider")) {
                             String message = winningR.getRepresentationUnfogged()
-                                    + Texts.getBean().render(Msg.of("agenda.extra.kyro"), Lang.of(game), game);
+                                    + ", please choose which planet you wish to drop 3 infantry on";
                             List<Button> buttons = new ArrayList<>(
                                     Helper.getPlanetPlaceUnitButtons(winningR, game, "3gf", "placeOneNDone_skipbuild"));
                             MessageHelper.sendMessageToChannelWithButtons(
@@ -1975,8 +1944,8 @@ public final class AgendaHelper {
                 if (!prevoting) {
                     MessageHelper.sendMessageToChannelWithButtons(
                             player.getCorrectChannel(),
-                            player.getRepresentation() + " "
-                                    + Texts.getBean().render(Msg.of("agenda.extra.infantry"), Lang.of(game), game),
+                            player.getRepresentation()
+                                    + " please remove 1 infantry to pay for Silas Deriga, the Kyro commander.",
                             ButtonHelperModifyUnits.getRemoveThisTypeOfUnitButton(player, game, "infantry"));
                 }
             }
@@ -1985,8 +1954,8 @@ public final class AgendaHelper {
                 if (!prevoting && !transformButtons.isEmpty()) {
                     MessageHelper.sendMessageToChannelWithButtons(
                             player.getCorrectChannel(),
-                            player.getRepresentation() + " "
-                                    + Texts.getBean().render(Msg.of("agenda.extra.damage"), Lang.of(game), game),
+                            player.getRepresentation()
+                                    + " choose a ship to damage for 4 votes via _Transformation Protocol_.",
                             transformButtons);
                 }
             }
@@ -2182,18 +2151,14 @@ public final class AgendaHelper {
 
             if (game.playerHasLeaderUnlockedOrAlliance(player, "kyrocommander")) {
                 planetButtons.add(Buttons.gray(
-                        "exhaustForVotes_kyrocommanderInf",
-                        Msg.of("agenda.extra.kill.button"),
-                        Lang.of(game),
-                        FactionEmojis.kyro));
+                        "exhaustForVotes_kyrocommanderInf", "Kill Infantry for 1 Vote per Kill", FactionEmojis.kyro));
             }
 
             if (game.playerHasLeaderUnlockedOrAlliance(player, "augerscommander")) {
                 int count = player.getTechs().size() / 2;
                 planetButtons.add(Buttons.gray(
                         "exhaustForVotes_augerscommander_" + count,
-                        Msg.of("agenda.extra.ilyxum.button").with("count", count),
-                        Lang.of(game),
+                        "Use Ilyxum Commander Votes (" + count + ")",
                         FactionEmojis.augers));
             }
 
@@ -2206,8 +2171,7 @@ public final class AgendaHelper {
                 int shardVotes = 2 * count; // +2 votes per Absol shard
                 Button button = Buttons.gray(
                         "exhaustForVotes_absolShard_" + shardVotes,
-                        Msg.of("agenda.extra.shard.button").with("count", shardVotes),
-                        Lang.of(game),
+                        "Use Shard of the Throne Votes (" + shardVotes + ")",
                         SourceEmojis.Absol);
                 planetButtons.add(button);
             }
@@ -2216,8 +2180,7 @@ public final class AgendaHelper {
                 int count = game.getRealPlayers().size();
                 Button button = Buttons.gray(
                         "exhaustForVotes_absolsyncretone_" + count,
-                        Msg.of("agenda.extra.syncretone.button").with("count", count),
-                        Lang.of(game),
+                        "Use Syncretone Votes (" + count + ")",
                         SourceEmojis.Absol);
                 planetButtons.add(button);
             }
@@ -2227,8 +2190,7 @@ public final class AgendaHelper {
                 int fleetCC = player.getFleetCC();
                 planetButtons.add(Buttons.gray(
                         "exhaustForVotes_dsghotg_" + fleetCC,
-                        Msg.of("agenda.extra.ghoti.button").with("count", fleetCC),
-                        Lang.of(game),
+                        "Silly Ghoti Tech Votes (" + fleetCC + ")",
                         FactionEmojis.ghoti));
             }
 
@@ -2777,10 +2739,7 @@ public final class AgendaHelper {
         }
         // Kyro Alliance
         if (game.playerHasLeaderUnlockedOrAlliance(player, "kyrocommander")) {
-            additionalVotesAndSources.put(
-                    FactionEmojis.kyro + " "
-                            + Texts.getBean().render(Msg.of("agenda.extra.alliance"), Lang.of(game), game),
-                    0);
+            additionalVotesAndSources.put(FactionEmojis.kyro + " Alliance not calculated", 0);
         }
 
         // Absol Shard of the Throne
@@ -2801,26 +2760,19 @@ public final class AgendaHelper {
         }
         if (game.playerHasLeaderUnlockedOrAlliance(player, "augerscommander")) {
             int count = player.getTechs().size() / 2;
-            additionalVotesAndSources.put(
-                    FactionEmojis.augers + Texts.getBean().render(Msg.of("agenda.extra.ilyxum"), Lang.of(game), game),
-                    count);
+            additionalVotesAndSources.put(FactionEmojis.augers + "Ilyxum Commander", count);
         }
 
         // Dreaming Throne Commander
         if (game.playerHasLeaderUnlockedOrAlliance(player, "dreamcommander")) {
             int count = DreamLeadersHandler.getDreamCommanderVoteCount(game, player);
-            additionalVotesAndSources.put(
-                    FactionEmojis.dream + Texts.getBean().render(Msg.of("agenda.extra.throne"), Lang.of(game), game),
-                    count);
+            additionalVotesAndSources.put(FactionEmojis.dream + "Dreaming Throne Commander", count);
         }
 
         // Ghoti Wayfarer Tech
         if (player.hasTechReady("dsghotg")) {
             int fleetCC = player.getFleetCC();
-            additionalVotesAndSources.put(
-                    TechEmojis.BioticTech + " "
-                            + Texts.getBean().render(Msg.of("agenda.extra.ghoti"), Lang.of(game), game),
-                    fleetCC);
+            additionalVotesAndSources.put(TechEmojis.BioticTech + " Some Silly Ghoti Tech", fleetCC);
         }
 
         // Viability Patch Xxcha PN
@@ -2872,8 +2824,8 @@ public final class AgendaHelper {
 
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        player.getRepresentation() + " "
-                                + Texts.getBean().render(Msg.of("agenda.extra.readied"), Lang.of(game), game));
+                        player.getRepresentation()
+                                + " readied _Kleptocratic Politics_ due to the agenda being resolved with no effect.");
             }
         }
         List<Button> resActionRow = new ArrayList<>();
@@ -2889,9 +2841,8 @@ public final class AgendaHelper {
                     event.getChannel(),
                     game.getPing()
                             + (game.isFowMode()
-                                    ? Texts.getBean().render(Msg.of("agenda.extra.noEffect"), Lang.of(game), game)
-                                    : Texts.getBean()
-                                            .render(Msg.of("agenda.extra.noEffectWait"), Lang.of(game), game)));
+                                    ? "Resolving agenda with no effect. The next agenda reveal is waiting for a player to resolve an ability."
+                                    : "Resolving agenda with no effect. The next agenda reveal is waiting for Veylor to resolve _Tight Scheduling_."));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -3121,8 +3072,8 @@ public final class AgendaHelper {
                     channel,
                     game.getPing()
                             + (game.isFowMode()
-                                    ? Texts.getBean().render(Msg.of("agenda.extra.wait"), Lang.of(game), game)
-                                    : Texts.getBean().render(Msg.of("agenda.extra.waitVeylor"), Lang.of(game), game)));
+                                    ? "The agenda reveal is waiting for a player to resolve an ability."
+                                    : "The agenda reveal is waiting for Veylor to resolve _Tight Scheduling_."));
             return;
         }
         game.setStoredValue("agendaCount", aCount + "");
@@ -3145,11 +3096,7 @@ public final class AgendaHelper {
         if (!"action".equalsIgnoreCase(game.getPhaseOfGame())) {
             game.setPhaseOfGame("agendawaiting");
             if (aCount == 1) {
-                GMService.logActivity(
-                        game,
-                        Texts.getBean()
-                                .render(Msg.of("agenda.extra.log").with("round", game.getRound()), Lang.of(game), game),
-                        true);
+                GMService.logActivity(game, "**Agenda** Phase for Round " + game.getRound() + " started.", true);
                 FowCommunicationThreadService.checkAllCommThreads(game);
             }
         } else {
@@ -3165,8 +3112,8 @@ public final class AgendaHelper {
         if (isEmergencySession(agendaID)) {
             MessageHelper.sendMessageToChannel(
                     channel,
-                    game.getPing() + " "
-                            + Texts.getBean().render(Msg.of("agenda.extra.emergency"), Lang.of(game), game));
+                    game.getPing()
+                            + " _Emergency Session_ revealed. This Agenda Phase will have an additional agenda compared to normal. Flipping next agenda.");
             AgendaEvents.discardedOnReveal(
                     game, agendaID, aCount, revealFromBottom, action, AgendaEvents.EMERGENCY_SESSION);
             aCount -= 1;
@@ -3217,8 +3164,8 @@ public final class AgendaHelper {
                             game, emergencySession, aCount, revealFromBottom, action, AgendaEvents.EMERGENCY_SESSION);
                     MessageHelper.sendMessageToChannel(
                             channel,
-                            game.getPing() + " "
-                                    + Texts.getBean().render(Msg.of("agenda.extra.covert"), Lang.of(game), game));
+                            game.getPing()
+                                    + " _Emergency Session_ revealed underneath _Covert Legislation_, discarding it.");
                 }
                 String id2 = game.getNextAgenda(revealFromBottom);
                 AgendaModel agendaDetails2 = Mapper.getAgenda(id2);
@@ -3331,8 +3278,9 @@ public final class AgendaHelper {
         String msg;
 
         if (action) {
-            msg = Texts.getBean().render(Msg.of("agenda.extra.midir"), Lang.of(game), game);
-            proceedButtons.add(Buttons.red("autoresolve_manual", Msg.of("agenda.extra.skip.button"), Lang.of(game)));
+            msg = "It seems likely you are resolving Midir, the Edyn hero, you may use this button to skip straight "
+                    + "to the resolution.";
+            proceedButtons.add(Buttons.red("autoresolve_manual", "Skip Straight To Resolution"));
         } else {
             listVoteCount(game, channel);
             SupportedLanguage lang = Lang.of(game);
@@ -3389,8 +3337,8 @@ public final class AgendaHelper {
                         game.setSpeaker(player);
                         MessageHelper.sendMessageToChannel(
                                 channel,
-                                "## " + player.getRepresentation() + " "
-                                        + Texts.getBean().render(Msg.of("agenda.extra.speaker"), Lang.of(game), game));
+                                "## " + player.getRepresentation()
+                                        + " has Mecatol Rex and has been set as the speaker.");
                     }
                 }
             }
@@ -3401,7 +3349,7 @@ public final class AgendaHelper {
                     MessageHelper.sendMessageToChannelWithButton(
                             player.getCardsInfoThread(),
                             player.getRepresentationUnfogged()
-                                    + Texts.getBean().render(Msg.of("agenda.extra.veylor"), Lang.of(game), game),
+                                    + ", you may press the button below to start the process of unlocking the Veylor commander",
                             VeylorLeadersHandler.offerVeylorCommanderUnlock(player));
                 }
             }
@@ -3414,18 +3362,15 @@ public final class AgendaHelper {
                     && aCount == 2) {
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        player.getRepresentationUnfogged() + " "
-                                + Texts.getBean().render(Msg.of("agenda.extra.florzen"), Lang.of(game), game),
+                        player.getRepresentationUnfogged()
+                                + " you have Quaxdol Junitas, the Florzen commander, and may thus explore and ready a planet.",
                         ButtonHelperCommanders.resolveFlorzenCommander(player, game));
             }
         }
         if (!game.isFowMode() && !action) {
             game.setStoredValue(
                     "startTimeOfRound" + game.getRound() + "Agenda" + aCount, System.currentTimeMillis() + "");
-            ButtonHelper.updateMap(
-                    game,
-                    event,
-                    Msg.of("agenda.extra.start").with("number", aCount).with("name", agendaName));
+            ButtonHelper.updateMap(game, event, "Start of agenda #" + aCount + " _" + agendaName + "_ .");
         }
         if (game.getCurrentAgendaInfo().contains("Secret")) {
             StringBuilder summary =
@@ -3951,8 +3896,7 @@ public final class AgendaHelper {
             AgendaModel agenda = Mapper.getAgenda(mandateID);
             MessageHelper.sendMessageToChannelWithEmbed(
                     game.getSpeaker().getCardsInfoThread(),
-                    game.getSpeaker().getRepresentation() + " "
-                            + Texts.getBean().render(Msg.of("agenda.extra.mandate"), Lang.of(game), game),
+                    game.getSpeaker().getRepresentation() + " the Mandate on top is attached.",
                     agenda.getRepresentationEmbed(Lang.of(game.getSpeaker())));
         } else {
             revealAgenda(event, false, game, event.getChannel());

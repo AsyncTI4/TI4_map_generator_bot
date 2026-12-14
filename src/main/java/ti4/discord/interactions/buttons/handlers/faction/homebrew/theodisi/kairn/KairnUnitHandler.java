@@ -16,9 +16,6 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.ExploreEmojis;
 import ti4.service.explore.ExploreService;
@@ -44,17 +41,14 @@ public class KairnUnitHandler {
         Planet planet = game.getUnitHolderFromPlanet(planetName);
         Tile tile = game.getTileFromPlanet(planetName);
         if (planet == null || tile == null) {
-            MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.selectedPlanet"), Lang.of(game), game));
+            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Could not resolve the selected planet.");
             ButtonHelper.deleteMessage(event);
             return;
         }
 
         if (planet.getUnitCount(UnitType.Mech, player) != 2) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.kairnUnit.planetDoesNotExactly2"), Lang.of(game), game));
+                    event.getMessageChannel(), "This planet does not have exactly 2 Excavators (Kairn mechs).");
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -62,9 +56,7 @@ public class KairnUnitHandler {
         Set<String> traits = planet.getPlanetTypes();
         if (traits.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("common.kairnUnit.planetDoesNotExplorationTrait"), Lang.of(game), game));
+                    event.getMessageChannel(), "This planet does not have an exploration trait.");
             ButtonHelper.deleteMessage(event);
             return;
         }

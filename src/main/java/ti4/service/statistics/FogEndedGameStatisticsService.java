@@ -17,8 +17,6 @@ import ti4.executors.ExecutionLockType;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.persistence.ConsumeGameUtility;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.FactionModel;
 import ti4.model.Mapper;
@@ -43,11 +41,7 @@ public class FogEndedGameStatisticsService {
                 GameStatisticsFilterer.getGamesFilter(event).and(FogEndedGameStatisticsService::isEndedFogGame),
                 tally::add,
                 ExecutionLockType.READ);
-        MessageHelper.sendMessageToThread(
-                event.getChannel(),
-                Msg.of("common.fogEndedGameStatistics.endedFogGameStatistics"),
-                Lang.of(event, null),
-                tally.report());
+        MessageHelper.sendMessageToThread(event.getChannel(), "Ended Fog Game Statistics", tally.report());
     }
 
     static class FogTally {

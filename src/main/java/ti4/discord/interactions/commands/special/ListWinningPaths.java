@@ -8,8 +8,6 @@ import ti4.discord.interactions.commands.statistics.GameStatisticsFilterer;
 import ti4.executors.ExecutionLockType;
 import ti4.game.persistence.ConsumeGameUtility;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.statistics.game.WinningPathHelper;
 
@@ -50,11 +48,7 @@ class ListWinningPaths extends Subcommand {
                             .append(entry.getKey())
                             .append('\n'));
         }
-        MessageHelper.sendMessageToThread(
-                event.getChannel(),
-                Msg.of("common.listWinningPaths.winningPaths"),
-                Lang.of(event, null),
-                sb.toString());
+        MessageHelper.sendMessageToThread(event.getChannel(), "Winning Paths", sb.toString());
     }
 
     private static String formatPercent(int count, int total) {

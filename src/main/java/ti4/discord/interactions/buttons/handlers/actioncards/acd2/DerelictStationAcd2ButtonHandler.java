@@ -13,9 +13,6 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperStats;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.emoji.MiscEmojis;
@@ -26,18 +23,13 @@ class DerelictStationAcd2ButtonHandler {
     @ButtonHandler("resolveDerelictStation")
     public static void resolveDerelictStation(Player player, Game game, ButtonInteractionEvent event) {
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.green("derelictStationFrontier", Msg.of("ac.effect.frontier.button"), Lang.of(game)));
-        buttons.add(Buttons.blue(
-                "derelictStationComms", Msg.of("common.gameplay.gain.button"), Lang.of(game), MiscEmojis.comm));
-        buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
+        buttons.add(Buttons.green("derelictStationFrontier", "Explore a Frontier Token"));
+        buttons.add(Buttons.blue("derelictStationComms", "Gain 2 Commodities", MiscEmojis.comm));
+        buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("ac.effect.station").with("player", player.getRepresentationUnfogged()),
-                                Lang.of(game),
-                                game),
+                player.getRepresentationUnfogged() + ", choose how to resolve _Derelict Station_.",
                 buttons);
     }
 
@@ -65,21 +57,15 @@ class DerelictStationAcd2ButtonHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("ac.effect.noFrontier").with("player", player.getRepresentationUnfogged()),
-                                    Lang.of(game),
-                                    game));
+                    player.getRepresentationUnfogged()
+                            + ", there are no planetless systems with a frontier token to explore for _Derelict"
+                            + " Station_.");
             return;
         }
-        buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
+        buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("ac.effect.frontier").with("player", player.getRepresentationUnfogged()),
-                                Lang.of(game),
-                                game),
+                player.getRepresentationUnfogged() + ", choose the system whose frontier token you want to explore.",
                 buttons);
     }
 
@@ -91,18 +77,13 @@ class DerelictStationAcd2ButtonHandler {
         ButtonHelper.deleteMessage(event);
         if (tile == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.system").with("card", "_Derelict Station_"), game);
+                    player.getCorrectChannel(), "Could not resolve _Derelict Station_ for that system.");
             return;
         }
         ButtonHelper.resolveFullFrontierExplore(game, player, tile, event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("ac.effect.explored")
-                                        .with("player", player.getFactionEmoji())
-                                        .with("system", tile.getRepresentation()),
-                                Lang.of(game),
-                                game));
+                player.getFactionEmoji() + " explored the frontier token in " + tile.getRepresentation()
+                        + " via _Derelict Station_.");
     }
 }

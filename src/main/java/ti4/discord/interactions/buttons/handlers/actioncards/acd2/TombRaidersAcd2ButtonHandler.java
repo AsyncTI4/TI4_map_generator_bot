@@ -9,7 +9,6 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperStats;
 import ti4.helpers.Constants;
-import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
 import ti4.model.Mapper;
@@ -43,7 +42,7 @@ class TombRaidersAcd2ButtonHandler {
         }
         if (fragments + discarded == 0) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.noExplore").with("card", "_Tomb Raiders_"), game);
+                    player.getCorrectChannel(), "There were no exploration cards to reveal for _Tomb Raiders_.");
             return;
         }
         sb.append(player.getRepresentationNoPing())

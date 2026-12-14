@@ -10,9 +10,6 @@ import ti4.game.Player;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.RandomHelper;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.MessageHelper;
@@ -139,11 +136,7 @@ public class FowAutoDeclineService {
                         ReactionService.addReaction(player, false, null, null, scMessage.messageId(), game));
         MessageHelper.sendMessageToChannel(
                 player.getCardsInfoThread(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("fow.fowAutoDecline.wereAutomaticallyMarkedAsNot")
-                                        .with("scname", String.valueOf(Helper.getSCName(sc, game))),
-                                Lang.of(game),
-                                game));
+                "You were automatically marked as not following **" + Helper.getSCName(sc, game)
+                        + "**, because the bot believes you can't follow due to a lack of command tokens in your strategy pool.");
     }
 }

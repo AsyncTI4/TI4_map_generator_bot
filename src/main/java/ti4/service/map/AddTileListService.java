@@ -23,10 +23,6 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.DisplayType;
 import ti4.helpers.Helper;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.image.io.ImageResources;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
@@ -34,7 +30,6 @@ import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TileHelper;
 import ti4.service.ShowGameService;
-import ti4.service.emoji.CardEmojis;
 import ti4.service.emoji.ExploreEmojis;
 import ti4.service.explore.AddFrontierTokensService;
 import ti4.service.fow.GMService;
@@ -49,8 +44,7 @@ public class AddTileListService {
 
         Map<String, String> mappedTilesToPosition = MapStringMapper.getMappedTilesToPosition(tileList, game);
         if (mappedTilesToPosition.isEmpty()) {
-            MessageHelper.replyToMessage(
-                    event, Texts.getBean().render(Msg.of("setup.map.invalid"), Lang.of(game), game));
+            MessageHelper.replyToMessage(event, "Could not map all tiles to map positions");
             return false;
         }
 
@@ -65,11 +59,12 @@ public class AddTileListService {
             MessageHelper.replyToMessage(event, e.getMessage());
         }
 
-        MessageHelper.sendMessageToEventChannel(event, Msg.of("setup.map.set").with("map", game.getMapString()), game);
+        MessageHelper.sendMessageToEventChannel(event, "Map String set to: ```\n" + game.getMapString() + "\n```");
 
         if (!badTiles.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("setup.map.badTiles").with("tiles", badTiles.toString()), game);
+                    event.getMessageChannel(),
+                    "There were some bad tiles that were replaced with gray tiles: " + badTiles + "\n");
         }
 
         finishSetup(game, event);
@@ -140,18 +135,13 @@ public class AddTileListService {
         if (!game.isBaseGameMode()) {
             AddFrontierTokensService.addFrontierTokens(event, game);
             MessageHelper.sendMessageToChannel(
-                    channel, Msg.of("setup.map.frontier").with("emoji", ExploreEmojis.Frontier.toString()), game);
+                    channel, ExploreEmojis.Frontier + " frontier tokens have been added to empty spaces.");
         }
         if (!game.isOrdinianC1Mode() && !game.isLiberationC4Mode()) {
             MessageHelper.sendMessageToChannelWithButtons(
                     game.isFowMode() ? GMService.getGMChannel(game) : game.getMainGameChannel(),
-                    Msg.of("setup.map.ready"),
-                    game,
-                    List.of(Buttons.green(
-                            "deal2SOToAll",
-                            Msg.of("setup.map.deal.button"),
-                            Lang.of(game),
-                            CardEmojis.SecretObjectiveAlt)));
+                    "Press this button after every player is setup.",
+                    List.of(Buttons.DEAL_2_SO));
 
             if (!game.isFowMode() && game.getRealPlayers().size() < 3) {
                 ButtonHelper.offerPlayerSetupButtons(channel, game);
@@ -161,17 +151,14 @@ public class AddTileListService {
 
     public static Modal buildMapStringModal(Game game, String modalId) {
         String fieldId = "mapString";
-        SupportedLanguage lang = Lang.of(game);
-        Texts texts = Texts.getBean();
         String mapString = game.getMapString();
         TextInput tags = TextInput.create(fieldId, TextInputStyle.PARAGRAPH)
-                .setPlaceholder(texts.render(Msg.of("setup.map.paste"), lang, game))
+                .setPlaceholder("Paste the map string here.")
                 .setValue(mapString.substring(0, Math.min(mapString.length(), 4000)))
                 .setRequired(true)
                 .build();
-        String title = texts.render(Msg.of("setup.map.title").with("game", game.getName()), lang, game);
-        return Modal.create(modalId, title.substring(0, Math.min(title.length(), 45)))
-                .addComponents(Label.of(texts.render(Msg.of("setup.map.enter"), lang, game), tags))
+        return Modal.create(modalId, "Add Map String for " + game.getName())
+                .addComponents(Label.of("Enter Map String", tags))
                 .build();
     }
 

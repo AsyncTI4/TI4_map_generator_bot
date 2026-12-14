@@ -13,9 +13,6 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.CardEmojis;
@@ -28,43 +25,24 @@ public final class PlayerPreferenceHelper {
     @ButtonHandler(value = "offerPlayerPref", save = false)
     public static void offerPlayerPreferences(Player player, ButtonInteractionEvent event, Game game) {
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.gray(
-                "playerPref_autoSaboReact",
-                Msg.of("cardsinfo.preferences.sabo.button"),
-                Lang.of(game),
-                CardEmojis.getACEmoji(player)));
-        buttons.add(Buttons.gray("playerPref_afkTimes", Msg.of("cardsinfo.preferences.afk.button"), Lang.of(game)));
-        buttons.add(Buttons.gray(
-                "playerPref_tacticalAction", Msg.of("cardsinfo.preferences.tactical.button"), Lang.of(game)));
-        buttons.add(Buttons.gray(
-                "playerPref_autoNoWhensAfters",
-                Msg.of("cardsinfo.preferences.agenda.button"),
-                Lang.of(game),
-                CardEmojis.Agenda));
-        buttons.add(Buttons.gray(
-                "playerPref_personalPingInterval", Msg.of("cardsinfo.preferences.ping.button"), Lang.of(game)));
-        buttons.add(Buttons.gray(
-                "playerPref_directHitManagement", Msg.of("cardsinfo.preferences.direct.button"), Lang.of(game)));
+        buttons.add(Buttons.gray("playerPref_autoSaboReact", "Auto No-Sabo React Time", CardEmojis.getACEmoji(player)));
+        buttons.add(Buttons.gray("playerPref_afkTimes", "AFK Times"));
+        buttons.add(Buttons.gray("playerPref_tacticalAction", "Distance-Based Tactical Action Preference"));
+        buttons.add(Buttons.gray("playerPref_autoNoWhensAfters", "Auto No Whens/Afters React", CardEmojis.Agenda));
+        buttons.add(Buttons.OFFER_PING_OPTIONS_BUTTON);
+        buttons.add(Buttons.gray("playerPref_directHitManagement", "Units to Risk Direct Hit"));
         if (player.getUserSettings().isShowTransactables())
-            buttons.add(Buttons.gray(
-                    "playerPref_hideTransactables", Msg.of("cardsinfo.preferences.hide.button"), Lang.of(game)));
-        else
-            buttons.add(Buttons.gray(
-                    "playerPref_showTransactables", Msg.of("cardsinfo.preferences.show.button"), Lang.of(game)));
-        buttons.add(Buttons.gray(
-                "playerPref_refreshMapStyle", Msg.of("cardsinfo.preferences.refresh.button"), Lang.of(game)));
+            buttons.add(Buttons.gray("playerPref_hideTransactables", "Stop showing player areas start of transaction"));
+        else buttons.add(Buttons.gray("playerPref_showTransactables", "Show player areas start of transaction"));
+        buttons.add(Buttons.gray("playerPref_refreshMapStyle", "Refresh Map Style"));
         if (FoWHelper.isFogQol01(game)) {
             if (player.getUserSettings().isFogMapOnTurnStart())
-                buttons.add(Buttons.gray(
-                        "playerPref_fogTurnMapOff", Msg.of("cardsinfo.preferences.fogOff.button"), Lang.of(game)));
-            else
-                buttons.add(Buttons.gray(
-                        "playerPref_fogTurnMapOn", Msg.of("cardsinfo.preferences.fogOn.button"), Lang.of(game)));
+                buttons.add(Buttons.gray("playerPref_fogTurnMapOff", "Stop posting my fog map at turn start"));
+            else buttons.add(Buttons.gray("playerPref_fogTurnMapOn", "Post my fog map at turn start"));
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                Msg.of("cardsinfo.preferences.prompt").with("player", player.getRepresentation()),
-                game,
+                player.getRepresentation() + ", please choose the thing you wish to change.",
                 buttons);
     }
 
@@ -76,40 +54,35 @@ public final class PlayerPreferenceHelper {
             case "afkTimes" -> offerAFKTimeOptions(player);
             case "tacticalAction" -> {
                 List<Button> buttons = new ArrayList<>();
-                Msg msg = Msg.of("cardsinfo.preferences.distance").with("player", player.getRepresentation());
-                buttons.add(Buttons.green(
-                        "playerPrefDecision_true_distance",
-                        Msg.of("cardsinfo.preferences.distance.button"),
-                        Lang.of(game)));
-                buttons.add(Buttons.green(
-                        "playerPrefDecision_false_distance",
-                        Msg.of("cardsinfo.preferences.ring.button"),
-                        Lang.of(game)));
-                MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, game, buttons);
+                String msg = player.getRepresentation()
+                        + ", please choose whether you wish to selected the active system for your tactical action"
+                        + " by distance (offer you 0 tiles away initially, then 1, 2, 3 tiles away upon more button presses)"
+                        + " or by ring (choose what ring the active system is in). Default is by ring. This will apply to all your games.";
+                buttons.add(Buttons.green("playerPrefDecision_true_distance", "By Distance"));
+                buttons.add(Buttons.green("playerPrefDecision_false_distance", "By Ring"));
+                MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);
             }
             case "autoNoWhensAfters" -> {
                 List<Button> buttons = new ArrayList<>();
-                Msg msg = Msg.of("cardsinfo.preferences.agenda").with("player", player.getRepresentation());
-                buttons.add(Buttons.green(
-                        "playerPrefDecision_true_agenda", Msg.of("cardsinfo.preferences.on.button"), Lang.of(game)));
-                buttons.add(Buttons.green(
-                        "playerPrefDecision_false_agenda", Msg.of("cardsinfo.preferences.off.button"), Lang.of(game)));
-                MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, game, buttons);
+                String msg = player.getRepresentation()
+                        + ", please choose whether you wish for the bot to auto react \"no whens\"/\"no afters\" after a random amount of time for you when you have no \"when\"s and no \"after\"s."
+                        + " Default is off. This will only apply to this game. If you have any \"when\"s or \"afters\", or related \"when\"/\"after\" abilities, the bot will do nothing. ";
+                buttons.add(Buttons.green("playerPrefDecision_true_agenda", "Turn on"));
+                buttons.add(Buttons.green("playerPrefDecision_false_agenda", "Turn off"));
+                MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);
             }
             case "directHitManagement" -> offerDirectHitManagementOptions(game, player);
             case "showTransactables" -> {
                 UserSettings settings = player.getUserSettings();
                 settings.setShowTransactables(true);
                 UserSettingsManager.save(settings);
-                MessageHelper.sendMessageToChannel(
-                        player.getCardsInfoThread(), Msg.of("cardsinfo.preferences.saved"), player.getGame());
+                MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), "Set setting successfully");
             }
             case "hideTransactables" -> {
                 UserSettings settings = player.getUserSettings();
                 settings.setShowTransactables(false);
                 UserSettingsManager.save(settings);
-                MessageHelper.sendMessageToChannel(
-                        player.getCardsInfoThread(), Msg.of("cardsinfo.preferences.saved"), player.getGame());
+                MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), "Set setting successfully");
             }
             case "refreshMapStyle" -> offerRefreshMapStyles(player);
             case "fogTurnMapOn" -> setFogMapOnTurnStart(player, true);
@@ -122,17 +95,7 @@ public final class PlayerPreferenceHelper {
         UserSettings settings = player.getUserSettings();
         settings.setFogMapOnTurnStart(enabled);
         UserSettingsManager.save(settings);
-        MessageHelper.sendMessageToChannel(
-                player.getCardsInfoThread(), Msg.of("cardsinfo.preferences.saved"), player.getGame());
-    }
-
-    private static String refreshLabel(RefreshMapStyle style, Player player) {
-        Msg label = switch (style) {
-            case COMBINED -> Msg.of("cardsinfo.preferences.combined.button");
-            case SPLIT -> Msg.of("cardsinfo.preferences.split.button");
-            case SPLIT_PRIVATE -> Msg.of("cardsinfo.preferences.private.button");
-        };
-        return Texts.getBean().render(label, Lang.of(player), player.getGame());
+        MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), "Set setting successfully");
     }
 
     private static void offerRefreshMapStyles(Player player) {
@@ -140,13 +103,12 @@ public final class PlayerPreferenceHelper {
         List<Button> buttons = new ArrayList<>();
         for (RefreshMapStyle style : RefreshMapStyle.values()) {
             String id = "playerPrefRefreshStyle_" + style.getValue();
-            String label = refreshLabel(style, player);
-            buttons.add(style == current ? Buttons.green(id, label) : Buttons.gray(id, label));
+            buttons.add(style == current ? Buttons.green(id, style.getLabel()) : Buttons.gray(id, style.getLabel()));
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                Msg.of("cardsinfo.preferences.map").with("player", player.getRepresentation()),
-                player.getGame(),
+                player.getRepresentation() + ", what should the Refresh Map button show you? This applies to all your"
+                        + " games. The green button is your current choice.",
                 buttons);
     }
 
@@ -158,9 +120,7 @@ public final class PlayerPreferenceHelper {
                     settings.setRefreshMapStyle(style);
                     UserSettingsManager.save(settings);
                     MessageHelper.sendMessageToChannel(
-                            player.getCardsInfoThread(),
-                            Msg.of("cardsinfo.preferences.style").with("style", refreshLabel(style, player)),
-                            player.getGame());
+                            player.getCardsInfoThread(), "Refresh Map style set to: " + style.getLabel());
                 });
         ButtonHelper.deleteMessage(event);
     }
@@ -179,8 +139,7 @@ public final class PlayerPreferenceHelper {
             userSettings.setPrefersPassOnWhensAfters("true".equals(trueOrFalse));
             UserSettingsManager.save(userSettings);
         }
-        MessageHelper.sendMessageToChannel(
-                player.getCardsInfoThread(), Msg.of("cardsinfo.preferences.saved"), player.getGame());
+        MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), "Set setting successfully");
         ButtonHelper.deleteMessage(event);
     }
 
@@ -191,12 +150,8 @@ public final class PlayerPreferenceHelper {
         var userSettings = UserSettingsManager.get(player.getUserID());
         userSettings.setPrefersWrongButtonEphemeral(prefersEphemeral);
         UserSettingsManager.save(userSettings);
-        String confirmation = Texts.getBean()
-                .render(
-                        Msg.of("cardsinfo.preferences.warning")
-                                .with("visibility", prefersEphemeral ? "private" : "channel"),
-                        Lang.of(player),
-                        player.getGame());
+        String confirmation = "Preference saved. Future warnings will be "
+                + (prefersEphemeral ? "ephemeral." : "sent to the channel.");
         event.getMessage()
                 .editMessage(confirmation)
                 .setComponents(Collections.emptyList())
@@ -221,10 +176,9 @@ public final class PlayerPreferenceHelper {
         buttons.add(Buttons.gray("setAutoPassMedian_" + x, "" + x));
         x = 36;
         buttons.add(Buttons.gray("setAutoPassMedian_" + x, "" + x));
-        buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
+        buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
         x = 0;
-        buttons.add(
-                Buttons.red("setAutoPassMedian_" + x, Msg.of("cardsinfo.preferences.disable.button"), Lang.of(game)));
+        buttons.add(Buttons.red("setAutoPassMedian_" + x, "Turn off (if already on)"));
         if (player2 == null) {
             for (Player player : game.getRealPlayers()) {
                 var userSettings = UserSettingsManager.get(player.getUserID());
@@ -247,18 +201,23 @@ public final class PlayerPreferenceHelper {
                     }
                     continue;
                 }
-                Msg message =
-                        Msg.of("cardsinfo.preferences.autopass").with("player", player.getRepresentationUnfogged());
-                MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), message, game, buttons);
+                String message = player.getRepresentationUnfogged()
+                        + " you may choose to automatically pass on Sabos after a random amount of time if you don't have a Sabo/Instinct Training/Watcher mechs."
+                        + " How it works is you secretly set a median time (in hours) here, and then from now on when an action card is played, the bot will randomly react for you, 50% of the time being above that amount of time and 50% below."
+                        + " It's random so people can't derive much information from it. You are free to decline, no-one will ever know either way, but if necessary you may change your time later with `/player stats`.";
+                MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), message, buttons);
             }
         } else {
-            Msg message = Msg.of("cardsinfo.preferences.autopass").with("player", player2.getRepresentationUnfogged());
-            MessageHelper.sendMessageToChannelWithButtons(player2.getCardsInfoThread(), message, game, buttons);
+            String message = player2.getRepresentationUnfogged()
+                    + " you may choose to automatically pass on Sabos after a random amount of time if you don't have a Sabo/Instinct Training/Watcher mechs. "
+                    + " How it works is you secretly set a median time (in hours) here, and then from now on when an action card is played, the bot will randomly react for you, 50% of the time being above that amount of time and 50% below."
+                    + " It's random so people can't derive much information from it. You are free to decline, no-one will ever know either way, but if necessary you may change your time later with `/player stats`.";
+            MessageHelper.sendMessageToChannelWithButtons(player2.getCardsInfoThread(), message, buttons);
         }
     }
 
     public static void offerAFKTimeOptions(Player player) {
-        List<Button> buttons = getSetAFKButtons(player);
+        List<Button> buttons = getSetAFKButtons();
 
         var userSettings = UserSettingsManager.get(player.getUserID());
         if (isNotBlank(userSettings.getAfkHours())) {
@@ -268,17 +227,18 @@ public final class PlayerPreferenceHelper {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                Msg.of("cardsinfo.preferences.hours").with("player", player.getRepresentationUnfogged()),
-                player.getGame(),
+                player.getRepresentationUnfogged()
+                        + ", your AFK times (if any) have been reset. Please choose the hours (note they are in UTC) in which you're AFK."
+                        + " If you choose `8` for example, you will be set as AFK from 8:00 UTC to 8:59 UTC in every game you are in.",
                 buttons);
     }
 
-    private static List<Button> getSetAFKButtons(Player player) {
+    private static List<Button> getSetAFKButtons() {
         List<Button> buttons = new ArrayList<>();
         for (int x = 0; x < 24; x++) {
             buttons.add(Buttons.gray("setHourAsAFK_" + x, "" + x));
         }
-        buttons.add(Buttons.doneRedDeleteButtons(Lang.of(player)));
+        buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
         return buttons;
     }
 
@@ -286,8 +246,8 @@ public final class PlayerPreferenceHelper {
         List<Button> buttons = getDirectHitManagementButtons(game, player);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                Msg.of("cardsinfo.preferences.risk").with("player", player.getRepresentationUnfogged()),
-                player.getGame(),
+                player.getRepresentationUnfogged()
+                        + ", please choose the units you wish to either risk or not risk _Direct Hit_. Upgraded dreadnoughts will automatically \"risk\" _Direct Hits_.  ",
                 buttons);
     }
 
@@ -296,55 +256,31 @@ public final class PlayerPreferenceHelper {
         String stuffNotToSustain = ButtonHelperModifyUnits.stuffNotToSustainFor(game, player);
         String unit = "warsun";
         if (stuffNotToSustain.contains(unit)) {
-            buttons.add(Buttons.red(
-                    "riskDirectHit_" + unit + "_yes",
-                    Msg.of("cardsinfo.preferences.allow.button").with("unit", capitalize(unit)),
-                    Lang.of(game)));
+            buttons.add(Buttons.red("riskDirectHit_" + unit + "_yes", "Risk " + capitalize(unit)));
         } else {
-            buttons.add(Buttons.green(
-                    "riskDirectHit_" + unit + "_no",
-                    Msg.of("cardsinfo.preferences.avoid.button").with("unit", capitalize(unit)),
-                    Lang.of(game)));
+            buttons.add(Buttons.green("riskDirectHit_" + unit + "_no", "Don't Risk " + capitalize(unit)));
         }
         unit = "flagship";
         if (stuffNotToSustain.contains(unit)) {
-            buttons.add(Buttons.red(
-                    "riskDirectHit_" + unit + "_yes",
-                    Msg.of("cardsinfo.preferences.allow.button").with("unit", capitalize(unit)),
-                    Lang.of(game)));
+            buttons.add(Buttons.red("riskDirectHit_" + unit + "_yes", "Risk " + capitalize(unit)));
         } else {
-            buttons.add(Buttons.green(
-                    "riskDirectHit_" + unit + "_no",
-                    Msg.of("cardsinfo.preferences.avoid.button").with("unit", capitalize(unit)),
-                    Lang.of(game)));
+            buttons.add(Buttons.green("riskDirectHit_" + unit + "_no", "Don't Risk " + capitalize(unit)));
         }
         unit = "dreadnought";
         if (stuffNotToSustain.contains(unit)) {
-            buttons.add(Buttons.red(
-                    "riskDirectHit_" + unit + "_yes",
-                    Msg.of("cardsinfo.preferences.allow.button").with("unit", capitalize(unit)),
-                    Lang.of(game)));
+            buttons.add(Buttons.red("riskDirectHit_" + unit + "_yes", "Risk " + capitalize(unit)));
         } else {
-            buttons.add(Buttons.green(
-                    "riskDirectHit_" + unit + "_no",
-                    Msg.of("cardsinfo.preferences.avoid.button").with("unit", capitalize(unit)),
-                    Lang.of(game)));
+            buttons.add(Buttons.green("riskDirectHit_" + unit + "_no", "Don't Risk " + capitalize(unit)));
         }
         unit = "cruiser";
         if (player.hasTech("se2")) {
             if (stuffNotToSustain.contains(unit)) {
-                buttons.add(Buttons.red(
-                        "riskDirectHit_" + unit + "_yes",
-                        Msg.of("cardsinfo.preferences.allow.button").with("unit", capitalize(unit)),
-                        Lang.of(game)));
+                buttons.add(Buttons.red("riskDirectHit_" + unit + "_yes", "Risk " + capitalize(unit)));
             } else {
-                buttons.add(Buttons.green(
-                        "riskDirectHit_" + unit + "_no",
-                        Msg.of("cardsinfo.preferences.avoid.button").with("unit", capitalize(unit)),
-                        Lang.of(game)));
+                buttons.add(Buttons.green("riskDirectHit_" + unit + "_no", "Don't Risk " + capitalize(unit)));
             }
         }
-        buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
+        buttons.add(Buttons.DONE_DELETE_BUTTONS);
         return buttons;
     }
 
@@ -380,9 +316,6 @@ public final class PlayerPreferenceHelper {
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("cardsinfo.preferences.hour")
-                        .with("emoji", player.getFactionEmoji())
-                        .with("time", time),
-                player.getGame());
+                player.getFactionEmoji() + " Set hour " + time + " as a time that you are afk");
     }
 }

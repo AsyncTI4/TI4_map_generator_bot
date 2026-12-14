@@ -9,7 +9,6 @@ import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import net.dv8tion.jda.api.utils.FileUpload;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.helpers.settingsFramework.menus.SettingsMenu;
-import ti4.i18n.SupportedLanguage;
 
 public abstract class Draftable extends DraftLifecycleHooks {
     private static final Pattern NON_LOWERCASE_LETTER_PATTERN = Pattern.compile("[^a-z]");
@@ -100,7 +99,7 @@ public abstract class Draftable extends DraftLifecycleHooks {
      * @param restrictChoiceKeys If non-null, only include buttons relevant to these choice keys. If null, include all buttons. Useful for private buttons showing only a player's own choices.
      * @return A list of custom buttons to display alongside the draft choices.
      */
-    public List<Button> getCustomChoiceButtons(List<String> restrictChoiceKeys, SupportedLanguage language) {
+    public List<Button> getCustomChoiceButtons(List<String> restrictChoiceKeys) {
         return List.of();
     }
     /**
