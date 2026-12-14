@@ -19,6 +19,7 @@ import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitKey;
+import ti4.helpers.adjacency.Adjacency;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.UnitModel;
@@ -202,7 +203,7 @@ public class ForwardAssemblyLLButtonHandler {
     private static List<Button> getDestinationButtons(Game game, Player player, Tile source) {
         List<Button> buttons = new ArrayList<>();
         if (source == null) return buttons;
-        for (String position : FoWHelper.getAdjacentTilesAndNotThisTile(game, source.getPosition(), player, false)) {
+        for (String position : Adjacency.of(game, player).forEffects().from(source.getPosition())) {
             Tile destination = game.getTileByPosition(position);
             if (destination != null && isEligibleDestination(game, player, source, destination)) {
                 buttons.add(Buttons.gray(
@@ -256,7 +257,9 @@ public class ForwardAssemblyLLButtonHandler {
     }
 
     private static boolean isEligibleDestination(Game game, Player player, Tile source, Tile destination) {
-        return FoWHelper.getAdjacentTilesAndNotThisTile(game, source.getPosition(), player, false)
+        return Adjacency.of(game, player)
+                        .forEffects()
+                        .from(source.getPosition())
                         .contains(destination.getPosition())
                 && FoWHelper.playerHasActualShipsInSystem(player, destination)
                 && game.getRealPlayers().stream()

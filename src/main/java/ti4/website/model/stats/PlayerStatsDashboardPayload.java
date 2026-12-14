@@ -14,7 +14,6 @@ import lombok.Data;
 import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
-import ti4.helpers.Constants;
 import ti4.helpers.Helper;
 import ti4.json.JsonMapperManager;
 import ti4.logging.BotLogger;
@@ -26,6 +25,7 @@ import ti4.model.StrategyCardModel;
 import ti4.model.TechnologyModel;
 import ti4.model.UnitModel;
 import ti4.service.agenda.IsPlayerElectedService;
+import ti4.service.objectives.CustomObjective;
 
 public class PlayerStatsDashboardPayload {
 
@@ -146,7 +146,8 @@ public class PlayerStatsDashboardPayload {
         game.getScoredPublicObjectives().entrySet().stream()
                 .filter(e -> e.getValue().contains(player.getUserID())) // player has scored this
                 .map(Map.Entry::getKey)
-                .filter(objId -> !objId.contains("custodian")) // this is counted elsewhere
+                .map(CustomObjective::englishName)
+                .filter(objId -> !objId.toLowerCase().contains("custodian")) // this is counted elsewhere
                 .map(objId -> {
                     if (Mapper.isValidPublicObjective(objId)) {
                         return Mapper.getPublicObjective(objId).getName();
@@ -154,7 +155,7 @@ public class PlayerStatsDashboardPayload {
                     if (objId.toLowerCase().contains("censure")) {
                         return "Political Censure";
                     }
-                    if (Constants.VOICE_OF_THE_COUNCIL_PO.equalsIgnoreCase(objId)) {
+                    if (CustomObjective.VOICE_OF_THE_COUNCIL.legacyName().equalsIgnoreCase(objId)) {
                         return "Voice of the Council";
                     }
                     if (objId.toLowerCase().contains("mutiny")) {

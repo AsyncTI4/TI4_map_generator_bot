@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import ti4.model.Source.ComponentSource;
 import ti4.testUtils.BaseTi4Test;
 
 class DeckModelTest extends BaseTi4Test {
@@ -16,6 +17,36 @@ class DeckModelTest extends BaseTi4Test {
                     validateCardIDs(deckModel),
                     deckModel.getAlias() + " [" + deckModel.getType() + "]: Invalid CardIDs");
         }
+    }
+
+    // The All Uniques decks promise "minus deprecated", but they are fixed card lists: when a card is retired
+    // later (e.g. an ACD2 sync), it has to be taken out of them by hand. This catches the ones that were missed.
+    // The 0826 set is an old snapshot that is kept as it was, deprecated cards included.
+    @Test
+    void testAllUniquesDecksListNoDeprecatedCards() {
+        for (DeckModel deckModel : Mapper.getDecks().values()) {
+            if (!deckModel.getAlias().contains("all_uniques")) continue;
+            if (deckModel.getAlias().startsWith("0826_")) continue;
+            List<String> deprecated = deckModel.getNewDeck().stream()
+                    .filter(cardID -> isDeprecated(deckModel, cardID))
+                    .toList();
+            assertTrue(deprecated.isEmpty(), deckModel.getAlias() + " lists deprecated cards: " + deprecated);
+        }
+    }
+
+    private static boolean isDeprecated(DeckModel deckModel, String cardID) {
+        EmbeddableModel card = switch (deckModel.getType()) {
+            case ACTION_CARD -> Mapper.getActionCard(cardID);
+            case AGENDA -> Mapper.getAgenda(cardID);
+            case EVENT -> Mapper.getEvent(cardID);
+            case EXPLORE -> Mapper.getExplore(cardID);
+            case PUBLIC_STAGE_1_OBJECTIVE, PUBLIC_STAGE_2_OBJECTIVE -> Mapper.getPublicObjective(cardID);
+            case RELIC -> Mapper.getRelic(cardID);
+            case SECRET_OBJECTIVE -> Mapper.getSecretObjective(cardID);
+            case TECHNOLOGY -> Mapper.getTech(cardID);
+            case OTHER -> null;
+        };
+        return card != null && card.getSource() == ComponentSource.deprecated;
     }
 
     private static boolean validateCardIDs(DeckModel deckModel) {

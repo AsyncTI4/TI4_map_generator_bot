@@ -159,6 +159,8 @@ public class DubiousOccultistBRActionCardHandler {
                 event, selection.tile(), game, selection.unitKey(), 1, selection.unitHolder(), false);
         ingressTile.getSpaceUnitHolder().removeToken(Constants.TOKEN_INGRESS);
         selection.tile().getSpaceUnitHolder().addToken(Constants.TOKEN_INGRESS);
+        FoWHelper.pingSystem(game, ingressTile.getPosition(), "An ingress token was removed from this system.");
+        FoWHelper.pingSystem(game, selection.tile().getPosition(), "An ingress token was placed in this system.");
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),

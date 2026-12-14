@@ -88,8 +88,8 @@ public class OblivionTileHelper {
 
         List<Button> buttons = new ArrayList<>();
         Set<String> offeredPositions = new LinkedHashSet<>();
-        // TODO: Ancient Maps, Uncharted Space and Exploration Charter have no fog-aware precheck; in fog this list
-        // can come up empty after they were paid for (Ancient Maps has already purged its fragments).
+        // TODO: Uncharted Space and Exploration Charter have no fog-aware precheck; in fog this list can come up
+        // empty after they were paid for.
         for (Tile tile : game.getTileMap().values()) {
             for (String position : MapPositionMapper.getAdjacentTilePositions(tile.getPosition())) {
                 if (!offeredPositions.add(position)

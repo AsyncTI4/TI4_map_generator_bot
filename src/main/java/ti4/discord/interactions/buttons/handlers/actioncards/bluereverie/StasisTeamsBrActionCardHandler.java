@@ -46,7 +46,10 @@ public class StasisTeamsBrActionCardHandler {
         List<Button> buttons = game.getRealPlayersNNeutral().stream()
                 .filter(target -> target != player)
                 .map(target -> FoWHelper.fogSafeTargetButton(
-                        player.factionButtonChecker() + SELECT_PLAYER + target.getFaction(), "gray", target, player))
+                        player.factionButtonChecker() + SELECT_PLAYER + FoWHelper.factionOrColorForButtonId(target),
+                        "gray",
+                        target,
+                        player))
                 .toList();
         if (buttons.isEmpty()) {
             ButtonHelper.deleteMessage(event);
@@ -100,7 +103,8 @@ public class StasisTeamsBrActionCardHandler {
         List<Button> buttons = new ArrayList<>();
         for (UnitType type : CAPTURABLE_UNITS) {
             buttons.add(Buttons.green(
-                    player.factionButtonChecker() + CAPTURE + destroyedUnitOwner.getFaction() + "|" + type.name(),
+                    player.factionButtonChecker() + CAPTURE + FoWHelper.factionOrColorForButtonId(destroyedUnitOwner)
+                            + "|" + type.name(),
                     "Capture " + type.humanReadableName()));
         }
         buttons.add(Buttons.red(player.factionButtonChecker() + DONE, "Done Capturing"));

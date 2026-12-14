@@ -23,7 +23,7 @@ public class VeylorBreakthroughHandler {
     public static Button offerFilibusterButton(Player player, Game game) {
         return Buttons.blue(
                 player.factionButtonChecker() + USE_FILIBUSTER,
-                "Exhaust Filibustered Legislation",
+                game.isFowMode() ? "Use Ability" : "Exhaust Filibustered Legislation",
                 game.isFowMode() ? null : FactionEmojis.veylor);
     }
 

@@ -30,7 +30,7 @@
     "combatDieCount": 1,
     "sustainDamage": true,
     "isGroundForce": true,
-    "ability": "DEPLOY: During the \"Commit Ground Forces\" step in a system adjacent to or containing a planet you control: You may spend 3 influence to commit 1 mech from your reinforcements."
+    "ability": "During the \"Commit Ground Forces\" step in a system adjacent to or containing a planet you control: You may spend 3 influence to commit 1 mech from your reinforcements."
   },
   {
     "id": "verydith_flagship",

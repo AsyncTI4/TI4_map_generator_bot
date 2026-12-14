@@ -107,7 +107,7 @@ public final class ButtonHelperSCs {
         SupportedLanguage lang = Lang.forCorrectChannel(player);
         String message = productionPrompt(
                 StrategyCardFollowMessages.productionPromptConstruction(
-                        player, ButtonHelper.getListOfStuffAvailableToSpend(player, game)),
+                        player, ButtonHelper.getListOfStuffAvailableToSpend(player, game, tile)),
                 player,
                 game,
                 productionVal,
@@ -195,7 +195,7 @@ public final class ButtonHelperSCs {
         SupportedLanguage lang = Lang.of(player);
         String message = productionPrompt(
                 StrategyCardFollowMessages.productionPrompt(
-                        player, ButtonHelper.getListOfStuffAvailableToSpend(player, game, true)),
+                        player, ButtonHelper.getListOfStuffAvailableToSpend(player, game, tile, true)),
                 player,
                 game,
                 productionValue,
@@ -1102,7 +1102,7 @@ public final class ButtonHelperSCs {
         SupportedLanguage lang = Lang.of(player);
         String message = productionPrompt(
                 StrategyCardFollowMessages.productionPrompt(
-                        player, ButtonHelper.getListOfStuffAvailableToSpend(player, game, true)),
+                        player, ButtonHelper.getListOfStuffAvailableToSpend(player, game, tile, true)),
                 player,
                 game,
                 val,

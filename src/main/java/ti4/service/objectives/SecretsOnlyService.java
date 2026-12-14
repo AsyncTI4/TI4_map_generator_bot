@@ -9,6 +9,11 @@ import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Arg;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.SecretObjectiveModel;
@@ -36,34 +41,66 @@ public class SecretsOnlyService {
     private static final String OFFER_KEY_PREFIX = "secretsOnlyOffer";
     private static final String PICKS_KEY_PREFIX = "secretsOnlyPicks";
 
-    private static final String RULES_SUMMARY = """
-            ### Secrets Only mode enabled
-            > - No public objectives are revealed; secret objectives are the main way to score. Play to %d victory points.
-            > - Each player may hold up to %d unscored secret objectives. Scored ones do not count toward that limit.
-            > - At the start of the game each player keeps %d of %d secret objectives. Each status phase, %d of %d.
-            > - A scored secret objective is shuffled back into the deck, so another player can draw and score it.
-            > - No player may score the same secret objective twice.
-            > - 6 _Covert Exchange_ action cards and 2 secret objective explores per exploration deck were added.
-            """;
-
     public static void setActive(GenericInteractionCreateEvent event, Game game, boolean active) {
         apply(game, active);
+        SupportedLanguage lang = Lang.of(game);
         if (!active) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    "Secrets Only mode disabled. Its action cards and explore cards were removed from the decks."
-                            + " Victory points and secret objective limit were left unchanged.");
+                    sentences(
+                            game,
+                            lang,
+                            Msg.of("status.secretsOnly.disabled"),
+                            Msg.of("status.secretsOnly.disabled.decks"),
+                            Msg.of("status.secretsOnly.disabled.unchanged")));
             return;
         }
-        MessageHelper.sendMessageToEventChannel(
-                event,
-                RULES_SUMMARY.formatted(
-                        VICTORY_POINTS,
-                        HAND_LIMIT,
-                        STARTING_KEEP_COUNT,
-                        STARTING_OFFER_SIZE,
-                        STATUS_PHASE_KEEP_COUNT,
-                        STATUS_PHASE_OFFER_SIZE));
+        MessageHelper.sendMessageToEventChannel(event, rulesSummary(game, lang));
+    }
+
+    private static String rulesSummary(Game game, SupportedLanguage lang) {
+        return String.join(
+                        "\n",
+                        text(game, lang, Msg.of("status.secretsOnly.rules.header")),
+                        bullet(
+                                game,
+                                lang,
+                                Msg.of("status.secretsOnly.rules.noPublics"),
+                                Msg.of("status.secretsOnly.rules.playTo").with("vp", Arg.count(VICTORY_POINTS))),
+                        bullet(
+                                game,
+                                lang,
+                                Msg.of("status.secretsOnly.rules.holdLimit").with("limit", Arg.count(HAND_LIMIT)),
+                                Msg.of("status.secretsOnly.rules.scoredDontCount")),
+                        bullet(
+                                game,
+                                lang,
+                                Msg.of("status.secretsOnly.rules.startingKeep")
+                                        .with("keep", Arg.count(STARTING_KEEP_COUNT))
+                                        .with("offered", Arg.count(STARTING_OFFER_SIZE)),
+                                Msg.of("status.secretsOnly.rules.statusKeep")
+                                        .with("keep", Arg.count(STATUS_PHASE_KEEP_COUNT))
+                                        .with("offered", Arg.count(STATUS_PHASE_OFFER_SIZE))),
+                        bullet(game, lang, Msg.of("status.secretsOnly.rules.shuffledBack")),
+                        bullet(game, lang, Msg.of("status.secretsOnly.rules.noTwice")),
+                        bullet(game, lang, Msg.of("status.secretsOnly.rules.cardsAdded")))
+                + "\n";
+    }
+
+    private static String bullet(Game game, SupportedLanguage lang, Msg... sentences) {
+        return "> - " + sentences(game, lang, sentences);
+    }
+
+    private static String sentences(Game game, SupportedLanguage lang, Msg... sentences) {
+        List<String> rendered = new ArrayList<>();
+        for (Msg sentence : sentences) {
+            rendered.add(text(game, lang, sentence));
+        }
+        return String.join(" ", rendered);
+    }
+
+    private static String text(Game game, SupportedLanguage lang, Msg msg) {
+        return Texts.getBean().render(msg, lang, game);
     }
 
     public static void apply(Game game, boolean active) {
@@ -127,8 +164,14 @@ public class SecretsOnlyService {
         }
         MessageHelper.sendMessageToChannel(
                 game.getMainGameChannel(),
-                "Each player was offered " + count + " " + CardEmojis.SecretObjective + " to keep " + picks
-                        + " from. Check your `#cards-info` threads.");
+                sentences(
+                        game,
+                        Lang.of(game),
+                        Msg.of("status.secretsOnly.offeredAll")
+                                .with("count", Arg.count(count))
+                                .with("emoji", Arg.raw(String.valueOf(CardEmojis.SecretObjective)))
+                                .with("picks", Arg.count(picks)),
+                        Msg.of("status.secretsOnly.checkThreads")));
     }
 
     private static void offer(Game game, Player player, int count, int picks, String tag) {
@@ -137,11 +180,14 @@ public class SecretsOnlyService {
         if (offered.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    player.getRepresentationUnfogged()
-                            + ", no secret objectives you have not already scored are left in the deck, so none were offered.");
+                    text(
+                            game,
+                            Lang.of(player),
+                            Msg.of("status.secretsOnly.noneLeft")
+                                    .with("player", Arg.raw(player.getRepresentationUnfogged()))));
             return;
         }
-        sendOffer(player, tag, offered, picksLeft(player, tag));
+        sendOffer(game, player, tag, offered, picksLeft(player, tag));
     }
 
     static List<String> drawOffer(Game game, Player player, int count, int picks, String tag) {
@@ -165,18 +211,26 @@ public class SecretsOnlyService {
         return offered;
     }
 
-    private static void sendOffer(Player player, String tag, List<String> offered, int picks) {
-        StringBuilder message = new StringBuilder(player.getRepresentationUnfogged())
-                .append(", keep ")
-                .append(picks)
-                .append(" of these secret objectives. The others are shuffled back into the deck.\n");
+    private static void sendOffer(Game game, Player player, String tag, List<String> offered, int picks) {
+        SupportedLanguage lang = Lang.of(player);
+        StringBuilder message = new StringBuilder(sentences(
+                        game,
+                        lang,
+                        Msg.of("status.secretsOnly.offer.keep")
+                                .with("player", Arg.raw(player.getRepresentationUnfogged()))
+                                .with("picks", Arg.count(picks)),
+                        Msg.of("status.secretsOnly.offer.shuffled")))
+                .append('\n');
         List<Button> buttons = new ArrayList<>();
         for (String soID : offered) {
             message.append(SecretObjectiveInfoService.getSecretObjectiveRepresentation(soID));
             SecretObjectiveModel model = Mapper.getSecretObjective(soID);
             String name = model == null ? soID : model.getName();
-            buttons.add(
-                    Buttons.green(KEEP_BUTTON_PREFIX + tag + "_" + soID, "Keep " + name, CardEmojis.SecretObjective));
+            buttons.add(Buttons.green(
+                    KEEP_BUTTON_PREFIX + tag + "_" + soID,
+                    Msg.of("status.secretsOnly.keep.button").with("name", Arg.raw(name)),
+                    lang,
+                    CardEmojis.SecretObjective));
         }
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), message.toString(), buttons);
     }

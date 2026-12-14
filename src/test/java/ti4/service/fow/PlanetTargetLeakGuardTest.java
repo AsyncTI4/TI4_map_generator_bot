@@ -99,6 +99,7 @@ class PlanetTargetLeakGuardTest {
             "BloomAbilityHandler.java#resolver", // Sporefall
             "BloomPromissoryHandler.java#partner", // Starter Culture, holder picks
             "BloomPromissoryHandler.java#holder", // Starter Culture, partner picks
+            "TheodisiAgendaResolver.java#strategyCardOwner", // Minister of Relations, fog path is ministerRelationsSpec
             "NetrunnersBreakthroughHandler.java#target", // Emotet
             // Streams: the player chooses from their own planets in their own channel.
             "ChoirLeadersHandler.java#choirPlayer", // Lyra of the Crypt
@@ -114,8 +115,6 @@ class PlanetTargetLeakGuardTest {
      * benign entries. Remove an entry when its flow goes through PlanetTargetService.
      */
     private static final Set<String> KNOWN_LEAKS = Set.of(
-            // Minister of Relations: the elected player sees the strategy card owner's planets with ground forces.
-            "TheodisiAgendaResolver.java#strategyCardOwner",
             // Hand of the Emperor: the relic user sees the chosen player's whole planet list.
             "BeansRelicHandler.java#planetOwner");
 

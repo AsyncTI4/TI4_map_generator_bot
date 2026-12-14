@@ -33,6 +33,8 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperFactionSpecific;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
+import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.BreakthroughModel;
@@ -124,9 +126,11 @@ public final class BreakthroughCommandHelper {
     }
 
     public static void sendBreakthroughInfo(Game game, Player player) {
+        SupportedLanguage language = Lang.of(player);
         withAllBreakthroughs(player, bts -> {
-            List<MessageEmbed> embeds =
-                    bts.stream().map(BreakthroughModel::getRepresentationEmbed).toList();
+            List<MessageEmbed> embeds = bts.stream()
+                    .map(bt -> bt.getRepresentationEmbed(false, language))
+                    .toList();
             MessageHelper.sendMessageEmbedsToCardsInfoThread(player, "", embeds);
         });
     }
@@ -134,9 +138,11 @@ public final class BreakthroughCommandHelper {
     public static void sendBreakthroughInfo(
             GenericInteractionCreateEvent event, Game game, Player player, Player target) {
         if (target == null) target = player;
+        SupportedLanguage language = Lang.of(player);
         withAllBreakthroughs(target, bts -> {
-            List<MessageEmbed> embeds =
-                    bts.stream().map(BreakthroughModel::getRepresentationEmbed).toList();
+            List<MessageEmbed> embeds = bts.stream()
+                    .map(bt -> bt.getRepresentationEmbed(false, language))
+                    .toList();
             String headerText = player.getRepresentation() + CommandHelper.getHeaderText(event);
             MessageHelper.sendMessageEmbedsToCardsInfoThread(player, headerText, embeds);
         });
@@ -145,9 +151,11 @@ public final class BreakthroughCommandHelper {
     public static void exhaustBreakthroughs(Player player, List<String> btIDs) {
         withEachBreakthrough(player, btIDs, bt -> {
             player.getBreakthroughExhausted().put(bt.getAlias(), true);
-            String message = player.getRepresentation() + " exhausted their _" + bt.getName() + "_ breakthrough.";
+            SupportedLanguage language = Lang.forCorrectChannel(player);
+            String message =
+                    player.getRepresentation() + " exhausted their _" + bt.localizedName(language) + "_ breakthrough.";
             MessageHelper.sendMessageToChannelWithEmbed(
-                    player.getCorrectChannel(), message, bt.getRepresentationEmbed());
+                    player.getCorrectChannel(), message, bt.getRepresentationEmbed(false, language));
             if ("nataubt".equals(bt.getAlias())) {
                 NatauBreakthroughHandler.offerTether(player.getGame(), player);
             }
@@ -161,9 +169,11 @@ public final class BreakthroughCommandHelper {
     public static void readyBreakthroughs(Player player, List<String> btIDs) {
         withEachBreakthrough(player, btIDs, bt -> {
             player.getBreakthroughExhausted().put(bt.getAlias(), false);
-            String message = player.getRepresentation() + " readied their _" + bt.getName() + "_ breakthrough.";
+            SupportedLanguage language = Lang.forCorrectChannel(player);
+            String message =
+                    player.getRepresentation() + " readied their _" + bt.localizedName(language) + "_ breakthrough.";
             MessageHelper.sendMessageToChannelWithEmbed(
-                    player.getCorrectChannel(), message, bt.getRepresentationEmbed());
+                    player.getCorrectChannel(), message, bt.getRepresentationEmbed(false, language));
         });
     }
 
@@ -192,12 +202,14 @@ public final class BreakthroughCommandHelper {
 
             player.setBreakthroughUnlocked(btID, true);
             player.setBreakthroughExhausted(btID, false);
-            String message = player.getRepresentation() + " unlocked their _" + bt.getName() + "_ breakthrough.";
+            SupportedLanguage language = Lang.forCorrectChannel(player);
+            String message =
+                    player.getRepresentation() + " unlocked their _" + bt.localizedName(language) + "_ breakthrough.";
             if ("naazbt".equalsIgnoreCase(bt.getID())) {
                 message +=
                         "\n-# You may choose a style of Eidolon Maximum with the `/user set_preferred_settings voltron_style:` command.";
             }
-            List<MessageEmbed> embeds = Collections.singletonList(bt.getRepresentationEmbed());
+            List<MessageEmbed> embeds = Collections.singletonList(bt.getRepresentationEmbed(false, language));
             MessageHelper.sendMessageToChannelWithEmbeds(player.getCorrectChannel(), message, embeds);
             if ("yinbt".equalsIgnoreCase(bt.getID())) {
                 BreakthroughHelper.resolveYinBreakthroughAbility(player.getGame(), player);

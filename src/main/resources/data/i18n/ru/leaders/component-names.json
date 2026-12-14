@@ -1,0 +1,400 @@
+{
+  "arborecagent": {
+    "name": "Летани Осфа",
+    "shortName": "Летани Осфа",
+    "tfName": "Спокойный геном",
+    "tfShortName": "Спокойный геном"
+  },
+  "arboreccommander": {
+    "name": "Дирзуга Рофаль",
+    "shortName": "Дирзуга Рофаль"
+  },
+  "arborechero": {
+    "name": "Летани Миасмиала",
+    "shortName": "Летани Миасмиала"
+  },
+  "argentagent": {
+    "name": "Трилосса Аун Мирик",
+    "shortName": "Трилосса Аун Мирик"
+  },
+  "argentcommander": {
+    "name": "Трракан Аун Зилок",
+    "shortName": "Трракан Аун Зилок"
+  },
+  "argenthero": {
+    "name": "Мирик Аун Сиссири",
+    "shortName": "Мирик Аун Сиссири"
+  },
+  "bastionagent": {
+    "name": "Дева Брайер",
+    "shortName": "Дева Брайер"
+  },
+  "bastioncommander": {
+    "name": "Нип и Так",
+    "shortName": "Нип и Так"
+  },
+  "bastionhero": {
+    "name": "Лира Кин",
+    "shortName": "Лира Кин"
+  },
+  "cabalagent": {
+    "name": "Спокойствие Звёзд",
+    "shortName": "Спокойствие Звёзд"
+  },
+  "cabalcommander": {
+    "name": "Тот, что Меняет Плоть",
+    "shortName": "Тот, что Меняет Плоть"
+  },
+  "cabalhero": {
+    "name": "Тот, что Пожирает Падаль",
+    "shortName": "Тот, что Пожирает Падаль"
+  },
+  "crimsonagent": {
+    "name": "Ак Равин",
+    "shortName": "Ак Равин"
+  },
+  "crimsoncommander": {
+    "name": "Ак Сивер",
+    "shortName": "Ак Сивер"
+  },
+  "crimsonhero": {
+    "name": "Призрак, тоскующий по дому",
+    "shortName": "Призрак, тоскующий по дому"
+  },
+  "deepwroughtagent": {
+    "name": "Доктор Каррина",
+    "shortName": "Доктор Каррина"
+  },
+  "deepwroughtcommander": {
+    "name": "Аэлло",
+    "shortName": "Аэлло"
+  },
+  "deepwroughthero": {
+    "name": "Та Зерн",
+    "shortName": "Та Зерн"
+  },
+  "empyreanagent": {
+    "name": "Акамар",
+    "shortName": "Акамар"
+  },
+  "empyreancommander": {
+    "name": "Зуанги",
+    "shortName": "Зуанги"
+  },
+  "empyreanhero": {
+    "name": "Консерватор Просион",
+    "shortName": "Консерватор Просион",
+    "tfName": "Открытие ока",
+    "tfShortName": "Открытие ока"
+  },
+  "firmamentagent": {
+    "name": "Майру Вос",
+    "shortName": "Майру Вос"
+  },
+  "firmamentcommander": {
+    "name": "Капитан Ароз",
+    "shortName": "Капитан Ароз"
+  },
+  "firmamenthero": {
+    "name": "Шарсисс",
+    "shortName": "Шарсисс"
+  },
+  "forgehero": {
+    "name": "Сотворение легенды"
+  },
+  "ghostagent": {
+    "name": "Эмиссар Тайвра",
+    "shortName": "Эмиссар Тайвра"
+  },
+  "ghostcommander": {
+    "name": "Сай Серавус",
+    "shortName": "Сай Серавус"
+  },
+  "ghosthero": {
+    "name": "Странница Мейян",
+    "shortName": "Странница Мейян"
+  },
+  "hacanagent": {
+    "name": "Карт Из Золотых Песков",
+    "shortName": "Карт Из Золотых Песков"
+  },
+  "hacancommander": {
+    "name": "Гила Среброязыкая",
+    "shortName": "Гила Среброязыкая"
+  },
+  "hacanhero": {
+    "name": "Харруг Гефкара",
+    "shortName": "Харруг Гефкара"
+  },
+  "jolnaragent": {
+    "name": "Доктор Сакубан",
+    "shortName": "Доктор Сакубан"
+  },
+  "jolnarhero": {
+    "name": "Рин, Наследие Директора",
+    "shortName": "Рин, Наследие Директора"
+  },
+  "keleresagent": {
+    "name": "Ксандер Алексин Виктори III",
+    "shortName": "Ксандер Алексин Виктори III"
+  },
+  "kelerescommander": {
+    "name": "Суффи Ан",
+    "shortName": "Суффи Ан"
+  },
+  "keleresheroharka": {
+    "name": "Харка Лидс",
+    "shortName": "Харка Лидс"
+  },
+  "keleresherokuuasi": {
+    "name": "Кууаси Ун Джалатай",
+    "shortName": "Кууаси Ун Джалатай"
+  },
+  "keleresheroodlynn": {
+    "name": "Одлинн Мирр",
+    "shortName": "Одлинн Мирр"
+  },
+  "l1z1xagent": {
+    "tfName": "Жестокий геном",
+    "tfShortName": "Жестокий геном"
+  },
+  "l1z1xhero": {
+    "name": "Рулевой",
+    "shortName": "Рулевой"
+  },
+  "letnevagent": {
+    "name": "Виконт Анленн",
+    "shortName": "Виконт Анленн"
+  },
+  "letnevcommander": {
+    "name": "Контр-Адмирал Фарран",
+    "shortName": "Контр-Адмирал Фарран"
+  },
+  "letnevhero": {
+    "name": "Тёмный Коготь Трейлла",
+    "shortName": "Тёмный Коготь Трейлла"
+  },
+  "mahactagent": {
+    "name": "Джей Мир Кан",
+    "shortName": "Джей Мир Кан"
+  },
+  "mahactcommander": {
+    "name": "Ил На Виросет",
+    "shortName": "Ил На Виросет"
+  },
+  "mahacthero": {
+    "name": "Аиро Шир Аур",
+    "shortName": "Аиро Шир Аур"
+  },
+  "mentakagent": {
+    "name": "Суффи Ан",
+    "shortName": "Суффи Ан"
+  },
+  "mentakcommander": {
+    "name": "С'ула Ментарион",
+    "shortName": "С'ула Ментарион"
+  },
+  "mentakhero": {
+    "name": "Ипсвич Безрассудный",
+    "shortName": "Ипсвич Безрассудный"
+  },
+  "muaatagent": {
+    "name": "Умбат",
+    "shortName": "Умбат"
+  },
+  "muaatcommander": {
+    "name": "Магмус",
+    "shortName": "Магмус"
+  },
+  "muaathero": {
+    "name": "Арбитр Ба'ал",
+    "shortName": "Арбитр Ба'ал"
+  },
+  "naaluagent": {
+    "name": "З'еу",
+    "shortName": "З'еу"
+  },
+  "naaluagent-te": {
+    "name": "З'еу",
+    "shortName": "З'еу"
+  },
+  "naalucommander": {
+    "name": "М'абан",
+    "shortName": "М'абан"
+  },
+  "naaluhero": {
+    "name": "Оракул",
+    "shortName": "Оракул"
+  },
+  "naazagent": {
+    "name": "Гарв и Гунн",
+    "shortName": "Гарв и Гунн",
+    "tfName": "Любопытный геном",
+    "tfShortName": "Любопытный геном"
+  },
+  "naazcommander": {
+    "name": "Дарт и Тай",
+    "shortName": "Дарт и Тай"
+  },
+  "naazhero": {
+    "name": "Хеш и Прит",
+    "shortName": "Хеш и Прит"
+  },
+  "nekroagent": {
+    "name": "Некро Маллеон",
+    "shortName": "Некро Маллеон"
+  },
+  "nekrocommander": {
+    "name": "Некро Асидос",
+    "shortName": "Некро Асидос"
+  },
+  "nekrohero": {
+    "name": "РОБОТ.МДЛЬ.ВПЛТИ",
+    "shortName": "РОБОТ.МДЛЬ.ВПЛТИ"
+  },
+  "nomadagentartuno": {
+    "name": "Артуно-Изменница",
+    "shortName": "Артуно-Изменница"
+  },
+  "nomadagentmercer": {
+    "name": "Фельдмаршал Мерсер",
+    "shortName": "Фельдмаршал Мерсер"
+  },
+  "nomadagentthundarian": {
+    "name": "Громовержец",
+    "shortName": "Громовержец"
+  },
+  "nomadcommander": {
+    "name": "Наварх Фенг",
+    "shortName": "Наварх Фенг"
+  },
+  "nomadhero": {
+    "name": "Ак-Сил Сивен",
+    "shortName": "Ак-Сил Сивен"
+  },
+  "obsidianagent": {
+    "name": "Вос Опустошённый",
+    "shortName": "Вос Опустошённый"
+  },
+  "obsidiancommander": {
+    "name": "Ароз Опустошённый",
+    "shortName": "Ароз Опустошённый"
+  },
+  "obsidianhero": {
+    "name": "Шарсисс Опустошённый",
+    "shortName": "Шарсисс Опустошённый"
+  },
+  "ralnelagent": {
+    "name": "Кан Кип Рел",
+    "shortName": "Кан Кип Рел"
+  },
+  "ralnelcommander": {
+    "name": "Недремлющий Ожз",
+    "shortName": "Недремлющий Ожз"
+  },
+  "ralnelhero": {
+    "name": "Директор Нел",
+    "shortName": "Директор Нел"
+  },
+  "saaragent": {
+    "name": "Капитан Мендоза",
+    "shortName": "Капитан Мендоза"
+  },
+  "saarcommander": {
+    "name": "Роул Сарриг",
+    "shortName": "Роул Сарриг"
+  },
+  "saarhero": {
+    "name": "Гурно Аггеро",
+    "shortName": "Гурно Аггеро"
+  },
+  "sardakkagent": {
+    "name": "Т'ро",
+    "shortName": "Т'ро"
+  },
+  "sardakkcommander": {
+    "name": "Г'хом Сек'кус",
+    "shortName": "Г'хом Сек'кус"
+  },
+  "sardakkhero": {
+    "name": "Ш'вал, Предвестник",
+    "shortName": "Ш'вал, Предвестник"
+  },
+  "solagent": {
+    "name": "Эвелин Дельюис",
+    "shortName": "Эвелин Дельюис"
+  },
+  "solcommander": {
+    "name": "Клэр Гибсон",
+    "shortName": "Клэр Гибсон"
+  },
+  "solhero": {
+    "name": "Джейс Х из Четвертого Легиона",
+    "shortName": "Джейс Х из Четвертого Легиона"
+  },
+  "titansagent": {
+    "name": "Теллурий",
+    "shortName": "Теллурий"
+  },
+  "titanscommander": {
+    "name": "Вольфрам",
+    "shortName": "Вольфрам"
+  },
+  "titanshero": {
+    "name": "Предок Ул",
+    "shortName": "Предок Ул"
+  },
+  "winnuagent": {
+    "name": "Берекар Берекон",
+    "shortName": "Берекар Берекон"
+  },
+  "winnucommander": {
+    "name": "Рикар Рикани",
+    "shortName": "Рикар Рикани"
+  },
+  "winnuhero": {
+    "name": "Матис Матинус",
+    "shortName": "Матис Матинус",
+    "tfName": "Грехи отца",
+    "tfShortName": "Грехи отца"
+  },
+  "xxchaagent": {
+    "name": "Ггрокуто Ринн",
+    "shortName": "Ггрокуто Ринн"
+  },
+  "xxchacommander": {
+    "name": "Старейшина Кваной",
+    "shortName": "Старейшина Кваной"
+  },
+  "xxchahero": {
+    "name": "Ззекир Гром",
+    "shortName": "Ззекир Гром"
+  },
+  "xxchahero-te": {
+    "name": "Ззекир Гром"
+  },
+  "yinagent": {
+    "name": "Брат Милор",
+    "shortName": "Брат Милор"
+  },
+  "yincommander": {
+    "name": "Брат Омар",
+    "shortName": "Брат Омар"
+  },
+  "yinhero": {
+    "name": "Даннел из Десятых",
+    "shortName": "Даннел из Десятых"
+  },
+  "yssarilagent": {
+    "name": "Шшру",
+    "shortName": "Шшру"
+  },
+  "yssarilcommander": {
+    "name": "Со Ата",
+    "shortName": "Со Ата"
+  },
+  "yssarilhero": {
+    "name": "Кивер, Клинок и Ключ",
+    "shortName": "Кивер, Клинок и Ключ"
+  }
+}

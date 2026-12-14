@@ -1227,7 +1227,7 @@ public class ButtonHelperHeroes {
         }
         MessageHelper.sendMessageToChannel(event.getChannel(), message.toString());
         MessageHelper.sendSpendSummaryToChannel(
-                event.getChannel(), message3 + ButtonHelper.getListOfStuffAvailableToSpend(player, game, true));
+                event.getChannel(), message3 + ButtonHelper.getListOfStuffAvailableToSpend(player, game, tile, true));
         MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message2, buttons2);
         ButtonHelper.deleteMessage(event);
     }

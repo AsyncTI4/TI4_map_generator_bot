@@ -65,6 +65,7 @@ final class DossierExtras {
     private final Player player;
     private final PlayerAreaStyle style;
     private final List<Placed> placed = new ArrayList<>();
+    private final List<Extra> inline = new ArrayList<>();
     private final int height;
 
     private DossierExtras(PlayerAreaContext ctx, Player player, PlayerAreaStyle style, int width) {
@@ -73,7 +74,11 @@ final class DossierExtras {
         this.style = style;
         List<BufferedImage> tiles = new ArrayList<>();
         for (Extra extra : PlayerAreaExtras.of(ctx.game(), player, ctx.fogPrivate())) {
-            tiles.add(tile(extra));
+            if (extra.stacked()) {
+                tiles.add(tile(extra));
+            } else {
+                inline.add(extra);
+            }
         }
         for (Fallback fallback : FALLBACKS) {
             BufferedImage legacy = fallback.render().render(ctx, player);
@@ -90,6 +95,10 @@ final class DossierExtras {
 
     int height() {
         return height;
+    }
+
+    List<Extra> inline() {
+        return List.copyOf(inline);
     }
 
     void draw(Graphics2D g2, int x, int y) {
@@ -235,7 +244,7 @@ final class DossierExtras {
     }
 
     @Nullable
-    private BufferedImage iconImage(Icon icon) {
+    BufferedImage iconImage(Icon icon) {
         if (icon instanceof ColorToken token) {
             BufferedImage withFaction = controlTokenWithFaction(token.color());
             if (withFaction != null) {

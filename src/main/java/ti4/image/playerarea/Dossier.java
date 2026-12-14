@@ -2,12 +2,14 @@ package ti4.image.playerarea;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
-import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -53,7 +55,7 @@ final class Dossier {
     static final int MIN_WIDTH = 1400;
     private static final int PAD = 14;
     private static final int GAP = 16;
-    private static final int ICON = 28;
+    private static final int ICON = 30;
     private static final int SMALL_ICON = 24;
     private static final int TEXT_SIZE = 19;
     private static final int MIN_TEXT_SIZE = 15;
@@ -64,8 +66,20 @@ final class Dossier {
     private static final int HEADER_HEIGHT = 32;
     private static final int UNIT_ROW = 40;
     private static final int UNIT_CELL_MIN = 58;
-    private static final int FOOTER_LINE = 28;
+    private static final int UNIT_STATS_CELL = 140;
+    private static final int UNIT_BADGE = 22;
+    private static final int UNIT_BADGE_TEXT = 15;
+    private static final int FACTION_UNIT_DOT = 10;
+    private static final int UNIT_CORNER_BADGE = 16;
+    private static final int UNIT_BADGE_BESIDE_CELL = 104;
+    private static final int UNIT_ICON = 30;
+    private static final Color UNIT_UPGRADED = new Color(0xe0b13c);
+    private static final Color UPGRADED_FILL = new Color(0x70581e);
+    private static final Color FACTION_UPGRADED_FILL = new Color(0x205f35);
+    private static final Color FACTION_UNIT_MARKER = new Color(0x329955);
     private static final int TECH_SUB_COLUMN_MIN = 230;
+    private static final int CROWDED_TECH = 12;
+    private static final int CROWDED_TECH_LANE_MIN = 150;
     private static final int PLANET_SUB_COLUMN_MIN = 165;
     private static final int PLANET_NAME_LANE_MIN = 210;
     private static final int CARDS_COLUMN = 3;
@@ -73,34 +87,29 @@ final class Dossier {
     private static final double CHIP_LEADER_WEIGHT = 2.0;
     private static final int NAME_SIZE = 26;
     private static final int MIN_NAME_SIZE = 18;
-    private static final int MIN_PLANET_ROWS = 6;
+    private static final int MIN_PLANET_ROWS = 3;
     private static final double PLANET_WIDE_WEIGHT = 4.2;
+    private static final double MAX_GROWTH = 1.5;
+    private static final double MAX_SHRINK = 0.6;
+    private static final int ROW_SLACK = 16;
     private static final int IDENTITY_WIDTH = 320;
-    private static final List<Integer> GROUP_WIDTHS = List.of(180, 250, 240, 210, 140, 150, 110);
     private static final int COMPACT_IDENTITY_WIDTH = 240;
     private static final int IDENTITY_TEXT_INSET = 80;
     private static final int COMPACT_DIVIDER_GAP = 10;
-    private static final List<Integer> COMPACT_GROUP_WIDTHS = List.of(130, 210, 190, 170, 110, 140, 90);
-    private static final List<String> COMPACT_CAPTIONS = List.of(
-            "STRATEGY",
-            "TOKENS T/F/S · SUPPLY",
-            "SECRETS · ACTIONS · PNS",
-            "TG · COMMODITIES",
-            "FRAGMENTS",
-            "STATUS",
-            "VP");
-    private static final List<String> GROUP_CAPTIONS = List.of(
-            "STRATEGY CARD",
-            "COMMAND TOKENS T/F/S · SUPPLY",
-            "SECRETS · ACTIONS · PROMISSORIES",
-            "TRADE GOODS · COMMODITIES",
-            "FRAGMENTS",
-            "STATUS",
-            "VICTORY POINTS");
+    private static final int GROUP_PADDING = 16;
+    private static final int STRATEGY_NAME_ROOM = 110;
+    private static final int EMOJI_BAR_MIDDLE = 37;
+    private static final int CAPTION_BAR_MIDDLE = 61;
+    private static final int SUB_LINE = 31;
+    private static final int IDENTITY_BLOCK_CENTRE = 10;
+    private static final int RIBBON = 46;
+    private static final int RIBBON_LABEL_SIZE = 26;
+    private static final Color SPEAKER_RED = new Color(0xc8342f);
     private static final String VOLTRON_ALIAS = "naaz_voltron";
     private static final String VOLTRON_DECAL = "Voltron.png";
     private static final String TRIAD = "triad";
     private static final int FLEET_TABLE_HEIGHT = 92;
+    private static final int FLEET_MIN_WIDTH = 200;
     private static final int FLEET_ICON_COLUMN = 24;
     private static final int FLEET_EDGE = 8;
     private static final int FLEET_ROW = 24;
@@ -122,23 +131,51 @@ final class Dossier {
     private final PlayerAreaFacts facts;
     private final Predicate<Player> hiddenOwners;
     private final PlayerAreaStyle style;
+    private final int outerWidth;
+    private final int ribbon;
     private final int width;
     private final int[] columnWidths = new int[COLUMNS];
-    private final List<List<String>> abilityLines;
+    private final int[] naturalWidths;
+    private final int techLaneWidth;
     private final int barHeight;
-    private final int dividerGap;
-    private final int identityWidth;
-    private final List<Integer> groupWidths;
-    private final List<String> groupCaptions;
-    private final List<Slot> topSlots;
-    private final int topHeight;
+    private final int barIcon;
+    private final int normalGap;
+    private final List<Group> ownGroups;
+    private final Map<Group, Integer> normalWidths;
+    private final Map<Group, Integer> compactWidths;
+    private int dividerGap;
+    private int identityWidth;
+    private boolean compactBar;
+    private final boolean strategyNames;
+    private List<Slot> topSlots;
+    private int topHeight;
     private final int rowHeight;
     private final PlanetLayout planetLayout;
     private final boolean spentStrip;
     private final int listHeight;
     private final DossierExtras extras;
+    private final DossierFooter footer;
 
-    private record Slot(int group, int row, int left, int width) {}
+    private record Slot(Group group, int row, int left, int width) {}
+
+    private enum Group {
+        STRATEGY("STRATEGY CARD", "STRATEGY"),
+        TOKENS("COMMAND TOKENS T/F/S · SUPPLY", "TOKENS T/F/S · SUPPLY"),
+        HAND("SECRETS · ACTIONS · PROMISSORIES", "SECRETS · ACTIONS · PNS"),
+        TRADE("TRADE GOODS · COMMODITIES", "TG · COMMODITIES"),
+        READY("READY TO SPEND", "READY"),
+        FRAGMENTS("FRAGMENTS", "FRAGMENTS"),
+        STATUS("STATUS", "STATUS"),
+        VICTORY_POINTS("VICTORY POINTS", "VP");
+
+        private final String caption;
+        private final String compactCaption;
+
+        Group(String caption, String compactCaption) {
+            this.caption = caption;
+            this.compactCaption = compactCaption;
+        }
+    }
 
     private enum PlanetLayout {
         TWO_LANES,
@@ -147,28 +184,30 @@ final class Dossier {
         CHIPS_BELOW
     }
 
-    private Dossier(PlayerAreaContext ctx, Player player, PlayerAreaStyle style, int width) {
+    private Dossier(PlayerAreaContext ctx, Player player, PlayerAreaStyle style, int width, boolean besideOthers) {
         this.game = ctx.game();
         this.language = ctx.language();
         this.player = player;
         this.hiddenOwners = owner -> ctx.hidesStatsInArea(player, owner);
         this.facts = PlayerAreaFacts.of(game, player, hiddenOwners);
         this.style = style;
-        this.width = width;
+        this.outerWidth = width;
+        this.ribbon = facts.header().speaker() && !player.isEliminated() ? RIBBON : 0;
+        this.width = width - ribbon;
+        this.strategyNames = !besideOthers;
         this.barHeight = style == PlayerAreaStyle.EMOJI ? 78 : 100;
-        int normalGap = style == PlayerAreaStyle.EMOJI ? 10 : 22;
-        boolean compactBar = !fitsOneRow(IDENTITY_WIDTH, GROUP_WIDTHS, normalGap, width)
-                && fitsOneRow(COMPACT_IDENTITY_WIDTH, COMPACT_GROUP_WIDTHS, COMPACT_DIVIDER_GAP, width);
-        this.dividerGap = compactBar ? Math.min(normalGap, COMPACT_DIVIDER_GAP) : normalGap;
-        this.identityWidth = compactBar ? COMPACT_IDENTITY_WIDTH : IDENTITY_WIDTH;
-        this.groupWidths = compactBar ? COMPACT_GROUP_WIDTHS : GROUP_WIDTHS;
-        this.groupCaptions = compactBar ? COMPACT_CAPTIONS : GROUP_CAPTIONS;
-        this.topSlots = layoutTopBar();
-        this.topHeight = (topSlots.getLast().row() + 1) * barHeight;
-        this.rowHeight = style == PlayerAreaStyle.DRAWN ? 42 : 36;
+        this.barIcon = style == PlayerAreaStyle.EMOJI ? 40 : 30;
+        this.rowHeight = style == PlayerAreaStyle.DRAWN ? 42 : 34;
+        this.normalGap = style == PlayerAreaStyle.EMOJI ? 10 : 22;
+        this.ownGroups = shownGroups();
+        this.normalWidths = groupWidths(ownGroups, false);
+        this.compactWidths = groupWidths(ownGroups, true);
+        alignTopBars(List.of(this));
+        this.techLaneWidth = techLane(ctx.g2());
+        this.naturalWidths = naturalColumnWidths(ctx.g2());
         boolean cardsShown = !facts.in(Category.CARDS).isEmpty();
         int visibleColumns = cardsShown ? COLUMNS : COLUMNS - 1;
-        int inner = width - 2 * PAD - (visibleColumns - 1) * GAP;
+        int inner = this.width - 2 * PAD - (visibleColumns - 1) * GAP;
         setColumnWidths(inner, WEIGHTS, cardsShown);
         this.planetLayout = choosePlanetLayout(inner, cardsShown);
         switch (planetLayout) {
@@ -178,14 +217,80 @@ final class Dossier {
         }
         this.spentStrip = planetLayout == PlanetLayout.CHIPS_BELOW && chipsBelowRows() > planetTarget();
         this.listHeight = listHeight();
-        this.abilityLines = abilityLines(ctx.g2());
         this.extras = player.isEliminated()
                 ? DossierExtras.of(ctx, player, style, 0)
-                : DossierExtras.of(ctx, player, style, width - 2 * PAD);
+                : DossierExtras.of(ctx, player, style, this.width - 2 * PAD);
+        this.footer = DossierFooter.of(ctx.g2(), extras, facts.in(Category.ABILITIES), this.width - 2 * PAD);
     }
 
-    static Dossier of(PlayerAreaContext ctx, Player player, PlayerAreaStyle style, int width) {
-        return new Dossier(ctx, player, style, width);
+    static Dossier of(PlayerAreaContext ctx, Player player, PlayerAreaStyle style, int width, boolean besideOthers) {
+        return new Dossier(ctx, player, style, width, besideOthers);
+    }
+
+    static void alignTopBars(List<Dossier> dossiers) {
+        List<Dossier> oneRow = dossiers.stream()
+                .filter(dossier -> planTopBar(List.of(dossier)).rows() == 1)
+                .toList();
+        TopBarPlan shared = oneRow.isEmpty() ? null : planTopBar(oneRow);
+        for (Dossier dossier : dossiers) {
+            dossier.applyTopBar(oneRow.contains(dossier) ? shared : planTopBar(List.of(dossier)));
+        }
+    }
+
+    private record TopBarPlan(boolean compact, int gap, int identity, int reserved, List<Slot> slots) {
+        int rows() {
+            return slots.getLast().row() + 1;
+        }
+    }
+
+    private static TopBarPlan planTopBar(List<Dossier> dossiers) {
+        Dossier first = dossiers.getFirst();
+        int reserved =
+                dossiers.stream().mapToInt(dossier -> dossier.ribbon).max().orElse(0);
+        List<Group> groups = Arrays.stream(Group.values())
+                .filter(group -> dossiers.stream().anyMatch(dossier -> dossier.ownGroups.contains(group)))
+                .toList();
+        Map<Group, Integer> normal = widest(dossiers, false);
+        Map<Group, Integer> compact = widest(dossiers, true);
+        int barWidth = first.outerWidth - reserved;
+        int padCut = 0;
+        while (padCut < GROUP_PADDING
+                && !fitsOneRow(COMPACT_IDENTITY_WIDTH, trimmed(compact, padCut), COMPACT_DIVIDER_GAP, barWidth)) {
+            padCut += GROUP_PADDING / 4;
+        }
+        compact = trimmed(compact, padCut);
+        boolean compactBar = !fitsOneRow(IDENTITY_WIDTH, normal, first.normalGap, barWidth)
+                && fitsOneRow(COMPACT_IDENTITY_WIDTH, compact, COMPACT_DIVIDER_GAP, barWidth);
+        int gap = compactBar ? Math.min(first.normalGap, COMPACT_DIVIDER_GAP) : first.normalGap;
+        int identity = compactBar ? COMPACT_IDENTITY_WIDTH : IDENTITY_WIDTH;
+        List<Slot> slots = layoutTopBar(groups, compactBar ? compact : normal, identity, gap, barWidth - 2 * PAD);
+        return new TopBarPlan(compactBar, gap, identity, reserved, slots);
+    }
+
+    private void applyTopBar(TopBarPlan plan) {
+        int shift = plan.reserved() - ribbon;
+        compactBar = plan.compact();
+        dividerGap = plan.gap();
+        identityWidth = plan.identity() + shift;
+        topSlots = plan.slots().stream()
+                .map(slot -> new Slot(slot.group(), slot.row(), slot.left() + shift, slot.width()))
+                .toList();
+        topHeight = plan.rows() * barHeight;
+    }
+
+    private static Map<Group, Integer> trimmed(Map<Group, Integer> widths, int cut) {
+        Map<Group, Integer> result = new EnumMap<>(Group.class);
+        widths.forEach((group, width) -> result.put(group, width - cut));
+        return result;
+    }
+
+    private static Map<Group, Integer> widest(List<Dossier> dossiers, boolean compact) {
+        Map<Group, Integer> widths = new EnumMap<>(Group.class);
+        for (Dossier dossier : dossiers) {
+            (compact ? dossier.compactWidths : dossier.normalWidths)
+                    .forEach((group, width) -> widths.merge(group, width, Math::max));
+        }
+        return widths;
     }
 
     int height() {
@@ -208,7 +313,7 @@ final class Dossier {
     }
 
     private int footerHeight() {
-        return abilityLines.isEmpty() ? 0 : 16 + abilityLines.size() * FOOTER_LINE;
+        return footer.height();
     }
 
     private int secretsColumnHeight() {
@@ -221,9 +326,74 @@ final class Dossier {
             weights.set(CARDS_COLUMN, 0.0);
         }
         double total = weights.stream().mapToDouble(Double::doubleValue).sum();
+        int[] shares = new int[COLUMNS];
         for (int column = 0; column < COLUMNS; column++) {
-            columnWidths[column] = (int) (inner * weights.get(column) / total);
+            shares[column] = (int) (inner * weights.get(column) / total);
         }
+        fitToContent(shares, weights);
+    }
+
+    private void fitToContent(int[] shares, List<Double> weights) {
+        int[] surplus = new int[COLUMNS];
+        int[] deficit = new int[COLUMNS];
+        int totalSurplus = 0;
+        int totalDeficit = 0;
+        for (int column = 0; column < COLUMNS; column++) {
+            if (weights.get(column) == 0) {
+                continue;
+            }
+            int floor = (int) (shares[column] * MAX_SHRINK);
+            int cap = (int) (shares[column] * MAX_GROWTH);
+            surplus[column] = Math.max(0, shares[column] - Math.max(floor, naturalWidths[column]));
+            deficit[column] = Math.max(0, Math.min(naturalWidths[column], cap) - shares[column]);
+            totalSurplus += surplus[column];
+            totalDeficit += deficit[column];
+        }
+        int moved = Math.min(totalSurplus, totalDeficit);
+        int used = 0;
+        for (int column = 0; column < COLUMNS; column++) {
+            int given = moved == 0 ? 0 : (int) ((long) surplus[column] * moved / totalSurplus);
+            int taken = moved == 0 ? 0 : (int) ((long) deficit[column] * moved / totalDeficit);
+            columnWidths[column] = shares[column] - given + taken;
+            used += columnWidths[column];
+        }
+        columnWidths[0] += Arrays.stream(shares).sum() - used;
+    }
+
+    private int[] naturalColumnWidths(Graphics2D measuring) {
+        int[] natural = new int[COLUMNS];
+        natural[0] = 2 * (widestRow(measuring, facts.in(Category.PLANETS)) + 10);
+        natural[1] = widestRow(measuring, facts.in(Category.LEADERS)) + 6;
+        List<Item> techs = facts.in(Category.TECH);
+        int techLanes = techs.size() > 6 ? 2 : 1;
+        natural[2] = techLane(measuring) * techLanes;
+        natural[CARDS_COLUMN] = widestRow(measuring, facts.in(Category.CARDS)) + 6;
+        natural[4] = Math.max(FLEET_MIN_WIDTH, widestRow(measuring, facts.in(Category.SECRETS)) + 6);
+        natural[5] = facts.in(Category.UNITS).size() > 2 ? 3 * UNIT_STATS_CELL : 2 * UNIT_CELL_MIN;
+        return natural;
+    }
+
+    private int techLane(Graphics2D measuring) {
+        return Math.max(TECH_SUB_COLUMN_MIN, widestRow(measuring, facts.in(Category.TECH)) + 10);
+    }
+
+    private int widestRow(Graphics2D measuring, List<Item> items) {
+        int widest = 0;
+        for (Item item : items) {
+            widest = Math.max(widest, naturalRowWidth(measuring, item));
+        }
+        return widest;
+    }
+
+    private int naturalRowWidth(Graphics2D measuring, Item item) {
+        int width = ICON + 6 + rightSideWidth(item, 0) + 6 + ROW_SLACK;
+        if (item.state() == State.LOCKED) {
+            width += 22;
+        }
+        if (style == PlayerAreaStyle.DRAWN) {
+            width += 14;
+        }
+        return width + DossierPaint.width(measuring, rowName(item).toUpperCase(Locale.ROOT), TEXT_SIZE);
     }
 
     private static List<Double> chipWeights() {
@@ -321,31 +491,83 @@ final class Dossier {
     }
 
     private int techColumns() {
-        return Math.clamp(columnWidths[2] / TECH_SUB_COLUMN_MIN, 1, 2);
+        int half = columnWidths[2] / 2;
+        boolean roomy = half >= techLaneWidth;
+        boolean crowded = facts.in(Category.TECH).size() > CROWDED_TECH && half >= CROWDED_TECH_LANE_MIN;
+        return roomy || crowded ? 2 : 1;
     }
 
     private int unitColumns() {
         return Math.clamp(columnWidths[5] / UNIT_CELL_MIN, 2, 3);
     }
 
-    private static boolean fitsOneRow(int identity, List<Integer> groups, int gap, int width) {
+    private static boolean fitsOneRow(int identity, Map<Group, Integer> groups, int gap, int width) {
         int natural = identity
                 + groups.size() * gap
-                + groups.stream().mapToInt(Integer::intValue).sum();
+                + groups.values().stream().mapToInt(Integer::intValue).sum();
         return natural <= width - 2 * PAD;
     }
 
-    private List<Slot> layoutTopBar() {
-        int available = width - 2 * PAD;
+    private List<Group> shownGroups() {
+        Header header = facts.header();
+        List<Group> groups = new ArrayList<>();
+        for (Group group : Group.values()) {
+            boolean empty = switch (group) {
+                case FRAGMENTS -> header.fragments().isEmpty();
+                case STATUS -> !hasStatus(header);
+                default -> false;
+            };
+            if (!empty) {
+                groups.add(group);
+            }
+        }
+        return List.copyOf(groups);
+    }
+
+    private boolean hasStatus(Header header) {
+        return seatLabel() != null
+                || header.active()
+                || header.passed()
+                || !header.needsToFollow().isEmpty()
+                || header.speaker() && ribbon == 0;
+    }
+
+    private Map<Group, Integer> groupWidths(List<Group> groups, boolean compact) {
+        Map<Group, Integer> widths = new EnumMap<>(Group.class);
+        BufferedImage scratch = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D measuring = scratch.createGraphics();
+        try {
+            for (Group group : groups) {
+                int content = drawGroupContent(measuring, facts.header(), group, 0, barMiddle(0), 0);
+                if (!compact
+                        && strategyNames
+                        && group == Group.STRATEGY
+                        && strategyCardsShown().size() == 1) {
+                    content += STRATEGY_NAME_ROOM;
+                }
+                if (style != PlayerAreaStyle.EMOJI) {
+                    String caption = compact ? group.compactCaption : group.caption;
+                    content = Math.max(content, DossierPaint.width(measuring, caption, 14));
+                }
+                widths.put(group, content + GROUP_PADDING);
+            }
+        } finally {
+            measuring.dispose();
+        }
+        return widths;
+    }
+
+    private static List<Slot> layoutTopBar(
+            List<Group> groups, Map<Group, Integer> groupWidths, int identity, int dividerGap, int available) {
         List<Slot> slots = new ArrayList<>();
-        List<Integer> rowGroups = new ArrayList<>();
+        List<Group> rowGroups = new ArrayList<>();
         int row = 0;
-        int start = identityWidth + dividerGap;
+        int start = identity + dividerGap;
         int used = start;
-        for (int group = 0; group < groupWidths.size(); group++) {
+        for (Group group : groups) {
             int needed = (rowGroups.isEmpty() ? 0 : dividerGap) + groupWidths.get(group);
             if (!rowGroups.isEmpty() && used + needed > available) {
-                placeRow(slots, row, start, rowGroups, available);
+                placeRow(slots, row, start, rowGroups, groupWidths, dividerGap, available);
                 row++;
                 start = 0;
                 used = 0;
@@ -355,15 +577,22 @@ final class Dossier {
             rowGroups.add(group);
             used += needed;
         }
-        placeRow(slots, row, start, rowGroups, available);
+        placeRow(slots, row, start, rowGroups, groupWidths, dividerGap, available);
         return List.copyOf(slots);
     }
 
-    private void placeRow(List<Slot> slots, int row, int start, List<Integer> groups, int available) {
+    private static void placeRow(
+            List<Slot> slots,
+            int row,
+            int start,
+            List<Group> groups,
+            Map<Group, Integer> groupWidths,
+            int dividerGap,
+            int available) {
         int natural = groups.stream().mapToInt(groupWidths::get).sum() + (groups.size() - 1) * dividerGap;
         int extra = row > 0 ? 0 : Math.max(0, (available - start - natural) / groups.size());
         int left = start;
-        for (int group : groups) {
+        for (Group group : groups) {
             int groupWidth = groupWidths.get(group) + extra;
             slots.add(new Slot(group, row, left, groupWidth));
             left += groupWidth + dividerGap;
@@ -372,7 +601,7 @@ final class Dossier {
 
     private int listHeight() {
         int techRows = ceilDiv(facts.in(Category.TECH).size(), techColumns());
-        int planetRows = planetRows() + 1;
+        int planetRows = planetRows();
         int leaderRows = facts.in(Category.LEADERS).size();
         int cardRows = facts.in(Category.CARDS).size();
         int rows = Math.max(Math.max(techRows, planetRows), Math.max(leaderRows, cardRows));
@@ -391,35 +620,13 @@ final class Dossier {
         return facts.in(category).stream().filter(Item::isSpent).toList();
     }
 
-    private List<List<String>> abilityLines(Graphics2D measuring) {
-        List<Item> abilities = facts.in(Category.ABILITIES);
-        List<List<String>> lines = new ArrayList<>();
-        if (abilities.isEmpty()) {
-            return lines;
-        }
-        measuring.setFont(Fonts.ti(17));
-        FontMetrics metrics = measuring.getFontMetrics();
-        int available = width - 2 * PAD - 130;
-        List<String> line = new ArrayList<>();
-        int used = 0;
-        for (Item ability : abilities) {
-            String token = ability.name().toUpperCase(Locale.ROOT);
-            int tokenWidth = metrics.stringWidth(token) + metrics.stringWidth("  ·  ");
-            if (!line.isEmpty() && used + tokenWidth > available) {
-                lines.add(line);
-                line = new ArrayList<>();
-                used = 0;
-            }
-            line.add(ability.id());
-            used += tokenWidth;
-        }
-        lines.add(line);
-        return lines;
-    }
-
-    void draw(Graphics2D g2, int x, int y) {
+    void draw(Graphics2D g2, int frameX, int y) {
         int height = height();
-        drawFrame(g2, x, y, height);
+        drawFrame(g2, frameX, y, height);
+        if (ribbon > 0) {
+            drawSpeakerRibbon(g2, frameX, y, height);
+        }
+        int x = frameX + ribbon;
         drawTopBar(g2, x, y);
         if (player.isEliminated()) {
             return;
@@ -441,32 +648,95 @@ final class Dossier {
             g2.drawLine(x + PAD, y + extrasTop(), x + width - PAD, y + extrasTop());
             extras.draw(g2, x + PAD, y + extrasTop() + 12);
         }
-        drawFooter(g2, x, y + footerTop());
+        if (footer.height() > 0) {
+            g2.setColor(DossierPaint.EDGE);
+            g2.drawLine(x + PAD, y + footerTop(), x + width - PAD, y + footerTop());
+            footer.draw(g2, x + PAD, y + footerTop());
+        }
     }
 
     private void drawFrame(Graphics2D g2, int x, int y, int height) {
         Color main = ColorUtil.getPlayerMainColor(player);
         g2.setColor(DossierPaint.BACKGROUND);
-        g2.fillRect(x, y, width, height);
+        g2.fillRect(x, y, outerWidth, height);
         if (style == PlayerAreaStyle.DRAWN) {
             g2.setColor(DossierPaint.withAlpha(main, 200));
             g2.setStroke(new BasicStroke(3f));
-            g2.drawRoundRect(x + 2, y + 2, width - 4, height - 4, 22, 22);
+            g2.drawRoundRect(x + 2, y + 2, outerWidth - 4, height - 4, 22, 22);
         } else {
             g2.setColor(main);
             g2.setStroke(new BasicStroke(2f));
-            g2.drawRect(x + 1, y + 1, width - 3, height - 3);
+            g2.drawRect(x + 1, y + 1, outerWidth - 3, height - 3);
         }
+    }
+
+    private void drawSpeakerRibbon(Graphics2D g2, int x, int y, int height) {
+        int inset = 3;
+        Graphics2D strip = (Graphics2D) g2.create();
+        try {
+            if (style == PlayerAreaStyle.DRAWN) {
+                strip.clip(DossierPaint.roundRect(x + 3, y + 3, outerWidth - 6, height - 6, 22));
+            }
+            strip.setColor(SPEAKER_RED);
+            strip.fillRect(x + inset, y + inset, RIBBON - 4, height - 2 * inset);
+        } finally {
+            strip.dispose();
+        }
+        int stripWidth = RIBBON - 4;
+        int tokenThickness = stripWidth - 8;
+        BufferedImage token = EmojiImages.getWithHeight("SpeakerToken", tokenThickness);
+        int tokenLength = token == null ? 0 : token.getWidth();
+        int tokenX = x + inset + (stripWidth - tokenThickness) / 2;
+        String label = "SPEAKER";
+        int labelLength = DossierPaint.width(g2, label, RIBBON_LABEL_SIZE);
+        int top = y + 12;
+        int bottom = y + height - 12;
+        drawAlongRibbon(g2, token, tokenX, top);
+        boolean roomForTwoTokens = bottom - top >= 2 * tokenLength + labelLength + 40;
+        if (roomForTwoTokens) {
+            drawAlongRibbon(g2, token, tokenX, bottom - tokenLength);
+        }
+        int labelTop = top + tokenLength;
+        int labelBottom = roomForTwoTokens ? bottom - tokenLength : bottom;
+        if (labelBottom - labelTop < labelLength + 12) {
+            return;
+        }
+        Graphics2D rotated = (Graphics2D) g2.create();
+        try {
+            int capHeight = DossierPaint.centredBaseline(g2, RIBBON_LABEL_SIZE, 0) * 2;
+            rotated.translate(x + inset + (stripWidth - capHeight) / 2, (labelTop + labelBottom - labelLength) / 2);
+            rotated.rotate(Math.PI / 2);
+            DossierPaint.text(rotated, label, RIBBON_LABEL_SIZE, Color.WHITE, 0, 0);
+        } finally {
+            rotated.dispose();
+        }
+    }
+
+    private static void drawAlongRibbon(Graphics2D g2, @Nullable BufferedImage image, int x, int y) {
+        if (image == null) return;
+        Graphics2D rotated = (Graphics2D) g2.create();
+        try {
+            rotated.translate(x + image.getHeight(), y);
+            rotated.rotate(Math.PI / 2);
+            rotated.drawImage(image, 0, 0, null);
+        } finally {
+            rotated.dispose();
+        }
+    }
+
+    private int barMiddle(int rowTop) {
+        return rowTop + (style == PlayerAreaStyle.EMOJI ? EMOJI_BAR_MIDDLE : CAPTION_BAR_MIDDLE);
     }
 
     private void drawTopBar(Graphics2D g2, int x, int y) {
         Header header = facts.header();
         boolean captions = style != PlayerAreaStyle.EMOJI;
-        int base = y + (captions ? 72 : 52);
         int iconSize = captions ? 60 : 48;
-        FactionIcons.draw(g2, player, x + PAD, y + (captions ? 18 : 14), iconSize, iconSize);
+        int identityBaseline = barMiddle(y) - (captions ? 19 : 10);
+        int identityMiddle = identityBaseline + IDENTITY_BLOCK_CENTRE;
+        FactionIcons.draw(g2, player, x + PAD, identityMiddle - iconSize / 2, iconSize, iconSize);
         int nameX = x + PAD + iconSize + 12;
-        drawIdentity(g2, nameX, y + (captions ? 42 : 34));
+        drawIdentity(g2, nameX, identityBaseline);
 
         if (style != PlayerAreaStyle.EMOJI) {
             DossierPaint.divider(g2, x + PAD + identityWidth, y + 14, y + barHeight - 14);
@@ -475,7 +745,9 @@ final class Dossier {
             Slot slot = topSlots.get(index);
             int rowTop = y + slot.row() * barHeight;
             int left = x + PAD + slot.left();
-            drawGroup(g2, header, slot, left, rowTop, captions);
+            if (ownGroups.contains(slot.group())) {
+                drawGroup(g2, header, slot, left, rowTop, captions);
+            }
             boolean lastInRow =
                     index == topSlots.size() - 1 || topSlots.get(index + 1).row() != slot.row();
             if (!lastInRow && style != PlayerAreaStyle.EMOJI) {
@@ -489,51 +761,103 @@ final class Dossier {
             g2.setColor(DossierPaint.CHIP);
             g2.fillRoundRect(left - 8, rowTop + 10, slot.width() - 6, barHeight - 20, 14, 14);
         }
-        drawCaption(g2, captions, groupCaptions.get(slot.group()), left, rowTop);
-        int base = rowTop + (captions ? 72 : 52);
-        switch (slot.group()) {
-            case 0 -> drawStrategyCards(g2, header, left, base, slot.width() - 10);
-            case 1 -> drawCommandTokens(g2, header, left, base);
-            case 2 -> drawHand(g2, header, left, base);
-            case 3 -> {
-                int next = iconValue(g2, left, base, "tg", header.tradeGoods(), "", DossierPaint.TRADE_GOODS);
-                iconValue(
+        drawCaption(g2, captions, compactBar ? slot.group().compactCaption : slot.group().caption, left, rowTop);
+        drawGroupContent(g2, header, slot.group(), left, barMiddle(rowTop), slot.width() - 10);
+    }
+
+    private int drawGroupContent(Graphics2D g2, Header header, Group group, int left, int middle, int maxWidth) {
+        return switch (group) {
+            case STRATEGY -> drawStrategyCards(g2, left, middle, maxWidth);
+            case TOKENS -> drawCommandTokens(g2, header, left, middle);
+            case HAND -> drawHand(g2, header, left, middle);
+            case TRADE -> {
+                int next = iconValue(g2, left, middle, "tg", header.tradeGoods(), "", DossierPaint.TRADE_GOODS);
+                yield iconValue(
                         g2,
                         next + 18,
-                        base,
+                        middle,
                         "comm",
                         header.commodities(),
                         "/ " + header.commodityLimit(),
                         DossierPaint.TEXT);
             }
-            case 4 -> drawFragments(g2, header.fragments(), left, base, slot.width() - 4);
-            case 5 -> drawStatus(g2, header, left, base);
-            default -> {
+            case READY -> drawReady(g2, left, middle);
+            case FRAGMENTS -> drawFragments(g2, header.fragments(), left, middle, Math.max(maxWidth, fragmentsWidth()));
+            case STATUS -> drawStatus(g2, header, left, middle);
+            case VICTORY_POINTS -> {
+                int baseline = DossierPaint.centredBaseline(g2, 40, middle);
                 int end = DossierPaint.text(
-                        g2, String.valueOf(header.victoryPoints()), 40, DossierPaint.TEXT, left, base);
-                DossierPaint.text(g2, "/" + header.victoryGoal(), 18, DossierPaint.MUTED, end + 4, base);
+                        g2, String.valueOf(header.victoryPoints()), 40, DossierPaint.TEXT, left, baseline);
+                yield DossierPaint.text(g2, "/" + header.victoryGoal(), 18, DossierPaint.MUTED, end + 4, baseline);
+            }
+        };
+    }
+
+    private int fragmentsWidth() {
+        return Math.min(facts.header().fragments().size(), 4) * FRAGMENT_STEP;
+    }
+
+    private int drawReady(Graphics2D g2, int x, int middle) {
+        List<Item> ready = ready(Category.PLANETS);
+        int resources = ready.stream().mapToInt(Item::resources).sum();
+        int influence = ready.stream().mapToInt(Item::influence).sum();
+        int cursor = readyValue(g2, x, middle, "resources", resources);
+        cursor = readyValue(g2, cursor + 14, middle, "influence", influence);
+        String optimal = optimalSpend(ready);
+        if (optimal.isEmpty()) {
+            return cursor;
+        }
+        int optimalX = x + Math.max(0, (cursor - x - DossierPaint.width(g2, optimal, 13)) / 2);
+        return Math.max(cursor, DossierPaint.text(g2, optimal, 13, DossierPaint.MUTED, optimalX, middle + SUB_LINE));
+    }
+
+    private int readyValue(Graphics2D g2, int x, int middle, String icon, int value) {
+        int cursor = x + EmojiImages.draw(g2, EmojiImages.get(icon, barIcon), x, middle - barIcon / 2, value == 0) + 4;
+        Color colour = value > 0 ? DossierPaint.READY : DossierPaint.DIM;
+        return DossierPaint.centredText(g2, String.valueOf(value), 28, colour, cursor, middle);
+    }
+
+    static String optimalSpend(List<Item> readyPlanets) {
+        int resources = 0;
+        int influence = 0;
+        int flexible = 0;
+        for (Item planet : readyPlanets) {
+            if (planet.resources() > planet.influence()) {
+                resources += planet.resources();
+            } else if (planet.influence() > planet.resources()) {
+                influence += planet.influence();
+            } else {
+                flexible += planet.resources();
             }
         }
-    }
-
-    private void drawCommandTokens(Graphics2D g2, Header header, int left, int base) {
-        String tokens = header.tactics() + " / " + header.fleet() + " / " + header.strategy();
-        int end = DossierPaint.text(g2, tokens, 30, DossierPaint.TEXT, left, base);
-        if (header.extraFleetSupply() > 0) {
-            end = DossierPaint.text(g2, "+" + header.extraFleetSupply() + " FS", 14, DossierPaint.MUTED, end + 6, base);
+        if (resources + influence + flexible == 0) {
+            return "";
         }
-        drawReinforcementTokens(g2, end + 14, base);
+        return "OPTIMAL " + resources + "/" + influence + (flexible > 0 ? " +" + flexible : "");
     }
 
-    private void drawHand(Graphics2D g2, Header header, int left, int base) {
-        int next = iconValue(g2, left, base, "SecretObjective", header.secrets(), "", DossierPaint.TEXT);
-        next = iconValue(g2, next + 18, base, "ActionCard", header.actionCards(), "", DossierPaint.TEXT);
+    private int drawCommandTokens(Graphics2D g2, Header header, int left, int middle) {
+        String tokens = header.tactics() + " / " + header.fleet() + " / " + header.strategy();
+        int baseline = DossierPaint.centredBaseline(g2, 30, middle);
+        int end = DossierPaint.text(g2, tokens, 30, DossierPaint.TEXT, left, baseline);
+        if (header.extraFleetSupply() > 0) {
+            end = DossierPaint.text(
+                    g2, "+" + header.extraFleetSupply() + " FS", 14, DossierPaint.MUTED, end + 6, baseline);
+        }
+        return drawReinforcementTokens(g2, end + 14, middle);
+    }
+
+    private int drawHand(Graphics2D g2, Header header, int left, int middle) {
+        int next = iconValue(g2, left, middle, "SecretObjective", header.secrets(), "", DossierPaint.TEXT);
+        next = iconValue(g2, next + 18, middle, "ActionCard", header.actionCards(), "", DossierPaint.TEXT);
         if (header.promissories() != Header.NOT_SHOWN) {
-            next = iconValue(g2, next + 18, base, "PN", header.promissories(), "", DossierPaint.TEXT);
+            next = iconValue(g2, next + 18, middle, "PN", header.promissories(), "", DossierPaint.TEXT);
         }
         if (header.hydromorphicCards() != Header.NOT_SHOWN) {
-            iconValue(g2, next + 18, base, "HydromorphicCard", header.hydromorphicCards(), "", DossierPaint.TEXT);
+            next = iconValue(
+                    g2, next + 18, middle, "HydromorphicCard", header.hydromorphicCards(), "", DossierPaint.TEXT);
         }
+        return next;
     }
 
     private void drawIdentity(Graphics2D g2, int x, int baseline) {
@@ -568,15 +892,20 @@ final class Dossier {
         }
     }
 
-    private void drawStrategyCards(Graphics2D g2, Header header, int x, int baseline, int maxWidth) {
+    private List<Integer> strategyCardsShown() {
         List<Integer> shown = new ArrayList<>();
         if (player.hasTheZeroToken()) shown.add(0);
         if (player.hasAbility("patience")) shown.add(9);
-        shown.addAll(header.strategyCards());
+        shown.addAll(facts.header().strategyCards());
+        return shown;
+    }
+
+    private int drawStrategyCards(Graphics2D g2, int x, int middle, int maxWidth) {
+        List<Integer> shown = strategyCardsShown();
         if (shown.isEmpty()) {
-            DossierPaint.text(g2, "-", 30, DossierPaint.DIM, x, baseline);
-            return;
+            return DossierPaint.centredText(g2, "-", 30, DossierPaint.DIM, x, middle);
         }
+        int baseline = DossierPaint.centredBaseline(g2, 36, middle);
         int kyroHeroCard = ButtonHelper.getKyroHeroSC(game);
         int cursor = x;
         for (int strategyCard : shown) {
@@ -586,28 +915,30 @@ final class Dossier {
             int start = cursor;
             cursor = DossierPaint.text(g2, label, 36, played ? DossierPaint.MUTED : colour, cursor, baseline);
             if (played) {
-                drawPlayedCross(g2, start, baseline, cursor - start);
+                drawPlayedCross(g2, start, middle, cursor - start);
             }
             cursor += 6;
-            if (shown.size() == 1) {
+            if (shown.size() == 1 && strategyNames && !compactBar) {
                 String name = game.getStrategyCardModelByInitiative(strategyCard)
                         .map(model -> model.getName().toUpperCase(Locale.ROOT))
                         .orElse("");
                 g2.setFont(Fonts.ti(16));
-                g2.setColor(played ? DossierPaint.DIM : DossierPaint.MUTED);
-                ImageText.drawString(
-                        g2, DossierPaint.fit(g2.getFontMetrics(), name, x + maxWidth - cursor), cursor, baseline - 4);
+                String fitted = DossierPaint.fit(g2.getFontMetrics(), name, x + maxWidth - cursor);
+                DossierPaint.centredText(
+                        g2, fitted, 16, played ? DossierPaint.DIM : DossierPaint.MUTED, cursor, middle);
             }
             cursor += 10;
         }
+        return cursor;
     }
 
-    private static void drawPlayedCross(Graphics2D g2, int x, int baseline, int width) {
+    private static void drawPlayedCross(Graphics2D g2, int x, int middle, int width) {
         g2.setColor(DossierPaint.WARNING);
         g2.setStroke(new BasicStroke(3f));
-        int top = baseline - 30;
-        g2.drawLine(x - 2, top, x + width + 2, baseline + 2);
-        g2.drawLine(x - 2, baseline + 2, x + width + 2, top);
+        int top = middle - 16;
+        int bottom = middle + 16;
+        g2.drawLine(x - 2, top, x + width + 2, bottom);
+        g2.drawLine(x - 2, bottom, x + width + 2, top);
     }
 
     @Nullable
@@ -618,43 +949,46 @@ final class Dossier {
         return null;
     }
 
-    private void drawStatus(Graphics2D g2, Header header, int x, int baseline) {
+    private int drawStatus(Graphics2D g2, Header header, int x, int middle) {
         int cursor = x;
         String seatLabel = seatLabel();
         if (seatLabel != null) {
-            cursor = pill(g2, seatLabel, DossierPaint.WARNING, cursor, baseline);
+            cursor = pill(g2, seatLabel, DossierPaint.WARNING, cursor, middle);
         }
         if (header.active()) {
-            cursor = pill(g2, ImageLabels.active(language), DossierPaint.READY, cursor, baseline);
+            cursor = pill(g2, ImageLabels.active(language), DossierPaint.READY, cursor, middle);
         }
         if (header.passed()) {
-            cursor = pill(g2, ImageLabels.passed(language), DossierPaint.MUTED, cursor, baseline);
+            cursor = pill(g2, ImageLabels.passed(language), DossierPaint.MUTED, cursor, middle);
         }
-        if (header.speaker()) {
-            cursor += EmojiImages.draw(g2, EmojiImages.get("SpeakerToken", 54), cursor, baseline - 42, false) + 8;
+        if (header.speaker() && ribbon == 0) {
+            cursor += EmojiImages.draw(g2, EmojiImages.get("SpeakerToken", 54), cursor, middle - 27, false) + 8;
         }
+        int end = cursor;
         if (!header.needsToFollow().isEmpty()) {
             String follow = "FOLLOW "
                     + String.join(
                             " ",
                             header.needsToFollow().stream().map(String::valueOf).toList());
-            DossierPaint.text(g2, follow, 14, DossierPaint.WARNING, x, baseline + 18);
+            end = Math.max(end, DossierPaint.text(g2, follow, 14, DossierPaint.WARNING, x, middle + SUB_LINE));
         }
-        if (cursor == x) {
-            DossierPaint.text(g2, "-", 30, DossierPaint.DIM, x, baseline);
+        if (end == x) {
+            return DossierPaint.centredText(g2, "-", 30, DossierPaint.DIM, x, middle);
         }
+        return end;
     }
 
-    private static int pill(Graphics2D g2, String label, Color colour, int x, int baseline) {
+    private static int pill(Graphics2D g2, String label, Color colour, int x, int middle) {
         int labelWidth = DossierPaint.width(g2, label, 18);
         g2.setColor(DossierPaint.withAlpha(colour, 40));
-        g2.fillRoundRect(x, baseline - 28, labelWidth + 28, 34, 17, 17);
-        DossierPaint.text(g2, label, 18, colour, x + 14, baseline - 5);
+        g2.fillRoundRect(x, middle - 17, labelWidth + 28, 34, 17, 17);
+        DossierPaint.centredText(g2, label, 18, colour, x + 14, middle);
         return x + labelWidth + 36;
     }
 
-    private int iconValue(Graphics2D g2, int x, int baseline, String icon, int value, String suffix, Color colour) {
-        int cursor = x + EmojiImages.draw(g2, EmojiImages.get(icon, 30), x, baseline - 26, false) + 5;
+    private int iconValue(Graphics2D g2, int x, int middle, String icon, int value, String suffix, Color colour) {
+        int cursor = x + EmojiImages.draw(g2, EmojiImages.get(icon, barIcon), x, middle - barIcon / 2, false) + 5;
+        int baseline = DossierPaint.centredBaseline(g2, 28, middle);
         cursor = DossierPaint.text(g2, String.valueOf(value), 28, colour, cursor, baseline);
         if (!suffix.isEmpty()) {
             cursor = DossierPaint.text(g2, suffix, 18, DossierPaint.MUTED, cursor + 4, baseline);
@@ -662,28 +996,29 @@ final class Dossier {
         return cursor;
     }
 
-    private void drawFragments(Graphics2D g2, List<String> fragments, int x, int baseline, int maxWidth) {
+    private int drawFragments(Graphics2D g2, List<String> fragments, int x, int middle, int maxWidth) {
         if (fragments.isEmpty()) {
-            DossierPaint.text(g2, "-", 30, DossierPaint.DIM, x, baseline);
-            return;
+            return DossierPaint.centredText(g2, "-", 30, DossierPaint.DIM, x, middle);
         }
         Map<String, Long> counts = fragments.stream()
                 .collect(Collectors.groupingBy(DossierPaint::fragmentIcon, TreeMap::new, Collectors.counting()));
         boolean grouped = fragments.size() * FRAGMENT_STEP > maxWidth;
         int icons = grouped ? counts.size() : fragments.size();
-        int iconSize = Math.clamp(maxWidth / Math.max(1, icons) - 4, 18, 30);
+        int iconSize = Math.clamp(maxWidth / Math.max(1, icons) - 4, 18, barIcon);
         int cursor = x;
         for (Map.Entry<String, Long> type : counts.entrySet()) {
             long shown = grouped ? 1 : type.getValue();
             for (long copy = 0; copy < shown; copy++) {
                 BufferedImage fragment = EmojiImages.get(type.getKey(), iconSize);
-                cursor += EmojiImages.draw(g2, fragment, cursor, baseline - iconSize + 4, false) + 4;
+                cursor += EmojiImages.draw(g2, fragment, cursor, middle - iconSize / 2, false) + 4;
             }
             if (grouped && type.getValue() > 1) {
-                cursor = DossierPaint.text(g2, String.valueOf(type.getValue()), 20, DossierPaint.TEXT, cursor, baseline)
+                cursor = DossierPaint.centredText(
+                                g2, String.valueOf(type.getValue()), 20, DossierPaint.TEXT, cursor, middle)
                         + 8;
             }
         }
+        return cursor;
     }
 
     private void drawBody(Graphics2D g2, int x, int top) {
@@ -759,7 +1094,7 @@ final class Dossier {
     private void drawPlanets(Graphics2D g2, int x, int top, int columnWidth) {
         List<Item> ready = ready(Category.PLANETS);
         List<Item> spent = spent(Category.PLANETS);
-        heading(g2, "PLANETS READY", String.valueOf(ready.size()), x, top);
+        drawReadyLane(g2, ready, x, top, readyLaneWidth(columnWidth), readyLaneRows(ready.size()));
         switch (planetLayout) {
             case CHIPS_BELOW -> {
                 drawPlanetLane(g2, ready, x, top, columnWidth, 1);
@@ -785,22 +1120,54 @@ final class Dossier {
                 drawPlanetLane(g2, spent, spentX, top, subWidth, lanes - readyColumns);
             }
         }
-        int summaryY = top + HEADER_HEIGHT + planetRows() * rowHeight + 22;
+    }
+
+    private int readyLaneWidth(int columnWidth) {
+        return switch (planetLayout) {
+            case CHIPS_BELOW -> columnWidth;
+            case CHIPS_BESIDE -> columnWidth / 2;
+            case TWO_LANES -> columnWidth / 2;
+            case THREE_LANES -> {
+                boolean twoReadyLanes = ready(Category.PLANETS).size()
+                        >= spent(Category.PLANETS).size();
+                yield columnWidth / 3 * (twoReadyLanes ? 2 : 1);
+            }
+        };
+    }
+
+    private int readyLaneRows(int readyCount) {
+        boolean twoReadyLanes = planetLayout == PlanetLayout.THREE_LANES
+                && readyCount >= spent(Category.PLANETS).size();
+        return twoReadyLanes ? ceilDiv(readyCount, 2) : readyCount;
+    }
+
+    private void drawReadyLane(Graphics2D g2, List<Item> ready, int x, int top, int laneWidth, int rows) {
+        g2.setColor(DossierPaint.withAlpha(DossierPaint.READY, 22));
+        g2.fill(DossierPaint.roundRect(x - 6, top - 2, laneWidth - 4, HEADER_HEIGHT + rows * rowHeight + 6, 10));
         int readyResources = ready.stream().mapToInt(Item::resources).sum();
         int readyInfluence = ready.stream().mapToInt(Item::influence).sum();
-        int resources =
-                facts.in(Category.PLANETS).stream().mapToInt(Item::resources).sum();
-        int influence =
-                facts.in(Category.PLANETS).stream().mapToInt(Item::influence).sum();
-        int cursor = x + EmojiImages.draw(g2, EmojiImages.get("resources", 20), x, summaryY - 16, false) + 6;
-        cursor = DossierPaint.text(g2, readyResources + " / " + resources, 16, DossierPaint.TEXT, cursor, summaryY);
-        cursor += 20;
-        cursor += EmojiImages.draw(g2, EmojiImages.get("influence", 20), cursor, summaryY - 16, false) + 6;
-        cursor = DossierPaint.text(g2, readyInfluence + " / " + influence, 16, DossierPaint.TEXT, cursor, summaryY);
-        String totalsLabel = "READY / TOTAL";
-        if (cursor + 16 + DossierPaint.width(g2, totalsLabel, 14) <= x + columnWidth) {
-            DossierPaint.text(g2, totalsLabel, 14, DossierPaint.DIM, cursor + 16, summaryY);
+        List<Item> all = facts.in(Category.PLANETS);
+        String resources =
+                readyResources + "/" + all.stream().mapToInt(Item::resources).sum();
+        String influence =
+                readyInfluence + "/" + all.stream().mapToInt(Item::influence).sum();
+        int totalsWidth = 2 * (18 + 4) + DossierPaint.width(g2, resources + influence, 15) + 14;
+        String count = String.valueOf(ready.size());
+        String title = "PLANETS READY";
+        int titleWidth = DossierPaint.width(g2, title, 17) + 8 + DossierPaint.width(g2, count, 15) + 12;
+        if (titleWidth + totalsWidth > laneWidth - 10) {
+            title = "READY";
+            titleWidth = DossierPaint.width(g2, title, 17) + 8 + DossierPaint.width(g2, count, 15) + 12;
         }
+        int end = DossierPaint.text(g2, title, 17, DossierPaint.READY, x, top + 20);
+        end = DossierPaint.text(g2, count, 15, DossierPaint.DIM, end + 8, top + 20) + 12;
+        if (titleWidth + totalsWidth > laneWidth - 10) {
+            return;
+        }
+        end += EmojiImages.draw(g2, EmojiImages.get("resources", 18), end, top + 5, false) + 4;
+        end = DossierPaint.text(g2, resources, 15, DossierPaint.RESOURCES, end, top + 20) + 14;
+        end += EmojiImages.draw(g2, EmojiImages.get("influence", 18), end, top + 5, false) + 4;
+        DossierPaint.text(g2, influence, 15, DossierPaint.INFLUENCE, end, top + 20);
     }
 
     private void drawSpentChips(Graphics2D g2, List<Item> spent, int x, int top, int laneWidth) {
@@ -848,6 +1215,9 @@ final class Dossier {
         List<Item> units = facts.in(Category.UNITS);
         int unitColumns = unitColumns();
         int cellWidth = columnWidth / unitColumns;
+        boolean badgesBeside =
+                cellWidth >= UNIT_BADGE_BESIDE_CELL && units.stream().anyMatch(Dossier::hasUnitBadge);
+        int countOffset = UNIT_ICON + (badgesBeside ? UNIT_BADGE + 12 : 10);
         for (int index = 0; index < units.size(); index++) {
             Item unit = units.get(index);
             int cellX = x + (index % unitColumns) * cellWidth;
@@ -856,9 +1226,84 @@ final class Dossier {
                 g2.setColor(DossierPaint.CHIP);
                 g2.fillRoundRect(cellX, cellY, cellWidth - 6, UNIT_ROW - 4, 10, 10);
             }
-            int textX = cellX + 4 + EmojiImages.draw(g2, icon(unit, 30), cellX + 4, cellY + 3, false) + 4;
+            int iconX = cellX + 4;
+            EmojiImages.draw(g2, icon(unit, UNIT_ICON), iconX, cellY + 4, false);
+            int textX = iconX + countOffset;
+            UnitModel model = Mapper.getUnit(unit.id());
+            if (model != null && badgesBeside) {
+                drawUnitBadge(g2, model, iconX + UNIT_ICON + 4, cellY + 4 + (UNIT_ICON - UNIT_BADGE) / 2, UNIT_BADGE);
+            } else if (model != null) {
+                drawUnitBadge(g2, model, iconX + UNIT_ICON - UNIT_CORNER_BADGE + 6, cellY, UNIT_CORNER_BADGE);
+            }
             Color colour = unit.amount() <= 0 ? DossierPaint.WARNING : DossierPaint.TEXT;
-            DossierPaint.text(g2, String.valueOf(unit.amount()), 20, colour, textX, cellY + 27);
+            int end = DossierPaint.text(g2, String.valueOf(unit.amount()), 20, colour, textX, cellY + 27);
+            if (model != null && cellWidth >= UNIT_STATS_CELL) {
+                drawUnitStats(g2, model, end + 8, cellY + 26, cellX + cellWidth - 6);
+            }
+        }
+    }
+
+    private static boolean hasUnitBadge(Item unit) {
+        UnitModel model = Mapper.getUnit(unit.id());
+        return model != null
+                && (model.getUpgradesFromUnitId().isPresent()
+                        || model.getFaction().isPresent());
+    }
+
+    private static void drawUnitBadge(Graphics2D g2, UnitModel model, int x, int y, int size) {
+        boolean upgraded = model.getUpgradesFromUnitId().isPresent();
+        boolean faction = model.getFaction().isPresent();
+        if (!upgraded && !faction) {
+            return;
+        }
+        boolean onIcon = size < UNIT_BADGE;
+        if (!upgraded) {
+            int inset = (size - FACTION_UNIT_DOT) / 2;
+            if (onIcon) {
+                g2.setColor(DossierPaint.BACKGROUND);
+                g2.fillOval(x + inset - 2, y + inset - 2, FACTION_UNIT_DOT + 4, FACTION_UNIT_DOT + 4);
+            }
+            g2.setColor(FACTION_UNIT_MARKER);
+            g2.fillOval(x + inset, y + inset, FACTION_UNIT_DOT, FACTION_UNIT_DOT);
+            return;
+        }
+        if (onIcon) {
+            g2.setColor(DossierPaint.BACKGROUND);
+            badgeShape(g2, faction, x - 2, y - 2, size + 4);
+        }
+        g2.setColor(faction ? FACTION_UPGRADED_FILL : UPGRADED_FILL);
+        badgeShape(g2, faction, x, y, size);
+        Color text = faction ? DossierPaint.READY : UNIT_UPGRADED;
+        int textSize = size * UNIT_BADGE_TEXT / UNIT_BADGE;
+        DossierPaint.textCentredOn(g2, "II", textSize, text, x + size / 2.0, y + size / 2.0);
+    }
+
+    private static void badgeShape(Graphics2D g2, boolean round, int x, int y, int size) {
+        if (round) {
+            g2.fillOval(x, y, size, size);
+        } else {
+            g2.fillRoundRect(x, y, size, size, 6, 6);
+        }
+    }
+
+    private static void drawUnitStats(Graphics2D g2, UnitModel model, int x, int baseline, int right) {
+        Map<String, Color> stats = new LinkedHashMap<>();
+        if (model.getCombatHitsOn() > 0) {
+            int dice = model.getCombatDieCount();
+            stats.put(model.getCombatHitsOn() + (dice > 1 ? "x" + dice : ""), DossierPaint.MUTED);
+        }
+        if (model.getMoveValue() > 0) {
+            stats.put("M" + model.getMoveValue(), DossierPaint.DIM);
+        }
+        if (model.getCapacityValue() > 0) {
+            stats.put("C" + model.getCapacityValue(), DossierPaint.DIM);
+        }
+        int cursor = x;
+        for (Map.Entry<String, Color> stat : stats.entrySet()) {
+            if (cursor + DossierPaint.width(g2, stat.getKey(), 13) > right) {
+                return;
+            }
+            cursor = DossierPaint.text(g2, stat.getKey(), 13, stat.getValue(), cursor, baseline) + 7;
         }
     }
 
@@ -866,13 +1311,15 @@ final class Dossier {
         return ceilDiv(facts.in(Category.UNITS).size(), unitColumns()) * UNIT_ROW;
     }
 
-    private int drawReinforcementTokens(Graphics2D g2, int x, int baseline) {
+    private int drawReinforcementTokens(Graphics2D g2, int x, int middle) {
+        int size = barIcon - 4;
         BufferedImage token =
-                ImageHelper.readScaled(ImageResources.commandToken(Mapper.getCCID(player.getColor())), 28, 28);
-        int cursor = x + EmojiImages.draw(g2, token, x, baseline - 25, false) + 4;
+                ImageHelper.readScaled(ImageResources.commandToken(Mapper.getCCID(player.getColor())), size, size);
+        int cursor = x + EmojiImages.draw(g2, token, x, middle - size / 2, false) + 4;
         int tokens = facts.header().tokensInReinforcements();
         Color colour = tokens <= 0 ? DossierPaint.WARNING : DossierPaint.TEXT;
-        return DossierPaint.text(g2, String.valueOf(tokens), 24, colour, cursor, baseline);
+        return DossierPaint.text(
+                g2, String.valueOf(tokens), 24, colour, cursor, DossierPaint.centredBaseline(g2, 30, middle));
     }
 
     private void drawFleetTable(Graphics2D g2, int x, int y, int columnWidth) {
@@ -941,10 +1388,7 @@ final class Dossier {
         drawMarkersOnIcon(g2, item, markersShown, iconX + ICON - BADGE_SIZE + 4, iconTop);
         int reserve = rightSideWidth(item, markersShown) + 6;
         g2.setColor(textColour(item));
-        String name = item.kind() == PlayerAreaFacts.Kind.SECRET && item.amount() > 0
-                ? "(" + item.amount() + ") " + item.name()
-                : item.name();
-        String label = shrinkToFit(g2, name.toUpperCase(Locale.ROOT), x + rowWidth - textX - reserve);
+        String label = shrinkToFit(g2, rowName(item).toUpperCase(Locale.ROOT), x + rowWidth - textX - reserve);
         int baseline = y + rowHeight / 2 + 7;
         ImageText.drawString(g2, label, textX, baseline);
         if (item.state() == State.PURGED) {
@@ -952,6 +1396,12 @@ final class Dossier {
             g2.drawLine(textX, strikeY, textX + ImageText.stringWidth(g2, label), strikeY);
         }
         drawRightSide(g2, item, x + rowWidth - 4, y, markersShown);
+    }
+
+    private static String rowName(Item item) {
+        return item.kind() == PlayerAreaFacts.Kind.SECRET && item.amount() > 0
+                ? "(" + item.amount() + ") " + item.name()
+                : item.name();
     }
 
     private void drawMarkersOnIcon(Graphics2D g2, Item item, int markersShown, int x, int iconTop) {
@@ -1302,36 +1752,5 @@ final class Dossier {
         }
         LeaderModel model = Mapper.getLeader(item.id());
         return model == null ? null : EmojiImages.get(model.getType(), size);
-    }
-
-    private void drawFooter(Graphics2D g2, int x, int y) {
-        if (abilityLines.isEmpty()) {
-            return;
-        }
-        g2.setColor(DossierPaint.EDGE);
-        g2.drawLine(x + PAD, y, x + width - PAD, y);
-        int baseline = y + FOOTER_LINE;
-        DossierPaint.text(g2, "ABILITIES", 17, DossierPaint.MUTED, x + PAD, baseline);
-        for (List<String> line : abilityLines) {
-            int cursor = x + PAD + 130;
-            for (int index = 0; index < line.size(); index++) {
-                Item ability = abilityById(line.get(index));
-                if (ability == null) continue;
-                if (index > 0) {
-                    cursor = DossierPaint.text(g2, "  ·  ", 17, DossierPaint.DIM, cursor, baseline);
-                }
-                Color colour = ability.isSpent() ? DossierPaint.DIM : DossierPaint.TEXT;
-                cursor = DossierPaint.text(g2, ability.name().toUpperCase(Locale.ROOT), 17, colour, cursor, baseline);
-            }
-            baseline += FOOTER_LINE;
-        }
-    }
-
-    @Nullable
-    private Item abilityById(String id) {
-        return facts.in(Category.ABILITIES).stream()
-                .filter(ability -> ability.id().equals(id))
-                .findFirst()
-                .orElse(null);
     }
 }

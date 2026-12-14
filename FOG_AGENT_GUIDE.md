@@ -162,7 +162,8 @@ Seeing a player's stats discloses which planets they control, not what units sit
 | `MessageHelper.sendPrivateMessageToPlayer(player, game, text)` | Private channel in fog, cards-info thread otherwise. A fog player without a private channel gets a DM prefixed with the game name (no GM fallback). Does nothing for bot users outside community mode. Has a `Msg` overload. |
 | `MessageHelper.sendMessageToCorrectChannel(player, msg)` and `…WithButtons` | `getCorrectChannel()` rendered in the player's language. `Msg` only; for plain strings use `sendMessageToChannel(player.getCorrectChannel(), …)`. |
 | `MessageHelper.privatelyPingPlayerList(players, game, text)` | Private ping to each. |
-| `FoWHelper.notifyPlayerAndAffectedInFog(game, actor, affected, text)` | Actor always; affected too in fog only. Two-text overload: `(game, actor, actorText, affected, affectedText)`. |
+| `FoWHelper.notifyPlayerAndAffectedInFog(game, actor, affected, text)` | Actor always; affected too in fog only. Two-text overload: `(game, actor, actorText, affected, affectedText)`. The actor's text goes to `actor.getCorrectChannel()`, so use it only where the old non-fog text went there too. |
+| `FoWHelper.notifyAffectedInFog(game, affected, text)` | Fog only: text to the affected player's `getCorrectChannel()`, with their ping in front; null-safe, and skips dummy and neutral seats. Keep the existing send as it was and add this after it, when the old text went to the event channel or a thread. The text is built even outside fog, so don't dereference a player who can be null in it; put the call under `game.isFowMode()` when the text is costly or can throw. |
 | `FoWHelper.notifyActorAndAffectedElsePublic(game, actor, actorFog, affected, affectedFog, publicText)` | Fog: two private texts. Non-fog: one text to the actor's channel. Only when the old non-fog target was the actor's channel. |
 | `FoWHelper.sendButtonsToAffected(game, actorChannel, affected, text, buttons)` | Non-fog: buttons in the actor's channel. Fog: text to the actor, buttons to the affected player's `getCorrectChannel()` with a ping. Overload `(game, actorChannel, affected, text, affectedFogText, buttons)` gives the affected player their own text in fog, e.g. with the card name masked. |
 | `FoWHelper.actionsChannelOrLocal(game, event)` / `announcePublicOrLocal(game, event, pub, local)` | Public announcement in non-fog; stays local in fog. |
@@ -414,8 +415,7 @@ Flow (`helpers/AgendaHelper`, `helpers/AgendaWhensAftersHelper`, `helpers/Agenda
 5. Next: `flip_agenda` again, or `proceed_to_strategy`.
 
 State: `currentAgendaInfo`, `Game.currentAgendaVotes` (outcome → `ident_votes;…`, where `ident` is the **color in
-fog**, faction otherwise, on the main vote path; Senate Gridlock always writes the faction, so parse idents with
-`game.getPlayerFromColorOrFaction`), plus stored values (`queuedWhens…`, `preVoting<faction>`, `agendaCount`, …).
+fog**, faction otherwise, on every path that writes votes; parse idents with `game.getPlayerFromColorOrFaction`), plus stored values (`queuedWhens…`, `preVoting<faction>`, `agendaCount`, …).
 
 Fog points:
 - Votes, riders and reacts are anonymous: summaries show "Someone-N" (`AgendaSummaryHelper`); riders use
@@ -429,6 +429,13 @@ Fog points:
 - Comms: `ALLOW_AGENDA_COMMS` opens managed comms to everyone during the agenda phase (forced off by FoW+).
 - New agenda text is i18n: keys in `src/main/resources/i18n/messages/agenda.properties`, rendered through the
   helpers in `AgendaHelper` / `handlers/agenda/AgendaTexts`.
+- Elect Relic votes list only relics of holders whose stats the voter can see, plus outcomes already voted for
+  (`AgendaRiderHelper.getRelicOutcomeButtons(…, viewer)`). If that list is empty, the voter gets an Abstain button.
+  Riders and ties still list every relic (`getAgendaButtons` has no viewer yet).
+- Ability buttons on the resolve message (Filibustered Legislation, Veiled Networking) stay in the main channel,
+  because each Decline edits that message to show the next step. In fog their labels are neutral ("Use Ability"),
+  and the text says only "A player may use an ability". Do the same for any new button that must sit in a shared
+  chained message: mask the label and text rather than moving the button.
 - When you add an agenda resolver or rider: name winners and losers by color in public, send per-player effects
   to `getCorrectChannel()`, and never post faction-specific card names to the main channel.
 
@@ -495,10 +502,12 @@ Fog points:
 
 ## 7. Known gaps (do not copy these patterns)
 
-- `PlanetTargetLeakGuardTest.KNOWN_LEAKS` lists planet pickers that bypass `PlanetTargetService`. Theodisi
-  Minister of Relations and Beans Hand of the Emperor still show the other player's planets in fog. Move one
-  to `PlanetTargetService` and remove its entry; Bloom Sporefall, Starter Culture and Netrunners Emotet are
-  worked examples (a per-player spec, owner resolved with `PlanetTargetService.ownerFromSegment`).
+- `PlanetTargetLeakGuardTest.KNOWN_LEAKS` lists planet pickers that bypass `PlanetTargetService`. Beans Hand of
+  the Emperor still shows the other player's planets in fog. Move one to `PlanetTargetService` and remove its
+  entry; Bloom Sporefall, Starter Culture, Netrunners Emotet and Theodisi Minister of Relations are worked examples
+  (a per-player spec, owner resolved with `PlanetTargetService.ownerFromSegment`). For "a planet some other player
+  controls" without a fixed owner, use `BlindSelectionService.TBD_FACTION` as the owner segment with
+  `requiringController()` (Partisans, Nomadic Traders).
 - `XxchaAgent`: a copy through Yssaril still lists the target's exhausted planets, because Blind Target ids cannot
   carry the `~cc` copy flag (TODO in the class).
 - `XinPnHandler` (Statecraft Mentor) parses its planet id by hand instead of using `resolve` / `fizzle`.

@@ -156,8 +156,10 @@ public class MirrorShieldingLLButtonHandler {
                 opponent.factionButtonChecker() + CancelGroundHitsButtonId.of(tile.getPosition(), hits, planetName),
                 "Cancel a Hit"));
 
-        MessageHelper.sendMessageToChannelWithButtons(
+        FoWHelper.sendButtonsToAffected(
+                game,
                 event.getMessageChannel(),
+                opponent,
                 opponent.getRepresentationNoPing() + ", assign " + hits + " hit" + (hits == 1 ? "" : "s")
                         + " from _Mirror Shielding_.",
                 buttons);

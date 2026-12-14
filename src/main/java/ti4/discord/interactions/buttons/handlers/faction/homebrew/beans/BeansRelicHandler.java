@@ -575,11 +575,17 @@ public class BeansRelicHandler {
         }
         int combatRound = getUpcomingCombatRound(game, opponent, tile);
         game.setStoredValue(targetKey(opponent), tile.getPosition() + "|" + combatRound + "|" + unitType.name());
+        String unitName = unitType.humanReadableName();
         MessageHelper.sendMessageToChannel(
                 game.isFowMode() ? owner.getCorrectChannel() : event.getMessageChannel(),
                 owner.getRepresentationNoPing() + " exhausted _The Ashen Hourglass_; "
-                        + opponent.getFactionEmojiOrColor() + "'s " + unitType.humanReadableName()
+                        + opponent.getFactionEmojiOrColor() + "'s " + unitName
                         + " units will not roll combat dice this combat round.");
+        FoWHelper.notifyAffectedInFog(
+                game,
+                opponent,
+                opponent.getRepresentation() + ", your " + unitName
+                        + " units will not roll combat dice this combat round due to _The Ashen Hourglass_.");
         ButtonHelper.deleteMessage(event);
     }
 

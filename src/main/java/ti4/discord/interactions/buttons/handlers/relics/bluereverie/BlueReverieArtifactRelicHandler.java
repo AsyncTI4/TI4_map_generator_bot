@@ -13,6 +13,7 @@ import ti4.game.Player;
 import ti4.helpers.AgendaHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -50,7 +51,7 @@ public class BlueReverieArtifactRelicHandler {
         }
         MessageHelper.sendMessageToChannel(
                 game.getMainGameChannel(),
-                player.getRepresentationNoPing()
+                FoWHelper.actorOrAnon(game, player, "A player")
                         + " discarded _Cultural Artifact_. The revealed agenda is discarded and a new agenda is being revealed.");
         AgendaHelper.discardRevealedAgenda(event, game, player, "cultural artifact");
     }
@@ -222,7 +223,7 @@ public class BlueReverieArtifactRelicHandler {
                     player.getRepresentation()
                             + ", you may discard _Unknown Artifact_ to make each ship's move value 1 until this tactical action ends.",
                     Buttons.red(
-                            player.factionButtonChecker() + UNKNOWN + activePlayer.getFaction(),
+                            player.factionButtonChecker() + UNKNOWN + FoWHelper.factionOrColorForButtonId(activePlayer),
                             "Discard Unknown Artifact"));
         }
     }

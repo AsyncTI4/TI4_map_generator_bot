@@ -23,6 +23,7 @@ import ti4.model.StrategyCardSetModel;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.emoji.TI4Emoji;
 import ti4.service.emoji.TechEmojis;
+import ti4.service.objectives.CustomObjective;
 
 @UtilityClass
 public class GameSummaryService {
@@ -183,7 +184,9 @@ public class GameSummaryService {
 
     private static String objectiveName(String objectiveId) {
         PublicObjectiveModel objective = Mapper.getPublicObjective(objectiveId);
-        return objective == null || StringUtils.isBlank(objective.getName()) ? objectiveId : objective.getName();
+        return objective == null || StringUtils.isBlank(objective.getName())
+                ? CustomObjective.englishName(objectiveId)
+                : objective.getName();
     }
 
     public static String agendaName(String agendaId) {

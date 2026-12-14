@@ -6,6 +6,7 @@ import javax.annotation.Nullable;
 import org.springframework.stereotype.Service;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.model.Mapper;
 import ti4.spring.context.SpringContext;
 
 @Service
@@ -51,7 +52,7 @@ public class Texts {
             case Arg.Decimal decimal -> decimal.value();
             case Arg.Raw raw -> raw.text();
             case Arg.Emoji emoji -> emoji.text();
-            case Arg.Model model -> model.type().englishName(model.id());
+            case Arg.Model model -> Mapper.getLocalizedText().name(model.type(), model.id(), lang);
             case Arg.PlayerName playerName -> playerText(playerName, lang, game);
             case String text -> text;
             case Number number -> number;

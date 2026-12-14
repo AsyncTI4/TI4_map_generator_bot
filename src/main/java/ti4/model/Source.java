@@ -67,6 +67,7 @@ public class Source {
         thirtyk,
         frmisc,
         stellar_tiles,
+        bigcityleif,
 
         // async homebrew
         draft,
@@ -254,6 +255,7 @@ public class Source {
                 case thirtyk -> "30k Content Lab / JMSC [Homebrew]";
                 case frmisc -> "Miscellenious Franken Components [Homebrew]";
                 case stellar_tiles -> "Stellar Tiles - Anomaly Art Variants [Homebrew]";
+                case bigcityleif -> "BigCityLeif - Various Faction [Homebrew]";
                 case secrets_only -> "Secrets Only [Homebrew Game Mode]";
                 default -> toString();
             };

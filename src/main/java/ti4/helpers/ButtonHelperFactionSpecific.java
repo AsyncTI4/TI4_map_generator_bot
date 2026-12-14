@@ -91,6 +91,7 @@ import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.leader.HeroUnlockCheckService;
 import ti4.service.leader.RefreshLeaderService;
 import ti4.service.megagame.MegagameGroupService;
+import ti4.service.objectives.CustomObjective;
 import ti4.service.planet.AddPlanetService;
 import ti4.service.tech.ListTechService;
 import ti4.service.tech.PlayerTechService;
@@ -428,7 +429,7 @@ public final class ButtonHelperFactionSpecific {
                 event, player, game, player.getHomeSystemTile(), "sling", "placeOneNDone_dontskip");
         String message = player.getRepresentation()
                 + ", please use these buttons to produce 1 ship that was just destroyed in your home system (you still need to pay, and each ship is a separate payment).\n> "
-                + ButtonHelper.getListOfStuffAvailableToSpend(player, game);
+                + ButtonHelper.getListOfStuffAvailableToSpend(player, game, player.getHomeSystemTile());
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
                 player.getFactionEmoji()
@@ -765,7 +766,7 @@ public final class ButtonHelperFactionSpecific {
         if (player.getHonorCounter() > 7) {
             if (!player.hasAbility("ascend")) {
                 player.addAbility("ascend");
-                Integer poIndex = game.addCustomPO("Ascend", 1);
+                Integer poIndex = game.addCustomPO(CustomObjective.ASCEND, 1);
                 game.scorePublicObjective(player.getUserID(), poIndex);
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
@@ -776,7 +777,7 @@ public final class ButtonHelperFactionSpecific {
         } else {
             if (player.hasAbility("ascend")) {
                 player.removeAbility("ascend");
-                int ascendPublicObjectiveID = game.getRevealedPublicObjectives().get("Ascend");
+                int ascendPublicObjectiveID = game.revealedIndex(CustomObjective.ASCEND);
                 game.unscorePublicObjective(player.getUserID(), ascendPublicObjectiveID);
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
@@ -1990,7 +1991,7 @@ public final class ButtonHelperFactionSpecific {
         buttons = Helper.getPlaceUnitButtons(event, player, game, tile, warfareOrTactical + "asn", "place");
         String message = player.getRepresentation()
                 + ", please use the buttons to produce."
-                + ButtonHelper.getListOfStuffAvailableToSpend(player, game, true);
+                + ButtonHelper.getListOfStuffAvailableToSpend(player, game, tile, true);
         if (!game.isFowMode()) {
             MessageHelper.sendSpendSummaryToChannelWithButtons(player.getCardsInfoThread(), message, buttons);
         } else {
@@ -3185,7 +3186,7 @@ public final class ButtonHelperFactionSpecific {
         List<Button> buttons = Helper.getPlaceUnitButtons(
                 event, player, game, game.getTileByPosition(pos), "sling", "placeOneNDone_dontskip");
         String message = player.getRepresentation() + ", please use the buttons to produce 1 ship. \n> "
-                + ButtonHelper.getListOfStuffAvailableToSpend(player, game);
+                + ButtonHelper.getListOfStuffAvailableToSpend(player, game, game.getTileByPosition(pos));
         MessageHelper.sendSpendSummaryToChannelWithButtons(player.getCorrectChannel(), message, buttons);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
@@ -3545,7 +3546,8 @@ public final class ButtonHelperFactionSpecific {
             message = message.substring(0, message.length() - 2);
         }
         MessageHelper.sendMessageToChannel(
-                event.getMessageChannel(), message + "\nRolled against " + p2.getRepresentationNoPing() + ".");
+                event.getMessageChannel(),
+                message + "\nThe above result was rolled against " + p2.getRepresentationNoPing() + ".\n\n");
         if (h > 0) {
             String msg = p2.getRepresentationUnfogged() + ", you may use this to assign "
                     + StringHelper.pluralize(h, "hit") + ".";
@@ -5230,7 +5232,7 @@ public final class ButtonHelperFactionSpecific {
             buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
             String message = player.getRepresentation()
                     + " Use the buttons to produce 1 ship that was destroyed in the combat. "
-                    + ButtonHelper.getListOfStuffAvailableToSpend(player, game);
+                    + ButtonHelper.getListOfStuffAvailableToSpend(player, game, tile);
             MessageHelper.sendSpendSummaryToChannelWithButtons(player.getCorrectChannel(), message, buttons);
         }
         String msg = player.getRepresentation() + " used _Salvage Operations_ to gain 1 trade good (you now have "

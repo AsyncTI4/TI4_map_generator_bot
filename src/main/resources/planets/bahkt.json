@@ -1,0 +1,26 @@
+{
+    "planetLayout": {
+        "unitHolderName": "bahkt",
+        "resourcesLocation": "TopLeft",
+        "centerPosition": {
+            "x": 228,
+            "y": 222
+        }
+    },
+    "id": "bahkt",
+    "tileId": "bcl02",
+    "name": "Bahkt",
+    "aliases": [
+        "thrankir",
+        "bahkt"
+    ],
+    "resources": 0,
+    "influence": 1,
+    "factionHomeworld": "thrankir",
+    "planetType": "FACTION",
+    "cardImagePath": null,
+    "techSpecialties": null,
+    "legendaryAbilityName": null,
+    "legendaryAbilityText": null,
+    "source": "bigcityleif"
+}

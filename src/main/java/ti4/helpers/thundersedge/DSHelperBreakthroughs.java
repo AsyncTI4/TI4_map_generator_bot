@@ -209,7 +209,7 @@ public final class DSHelperBreakthroughs {
                         Helper.getPlaceUnitButtons(event, p1, game, tile, "sling", "placeOneNDone_dontskip");
                 String message2 = p1.getRepresentation()
                         + ", please use these buttons to produce 1 non-fighter ship\n> "
-                        + ButtonHelper.getListOfStuffAvailableToSpend(p1, game);
+                        + ButtonHelper.getListOfStuffAvailableToSpend(p1, game, tile);
 
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),

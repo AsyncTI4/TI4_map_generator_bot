@@ -18,6 +18,7 @@ public class SanctionsAgendaResolver implements AgendaResolver {
     public void handle(Game game, ButtonInteractionEvent event, int agendaNumericId, String winner) {
         if (!"for".equalsIgnoreCase(winner)) {
             for (Player playerWL : game.getRealPlayers()) {
+                if (ButtonHelper.areActionCardsImmuneToLaws(playerWL)) continue;
                 ActionCardHelper.discardRandomAC(event, game, playerWL, 1);
             }
             AgendaTexts.toGame(game, Msg.of("agenda.resolve.sanctions.against"));

@@ -45,7 +45,7 @@ public class GuildCommandRegistration {
 
     public static void register(Guild guild) {
         try {
-            register(guild, productionSources(), CommandLocalization.forGuild(guild.getId()), BotLogger::critical);
+            register(guild, productionSources(), CommandLocalization.production(), BotLogger::critical);
         } catch (Throwable t) {
             BotLogger.critical("Command registration failed for " + describe(guild), t);
         }

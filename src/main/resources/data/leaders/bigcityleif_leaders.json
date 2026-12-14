@@ -1,0 +1,104 @@
+[
+    {
+    "id": "nayeenshiiagent",
+    "faction": "nayeenshii",
+    "type": "agent",
+    "name": "Nahastee Kai",
+    "title": "Nayeenshii Agent",
+    "abilityWindow": "After a player wins a space combat:",
+    "abilityText": "You may exhaust this card to remove that players command token from the active system and return it to their reinforcements.",
+    "unlockCondition": "Always Unlocked",
+    "source": "bigcityleif"
+  },
+  {
+    "id": "nayeenshiicommander",
+    "faction": "nayeenshii",
+    "type": "commander",
+    "name": "Krirks Nayee",
+    "title": "The Broodmother",
+    "abilityWindow": "Ongoing",
+    "abilityText": "Other players cannot use SUSTAIN DAMAGE in the first round of space combat against you.",
+    "unlockCondition": "Place your flagship in a system containing another player's units.",
+    "source": "bigcityleif"
+  },
+  {
+    "id": "nayeenshiihero",
+    "faction": "nayeenshii",
+    "type": "hero",
+    "name": "The Scarlet Swarm",
+    "title": "Nayeenshii Hero",
+    "abilityName": "Nayeenshii Hero Ability",
+    "abilityWindow": "ACTION:",
+    "abilityText": "You may place any number of cruisers from your reinforcements in systems that contain your units and no other players ships. Then, you may place 1 fighter from your reinforcements in any number of systems for each cruiser you have in each system. Then, purge this card.",
+    "unlockCondition": "Have 3 scored objectives.",
+    "source": "bigcityleif"
+  },
+  {
+    "id": "thrankiragent",
+    "faction": "thrankir",
+    "type": "agent",
+    "name": "Ragul the Speaker",
+    "title": "Allure of the Darkness",
+    "abilityWindow": "ACTION:",
+    "abilityText": "Exhaust this card and choose a player other than you. That player may give you their Alliance promissory note and draw 2 action cards. If they don’t, ready up to 2 planets in your home system.",
+    "unlockCondition": "Always Unlocked",
+    "source": "bigcityleif"
+  },
+  {
+    "id": "thrankircommander",
+    "faction": "thrankir",
+    "type": "commander",
+    "name": "Bramrosch the Shadow",
+    "title": "Cosmic Shadow",
+    "abilityWindow": "Ongoing",
+    "abilityText": "Each of your ground forces gain +1 to their combat values on exhausted planets.",
+    "unlockCondition": "Commit ground forces to a planet controlled by another player.",
+    "source": "bigcityleif"
+  },
+  {
+    "id": "thrankirhero",
+    "faction": "thrankir",
+    "type": "hero",
+    "name": "Bezego the Deciever",
+    "title": "A Deal with the Devil",
+    "abilityName": "A Deal with the Devil",
+    "abilityWindow": "ACTION:",
+    "abilityText": "For each player, choose a planet they control on which you coexist. The controlling player may choose to destroy all of their units on that planet to draw one relic or one secret objective. If they don’t, place 1 infantry on the planets and resolve ground combat. Then, purge this card.",
+    "unlockCondition": "Have 3 scored objectives.",
+    "source": "bigcityleif"
+  },
+  {
+    "id": "zixxxagent",
+    "faction": "zixxx",
+    "type": "agent",
+    "name": "Zappa",
+    "title": "Spark-Thruster Specialist",
+    "abilityWindow": "ACTION:",
+    "abilityText": "Exhaust this card to choose a player’s ship in a system that does not contain that player’s command token. That player may move that ship to an adjacent system that does not contain other player’s units.",
+    "unlockCondition": "Always Unlocked",
+    "source": "bigcityleif"
+  },
+  {
+    "id": "zixxxcommander",
+    "faction": "zixxx",
+    "type": "commander",
+    "name": "Ohm",
+    "title": "Absolute Law",
+    "abilityWindow": "While you are passed:",
+    "abilityText": "Apply +1 to your units combat and ability rolls.",
+    "unlockCondition": "Be the first player to pass during the action phase.",
+    "source": "bigcityleif"
+  },
+  {
+    "id": "zixxxhero",
+    "faction": "zixxx",
+    "type": "hero",
+    "name": "Zero",
+    "title": "First Spark",
+    "abilityName": "Zero-Synapse Overload - A Year in a Second",
+    "abilityWindow": "ACTION:",
+    "abilityText": "You may spend any amount of Battery tokens to gain that amount of command tokens. Then, perform up to that amount of actions; your opponents can’t play action cards during these actions. Then purge this card.",
+    "unlockCondition": "Have 3 scored objectives.",
+    "source": "bigcityleif"
+  }
+]

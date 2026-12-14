@@ -35,9 +35,9 @@ class ImageLabelsTest {
     // Old expression in PlotCards.drawPlot: "Plot " + plot.getValue(). 1000 must not gain a grouping comma.
     @ParameterizedTest
     @ValueSource(ints = {0, 1, 2, 12, 1000, 12_345})
-    void faceDownPlotMatchesTheOldConcatenation(int number) {
-        Integer value = number;
-        assertThat(ImageLabels.faceDownPlot(SupportedLanguage.EN, number)).isEqualTo("Plot " + value);
+    void faceDownPlotKeepsTheNumberUngrouped(int number) {
+        assertThat(ImageLabels.faceDownPlot(SupportedLanguage.EN, number)).isEqualTo("Plot " + number);
+        assertThat(ImageLabels.faceDownPlot(SupportedLanguage.RU, number)).isEqualTo("План " + number);
     }
 
     @Test
@@ -49,10 +49,17 @@ class ImageLabelsTest {
                 .contains("3");
     }
 
-    // No Russian bundle exists yet, so a Russian game falls back to the English text.
     @Test
-    void untranslatedLanguageFallsBackToEnglish() {
-        OLD_LITERALS.forEach((literal, label) ->
-                assertThat(label.apply(SupportedLanguage.RU)).isEqualTo(literal));
+    void russianStatusLabelsRenderWithTheLocalizedTerms() {
+        var language = SupportedLanguage.RU;
+        assertThat(ImageLabels.passed(language)).isEqualTo("ПАС");
+        assertThat(ImageLabels.active(language)).isEqualTo("ХОД");
+        assertThat(ImageLabels.afk(language)).isEqualTo("АФК");
+        assertThat(ImageLabels.afkAside(language)).isEqualTo("(АФК)");
+        assertThat(ImageLabels.eliminated(language)).isEqualTo("ВЫБЫТИЕ");
+        assertThat(ImageLabels.dummy(language)).isEqualTo("ДУБЛЁР");
+        assertThat(ImageLabels.npc(language)).isEqualTo("НИП");
+        assertThat(ImageLabels.out(language)).isEqualTo("ВНЕ ИГРЫ");
+        assertThat(ImageLabels.victoryPoints(language)).isEqualTo("ПО");
     }
 }

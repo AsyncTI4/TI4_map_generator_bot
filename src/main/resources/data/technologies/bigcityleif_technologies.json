@@ -1,0 +1,81 @@
+[
+    {
+        "alias": "bclnayeenshiicr",
+        "name": "Void Mantis II",
+        "types": [
+            "UNITUPGRADE"
+        ],
+        "requirements": "GYR",
+        "faction": "nayeenshii",
+        "baseUpgrade": "cr2",
+        "source": "bigcityleif",
+        "text": "Other players cannot use SPACE CANNON if this is your only non-fighter ship in the active system."
+    },
+    {
+        "alias": "bclnayeenshiir",
+        "name": "Tenoderan Haze",
+        "types": [
+            "WARFARE"
+        ],
+        "requirements": "RR",
+        "faction": "nayeenshii",
+        "source": "bigcityleif",
+        "text": "ACTION: You may exhaust this card to capture your flagship, and any number of units it can transport in its system, and place a cruiser from your reinforcements in that system.\n\nAt the beginning of a space combat, you may remove 1 of your cruisers in the active system and replace it with all captured units on your faction sheet."
+    },
+    {
+        "alias": "bclnayeenshiig",
+        "name": "Hozhian Nerve Toxin",
+        "types": [
+            "BIOTIC"
+        ],
+        "requirements": "GG",
+        "faction": "nayeenshii",
+        "source": "bigcityleif",
+        "text": "You may exhaust this card when another player casts votes for an outcome that you have not voted for; that player must give you 2 action cards or they may not vote on this or any other agenda this agenda phase."
+    },
+    {
+        "alias": "bclthrankirinf",
+        "name": "Dark Despair II",
+        "types": [
+            "UNITUPGRADE"
+        ],
+        "requirements": "GG",
+        "faction": "thrankir",
+        "baseUpgrade": "inf2",
+        "source": "bigcityleif",
+        "text": "When a planet that this unit is coexisting on is exhausted, place 1 infantry from your reinforcement on that planet. This ability can only trigger once per planet."
+    },
+    {
+        "alias": "bclthrankirg",
+        "name": "Hearts Desire",
+        "types": [
+            "BIOTIC"
+        ],
+        "requirements": "GG",
+        "faction": "thrankir",
+        "source": "bigcityleif",
+        "text": "When a planet in or adjacent to a system with your infantry is exhausted, you may exhaust this card to place 1 infantry into coexistence on that planet. While you coexist on that planet, its ressource and influence value is increased by 1."
+    },
+    {
+        "alias": "bclzixxxg",
+        "name": "Thunderdome Shielding",
+        "types": [
+            "BIOTIC"
+        ],
+        "requirements": "GGG",
+        "faction": "zixxx",
+        "source": "bigcityleif",
+        "text": "While your infantry units are in a space area during combat, you may assign hits to those units as if they were ships. Each of your non-fighter ships may carry 1 of your infantry as if it had the capacity 1 ability."
+    },
+    {
+        "alias": "bclzixxxb",
+        "name": "Zixxxian Reflex Training",
+        "types": [
+            "PROPULSION"
+        ],
+        "requirements": "BB",
+        "faction": "zixxx",
+        "source": "bigcityleif",
+        "text": "When a player passes: you may spend a Battery token from your faction sheet to immediately perform an action."
+    }
+]
