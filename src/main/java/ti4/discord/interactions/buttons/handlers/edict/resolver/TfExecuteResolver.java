@@ -7,6 +7,9 @@ import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 public class TfExecuteResolver implements EdictResolver {
@@ -17,14 +20,14 @@ public class TfExecuteResolver implements EdictResolver {
     private static List<Button> buttons(Player player) {
         String id = player.factionButtonChecker() + "resolvePlagueStep";
         return List.of(
-                Buttons.green(id + "11", "Resolve Execute"),
-                Buttons.green(id + "12", "Resolve Execute"),
-                Buttons.green(id + "13", "Resolve Execute"));
+                Buttons.green(id + "11", Msg.of("agenda.edict.execute.button"), Lang.of(player.getGame())),
+                Buttons.green(id + "12", Msg.of("agenda.edict.execute.button"), Lang.of(player.getGame())),
+                Buttons.green(id + "13", Msg.of("agenda.edict.execute.button"), Lang.of(player.getGame())));
     }
 
     public void handle(ButtonInteractionEvent event, Game game, Player player) {
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), playerPing(player), buttons(player));
         MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(), "Reminder that you cannot execute the same planet multiple times.");
+                player.getCorrectChannel(), Texts.getBean().render(Msg.of("agenda.edict.unique"), Lang.of(game), game));
     }
 }

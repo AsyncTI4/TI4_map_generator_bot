@@ -13,6 +13,9 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.DiceHelper.Die;
 import ti4.helpers.RandomHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.DiceEmojis;
 import ti4.service.emoji.MiscEmojis;
@@ -29,11 +32,26 @@ public class TkCatalyzeResolver implements EdictResolver {
     private static List<Button> buttons(Player player) {
         List<Button> buttons = new ArrayList<>();
         String draw = player.factionButtonChecker() + "drawSingularNewSpliceCard_";
-        buttons.add(Buttons.green(draw + "ability", "Draw 1 Ability", MiscEmojis.tf_ability));
-        buttons.add(Buttons.green(draw + "units", "Draw 1 Unit Upgrade", TechEmojis.UnitUpgradeTech));
-        buttons.add(Buttons.green(draw + "genome", "Draw 1 Genome", MiscEmojis.tf_genome));
+        buttons.add(Buttons.green(
+                draw + "ability",
+                Msg.of("agenda.edict.ability.button"),
+                Lang.of(player.getGame()),
+                MiscEmojis.tf_ability));
+        buttons.add(Buttons.green(
+                draw + "units",
+                Msg.of("agenda.edict.upgrade.button"),
+                Lang.of(player.getGame()),
+                TechEmojis.UnitUpgradeTech));
+        buttons.add(Buttons.green(
+                draw + "genome",
+                Msg.of("agenda.edict.genome.button"),
+                Lang.of(player.getGame()),
+                MiscEmojis.tf_genome));
 
-        buttons.add(Buttons.red(player.factionButtonChecker() + "rollCatalyze", "Roll for Catalyze"));
+        buttons.add(Buttons.red(
+                player.factionButtonChecker() + "rollCatalyze",
+                Msg.of("agenda.edict.roll.button"),
+                Lang.of(player.getGame())));
         buttons.add(Buttons.DONE_DELETE_BUTTONS);
         return buttons;
     }
@@ -49,13 +67,23 @@ public class TkCatalyzeResolver implements EdictResolver {
             Tile styx = game.getTileFromPlanet("styx");
             if (styx != null) {
                 // Destroy Styx
-                String msg = player.getRepresentation(false, false) + " rolled a " + DiceEmojis.getGreenDieEmoji(result)
-                        + "! Styx has been wiped.";
+                String msg = Texts.getBean()
+                        .render(
+                                Msg.of("agenda.edict.wiped")
+                                        .with("player", player.getRepresentation(false, false))
+                                        .with("die", DiceEmojis.getGreenDieEmoji(result)),
+                                Lang.of(game),
+                                game);
                 DestroyUnitService.destroyAllUnitsInSystem(event, styx, game, false);
                 AddUnitService.addUnits(event, styx, game, game.getNeutralColor(), "2 dn, 1 dd, 3 inf s");
             } else if (FractureService.canFractureEnterPlay(game)) {
-                String msg = player.getRepresentation(false, false) + " rolled a " + DiceEmojis.getGreenDieEmoji(result)
-                        + "! The Fracture is now in play! Ingress tokens will automatically have been placed in their position on the map, if there were no choices to be made.";
+                String msg = Texts.getBean()
+                        .render(
+                                Msg.of("agenda.edict.fracture")
+                                        .with("player", player.getRepresentation(false, false))
+                                        .with("die", DiceEmojis.getGreenDieEmoji(result)),
+                                Lang.of(game),
+                                game);
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
                 FractureService.spawnFracture(event, game);
                 FractureService.spawnIngressTokens(event, game, player, null);
@@ -69,8 +97,13 @@ public class TkCatalyzeResolver implements EdictResolver {
                     "> \"Thunder rolled...\n> It rolled a " + DiceEmojis.getGrayDieEmoji(6)
                             + ".\"\n> \\- Terry Pratchett, _Guards! Guards!_");
         } else { // fail
-            String msg = player.getRepresentation(true, false) + " rolled a " + DiceEmojis.getGrayDieEmoji(result)
-                    + ", better luck next time.";
+            String msg = Texts.getBean()
+                    .render(
+                            Msg.of("agenda.edict.unlucky")
+                                    .with("player", player.getRepresentation(true, false))
+                                    .with("die", DiceEmojis.getGrayDieEmoji(result)),
+                            Lang.of(game),
+                            game);
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
         }
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
