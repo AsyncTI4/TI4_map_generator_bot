@@ -67,7 +67,10 @@ public class JotunnLeadersHandler {
         if (!AgentLifecycle.use(game, player, AGENT, "explore", event)) {
             return;
         }
-        game.discardExplore(payload[0]);
+        if (!game.getAllExploreDiscard().contains(payload[0])
+                && game.getAllExplores().contains(payload[0])) {
+            game.discardExplore(payload[0]);
+        }
         sendPlanetChoices(game, player, tile, event);
     }
 
