@@ -28,7 +28,7 @@ A whole-game A/B runs in pairs: slots `2k` and `2k+1` share seed `base + k`, the
 the same objectives. One game of the pair plays a half of the table as control, the other game swaps the halves. That
 swap is the only difference inside a pair, so a pair's difference is a clean paired comparison.
 
-Which half is control changes from pair to pair (`AbSides`, since 2026-12-06). Pair `k` looks at every way to split
+Which half is control changes from pair to pair (`AbSides`, since commit `603cccfaae`). Pair `k` looks at every way to split
 its table in halves (10 for six seats) and takes the one whose same-side and opposite-side faction pairs the earlier
 pairs of the batch used least; ties are broken by a shuffle seeded from the batch seed and `k`. The earlier pairs are
 recomputed from pair 0 out of the batch's seating, so parallel games and a game replayed alone from
@@ -41,9 +41,11 @@ would.
 Before that, the split was fixed: seats 0, 2, 4 were control in the even game and 1, 3, 5 in the odd one. With an even
 faction pool moving an odd step per game, seat parity followed pool parity and the same factions always shared a
 side: the capacity runs of 2026-12-02..04 seated Sol, Naalu, Nekro and Sardakk against L1Z1X, Letnev, Hacan and
-Jol-Nar in all 48 games. Per-faction lines of runs recorded before 2026-12-06 are confounded that way (one faction's
-gain is its usual opponent's loss); only the table-wide estimate is sound. `-Dai.selfplay.ab.sides=alternate` restores
-the old split, to replay such a batch from its seed.
+Jol-Nar in all 48 games. Per-faction lines of runs whose code lacks `603cccfaae` are confounded that way (one
+faction's gain is its usual opponent's loss); only the table-wide estimate is sound. Go by the commit in `run.json`, not
+by the date: the fix reached the AI PR branch on 2026-12-14, and side branches have it only once they merge that
+branch. To check a run, use `git merge-base --is-ancestor 603cccfaae <commit>`. `-Dai.selfplay.ab.sides=alternate`
+restores the old split, to replay such a batch from its seed.
 
 ## What a run folder holds
 
