@@ -17,6 +17,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units;
@@ -316,7 +317,14 @@ public class BloomLeadersHandler {
                 .filter(planet -> {
                     Player controller = game.getPlayerThatControlsPlanet(planet, true);
                     Tile tile = game.getTileFromPlanet(planet);
-                    return controller != null && controller != player && tile != null && !tile.isHomeSystem(game);
+                    return controller != null
+                            && controller != player
+                            && tile != null
+                            && !tile.isHomeSystem(game)
+                            && (!game.isFowMode()
+                                    || FoWHelper.getTilePositionsToShow(game, player)
+                                            .contains(tile.getPosition()))
+                            && BloomAbilityHandler.hasOtherPlayersUnits(game, player, planet);
                 })
                 .sorted()
                 .toList();

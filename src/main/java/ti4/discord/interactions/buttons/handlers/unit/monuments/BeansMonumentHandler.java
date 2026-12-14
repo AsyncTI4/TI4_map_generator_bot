@@ -1356,6 +1356,7 @@ public class BeansMonumentHandler {
         Tile planetTile = game.getTileFromPlanet(planet.getName());
         return monumentOwner != target
                 && target.getPlanets().contains(planet.getName())
+                && BloomAbilityHandler.hasOtherPlayersUnits(game, monumentOwner, planet.getName())
                 && target.getExhaustedPlanets().contains(planet.getName())
                 && MonumentsService.isMonumentReady(game, monumentOwner, "bloom_monument")
                 && monumentTile != null

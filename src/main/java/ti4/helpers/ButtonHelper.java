@@ -56,6 +56,7 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.DoneButtonKind;
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.TransitRiderLLButtonHandler;
 import ti4.discord.interactions.buttons.handlers.agenda.resolver.TheodisiAgendaResolver;
+import ti4.discord.interactions.buttons.handlers.explore.beans.BeansExploreHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.BeansRelicHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.choir.ChoirBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.choir.ChoirLeadersHandler;
@@ -165,6 +166,7 @@ import ti4.service.VeiledHeartService;
 import ti4.service.abilities.MahactTokenService;
 import ti4.service.actioncard.CorruptionTimingService;
 import ti4.service.agenda.IsPlayerElectedService;
+import ti4.service.breakthrough.ParticleSynthesisService;
 import ti4.service.breakthrough.ValefarZService;
 import ti4.service.button.ReactionService;
 import ti4.service.combat.CombatRollService;
@@ -232,6 +234,11 @@ import ti4.website.AsyncTi4WebsiteHelper;
 
 @UtilityClass
 public class ButtonHelper {
+
+    private static final int AC_HAND_LIMIT = 7;
+    private static final int SANCTIONS_AC_HAND_LIMIT = 3;
+    private static final int ABSOL_SANCTIONS_FAVOURED_AC_HAND_LIMIT = 5;
+    private static final int UNLIMITED_AC_HAND = 999;
 
     public static void deleteTheOneButton(GenericInteractionCreateEvent event) {
         if (event instanceof ButtonInteractionEvent) {
@@ -2874,45 +2881,63 @@ public class ButtonHelper {
 
     public static int getACLimit(Game game, Player player) {
         if (player.hasAbility("crafty")) {
-            return 999;
+            return UNLIMITED_AC_HAND;
         }
-        int limit = 7;
-        if (!game.playerHasLeaderUnlockedOrAlliance(player, "xyrixcommander")
-                && !player.hasTech("frmiscxyrixg")
-                && isLawInPlay(game, "sanctions")
-                && !game.isAbsolMode()) {
-            limit = 3;
-        }
-        if (!game.playerHasLeaderUnlockedOrAlliance(player, "xyrixcommander")
-                && !player.hasTech("frmiscxyrixg")
-                && isLawInPlay(game, "absol_sanctions")) {
-            limit = 3;
-            if (game.getLawsInfo().get("absol_sanctions") != null
-                    && game.getLawsInfo().get("absol_sanctions").equalsIgnoreCase(player.getFaction())) {
-                limit = 5;
-            }
-            if (game.getStoredValue("controlTokensOnAgenda" + game.getLaws().get("absol_sanctions"))
-                    .contains(player.getColor())) {
-                limit = 5;
-            }
-        }
+        return baseACLimit(game, player) + acLimitBonus(game, player);
+    }
 
+    public static int getACLimitUnderSanctions(Game game, Player player) {
+        if (player.hasAbility("crafty")) {
+            return UNLIMITED_AC_HAND;
+        }
+        int base = areActionCardsImmuneToLaws(player) ? AC_HAND_LIMIT : SANCTIONS_AC_HAND_LIMIT;
+        return base + acLimitBonus(game, player);
+    }
+
+    public static boolean areActionCardsImmuneToLaws(Player player) {
+        return player.hasTech("frmiscxyrixg");
+    }
+
+    private static int baseACLimit(Game game, Player player) {
+        if (areActionCardsImmuneToLaws(player)) {
+            return AC_HAND_LIMIT;
+        }
+        if (isLawInPlay(game, "absol_sanctions")) {
+            return absolSanctionsACLimit(game, player);
+        }
+        if (isLawInPlay(game, "sanctions") && !game.isAbsolMode()) {
+            return SANCTIONS_AC_HAND_LIMIT;
+        }
+        return AC_HAND_LIMIT;
+    }
+
+    private static int absolSanctionsACLimit(Game game, Player player) {
+        String electedFaction = game.getLawsInfo().get("absol_sanctions");
+        boolean elected = electedFaction != null && electedFaction.equalsIgnoreCase(player.getFaction());
+        boolean controlsTokenOnLaw = game.getStoredValue(
+                        "controlTokensOnAgenda" + game.getLaws().get("absol_sanctions"))
+                .contains(player.getColor());
+        return elected || controlsTokenOnLaw ? ABSOL_SANCTIONS_FAVOURED_AC_HAND_LIMIT : SANCTIONS_AC_HAND_LIMIT;
+    }
+
+    private static int acLimitBonus(Game game, Player player) {
+        int bonus = 0;
         if (player.getTechs().contains("absol_nm")) {
-            limit += 3;
+            bonus += 3;
         }
         if (player.getRelics().contains("e6-g0_network")) {
-            limit += 2;
+            bonus += 2;
         }
         if (player.hasAbility("neurotropic_dormant")) {
-            limit += 1;
+            bonus += 1;
         }
         if (player.hasAbility("neurotropic_active")) {
-            limit += 2;
+            bonus += 2;
         }
         if (game.playerHasLeaderUnlockedOrAlliance(player, "xyrixcommander")) {
-            limit += 3;
+            bonus += 3;
         }
-        return limit;
+        return bonus;
     }
 
     public static void checkACLimit(Game game, Player player) {
@@ -3750,6 +3775,7 @@ public class ButtonHelper {
 
     public static void resolveRemovingYourCC(
             Player player, Game game, GenericInteractionCreateEvent event, String buttonID) {
+        Player removingPlayer = player;
         buttonID = buttonID.replace("removeCCFromBoard_", "");
         String whatIsItFor = buttonID.split("_")[0];
         String pos = buttonID.split("_")[1];
@@ -3812,7 +3838,7 @@ public class ButtonHelper {
         }
         msg += ".";
 
-        RemoveCommandCounterService.fromTile(player.getColor(), tile, game);
+        RemoveCommandCounterService.fromTile(player.getColor(), tile, game, removingPlayer);
 
         String factionChecker = player.factionButtonChecker();
         if ("mahactCommander".equalsIgnoreCase(whatIsItFor)) {
@@ -5684,6 +5710,10 @@ public class ButtonHelper {
 
     public static List<Button> getEndOfTurnAbilities(Player player, Game game) {
         List<Button> endButtons = new ArrayList<>();
+
+        if (player.hasRelic("beans_temporal_distortion")) {
+            endButtons.add(BeansExploreHandler.temporalDistortionButton(player));
+        }
 
         Button cenotaphCircuitButton = ChoirBreakthroughHandler.getCenotaphCircuitButton(game, player);
         if (cenotaphCircuitButton != null) {
@@ -8433,6 +8463,7 @@ public class ButtonHelper {
                 tileModel,
                 game,
                 rollType,
+                combatOnHolder,
                 Constants.COMBAT_MODIFIERS);
         List<NamedCombatModifierModel> extraRolls = CombatModHelper.getModifiers(
                 player,
@@ -10274,11 +10305,12 @@ public class ButtonHelper {
         return null;
     }
 
-    public static String getListOfStuffAvailableToSpend(Player player, Game game) {
-        return getListOfStuffAvailableToSpend(player, game, false);
+    public static String getListOfStuffAvailableToSpend(Player player, Game game, @Nullable Tile tile) {
+        return getListOfStuffAvailableToSpend(player, game, tile, false);
     }
 
-    public static String getListOfStuffAvailableToSpend(Player player, Game game, boolean production) {
+    public static String getListOfStuffAvailableToSpend(
+            Player player, Game game, @Nullable Tile tile, boolean production) {
         int resourcesAvailable = 0;
         StringBuilder youCanSpend = new StringBuilder("You have available to you to spend: ");
         List<String> planets = new ArrayList<>(player.getReadiedPlanets());
@@ -10324,9 +10356,13 @@ public class ButtonHelper {
             }
         }
 
-        if (player.hasUnlockedBreakthrough("ghostbt")) {
-            youCanSpend.append(
-                    " You also have _Particle Synthesis_ for a discount equal to the number of wormholes in the system (not counted in the total at the moment).");
+        int particleSynthesisDiscount = ParticleSynthesisService.discountBeforeProducing(game, player, tile);
+        if (particleSynthesisDiscount > 0) {
+            youCanSpend
+                    .append(" You also have _Particle Synthesis_ for ")
+                    .append(particleSynthesisDiscount)
+                    .append(particleSynthesisDiscount == 1 ? " resource." : " resources.");
+            resourcesAvailable += particleSynthesisDiscount;
         }
         if (production) {
             if (player.hasTech("st")) {

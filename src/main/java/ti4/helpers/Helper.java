@@ -1573,6 +1573,12 @@ public final class Helper {
         List<String> planetsSpent = new ArrayList<>();
         for (String thing : spentThings) {
             boolean found = false;
+            if (thing.startsWith("beansResearchGrant_")) {
+                int amount = Integer.parseInt(thing.substring("beansResearchGrant_".length()));
+                msg.append("> Used _Research Grant_ for ").append(amount).append(" resources\n");
+                res += amount;
+                found = true;
+            }
             switch (thing) {
                 case "bepnmigo" -> {
                     msg.append("> Used _Extraction Science_ as a technology specialty\n");
@@ -2356,6 +2362,11 @@ public final class Helper {
                 if (productionValue > 0 && player.hasTech("pm_br")) {
                     productionValue += 2;
                 }
+                if (productionValue > 0
+                        && uH instanceof Planet planet
+                        && planet.getTokenList().contains("attachment_beansworkforce.png")) {
+                    productionValue += Math.max(1, planet.getInfluence());
+                }
                 productionValueTotal += productionValue * uH.getUnits().get(unit);
                 productionValueTotal += XytherisLeadersHandler.getMyrixAgentBonus(game, player, tile, uH, unit);
             } else {
@@ -2410,6 +2421,11 @@ public final class Helper {
                     }
                     if (productionValue > 0 && player.hasAbility("synthesis")) {
                         productionValue++;
+                    }
+                    if (productionValue > 0
+                            && uH instanceof Planet planet
+                            && planet.getTokenList().contains("attachment_beansworkforce.png")) {
+                        productionValue += Math.max(1, planet.getInfluence());
                     }
                     productionValueTotal += productionValue * uH.getUnits().get(unit);
                 }

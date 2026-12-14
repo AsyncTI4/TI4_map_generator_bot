@@ -83,7 +83,7 @@ class MobilizationAcd2ButtonHandler {
                         Msg.of("ac.effect.mobilize")
                                 .with("player", player.getRepresentation())
                                 .with("system", tile.getRepresentationForButtons(game, player))
-                                .with("spend", ButtonHelper.getListOfStuffAvailableToSpend(player, game, true)),
+                                .with("spend", ButtonHelper.getListOfStuffAvailableToSpend(player, game, tile, true)),
                         Lang.of(game),
                         game);
         MessageHelper.sendSpendSummaryToChannelWithButtons(player.getCorrectChannel(), message, buttons);

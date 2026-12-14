@@ -64,4 +64,23 @@ class ActionCardHelperTest {
         assertThat(game.getGameStats().getTotalPlays(GameStats.OVERRULE)).isEqualTo(1);
         assertThat(game.getGameStats().getActionCardPlays()).hasSize(2);
     }
+
+    @Test
+    void deadlyPlotIsRefusedAndStaysInHandOnAnExecutiveOrderAgenda() {
+        // Executive Order resolves an agenda during the action phase; Deadly Plot only works "during the agenda phase".
+        var game = new Game();
+        var player = game.addPlayer("player1", "player1");
+        player.setFaction("sol");
+        player.setActionCard("deadly_plot", 1);
+        game.setStoredValue("executiveOrder", "keleresm");
+
+        String refusal = ActionCardHelper.resolveActionCard(
+                mock(GenericInteractionCreateEvent.class), game, player, "deadly_plot", 1, mock(MessageChannel.class));
+
+        assertThat(refusal)
+                .isEqualTo("You are trying to play _Deadly Plot_ on an agenda revealed outside the agenda phase."
+                        + " _Deadly Plot_ may only be played during the agenda phase.");
+        assertThat(player.getActionCards()).containsKey("deadly_plot");
+        assertThat(game.getDiscardActionCards()).doesNotContainKey("deadly_plot");
+    }
 }

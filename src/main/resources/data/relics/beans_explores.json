@@ -1,0 +1,30 @@
+[
+    {
+        "alias": "beans_research_grant",
+        "name": "Research Grant",
+        "text": "When you research a non-unit upgrade technology, you may purge this card to reduce the resource cost of the researched technology by the number of its prerequisites.",
+        "isFakeRelic": true,
+        "source": "beans"
+    },
+    {
+        "alias": "beans_temporal_distortion",
+        "name": "Temporal Distortion",
+        "text": "After you perform a component action, you may discard this card to perform an additional action.",
+        "isFakeRelic": true,
+        "source": "beans"
+    },
+    {
+        "alias": "beans_buried_supercomputer",
+        "name": "Buried Supercomputer",
+        "text": "When you research a unit-upgrade technology, you may purge this card to ignore any 1 prerequisite.",
+        "isFakeRelic": true,
+        "source": "beans"
+    },
+    {
+        "alias": "beans_anomalous_energy",
+        "name": "Anomalous Energy",
+        "text": "When you place the enigma token, and at the start of each of your turns, select a type of anomaly. The system containing the enigma token is an anomaly of the chosen type. You cannot choose the same type of anomaly twice in a row.",
+        "isFakeRelic": true,
+        "source": "beans"
+    }
+]

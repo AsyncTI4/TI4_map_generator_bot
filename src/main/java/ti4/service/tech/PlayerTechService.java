@@ -1032,6 +1032,18 @@ public class PlayerTechService {
         }
         if (techM.isUnitUpgrade()) {
             if (isResearch) {
+                if (player.hasRelic("beans_buried_supercomputer")) {
+                    MessageHelper.sendMessageToChannelWithButtons(
+                            player.getCorrectChannel(),
+                            player.getRepresentation()
+                                    + ", you may purge _Buried Supercomputer_ to ignore 1 prerequisite for "
+                                    + techM.getNameRepresentation() + ".",
+                            List.of(
+                                    Buttons.gray(
+                                            player.factionButtonChecker() + "beansUseSupercomputer",
+                                            "Use Buried Supercomputer"),
+                                    Buttons.DECLINE_DELETE_BUTTONS));
+                }
                 TheodisiMonumentsHandler.offerWarzoneLaboratory(game, player, techM);
                 UnitModel upgradedUnit = Mapper.getUnitModelByTechUpgrade(techID);
                 if (player.hasPlayablePromissoryInHand("thpnkryxos")
@@ -1086,8 +1098,8 @@ public class PlayerTechService {
                 }
                 buttons = Helper.getPlaceUnitButtons(event, player, game, tile, "obsessivedesigns", "place");
                 int val = Helper.getProductionValue(player, game, tile, true);
-                String message2 = msg + ButtonHelper.getListOfStuffAvailableToSpend(player, game) + "\n" + "You have "
-                        + val + " PRODUCTION value in this system.";
+                String message2 = msg + ButtonHelper.getListOfStuffAvailableToSpend(player, game, tile) + "\n"
+                        + "You have " + val + " PRODUCTION value in this system.";
                 if (val > 0 && game.playerHasLeaderUnlockedOrAlliance(player, "cabalcommander")) {
                     message2 = message2
                             + ". You also have the That Which Molds Flesh, the Vuil'raith commander,"
@@ -1194,7 +1206,7 @@ public class PlayerTechService {
             }
         }
         if (paymentRequired) {
-            payForTech(game, player, event, techID, paymentType);
+            payForTech(game, player, event, techID, paymentType, isResearch);
         } else {
             if (player.hasLeader("zealotshero")
                     && player.getLeader("zealotshero").get().isActive()) {
@@ -1247,7 +1259,7 @@ public class PlayerTechService {
     }
 
     private static void payForTech(
-            Game game, Player player, ButtonInteractionEvent event, String tech, String payWith) {
+            Game game, Player player, ButtonInteractionEvent event, String tech, String payWith, boolean isResearch) {
         String trueIdentity = player.getRepresentationUnfogged();
         String message2 = trueIdentity + ", please choose the planets you wish to exhaust. ";
         String payType = payWith != null ? payWith : "res";
@@ -1256,6 +1268,10 @@ public class PlayerTechService {
         }
         List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, payType + "tech");
         TechnologyModel techM = Mapper.getTechs().get(AliasHandler.resolveTech(tech));
+        if (isResearch && !techM.isUnitUpgrade() && player.hasRelic("beans_research_grant") && "res".equals(payType)) {
+            buttons.add(
+                    Buttons.gray(player.factionButtonChecker() + "beansResearchGrant_" + tech, "Use Research Grant"));
+        }
         List<Button> dwsCommanders = game.getPlayers().values().stream()
                 .filter(p1 -> p1 != player)
                 .filter(p1 -> game.playerHasLeaderUnlockedOrAlliance(p1, "deepwroughtcommander"))

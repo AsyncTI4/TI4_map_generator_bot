@@ -14,6 +14,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.choir.Ch
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.frmisc.xyrix.XyrixBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.frmisc.xyrix.XyrixPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.frmisc.xyrix.XyrixTechHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.verydith.VerydithUnitHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
@@ -50,6 +51,11 @@ public class StatusCleanupService {
         game.removeStoredValue("Puppets On A String");
         Map<String, Tile> tileMap = game.getTileMap();
         for (Tile tile : tileMap.values()) {
+            for (Player player : game.getRealPlayers()) {
+                if (CommandCounterHelper.hasCC(player, tile)) {
+                    VerydithUnitHandler.offerMechChoice(game, player, tile);
+                }
+            }
             for (Player toldar : game.getRealPlayers()) {
                 if (ButtonHelper.doesPlayerHaveFSHere("toldar_flagship", toldar, tile)) {
                     for (Player player : game.getRealPlayers()) {

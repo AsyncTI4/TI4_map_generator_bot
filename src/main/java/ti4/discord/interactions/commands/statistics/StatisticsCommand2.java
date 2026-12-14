@@ -17,6 +17,7 @@ public class StatisticsCommand2 implements ParentCommand {
                     new TwilightsFallSpliceWinRates(),
                     new ExpeditionWinRates(),
                     new SliceTileWinRates(),
+                    new MiltySliceFeatures(),
                     new PlanetWinRates(),
                     new SupportWinRates(),
                     new ScoringStats(),

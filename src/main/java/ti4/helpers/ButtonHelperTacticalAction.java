@@ -51,7 +51,6 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcan
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumPrimordialTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.ardentia.ArdentiaTechHandler;
-import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.ardentia.ArdentiaUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.kairn.KairnAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.kairn.KairnPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.kairn.KairnTechHandler;
@@ -529,7 +528,9 @@ public final class ButtonHelperTacticalAction {
             message3 += text(Msg.of("tactical.build.prophecy"), player, game) + "\n";
         }
         MessageHelper.sendSpendSummaryToChannel(
-                event.getChannel(), message3 + ButtonHelper.getListOfStuffAvailableToSpend(player, game, true));
+                event.getChannel(),
+                message3
+                        + ButtonHelper.getListOfStuffAvailableToSpend(player, game, game.getTileByPosition(pos), true));
 
         MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, buttons);
         if (player.hasUnit("tf-productionbiomes")
@@ -902,7 +903,6 @@ public final class ButtonHelperTacticalAction {
         ThronesUnitHandler.clearPendingGholaWindows(game);
         FrameShiftBrActionCardHandler.clear(game);
         MyrrTechHandler.clearSegmentedStructuring(game);
-        ArdentiaUnitHandler.clearIronClawDeployUsed(game);
         DreamAgent.clearIgnoredAnomaly(game);
         TaBreakthroughHandler.clearSafeHavens(game);
         RevenantLeadersHandler.clearRedLeaderTacticalWindow(game);
@@ -1078,6 +1078,7 @@ public final class ButtonHelperTacticalAction {
         NatauAgent.clearAgentAdjacency(game, player);
         game.setActiveSystem(pos);
         SpaceCannonOffenceWindow.open(game);
+        ArdentiaTechHandler.offerOverlordMatrixButton(game, tile);
         XyrixTechHandler.offerCrepuscularCopy(game, player, tile);
         BloomAbilityHandler.snapshotCoexistingPlanetsAtAction(game);
         MigoHarvestHandler.offerBlueHarvest(game, player);

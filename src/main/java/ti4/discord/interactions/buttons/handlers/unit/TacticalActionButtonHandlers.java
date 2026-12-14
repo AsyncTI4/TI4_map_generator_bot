@@ -160,7 +160,7 @@ class TacticalActionButtonHandlers {
                 && !TacticalActionService.shouldSkipPlacingAbilities(game, player)
                 && !DifferentDestinationIds.pressedBeforeActivation(
                         buttonID, event.getButton().getLabel())) {
-            RemoveCommandCounterService.fromTile(player.getColor(), activeTile, game);
+            RemoveCommandCounterService.fromTileWithoutMech(player.getColor(), activeTile, game);
             player.setTacticalCC(player.getTacticalCC() + 1);
         }
         // TODO: revert all activation effects consistently, then wire this back up

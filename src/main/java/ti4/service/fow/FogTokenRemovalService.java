@@ -145,7 +145,7 @@ public class FogTokenRemovalService {
             fizzle(game, remover, kind, target, "there is no command token of that player there");
             return;
         }
-        RemoveCommandCounterService.fromTile(owner.getColor(), tile, game);
+        RemoveCommandCounterService.fromTile(owner.getColor(), tile, game, remover);
         ButtonHelper.resolveAfterCommandTokenRemoved(game, owner, tile);
         String where = nameTileToRemover
                         || FoWHelper.getTilePositionsToShow(game, remover).contains(tile.getPosition())

@@ -8,6 +8,7 @@ import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.verydith.VerydithUnitHandler;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
@@ -160,6 +161,7 @@ public class ArdentiaLeadersHandler {
         }
 
         String ccId = Mapper.getCCID(target.getColor());
+        VerydithUnitHandler.offerMechChoice(game, player, target, tilePos);
         tilePos.removeCC(ccId);
         MessageHelper.sendMessageToChannel(
                 target.getCorrectChannel(),

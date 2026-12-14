@@ -79,7 +79,7 @@ public final class CheiranAgent extends TargetedAgent {
                     Texts.getBean().render(Msg.of("common.game.systemMissing"), Lang.of(game), game));
             return;
         }
-        RemoveCommandCounterService.fromTile(player.getColor(), origin, game);
+        RemoveCommandCounterService.fromTileWithoutMech(player.getColor(), origin, game);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 player.getFactionEmojiOrColor() + " removed 1 command token from "

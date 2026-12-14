@@ -22,6 +22,7 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.apache.commons.lang3.StringUtils;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.handlers.explore.beans.BeansExploreHandler;
 import ti4.discord.interactions.buttons.handlers.explore.bluereverie.BlueReverieExploreHandler;
 import ti4.discord.interactions.buttons.handlers.explore.theodisi.LostLegciesExploreHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.deep.DeepAbilityHandler;
@@ -37,6 +38,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.reven
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.stoneborn.StonebornLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.stoneborn.StonebornTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.stoneborn.StonebornUnitHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.verydith.VerydithUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.arvaxi.ArvaxiAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.lunarium.LunariumAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.lunarium.LunariumBreakthroughHandler;
@@ -1394,7 +1396,7 @@ public class ExploreService {
             case "frln1", "frln2", "frln3" -> {
                 message = new StringBuilder(text(
                         withPlayer(Msg.of("explore.freelancers.resolve"), player, PlayerForm.REPRESENTATION)
-                                .with("spend", raw(ButtonHelper.getListOfStuffAvailableToSpend(player, game, false))),
+                                .with("spend", raw(ButtonHelper.getListOfStuffAvailableToSpend(player, game, tile))),
                         player,
                         game));
                 Button gainTG = Buttons.green(
@@ -1813,6 +1815,7 @@ public class ExploreService {
             }
             case "celestialpath" -> {
                 if (tile.hasPlayerCC(player)) {
+                    VerydithUnitHandler.offerMechChoice(game, player, tile);
                     String ccID = Mapper.getCCID(player.getColor());
                     tile.removeCC(ccID);
                     MessageHelper.sendMessageToChannelWithButtons(
@@ -2184,13 +2187,45 @@ public class ExploreService {
                                         game),
                         ButtonHelperHeroes.getSecondaryButtons(game));
             }
+            case "anomalousenergy" -> {
+                if (tile != null && tile.getSpaceUnitHolder().getTokenList().contains("token_beans_enigma.png")) {
+                    player.addRelic("beans_anomalous_energy");
+                    BeansExploreHandler.offerEnigmaType(game, player, tile);
+                }
+            }
+            case "wanderingscholars" -> BeansExploreHandler.resolveWanderingScholars(player);
+            case "fieldupgrade" -> BeansExploreHandler.offerFieldUpgrade(game, player, tile);
+            case "lostexpedition" -> {
+                game.purgeExplore(ogID);
+                BeansExploreHandler.offerLostExpedition(game, player, tile, 2, "");
+            }
+            case "decomshipyard" -> BeansExploreHandler.offerDecommissionedShipyard(game, player, tile);
+            case "quantumobservatory" -> {
+                game.purgeExplore(ogID);
+                BeansExploreHandler.offerQuantumObservatory(game, player);
+            }
+            case "politicalasylum" -> BeansExploreHandler.offerPoliticalAsylum(game, player, tile);
+            case "hostileraiders", "buriedsupercomputer" -> {
+                if ("buriedsupercomputer".equals(cardID)) game.purgeExplore(ogID);
+                BeansExploreHandler.offerHazardousExplore(game, player, cardID, ogID, planetID);
+            }
+            case "temporaldistortion", "researchgrant" ->
+                BeansExploreHandler.claimPlayAreaCard(game, player, cardID, ogID);
+            case "seismicactivity" -> BeansExploreHandler.resolveSeismicActivity(event, game, player, tile, planetID);
+            case "census" -> BeansExploreHandler.resolveCensus(event, game, player, planetID);
         }
         RiftSetModeService.resolveExplore(ogID, player, game);
         FOWPlusService.resolveExplore(event, ogID, tile, planetID, player, game);
         ThirtyKExplores.resolveExplore(event, ogID, cardID, tile, planetID, player, game);
+        boolean preserveExtra =
+                planetID != null && BeansExploreHandler.consumePreserveExploration(game, player, planetID);
+        if (planetID != null && !preserveExtra && !"archeologicalpreserve".equals(cardID)) {
+            BeansExploreHandler.offerArcheologicalPreserve(game, player, planetID, exploreModel.getType());
+        }
         CommanderUnlockCheckService.checkPlayer(player, "hacan");
 
-        if (player.hasAbility("fortune_seekers")
+        if (!preserveExtra
+                && player.hasAbility("fortune_seekers")
                 && game.getStoredValue("fortuneSeekers").isEmpty()) {
             List<Button> gainComm = new ArrayList<>();
             gainComm.add(Buttons.green(
@@ -2208,17 +2243,20 @@ public class ExploreService {
         }
 
         CommanderUnlockCheckService.checkPlayer(player, "kollecc", "bentor", "ghost", "kairn");
-        if (player.getPlanets().contains(planetID)) {
+        if (!preserveExtra && player.getPlanets().contains(planetID)) {
             ButtonHelperAbilities.offerOrladinPlunderButtons(player, game, planetID);
         }
 
-        if (player.getPlanets().contains(planetID) && player.hasAbility("planetary_reconfiguration")) {
+        if (!preserveExtra
+                && player.getPlanets().contains(planetID)
+                && player.hasAbility("planetary_reconfiguration")) {
             TaAbilityHandler.offerPlanetaryReconfigurationButtons(player, game, tile, planetID);
         }
-        if (planetID != null) {
+        if (!preserveExtra && planetID != null) {
             TaLeadersHandler.offerTaAgentAfterExplore(event, game, player, planetID);
         }
-        if (player.hasAbility("awaken")
+        if (!preserveExtra
+                && player.hasAbility("awaken")
                 && !game.getAllPlanetsWithSleeperTokens().contains(planetID)
                 && player.getPlanetsAllianceMode().contains(planetID)
                 && !game.isTwilightsFallMode()) {
@@ -2232,9 +2270,12 @@ public class ExploreService {
             List<Button> buttons = List.of(placeSleeper, declineSleeper);
             MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message.toString(), buttons);
         }
-        StonebornTechHandler.offerUnleashedXenolithAfterExplore(
-                event, game, player, tile, planetID, exploreModel.getType());
-        if (planetID != null
+        if (!preserveExtra) {
+            StonebornTechHandler.offerUnleashedXenolithAfterExplore(
+                    event, game, player, tile, planetID, exploreModel.getType());
+        }
+        if (!preserveExtra
+                && planetID != null
                 && player.hasUnlockedBreakthrough("pharadnbt")
                 && player.getNomboxTile().getSpaceUnitHolder().getUnitCount(UnitType.Infantry, player) > 0) {
             List<Button> buttons = new ArrayList<>();

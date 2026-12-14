@@ -739,20 +739,30 @@ public final class AgendaHelper {
         return resolutions;
     }
 
+    public static boolean isDeadlyPlotPlayable(Game game) {
+        return !game.isACInDiscard("Deadly Plot") && !isAgendaResolvingOutsideAgendaPhase(game);
+    }
+
+    public static boolean isAgendaResolvingOutsideAgendaPhase(Game game) {
+        return !game.getStoredValue("executiveOrder").isEmpty();
+    }
+
     private static void handleShenanigans(Game game, String winner) {
         List<Player> losers = getLosers(winner, game);
         boolean shenanigans = false;
         if (game.islandMode()) return;
 
-        if ((!game.isACInDiscard("Bribery") || !game.isACInDiscard("Deadly Plot"))
-                && (!losers.isEmpty() || game.isAbsolMode())) {
+        boolean deadlyPlotPlayable = isDeadlyPlotPlayable(game);
+        if ((!game.isACInDiscard("Bribery") || deadlyPlotPlayable) && (!losers.isEmpty() || game.isAbsolMode())) {
             SupportedLanguage lang = Lang.of(game);
             StringBuilder message = new StringBuilder(text(Msg.of("agenda.shenanigans.hold"), game)).append("\n");
             Button noDeadly =
                     Buttons.blue("generic_button_id_1", Msg.of("agenda.shenanigans.noDeadlyPlot.button"), lang);
             Button noBribery = Buttons.blue("generic_button_id_2", Msg.of("agenda.shenanigans.noBribery.button"), lang);
-            List<Button> deadlyActionRow = List.of(noBribery, noDeadly);
-            if (!game.isFowMode()) {
+            List<Button> deadlyActionRow = deadlyPlotPlayable ? List.of(noBribery, noDeadly) : List.of(noBribery);
+            if (!deadlyPlotPlayable) {
+                message.append(text(Msg.of("agenda.shenanigans.confirmBribery"), game));
+            } else if (!game.isFowMode()) {
                 if (!game.isACInDiscard("Deadly Plot")) {
                     message.append(text(
                                     Msg.of("agenda.shenanigans.deadlyPlotPlayers")
