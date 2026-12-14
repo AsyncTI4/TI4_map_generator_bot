@@ -53,6 +53,10 @@ class ButtonHelperTexts {
         return Arg.raw(player.getRepresentationUnfogged());
     }
 
+    static Arg.Value emojiOrColorArg(Player player) {
+        return Arg.raw(player.getFactionEmojiOrColor());
+    }
+
     static Arg.Value emojiArg(Player player) {
         return Arg.raw(player.getFactionEmoji());
     }

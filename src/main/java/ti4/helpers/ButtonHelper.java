@@ -7763,15 +7763,12 @@ public class ButtonHelper {
                     }
                     AddUnitService.addUnits(event, tile, game, player.getColor(), numMechs + " infantry" + planetName);
 
-                    successMessageBuilder
-                            .append('\n')
-                            .append(player.getFactionEmoji())
-                            .append(" placed ")
-                            .append(numMechs)
-                            .append(' ')
-                            .append(UnitEmojis.infantry)
-                            .append(" with the mechs in ")
-                            .append(tile.getRepresentationForButtons(game, player));
+                    Msg placed = Msg.of("common.faction.starForge.infantryWithMechs")
+                            .with("player", emojiArg(player))
+                            .with("count", numMechs)
+                            .with("infantry", Arg.emoji(UnitEmojis.infantry))
+                            .with("system", systemArg(tile, game, player));
+                    successMessageBuilder.append('\n').append(render(placed, Lang.of(game), game));
                 }
             }
         }
