@@ -164,6 +164,9 @@
   "mahact_mech": {
     "name": "Звёздный Копьеносец"
   },
+  "mentak_cruiser3": {
+    "name": "Корсар"
+  },
   "mentak_flagship": {
     "name": "Четвёртая Луна"
   },
@@ -194,11 +197,23 @@
   "naalu_mech": {
     "name": "Иконокласт"
   },
+  "naalu_mech_omega": {
+    "name": "Иконокласт Ω"
+  },
+  "naalu_mech_te": {
+    "name": "Иконокласт"
+  },
   "naaz_flagship": {
     "name": "Виз Эль Вир"
   },
   "naaz_mech": {
     "name": "Эйдолон"
+  },
+  "naaz_mech_space": {
+    "name": "Нуль-Гравитационный Эйдолон"
+  },
+  "naaz_voltron": {
+    "name": "Эйдолон-Максимум"
   },
   "nekro_flagship": {
     "name": "Аластор"

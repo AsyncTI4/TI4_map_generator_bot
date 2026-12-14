@@ -165,7 +165,8 @@ class MiltyDraftButtonHandlers {
                     btId = "keleresbt";
                 }
                 if (Mapper.getBreakthrough(btId) != null) {
-                    teEmbeds.addAll(Mapper.getBreakthrough(btId).getRepresentationEmbedsWithLinkedUnit(false));
+                    teEmbeds.addAll(
+                            Mapper.getBreakthrough(btId).getRepresentationEmbedsWithLinkedUnit(false, Lang.of(game)));
                 }
             }
             if (!teEmbeds.isEmpty()) {

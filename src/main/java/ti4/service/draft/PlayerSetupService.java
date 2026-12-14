@@ -161,7 +161,8 @@ public class PlayerSetupService {
             player.addBreakthrough(breakthrough);
             if (!game.isTwilightsFallMode() && game.isThundersEdge()) {
                 List<MessageEmbed> embeds = new ArrayList<>();
-                for (var bt : player.getBreakthroughModels()) embeds.add(bt.getRepresentationEmbed());
+                for (var bt : player.getBreakthroughModels())
+                    embeds.add(bt.getRepresentationEmbed(false, Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithEmbeds(
                         player.getCardsInfoThread(),
                         Texts.getBean().render(Msg.of("setup.afterDraft.breakthrough"), Lang.of(game), game),

@@ -536,7 +536,9 @@ public class FactionDraftable extends SinglePickDraftable {
                     .toList();
             MessageHelper.sendMessageToChannelWithEmbeds(
                     player.getCardsInfoThread(),
-                    player.getRepresentationUnfogged() + ", here is an overview of the factions.",
+                    player.getRepresentationUnfogged() + " "
+                            + Texts.getBean()
+                                    .render(Msg.of("setup.milty.queue.factions"), Lang.of(player), player.getGame()),
                     embeds);
             Game game = player.getGame();
             if (!game.isTwilightsFallMode() && game.isThundersEdge()) {
@@ -547,13 +549,16 @@ public class FactionDraftable extends SinglePickDraftable {
                         btId = "keleresbt";
                     }
                     if (Mapper.getBreakthrough(btId) != null) {
-                        teEmbeds.addAll(Mapper.getBreakthrough(btId).getRepresentationEmbedsWithLinkedUnit(false));
+                        teEmbeds.addAll(Mapper.getBreakthrough(btId)
+                                .getRepresentationEmbedsWithLinkedUnit(false, Lang.of(game)));
                     }
                 }
                 if (!teEmbeds.isEmpty()) {
                     MessageHelper.sendMessageToChannelWithEmbeds(
                             player.getCardsInfoThread(),
-                            player.getRepresentationUnfogged() + ", here is an overview of the faction breakthroughs.",
+                            player.getRepresentationUnfogged()
+                                    + Texts.getBean()
+                                            .render(Msg.of("setup.milty.queue.breakthroughs"), Lang.of(game), game),
                             teEmbeds);
                 }
             }
