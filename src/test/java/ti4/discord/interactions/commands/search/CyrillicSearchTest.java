@@ -25,8 +25,10 @@ class CyrillicSearchTest extends BaseTi4Test {
         var russian = breakthrough.getRepresentationEmbed(true, SupportedLanguage.RU);
         assertThat(english.getTitle()).contains("The Icon");
         assertThat(russian.getTitle()).contains("Икона");
-        assertThat(russian.getDescription()).isEqualTo(english.getDescription());
-        assertThat(russian.getFooter()).isEqualTo(english.getFooter());
+        assertThat(english.getDescription()).startsWith("SYNERGY: ");
+        assertThat(russian.getDescription()).isEqualTo(english.getDescription().replaceFirst("^SYNERGY:", "СИНЕРГИЯ:"));
+        assertThat(russian.getFooter().getText())
+                .isEqualTo(english.getFooter().getText().replace("Source: ", "Источник: "));
     }
 
     @Test

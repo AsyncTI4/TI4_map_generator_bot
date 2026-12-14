@@ -13,6 +13,9 @@ import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.TIGLHelper.TIGLRank;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.MapPositionMapper;
 import ti4.service.emoji.CardEmojis;
@@ -53,7 +56,11 @@ class Info extends GameStateSubcommand {
         boolean showPlayersAndMap = !privateGame && FoWHelper.canSeeWholeMap(game, event);
         MessageHelper.sendMessageToChannelWithEmbeds(
                 event.getChannel(),
-                "## Game Info: " + GameSummaryService.displayName(game),
+                Texts.getBean()
+                        .render(
+                                Msg.of("common.action.info.info").with("actor", GameSummaryService.displayName(game)),
+                                Lang.of(game),
+                                game),
                 ModernGameInfoService.buildEmbeds(game, privateGame, showPlayersAndMap));
     }
 

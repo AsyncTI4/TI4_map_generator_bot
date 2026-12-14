@@ -63,7 +63,8 @@ class Replace extends GameStateSubcommand {
         Game game = getGame();
         if (game.getPlayer(event.getUser().getId()) == null && !isBotHelper) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), "Only game players or BotHelpers can replace a player.");
+                    event.getChannel(),
+                    Texts.getBean().render(Msg.of("common.action.replace.permission"), Lang.of(game), game));
             return;
         }
 
@@ -284,8 +285,12 @@ class Replace extends GameStateSubcommand {
         if (!replacementUser.isBot()) {
             MessageHelper.sendMessageToChannelWithButtons(
                     feedbackChannel,
-                    replacementUser.getAsMention()
-                            + " Should this game's stats be tracked for you, or the player you replaced?",
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.action.replace.stats")
+                                            .with("player", replacementUser.getAsMention()),
+                                    Lang.of(game),
+                                    game),
                     List.of(
                             Buttons.green(
                                     StatsTrackingButtonHandler.statsTrackingButtonId("me", replacementUser.getId()),
@@ -296,8 +301,14 @@ class Replace extends GameStateSubcommand {
                                     "Replaced Player")));
         }
 
-        String message = "Game: " + game.getName() + "  Player: " + oldPlayerUserId + " replaced by player: "
-                + replacementUser.getName();
+        String message = Texts.getBean()
+                .render(
+                        Msg.of("common.action.replace.replaced")
+                                .with("name", game.getName())
+                                .with("oldPlayerUserId", oldPlayerUserId)
+                                .with("name2", replacementUser.getName()),
+                        Lang.of(game),
+                        game);
         if (FoWHelper.isPrivateGame(game) || game.getActionsChannel() == null) {
             MessageHelper.sendMessageToChannel(feedbackChannel, message);
         } else {

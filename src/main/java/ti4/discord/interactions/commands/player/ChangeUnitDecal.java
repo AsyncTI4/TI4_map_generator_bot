@@ -67,6 +67,13 @@ class ChangeUnitDecal extends GameStateSubcommand {
 
         player.setDecalSet(newDecalSet);
         MessageHelper.sendMessageToEventChannel(
-                event, player.getFactionEmojiOrColor() + " changed their decal set to " + newDecalSet);
+                event,
+                Texts.getBean()
+                        .render(
+                                Msg.of("common.action.changeUnitDecal.decals")
+                                        .with("player", player.getFactionEmojiOrColor())
+                                        .with("newDecalSet", newDecalSet),
+                                Lang.of(player.getGame()),
+                                player.getGame()));
     }
 }

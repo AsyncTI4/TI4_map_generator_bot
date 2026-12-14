@@ -29,7 +29,7 @@ public class EventHelper {
     public static void revealEvent(GenericInteractionCreateEvent event, MessageChannel channel, String eventID) {
         EventModel eventModel = Mapper.getEvent(eventID);
         if (eventModel != null) {
-            channel.sendMessageEmbeds(eventModel.getRepresentationEmbed())
+            channel.sendMessageEmbeds(eventModel.getRepresentationEmbed(false, null, Lang.of(event, null)))
                     .queue(Consumers.nop(), BotLogger::catchRestError);
         } else {
             MessageHelper.sendMessageToEventChannel(

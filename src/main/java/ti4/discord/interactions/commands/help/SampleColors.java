@@ -108,7 +108,13 @@ class SampleColors extends Subcommand {
                 "colour_sample_" + top + "_" + left + "_" + (hues.size() == 1 ? hues.getFirst() : Constants.ALL);
         try (var fileUpload = ImageUploads.createFileUpload(coloursImage, fileNamePrefix)) {
             fileUpload.setDescription(
-                    "Colour samples for " + (hues.size() == 1 ? "all the " + hues.getFirst() : "ALL the") + " units.");
+                    hues.size() == 1
+                            ? Texts.getBean()
+                                    .render(
+                                            Msg.of("common.colorSamples.hue").with("hue", hues.getFirst()),
+                                            Lang.of(event, null),
+                                            null)
+                            : Texts.getBean().render(Msg.of("common.colorSamples.all"), Lang.of(event, null), null));
             MessageHelper.sendFileUploadToChannel(event.getChannel(), fileUpload);
         } catch (IOException e) {
             BotLogger.error(new LogOrigin(event), "Exception when closing FileUpload.", e);

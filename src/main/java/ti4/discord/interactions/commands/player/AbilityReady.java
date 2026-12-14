@@ -43,7 +43,14 @@ class AbilityReady extends GameStateSubcommand {
         }
         MessageHelper.sendMessageToEventChannel(
                 event,
-                player.getRepresentationNoPing() + " readied _"
-                        + Mapper.getAbility(abilityId).getName() + "_.");
+                Texts.getBean()
+                        .render(
+                                Msg.of("common.action.abilityReady.ready")
+                                        .with("player", player.getRepresentationNoPing())
+                                        .with(
+                                                "name",
+                                                Mapper.getAbility(abilityId).getName()),
+                                Lang.of(player.getGame()),
+                                player.getGame()));
     }
 }
