@@ -33,6 +33,7 @@ import ti4.game.Player;
 import ti4.helpers.DisplayType;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.i18n.Texts;
 import ti4.image.map.CompactOverviewGenerator;
 import ti4.image.map.MapRenderPipeline;
@@ -53,7 +54,11 @@ public class FogGameSummaryService {
     private static final String GAME_MASTER_IDS_KEY = "fogGameMasterIds";
 
     public static String fogVariant(Game game) {
-        String variant = baseFogVariant(game);
+        return fogVariant(game, SupportedLanguage.EN);
+    }
+
+    private static String fogVariant(Game game, SupportedLanguage language) {
+        String variant = Texts.getBean().render(baseFogVariant(game), language, game);
         return game.isFrankenGame() ? "Franken " + variant : variant;
     }
 
@@ -66,7 +71,7 @@ public class FogGameSummaryService {
     public static String enabledOptionsLine(Game game) {
         List<String> titles = enabledOptions(game).stream()
                 .filter(option -> option.isVisible() || option == FOWOption.FOW_PLUS)
-                .map(FOWOption::getTitle)
+                .map(option -> option.title(game))
                 .toList();
         return titles.isEmpty() ? text(game, Msg.of("common.summary.none")) : String.join(", ", titles);
     }
@@ -100,7 +105,8 @@ public class FogGameSummaryService {
 
     public static List<MessageEmbed> buildEmbeds(Game game, boolean includeChannels, List<Player> gameMasters) {
         List<MessageEmbed> embeds = new ArrayList<>();
-        embeds.add(GameSummaryService.overview(game, fogVariant(game)).build());
+        embeds.add(GameSummaryService.overview(game, fogVariant(game, Lang.of(game)))
+                .build());
         embeds.add(galaxiesEmbed(game));
         embeds.add(GameSummaryService.contentEmbed(game));
         embeds.add(GameSummaryService.progress(game, false).build());
@@ -147,15 +153,11 @@ public class FogGameSummaryService {
         return channels.isEmpty() ? null : channels.getFirst();
     }
 
-    private static String baseFogVariant(Game game) {
+    private static Msg baseFogVariant(Game game) {
         if (!game.isFowMode()) {
-            return game.isLightFogMode()
-                    ? text(game, Msg.of("common.summary.lightFog"))
-                    : text(game, Msg.of("common.summary.noFog"));
+            return game.isLightFogMode() ? Msg.of("common.summary.lightFog") : Msg.of("common.summary.noFog");
         }
-        return FOWPlusService.isActive(game)
-                ? text(game, Msg.of("common.summary.fogPlus"))
-                : text(game, Msg.of("common.summary.fog"));
+        return FOWPlusService.isActive(game) ? Msg.of("common.summary.fogPlus") : Msg.of("common.summary.fog");
     }
 
     private static MessageEmbed galaxiesEmbed(Game game) {

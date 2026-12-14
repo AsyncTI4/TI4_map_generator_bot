@@ -495,7 +495,7 @@ public class GameSummaryService {
         return value ? text(game, Msg.of("common.summary.yes")) : text(game, Msg.of("common.summary.no"));
     }
 
-    private static String phase(Game game) {
+    public static String phase(Game game) {
         String phase = game.getPhaseOfGame();
         if (phase == null) return null;
         return switch (phase) {

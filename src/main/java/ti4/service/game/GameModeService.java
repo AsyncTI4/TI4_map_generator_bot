@@ -19,7 +19,7 @@ import ti4.service.emoji.SourceEmojis;
 @UtilityClass
 public class GameModeService {
 
-    static String modeName(Game game, String mode) {
+    public static String modeName(Game game, String mode) {
         if (Lang.of(game).isEnglish()) return mode;
         if (mode.equals(SourceEmojis.TI4PoK + "Normal"))
             return SourceEmojis.TI4PoK
