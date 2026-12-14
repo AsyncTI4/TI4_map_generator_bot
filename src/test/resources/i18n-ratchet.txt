@@ -36,8 +36,8 @@ ti4.service.combat.CombatRollService 23
 # Combat button handlers (1-5i): retreat, cancel-a-hit, bombardment assignment, ready-for-dice and automate texts migrated; the rest is the homebrew Cargo Raiders and Last Stand labels and two button id splits the counter reads as literals.
 ti4.discord.interactions.buttons.handlers.combat 8
 ti4.discord.interactions.buttons.handlers.unit.AssignHitsButtonHandlers 0
-# ti4.helpers.ButtonHelper: the per-unit move, repair, sustain, destroy and remove buttons and the hit assignment list buttons migrated (1-5j); the rest of the class is later rows.
-ti4.helpers.ButtonHelper 436
+# ti4.helpers.ButtonHelper: all official texts migrated; the rest is homebrew (Heroism, Coatl, Narrow Way, Twilight Mirror, balance tokens, absol, DS units and breakthroughs), unit strings passed to AddUnitService and log lines.
+ti4.helpers.ButtonHelper 87
 # Action cards (1-6a): the play flow, Sabotage window, hand, discard, draw, steal, Reverse Engineer, Twinning and Fog of War target pings moved to ac.* keys. 1-6b moved the per-card target prompts; ActionCardHelper keeps homebrew texts; the packages keep homebrew only (Hydromorphic, Riposte, Incubate, Cymiae, Scrap Metal, Astromantic Cloak, Ghost Protocol, Shameix's Bane, Oracle, Garbozia).
 ti4.helpers.ActionCardHelper 36
 ti4.service.actioncard 3
