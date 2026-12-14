@@ -32,6 +32,9 @@ import ti4.discord.JdaService;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.DisplayType;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.image.map.CompactOverviewGenerator;
 import ti4.image.map.MapRenderPipeline;
 import ti4.image.map.MapSegment;
@@ -213,14 +216,14 @@ public class FogGameSummaryService {
     }
 
     public static MessageEmbed fogOptionsEmbed(Game game) {
-        EmbedBuilder eb = baseEmbed("Fog options");
+        EmbedBuilder eb = baseEmbed(Texts.getBean().render(Msg.of("fow.panel.summary"), Lang.of(game), game));
         for (FOWOptionCategory category : FOWOptionCategory.values()) {
             String lines = Arrays.stream(FOWOption.values())
                     .filter(option -> option.isVisible() && option.getCategory() == category)
                     .map(option -> optionLine(game, option))
                     .collect(Collectors.joining("\n"));
             if (!lines.isEmpty()) {
-                eb.addField(category.getTitle(), fieldValue(lines), true);
+                eb.addField(category.title(game), fieldValue(lines), true);
             }
         }
         String hiddenEnabled = enabledOptions(game).stream()
@@ -228,14 +231,18 @@ public class FogGameSummaryService {
                 .map(option -> optionLine(game, option))
                 .collect(Collectors.joining("\n"));
         if (!hiddenEnabled.isEmpty()) {
-            eb.addField("Hidden", hiddenEnabled, true);
+            eb.addField(Texts.getBean().render(Msg.of("fow.panel.hidden"), Lang.of(game), game), hiddenEnabled, true);
         }
-        eb.addField("Settings", fieldValue(settingsLines(game)), true);
+        eb.addField(
+                Texts.getBean().render(Msg.of("fow.panel.settings"), Lang.of(game), game),
+                fieldValue(settingsLines(game)),
+                true);
         return eb.build();
     }
 
     private static String optionLine(Game game, FOWOption option) {
-        return FOWOptionService.valueRepresentation(FOWOptionService.isEnabled(game, option)) + " " + option.getTitle();
+        return FOWOptionService.valueRepresentation(FOWOptionService.isEnabled(game, option)) + " "
+                + option.title(game);
     }
 
     private static MessageEmbed peopleEmbed(Game game, boolean includeChannels, List<Player> gms) {

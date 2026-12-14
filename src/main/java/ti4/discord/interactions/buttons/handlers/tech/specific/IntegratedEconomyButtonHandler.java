@@ -12,6 +12,9 @@ import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -33,7 +36,10 @@ class IntegratedEconomyButtonHandler {
                 + ") resources.\n"
                 + ButtonHelper.getListOfStuffAvailableToSpend(player, game, tile);
         MessageHelper.sendSpendSummaryToChannel(player.getCorrectChannel(), message);
-        MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), "Produce Units", buttons);
+        MessageHelper.sendMessageToChannelWithButtons(
+                player.getCorrectChannel(),
+                Texts.getBean().render(Msg.of("common.game.produce"), Lang.of(game), game),
+                buttons);
         ButtonHelper.deleteMessage(event);
     }
 }

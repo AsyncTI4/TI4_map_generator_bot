@@ -37,6 +37,10 @@ import ti4.helpers.RandomHelper;
 import ti4.helpers.RelicHelper;
 import ti4.helpers.ThreadGetter;
 import ti4.helpers.adjacency.AdjacencyPurpose;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.image.map.CompactOverviewGenerator;
 import ti4.image.map.MapRenderPipeline;
 import ti4.logging.BotLogger;
@@ -51,25 +55,34 @@ import ti4.service.option.FOWOptionService.FOWOption;
 
 public final class GMService {
 
-    private static final List<Button> GMBUTTONS = Arrays.asList(
-            Buttons.REFRESH_MAP,
-            Buttons.SHOW_DECKS,
-            Buttons.green("gmShowGameAs_", "Show Game As..."),
-            Buttons.green("gmCheckPlayerHands_", "Check Player Hands for..."),
-            Buttons.green("gmWhoCanSee~MDL", "Who Can See Position..."),
-            Buttons.EDIT_SUMMARIES,
-            Buttons.green("gmLore", "Manage Lore"),
-            Buttons.gray("gmRefresh", "Refresh"));
+    private static List<Button> gmButtons(Game game) {
+        return Arrays.asList(
+                Buttons.gray("showGameAgain", Msg.of("fow.gm.refreshMap.button"), Lang.of(game)),
+                Buttons.blue("offerDeckButtons", Msg.of("fow.gm.decks.button"), Lang.of(game)),
+                Buttons.green("gmShowGameAs_", Msg.of("fow.gM.showGameAs.button"), Lang.of(game)),
+                Buttons.green("gmCheckPlayerHands_", Msg.of("fow.gM.checkPlayerHands.button"), Lang.of(game)),
+                Buttons.green("gmWhoCanSee~MDL", Msg.of("fow.gM.whoCanSeePosition.button"), Lang.of(game)),
+                Buttons.editSummaries(Lang.of(game)),
+                Buttons.green("gmLore", Msg.of("fow.gM.manageLore.button"), Lang.of(game)),
+                Buttons.gray("gmRefresh", Msg.of("fow.wizard.refresh.button"), Lang.of(game)));
+    }
 
-    private static final List<Button> HAND_CHECK_BUTTONS = Arrays.asList(
-            Buttons.gray("gmCheckPlayerHands_sabotage", "Sabotages", CardEmojis.ActionCard),
-            Buttons.gray("gmCheckPlayerHands_whens", "Whens/Afters", CardEmojis.ActionCard),
-            Buttons.gray("gmCheckPlayerHands_deadly", "Deadlies/Briberies", CardEmojis.ActionCard),
-            Buttons.gray("gmCheckPlayerHands_confusing", "Confusing/Confounding", CardEmojis.ActionCard),
-            Buttons.gray("gmCheckPlayerHands_secret", "Unscored SOs", CardEmojis.SecretObjective),
-            Buttons.gray("gmCheckPlayerHands_acs", "All ACs", CardEmojis.ActionCard),
-            Buttons.gray("gmCheckPlayerHands_pns", "All PNs", CardEmojis.PN),
-            Buttons.DONE_DELETE_BUTTONS);
+    private static List<Button> handCheckButtons(Game game) {
+        return Arrays.asList(
+                Buttons.gray("gmCheckPlayerHands_sabotage", "Sabotages", CardEmojis.ActionCard),
+                Buttons.gray("gmCheckPlayerHands_whens", "Whens/Afters", CardEmojis.ActionCard),
+                Buttons.gray("gmCheckPlayerHands_deadly", "Deadlies/Briberies", CardEmojis.ActionCard),
+                Buttons.gray("gmCheckPlayerHands_confusing", "Confusing/Confounding", CardEmojis.ActionCard),
+                Buttons.gray(
+                        "gmCheckPlayerHands_secret",
+                        Msg.of("fow.gM.unscoredSos.button"),
+                        Lang.of(game),
+                        CardEmojis.SecretObjective),
+                Buttons.gray(
+                        "gmCheckPlayerHands_acs", Msg.of("fow.gM.allAcs.button"), Lang.of(game), CardEmojis.ActionCard),
+                Buttons.gray("gmCheckPlayerHands_pns", Msg.of("fow.gM.allPns.button"), Lang.of(game), CardEmojis.PN),
+                Buttons.doneDeleteButtons(Lang.of(game)));
+    }
 
     private static final Set<String> SEATS_WARNED_ABOUT_PUBLIC_FALLBACK = ConcurrentHashMap.newKeySet();
 
@@ -94,7 +107,12 @@ public final class GMService {
         if (!game.isFowMode()) return;
 
         String title = RandomHelper.isOneInX(20) ? RandomHelper.pickRandomFromList(GM) : "Game Master";
-        MessageHelper.sendMessageToChannelWithButtons(getGMChannel(game), title + " Buttons", GMBUTTONS);
+        MessageHelper.sendMessageToChannelWithButtons(
+                getGMChannel(game),
+                Lang.of(game) == SupportedLanguage.EN
+                        ? title + " Buttons"
+                        : Texts.getBean().render(Msg.of("fow.gm.heading"), Lang.of(game), game),
+                gmButtons(game));
     }
 
     public static TextChannel getGMChannel(Game game) {
@@ -275,7 +293,9 @@ public final class GMService {
             }
             factionButtons.add(Buttons.DONE_DELETE_BUTTONS);
             MessageHelper.sendMessageToChannelWithButtons(
-                    event.getChannel(), "Please choose the player who to view the game as:", factionButtons);
+                    event.getChannel(),
+                    Texts.getBean().render(Msg.of("fow.gM.choosePlayerWhoViewGame"), Lang.of(game), game),
+                    factionButtons);
         }
     }
 
@@ -285,7 +305,9 @@ public final class GMService {
         List<String> reports = HandCheckService.reports(game, option);
         if (reports.isEmpty()) {
             MessageHelper.sendMessageToChannelWithButtons(
-                    event.getChannel(), "Please choose what to look for:", HAND_CHECK_BUTTONS);
+                    event.getChannel(),
+                    Texts.getBean().render(Msg.of("common.game.lookFor"), Lang.of(game), game),
+                    handCheckButtons(game));
             return;
         }
         reports.forEach(report -> MessageHelper.sendMessageToChannel(event.getChannel(), report));
@@ -307,7 +329,13 @@ public final class GMService {
     public static void resolveWhoCanSeePosition(ModalInteractionEvent event, Game game) {
         String position = event.getValue(Constants.POSITION).getAsString();
         if (!MapPositionMapper.isTilePositionValid(position)) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Position '" + position + "' is invalid.");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("fow.gM.positionInvalid").with("position", String.valueOf(position)),
+                                    Lang.of(game),
+                                    game));
             return;
         }
 
@@ -348,8 +376,13 @@ public final class GMService {
         game.setStoredValue(FowAutoDeclineService.SPREAD_HOURS_KEY, String.valueOf(spread));
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                "Players who cannot follow a strategy card are auto-declined after " + base + " hours +/- " + spread
-                        + " hours (random), or as soon as they react. Needs the **Fog QoL 01** option.");
+                Texts.getBean()
+                        .render(
+                                Msg.of("fow.gM.playersWhoCannotFollowStrategy")
+                                        .with("base", String.valueOf(base))
+                                        .with("spread", String.valueOf(spread)),
+                                Lang.of(game),
+                                game));
     }
 
     public static void createFOWStatusSummary(Game game) {
@@ -416,8 +449,16 @@ public final class GMService {
         CreateFoWGameService.createPrivateChannelForPlayer(player.getMember(), game);
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                "Created private channel for " + player.getUserName() + ": "
-                        + player.getPrivateChannel().getAsMention());
+                Texts.getBean()
+                        .render(
+                                Msg.of("fow.gM.createdPrivateChannel")
+                                        .with("player", String.valueOf(player.getUserName()))
+                                        .with(
+                                                "player2",
+                                                String.valueOf(player.getPrivateChannel()
+                                                        .getAsMention())),
+                                Lang.of(game),
+                                game));
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event, false);
     }
 }

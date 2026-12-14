@@ -14,6 +14,8 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.persistence.ConsumeGameUtility;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -43,7 +45,11 @@ class VictoryPointsScoredStatisticsService {
             sb.append('\n');
             index++;
         }
-        MessageHelper.sendMessageToThread(event.getChannel(), "Secret Objective Score Counts", sb.toString());
+        MessageHelper.sendMessageToThread(
+                event.getChannel(),
+                Msg.of("common.victoryPointsScoredStatistics.secretObjectiveScoreCounts"),
+                Lang.of(event, null),
+                sb.toString());
 
         topThousand = publics.entrySet().stream()
                 .sorted(Collections.reverseOrder(Map.Entry.comparingByValue()))
@@ -58,7 +64,11 @@ class VictoryPointsScoredStatisticsService {
             sb.append('\n');
             index++;
         }
-        MessageHelper.sendMessageToThread(event.getChannel(), "Public Objectives Revealed", sb.toString());
+        MessageHelper.sendMessageToThread(
+                event.getChannel(),
+                Msg.of("common.victoryPointsScoredStatistics.publicObjectivesRevealed"),
+                Lang.of(event, null),
+                sb.toString());
 
         topThousand = relics.entrySet().stream()
                 .sorted(Collections.reverseOrder(Map.Entry.comparingByValue()))
@@ -73,7 +83,11 @@ class VictoryPointsScoredStatisticsService {
             sb.append('\n');
             index++;
         }
-        MessageHelper.sendMessageToThread(event.getChannel(), "Relics Drawn Count", sb.toString());
+        MessageHelper.sendMessageToThread(
+                event.getChannel(),
+                Msg.of("common.victoryPointsScoredStatistics.relicsDrawnCount"),
+                Lang.of(event, null),
+                sb.toString());
     }
 
     private static void listScoredVictoryPoints(

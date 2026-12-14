@@ -16,6 +16,9 @@ import ti4.helpers.ComponentActionHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.RelicHelper;
 import ti4.helpers.thundersedge.DSHelperBreakthroughs;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -68,8 +71,13 @@ class RelicButtonHandler {
         if (game.isFowMode()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "The top card of the " + ExploreEmojis.Relic + " relic deck has been sent to "
-                            + player.getFactionEmojiOrColor() + " `#cards-info` thread.");
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.relic.topCardRelicDeckHas")
+                                            .with("exploreEmojis", String.valueOf(ExploreEmojis.Relic))
+                                            .with("player", String.valueOf(player.getFactionEmojiOrColor())),
+                                    Lang.of(game),
+                                    game));
         } else {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
@@ -161,7 +169,10 @@ class RelicButtonHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(), player.getFactionEmojiOrColor() + " Exhausted _The Crown of Emphidia_.");
         List<Button> buttons = ButtonHelper.getButtonsToExploreAllPlanets(player, game);
-        MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), "Use buttons to explore", buttons);
+        MessageHelper.sendMessageToChannelWithButtons(
+                event.getMessageChannel(),
+                Texts.getBean().render(Msg.of("common.game.exploreButtons"), Lang.of(game), game),
+                buttons);
         ButtonHelper.deleteMessage(event);
     }
 }

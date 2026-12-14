@@ -13,6 +13,9 @@ import org.apache.commons.collections4.CollectionUtils;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.DeckModel;
 import ti4.model.Mapper;
@@ -54,7 +57,12 @@ class SetDeck extends GameStateSubcommand {
                     game.setStrategyCardSet(value);
                     if ("evenfall_sc".equalsIgnoreCase(value)) {
                         MessageHelper.sendMessageToChannel(
-                                event.getChannel(), "The Overrule action card has been removed.");
+                                event.getChannel(),
+                                Texts.getBean()
+                                        .render(
+                                                Msg.of("setup.setDeck.overruleActionCardHasBeen"),
+                                                Lang.of(game),
+                                                game));
                         game.removeACFromGame("overrule");
                     }
                 } else {
@@ -64,8 +72,12 @@ class SetDeck extends GameStateSubcommand {
                     } else {
                         MessageHelper.sendMessageToChannel(
                                 event.getChannel(),
-                                "Something went wrong and the deck ***" + value
-                                        + "*** could not be set, please see error above or try executing the command again (without copy/pasting).");
+                                Texts.getBean()
+                                        .render(
+                                                Msg.of("setup.setDeck.somethingWentWrongAndDeck")
+                                                        .with("value", String.valueOf(value)),
+                                                Lang.of(game),
+                                                game));
                     }
                 }
                 if (Constants.TECHNOLOGY_DECK.equals(deckType)) {

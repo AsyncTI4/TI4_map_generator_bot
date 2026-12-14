@@ -26,6 +26,9 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.image.map.MapSegment;
 import ti4.message.MessageHelper;
 import ti4.model.BoardPosition;
@@ -272,7 +275,7 @@ public class SystemPickerService {
         if (area.isEmpty()) {
             MessageHelper.sendMessageToChannelWithButtons(
                     event.getMessageChannel(),
-                    "That part of the map is no longer available. Please choose again.",
+                    Texts.getBean().render(Msg.of("common.systemPicker.partMapNoLongerAvailable"), Lang.of(game), game),
                     ButtonHelper.getPossibleRings(player, game));
             ButtonHelper.deleteMessage(event);
             return;
@@ -304,7 +307,7 @@ public class SystemPickerService {
             }
         }
         buttons.add(Buttons.red(DifferentDestinationIds.FROM_RING_PICKER, "Get a Different Ring"));
-        buttons.add(Buttons.red("resetTacticalMovement", "Reset all unit movement"));
+        buttons.add(Buttons.red("resetTacticalMovement", Msg.of("common.game.resetMovement.button"), Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, buttons);
         ButtonHelper.deleteMessage(event);
     }

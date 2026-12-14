@@ -24,6 +24,9 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.RandomHelper;
 import ti4.helpers.settingsFramework.menus.MiltySettings;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.FactionModel;
 import ti4.model.MapPositionMapper;
@@ -51,12 +54,11 @@ public class MiltyService {
             }
         }
 
-        String message = player.getPing()
-                + " Pre-select which flavor of Keleres to play in this game by clicking one of these buttons!";
-        message += " You can change your decision later by clicking a different button.";
+        String message = player.getPing() + " "
+                + Texts.getBean().render(Msg.of("setup.milty.run.preselect"), Lang.of(player), player.getGame());
+        message += " " + Texts.getBean().render(Msg.of("setup.milty.run.change"), Lang.of(player), player.getGame());
         if (warn)
-            message +=
-                    "\n- 🛑 Some of these factions are in the draft! 🛑 If you preset them and they get chosen, then the preset will be canceled.";
+            message += Texts.getBean().render(Msg.of("setup.milty.run.warning"), Lang.of(player), player.getGame());
         MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(player.getCardsInfoThread(), message, keleresPresets);
     }
 
@@ -65,7 +67,7 @@ public class MiltyService {
 
         // Load the general game settings
         boolean success = game.loadGameSettingsFromSettings(event, settings);
-        if (!success) return "Fix the game settings before continuing";
+        if (!success) return Texts.getBean().render(Msg.of("setup.milty.run.fix"), Lang.of(game), game);
         game.setStoredValue(
                 Constants.INCLUDE_ECHOES_OF_YGGDRASIL_TILES,
                 Boolean.toString(
@@ -81,7 +83,7 @@ public class MiltyService {
 
         if (specs.presetSlices != null) {
             if (specs.presetSlices.size() < specs.playerIDs.size())
-                return "Not enough slices for the number of players. Please remove the preset slice string or include enough slices";
+                return Texts.getBean().render(Msg.of("setup.milty.run.few"), Lang.of(game), game);
         }
 
         // Milty Draft Manager Setup --------------------------------------------------------------
@@ -141,17 +143,26 @@ public class MiltyService {
             if (sumMins > specs.numFactions) {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        "Faction source minimums sum to **" + sumMins + "**, which exceeds the draft pool size of **"
-                                + specs.numFactions + "**. Reduce the minimums before starting.");
-                return "Could not start milty draft, fix the error and try again";
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("setup.milty.run.minimums")
+                                                .with("total", sumMins)
+                                                .with("limit", specs.numFactions),
+                                        Lang.of(game),
+                                        game));
+                return Texts.getBean().render(Msg.of("setup.milty.run.retry"), Lang.of(game), game);
             }
             if (sumMaxes < specs.numFactions) {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        "Faction source maximums sum to **" + sumMaxes
-                                + "**, which is less than the draft pool size of **" + specs.numFactions
-                                + "**. Increase the maximums before starting.");
-                return "Could not start milty draft, fix the error and try again";
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("setup.milty.run.maximums")
+                                                .with("total", sumMaxes)
+                                                .with("limit", specs.numFactions),
+                                        Lang.of(game),
+                                        game));
+                return Texts.getBean().render(Msg.of("setup.milty.run.retry"), Lang.of(game), game);
             }
         }
 
@@ -164,19 +175,23 @@ public class MiltyService {
         int blueTiles = draftManager.getBlue().size();
         int maxSlices = Math.min(redTiles / 2, blueTiles / 3);
         if (specs.numSlices > maxSlices) {
-            String msg = "Milty draft in this bot does not support " + specs.numSlices
-                    + " slices. You can enable DS to allow building additional slices";
-            msg += "\n> The options you have selected enable a maximum of `" + maxSlices + "` slices. [" + blueTiles
-                    + "blue/" + redTiles + "red]";
+            String msg = Texts.getBean()
+                    .render(
+                            Msg.of("setup.milty.run.limit")
+                                    .with("requested", specs.numSlices)
+                                    .with("limit", maxSlices)
+                                    .with("blue", blueTiles)
+                                    .with("red", redTiles),
+                            Lang.of(game),
+                            game);
             MessageHelper.sendMessageToChannel(event.getMessageChannel(), msg);
-            return "Could not start milty draft, fix the error and try again";
+            return Texts.getBean().render(Msg.of("setup.milty.run.retry"), Lang.of(game), game);
         }
 
-        String startMsg = "## Generating the milty draft!!";
-        startMsg +=
-                "\n - Also clearing out any tiles that may have already been on the map so that the draft will fill in tiles properly.";
+        String startMsg = Texts.getBean().render(Msg.of("setup.milty.run.start"), Lang.of(game), game);
+        startMsg += Texts.getBean().render(Msg.of("setup.milty.run.reset"), Lang.of(game), game);
         if (specs.numSlices == maxSlices) {
-            startMsg += "\n - *You asked for the max number of slices, so this may take several seconds*";
+            startMsg += Texts.getBean().render(Msg.of("setup.milty.run.maximum"), Lang.of(game), game);
         }
 
         game.clearTileMap();
@@ -193,7 +208,8 @@ public class MiltyService {
 
         if (specs.presetSlices != null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "### You are using preset slices!! Starting the draft right away!");
+                    event.getMessageChannel(),
+                    Texts.getBean().render(Msg.of("setup.milty.run.preset"), Lang.of(game), game));
             specs.presetSlices.forEach(draftManager::addSlice);
             MiltyDraftEventRecorder.recordStarted(game, draftManager);
             MiltyDraftDisplayService.repostDraftInformation(draftManager, game);
@@ -204,9 +220,9 @@ public class MiltyService {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(), result.impossibleSettingsMessage(specs.numSlices));
             } else if (!result.slicesCreated()) {
-                String msg = "Generating slices was too hard so I gave up.... Please try again.";
+                String msg = Texts.getBean().render(Msg.of("setup.milty.run.failed"), Lang.of(game), game);
                 if (specs.numSlices == maxSlices) {
-                    msg += "\n*...and maybe consider asking for fewer slices*";
+                    msg += Texts.getBean().render(Msg.of("setup.milty.run.fewer"), Lang.of(game), game);
                 }
                 MessageHelper.sendMessageToChannel(event.getMessageChannel(), msg);
             } else {
@@ -228,7 +244,8 @@ public class MiltyService {
                     if (p != draftManager.getCurrentDraftPlayer(game) && p.getCardsInfoThread() != null) {
                         MessageHelper.sendMessageToChannel(
                                 p.getCardsInfoThread(),
-                                p.getRepresentation() + " You can queue your choices with these buttons",
+                                p.getRepresentation() + " "
+                                        + Texts.getBean().render(Msg.of("setup.milty.run.queue"), Lang.of(game), game),
                                 draftManager.getQueueButtons(p, game));
                     }
                 }

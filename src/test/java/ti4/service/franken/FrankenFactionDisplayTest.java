@@ -14,8 +14,25 @@ import net.dv8tion.jda.api.components.thumbnail.Thumbnail;
 import net.dv8tion.jda.api.utils.messages.MessageCreateBuilder;
 import net.dv8tion.jda.api.utils.messages.MessageEditBuilder;
 import org.junit.jupiter.api.Test;
+import ti4.game.Game;
 
 class FrankenFactionDisplayTest {
+    private final Game game = new Game();
+
+    @Test
+    void russianControlsKeepTheSameButtonIds() {
+        game.setName("franken-test");
+        game.setLanguage("ru");
+        Container summary = Container.of(TITLE, TextDisplay.of("a".repeat(2300)), TextDisplay.of("b".repeat(2334)));
+        Container page = FrankenFactionDisplay.draftPage(game, summary, 0, true);
+        assertEquals(List.of("factionEmbedRefresh", "frankenFactionPage_1", "finishedBuilding"), buttonIds(page));
+        ActionRow controls = (ActionRow) page.getComponents().getLast();
+        assertEquals(
+                List.of("Обновить сведения о фракции", "Далее", "Завершить создание фракции"),
+                controls.getButtons().stream().map(Button::getLabel).toList());
+        assertDoesNotThrow(() -> buildEdit(page));
+    }
+
     private static final Section TITLE =
             Section.of(Thumbnail.fromUrl("https://example.com/avatar.png"), TextDisplay.of("Franken faction"));
 
@@ -26,8 +43,8 @@ class FrankenFactionDisplayTest {
         Container summary = Container.of(TITLE, abilities, units);
         assertThrows(IllegalStateException.class, () -> buildEdit(summary));
 
-        Container first = FrankenFactionDisplay.draftPage(summary, 0, true);
-        Container second = FrankenFactionDisplay.draftPage(summary, 1, true);
+        Container first = FrankenFactionDisplay.draftPage(game, summary, 0, true);
+        Container second = FrankenFactionDisplay.draftPage(game, summary, 1, true);
         assertDoesNotThrow(() -> buildEdit(first));
         assertDoesNotThrow(() -> buildEdit(second));
         assertEquals(List.of(TITLE, abilities), first.getComponents().subList(0, 2));
@@ -57,7 +74,7 @@ class FrankenFactionDisplayTest {
     @Test
     void stalePageFallsBackToTheRemainingPage() {
         Container summary = Container.of(TITLE, TextDisplay.of("__Units__\n> Example unit"));
-        Container page = FrankenFactionDisplay.draftPage(summary, 4, false);
+        Container page = FrankenFactionDisplay.draftPage(game, summary, 4, false);
         assertDoesNotThrow(() -> buildEdit(page));
         assertEquals(List.of("factionEmbedRefresh"), buttonIds(page));
     }

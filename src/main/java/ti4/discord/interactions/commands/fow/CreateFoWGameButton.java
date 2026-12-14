@@ -14,6 +14,9 @@ import ti4.discord.JdaService;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.commands.Subcommand;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.fow.CreateFoWGameService;
 import ti4.service.game.CreateGameService;
@@ -42,7 +45,10 @@ class CreateFoWGameButton extends Subcommand {
         String gameFunName = event.getOption(Constants.GAME_FUN_NAME).getAsString();
 
         if (!JdaService.fowServers.isEmpty() && !JdaService.fowServers.contains(event.getGuild())) {
-            MessageHelper.sendMessageToEventChannel(event, "This command can only be run in a FoW Server");
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Texts.getBean()
+                            .render(Msg.of("fow.createFoWGameButton.commandCanOnlyBeRun"), Lang.of(event, null), null));
             return;
         }
 
@@ -59,7 +65,8 @@ class CreateFoWGameButton extends Subcommand {
         CreateGameService.inviteUsersToServer(guild, allMembers, event.getMessageChannel());
 
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.green("createFoWGameChannels", "Create FoW Game"));
+        buttons.add(Buttons.green(
+                "createFoWGameChannels", Msg.of("fow.createFoWGameButton.createFowGame.button"), Lang.of(event, null)));
 
         StringBuilder buttonMsg = new StringBuilder("## Game Fun Name: " + gameFunName.replace(":", ""));
         buttonMsg

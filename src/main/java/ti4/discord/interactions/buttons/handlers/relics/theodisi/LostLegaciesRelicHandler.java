@@ -29,6 +29,9 @@ import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -478,7 +481,9 @@ public class LostLegaciesRelicHandler {
         String planetName = buttonID.replace(CHOOSE_DBOON_PLANET, "");
         Planet planet = game.getUnitHolderFromPlanet(planetName);
         if (planet == null) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Could not find planet.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Texts.getBean().render(Msg.of("common.game.planetMissing"), Lang.of(game), game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -522,7 +527,9 @@ public class LostLegaciesRelicHandler {
         Planet planet = game.getUnitHolderFromPlanet(planetName);
         Tile tile = game.getTileFromPlanet(planetName);
         if (planet == null || tile == null || (!"infantry".equals(unit) && !"fighter".equals(unit))) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Could not find planet or tile.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Texts.getBean().render(Msg.of("common.game.planetTile"), Lang.of(game), game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -535,7 +542,12 @@ public class LostLegaciesRelicHandler {
                     || !player.getPlanets().contains(destination)
                     || !tile.getPosition().equals(destinationTile.getPosition())) {
                 MessageHelper.sendMessageToChannel(
-                        event.getMessageChannel(), "Could not find an eligible destination planet.");
+                        event.getMessageChannel(),
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("common.lostLegaciesRelic.couldNotFindEligibleDestination"),
+                                        Lang.of(game),
+                                        game));
                 ButtonHelper.deleteMessage(event);
                 return;
             }
@@ -615,7 +627,7 @@ public class LostLegaciesRelicHandler {
             return;
         }
         player.addExhaustedRelic("economicboon");
-        buttons.add(Buttons.red("deleteButtons_spitItOut", "Done Readying"));
+        buttons.add(Buttons.red("deleteButtons_spitItOut", Msg.of("common.game.readyDone.button"), Lang.of(game)));
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),

@@ -9,6 +9,9 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.info.SecretObjectiveInfoService;
 
@@ -34,9 +37,16 @@ class DrawSpecificSO extends GameStateSubcommand {
         OptionMapping optionPurge = event.getOption(Constants.PURGE_SO);
         if (optionPurge != null && "YES".equals(optionPurge.getAsString())) {
             if (game.removeSOFromGame(soId)) {
-                MessageHelper.sendMessageToEventChannel(event, "Purged specified secret objective.");
+                MessageHelper.sendMessageToEventChannel(
+                        event, Texts.getBean().render(Msg.of("common.game.secretPurged"), Lang.of(game), game));
             } else {
-                MessageHelper.sendMessageToEventChannel(event, "Failed to purge specified secret objective.");
+                MessageHelper.sendMessageToEventChannel(
+                        event,
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("status.drawSpecificSO.failedPurgeSpecifiedSecretObjective"),
+                                        Lang.of(game),
+                                        game));
             }
             return;
         }
@@ -44,10 +54,12 @@ class DrawSpecificSO extends GameStateSubcommand {
         Player player = getPlayer();
         Map<String, Integer> secrets = game.drawSpecificSecretObjective(soId, player.getUserID());
         if (secrets == null) {
-            MessageHelper.sendMessageToEventChannel(event, "Secret objective not retrieved");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Texts.getBean().render(Msg.of("common.game.secretFailed"), Lang.of(game), game));
             return;
         }
-        MessageHelper.sendMessageToEventChannel(event, "Secret objective sent to player's hand");
+        MessageHelper.sendMessageToEventChannel(
+                event, Texts.getBean().render(Msg.of("common.game.secretHand"), Lang.of(game), game));
         SecretObjectiveInfoService.sendSecretObjectiveInfo(game, player);
     }
 

@@ -29,6 +29,9 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.thirtyk.ThirtyKTransactions;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.option.FOWOptionService.FOWOption;
@@ -75,7 +78,7 @@ public class FowCommunicationThreadService {
                     if (!newCommPartners.isEmpty()) {
                         MessageHelper.sendMessageToChannelWithButton(
                                 player.getPrivateChannel(),
-                                "New Comms Available",
+                                Texts.getBean().render(Msg.of("common.game.comms"), Lang.of(game), game),
                                 Buttons.blue(
                                         "fowComms_"
                                                 + newCommPartners.stream()
@@ -182,11 +185,25 @@ public class FowCommunicationThreadService {
                 thread.delete()
                         .onErrorFlatMap(err -> {
                             MessageHelper.sendMessageToChannel(
-                                    feedback, "Error deleting thread: " + threadName + " : " + err.getMessage());
+                                    feedback,
+                                    Texts.getBean()
+                                            .render(
+                                                    Msg.of("fow.fowCommunicationThread.errorDeletingThread")
+                                                            .with("threadName", String.valueOf(threadName))
+                                                            .with("error", String.valueOf(err.getMessage())),
+                                                    Lang.of(game),
+                                                    game));
                             return null;
                         })
                         .queueAfter(1, TimeUnit.SECONDS);
-                MessageHelper.sendMessageToChannel(feedback, "Deleted thread: " + threadName);
+                MessageHelper.sendMessageToChannel(
+                        feedback,
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("fow.fowCommunicationThread.deletedThread")
+                                                .with("threadName", String.valueOf(threadName)),
+                                        Lang.of(game),
+                                        game));
             }
         });
     }
@@ -364,7 +381,14 @@ public class FowCommunicationThreadService {
                     player.getRepresentationNoPing() + "(You) sent an invitation to open communications with "
                             + targetPlayer.getRepresentationNoPing());
         } else {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Player '" + color + "' was not found.");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("fow.fowCommunicationThread.playerWasNotFound")
+                                            .with("color", String.valueOf(color)),
+                                    Lang.of(game),
+                                    game));
         }
     }
 }

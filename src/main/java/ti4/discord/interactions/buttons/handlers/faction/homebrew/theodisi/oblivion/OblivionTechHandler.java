@@ -24,6 +24,9 @@ import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.thundersedge.DSHelperBreakthroughs;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.ActionCardModel;
 import ti4.model.Mapper;
@@ -221,7 +224,9 @@ public class OblivionTechHandler {
 
         String acId = ActionCardHelper.getDiscardedAcID(game, acIndex);
         if (!isEligibleComponentAction(game, player, acId) || !game.pickActionCard(player.getUserID(), acIndex)) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "That action card is no longer available.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Texts.getBean().render(Msg.of("common.game.actionUnavailable"), Lang.of(game), game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -229,7 +234,9 @@ public class OblivionTechHandler {
         Integer handIndex = player.getActionCards().get(acId);
         if (handIndex == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "Could not prepare that action card to play.");
+                    event.getMessageChannel(),
+                    Texts.getBean()
+                            .render(Msg.of("common.oblivionTech.couldNotPrepareActionCard"), Lang.of(game), game));
             ButtonHelper.deleteMessage(event);
             return;
         }

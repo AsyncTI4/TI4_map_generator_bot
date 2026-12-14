@@ -24,6 +24,9 @@ import ti4.game.UnitHolder;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -438,7 +441,8 @@ public final class ButtonHelperAgents {
         String attachment = buttonID.replace("florzenAgentStep3_" + planet + "_" + planet2 + "_", "");
         if (!FlorzenAgent.moveAttachment(game, planet, planet2, attachment)) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "That attachment is no longer there, please resolve manually.");
+                    event.getMessageChannel(),
+                    Texts.getBean().render(Msg.of("common.game.attachmentGone"), Lang.of(game), game));
             return;
         }
         MessageHelper.sendMessageToChannel(

@@ -19,6 +19,8 @@ import ti4.helpers.Helper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.emoji.FactionEmojis;
@@ -43,7 +45,7 @@ public class XanAbilityHandler {
             return null;
         }
         return Buttons.gray(
-                "exhaustForVotes_xanTransform", "Sustain up to 2 Ships for 4 Votes Each", FactionEmojis.xan);
+                "exhaustForVotes_xanTransform", Msg.of("common.game.sustain.button"), Lang.of(game), FactionEmojis.xan);
     }
 
     public static List<Button> getTransformationProtocolButtons(Player player, Game game) {

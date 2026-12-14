@@ -10,6 +10,9 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 public class TfCensureResolver implements EdictResolver {
@@ -35,7 +38,13 @@ public class TfCensureResolver implements EdictResolver {
         Player p2 = game.getPlayerFromColorOrFaction(buttonID.split("_")[1]);
         game.discardSpecificAgenda("tf-censure");
         game.addLaw("tf-censure", p2.getFaction());
-        MessageHelper.sendMessageToChannel(game.getActionsChannel(), p2.getRepresentation() + " has been _Censure_'d.");
+        MessageHelper.sendMessageToChannel(
+                game.getActionsChannel(),
+                Texts.getBean()
+                        .render(
+                                Msg.of("agenda.edict.censure").with("player", p2.getRepresentation()),
+                                Lang.of(game),
+                                game));
 
         ButtonHelper.deleteMessage(event);
     }

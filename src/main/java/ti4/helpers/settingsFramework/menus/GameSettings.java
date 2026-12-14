@@ -21,6 +21,9 @@ import ti4.helpers.settingsFramework.settings.BooleanSetting;
 import ti4.helpers.settingsFramework.settings.ChoiceSetting;
 import ti4.helpers.settingsFramework.settings.IntegerSetting;
 import ti4.helpers.settingsFramework.settings.SettingInterface;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.MapTemplateModel;
@@ -55,16 +58,16 @@ public class GameSettings extends SettingsMenu {
     // Constructor & Initialization
     // ---------------------------------------------------------------------------------------------------------------------------------
     GameSettings(@NotNull Game game, JsonNode json, SettingsMenu parent) {
-        super("game", "General Game Settings", "Adjust settings for the game such as point total", parent);
+        super("game", Msg.of("setup.menu.game.title"), Msg.of("setup.menu.game.description"), parent, Lang.of(game));
 
         // Initialize Settings to default values
         int defaultVP = game.getVp();
-        pointTotal = new IntegerSetting("Points", "Point Total", defaultVP, 1, 20, 1);
-        stage1s = new IntegerSetting("Stage1s", "number of Stage 1 public objectives", 5, 1, 20, 1);
-        stage2s = new IntegerSetting("Stage2s", "number of Stage 2 public objectives", 5, 1, 20, 1);
-        secrets = new IntegerSetting("Secrets", "Max number of secret objectives", 3, 1, 10, 1);
-        alliance = new BooleanSetting("Alliance", "Alliance Mode", false);
-        mapTemplate = new ChoiceSetting<>("Template", "Map Template", "6pStandard");
+        pointTotal = new IntegerSetting("Points", draftText("setup.setting.Points"), defaultVP, 1, 20, 1);
+        stage1s = new IntegerSetting("Stage1s", draftText("setup.setting.Stage1s"), 5, 1, 20, 1);
+        stage2s = new IntegerSetting("Stage2s", draftText("setup.setting.Stage2s"), 5, 1, 20, 1);
+        secrets = new IntegerSetting("Secrets", draftText("setup.setting.Secrets"), 3, 1, 10, 1);
+        alliance = new BooleanSetting("Alliance", draftText("setup.setting.Alliance"), false);
+        mapTemplate = new ChoiceSetting<>("Template", draftText("setup.setting.Template"), "6pStandard");
 
         // Emojis
         pointTotal.setEmoji(MiscEmojis.CustodiansVP);
@@ -132,8 +135,8 @@ public class GameSettings extends SettingsMenu {
     protected List<Button> specialButtons() {
         List<Button> buttons = new ArrayList<>();
         String prefix = menuAction + "_" + navId() + "_";
-        buttons.add(Buttons.red(prefix + "preset14pt", "Long War (14pt)"));
-        buttons.add(Buttons.red(prefix + "preset444", "4/4/4 mode"));
+        buttons.add(Buttons.red(prefix + "preset14pt", draftText("setup.draft.war.button")));
+        buttons.add(Buttons.red(prefix + "preset444", draftText("setup.draft.four.button")));
         return buttons;
     }
 
@@ -197,7 +200,7 @@ public class GameSettings extends SettingsMenu {
             preview = MapTemplateHelper.generateTemplatePreviewImage(event, mparent.getGame(), mapTemplate.getValue());
         if (preview != null)
             event.getHook()
-                    .sendMessage("Here is a preview of the selected map template:")
+                    .sendMessage(draftText("setup.draft.preview.help"))
                     .addFiles(preview)
                     .setEphemeral(true)
                     .queue(Consumers.nop(), BotLogger::catchRestError);
@@ -222,7 +225,11 @@ public class GameSettings extends SettingsMenu {
             }
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "The number of blue tiles per player in the map template changed, your slice settings have been reset to accomodate the change.");
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.gameSettings.numberBlueTilesPerPlayer"),
+                                    Lang.of(event, null),
+                                    null));
         }
     }
 

@@ -316,7 +316,8 @@ public class MessageHelper {
                 return buttons;
             }
             List<Button> newButtons = new ArrayList<>(buttons);
-            newButtons.add(Buttons.gray("ultimateUndo_" + maxNumber, "UNDO"));
+            SupportedLanguage lang = Lang.of(GameManager.getManagedGame(gameName));
+            newButtons.add(Buttons.gray("ultimateUndo_" + maxNumber, Msg.of("setup.controls.undo.button"), lang));
             return newButtons;
         } catch (Exception e) {
             BotLogger.error("Error trying to make undo copy for map: " + gameName, e);
@@ -1550,6 +1551,27 @@ public class MessageHelper {
         }
         if (!currentList.isEmpty()) partition.add(currentList);
         return partition;
+    }
+
+    public static void sendMessageToThread(
+            MessageChannel channel, Msg title, SupportedLanguage language, List<String> blocks) {
+        String threadName = Texts.getBean().render(title, SupportedLanguage.EN, null);
+        if (language == SupportedLanguage.EN || blocks == null || blocks.isEmpty()) {
+            sendMessageToThread(channel, threadName, blocks);
+            return;
+        }
+        List<String> translated = new ArrayList<>();
+        translated.add("## " + Texts.getBean().render(title, language, null) + "\n");
+        translated.addAll(blocks);
+        sendMessageToThread(channel, threadName, translated);
+    }
+
+    public static void sendMessageToThread(MessageChannel channel, Msg title, SupportedLanguage language, String body) {
+        String threadName = Texts.getBean().render(title, SupportedLanguage.EN, null);
+        String message = language == SupportedLanguage.EN || body == null || body.isEmpty()
+                ? body
+                : "## " + Texts.getBean().render(title, language, null) + "\n" + body;
+        sendMessageToThread(channel, threadName, message);
     }
 
     public static void sendMessageToThread(MessageChannel channel, String threadName, String messageToSend) {

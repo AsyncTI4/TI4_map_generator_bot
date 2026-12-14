@@ -10,6 +10,9 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
@@ -56,11 +59,13 @@ class TechChangeType extends GameStateSubcommand {
                 .map(Map.Entry::getKey)
                 .toList();
         if (possibleTechs.isEmpty()) {
-            MessageHelper.sendMessageToEventChannel(event, "No matching technology found.");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Texts.getBean().render(Msg.of("common.game.techMissing"), Lang.of(game), game));
             return;
         }
         if (possibleTechs.size() > 1) {
-            MessageHelper.sendMessageToEventChannel(event, "More that one matching technology found.");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Texts.getBean().render(Msg.of("common.game.techMultiple"), Lang.of(game), game));
             return;
         }
         game.setStoredValue("colorChange" + techID, techType.getAsString());

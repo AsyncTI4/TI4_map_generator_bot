@@ -13,6 +13,9 @@ import ti4.game.Game;
 import ti4.game.persistence.ConsumeGameUtility;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.FactionModel;
 import ti4.model.Mapper;
@@ -32,7 +35,14 @@ public class FactionRecordOfStrategyCardPickService {
         String faction = event.getOption(Constants.FACTION, "", OptionMapping::getAsString);
         FactionModel factionM = Mapper.getFaction(faction);
         if (factionM == null) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "No faction known as " + faction);
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.factionRecordOfStrategyCardPick.noFactionKnownAs")
+                                            .with("faction", String.valueOf(faction)),
+                                    Lang.of(event, null),
+                                    null));
             return;
         }
 
@@ -51,7 +61,11 @@ public class FactionRecordOfStrategyCardPickService {
         for (int round = FIRST_ROUND; round <= LAST_ROUND; round++) {
             text.append(formatRound(factionM, round, recordsByRound.get(round), sortOrderAscending));
         }
-        MessageHelper.sendMessageToThread(event.getChannel(), "Strategy Card Pick Record", text.toString());
+        MessageHelper.sendMessageToThread(
+                event.getChannel(),
+                Msg.of("common.factionRecordOfStrategyCardPick.strategyCardPickRecord"),
+                Lang.of(event, null),
+                text.toString());
     }
 
     private String formatRound(FactionModel factionM, int round, RoundRecord record, boolean sortOrderAscending) {

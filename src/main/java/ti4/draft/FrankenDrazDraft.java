@@ -34,6 +34,9 @@ import ti4.game.Player;
 import ti4.helpers.PatternHelper;
 import ti4.helpers.RandomHelper;
 import ti4.helpers.StringHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.message.componentsV2.MessageV2Builder;
@@ -284,7 +287,11 @@ public class FrankenDrazDraft extends FrankenDraft {
         expandFactionPackages(player.getGame());
         MessageHelper.sendMessageToChannel(
                 player.getCardsInfoThread(),
-                "Choose a drafted component category to view. Additional components are added automatically. Optional Swaps will appear in their respective categories when expanded.\n\nHome systems and starting fleet adds/swaps must be handled manually, however the mantis/random map build will give you buttons to select your hs and starting fleet. Category buttons are present for your convenience.",
+                Texts.getBean()
+                        .render(
+                                Msg.of("setup.frankenDrazDraft.chooseDraftedComponentCategoryView"),
+                                Lang.of(player.getGame()),
+                                player.getGame()),
                 getPostDraftCategoryButtons(player));
     }
 
@@ -321,7 +328,11 @@ public class FrankenDrazDraft extends FrankenDraft {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                "Please close this viewer when you are finished.",
+                Texts.getBean()
+                        .render(
+                                Msg.of("setup.frankenDrazDraft.closeViewerWhenFinished"),
+                                Lang.of(player.getGame()),
+                                player.getGame()),
                 List.of(Buttons.red(
                         player.factionButtonChecker()
                                 + "frankenDrazCloseFactionComponents;"
@@ -407,7 +418,14 @@ public class FrankenDrazDraft extends FrankenDraft {
         ThreadChannel cardsInfoThread = player.getCardsInfoThread();
         List<Container> containers = buildPostDraftCategoryContainers(player, category);
         if (containers.isEmpty()) {
-            MessageHelper.sendMessageToChannel(cardsInfoThread, "You have no drafted " + categoryLabel(category) + ".");
+            MessageHelper.sendMessageToChannel(
+                    cardsInfoThread,
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("setup.frankenDrazDraft.noDrafted")
+                                            .with("categoryLabel", String.valueOf(categoryLabel(category))),
+                                    Lang.of(player.getGame()),
+                                    player.getGame()));
             return;
         }
 

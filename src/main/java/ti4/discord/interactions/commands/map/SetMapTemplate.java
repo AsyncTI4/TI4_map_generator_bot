@@ -7,6 +7,9 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -31,13 +34,24 @@ public class SetMapTemplate extends GameStateSubcommand {
     private static void setMapTemplate(
             GenericInteractionCreateEvent event, String mapTemplate, boolean transform, Game game) {
         if (!Mapper.isValidMapTemplate(mapTemplate)) {
-            MessageHelper.sendMessageToEventChannel(event, "Invalid map template: " + mapTemplate);
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.previewMapTemplate.invalidMapTemplate")
+                                            .with("mapTemplate", String.valueOf(mapTemplate)),
+                                    Lang.of(game),
+                                    game));
         }
         if (game.getMapTemplateID() != null && !"null".equals(game.getMapTemplateID()) && !transform) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    "Map template already set to: `" + game.getMapTemplateID()
-                            + "`\nUse the transform option to overwrite.");
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.setMapTemplate.mapTemplateAlreadySetUse")
+                                            .with("game", String.valueOf(game.getMapTemplateID())),
+                                    Lang.of(game),
+                                    game));
             return;
         }
 
@@ -45,12 +59,24 @@ public class SetMapTemplate extends GameStateSubcommand {
             // check if map templates are compatible
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    "New map template (" + mapTemplate + ") is not compatible with the old map template ("
-                            + game.getMapTemplateID() + ")");
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.setMapTemplate.newMapTemplateNotCompatible")
+                                            .with("mapTemplate", String.valueOf(mapTemplate))
+                                            .with("game", String.valueOf(game.getMapTemplateID())),
+                                    Lang.of(game),
+                                    game));
             return;
         }
 
         game.setMapTemplateID(mapTemplate);
-        MessageHelper.sendMessageToEventChannel(event, "Map template set to: " + mapTemplate);
+        MessageHelper.sendMessageToEventChannel(
+                event,
+                Texts.getBean()
+                        .render(
+                                Msg.of("common.setMapTemplate.mapTemplateSet")
+                                        .with("mapTemplate", String.valueOf(mapTemplate)),
+                                Lang.of(game),
+                                game));
     }
 }

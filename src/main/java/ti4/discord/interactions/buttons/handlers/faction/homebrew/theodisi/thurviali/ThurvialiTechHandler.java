@@ -21,6 +21,9 @@ import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.UnitModel;
@@ -121,7 +124,9 @@ public class ThurvialiTechHandler {
                 .toList();
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "No player has an available structure in their reinforcements.");
+                    player.getCorrectChannel(),
+                    Texts.getBean()
+                            .render(Msg.of("common.thurvialiTech.noPlayerHasAvailableStructure"), Lang.of(game), game));
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(
@@ -386,7 +391,7 @@ public class ThurvialiTechHandler {
             game.removeStoredValue(RESTRUCTURING_SELECTED + player.getFaction());
             MessageHelper.sendMessageToChannelWithButtons(
                     event.getMessageChannel(),
-                    "Please choose whether to end your turn or take another action.",
+                    Texts.getBean().render(Msg.of("common.game.turnChoice"), Lang.of(game), game),
                     StartTurnService.getStartOfTurnButtons(player, game, true, event));
             return;
         }

@@ -17,6 +17,9 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.Source.ComponentSource;
@@ -153,8 +156,12 @@ public class ArvaxiBreakthroughHandler {
         buttons.add(Buttons.red(player.factionButtonChecker() + "deleteButtons", "Delete these buttons"));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                "Choose which of " + target.getRepresentationNoPing()
-                        + "'s unit upgrades to attach the Mobilization Engine to.",
+                Texts.getBean()
+                        .render(
+                                Msg.of("common.arvaxiBreakthrough.chooseWhichSUnitUpgrades")
+                                        .with("target", String.valueOf(target.getRepresentationNoPing())),
+                                Lang.of(game),
+                                game),
                 buttons);
     }
 
@@ -180,7 +187,12 @@ public class ArvaxiBreakthroughHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                "Choose which side of the Mobilization Engine to attach to " + techName + ".",
+                Texts.getBean()
+                        .render(
+                                Msg.of("common.arvaxiBreakthrough.chooseWhichSideMobilizationEngine")
+                                        .with("techName", String.valueOf(techName)),
+                                Lang.of(game),
+                                game),
                 buttons);
     }
 

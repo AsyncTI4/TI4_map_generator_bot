@@ -17,6 +17,9 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.AgendaModel;
 import ti4.model.Mapper;
@@ -359,7 +362,9 @@ public class VeylorLeadersHandler {
         }
         Tile tile = game.getTileByPosition(tilePos);
         if (tile == null || !FoWHelper.playerHasShipsInSystem(player, tile)) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Could not find tile.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Texts.getBean().render(Msg.of("common.game.tileMissing"), Lang.of(game), game));
             ButtonHelper.deleteMessage(event);
             return;
         }

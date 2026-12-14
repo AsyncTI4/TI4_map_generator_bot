@@ -15,6 +15,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperHeroes;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.PromissoryNoteHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.ActionCardModel;
 import ti4.model.Mapper;
@@ -72,7 +73,8 @@ class ConcordAcd2ButtonHandler {
         Player concordPlayer = game.getPlayerFromColorOrFaction(payload.substring(0, Math.max(separator, 0)));
         String naaluSendId = "naaluHeroSend_" + payload.substring(separator + 1);
         if (concordPlayer == null) {
-            MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), "Could not resolve _Concord_.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCardsInfoThread(), Msg.of("ac.effect.failed").with("card", "_Concord_"), game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -191,7 +193,8 @@ class ConcordAcd2ButtonHandler {
         int identifierSeparator = payload.lastIndexOf('_');
         int typeSeparator = payload.lastIndexOf('_', identifierSeparator - 1);
         if (typeSeparator < 0) {
-            MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), "Could not resolve _Concord_.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCardsInfoThread(), Msg.of("ac.effect.failed").with("card", "_Concord_"), game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -200,7 +203,8 @@ class ConcordAcd2ButtonHandler {
         String cardType = payload.substring(typeSeparator + 1, identifierSeparator);
         int identifier = Integer.parseInt(payload.substring(identifierSeparator + 1));
         if (receiver == null || receiver == player) {
-            MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), "Could not resolve _Concord_.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCardsInfoThread(), Msg.of("ac.effect.failed").with("card", "_Concord_"), game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -212,7 +216,8 @@ class ConcordAcd2ButtonHandler {
                         player, game, "naaluHeroSend_" + receiver.getFaction() + "_" + identifier, event);
             case SECRET_OBJECTIVE -> giveSecretObjective(game, player, receiver, identifier, event);
             default -> {
-                MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), "Could not resolve _Concord_.");
+                MessageHelper.sendMessageToChannel(
+                        player.getCardsInfoThread(), Msg.of("ac.effect.failed").with("card", "_Concord_"), game);
                 ButtonHelper.deleteMessage(event);
             }
         }
@@ -276,8 +281,7 @@ class ConcordAcd2ButtonHandler {
     }
 
     private static void reportCardUnavailable(Player giver) {
-        MessageHelper.sendMessageToChannel(
-                giver.getCardsInfoThread(), "That card is no longer in your hand, so it could not be given.");
+        MessageHelper.sendMessageToChannel(giver.getCardsInfoThread(), Msg.of("ac.effect.gone"), giver.getGame());
     }
 
     private static String findCardId(Map<String, Integer> cards, int identifier) {

@@ -10,6 +10,9 @@ import ti4.discord.interactions.commands.CommandHelper;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.map.SpinService;
@@ -187,7 +190,11 @@ class CustomizationOptions extends GameStateSubcommand {
             if (game.isFowMode()) {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
-                        "Fog games use the fog option New transactions instead: `/fow fow_options`, Game flow tab.");
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("status.customizationOptions.fogGamesUseFogOption"),
+                                        Lang.of(game),
+                                        game));
             } else {
                 game.setNewTransactionMethod(transMethod);
             }
@@ -216,7 +223,9 @@ class CustomizationOptions extends GameStateSubcommand {
         Boolean oneWayAdjacency = event.getOption(Constants.ONE_WAY_ADJACENCY, null, OptionMapping::getAsBoolean);
         if (oneWayAdjacency != null) {
             if (game.isFowMode()) {
-                MessageHelper.sendMessageToChannel(event.getChannel(), "Fog games always use one-way adjacency.");
+                MessageHelper.sendMessageToChannel(
+                        event.getChannel(),
+                        Texts.getBean().render(Msg.of("common.game.fogAdjacent"), Lang.of(game), game));
             } else {
                 game.setOneWayAdjacency(oneWayAdjacency);
             }

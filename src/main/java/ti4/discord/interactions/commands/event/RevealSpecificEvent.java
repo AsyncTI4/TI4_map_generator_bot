@@ -10,6 +10,9 @@ import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.EventModel;
@@ -29,14 +32,21 @@ class RevealSpecificEvent extends GameStateSubcommand {
     public void execute(SlashCommandInteractionEvent event) {
         String eventID = event.getOption(Constants.EVENT_ID, "", OptionMapping::getAsString);
         if (!Mapper.isValidEvent(eventID)) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "No such Event ID found, please retry");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.revealSpecificEvent.noSuchEventIdFound"),
+                                    Lang.of(getGame()),
+                                    getGame()));
             return;
         }
 
         Game game = getGame();
         boolean force = event.getOption(Constants.FORCE, Boolean.FALSE, OptionMapping::getAsBoolean);
         if (!game.revealEvent(eventID, force)) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Event not found in deck, please retry");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(), Texts.getBean().render(Msg.of("common.game.eventRetry"), Lang.of(game), game));
             return;
         }
 
@@ -49,7 +59,13 @@ class RevealSpecificEvent extends GameStateSubcommand {
             channel.sendMessageEmbeds(eventModel.getRepresentationEmbed())
                     .queue(Consumers.nop(), BotLogger::catchRestError);
         } else {
-            MessageHelper.sendMessageToEventChannel(event, "Something went wrong");
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.revealSpecificEvent.somethingWentWrong"),
+                                    Lang.of(event, null),
+                                    null));
         }
     }
 }

@@ -30,6 +30,8 @@ import ti4.helpers.RegexHelper;
 import ti4.helpers.Units.UnitType;
 import ti4.i18n.Collation;
 import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -309,7 +311,13 @@ public class PlanetTargetService {
                 page);
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getChannel(), "Choose your target. (page " + (page + 1) + ")", pageButtons);
+                event.getChannel(),
+                Texts.getBean()
+                        .render(
+                                Msg.of("fow.planetTarget.chooseTargetPage").with("page", String.valueOf((page + 1))),
+                                Lang.of(game),
+                                game),
+                pageButtons);
         return true;
     }
 
@@ -543,7 +551,11 @@ public class PlanetTargetService {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getChannel(),
-                "Choose your target. (page " + (page + 1) + ")",
+                Texts.getBean()
+                        .render(
+                                Msg.of("fow.planetTarget.chooseTargetPage").with("page", String.valueOf((page + 1))),
+                                Lang.of(game),
+                                game),
                 targetButtonsPage(game, actor, spec, page));
         return true;
     }

@@ -10,6 +10,9 @@ import java.util.stream.Stream;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import ti4.game.Game;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.option.FOWOptionService;
 import ti4.service.option.FOWOptionService.FOWOption;
@@ -64,48 +67,73 @@ public class FogPresetService {
     public static String status(Game game) {
         Optional<FogPreset> matching = matching(game);
         if (matching.isPresent()) {
-            return "Preset: **" + matching.get().getTitle() + "**";
+            return Texts.getBean()
+                    .render(
+                            Msg.of("fow.preset.current")
+                                    .with("name", matching.get().title(game)),
+                            Lang.of(game),
+                            game);
         }
         FogPreset closest = Stream.of(FogPreset.values())
                 .min(Comparator.comparingInt(preset -> changes(game, preset).size()))
                 .orElseThrow();
         int differences = changes(game, closest).size();
-        return "Preset: custom (closest is **" + closest.getTitle() + "**, " + differences
-                + (differences == 1 ? " difference)" : " differences)");
+        return Texts.getBean()
+                .render(
+                        Msg.of("fow.preset.custom")
+                                .with("name", closest.title(game))
+                                .with("count", differences),
+                        Lang.of(game),
+                        game);
     }
 
     public static String preview(Game game, FogPreset preset) {
-        StringBuilder sb = new StringBuilder("### Apply the ")
-                .append(preset.getTitle())
-                .append(" preset?\n-# ")
-                .append(preset.getDescription())
-                .append("\n\n");
+        StringBuilder sb = new StringBuilder(Texts.getBean()
+                .render(
+                        Msg.of("fow.preset.preview")
+                                .with("name", preset.title(game))
+                                .with("description", preset.description(game)),
+                        Lang.of(game),
+                        game));
         Map<FOWOption, Boolean> changes = changes(game, preset);
         if (changes.isEmpty()) {
-            return sb.append("Nothing changes: the game already matches this preset.")
+            return sb.append(Texts.getBean().render(Msg.of("fow.preset.same"), Lang.of(game), game))
                     .toString();
         }
-        appendTitles(sb, "✅ Turns on: ", changes, true);
-        appendTitles(sb, "🚫 Turns off: ", changes, false);
+        appendTitles(
+                game,
+                sb,
+                Texts.getBean().render(Msg.of("fow.preset.enable"), Lang.of(game), game) + " ",
+                changes,
+                true);
+        appendTitles(
+                game,
+                sb,
+                Texts.getBean().render(Msg.of("fow.preset.disable"), Lang.of(game), game) + " ",
+                changes,
+                false);
         Boolean fowPlus = changes.get(FOWOption.FOW_PLUS);
         if (Boolean.TRUE.equals(fowPlus)) {
-            sb.append("\nFoW+ also switches the explore deck to `")
-                    .append(FOWPlusService.FOWPLUS_EXPLORE_DECK)
-                    .append("` and changes play:\n")
-                    .append(FOWPlusService.FOWPLUS_PLAY_CHANGES)
+            sb.append(Texts.getBean()
+                            .render(
+                                    Msg.of("fow.preset.deck")
+                                            .with("deck", FOWPlusService.FOWPLUS_EXPLORE_DECK)
+                                            .with("rules", FOWPlusService.playChanges(game)),
+                                    Lang.of(game),
+                                    game))
                     .append('\n');
         } else if (Boolean.FALSE.equals(fowPlus)) {
-            sb.append("\nTurning FoW+ off puts back the explore deck the game had before FoW+, if the bot saved it.\n");
+            sb.append(Texts.getBean().render(Msg.of("fow.preset.restore"), Lang.of(game), game));
         }
-        sb.append("\nGM turn map, Fog QoL 01, Status summary, the map layout options and the rules options")
-                .append(" are only changed by presets that turn them on.");
+        sb.append(Texts.getBean().render(Msg.of("fow.preset.unaffected"), Lang.of(game), game));
         return sb.toString();
     }
 
-    private static void appendTitles(StringBuilder sb, String label, Map<FOWOption, Boolean> changes, boolean value) {
+    private static void appendTitles(
+            Game game, StringBuilder sb, String label, Map<FOWOption, Boolean> changes, boolean value) {
         List<String> titles = changes.entrySet().stream()
                 .filter(change -> change.getValue() == value)
-                .map(change -> change.getKey().getTitle())
+                .map(change -> change.getKey().title(game))
                 .toList();
         if (!titles.isEmpty()) {
             sb.append(label).append(String.join(", ", titles)).append('\n');
@@ -113,27 +141,32 @@ public class FogPresetService {
     }
 
     private static String appliedText(Game game, FogPreset preset, boolean fowPlusWasOn) {
-        StringBuilder sb = new StringBuilder("### Fog preset applied: ")
-                .append(preset.getTitle())
+        StringBuilder sb = new StringBuilder(Texts.getBean()
+                        .render(Msg.of("fow.preset.applied").with("name", preset.title(game)), Lang.of(game), game))
                 .append('\n');
         if (preset.isFowPlus() && !fowPlusWasOn) {
-            sb.append("**FoW+ changes in play:**\n")
-                    .append(FOWPlusService.FOWPLUS_PLAY_CHANGES)
-                    .append("\nExplore deck: `")
-                    .append(game.getExplorationDeckID())
-                    .append("`.\n");
+            sb.append(Texts.getBean().render(Msg.of("fow.preset.plus"), Lang.of(game), game))
+                    .append(FOWPlusService.playChanges(game))
+                    .append(Texts.getBean()
+                            .render(
+                                    Msg.of("fow.preset.currentDeck").with("deck", game.getExplorationDeckID()),
+                                    Lang.of(game),
+                                    game));
         }
         if (!preset.isFowPlus() && fowPlusWasOn) {
-            sb.append("FoW+ is off. Explore deck: `")
-                    .append(game.getExplorationDeckID())
-                    .append("`.\n");
+            sb.append(Texts.getBean()
+                    .render(
+                            Msg.of("fow.preset.oldDeck").with("deck", game.getExplorationDeckID()),
+                            Lang.of(game),
+                            game));
         }
-        return sb.append("Change single options with `/fow fow_options`.").toString();
+        return sb.append(Texts.getBean().render(Msg.of("fow.preset.change"), Lang.of(game), game))
+                .toString();
     }
 
-    public static String presetList() {
+    public static String presetList(Game game) {
         return Stream.of(FogPreset.values())
-                .map(preset -> "**" + preset.getTitle() + "**: " + preset.getDescription())
+                .map(preset -> "**" + preset.title(game) + "**: " + preset.description(game))
                 .collect(Collectors.joining("\n"));
     }
 }

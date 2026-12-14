@@ -14,6 +14,9 @@ import ti4.executors.ExecutorServiceManager;
 import ti4.game.Game;
 import ti4.helpers.settingsFramework.menus.BaseGameMiniMiltySettings;
 import ti4.helpers.settingsFramework.menus.FrankenSettings;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.MessageHelper;
@@ -98,7 +101,13 @@ public final class SelectionMenuProcessor {
         BotLogger.error(
                 new LogOrigin(event, context),
                 "Unrouted selection menu: `" + context.getMenuID() + "`. This could just be a stale selection menu.");
-        MessageHelper.sendMessageToEventChannel(event, "We couldn't resolve what to do with this selection.");
+        MessageHelper.sendMessageToEventChannel(
+                event,
+                Texts.getBean()
+                        .render(
+                                Msg.of("common.selectionMenuProcessor.weCouldnTResolveWhat"),
+                                Lang.of(event, null),
+                                null));
     }
 
     @SelectionHandler("jmfA_")

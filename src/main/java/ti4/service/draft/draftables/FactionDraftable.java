@@ -22,6 +22,10 @@ import ti4.helpers.settingsFramework.menus.DraftSystemSettings;
 import ti4.helpers.settingsFramework.menus.FactionDraftableSettings;
 import ti4.helpers.settingsFramework.menus.SettingsMenu;
 import ti4.helpers.settingsFramework.menus.SourceSettings;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.FactionModel;
 import ti4.model.LeaderModel;
@@ -166,15 +170,17 @@ public class FactionDraftable extends SinglePickDraftable {
     }
 
     @Override
-    public List<Button> getCustomChoiceButtons(List<String> restrictChoiceKeys) {
+    public List<Button> getCustomChoiceButtons(List<String> restrictChoiceKeys, SupportedLanguage language) {
         List<Button> buttons = new ArrayList<>();
         if (restrictChoiceKeys == null) {
-            buttons.add(Buttons.blue(makeButtonId("remaininginfo"), "Remaining faction info"));
-            buttons.add(Buttons.blue(makeButtonId("pickedinfo"), "Picked faction info"));
-            buttons.add(Buttons.blue(makeButtonId("allinfo"), "All faction info"));
+            buttons.add(Buttons.blue(makeButtonId("remaininginfo"), Msg.of("setup.draft.remaining.button"), language));
+            buttons.add(Buttons.blue(makeButtonId("pickedinfo"), Msg.of("setup.draft.picked.button"), language));
+            buttons.add(Buttons.blue(makeButtonId("allinfo"), Msg.of("setup.draft.all.button"), language));
         } else if (!restrictChoiceKeys.isEmpty()) {
             buttons.add(Buttons.blue(
-                    makeButtonId("info_" + String.join("_", restrictChoiceKeys)), "Available faction info"));
+                    makeButtonId("info_" + String.join("_", restrictChoiceKeys)),
+                    Msg.of("setup.draft.available.button"),
+                    language));
         }
         return buttons;
     }
@@ -195,7 +201,12 @@ public class FactionDraftable extends SinglePickDraftable {
                 }
             }
             if (informFactions.isEmpty()) {
-                return DraftButtonService.USER_MISTAKE_PREFIX + "No factions remain to show info for.";
+                return DraftButtonService.USER_MISTAKE_PREFIX
+                        + Texts.getBean()
+                                .render(
+                                        Msg.of("setup.draft.keleres.none"),
+                                        Lang.of(draftManager.getGame()),
+                                        draftManager.getGame());
             } else {
                 sendFactionInfo(draftManager, playerUserId, informFactions);
             }
@@ -213,7 +224,12 @@ public class FactionDraftable extends SinglePickDraftable {
                 }
             }
             if (informFactions.isEmpty()) {
-                return DraftButtonService.USER_MISTAKE_PREFIX + "No factions have been picked yet to show info for.";
+                return DraftButtonService.USER_MISTAKE_PREFIX
+                        + Texts.getBean()
+                                .render(
+                                        Msg.of("setup.draft.keleres.empty"),
+                                        Lang.of(draftManager.getGame()),
+                                        draftManager.getGame());
             } else {
                 sendFactionInfo(draftManager, playerUserId, informFactions);
             }
@@ -240,9 +256,13 @@ public class FactionDraftable extends SinglePickDraftable {
                 FactionModel flavorFaction = Mapper.getFaction(flavoredKeleres);
                 MessageHelper.sendMessageToChannel(
                         draftManager.getGame().getPlayer(playerUserId).getCardsInfoThread(),
-                        "Set Keleres flavor to " + flavorFaction.getFactionEmoji() + " **"
-                                + flavorFaction.getFactionName()
-                                + "**. You can update this any time until the draft ends.");
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("setup.draft.keleres.selected")
+                                                .with("emoji", flavorFaction.getFactionEmoji())
+                                                .with("name", flavorFaction.getFactionName()),
+                                        Lang.of(draftManager.getGame()),
+                                        draftManager.getGame()));
             }
 
             return DraftButtonService.DELETE_MESSAGE;
@@ -428,11 +448,18 @@ public class FactionDraftable extends SinglePickDraftable {
         Player player = draftManager.getGame().getPlayer(playerUserId);
         String message;
         if (!draftEnded) {
-            message = player.getPing()
-                    + " Keleres requires you to choose a Hero, which will gain you the associated Home System. You can pre-select an option, which you can change freely until the draft ends.";
+            message = player.getPing() + " "
+                    + Texts.getBean()
+                            .render(
+                                    Msg.of("setup.draft.keleres.preset"),
+                                    Lang.of(draftManager.getGame()),
+                                    draftManager.getGame());
             if (hasDraftableFlavor) {
-                message +=
-                        "\n- ⚠️ Some of these factions are in the draft! ⚠️ Your preset will be canceled if they get chosen (you'll pick something else).";
+                message += Texts.getBean()
+                        .render(
+                                Msg.of("setup.draft.keleres.warn"),
+                                Lang.of(draftManager.getGame()),
+                                draftManager.getGame());
             }
         } else if (buttons.isEmpty()) {
             for (String flavor : keleresFlavors) {
@@ -444,10 +471,19 @@ public class FactionDraftable extends SinglePickDraftable {
                 buttons.add(button);
                 summarizeFlavors.add(getKeleresSummaryString(flavorFaction));
             }
-            message = "*Hrrnnggh*\n" + player.getPing()
-                    + " This is awkward, all of the Keleres flavors got drafted. I'll let you pick any of them, but don't do that again!";
+            message = "*Hrrnnggh*\n" + player.getPing() + " "
+                    + Texts.getBean()
+                            .render(
+                                    Msg.of("setup.draft.keleres.any"),
+                                    Lang.of(draftManager.getGame()),
+                                    draftManager.getGame());
         } else {
-            message = player.getPing() + ", please choose a flavor of Keleres";
+            message = player.getPing()
+                    + Texts.getBean()
+                            .render(
+                                    Msg.of("setup.draft.keleres.choose"),
+                                    Lang.of(draftManager.getGame()),
+                                    draftManager.getGame());
         }
 
         message += "\n\n" + String.join("\n\n", summarizeFlavors);
@@ -500,7 +536,9 @@ public class FactionDraftable extends SinglePickDraftable {
                     .toList();
             MessageHelper.sendMessageToChannelWithEmbeds(
                     player.getCardsInfoThread(),
-                    player.getRepresentationUnfogged() + ", here is an overview of the factions.",
+                    player.getRepresentationUnfogged() + " "
+                            + Texts.getBean()
+                                    .render(Msg.of("setup.milty.queue.factions"), Lang.of(player), player.getGame()),
                     embeds);
             Game game = player.getGame();
             if (!game.isTwilightsFallMode() && game.isThundersEdge()) {
@@ -511,13 +549,16 @@ public class FactionDraftable extends SinglePickDraftable {
                         btId = "keleresbt";
                     }
                     if (Mapper.getBreakthrough(btId) != null) {
-                        teEmbeds.addAll(Mapper.getBreakthrough(btId).getRepresentationEmbedsWithLinkedUnit(false));
+                        teEmbeds.addAll(Mapper.getBreakthrough(btId)
+                                .getRepresentationEmbedsWithLinkedUnit(false, Lang.of(game)));
                     }
                 }
                 if (!teEmbeds.isEmpty()) {
                     MessageHelper.sendMessageToChannelWithEmbeds(
                             player.getCardsInfoThread(),
-                            player.getRepresentationUnfogged() + ", here is an overview of the faction breakthroughs.",
+                            player.getRepresentationUnfogged()
+                                    + Texts.getBean()
+                                            .render(Msg.of("setup.milty.queue.breakthroughs"), Lang.of(game), game),
                             teEmbeds);
                 }
             }

@@ -15,6 +15,9 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.PromissoryNoteHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
@@ -72,14 +75,18 @@ public class KryxosPromissoryHandler {
 
         Tile homeSystem = player.getHomeSystemTile();
         if (homeSystem == null) {
-            MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), "Could not find Home System.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCardsInfoThread(),
+                    Texts.getBean().render(Msg.of("common.game.homeMissing"), Lang.of(game), game));
             ButtonHelper.deleteMessage(event);
             return;
         }
 
         UnitModel unit = Mapper.getUnitModelByTechUpgrade(techID);
         if (unit == null || Helper.getProductionValue(player, game, homeSystem, false) < 1) {
-            MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), "Could not get unit.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCardsInfoThread(),
+                    Texts.getBean().render(Msg.of("common.game.unitMissing"), Lang.of(game), game));
             ButtonHelper.deleteMessage(event);
             return;
         }

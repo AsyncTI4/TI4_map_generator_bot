@@ -13,6 +13,9 @@ import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsTEButto
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.image.io.ImageResources;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -55,10 +58,20 @@ public final class CommandCounterHelper {
         if (player == null || !Mapper.isValidColor(player.getColor())) {
             if (event != null) {
                 MessageHelper.sendMessageToChannel(
-                        event.getMessageChannel(), "Cannot find player for whom to place a command token.");
+                        event.getMessageChannel(),
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("common.game.commandOwner"),
+                                        Lang.of(event, player == null ? null : player.getGame()),
+                                        null));
             } else if (player != null) {
                 MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(), "Cannot find player for whom to place a command token.");
+                        player.getCorrectChannel(),
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("common.game.commandOwner"),
+                                        Lang.of(player.getGame()),
+                                        player.getGame()));
             }
             return;
         }
@@ -82,7 +95,12 @@ public final class CommandCounterHelper {
             if (event != null) {
                 MessageHelper.sendMessageToChannel(
                         (MessageChannel) event.getChannel(),
-                        "Command Counter: " + player.getColor() + " is not valid and not supported.");
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("common.commandCounter.commandCounterNotValidAnd")
+                                                .with("player", String.valueOf(player.getColor())),
+                                        Lang.of(player.getGame()),
+                                        player.getGame()));
             }
             return;
         }
@@ -135,7 +153,13 @@ public final class CommandCounterHelper {
         String ccPath = ImageResources.commandToken(ccID);
         if (ccPath == null && event != null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "Command Counter: " + color + " is not valid and not supported.");
+                    event.getMessageChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.commandCounter.commandCounterNotValidAndNot")
+                                            .with("color", String.valueOf(color)),
+                                    Lang.of(event, null),
+                                    null));
         }
         return tile.hasCC(ccID);
     }

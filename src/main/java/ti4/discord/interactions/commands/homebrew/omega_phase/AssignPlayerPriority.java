@@ -6,6 +6,9 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.helpers.Constants;
 import ti4.helpers.omega_phase.PriorityTrackHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 class AssignPlayerPriority extends GameStateSubcommand {
@@ -37,7 +40,12 @@ class AssignPlayerPriority extends GameStateSubcommand {
             if (specificAssignment < -1 || specificAssignment > maxPosition) {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
-                        "Priority position must be between 1 and " + maxPosition + ", or -1 to remove them.");
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("common.assignPlayerPriority.priorityPositionMustBeBetween")
+                                                .with("maxPosition", String.valueOf(maxPosition)),
+                                        Lang.of(getGame()),
+                                        getGame()));
                 return;
             }
         }

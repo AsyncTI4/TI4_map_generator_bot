@@ -11,6 +11,9 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.Subcommand;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.tigl.TiglRankHistoryService;
 import ti4.website.UltimateStatisticsApiException;
@@ -46,12 +49,20 @@ class UserRanks extends Subcommand {
         try {
             message = TiglRankHistoryService.getRankMessage(discordUserIds, includeHistory);
         } catch (UltimateStatisticsApiException e) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Could not look up TIGL ranks: " + e.getMessage());
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.userRanks.couldNotLookUpTigl")
+                                            .with("error", String.valueOf(e.getMessage())),
+                                    Lang.of(event, null),
+                                    null));
             return;
         }
 
         if (includeHistory) {
-            MessageHelper.sendMessageToThread(event.getChannel(), "TIGL Ranks", message);
+            MessageHelper.sendMessageToThread(
+                    event.getChannel(), Msg.of("common.userRanks.tiglRanks"), Lang.of(event, null), message);
         } else {
             MessageHelper.sendMessageToChannel(event.getChannel(), message);
         }

@@ -4,6 +4,9 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.draft.draftables.SeatDraftable;
 
@@ -19,13 +22,20 @@ class SeatDraftableSetSeatCount extends GameStateSubcommand {
         SeatDraftable draftable = SeatDraftableGroup.getDraftable(getGame());
         if (draftable == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), "Seats aren't draftable; you may need `/draft manage add_draftable Seat`.");
+                    event.getChannel(),
+                    Texts.getBean().render(Msg.of("common.game.seatRequired"), Lang.of(getGame()), getGame()));
             return;
         }
         int numSeats = event.getOption(Constants.SEAT_COUNT_OPTION).getAsInt();
         draftable.setNumSeats(numSeats);
         MessageHelper.sendMessageToChannel(
-                event.getChannel(), "Set the number of seats in the draft to " + draftable.getNumSeats() + ".");
+                event.getChannel(),
+                Texts.getBean()
+                        .render(
+                                Msg.of("setup.seatDraftableSetSeatCount.setNumberSeatsDraft")
+                                        .with("draftable", String.valueOf(draftable.getNumSeats())),
+                                Lang.of(getGame()),
+                                getGame()));
         draftable.validateState(getGame().getDraftManager());
     }
 }

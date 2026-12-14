@@ -15,7 +15,9 @@ import org.apache.commons.lang3.StringUtils;
 import ti4.game.Game;
 import ti4.helpers.Constants;
 import ti4.i18n.ModelType;
+import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.model.Source.ComponentSource;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.emoji.LeaderEmojis;
@@ -287,7 +289,10 @@ public class LeaderModel implements ModelInterface, EmbeddableModel {
             description.append(' ').append(StringUtils.capitalize(type));
         }
         if (showUnlockConditions && !"agent".equals(type))
-            description.append("\n*Unlock: ").append(unlockCondition).append("*");
+            description
+                    .append(Texts.getBean().render(Msg.of("cardsinfo.leader.unlock"), language, null) + " ")
+                    .append(unlockCondition)
+                    .append("*");
         eb.setDescription(description.toString());
 
         // FIELDS

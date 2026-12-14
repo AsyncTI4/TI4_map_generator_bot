@@ -7,6 +7,9 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 class PutDiscardBackIntoDeckEvents extends GameStateSubcommand {
@@ -29,15 +32,20 @@ class PutDiscardBackIntoDeckEvents extends GameStateSubcommand {
         if (shuffleEvents) {
             success = game.shuffleEventBackIntoDeck(
                     event.getOption(Constants.EVENT_ID).getAsInt());
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Event shuffled into deck.");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Texts.getBean().render(Msg.of("common.game.eventShuffle"), Lang.of(game), game));
         } else {
             success = game.putEventBackIntoDeckOnTop(
                     event.getOption(Constants.EVENT_ID).getAsInt());
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Event placed on top of deck.");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(), Texts.getBean().render(Msg.of("common.game.eventPlaced"), Lang.of(game), game));
         }
 
         if (!success) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "No event found.");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Texts.getBean().render(Msg.of("common.game.eventMissing"), Lang.of(game), game));
         }
     }
 }

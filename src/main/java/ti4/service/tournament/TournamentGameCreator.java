@@ -18,6 +18,9 @@ import ti4.executors.ExecutionLockType;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.persistence.GameManager;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.fow.CreateFoWGameService;
@@ -240,7 +243,12 @@ public class TournamentGameCreator {
         if (tournament == null || created.isEmpty()) return;
         if (tournament.isFogMode() && TournamentDiscord.isPublic(reportChannel)) {
             MessageHelper.sendMessageToChannel(
-                    reportChannel, "The roster isn't posted because this channel is public. Use **Copy roster**.");
+                    reportChannel,
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.tournamentGameCreator.rosterIsnTPostedBecause"),
+                                    Lang.forChannel(reportChannel),
+                                    null));
             return;
         }
         TournamentRoster.post(tournament, entries, reportChannel);
@@ -306,7 +314,12 @@ public class TournamentGameCreator {
             TournamentLeftovers.remove(guild, gameName);
             MessageHelper.sendMessageToChannel(
                     reportChannel,
-                    "Removed the unfinished **" + gameName + "** left by an earlier failed attempt. Making it again.");
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.tournamentGameCreator.removedUnfinishedLeftByEarlier")
+                                            .with("gameName", String.valueOf(gameName)),
+                                    Lang.forChannel(reportChannel),
+                                    null));
         }
         String funName = funName(tournament, group, CHANNEL_NAME_LIMIT - gameName.length() - 1 - TIGL_PREFIX_ROOM);
         Category category = category(tournament, guild, group, groupCount);
@@ -342,7 +355,14 @@ public class TournamentGameCreator {
         }
         if (!setupProblems.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    reportChannel, "Setup notes for **" + gameName + "**:\n" + String.join("\n", setupProblems));
+                    reportChannel,
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.tournamentGameCreator.setupNotes")
+                                            .with("gameName", String.valueOf(gameName))
+                                            .with("setupProblems", String.join("\n", setupProblems)),
+                                    Lang.of(game),
+                                    game));
         }
         return lacksCardsInfoThreads(created) ? Step.createdWhileThrottled(gameName) : Step.created(gameName);
     }
@@ -387,11 +407,25 @@ public class TournamentGameCreator {
         recordGame(tournament, group, gameName);
         try {
             String problem = applySetup(tournament, gameName);
-            if (problem != null) MessageHelper.sendMessageToChannel(reportChannel, "Setup notes for " + problem);
+            if (problem != null)
+                MessageHelper.sendMessageToChannel(
+                        reportChannel,
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("common.tournamentGameCreator.setupNotesByProblem")
+                                                .with("problem", String.valueOf(problem)),
+                                        Lang.forChannel(reportChannel),
+                                        null));
         } catch (RuntimeException e) {
             BotLogger.error("Could not finish the setup of tournament game " + gameName, e);
             MessageHelper.sendMessageToChannel(
-                    reportChannel, "Setup notes for **" + gameName + "**: the setup could not be finished.");
+                    reportChannel,
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.tournamentGameCreator.setupNotesSetupCouldNot")
+                                            .with("gameName", String.valueOf(gameName)),
+                                    Lang.forChannel(reportChannel),
+                                    null));
         }
         return Step.created(gameName);
     }

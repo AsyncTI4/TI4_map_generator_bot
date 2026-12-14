@@ -5,6 +5,9 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.draft.DraftButtonService;
 import ti4.service.draft.DraftManager;
@@ -39,7 +42,14 @@ class DraftManagerSendCustomDraftableCommand extends GameStateSubcommand {
         String commandKey = event.getOption(Constants.DRAFT_COMMAND_OPTION).getAsString();
         Draftable draftable = draftManager.getDraftable(draftableType);
         if (draftable == null) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "No draftable of type: " + draftableType);
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("setup.draftManagerMakePick.noDraftableType")
+                                            .with("draftableType", String.valueOf(draftableType)),
+                                    Lang.of(game),
+                                    game));
             return;
         }
         try {
@@ -49,20 +59,39 @@ class DraftManagerSendCustomDraftableCommand extends GameStateSubcommand {
                     draftable.makeCommandKey(commandKey),
                     CommandSource.SLASH_COMMAND);
             if (DraftButtonService.isError(outcome)) {
-                MessageHelper.sendMessageToChannel(event.getChannel(), "Could not deliver command: " + outcome);
+                MessageHelper.sendMessageToChannel(
+                        event.getChannel(),
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("setup.draftManagerSendCustomDraftableCommand.couldNotDeliverCommand")
+                                                .with("outcome", String.valueOf(outcome)),
+                                        Lang.of(game),
+                                        game));
                 return;
             }
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    "Sent custom command for player "
-                            + game.getPlayer(playerUserId).getPing()
-                            + ": "
-                            + commandKey
-                            + " from "
-                            + draftable.getDisplayName());
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("setup.draftManagerSendCustomDraftableCommand.sentCustomCommandPlayerFrom")
+                                            .with(
+                                                    "game",
+                                                    String.valueOf(game.getPlayer(playerUserId)
+                                                            .getPing()))
+                                            .with("commandKey", String.valueOf(commandKey))
+                                            .with("draftable", String.valueOf(draftable.getDisplayName())),
+                                    Lang.of(game),
+                                    game));
             // TODO: Handle magic strings from routeCommand, such as "delete button"
         } catch (IllegalArgumentException e) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Could not deliver command: " + e.getMessage());
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("setup.draftManagerSendCustomDraftableCommand.couldNotDeliverCommandByError")
+                                            .with("error", String.valueOf(e.getMessage())),
+                                    Lang.of(game),
+                                    game));
         }
     }
 }

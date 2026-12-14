@@ -7,6 +7,9 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.TIGLHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.tigl.TiglSetupService;
 
@@ -17,7 +20,8 @@ public class TiglButtonHandler {
     public static void setLadder(ButtonInteractionEvent event, Game game, String buttonID) {
         if (game == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "This button only works in the game's own channels.");
+                    event.getMessageChannel(),
+                    Texts.getBean().render(Msg.of("common.game.channelOnly"), Lang.of(event, game), game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -41,7 +45,8 @@ public class TiglButtonHandler {
     public static void retryRankSnapshot(ButtonInteractionEvent event, Game game) {
         if (game == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "This button only works in the game's own channels.");
+                    event.getMessageChannel(),
+                    Texts.getBean().render(Msg.of("common.game.channelOnly"), Lang.of(event, game), game));
             ButtonHelper.deleteMessage(event);
             return;
         }

@@ -7,6 +7,9 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.aeter
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 class AddCryptToken extends GameStateSubcommand {
@@ -20,7 +23,9 @@ class AddCryptToken extends GameStateSubcommand {
     public void execute(SlashCommandInteractionEvent event) {
         Player player = getPlayer();
         if (!AeternaUnitsHandler.changeCryptTokens(getGame(), player, 1)) {
-            MessageHelper.sendMessageToEventChannel(event, "That player does not have _The Crypt_.");
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Texts.getBean().render(Msg.of("common.game.crypt"), Lang.of(player.getGame()), player.getGame()));
             return;
         }
         MessageHelper.sendMessageToChannel(

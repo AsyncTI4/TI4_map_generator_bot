@@ -28,6 +28,9 @@ import ti4.helpers.Units.UnitKey;
 import ti4.helpers.UnusedCommanderHelper;
 import ti4.helpers.adjacency.Adjacency;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.AbilityModel;
 import ti4.model.BreakthroughModel;
@@ -372,7 +375,9 @@ public class BlueReverieRelicHandler {
         String targetFaction = buttonID.substring(SELECT_KADLIN_TARGET.length());
         Player target = game.getPlayerFromColorOrFaction(targetFaction);
         if (target == null) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Unable to find selected player.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(),
+                    Texts.getBean().render(Msg.of("common.game.selectedMissing"), Lang.of(game), game));
             ButtonHelper.deleteMessage(event);
             return;
         }

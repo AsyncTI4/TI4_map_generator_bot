@@ -15,6 +15,9 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperCommanders;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.GameMessageType;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -53,8 +56,10 @@ public class VisionariaSelectService {
 
         String factionEmoji = game.isFowMode() ? null : player.getFactionEmoji();
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.green("acquireATechWithDwsBt", "Research For 3 Trade Goods", MiscEmojis.tg));
-        buttons.add(Buttons.green("giveVisionariaPN", "Give Promissory Note", CardEmojis.PN));
+        buttons.add(Buttons.green(
+                "acquireATechWithDwsBt", Msg.of("common.game.research.button"), Lang.of(game), MiscEmojis.tg));
+        buttons.add(
+                Buttons.green("giveVisionariaPN", Msg.of("common.game.giveNote.button"), Lang.of(game), CardEmojis.PN));
         buttons.add(Buttons.red("declineVisionaria", "Decline"));
         buttons.add(Buttons.gray(
                 player.factionButtonChecker() + "fleetLogAfterVisionaria",
@@ -115,9 +120,10 @@ public class VisionariaSelectService {
         game.setComponentAction(true);
         if (player.hasAbility("propagation")) {
 
-            Button getTactic = Buttons.green("increase_tactic_cc", "Gain 1 Tactic Token");
-            Button getFleet = Buttons.green("increase_fleet_cc", "Gain 1 Fleet Token");
-            Button getStrat = Buttons.green("increase_strategy_cc", "Gain 1 Strategy Token");
+            Button getTactic = Buttons.green("increase_tactic_cc", Msg.of("common.game.tactic.button"), Lang.of(game));
+            Button getFleet = Buttons.green("increase_fleet_cc", Msg.of("common.game.fleet.button"), Lang.of(game));
+            Button getStrat =
+                    Buttons.green("increase_strategy_cc", Msg.of("common.game.strategyToken.button"), Lang.of(game));
             Button doneGainingCC = DoneButtonKind.GAINING_CC.red("spitItOut");
             game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
             String message = player.getRepresentationUnfogged() + ", your current command tokens are "
@@ -172,7 +178,8 @@ public class VisionariaSelectService {
         if (activePlayer == null) {
             MessageHelper.sendMessageToChannel(
                     game.getActionsChannel(),
-                    "Could not find active player when trying to move on after _Visionaria Select_.");
+                    Texts.getBean()
+                            .render(Msg.of("common.visionariaSelect.couldNotFindActivePlayer"), Lang.of(game), game));
             game.removeStoredValue("endTurnAfterVisionaria");
             game.removeStoredValue("fleetLogAfterVisionaria");
             game.removeStoredValue("VisionariaResponded");

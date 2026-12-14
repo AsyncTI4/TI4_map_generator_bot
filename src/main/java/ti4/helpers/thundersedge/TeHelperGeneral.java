@@ -27,6 +27,9 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.RegexHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.leader.CommanderUnlockCheckService;
@@ -184,7 +187,8 @@ public class TeHelperGeneral {
                     buttons2.add(Buttons.red("deleteButtons", "Decline"));
                     MessageHelper.sendMessageToChannel(
                             player.getCorrectChannel(),
-                            "You can use this button to use TE's legendary ability if you want",
+                            Texts.getBean()
+                                    .render(Msg.of("common.teHelperGeneral.canUseButtonUseTe"), Lang.of(game), game),
                             buttons2);
                 }
             }

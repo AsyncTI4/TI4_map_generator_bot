@@ -12,6 +12,9 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
@@ -46,7 +49,9 @@ public class KryxosLeadersHandler {
         String techId = buttonID.replace(RETURN_TECH, "");
         TechnologyModel techM = Mapper.getTech(techId);
         if (techM == null || techM.getFaction().isPresent() || !player.hasTech(techId)) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Unable to return selected tech.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Texts.getBean().render(Msg.of("common.game.techReturn"), Lang.of(game), game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -90,7 +95,9 @@ public class KryxosLeadersHandler {
                 .stream()
                 .anyMatch(tech -> tech.getAlias().equals(techId));
         if (techM == null || !isResearchableUnitUpgrade) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Unable to research technology.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Texts.getBean().render(Msg.of("common.game.researchFailed"), Lang.of(game), game));
             ButtonHelper.deleteMessage(event);
             return;
         }

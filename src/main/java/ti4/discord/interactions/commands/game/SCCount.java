@@ -7,6 +7,9 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 class SCCount extends GameStateSubcommand {
@@ -24,7 +27,9 @@ class SCCount extends GameStateSubcommand {
 
         OptionMapping scOption = event.getOption(Constants.STRATEGY_CARD);
         if (scOption == null) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Must specify strategy card.");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Texts.getBean().render(Msg.of("common.game.specifyStrategy"), Lang.of(game), game));
             return;
         }
 
@@ -32,7 +37,7 @@ class SCCount extends GameStateSubcommand {
         if (sc < 8) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    "Strategy card count is by default 8, if you want more, please select number greater that 8.");
+                    Texts.getBean().render(Msg.of("setup.sCCount.strategyCardCountByDefault"), Lang.of(game), game));
             return;
         }
         for (int i = 8; i < sc; i++) {

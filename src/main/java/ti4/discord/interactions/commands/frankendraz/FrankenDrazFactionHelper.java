@@ -16,6 +16,9 @@ import ti4.draft.items.FactionDraftItem;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.AliasHandler;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.FactionModel;
 import ti4.model.Mapper;
@@ -26,13 +29,23 @@ final class FrankenDrazFactionHelper {
 
     static String resolveFaction(String rawFaction, SlashCommandInteractionEvent event) {
         if (StringUtils.isBlank(rawFaction)) {
-            MessageHelper.sendMessageToEventChannel(event, "Please provide a faction.");
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Texts.getBean()
+                            .render(Msg.of("setup.frankenDrazFaction.provideFaction"), Lang.of(event, null), null));
             return null;
         }
 
         String faction = AliasHandler.resolveFaction(rawFaction.toLowerCase());
         if (!Mapper.isValidFaction(faction)) {
-            MessageHelper.sendMessageToEventChannel(event, "Invalid faction: " + rawFaction);
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("setup.frankenDrazFaction.invalidFaction")
+                                            .with("rawFaction", String.valueOf(rawFaction)),
+                                    Lang.of(event, null),
+                                    null));
             return null;
         }
         return faction;
@@ -40,7 +53,10 @@ final class FrankenDrazFactionHelper {
 
     static boolean canManagePostDraftComponents(Game game, Player player, SlashCommandInteractionEvent event) {
         if (!(game.getActiveBagDraft() instanceof FrankenDrazDraft)) {
-            MessageHelper.sendMessageToEventChannel(event, "This command can only be used in a FrankenDraz draft.");
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Texts.getBean()
+                            .render(Msg.of("setup.frankenDrazFaction.commandCanOnlyBeUsed"), Lang.of(game), game));
             return false;
         }
         if (player.getDraftHand() == null) {
@@ -49,7 +65,9 @@ final class FrankenDrazFactionHelper {
         }
         if (player.getDraftHand().getCategoryCount(DraftCategory.FACTION) > 0) {
             MessageHelper.sendMessageToEventChannel(
-                    event, "This command can only be used after the FrankenDraz draft bags have been applied.");
+                    event,
+                    Texts.getBean()
+                            .render(Msg.of("setup.frankenDrazFaction.commandCanOnlyBeUsedAfter"), Lang.of(game), game));
             return false;
         }
         return true;

@@ -15,6 +15,29 @@ import ti4.testUtils.BaseTi4Test;
 class PublishedRussianOverlayTest extends BaseTi4Test {
 
     @Test
+    void thundersEdgeCardsAndTheirReverseSidesUsePublishedNames() {
+        assertThat(Mapper.getBreakthrough("obsidianbt")
+                        .getRepresentationEmbed(false, SupportedLanguage.RU)
+                        .getTitle())
+                .contains("Жатва");
+        var breakthrough = Mapper.getBreakthrough("mentakbt");
+        var cards = breakthrough.getRepresentationEmbedsWithLinkedUnit(false, SupportedLanguage.RU);
+        assertThat(cards).hasSize(2);
+        assertThat(cards.getFirst().getTitle()).contains("Благоволение Круга Капитанов");
+        assertThat(cards.getLast().getTitle()).contains("Корсар");
+        assertThat(breakthrough.getRepresentationEmbed().getTitle()).contains("The Table's Grace");
+        assertThat(Mapper.getBreakthrough("naazbt")
+                        .getRepresentationEmbedsWithLinkedUnit(false, SupportedLanguage.RU)
+                        .getLast()
+                        .getTitle())
+                .contains("Эйдолон-Максимум");
+        assertThat(Mapper.getGalacticEvent("stellar_atomics")
+                        .getRepresentationEmbed(false, SupportedLanguage.RU)
+                        .getTitle())
+                .contains("Атомная энергия звёзд");
+    }
+
+    @Test
     void bundledNamesLoadUnderTheirCanonicalIds() {
         var names = Mapper.getLocalizedText();
         assertThat(names.name(ModelType.FACTION, "ghost", SupportedLanguage.RU)).isEqualTo("Призраки Креусса");

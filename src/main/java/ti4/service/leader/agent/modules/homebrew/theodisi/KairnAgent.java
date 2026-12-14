@@ -17,6 +17,9 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
 import ti4.model.Mapper;
@@ -296,7 +299,9 @@ public final class KairnAgent extends AgentModule<KairnAgent.Explorer> {
             }
         }
         if (drawn.isEmpty()) {
-            MessageHelper.sendMessageToChannel(target.getCorrectChannel(), "There are no exploration cards to draw.");
+            MessageHelper.sendMessageToChannel(
+                    target.getCorrectChannel(),
+                    Texts.getBean().render(Msg.of("common.game.exploreEmpty"), Lang.of(game), game));
             return;
         }
         game.setStoredValue(drawnKey(holder, target), String.join(",", drawn));

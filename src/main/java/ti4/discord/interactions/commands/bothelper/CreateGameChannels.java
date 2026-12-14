@@ -16,7 +16,9 @@ import ti4.discord.interactions.commands.Subcommand;
 import ti4.game.Game;
 import ti4.game.persistence.GameManager;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.game.CreateGameService;
 
@@ -59,6 +61,7 @@ class CreateGameChannels extends Subcommand {
 
     @Override
     public void execute(SlashCommandInteractionEvent event) {
+        SupportedLanguage language = chosenLanguage(event);
         OptionMapping gameNameOption = event.getOption(Constants.GAME_NAME);
         String gameName;
         if (gameNameOption != null) {
@@ -69,8 +72,7 @@ class CreateGameChannels extends Subcommand {
         if (CreateGameService.gameOrRoleAlreadyExists(gameName)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    "Role or Game: **" + gameName
-                            + "** already exists accross all supported servers. Try again with a new name.");
+                    Texts.getBean().render(Msg.of("setup.createError.exists").with("name", gameName), language, null));
             return;
         }
 
@@ -80,10 +82,12 @@ class CreateGameChannels extends Subcommand {
         if (categoryChannelName != null && !categoryChannelName.isEmpty()) {
             List<Category> categoriesWithName = JdaService.jda.getCategoriesByName(categoryChannelName, false);
             if (categoriesWithName.size() > 1) {
-                MessageHelper.sendMessageToEventChannel(event, "Too many categories with this name!!");
+                MessageHelper.sendMessageToEventChannel(
+                        event, Texts.getBean().render(Msg.of("setup.createError.multiple"), language, null));
                 return;
             } else if (categoriesWithName.isEmpty()) {
-                MessageHelper.sendMessageToEventChannel(event, "Category not found");
+                MessageHelper.sendMessageToEventChannel(
+                        event, Texts.getBean().render(Msg.of("setup.createError.missing"), language, null));
                 return;
             } else {
                 categoryChannel = JdaService.jda
@@ -94,8 +98,7 @@ class CreateGameChannels extends Subcommand {
             categoryChannelName = CreateGameService.getCategoryNameForGame(gameName);
             if (categoryChannelName == null) {
                 MessageHelper.sendMessageToEventChannel(
-                        event,
-                        "Category could not be automatically determined. Please provide a category name for this game.");
+                        event, Texts.getBean().render(Msg.of("setup.createError.manual"), language, null));
                 return;
             }
             List<Category> categories = CreateGameService.getAllAvailablePBDCategories();
@@ -109,8 +112,11 @@ class CreateGameChannels extends Subcommand {
             if (categoryChannel == null) {
                 MessageHelper.sendMessageToEventChannel(
                         event,
-                        "Could not automatically find a category that begins with **" + categoryChannelName
-                                + "** - Please create this category.");
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("setup.createError.find").with("name", categoryChannelName),
+                                        language,
+                                        null));
                 return;
             }
         }
@@ -119,8 +125,11 @@ class CreateGameChannels extends Subcommand {
         if (categoryChannel == null || categoryChannel.getType() != ChannelType.CATEGORY) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    "Category: **" + categoryChannelName
-                            + "** does not exist. Create the category or pick a different category, then try again.");
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("setup.createError.invalid").with("name", categoryChannelName),
+                                    language,
+                                    null));
             return;
         }
 
@@ -129,7 +138,11 @@ class CreateGameChannels extends Subcommand {
         if (!CreateGameService.serverCanHostNewGame(guild)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    "Server **" + guild.getName() + "** cannot host a new game - please contact @Admin to resolve.");
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("setup.createError.server").with("server", guild.getName()),
+                                    language,
+                                    null));
             return;
         }
 
@@ -138,8 +151,13 @@ class CreateGameChannels extends Subcommand {
         if (category.getChannels().size() > 48) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    "Category: **" + category.getName() + "** is full on server **" + guild.getName()
-                            + "**. Create a new category then try again.");
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("setup.createError.full")
+                                            .with("name", category.getName())
+                                            .with("server", guild.getName()),
+                                    language,
+                                    null));
             return;
         }
 
@@ -157,7 +175,6 @@ class CreateGameChannels extends Subcommand {
         }
         String gameFunName = event.getOption(Constants.GAME_FUN_NAME).getAsString();
 
-        SupportedLanguage language = chosenLanguage(event);
         Game game = CreateGameService.createGameChannels(
                 members, event, gameFunName, gameName, gameOwner, categoryChannel, language);
         if (game != null) {
