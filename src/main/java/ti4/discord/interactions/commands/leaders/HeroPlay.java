@@ -10,6 +10,9 @@ import ti4.game.Leader;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.leader.PlayHeroService;
 
@@ -46,7 +49,8 @@ class HeroPlay extends GameStateSubcommand {
         }
 
         if (!Constants.HERO.equals(playerLeader.getType())) {
-            MessageHelper.sendMessageToEventChannel(event, "Leader is not a hero");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Texts.getBean().render(Msg.of("common.game.notHero"), Lang.of(game), game));
             return;
         }
 

@@ -5,6 +5,9 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.metadata.AutoPingMetadataManager;
 import ti4.service.fow.GMService;
@@ -22,12 +25,16 @@ class PingActivePlayer extends GameStateSubcommand {
 
         String playerID = game.getActivePlayerID();
         if (playerID == null) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "There is no active player right now.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Texts.getBean().render(Msg.of("common.game.noActive"), Lang.of(game), game));
             return;
         }
         Player activePlayer = game.getPlayer(playerID);
         if (activePlayer == null) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "There is no active player right now.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Texts.getBean().render(Msg.of("common.game.noActive"), Lang.of(game), game));
             return;
         }
 

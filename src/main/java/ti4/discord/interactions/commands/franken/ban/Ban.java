@@ -8,6 +8,9 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.franken.FrankenBanList;
 
@@ -75,7 +78,9 @@ public class Ban extends GameStateSubcommand {
             if (!banListValue.isEmpty()) {
                 FrankenBanList list = FrankenBanList.fromString(banListValue);
                 if (list == null) {
-                    MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Invalid ban list selection.");
+                    MessageHelper.sendMessageToChannel(
+                            event.getMessageChannel(),
+                            Texts.getBean().render(Msg.of("common.game.bans"), Lang.of(game), game));
                     return;
                 }
                 sb.append(banService.applyBanList(game, list));

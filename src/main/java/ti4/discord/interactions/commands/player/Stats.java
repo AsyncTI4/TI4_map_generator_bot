@@ -23,6 +23,8 @@ import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperCommanders;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.SusSlashCommandService;
@@ -357,7 +359,7 @@ class Stats extends GameStateSubcommand {
                 buttons.add(Buttons.gray(
                         player.factionButtonChecker() + "removePlayerPermissions_" + player.getFaction(),
                         "Remove View Permissions For " + player.getUserName()));
-                buttons.add(Buttons.red("deleteButtons", "Stay in channels"));
+                buttons.add(Buttons.red("deleteButtons", Msg.of("common.game.stay.button"), Lang.of(game)));
                 String msg = player.getRepresentation()
                         + ", do you wish to remove yourself from the game channels? If so, press this button.";
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg, buttons);

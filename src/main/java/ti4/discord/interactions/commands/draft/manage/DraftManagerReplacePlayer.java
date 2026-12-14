@@ -5,6 +5,9 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.draft.DraftManager;
 
@@ -36,7 +39,9 @@ class DraftManagerReplacePlayer extends GameStateSubcommand {
             oldPlayerUserId =
                     event.getOption(Constants.UNKNOWN_DRAFT_USER_ID_OPTION).getAsString();
         } else {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Must provide a player to remove");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Texts.getBean().render(Msg.of("common.game.removePlayer"), Lang.of(game), game));
             return;
         }
         String newPlayerUserId = event.getOption(Constants.PLAYER2).getAsUser().getId();

@@ -9,6 +9,9 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.settings.users.UserSettingsManager;
 
@@ -21,7 +24,9 @@ class PlayerPreferenceButtonHandler {
         userSettings.setSandbagPref(buttonID.split("_")[1]);
         UserSettingsManager.save(userSettings);
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), "Decision saved.");
+        MessageHelper.sendMessageToChannel(
+                player.getCardsInfoThread(),
+                Texts.getBean().render(Msg.of("common.game.saved"), Lang.of(player.getGame()), player.getGame()));
     }
 
     @ButtonHandler("setAutoPassMedian_")
@@ -50,8 +55,14 @@ class PlayerPreferenceButtonHandler {
                             + ", the bot may also auto react for you when you have no \"when\"s or \"after\"s."
                             + " Default for this is off. This will only apply to this game."
                             + " If you have any \"when\"s or \"after\"s or related \"when\"/\"after\" abilities, it will not do anything. ";
-                    buttons.add(Buttons.green("playerPrefDecision_true_agenda", "Turn on"));
-                    buttons.add(Buttons.green("playerPrefDecision_false_agenda", "Turn off"));
+                    buttons.add(Buttons.green(
+                            "playerPrefDecision_true_agenda",
+                            Msg.of("common.game.enable.button"),
+                            Lang.of(player.getGame())));
+                    buttons.add(Buttons.green(
+                            "playerPrefDecision_false_agenda",
+                            Msg.of("common.game.disable.button"),
+                            Lang.of(player.getGame())));
                     MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);
                 } else {
                     player.setAutoPassOnWhensAfters(true);

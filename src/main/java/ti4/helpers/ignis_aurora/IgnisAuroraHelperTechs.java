@@ -17,6 +17,9 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperStats;
 import ti4.helpers.CommandCounterHelper;
 import ti4.helpers.SecretObjectiveHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.CardEmojis;
 
@@ -38,7 +41,9 @@ public final class IgnisAuroraHelperTechs {
                 buttons.add(
                         Buttons.red("fibrileRealign_SO", "Discard/draw Secret Objective", CardEmojis.SecretObjective));
                 MessageHelper.sendMessageToChannelWithButtons(
-                        player.getCorrectChannel(), "Use buttons to resolve:", buttons);
+                        player.getCorrectChannel(),
+                        Texts.getBean().render(Msg.of("common.game.resolveButtons"), Lang.of(game), game),
+                        buttons);
             }
             case "stellarcorridors" -> postStellarCorridors(event, game, player);
             default ->

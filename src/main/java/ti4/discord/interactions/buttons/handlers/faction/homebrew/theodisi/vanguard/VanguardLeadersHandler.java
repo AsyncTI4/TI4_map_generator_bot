@@ -20,6 +20,9 @@ import ti4.helpers.AliasHandler;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.combat.StartCombatService;
@@ -95,7 +98,9 @@ public class VanguardLeadersHandler {
         if (planet == null
                 || (homeSystem != null && homeSystem.getPosition().equals(tile.getPosition()))
                 || ButtonHelper.getNumberOfGroundForces(player, planet) < 1) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "That planet is no longer eligible.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Texts.getBean().render(Msg.of("common.game.planetIneligible"), Lang.of(game), game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -130,7 +135,9 @@ public class VanguardLeadersHandler {
         if (planet == null
                 || (homeSystem != null && homeSystem.getPosition().equals(tile.getPosition()))
                 || ButtonHelper.getNumberOfGroundForces(player, planet) < 1) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "That planet is no longer eligible.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Texts.getBean().render(Msg.of("common.game.planetIneligible"), Lang.of(game), game));
             ButtonHelper.deleteMessage(event);
             return;
         }

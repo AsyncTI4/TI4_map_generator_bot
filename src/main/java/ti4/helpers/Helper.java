@@ -247,7 +247,7 @@ public final class Helper {
     public static void giveMeBackMyAgendaButtons(Game game) {
         List<Button> proceedButtons = new ArrayList<>();
         String msg = "These buttons can help with bugs/issues that occur during the Agenda Phase.";
-        proceedButtons.add(Buttons.red("proceedToVoting", "Skip Waiting"));
+        proceedButtons.add(Buttons.red("proceedToVoting", Msg.of("common.game.skipWait.button"), Lang.of(game)));
         proceedButtons.add(Buttons.transaction(Lang.of(game)));
         proceedButtons.add(Buttons.ERASE_MY_VOTE);
         proceedButtons.add(Buttons.ERASE_MY_RIDERS);
@@ -3493,14 +3493,16 @@ public final class Helper {
                     || "freelancers".equalsIgnoreCase(warfareNOtherstuff)
                     || "chaosM".equalsIgnoreCase(warfareNOtherstuff)) {
                 List<Button> unitButtons2 = new ArrayList<>();
-                unitButtons2.add(Buttons.gray("startMoyinsChosen", "Use Moyin's Chosen", FactionEmojis.Yin));
+                unitButtons2.add(Buttons.gray(
+                        "startMoyinsChosen", Msg.of("common.game.moyin.button"), Lang.of(game), FactionEmojis.Yin));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
                         player.getRepresentationUnfogged()
                                 + " if you made a destroyer, you may use this to place 1 fighter using the _Moyin's Chosen_ ability.",
                         unitButtons2);
             } else {
-                unitButtons.add(Buttons.gray("startMoyinsChosen", "Use Moyin's Chosen", FactionEmojis.Yin));
+                unitButtons.add(Buttons.gray(
+                        "startMoyinsChosen", Msg.of("common.game.moyin.button"), Lang.of(game), FactionEmojis.Yin));
             }
         }
 
@@ -4245,12 +4247,13 @@ public final class Helper {
             if (player.getTg() + getPlayerInfluenceTotal(player, game) == highestInf) {
                 List<Button> buttons = new ArrayList<>();
                 if (!game.isFowMode()) {
-                    buttons.add(Buttons.green("gameEnd", "End Game"));
-                    buttons.add(Buttons.blue("rematch", "Rematch (make new game with same players/channels)"));
+                    buttons.add(Buttons.green("gameEnd", Msg.of("common.game.end.button"), Lang.of(game)));
+                    buttons.add(Buttons.blue("rematch", Msg.of("common.game.rematch.button"), Lang.of(game)));
                 } else {
-                    buttons.add(Buttons.green("gameEndConfirmation", "End and Delete Game"));
+                    buttons.add(Buttons.green(
+                            "gameEndConfirmation", Msg.of("common.game.deleteGame.button"), Lang.of(game)));
                 }
-                buttons.add(Buttons.red("deleteButtons", "Mistake, delete these"));
+                buttons.add(Buttons.red("deleteButtons", Msg.of("common.game.mistake.button"), Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithButtons(
                         game.getMainGameChannel(),
                         "# " + game.getPing() + " it appears as though " + player.getRepresentationNoPing()
@@ -4284,12 +4287,13 @@ public final class Helper {
             }
             List<Button> buttons = new ArrayList<>();
             if (!game.isFowMode()) {
-                buttons.add(Buttons.green("gameEnd", "End Game"));
-                buttons.add(Buttons.blue("rematch", "Rematch (make new game with same players/channels)"));
+                buttons.add(Buttons.green("gameEnd", Msg.of("common.game.end.button"), Lang.of(game)));
+                buttons.add(Buttons.blue("rematch", Msg.of("common.game.rematch.button"), Lang.of(game)));
             } else {
-                buttons.add(Buttons.green("gameEndConfirmation", "End and Delete Game"));
+                buttons.add(
+                        Buttons.green("gameEndConfirmation", Msg.of("common.game.deleteGame.button"), Lang.of(game)));
             }
-            buttons.add(Buttons.red("deleteButtons", "Mistake, delete these"));
+            buttons.add(Buttons.red("deleteButtons", Msg.of("common.game.mistake.button"), Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(
                     game.getMainGameChannel(),
                     "# " + game.getPing() + " it appears as though " + player.getRepresentationNoPing()

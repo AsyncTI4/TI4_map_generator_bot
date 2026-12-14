@@ -30,6 +30,9 @@ import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
 import ti4.helpers.thundersedge.TeHelperActionCards;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
@@ -1325,7 +1328,9 @@ public class BlueReverieTechHelper {
         }
         if ("exhaust".equals(parts[3])) {
             if (!player.hasTechReady("gls_br")) {
-                MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Graviton Laser System is not ready.");
+                MessageHelper.sendMessageToChannel(
+                        event.getMessageChannel(),
+                        Texts.getBean().render(Msg.of("common.game.graviton"), Lang.of(game), game));
                 ButtonHelper.deleteMessage(event);
                 return;
             }

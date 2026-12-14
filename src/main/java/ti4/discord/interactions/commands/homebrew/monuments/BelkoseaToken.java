@@ -10,6 +10,9 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.RelicModel;
@@ -69,7 +72,8 @@ class BelkoseaToken extends GameStateSubcommand {
         }
         if (action == Action.REMOVE) {
             if (!superweapons.remove(relic)) {
-                MessageHelper.sendMessageToEventChannel(event, "That Superweapon does not have your control token.");
+                MessageHelper.sendMessageToEventChannel(
+                        event, Texts.getBean().render(Msg.of("common.game.superweaponControl"), Lang.of(game), game));
                 return;
             }
             MonumentsBRButtonHandler.setArmageddonProjectSuperweapons(game, player, superweapons);
@@ -80,7 +84,8 @@ class BelkoseaToken extends GameStateSubcommand {
             return;
         }
         if (!superweapons.remove(relic)) {
-            MessageHelper.sendMessageToEventChannel(event, "That Superweapon does not have your control token.");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Texts.getBean().render(Msg.of("common.game.superweaponControl"), Lang.of(game), game));
             return;
         }
         superweapons.add(replacement);

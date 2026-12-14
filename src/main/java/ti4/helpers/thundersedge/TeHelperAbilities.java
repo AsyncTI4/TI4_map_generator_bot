@@ -31,6 +31,8 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.PlanetModel;
@@ -460,7 +462,7 @@ public final class TeHelperAbilities {
                     Buttons.red(
                             player.factionButtonChecker() + "removeStrandedStructures_" + tile.getPosition(),
                             "Remove Structures in Space"),
-                    Buttons.gray("deleteButtons", "Keep Them"));
+                    Buttons.gray("deleteButtons", Msg.of("common.game.keep.button"), Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
                     player.getRepresentationUnfogged() + ", you no longer have any ships in "

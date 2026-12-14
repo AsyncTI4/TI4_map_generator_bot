@@ -15,6 +15,9 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
 import ti4.model.Mapper;
@@ -122,7 +125,9 @@ public final class OblivionAgent extends AgentModule<Player> {
         ButtonHelper.deleteMessage(event);
         Tile tile = game.getTileByPosition(buttonID.replace(ADD_TOKEN, ""));
         if (tile == null || !canSeeNow(game, player, tile)) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Unable to locate that tile.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Texts.getBean().render(Msg.of("common.game.tileAbsent"), Lang.of(game), game));
             return;
         }
         tile.addToken(Mapper.getTokenID(Constants.FRONTIER), Constants.SPACE);
@@ -136,7 +141,9 @@ public final class OblivionAgent extends AgentModule<Player> {
     private static void peekAtFrontierDeck(Player player, Game game) {
         List<String> frontierDeck = game.getExploreDeck(Constants.FRONTIER);
         if (frontierDeck.isEmpty()) {
-            MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), "The frontier deck is empty.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCardsInfoThread(),
+                    Texts.getBean().render(Msg.of("common.game.frontierEmpty"), Lang.of(game), game));
             return;
         }
         String cardId = frontierDeck.getFirst();

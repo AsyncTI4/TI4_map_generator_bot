@@ -22,6 +22,8 @@ import ti4.game.UnitHolder;
 import ti4.helpers.DiceHelper.Die;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -449,8 +451,8 @@ public final class RiftUnitsHelper {
             String msg = player.getRepresentation()
                     + " if the wormhole nexus was improperly unlocked during this action, you can use the button below to unflip it.";
             List<Button> buttons = new ArrayList<>();
-            buttons.add(Buttons.green("unflipMallice", "Unflip Mallice"));
-            buttons.add(Buttons.red("deleteButtons", "Leave It Alone"));
+            buttons.add(Buttons.green("unflipMallice", Msg.of("common.game.mallice.button"), Lang.of(game)));
+            buttons.add(Buttons.red("deleteButtons", Msg.of("common.game.leave.button"), Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
         }
     }

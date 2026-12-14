@@ -32,6 +32,9 @@ import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.thundersedge.DSHelperBreakthroughs;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
 import ti4.model.FactionModel;
@@ -1487,14 +1490,18 @@ public class RevenantLeadersHandler {
         String targetColor = buttonID.replace(SELECT_LICH_TARGET, "");
         Player target = game.getPlayerFromColorOrFaction(targetColor);
         if (target == null) {
-            MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), "Could not find player.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCardsInfoThread(),
+                    Texts.getBean().render(Msg.of("common.game.playerMissing"), Lang.of(game), game));
             ButtonHelper.deleteMessage(event);
             return;
         }
 
         List<Leader> commanders = commandersOf(target);
         if (commanders.isEmpty()) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "That player has no commander.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(),
+                    Texts.getBean().render(Msg.of("common.game.commanderAbsent"), Lang.of(game), game));
             ButtonHelper.deleteMessage(event);
             return;
         }

@@ -23,6 +23,9 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.PromissoryNoteModel;
@@ -161,7 +164,9 @@ public class ThirtyKCulturalExploreHandler {
         List<RemovedUnit> removed =
                 RemoveUnitService.removeUnit(event, from, game, player, from.getSpaceUnitHolder(), type, 1, false);
         if (removed.isEmpty()) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "That ship is no longer there.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Texts.getBean().render(Msg.of("common.game.shipGone"), Lang.of(game), game));
             return;
         }
         AddUnitService.addUnits(
@@ -213,7 +218,9 @@ public class ThirtyKCulturalExploreHandler {
         } else if (!commodity && player.getTg() > 0) {
             player.setTg(player.getTg() - 1);
         } else {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "You have nothing left to spend.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Texts.getBean().render(Msg.of("common.game.nothing"), Lang.of(game), game));
             return;
         }
         PlanetService.refreshPlanet(player, planetID);

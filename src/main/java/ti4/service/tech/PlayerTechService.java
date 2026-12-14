@@ -73,6 +73,9 @@ import ti4.helpers.ignis_aurora.IgnisAuroraHelperTechs;
 import ti4.helpers.thundersedge.DSHelperBreakthroughs;
 import ti4.helpers.thundersedge.TeHelperActionCards;
 import ti4.helpers.thundersedge.TeHelperTechs;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.GameMessageManager;
@@ -310,7 +313,8 @@ public class PlayerTechService {
         }
         if ("tharcanumbg".equals(tech) && !ArcanumTechHandler.canUseSealOfRevelation(game)) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "No eligible purged exploration card is available to shuffle back in.");
+                    event.getMessageChannel(),
+                    Texts.getBean().render(Msg.of("common.game.exploreReturn"), Lang.of(game), game));
             return;
         }
         if ("thobliviong".equals(tech) && !OblivionTechHandler.canUseMirroredMemories(game, player)) {
@@ -321,7 +325,8 @@ public class PlayerTechService {
         }
         if ("tharcanumpmb".equals(tech) && !ArcanumPrimordialTechHandler.canUsePowerWordPlaneShift(game, player)) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "No system without planets is available for _Power Word: Plane Shift_.");
+                    event.getMessageChannel(),
+                    Texts.getBean().render(Msg.of("common.game.planeShift"), Lang.of(game), game));
             return;
         }
         if ("bebloomg".equals(tech)
@@ -773,7 +778,9 @@ public class PlayerTechService {
             case "dsdihmy" -> { // Impressment Programs
                 List<Button> buttons = ButtonHelper.getButtonsToExploreReadiedPlanets(player, game);
                 MessageHelper.sendMessageToChannelWithButtons(
-                        event.getMessageChannel(), "Please choose a planet to explore.", buttons);
+                        event.getMessageChannel(),
+                        Texts.getBean().render(Msg.of("common.game.explorePlanet"), Lang.of(game), game),
+                        buttons);
                 sendNextActionButtonsIfButtonEvent(event, game, player);
             }
             case "betaro" -> // Resource Optimization
@@ -805,7 +812,8 @@ public class PlayerTechService {
                         }
                     }
                 }
-                pdsPlanets.add(Buttons.red("deleteButtons_spitItOut", "Done Readying"));
+                pdsPlanets.add(
+                        Buttons.red("deleteButtons_spitItOut", Msg.of("common.game.readyDone.button"), Lang.of(game)));
 
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
@@ -890,7 +898,8 @@ public class PlayerTechService {
             player.addNewTempCombatMod(possibleCombatMod);
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "Combat modifier will be applied next time you push the combat roll button.");
+                    Texts.getBean()
+                            .render(Msg.of("common.game.nextRoll"), Lang.of(player.getGame()), player.getGame()));
         }
     }
 
@@ -1082,7 +1091,10 @@ public class PlayerTechService {
                 }
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), generalMsg);
                 MessageHelper.sendSpendSummaryToChannel(player.getCorrectChannel(), message2 + ".");
-                MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), "Produce Units", buttons);
+                MessageHelper.sendMessageToChannelWithButtons(
+                        player.getCardsInfoThread(),
+                        Texts.getBean().render(Msg.of("common.game.produce"), Lang.of(game), game),
+                        buttons);
             }
         }
 
@@ -1300,16 +1312,17 @@ public class PlayerTechService {
             buttons.addAll(TheodisiMonumentsHandler.getAsterithPurgeButtons(game, player, buttons));
         }
         if (player.hasTechReady("is")) {
-            Button inheritanceSystemsButton = Buttons.gray("exhaustTech_is", "Exhaust Inheritance Systems");
+            Button inheritanceSystemsButton =
+                    Buttons.gray("exhaustTech_is", Msg.of("common.game.inheritance.button"), Lang.of(game));
             buttons.add(inheritanceSystemsButton);
         }
         if (player.hasTechReady("is_br")) {
-            Button inheritanceSystemsButton =
-                    Buttons.gray("exhaustTech_is_br", "Exhaust Inheritance Systems", FactionEmojis.L1Z1X);
+            Button inheritanceSystemsButton = Buttons.gray(
+                    "exhaustTech_is_br", Msg.of("common.game.inheritance.button"), Lang.of(game), FactionEmojis.L1Z1X);
             buttons.add(inheritanceSystemsButton);
         }
         if (player.hasRelicReady("prophetstears")) {
-            buttons.add(Buttons.red("prophetsTears_AC", "Exhaust Prophet's Tears for Action Card"));
+            buttons.add(Buttons.red("prophetsTears_AC", Msg.of("common.game.prophet.button"), Lang.of(game)));
             buttons.add(Buttons.red("prophetsTears_TechSkip", "Exhaust Prophet's Tears for Technology Prerequisite"));
         }
         if (player.hasUnexhaustedLeader("jolnaragent")) {
@@ -1322,7 +1335,8 @@ public class PlayerTechService {
             buttons.add(VeldyrAgent.button(player));
         }
         if (game.playerHasLeaderUnlockedOrAlliance(player, "yincommander")) {
-            buttons.add(Buttons.gray("yinCommanderStep1_", "Remove Infantry via Yin Commander", FactionEmojis.Yin));
+            buttons.add(Buttons.gray(
+                    "yinCommanderStep1_", Msg.of("common.game.yinCommander.button"), Lang.of(game), FactionEmojis.Yin));
         }
         buttons.add(DoneButtonKind.EXHAUSTING.red("technology"));
         if (!player.hasAbility("propagation")) {
@@ -1333,7 +1347,7 @@ public class PlayerTechService {
                     player.getCorrectChannel(),
                     player.getRepresentation()
                             + ", due to the _Anti-Intellectual Revolution_ law, you now have to destroy a non-fighter ship (if you __researched__ the technology you just acquired).",
-                    Buttons.gray("getModifyTiles", "Modify Units"));
+                    Buttons.gray("getModifyTiles", Msg.of("common.game.modify.button"), Lang.of(game)));
         }
     }
 

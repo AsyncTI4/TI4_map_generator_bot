@@ -28,6 +28,9 @@ import ti4.helpers.settingsFramework.menus.DraftSystemSettings;
 import ti4.helpers.settingsFramework.menus.NucleusSliceDraftableSettings;
 import ti4.helpers.settingsFramework.menus.SliceDraftableSettings;
 import ti4.helpers.settingsFramework.menus.SourceSettings;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.FactionModel;
 import ti4.model.MapTemplateModel;
@@ -282,7 +285,7 @@ public class StartScenario extends GameStateSubcommand {
         for (String faction : factions) {
             if (players.isEmpty()) {
                 MessageHelper.sendMessageToEventChannel(
-                        event, "You don't have six players, but I'll try my best anyway.");
+                        event, Texts.getBean().render(Msg.of("common.game.sixPlayers"), Lang.of(game), game));
                 break;
             }
             if (game.getPlayerFromColorOrFaction(faction) == null) {
@@ -397,7 +400,8 @@ public class StartScenario extends GameStateSubcommand {
 
     private static void startMuaatMania(Game game, GenericInteractionCreateEvent event) {
         if (game.getPlayers().size() != 6) {
-            MessageHelper.sendMessageToEventChannel(event, "Muaat mania needs exactly 6 players.");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Texts.getBean().render(Msg.of("common.game.muaatCount"), Lang.of(game), game));
             return;
         }
         game.setMuaatManiaMode(true);
@@ -487,7 +491,8 @@ public class StartScenario extends GameStateSubcommand {
             GameManager.save(game, "Nucleus generation");
         });
 
-        MessageHelper.sendMessageToChannel(game.getMainGameChannel(), "Muaat Mania has been set up");
+        MessageHelper.sendMessageToChannel(
+                game.getMainGameChannel(), Texts.getBean().render(Msg.of("common.game.muaat"), Lang.of(game), game));
     }
 
     private static String getRandomUnusedFaction(Game game) {
@@ -541,7 +546,7 @@ public class StartScenario extends GameStateSubcommand {
         for (String faction : factions) {
             if (players.isEmpty()) {
                 MessageHelper.sendMessageToEventChannel(
-                        event, "You don't have six players, but I'll try my best anyway.");
+                        event, Texts.getBean().render(Msg.of("common.game.sixPlayers"), Lang.of(game), game));
                 break;
             }
             if (game.getPlayerFromColorOrFaction(faction) == null) {

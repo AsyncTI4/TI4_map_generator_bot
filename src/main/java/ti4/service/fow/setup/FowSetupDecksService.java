@@ -23,6 +23,8 @@ import ti4.helpers.Constants;
 import ti4.helpers.URLReaderHelper;
 import ti4.i18n.Collation;
 import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.DeckModel;
@@ -80,7 +82,7 @@ final class FowSetupDecksService {
         for (DeckSlot slot : DECK_SLOTS) {
             buttons.add(Buttons.gray("fowSetupDeckPick_" + slot.constantKey(), "Set " + slot.label() + " Deck"));
         }
-        buttons.add(Buttons.gray("fowSetupDeckPickSC", "Set Strategy Card Set"));
+        buttons.add(Buttons.gray("fowSetupDeckPickSC", Msg.of("common.game.strategySet.button"), Lang.of(game)));
         buttons.add(Buttons.blue("fowSetupDeckConfigImportExplain", "Import Deck-editor Config (URL)"));
     }
 
@@ -117,7 +119,9 @@ final class FowSetupDecksService {
 
         List<SelectOption> selectOptions = deckOptions(game, slot);
         if (selectOptions.isEmpty()) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "No decks of that type are defined.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Texts.getBean().render(Msg.of("common.game.deckType"), Lang.of(game), game));
             return;
         }
         MessageHelper.sendPagedSelectMenus(
@@ -193,7 +197,9 @@ final class FowSetupDecksService {
         try {
             game.setStrategyCardSet(alias);
         } catch (IllegalArgumentException e) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Unknown strategy card set.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Texts.getBean().render(Msg.of("common.game.strategyUnknown"), Lang.of(game), game));
             return;
         }
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Strategy Card Set set to **" + alias + "**.");

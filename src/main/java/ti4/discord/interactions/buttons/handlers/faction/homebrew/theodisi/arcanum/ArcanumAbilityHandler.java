@@ -16,6 +16,8 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperExplore;
 import ti4.helpers.ComponentActionHelper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
 import ti4.model.Mapper;
@@ -123,7 +125,8 @@ public class ArcanumAbilityHandler {
         game.removeStoredValue(RITUAL_FRAGS_PURGED + player.getFaction());
 
         List<Button> frags = getRitualFragmentButtons(player);
-        List<Button> extraButtons = List.of(Buttons.red("donePurgingRitualFrags", "Done Purging Fragments"));
+        List<Button> extraButtons = List.of(
+                Buttons.red("donePurgingRitualFrags", Msg.of("common.game.fragmentsDone.button"), Lang.of(game)));
         List<Button> displayedButtons = frags.size() <= 24
                 ? new ArrayList<>(frags)
                 : NewStuffHelper.buttonPagination(
@@ -145,7 +148,8 @@ public class ArcanumAbilityHandler {
         }
 
         List<Button> frags = getRitualFragmentButtons(player);
-        List<Button> extraButtons = List.of(Buttons.red("donePurgingRitualFrags", "Done Purging Fragments"));
+        List<Button> extraButtons = List.of(
+                Buttons.red("donePurgingRitualFrags", Msg.of("common.game.fragmentsDone.button"), Lang.of(game)));
         String message = player.getRepresentation() + ", please choose 2 fragments to purge to research a technology.";
         if (NewStuffHelper.checkAndHandlePaginationChange(
                 event,

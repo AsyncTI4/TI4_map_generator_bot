@@ -32,6 +32,9 @@ import ti4.helpers.Units.UnitType;
 import ti4.helpers.thirtyk.ThirtyKCards;
 import ti4.helpers.thirtyk.ThirtyKDistance;
 import ti4.helpers.thirtyk.ThirtyKTransactions;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.image.io.ImageResources;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -236,7 +239,9 @@ public class ThirtyKFrontierExploreHandler {
                 .findFirst()
                 .orElse(null);
         if (cardID == null || !game.discardActionCard(player.getUserID(), number)) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "That action card is no longer in hand.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Texts.getBean().render(Msg.of("common.game.actionGone"), Lang.of(game), game));
             return;
         }
         MessageHelper.sendMessageToChannel(

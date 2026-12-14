@@ -323,7 +323,8 @@ public final class FOWPlusService {
         if (!isActive(game) && !game.getFowOption(FOWOption.HIDE_EXPLORES) || FoWHelper.isGameMaster(viewerId, game))
             return true;
 
-        MessageHelper.sendMessageToChannel(channel, "Deck info not available.");
+        MessageHelper.sendMessageToChannel(
+                channel, Texts.getBean().render(Msg.of("common.game.deckInfo"), Lang.of(game), game));
         return false;
     }
 

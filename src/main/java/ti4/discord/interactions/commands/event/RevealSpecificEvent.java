@@ -10,6 +10,9 @@ import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.EventModel;
@@ -36,7 +39,8 @@ class RevealSpecificEvent extends GameStateSubcommand {
         Game game = getGame();
         boolean force = event.getOption(Constants.FORCE, Boolean.FALSE, OptionMapping::getAsBoolean);
         if (!game.revealEvent(eventID, force)) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Event not found in deck, please retry");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(), Texts.getBean().render(Msg.of("common.game.eventRetry"), Lang.of(game), game));
             return;
         }
 

@@ -29,6 +29,9 @@ import ti4.helpers.Helper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.emoji.ColorEmojis;
@@ -89,7 +92,7 @@ public class AddUnitService {
             List<RemovedUnit> removed) {
         if (TwilightsFallMonumentsButtonHandler.blocksCoexistence(game, tile, unitList)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, "Units cannot be placed into coexistence in The Crown Of Thorns system.");
+                    event, Texts.getBean().render(Msg.of("common.game.crown"), Lang.of(game), game));
             return;
         }
         List<ParsedUnit> parsedUnits = ParseUnitService.getParsedUnits(event, color, tile, unitList);
@@ -112,7 +115,7 @@ public class AddUnitService {
             GenericInteractionCreateEvent event, Tile tile, Game game, String color, String unitList) {
         if (TwilightsFallMonumentsButtonHandler.blocksCoexistence(game, tile, unitList)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, "Units cannot be placed into coexistence in The Crown Of Thorns system.");
+                    event, Texts.getBean().render(Msg.of("common.game.crown"), Lang.of(game), game));
             return;
         }
         List<ParsedUnit> parsedUnits = ParseUnitService.getParsedUnits(event, color, tile, unitList);

@@ -34,6 +34,9 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.MessageHelper;
@@ -113,8 +116,9 @@ public final class ButtonHelperTwilightsFall {
             nCards.remove(cardID);
         }
         List<Button> buttons = new ArrayList<>(getSpliceButtons(game, type, nCards, player, "queueSplicePick_"));
-        if (alreadyQueued.isEmpty()) buttons.add(Buttons.red("deleteButtons", "Decline to Queue"));
-        buttons.add(Buttons.gray("restartSpliceQueue", "Restart Queue"));
+        if (alreadyQueued.isEmpty())
+            buttons.add(Buttons.red("deleteButtons", Msg.of("common.game.declineQueue.button"), Lang.of(game)));
+        buttons.add(Buttons.gray("restartSpliceQueue", Msg.of("common.game.queueRestart.button"), Lang.of(game)));
         return buttons;
     }
 
@@ -234,7 +238,7 @@ public final class ButtonHelperTwilightsFall {
             msg +=
                     "You can use this button to restart if some mistake was made. Otherwise one of these cards should be selected for you when it is your turn to pick a splice card.";
             buttons = new ArrayList<>();
-            buttons.add(Buttons.gray("restartSpliceQueue", "Restart Queue"));
+            buttons.add(Buttons.gray("restartSpliceQueue", Msg.of("common.game.queueRestart.button"), Lang.of(game)));
         } else {
             msg +=
                     "You can use these buttons to queue another card in case all the ones you currently have queued are taken.";
@@ -536,7 +540,9 @@ public final class ButtonHelperTwilightsFall {
             }
         }
         if (game.isFowMode()) {
-            MessageHelper.sendMessageToChannel(startPlayer.getCorrectChannel(), "A splice has started.");
+            MessageHelper.sendMessageToChannel(
+                    startPlayer.getCorrectChannel(),
+                    Texts.getBean().render(Msg.of("common.game.spliceStarted"), Lang.of(game), game));
         } else {
             MessageHelper.sendMessageToChannel(
                     startPlayer.getCorrectChannel(),
@@ -548,7 +554,7 @@ public final class ButtonHelperTwilightsFall {
             if (playPreSpliceAcs(event, game, participants)) {
                 String message =
                         "Once all start-of-splice shenanigans (Reverse, Manipulate) have been resolved or canceled, click here to start the splice proper:";
-                Button button = Buttons.green("confirmSpliceStart", "Confirm Splice Start");
+                Button button = Buttons.green("confirmSpliceStart", Msg.of("common.game.splice.button"), Lang.of(game));
                 MessageHelper.sendMessageToChannelWithButton(game.getMainGameChannel(), message, button);
             } else {
                 sendPlayerSpliceOptions(game, startPlayer);
@@ -632,7 +638,9 @@ public final class ButtonHelperTwilightsFall {
             }
         }
         if (game.isFowMode()) {
-            MessageHelper.sendMessageToChannel(game.getMainGameChannel(), "The splice order has been reversed.");
+            MessageHelper.sendMessageToChannel(
+                    game.getMainGameChannel(),
+                    Texts.getBean().render(Msg.of("common.game.reverse"), Lang.of(game), game));
         } else {
             MessageHelper.sendMessageToChannel(
                     game.getMainGameChannel(),
@@ -961,7 +969,8 @@ public final class ButtonHelperTwilightsFall {
                                 if (u.getAlias().contains("tf-") || u.getAlias().contains("tk-")) {
                                     List<Button> buttons = new ArrayList<>();
                                     buttons.add(Buttons.green("keepUnit_" + u.getAlias(), "Keep " + u.getName()));
-                                    buttons.add(Buttons.red("deleteButtons", "Keep the New Unit"));
+                                    buttons.add(Buttons.red(
+                                            "deleteButtons", Msg.of("common.game.keepUnit.button"), Lang.of(game)));
                                     MessageHelper.sendMessageToChannel(
                                             player.getCorrectChannel(),
                                             player.getRepresentation() + " you automatically lost the "
@@ -1586,7 +1595,8 @@ public final class ButtonHelperTwilightsFall {
                         if (u.getAlias().contains("tf-") || u.getAlias().contains("tk-")) {
                             List<Button> buttons = new ArrayList<>();
                             buttons.add(Buttons.green("keepUnit_" + u.getAlias(), "Keep " + u.getName()));
-                            buttons.add(Buttons.red("deleteButtons", "Keep the New Unit"));
+                            buttons.add(
+                                    Buttons.red("deleteButtons", Msg.of("common.game.keepUnit.button"), Lang.of(game)));
                             MessageHelper.sendMessageToChannel(
                                     player.getCorrectChannel(),
                                     player.getRepresentationNoPing() + " you automatically lost the "

@@ -11,6 +11,9 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.leader.agent.AgentLifecycle;
@@ -63,7 +66,9 @@ public final class VerydithAgent extends AgentModule<VerydithAgent.NoteExchange>
         }
         Player sender = game.getPlayerFromColorOrFaction(buttonID.substring(CHOOSE_RECEIVER.length()));
         if (sender == null) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Could not find player.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Texts.getBean().render(Msg.of("common.game.playerMissing"), Lang.of(game), game));
             ButtonHelper.deleteMessage(event);
             return;
         }

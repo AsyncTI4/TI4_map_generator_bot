@@ -54,6 +54,8 @@ import ti4.helpers.RandomHelper;
 import ti4.helpers.SortHelper;
 import ti4.helpers.URLReaderHelper;
 import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.MapPositionMapper;
@@ -1637,7 +1639,8 @@ public final class LoreService {
         String target = parts[4];
 
         if (player == null || !resolverUserID.equals(player.getUserID())) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "This choice isn't yours to make.");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(), Texts.getBean().render(Msg.of("common.game.choice"), Lang.of(game), game));
             return;
         }
 
@@ -1776,7 +1779,8 @@ public final class LoreService {
         String target = parts[3];
 
         if (player == null || !resolverUserID.equals(player.getUserID())) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "This roll isn't yours to make.");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(), Texts.getBean().render(Msg.of("common.game.roll"), Lang.of(game), game));
             return;
         }
 

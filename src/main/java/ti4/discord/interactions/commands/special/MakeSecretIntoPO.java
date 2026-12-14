@@ -9,6 +9,9 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.info.SecretObjectiveInfoService;
@@ -44,7 +47,8 @@ class MakeSecretIntoPO extends GameStateSubcommand {
         }
 
         if (playerWithSO == null) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Player not found.");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(), Texts.getBean().render(Msg.of("common.game.notFound"), Lang.of(game), game));
             return;
         }
         if (soName.isEmpty()) {

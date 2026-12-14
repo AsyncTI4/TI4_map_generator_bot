@@ -13,6 +13,9 @@ import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsTEButto
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.image.io.ImageResources;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -55,10 +58,20 @@ public final class CommandCounterHelper {
         if (player == null || !Mapper.isValidColor(player.getColor())) {
             if (event != null) {
                 MessageHelper.sendMessageToChannel(
-                        event.getMessageChannel(), "Cannot find player for whom to place a command token.");
+                        event.getMessageChannel(),
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("common.game.commandOwner"),
+                                        Lang.of(event, player == null ? null : player.getGame()),
+                                        null));
             } else if (player != null) {
                 MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(), "Cannot find player for whom to place a command token.");
+                        player.getCorrectChannel(),
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("common.game.commandOwner"),
+                                        Lang.of(player.getGame()),
+                                        player.getGame()));
             }
             return;
         }

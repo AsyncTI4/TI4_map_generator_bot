@@ -286,7 +286,7 @@ public final class ButtonHelperAbilities {
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                "Please choose the system to produce up to 2 ships in.",
+                Texts.getBean().render(Msg.of("common.game.produceShips"), Lang.of(game), game),
                 getTilesToRallyToTheCause(game, player));
     }
 
@@ -295,7 +295,7 @@ public final class ButtonHelperAbilities {
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                "Please choose the system to produce up to 2 ships in.",
+                Texts.getBean().render(Msg.of("common.game.produceShips"), Lang.of(game), game),
                 getTilesToRallyTheHorde(game, player));
     }
 
@@ -961,7 +961,8 @@ public final class ButtonHelperAbilities {
         Player pillaged = game.getPlayerFromColorOrFaction(pillage.targetColor());
         if (pillaged == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "Could not find player, please resolve manually.");
+                    player.getCorrectChannel(),
+                    Texts.getBean().render(Msg.of("common.game.playerManual"), Lang.of(game), game));
             return;
         }
         if (pillage.stage() == PillageButtonIds.Stage.UNCHECKED) {
@@ -1320,7 +1321,9 @@ public final class ButtonHelperAbilities {
         Button DoneExhausting = Buttons.DONE_EXHAUSTING_PLANETS_FINISH_COMPONENT_ACTION;
         buttons.add(DoneExhausting);
         MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(), "Use Buttons to Pay For The Mech", buttons);
+                player.getCorrectChannel(),
+                Texts.getBean().render(Msg.of("common.game.payMech"), Lang.of(game), game),
+                buttons);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
@@ -1992,9 +1995,14 @@ public final class ButtonHelperAbilities {
                 buttons.add(remove);
                 buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
                 planetButtons.add(Buttons.DECLINE_DELETE_BUTTONS);
-                MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), "Resolve Remove", buttons);
                 MessageHelper.sendMessageToChannelWithButtons(
-                        player.getCorrectChannel(), "Resolve Explore", planetButtons);
+                        player.getCorrectChannel(),
+                        Texts.getBean().render(Msg.of("common.game.remove"), Lang.of(game), game),
+                        buttons);
+                MessageHelper.sendMessageToChannelWithButtons(
+                        player.getCorrectChannel(),
+                        Texts.getBean().render(Msg.of("common.game.explore"), Lang.of(game), game),
+                        planetButtons);
                 player.setHasUsedEnvironmentPlunderAbility(true);
             }
         }

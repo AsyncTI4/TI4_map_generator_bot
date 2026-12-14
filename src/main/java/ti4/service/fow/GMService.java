@@ -37,6 +37,9 @@ import ti4.helpers.RandomHelper;
 import ti4.helpers.RelicHelper;
 import ti4.helpers.ThreadGetter;
 import ti4.helpers.adjacency.AdjacencyPurpose;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.image.map.CompactOverviewGenerator;
 import ti4.image.map.MapRenderPipeline;
 import ti4.logging.BotLogger;
@@ -285,7 +288,9 @@ public final class GMService {
         List<String> reports = HandCheckService.reports(game, option);
         if (reports.isEmpty()) {
             MessageHelper.sendMessageToChannelWithButtons(
-                    event.getChannel(), "Please choose what to look for:", HAND_CHECK_BUTTONS);
+                    event.getChannel(),
+                    Texts.getBean().render(Msg.of("common.game.lookFor"), Lang.of(game), game),
+                    HAND_CHECK_BUTTONS);
             return;
         }
         reports.forEach(report -> MessageHelper.sendMessageToChannel(event.getChannel(), report));

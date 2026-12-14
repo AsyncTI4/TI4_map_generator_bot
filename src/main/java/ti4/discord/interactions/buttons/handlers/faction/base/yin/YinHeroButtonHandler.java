@@ -17,6 +17,9 @@ import ti4.helpers.AliasHandler;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.combat.StartCombatService;
 import ti4.service.emoji.UnitEmojis;
@@ -55,7 +58,9 @@ class YinHeroButtonHandler {
                             .withPageNavPrefix(planetPrefix + "_"),
                     new ArrayList<>());
             MessageHelper.sendMessageToChannelWithButtons(
-                    event.getChannel(), "Please choose which planet to invade.", fogButtons);
+                    event.getChannel(),
+                    Texts.getBean().render(Msg.of("common.game.invade"), Lang.of(game), game),
+                    fogButtons);
             return;
         }
         List<Button> buttons = AgendaRiderHelper.getPlayerOutcomeButtons(game, null, "yinHeroTarget", null);
@@ -104,7 +109,9 @@ class YinHeroButtonHandler {
                 buttons.add(Buttons.green(planetPrefix + planet, Helper.getPlanetRepresentation(planet, game)));
             }
             MessageHelper.sendMessageToChannelWithButtons(
-                    event.getChannel(), "Please choose which planet to invade.", buttons);
+                    event.getChannel(),
+                    Texts.getBean().render(Msg.of("common.game.invade"), Lang.of(game), game),
+                    buttons);
             ButtonHelper.deleteMessage(event);
         } else {
             for (Tile tile : game.getTileMap().values()) {
@@ -129,7 +136,9 @@ class YinHeroButtonHandler {
                 }
             }
             MessageHelper.sendMessageToChannelWithButtons(
-                    event.getChannel(), "Please choose which planet to invade.", buttons);
+                    event.getChannel(),
+                    Texts.getBean().render(Msg.of("common.game.invade"), Lang.of(game), game),
+                    buttons);
         }
     }
 

@@ -23,6 +23,9 @@ import ti4.helpers.Units.UnitType;
 import ti4.helpers.thirtyk.ThirtyKRelicHooks;
 import ti4.helpers.thirtyk.ThirtyKRelics;
 import ti4.helpers.thirtyk.ThirtyKTransactions;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.ActionCardModel;
 import ti4.model.ExploreModel;
@@ -213,7 +216,10 @@ class ThirtyKRelicButtonHandler {
     @ButtonHandler("thirtyKDeadlineMove_")
     public static void deadlineMove(ButtonInteractionEvent event, Player player, String buttonID) {
         if (player.getTacticalCC() < 1) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Your tactic pool is empty.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Texts.getBean()
+                            .render(Msg.of("common.game.tacticsEmpty"), Lang.of(player.getGame()), player.getGame()));
             ButtonHelper.deleteMessage(event);
             return;
         }

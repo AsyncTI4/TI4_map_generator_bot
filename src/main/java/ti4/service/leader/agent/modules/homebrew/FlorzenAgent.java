@@ -16,6 +16,9 @@ import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.leader.agent.AgentLifecycle;
@@ -110,7 +113,8 @@ public final class FlorzenAgent extends TargetedAgent {
         String attachment = StringUtils.substringAfter(destinationAndAttachment, "_");
         if (!moveAttachment(game, source, destination, attachment)) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "That attachment is no longer there, please resolve manually.");
+                    event.getMessageChannel(),
+                    Texts.getBean().render(Msg.of("common.game.attachmentGone"), Lang.of(game), game));
             return;
         }
         MessageHelper.sendMessageToChannel(

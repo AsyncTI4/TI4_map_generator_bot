@@ -9,6 +9,9 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.abilities.MahactTokenService;
 
@@ -29,7 +32,8 @@ public class AddAllianceMember extends GameStateSubcommand {
         Game game = getGame();
         Player player = getPlayer();
         if (!player.isRealPlayer()) {
-            MessageHelper.sendMessageToEventChannel(event, "Player could not be found");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Texts.getBean().render(Msg.of("common.game.playerLookup"), Lang.of(game), game));
             return;
         }
         Player otherPlayer = CommandHelper.getOtherPlayerFromEvent(game, event);

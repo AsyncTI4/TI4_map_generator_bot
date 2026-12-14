@@ -1119,7 +1119,7 @@ public class ActionCardHelper {
             MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
                     mainGameChannel, message, Collections.singletonList(acEmbed), null, pingPrompt);
             if (actionCardIsSabotageOrShatter && game.isWildWildGalaxyMode()) {
-                Button codex1 = Buttons.green("codexCardPick_1", "Card #1");
+                Button codex1 = Buttons.green("codexCardPick_1", Msg.of("common.game.firstCard.button"), Lang.of(game));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
                         player.getRepresentation()

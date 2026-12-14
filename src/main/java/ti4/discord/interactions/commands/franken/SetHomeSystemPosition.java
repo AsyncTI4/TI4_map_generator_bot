@@ -9,6 +9,9 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 class SetHomeSystemPosition extends GameStateSubcommand {
@@ -31,12 +34,16 @@ class SetHomeSystemPosition extends GameStateSubcommand {
         String hsTileString = event.getOption(Constants.HS_TILE_POSITION, null, OptionMapping::getAsString);
         if ("none".equalsIgnoreCase(hsTileString)) {
             player.setHomeSystemPosition(null);
-            MessageHelper.sendMessageToEventChannel(event, "Home system reset");
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Texts.getBean()
+                            .render(Msg.of("common.game.homeReset"), Lang.of(player.getGame()), player.getGame()));
         } else {
             Game game = getGame();
             Tile hsTile = game.getTileByPosition(hsTileString);
             if (hsTile == null) {
-                MessageHelper.sendMessageToEventChannel(event, "Invalid tile position.");
+                MessageHelper.sendMessageToEventChannel(
+                        event, Texts.getBean().render(Msg.of("common.game.tilePosition"), Lang.of(game), game));
             } else {
                 player.setHomeSystemPosition(hsTileString);
                 player.setPlayerStatsAnchorPosition(hsTileString);

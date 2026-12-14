@@ -13,6 +13,8 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -24,8 +26,8 @@ class CymiaeButtonHandler {
         List<Button> buttons = new ArrayList<>();
         String msg2 = player.getRepresentationNoPing() + " is choosing to resolve their **Autonetic Memory** ability.";
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg2);
-        buttons.add(Buttons.green("autoneticMemoryStep3a", "Pick Action Card From the Discard"));
-        buttons.add(Buttons.blue("autoneticMemoryStep3b", "Drop 1 infantry"));
+        buttons.add(Buttons.green("autoneticMemoryStep3a", Msg.of("common.game.actionDiscard.button"), Lang.of(game)));
+        buttons.add(Buttons.blue("autoneticMemoryStep3b", Msg.of("common.game.drop.button"), Lang.of(game)));
         String msg = player.getRepresentationUnfogged()
                 + ", you have the ability to either draw a card from the discard (and then discard a card) or place 1 infantry on a planet you control.";
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);

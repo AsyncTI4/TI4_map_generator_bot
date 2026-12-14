@@ -8,6 +8,9 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 class PutEventBottom extends GameStateSubcommand {
@@ -29,9 +32,13 @@ class PutEventBottom extends GameStateSubcommand {
     private static void putBottom(int eventID, Game game, Player player) {
         boolean success = game.putEventBottom(eventID, player);
         if (success) {
-            MessageHelper.sendMessageToChannel(game.getActionsChannel(), "Event put on bottom of deck.");
+            MessageHelper.sendMessageToChannel(
+                    game.getActionsChannel(),
+                    Texts.getBean().render(Msg.of("common.game.eventBottom"), Lang.of(game), game));
         } else {
-            MessageHelper.sendMessageToChannel(game.getActionsChannel(), "No Event ID found.");
+            MessageHelper.sendMessageToChannel(
+                    game.getActionsChannel(),
+                    Texts.getBean().render(Msg.of("common.game.eventIdAbsent"), Lang.of(game), game));
         }
     }
 }

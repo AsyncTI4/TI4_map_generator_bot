@@ -20,6 +20,9 @@ import ti4.helpers.Units.UnitType;
 import ti4.helpers.thirtyk.ThirtyKCards;
 import ti4.helpers.thirtyk.ThirtyKRelicHooks;
 import ti4.helpers.thirtyk.ThirtyKRelics;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.unit.AddUnitService;
 import ti4.service.unit.DestroyUnitService;
@@ -55,7 +58,9 @@ class ThirtyKRelicBoardButtonHandler {
         Tile tile = game.getTileFromPlanet(planetName);
         Planet planet = game.getPlanetsInfo().get(planetName);
         if (owner == null || tile == null || planet == null || planet.getUnitCount(UnitType.Infantry, owner) < 1) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "There is no such infantry to remove.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Texts.getBean().render(Msg.of("common.game.infantryMissing"), Lang.of(game), game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -115,7 +120,9 @@ class ThirtyKRelicBoardButtonHandler {
                 .anyMatch(planet -> planet.getName().equals(choice));
         Tile tile = game.getTileFromPlanet(choice);
         if (!eligible || tile == null) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "That planet is no longer eligible.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Texts.getBean().render(Msg.of("common.game.planetIneligible"), Lang.of(game), game));
             return;
         }
         if (!ThirtyKRelics.exhaustIfReady(game, player, event, ThirtyKRelics.DEEP_NETWORKS)) return;

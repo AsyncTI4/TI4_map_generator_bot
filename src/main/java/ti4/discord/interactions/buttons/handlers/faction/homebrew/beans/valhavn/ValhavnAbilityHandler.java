@@ -20,6 +20,8 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.planet.AddPlanetToPlayAreaService;
@@ -119,7 +121,10 @@ public class ValhavnAbilityHandler {
                     player.getRepresentationNoPing()
                             + ", you may use **War Stories** to explore a planet you control after winning this combat.",
                     List.of(
-                            Buttons.green("warStoriesPlanetExplore", "Explore a Planet You Control"),
+                            Buttons.green(
+                                    "warStoriesPlanetExplore",
+                                    Msg.of("common.game.exploreOwned.button"),
+                                    Lang.of(game)),
                             Buttons.DECLINE_DELETE_BUTTONS));
         }
         if (player.hasTech("thvanguardy")

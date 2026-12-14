@@ -30,6 +30,8 @@ import ti4.helpers.RandomHelper;
 import ti4.helpers.RiftUnitsHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.PromissoryNoteModel;
@@ -241,7 +243,8 @@ public final class RiftSetModeService {
 
     public static void addCapturedUnitsButton(List<Button> buttons, Game game) {
         if (!isActive(game)) return;
-        buttons.add(Buttons.gray("riftsetshowcaptured", "Show captured units", SourceEmojis.Eronous));
+        buttons.add(Buttons.gray(
+                "riftsetshowcaptured", Msg.of("common.game.captured.button"), Lang.of(game), SourceEmojis.Eronous));
     }
 
     @ButtonHandler(value = "riftsetshowcaptured", save = false)

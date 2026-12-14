@@ -7,6 +7,9 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.draft.DraftCategory;
 import ti4.draft.FrankenDrazDraft;
 import ti4.game.Game;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 class FrankenDrazFactionLimit extends GameStateSubcommand {
@@ -28,7 +31,8 @@ class FrankenDrazFactionLimit extends GameStateSubcommand {
 
         int limit = event.getOption(LIMIT).getAsInt();
         if (limit < 1) {
-            MessageHelper.sendMessageToEventChannel(event, "Faction limit must be at least 1.");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Texts.getBean().render(Msg.of("common.game.limit"), Lang.of(game), game));
             return;
         }
 

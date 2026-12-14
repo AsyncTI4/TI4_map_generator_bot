@@ -5,6 +5,9 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.draft.orchestrators.PublicSnakeDraftOrchestrator;
 
@@ -20,7 +23,7 @@ class PublicSnakeDraftOrchestratorSetDraftingPlayer extends GameStateSubcommand 
         if (orchestrator == null) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    "The draft isn't using the Public Snake Draft Orchestrator; you may need `/draft manage set_orchestrator public_snake`.");
+                    Texts.getBean().render(Msg.of("common.game.snakeRequired"), Lang.of(getGame()), getGame()));
             return;
         }
 
@@ -33,7 +36,9 @@ class PublicSnakeDraftOrchestratorSetDraftingPlayer extends GameStateSubcommand 
         }
 
         orchestrator.setCurrentPlayerIndex(playerOrder.indexOf(userId));
-        MessageHelper.sendMessageToChannel(event.getChannel(), "Drafting player was set.");
+        MessageHelper.sendMessageToChannel(
+                event.getChannel(),
+                Texts.getBean().render(Msg.of("common.game.draftingPlayer"), Lang.of(getGame()), getGame()));
         orchestrator.validateState(getGame().getDraftManager());
     }
 }

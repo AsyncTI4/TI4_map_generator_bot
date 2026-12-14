@@ -14,6 +14,9 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.emoji.CardEmojis;
@@ -79,7 +82,9 @@ public class VisionOfElepharHandler {
     private static void lookAtActionCardDeck(Game game, Player player) {
         List<String> deck = game.getActionCards();
         if (deck.isEmpty()) {
-            MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), "The action card deck is empty.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCardsInfoThread(),
+                    Texts.getBean().render(Msg.of("common.game.actionEmpty"), Lang.of(game), game));
             return;
         }
         List<MessageEmbed> embeds = topAndBottom(deck).stream()

@@ -8,6 +8,9 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.ActionCardModel;
 import ti4.model.Mapper;
@@ -31,7 +34,9 @@ public class MorphaBreakthroughHandler {
         if (!player.hasUnlockedBreakthrough(METAMORPHIC)) return;
         String actionCardId = game.drawActionCardToMetamorphic();
         if (actionCardId == null) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "The action card deck is empty.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Texts.getBean().render(Msg.of("common.game.actionEmpty"), Lang.of(game), game));
             return;
         }
         ActionCardModel actionCard = Mapper.getActionCard(actionCardId);

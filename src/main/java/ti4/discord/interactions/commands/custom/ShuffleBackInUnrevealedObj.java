@@ -8,6 +8,9 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
 import ti4.helpers.StringHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 class ShuffleBackInUnrevealedObj extends GameStateSubcommand {
@@ -29,7 +32,8 @@ class ShuffleBackInUnrevealedObj extends GameStateSubcommand {
         int location = event.getOption(Constants.LOCATION1).getAsInt();
         int stage = event.getOption(Constants.STAGE_1_OR_2).getAsInt();
         if (stage != 1 && stage != 2) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Stage must be 1 or 2.");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(), Texts.getBean().render(Msg.of("common.game.stage"), Lang.of(game), game));
             return;
         }
         List<String> unrevealed =

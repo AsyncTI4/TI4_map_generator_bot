@@ -2689,7 +2689,8 @@ public class CombatRollService {
                                     }
                                 }
                             }
-                            buttons.add(Buttons.red("deleteButtons", "No Valid Exploration"));
+                            buttons.add(Buttons.red(
+                                    "deleteButtons", Msg.of("common.game.noExplore.button"), Lang.of(game)));
                             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
                         }
                     }
@@ -2715,7 +2716,8 @@ public class CombatRollService {
                                     buttons.addAll(planetButtons);
                                 }
                             }
-                            buttons.add(Buttons.red("deleteButtons", "No Valid Exploration"));
+                            buttons.add(Buttons.red(
+                                    "deleteButtons", Msg.of("common.game.noExplore.button"), Lang.of(game)));
                             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
                         }
                     }

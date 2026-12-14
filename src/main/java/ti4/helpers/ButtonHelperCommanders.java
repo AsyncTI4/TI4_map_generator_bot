@@ -32,6 +32,7 @@ import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.ActionCardModel;
@@ -611,7 +612,8 @@ public class ButtonHelperCommanders {
             case "relics" -> {
                 List<String> relicDeck = game.getAllRelics();
                 if (relicDeck.isEmpty()) {
-                    MessageHelper.sendMessageToEventChannel(event, "Relic deck is empty.");
+                    MessageHelper.sendMessageToEventChannel(
+                            event, Texts.getBean().render(Msg.of("common.game.relicDeckEmpty"), Lang.of(game), game));
                     return;
                 }
                 String relicID = relicDeck.getFirst();
@@ -668,7 +670,8 @@ public class ButtonHelperCommanders {
             case "relics" -> {
                 List<String> relicDeck = game.getAllRelics();
                 if (relicDeck.isEmpty()) {
-                    MessageHelper.sendMessageToEventChannel(event, "Relic deck is empty");
+                    MessageHelper.sendMessageToEventChannel(
+                            event, Texts.getBean().render(Msg.of("common.game.relicEmpty"), Lang.of(game), game));
                     return;
                 }
                 String relicID = relicDeck.getFirst();

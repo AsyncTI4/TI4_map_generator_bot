@@ -19,6 +19,8 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.RegexHelper;
 import ti4.helpers.Units.UnitKey;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -262,7 +264,7 @@ public class HallowedService {
 
     private static void addHallowSystemCompletionButton(List<Button> buttons, Game game, Player player) {
         if (!isHeroHallowing(game, player)) {
-            buttons.add(Buttons.blue("deleteButtons", "Done Hallowing Units"));
+            buttons.add(Buttons.blue("deleteButtons", Msg.of("common.game.hallowedDone.button"), Lang.of(game)));
             return;
         }
         buttons.add(Buttons.red(player.factionButtonChecker() + "valdyrjurHeroFinishHallow", "Done Hallowing Units"));
@@ -270,7 +272,7 @@ public class HallowedService {
 
     private static void addHallowUnitCompletionButton(List<Button> buttons, Game game, Player player) {
         if (!isHeroHallowing(game, player)) {
-            buttons.add(Buttons.blue("deleteButtons", "Done Hallowing Units"));
+            buttons.add(Buttons.blue("deleteButtons", Msg.of("common.game.hallowedDone.button"), Lang.of(game)));
             return;
         }
         buttons.add(

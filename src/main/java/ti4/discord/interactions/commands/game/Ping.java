@@ -8,6 +8,9 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 class Ping extends GameStateSubcommand {
@@ -26,7 +29,8 @@ class Ping extends GameStateSubcommand {
         MessageChannel channel = event.getMessageChannel();
         if (channel instanceof ThreadChannel threadChannel) {
             if (threadChannel.getName().toLowerCase().contains("cards info")) {
-                MessageHelper.sendMessageToChannel(threadChannel, "Pinging game in main channel...");
+                MessageHelper.sendMessageToChannel(
+                        threadChannel, Texts.getBean().render(Msg.of("common.game.ping"), Lang.of(game), game));
                 channel = game.getMainGameChannel();
             }
         }

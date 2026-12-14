@@ -16,6 +16,9 @@ import ti4.helpers.Constants;
 import ti4.helpers.Helper;
 import ti4.helpers.StringHelper;
 import ti4.helpers.Units.UnitKey;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.RemoveCommandCounterService;
 
@@ -63,7 +66,9 @@ class MoveAllUnits extends GameStateSubcommand {
         Tile tileTo = CommandHelper.getTile(
                 event, game, event.getOption(Constants.TILE_NAME_TO).getAsString());
         if (tileTo == null) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Could not find the system you're moving to.");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Texts.getBean().render(Msg.of("common.game.destinationMissing"), Lang.of(game), game));
             return;
         }
 

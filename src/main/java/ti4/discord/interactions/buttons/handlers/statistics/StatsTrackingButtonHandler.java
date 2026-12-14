@@ -7,6 +7,9 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 
@@ -38,7 +41,9 @@ public class StatsTrackingButtonHandler {
             replacementPlayer.setStatsTrackedUserID(replacementUserId);
             String trackedName = replacementPlayer.getUser().getName();
             replacementPlayer.setStatsTrackedUserName(trackedName);
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Stats will be tracked for you.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Texts.getBean().render(Msg.of("common.game.stats"), Lang.of(game), game));
         } else {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(), "Stats will be tracked for the replaced player.");

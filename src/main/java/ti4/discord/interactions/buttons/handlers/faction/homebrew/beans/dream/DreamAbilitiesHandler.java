@@ -14,6 +14,9 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.combat.CombatRollService;
@@ -52,13 +55,15 @@ public class DreamAbilitiesHandler {
     @ButtonHandler("dream_remove_nexus_")
     public static void removeNexusToken(ButtonInteractionEvent event, Game game, Player player, String buttonID) {
         if (game.getRealPlayers().stream().noneMatch(dreamPlayer -> dreamPlayer.hasAbility("the_waking"))) {
-            MessageHelper.sendMessageToEventChannel(event, "The Waking is not in play.");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Texts.getBean().render(Msg.of("common.game.waking"), Lang.of(game), game));
             return;
         }
         String position = buttonID.replace("dream_remove_nexus_", "");
         Tile tile = game.getTileByPosition(position);
         if (tile == null) {
-            MessageHelper.sendMessageToEventChannel(event, "Could not find that system.");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Texts.getBean().render(Msg.of("common.game.systemMissing"), Lang.of(game), game));
             return;
         }
 
@@ -72,7 +77,8 @@ public class DreamAbilitiesHandler {
         }
 
         if (!removePhysicalNexusToken(tile)) {
-            MessageHelper.sendMessageToEventChannel(event, "Failed to remove the nexus token from that system.");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Texts.getBean().render(Msg.of("common.game.nexusRemove"), Lang.of(game), game));
             return;
         }
 
@@ -133,13 +139,15 @@ public class DreamAbilitiesHandler {
     public static void presentIncomprehensibleChoices(
             ButtonInteractionEvent event, Game game, Player player, String buttonID) {
         if (!player.hasAbility("incomprehensible_form")) {
-            MessageHelper.sendMessageToEventChannel(event, "Only a player with Incomprehensible Form may use this.");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Texts.getBean().render(Msg.of("common.game.formOnly"), Lang.of(game), game));
             return;
         }
         String pos = buttonID.replace("incomprehensible_form_", "");
         Tile tile = game.getTileByPosition(pos);
         if (tile == null) {
-            MessageHelper.sendMessageToEventChannel(event, "Could not find that system.");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Texts.getBean().render(Msg.of("common.game.systemMissing"), Lang.of(game), game));
             return;
         }
 
@@ -176,7 +184,8 @@ public class DreamAbilitiesHandler {
     public static void useIncomprehensibleForm(
             ButtonInteractionEvent event, Game game, Player player, String buttonID) {
         if (!player.hasAbility("incomprehensible_form")) {
-            MessageHelper.sendMessageToEventChannel(event, "Only a player with Incomprehensible Form may use this.");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Texts.getBean().render(Msg.of("common.game.formOnly"), Lang.of(game), game));
             return;
         }
         boolean choiceFlagship = buttonID.contains("_use_flagship_");
@@ -185,7 +194,8 @@ public class DreamAbilitiesHandler {
                 .replace("incomprehensible_form_", "");
         Tile tile = game.getTileByPosition(pos);
         if (tile == null) {
-            MessageHelper.sendMessageToEventChannel(event, "Could not find that system.");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Texts.getBean().render(Msg.of("common.game.systemMissing"), Lang.of(game), game));
             return;
         }
 

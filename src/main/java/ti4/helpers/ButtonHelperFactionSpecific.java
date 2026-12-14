@@ -54,6 +54,7 @@ import ti4.helpers.adjacency.Adjacency;
 import ti4.helpers.thundersedge.DSHelperBreakthroughs;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.AgendaModel;
@@ -2208,7 +2209,7 @@ public final class ButtonHelperFactionSpecific {
         Player yssaril = findPNOwner("spynet", game);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                "Use buttons to take 1 action card.",
+                Texts.getBean().render(Msg.of("common.game.takeAction"), Lang.of(game), game),
                 ActionCardHelper.getToBeStolenActionCardButtons(yssaril));
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
@@ -2640,7 +2641,8 @@ public final class ButtonHelperFactionSpecific {
         Player p2 = game.getPlayerFromColorOrFaction(buttonID.split("_")[1]);
         if (p2 == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "Could not resolve second player, please resolve manually.");
+                    player.getCorrectChannel(),
+                    Texts.getBean().render(Msg.of("common.game.secondManual"), Lang.of(game), game));
             return;
         }
         List<Button> buttons = new ArrayList<>();
@@ -2663,7 +2665,8 @@ public final class ButtonHelperFactionSpecific {
         Player player2 = game.getPlayerFromColorOrFaction(buttonID.split("_")[1]);
         if (player2 == null) {
             MessageHelper.sendMessageToChannel(
-                    player1.getCorrectChannel(), "Could not resolve second player, please resolve manually.");
+                    player1.getCorrectChannel(),
+                    Texts.getBean().render(Msg.of("common.game.secondManual"), Lang.of(game), game));
             return;
         }
 
@@ -2776,7 +2779,8 @@ public final class ButtonHelperFactionSpecific {
         Player p2 = game.getPlayerFromColorOrFaction(receiverFaction);
         if (p2 == null) {
             MessageHelper.sendMessageToChannel(
-                    hacan.getCorrectChannel(), "Could not resolve second player, please resolve manually.");
+                    hacan.getCorrectChannel(),
+                    Texts.getBean().render(Msg.of("common.game.secondManual"), Lang.of(game), game));
             return;
         }
 
@@ -2833,7 +2837,8 @@ public final class ButtonHelperFactionSpecific {
         Player player = game.getPlayerFromColorOrFaction(faction);
         if (player == null) {
             MessageHelper.sendMessageToChannel(
-                    cabal.getCorrectChannel(), "Could not resolve second player, please resolve manually.");
+                    cabal.getCorrectChannel(),
+                    Texts.getBean().render(Msg.of("common.game.secondManual"), Lang.of(game), game));
             return;
         }
 
@@ -3643,7 +3648,8 @@ public final class ButtonHelperFactionSpecific {
     public static void redCreussWashPartial(Player player, Game game, ButtonInteractionEvent event, String buttonID) {
         if (player.getCommodities() == 0) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), "Something went wrong - you don't have any commodities.");
+                    event.getChannel(),
+                    Texts.getBean().render(Msg.of("common.game.noCommodities"), Lang.of(game), game));
             return;
         }
         String other = buttonID.split("_")[1];
@@ -3700,14 +3706,15 @@ public final class ButtonHelperFactionSpecific {
             return;
         }
         MessageHelper.sendMessageToChannel(
-                event.getChannel(), "Something went wrong - couldn't find the other player.");
+                event.getChannel(), Texts.getBean().render(Msg.of("common.game.otherMissing"), Lang.of(game), game));
     }
 
     @ButtonHandler("redCreussWashFull")
     public static void redCreussWashFull(Player player, Game game, ButtonInteractionEvent event, String buttonID) {
         if (player.getCommodities() == 0) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), "Something went wrong - you don't have any commodities.");
+                    event.getChannel(),
+                    Texts.getBean().render(Msg.of("common.game.noCommodities"), Lang.of(game), game));
             return;
         }
         String other = buttonID.split("_")[1];
@@ -3758,7 +3765,7 @@ public final class ButtonHelperFactionSpecific {
             return;
         }
         MessageHelper.sendMessageToChannel(
-                event.getChannel(), "Something went wrong - couldn't find the other player.");
+                event.getChannel(), Texts.getBean().render(Msg.of("common.game.otherMissing"), Lang.of(game), game));
     }
 
     public static void checkIihqAttachment(Game game) {
@@ -4067,7 +4074,9 @@ public final class ButtonHelperFactionSpecific {
             buttons3.addAll(VeiledHeartService.getVeiledDiscardButtonsForRedDeploy(p1));
         }
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getMessageChannel(), "Please discard an ability or genome.", buttons3);
+                event.getMessageChannel(),
+                Texts.getBean().render(Msg.of("common.game.discardChoice"), Lang.of(game), game),
+                buttons3);
     }
 
     public static boolean isCabalBlockadedByPlayer(Player player, Game game, Player cabal) {
@@ -4195,7 +4204,8 @@ public final class ButtonHelperFactionSpecific {
         String planet = ButtonHelperActionCards.getBestResPlanetInHomeSystem(killer, game);
         if (planet.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "Could not find a planet to place commodities on.");
+                    player.getCorrectChannel(),
+                    Texts.getBean().render(Msg.of("common.game.commodityPlanet"), Lang.of(game), game));
             return;
         }
         int newAmount = game.changeCommsOnPlanet(winnings, planet);
@@ -4261,7 +4271,9 @@ public final class ButtonHelperFactionSpecific {
     public static List<Button> getUnitButtonsForVortex(Player player, Game game) {
         List<Tile> tiles = CheckUnitContainmentService.getTilesContainingPlayersUnits(game, player, UnitType.Spacedock);
         if (tiles.isEmpty()) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Couldn't find any Dimensional Tears.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(),
+                    Texts.getBean().render(Msg.of("common.game.tears"), Lang.of(game), game));
             return Collections.emptyList();
         }
         Set<String> adjTiles = FoWHelper.getAdjacentTiles(game, tiles.getFirst().getPosition(), player, false);
@@ -4511,7 +4523,8 @@ public final class ButtonHelperFactionSpecific {
         Player player2 = game.getPlayerFromColorOrFaction(faction2);
         if (player2 == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "Could not find player, please resolve manually.");
+                    player.getCorrectChannel(),
+                    Texts.getBean().render(Msg.of("common.game.playerManual"), Lang.of(game), game));
             return;
         }
         if (!player2.getActionCards().containsValue(acNum)) {

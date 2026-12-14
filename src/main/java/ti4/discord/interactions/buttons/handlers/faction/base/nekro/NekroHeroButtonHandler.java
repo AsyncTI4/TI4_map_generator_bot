@@ -16,6 +16,9 @@ import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.Helper;
 import ti4.helpers.Units;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.TechnologyModel;
 import ti4.service.tech.ListTechService;
@@ -30,7 +33,9 @@ class NekroHeroButtonHandler {
         Planet unitHolder = game.getPlanetsInfo().get(planet);
         List<String> techTypes = unitHolder.getTechSpecialities();
         if (techTypes.isEmpty()) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "No technology specialties found.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(),
+                    Texts.getBean().render(Msg.of("common.game.specialties"), Lang.of(game), game));
             return;
         }
         StringBuilder message = new StringBuilder();

@@ -16,6 +16,9 @@ import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.game.StartPhaseService;
 import ti4.service.megagame.MegagameGroupService;
@@ -39,7 +42,8 @@ class SCPick extends GameStateSubcommand {
 
         Collection<Player> activePlayers = game.getRealPlayers();
         if (activePlayers.isEmpty()) {
-            MessageHelper.sendMessageToEventChannel(event, "No active players found.");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Texts.getBean().render(Msg.of("common.game.activeMissing"), Lang.of(game), game));
             return;
         }
 
@@ -62,12 +66,14 @@ class SCPick extends GameStateSubcommand {
         boolean pickSuccessful = PlayerStatsService.pickSC(event, game, player, option);
         Set<Integer> playerSCs = player.getSCs();
         if (!pickSuccessful) {
-            MessageHelper.sendMessageToEventChannel(event, "No strategy card picked.");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Texts.getBean().render(Msg.of("common.game.noStrategy"), Lang.of(game), game));
             return;
         }
         // ONLY DEAL WITH EXTRA PICKS IF IN FoW
         if (playerSCs.isEmpty()) {
-            MessageHelper.sendMessageToEventChannel(event, "No strategy card picked.");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Texts.getBean().render(Msg.of("common.game.noStrategy"), Lang.of(game), game));
             return;
         }
         if (MegagameGroupService.isActive(game)) {
@@ -131,7 +137,7 @@ class SCPick extends GameStateSubcommand {
                 game.setPhaseOfGame("strategy");
                 MessageHelper.sendMessageToChannelWithButtons(
                         privatePlayer.getPrivateChannel(),
-                        "Use buttons to pick your strategy card.",
+                        Texts.getBean().render(Msg.of("common.game.pickStrategy"), Lang.of(game), game),
                         Helper.getRemainingSCButtons(game, privatePlayer));
             }
         } else {

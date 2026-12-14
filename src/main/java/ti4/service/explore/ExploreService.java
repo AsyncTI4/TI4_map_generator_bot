@@ -720,7 +720,8 @@ public class ExploreService {
             case "leader" -> {
                 String leader = cardID.replace("gain", "");
                 player.addLeader(leader);
-                MessageHelper.sendMessageToEventChannel(event, "Leader has been added to your party");
+                MessageHelper.sendMessageToEventChannel(
+                        event, Texts.getBean().render(Msg.of("common.game.party"), Lang.of(game), game));
                 game.purgeExplore(ogID);
             }
             case Constants.ATTACH -> {

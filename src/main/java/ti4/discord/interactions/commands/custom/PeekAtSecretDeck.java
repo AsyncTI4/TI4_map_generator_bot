@@ -11,6 +11,9 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.RandomHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.info.SecretObjectiveInfoService;
@@ -45,7 +48,9 @@ class PeekAtSecretDeck extends GameStateSubcommand {
         } else {
             peekedSoIndexToDraw -= 1;
             if (peekedSoIndexToDraw < 0) {
-                MessageHelper.sendMessageToChannel(event.getChannel(), "Draw index must be greater than 0.");
+                MessageHelper.sendMessageToChannel(
+                        event.getChannel(),
+                        Texts.getBean().render(Msg.of("common.game.drawIndex"), Lang.of(game), game));
                 return;
             } else if (peekedSoIndexToDraw >= peekedObjectives.size()) {
                 MessageHelper.sendMessageToChannel(

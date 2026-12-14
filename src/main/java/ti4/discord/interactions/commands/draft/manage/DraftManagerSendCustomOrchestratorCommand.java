@@ -5,6 +5,9 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.draft.DraftButtonService;
 import ti4.service.draft.DraftManager;
@@ -30,7 +33,9 @@ class DraftManagerSendCustomOrchestratorCommand extends GameStateSubcommand {
         String commandKey = event.getOption(Constants.DRAFT_COMMAND_OPTION).getAsString();
         DraftOrchestrator orchestrator = draftManager.getOrchestrator();
         if (orchestrator == null) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "No orchestrator in the draft manager");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Texts.getBean().render(Msg.of("common.game.orchestrator"), Lang.of(game), game));
             return;
         }
         try {

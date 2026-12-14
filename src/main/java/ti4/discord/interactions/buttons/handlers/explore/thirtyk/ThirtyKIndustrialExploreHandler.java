@@ -16,6 +16,9 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperStats;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.AttachmentModel;
 import ti4.model.Mapper;
@@ -179,7 +182,8 @@ public class ThirtyKIndustrialExploreHandler {
             GenericInteractionCreateEvent event, Game game, Player player, String planetID) {
         String next = game.drawExplore(INDUSTRIAL);
         if (next == null) {
-            MessageHelper.sendMessageToEventChannel(event, "The industrial exploration deck is empty.");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Texts.getBean().render(Msg.of("common.game.industrial"), Lang.of(game), game));
             return;
         }
         Tile tile = game.getTileFromPlanet(planetID);

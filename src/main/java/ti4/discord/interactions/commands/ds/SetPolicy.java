@@ -12,6 +12,9 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.DiscordantStarsHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.UnitModel;
@@ -97,7 +100,10 @@ class SetPolicy extends GameStateSubcommand {
         // extra returns for the first time policies are set
         if (player.hasAbility("policies")) {
             player.removeAbility("policies");
-            MessageHelper.sendMessageToEventChannel(event, "Initiating Policies for Olradin.");
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Texts.getBean()
+                            .render(Msg.of("common.game.policies"), Lang.of(player.getGame()), player.getGame()));
             if (pol1 == null) {
                 pol1 = "+";
                 MessageHelper.sendMessageToEventChannel(
