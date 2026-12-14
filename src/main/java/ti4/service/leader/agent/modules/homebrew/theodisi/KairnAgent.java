@@ -274,9 +274,13 @@ public final class KairnAgent extends AgentModule<KairnAgent.Explorer> {
             return;
         }
         for (String card : drawn) {
-            if (!card.equals(values[3])) {
+            if (!card.equals(values[3]) && game.getAllExploreDiscard().contains(card)) {
                 game.addExplore(card);
             }
+        }
+        if (!game.getAllExploreDiscard().contains(values[3])
+                && game.getAllExplores().contains(values[3])) {
+            game.discardExplore(values[3]);
         }
         game.removeStoredValue(key);
         ExploreService.resolveExplore(
@@ -293,8 +297,15 @@ public final class KairnAgent extends AgentModule<KairnAgent.Explorer> {
     private static void drawExplores(Game game, Player holder, Player target, Planet planet, String trait) {
         List<String> drawn = new ArrayList<>();
         for (int index = 0; index < CARDS_DRAWN; index++) {
+            int retries = 2
+                            * (game.getExploreDeck(trait).size()
+                                    + game.getExploreDiscard(trait).size())
+                    + 1;
             String card = game.drawExplore(trait);
-            if (card != null) {
+            while (card != null && drawn.contains(card) && retries-- > 0) {
+                card = game.drawExplore(trait);
+            }
+            if (card != null && !drawn.contains(card)) {
                 drawn.add(card);
             }
         }
