@@ -53,6 +53,12 @@
   "carrier2": {
     "name": "Транспортник II"
   },
+  "cavalry1": {
+    "name": "Кавалерия I"
+  },
+  "cavalry2": {
+    "name": "Кавалерия II"
+  },
   "crimson_destroyer": {
     "name": "Изгнанник I"
   },
