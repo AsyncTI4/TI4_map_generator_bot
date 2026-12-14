@@ -32,8 +32,6 @@ import ti4.helpers.ColorChangeHelper;
 import ti4.helpers.Constants;
 import ti4.i18n.Collation;
 import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.componentsV2.ComponentPanel;
 import ti4.message.componentsV2.PanelForms;
@@ -64,20 +62,19 @@ final class FowSetupPanelPlayers {
         List<Player> roster = game.getPlayers().values().stream()
                 .filter(player -> !player.isDummy())
                 .toList();
-        StringBuilder text = new StringBuilder(Texts.getBean().render(Msg.of("fow.roster.roles"), Lang.of(game), game));
+        StringBuilder text = new StringBuilder("Pick everyone who is **playing**. Anyone left out (a GM, helper or")
+                .append(" observer) is skipped for factions, positions and seat order. A GM who also plays should")
+                .append(" stay picked.\n\n");
         for (Player player : roster) {
             boolean playing = !state.getNonPlayingUserIds().contains(player.getUserID());
             text.append("> ")
                     .append(player.getUserName())
                     .append(": ")
-                    .append(
-                            playing
-                                    ? Texts.getBean().render(Msg.of("fow.roster.playing"), Lang.of(game), game)
-                                    : Texts.getBean().render(Msg.of("fow.roster.observer"), Lang.of(game), game))
+                    .append(playing ? "**Playing**" : "_GM / Observer_")
                     .append('\n');
         }
         if (roster.isEmpty()) {
-            text.append(Texts.getBean().render(Msg.of("fow.roster.empty"), Lang.of(game), game));
+            text.append("_Nobody has joined this game yet._");
         }
         List<ActionRow> rows = new ArrayList<>();
         List<List<Player>> pages = ListUtils.partition(roster, SelectMenu.OPTIONS_MAX_AMOUNT);
@@ -87,7 +84,7 @@ final class FowSetupPanelPlayers {
                             .withDefault(!state.getNonPlayingUserIds().contains(player.getUserID())))
                     .toList();
             rows.add(ActionRow.of(StringSelectMenu.create(ROLES_PREFIX + index)
-                    .setPlaceholder(Texts.getBean().render(Msg.of("fow.roster.none.placeholder"), Lang.of(game), game))
+                    .setPlaceholder("Nobody playing")
                     .addOptions(options)
                     .setRequiredRange(0, options.size())
                     .build()));
@@ -126,39 +123,35 @@ final class FowSetupPanelPlayers {
             return manualOrder(game, state);
         }
         List<Player> seats = FowSetupTableOrderService.seatCandidates(game, state);
-        StringBuilder text = new StringBuilder(Texts.getBean().render(Msg.of("fow.roster.order"), Lang.of(game), game))
-                .append(FowSetupTableOrderService.orderLines(game, state));
+        StringBuilder text =
+                new StringBuilder("### Seat order\n").append(FowSetupTableOrderService.orderLines(game, state));
         if (state.getDiceCount() != null && state.getDiceSides() != null) {
-            text.append(Texts.getBean()
-                    .render(
-                            Msg.of("fow.roster.progress")
-                                    .with("count", state.getDiceCount())
-                                    .with("sides", state.getDiceSides())
-                                    .with("done", state.getDiceRolls().size())
-                                    .with("total", seats.size()),
-                            Lang.of(game),
-                            game));
+            text.append("\n**Dice:** ")
+                    .append(state.getDiceCount())
+                    .append('d')
+                    .append(state.getDiceSides())
+                    .append(", roll buttons are in each player's private channel. ")
+                    .append(state.getDiceRolls().size())
+                    .append('/')
+                    .append(seats.size())
+                    .append(" rolled.\n");
         }
         if (!state.getDiceRolls().isEmpty()) {
-            text.append(Texts.getBean().render(Msg.of("fow.roster.rolls"), Lang.of(game), game))
-                    .append(FowSetupTableOrderService.rollLines(game, state));
+            text.append("### Rolls so far\n").append(FowSetupTableOrderService.rollLines(game, state));
         }
-        text.append(Texts.getBean().render(Msg.of("fow.roster.help"), Lang.of(game), game));
+        text.append("\n-# **Manual** picks seats one at a time. **Dice** sends each player a private roll button;")
+                .append(" resolve once the rolls are in. The speaker is set on its own, below.");
 
         List<ActionRow> rows = new ArrayList<>();
         if (!seats.isEmpty()) {
-            rows.add(ActionRow.of(playerSelect(
-                    SPEAKER,
-                    seats,
-                    Texts.getBean().render(Msg.of("fow.roster.speaker.placeholder"), Lang.of(game), game),
-                    game.getSpeaker())));
+            rows.add(ActionRow.of(playerSelect(SPEAKER, seats, "Pick the speaker", game.getSpeaker())));
         }
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.blue(MANUAL_ORDER, Msg.of("fow.roster.manual.button"), Lang.of(game)));
-        buttons.add(Buttons.blue(DICE_MODAL, Msg.of("fow.roster.dice.button"), Lang.of(game)));
+        buttons.add(Buttons.blue(MANUAL_ORDER, "Manual order"));
+        buttons.add(Buttons.blue(DICE_MODAL, "Configure dice..."));
         if (!state.getDiceRolls().isEmpty()) {
-            buttons.add(Buttons.green(RESOLVE_LOWEST, Msg.of("fow.roster.low.button"), Lang.of(game)));
-            buttons.add(Buttons.green(RESOLVE_MIDDLE, Msg.of("fow.roster.closest.button"), Lang.of(game)));
+            buttons.add(Buttons.green(RESOLVE_LOWEST, "Resolve: lowest first"));
+            buttons.add(Buttons.green(RESOLVE_MIDDLE, "Resolve: closest to 50"));
         }
         rows.add(ActionRow.of(buttons));
         return PanelView.of(List.of(TextDisplay.of(text.toString())), rows);
@@ -166,7 +159,7 @@ final class FowSetupPanelPlayers {
 
     private static PanelView manualOrder(Game game, FowSetupWizardState state) {
         List<String> picks = state.getManualOrderPicks();
-        StringBuilder text = new StringBuilder(Texts.getBean().render(Msg.of("fow.roster.seats"), Lang.of(game), game));
+        StringBuilder text = new StringBuilder("### Manual seat order\n");
         for (int index = 0; index < picks.size(); index++) {
             Player player = game.getPlayer(picks.get(index));
             text.append("> ")
@@ -178,26 +171,12 @@ final class FowSetupPanelPlayers {
         List<Player> remaining = FowSetupTableOrderService.seatCandidates(game, state).stream()
                 .filter(player -> !picks.contains(player.getUserID()))
                 .toList();
-        text.append(
-                remaining.isEmpty()
-                        ? Texts.getBean().render(Msg.of("fow.roster.all"), Lang.of(game), game)
-                        : Texts.getBean()
-                                .render(Msg.of("fow.roster.pick").with("seat", picks.size() + 1), Lang.of(game), game));
+        text.append(remaining.isEmpty() ? "Everyone has a seat." : "Pick seat #" + (picks.size() + 1) + '.');
         List<ActionRow> rows = new ArrayList<>();
         if (!remaining.isEmpty()) {
-            rows.add(ActionRow.of(playerSelect(
-                    SEAT,
-                    remaining,
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("fow.roster.seat.placeholder").with("seat", picks.size() + 1),
-                                    Lang.of(game),
-                                    game),
-                    null)));
+            rows.add(ActionRow.of(playerSelect(SEAT, remaining, "Seat #" + (picks.size() + 1), null)));
         }
-        rows.add(ActionRow.of(
-                Buttons.gray(MANUAL_ORDER, Msg.of("fow.roster.reset.button"), Lang.of(game)),
-                FowSetupPanel.backButton(game)));
+        rows.add(ActionRow.of(Buttons.gray(MANUAL_ORDER, "Start over"), FowSetupPanel.backButton()));
         return PanelView.subView(List.of(TextDisplay.of(text.toString())), rows, false);
     }
 
@@ -219,11 +198,7 @@ final class FowSetupPanelPlayers {
         Player player = game.getPlayer(event.getValues().getFirst());
         if (player == null) return;
         game.setSpeaker(player);
-        FowSetupPanel.show(
-                event,
-                game,
-                Texts.getBean()
-                        .render(Msg.of("fow.order.chosen").with("name", player.getUserName()), Lang.of(game), game));
+        FowSetupPanel.show(event, game, player.getUserName() + " is now speaker.");
     }
 
     @ButtonHandler(MANUAL_ORDER)
@@ -251,34 +226,22 @@ final class FowSetupPanelPlayers {
         state.getManualOrderPicks().clear();
         state.setSubView(null);
         FowSetupWizardService.saveState(game, state);
-        FowSetupPanel.show(event, game, Texts.getBean().render(Msg.of("fow.roster.ready"), Lang.of(game), game));
+        FowSetupPanel.show(event, game, "Seat order set.");
     }
 
-    static Modal diceModal(Game game, FowSetupWizardState state) {
-        return Modal.create(
-                        DICE_RESOLVE, Texts.getBean().render(Msg.of("fow.order.dice.modalTitle"), Lang.of(game), game))
+    static Modal diceModal(FowSetupWizardState state) {
+        return Modal.create(DICE_RESOLVE, "Configure Dice")
                 .addComponents(
-                        TextDisplay.of(Texts.getBean().render(Msg.of("fow.roster.description"), Lang.of(game), game)),
-                        Label.of(
-                                Texts.getBean().render(Msg.of("fow.order.count.modalLabel"), Lang.of(game), game),
-                                diceInput(
-                                        "diceCount",
-                                        state.getDiceCount(),
-                                        Texts.getBean()
-                                                .render(Msg.of("fow.order.count.placeholder"), Lang.of(game), game))),
-                        Label.of(
-                                Texts.getBean().render(Msg.of("fow.order.sides.modalLabel"), Lang.of(game), game),
-                                diceInput(
-                                        "diceSides",
-                                        state.getDiceSides(),
-                                        Texts.getBean()
-                                                .render(Msg.of("fow.order.sides.placeholder"), Lang.of(game), game))))
+                        TextDisplay.of("Each player gets a roll button in their own private channel, so nobody"
+                                + " sees anyone else's roll. Saving clears earlier rolls."),
+                        Label.of("Number of dice", diceInput("diceCount", state.getDiceCount(), "2")),
+                        Label.of("Sides per die", diceInput("diceSides", state.getDiceSides(), "6")))
                 .build();
     }
 
     private static TextInput diceInput(String id, Integer current, String example) {
         TextInput.Builder input =
-                TextInput.create(id, TextInputStyle.SHORT).setRequired(true).setPlaceholder(example);
+                TextInput.create(id, TextInputStyle.SHORT).setRequired(true).setPlaceholder("e.g. " + example);
         if (current != null) {
             input.setValue(String.valueOf(current));
         }
@@ -287,7 +250,7 @@ final class FowSetupPanelPlayers {
 
     @ButtonHandler(DICE_MODAL)
     static void openDiceModal(ButtonInteractionEvent event, Game game) {
-        event.replyModal(diceModal(game, FowSetupWizardService.loadState(game)))
+        event.replyModal(diceModal(FowSetupWizardService.loadState(game)))
                 .queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
@@ -296,7 +259,7 @@ final class FowSetupPanelPlayers {
         Integer count = PanelForms.parseInt(PanelForms.value(event, "diceCount"));
         Integer sides = PanelForms.parseInt(PanelForms.value(event, "diceSides"));
         if (count == null || sides == null) {
-            FowSetupPanel.show(event, game, Texts.getBean().render(Msg.of("fow.roster.invalid"), Lang.of(game), game));
+            FowSetupPanel.show(event, game, "Dice count and sides must be whole numbers. Nothing was sent.");
             return;
         }
         FowSetupPanel.show(event, game, FowSetupTableOrderService.configureDice(game, count, sides));
@@ -305,47 +268,31 @@ final class FowSetupPanelPlayers {
     @ButtonHandler(RESOLVE_LOWEST)
     static void resolveLowestFirst(ButtonInteractionEvent event, Game game) {
         FowSetupTableOrderService.applyDiceOrder(event, game, FowSetupTableOrderService.LOWEST_FIRST);
-        FowSetupPanel.show(event, game, Texts.getBean().render(Msg.of("fow.roster.low"), Lang.of(game), game));
+        FowSetupPanel.show(event, game, "Seat order set from the rolls, lowest first.");
     }
 
     @ButtonHandler(RESOLVE_MIDDLE)
     static void resolveClosestToFifty(ButtonInteractionEvent event, Game game) {
         FowSetupTableOrderService.applyDiceOrder(event, game, FowSetupTableOrderService.CLOSEST_TO_50);
-        FowSetupPanel.show(event, game, Texts.getBean().render(Msg.of("fow.roster.middle"), Lang.of(game), game));
+        FowSetupPanel.show(event, game, "Seat order set from the rolls, closest to 50 first.");
     }
 
     static PanelView neutral(Game game, FowSetupWizardState state) {
         Player neutral = game.getPlayer(Constants.dicecordId);
         String color = neutral != null && StringUtils.isNotBlank(neutral.getColor()) ? neutral.getColor() : null;
-        String text = Texts.getBean()
-                .render(
-                        Msg.of("fow.roster.unit")
-                                .with(
-                                        "color",
-                                        color == null
-                                                ? Texts.getBean()
-                                                        .render(Msg.of("fow.roster.unset"), Lang.of(game), game)
-                                                : "**" + color + "**"),
-                        Lang.of(game),
-                        game);
+        String text = "Give the neutral player a colour, then add their units with the normal unit commands"
+                + " targeting that colour (see the info thread).\n> Currently: "
+                + (color == null ? "_no colour yet_" : "**" + color + "**");
 
         List<SelectOption> options = FowSetupNeutralPlayerService.colorSelectOptions(neutralColors(game));
         int pages = ComponentPanel.pageCount(options.size(), COLOUR_MENUS_PER_PAGE);
         int page = Math.min(pageOf(state), pages - 1);
-        List<ActionRow> rows = new ArrayList<>(ComponentPanel.selectPages(
-                NEUTRAL_PREFIX,
-                options,
-                page,
-                COLOUR_MENUS_PER_PAGE,
-                Texts.getBean().render(Msg.of("fow.roster.neutral"), Lang.of(game), game)));
+        List<ActionRow> rows = new ArrayList<>(
+                ComponentPanel.selectPages(NEUTRAL_PREFIX, options, page, COLOUR_MENUS_PER_PAGE, "Neutral colour"));
         List<Button> buttons = new ArrayList<>();
         buttons.addAll(ComponentPanel.pageButtons(
-                target -> NEUTRAL_PAGE_PREFIX + target,
-                page,
-                pages,
-                Texts.getBean().render(Msg.of("fow.roster.previous"), Lang.of(game), game),
-                Texts.getBean().render(Msg.of("fow.roster.next"), Lang.of(game), game)));
-        buttons.add(Buttons.gray(NEUTRAL_RANDOM, Msg.of("fow.roster.random.button"), Lang.of(game)));
+                target -> NEUTRAL_PAGE_PREFIX + target, page, pages, "◀ More colours", "More colours ▶"));
+        buttons.add(Buttons.gray(NEUTRAL_RANDOM, "Random colour"));
         rows.add(ActionRow.of(buttons));
         return PanelView.of(List.of(TextDisplay.of(text)), rows);
     }
@@ -366,10 +313,7 @@ final class FowSetupPanelPlayers {
     static void pickNeutralColor(StringSelectInteractionEvent event, Game game) {
         String color = event.getValues().getFirst();
         game.setupNeutralPlayer(color);
-        FowSetupPanel.show(
-                event,
-                game,
-                Texts.getBean().render(Msg.of("fow.roster.chosen").with("color", color), Lang.of(game), game));
+        FowSetupPanel.show(event, game, "Neutral player set to **" + color + "**.");
     }
 
     @ButtonHandler(NEUTRAL_PAGE_PREFIX)
@@ -384,9 +328,6 @@ final class FowSetupPanelPlayers {
     static void randomNeutralColor(ButtonInteractionEvent event, Game game) {
         String color = SetupNeutralPlayer.pickNeutralColor(game);
         game.setupNeutralPlayer(color);
-        FowSetupPanel.show(
-                event,
-                game,
-                Texts.getBean().render(Msg.of("fow.roster.chosen").with("color", color), Lang.of(game), game));
+        FowSetupPanel.show(event, game, "Neutral player set to **" + color + "**.");
     }
 }

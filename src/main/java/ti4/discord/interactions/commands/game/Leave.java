@@ -6,9 +6,6 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 class Leave extends GameStateSubcommand {
@@ -25,7 +22,8 @@ class Leave extends GameStateSubcommand {
         if (player.isRealPlayer()) {
             MessageHelper.sendMessageToChannel(
                     game.getMainGameChannel(),
-                    Texts.getBean().render(Msg.of("setup.leave.realPlayerAndThusShould"), Lang.of(game), game));
+                    "You are a real player, and thus should not do `/game leave`."
+                            + " You should do `/game replace` or `/player stats npc:True` to set yourself as an NPC, depending on what you are looking for. Note that NPC is not allowed in TIGL games.");
             return;
         }
 

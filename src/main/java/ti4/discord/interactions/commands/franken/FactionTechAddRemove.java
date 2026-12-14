@@ -10,9 +10,6 @@ import org.apache.commons.lang3.StringUtils;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Player;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.info.TechInfoService;
@@ -47,12 +44,7 @@ abstract class FactionTechAddRemove extends GameStateSubcommand {
 
         if (techIDs.isEmpty()) {
             MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("setup.factionTechAddRemove.noValidTechnologiesWereProvided"),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                    event, "No valid technologies were provided. Please see `/search techs` for available choices.");
             return;
         }
 

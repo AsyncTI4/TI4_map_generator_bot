@@ -194,11 +194,8 @@ public class CombatRollService {
                 + BlueReverieTechHelper.getStasisFieldGeneratorsHitAssignmentReminder(
                         game, player, CombatRollType.SpaceCannonOffence);
         if (!stingOfTheHiveButtons.isEmpty()) {
-            assignmentMessage += Texts.getBean()
-                    .render(
-                            Msg.of("combat.rollNote.mines").with("player", player.getRepresentationNoPing()),
-                            Lang.of(game),
-                            game);
+            assignmentMessage += "\n-# Wait for " + player.getRepresentationNoPing()
+                    + " to decide whether to cancel hits and place mine tokens before assigning hits.";
         }
         MessageHelper.sendMessageToChannelWithButtons(channel, assignmentMessage, buttons);
     }
@@ -721,7 +718,7 @@ public class CombatRollService {
                             .append(boostedCount)
                             .append(" ")
                             .append(unit.getName())
-                            .append(" " + Texts.getBean().render(Msg.of("combat.rollNote.wish"), Lang.of(game), game));
+                            .append(" receives +2 combat this round.\n");
                     if (entry.getValue() > boostedCount) {
                         adjustedUnits.put(entry.getKey(), entry.getValue() - boostedCount);
                     }
@@ -767,7 +764,8 @@ public class CombatRollService {
             }
 
             playerUnitsByQuantity = adjustedUnits;
-            unitUpgradeRollNote.append(Texts.getBean().render(Msg.of("combat.rollNote.seraxis"), Lang.of(game), game));
+            unitUpgradeRollNote.append(
+                    "> Seraxis Thule, the Kryxos commander: Unit upgrades receive +1 to their rolls.\n");
         }
 
         KryxosBreakthroughHandler.refreshPrototypeInnovators(game, player, tile, playerUnitsByQuantity, rollType);
@@ -946,8 +944,8 @@ public class CombatRollService {
                         payload.unitRolls(),
                         new CombatRollPayload.RollTotal(total.diceRolled(), h, total.misses(), total.maximumHits()));
             }
-            afterTotal.append(Texts.getBean()
-                    .render(Msg.of("combat.rollNote.mass").with("count", massHypnosisHits), Lang.of(game), game));
+            afterTotal.append("\n_Mass Hypnosis_ redirected " + massHypnosisHits + " hit"
+                    + (massHypnosisHits == 1 ? "" : "s") + " to its owner's ships.");
         }
         if (rollType == CombatRollType.combatround && SarcosaHeroHandler.isLeviathanCombatant(game, opponent)) {
             int cancelledHits =
@@ -965,8 +963,11 @@ public class CombatRollService {
                             new CombatRollPayload.RollTotal(
                                     total.diceRolled(), h, total.misses(), total.maximumHits()));
                 }
-                afterTotal.append(Texts.getBean()
-                        .render(Msg.of("combat.rollNote.leviathan").with("count", cancelledHits), Lang.of(game), game));
+                afterTotal
+                        .append("\n**Leviathan** canceled ")
+                        .append(cancelledHits)
+                        .append(" hit")
+                        .append(cancelledHits == 1 ? "." : "s.");
             }
         }
         int shownHits = h;
@@ -991,14 +992,13 @@ public class CombatRollService {
         if (round2 > round && rollType == CombatRollType.combatround && !supplementalCombatRoll) {
             VaettirRootCardHandler.clearHazardousRootCardModifiers(game);
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("combat.rollNote.round").with("round", round2), game);
+                    event.getMessageChannel(), "## __Start of Combat Round #" + round2 + "__");
         }
 
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), sb);
         if (rollType == CombatRollType.bombardment && opponent != player && opponent.hasTech("proxima") && h > 0) {
             if (opponent.hasTech("tf-proxima")) {
-                message +=
-                        Texts.getBean().render(Msg.of("combat.rollNote.proxima").with("count", 1), Lang.of(game), game);
+                message += "\n_Proxima Targeting VI_ canceled 1 hit automatically.";
                 h--;
             } else {
                 if (!bombardPlanet.isEmpty()) {
@@ -1006,8 +1006,8 @@ public class CombatRollService {
                     if (planet != null && planet.getGalvanizedUnitCount(player.getColorID()) > 0) {
                         int oldH = h;
                         h = Math.max(0, h - planet.getGalvanizedUnitCount(player.getColorID()));
-                        message += Texts.getBean()
-                                .render(Msg.of("combat.rollNote.proxima").with("count", oldH - h), Lang.of(game), game);
+                        message += "\n_Proxima Targeting VI_ canceled " + (oldH - h) + " hit"
+                                + (oldH - h == 1 ? "" : "s") + " automatically.";
                     }
                 }
             }
@@ -1283,11 +1283,8 @@ public class CombatRollService {
                                         opponent, game, tile, h, event, true);
                         if (opponent.hasRelic("metalivoidshielding")) {
                             RelicModel relicModel = Mapper.getRelic("metalivoidshielding");
-                            msg2 += Texts.getBean()
-                                    .render(
-                                            Msg.of("combat.rollNote.relic").with("name", relicModel.getName()),
-                                            Lang.of(game),
-                                            game);
+                            msg2 += "\nReminder: You have the _" + relicModel.getName()
+                                    + "_ relic, you may SUSTAIN DAMAGE on one of your non-fighter ships instead of taking a hit.";
                         }
                         int hitsToAssign = h;
                         Player hitAssignPlayer = opponent;
@@ -1344,11 +1341,8 @@ public class CombatRollService {
                         game, player, tile, CombatRollType.AFB, opponent, h);
                 if (!stingOfTheHiveButtons.isEmpty()) {
                     buttons.addAll(stingOfTheHiveButtons);
-                    msg2 += Texts.getBean()
-                            .render(
-                                    Msg.of("combat.rollNote.mines").with("player", player.getRepresentationNoPing()),
-                                    Lang.of(game),
-                                    game);
+                    msg2 += "\n-# Wait for " + player.getRepresentationNoPing()
+                            + " to decide whether to cancel hits and place mine tokens before assigning hits.";
                 }
                 MessageHelper.sendMessageToChannel(event.getMessageChannel(), msg2, buttons);
             }
@@ -1437,9 +1431,9 @@ public class CombatRollService {
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
                         player.getRepresentation()
-                                + Texts.getBean().render(Msg.of("combat.rollNote.hive"), Lang.of(game), game) + " "
+                                + ", you may use **Sting of the Hive** to cancel any number of these SPACE CANNON DEFENCE hits and place that many mine tokens.\n-# "
                                 + opponent.getRepresentationNoPing()
-                                + " " + Texts.getBean().render(Msg.of("combat.rollNote.wait"), Lang.of(game), game),
+                                + " should wait to assign hits until you have decided:",
                         stingOfTheHiveButtons);
             }
         }
@@ -1457,8 +1451,7 @@ public class CombatRollService {
         if (rollType != CombatRollType.combatround && h >= 1 && player.hasTech("thxytherisr")) {
             MessageHelper.sendMessageToChannelWithButton(
                     event.getMessageChannel(),
-                    player.getRepresentation()
-                            + Texts.getBean().render(Msg.of("combat.rollNote.nutrients"), Lang.of(game), game),
+                    player.getRepresentation() + ", you may use _Biomechanical Nutrients_:",
                     XytherisTechHandler.getBiomechanicalButton(event, game, player, h));
         }
 
@@ -1530,12 +1523,8 @@ public class CombatRollService {
                                         + BlueReverieTechHelper.getStasisFieldGeneratorsHitAssignmentReminder(
                                                 game, player, rollType);
                                 if (!stingOfTheHiveButtons.isEmpty()) {
-                                    assignmentMessage += Texts.getBean()
-                                            .render(
-                                                    Msg.of("combat.rollNote.mines")
-                                                            .with("player", player.getRepresentationNoPing()),
-                                                    Lang.of(game),
-                                                    game);
+                                    assignmentMessage += "\n-# Wait for " + player.getRepresentationNoPing()
+                                            + " to decide whether to cancel hits and place mine tokens before assigning hits.";
                                 }
                                 MessageHelper.sendMessageToChannelWithButtons(
                                         game.isFowMode() ? p2.getCorrectChannel() : event.getMessageChannel(),
@@ -1569,12 +1558,8 @@ public class CombatRollService {
                                         + BlueReverieTechHelper.getStasisFieldGeneratorsHitAssignmentReminder(
                                                 game, player, rollType);
                                 if (!stingOfTheHiveButtons.isEmpty()) {
-                                    assignmentMessage += Texts.getBean()
-                                            .render(
-                                                    Msg.of("combat.rollNote.mines")
-                                                            .with("player", player.getRepresentationNoPing()),
-                                                    Lang.of(game),
-                                                    game);
+                                    assignmentMessage += "\n-# Wait for " + player.getRepresentationNoPing()
+                                            + " to decide whether to cancel hits and place mine tokens before assigning hits.";
                                 }
                                 MessageHelper.sendMessageToChannelWithButtons(
                                         game.isFowMode() ? player.getCorrectChannel() : event.getMessageChannel(),
@@ -1590,17 +1575,12 @@ public class CombatRollService {
                     String planet = game.getStoredValue("bombardmentTarget" + player.getFaction());
                     buttons.add(Buttons.green(
                             player.factionButtonChecker() + "meteorSlings_" + planet,
-                            Texts.getBean().render(Msg.of("combat.rollNote.infantry"), Lang.of(game), game) + " "
-                                    + Helper.getPlanetRepresentation(planet, game)));
+                            "Infantry on " + Helper.getPlanetRepresentation(planet, game)));
 
                     buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
-                    String msg2 = Texts.getBean()
-                            .render(
-                                    Msg.of("combat.rollNote.bombard")
-                                            .with("player", player.getRepresentation())
-                                            .with("count", h),
-                                    Lang.of(game),
-                                    game);
+                    String msg2 = player.getRepresentation() + " you could potentially cancel "
+                            + (h == 1 ? "the BOMBARDMENT hit" : "some BOMBARDMENT hits")
+                            + " to place infantry instead. Use these buttons to do so, and press done when done. The bot did not track how many hits you got. ";
                     MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), msg2, buttons);
                 }
                 if (player.hasUnlockedBreakthrough("kalorabt")) {
@@ -2703,8 +2683,7 @@ public class CombatRollService {
                                     }
                                 }
                             }
-                            buttons.add(Buttons.red(
-                                    "deleteButtons", Msg.of("common.game.noExplore.button"), Lang.of(game)));
+                            buttons.add(Buttons.red("deleteButtons", "No Valid Exploration"));
                             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
                         }
                     }
@@ -2730,8 +2709,7 @@ public class CombatRollService {
                                     buttons.addAll(planetButtons);
                                 }
                             }
-                            buttons.add(Buttons.red(
-                                    "deleteButtons", Msg.of("common.game.noExplore.button"), Lang.of(game)));
+                            buttons.add(Buttons.red("deleteButtons", "No Valid Exploration"));
                             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
                         }
                     }

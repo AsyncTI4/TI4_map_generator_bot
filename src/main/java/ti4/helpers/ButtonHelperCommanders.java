@@ -30,9 +30,6 @@ import ti4.helpers.DiceHelper.Die;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.ActionCardModel;
@@ -83,11 +80,7 @@ public class ButtonHelperCommanders {
         } else {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.buttonHelperCommanders.canTAffordCostSpc"),
-                                    Lang.of(player.getGame()),
-                                    player.getGame()));
+                    "You can't afford the cost of Spc. Phquaiset, the Cheiran commander, right now. Get more money, ya broke crab.");
             return;
         }
         String msg = player.getFactionEmojiOrColor() + " used Spc. Phquaiset, the Cheiran commander, spending 1 " + msg2
@@ -459,11 +452,7 @@ public class ButtonHelperCommanders {
                             + ", you have Rear Admiral Farran, the Letnev commander, unlocked,"
                             + " so you __may__ gain 1 trade good.";
                     List<Button> buttons = new ArrayList<>();
-                    buttons.add(Buttons.green(
-                            "gain1tgFromLetnevCommander",
-                            Msg.of("common.faction.trade.button"),
-                            Lang.of(game),
-                            MiscEmojis.tg));
+                    buttons.add(Buttons.green("gain1tgFromLetnevCommander", "Gain 1 Trade Good", MiscEmojis.tg));
                     buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
                     MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), mMessage, buttons);
                 }
@@ -472,11 +461,7 @@ public class ButtonHelperCommanders {
                             + ", you have Rear Admiral Farran, the Letnev commander, unlocked,"
                             + " so you __may__ gain 1 trade good, but since you are in **Pillage** range, this has not been done automatically.";
                     List<Button> buttons = new ArrayList<>();
-                    buttons.add(Buttons.green(
-                            "gain1tgFromLetnevCommander",
-                            Msg.of("common.faction.trade.button"),
-                            Lang.of(game),
-                            MiscEmojis.tg));
+                    buttons.add(Buttons.green("gain1tgFromLetnevCommander", "Gain 1 Trade Good", MiscEmojis.tg));
                     buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
                     MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), mMessage, buttons);
                 }
@@ -576,8 +561,7 @@ public class ButtonHelperCommanders {
                 player.factionButtonChecker() + "uydaiCommanderLook_agenda" + abletobot, "Agenda", CardEmojis.Agenda));
         buttons.add(Buttons.gray(
                 player.factionButtonChecker() + "uydaiCommanderLook_acs" + abletobot,
-                Msg.of("common.faction.action.button"),
-                Lang.of(game),
+                "Action Card",
                 CardEmojis.ActionCard));
         return buttons;
     }
@@ -616,8 +600,7 @@ public class ButtonHelperCommanders {
             case "relics" -> {
                 List<String> relicDeck = game.getAllRelics();
                 if (relicDeck.isEmpty()) {
-                    MessageHelper.sendMessageToEventChannel(
-                            event, Texts.getBean().render(Msg.of("common.game.relicDeckEmpty"), Lang.of(game), game));
+                    MessageHelper.sendMessageToEventChannel(event, "Relic deck is empty.");
                     return;
                 }
                 String relicID = relicDeck.getFirst();
@@ -645,14 +628,8 @@ public class ButtonHelperCommanders {
         }
         if ("yes".equalsIgnoreCase(ableToBot)) {
             List<Button> buttons = new ArrayList<>();
-            buttons.add(Buttons.red(
-                    player.factionButtonChecker() + "uydaiCommanderBottom_" + target,
-                    Msg.of("common.faction.bottom.button"),
-                    Lang.of(game)));
-            buttons.add(Buttons.gray(
-                    player.factionButtonChecker() + "deleteButtons",
-                    Msg.of("common.faction.top.button"),
-                    Lang.of(game)));
+            buttons.add(Buttons.red(player.factionButtonChecker() + "uydaiCommanderBottom_" + target, "Bottom It"));
+            buttons.add(Buttons.gray(player.factionButtonChecker() + "deleteButtons", "Leave It On Top"));
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCardsInfoThread(),
                     player.getRepresentation() + ", would you like to bottom the card or leave it on top?",
@@ -674,8 +651,7 @@ public class ButtonHelperCommanders {
             case "relics" -> {
                 List<String> relicDeck = game.getAllRelics();
                 if (relicDeck.isEmpty()) {
-                    MessageHelper.sendMessageToEventChannel(
-                            event, Texts.getBean().render(Msg.of("common.game.relicEmpty"), Lang.of(game), game));
+                    MessageHelper.sendMessageToEventChannel(event, "Relic deck is empty");
                     return;
                 }
                 String relicID = relicDeck.getFirst();
@@ -729,11 +705,7 @@ public class ButtonHelperCommanders {
                             player.getRepresentationUnfogged() + ", you have Magmus, the Muaat Commander, unlocked,"
                                     + " so you __may__ gain 1 trade good when you " + reason + ".";
                     List<Button> buttons = new ArrayList<>();
-                    buttons.add(Buttons.green(
-                            "gain1tgFromMuaatCommander",
-                            Msg.of("common.faction.trade.button"),
-                            Lang.of(game),
-                            MiscEmojis.tg));
+                    buttons.add(Buttons.green("gain1tgFromMuaatCommander", "Gain 1 Trade Good", MiscEmojis.tg));
                     buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
                     MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), mMessage, buttons);
                 }
@@ -743,11 +715,7 @@ public class ButtonHelperCommanders {
                                     + " so you __may__ gain 1 trade good when you " + reason
                                     + ", but since you are in **Pillage** range, this has not been done automatically.";
                     List<Button> buttons = new ArrayList<>();
-                    buttons.add(Buttons.green(
-                            "gain1tgFromMuaatCommander",
-                            Msg.of("common.faction.trade.button"),
-                            Lang.of(game),
-                            MiscEmojis.tg));
+                    buttons.add(Buttons.green("gain1tgFromMuaatCommander", "Gain 1 Trade Good", MiscEmojis.tg));
                     buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
                     MessageChannel channel = event == null ? player.getCorrectChannel() : event.getMessageChannel();
                     MessageHelper.sendMessageToChannelWithButtons(channel, mMessage, buttons);

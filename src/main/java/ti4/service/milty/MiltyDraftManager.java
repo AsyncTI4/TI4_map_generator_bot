@@ -25,10 +25,6 @@ import ti4.helpers.AliasHandler;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.StringHelper;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.MessageHelper;
@@ -37,13 +33,13 @@ import ti4.model.Mapper;
 import ti4.model.Source.ComponentSource;
 import ti4.model.TileHelper;
 import ti4.model.TileModel;
-import ti4.service.draft.DraftMessages;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.emoji.MiltyDraftEmojis;
 import ti4.service.emoji.TI4Emoji;
 
 @Data
 public class MiltyDraftManager {
+    private static final String SUMMARY_START = "# **__Draft Picks So Far__**:";
     private static final Pattern ERONOUS_PATTERN = Pattern.compile("e\\d{1,3}");
     private static final Pattern UNCHARTED_SPACE_PATTERN = Pattern.compile("d\\d{1,3}");
     private static final Pattern MILTY_ = Pattern.compile("milty_");
@@ -326,12 +322,12 @@ public class MiltyDraftManager {
         if (getCurrentDraftPlayer() == null || !userId.equals(getCurrentDraftPlayer())) {
             if (event instanceof ButtonInteractionEvent bevent) {
                 bevent.getHook()
-                        .sendMessage(Texts.getBean().render(Msg.of("setup.draft.notUp"), Lang.of(game), game))
+                        .sendMessage("You are not up to draft")
                         .setEphemeral(true)
                         .queue(Consumers.nop(), BotLogger::catchRestError);
             } else {
                 event.getMessageChannel()
-                        .sendMessage(Texts.getBean().render(Msg.of("setup.draft.fail"), Lang.of(game), game))
+                        .sendMessage("Something went wrong")
                         .queue(Consumers.nop(), BotLogger::catchRestError);
             }
             return false;
@@ -348,9 +344,9 @@ public class MiltyDraftManager {
         String item = draftPick.substring(draftPick.indexOf('_') + 1);
 
         String errorMessage = switch (category) {
-            case "slice" -> draftSlice(Lang.of(game), userId, item);
-            case "faction" -> draftFaction(Lang.of(game), userId, item);
-            case "order" -> draftSpeakerOrder(Lang.of(game), userId, item);
+            case "slice" -> draftSlice(userId, item);
+            case "faction" -> draftFaction(userId, item);
+            case "order" -> draftSpeakerOrder(userId, item);
             default -> "Error parsing milty button press: " + buttonID;
         };
 
@@ -370,25 +366,17 @@ public class MiltyDraftManager {
         MiltyDraftEventRecorder.recordPick(game, player, category, item, pickSource(auto, force, queue));
 
         // Send success message
-        String middle = " " + Texts.getBean().render(Msg.of("setup.draft.pick"), Lang.of(game), game) + " ";
-        if (auto) middle = " " + Texts.getBean().render(Msg.of("setup.draft.auto"), Lang.of(game), game) + " ";
-        if (force) middle = " " + Texts.getBean().render(Msg.of("setup.draft.force"), Lang.of(game), game) + " ";
-        if (queue) middle = " " + Texts.getBean().render(Msg.of("setup.draft.queue"), Lang.of(game), game) + " ";
+        String middle = " drafted ";
+        if (auto) middle = " only had one option available to draft, so they were given ";
+        if (force) middle = " was forced to take ";
+        if (queue) middle = " queued to take ";
         try {
             String drafted = player.getPing() + middle
                     + switch (category) {
-                        case "slice" ->
-                            Texts.getBean().render(Msg.of("setup.draft.slice").with("id", item), Lang.of(game), game);
+                        case "slice" -> "Slice " + item;
                         case "faction" ->
-                            DraftMessages.factionName(
-                                    item,
-                                    Mapper.getFaction(item).getFactionTitle().replace("Keleres - Mentak", "Keleres"),
-                                    Lang.of(game));
-                        case "order" ->
-                            Lang.of(game).isEnglish()
-                                    ? StringHelper.ordinal(Integer.parseInt(item)) + " pick"
-                                    : Texts.getBean()
-                                            .render(Msg.of("setup.draft.order").with("id", item), Lang.of(game), game);
+                            Mapper.getFaction(item).getFactionTitle().replace("Keleres - Mentak", "Keleres");
+                        case "order" -> StringHelper.ordinal(Integer.parseInt(item)) + " pick";
                         default -> "Error parsing milty button press: " + buttonID;
                     }
                     + "!";
@@ -441,14 +429,13 @@ public class MiltyDraftManager {
                     && player != nextDrafter) {
                 MessageHelper.sendMessageToChannel(
                         player.getCardsInfoThread(),
-                        player.getRepresentation() + " "
-                                + Texts.getBean().render(Msg.of("setup.draft.offer"), Lang.of(game), game),
+                        player.getRepresentation() + " You can queue your remaining choices with these buttons",
                         getQueueButtons(player, game));
             }
         } else {
             MessageHelper.sendMessageToChannel(
                     mainGameChannel,
-                    game.getPing() + " " + Texts.getBean().render(Msg.of("setup.draft.finished"), Lang.of(game), game));
+                    game.getPing() + " the draft is finished! Ping jazz if there are any issues with the map.");
             mapChanged |= FinishDraftService.finishDraft(event, this, game);
             game.updateActivePlayer(null);
         }
@@ -497,44 +484,40 @@ public class MiltyDraftManager {
         return null;
     }
 
-    private String draftSlice(SupportedLanguage lang, String player, String sliceName) {
+    private String draftSlice(String player, String sliceName) {
         PlayerDraft current = getPlayerDraft(player);
         MiltyDraftSlice slice = getSlice(sliceName);
-        if (current.getSlice() != null) return Texts.getBean().render(Msg.of("setup.draft.hasSlice"), lang, null);
-        if (isSliceTaken(sliceName))
-            return Texts.getBean().render(Msg.of("setup.draft.sliceTaken").with("id", sliceName), lang, null);
-        if (slice == null)
-            return Texts.getBean().render(Msg.of("setup.draft.badSlice").with("id", sliceName), lang, null);
+        if (current.getSlice() != null) return "You have already picked a slice. Try again.";
+        if (isSliceTaken(sliceName)) return "Slice #" + sliceName + " has already been drafted. Try again.";
+        if (slice == null) return "This slice (Slice #" + sliceName + ") doesn't seem to exist. Try again.";
 
         // Success
         current.setSlice(slice);
         return null;
     }
 
-    private String draftSpeakerOrder(SupportedLanguage lang, String player, String order) {
+    private String draftSpeakerOrder(String player, String order) {
         PlayerDraft current = getPlayerDraft(player);
-        if (current.getPosition() != null) return Texts.getBean().render(Msg.of("setup.draft.hasOrder"), lang, null);
+        if (current.getPosition() != null) return "You have already picked speaker order. Try again.";
         try {
             int draftedSpeakerOrder = Integer.parseInt(order);
-            if (isOrderTaken(draftedSpeakerOrder))
-                return Texts.getBean().render(Msg.of("setup.draft.taken"), lang, null);
+            if (isOrderTaken(draftedSpeakerOrder)) return "The item you chose is already taken. Try again.";
 
             // Success
             current.setPosition(draftedSpeakerOrder);
             return null;
         } catch (Exception e) {
-            return Texts.getBean().render(Msg.of("setup.draft.badOrder"), lang, null);
+            return "Something went wrong picking your speaker order. Try again, and if the problem persists ping Jazz.";
         }
     }
 
-    private String draftFaction(SupportedLanguage lang, String player, String faction) {
+    private String draftFaction(String player, String faction) {
         PlayerDraft current = getPlayerDraft(player);
         FactionModel factionModel = Mapper.getFaction(faction);
-        if (current.getFaction() != null) return Texts.getBean().render(Msg.of("setup.draft.hasFaction"), lang, null);
-        if (isFactionTaken(faction))
-            return Texts.getBean().render(Msg.of("setup.draft.factionTaken").with("id", faction), lang, null);
+        if (current.getFaction() != null) return "You have already picked a faction. Try again.";
+        if (isFactionTaken(faction)) return faction + " has already been drafted. Try again.";
         if (factionModel == null || !factionDraft.contains(faction))
-            return Texts.getBean().render(Msg.of("setup.draft.badFaction").with("id", faction), lang, null);
+            return "This faction (" + faction + ") doesn't seem to exist or is not available in this draft. Try again.";
 
         // Success
         current.setFaction(faction);
@@ -552,10 +535,6 @@ public class MiltyDraftManager {
     }
 
     public List<Button> getFactionButtons() {
-        return getFactionButtons(SupportedLanguage.EN);
-    }
-
-    public List<Button> getFactionButtons(SupportedLanguage language) {
         List<Button> factionButtons = new ArrayList<>();
         for (String faction : factionDraft) {
             FactionModel model = Mapper.getFaction(faction);
@@ -563,10 +542,7 @@ public class MiltyDraftManager {
 
             String name = model.getFactionName();
             if (faction.startsWith("keleres")) name = "The Council Keleres";
-            factionButtons.add(Buttons.gray(
-                    "milty_faction_" + faction,
-                    DraftMessages.factionName(faction, name, language),
-                    model.getFactionEmoji()));
+            factionButtons.add(Buttons.gray("milty_faction_" + faction, name, model.getFactionEmoji()));
         }
         return factionButtons;
     }
@@ -591,7 +567,7 @@ public class MiltyDraftManager {
             queueButtons.addAll(getSliceButtons());
         }
         if (current.getFaction() == null) {
-            queueButtons.addAll(getFactionButtons(Lang.of(game)));
+            queueButtons.addAll(getFactionButtons());
         }
         List<Button> queueButtons2 = new ArrayList<>();
         for (Button b : queueButtons) {
@@ -607,7 +583,7 @@ public class MiltyDraftManager {
     public String getOverallSummaryString(Game game) {
         int padding = String.format("%s", players.size()).length() + 1;
         String goodDogOfTheDay = TI4Emoji.getRandomGoodDog().toString();
-        StringBuilder sb = new StringBuilder(DraftMessages.Heading.SUMMARY.text(game));
+        StringBuilder sb = new StringBuilder(SUMMARY_START);
         int pickNum = 1;
         for (String p : players) {
             Player player = game.getPlayer(p);
@@ -619,14 +595,9 @@ public class MiltyDraftManager {
             String current = getCurrentDraftPlayer();
             if (next != null && p.equals(getNextDraftPlayer())) sb.append("*");
             if (current != null && p.equals(getCurrentDraftPlayer())) sb.append("**__");
-            sb.append(
-                    player == null
-                            ? Texts.getBean().render(Msg.of("setup.draft.unknown"), Lang.of(game), game)
-                            : player.getUserName());
-            if (current != null && p.equals(getCurrentDraftPlayer()))
-                sb.append("   <- " + Texts.getBean().render(Msg.of("setup.draft.current"), Lang.of(game), game));
-            if (next != null && p.equals(getNextDraftPlayer()))
-                sb.append("   <- " + Texts.getBean().render(Msg.of("setup.draft.next"), Lang.of(game), game));
+            sb.append(player == null ? "Unknown player" : player.getUserName());
+            if (current != null && p.equals(getCurrentDraftPlayer())) sb.append("   <- CURRENTLY DRAFTING");
+            if (next != null && p.equals(getNextDraftPlayer())) sb.append("   <- on deck");
             if (current != null && p.equals(getCurrentDraftPlayer())) sb.append("__**");
             if (next != null && p.equals(getNextDraftPlayer())) sb.append("*");
 
@@ -690,10 +661,9 @@ public class MiltyDraftManager {
         while (pickTokenizer.hasMoreTokens()) {
             String player = players.get(index);
             StringTokenizer currentPicks = new StringTokenizer(pickTokenizer.nextToken(), ",");
-            if (draftFaction(SupportedLanguage.EN, player, currentPicks.nextToken()) == null) setNextPlayerInDraft();
-            if (draftSlice(SupportedLanguage.EN, player, currentPicks.nextToken()) == null) setNextPlayerInDraft();
-            if (draftSpeakerOrder(SupportedLanguage.EN, player, currentPicks.nextToken()) == null)
-                setNextPlayerInDraft();
+            if (draftFaction(player, currentPicks.nextToken()) == null) setNextPlayerInDraft();
+            if (draftSlice(player, currentPicks.nextToken()) == null) setNextPlayerInDraft();
+            if (draftSpeakerOrder(player, currentPicks.nextToken()) == null) setNextPlayerInDraft();
             index++;
         }
 

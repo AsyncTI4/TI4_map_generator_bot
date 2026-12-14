@@ -17,9 +17,6 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Units.UnitType;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.emoji.FactionEmojis;
@@ -117,8 +114,7 @@ public class ZephyrionBountyHandler {
         Player p2 = game.getPlayerFromColorOrFaction(buttonID);
         if (p2 == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Texts.getBean().render(Msg.of("common.game.playerManual"), Lang.of(game), game));
+                    player.getCorrectChannel(), "Could not find player, please resolve manually.");
             return;
         }
         String msg = player.getRepresentationUnfogged()
@@ -153,15 +149,12 @@ public class ZephyrionBountyHandler {
         Player p2 = game.getPlayerFromColorOrFaction(colorPlayer);
         if (p2 == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Texts.getBean().render(Msg.of("common.game.playerManual"), Lang.of(game), game));
+                    player.getCorrectChannel(), "Could not find player, please resolve manually.");
             return;
         }
 
         if (getBountiesForPlayer(game).size() >= 3) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Texts.getBean().render(Msg.of("common.game.bounties"), Lang.of(game), game));
+            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "You already have 3 bounties placed.");
             return;
         }
         game.setStoredValue("bounties" + p2.getFaction() + unitTypeString, unitTypeString);
@@ -179,8 +172,7 @@ public class ZephyrionBountyHandler {
         Player p2 = game.getPlayerFromColorOrFaction(faction);
         if (p2 == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Texts.getBean().render(Msg.of("common.game.playerManual"), Lang.of(game), game));
+                    player.getCorrectChannel(), "Could not find player, please resolve manually.");
             return;
         }
         game.removeStoredValue("bounties" + p2.getFaction() + unitTypeString);

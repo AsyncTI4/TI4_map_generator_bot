@@ -12,9 +12,6 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.buttons.handlers.game.CreateGameButtonHandler;
 import ti4.discord.interactions.commands.Subcommand;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 class CompareActivityTimes extends Subcommand {
@@ -52,12 +49,7 @@ class CompareActivityTimes extends Subcommand {
             List<Member> roleMembers = event.getGuild().getMembersWithRoles(role);
             if (roleMembers.size() > MAX_ROLE_MEMBERS) {
                 MessageHelper.sendMessageToEventChannel(
-                        event,
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("common.compareActivityTimes.roleHasMoreThan300"),
-                                        Lang.of(event, null),
-                                        null));
+                        event, "That role has more than 300 members. Please choose a smaller role to compare.");
                 return;
             }
             members.addAll(roleMembers);
@@ -68,23 +60,13 @@ class CompareActivityTimes extends Subcommand {
                 .forEach(members::add);
         members = members.stream().distinct().toList();
         if (members.isEmpty()) {
-            MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.compareActivityTimes.noValidPlayersOrRoles"),
-                                    Lang.of(event, null),
-                                    null));
+            MessageHelper.sendMessageToEventChannel(event, "No valid players or roles provided to compare.");
             return;
         }
 
         String message = CreateGameButtonHandler.generateMemberListMessage(members, "Activity Times", false);
         if (members.size() > 10) {
-            MessageHelper.sendMessageToThread(
-                    event.getChannel(),
-                    Msg.of("common.compareActivityTimes.compareActivityTimes"),
-                    Lang.of(event, null),
-                    message);
+            MessageHelper.sendMessageToThread(event.getChannel(), "Compare Activity Times", message);
             return;
         }
         MessageHelper.sendMessageToChannel(event.getChannel(), message);

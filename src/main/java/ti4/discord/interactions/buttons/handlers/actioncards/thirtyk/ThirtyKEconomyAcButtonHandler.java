@@ -19,8 +19,6 @@ import ti4.helpers.RandomHelper;
 import ti4.helpers.thirtyk.ThirtyKAcState;
 import ti4.helpers.thirtyk.ThirtyKCards;
 import ti4.helpers.thirtyk.ThirtyKDistance;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
 import ti4.model.Mapper;
@@ -115,7 +113,8 @@ public class ThirtyKEconomyAcButtonHandler {
         boolean tradeGood = "tg".equals(ThirtyKAcTargets.afterTarget(buttonID, SIPHON));
         List<String> taken = ThirtyKAcState.siphonTargets(game, player);
         if (target == null || target == player || taken.contains(target.getFaction()) || taken.size() >= 2) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), Msg.of("ac.effect.siphoned"), game);
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(), "You have already siphoned from that player, or from two players.");
             return;
         }
         if (!ThirtyKDistance.homesMoreThanFiveApart(game, player, target)) {
@@ -217,7 +216,7 @@ public class ThirtyKEconomyAcButtonHandler {
     public static void forgeriesPay(ButtonInteractionEvent event, Game game, Player player, String buttonID) {
         Player actor = ThirtyKAcTargets.target(game, buttonID, FORGERIES_PAY);
         if (actor == null || player.getTg() < 2) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), Msg.of("ac.effect.twoGoods"), game);
+            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "You cannot spend 2 trade goods.");
             return;
         }
         player.setTg(player.getTg() - 2);
@@ -415,7 +414,7 @@ public class ThirtyKEconomyAcButtonHandler {
         Player actor = ThirtyKAcTargets.target(game, buttonID, REPRIMAND_PAY);
         ButtonHelper.deleteMessage(event);
         List<Button> buttons = new ArrayList<>(ButtonHelper.getExhaustButtonsWithTG(game, player, "inf"));
-        buttons.add(Buttons.doneExhaustingPlanets(Lang.of(game)));
+        buttons.add(Buttons.DONE_EXHAUSTING_PLANETS_DELETE_BUTTONS);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 player.getRepresentationUnfogged() + ", exhaust planets to pay 3 influence for _Public Reprimand_.",

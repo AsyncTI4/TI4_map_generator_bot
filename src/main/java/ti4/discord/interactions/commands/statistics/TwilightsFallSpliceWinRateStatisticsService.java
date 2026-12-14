@@ -15,8 +15,6 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.persistence.ConsumeGameUtility;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.LeaderModel;
 import ti4.model.Mapper;
@@ -46,11 +44,7 @@ class TwilightsFallSpliceWinRateStatisticsService {
                 ExecutionLockType.READ);
 
         String report = buildReport(gameCount.get(), stats);
-        MessageHelper.sendMessageToThread(
-                event.getChannel(),
-                Msg.of("common.twilightsFallSpliceWinRateStatistics.twilightSFallSpliceWin"),
-                Lang.of(event, null),
-                report);
+        MessageHelper.sendMessageToThread(event.getChannel(), "Twilight's Fall splice win rates", report);
     }
 
     static String buildReport(List<Game> games) {

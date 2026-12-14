@@ -10,9 +10,6 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.StringHelper;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 class ClearDebt extends GameStateSubcommand {
@@ -37,10 +34,7 @@ class ClearDebt extends GameStateSubcommand {
     public void execute(SlashCommandInteractionEvent event) {
         int debtCountToClear = event.getOption(Constants.DEBT_COUNT).getAsInt();
         if (debtCountToClear <= 0) {
-            MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean()
-                            .render(Msg.of("common.clearDebt.debtCountMustBePositive"), Lang.of(getGame()), getGame()));
+            MessageHelper.sendMessageToEventChannel(event, "Debt count must be a positive integer");
             return;
         }
 
@@ -54,9 +48,7 @@ class ClearDebt extends GameStateSubcommand {
         String pool = event.getOption(Constants.DEBT_POOL, Constants.DEBT_DEFAULT_POOL, OptionMapping::getAsString);
 
         if (debtCountToClear > clearingPlayer.getDebtTokenCount(clearedPlayer.getColor(), pool)) {
-            MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean().render(Msg.of("common.clearDebt.cannotClearMoreDebtTokens"), Lang.of(game), game));
+            MessageHelper.sendMessageToEventChannel(event, "You cannot clear more debt tokens than you have.");
             return;
         }
 

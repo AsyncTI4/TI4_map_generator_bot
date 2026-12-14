@@ -8,9 +8,6 @@ import ti4.discord.interactions.commands.Subcommand;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.Constants;
 import ti4.helpers.SearchGameForFactionHelper;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -31,14 +28,7 @@ class FactionGames extends Subcommand {
         String rawFaction = event.getOption(Constants.FACTION, OptionMapping::getAsString);
         String faction = AliasHandler.resolveFaction(rawFaction);
         if (!Mapper.isValidFaction(faction)) {
-            MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.factionGames.factionNotValid")
-                                            .with("rawFaction", String.valueOf(rawFaction)),
-                                    Lang.of(event, null),
-                                    null));
+            MessageHelper.sendMessageToEventChannel(event, "Faction `" + rawFaction + "` is not valid.");
             return;
         }
         SearchGameForFactionHelper.searchGames(faction, event, includeEndedGames);

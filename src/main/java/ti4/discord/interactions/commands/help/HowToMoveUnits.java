@@ -6,8 +6,6 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.Subcommand;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.MiscEmojis;
 
@@ -78,17 +76,9 @@ class HowToMoveUnits extends Subcommand {
             """;
 
         if (examplesOnly) {
-            MessageHelper.sendMessageToThread(
-                    event.getChannel(),
-                    Msg.of("common.howToMoveUnits.howMoveUnitsExamplesOnly"),
-                    Lang.of(event, null),
-                    examples);
+            MessageHelper.sendMessageToThread(event.getChannel(), "How to Move Units (Examples Only)", examples);
         } else {
-            MessageHelper.sendMessageToThread(
-                    event.getChannel(),
-                    Msg.of("common.howToMoveUnits.howMoveUnits"),
-                    Lang.of(event, null),
-                    message + examples);
+            MessageHelper.sendMessageToThread(event.getChannel(), "How to Move Units", message + examples);
         }
     }
 }

@@ -7,9 +7,6 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.settingsFramework.menus.DraftSystemSettings;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 class DraftManagerSetupNucleusCommand extends GameStateSubcommand {
@@ -36,11 +33,7 @@ class DraftManagerSetupNucleusCommand extends GameStateSubcommand {
         if (players.size() > 8) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("setup.draftManagerSetupNucleusCommand.nucleusTemplatesOnlyGoUp"),
-                                    Lang.of(game),
-                                    game));
+                    "Nucleus templates only go up to 8 players; you'll need to remove some people from the draft and then select a template.");
         }
         DraftSystemSettings settings = new DraftSystemSettings(game, null);
         settings.setupNucleusPreset();

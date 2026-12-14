@@ -3,8 +3,6 @@ package ti4.service.tactical.movement;
 import java.util.List;
 import net.dv8tion.jda.api.components.buttons.Button;
 import ti4.discord.interactions.buttons.Buttons;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
 import ti4.service.emoji.ExploreEmojis;
 import ti4.service.tactical.MoveAbilityButton;
 import ti4.service.tactical.MoveContext;
@@ -15,10 +13,6 @@ public final class EyeOfVogulButton implements MoveAbilityButton {
     }
 
     public List<Button> build(MoveContext ctx) {
-        return List.of(Buttons.gray(
-                "eyeOfVogul",
-                Msg.of("tactical.eyeOfVogulButton.purgeEyeVogul.button"),
-                Lang.of(ctx.game),
-                ExploreEmojis.Relic));
+        return List.of(Buttons.gray("eyeOfVogul", "Purge Eye of Vogul", ExploreEmojis.Relic));
     }
 }

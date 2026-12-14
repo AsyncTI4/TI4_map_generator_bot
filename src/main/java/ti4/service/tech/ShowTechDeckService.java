@@ -8,9 +8,6 @@ import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import org.apache.commons.lang3.StringUtils;
 import ti4.game.Game;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.TechnologyModel;
 
@@ -30,8 +27,7 @@ public class ShowTechDeckService {
                 .filter(t -> !t.isFactionTech())
                 .map(t -> t.getRepresentationEmbed(false, true))
                 .toList();
-        String message = Texts.getBean()
-                .render(Msg.of("common.browse.tech").with("deck", StringUtils.capitalize(deck)), Lang.of(game), game);
+        String message = StringUtils.capitalize(deck) + " Technology Deck:";
         MessageHelper.sendMessageToChannelWithEmbeds(event.getMessageChannel(), message, embeds);
     }
 }

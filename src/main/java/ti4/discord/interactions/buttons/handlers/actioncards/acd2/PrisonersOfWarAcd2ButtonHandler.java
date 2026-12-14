@@ -13,8 +13,6 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.CommandCounterHelper;
 import ti4.helpers.FoWHelper;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -38,7 +36,7 @@ class PrisonersOfWarAcd2ButtonHandler {
                     player.getRepresentationUnfogged() + ", there are no opponents to target with _Prisoners of War_.");
             return;
         }
-        buttons.add(Buttons.cancelDeleteButtons(Lang.of(game)));
+        buttons.add(Buttons.CANCEL_DELETE_BUTTONS);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 player.getRepresentationUnfogged() + ", choose your opponent for _Prisoners of War_.",
@@ -51,8 +49,7 @@ class PrisonersOfWarAcd2ButtonHandler {
         Player target = game.getPlayerFromColorOrFaction(buttonID.replace("prisonersOfWarTarget_", ""));
         ButtonHelper.deleteMessage(event);
         if (target == null || target == player) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Prisoners of War_"), game);
+            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve _Prisoners of War_.");
             return;
         }
         sendCommandTokenButtons(player, game, target);
@@ -69,8 +66,7 @@ class PrisonersOfWarAcd2ButtonHandler {
         Player target = game.getPlayerFromColorOrFaction(parts[0]);
         Tile destTile = game.getTileByPosition(parts[1]);
         if (target == null || destTile == null) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Prisoners of War_"), game);
+            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve _Prisoners of War_.");
             return;
         }
 
@@ -100,7 +96,7 @@ class PrisonersOfWarAcd2ButtonHandler {
                             + target.getRepresentationNoPing() + "'s command token in for _Prisoners of War_.");
             return;
         }
-        buttons.add(Buttons.cancelDeleteButtons(Lang.of(game)));
+        buttons.add(Buttons.CANCEL_DELETE_BUTTONS);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 player.getRepresentationUnfogged() + ", choose a non-home system containing your units to place "

@@ -13,7 +13,6 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
-import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.planet.PlanetService;
 import ti4.service.unit.AddUnitService;
@@ -52,7 +51,7 @@ class LiberationAcd2ButtonHandler {
         Tile tile = game.getTileFromPlanet(planet);
         if (tile == null || !player.hasPlanet(planet)) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.planet").with("card", "_Liberation_"), game);
+                    player.getCorrectChannel(), "Could not resolve _Liberation_ for that planet.");
             ButtonHelper.deleteMessage(event);
             return;
         }

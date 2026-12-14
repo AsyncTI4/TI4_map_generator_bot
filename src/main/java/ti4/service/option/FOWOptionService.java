@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import lombok.Getter;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.MessageTopLevelComponent;
 import net.dv8tion.jda.api.components.actionrow.ActionRow;
@@ -16,9 +17,6 @@ import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.componentsV2.ComponentPanel;
 import ti4.message.componentsV2.PanelView;
 import ti4.service.fow.AnonymousCommsService;
@@ -45,23 +43,16 @@ public class FOWOptionService {
     public enum FOWOptionCategory {
         // Names must stay underscore-free: changeFOWOptions splits button IDs on "_" with the
         // category as the first token, so an underscore here would break that parse.
-        COMMS(Msg.of("fow.tab.comms.button")),
-        VISIBILITY(Msg.of("fow.tab.visibility.button")),
-        PLAYERSTATS(Msg.of("fow.tab.playerstats.button")),
-        MAP(Msg.of("fow.tab.map.button")),
-        FLOW(Msg.of("fow.tab.flow.button"));
+        COMMS("Comms & Agenda"),
+        VISIBILITY("Visibility"),
+        PLAYERSTATS("Player stats"),
+        MAP("Map display"),
+        FLOW("Game flow");
 
-        private final Msg title;
+        @Getter
+        private final String title;
 
-        public String getTitle() {
-            return title(null);
-        }
-
-        public String title(Game game) {
-            return Texts.getBean().render(title, Lang.of(game), game);
-        }
-
-        FOWOptionCategory(Msg title) {
+        FOWOptionCategory(String title) {
             this.title = title;
         }
 
@@ -81,160 +72,124 @@ public class FOWOptionService {
     }
 
     public enum FOWOption {
-        MANAGED_COMMS(
-                FOWOptionCategory.COMMS,
-                Msg.of("fow.option.managed_comms.title"),
-                Msg.of("fow.option.managed_comms.description")),
+        MANAGED_COMMS(FOWOptionCategory.COMMS, "Managed comms", "Bot-managed player-to-player communication threads"),
         ANONYMOUS_COMMS(
                 FOWOptionCategory.COMMS,
-                Msg.of("fow.option.anonymous_comms.title"),
-                Msg.of("fow.option.anonymous_comms.description")),
+                "Anonymous comms",
+                "Bot-relayed comms that hide who plays which color; replaces Managed comms"),
         ALLOW_AGENDA_COMMS(
                 FOWOptionCategory.COMMS,
-                Msg.of("fow.option.allow_agenda_comms.title"),
-                Msg.of("fow.option.allow_agenda_comms.description")),
-        HIDE_TOTAL_VOTES(
-                FOWOptionCategory.COMMS,
-                Msg.of("fow.option.hide_total_votes.title"),
-                Msg.of("fow.option.hide_total_votes.description")),
-        HIDE_VOTE_ORDER(
-                FOWOptionCategory.COMMS,
-                Msg.of("fow.option.hide_vote_order.title"),
-                Msg.of("fow.option.hide_vote_order.description")),
+                "Comms in agenda",
+                "Managed comm threads let everyone talk to everyone in the Agenda Phase"),
+        HIDE_TOTAL_VOTES(FOWOptionCategory.COMMS, "Hide total votes", "The agenda shows no vote total"),
+        HIDE_VOTE_ORDER(FOWOptionCategory.COMMS, "Hide voting order", "The vote order shows no player colors"),
 
-        BRIGHT_NOVAS(
-                FOWOptionCategory.VISIBILITY,
-                Msg.of("fow.option.bright_novas.title"),
-                Msg.of("fow.option.bright_novas.description")),
-        HIDE_MAP(
-                FOWOptionCategory.VISIBILITY,
-                Msg.of("fow.option.hide_map.title"),
-                Msg.of("fow.option.hide_map.description")),
+        BRIGHT_NOVAS(FOWOptionCategory.VISIBILITY, "Bright novas", "Supernovas are always visible"),
+        HIDE_MAP(FOWOptionCategory.VISIBILITY, "Hide unexplored map", "Unexplored (blue 0b) map tiles are hidden"),
         HIDE_UNSEEN_HYPERLANES(
                 FOWOptionCategory.VISIBILITY,
-                Msg.of("fow.option.hide_unseen_hyperlanes.title"),
-                Msg.of("fow.option.hide_unseen_hyperlanes.description")),
+                "Hide unseen hyperlanes",
+                "Custom hyperlanes show only the lanes a player's vision runs along; remembered ones show no lanes"),
         ONE_WAY_LANE_HINTS(
                 FOWOptionCategory.VISIBILITY,
-                Msg.of("fow.option.one_way_lane_hints.title"),
-                Msg.of("fow.option.one_way_lane_hints.description")),
+                "One-way lane hints",
+                "A faint glow on the system edge a visible one-way hyperlane leads into"),
         HIDE_PLAYER_INFOS(
                 FOWOptionCategory.VISIBILITY,
-                Msg.of("fow.option.hide_player_infos.title"),
-                Msg.of("fow.option.hide_player_infos.description")),
+                "Hide player infos",
+                "Anchored player info areas are hidden from the map"),
         HIDE_PLAYER_NAMES(
-                FOWOptionCategory.VISIBILITY,
-                Msg.of("fow.option.hide_player_names.title"),
-                Msg.of("fow.option.hide_player_names.description")),
+                FOWOptionCategory.VISIBILITY, "Hide real names", "Player Discord names are hidden on the map"),
         HIDE_EXPLORES(
-                FOWOptionCategory.VISIBILITY,
-                Msg.of("fow.option.hide_explores.title"),
-                Msg.of("fow.option.hide_explores.description")),
+                FOWOptionCategory.VISIBILITY, "Hide explore decks", "Players cannot look at explore and relic decks"),
         HIDE_AC_DISCARD(
                 FOWOptionCategory.VISIBILITY,
-                Msg.of("fow.option.hide_ac_discard.title"),
-                Msg.of("fow.option.hide_ac_discard.description")),
+                "Hide AC discard",
+                "The action card discard pile shows only cards that were played"),
 
         STATS_FROM_HS_ONLY(
                 FOWOptionCategory.PLAYERSTATS,
-                Msg.of("fow.option.stats_from_hs_only.title"),
-                Msg.of("fow.option.stats_from_hs_only.description")),
+                "Stats from HS only",
+                "Seeing a player's home system is the only way to see their stats"),
         HIDE_STATS_VIA_FACTION_PN(
                 FOWOptionCategory.PLAYERSTATS,
-                Msg.of("fow.option.hide_stats_via_faction_pn.title"),
-                Msg.of("fow.option.hide_stats_via_faction_pn.description")),
+                "Hide stats via faction PN",
+                "A faction promissory note in your play area no longer reveals that player's stats"),
         HIDE_STATS_VIA_ALLIANCE(
                 FOWOptionCategory.PLAYERSTATS,
-                Msg.of("fow.option.hide_stats_via_alliance.title"),
-                Msg.of("fow.option.hide_stats_via_alliance.description")),
+                "Hide stats via Alliance",
+                "An Alliance card in your play area no longer reveals that player's stats"),
         HIDE_STATS_VIA_SFTT(
                 FOWOptionCategory.PLAYERSTATS,
-                Msg.of("fow.option.hide_stats_via_sftt.title"),
-                Msg.of("fow.option.hide_stats_via_sftt.description")),
+                "Hide stats via SftT",
+                "A Support for the Throne card in your play area no longer reveals that player's stats"),
         HIDE_STATS_VIA_MAHACT_CC(
                 FOWOptionCategory.PLAYERSTATS,
-                Msg.of("fow.option.hide_stats_via_mahact_cc.title"),
-                Msg.of("fow.option.hide_stats_via_mahact_cc.description")),
+                "Hide stats via Mahact CC",
+                "A Mahact command counter in your fleet no longer reveals that player's stats"),
 
         CLASSIC_MAP_LAYOUT(
                 FOWOptionCategory.MAP,
-                Msg.of("fow.option.classic_map_layout.title"),
-                Msg.of("fow.option.classic_map_layout.description")),
+                "Classic map layout",
+                "Show the full classic map instead of framing it to what each player knows; map sectors are ignored"),
         FRACTURE_SEPARATE_MAP(
                 FOWOptionCategory.MAP,
-                Msg.of("fow.option.fracture_separate_map.title"),
-                Msg.of("fow.option.fracture_separate_map.description")),
+                "Separate Fracture map",
+                "Show the Fracture as its own map segment instead of below the galaxy"),
         MAP_CONNECTIONS(
                 FOWOptionCategory.MAP,
-                Msg.of("fow.option.map_connections.title"),
-                Msg.of("fow.option.map_connections.description")),
+                "Map connections",
+                "Under each sector map, show the known systems on other maps or sectors it connects to"),
         GHOST_HEXES(
                 FOWOptionCategory.MAP,
-                Msg.of("fow.option.ghost_hexes.title"),
-                Msg.of("fow.option.ghost_hexes.description")),
+                "Ghost hexes",
+                "Faint numbered rings on unexplored hexes next to known space; players can hide them with /user fog_view"),
 
         NEW_TRANSACTIONS(
                 FOWOptionCategory.FLOW,
-                Msg.of("fow.option.new_transactions.title"),
-                Msg.of("fow.option.new_transactions.description")),
+                "New transactions",
+                "Offer/accept transactions instead of the legacy direct-send flow"),
         FOG_QOL_01(
                 FOWOptionCategory.FLOW,
-                Msg.of("fow.option.fog_qol_01.title"),
-                Msg.of("fow.option.fog_qol_01.description")),
+                "Fog QoL 01",
+                "Pre-decline strategy cards, auto status action cards, private reminders, GM waiting-on info"),
         GM_TURN_MAP(
                 FOWOptionCategory.FLOW,
-                Msg.of("fow.option.gm_turn_map.title"),
-                Msg.of("fow.option.gm_turn_map.description")),
+                "GM turn map",
+                "Post the unfogged map to the GM activity log at the end of every turn"),
         STATUS_SUMMARY(
-                FOWOptionCategory.FLOW,
-                Msg.of("fow.option.status_summary.title"),
-                Msg.of("fow.option.status_summary.description")),
+                FOWOptionCategory.FLOW, "Status summary", "Post explore info as a summary thread in status homework"),
         OPTIONAL_PILLAGABLE_TG(
                 FOWOptionCategory.FLOW,
-                Msg.of("fow.option.optional_pillagable_tg.title"),
-                Msg.of("fow.option.optional_pillagable_tg.description")),
+                "Optional pillage-able TG",
+                "Ask before auto-granting TG that could trigger Pillage (Stellar Genesis/Magmus, Rear Admiral Farran)"),
         DISABLE_FRACTURE(
                 FOWOptionCategory.FLOW,
-                Msg.of("fow.option.disable_fracture.title"),
-                Msg.of("fow.option.disable_fracture.description")),
+                "Disable Fracture",
+                "The Fracture can never enter play. Same setting as /game weird_game_setup no_fracture"),
         BLIND_ACTIVATION(
                 FOWOptionCategory.FLOW,
-                Msg.of("fow.option.blind_activation.title"),
-                Msg.of("fow.option.blind_activation.description")),
+                "Blind activation",
+                "Activate only systems you can see; Blind Tile for others, empty space sends ships into The Void."
+                        + " No removing command tokens from systems you cannot see"),
 
-        FOW_PLUS(null, Msg.of("fow.option.fow_plus.title"), Msg.of("fow.option.fow_plus.description"), false),
-        RIFTSET_MODE(
-                null, Msg.of("fow.option.riftset_mode.title"), Msg.of("fow.option.riftset_mode.description"), false);
+        FOW_PLUS(
+                null, "FoW+", "Harder fog: forces stricter options, its own explore deck and blind activations", false),
+        RIFTSET_MODE(null, "RiftSet mode", "One-shot RiftSet setup for the fow300 scenario", false);
 
         private final FOWOptionCategory category;
 
-        private final Msg title;
+        @Getter
+        private final String title;
 
-        public String getTitle() {
-            return title(null);
-        }
-
-        public String title(Game game) {
-            return Texts.getBean().render(title, Lang.of(game), game);
-        }
-
-        private final Msg description;
-
-        public String getDescription() {
-            return description(null);
-        }
-
-        public String description(Game game) {
-            return Texts.getBean().render(description, Lang.of(game), game);
-        }
-
+        private final String description;
         private final boolean visible;
 
-        FOWOption(FOWOptionCategory category, Msg title, Msg description) {
+        FOWOption(FOWOptionCategory category, String title, String description) {
             this(category, title, description, true);
         }
 
-        FOWOption(FOWOptionCategory category, Msg title, Msg description, boolean visible) {
+        FOWOption(FOWOptionCategory category, String title, String description, boolean visible) {
             this.category = category;
             this.title = title;
             this.description = description;
@@ -243,6 +198,10 @@ public class FOWOptionService {
 
         public FOWOptionCategory getCategory() {
             return category;
+        }
+
+        String getDescription() {
+            return description;
         }
 
         public boolean isVisible() {
@@ -281,7 +240,7 @@ public class FOWOptionService {
     public static List<MessageTopLevelComponent> optionsPanel(Game game, FOWOptionCategory tab) {
         PanelView view = PanelView.of(optionSections(game, tab, OPTION_PREFIX), List.of());
         List<ActionRow> navigation =
-                List.of(ActionRow.of(tabButtons(game, tab, TAB_PREFIX)), ActionRow.of(utilityButtons(game, tab)));
+                List.of(ActionRow.of(tabButtons(tab, TAB_PREFIX)), ActionRow.of(utilityButtons(game, tab)));
         return ComponentPanel.compose(panelHeader(game, tab), null, view, navigation);
     }
 
@@ -293,133 +252,109 @@ public class FOWOptionService {
         return sections;
     }
 
-    public static List<Button> tabButtons(Game game, FOWOptionCategory selected, String tabPrefix) {
+    public static List<Button> tabButtons(FOWOptionCategory selected, String tabPrefix) {
         return ComponentPanel.tabButtons(
-                Arrays.asList(FOWOptionCategory.values()), selected, tab -> tabPrefix + tab, tab -> tab.title(game));
+                Arrays.asList(FOWOptionCategory.values()),
+                selected,
+                tab -> tabPrefix + tab,
+                FOWOptionCategory::getTitle);
     }
 
-    public static Button backToOptions(Game game, FOWOptionCategory tab) {
-        return Buttons.gray(TAB_PREFIX + tab, Msg.of("fow.panel.back.button"), Lang.of(game));
-    }
-
-    private static String state(Game game, boolean enabled) {
-        return Texts.getBean()
-                .render(enabled ? Msg.of("fow.panel.active") : Msg.of("fow.panel.disabled"), Lang.of(game), game);
+    public static Button backToOptions(FOWOptionCategory tab) {
+        return Buttons.gray(TAB_PREFIX + tab, "Back to options");
     }
 
     public static String status(Game game) {
-        return FogPresetService.status(game) + " · FoW+ " + state(game, FOWPlusService.isActive(game));
+        return FogPresetService.status(game) + " · FoW+ " + (FOWPlusService.isActive(game) ? "on" : "off");
     }
 
     public static List<MessageTopLevelComponent> presetMenu(Game game) {
-        String text = Texts.getBean()
-                .render(
-                        Msg.of("fow.panel.choose")
-                                .with("status", FogPresetService.status(game))
-                                .with("presets", FogPresetService.presetList(game)),
-                        Lang.of(game),
-                        game);
+        String text = "### Fog presets\n" + FogPresetService.status(game) + "\n\n" + FogPresetService.presetList()
+                + "\n\nPick a preset to see what it changes before applying it.";
         FogPreset current = FogPresetService.matching(game).orElse(null);
         List<Button> presets = Arrays.stream(FogPreset.values())
                 .map(preset -> preset == current
-                        ? Buttons.gray(PRESET_PREVIEW_PREFIX + preset.getId(), preset.title(game))
-                        : Buttons.blue(PRESET_PREVIEW_PREFIX + preset.getId(), preset.title(game)))
+                        ? Buttons.gray(PRESET_PREVIEW_PREFIX + preset.getId(), preset.getTitle())
+                        : Buttons.blue(PRESET_PREVIEW_PREFIX + preset.getId(), preset.getTitle()))
                 .toList();
         return List.of(
                 Container.of(TextDisplay.of(text)),
                 ActionRow.of(presets),
-                ActionRow.of(Buttons.gray(
-                        TAB_PREFIX + FOWOptionCategory.COMMS, Msg.of("fow.panel.back.button"), Lang.of(game))));
+                ActionRow.of(Buttons.gray(TAB_PREFIX + FOWOptionCategory.COMMS, "Back to options")));
     }
 
     public static List<MessageTopLevelComponent> presetPreview(Game game, FogPreset preset) {
         return List.of(
                 Container.of(TextDisplay.of(FogPresetService.preview(game, preset))),
                 ActionRow.of(
-                        Buttons.green(
-                                PRESET_APPLY_PREFIX + preset.getId(),
-                                Msg.of("fow.panel.apply.button").with("preset", preset.title(game)),
-                                Lang.of(game)),
-                        Buttons.gray(PRESET_MENU, Msg.of("fow.panel.presetsBack.button"), Lang.of(game))));
+                        Buttons.green(PRESET_APPLY_PREFIX + preset.getId(), "Apply " + preset.getTitle()),
+                        Buttons.gray(PRESET_MENU, "Back to presets")));
     }
 
     public static List<MessageTopLevelComponent> fowPlusMenu(Game game) {
         boolean active = FOWPlusService.isActive(game);
         Button toggle = active
-                ? Buttons.red(FOWPLUS_SET_PREFIX + false, Msg.of("fow.panel.disable.button"), Lang.of(game))
-                : Buttons.green(FOWPLUS_SET_PREFIX + true, Msg.of("fow.panel.enable.button"), Lang.of(game));
+                ? Buttons.red(FOWPLUS_SET_PREFIX + false, "Turn FoW+ off")
+                : Buttons.green(FOWPLUS_SET_PREFIX + true, "Turn FoW+ on");
         return List.of(
                 Container.of(TextDisplay.of(fowPlusText(game))),
-                ActionRow.of(
-                        toggle,
-                        Buttons.gray(
-                                TAB_PREFIX + FOWOptionCategory.COMMS, Msg.of("fow.panel.back.button"), Lang.of(game))));
+                ActionRow.of(toggle, Buttons.gray(TAB_PREFIX + FOWOptionCategory.COMMS, "Back to options")));
     }
 
     public static String fowPlusText(Game game) {
         boolean active = FOWPlusService.isActive(game);
-        StringBuilder text = new StringBuilder(Texts.getBean()
-                .render(Msg.of("fow.panel.forced").with("state", state(game, active)), Lang.of(game), game));
+        StringBuilder text = new StringBuilder("### FoW+ is ")
+                .append(active ? "on" : "off")
+                .append("\nFoW+ forces these options while it is on:\n");
         for (var forced : FOWPlusService.FORCED_FOWPLUS_OPTIONS) {
             text.append("- ")
-                    .append(forced.getLeft().title(game))
+                    .append(forced.getLeft().getTitle())
                     .append(": ")
-                    .append(state(game, Boolean.TRUE.equals(forced.getRight())))
+                    .append(Boolean.TRUE.equals(forced.getRight()) ? "on" : "off")
                     .append('\n');
         }
-        text.append(Texts.getBean()
-                .render(
-                        Msg.of("fow.panel.rules").with("rules", FOWPlusService.playChanges(game)),
-                        Lang.of(game),
-                        game));
+        text.append("It also changes play:\n")
+                .append(FOWPlusService.FOWPLUS_PLAY_CHANGES)
+                .append("\nTurning it off keeps the forced options as they are and puts back the explore deck")
+                .append(" the game had before, if the bot saved it.");
         return text.toString();
     }
 
     private static String panelHeader(Game game, FOWOptionCategory tab) {
-        return Texts.getBean()
-                .render(
-                        Msg.of("fow.panel.heading").with("tab", tab.title(game)).with("status", status(game)),
-                        Lang.of(game),
-                        game);
+        return "### Fog options · " + tab.getTitle() + "\n" + status(game);
     }
 
     private static Section optionSection(Game game, FOWOptionCategory tab, FOWOption option, String togglePrefix) {
         return ComponentPanel.toggleSection(
-                option.title(game),
-                option.description(game),
+                option.getTitle(),
+                option.getDescription(),
                 isEnabled(game, option),
                 accessory(game, tab, option, togglePrefix));
     }
 
     private static Button accessory(Game game, FOWOptionCategory tab, FOWOption option, String togglePrefix) {
         if (isLockedByFowPlus(game, option)) {
-            return Buttons.gray(LOCKED_PREFIX + option, Msg.of("fow.panel.locked.button"), Lang.of(game))
-                    .asDisabled();
+            return Buttons.gray(LOCKED_PREFIX + option, "Locked by FoW+").asDisabled();
         }
         if (option == FOWOption.STATUS_SUMMARY && FOWPlusService.isActive(game)) {
-            return Buttons.gray(LOCKED_PREFIX + option, Msg.of("fow.panel.inactive.button"), Lang.of(game))
-                    .asDisabled();
+            return Buttons.gray(LOCKED_PREFIX + option, "No effect under FoW+").asDisabled();
         }
         boolean enabled = isEnabled(game, option);
-        String id = togglePrefix + tab + "_" + !enabled + "_" + option;
-        return enabled
-                ? Buttons.red(id, Msg.of("fow.panel.off.button"), Lang.of(game))
-                : Buttons.green(id, Msg.of("fow.panel.on.button"), Lang.of(game));
+        return ComponentPanel.toggleButton(togglePrefix + tab + "_" + !enabled + "_" + option, enabled);
     }
 
     private static List<Button> utilityButtons(Game game, FOWOptionCategory tab) {
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.blue(PRESET_MENU, Msg.of("fow.panel.presets.button"), Lang.of(game)));
+        buttons.add(Buttons.blue(PRESET_MENU, "Presets..."));
         buttons.add(Buttons.blue(FOWPLUS_MENU, "FoW+ ..."));
         if (tab == FOWOptionCategory.COMMS && game.getFowOption(FOWOption.ANONYMOUS_COMMS)) {
-            buttons.add(Buttons.blue(
-                    AnonymousCommsService.SETTINGS_BUTTON, Msg.of("fow.panel.anonymous.button"), Lang.of(game)));
+            buttons.add(Buttons.blue(AnonymousCommsService.SETTINGS_BUTTON, "Anonymous comms settings..."));
         }
         if (tab == FOWOptionCategory.FLOW) {
-            buttons.add(Buttons.blue("gmQolSettings~MDL", Msg.of("fow.panel.qol.button"), Lang.of(game)));
-            buttons.add(Buttons.blue(GmViewService.OPEN_BUTTON, Msg.of("fow.panel.activity.button"), Lang.of(game)));
+            buttons.add(Buttons.blue("gmQolSettings~MDL", "Fog QoL 01 settings..."));
+            buttons.add(Buttons.blue(GmViewService.OPEN_BUTTON, "Activity log view..."));
         }
-        buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
+        buttons.add(Buttons.DONE_DELETE_BUTTONS);
         return buttons;
     }
 

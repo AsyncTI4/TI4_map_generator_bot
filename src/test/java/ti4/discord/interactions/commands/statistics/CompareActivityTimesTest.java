@@ -14,15 +14,12 @@ import java.util.stream.IntStream;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.Role;
-import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import net.dv8tion.jda.api.entities.channel.unions.MessageChannelUnion;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import org.junit.jupiter.api.Test;
 import ti4.discord.interactions.buttons.handlers.game.CreateGameButtonHandler;
 import ti4.helpers.Constants;
-import ti4.i18n.Msg;
-import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 
 class CompareActivityTimesTest {
@@ -30,23 +27,6 @@ class CompareActivityTimesTest {
     private final CompareActivityTimes command = new CompareActivityTimes();
     private final SlashCommandInteractionEvent event = mock(SlashCommandInteractionEvent.class);
     private final MessageChannelUnion channel = mock(MessageChannelUnion.class);
-
-    @Test
-    void translatesTheHeadingAndKeepsTheThreadNameInEnglish() {
-        MessageChannel destination = channel;
-        Msg title = Msg.of("common.compareActivityTimes.compareActivityTimes");
-        try (var messages = mockStatic(MessageHelper.class)) {
-            for (SupportedLanguage language : List.of(SupportedLanguage.EN, SupportedLanguage.RU)) {
-                messages.when(() -> MessageHelper.sendMessageToThread(destination, title, language, "comparison"))
-                        .thenCallRealMethod();
-                MessageHelper.sendMessageToThread(destination, title, language, "comparison");
-            }
-            messages.verify(
-                    () -> MessageHelper.sendMessageToThread(destination, "Compare Activity Times", "comparison"));
-            messages.verify(() -> MessageHelper.sendMessageToThread(
-                    destination, "Compare Activity Times", "## Сравнить время активности\ncomparison"));
-        }
-    }
 
     @Test
     void registersOptionalRoleSelection() {
@@ -86,11 +66,7 @@ class CompareActivityTimesTest {
             command.execute(event);
 
             generator.verify(() -> CreateGameButtonHandler.generateMemberListMessage(members, "Activity Times", false));
-            messages.verify(() -> MessageHelper.sendMessageToThread(
-                    channel,
-                    Msg.of("common.compareActivityTimes.compareActivityTimes"),
-                    SupportedLanguage.EN,
-                    "comparison"));
+            messages.verify(() -> MessageHelper.sendMessageToThread(channel, "Compare Activity Times", "comparison"));
             messages.verifyNoMoreInteractions();
         }
     }

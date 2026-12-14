@@ -19,8 +19,6 @@ import ti4.helpers.settingsFramework.settings.ChoiceSetting;
 import ti4.helpers.settingsFramework.settings.ListSetting;
 import ti4.helpers.settingsFramework.settings.ReadOnlyTextSetting;
 import ti4.helpers.settingsFramework.settings.SettingInterface;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.draft.DraftComponentFactory;
 import ti4.service.draft.DraftSetupService;
@@ -69,20 +67,19 @@ public class DraftSystemSettings extends SettingsMenu {
     // Constructor & Initialization
     // ---------------------------------------------------------------------------------------------------------------------------------
     public DraftSystemSettings(@NotNull Game game, JsonNode json) {
-        super(MENU_ID, Msg.of("setup.menu.draft.title"), Msg.of("setup.menu.draft.description"), null, Lang.of(game));
+        super(MENU_ID, "Draft Settings", "Edit draft settings, then start the draft!", null);
         this.game = game;
 
         // Initialize values & keys for draft components
         List<String> draftables = DraftComponentFactory.getKnownDraftableClasses();
         List<String> draftOrchestrators = DraftComponentFactory.getKnownOrchestratorClasses();
-        draftOrchestrator = new ChoiceSetting<>(
-                "Orchestrator", draftText("setup.setting.Orchestrator"), draftOrchestrators.getFirst());
+        draftOrchestrator = new ChoiceSetting<>("Orchestrator", "Draft Orchestrator", draftOrchestrators.getFirst());
         draftOrchestrator.setAllValues(draftOrchestrators.stream().collect(Collectors.toMap(o -> o, o -> o)));
         draftablesList = new ListSetting<>(
                 "Draftables",
-                draftText("setup.setting.Draftables"),
-                draftText("setup.draft.addItem.button"),
-                draftText("setup.draft.removeItem.button"),
+                "Draftable Types",
+                "Add draftable",
+                "Remove draftable",
                 draftables.stream().collect(Collectors.toMap(d -> d, d -> d)).entrySet(),
                 Set.of(),
                 Set.of());
@@ -157,10 +154,7 @@ public class DraftSystemSettings extends SettingsMenu {
             settings.add(draftOrchestrator);
             settings.add(draftablesList);
         } else {
-            SettingInterface displayPreset = new ReadOnlyTextSetting(
-                    "preset",
-                    draftText("setup.setting.preset"),
-                    "Nucleus Draft".equals(preset) ? draftText("setup.preset.nucleusName") : preset);
+            SettingInterface displayPreset = new ReadOnlyTextSetting("preset", "Preset", preset);
             settings.add(displayPreset);
         }
         return settings;
@@ -171,10 +165,9 @@ public class DraftSystemSettings extends SettingsMenu {
         List<Button> buttons = new ArrayList<>();
         String prefix = menuAction + "_" + navId() + "_";
         if ("Twilights Fall (Andcat Draft)".equals(preset) && !sliceSettings.isNucleusMode()) {
-            buttons.add(
-                    Buttons.blue(prefix + "tfTourney", draftText("setup.draft.prelims.button"), MiscEmojis.tf_ability));
+            buttons.add(Buttons.blue(prefix + "tfTourney", "TF Tourney Prelims", MiscEmojis.tf_ability));
         }
-        buttons.add(Buttons.green(prefix + "startSetup", draftText("setup.draft.startDraft.button")));
+        buttons.add(Buttons.green(prefix + "startSetup", "Start Draft!"));
         return buttons;
     }
 
@@ -223,17 +216,21 @@ public class DraftSystemSettings extends SettingsMenu {
         DraftSystemSettings settings = new DraftSystemSettings(game, null);
         if ("_nucleusPreset".equals(preset)) {
             if (game.getPlayers().size() < 3) {
-                MessageHelper.sendEphemeralMessageToEventChannel(event, Msg.of("setup.draft.minPlayers"), game);
+                MessageHelper.sendEphemeralMessageToEventChannel(event, "Nucleus draft requires at least 3 players");
                 return;
             }
             if (game.getPlayers().size() > 8) {
-                MessageHelper.sendMessageToEventChannel(event, Msg.of("setup.draft.maxPlayers"), game);
+                MessageHelper.sendMessageToEventChannel(
+                        event,
+                        "Nucleus draft supports at most 8 players; you'll need to remove excess players from the draft.");
             }
             settings.setupNucleusPreset();
         }
         if (preset.startsWith("_andcatPreset")) {
             if (game.getPlayers().size() > 8) {
-                MessageHelper.sendMessageToEventChannel(event, Msg.of("setup.draft.limit"), game);
+                MessageHelper.sendMessageToEventChannel(
+                        event,
+                        "This draft supports at most 8 players; you'll need to remove excess players from the draft.");
             }
             if ("_andcatPresetMilty".equals(preset) || "_andcatPreset".equals(preset)) {
                 settings.setupAndcatMiltyTwilightsFallPreset();

@@ -447,7 +447,7 @@ public class PromissoryNoteHelper {
             List<Button> buttons = ButtonHelper.getButtonsToRemoveYourCC(player, game, event, "kortalipn");
             MessageChannel channel = player.getCorrectChannel();
             MessageHelper.sendMessageToChannelWithButtons(
-                    channel, Texts.getBean().render(Msg.of("common.game.removeCommand"), Lang.of(game), game), buttons);
+                    channel, "Please choose which system you wish to remove your command token from.", buttons);
         }
         if ("ragh".equalsIgnoreCase(id)) {
             MessageHelper.sendMessageToCorrectChannelWithButtons(
@@ -812,7 +812,7 @@ public class PromissoryNoteHelper {
                     exploreButtons);
         }
         if ("sigma_primitivism".equalsIgnoreCase(id)) {
-            Button transact2 = Buttons.green("gain_CC", Msg.of("common.game.gainCommand.button"), Lang.of(game));
+            Button transact2 = Buttons.green("gain_CC", "Gain 1 Command Token");
             int oldTgs = player.getTg();
             player.setTg(oldTgs + 4);
             MessageHelper.sendMessageToChannelWithButton(

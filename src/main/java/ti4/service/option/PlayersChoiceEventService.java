@@ -24,9 +24,7 @@ import ti4.game.Player;
 import ti4.helpers.RandomHelper;
 import ti4.i18n.Lang;
 import ti4.i18n.ModelType;
-import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.GalacticEventModel;
@@ -106,23 +104,20 @@ public class PlayersChoiceEventService {
         if (channel == null || isDrawn(game)) return;
         if (TournamentSetupAccess.isSetupGame(game)) {
             MessageHelper.sendMessageToChannel(
-                    channel, Texts.getBean().render(Msg.of("setup.choice.tournament"), Lang.of(game), game));
+                    channel, "_Players' Choice_ is on. Each tournament game will pick and draw its own events.");
             return;
         }
         if (pickers(game).isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    channel, Texts.getBean().render(Msg.of("setup.choice.empty"), Lang.of(game), game));
+                    channel, "_Players' Choice_ is on. Each player will pick an event once the game has players.");
             return;
         }
         MessageHelper.sendMessageToChannel(
                 channel,
-                Texts.getBean()
-                        .render(
-                                Msg.of("setup.choice.public")
-                                        .with("ping", game.getPing())
-                                        .with("count", EVENTS_DRAWN),
-                                Lang.of(game),
-                                game));
+                "## Players' Choice\n" + game.getPing()
+                        + " before the draft, pick 1 galactic event in your cards info thread. Picks stay secret."
+                        + " Once everyone has picked, " + EVENTS_DRAWN
+                        + " of the picked events are drawn and put in play.");
         Map<String, String> picks = picks(game);
         pickers(game).stream()
                 .filter(player -> !picks.containsKey(player.getUserID()))
@@ -133,13 +128,11 @@ public class PlayersChoiceEventService {
         MessageChannel thread = player.getCardsInfoThread();
         if (thread == null) return;
         List<String> blocks = new ArrayList<>();
-        blocks.add(Texts.getBean()
-                .render(
-                        Msg.of("setup.choice.private")
-                                .with("player", player.getRepresentation())
-                                .with("count", EVENTS_DRAWN),
-                        Lang.of(player.getGame()),
-                        player.getGame()));
+        blocks.add("## Players' Choice\n" + player.getRepresentation()
+                + " pick 1 of these galactic events with the menu at the bottom. Nobody else sees your pick, even"
+                + " after the draw. Once everyone has picked, " + EVENTS_DRAWN
+                + " different picked events are drawn at random (each pick is one ticket) and put in play."
+                + " You can change your pick until the draw.\n");
         SupportedLanguage language = Lang.of(player);
         POOL.forEach(event ->
                 blocks.add(cardText(event, "### " + CardEmojis.Event + " " + event.displayName(language)) + "\n"));
@@ -157,7 +150,7 @@ public class PlayersChoiceEventService {
     private static void sendInOrder(
             MessageChannel thread, List<String> messages, int index, SupportedLanguage language) {
         if (index >= messages.size()) {
-            sendRandomOption(thread, language);
+            sendRandomOption(thread);
             return;
         }
         MessageCreateAction send = thread.sendMessage(messages.get(index));
@@ -165,10 +158,9 @@ public class PlayersChoiceEventService {
         send.queue(sent -> sendInOrder(thread, messages, index + 1, language), BotLogger::catchRestError);
     }
 
-    private static void sendRandomOption(MessageChannel thread, SupportedLanguage language) {
-        thread.sendMessage(Texts.getBean().render(Msg.of("setup.choice.random"), language, null))
-                .addComponents(ActionRow.of(
-                        Buttons.gray(PICK_RANDOM, Msg.of("setup.choice.random.button"), language, MiscEmojis.RollDice)))
+    private static void sendRandomOption(MessageChannel thread) {
+        thread.sendMessage("Don't mind which event you get? Press the button below and a random one is picked for you.")
+                .addComponents(ActionRow.of(Buttons.gray(PICK_RANDOM, "Random Event", MiscEmojis.RollDice)))
                 .queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
@@ -178,7 +170,7 @@ public class PlayersChoiceEventService {
                         StringUtils.abbreviate(event.displayName(language), SelectOption.LABEL_MAX_LENGTH), event.id()))
                 .toList();
         return StringSelectMenu.create(PICK_SELECT)
-                .setPlaceholder(Texts.getBean().render(Msg.of("setup.choice.placeholder"), language, null))
+                .setPlaceholder("Pick your galactic event")
                 .addOptions(options)
                 .setRequiredRange(1, 1)
                 .build();
@@ -212,25 +204,19 @@ public class PlayersChoiceEventService {
     }
 
     public static String recordPick(Game game, Player player, String eventId) {
-        if (!game.isPlayersChoiceMode()) return Texts.getBean().render(Msg.of("setup.choice.off"), Lang.of(game), game);
-        if (isDrawn(game)) return Texts.getBean().render(Msg.of("setup.choice.drawn"), Lang.of(game), game);
-        if (TournamentSetupAccess.isSetupGame(game))
-            return Texts.getBean().render(Msg.of("setup.choice.lobby"), Lang.of(game), game);
-        if (player == null || !pickers(game).contains(player))
-            return Texts.getBean().render(Msg.of("setup.choice.player"), Lang.of(game), game);
+        if (!game.isPlayersChoiceMode()) return "_Players' Choice_ isn't on in this game.";
+        if (isDrawn(game)) return "The events have already been drawn.";
+        if (TournamentSetupAccess.isSetupGame(game)) return "Picks happen in each tournament game, not here.";
+        if (player == null || !pickers(game).contains(player)) return "Only players in this game can pick.";
         Optional<PoolEvent> event = findEvent(eventId);
-        if (event.isEmpty()) return Texts.getBean().render(Msg.of("setup.choice.invalid"), Lang.of(game), game);
+        if (event.isEmpty()) return "That event isn't on the list.";
         Map<String, String> picks = picks(game);
         boolean changed = picks.containsKey(player.getUserID());
         picks.put(player.getUserID(), eventId);
         savePicks(game, picks);
         if (!changed) announcePick(game, player, picks);
         if (everyonePicked(game, picks)) draw(game, picks);
-        return Texts.getBean()
-                .render(
-                        Msg.of("setup.choice.picked").with("name", event.get().displayName(Lang.of(player))),
-                        Lang.of(player),
-                        game);
+        return "You picked _" + event.get().displayName(Lang.of(player)) + "_.";
     }
 
     private static boolean everyonePicked(Game game, Map<String, String> picks) {
@@ -242,16 +228,10 @@ public class PlayersChoiceEventService {
                 .filter(picker -> !picks.containsKey(picker.getUserID()))
                 .count();
         if (waiting == 0) return;
-        String who = game.isFowMode()
-                ? Texts.getBean().render(Msg.of("setup.choice.anonymous"), Lang.of(game), game)
-                : player.getRepresentationNoPing();
+        String who = game.isFowMode() ? "A player" : player.getRepresentationNoPing();
         MessageHelper.sendMessageToChannel(
                 game.getActionsChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("setup.choice.wait").with("player", who).with("count", waiting),
-                                Lang.of(game),
-                                game));
+                who + " has picked a _Players' Choice_ event. Waiting on " + waiting + " more.");
     }
 
     static List<String> drawEvents(List<String> tickets) {
@@ -274,15 +254,16 @@ public class PlayersChoiceEventService {
     }
 
     private static String revealMessage(Game game, List<String> drawn) {
-        StringBuilder message =
-                new StringBuilder(Texts.getBean().render(Msg.of("setup.choice.reveal"), Lang.of(game), game));
+        StringBuilder message = new StringBuilder("## Players' Choice\nEveryone has picked. Drawn and now in play:\n");
         SupportedLanguage language = Lang.of(game);
         drawn.forEach(id -> findEvent(id)
                 .ifPresent(event -> message.append(
                                 cardText(event, CardEmojis.Event + "**__" + event.displayName(language) + "__**"))
                         .append("\n")));
         if (pickers(game).stream().anyMatch(PlayersChoiceEventService::hasFaction)) {
-            message.append(Texts.getBean().render(Msg.of("setup.choice.manual"), Lang.of(game), game));
+            message.append("-# Some players are already set up. Events that act at player setup (Age of Fighters,"
+                    + " Advent of the War Sun, Stellar Atomics, and Cosmic Convergence putting The Fracture into"
+                    + " play) need to be applied by hand.");
         }
         return message.toString();
     }

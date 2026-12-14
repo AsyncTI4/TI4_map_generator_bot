@@ -12,9 +12,6 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperHeroes;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -73,10 +70,7 @@ public class ObsidianPromissoryHandler {
                 player.getFactionEmojiOrColor() + " is paying 1 influence to pass _Malevolency_ to a neighbor.");
         List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "inf");
         buttons.add(Buttons.DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Texts.getBean().render(Msg.of("common.game.influence"), Lang.of(game), game),
-                buttons);
+        MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), "Please spend 1 influence.", buttons);
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         List<Button> neighborButtons = new ArrayList<>();
         for (Player p2 : player.getAbilityNeighbours()) {
@@ -102,12 +96,7 @@ public class ObsidianPromissoryHandler {
         Player p2 = game.getPlayerFromColorOrFaction(buttonID.split("_")[1]);
         if (p2 == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.obsidianPromissory.couldNotResolveNeighborPass"),
-                                    Lang.of(game),
-                                    game));
+                    player.getCorrectChannel(), "Could not resolve the neighbor, please pass _Malevolency_ manually.");
             return;
         }
         String id = "naaluHeroSend_" + p2.getFaction() + "_" + malevolencyIndex;

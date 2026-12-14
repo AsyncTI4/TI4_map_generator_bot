@@ -14,9 +14,6 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.NewStuffHelper;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.emoji.FactionEmojis;
@@ -103,9 +100,7 @@ public class XytherisTechHandler {
                 .toList();
 
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getMessageChannel(),
-                Texts.getBean().render(Msg.of("common.xytherisTech.chooseShipPlaceSystem"), Lang.of(game), game),
-                buttons);
+                event.getMessageChannel(), "Please choose the ship to place in this system.", buttons);
 
         ButtonHelper.deleteMessage(event);
     }

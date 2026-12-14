@@ -25,9 +25,6 @@ import ti4.helpers.Constants;
 import ti4.helpers.DiceHelper.Die;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.RandomHelper;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.BreakthroughModel;
@@ -222,11 +219,7 @@ public class FractureService {
                     if (redTilesToPullFrom.isEmpty()) {
                         MessageHelper.sendMessageToChannel(
                                 player.getCorrectChannel(),
-                                Texts.getBean()
-                                        .render(
-                                                Msg.of("common.fracture.everyFractureSystemTileAlready"),
-                                                Lang.of(game),
-                                                game));
+                                "Every Fracture system tile is already in play, so there is no new tile to draw.");
                         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
                         return;
                     }
@@ -338,21 +331,12 @@ public class FractureService {
             int layout = new Die(0).getResult();
             MessageHelper.sendMessageToChannel(
                     game.isFowMode() ? GMService.getGMChannel(game) : event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.fracture.refractureLayoutRoll")
-                                            .with("diceEmojis", String.valueOf(DiceEmojis.getGrayDieEmoji(layout))),
-                                    Lang.of(game),
-                                    game));
+                    "Refracture layout roll: " + DiceEmojis.getGrayDieEmoji(layout) + ".");
             if (!RefractureLayoutRegistry.isConfigured(layout)) {
                 MessageHelper.sendMessageToChannel(
                         game.isFowMode() ? GMService.getGMChannel(game) : event.getMessageChannel(),
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("common.fracture.refractureLayoutWasRolledBut")
-                                                .with("layout", String.valueOf(layout)),
-                                        Lang.of(game),
-                                        game));
+                        "Refracture layout " + layout
+                                + " was rolled, but that layout has not been configured. The Fracture does not enter play.");
                 return false;
             }
             boolean entered = layout == 1

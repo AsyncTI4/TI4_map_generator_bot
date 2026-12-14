@@ -16,9 +16,6 @@ import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.game.StartPhaseService;
 import ti4.service.megagame.MegagameGroupService;
@@ -42,8 +39,7 @@ class SCPick extends GameStateSubcommand {
 
         Collection<Player> activePlayers = game.getRealPlayers();
         if (activePlayers.isEmpty()) {
-            MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.activeMissing"), Lang.of(game), game));
+            MessageHelper.sendMessageToEventChannel(event, "No active players found.");
             return;
         }
 
@@ -55,12 +51,8 @@ class SCPick extends GameStateSubcommand {
         if (playerSCCount >= maxSCsPerPlayer) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.sCPick.playerMayNotPickAnother")
-                                            .with("maxSCsPerPlayer", String.valueOf(maxSCsPerPlayer)),
-                                    Lang.of(game),
-                                    game));
+                    "Player may not pick another strategy card. Max strategy cards per player for this game is "
+                            + maxSCsPerPlayer + ".");
             return;
         }
 
@@ -70,14 +62,12 @@ class SCPick extends GameStateSubcommand {
         boolean pickSuccessful = PlayerStatsService.pickSC(event, game, player, option);
         Set<Integer> playerSCs = player.getSCs();
         if (!pickSuccessful) {
-            MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.noStrategy"), Lang.of(game), game));
+            MessageHelper.sendMessageToEventChannel(event, "No strategy card picked.");
             return;
         }
         // ONLY DEAL WITH EXTRA PICKS IF IN FoW
         if (playerSCs.isEmpty()) {
-            MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.noStrategy"), Lang.of(game), game));
+            MessageHelper.sendMessageToEventChannel(event, "No strategy card picked.");
             return;
         }
         if (MegagameGroupService.isActive(game)) {
@@ -141,7 +131,7 @@ class SCPick extends GameStateSubcommand {
                 game.setPhaseOfGame("strategy");
                 MessageHelper.sendMessageToChannelWithButtons(
                         privatePlayer.getPrivateChannel(),
-                        Texts.getBean().render(Msg.of("common.game.pickStrategy"), Lang.of(game), game),
+                        "Use buttons to pick your strategy card.",
                         Helper.getRemainingSCButtons(game, privatePlayer));
             }
         } else {

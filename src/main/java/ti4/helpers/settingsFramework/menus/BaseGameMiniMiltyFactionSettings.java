@@ -13,8 +13,6 @@ import ti4.game.Game;
 import ti4.helpers.settingsFramework.settings.IntegerSetting;
 import ti4.helpers.settingsFramework.settings.ListSetting;
 import ti4.helpers.settingsFramework.settings.SettingInterface;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
 import ti4.model.FactionModel;
 import ti4.model.Mapper;
 import ti4.model.Source.ComponentSource;
@@ -32,31 +30,20 @@ public class BaseGameMiniMiltyFactionSettings extends SettingsMenu {
     private final ListSetting<FactionModel> priFactions;
 
     public BaseGameMiniMiltyFactionSettings(Game game, JsonNode json, BaseGameMiniMiltySettings parent) {
-        super(
-                MENU_ID,
-                Msg.of("setup.menu.factions.title"),
-                Msg.of("setup.menu.factions.description"),
-                parent,
-                Lang.of(game));
+        super(MENU_ID, "Faction Settings", "Control faction draft options.", parent);
 
         int players = parent.getPlayerUserIds().size();
-        numFactions = new IntegerSetting("#Factions", draftText("setup.setting.Factions"), players + 1, 2, 30, 1);
+        numFactions = new IntegerSetting("#Factions", "Number of Factions", players + 1, 2, 30, 1);
 
         Set<String> empty = new HashSet<>();
         Set<Entry<String, FactionModel>> allFactions = new HashSet<>();
         banFactions = new ListSetting<>(
-                "BanFactions",
-                draftText("setup.setting.BanFactions"),
-                draftText("setup.draft.ban.button"),
-                draftText("setup.draft.unban.button"),
-                allFactions,
-                empty,
-                empty);
+                "BanFactions", "Banned factions", "Ban faction", "Unban faction", allFactions, empty, empty);
         priFactions = new ListSetting<>(
                 "PriFactions",
-                draftText("setup.setting.PriFactions"),
-                draftText("setup.draft.prefer.button"),
-                draftText("setup.draft.unprefer.button"),
+                "Prioritized factions",
+                "Prioritize faction",
+                "Unprioritize faction",
                 allFactions,
                 empty,
                 empty);
@@ -64,9 +51,9 @@ public class BaseGameMiniMiltyFactionSettings extends SettingsMenu {
         banFactions.setGetEmoji(FactionModel::getFactionEmoji);
         priFactions.setGetEmoji(FactionModel::getFactionEmoji);
 
-        banFactions.setShow(this::factionLabel);
-        priFactions.setShow(this::factionLabel);
-        priFactions.setExtraInfo(draftText("setup.draft.priority.help"));
+        banFactions.setShow(FactionModel::getAlias);
+        priFactions.setShow(FactionModel::getAlias);
+        priFactions.setExtraInfo("These factions will be included in the draft first!");
 
         // ListSetting only restores keys that are present in allValues.
         updateTransientSettings();

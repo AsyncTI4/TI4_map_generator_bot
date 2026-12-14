@@ -14,9 +14,6 @@ import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperTacticalAction;
 import ti4.helpers.Helper;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.planet.AddPlanetToPlayAreaService;
@@ -35,19 +32,9 @@ class UnitManagementButtonHandler {
 
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("common.unitManagement.removingUnitsFrom")
-                                        .with(
-                                                "game",
-                                                String.valueOf(game.getTileByPosition(pos)
-                                                        .getRepresentationForButtons(game, player))),
-                                Lang.of(game),
-                                game));
+                "Removing units from " + game.getTileByPosition(pos).getRepresentationForButtons(game, player) + ".");
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getMessageChannel(),
-                Texts.getBean().render(Msg.of("common.unitManagement.chooseUnitsWishRemove"), Lang.of(game), game),
-                systemButtons);
+                event.getMessageChannel(), "Please choose the units you wish to remove.", systemButtons);
         ButtonHelper.deleteMessage(event);
     }
 
@@ -107,13 +94,7 @@ class UnitManagementButtonHandler {
         plan.removeAllUnits(player.getColor());
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("common.unitManagement.removedAllUnits")
-                                        .with("planet", String.valueOf(planet))
-                                        .with("player", String.valueOf(player.getRepresentation())),
-                                Lang.of(game),
-                                game));
+                "Removed all units on " + planet + " for " + player.getRepresentation() + ".");
         AddPlanetToPlayAreaService.addPlanetToPlayArea(event, game.getTileFromPlanet(planet), planet, game);
     }
 

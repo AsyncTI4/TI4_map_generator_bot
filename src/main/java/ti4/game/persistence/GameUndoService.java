@@ -18,9 +18,6 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.Storage;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.GameMessageManager;
@@ -161,12 +158,10 @@ class GameUndoService {
                         .getStoredValue(player.getUserID() + "queuedMiltyPick")
                         .isEmpty()) {
                     List<Button> buttons = new ArrayList<>();
-                    buttons.add(Buttons.gray(
-                            "restartAllMiltyQueue", Msg.of("common.game.queuesClear.button"), Lang.of(game)));
+                    buttons.add(Buttons.gray("restartAllMiltyQueue", "Remove All Queues"));
                     MessageHelper.sendMessageToChannelWithButtons(
                             loadedGame.getMainGameChannel(),
-                            Texts.getBean()
-                                    .render(Msg.of("common.gameUndo.ifQueueCausingIssuesUse"), Lang.of(game), game),
+                            "If a queue is causing issues, use this button to remove all queues.",
                             buttons);
                     break;
                 }

@@ -13,9 +13,6 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.CommandCounterHelper;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.RemoveCommandCounterService;
@@ -27,7 +24,7 @@ class ArmisticeAcd2ButtonHandler {
     public static void resolveArmistice(Player player, Game game, ButtonInteractionEvent event) {
         Player target = game.getActivePlayer();
         if (target == null || target == player) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), Msg.of("common.gameplay.noTarget"), game);
+            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Target player not found.");
             event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
             return;
         }
@@ -35,7 +32,7 @@ class ArmisticeAcd2ButtonHandler {
         String activeSystem = game.getActiveSystem();
         Tile tile = StringUtils.isBlank(activeSystem) ? null : game.getTileByPosition(activeSystem);
         if (tile == null) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), Msg.of("common.gameplay.noSystem"), game);
+            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Active system not found.");
             event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
             return;
         }
@@ -45,36 +42,24 @@ class ArmisticeAcd2ButtonHandler {
             target.setTacticalCC(target.getTacticalCC() + 1);
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("ac.effect.armistice")
-                                            .with("player", player.getFactionEmojiOrColor())
-                                            .with("target", target.getFactionEmojiOrColor())
-                                            .with("system", tile.getRepresentationForButtons(game, player)),
-                                    Lang.of(game),
-                                    game));
+                    player.getFactionEmojiOrColor() + " resolved _Armistice_ and removed "
+                            + target.getFactionEmojiOrColor()
+                            + "'s command token from " + tile.getRepresentationForButtons(game, player) + ".");
         } else {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("ac.effect.noToken")
-                                            .with("player", player.getFactionEmojiOrColor())
-                                            .with("target", target.getFactionEmojiOrColor())
-                                            .with("system", tile.getRepresentationForButtons(game, player)),
-                                    Lang.of(game),
-                                    game));
+                    player.getFactionEmojiOrColor() + " resolved _Armistice_. "
+                            + target.getFactionEmojiOrColor()
+                            + " had no command token in " + tile.getRepresentationForButtons(game, player)
+                            + " to remove.");
         }
 
         List<Button> conclusionButtons = new ArrayList<>();
         conclusionButtons.add(ButtonHelper.getEndTurnButton(game, target));
         MessageHelper.sendMessageToChannelWithButtons(
                 target.getCorrectChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("ac.effect.ended").with("player", target.getRepresentationUnfogged()),
-                                Lang.of(game),
-                                game),
+                target.getRepresentationUnfogged() + " your turn has been ended by _Armistice_."
+                        + " Use the buttons to resolve \"end of turn\" abilities and then end turn.",
                 conclusionButtons);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }

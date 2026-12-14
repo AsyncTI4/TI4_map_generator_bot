@@ -11,9 +11,6 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.helpers.Constants;
 import ti4.helpers.RandomHelper;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -49,9 +46,7 @@ class PoSetDeck extends GameStateSubcommand {
                 Collections.shuffle(stage1IdList, RandomHelper.current());
             }
             getGame().setPublicObjectives1(stage1IdList);
-            MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.game.firstStage"), Lang.of(getGame()), getGame()));
+            MessageHelper.sendMessageToChannel(event.getChannel(), "Public objective stage 1 deck created.");
         }
 
         if (!stage2IdList.isEmpty()) {
@@ -59,25 +54,14 @@ class PoSetDeck extends GameStateSubcommand {
                 Collections.shuffle(stage2IdList, RandomHelper.current());
             }
             getGame().setPublicObjectives2(stage2IdList);
-            MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.game.secondStage"), Lang.of(getGame()), getGame()));
+            MessageHelper.sendMessageToChannel(event.getChannel(), "Public objective stage 2 deck created.");
         }
 
         if (stage1IdList.isEmpty() && stage2IdList.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("status.poSetDeck.publicObjectiveStage1Deck")
-                                            .with(
-                                                    "getGame",
-                                                    String.valueOf(getGame().getPublicObjectives1()))
-                                            .with(
-                                                    "getGame2",
-                                                    String.valueOf(getGame().getPublicObjectives2())),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                    "Public objective stage 1 deck: " + getGame().getPublicObjectives1() + "\n"
+                            + "Public objective stage 2 deck: " + getGame().getPublicObjectives2());
         }
     }
 
@@ -90,14 +74,7 @@ class PoSetDeck extends GameStateSubcommand {
     private static boolean validateIds(List<String> ids, SlashCommandInteractionEvent event) {
         for (String id : ids) {
             if (!Mapper.getPublicObjectives().containsKey(id)) {
-                MessageHelper.sendMessageToChannel(
-                        event.getChannel(),
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("status.poSetDeck.invalidPublicObjectiveId")
-                                                .with("id", String.valueOf(id)),
-                                        Lang.of(event, null),
-                                        null));
+                MessageHelper.sendMessageToChannel(event.getChannel(), "Invalid public objective id: " + id);
                 return false;
             }
         }

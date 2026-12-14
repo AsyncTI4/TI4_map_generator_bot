@@ -37,9 +37,6 @@ import ti4.game.Player;
 import ti4.game.persistence.GameManager;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.GameMessageType;
 import ti4.message.MessageHelper;
@@ -134,11 +131,7 @@ public class AuctionFrankenDraftService {
             if (category == DraftCategory.DRAFTORDER) {
                 MessageHelper.sendMessageToChannel(
                         auctionLogChannel(game),
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("setup.auctionFrankenDraft.tablePositionsCannotBeBanned"),
-                                        Lang.of(game),
-                                        game));
+                        "Table positions cannot be banned or mulliganed, so the pool is kept.");
             } else {
                 MessageHelper.sendMessageToChannel(
                         auctionLogChannel(game),
@@ -413,20 +406,12 @@ public class AuctionFrankenDraftService {
             }
             MessageHelper.sendMessageToChannelWithButton(
                     player.getCardsInfoThread(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("setup.auctionFrankenDraft.mayBotSelectFirstRemaining"),
-                                    Lang.of(game),
-                                    game),
+                    "You may have the bot select the first remaining component when it is your turn.",
                     Buttons.gray(
                             player.factionButtonChecker() + ACTION_PREFIX + ";auto;" + nomination, "Toggle Auto-pick"));
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("setup.auctionFrankenDraft.optionallyRankComponentsAutoPick"),
-                                    Lang.of(game),
-                                    game),
+                    "Optionally rank components for auto-pick, in preference order.",
                     rankButtons(game, player, nomination));
             sendDraftedComponentsButton(player);
         }
@@ -572,19 +557,15 @@ public class AuctionFrankenDraftService {
         set(game, "setAside", "");
         if (allNominationsComplete(game)) {
             set(game, "phase", "complete");
-            MessageHelper.sendMessageToChannel(
-                    auctionChannel(game),
-                    Texts.getBean().render(Msg.of("common.game.auctionEnd"), Lang.of(game), game));
+            MessageHelper.sendMessageToChannel(auctionChannel(game), "Auction Draft is complete.");
             sendFinalDraftedComponentsSummary(game);
             MessageHelper.sendMessageToChannel(
                     auctionLogChannel(game),
                     game.getPing()
                             + " the auction draft is complete. Choose how to set up the map. Once the map is finalized, select your components from your drafted hand.",
                     List.of(
-                            Buttons.green(
-                                    "startFrankenSliceBuild", Msg.of("common.game.randomSlices.button"), Lang.of(game)),
-                            Buttons.green(
-                                    "startFrankenMantisBuild", Msg.of("common.game.mantis.button"), Lang.of(game))));
+                            Buttons.green("startFrankenSliceBuild", "Randomize Your Slices (Sorta)"),
+                            Buttons.green("startFrankenMantisBuild", "Mantis Build Slices")));
             if (game.getActiveBagDraft() instanceof AuctionFrankenDrazDraft) {
                 FrankenDrazDraft.expandFactionPackages(game);
             }
@@ -821,11 +802,7 @@ public class AuctionFrankenDraftService {
     private void sendDraftedComponentsButton(Player player) {
         MessageHelper.sendMessageToChannelWithButton(
                 player.getCardsInfoThread(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("setup.auctionFrankenDraft.viewComponentsDraftedSoFar"),
-                                Lang.of(player.getGame()),
-                                player.getGame()),
+                "View the components you have drafted so far.",
                 Buttons.gray(
                         player.factionButtonChecker() + ACTION_PREFIX + ";showDrafted", "Show Drafted Components"));
     }
@@ -833,10 +810,7 @@ public class AuctionFrankenDraftService {
     private void sendCurrentDraftedComponents(Player player) {
         List<DraftItem> drafted = player.getDraftHand().Contents;
         if (drafted.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(),
-                    Texts.getBean()
-                            .render(Msg.of("common.game.yourDraft"), Lang.of(player.getGame()), player.getGame()));
+            MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), "You have not drafted any components yet.");
             return;
         }
         String prefix = "__Your Drafted Components__\n";
@@ -948,9 +922,7 @@ public class AuctionFrankenDraftService {
                             + draftedComponentsSummary(game, drafted),
                     Buttons.gray(ACTION_PREFIX + ";showDrafted", "Show Components"));
         }
-        if (!hasDraftedComponents)
-            MessageHelper.sendMessageToChannel(
-                    thread, Texts.getBean().render(Msg.of("common.game.draftEmpty"), Lang.of(game), game));
+        if (!hasDraftedComponents) MessageHelper.sendMessageToChannel(thread, "No components have been drafted yet.");
     }
 
     private String draftedComponentsSummary(Game game, List<String> aliases) {

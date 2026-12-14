@@ -12,9 +12,6 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.DiscordantStarsHelper;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.UnitModel;
@@ -57,10 +54,7 @@ class SetPolicy extends GameStateSubcommand {
         String pol3 = null;
 
         if ((policy1 == null) && (policy2 == null) && (policy3 == null)) {
-            MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean()
-                            .render(Msg.of("common.setPolicy.mustSetAtLeastOne"), Lang.of(getGame()), getGame()));
+            MessageHelper.sendMessageToEventChannel(event, "Must set at least one Policy.");
             return;
         }
 
@@ -71,11 +65,7 @@ class SetPolicy extends GameStateSubcommand {
             if (pol1 == null) {
                 MessageHelper.sendMessageToEventChannel(
                         event,
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("common.setPolicy.receivedIncorrectInputPolicyPeople"),
-                                        Lang.of(getGame()),
-                                        getGame()));
+                        "received an incorrect input for _Policy - The People_, will either ignore, or default to _Policy - The People: Connect ➕_ if this is your first time setting Policies.");
             }
         }
         if (policy2 != null) {
@@ -84,11 +74,7 @@ class SetPolicy extends GameStateSubcommand {
             if (pol2 == null) {
                 MessageHelper.sendMessageToEventChannel(
                         event,
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("common.setPolicy.receivedIncorrectInputPolicyEnvironment"),
-                                        Lang.of(getGame()),
-                                        getGame()));
+                        "received an incorrect input for _Policy - The Environment_, will either ignore, or default to _Policy - The Environment: Preserve ➕_ if this is your first time setting Policies.");
             }
         }
         if (policy3 != null) {
@@ -97,62 +83,38 @@ class SetPolicy extends GameStateSubcommand {
             if (pol3 == null) {
                 MessageHelper.sendMessageToEventChannel(
                         event,
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("common.setPolicy.receivedIncorrectInputPolicyEconomy"),
-                                        Lang.of(getGame()),
-                                        getGame()));
+                        "received an incorrect input for _Policy - The Economy_, will either ignore, or default to _Policy - The Economy: Empower ➕_ if this is your first time setting Policies.");
             }
         }
 
         Player player = getPlayer();
         if (!player.hasOlradinPolicies()) {
             MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.setPolicy.playerDoesNotPolicyOlradin"),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                    event, "Player does not have **Policy** (Olradin faction ability).");
             return;
         }
 
         // extra returns for the first time policies are set
         if (player.hasAbility("policies")) {
             player.removeAbility("policies");
-            MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean()
-                            .render(Msg.of("common.game.policies"), Lang.of(player.getGame()), player.getGame()));
+            MessageHelper.sendMessageToEventChannel(event, "Initiating Policies for Olradin.");
             if (pol1 == null) {
                 pol1 = "+";
                 MessageHelper.sendMessageToEventChannel(
                         event,
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("common.setPolicy.needInitiallySetPolicyPeople"),
-                                        Lang.of(getGame()),
-                                        getGame()));
+                        "Need to initially set _Policy - The People. Defaulting to _Policy - The People: Connect ➕_.");
             }
             if (pol2 == null) {
                 pol2 = "+";
                 MessageHelper.sendMessageToEventChannel(
                         event,
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("common.setPolicy.needInitiallySetPolicyEnvironment"),
-                                        Lang.of(getGame()),
-                                        getGame()));
+                        "Need to initially set _Policy - The Environment_ policy. Defaulting to _Policy - The Environment: Preserve ➕_.");
             }
             if (pol3 == null) {
                 pol3 = "+";
                 MessageHelper.sendMessageToEventChannel(
                         event,
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("common.setPolicy.needInitiallySetPolicyEconomy"),
-                                        Lang.of(getGame()),
-                                        getGame()));
+                        "Need to initially set _Policy - The Economy_. Defaulting to _Policy - The Economy: Empower ➕_.");
             }
         }
         // MessageHelper.sendMessageToEventChannel(event, "debug finalset - pol1" + pol1 + " pol2 " + pol2 + " pol3 " +
@@ -166,118 +128,56 @@ class SetPolicy extends GameStateSubcommand {
             if ("-".equals(pol1)) {
                 if (player.hasAbility("policy_the_people_connect")) {
                     player.removeAbility("policy_the_people_connect");
-                    MessageHelper.sendMessageToEventChannel(
-                            event,
-                            Texts.getBean()
-                                    .render(
-                                            Msg.of("common.setPolicy.removedPolicyPeopleConnect"),
-                                            Lang.of(getGame()),
-                                            getGame()));
+                    MessageHelper.sendMessageToEventChannel(event, "removed _Policy - The People: Connect ➕_.");
                 }
                 player.addAbility("policy_the_people_control");
                 negativePolicies++;
-                MessageHelper.sendMessageToEventChannel(
-                        event,
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("common.setPolicy.addedPolicyPeopleControl"),
-                                        Lang.of(getGame()),
-                                        getGame()));
+                MessageHelper.sendMessageToEventChannel(event, "added _Policy - The People: Control ➖_.");
             } else if ("+".equals(pol1)) {
                 if (player.hasAbility("policy_the_people_control")) {
                     player.removeAbility("policy_the_people_control");
-                    MessageHelper.sendMessageToEventChannel(
-                            event,
-                            Texts.getBean()
-                                    .render(
-                                            Msg.of("common.setPolicy.removedPolicyPeopleControl"),
-                                            Lang.of(getGame()),
-                                            getGame()));
+                    MessageHelper.sendMessageToEventChannel(event, "removed _Policy - The People: Control ➖_.");
                 }
                 player.addAbility("policy_the_people_connect");
                 positivePolicies++;
-                MessageHelper.sendMessageToEventChannel(
-                        event,
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("common.setPolicy.addedPolicyPeopleConnect"),
-                                        Lang.of(getGame()),
-                                        getGame()));
+                MessageHelper.sendMessageToEventChannel(event, "added _Policy - The People: Connect ➕_.");
             }
         }
         if (pol2 != null) {
             if ("-".equals(pol2)) {
                 if (player.hasAbility("policy_the_environment_preserve")) {
                     player.removeAbility("policy_the_environment_preserve");
-                    MessageHelper.sendMessageToEventChannel(
-                            event,
-                            Texts.getBean()
-                                    .render(
-                                            Msg.of("common.setPolicy.removedPolicyEnvironmentPreserve"),
-                                            Lang.of(getGame()),
-                                            getGame()));
+                    MessageHelper.sendMessageToEventChannel(event, "removed _Policy - The Environment: Preserve ➕_.");
                 }
                 player.addAbility("policy_the_environment_plunder");
                 negativePolicies++;
-                MessageHelper.sendMessageToEventChannel(
-                        event,
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("common.setPolicy.addedPolicyEnvironmentPlunder"),
-                                        Lang.of(getGame()),
-                                        getGame()));
+                MessageHelper.sendMessageToEventChannel(event, "added _Policy - The Environment: Plunder ➖_.");
             } else if ("+".equals(pol2)) {
                 if (player.hasAbility("policy_the_environment_plunder")) {
                     player.removeAbility("policy_the_environment_plunder");
-                    MessageHelper.sendMessageToEventChannel(
-                            event,
-                            Texts.getBean()
-                                    .render(
-                                            Msg.of("common.setPolicy.removedPolicyEnvironmentPlunder"),
-                                            Lang.of(getGame()),
-                                            getGame()));
+                    MessageHelper.sendMessageToEventChannel(event, "removed _Policy - The Environment: Plunder ➖_.");
                 }
                 player.addAbility("policy_the_environment_preserve");
                 positivePolicies++;
-                MessageHelper.sendMessageToEventChannel(
-                        event,
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("common.setPolicy.addedPolicyEnvironmentPreserve"),
-                                        Lang.of(getGame()),
-                                        getGame()));
+                MessageHelper.sendMessageToEventChannel(event, "added _Policy - The Environment: Preserve ➕_.");
             }
         }
         if (pol3 != null) {
             if ("-".equals(pol3)) {
                 if (player.hasAbility("policy_the_economy_empower")) {
                     player.removeAbility("policy_the_economy_empower");
-                    MessageHelper.sendMessageToEventChannel(
-                            event,
-                            Texts.getBean()
-                                    .render(
-                                            Msg.of("common.setPolicy.removedPolicyEconomyEmpower"),
-                                            Lang.of(getGame()),
-                                            getGame()));
+                    MessageHelper.sendMessageToEventChannel(event, "removed _Policy - The Economy: Empower ➕_.");
                 }
                 if (!player.hasAbility("policy_the_economy_exploit")) {
                     player.addAbility("policy_the_economy_exploit");
                     MessageHelper.sendMessageToEventChannel(
                             event,
-                            Texts.getBean()
-                                    .render(
-                                            Msg.of("common.setPolicy.addedPolicyEconomyExploitDecreased"),
-                                            Lang.of(getGame()),
-                                            getGame()));
+                            "added _Policy - The Economy: Exploit ➖_. Decreased commodities total by 1 (double check the value is correct).");
                 } else if (player.hasAbility("policy_the_economy_exploit")) {
                     player.addAbility("policy_the_economy_exploit");
                     MessageHelper.sendMessageToEventChannel(
                             event,
-                            Texts.getBean()
-                                    .render(
-                                            Msg.of("common.setPolicy.addedPolicyEconomyExploitAlready"),
-                                            Lang.of(getGame()),
-                                            getGame()));
+                            "added _Policy - The Economy: Exploit ➖_. You already had this policy, so your commodities total is unchanged.");
                 }
                 negativePolicies++;
             } else if ("+".equals(pol3)) {
@@ -285,21 +185,11 @@ class SetPolicy extends GameStateSubcommand {
                     player.removeAbility("policy_the_economy_exploit");
                     MessageHelper.sendMessageToEventChannel(
                             event,
-                            Texts.getBean()
-                                    .render(
-                                            Msg.of("common.setPolicy.removedPolicyEconomyExploitIncreased"),
-                                            Lang.of(getGame()),
-                                            getGame()));
+                            "removed _Policy - The Economy: Exploit ➖_. Increased commodities total by 1 (double check the value is correct).");
                 }
                 player.addAbility("policy_the_economy_empower");
                 positivePolicies++;
-                MessageHelper.sendMessageToEventChannel(
-                        event,
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("common.setPolicy.addedPolicyEconomyEmpower"),
-                                        Lang.of(getGame()),
-                                        getGame()));
+                MessageHelper.sendMessageToEventChannel(event, "added _Policy - The Economy: Empower ➕_.");
             }
         }
 

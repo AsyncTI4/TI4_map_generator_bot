@@ -6,9 +6,6 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Player;
 import ti4.helpers.BlueReverieHelper;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 class StarBalanceCount extends GameStateSubcommand {
@@ -26,13 +23,6 @@ class StarBalanceCount extends GameStateSubcommand {
         Player player = getPlayer();
         player.setStarbalanceCounter(count);
         BlueReverieHelper.checkXinHarmony(getGame());
-        MessageHelper.sendMessageToChannel(
-                event.getChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("common.starBalanceCount.setStarBalanceCount")
-                                        .with("count", String.valueOf(count)),
-                                Lang.of(getGame()),
-                                getGame()));
+        MessageHelper.sendMessageToChannel(event.getChannel(), "Set Star Balance count to " + count + ".");
     }
 }

@@ -18,8 +18,6 @@ import ti4.game.Player;
 import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.StringHelper;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.emoji.CardEmojis;
@@ -60,7 +58,7 @@ class OracleAcd2ButtonHandler {
                     player.factionButtonChecker() + "oracleDeck_" + deck.name(),
                     "Draw from the " + deck.label + " deck"));
         }
-        buttons.add(Buttons.cancelDeleteButtons(Lang.of(player)));
+        buttons.add(Buttons.CANCEL_DELETE_BUTTONS);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 player.getRepresentationUnfogged() + ", choose which deck you are drawing from with " + CARD + ".",
@@ -73,8 +71,7 @@ class OracleAcd2ButtonHandler {
         Deck deck = parseDeck(buttonID.replace("oracleDeck_", ""));
         ButtonHelper.deleteMessage(event);
         if (deck == null) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", CARD), game);
+            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve " + CARD + ".");
             return;
         }
         if (deck.heldInHand) {
@@ -90,8 +87,7 @@ class OracleAcd2ButtonHandler {
         Deck deck = parts.length < 2 ? null : parseDeck(parts[0]);
         ButtonHelper.deleteMessage(event);
         if (deck == null || !topCards(game, deck).contains(parts[1])) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", CARD), game);
+            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve " + CARD + ".");
             return;
         }
 
@@ -148,8 +144,7 @@ class OracleAcd2ButtonHandler {
         Deck deck = parts.length < 2 ? null : parseDeck(parts[0]);
         ButtonHelper.deleteMessage(event);
         if (deck == null) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", CARD), game);
+            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve " + CARD + ".");
             return;
         }
 
@@ -183,8 +178,7 @@ class OracleAcd2ButtonHandler {
         Deck deck = parts.length < 3 ? null : parseDeck(parts[0]);
         ButtonHelper.deleteMessage(event);
         if (deck == null) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", CARD), game);
+            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve " + CARD + ".");
             return;
         }
 

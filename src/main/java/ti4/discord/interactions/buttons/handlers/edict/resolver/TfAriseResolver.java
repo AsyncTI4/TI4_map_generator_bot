@@ -8,8 +8,6 @@ import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.game.Game;
 import ti4.game.Player;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.UnitEmojis;
 
@@ -21,16 +19,8 @@ public class TfAriseResolver implements EdictResolver {
     private static List<Button> buttons(Player player) {
         String id = player.factionButtonChecker();
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.green(
-                id + "riseOfAMessiah",
-                Msg.of("agenda.edict.infantry.button"),
-                Lang.of(player.getGame()),
-                UnitEmojis.infantry));
-        buttons.add(Buttons.green(
-                id + "fighterConscription",
-                Msg.of("agenda.edict.fighter.button"),
-                Lang.of(player.getGame()),
-                UnitEmojis.fighter));
+        buttons.add(Buttons.green(id + "riseOfAMessiah", "Infantry On Every Planet", UnitEmojis.infantry));
+        buttons.add(Buttons.green(id + "fighterConscription", "Fighter With Every Ship", UnitEmojis.fighter));
         return buttons;
     }
 

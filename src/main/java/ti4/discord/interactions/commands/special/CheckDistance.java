@@ -11,9 +11,6 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.CheckDistanceHelper;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.TileHelper;
 
@@ -36,13 +33,7 @@ class CheckDistance extends GameStateSubcommand {
         Tile tile = TileHelper.getTile(event, tileID, game);
         if (tile == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.checkDistance.couldNotResolveTileidTile")
-                                            .with("tileID", String.valueOf(tileID)),
-                                    Lang.of(game),
-                                    game));
+                    event.getChannel(), "Could not resolve tileID:  `" + tileID + "`. Tile not found");
             return;
         }
 

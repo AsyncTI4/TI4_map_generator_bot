@@ -19,9 +19,6 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
 import ti4.model.Mapper;
@@ -314,7 +311,7 @@ public class KairnLeadershandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Texts.getBean().render(Msg.of("common.game.turnChoice"), Lang.of(game), game),
+                "Please choose whether to end your turn or take another action.",
                 StartTurnService.getStartOfTurnButtons(player, game, true, event));
 
         ButtonHelper.deleteMessage(event);
@@ -351,9 +348,7 @@ public class KairnLeadershandler {
         String planetName = buttonID.replace(EXPLORE_COMMANDER_PLANET, "");
         Planet planet = game.getPlanetsInfo().get(planetName);
         if (planet == null) {
-            MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.planetName"), Lang.of(game), game));
+            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Could not resolve planet name.");
             ButtonHelper.deleteMessage(event);
             return;
         }

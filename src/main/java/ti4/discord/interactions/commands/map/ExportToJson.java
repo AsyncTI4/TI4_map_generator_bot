@@ -13,9 +13,6 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.map.MapJsonIOService;
@@ -55,14 +52,7 @@ class ExportToJson extends GameStateSubcommand {
         try (FileWriter writer = new FileWriter(exportFile, StandardCharsets.UTF_8)) {
             writer.write(json);
         } catch (IOException e) {
-            MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.exportToJson.failedExportMapJson")
-                                            .with("error", String.valueOf(e.getMessage())),
-                                    Lang.of(game),
-                                    game));
+            MessageHelper.sendMessageToChannel(event.getChannel(), "Failed to export map to JSON: " + e.getMessage());
             return;
         }
 

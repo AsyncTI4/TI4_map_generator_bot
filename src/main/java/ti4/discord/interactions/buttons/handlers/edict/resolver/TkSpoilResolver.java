@@ -19,9 +19,6 @@ import ti4.helpers.RegexHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.emoji.MiscEmojis;
@@ -33,14 +30,14 @@ public class TkSpoilResolver implements EdictResolver {
     @Getter
     private final String edict = "tk-spoil";
 
-    private static List<Button> buttons(Game game) {
-        return List.of(Buttons.red("beginSpoil", Msg.of("agenda.edict.ship.button"), Lang.of(game)));
+    private static List<Button> buttons() {
+        return List.of(Buttons.red("beginSpoil", "Remove 1 Ship"));
     }
 
     public void handle(ButtonInteractionEvent event, Game game, Player tyrant) {
         tyrant.setStoredValue(edict, "0");
-        String msg = gamePing(game, Texts.getBean().render(Msg.of("agenda.edict.automatic"), Lang.of(game), game));
-        MessageHelper.sendMessageToChannelWithButtons(game.getActionsChannel(), msg, buttons(game));
+        String msg = gamePing(game, "-# The tyrant will gain their trade goods automatically.");
+        MessageHelper.sendMessageToChannelWithButtons(game.getActionsChannel(), msg, buttons());
     }
 
     private static void clearResolved(Game game) {
@@ -64,14 +61,8 @@ public class TkSpoilResolver implements EdictResolver {
                 }
             }
             String gain = tyrant.gainTG(total);
-            String msg = Texts.getBean()
-                    .render(
-                            Msg.of("agenda.edict.spoil")
-                                    .with("player", tyrant.getRepresentationUnfogged())
-                                    .with("total", total)
-                                    .with("gain", gain),
-                            Lang.of(game),
-                            game);
+            String msg = tyrant.getRepresentationUnfogged() + " has gained " + total;
+            msg += " trade goods " + gain + " from _Spoil_.";
             MessageHelper.sendMessageToChannel(tyrant.getCorrectChannel(), msg);
 
             ButtonHelperAbilities.pillageCheck(tyrant, game);
@@ -90,7 +81,7 @@ public class TkSpoilResolver implements EdictResolver {
     private static void beginSpoil(ButtonInteractionEvent event, Game game, Player player) {
         Predicate<Tile> hasNonFF = t -> t.hasPlayerNonFighterShips(player);
         List<Button> buttons = ButtonHelper.getTilesWithPredicateForAction(player, game, "spoilTile", hasNonFF, false);
-        String msg = Texts.getBean().render(Msg.of("agenda.edict.tile"), Lang.of(game), game);
+        String msg = "Choose a tile that has a ship you want to _spoil_:";
         MessageHelper.sendMessageToEventChannelWithEphemeralButtons(event, msg, buttons);
     }
 
@@ -102,20 +93,10 @@ public class TkSpoilResolver implements EdictResolver {
             Space space = tile.getSpaceUnitHolder();
 
             String pos = tile.getPosition();
-            List<Button> buttons = ButtonHelper.getUnitsOnHolderForAction(
-                    player,
-                    space,
-                    pos,
-                    Texts.getBean().render(Msg.of("agenda.edict.remove"), Lang.of(game), game) + " ",
-                    "spoilShip",
-                    false);
+            List<Button> buttons =
+                    ButtonHelper.getUnitsOnHolderForAction(player, space, pos, "Remove ", "spoilShip", false);
 
-            String msg = Texts.getBean()
-                    .render(
-                            Msg.of("agenda.edict.spoilShip")
-                                    .with("system", tile.getRepresentationForButtons(game, player)),
-                            Lang.of(game),
-                            game);
+            String msg = "Choose a ship in " + tile.getRepresentationForButtons(game, player) + " to spoil:";
             MessageHelper.sendMessageToEventChannelWithEphemeralButtons(event, msg, buttons);
         });
     }
@@ -137,25 +118,10 @@ public class TkSpoilResolver implements EdictResolver {
             String unitName = model.getNameRepresentation(state);
 
             int amt = Math.round(model.getCost());
-            String msg = Texts.getBean()
-                    .render(
-                            Msg.of("agenda.edict.removed")
-                                    .with("player", player.getRepresentationUnfogged())
-                                    .with("unit", unitName)
-                                    .with("system", tile.getRepresentationForButtons(game, player))
-                                    .with(
-                                            "tyrant",
-                                            game.isFowMode()
-                                                    ? Texts.getBean()
-                                                            .render(
-                                                                    Msg.of("agenda.edict.hiddenTyrant"),
-                                                                    Lang.of(game),
-                                                                    game)
-                                                    : tyrant.getRepresentation())
-                                    .with("count", amt)
-                                    .with("emoji", MiscEmojis.tg(amt)),
-                            Lang.of(game),
-                            game);
+            String msg = player.getRepresentationUnfogged() + " has removed 1 " + unitName;
+            msg += " from tile " + tile.getRepresentationForButtons(game, player) + ",";
+            msg += " giving " + (game.isFowMode() ? "the tyrant" : tyrant.getRepresentation());
+            msg += " " + amt + " trade goods " + MiscEmojis.tg(amt);
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
 
             player.setStoredValue("tk-spoil", Integer.toString(amt));

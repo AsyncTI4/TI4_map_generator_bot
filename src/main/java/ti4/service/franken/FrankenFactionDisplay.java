@@ -12,12 +12,8 @@ import net.dv8tion.jda.api.entities.Message;
 import org.apache.commons.lang3.StringUtils;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.utility.ContainerHelper;
-import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.StringHelper;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.componentsV2.ComponentPanel;
 import ti4.message.componentsV2.MessageV2Builder;
 
@@ -28,25 +24,17 @@ public class FrankenFactionDisplay {
 
     public static Container draftPage(Player player, int requestedPage) {
         return draftPage(
-                player.getGame(),
-                player.getRepresentationContainer(),
-                requestedPage,
-                !"y".equals(player.getStoredValue("frankenBuilt")));
+                player.getRepresentationContainer(), requestedPage, !"y".equals(player.getStoredValue("frankenBuilt")));
     }
 
-    static Container draftPage(Game game, Container summary, int requestedPage, boolean canFinish) {
+    static Container draftPage(Container summary, int requestedPage, boolean canFinish) {
         List<Container> pages = paginate(summary, DRAFT_CONTROLS_COMPONENT_COUNT);
         int page = Math.clamp(requestedPage, 0, pages.size() - 1);
-        List<Button> buttons = new ArrayList<>(
-                List.of(Buttons.green("factionEmbedRefresh", Msg.of("setup.bag.refresh.button"), Lang.of(game))));
+        List<Button> buttons = new ArrayList<>(List.of(Buttons.FACTION_EMBED));
         buttons.addAll(ComponentPanel.pageButtons(
-                index -> PAGE_BUTTON_PREFIX + index,
-                page,
-                pages.size(),
-                Texts.getBean().render(Msg.of("setup.bag.back"), Lang.of(game), game),
-                Texts.getBean().render(Msg.of("setup.bag.next"), Lang.of(game), game)));
+                index -> PAGE_BUTTON_PREFIX + index, page, pages.size(), "Previous", "Next"));
         if (canFinish) {
-            buttons.add(Buttons.red("finishedBuilding", Msg.of("setup.bag.done.button"), Lang.of(game)));
+            buttons.add(Buttons.red("finishedBuilding", "Finished Building Faction"));
         }
         return ContainerHelper.appendComponents(pages.get(page), ActionRow.of(buttons));
     }

@@ -13,7 +13,6 @@ import ti4.game.Player;
 import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
-import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.CardEmojis;
@@ -42,8 +41,7 @@ class BetrayalAcd2ButtonHandler {
     public static void resolveBetrayalStep2(Player player, Game game, ButtonInteractionEvent event, String buttonID) {
         Player chosenPlayer = game.getPlayerFromColorOrFaction(buttonID.replace("resolveBetrayalStep2_", ""));
         if (chosenPlayer == null || chosenPlayer == player) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Betrayal_"), game);
+            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve _Betrayal_.");
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -107,8 +105,7 @@ class BetrayalAcd2ButtonHandler {
     public static void resolveBetrayalCollect(Player player, Game game, ButtonInteractionEvent event, String buttonID) {
         Player targetPlayer = game.getPlayerFromColorOrFaction(buttonID.replace("resolveBetrayalCollect_", ""));
         if (targetPlayer == null) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Betrayal_"), game);
+            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve _Betrayal_.");
             ButtonHelper.deleteMessage(event);
             return;
         }

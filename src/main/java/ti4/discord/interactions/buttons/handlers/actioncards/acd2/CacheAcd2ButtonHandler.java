@@ -15,7 +15,6 @@ import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.Helper;
 import ti4.helpers.StringHelper;
-import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 
@@ -55,7 +54,7 @@ class CacheAcd2ButtonHandler {
         Planet planet = game.getPlanetsInfo().get(planetName);
         if (planet == null || !player.hasPlanet(planetName) || planet.isHomePlanet(game)) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.planet").with("card", "_Cache_"), game);
+                    player.getCorrectChannel(), "Could not resolve _Cache_ for that planet.");
             return;
         }
         if (!player.hasPlanetReady(planetName)) {

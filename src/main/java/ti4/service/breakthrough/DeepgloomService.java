@@ -9,8 +9,6 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.AbilityModel;
 import ti4.model.Mapper;
@@ -47,19 +45,10 @@ public final class DeepgloomService {
     @ButtonHandler("startYssarilbt")
     private static void startYssarilbt(Game game, Player player) {
         Button enableDisableDebt = player.hasStoredValue("enableDeepgloomDebt")
-                ? Buttons.red(
-                        "yssarilbtToggleDebt",
-                        Msg.of("common.game.debtDisable.button"),
-                        Lang.of(game),
-                        FactionEmojis.Yssaril)
-                : Buttons.green(
-                        "yssarilbtToggleDebt",
-                        Msg.of("common.game.debtEnable.button"),
-                        Lang.of(game),
-                        FactionEmojis.Yssaril);
-        Button controlIndividually = Buttons.gray(
-                "yssarilbtIndividualControl", Msg.of("common.deepgloom.controlUsagePerPlayer.button"), Lang.of(game));
-        Button revokeAll = Buttons.gray("yssarilbtRevokeAll", Msg.of("common.game.revoke.button"), Lang.of(game));
+                ? Buttons.red("yssarilbtToggleDebt", "Disable debt", FactionEmojis.Yssaril)
+                : Buttons.green("yssarilbtToggleDebt", "Enable debt", FactionEmojis.Yssaril);
+        Button controlIndividually = Buttons.gray("yssarilbtIndividualControl", "Control usage per player");
+        Button revokeAll = Buttons.gray("yssarilbtRevokeAll", "Revoke all access and debt tokens");
 
         List<Button> buttons = List.of(enableDisableDebt, controlIndividually, revokeAll);
         String debtMsg = player.getRepresentationNoPing() + ", you have the option to use special debt tokens";

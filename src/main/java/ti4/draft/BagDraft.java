@@ -14,9 +14,6 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.MessageHelper;
@@ -108,15 +105,8 @@ public abstract class BagDraft {
         player.setReadyToPassBag(!newBagCanBeDraftedFrom);
         MessageHelper.sendMessageToChannelWithButton(
                 player.getCardsInfoThread(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("setup.bag.received").with("player", player.getRepresentationUnfogged()),
-                                Lang.of(player.getGame()),
-                                player.getGame()),
-                Buttons.gray(
-                        FrankenDraftBagService.ACTION_NAME + "show_bag",
-                        Msg.of("setup.bag.show.button"),
-                        Lang.of(player.getGame())));
+                player.getRepresentationUnfogged() + " you have been passed a new draft bag!",
+                Buttons.gray(FrankenDraftBagService.ACTION_NAME + "show_bag", "Click here to show your current bag"));
     }
 
     public boolean allPlayersReadyToPass() {
@@ -125,15 +115,11 @@ public abstract class BagDraft {
                 setPlayerReadyToPass(p, true);
                 MessageHelper.sendMessageToChannel(
                         findExistingBagChannel(p),
-                        Texts.getBean().render(Msg.of("setup.bag.wait"), Lang.of(owner), owner));
+                        "Your Draft Bag is ready to pass and you are waiting for the other players to finish drafting.");
                 MessageHelper.sendMessageToChannel(
                         p.getCardsInfoThread(),
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("setup.bag.passing")
-                                                .with("cards", FrankenDraftBagService.getBagReceipt(p)),
-                                        Lang.of(owner),
-                                        owner));
+                        "You are passing the following cards to your right:\n"
+                                + FrankenDraftBagService.getBagReceipt(p));
                 FrankenDraftBagService.displayPlayerHand(owner, p);
             } else {
                 if (draftableItemsInBag(p).size() == 1 && !playerHasItemInQueue(p) && !p.isReadyToPassBag()) {
@@ -145,15 +131,11 @@ public abstract class BagDraft {
                     setPlayerReadyToPass(p, true);
                     MessageHelper.sendMessageToChannel(
                             findExistingBagChannel(p),
-                            Texts.getBean().render(Msg.of("setup.bag.wait"), Lang.of(owner), owner));
+                            "Your Draft Bag is ready to pass and you are waiting for the other players to finish drafting.");
                     MessageHelper.sendMessageToChannel(
                             p.getCardsInfoThread(),
-                            Texts.getBean()
-                                    .render(
-                                            Msg.of("setup.bag.passing")
-                                                    .with("cards", FrankenDraftBagService.getBagReceipt(p)),
-                                            Lang.of(owner),
-                                            owner));
+                            "You are passing the following cards to your right:\n"
+                                    + FrankenDraftBagService.getBagReceipt(p));
                     FrankenDraftBagService.displayPlayerHand(owner, p);
                 }
             }
@@ -361,7 +343,7 @@ public abstract class BagDraft {
     @JsonIgnore
     public String getDraftStatusMessage() {
         StringBuilder sb = new StringBuilder();
-        sb.append(Texts.getBean().render(Msg.of("setup.bag.status"), Lang.of(owner), owner));
+        sb.append("### __Draft Status__:\n");
         for (Player player : owner.getRealPlayers()) {
             sb.append("> ");
             if (player.isReadyToPassBag()) {
@@ -381,17 +363,9 @@ public abstract class BagDraft {
                     .append(owner.getFrankenBagSize())
                     .append(")");
             if (player.isReadyToPassBag()) {
-                sb.append(" "
-                        + Texts.getBean()
-                                .render(
-                                        Msg.of("setup.bag.size")
-                                                .with(
-                                                        "count",
-                                                        player.getCurrentDraftBag()
-                                                                .Contents
-                                                                .size()),
-                                        Lang.of(owner),
-                                        owner));
+                sb.append(" (passing a bag of size ")
+                        .append(player.getCurrentDraftBag().Contents.size())
+                        .append(")");
             }
             sb.append('\n');
         }
@@ -401,7 +375,7 @@ public abstract class BagDraft {
     @JsonIgnore
     public String getFinishedBuildingMessage() {
         StringBuilder sb = new StringBuilder();
-        sb.append(Texts.getBean().render(Msg.of("setup.bag.building"), Lang.of(owner), owner));
+        sb.append("### __Faction Building Status__:\n");
         String key = "frankenBuilt";
         for (Player player : owner.getRealPlayers()) {
 

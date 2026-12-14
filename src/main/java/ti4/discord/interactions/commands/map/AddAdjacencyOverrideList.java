@@ -6,9 +6,6 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 class AddAdjacencyOverrideList extends GameStateSubcommand {
@@ -33,13 +30,7 @@ class AddAdjacencyOverrideList extends GameStateSubcommand {
         for (String adjacencyOption : adjacencyListOptions) {
             String[] adjacencyTile = adjacencyOption.split(":");
             if (adjacencyTile.length < 3) {
-                MessageHelper.sendMessageToChannel(
-                        event.getChannel(),
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("common.addAdjacencyOverrideList.invalidAdjacencySettings"),
-                                        Lang.of(getGame()),
-                                        getGame()));
+                MessageHelper.sendMessageToChannel(event.getChannel(), "Invalid Adjacency Settings");
                 return;
             }
 
@@ -59,13 +50,7 @@ class AddAdjacencyOverrideList extends GameStateSubcommand {
             String secondaryTile = adjacencyTile[2];
 
             if (primaryTile.isBlank() || secondaryTile.isBlank() || direction == -1) {
-                MessageHelper.sendMessageToChannel(
-                        event.getChannel(),
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("common.addAdjacencyOverrideList.invalidAdjacencySettings"),
-                                        Lang.of(getGame()),
-                                        getGame()));
+                MessageHelper.sendMessageToChannel(event.getChannel(), "Invalid Adjacency Settings");
                 return;
             }
 

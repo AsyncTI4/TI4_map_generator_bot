@@ -24,8 +24,6 @@ import ti4.helpers.ButtonHelperTwilightsFallActionCards;
 import ti4.helpers.Constants;
 import ti4.helpers.RandomHelper;
 import ti4.helpers.Units;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.LeaderModel;
 import ti4.model.Mapper;
@@ -470,10 +468,7 @@ public class VeiledHeartService {
                                 if (u.getAlias().contains("tf-") || u.getAlias().contains("tk-")) {
                                     List<Button> buttons = new ArrayList<>();
                                     buttons.add(Buttons.green("keepUnit_" + u.getAlias(), "Keep " + u.getName()));
-                                    buttons.add(Buttons.red(
-                                            "deleteButtons",
-                                            Msg.of("common.game.keepUnit.button"),
-                                            Lang.of(player.getGame())));
+                                    buttons.add(Buttons.red("deleteButtons", "Keep the New Unit"));
                                     MessageHelper.sendMessageToChannel(
                                             player.getCorrectChannel(),
                                             player.getRepresentation() + " you automatically lost the "

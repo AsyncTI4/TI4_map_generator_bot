@@ -20,9 +20,6 @@ import ti4.helpers.RandomHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.leader.PurgeHeroService;
@@ -84,9 +81,7 @@ class OtherHeroButtonHandler {
         Planet unitHolder = game.getUnitHolderFromPlanet(planet);
         Tile tile = game.getTileFromPlanet(planet);
         if (unitHolder == null || tile == null) {
-            MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.planetLookup"), Lang.of(game), game));
+            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Could not locate planet");
             return;
         }
 
@@ -131,10 +126,7 @@ class OtherHeroButtonHandler {
         List<Button> buttons = ButtonHelper.getButtonsToRemoveYourCC(player, game, event, "vaylerianhero");
         if (!buttons.isEmpty()) {
             MessageHelper.sendMessageToChannelWithButtons(
-                    player.getCorrectChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("common.otherHero.useButtonsRemoveCommandToken"), Lang.of(game), game),
-                    buttons);
+                    player.getCorrectChannel(), "Use buttons to remove a command token from the game board.", buttons);
         }
         buttons = ButtonHelper.getGainCCButtons(player);
         String message2 =

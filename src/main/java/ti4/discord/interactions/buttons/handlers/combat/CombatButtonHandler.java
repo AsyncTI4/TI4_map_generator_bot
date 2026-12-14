@@ -26,10 +26,8 @@ import ti4.helpers.Constants;
 import ti4.helpers.Helper;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.TemporaryCombatModifierModel;
@@ -194,7 +192,7 @@ public class CombatButtonHandler {
     @ButtonHandler("announceARetreat")
     public static void announceARetreat(ButtonInteractionEvent event, Player player, Game game) {
         String nokarNote = game.playerHasLeaderUnlockedOrAlliance(player, "nokarcommander")
-                ? Texts.getBean().render(Msg.of("combat.retreat.nokar"), Lang.of(game), game)
+                ? "\n> Since they have Jack Hallard, the Nokar commander, this means they may cancel 2 hits in this coming combat round."
                 : "";
         String msg = text(
                         withPlayer(Msg.of("combat.retreat.announced"), player, PlayerForm.REPRESENTATION_NO_PING),
@@ -209,11 +207,11 @@ public class CombatButtonHandler {
                                 "combatRoundTracker" + activePlayer.getFaction() + game.getActiveSystem() + "space")
                         .isEmpty()) {
             List<Button> buttons = new ArrayList<>();
-            buttons.add(Buttons.green("pay1tgToAnnounceARetreat", Msg.of("combat.retreat.pay.button"), Lang.of(game)));
-            buttons.add(Buttons.red("deleteButtons", Msg.of("combat.retreat.exempt.button"), Lang.of(game)));
+            buttons.add(Buttons.green("pay1tgToAnnounceARetreat", "Pay 1 Trade Good"));
+            buttons.add(Buttons.red("deleteButtons", "I Don't Have to Pay"));
             String raiders = "\n" + player.getRepresentation()
-                    + Texts.getBean().render(Msg.of("combat.retreat.raiders"), Lang.of(game), game)
-                    + " " + Texts.getBean().render(Msg.of("combat.retreat.cost"), Lang.of(game), game);
+                    + ", a reminder that your opponent has the **Cargo Raiders** ability,"
+                    + " which means you might have to pay 1 trade good to announce a retreat if they choose.";
             MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), msg + raiders, buttons);
         } else {
             MessageHelper.sendMessageToChannel(event.getMessageChannel(), msg);
@@ -442,12 +440,10 @@ public class CombatButtonHandler {
                 game, player, tile, tile.getSpaceUnitHolder(), event)) {
             MessageHelper.sendMessageToChannelWithButton(
                     event.getMessageChannel(),
-                    player.getRepresentationNoPing()
-                            + Texts.getBean().render(Msg.of("combat.retreat.lastStand"), Lang.of(game), game),
+                    player.getRepresentationNoPing() + ", assign this hit manually to use _Last Stand_ if needed.",
                     Buttons.red(
                             player.factionButtonChecker() + "getDamageButtons_" + tile.getPosition() + "_spacecombat",
-                            Msg.of("combat.buttons.assignHits.button"),
-                            Lang.of(game)));
+                            "Assign Hits"));
             return;
         }
         MessageHelper.sendMessageToChannel(
@@ -468,12 +464,10 @@ public class CombatButtonHandler {
                 game, player, tile, tile == null ? null : tile.getUnitHolderFromPlanet(hits.planetName()), event)) {
             MessageHelper.sendMessageToChannelWithButton(
                     event.getMessageChannel(),
-                    player.getRepresentationNoPing()
-                            + Texts.getBean().render(Msg.of("combat.retreat.lastStand"), Lang.of(game), game),
+                    player.getRepresentationNoPing() + ", assign this hit manually to use _Last Stand_ if needed.",
                     Buttons.red(
                             player.factionButtonChecker() + "getDamageButtons_" + tile.getPosition() + "_groundcombat",
-                            Msg.of("combat.buttons.assignHits.button"),
-                            Lang.of(game)));
+                            "Assign Hits"));
             return;
         }
         ButtonHelperModifyUnits.autoAssignGroundCombatHits(player, game, hits.planetName(), hits.hits(), event);

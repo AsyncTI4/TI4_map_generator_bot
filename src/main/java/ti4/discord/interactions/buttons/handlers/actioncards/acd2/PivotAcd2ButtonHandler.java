@@ -13,8 +13,6 @@ import ti4.game.Player;
 import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.SecretObjectiveHelper;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.emoji.CardEmojis;
@@ -86,7 +84,7 @@ class PivotAcd2ButtonHandler {
         }
         buttons.add(Buttons.green(
                 player.factionButtonChecker() + "pivotToSecret_" + discarded, "Continue to Secret Objective step"));
-        buttons.add(Buttons.doneRedDeleteButtons(Lang.of(player)));
+        buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
         String remainingText = remaining == 1 ? "1 discard remaining" : remaining + " discards remaining";
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
@@ -110,7 +108,7 @@ class PivotAcd2ButtonHandler {
                     player.getRepresentationUnfogged() + " has no secret objectives to discard for _Pivot_.");
             return;
         }
-        buttons.add(Buttons.red("deleteButtons", Msg.of("ac.effect.skip.button"), Lang.of(player.getGame())));
+        buttons.add(Buttons.red("deleteButtons", "Skip / Done"));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
                 player.getRepresentationUnfogged() + ", you may discard 1 secret objective to draw 1 for _Pivot_. A"

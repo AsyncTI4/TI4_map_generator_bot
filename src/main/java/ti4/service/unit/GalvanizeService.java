@@ -18,8 +18,6 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.RegexHelper;
 import ti4.helpers.Units.UnitKey;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -80,8 +78,7 @@ public class GalvanizeService {
                             unit.unitEmoji()));
             }
         }
-        buttons.add(
-                Buttons.blue("deleteButtons", Msg.of("common.galvanize.doneGalvanizingUnits.button"), Lang.of(game)));
+        buttons.add(Buttons.blue("deleteButtons", "Done Galvanizing Units"));
         return buttons;
     }
 

@@ -22,9 +22,6 @@ import ti4.helpers.ButtonHelperModifyUnits;
 import ti4.helpers.DisasterWatchHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.RegexHelper;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.GenericCardModel;
 import ti4.model.Mapper;
@@ -128,9 +125,7 @@ public class PlotCardsService {
             buttons.add(doneExhausting);
             buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
             MessageHelper.sendMessageToChannelWithButtons(
-                    obsidian.getCardsInfoThread(),
-                    Texts.getBean().render(Msg.of("common.plotCards.canUseTheseButtonsPay"), Lang.of(game), game),
-                    buttons);
+                    obsidian.getCardsInfoThread(), "You can use these buttons to pay the 4 resources.", buttons);
         });
     }
 

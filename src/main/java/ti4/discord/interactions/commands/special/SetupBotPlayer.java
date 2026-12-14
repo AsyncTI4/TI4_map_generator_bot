@@ -10,9 +10,6 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.draft.PlayerSetupService;
@@ -56,14 +53,7 @@ class SetupBotPlayer extends GameStateSubcommand {
         faction = AliasHandler.resolveFaction(faction);
         if (!Mapper.isValidFaction(faction)) {
             MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.setupBotPlayer.factionNotValidValidOptions")
-                                            .with("faction", String.valueOf(faction))
-                                            .with("factionids", String.valueOf(Mapper.getFactionIDs())),
-                                    Lang.of(game),
-                                    game));
+                    event, "Faction `" + faction + "` is not valid. Valid options are: " + Mapper.getFactionIDs());
             return;
         }
 
@@ -96,14 +86,7 @@ class SetupBotPlayer extends GameStateSubcommand {
         String color = eventColor == null ? null : AliasHandler.resolveColor(eventColor.toLowerCase());
         if (color != null && !Mapper.isValidColor(color)) {
             MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.setup.colorNotValidOptions")
-                                            .with("color", String.valueOf(color))
-                                            .with("colors", String.valueOf(Mapper.getColors())),
-                                    Lang.of(game),
-                                    game));
+                    event, "Color `" + color + "` is not valid. Options are: " + Mapper.getColors());
             return;
         }
 

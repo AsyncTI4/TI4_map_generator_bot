@@ -17,9 +17,6 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.TIGLHelper;
 import ti4.helpers.TIGLHelper.TIGLRank;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -66,7 +63,7 @@ public class ReplaceRankButtonHandler {
         if (game == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("setup.replaceRank.buttonOnlyWorksGameS"), Lang.of(game), game));
+                    "This button only works in the game's own channels. Run `/game replace` there instead.");
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -82,9 +79,7 @@ public class ReplaceRankButtonHandler {
                 || replacementUser == null
                 || isAlreadySeated(game, replacementUserId)) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("setup.replaceRank.couldNotResolveReplacementAny"), Lang.of(game), game));
+                    event.getMessageChannel(), "Could not resolve this replacement any more. Run the command again.");
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -92,9 +87,7 @@ public class ReplaceRankButtonHandler {
         Guild guild = game.getGuild() == null ? event.getGuild() : game.getGuild();
         Member newMember = guild == null ? null : guild.getMemberById(replacementUserId);
         if (newMember == null) {
-            MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("setup.replaceRank.addedPlayerMustBeGame"), Lang.of(game), game));
+            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Added player must be on the game's server.");
             ButtonHelper.deleteMessage(event);
             return;
         }

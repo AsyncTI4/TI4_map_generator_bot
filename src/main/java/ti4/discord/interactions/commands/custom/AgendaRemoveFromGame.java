@@ -6,9 +6,6 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 class AgendaRemoveFromGame extends GameStateSubcommand {
@@ -26,13 +23,9 @@ class AgendaRemoveFromGame extends GameStateSubcommand {
         boolean removed =
                 game.removeAgendaFromGame(event.getOption(Constants.AGENDA_ID).getAsString());
         if (removed) {
-            MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.game.agendaRemoved"), Lang.of(game), game));
+            MessageHelper.sendMessageToChannel(event.getChannel(), "Agenda removed from game deck");
         } else {
-            MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.game.agendaMissing"), Lang.of(game), game));
+            MessageHelper.sendMessageToChannel(event.getChannel(), "Agenda not found in game deck");
         }
     }
 

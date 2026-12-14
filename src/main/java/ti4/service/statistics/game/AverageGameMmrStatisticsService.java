@@ -18,8 +18,6 @@ import ti4.discord.interactions.commands.statistics.GameStatisticsFilterer;
 import ti4.executors.ExecutionLockType;
 import ti4.game.Player;
 import ti4.game.persistence.ConsumeGameUtility;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.spring.service.statistics.matchmaking.MatchmakingRatingEventService;
 
@@ -98,9 +96,6 @@ class AverageGameMmrStatisticsService {
         }
 
         MessageHelper.sendMessageToThread(
-                (MessageChannelUnion) event.getMessageChannel(),
-                Msg.of("common.averageGameMmrStatistics.averageMmr"),
-                Lang.of(event, null),
-                sb.toString());
+                (MessageChannelUnion) event.getMessageChannel(), "Average MMR", sb.toString());
     }
 }

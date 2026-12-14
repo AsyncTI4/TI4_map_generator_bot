@@ -31,9 +31,6 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.PlanetModel;
@@ -74,12 +71,7 @@ public final class TeHelperAbilities {
                 ButtonHelper.deleteMessage(event);
             } else {
                 MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(),
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("common.teHelperAbilities.couldNotFindPlanetYell"),
-                                        Lang.of(game),
-                                        game));
+                        player.getCorrectChannel(), "Could not find planet. Yell at jazz and resolve manually.");
             }
         });
     }
@@ -197,13 +189,7 @@ public final class TeHelperAbilities {
             }
         } else {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.teHelperAbilities.errorParsingButtonid")
-                                            .with("buttonID", String.valueOf(buttonID)),
-                                    Lang.of(game),
-                                    game));
+                    player.getCorrectChannel(), "Error parsing buttonID `" + buttonID + "`.");
         }
 
         // Update Buttons
@@ -474,7 +460,7 @@ public final class TeHelperAbilities {
                     Buttons.red(
                             player.factionButtonChecker() + "removeStrandedStructures_" + tile.getPosition(),
                             "Remove Structures in Space"),
-                    Buttons.gray("deleteButtons", Msg.of("common.game.keep.button"), Lang.of(game)));
+                    Buttons.gray("deleteButtons", "Keep Them"));
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
                     player.getRepresentationUnfogged() + ", you no longer have any ships in "

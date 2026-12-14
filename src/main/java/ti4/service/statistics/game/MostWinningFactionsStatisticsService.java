@@ -10,8 +10,6 @@ import ti4.discord.interactions.commands.statistics.GameStatisticsFilterer;
 import ti4.executors.ExecutionLockType;
 import ti4.game.Game;
 import ti4.game.persistence.ConsumeGameUtility;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.FactionModel;
 import ti4.model.Mapper;
@@ -47,10 +45,7 @@ class MostWinningFactionsStatisticsService {
                 });
 
         MessageHelper.sendMessageToThread(
-                (MessageChannelUnion) event.getMessageChannel(),
-                Msg.of("common.mostWinningFactionsStatistics.winsPerFaction"),
-                Lang.of(event, null),
-                sb.toString());
+                (MessageChannelUnion) event.getMessageChannel(), "Wins per Faction", sb.toString());
     }
 
     private void countFactionWins(Game game, Map<String, Integer> factionToWinCount) {

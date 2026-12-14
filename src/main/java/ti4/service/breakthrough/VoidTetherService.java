@@ -17,9 +17,6 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.RegexHelper;
 import ti4.helpers.adjacency.Adjacency;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.BorderAnomalyHolder;
 import ti4.model.BorderAnomalyIds;
@@ -220,8 +217,7 @@ public class VoidTetherService {
                     Buttons.DONE_DELETE_BUTTONS.withLabel("No Thanks"));
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("common.voidTether.otherPlayersTreatThoseSystems"), Lang.of(game), game),
+                    "Other players treat those systems as not adjacent unless you allow them through.",
                     buttons);
             ButtonHelper.deleteMessage(event);
         });
@@ -253,14 +249,7 @@ public class VoidTetherService {
         }
         buttons.add(Buttons.DONE_DELETE_BUTTONS);
         MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("common.voidTether.chooseTokenOpenOrClose")
-                                        .with("tetherRep", String.valueOf(tetherRep())),
-                                Lang.of(game),
-                                game),
-                buttons);
+                player.getCorrectChannel(), "Choose a " + tetherRep() + " token to open or close.", buttons);
     }
 
     private BorderAnomalyHolder findTether(Game game, String position, int direction) {

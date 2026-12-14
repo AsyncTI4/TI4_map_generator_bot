@@ -14,8 +14,6 @@ import ti4.executors.ExecutionLockType;
 import ti4.game.Game;
 import ti4.game.helper.GameHelper;
 import ti4.game.persistence.ConsumeGameUtility;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -31,10 +29,7 @@ class AllNamesStatisticsService {
                 ExecutionLockType.READ);
 
         MessageHelper.sendMessageToThread(
-                (MessageChannelUnion) event.getMessageChannel(),
-                Msg.of("common.allNamesStatistics.gameNames"),
-                Lang.of(event, null),
-                names.toString());
+                (MessageChannelUnion) event.getMessageChannel(), "Game Names", names.toString());
     }
 
     private static void getName(Game game, AtomicInteger gameCount, StringBuilder names) {

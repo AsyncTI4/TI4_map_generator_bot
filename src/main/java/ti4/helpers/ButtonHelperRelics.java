@@ -14,7 +14,6 @@ import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.i18n.Arg.PlayerForm;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
@@ -45,11 +44,7 @@ public class ButtonHelperRelics {
                                     .isEmpty()
                             || !MonumentsPoKButtonHandler.getPanopticonPlacementButtons(game, p2)
                                     .isEmpty())) {
-                buttons.add(Buttons.green(
-                        "jrStructure_monument",
-                        Msg.of("common.game.monument.button"),
-                        Lang.of(game),
-                        UnitEmojis.Monument));
+                buttons.add(Buttons.green("jrStructure_monument", "Place 1 Monument", UnitEmojis.Monument));
             }
             buttons.add(tgButton);
             MessageHelper.sendMessageToCorrectChannelWithButtons(

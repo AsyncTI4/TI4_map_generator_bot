@@ -22,9 +22,6 @@ import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.UnitModel;
@@ -74,8 +71,7 @@ public class TheIconService {
         if (getEligibleIconDestinations(game, player).isEmpty()) return;
 
         List<Button> buttons = new ArrayList<>();
-        buttons.add(
-                Buttons.blue("useTheIcon", Msg.of("common.game.icon.button"), Lang.of(game), FactionEmojis.Bastion));
+        buttons.add(Buttons.blue("useTheIcon", "Use The Icon", FactionEmojis.Bastion));
         buttons.add(Buttons.DONE_DELETE_BUTTONS.withLabel("Decline"));
 
         String msg = player.getRepresentationUnfogged() + " you can use " + theIcon()
@@ -94,7 +90,7 @@ public class TheIconService {
                 || getEligibleIconDestinations(game, player).isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.theIcon.somethingWentWrongIDon"), Lang.of(game), game));
+                    "Something went wrong, I don't know how to resolve _The Icon_ right now. Please resolve it manually.");
             return;
         }
 

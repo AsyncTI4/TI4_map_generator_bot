@@ -5,9 +5,6 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.draft.draftables.AndcatReferenceCardsDraftable;
 import ti4.service.draft.draftables.AndcatReferenceCardsDraftable.ReferenceCardPackage;
@@ -42,14 +39,7 @@ class AndcatDraftableAddPackage extends GameStateSubcommand {
             ReferenceCardPackage refPackage = new ReferenceCardPackage(key, factions, null, null, null, null);
             draftable.getReferenceCardPackages().put(key, refPackage);
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("setup.andcatDraftableAddPackage.addedPackageDraft")
-                                            .with("key", String.valueOf(key))
-                                            .with("factions", String.valueOf(factions)),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                    event.getChannel(), "Added package " + key + " (" + factions + ") to the draft.");
             draftable.validateState(getGame().getDraftManager());
         } catch (IllegalArgumentException e) {
             MessageHelper.sendMessageToChannel(event.getChannel(), e.getMessage());

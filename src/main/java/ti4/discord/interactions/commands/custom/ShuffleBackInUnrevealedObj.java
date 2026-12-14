@@ -8,9 +8,6 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
 import ti4.helpers.StringHelper;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 class ShuffleBackInUnrevealedObj extends GameStateSubcommand {
@@ -32,8 +29,7 @@ class ShuffleBackInUnrevealedObj extends GameStateSubcommand {
         int location = event.getOption(Constants.LOCATION1).getAsInt();
         int stage = event.getOption(Constants.STAGE_1_OR_2).getAsInt();
         if (stage != 1 && stage != 2) {
-            MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Texts.getBean().render(Msg.of("common.game.stage"), Lang.of(game), game));
+            MessageHelper.sendMessageToChannel(event.getChannel(), "Stage must be 1 or 2.");
             return;
         }
         List<String> unrevealed =
@@ -49,25 +45,14 @@ class ShuffleBackInUnrevealedObj extends GameStateSubcommand {
         List<String> deck = stage == 1 ? game.getPublicObjectives1() : game.getPublicObjectives2();
         if (deck.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("status.shuffleBackInUnrevealedObj.stageObjectiveDeckEmptyNothing")
-                                            .with("stage", String.valueOf(stage)),
-                                    Lang.of(game),
-                                    game));
+                    event.getChannel(), "The stage " + stage + " objective deck is empty; nothing to draw.");
             return;
         }
         String id = game.getTopPublicObjective(stage);
         game.swapPublicObjectiveOut(stage, location - 1, id);
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("status.shuffleBackInUnrevealedObj.shuffleObjectiveAtPositionBack")
-                                        .with("location", String.valueOf(location)),
-                                Lang.of(game),
-                                game));
+                "Shuffle objective at position " + location + " back into the deck and drew a new one there.");
     }
 
     @Override

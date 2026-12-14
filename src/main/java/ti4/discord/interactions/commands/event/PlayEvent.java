@@ -12,9 +12,6 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.EventModel;
@@ -42,23 +39,14 @@ class PlayEvent extends GameStateSubcommand {
         try {
             eventNumericalID = Integer.parseInt(eventIDOption);
         } catch (Exception e) {
-            MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean()
-                            .render(Msg.of("common.playEvent.eventIdMustBeNumeric"), Lang.of(getGame()), getGame()));
+            MessageHelper.sendMessageToEventChannel(event, "Event ID must be numeric.");
             return;
         }
 
         Player player = getPlayer();
         if (!player.getEvents().containsValue(eventNumericalID)) {
             MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.playEvent.playerDoesNotEventHand")
-                                            .with("eventNumericalID", String.valueOf(eventNumericalID)),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                    event, "Player does not have event `" + eventNumericalID + "` in hand.");
             return;
         }
 
@@ -70,14 +58,7 @@ class PlayEvent extends GameStateSubcommand {
                 .orElse(null);
         EventModel eventModel = Mapper.getEvent(eventID);
         if (eventModel == null) {
-            MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.playEvent.eventIdCouldNotBe")
-                                            .with("eventID", String.valueOf(eventID)),
-                                    Lang.of(getGame()),
-                                    getGame()));
+            MessageHelper.sendMessageToEventChannel(event, "Event ID `" + eventID + "` could not be found.");
             return;
         }
 
@@ -98,13 +79,7 @@ class PlayEvent extends GameStateSubcommand {
         if (eventModel.staysInPlay()) {
             game.addEventInEffect(discardedEventNumericalID);
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.playEvent.eventNowEffect")
-                                            .with("eventModel", String.valueOf(eventModel.getAlias())),
-                                    Lang.of(game),
-                                    game));
+                    event.getMessageChannel(), "Event `" + eventModel.getAlias() + "` is now in effect.");
         }
     }
 }

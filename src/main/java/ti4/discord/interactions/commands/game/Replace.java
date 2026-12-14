@@ -32,9 +32,6 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.TIGLHelper;
 import ti4.helpers.TIGLHelper.TIGLRank;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.draft.DraftManager;
@@ -341,14 +338,7 @@ class Replace extends GameStateSubcommand {
 
     private static void accessMessage(MessageChannel channel, Member member) {
         MessageHelper.sendMessageToChannel(
-                channel,
-                Texts.getBean()
-                        .render(
-                                Msg.of("setup.replace.accessGranted")
-                                        .with("channel", String.valueOf(channel.getName()))
-                                        .with("member", String.valueOf(member.getAsMention())),
-                                Lang.forChannel(channel),
-                                null));
+                channel, "Access to " + channel.getName() + " granted for " + member.getAsMention());
     }
 
     private static String getNormalizedName(Member member) {

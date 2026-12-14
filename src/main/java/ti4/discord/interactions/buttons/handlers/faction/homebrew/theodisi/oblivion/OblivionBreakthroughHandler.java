@@ -14,9 +14,6 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.adjacency.Adjacency;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.map.AddTileService;
@@ -63,9 +60,7 @@ public class OblivionBreakthroughHandler {
         List<String> drawnTiles = OblivionTileHelper.drawUnusedTiles(game, 1, null);
         if (drawnTiles.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("common.oblivionBreakthrough.thereNoUnusedRedBacked"), Lang.of(game), game));
+                    event.getMessageChannel(), "There are no unused red-backed tiles for _Cosmic Manifestations_.");
             ButtonHelper.deleteMessage(event);
             return;
         }

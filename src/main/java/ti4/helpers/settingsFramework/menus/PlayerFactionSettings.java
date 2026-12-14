@@ -18,8 +18,6 @@ import ti4.game.Player;
 import ti4.helpers.settingsFramework.settings.BooleanSetting;
 import ti4.helpers.settingsFramework.settings.ListSetting;
 import ti4.helpers.settingsFramework.settings.SettingInterface;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
 import ti4.model.FactionModel;
 import ti4.model.Mapper;
 import ti4.model.Source.ComponentSource;
@@ -45,14 +43,13 @@ public class PlayerFactionSettings extends SettingsMenu {
     public PlayerFactionSettings(Game game, JsonNode json, SettingsMenu parent) {
         super(
                 "players",
-                Msg.of("setup.menu.players.title"),
-                Msg.of("setup.menu.players.description"),
-                parent,
-                Lang.of(game));
+                "Players and Factions",
+                "Adjust which players are actually playing, draft order, and stuff like that",
+                parent);
 
         // Initialize Settings to default values
-        presetDraftOrder = new BooleanSetting("StaticOrder", draftText("setup.setting.StaticOrder"), false);
-        dsBrFactionsOnly = new BooleanSetting("DsBrFactionsOnly", draftText("setup.setting.DsBrFactionsOnly"), false);
+        presetDraftOrder = new BooleanSetting("StaticOrder", "static draft order", false);
+        dsBrFactionsOnly = new BooleanSetting("DsBrFactionsOnly", "limit faction pool to DS and BR", false);
 
         // Initialize values & keys for gamePlayers
         Set<Entry<String, Player>> allPlayers = game.getPlayers().entrySet();
@@ -61,30 +58,18 @@ public class PlayerFactionSettings extends SettingsMenu {
         Set<String> players =
                 Optional.ofNullable(gamePlayers).map(ListSetting::getKeys).orElse(defaultPlayers);
         gamePlayers = new ListSetting<>(
-                "Players",
-                draftText("setup.setting.Players"),
-                draftText("setup.draft.add.button"),
-                draftText("setup.draft.remove.button"),
-                allPlayers,
-                players,
-                defaultPlayers);
+                "Players", "Players playing", "Add player", "Remove player", allPlayers, players, defaultPlayers);
 
         // Initialize values & keys for ban/priority factions
         Set<String> empty = new HashSet<>();
         Set<Entry<String, FactionModel>> allFactions = new HashSet<>();
         banFactions = new ListSetting<>(
-                "BanFactions",
-                draftText("setup.setting.BanFactions"),
-                draftText("setup.draft.ban.button"),
-                draftText("setup.draft.unban.button"),
-                allFactions,
-                empty,
-                empty);
+                "BanFactions", "Banned factions", "Ban faction", "Unban faction", allFactions, empty, empty);
         priFactions = new ListSetting<>(
                 "PriFactions",
-                draftText("setup.setting.PriFactions"),
-                draftText("setup.draft.prefer.button"),
-                draftText("setup.draft.unprefer.button"),
+                "Prioritized factions",
+                "Prioritize faction",
+                "Unprioritize faction",
                 allFactions,
                 empty,
                 empty);
@@ -94,11 +79,11 @@ public class PlayerFactionSettings extends SettingsMenu {
         priFactions.setGetEmoji(FactionModel::getFactionEmoji);
 
         // Other Initialization
-        banFactions.setShow(this::factionLabel);
+        banFactions.setShow(FactionModel::getAlias);
         gamePlayers.setShow(Player::getUserName);
-        priFactions.setShow(this::factionLabel);
-        priFactions.setExtraInfo(draftText("setup.draft.priority.help"));
-        presetDraftOrder.setExtraInfo(draftText("setup.draft.order.help"));
+        priFactions.setShow(FactionModel::getAlias);
+        priFactions.setExtraInfo("These factions will be included in the draft first!");
+        presetDraftOrder.setExtraInfo("Use `/game set_order` to change the draft order before starting");
 
         // Finish initializing transient settings here
         updateTransientSettings();
@@ -170,7 +155,7 @@ public class PlayerFactionSettings extends SettingsMenu {
         String idPrefix = menuAction + "_" + navId() + "_";
         List<Button> ls = new ArrayList<>(super.specialButtons());
 
-        ls.add(Buttons.green(idPrefix + "teFactions", draftText("setup.draft.prioritize.button")));
+        ls.add(Buttons.green(idPrefix + "teFactions", "Prioritize Thunder's Edge Factions"));
         return ls;
     }
 

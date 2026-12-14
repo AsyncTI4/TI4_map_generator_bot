@@ -28,9 +28,6 @@ import ti4.helpers.PromissoryNoteHelper;
 import ti4.helpers.RandomHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.BreakthroughModel;
 import ti4.model.Mapper;
@@ -48,13 +45,7 @@ public final class DSHelperBreakthroughs {
         Tile tile = game.getTileByPosition(game.getActiveSystem());
         AddTokenCommand.addToken(null, tile, Constants.FRONTIER, game);
         MessageHelper.sendMessageToChannel(
-                p1.getCorrectChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("common.dSHelperBreakthroughs.addedFrontierToken")
-                                        .with("tile", String.valueOf(tile.getRepresentationForButtons())),
-                                Lang.of(game),
-                                game));
+                p1.getCorrectChannel(), "Added a frontier token to " + tile.getRepresentationForButtons());
     }
 
     public static void cheiranBTExhaust(Game game, Player p1) {
@@ -82,9 +73,7 @@ public final class DSHelperBreakthroughs {
                         + " is discarding an action card to move 1 ship (possibly transporting) to an adjacent system containing no other players' ships.");
         ButtonHelperAgents.moveShipToAdjacentSystemStep2(game, player, event, buttonID + "_hero");
         MessageHelper.sendMessageToEventChannelWithEphemeralButtons(
-                event,
-                Texts.getBean().render(Msg.of("common.game.discardAction"), Lang.of(game), game),
-                ActionCardHelper.getDiscardActionCardButtons(player, false));
+                event, "Discard an Action Card", ActionCardHelper.getDiscardActionCardButtons(player, false));
     }
 
     @ButtonHandler("cheiranBTIn_")
@@ -202,13 +191,7 @@ public final class DSHelperBreakthroughs {
             }
         }
         MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("common.dSHelperBreakthroughs.chooseInfantryMoveIntoCoexistence"),
-                                Lang.of(game),
-                                game),
-                buttons);
+                player.getCorrectChannel(), "Choose an infantry to move into coexistence.", buttons);
     }
 
     @ButtonHandler("readyBT")
@@ -263,19 +246,12 @@ public final class DSHelperBreakthroughs {
                     p2.getFactionEmojiOrColor()));
         }
         MessageHelper.sendMessageToChannelWithButtons(
-                p1.getCorrectChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("common.dSHelperBreakthroughs.choosePlayerTargetArmsBrokerage"),
-                                Lang.of(game),
-                                game),
-                buttons);
+                p1.getCorrectChannel(), "Please choose a player to target with _Arms Brokerage_.", buttons);
     }
 
     public static void kolumeBTStep1(Game game, Player player) {
         List<Button> buttons = new ArrayList<>();
-        buttons.add(
-                Buttons.green("gain_CC_deleteThisMessage", Msg.of("common.game.gainCommand.button"), Lang.of(game)));
+        buttons.add(Buttons.green("gain_CC_deleteThisMessage", "Gain 1 Command Token"));
         buttons.add(Buttons.RESEARCH_A_TECHNOLOGY);
 
         MessageHelper.sendMessageToChannel(
@@ -300,8 +276,7 @@ public final class DSHelperBreakthroughs {
                             + " has _Historian Conclave_. This allows to to explore a planet you control. (If you do they may be able to coexist on the planet.)",
                     buttons);
         }
-        MessageHelper.sendMessageToChannel(
-                p1.getCorrectChannel(), Texts.getBean().render(Msg.of("common.game.sent"), Lang.of(game), game));
+        MessageHelper.sendMessageToChannel(p1.getCorrectChannel(), "Sent buttons to every player to resolve.");
     }
 
     @ButtonHandler("acceptBentorBT")
@@ -338,9 +313,7 @@ public final class DSHelperBreakthroughs {
         List<Button> buttons = ButtonHelper.getButtonsToExploreAllPlanets(p1, game);
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getMessageChannel(),
-                Texts.getBean().render(Msg.of("common.game.exploreChoice"), Lang.of(game), game),
-                buttons);
+                event.getMessageChannel(), "Please choose which planet you wish to explore.", buttons);
     }
 
     @ButtonHandler("useAxisBT")
@@ -477,9 +450,7 @@ public final class DSHelperBreakthroughs {
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         List<Button> buttons = ButtonHelper.getButtonsToExploreAllPlanets(p1, game);
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getMessageChannel(),
-                Texts.getBean().render(Msg.of("common.game.exploreChoice"), Lang.of(game), game),
-                buttons);
+                event.getMessageChannel(), "Please choose which planet you wish to explore.", buttons);
     }
 
     @ButtonHandler("resolveMirvedaBT")
@@ -505,19 +476,15 @@ public final class DSHelperBreakthroughs {
             if (p2.hasUnlockedBreakthrough("lanefirbt")) {
                 List<Button> buttons = new ArrayList<>();
                 if (p2.isBreakthroughExhausted("lanefirbt")) {
-                    buttons.add(Buttons.green("readyLanefirBt", Msg.of("common.game.erasure.button"), Lang.of(game)));
+                    buttons.add(Buttons.green("readyLanefirBt", "Ready Erasure Corps"));
                 }
-                buttons.add(Buttons.green(
-                        "gain_CC_deleteThisMessage", Msg.of("common.game.gainCommand.button"), Lang.of(game)));
+                buttons.add(Buttons.green("gain_CC_deleteThisMessage", "Gain 1 Command Token"));
                 buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
                 MessageHelper.sendMessageToChannel(
                         p2.getCorrectChannel(),
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("common.dSHelperBreakthroughs.anotherPlayerHasPurgedComponent")
-                                                .with("p2", String.valueOf(p2.getRepresentation())),
-                                        Lang.of(game),
-                                        game));
+                        "Another player has purged a component (that isn't an action card). As such, "
+                                + p2.getRepresentation()
+                                + " is resolving _Erasure Corps_, either to ready the breakthrough, or to gain 1 command token.");
                 MessageHelper.sendMessageToChannel(
                         p2.getCorrectChannel(),
                         p2.getRepresentation()
@@ -563,7 +530,7 @@ public final class DSHelperBreakthroughs {
                         Mapper.getSecretObjective(soID).getName()));
             }
             MessageHelper.sendMessageToEventChannelWithEphemeralButtons(
-                    event, Texts.getBean().render(Msg.of("common.game.secretChoose"), Lang.of(game), game), buttons);
+                    event, "Choose a secret objective to show.", buttons);
             ButtonHelper.deleteMessage(event);
         } else {
             MessageHelper.sendMessageToChannel(
@@ -581,13 +548,7 @@ public final class DSHelperBreakthroughs {
         if (so != null) {
             MessageHelper.sendMessageToChannel(
                     p1.getCardsInfoThread(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.dSHelperBreakthroughs.shown")
-                                            .with("so", String.valueOf(so.getName()))
-                                            .with("p2", String.valueOf(p2.getFactionNameOrColor())),
-                                    Lang.of(game),
-                                    game));
+                    "You have shown " + so.getName() + " to " + p2.getFactionNameOrColor() + ".");
             MessageHelper.sendMessageToChannelWithEmbed(
                     p2.getCardsInfoThread(),
                     p1.getFactionNameOrColor() + " has shown you the secret objective: " + so.getName() + ".",

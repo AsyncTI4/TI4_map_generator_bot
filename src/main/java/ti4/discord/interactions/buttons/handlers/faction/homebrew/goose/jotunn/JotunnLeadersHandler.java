@@ -21,9 +21,6 @@ import ti4.helpers.ButtonHelperStats;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.emoji.FactionEmojis;
@@ -185,8 +182,7 @@ public class JotunnLeadersHandler {
             return;
         }
         ButtonHelperStats.gainComms(event, game, player, excessHits, false);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(), Texts.getBean().render(Msg.of("common.game.jotunn"), Lang.of(game), game));
+        MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "This was due to the _Jotunn_ commander.");
     }
 
     public static boolean hasDeepFrostCoverage(Game game, Player player) {

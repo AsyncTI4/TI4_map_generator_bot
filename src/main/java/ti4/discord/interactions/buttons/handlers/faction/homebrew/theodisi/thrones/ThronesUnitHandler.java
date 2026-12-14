@@ -24,9 +24,6 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.combat.CombatRollService;
@@ -352,8 +349,7 @@ public class ThronesUnitHandler {
         } else if (Boolean.parseBoolean(pending[4])) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("common.thronesUnit.resolve1AdditionalHitFrom"), Lang.of(game), game));
+                    "Resolve the 1 additional hit from _Ghola_ using the appropriate hit-assignment buttons.");
         }
         ButtonHelper.deleteMessage(event);
     }

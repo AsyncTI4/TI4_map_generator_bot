@@ -7,9 +7,6 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.draft.DraftManager;
 
@@ -37,22 +34,11 @@ class DraftManagerAddAllGamePlayers extends GameStateSubcommand {
             }
         }
         if (added.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("setup.draftManagerAddAllGamePlayers.allPlayersGameAlreadyDraft"),
-                                    Lang.of(game),
-                                    game));
+            MessageHelper.sendMessageToChannel(event.getChannel(), "All players in the game are already in the draft.");
         } else {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("setup.draftManagerAddAllGamePlayers.addedAllMissingPlayersFrom")
-                                            .with("added", String.join(", ", added)),
-                                    Lang.of(game),
-                                    game));
+                    "Added all missing players from the game to the draft: " + String.join(", ", added));
         }
     }
 }

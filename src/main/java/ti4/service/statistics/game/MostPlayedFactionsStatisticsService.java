@@ -11,8 +11,6 @@ import ti4.executors.ExecutionLockType;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.persistence.ConsumeGameUtility;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.FactionModel;
 import ti4.model.Mapper;
@@ -51,10 +49,7 @@ class MostPlayedFactionsStatisticsService {
         });
 
         MessageHelper.sendMessageToThread(
-                (MessageChannelUnion) event.getMessageChannel(),
-                Msg.of("common.mostPlayedFactionsStatistics.playsPerFaction"),
-                Lang.of(event, null),
-                sb.toString());
+                (MessageChannelUnion) event.getMessageChannel(), "Plays per Faction", sb.toString());
     }
 
     private static void calculate(Game game, Map<String, Integer> factionCount, Map<String, Integer> custodians) {

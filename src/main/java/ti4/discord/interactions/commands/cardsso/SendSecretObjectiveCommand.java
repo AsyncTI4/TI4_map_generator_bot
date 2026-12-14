@@ -8,9 +8,6 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.SecretObjectiveModel;
 import ti4.service.info.KnownCardsService;
@@ -42,13 +39,7 @@ class SendSecretObjectiveCommand extends GameStateSubcommand {
         Integer secretObjectiveId =
                 event.getOption(Constants.SECRET_OBJECTIVE_ID).getAsInt();
         if (!player.getSecrets().containsValue(secretObjectiveId)) {
-            MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("status.sendSecretObjectiveCommand.couldNotFindSecretObjective"),
-                                    Lang.of(game),
-                                    game));
+            MessageHelper.sendMessageToEventChannel(event, "Could not find a secret objective with that id.");
             return;
         }
 

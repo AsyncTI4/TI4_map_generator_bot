@@ -22,9 +22,6 @@ import ti4.helpers.DiceHelper.Die;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.thundersedge.TeHelperTechs;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.LeaderModel;
@@ -628,10 +625,7 @@ public final class ButtonHelperTwilightsFallActionCards {
                     tech.getName(),
                     tech.getSingleTechEmoji()));
         }
-        buttons.add(Buttons.red(
-                "deleteButtons",
-                Msg.of("common.buttonHelperTwilightsFallActionCards.wasnTCopyingAnything.button"),
-                Lang.of(target.getGame())));
+        buttons.add(Buttons.red("deleteButtons", "It wasn't copying anything"));
         return buttons;
     }
 
@@ -1000,9 +994,7 @@ public final class ButtonHelperTwilightsFallActionCards {
             ButtonHelper.deleteMessage(event);
             player.setUnitCap("fs", 0);
         } else {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Texts.getBean().render(Msg.of("common.game.activeSystem"), Lang.of(game), game));
+            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Couldn't find the active system.");
         }
     }
 
@@ -1059,9 +1051,7 @@ public final class ButtonHelperTwilightsFallActionCards {
         Collections.shuffle(redTilesToPullFrom, RandomHelper.current());
 
         if (redTilesToPullFrom.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.drawShort"), Lang.of(game), game));
+            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Not enough tiles to draw from.");
             return;
         }
 

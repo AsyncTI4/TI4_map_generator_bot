@@ -21,9 +21,7 @@ import ti4.helpers.ButtonHelperCommanders;
 import ti4.helpers.ButtonHelperSCs;
 import ti4.helpers.CommandCounterHelper;
 import ti4.helpers.Helper;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
+import ti4.helpers.StringHelper;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.button.ReactionService;
@@ -35,7 +33,8 @@ public class CommandCounterButtonHandler {
         player.setFleetCC(player.getFleetCC() - 1);
         String originalCCs = game.getStoredValue("originalCCsFor" + player.getFaction());
         int netGain = ButtonHelper.checkNetGain(player, originalCCs);
-        String editedMessage = CommandTokenChangeMessage.render(game, player, originalCCs, netGain);
+        String editedMessage = player.getRepresentation() + " command tokens have gone from " + originalCCs + " -> "
+                + player.getCCRepresentation() + ". Net gain of: " + netGain + ".";
         CommandTokenChangeMessage.remember(game, player, event.getMessageId(), originalCCs);
         event.getMessage().editMessage(editedMessage).queue(Consumers.nop(), BotLogger::catchRestError);
         ButtonHelper.checkFleetInEveryTile(player, game);
@@ -46,7 +45,8 @@ public class CommandCounterButtonHandler {
         player.setTacticalCC(player.getTacticalCC() - 1);
         String originalCCs = game.getStoredValue("originalCCsFor" + player.getFaction());
         int netGain = ButtonHelper.checkNetGain(player, originalCCs);
-        String editedMessage = CommandTokenChangeMessage.render(game, player, originalCCs, netGain);
+        String editedMessage = player.getRepresentation() + " command tokens have gone from " + originalCCs + " -> "
+                + player.getCCRepresentation() + ". Net gain of: " + netGain + ".";
         CommandTokenChangeMessage.remember(game, player, event.getMessageId(), originalCCs);
         event.getMessage().editMessage(editedMessage).queue(Consumers.nop(), BotLogger::catchRestError);
     }
@@ -56,7 +56,8 @@ public class CommandCounterButtonHandler {
         player.setStrategicCC(player.getStrategicCC() - 1);
         String originalCCs = game.getStoredValue("originalCCsFor" + player.getFaction());
         int netGain = ButtonHelper.checkNetGain(player, originalCCs);
-        String editedMessage = CommandTokenChangeMessage.render(game, player, originalCCs, netGain);
+        String editedMessage = player.getRepresentation() + " command tokens have gone from " + originalCCs + " -> "
+                + player.getCCRepresentation() + ". Net gain of: " + netGain + ".";
         CommandTokenChangeMessage.remember(game, player, event.getMessageId(), originalCCs);
         event.getMessage().editMessage(editedMessage).queue(Consumers.nop(), BotLogger::catchRestError);
     }
@@ -66,15 +67,13 @@ public class CommandCounterButtonHandler {
         player.setFleetCC(player.getFleetCC() + 1);
         String originalCCs = game.getStoredValue("originalCCsFor" + player.getFaction());
         int netGain = ButtonHelper.checkNetGain(player, originalCCs);
-        String editedMessage = CommandTokenChangeMessage.render(game, player, originalCCs, netGain);
+        String editedMessage = player.getRepresentation() + " command tokens have gone from " + originalCCs + " -> "
+                + player.getCCRepresentation() + ". Net gain of: " + netGain + ".";
         CommandTokenChangeMessage.remember(game, player, event.getMessageId(), originalCCs);
         event.getMessage().editMessage(editedMessage).queue(Consumers.nop(), BotLogger::catchRestError);
         if (ButtonHelper.isLawInPlay(game, "regulations") && player.getEffectiveFleetCC() > 4) {
-            String msg = Texts.getBean()
-                    .render(
-                            Msg.of("common.tokens.regulations").with("player", player.getRepresentation()),
-                            Lang.of(game),
-                            game);
+            String msg = player.getRepresentation() + ", reminder that _Fleet Regulations_ is a";
+            msg += " law in play, which is limiting fleet pool to 4 tokens.";
             MessageHelper.sendMessageToChannel(event.getMessageChannel(), msg);
         }
     }
@@ -84,7 +83,8 @@ public class CommandCounterButtonHandler {
         player.setStrategicCC(player.getStrategicCC() + 1);
         String originalCCs = game.getStoredValue("originalCCsFor" + player.getFaction());
         int netGain = ButtonHelper.checkNetGain(player, originalCCs);
-        String editedMessage = CommandTokenChangeMessage.render(game, player, originalCCs, netGain);
+        String editedMessage = player.getRepresentation() + " command tokens have gone from " + originalCCs + " -> "
+                + player.getCCRepresentation() + ". Net gain of: " + netGain + ".";
         CommandTokenChangeMessage.remember(game, player, event.getMessageId(), originalCCs);
         event.getMessage().editMessage(editedMessage).queue(Consumers.nop(), BotLogger::catchRestError);
     }
@@ -94,7 +94,8 @@ public class CommandCounterButtonHandler {
         player.setTacticalCC(player.getTacticalCC() + 1);
         String originalCCs = game.getStoredValue("originalCCsFor" + player.getFaction());
         int netGain = ButtonHelper.checkNetGain(player, originalCCs);
-        String editedMessage = CommandTokenChangeMessage.render(game, player, originalCCs, netGain);
+        String editedMessage = player.getRepresentation() + " command tokens have gone from " + originalCCs + " -> "
+                + player.getCCRepresentation() + ". Net gain of: " + netGain + ".";
         CommandTokenChangeMessage.remember(game, player, event.getMessageId(), originalCCs);
         event.getMessage().editMessage(editedMessage).queue(Consumers.nop(), BotLogger::catchRestError);
     }
@@ -103,61 +104,40 @@ public class CommandCounterButtonHandler {
     public static void resetCCs(ButtonInteractionEvent event, Player player, Game game) {
         String originalCCs = game.getStoredValue("originalCCsFor" + player.getFaction());
         ButtonHelper.resetCCs(player, originalCCs);
-        String editedMessage = CommandTokenChangeMessage.render(game, player, originalCCs, 0);
+        String editedMessage = player.getRepresentation() + " command tokens have gone from " + originalCCs + " -> "
+                + player.getCCRepresentation() + ". Net gain of: 0.";
         CommandTokenChangeMessage.remember(game, player, event.getMessageId(), originalCCs);
         event.getMessage().editMessage(editedMessage).queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
     @ButtonHandler("lose1CC")
     public static void lose1CC(ButtonInteractionEvent event, Player player, Game game) {
-        String message = Texts.getBean()
-                .render(
-                        Msg.of("common.tokens.current")
-                                .with("player", player.getRepresentationUnfogged())
-                                .with("tokens", player.getCCRepresentation()),
-                        Lang.of(game),
-                        game);
+        String message = player.getRepresentationUnfogged() + "! Your current command tokens are "
+                + player.getCCRepresentation() + ".";
         game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
 
         List<Button> buttons = ButtonHelper.getLoseCCButtons(player);
         MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
-                Texts.getBean()
-                        .render(
-                                Msg.of("common.tokens.lost").with("player", player.getRepresentation()),
-                                Lang.of(game),
-                                game));
+                player.getCorrectChannel(), player.getRepresentation() + " has chosen to lose 1 command token.");
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
         ButtonHelper.deleteMessage(event);
     }
 
     @ButtonHandler("redistributeCCButtons") // Buttons.REDISTRIBUTE_CCs
     public static void redistributeCCButtons(ButtonInteractionEvent event, Player player, Game game) {
-        String message = Texts.getBean()
-                .render(
-                        Msg.of("common.tokens.redistribute")
-                                .with("player", player.getRepresentationUnfogged())
-                                .with("tokens", player.getCCRepresentation()),
-                        Lang.of(game),
-                        game);
+        String message = player.getRepresentationUnfogged() + "! Your current command tokens are "
+                + player.getCCRepresentation() + ". Use buttons to gain command tokens.";
         game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
 
         String factionChecker = player.factionButtonChecker();
-        Button getTactic = Buttons.green(
-                factionChecker + "increase_tactic_cc", Msg.of("common.tokens.gainTactic.button"), Lang.of(game));
-        Button getFleet = Buttons.green(
-                factionChecker + "increase_fleet_cc", Msg.of("common.tokens.gainFleet.button"), Lang.of(game));
-        Button getStrat = Buttons.green(
-                factionChecker + "increase_strategy_cc", Msg.of("common.tokens.gainStrategy.button"), Lang.of(game));
-        Button loseTactic = Buttons.red(
-                factionChecker + "decrease_tactic_cc", Msg.of("common.tokens.loseTactic.button"), Lang.of(game));
-        Button loseFleet = Buttons.red(
-                factionChecker + "decrease_fleet_cc", Msg.of("common.tokens.loseFleet.button"), Lang.of(game));
-        Button loseStrat = Buttons.red(
-                factionChecker + "decrease_strategy_cc", Msg.of("common.tokens.loseStrategy.button"), Lang.of(game));
-        Button doneGainingCC = DoneButtonKind.REDISTRIBUTING_CC.bareBlue(factionChecker, Lang.of(game));
-        Button resetCC =
-                Buttons.gray(factionChecker + "resetCCs", Msg.of("common.tokens.restore.button"), Lang.of(game));
+        Button getTactic = Buttons.green(factionChecker + "increase_tactic_cc", "Gain 1 Tactic Token");
+        Button getFleet = Buttons.green(factionChecker + "increase_fleet_cc", "Gain 1 Fleet Token");
+        Button getStrat = Buttons.green(factionChecker + "increase_strategy_cc", "Gain 1 Strategy Token");
+        Button loseTactic = Buttons.red(factionChecker + "decrease_tactic_cc", "Lose 1 Tactic Token");
+        Button loseFleet = Buttons.red(factionChecker + "decrease_fleet_cc", "Lose 1 Fleet Token");
+        Button loseStrat = Buttons.red(factionChecker + "decrease_strategy_cc", "Lose 1 Strategy Token");
+        Button doneGainingCC = DoneButtonKind.REDISTRIBUTING_CC.bareBlue(factionChecker);
+        Button resetCC = Buttons.gray(factionChecker + "resetCCs", "Reset Command Tokens");
 
         List<Button> buttons =
                 Arrays.asList(getTactic, getFleet, getStrat, loseTactic, loseFleet, loseStrat, doneGainingCC, resetCC);
@@ -219,8 +199,7 @@ public class CommandCounterButtonHandler {
                 }
                 if (game.playerHasLeaderUnlockedOrAlliance(player, "ardentiacommander")) {
                     properGain += 1;
-                    reasons += (properGain == 3 ? "" : ", ")
-                            + Texts.getBean().render(Msg.of("common.tokens.commander"), Lang.of(game), game);
+                    reasons += (properGain == 3 ? "" : ", ") + "_Serisi Sithis_, the Ardentia Commander";
                 }
                 if (cyber) {
                     properGain += 1;
@@ -232,14 +211,10 @@ public class CommandCounterButtonHandler {
                 }
                 MessageHelper.sendMessageToChannel(
                         player.getCardsInfoThread(),
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("common.tokens.expected")
-                                                .with("player", player.getRepresentationUnfogged())
-                                                .with("count", properGain)
-                                                .with("reasons", reasons),
-                                        Lang.of(game),
-                                        game));
+                        "## " + player.getRepresentationUnfogged()
+                                + ", heads up, the bot thinks you should gain " + (properGain == 1 ? "only " : "")
+                                + StringHelper.pluralize(properGain, "command token") + " now due to: " + reasons
+                                + ".");
                 if (!player.getMahactCC().isEmpty() && mahactMalev) {
                     ObsidianPromissoryHandler.sendMahactFleetTokenReminder(player);
                 }
@@ -247,12 +222,9 @@ public class CommandCounterButtonHandler {
             if (game.isCcNPlasticLimit()) {
                 MessageHelper.sendMessageToChannel(
                         player.getCardsInfoThread(),
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("common.tokens.fleetMinimum")
-                                                .with("count", ButtonHelper.checkFleetInEveryTile(player, game)),
-                                        Lang.of(game),
-                                        game));
+                        "Your highest fleet count in a system is currently "
+                                + ButtonHelper.checkFleetInEveryTile(player, game)
+                                + ". That's how many command tokens you'll need to retain in your fleet pool to avoid removing ships.");
             }
         }
         if (player.hasAbility("multitasking")) {
@@ -281,18 +253,12 @@ public class CommandCounterButtonHandler {
         }
         if (tile == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.tokens.tile").with("tile", tileID), Lang.of(game), game));
+                    event.getMessageChannel(), "Could not resolve tileID:  `" + tileID + "`. Tile not found");
             return;
         }
         CommandCounterHelper.addCC(event, player, tile);
-        String message = Texts.getBean()
-                .render(
-                        Msg.of("common.tokens.placed")
-                                .with("player", player.getFactionEmojiOrColor())
-                                .with("system", Helper.getPlanetRepresentation(planet, game)),
-                        Lang.of(game),
-                        game);
+        String message = player.getFactionEmojiOrColor() + " placed 1 command token from reinforcements in the "
+                + Helper.getPlanetRepresentation(planet, game) + " system.";
         if (!game.isFowMode()) {
             ButtonHelper.updateMap(game, event);
         }
@@ -310,13 +276,8 @@ public class CommandCounterButtonHandler {
     public static void gainCCNoDelete(ButtonInteractionEvent event, Player player, Game game) {
         String message = "";
 
-        String message2 = Texts.getBean()
-                .render(
-                        Msg.of("scs.commandTokens.current")
-                                .with("player", player.getRepresentationUnfogged())
-                                .with("tokens", player.getCCRepresentation()),
-                        Lang.of(game),
-                        game);
+        String message2 = player.getRepresentationUnfogged() + ", your current command tokens are "
+                + player.getCCRepresentation() + ". Use buttons to gain command tokens.";
         game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
         List<Button> buttons = ButtonHelper.getGainCCButtons(player);
         MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message2, buttons);
@@ -326,18 +287,12 @@ public class CommandCounterButtonHandler {
 
     @ButtonHandler("confirm_cc")
     public static void confirmCC(ButtonInteractionEvent event, Game game, Player player) {
-        String message = player.getTacticalCC() + "/" + player.getFleetCC();
+        String message = "Confirmed command tokens: " + player.getTacticalCC() + "/" + player.getFleetCC();
         if (player.hasAbility("edict") || player.hasAbility("edict_y")) {
             message += "(+" + player.getMahactCC().size() + ")";
         }
         message += "/" + player.getStrategicCC();
-        ReactionService.addReaction(
-                event,
-                game,
-                player,
-                true,
-                false,
-                Texts.getBean().render(Msg.of("common.tokens.confirmed").with("tokens", message), Lang.of(game), game));
+        ReactionService.addReaction(event, game, player, true, false, message);
     }
 
     @ButtonHandler("removeCCFromBoard_")
@@ -349,13 +304,9 @@ public class CommandCounterButtonHandler {
     @ButtonHandler("placeCCBack_")
     public static void placeCCBack(ButtonInteractionEvent event, Player player, Game game, String buttonID) {
         String position = buttonID.split("_")[1];
-        String message = Texts.getBean()
-                .render(
-                        Msg.of("common.tokens.errant")
-                                .with("player", player.getRepresentationUnfogged())
-                                .with("position", position),
-                        Lang.of(game),
-                        game);
+        String message = player.getRepresentationUnfogged()
+                + " has chosen to not pay the 1 command token required to remove a command token from the Errant (Toldar flagship) system,"
+                + " and so their command token has been placed back in tile " + position + ".";
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
         ButtonHelper.deleteMessage(event);
         CommandCounterHelper.addCC(event, player, game.getTileByPosition(position));

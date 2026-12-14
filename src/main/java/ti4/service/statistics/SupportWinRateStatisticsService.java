@@ -20,8 +20,6 @@ import ti4.executors.ExecutionLockType;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.persistence.ConsumeGameUtility;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.FactionModel;
 import ti4.model.Mapper;
@@ -51,11 +49,7 @@ public class SupportWinRateStatisticsService {
                 game -> accumulateGame(game, stats),
                 ExecutionLockType.READ);
 
-        MessageHelper.sendMessageToThread(
-                event.getChannel(),
-                Msg.of("common.supportWinRateStatistics.supportThroneWinRates"),
-                Lang.of(event, null),
-                buildReport(stats));
+        MessageHelper.sendMessageToThread(event.getChannel(), "Support for the Throne win rates", buildReport(stats));
     }
 
     static List<String> buildReport(List<Game> games) {

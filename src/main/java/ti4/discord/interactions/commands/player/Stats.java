@@ -23,9 +23,6 @@ import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperCommanders;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.SusSlashCommandService;
@@ -108,7 +105,7 @@ class Stats extends GameStateSubcommand {
         OptionMapping optionS = event.getOption(Constants.STRATEGY);
         if (optionCC != null && (optionT != null || optionF != null || optionS != null)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.stats.useFormat333"), Lang.of(game), game));
+                    event, "Use format 3/3/3 for command counters or individual values, not both");
         } else {
             String originalCCString =
                     player.getTacticalCC() + "/" + player.getFleetCC() + "/" + player.getStrategicCC();
@@ -116,10 +113,7 @@ class Stats extends GameStateSubcommand {
                 String cc = AliasHandler.resolveFaction(optionCC.getAsString().toLowerCase());
                 StringTokenizer tokenizer = new StringTokenizer(cc, "/");
                 if (tokenizer.countTokens() != 3) {
-                    MessageHelper.sendMessageToEventChannel(
-                            event,
-                            Texts.getBean()
-                                    .render(Msg.of("common.stats.wrongFormatTokensCountMust"), Lang.of(game), game));
+                    MessageHelper.sendMessageToEventChannel(event, "Wrong format for tokens count. Must be 3/3/3.");
                 } else {
                     try {
                         PlayerStatsService.setValue(
@@ -151,12 +145,7 @@ class Stats extends GameStateSubcommand {
                                 true);
                     } catch (Exception e) {
                         MessageHelper.sendMessageToEventChannel(
-                                event,
-                                Texts.getBean()
-                                        .render(
-                                                Msg.of("common.stats.notNumberEnteredCheckCommand"),
-                                                Lang.of(game),
-                                                game));
+                                event, "Not number entered, check command token count again.");
                     }
                 }
                 Helper.isCCCountCorrect(player);
@@ -368,7 +357,7 @@ class Stats extends GameStateSubcommand {
                 buttons.add(Buttons.gray(
                         player.factionButtonChecker() + "removePlayerPermissions_" + player.getFaction(),
                         "Remove View Permissions For " + player.getUserName()));
-                buttons.add(Buttons.red("deleteButtons", Msg.of("common.game.stay.button"), Lang.of(game)));
+                buttons.add(Buttons.red("deleteButtons", "Stay in channels"));
                 String msg = player.getRepresentation()
                         + ", do you wish to remove yourself from the game channels? If so, press this button.";
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg, buttons);

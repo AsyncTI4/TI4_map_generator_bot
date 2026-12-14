@@ -15,9 +15,6 @@ import ti4.game.Game;
 import ti4.helpers.settingsFramework.settings.IntegerRangeSetting;
 import ti4.helpers.settingsFramework.settings.IntegerSetting;
 import ti4.helpers.settingsFramework.settings.SettingInterface;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.MapTemplateModel;
 import ti4.model.Source.ComponentSource;
@@ -67,49 +64,37 @@ public class NucleusSliceDraftableSettings extends SettingsMenu {
     public NucleusSliceDraftableSettings(Game game, JsonNode json, SettingsMenu parent) {
         super(
                 MENU_ID,
-                Msg.of("setup.menu.nucleus.title"),
-                Msg.of("setup.menu.nucleus.description"),
-                parent,
-                Lang.of(game));
+                "Nucleus & Slice value settings",
+                "Advanced settings for map features and slice quality.",
+                parent);
 
         // Initialize settings
         int players = game != null ? game.getPlayers().size() : 6;
         int suggestWormholesMax = Math.round(players / 2.0f);
-        nucleusWormholes = new IntegerRangeSetting(
-                "NucleusWH", draftText("setup.setting.NucleusWH"), 0, 0, 3, suggestWormholesMax, 0, 3, 1);
+        nucleusWormholes =
+                new IntegerRangeSetting("NucleusWH", "Nucleus Wormholes", 0, 0, 3, suggestWormholesMax, 0, 3, 1);
         int suggestWormholesMin = 2;
         totalWormholes = new IntegerRangeSetting(
-                "TotalWH", draftText("setup.setting.TotalWH"), suggestWormholesMin, 0, 3, suggestWormholesMax, 0, 3, 1);
+                "TotalWH", "Max Wormholes", suggestWormholesMin, 0, 3, suggestWormholesMax, 0, 3, 1);
         int suggestLegendariesMax = Math.round(players / 2.0f);
-        nucleusLegendaries = new IntegerRangeSetting(
-                "NucleusLeg", draftText("setup.setting.NucleusLeg"), 1, 0, 3, suggestLegendariesMax, 0, 3, 1);
+        nucleusLegendaries =
+                new IntegerRangeSetting("NucleusLeg", "Nucleus Legendaries", 1, 0, 3, suggestLegendariesMax, 0, 3, 1);
         int suggestLegendariesMin = Math.min(2, suggestLegendariesMax);
         totalLegendaries = new IntegerRangeSetting(
-                "TotalLeg",
-                draftText("setup.setting.TotalLeg"),
-                suggestLegendariesMin,
-                0,
-                5,
-                suggestLegendariesMax,
-                0,
-                5,
-                1);
-        minimumSliceRes = new IntegerSetting("MinSliceRes", draftText("setup.setting.MinSliceRes"), 0, 0, 5, 1);
-        minimumSliceInf = new IntegerSetting("MinSliceInf", draftText("setup.setting.MinSliceInf"), 0, 0, 5, 1);
-        sliceValue = new IntegerRangeSetting("SliceVal", draftText("setup.setting.SliceVal"), 4, 0, 8, 9, 3, 12, 1);
-        slicePlanetCount =
-                new IntegerRangeSetting("SlicePlanets", draftText("setup.setting.SlicePlanets"), 2, 0, 7, 5, 0, 7, 1);
-        nucleusValue =
-                new IntegerRangeSetting("NucleusVal", draftText("setup.setting.NucleusVal"), 4, 0, 8, 8, 3, 12, 1);
-        maxNucleusQualityDifference =
-                new IntegerSetting("MaxNucDiff", draftText("setup.setting.MaxNucDiff"), 3, 0, 10, 1);
+                "TotalLeg", "Total Legendaries", suggestLegendariesMin, 0, 5, suggestLegendariesMax, 0, 5, 1);
+        minimumSliceRes = new IntegerSetting("MinSliceRes", "Min Slice Resources", 0, 0, 5, 1);
+        minimumSliceInf = new IntegerSetting("MinSliceInf", "Min Slice Influence", 0, 0, 5, 1);
+        sliceValue = new IntegerRangeSetting("SliceVal", "Slice Optimal Value", 4, 0, 8, 9, 3, 12, 1);
+        slicePlanetCount = new IntegerRangeSetting("SlicePlanets", "Slice Planet Count", 2, 0, 7, 5, 0, 7, 1);
+        nucleusValue = new IntegerRangeSetting("NucleusVal", "Nucleus Optimal Value", 4, 0, 8, 8, 3, 12, 1);
+        maxNucleusQualityDifference = new IntegerSetting("MaxNucDiff", "Max Nucleus Quality Diff", 3, 0, 10, 1);
         int minRedTiles = Math.clamp(Math.round((11.0f / 6.0f) * players), 0, 20);
-        minimumRedTiles = new IntegerSetting("MinRed", draftText("setup.setting.MinRed"), minRedTiles, 0, 20, 1);
+        minimumRedTiles = new IntegerSetting("MinRed", "Minimum Red Tiles", minRedTiles, 0, 20, 1);
 
         // Add extra info
-        nucleusWormholes.setExtraInfo(draftText("setup.draft.wh.help"));
-        totalWormholes.setExtraInfo(draftText("setup.draft.wh.help"));
-        minimumRedTiles.setExtraInfo(draftText("setup.draft.minRed.help"));
+        nucleusWormholes.setExtraInfo("Applies to each type of wormhole separately.");
+        totalWormholes.setExtraInfo("Applies to each type of wormhole separately.");
+        minimumRedTiles.setExtraInfo("Across all slices and the Nucleus");
 
         // Emojis
         nucleusWormholes.setEmoji(MiscEmojis.WHalpha);
@@ -180,8 +165,7 @@ public class NucleusSliceDraftableSettings extends SettingsMenu {
     public List<Button> specialButtons() {
         String idPrefix = menuAction + "_" + navId() + "_";
         List<Button> ls = new ArrayList<>(super.specialButtons());
-        String toggleText =
-                showAdvanced ? draftText("setup.nucleus.hide.button") : draftText("setup.nucleus.show.button");
+        String toggleText = showAdvanced ? "Hide Advanced" : "Show Advanced";
         ls.add(Button.primary(idPrefix + "toggleAdvanced", toggleText));
         return ls;
     }
@@ -200,7 +184,8 @@ public class NucleusSliceDraftableSettings extends SettingsMenu {
         showAdvanced = !showAdvanced;
 
         if (showAdvanced && event instanceof ButtonInteractionEvent buttonEvent) {
-            String msg = draftText("setup.nucleus.warning");
+            String msg =
+                    "Be careful with these settings. Nucleus + Slice generation is complex; an impossible configuration may not be obvious.";
             MessageHelper.sendEphemeralMessageToEventChannel(buttonEvent, msg);
         }
 
@@ -232,11 +217,11 @@ public class NucleusSliceDraftableSettings extends SettingsMenu {
         if (parsedSlices == null || error != null) {
             presetSlices = null;
             if (error != null) return error;
-            return draftText("setup.draft.invalid.help");
+            return "Invalid slice string";
         } else if (parsedSlices.size() < players) {
             presetSlices = null;
             parsedSlices = null;
-            return draftText("setup.draft.few.help");
+            return "Not enough slices for the number of players.";
         }
         return null;
     }
@@ -261,7 +246,7 @@ public class NucleusSliceDraftableSettings extends SettingsMenu {
         if (parsedMapTiles.isEmpty()) {
             presetMapString = null;
             parsedMapTiles = null;
-            return draftText("setup.preset.invalid");
+            return "Could not parse map string";
         }
 
         // Validate all non "-1" tile IDs
@@ -282,17 +267,11 @@ public class NucleusSliceDraftableSettings extends SettingsMenu {
             if (!TileHelper.isValidTile(tileId)) {
                 presetMapString = null;
                 parsedMapTiles = null;
-                return Texts.getBean()
-                        .render(
-                                Msg.of("setup.preset.tile")
-                                        .with("position", entry.getKey())
-                                        .with("tile", tileId),
-                                menuLanguage,
-                                null);
+                return "Invalid tile ID at position " + entry.getKey() + ": " + tileId;
             }
         }
         if (numSliceTiles / numPlayers != 3) {
-            return draftText("setup.preset.count");
+            return "Invalid number of slice tiles in map string; required numberOfPlayers × 3";
         }
 
         return null;

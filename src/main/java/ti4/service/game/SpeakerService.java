@@ -10,9 +10,6 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.emoji.ColorEmojis;
@@ -31,9 +28,7 @@ public class SpeakerService {
             return;
         }
         if (newSpeaker.isSpeaker()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Texts.getBean().render(Msg.of("common.game.speaker"), Lang.of(game), game));
+            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "That player is already speaker.");
             return;
         }
         game.setStoredValue("hasntSetSpeaker", "");
@@ -67,9 +62,7 @@ public class SpeakerService {
         String group = MegagameGroupService.groupOf(game, newSpeaker);
         if (MegagameGroupService.isGroupSpeaker(game, newSpeaker)) {
             MessageHelper.sendMessageToChannel(
-                    politicsHolder.getCorrectChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("common.speaker.playerAlreadySpeakerTheirGroup"), Lang.of(game), game));
+                    politicsHolder.getCorrectChannel(), "That player is already the speaker of their group.");
             return;
         }
         MegagameGroupService.setGroupSpeaker(game, group, newSpeaker);

@@ -8,7 +8,6 @@ import lombok.Setter;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import ti4.discord.interactions.buttons.Buttons;
-import ti4.i18n.Msg;
 import tools.jackson.databind.JsonNode;
 
 @Getter
@@ -75,22 +74,18 @@ public class IntegerRangeSetting extends SettingInterface {
 
     protected String longValue() {
         String def = "[" + defaultLow + "-" + defaultHigh + "]";
-        return shortValue() + " "
-                + display(Msg.of("setup.control.bounds")
-                        .with("min", minLow)
-                        .with("max", maxHigh)
-                        .with("value", def));
+        return shortValue() + " *(limits=[" + minLow + "-" + maxHigh + "], default=" + def + ")*";
     }
 
     protected List<Button> buttons(String idPrefix) {
-        Button incLow = Buttons.green(idPrefix + "incLow" + id, control("setup.control.incMin"))
-                .withEmoji(emojiUp);
-        Button decLow = Buttons.red(idPrefix + "decLow" + id, control("setup.control.decMin"))
-                .withEmoji(emojiDown);
-        Button incHigh = Buttons.green(idPrefix + "incHigh" + id, control("setup.control.incMax"))
-                .withEmoji(emojiUp);
-        Button decHigh = Buttons.red(idPrefix + "decHigh" + id, control("setup.control.decMax"))
-                .withEmoji(emojiDown);
+        Button incLow =
+                Buttons.green(idPrefix + "incLow" + id, "Increase Min " + name).withEmoji(emojiUp);
+        Button decLow =
+                Buttons.red(idPrefix + "decLow" + id, "Decrease Min " + name).withEmoji(emojiDown);
+        Button incHigh =
+                Buttons.green(idPrefix + "incHigh" + id, "Increase Max " + name).withEmoji(emojiUp);
+        Button decHigh =
+                Buttons.red(idPrefix + "decHigh" + id, "Decrease Max " + name).withEmoji(emojiDown);
         List<Button> ls = new ArrayList<>();
         if (valLow < maxLow && valLow < valHigh) ls.add(incLow);
         if (valLow > minLow) ls.add(decLow);
@@ -103,33 +98,27 @@ public class IntegerRangeSetting extends SettingInterface {
     // Helper Methods
     // ---------------------------------------------------------------------------------------------------------------------------------
     private String incrementHigh() {
-        if (valHigh + delta > maxHigh)
-            return display(Msg.of("setup.limit.highMax").with("name", name).with("value", maxHigh));
+        if (valHigh + delta > maxHigh) return String.format("[max %s cannot go above %u]", name, maxHigh);
         valHigh += delta;
         return null;
     }
 
     private String decrementHigh() {
-        if (valHigh - delta < minHigh)
-            return display(Msg.of("setup.limit.highMin").with("name", name).with("value", minHigh));
-        if (valHigh - delta < valLow)
-            return display(Msg.of("setup.limit.maxRange").with("name", name));
+        if (valHigh - delta < minHigh) return String.format("[max %s cannot go below %u]", name, minHigh);
+        if (valHigh - delta < valLow) return String.format("[max %s cannot go below min %s]", name, name);
         valHigh -= delta;
         return null;
     }
 
     private String incrementLow() {
-        if (valLow + delta > maxLow)
-            return display(Msg.of("setup.limit.lowMax").with("name", name).with("value", maxLow));
-        if (valHigh - delta < valLow)
-            return display(Msg.of("setup.limit.minRange").with("name", name));
+        if (valLow + delta > maxLow) return String.format("[min %s cannot go above %u]", name, maxLow);
+        if (valHigh - delta < valLow) return String.format("[min %s cannot go above max %s]", name, name);
         valLow += delta;
         return null;
     }
 
     private String decrementLow() {
-        if (valLow - delta < minLow)
-            return display(Msg.of("setup.limit.lowMin").with("name", name).with("value", minLow));
+        if (valLow - delta < minLow) return String.format("[min %s cannot go below %u]", name, minLow);
         valLow -= delta;
         return null;
     }

@@ -18,8 +18,6 @@ import ti4.helpers.settingsFramework.settings.BooleanSetting;
 import ti4.helpers.settingsFramework.settings.IntegerSetting;
 import ti4.helpers.settingsFramework.settings.ListSetting;
 import ti4.helpers.settingsFramework.settings.SettingInterface;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.emoji.MiscEmojis;
 import ti4.service.emoji.SourceEmojis;
@@ -50,16 +48,16 @@ public class GameSetupSettings extends SettingsMenu {
     // Constructor & Initialization
     // ---------------------------------------------------------------------------------------------------------------------------------
     GameSetupSettings(@NotNull Game game, JsonNode json, SettingsMenu parent) {
-        super(MENU_ID, Msg.of("setup.menu.setup.title"), Msg.of("setup.menu.setup.description"), parent, Lang.of(game));
+        super(MENU_ID, "Game setup settings", "Edit core game setup rules", parent);
         this.game = game;
 
         // Initialize Settings to default values
         int defaultVP = game.getVp();
-        pointTotal = new IntegerSetting("Points", draftText("setup.setting.Points"), defaultVP, 1, 20, 1);
-        stage1s = new IntegerSetting("Stage1s", draftText("setup.setting.Stage1s"), 5, 1, 20, 1);
-        stage2s = new IntegerSetting("Stage2s", draftText("setup.setting.Stage2s"), 5, 1, 20, 1);
-        secrets = new IntegerSetting("Secrets", draftText("setup.setting.Secrets"), 3, 1, 10, 1);
-        alliance = new BooleanSetting("Alliance", draftText("setup.setting.Alliance"), false);
+        pointTotal = new IntegerSetting("Points", "Point Total", defaultVP, 1, 20, 1);
+        stage1s = new IntegerSetting("Stage1s", "number of Stage 1 public objectives", 5, 1, 20, 1);
+        stage2s = new IntegerSetting("Stage2s", "number of Stage 2 public objectives", 5, 1, 20, 1);
+        secrets = new IntegerSetting("Secrets", "Max number of secret objectives", 3, 1, 10, 1);
+        alliance = new BooleanSetting("Alliance", "Alliance Mode", false);
 
         // Initialize values & keys for gamePlayers
         Set<Entry<String, Player>> allPlayers = game.getPlayers().entrySet();
@@ -68,13 +66,7 @@ public class GameSetupSettings extends SettingsMenu {
         Set<String> players =
                 Optional.ofNullable(gamePlayers).map(ListSetting::getKeys).orElse(defaultPlayers);
         gamePlayers = new ListSetting<>(
-                "Players",
-                draftText("setup.setting.Players"),
-                draftText("setup.draft.add.button"),
-                draftText("setup.draft.remove.button"),
-                allPlayers,
-                players,
-                defaultPlayers);
+                "Players", "Players playing", "Add player", "Remove player", allPlayers, players, defaultPlayers);
 
         // Emojis
         pointTotal.setEmoji(MiscEmojis.CustodiansVP);
@@ -128,8 +120,8 @@ public class GameSetupSettings extends SettingsMenu {
     protected List<Button> specialButtons() {
         List<Button> buttons = new ArrayList<>();
         String prefix = menuAction + "_" + navId() + "_";
-        buttons.add(Buttons.red(prefix + "preset14pt", draftText("setup.draft.war.button")));
-        buttons.add(Buttons.red(prefix + "preset444", draftText("setup.draft.four.button")));
+        buttons.add(Buttons.red(prefix + "preset14pt", "Long War (14pt)"));
+        buttons.add(Buttons.red(prefix + "preset444", "4/4/4 mode"));
         return buttons;
     }
 

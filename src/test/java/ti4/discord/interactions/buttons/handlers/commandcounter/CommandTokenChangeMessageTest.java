@@ -89,23 +89,6 @@ class CommandTokenChangeMessageTest {
         assertThat(game.getStoredValue("ccChangeMessageForsol")).isEqualTo("999_2/2/2");
     }
 
-    @Test
-    void translatedChangesKeepTheOriginalDistributionForConfirmation() {
-        Game game = game();
-        game.setLanguage("ru");
-        Player player = org.mockito.Mockito.mock(Player.class);
-        org.mockito.Mockito.when(player.getFaction()).thenReturn("sol");
-        org.mockito.Mockito.when(player.getRepresentation()).thenReturn("@sol");
-        org.mockito.Mockito.when(player.getCCRepresentation()).thenReturn("4/3/3");
-        CommandTokenChangeMessage.remember(game, player, "123", "3/3/2");
-        String text = CommandTokenChangeMessage.render(game, player, "3/3/2", 2);
-        assertThat(text).contains("жетоны приказов: 3/3/2 → 4/3/3", "Изменение: 2.");
-        assertThat(CommandTokenChangeMessage.find(game, player, "123", text))
-                .contains(new CommandTokenChangeMessage.Change("3/3/2", true));
-        game.setLanguage("en");
-        assertThat(CommandTokenChangeMessage.render(game, player, "3/3/2", 2)).isEqualTo(EDITED_TEXT);
-    }
-
     private static Game game() {
         Game game = new Game();
         game.setName("cctest");

@@ -13,9 +13,6 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.discord.interactions.routing.ModalHandler;
 import ti4.game.Player;
 import ti4.helpers.StringHelper;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 
@@ -57,8 +54,6 @@ class NotepadButtonHandler {
     public static void finishEditNotepad(ModalInteractionEvent event, Player player) {
         String newNotes = event.getValue("notes").getAsString();
         saveNotes(player, newNotes);
-        MessageHelper.sendMessageToChannel(
-                player.getCardsInfoThread(),
-                Texts.getBean().render(Msg.of("common.game.savedNotes"), Lang.of(player.getGame()), player.getGame()));
+        MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), "Successfully saved your notes!");
     }
 }

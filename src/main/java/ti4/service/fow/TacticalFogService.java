@@ -11,9 +11,6 @@ import org.apache.commons.lang3.StringUtils;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.TileHelper;
 import ti4.model.TileModel;
@@ -55,14 +52,10 @@ public class TacticalFogService {
         setActive(game, active);
         if (!active) {
             MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean()
-                            .render(Msg.of("fow.tacticalFog.tacticalFogDisabledSystemsPlayers"), Lang.of(game), game));
+                    event, "Tactical Fog disabled. Systems players only knew from the chart are fogged again.");
             return;
         }
-        MessageHelper.sendMessageToEventChannel(
-                event,
-                Texts.getBean().render(Msg.of("fow.tacticalFog.tacticalFogEnabledSettingsWere"), Lang.of(game), game));
+        MessageHelper.sendMessageToEventChannel(event, "Tactical Fog enabled. Settings were posted to the GM room.");
         TacticalFogPanel.post(game);
     }
 
@@ -163,15 +156,7 @@ public class TacticalFogService {
         chart(game);
         MessageHelper.sendMessageToChannel(
                 GMService.getGMChannel(game),
-                Texts.getBean()
-                        .render(
-                                Msg.of("fow.tacticalFog.tacticalFogChartedSystemsEvery")
-                                        .with(
-                                                "chartedSystems",
-                                                String.valueOf(
-                                                        chartedSystems(game).size())),
-                                Lang.of(game),
-                                game));
+                "Tactical fog charted " + chartedSystems(game).size() + " systems for every player.");
     }
 
     public static boolean isChartedOnly(Game game, Player player, String position) {

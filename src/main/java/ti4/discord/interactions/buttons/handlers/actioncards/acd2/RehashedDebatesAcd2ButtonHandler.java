@@ -11,7 +11,6 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.AgendaHelper;
 import ti4.helpers.ButtonHelper;
-import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.AgendaModel;
 import ti4.model.Mapper;
@@ -71,8 +70,7 @@ class RehashedDebatesAcd2ButtonHandler {
         String payload = buttonID.replace("rehashedDebatesChoose_", "");
         int separator = payload.indexOf('_');
         if (separator < 0) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Rehashed Debates_"), game);
+            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Could not resolve _Rehashed Debates_.");
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -82,9 +80,7 @@ class RehashedDebatesAcd2ButtonHandler {
         AgendaModel agenda = Mapper.getAgenda(agendaId);
         if (!Mapper.isValidAgenda(agendaId) || agenda == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("ac.effect.agendaGone").with("card", "_Rehashed Debates_"),
-                    game);
+                    player.getCorrectChannel(), "That agenda is no longer available for _Rehashed Debates_.");
             ButtonHelper.deleteMessage(event);
             return;
         }

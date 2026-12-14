@@ -15,9 +15,7 @@ import ti4.game.Player;
 import ti4.helpers.Helper;
 import ti4.helpers.SecretObjectiveHelper;
 import ti4.i18n.Lang;
-import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.SecretObjectiveModel;
@@ -37,7 +35,8 @@ public class SecretObjectiveInfoService {
             ButtonInteractionEvent event,
             boolean autoDiscardButtons,
             boolean autoScoreButtons) {
-        String headerText = Texts.getBean().render(CardsInfoService.header(player, event), Lang.of(player), game);
+        String headerText = player.getRepresentationUnfogged() + " pressed button: "
+                + event.getButton().getLabel();
         sendSecretObjectiveInfoWithHeaderText(game, player, headerText, autoDiscardButtons, autoScoreButtons);
     }
 
@@ -51,7 +50,7 @@ public class SecretObjectiveInfoService {
             SlashCommandInteractionEvent event,
             boolean autoDiscardButtons,
             boolean autoScoreButtons) {
-        String headerText = Texts.getBean().render(CardsInfoService.header(player, event), Lang.of(player), game);
+        String headerText = player.getRepresentationUnfogged() + " used `" + event.getCommandString() + "`";
         sendSecretObjectiveInfoWithHeaderText(game, player, headerText, autoDiscardButtons, autoScoreButtons);
     }
 
@@ -74,45 +73,41 @@ public class SecretObjectiveInfoService {
         if (player.getSecretsUnscored().isEmpty()) return;
 
         // SCORE/DISCARD BUTTONS
-        boolean canScore = autoScoreButtons || game.isSecretObjectiveScoringOpen();
+        String secretMsg = "Use these buttons to ";
         List<Button> buttons = new ArrayList<>();
         if (autoScoreButtons) {
             buttons.addAll(SecretObjectiveHelper.getUnscoredSecretObjectiveButtons(player));
         } else {
-            Button scoreB =
-                    Buttons.red("get_so_score_buttons", Msg.of("cardsinfo.secret.score.button"), Lang.of(player));
-            if (canScore) buttons.add(scoreB);
+            Button scoreB = Buttons.red("get_so_score_buttons", "Score A Secret Objective");
+            if (game.isSecretObjectiveScoringOpen()) {
+                buttons.add(scoreB);
+                secretMsg += "score or ";
+            }
         }
-        Msg secretMsg = canScore ? Msg.of("cardsinfo.secret.choose") : Msg.of("cardsinfo.secret.onlyDiscard");
+        secretMsg += "discard a secret objective.";
         if (autoDiscardButtons) {
             buttons.addAll(SecretObjectiveHelper.getUnscoredSecretObjectiveDiscardButtons(player));
         } else {
-            Button discardB =
-                    Buttons.blue("get_so_discard_buttons", Msg.of("cardsinfo.secret.discard.button"), Lang.of(player));
+            Button discardB = Buttons.blue("get_so_discard_buttons", "Discard A Secret Objective");
             buttons.add(discardB);
         }
         if (player.hasAbility("safe_harbor")) {
-            buttons.add(Buttons.green("drawHeistObj_1", Msg.of("cardsinfo.secret.heistOne.button"), Lang.of(player)));
-            buttons.add(Buttons.green("drawHeistObj_2", Msg.of("cardsinfo.secret.heistTwo.button"), Lang.of(player)));
-            buttons.add(Buttons.gray("revealHeistObj", Msg.of("cardsinfo.secret.heistReveal.button"), Lang.of(player)));
-            buttons.add(Buttons.red("removeHeistObj", Msg.of("cardsinfo.secret.heistRemove.button"), Lang.of(player)));
+            buttons.add(Buttons.green("drawHeistObj_1", "Draw 1 VP Heist Objective"));
+            buttons.add(Buttons.green("drawHeistObj_2", "Draw 2 VP Heist Objective"));
+            buttons.add(Buttons.gray("revealHeistObj", "Reveal Heist Objective"));
+            buttons.add(Buttons.red("removeHeistObj", "Remove Revealed Heist Objective"));
         }
 
         ThreadChannel cardsInfoThreadChannel = player.getCardsInfoThread();
-        MessageHelper.sendMessageToChannelWithButtons(
-                cardsInfoThreadChannel, secretMsg, Lang.of(player), game, buttons);
+        MessageHelper.sendMessageToChannelWithButtons(cardsInfoThreadChannel, secretMsg, buttons);
     }
 
     public static String getSecretObjectiveCardInfo(Game game, Player player) {
-        return getSecretObjectiveCardInfo(game, player, Lang.of(player));
-    }
-
-    public static String phaseLabel(String phase, SupportedLanguage language) {
-        return Texts.getBean().render(Msg.of("cardsinfo.secret.phase").with("phase", phase), language, null);
+        return getSecretObjectiveCardInfo(game, player, SupportedLanguage.EN);
     }
 
     private static String getSecretObjectiveCardInfo(Game game, Player player, SupportedLanguage language) {
-
+        Map<String, Integer> secretObjective = player.getSecrets();
         Map<String, Integer> scoredSecretObjective = new LinkedHashMap<>(player.getSecretsScored());
         for (String id : game.getSoToPoList()) {
             scoredSecretObjective.remove(id);
@@ -121,14 +116,13 @@ public class SecretObjectiveInfoService {
         int index = 1;
 
         // SCORED SECRET OBJECTIVES
-        sb.append(Texts.getBean().render(Msg.of("cardsinfo.secret.scored"), language, game))
-                .append(player.getSoScored());
+        sb.append("__Scored Secret Objectives__ (").append(player.getSoScored());
         if (!game.isSecretsOnlyMode()) {
             sb.append('/').append(player.getMaxSOCount());
         }
         sb.append("):").append('\n');
         if (scoredSecretObjective.isEmpty()) {
-            sb.append(Texts.getBean().render(Msg.of("cardsinfo.secret.none"), language, game));
+            sb.append("> None");
         } else {
             for (Map.Entry<String, Integer> so : scoredSecretObjective.entrySet()) {
                 SecretObjectiveModel soModel = Mapper.getSecretObjective(so.getKey());
@@ -145,14 +139,8 @@ public class SecretObjectiveInfoService {
         }
         sb.append('\n');
 
-        return sb.append(unscoredSecrets(game, player, language, index)).toString();
-    }
-
-    static String unscoredSecrets(Game game, Player player, SupportedLanguage language, int index) {
-        StringBuilder sb = new StringBuilder();
-        Map<String, Integer> secretObjective = player.getSecrets();
         // UNSCORED SECRET OBJECTIVES
-        sb.append(Texts.getBean().render(Msg.of("cardsinfo.secret.unscored"), language, game));
+        sb.append("__Unscored Secret Objectives");
         if (game.isSecretsOnlyMode()) {
             sb.append(" (")
                     .append(player.getSecretsUnscored().size())
@@ -163,7 +151,7 @@ public class SecretObjectiveInfoService {
         sb.append(":__").append('\n');
         if (secretObjective != null) {
             if (secretObjective.isEmpty()) {
-                sb.append(Texts.getBean().render(Msg.of("cardsinfo.secret.none"), language, game));
+                sb.append("> None");
             } else {
                 for (Map.Entry<String, Integer> so : secretObjective.entrySet()) {
                     SecretObjectiveModel soModel = Mapper.getSecretObjective(so.getKey());
@@ -173,16 +161,13 @@ public class SecretObjectiveInfoService {
                             .append(" _")
                             .append(soModel.localizedName(language))
                             .append("_ - ")
-                            .append(phaseLabel(soModel.getPhase(), language))
-                            .append(" `(")
+                            .append(soModel.getPhase())
+                            .append(" Phase `(")
                             .append(Helper.leftpad("" + so.getValue(), 3))
                             .append(")`\n> ")
                             .append(soModel.getText());
                     if (soModel.getPoints() > 1) {
-                        sb.append(" (")
-                                .append(soModel.getPoints())
-                                .append(" "
-                                        + Texts.getBean().render(Msg.of("cardsinfo.secret.points"), language, game));
+                        sb.append(" (").append(soModel.getPoints()).append(" VP)");
                     }
                     index++;
 
@@ -221,8 +206,8 @@ public class SecretObjectiveInfoService {
         return sb.toString();
     }
 
-    public static String getSecretObjectiveRepresentationNoNewLine(String soID, SupportedLanguage language) {
-        return getSecretObjectiveRepresentation(soID, false, language);
+    public static String getSecretObjectiveRepresentationNoNewLine(String soID) {
+        return getSecretObjectiveRepresentation(soID, false, SupportedLanguage.EN);
     }
 
     public static String getSecretObjectiveRepresentation(String soID) {
@@ -247,8 +232,8 @@ public class SecretObjectiveInfoService {
                 .append(soName)
                 .append("_")
                 .append(" (")
-                .append(phaseLabel(soPhase, language))
-                .append("): ")
+                .append(soPhase)
+                .append(" Phase): ")
                 .append(soDescription);
         if (so.getNotes() != null) {
             sb.append("\n> -# [").append(so.getNotes()).append("]");

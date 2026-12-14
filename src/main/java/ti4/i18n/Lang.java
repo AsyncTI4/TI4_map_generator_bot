@@ -2,7 +2,6 @@ package ti4.i18n;
 
 import java.util.Collection;
 import javax.annotation.Nullable;
-import net.dv8tion.jda.api.entities.channel.Channel;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import ti4.game.Game;
 import ti4.game.Player;
@@ -43,20 +42,15 @@ public final class Lang {
         if (game != null) {
             return of(game);
         }
-        ManagedGame managed = gameForChannel(event.getChannel());
-        if (managed != null) return of(managed);
+        var channel = event.getChannel();
+        if (channel != null) {
+            String name = GameNameService.getGameNameFromChannel(channel);
+            ManagedGame managed = name == null ? null : GameManager.getManagedGame(name);
+            if (managed != null) {
+                return of(managed);
+            }
+        }
         return SupportedLanguage.fromDiscordLocale(event.getUserLocale()).orElse(SupportedLanguage.EN);
-    }
-
-    public static SupportedLanguage forChannel(@Nullable Channel channel) {
-        return of(gameForChannel(channel));
-    }
-
-    @Nullable
-    private static ManagedGame gameForChannel(@Nullable Channel channel) {
-        if (channel == null || channel.getName() == null) return null;
-        String name = GameNameService.getGameNameFromChannel(channel);
-        return name == null ? null : GameManager.getManagedGame(name);
     }
 
     // TODO: use ti4.ai.AiSeats.hasAiSeat once the AI branch merges

@@ -9,9 +9,6 @@ import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import ti4.game.Game;
 import ti4.game.Player;
-import ti4.i18n.Lang;
-import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.emoji.MiscEmojis;
@@ -26,8 +23,7 @@ public class ListTurnOrderService {
 
     public static void turnOrder(GenericInteractionCreateEvent event, Game game, boolean pingPeople) {
         if (game.isFowMode()) {
-            MessageHelper.replyToMessage(
-                    event, Texts.getBean().render(Msg.of("status.turnOrder.fog"), Lang.of(game), game));
+            MessageHelper.replyToMessage(event, "Turn order does not display when `/game setup fow_mode:YES`");
             return;
         }
 
@@ -36,8 +32,7 @@ public class ListTurnOrderService {
             order.put(player.getInitiative(), buildPlayerScText(game, player, pingPeople));
         }
 
-        StringBuilder msg =
-                new StringBuilder(Texts.getBean().render(Msg.of("status.turnOrder.header"), Lang.of(game), game));
+        StringBuilder msg = new StringBuilder("__Turn Order:__\n");
         for (Player p : game.getActionPhaseTurnOrder()) {
             msg.append('`').append(p.getInitiative()).append(".`");
             msg.append(buildPlayerScText(game, p, pingPeople)).append('\n');
@@ -64,11 +59,7 @@ public class ListTurnOrderService {
             if (isPlayed) {
                 textBuilder.append("~~");
             }
-            textBuilder
-                    .append(scEmoji)
-                    .append(game.getStrategyCardModelByInitiative(sc_)
-                            .map(card -> card.getEmojiWordRepresentation(Lang.of(game)))
-                            .orElse("SC#" + sc_));
+            textBuilder.append(scEmoji).append(game.getSCEmojiWordRepresentation(sc_));
             if (isPlayed) {
                 textBuilder.append("~~");
             }
@@ -85,7 +76,7 @@ public class ListTurnOrderService {
         }
 
         if (passed) {
-            textBuilder.append(Texts.getBean().render(Msg.of("status.turnOrder.pass"), Lang.of(game), game));
+            textBuilder.append("~~ - passed");
         }
 
         if (player.isSpeaker()) {
