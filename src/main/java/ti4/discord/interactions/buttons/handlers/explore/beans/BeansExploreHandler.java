@@ -117,10 +117,11 @@ public class BeansExploreHandler {
                         .noneMatch(key -> key.asyncID().equals(unit.getAsyncId()))) return 0;
         for (Tile tile : game.getTileMap().values()) {
             if (tile.getUnitHolders().values().stream().noneMatch(unitHolder -> unitHolder == holder)) continue;
-            boolean hasFortifications = tile.getPlanetUnitHolders().stream()
+            List<Planet> planets = tile.getPlanetUnitHolders();
+            boolean hasFortifications = planets.stream()
                     .anyMatch(planet -> player.getPlanets().contains(planet.getName())
                             && planet.getTokenList().contains("attachment_beansfortifications.png"));
-            return hasFortifications ? tile.getPlanetUnitHolders().size() : 0;
+            return hasFortifications ? planets.size() : 0;
         }
         return 0;
     }
