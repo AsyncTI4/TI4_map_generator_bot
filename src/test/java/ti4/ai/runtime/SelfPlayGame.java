@@ -389,7 +389,8 @@ final class SelfPlayGame {
         }
     }
 
-    // The control half of an A/B pair: seats 0, 2, 4 in the even game of the pair and 1, 3, 5 in the odd one.
+    // The control half of an A/B pair: a split of the table that AbSides moves from pair to pair to balance which
+    // factions share a side, swapped in the odd game of the pair.
     // -Dai.selfplay.ab.personality=FLOATER gives the treatment half that personality (the control half stays
     // NEUTRAL).
     static final String AB_PERSONALITY = System.getProperty("ai.selfplay.ab.personality", "");
@@ -397,8 +398,12 @@ final class SelfPlayGame {
     private void markControlSeats(Game game) {
         if (AB.isEmpty()) return;
         List<Player> seats = game.getRealPlayers();
+        List<String> seated = seats.stream().map(Player::getFaction).toList();
+        java.util.function.IntFunction<List<String>> seating =
+                pair -> pair == slot / 2 || abSeating == null ? seated : abSeating.apply(pair);
+        java.util.Set<String> control = AbSides.controlFactions(seating, slot, BASE_SEED);
         for (int index = 0; index < seats.size(); index++) {
-            if ((index + slot) % 2 != 0) {
+            if (!control.contains(seated.get(index))) {
                 if (!AB_PERSONALITY.isBlank()) {
                     ti4.ai.AiPersonality.set(
                             seats.get(index),
@@ -423,6 +428,15 @@ final class SelfPlayGame {
     }
 
     private final java.util.Set<String> controlSeats = new java.util.LinkedHashSet<>();
+
+    // The factions every pair of the batch seats, so the A/B split can balance this pair against the earlier ones.
+    // Without it the batch is taken to seat this game's factions in every pair.
+    private java.util.function.IntFunction<List<String>> abSeating;
+
+    SelfPlayGame abSeating(java.util.function.IntFunction<List<String>> seating) {
+        this.abSeating = seating;
+        return this;
+    }
 
     private AiLane lane;
 

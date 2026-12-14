@@ -1,0 +1,192 @@
+{
+  "id": "20261204-0050-future-continuation-ab",
+  "kind": "ab",
+  "question": "Does weighing next-round values by the chance the game continues, instead of the 50% step, make seats score more?",
+  "started": "2026-12-04T05:50:32.161217600Z",
+  "finished": "2026-12-04T17:08:19.557708500Z",
+  "status": "finished",
+  "code": {
+    "commit": "f42cc925662ed775102298c037e3f7f5b3185b90",
+    "commitSubject": "Weigh next-round values by the chance the game goes on",
+    "commitDate": "2026-12-03T00:34:48-05:00",
+    "branch": "HEAD",
+    "worktree": "C:\\Users\\willh\\OneDrive\\Documents\\GitHub\\TI4_map_generator_bot\\.claude\\worktrees\\ab-run-20261203-010710-future-continuation-ab",
+    "dirty": false,
+    "uncommittedFiles": []
+  },
+  "setup": {
+    "harness": "AiSelfPlayTest#sixAiSeatsPlayFullGames",
+    "games": 48,
+    "threads": 4,
+    "baseSeed": 20261121,
+    "seedFixed": true,
+    "experimentsUnderTest": [
+      "FUTURE_CONTINUATION_WEIGHT"
+    ],
+    "experimentsKnown": [
+      "READY_PUBLIC_POINTS",
+      "WIN_THREAT_FEASIBLE",
+      "WIN_AWARE_POINTS",
+      "AGENDA_SABOTAGE",
+      "IMPERIAL_POINTS",
+      "CANNON_COVER_RISK",
+      "BLOCKADE_GROUND",
+      "EXPLOIT_GUARDS",
+      "SPEAKER_SALE",
+      "WIN_BREAK_DENIAL",
+      "ATTACK_MEMORY",
+      "PROMISE_DEALS",
+      "AGENDA_VALUE_TABLE",
+      "GALACTIC_THREAT_COST",
+      "AGENDA_HELD_BALLOTS",
+      "CONDITIONAL_VOTE_DEALS",
+      "DISCARD_BOUNTIES",
+      "AGENDA_ABSTAIN_CHOICE",
+      "GALACTIC_THREAT_TIMING",
+      "RIVAL_RIDER_STAKES",
+      "RIDER_EXTORTION",
+      "IMPERIAL_RIDER_HOLD",
+      "GALACTIC_THREAT_BY_VOTERS",
+      "PAY_THE_ANSWERER",
+      "BOAT_FLOAT",
+      "AVOIDANCE_BRIBES",
+      "DESPERATION_PUBLIC",
+      "DESPERATION_STATUS_SECRET",
+      "DESPERATION_ACTION_SECRET",
+      "RELATIONS_ANGER",
+      "VOTE_ANGER",
+      "STRENGTH_WEIGHTED_ANGER",
+      "ANGER_SPREAD",
+      "POOLED_BOOST_RESPLIT",
+      "STYX_TAKE",
+      "STYX_MARCH_VALUE",
+      "LAST_ROUND_FUTURE",
+      "RIFT_PARKING_COST",
+      "STYX_LANDING_CARGO",
+      "STYX_FIGHT_THROUGH",
+      "PIRATE_OWN_ROUTE",
+      "SHIP_PASSAGE",
+      "TECH_FOLLOW_KEEP",
+      "DIPLOMACY_READIED_PLANNING",
+      "XXCHA_LEADER_READIES",
+      "FACTION_RESEARCH_PRIORS",
+      "AGENDA_DECK_LOOKAHEAD",
+      "FACTION_AUDIT_FIXES",
+      "STYX_FLEET_BY_ODDS",
+      "YIN_STYX",
+      "NORR_SUPREMACY_STRIKE",
+      "FUTURE_CONTINUATION_WEIGHT"
+    ],
+    "experimentsOffByDefault": [
+      "DESPERATION_PUBLIC",
+      "DESPERATION_STATUS_SECRET",
+      "DESPERATION_ACTION_SECRET",
+      "AGENDA_DECK_LOOKAHEAD"
+    ],
+    "experimentsOffEverywhere": "",
+    "properties": {
+      "ai.selfplay.ab": "FUTURE_CONTINUATION_WEIGHT",
+      "ai.selfplay.full": "true",
+      "ai.selfplay.games": "48",
+      "ai.selfplay.queue.id": "20261203-010710-future-continuation-ab",
+      "ai.selfplay.record.dir": "C:/Users/willh/OneDrive/Documents/GitHub/TI4_map_generator_bot/.claude/worktrees/ai-endgame-smooth/docs/ai/experiments",
+      "ai.selfplay.record.label": "future-continuation-ab",
+      "ai.selfplay.record.question": "Does weighing next-round values by the chance the game continues, instead of the 50% step, make seats score more?",
+      "ai.selfplay.seed": "20261121",
+      "ai.selfplay.threads": "4"
+    },
+    "machine": {
+      "processors": 16,
+      "maxHeapMb": 12080,
+      "java": "26.0.1",
+      "os": "Windows 11 10.0",
+      "jvmArguments": [
+        "-Duser.language=en",
+        "-Duser.country=US"
+      ]
+    }
+  },
+  "batch": {
+    "games": 48,
+    "batchWallSeconds": 40666,
+    "endings": {
+      "LOOPED": 1,
+      "VICTORY_POINTS": 47
+    },
+    "averageFinalRound": 6.188,
+    "averageLeaderPoints": 10.021,
+    "averageTablePoints": 45.542,
+    "averageGameWallSeconds": 3242.167,
+    "wallMillisPerTick": 598.503
+  },
+  "estimate": {
+    "finishedGames": 46,
+    "completePairs": 23,
+    "unfinishedGames": 1,
+    "pointDifference": {
+      "mean": -0.043,
+      "standardError": 0.126,
+      "t": -0.344,
+      "n": 23,
+      "null": 0
+    },
+    "treatmentWinShare": {
+      "mean": 0.522,
+      "standardError": 0.067,
+      "t": 0.327,
+      "n": 23,
+      "null": 0.5
+    },
+    "treatmentAveragePoints": 7.681,
+    "controlAveragePoints": 7.725
+  },
+  "data": "games.csv",
+  "verdict": "pending",
+  "queue": {
+    "id": "20261203-010710-future-continuation-ab",
+    "submittedBy": "ai-endgame-smooth-session",
+    "sourceWorktree": "C:/Users/willh/OneDrive/Documents/GitHub/TI4_map_generator_bot/.claude/worktrees/ai-endgame-smooth",
+    "sourceBranch": "claude/ai-endgame-smooth",
+    "submittedAt": "2026-12-03T06:07:10.708Z",
+    "approvedAt": "2026-12-03T06:07:10.708Z",
+    "startedAt": "2026-12-04T05:48:34.518Z",
+    "finishedAt": "2026-12-04T17:08:22.504Z",
+    "waitHours": 23.69,
+    "runHours": 11.33,
+    "estimateHours": 10,
+    "exitCode": 1,
+    "status": "failed",
+    "load": {
+      "samples": 136,
+      "cpuPercentAverage": 58,
+      "cpuPercentMax": 94,
+      "samplesWithOtherBuilds": 13,
+      "otherBuildWorktrees": [
+        "c:/users/willh/onedrive/documents/github/ti4_map_generator_bot",
+        "c:/users/willh/onedrive/documents/github/ti4_map_generator_bot/.claude/worktrees/ai-win-forecast",
+        "c:/users/willh/onedrive/documents/github/ti4_map_generator_bot/.claude/worktrees/l10n-0b",
+        "c:/users/willh/onedrive/documents/github/ti4_map_generator_bot/.claude/worktrees/l10n-0c",
+        "c:/users/willh/onedrive/documents/github/ti4_map_generator_bot/.claude/worktrees/l10n-p1",
+        "c:/users/willh/onedrive/documents/github/ti4_map_generator_bot/.claude/worktrees/l10n-phase0a",
+        "unknown"
+      ],
+      "otherJavaProcessesMax": 0
+    },
+    "mavenArguments": [
+      "-o",
+      "test",
+      "-Dspotless.skip=true",
+      "-Dtest=AiSelfPlayTest#sixAiSeatsPlayFullGames",
+      "-Dsurefire.failIfNoSpecifiedTests=false",
+      "-Dai.selfplay.full=true",
+      "-Dai.selfplay.games=48",
+      "-Dai.selfplay.threads=4",
+      "-Dai.selfplay.ab=FUTURE_CONTINUATION_WEIGHT",
+      "-Dai.selfplay.seed=20261121",
+      "-Dai.selfplay.record.dir=C:/Users/willh/OneDrive/Documents/GitHub/TI4_map_generator_bot/.claude/worktrees/ai-endgame-smooth/docs/ai/experiments",
+      "-Dai.selfplay.record.label=future-continuation-ab",
+      "-Dai.selfplay.record.question=Does weighing next-round values by the chance the game continues, instead of the 50% step, make seats score more?",
+      "-Dai.selfplay.queue.id=20261203-010710-future-continuation-ab"
+    ]
+  }
+}

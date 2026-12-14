@@ -1300,9 +1300,13 @@ class AiSelfPlayTest extends BaseTi4Test {
                 .map(String::trim)
                 .filter(faction -> !faction.isEmpty())
                 .toList();
-        int seats = Math.min(SEATS_FROM_POOL, factions.size());
+        return poolWindow(factions, slot);
+    }
+
+    static List<String> poolWindow(List<String> pool, int slot) {
+        int seats = Math.min(SEATS_FROM_POOL, pool.size());
         List<String> seated = new ArrayList<>();
-        for (int i = 0; i < seats; i++) seated.add(factions.get((slot * POOL_STEP + i) % factions.size()));
+        for (int i = 0; i < seats; i++) seated.add(pool.get((slot * POOL_STEP + i) % pool.size()));
         return seated;
     }
 
@@ -1379,10 +1383,11 @@ class AiSelfPlayTest extends BaseTi4Test {
             String name = SelfPlayGame.AB.isPresent()
                     ? "aiab" + Math.floorMod(SelfPlayGame.seedFor(slot), 1_000_000L) + (slot % 2 == 0 ? "a" : "b")
                     : SelfPlayGame.seededName("aiseed", SelfPlayGame.BASE_SEED + slot);
-            SelfPlayGame game = new SelfPlayGame(env, name, slot);
+            SelfPlayGame game = new SelfPlayGame(env, name, slot).abSeating(AiSelfPlayTest::factions);
             GameRecorder recorder = GameRecorder.root().isPresent() ? record(env, name, slot, clockStart) : null;
             try {
                 // Both games of an A/B pair seat the same factions in the same seats; only the control half flips.
+                // Which half is control moves from pair to pair (AbSides).
                 game.setUp(factions(SelfPlayGame.pairSlot(slot)));
                 SelfPlayGame.Outcome outcome = game.run(stopWhen, maxVirtualMillis, maxTicks);
                 System.out.println(outcome.report());
