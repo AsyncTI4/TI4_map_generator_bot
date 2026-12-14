@@ -8,13 +8,11 @@ import javax.annotation.Nullable;
 import ti4.model.AbilityModel;
 import ti4.model.ActionCardModel;
 import ti4.model.AgendaModel;
-import ti4.model.AttachmentModel;
 import ti4.model.BreakthroughModel;
 import ti4.model.ColorableModelInterface;
 import ti4.model.ExploreModel;
 import ti4.model.FactionModel;
 import ti4.model.GalacticEventModel;
-import ti4.model.GenericCardModel;
 import ti4.model.LeaderModel;
 import ti4.model.Mapper;
 import ti4.model.ModelInterface;
@@ -49,9 +47,7 @@ public enum ModelType {
     ABILITY("abilities", Mapper::getAbility, AbilityModel::getName, "shortName"),
     SYSTEM("systems", TileHelper::getTileById, TileModel::getNameNullSafe),
     GALACTIC_EVENT("galactic_events", Mapper::getGalacticEvent, GalacticEventModel::getName),
-    BREAKTHROUGH("breakthroughs", Mapper::getBreakthrough, BreakthroughModel::getName, "shortName"),
-    ATTACHMENT("attachments", Mapper::getAttachmentInfo, AttachmentModel::getName),
-    GENERIC_CARD("genericcards", id -> Mapper.getGenericCards().get(id), GenericCardModel::getName);
+    BREAKTHROUGH("breakthroughs", Mapper::getBreakthrough, BreakthroughModel::getName, "shortName");
 
     private final String dataFolder;
     private final Function<String, ? extends ModelInterface> modelLookup;
@@ -104,8 +100,6 @@ public enum ModelType {
             case TileModel ignored -> SYSTEM;
             case GalacticEventModel ignored -> GALACTIC_EVENT;
             case BreakthroughModel ignored -> BREAKTHROUGH;
-            case AttachmentModel ignored -> ATTACHMENT;
-            case GenericCardModel ignored -> GENERIC_CARD;
             default -> null;
         };
     }

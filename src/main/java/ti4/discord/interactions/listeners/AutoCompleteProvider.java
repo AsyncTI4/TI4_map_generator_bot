@@ -1622,7 +1622,7 @@ class AutoCompleteProvider {
 
         String enteredValue = event.getFocusedOption().getValue().toLowerCase();
         List<Command.Choice> options = Mapper.getPlots().values().stream()
-                .filter(plot -> plot.search(enteredValue, null))
+                .filter(plot -> plot.search(enteredValue))
                 .limit(25)
                 .map(plot -> new Command.Choice(plot.getAutoCompleteName(), plot.getAlias()))
                 .collect(Collectors.toList());

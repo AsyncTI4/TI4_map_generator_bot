@@ -6,8 +6,6 @@ import java.util.Optional;
 import lombok.Data;
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.MessageEmbed;
-import ti4.i18n.ModelType;
-import ti4.i18n.SupportedLanguage;
 import ti4.model.Source.ComponentSource;
 import ti4.model.WormholeModel.Wormhole;
 import ti4.service.emoji.ExploreEmojis;
@@ -43,10 +41,6 @@ public class AttachmentModel implements ModelInterface, EmbeddableModel {
 
     public String getName() {
         return Optional.ofNullable(name).orElse(id);
-    }
-
-    public String localizedName(SupportedLanguage language) {
-        return Mapper.getLocalizedText().field(ModelType.ATTACHMENT, id, "name", getName(), language);
     }
 
     public String getNameRepresentation() {
@@ -89,14 +83,10 @@ public class AttachmentModel implements ModelInterface, EmbeddableModel {
 
     @Override
     public MessageEmbed getRepresentationEmbed() {
-        return getRepresentationEmbed(SupportedLanguage.EN);
-    }
-
-    public MessageEmbed getRepresentationEmbed(SupportedLanguage language) {
         EmbedBuilder eb = new EmbedBuilder();
 
         StringBuilder sb = new StringBuilder();
-        sb.append("__").append(localizedName(language)).append("__");
+        sb.append("__").append(getName()).append("__");
         eb.setTitle(sb.toString());
 
         sb = new StringBuilder();
