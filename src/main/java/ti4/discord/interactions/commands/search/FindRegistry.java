@@ -19,7 +19,9 @@ import ti4.i18n.ModelType;
 import ti4.i18n.SupportedLanguage;
 import ti4.model.ActionCardModel;
 import ti4.model.AgendaModel;
+import ti4.model.AttachmentModel;
 import ti4.model.EmbeddableModel;
+import ti4.model.GenericCardModel;
 import ti4.model.Mapper;
 import ti4.model.ModelInterface;
 import ti4.model.Source.ComponentSource;
@@ -52,12 +54,13 @@ class FindRegistry {
                             FindRegistry::agendaSearchText,
                             (model, language) -> model.getRepresentationEmbed(true, language),
                             (model, language) -> model.getRepresentationEmbed(true, language)),
-                    spec(
+                    localizedSpec(
                             Constants.SEARCH_ATTACHMENTS,
+                            ModelType.ATTACHMENT,
                             "Attachments",
                             () -> Mapper.getAttachments().values(),
-                            EmbeddableModel::getRepresentationEmbed,
-                            EmbeddableModel::getRepresentationEmbed),
+                            AttachmentModel::getRepresentationEmbed,
+                            AttachmentModel::getRepresentationEmbed),
                     localizedSpec(
                             Constants.SEARCH_BREAKTHROUGHS,
                             ModelType.BREAKTHROUGH,
@@ -130,12 +133,13 @@ class FindRegistry {
                             TileHelper::getAllPlanetModels,
                             (model, language) -> model.getRepresentationEmbed(false, language),
                             (model, language) -> model.getRepresentationEmbed(true, language)),
-                    spec(
+                    localizedSpec(
                             Constants.SEARCH_PLOTS,
+                            ModelType.GENERIC_CARD,
                             "Plots",
                             () -> Mapper.getPlots().values(),
-                            EmbeddableModel::getRepresentationEmbed,
-                            EmbeddableModel::getRepresentationEmbed),
+                            GenericCardModel::getRepresentationEmbed,
+                            GenericCardModel::getRepresentationEmbed),
                     localizedSpec(
                             Constants.SEARCH_PROMISSORY_NOTES,
                             ModelType.PROMISSORY_NOTE,

@@ -129,6 +129,9 @@ class CyrillicSearchTest extends BaseTi4Test {
         assertThat(AliasHandler.resolvePlanet("Станция Олуз")).isEqualTo("oluzstation");
         assertThat(AliasHandler.resolveTech("ПРОЛЕТНЫЕ ДИОДЫ")).isEqualTo("td");
         assertThat(AliasHandler.resolveTech("пролётные")).isEqualTo("пролётные");
+        // Twilight's Fall reprints share the base card's name; the base card keeps it.
+        assertThat(AliasHandler.resolveTech("Квантовый Информационный Центр")).isEqualTo("qdn");
+        assertThat(AliasHandler.resolveTech("Длина волны")).isEqualTo("wavelength");
         assertThat(AliasHandler.resolveActionCard("Саботаж")).isEqualTo("Саботаж");
     }
 }

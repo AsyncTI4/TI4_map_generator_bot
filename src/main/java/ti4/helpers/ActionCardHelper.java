@@ -62,6 +62,7 @@ import ti4.helpers.twilight_kart.TkHelperActionCards;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.i18n.Texts;
@@ -418,7 +419,7 @@ public class ActionCardHelper {
                 .forEachOrdered(plotEntry -> {
                     GenericCardModel plot = plotEntry.getValue();
                     String buttonID = "addFactionTokenToPlot_" + plot.getAlias();
-                    String buttonText = plot.getName();
+                    String buttonText = plot.localizedName(Lang.of(player));
                     buttons.add(Buttons.green(buttonID, buttonText));
                 });
         plotCards.stream()
@@ -427,7 +428,8 @@ public class ActionCardHelper {
                 .forEachOrdered(plotEntry -> {
                     GenericCardModel plot = plotEntry.getValue();
                     String buttonID = "removeFactionTokenFromPlot_" + plot.getAlias();
-                    Msg buttonText = Msg.of("ac.plot.removeFrom.button").with("plot", Arg.raw(plot.getName()));
+                    Msg buttonText = Msg.of("ac.plot.removeFrom.button")
+                            .with("plot", Arg.model(ModelType.GENERIC_CARD, plot.getAlias()));
                     List<String> factions = player.getPuppetedFactionsForPlot(plot.getAlias());
                     if (factions != null && !factions.isEmpty()) {
                         buttons.add(Buttons.red(buttonID, buttonText, Lang.of(player)));
@@ -472,7 +474,7 @@ public class ActionCardHelper {
     }
 
     private static String getPlotCardRepresentation(Game game, GenericCardModel plot, List<String> factions) {
-        StringBuilder sb = new StringBuilder(plot.getRepresentation()).append('\n');
+        StringBuilder sb = new StringBuilder(plot.getRepresentation(Lang.of(game))).append('\n');
         if (factions != null) {
             List<String> factionEmojis = factions.stream()
                     .map(game::getPlayerFromColorOrFaction)

@@ -760,7 +760,7 @@ public class ExploreService {
                     TaUnitHandler.offerTaMechDeploy(event, player, game, tile, planetID);
                     message = new StringBuilder(text(
                             Msg.of("explore.attachment.added")
-                                    .with("attachment", raw(aModel.getName()))
+                                    .with("attachment", Arg.model(ModelType.ATTACHMENT, aModel.getAlias()))
                                     .with(
                                             "planet",
                                             raw(Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(

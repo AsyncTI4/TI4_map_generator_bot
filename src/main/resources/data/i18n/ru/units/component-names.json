@@ -53,6 +53,12 @@
   "carrier2": {
     "name": "Транспортник II"
   },
+  "cavalry1": {
+    "name": "Кавалерия I"
+  },
+  "cavalry2": {
+    "name": "Кавалерия II"
+  },
   "crimson_destroyer": {
     "name": "Изгнанник I"
   },
@@ -142,6 +148,9 @@
   },
   "l1z1x_dreadnought2": {
     "name": "Супер-Дредноут II"
+  },
+  "l1z1x_flagship": {
+    "name": "[0.0.1]"
   },
   "l1z1x_mech": {
     "name": "Аннигилятор"
@@ -236,11 +245,20 @@
   "obsidian_mech": {
     "name": "Гадюка Опустошённая"
   },
+  "orangetf_mech": {
+    "name": "Звёздный Копьеносец II"
+  },
   "pds": {
     "name": "ПСО I"
   },
   "pds2": {
     "name": "ПСО II"
+  },
+  "purpletf_flagship": {
+    "name": "Энигма"
+  },
+  "purpletf_mech": {
+    "name": "Звёздный Копьеносец XI"
   },
   "ralnel_destroyer": {
     "name": "Связной I"
@@ -253,6 +271,12 @@
   },
   "ralnel_mech": {
     "name": "Тревога"
+  },
+  "redtf_flagship": {
+    "name": "Алый нож"
+  },
+  "redtf_mech": {
+    "name": "Заострённое лезвие"
   },
   "saar_flagship": {
     "name": "Сын Рага"
@@ -302,8 +326,50 @@
   "spacedock2": {
     "name": "База II"
   },
+  "tf-advancedcarrier": {
+    "name": "Улучшенный Транспортник"
+  },
+  "tf-corsair": {
+    "name": "Корсар"
+  },
   "tf-echoofascension": {
     "name": "Эхо вознесения"
+  },
+  "tf-exile": {
+    "name": "Изгнанник"
+  },
+  "tf-exotrireme": {
+    "name": "Экзотрирема"
+  },
+  "tf-floatingfactory": {
+    "name": "Летающая Фабрика"
+  },
+  "tf-hcf": {
+    "name": "Гибридный Истребитель"
+  },
+  "tf-heltitan": {
+    "name": "Хель-Титан"
+  },
+  "tf-lataniwarrior": {
+    "name": "Воин Летани"
+  },
+  "tf-linkship": {
+    "name": "Связной"
+  },
+  "tf-productionbiomes": {
+    "name": "Производственные Биомы"
+  },
+  "tf-pws": {
+    "name": "Прототип Солнца Войны"
+  },
+  "tf-superdread": {
+    "name": "Супер-Дредноут"
+  },
+  "tf-swa": {
+    "name": "Ударное Звено Альфа"
+  },
+  "tf_warsun": {
+    "name": "Солнце Войны"
   },
   "titans_cruiser": {
     "name": "Двигатель Сатурна I"
