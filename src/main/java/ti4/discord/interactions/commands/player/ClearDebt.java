@@ -9,7 +9,6 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
-import ti4.helpers.StringHelper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.Texts;
@@ -63,9 +62,15 @@ class ClearDebt extends GameStateSubcommand {
         clearingPlayer.clearDebt(clearedPlayer, debtCountToClear, pool);
         MessageHelper.sendMessageToChannel(
                 clearingPlayer.getCorrectChannel(),
-                clearingPlayer.getRepresentation() + " cleared "
-                        + StringHelper.pluralize(debtCountToClear, "debt token") + " owned by "
-                        + clearedPlayer.getRepresentation() + ", from their \"" + pool + "\" pool.");
+                Texts.getBean()
+                        .render(
+                                Msg.of("common.action.clearDebt.clear")
+                                        .with("player", clearingPlayer.getRepresentation())
+                                        .with("count", debtCountToClear)
+                                        .with("recipient", clearedPlayer.getRepresentation())
+                                        .with("pool", pool),
+                                Lang.of(game),
+                                game));
     }
 
     @Override

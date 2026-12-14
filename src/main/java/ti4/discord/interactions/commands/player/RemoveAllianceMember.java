@@ -10,6 +10,9 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 
@@ -53,7 +56,12 @@ class RemoveAllianceMember extends GameStateSubcommand {
 
         MessageHelper.sendMessageToEventChannel(
                 event,
-                "Removed " + targetPlayer.getFaction() + " as part of " + player.getFaction()
-                        + "'s alliance. This worked both ways. You will have to /franken leader_remove to remove the commanders");
+                Texts.getBean()
+                        .render(
+                                Msg.of("common.action.removeAllianceMember.removed")
+                                        .with("player", targetPlayer.getFaction())
+                                        .with("target", player.getFaction()),
+                                Lang.of(game),
+                                game));
     }
 }

@@ -115,7 +115,8 @@ public class WeirdGameSetup extends GameStateSubcommand {
         if (tfMode != null) {
             game.setTwilightsFallMode(tfMode);
             if (game.isTwilightsFallMode()) {
-                String msg = "Use the buttons to enable or disable various homebrew options:";
+                String msg =
+                        Texts.getBean().render(Msg.of("common.action.weirdGameSetup.options"), Lang.of(game), game);
                 List<ContainerChildComponent> sections = TEOptionService.getTFHomebrewInfo(game);
                 // This used to always post to the public main channel, leaking TF homebrew setup chatter in
                 // FoW games (this command has no FoW-specific gating, so it's reachable on any game). Same
@@ -291,7 +292,7 @@ public class WeirdGameSetup extends GameStateSubcommand {
             game.addRelicToGame("thesilverflame");
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "_The Silver Flame_ and _The Quantumcore_ relics have been added back to the relic deck.");
+                    Texts.getBean().render(Msg.of("common.action.weirdGameSetup.returned"), Lang.of(game), game));
         }
     }
 

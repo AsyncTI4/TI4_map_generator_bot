@@ -42,7 +42,7 @@ class EventInfo extends GameStateSubcommand {
         List<MessageEmbed> messageEmbeds = new ArrayList<>();
         for (Entry<String, Integer> entry : player.getEvents().entrySet()) {
             EventModel model = Mapper.getEvent(entry.getKey());
-            MessageEmbed representationEmbed = model.getRepresentationEmbed(entry.getValue());
+            MessageEmbed representationEmbed = model.getRepresentationEmbed(false, entry.getValue(), Lang.of(player));
             messageEmbeds.add(representationEmbed);
         }
         return messageEmbeds;

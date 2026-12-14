@@ -45,6 +45,12 @@ class SetStatsAnchor extends GameStateSubcommand {
 
         Player player = getPlayer();
         player.setPlayerStatsAnchorPosition(tileID);
-        MessageHelper.sendMessageToEventChannel(event, tileID + " is now your stats anchor");
+        MessageHelper.sendMessageToEventChannel(
+                event,
+                Texts.getBean()
+                        .render(
+                                Msg.of("common.action.setStatsAnchor.anchor").with("tileID", tileID),
+                                Lang.of(player.getGame()),
+                                player.getGame()));
     }
 }

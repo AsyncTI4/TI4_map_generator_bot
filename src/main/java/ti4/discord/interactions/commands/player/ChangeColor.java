@@ -47,8 +47,31 @@ class ChangeColor extends GameStateSubcommand {
                 if (newColor.equals(playerInfo.getColor())) {
                     MessageHelper.sendMessageToEventChannel(
                             event,
-                            (game.isFowMode() ? "Someone" : "Player:" + playerInfo.getUserName())
-                                    + " already uses color:" + newColor);
+                            Texts.getBean()
+                                    .render(
+                                            Msg.of("common.action.changeColor.taken")
+                                                    .with(
+                                                            "actor",
+                                                            game.isFowMode()
+                                                                    ? Texts.getBean()
+                                                                            .render(
+                                                                                    Msg.of(
+                                                                                            "common.action.changeColor.anonymous"),
+                                                                                    Lang.of(game),
+                                                                                    game)
+                                                                    : Texts.getBean()
+                                                                            .render(
+                                                                                    Msg.of(
+                                                                                                    "common.action.changeColor.player")
+                                                                                            .with(
+                                                                                                    "name",
+                                                                                                    playerInfo
+                                                                                                            .getUserName()),
+                                                                                    Lang.of(game),
+                                                                                    game))
+                                                    .with("newColor", newColor),
+                                            Lang.of(game),
+                                            game));
                     return;
                 }
             }
@@ -65,6 +88,13 @@ class ChangeColor extends GameStateSubcommand {
         String oldRepresentation = player.getRepresentationNoPing();
         ColorChangeHelper.changePlayerColor(game, player, oldColor, newColor);
         MessageHelper.sendMessageToEventChannel(
-                event, oldRepresentation + " changed color to " + player.getRepresentationNoPing() + ".");
+                event,
+                Texts.getBean()
+                        .render(
+                                Msg.of("common.action.changeColor.changed")
+                                        .with("oldRepresentation", oldRepresentation)
+                                        .with("target", player.getRepresentationNoPing()),
+                                Lang.of(game),
+                                game));
     }
 }

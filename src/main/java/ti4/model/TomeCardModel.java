@@ -4,6 +4,9 @@ import java.awt.Color;
 import lombok.Data;
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.MessageEmbed;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.model.Source.ComponentSource;
 import ti4.service.emoji.FactionEmojis;
 
@@ -27,9 +30,19 @@ public class TomeCardModel implements ModelInterface, EmbeddableModel {
 
     @Override
     public MessageEmbed getRepresentationEmbed() {
+        return getRepresentationEmbed(SupportedLanguage.EN);
+    }
+
+    public MessageEmbed getRepresentationEmbed(SupportedLanguage language) {
         return new EmbedBuilder()
                 .setTitle(FactionEmojis.xyrix + " " + name)
-                .setDescription("***First game round:***\n" + firstRoundText + "\n\n***Otherwise:***\n" + text)
+                .setDescription(Texts.getBean()
+                        .render(
+                                Msg.of("common.embed.tome")
+                                        .with("first", firstRoundText)
+                                        .with("other", text),
+                                language,
+                                null))
                 .setColor(new Color(95, 80, 44))
                 .setFooter(alias)
                 .build();

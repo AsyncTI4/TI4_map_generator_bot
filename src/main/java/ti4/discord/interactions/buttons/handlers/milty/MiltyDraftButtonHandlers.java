@@ -150,7 +150,7 @@ class MiltyDraftButtonHandlers {
         }
 
         List<MessageEmbed> embeds = displayFactions.stream()
-                .flatMap(faction -> faction.fancyEmbeds().stream())
+                .flatMap(faction -> faction.fancyEmbeds(Lang.of(game)).stream())
                 .toList();
         MessageHelper.sendMessageToChannelWithEmbeds(
                 player.getCardsInfoThread(),
