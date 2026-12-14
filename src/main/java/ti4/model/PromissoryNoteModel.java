@@ -13,7 +13,9 @@ import ti4.draft.DraftCategory;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.i18n.ModelType;
+import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.model.Source.ComponentSource;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.emoji.FactionEmojis;
@@ -208,22 +210,29 @@ public class PromissoryNoteModel implements ColorableModelInterface<PromissoryNo
         StringBuilder footer = new StringBuilder();
         if (includeHelpfulText) {
             if (!StringUtils.isBlank(getAttachment().orElse("")))
-                footer.append("Attachment: ").append(getAttachment().orElse("")).append('\n');
+                footer.append(Texts.getBean()
+                                .render(
+                                        Msg.of("common.embed.attachment")
+                                                .with("name", getAttachment().orElse("")),
+                                        language,
+                                        null))
+                        .append('\n');
             if (getPlayArea()) {
-                footer.append("Play area card. ");
-                if (isPlayedDirectlyToPlayArea()) {
-                    footer.append("Sent directly to play area when received.");
-                } else {
-                    footer.append("Must be played from hand to enter play area.");
-                }
+                footer.append(
+                        isPlayedDirectlyToPlayArea()
+                                ? Texts.getBean().render(Msg.of("common.embed.direct"), language, null)
+                                : Texts.getBean().render(Msg.of("common.embed.hand"), language, null));
                 footer.append('\n');
             }
         }
         if (includeID) {
-            footer.append("ID: ")
-                    .append(alias)
-                    .append("    Source: ")
-                    .append(source)
+            footer.append(Texts.getBean()
+                            .render(
+                                    Msg.of("common.embed.cardSource")
+                                            .with("id", String.valueOf(alias))
+                                            .with("source", String.valueOf(source)),
+                                    language,
+                                    null))
                     .append('\n');
         }
         eb.setFooter(footer.toString());

@@ -31,13 +31,16 @@ public class ReplaceRankButtonHandler {
             MessageChannel channel, Game game, Player replacedPlayer, User replacementUser, TIGLRank incomingRank) {
         TIGLRank gameRank = game.getMinimumTIGLRankAtGameStart();
 
-        String message = "## " + ti4.service.emoji.MiscEmojis.TIGL + "This replacement would lower the game's rank\n"
-                + replacementUser.getName() + " was **" + incomingRank.getShortName()
-                + "** when this game started, but the game is ranked **" + gameRank.getShortName() + "**.\n"
-                + "Adding them will re-rank this game to **" + incomingRank.getShortName()
-                + "** for the league. Continue?\n"
-                + "-# Only players seated in this game can press these buttons. A Bothelper who is not seated needs"
-                + " to `/game join` first.";
+        String message = Texts.getBean()
+                .render(
+                        Msg.of("common.action.replaceRankButtonHandler.rank")
+                                .with("actor", ti4.service.emoji.MiscEmojis.TIGL)
+                                .with("name", replacementUser.getName())
+                                .with("detail", incomingRank.getShortName())
+                                .with("rank", gameRank.getShortName())
+                                .with("result", incomingRank.getShortName()),
+                        Lang.of(game),
+                        game);
 
         String buttonId = CONFIRM_PREFIX + replacedPlayer.getUserID() + "_" + replacementUser.getId();
         MessageHelper.sendMessageToChannelWithButtons(
@@ -54,11 +57,14 @@ public class ReplaceRankButtonHandler {
 
         MessageHelper.sendMessageToChannel(
                 channel,
-                "⚠️ Could not reach the TIGL league to check " + replacementUser.getName() + "'s rank, so the"
-                        + " replacement went ahead unverified.\n> This game requires " + required
-                        + " at game start (" + Helper.getDateRepresentation(game.getCreationDateTime())
-                        + ") - please check for yourselves that they qualify, and run `/tigl init_ranks` once the"
-                        + " league is reachable again.");
+                Texts.getBean()
+                        .render(
+                                Msg.of("common.action.replaceRankButtonHandler.unavailable")
+                                        .with("name", replacementUser.getName())
+                                        .with("required", required)
+                                        .with("detail", Helper.getDateRepresentation(game.getCreationDateTime())),
+                                Lang.of(game),
+                                game));
     }
 
     @ButtonHandler(CONFIRM_PREFIX)

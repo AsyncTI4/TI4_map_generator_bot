@@ -22,6 +22,8 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ComponentActionHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
+import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.model.AgendaModel;
 import ti4.model.BreakthroughModel;
@@ -57,12 +59,13 @@ public class PuppetsOfTheBladeService {
         flipFactionToObsidian(game, player);
 
         // Announce Plots
+        SupportedLanguage language = Lang.of(game);
         String factionName = player.getRepresentationNoPing();
         StringBuilder plotInfo = new StringBuilder("## __" + factionName + " plots are now revealed:__");
         Map<Player, List<GenericCardModel>> puppetedPlots = new HashMap<>();
         for (String plotID : player.getPlotCards().keySet()) {
             GenericCardModel plot = Mapper.getPlot(plotID);
-            plotInfo.append('\n').append(plot.getRepresentation());
+            plotInfo.append('\n').append(plot.getRepresentation(language));
 
             List<String> puppetedFactions = player.getPuppetedFactionsForPlot(plotID);
             if (puppetedFactions != null && !puppetedFactions.isEmpty()) {
@@ -77,7 +80,7 @@ public class PuppetsOfTheBladeService {
                     }
                 }
                 plotInfo.append("\n> - Puppeted Factions for ")
-                        .append(plot.getName())
+                        .append(plot.localizedName(language))
                         .append(": [ ")
                         .append(factions)
                         .append(" ]");
@@ -87,8 +90,9 @@ public class PuppetsOfTheBladeService {
 
         for (Entry<Player, List<GenericCardModel>> entry : puppetedPlots.entrySet()) {
             Player puppet = entry.getKey();
-            String plotNames =
-                    entry.getValue().stream().map(GenericCardModel::getName).collect(Collectors.joining(", "));
+            String plotNames = entry.getValue().stream()
+                    .map(plot -> plot.localizedName(language))
+                    .collect(Collectors.joining(", "));
             MessageHelper.sendMessageToChannel(
                     puppet.getCorrectChannel(),
                     puppet.getRepresentation() + ", " + factionName

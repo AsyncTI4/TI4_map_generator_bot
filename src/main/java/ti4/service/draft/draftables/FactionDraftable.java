@@ -532,7 +532,7 @@ public class FactionDraftable extends SinglePickDraftable {
             }
 
             List<MessageEmbed> embeds = factions.stream()
-                    .flatMap(faction -> faction.fancyEmbeds().stream())
+                    .flatMap(faction -> faction.fancyEmbeds(Lang.of(player)).stream())
                     .toList();
             MessageHelper.sendMessageToChannelWithEmbeds(
                     player.getCardsInfoThread(),

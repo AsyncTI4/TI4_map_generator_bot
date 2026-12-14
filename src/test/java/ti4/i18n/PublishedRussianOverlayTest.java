@@ -38,6 +38,20 @@ class PublishedRussianOverlayTest extends BaseTi4Test {
     }
 
     @Test
+    void plotCardsAndAttachmentsUsePublishedNames() {
+        var plot = Mapper.getPlot("seethe");
+        assertThat(plot.getRepresentation(SupportedLanguage.RU))
+                .contains("Вскипеть")
+                .contains(plot.getText());
+        assertThat(plot.getRepresentation()).contains("Seethe").doesNotContain("Вскипеть");
+        assertThat(plot.search("вскипеть", null)).isTrue();
+        var attachment = Mapper.getAttachmentInfo("attachment_tombofemphidia.png");
+        assertThat(attachment.getRepresentationEmbed(SupportedLanguage.RU).getTitle())
+                .contains("Гробница Эмфидии");
+        assertThat(attachment.getRepresentationEmbed().getTitle()).contains("Tomb of Emphidia");
+    }
+
+    @Test
     void bundledNamesLoadUnderTheirCanonicalIds() {
         var names = Mapper.getLocalizedText();
         assertThat(names.name(ModelType.FACTION, "ghost", SupportedLanguage.RU)).isEqualTo("Призраки Креусса");
@@ -67,7 +81,8 @@ class PublishedRussianOverlayTest extends BaseTi4Test {
         assertThat(russian.getDescription().substring(russian.getDescription().indexOf('\n')))
                 .isEqualTo(english.getDescription()
                         .substring(english.getDescription().indexOf('\n')));
-        assertThat(russian.getFooter()).isEqualTo(english.getFooter());
+        assertThat(russian.getFooter().getText())
+                .isEqualTo(english.getFooter().getText().replace("Source: ", "Источник: "));
         assertThat(Mapper.getPlanet("jord")
                         .getRepresentationEmbed(false, SupportedLanguage.RU)
                         .getTitle())
