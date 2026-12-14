@@ -16,6 +16,10 @@ class PublishedRussianOverlayTest extends BaseTi4Test {
 
     @Test
     void thundersEdgeCardsAndTheirReverseSidesUsePublishedNames() {
+        assertThat(Mapper.getBreakthrough("obsidianbt")
+                        .getRepresentationEmbed(false, SupportedLanguage.RU)
+                        .getTitle())
+                .contains("Жатва");
         var breakthrough = Mapper.getBreakthrough("mentakbt");
         var cards = breakthrough.getRepresentationEmbedsWithLinkedUnit(false, SupportedLanguage.RU);
         assertThat(cards).hasSize(2);
