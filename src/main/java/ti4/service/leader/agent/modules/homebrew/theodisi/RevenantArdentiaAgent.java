@@ -179,7 +179,7 @@ public final class RevenantArdentiaAgent extends AgentModule<RevenantArdentiaAge
         Game game = use.game();
         Player owner = use.user();
         Player tokenOwner = use.payload().tokenOwner();
-        RemoveCommandCounterService.fromTile(
+        RemoveCommandCounterService.fromTileWithoutMech(
                 tokenOwner.getColor(), use.payload().source(), game);
         List<Button> buttons = destinationButtons(game, owner, tokenOwner);
         List<Button> displayedButtons = new ArrayList<>(buttons);

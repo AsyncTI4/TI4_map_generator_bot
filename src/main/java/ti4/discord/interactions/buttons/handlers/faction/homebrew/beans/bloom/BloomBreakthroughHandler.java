@@ -33,7 +33,7 @@ public class BloomBreakthroughHandler {
         for (String planetName :
                 game.getPlanetsPlayerIsCoexistingOn(player).stream().sorted().toList()) {
             Tile targetTile = game.getTileFromPlanet(planetName);
-            if (targetTile == null || game.getUnitHolderFromPlanet(planetName) == null) {
+            if (targetTile == null || !BloomAbilityHandler.hasOtherPlayersUnits(game, player, planetName)) {
                 continue;
             }
             buttons.add(Buttons.green(
@@ -62,6 +62,7 @@ public class BloomBreakthroughHandler {
                 || productionTile == null
                 || targetTile == null
                 || targetPlanet == null
+                || !BloomAbilityHandler.hasOtherPlayersUnits(game, player, planetName)
                 || !game.getPlanetsPlayerIsCoexistingOn(player).contains(planetName)) {
             ButtonHelper.deleteTheOneButton(event);
             return;

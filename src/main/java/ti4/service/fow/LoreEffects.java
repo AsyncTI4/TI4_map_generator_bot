@@ -13,6 +13,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.verydith.VerydithUnitHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
@@ -819,6 +820,10 @@ final class LoreEffects {
         String color = ctx.args.length == 0 ? ctx.player.getColor() : resolveColorArg(ctx, ctx.arg(0));
         if (color == null || !Mapper.isValidColor(color)) return null;
 
+        Player tokenOwner = ctx.game.getPlayerFromColorOrFaction(color);
+        if (tokenOwner != null && ctx.tile.hasPlayerCC(tokenOwner)) {
+            VerydithUnitHandler.offerMechChoice(ctx.game, ctx.player, tokenOwner, ctx.tile);
+        }
         ctx.tile.removeCC(Mapper.getCCID(color));
         return new EffectDescription(
                 "Removed the " + color + " command token from " + ctx.tile.getPosition() + ".",

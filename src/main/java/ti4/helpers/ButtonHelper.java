@@ -3451,6 +3451,7 @@ public class ButtonHelper {
 
     public static void resolveRemovingYourCC(
             Player player, Game game, GenericInteractionCreateEvent event, String buttonID) {
+        Player removingPlayer = player;
         buttonID = buttonID.replace("removeCCFromBoard_", "");
         String whatIsItFor = buttonID.split("_")[0];
         String pos = buttonID.split("_")[1];
@@ -3488,7 +3489,7 @@ public class ButtonHelper {
         }
         msg += ".";
 
-        RemoveCommandCounterService.fromTile(player.getColor(), tile, game);
+        RemoveCommandCounterService.fromTile(player.getColor(), tile, game, removingPlayer);
 
         String factionChecker = player.factionButtonChecker();
         if ("mahactCommander".equalsIgnoreCase(whatIsItFor)) {

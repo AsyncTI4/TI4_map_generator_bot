@@ -39,6 +39,14 @@ public class BloomAbilityHandler {
 
     private record StrainCard(String dormantAbility, String activeAbility) {}
 
+    public static boolean hasOtherPlayersUnits(Game game, Player player, String planetName) {
+        Planet planet = game.getUnitHolderFromPlanet(planetName);
+        return planet != null
+                && planet.getUnits().entrySet().stream()
+                        .anyMatch(entry -> entry.getValue() > 0
+                                && !entry.getKey().colorID().equals(player.getColorID()));
+    }
+
     public static void syncStrainCards(Game game, Player player) {
         if (!player.hasAbility("strain_dispersal")) {
             STRAIN_CARDS.values().forEach(strain -> setStrainCardState(player, strain, 0));
@@ -217,7 +225,10 @@ public class BloomAbilityHandler {
                         return false;
                     }
                     boolean controlKnown = controlKnownEverywhere || visibleNow.contains(tile.getPosition());
-                    return !controlKnown || resolver.getPlanets().contains(planet.getName());
+                    return !controlKnown
+                            || (resolver.getPlanets().contains(planet.getName())
+                                    && (!visibleNow.contains(tile.getPosition())
+                                            || hasOtherPlayersUnits(game, owner, planet.getName())));
                 });
     }
 
@@ -274,7 +285,7 @@ public class BloomAbilityHandler {
             return false;
         }
 
-        return true;
+        return hasOtherPlayersUnits(game, owner, planetName);
     }
 
     private static boolean hasTrait(Planet planet, String trait) {

@@ -74,7 +74,7 @@ public final class CheiranAgent extends TargetedAgent {
             MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Could not find that system.");
             return;
         }
-        RemoveCommandCounterService.fromTile(player.getColor(), origin, game);
+        RemoveCommandCounterService.fromTileWithoutMech(player.getColor(), origin, game);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 player.getFactionEmojiOrColor() + " removed 1 command token from "
