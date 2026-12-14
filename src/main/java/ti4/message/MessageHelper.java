@@ -66,6 +66,7 @@ import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.i18n.Texts;
+import ti4.i18n.leak.EnglishLeakCounter;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.service.actioncard.SabotageService;
@@ -233,6 +234,7 @@ public class MessageHelper {
 
     public static void sendMessageToEventChannelWithEphemeralButtons(
             ButtonInteractionEvent event, String message, List<Button> buttons) {
+        EnglishLeakCounter.check(event.getChannel(), message, buttons);
         List<MessageCreateData> messageList = getMessageCreateDataObjects(message, buttons);
         for (MessageCreateData messageD : messageList) {
             event.getHook().setEphemeral(true).sendMessage(messageD).queue(Consumers.nop(), BotLogger::catchRestError);
@@ -241,6 +243,7 @@ public class MessageHelper {
 
     public static void sendEphemeralMessageToEventChannel(GenericInteractionCreateEvent event, String msg) {
         if (event instanceof GenericComponentInteractionCreateEvent e) {
+            EnglishLeakCounter.check(e.getChannel(), msg, null);
             e.getHook().setEphemeral(true).sendMessage(msg).queue(Consumers.nop(), BotLogger::catchRestError);
         } else {
             sendMessageToEventChannel(event, msg);
@@ -672,10 +675,12 @@ public class MessageHelper {
     }
 
     public static void editMessageButtons(ButtonInteractionEvent event, List<Button> buttons) {
-        editMessageWithButtons(event, event.getMessage().getContentRaw(), buttons);
+        EnglishLeakCounter.check(event.getChannel(), null, buttons);
+        editMessageWithButtonsAndFiles(event, event.getMessage().getContentRaw(), buttons, Collections.emptyList());
     }
 
     public static void editMessageWithButtons(ButtonInteractionEvent event, String message, List<Button> buttons) {
+        EnglishLeakCounter.check(event.getChannel(), message, buttons);
         editMessageWithButtonsAndFiles(event, message, buttons, Collections.emptyList());
     }
 
@@ -889,6 +894,8 @@ public class MessageHelper {
         if (channel == null) {
             return;
         }
+
+        EnglishLeakCounter.check(channel, messageText, buttons);
 
         if (channel instanceof GuildMessageChannel guildChannel) {
             try {

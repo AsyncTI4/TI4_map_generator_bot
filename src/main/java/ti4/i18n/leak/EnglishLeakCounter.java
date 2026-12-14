@@ -1,0 +1,122 @@
+package ti4.i18n.leak;
+
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
+import javax.annotation.Nullable;
+import lombok.experimental.UtilityClass;
+import net.dv8tion.jda.api.components.buttons.Button;
+import net.dv8tion.jda.api.entities.channel.Channel;
+import org.apache.commons.lang3.StringUtils;
+import ti4.game.persistence.GameManager;
+import ti4.i18n.Lang;
+import ti4.i18n.SupportedLanguage;
+import ti4.logging.BotLogger;
+import ti4.service.game.GameNameService;
+import ti4.service.statistics.SREStats;
+
+@UtilityClass
+public class EnglishLeakCounter {
+
+    private static final int MAX_REPORTED_ORIGINS = 25;
+
+    private static final Pattern LAMBDA_NAME = Pattern.compile("lambda\\$(.+)\\$\\d+");
+    private static final Set<String> SENDING_CLASSES = Set.of("MessageHelper", "EnglishLeakCounter");
+    private static final Set<String> CLASSES_SENDING_PLAYER_TEXT = Set.of(
+            "AnonymousCommsService",
+            "LoreEffects",
+            "LoreReportBatch",
+            "LoreService",
+            "MessageListener",
+            "NotepadButtonHandler",
+            "RoundSummaryHelper",
+            "WhisperService");
+
+    private static final Map<String, Long> LEAKS_BY_ORIGIN = new ConcurrentHashMap<>();
+    private static final AtomicLong CHECKED_MESSAGES = new AtomicLong();
+
+    public static void check(@Nullable Channel channel, @Nullable String text, @Nullable Collection<Button> buttons) {
+        try {
+            if (isInRussianGame(channel)) {
+                origin().ifPresent(origin -> count(origin, text, buttons));
+            }
+        } catch (RuntimeException e) {
+            BotLogger.error("Could not check a message for English text", e);
+        }
+    }
+
+    private static boolean isInRussianGame(@Nullable Channel channel) {
+        if (channel == null || channel.getName() == null) return false;
+        String gameName = GameNameService.getGameNameFromChannel(channel);
+        return gameName != null && Lang.of(GameManager.getManagedGame(gameName)) == SupportedLanguage.RU;
+    }
+
+    private static void count(String origin, @Nullable String text, @Nullable Collection<Button> buttons) {
+        boolean containsEnglish = EnglishText.hasEnglishPhrase(text) || hasEnglishLabel(buttons);
+        CHECKED_MESSAGES.incrementAndGet();
+        SREStats.incrementLocalizedMessageCount(containsEnglish);
+        if (containsEnglish) {
+            LEAKS_BY_ORIGIN.merge(origin, 1L, Long::sum);
+        }
+    }
+
+    private static boolean hasEnglishLabel(@Nullable Collection<Button> buttons) {
+        return buttons != null
+                && buttons.stream()
+                        .filter(Objects::nonNull)
+                        .map(Button::getLabel)
+                        .anyMatch(EnglishText::isEnglishLabel);
+    }
+
+    private static Optional<String> origin() {
+        return StackWalker.getInstance()
+                .walk(frames -> frames.filter(EnglishLeakCounter::isCaller).findFirst())
+                .filter(frame -> !CLASSES_SENDING_PLAYER_TEXT.contains(className(frame)))
+                .map(frame -> className(frame) + "." + methodName(frame) + ":" + frame.getLineNumber());
+    }
+
+    private static boolean isCaller(StackWalker.StackFrame frame) {
+        return frame.getClassName().startsWith("ti4.") && !SENDING_CLASSES.contains(className(frame));
+    }
+
+    private static String className(StackWalker.StackFrame frame) {
+        return StringUtils.substringAfterLast(StringUtils.substringBefore(frame.getClassName(), "$"), ".");
+    }
+
+    private static String methodName(StackWalker.StackFrame frame) {
+        Matcher lambda = LAMBDA_NAME.matcher(frame.getMethodName());
+        return lambda.matches() ? lambda.group(1) : frame.getMethodName();
+    }
+
+    public static Optional<String> drainReport() {
+        long checked = CHECKED_MESSAGES.getAndSet(0);
+        List<Map.Entry<String, Long>> leaks = drainLeaks();
+        if (checked == 0) return Optional.empty();
+
+        long leaked = leaks.stream().mapToLong(Map.Entry::getValue).sum();
+        String summary = "**English text in Russian games:** " + leaked + " of " + checked + " messages ("
+                + Math.round(100.0 * leaked / checked) + "%). Places in the code that sent it: " + leaks.size() + ".";
+        Stream<String> lines = leaks.stream()
+                .sorted(Map.Entry.<String, Long>comparingByValue(Comparator.reverseOrder())
+                        .thenComparing(Map.Entry.comparingByKey()))
+                .limit(MAX_REPORTED_ORIGINS)
+                .map(leak -> "- " + leak.getValue() + "× `" + leak.getKey() + "`");
+        return Optional.of(
+                String.join("\n", Stream.concat(Stream.of(summary), lines).toList()));
+    }
+
+    private static List<Map.Entry<String, Long>> drainLeaks() {
+        return List.copyOf(LEAKS_BY_ORIGIN.keySet()).stream()
+                .map(origin -> Map.entry(origin, LEAKS_BY_ORIGIN.remove(origin)))
+                .toList();
+    }
+}
