@@ -82,7 +82,13 @@ public class ThirtyKHazardousExploreHandler {
         }
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToEventChannel(
-                    event, "You have no mech or infantry on " + planetName + ", so this exploration does nothing.");
+                    event,
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("explore.thirtyKHazardousExplore.noMechOrInfantrySo")
+                                            .with("planetName", String.valueOf(planetName)),
+                                    Lang.of(game),
+                                    game));
             return;
         }
         buttons.add(ThirtyKExploreSupport.decline(player));
@@ -148,8 +154,11 @@ public class ThirtyKHazardousExploreHandler {
             game.purgeExplore(cardID);
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    "The factories find nothing in the hazardous discard pile to copy and shut down for good"
-                            + " (_Imitation Factories_ purged).");
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("explore.thirtyKHazardousExplore.factoriesFindNothingHazardousDiscard"),
+                                    Lang.of(game),
+                                    game));
             return;
         }
         game.setStoredValue(IMITATION_CARD_KEY + player.getFaction(), cardID);
@@ -214,7 +223,11 @@ public class ThirtyKHazardousExploreHandler {
         if ("none".equals(chosen) || !game.getExploreDiscard("hazardous").contains(chosen)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "The factories shut down without copying anything (_Imitation Factories_ purged).");
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("explore.thirtyKHazardousExplore.factoriesShutDownWithoutCopying"),
+                                    Lang.of(game),
+                                    game));
             return;
         }
         Tile tile = game.getTileFromPlanet(planetID);

@@ -38,7 +38,13 @@ class IonFlip extends GameStateSubcommand {
         Tile tile = TileHelper.getTile(event, tileID, game);
         if (tile == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), "Could not resolve tileID:  `" + tileID + "`. Tile not found");
+                    event.getChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.checkDistance.couldNotResolveTileidTile")
+                                            .with("tileID", String.valueOf(tileID)),
+                                    Lang.of(game),
+                                    game));
             return;
         }
         UnitHolder spaceUnitHolder = tile.getUnitHolders().get(Constants.SPACE);

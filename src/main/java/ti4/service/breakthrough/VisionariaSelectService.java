@@ -17,6 +17,7 @@ import ti4.helpers.ButtonHelperCommanders;
 import ti4.helpers.Helper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.GameMessageType;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -177,7 +178,8 @@ public class VisionariaSelectService {
         if (activePlayer == null) {
             MessageHelper.sendMessageToChannel(
                     game.getActionsChannel(),
-                    "Could not find active player when trying to move on after _Visionaria Select_.");
+                    Texts.getBean()
+                            .render(Msg.of("common.visionariaSelect.couldNotFindActivePlayer"), Lang.of(game), game));
             game.removeStoredValue("endTurnAfterVisionaria");
             game.removeStoredValue("fleetLogAfterVisionaria");
             game.removeStoredValue("VisionariaResponded");

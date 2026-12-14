@@ -24,6 +24,9 @@ import ti4.game.Tile;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.MapPositionMapper;
@@ -262,22 +265,16 @@ public class BlindSelectionService {
             // Return WITHOUT deleting the original message, so the Blind Target button survives and an
             // unparseable typo can simply be retried. This is a parse failure, not a targeting outcome, so
             // it tells the player nothing about the game state.
-            String hint;
-            if (PLANET.equals(type)) {
-                hint = " Enter a planet name, such as `Mellon`.";
-            } else if (UNIT_HOLDER.equals(type)) {
-                hint = " Enter a planet name for the one on that planet, or a system position such as `305`"
-                        + " for the one in space.";
-            } else {
-                hint = " Enter a system position such as `305`, or the name of a planet in that system.";
-            }
+            String hint = PLANET.equals(type) ? "planet" : UNIT_HOLDER.equals(type) ? "holder" : "system";
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "Could not read `" + target + "`." + hint
-                            + " Short forms and common misspellings work (`ap` and `alio` both find Alio Prima)."
-                            + " To look a name up, start any slash command with a `planet` option and type into"
-                            + " it — the autocomplete lists every planet in the database."
-                            + " Press Blind Target again to retry.");
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("fow.blindSelection.couldNotReadShortForms")
+                                            .with("target", String.valueOf(target))
+                                            .with("hint", hint),
+                                    Lang.of(game),
+                                    game));
             return;
         }
 
@@ -306,7 +303,14 @@ public class BlindSelectionService {
         Button actionButton = Buttons.green(
                 originalButtonPrefix + "_" + target, event.getButton().getLabel());
 
-        MessageHelper.sendMessageToChannelWithButton(event.getChannel(), "Targeting **" + target + "**.", actionButton);
+        MessageHelper.sendMessageToChannelWithButton(
+                event.getChannel(),
+                Texts.getBean()
+                        .render(
+                                Msg.of("fow.blindSelection.targeting").with("target", String.valueOf(target)),
+                                Lang.of(game),
+                                game),
+                actionButton);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
 }

@@ -234,7 +234,12 @@ public final class NetrunnersAgent extends AgentModule<NetrunnersAgent.TechSwap>
         if (eligibleGains(game, target, sourceTech).isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "There is no eligible technology for " + agentNameShownTo(game, target) + " to grant.");
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.netrunnersAgent.thereNoEligibleTechnologyGrant")
+                                            .with("agentNameShownTo", String.valueOf(agentNameShownTo(game, target))),
+                                    Lang.of(game),
+                                    game));
             return;
         }
         NewStuffHelper.sendPaginated(

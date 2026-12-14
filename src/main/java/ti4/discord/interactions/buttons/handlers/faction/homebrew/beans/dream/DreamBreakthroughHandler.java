@@ -72,7 +72,13 @@ public class DreamBreakthroughHandler {
         String fromPosition = buttonID.replace("dream_bt_move_nexus_from_", "");
         Tile fromTile = game.getTileByPosition(fromPosition);
         if (!DreamAbilitiesHandler.hasNexusToken(fromTile)) {
-            MessageHelper.sendMessageToEventChannel(event, "That system does not contain a movable nexus token.");
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.dreamBreakthrough.systemDoesNotContainMovable"),
+                                    Lang.of(game),
+                                    game));
             return;
         }
         String message = player.getRepresentation() + ", choose where to move that nexus token.";
@@ -145,7 +151,13 @@ public class DreamBreakthroughHandler {
         if (fromTile == null
                 || toTile == null
                 || !getDreamBtNexusDestinations(game, player, fromTile).contains(toTile)) {
-            MessageHelper.sendMessageToEventChannel(event, "That is not a valid _Dream-Space Convergence_ move.");
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.dreamBreakthrough.notValidDreamSpaceConvergence"),
+                                    Lang.of(game),
+                                    game));
             return;
         }
         if (!DreamUnitsHandler.moveNexusTokenBetweenTiles(player, fromTile, toTile)) {
@@ -180,7 +192,13 @@ public class DreamBreakthroughHandler {
                 || !tile.getPosition().equals(game.getActiveSystem())
                 || !CommandCounterHelper.hasCC(player, tile)
                 || !DreamAbilitiesHandler.hasNexusToken(tile)) {
-            MessageHelper.sendMessageToEventChannel(event, "That is not a valid Dream-Space Convergence use.");
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.dreamBreakthrough.notValidDreamSpaceConvergenceUse"),
+                                    Lang.of(game),
+                                    game));
             return;
         }
         RemoveCommandCounterService.fromTile(player.getColor(), tile, game);

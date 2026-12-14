@@ -18,6 +18,7 @@ import ti4.helpers.ComponentActionHelper;
 import ti4.helpers.NewStuffHelper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
 import ti4.model.Mapper;
@@ -70,7 +71,12 @@ public class ArcanumAbilityHandler {
 
         if (hasChosenPrimordial(player)) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "A primordial technology has already been chosen.");
+                    event.getMessageChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.arcanumAbility.primordialTechnologyHasAlreadyBeen"),
+                                    Lang.of(game),
+                                    game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -78,7 +84,12 @@ public class ArcanumAbilityHandler {
         String techId = buttonID.substring(CHOOSE_PRIMORDIAL_PREFIX.length());
         if (!PRIMORDIAL_TECHS.contains(techId) || Mapper.getTech(techId) == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "That primordial technology is no longer valid.");
+                    event.getMessageChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.arcanumAbility.primordialTechnologyNoLongerValid"),
+                                    Lang.of(game),
+                                    game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -238,7 +249,9 @@ public class ArcanumAbilityHandler {
         ButtonHelper.deleteMessage(event);
 
         MessageHelper.sendMessageToChannel(
-                event.getMessageChannel(), "A technology research button has been sent to your `#cards-info` thread.");
+                event.getMessageChannel(),
+                Texts.getBean()
+                        .render(Msg.of("common.arcanumAbility.technologyResearchButtonHasBeen"), Lang.of(game), game));
 
         MessageHelper.sendMessageToChannelWithButton(
                 player.getCardsInfoThread(),

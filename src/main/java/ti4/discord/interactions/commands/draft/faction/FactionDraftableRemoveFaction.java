@@ -30,7 +30,13 @@ class FactionDraftableRemoveFaction extends GameStateSubcommand {
         try {
             draftable.removeFaction(factionAlias);
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), "Removed faction " + factionAlias + " from the draft.");
+                    event.getChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("setup.factionDraftableRemoveFaction.removedFactionFromDraft")
+                                            .with("factionAlias", String.valueOf(factionAlias)),
+                                    Lang.of(getGame()),
+                                    getGame()));
             draftable.validateState(getGame().getDraftManager());
         } catch (IllegalArgumentException e) {
             MessageHelper.sendMessageToChannel(event.getChannel(), e.getMessage());

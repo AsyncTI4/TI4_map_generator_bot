@@ -157,7 +157,9 @@ public final class DreamAgent extends AgentModule<Player> {
                         .getLeader(ID)
                         .map(leader -> !leader.isExhausted())
                         .orElse(true)) {
-            MessageHelper.sendMessageToEventChannel(event, "Only the chosen active player may choose that anomaly.");
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Texts.getBean().render(Msg.of("common.dreamAgent.onlyChosenActivePlayerMay"), Lang.of(game), game));
             return;
         }
         Tile tile = game.getTileByPosition(parts[1]);

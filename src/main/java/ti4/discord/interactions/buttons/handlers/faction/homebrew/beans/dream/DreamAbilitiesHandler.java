@@ -72,7 +72,8 @@ public class DreamAbilitiesHandler {
         if (!hasShips || !hasNexusToken(tile)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    "You can only resolve **The Waking** in a system that contains both your ships and a Dreaming Throne nexus token.");
+                    Texts.getBean()
+                            .render(Msg.of("common.dreamAbilities.canOnlyResolveWakingSystem"), Lang.of(game), game));
             return;
         }
 
@@ -154,7 +155,9 @@ public class DreamAbilitiesHandler {
         boolean hasToken = hasNexusToken(tile);
         boolean hasFlagship = getDreamFlagshipPlayerInTile(game, tile) != null;
         if (!hasToken && !hasFlagship) {
-            MessageHelper.sendMessageToEventChannel(event, "There is no nexus token or Dream flagship in that system.");
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Texts.getBean().render(Msg.of("common.dreamAbilities.thereNoNexusTokenOr"), Lang.of(game), game));
             return;
         }
 
@@ -203,18 +206,33 @@ public class DreamAbilitiesHandler {
         if (choiceFlagship) {
             Player dreamPlayer = getDreamFlagshipPlayerInTile(game, tile);
             if (dreamPlayer == null) {
-                MessageHelper.sendMessageToEventChannel(event, "There is no Dream flagship in that system to use.");
+                MessageHelper.sendMessageToEventChannel(
+                        event,
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("common.dreamAbilities.thereNoDreamFlagshipSystem"),
+                                        Lang.of(game),
+                                        game));
                 return;
             }
             var removedFlagship = RemoveUnitService.removeUnit(
                     event, tile, game, dreamPlayer, tile.getSpaceUnitHolder(), UnitType.Flagship, 1);
             if (removedFlagship.isEmpty()) {
-                MessageHelper.sendMessageToEventChannel(event, "Failed to remove the Dream flagship from that system.");
+                MessageHelper.sendMessageToEventChannel(
+                        event,
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("common.dreamAbilities.failedRemoveDreamFlagshipFrom"),
+                                        Lang.of(game),
+                                        game));
                 return;
             }
             usedFlagship = true;
         } else if (!removePhysicalNexusToken(tile)) {
-            MessageHelper.sendMessageToEventChannel(event, "Failed to remove the nexus token from the active system.");
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Texts.getBean()
+                            .render(Msg.of("common.dreamAbilities.failedRemoveNexusTokenFrom"), Lang.of(game), game));
             return;
         }
 

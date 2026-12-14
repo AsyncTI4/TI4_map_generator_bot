@@ -12,7 +12,9 @@ import ti4.executors.CircuitBreaker;
 import ti4.executors.ExecutorServiceManager;
 import ti4.helpers.Constants;
 import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.image.map.TileCatalogueImage;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -137,7 +139,10 @@ class SearchTilesSubcommand extends SearchComponentModelSubcommand {
         List<TileModel> shown = TileCatalogueImage.catalogued(tiles);
         MessageChannel channel = event.getMessageChannel();
         if (shown.isEmpty()) {
-            MessageHelper.sendMessageToChannel(channel, "No tiles match those filters.");
+            MessageHelper.sendMessageToChannel(
+                    channel,
+                    Texts.getBean()
+                            .render(Msg.of("common.searchTiles.noTilesMatchThoseFilters"), Lang.of(event, null), null));
             return;
         }
         if (CircuitBreaker.checkIsOpenAndPostWarningIfTrue(channel)) {
@@ -155,10 +160,20 @@ class SearchTilesSubcommand extends SearchComponentModelSubcommand {
                             upload -> MessageHelper.sendFileUploadToChannel(channel, upload),
                             () -> MessageHelper.sendMessageToChannel(
                                     channel,
-                                    "Another tile picture is being drawn right now. Try again in a few seconds."));
+                                    Texts.getBean()
+                                            .render(
+                                                    Msg.of("common.searchTiles.anotherTilePictureBeingDrawn"),
+                                                    Lang.forChannel(channel),
+                                                    null)));
         } catch (Exception e) {
             BotLogger.error("Could not draw the tile catalogue.", e);
-            MessageHelper.sendMessageToChannel(channel, "Could not draw the tile picture. See the bot log.");
+            MessageHelper.sendMessageToChannel(
+                    channel,
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.searchTiles.couldNotDrawTilePicture"),
+                                    Lang.forChannel(channel),
+                                    null));
         }
     }
 }

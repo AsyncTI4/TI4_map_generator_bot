@@ -23,6 +23,9 @@ import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.unit.AddUnitService;
@@ -188,7 +191,10 @@ public class AeternaAbilityHandler {
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getMessageChannel(), "Please choose a planet on which to place the structure.", buttons);
+                event.getMessageChannel(),
+                Texts.getBean()
+                        .render(Msg.of("common.aeternaAbility.choosePlanetWhichPlaceStructure"), Lang.of(game), game),
+                buttons);
         ButtonHelper.deleteMessage(event);
     }
 
@@ -315,7 +321,8 @@ public class AeternaAbilityHandler {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                "Please choose the system in which to place captured neutral units with _Half Moon_.",
+                Texts.getBean()
+                        .render(Msg.of("common.aeternaAbility.chooseSystemWhichPlaceCaptured"), Lang.of(game), game),
                 NewStuffHelper.buttonPagination(buttons, player.factionButtonChecker() + HALF_MOON_SYSTEM, page));
     }
 
@@ -333,8 +340,12 @@ public class AeternaAbilityHandler {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                "Please choose captured neutral units to place in " + tile.getRepresentationForButtons(game, player)
-                        + " with _Half Moon_.",
+                Texts.getBean()
+                        .render(
+                                Msg.of("common.aeternaAbility.chooseCapturedNeutralUnitsPlace")
+                                        .with("tile", String.valueOf(tile.getRepresentationForButtons(game, player))),
+                                Lang.of(game),
+                                game),
                 buttons);
     }
 

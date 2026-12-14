@@ -157,7 +157,10 @@ public class ButtonHelperHeroes {
                 + ", please choose the system you wish to move stuff from. These will move stuff to "
                 + destination.getRepresentationForButtons(game, player) + ".";
         buttons.add(Buttons.red(
-                "deleteButtons", "Done moving to " + destination.getRepresentationForButtons(game, player)));
+                "deleteButtons",
+                Msg.of("common.buttonHelperHeroes.doneMoving.button")
+                        .with("destination", String.valueOf(destination.getRepresentationForButtons(game, player))),
+                Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
     }
 
@@ -231,7 +234,10 @@ public class ButtonHelperHeroes {
             }
         }
         buttons.add(Buttons.red(
-                "deleteButtons", "Done moving to " + destination.getPosition() + " from " + origin.getPosition()));
+                "deleteButtons",
+                Msg.of("common.buttonHelperHeroes.doneMovingByRoute.button")
+                        .with("route", origin.getPosition() + " → " + destination.getPosition()),
+                Lang.of(game)));
         return buttons;
     }
 
@@ -243,7 +249,12 @@ public class ButtonHelperHeroes {
         if (buttonID.contains("agent")) {
             CommandCounterHelper.addCC(null, player, destination);
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "Added a command counter to the destination system.");
+                    player.getCorrectChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.buttonHelperHeroes.addedCommandCounterDestinationSystem"),
+                                    Lang.of(game),
+                                    game));
         }
         String msg =
                 player.getRepresentation() + ", please choose the units you wish to move. These will move stuff to "
@@ -382,7 +393,9 @@ public class ButtonHelperHeroes {
         }
         if (p2.getReadiedPlanets().isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "Chosen player had no readied planets. Nothing has been done.");
+                    player.getCorrectChannel(),
+                    Texts.getBean()
+                            .render(Msg.of("common.buttonHelperHeroes.chosenPlayerHadNoReadied"), Lang.of(game), game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -712,7 +725,12 @@ public class ButtonHelperHeroes {
         }
         if (p2.getExhaustedPlanets().isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "Chosen player had no exhausted planets. Nothing has been done.");
+                    player.getCorrectChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.buttonHelperHeroes.chosenPlayerHadNoExhausted"),
+                                    Lang.of(game),
+                                    game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -1062,7 +1080,12 @@ public class ButtonHelperHeroes {
         }
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                "Attached Count Otto P'may, the Free Systems hero, to " + Helper.getPlanetRepresentation(planet, game));
+                Texts.getBean()
+                        .render(
+                                Msg.of("common.buttonHelperHeroes.attachedCountOttoPMay")
+                                        .with("planet", String.valueOf(Helper.getPlanetRepresentation(planet, game))),
+                                Lang.of(game),
+                                game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -1263,7 +1286,11 @@ public class ButtonHelperHeroes {
         } else {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "Titus Flavius, the Celdauri hero, was not purged - something went wrong.");
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.buttonHelperHeroes.titusFlaviusCeldauriHeroWas"),
+                                    Lang.of(game),
+                                    game));
         }
         player.setTg(player.getCommodities() + player.getTg());
         Tile tile = game.getTileByPosition(buttonID.split("_")[1]);
@@ -1319,7 +1346,11 @@ public class ButtonHelperHeroes {
         } else {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "Ipswitch, Loose Cannon, the Mentak hero, was not purged - something went wrong.");
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.buttonHelperHeroes.ipswitchLooseCannonMentakHero"),
+                                    Lang.of(game),
+                                    game));
         }
 
         MessageHelper.sendMessageToChannel(event.getChannel(), message.toString());
@@ -1481,7 +1512,12 @@ public class ButtonHelperHeroes {
         }
         if (id == null) {
             MessageHelper.sendMessageToChannel(
-                    p1.getCorrectChannel(), "Could not resolve promissory note, so no promissory note was sent.");
+                    p1.getCorrectChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.buttonHelperHeroes.couldNotResolvePromissoryNote"),
+                                    Lang.of(game),
+                                    game));
             return;
         }
         if (HubrisAllianceRule.refuses(p2, id)) {
@@ -1667,7 +1703,9 @@ public class ButtonHelperHeroes {
                     player.getCorrectChannel(), message2 + " - The Oracle, the Poison hero, has been purged. \n\n ");
         } else {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "The Oracle, the Poison hero, was not purged - something went wrong");
+                    event.getMessageChannel(),
+                    Texts.getBean()
+                            .render(Msg.of("common.buttonHelperHeroes.oraclePoisonHeroWasNot"), Lang.of(game), game));
         }
         ButtonHelperTwilightsFallActionCards.resolvePoison(game, player);
         ButtonHelper.deleteMessage(event);
@@ -1685,7 +1723,9 @@ public class ButtonHelperHeroes {
                     player.getCorrectChannel(), message2 + " - Speygh, the Kyro hero, has been purged. \n\n");
         } else {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "Speygh, the Kyro hero, was not purged - something went wrong");
+                    event.getMessageChannel(),
+                    Texts.getBean()
+                            .render(Msg.of("common.buttonHelperHeroes.speyghKyroHeroWasNot"), Lang.of(game), game));
         }
         int dieResult = player.getLowestSC();
         game.setStoredValue("kyroHeroSC", dieResult + "");

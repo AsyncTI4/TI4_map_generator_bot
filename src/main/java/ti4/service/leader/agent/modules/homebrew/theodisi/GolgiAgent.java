@@ -60,7 +60,9 @@ public final class GolgiAgent extends AgentModule<Player> {
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(
-                player.getCardsInfoThread(), "Choose a player for Golgi, the Morpha agent.", buttons);
+                player.getCardsInfoThread(),
+                Texts.getBean().render(Msg.of("common.golgiAgent.choosePlayerGolgiMorphaAgent"), Lang.of(game), game),
+                buttons);
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
     }
 

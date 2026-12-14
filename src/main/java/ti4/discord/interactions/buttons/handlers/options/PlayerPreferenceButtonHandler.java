@@ -34,7 +34,14 @@ class PlayerPreferenceButtonHandler {
         String hours = buttonID.split("_")[1];
         int median = Integer.parseInt(hours);
         player.setAutoSaboPassMedian(median);
-        MessageHelper.sendMessageToChannel(event.getChannel(), "Set median time to " + median + " hours.");
+        MessageHelper.sendMessageToChannel(
+                event.getChannel(),
+                Texts.getBean()
+                        .render(
+                                Msg.of("common.playerPreference.setMedianTimeHours")
+                                        .with("median", String.valueOf(median)),
+                                Lang.of(player.getGame()),
+                                player.getGame()));
         var userSettings = UserSettingsManager.get(player.getUserID());
         userSettings.setAutoNoSaboInterval(median);
         UserSettingsManager.save(userSettings);

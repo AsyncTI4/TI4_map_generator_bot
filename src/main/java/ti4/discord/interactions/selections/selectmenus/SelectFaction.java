@@ -45,7 +45,16 @@ public class SelectFaction implements Selection {
 
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                "You selected: " + event.getSelectedOptions().getFirst().getLabel());
+                Texts.getBean()
+                        .render(
+                                Msg.of("common.selectFaction.selected")
+                                        .with(
+                                                "event",
+                                                String.valueOf(event.getSelectedOptions()
+                                                        .getFirst()
+                                                        .getLabel())),
+                                Lang.of(game),
+                                game));
 
         String fakeButtonID = selectionID + "_" + event.getUser().getId() + "_"
                 + event.getValues().getFirst();

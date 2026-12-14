@@ -67,7 +67,14 @@ class PublicSnakeDraftOrchestratorSetOrder extends GameStateSubcommand {
                     Texts.getBean().render(Msg.of("common.game.order"), Lang.of(getGame()), getGame()));
             orchestrator.validateState(getGame().getDraftManager());
         } catch (IllegalArgumentException e) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Could not set draft order: " + e.getMessage());
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("setup.publicSnakeDraftOrchestratorSetOrder.couldNotSetDraftOrder")
+                                            .with("error", String.valueOf(e.getMessage())),
+                                    Lang.of(getGame()),
+                                    getGame()));
         }
     }
 }

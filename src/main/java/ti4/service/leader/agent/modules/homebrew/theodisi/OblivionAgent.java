@@ -61,7 +61,8 @@ public final class OblivionAgent extends AgentModule<Player> {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 holder.getCardsInfoThread(),
-                "Please choose the target for Avaris the Seer, the Oblivion agent.",
+                Texts.getBean()
+                        .render(Msg.of("common.oblivionAgent.chooseTargetAvarisSeerOblivion"), Lang.of(game), game),
                 targetButtons(game, holder));
     }
 
@@ -133,8 +134,12 @@ public final class OblivionAgent extends AgentModule<Player> {
         tile.addToken(Mapper.getTokenID(Constants.FRONTIER), Constants.SPACE);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                "Frontier token has been placed in " + tile.getRepresentation()
-                        + ". The top card of the frontier deck has been sent to your `#cards-info` thread.");
+                Texts.getBean()
+                        .render(
+                                Msg.of("common.oblivionAgent.frontierTokenHasBeenPlaced")
+                                        .with("tile", String.valueOf(tile.getRepresentation())),
+                                Lang.of(game),
+                                game));
         peekAtFrontierDeck(player, game);
     }
 

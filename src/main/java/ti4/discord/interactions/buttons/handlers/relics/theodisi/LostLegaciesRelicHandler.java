@@ -542,7 +542,12 @@ public class LostLegaciesRelicHandler {
                     || !player.getPlanets().contains(destination)
                     || !tile.getPosition().equals(destinationTile.getPosition())) {
                 MessageHelper.sendMessageToChannel(
-                        event.getMessageChannel(), "Could not find an eligible destination planet.");
+                        event.getMessageChannel(),
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("common.lostLegaciesRelic.couldNotFindEligibleDestination"),
+                                        Lang.of(game),
+                                        game));
                 ButtonHelper.deleteMessage(event);
                 return;
             }

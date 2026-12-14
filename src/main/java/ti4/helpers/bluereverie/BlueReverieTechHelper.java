@@ -986,7 +986,12 @@ public class BlueReverieTechHelper {
         }
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "No eligible destination is available for _Bioplasmosis_.");
+                    event.getMessageChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.blueReverieTech.noEligibleDestinationAvailableBioplasmosis"),
+                                    Lang.of(game),
+                                    game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -1054,7 +1059,9 @@ public class BlueReverieTechHelper {
         }
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "No eligible infantry can be moved with _Bioplasmosis_.");
+                    event.getMessageChannel(),
+                    Texts.getBean()
+                            .render(Msg.of("common.blueReverieTech.noEligibleInfantryCanBe"), Lang.of(game), game));
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(
@@ -1153,7 +1160,12 @@ public class BlueReverieTechHelper {
                 || !parts[1].equals(combat.unitHolderName())
                 || !combat.factions().contains(player.getFaction())) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "Self-Assembly Routines cannot be resolved here.");
+                    event.getMessageChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.blueReverieTech.selfAssemblyRoutinesCannotBe"),
+                                    Lang.of(game),
+                                    game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -1203,7 +1215,9 @@ public class BlueReverieTechHelper {
         Tile tile = game.getTileByPosition(parts[1]);
         if (tile == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "That system cannot be used for Self-Assembly Routines.");
+                    event.getMessageChannel(),
+                    Texts.getBean()
+                            .render(Msg.of("common.blueReverieTech.systemCannotBeUsedSelf"), Lang.of(game), game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -1217,7 +1231,12 @@ public class BlueReverieTechHelper {
         }
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "No eligible planet is available for Self-Assembly Routines.");
+                    event.getMessageChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.blueReverieTech.noEligiblePlanetAvailableSelf"),
+                                    Lang.of(game),
+                                    game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -1242,7 +1261,9 @@ public class BlueReverieTechHelper {
                 || !(tile.getUnitHolders().get(planet) instanceof Planet)
                 || !player.getPlanetsAllianceMode().contains(planet)) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "That planet cannot be used for Self-Assembly Routines.");
+                    event.getMessageChannel(),
+                    Texts.getBean()
+                            .render(Msg.of("common.blueReverieTech.planetCannotBeUsedSelf"), Lang.of(game), game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -1322,7 +1343,12 @@ public class BlueReverieTechHelper {
         }
         if (tile == null || opponent == null || hits < 1) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "The SPACE CANNON assignment could not be found.");
+                    event.getMessageChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.blueReverieTech.spaceCannonAssignmentCouldNot"),
+                                    Lang.of(game),
+                                    game));
             ButtonHelper.deleteMessage(event);
             return;
         }

@@ -40,7 +40,13 @@ class DrawSpecificSO extends GameStateSubcommand {
                 MessageHelper.sendMessageToEventChannel(
                         event, Texts.getBean().render(Msg.of("common.game.secretPurged"), Lang.of(game), game));
             } else {
-                MessageHelper.sendMessageToEventChannel(event, "Failed to purge specified secret objective.");
+                MessageHelper.sendMessageToEventChannel(
+                        event,
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("status.drawSpecificSO.failedPurgeSpecifiedSecretObjective"),
+                                        Lang.of(game),
+                                        game));
             }
             return;
         }

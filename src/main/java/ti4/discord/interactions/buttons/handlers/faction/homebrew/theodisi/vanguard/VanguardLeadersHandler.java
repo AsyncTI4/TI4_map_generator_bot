@@ -256,7 +256,12 @@ public class VanguardLeadersHandler {
         }
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "There is no eligible location in that system.");
+                    event.getMessageChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.vanguardLeaders.thereNoEligibleLocationSystem"),
+                                    Lang.of(game),
+                                    game));
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(

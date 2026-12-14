@@ -261,7 +261,14 @@ public class ShowActionCardsService {
                 String name = Mapper.getActionCard(ac).getName();
                 cardsByName.computeIfAbsent(name, key -> new ArrayList<>()).addFirst(ac);
             } else {
-                MessageHelper.sendMessageToChannel(game.getActionsChannel(), "Null action card with id `" + ac + "`.");
+                MessageHelper.sendMessageToChannel(
+                        game.getActionsChannel(),
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("common.showActionCards.nullActionCardId")
+                                                .with("ac", String.valueOf(ac)),
+                                        Lang.of(game),
+                                        game));
             }
         });
 

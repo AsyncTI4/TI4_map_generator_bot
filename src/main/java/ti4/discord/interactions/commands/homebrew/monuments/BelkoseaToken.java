@@ -45,7 +45,10 @@ class BelkoseaToken extends GameStateSubcommand {
         Game game = getGame();
         Player player = getPlayer();
         if (!game.isMonumentsMode() || !player.hasUnit("belkosea_monument")) {
-            MessageHelper.sendMessageToEventChannel(event, "You do not own the _Armageddon Project_ monument.");
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Texts.getBean()
+                            .render(Msg.of("common.belkoseaToken.doNotOwnArmageddonProject"), Lang.of(game), game));
             return;
         }
         String relic = event.getOption(Constants.RELIC, null, OptionMapping::getAsString);
@@ -54,13 +57,23 @@ class BelkoseaToken extends GameStateSubcommand {
         if (!validRelic || (action == Action.MOVE && !isSuperweaponInPlay(game, replacement))) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    "Choose a valid Superweapon; additions and move destinations must be in a player's play area.");
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.belkoseaToken.chooseValidSuperweaponAdditionsAnd"),
+                                    Lang.of(game),
+                                    game));
             return;
         }
         Set<String> superweapons = MonumentsBRButtonHandler.getArmageddonProjectSuperweapons(game, player);
         if (action == Action.ADD) {
             if (!superweapons.add(relic)) {
-                MessageHelper.sendMessageToEventChannel(event, "That Superweapon already has your control token.");
+                MessageHelper.sendMessageToEventChannel(
+                        event,
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("common.belkoseaToken.superweaponAlreadyHasControlToken"),
+                                        Lang.of(game),
+                                        game));
                 return;
             }
             MonumentsBRButtonHandler.setArmageddonProjectSuperweapons(game, player, superweapons);

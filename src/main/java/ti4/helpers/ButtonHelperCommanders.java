@@ -83,7 +83,11 @@ public class ButtonHelperCommanders {
         } else {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "You can't afford the cost of Spc. Phquaiset, the Cheiran commander, right now. Get more money, ya broke crab.");
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.buttonHelperCommanders.canTAffordCostSpc"),
+                                    Lang.of(player.getGame()),
+                                    player.getGame()));
             return;
         }
         String msg = player.getFactionEmojiOrColor() + " used Spc. Phquaiset, the Cheiran commander, spending 1 " + msg2

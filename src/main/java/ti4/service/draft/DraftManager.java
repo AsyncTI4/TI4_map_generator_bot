@@ -408,7 +408,13 @@ public class DraftManager extends DraftPlayerManager {
             String validationError = orchestrator.validateState(this);
             if (validationError != null) {
                 MessageHelper.sendMessageToChannel(
-                        issueChannel, "Draft problem: The orchestrator reports: " + validationError);
+                        issueChannel,
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("setup.draftManager.draftProblemOrchestratorReports")
+                                                .with("validationError", String.valueOf(validationError)),
+                                        Lang.of(getGame()),
+                                        getGame()));
             }
         }
         for (Draftable d : draftables) {
@@ -416,7 +422,13 @@ public class DraftManager extends DraftPlayerManager {
             if (validationError != null) {
                 MessageHelper.sendMessageToChannel(
                         issueChannel,
-                        "Draft problem: The draftable " + d.getDisplayName() + " reports: " + validationError);
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("setup.draftManager.draftProblemDraftableReports")
+                                                .with("d", String.valueOf(d.getDisplayName()))
+                                                .with("validationError", String.valueOf(validationError)),
+                                        Lang.of(getGame()),
+                                        getGame()));
             }
         }
 

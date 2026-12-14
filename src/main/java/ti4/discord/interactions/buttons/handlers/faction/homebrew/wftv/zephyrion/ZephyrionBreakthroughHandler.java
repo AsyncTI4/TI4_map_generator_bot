@@ -212,7 +212,12 @@ public class ZephyrionBreakthroughHandler {
         Leader agent = agentFromIdSegment(opponent, agentID);
         if (agent == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "Could not find agent, please resolve manually.");
+                    player.getCorrectChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.zephyrionBreakthrough.couldNotFindAgentResolve"),
+                                    Lang.of(game),
+                                    game));
             ButtonHelper.deleteMessage(event);
             return;
         }

@@ -1306,7 +1306,8 @@ public class ComponentActionHelper {
                 if (p1.getTg() < 3) {
                     MessageHelper.sendMessageToChannel(
                             event.getMessageChannel(),
-                            "You don't have three trade goods to pay your mercenaries. And Bad Things™ happen when you shortchange mercenaries.");
+                            Texts.getBean()
+                                    .render(Msg.of("common.componentAction.donTThreeTradeGoods"), Lang.of(game), game));
                     return;
                 }
                 String leaderID = game.getStoredValue("mercCommander");
@@ -1545,7 +1546,12 @@ public class ComponentActionHelper {
         if (!Mapper.isValidRelic(relicID) || !player.hasRelic(relicID)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "Invalid relic or player does not have specified relic: `" + relicID + "`");
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.componentAction.invalidRelicOrPlayerDoes")
+                                            .with("relicID", String.valueOf(relicID)),
+                                    Lang.of(game),
+                                    game));
             return;
         }
         if (MutagenService.isMutagen(relicID)) {

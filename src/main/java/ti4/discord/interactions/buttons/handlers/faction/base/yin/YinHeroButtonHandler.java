@@ -75,7 +75,9 @@ class YinHeroButtonHandler {
         buttons.add(
                 Buttons.green((blueReverie ? "yinBrHeroTarget" : "yinHeroTarget") + "_unowned", "Take Unowned Planet"));
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getChannel(), "Please choose the player that owns the planet you wish to land on.", buttons);
+                event.getChannel(),
+                Texts.getBean().render(Msg.of("common.yinHero.choosePlayerOwnsPlanetWish"), Lang.of(game), game),
+                buttons);
     }
 
     // Non-fog only - see yinHeroStart, which skips this step entirely in fog.
@@ -201,7 +203,9 @@ class YinHeroButtonHandler {
                     UnitEmojis.infantry));
         }
         MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(), "Please choose how many infantry you wish to land on the planet.", buttons);
+                player.getCorrectChannel(),
+                Texts.getBean().render(Msg.of("common.yinHero.chooseHowManyInfantryWish"), Lang.of(game), game),
+                buttons);
         ButtonHelper.deleteMessage(event);
     }
 

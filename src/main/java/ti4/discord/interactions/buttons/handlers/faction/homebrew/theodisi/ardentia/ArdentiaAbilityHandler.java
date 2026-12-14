@@ -62,7 +62,9 @@ public class ArdentiaAbilityHandler {
 
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(), "There are no players to use _Seize Command_ on.");
+                    player.getCardsInfoThread(),
+                    Texts.getBean()
+                            .render(Msg.of("common.ardentiaAbility.thereNoPlayersUseSeize"), Lang.of(game), game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -161,7 +163,9 @@ public class ArdentiaAbilityHandler {
 
         if (otherPlayer == null || player.getDebtTokenCount(otherPlayer.getColor(), SEIZE_COMMAND_POOL) < 1) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "Could not find a valid borrowed command token.");
+                    event.getMessageChannel(),
+                    Texts.getBean()
+                            .render(Msg.of("common.ardentiaAbility.couldNotFindValidBorrowed"), Lang.of(game), game));
             return;
         }
 

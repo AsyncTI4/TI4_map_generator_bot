@@ -84,7 +84,9 @@ public class KairnTechHandler {
         }
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "There are no explorable planets in the active system.");
+                    event.getMessageChannel(),
+                    Texts.getBean()
+                            .render(Msg.of("common.kairnTech.thereNoExplorablePlanetsActive"), Lang.of(game), game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -114,7 +116,9 @@ public class KairnTechHandler {
                 || planet == null
                 || !tile.getPosition().equals(game.getActiveSystem())) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "That planet is no longer eligible for Surveyor's Lens.");
+                    event.getMessageChannel(),
+                    Texts.getBean()
+                            .render(Msg.of("common.kairnTech.planetNoLongerEligibleSurveyor"), Lang.of(game), game));
             ButtonHelper.deleteMessage(event);
             return;
         }

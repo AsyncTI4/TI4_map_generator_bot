@@ -153,7 +153,12 @@ public class ArdentiaBreakthroughHandler {
         Tile tile = game.getTileByPosition(parts[1]);
         if (target == null || tile == null || !tile.hasPlayerCC(target)) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "That command token is no longer available to remove.");
+                    event.getMessageChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.ardentiaBreakthrough.commandTokenNoLongerAvailable"),
+                                    Lang.of(game),
+                                    game));
             ButtonHelper.deleteMessage(event);
             return;
         }

@@ -66,8 +66,8 @@ public class CreateFoWGameService {
         if (CreateGameService.isLockedFromCreatingGames(event)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "You created a game within the last 10 minutes and thus are being stopped from creating more until some time "
-                            + "has passed. You can have someone else in the game press the button instead.");
+                    Texts.getBean()
+                            .render(Msg.of("fow.createFoWGame.createdGameWithinLast10"), Lang.of(event, null), null));
             return;
         }
 
@@ -87,8 +87,8 @@ public class CreateFoWGameService {
             if (game != null && game.getCustomName().equalsIgnoreCase(gameSillyName)) {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        "The custom name of the last game is the same as the one for this game, so the bot suspects a double press "
-                                + "occurred and is cancelling the creation of another game.");
+                        Texts.getBean()
+                                .render(Msg.of("fow.createFoWGame.customNameLastGameSame"), Lang.of(game), game));
                 return;
             }
         }

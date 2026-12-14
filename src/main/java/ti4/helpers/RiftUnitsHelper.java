@@ -373,7 +373,8 @@ public final class RiftUnitsHelper {
         }
         buttons.add(Buttons.gray(factionChecker + "riftAllUnits_" + tile.getPosition(), "Rift All Units"));
         buttons.add(Buttons.blue("getDamageButtons_" + tile.getPosition() + "_remove", "Remove Transported Units"));
-        buttons.add(Buttons.red("doneRifting", "Done Rifting Units and Removing Transported Units"));
+        buttons.add(Buttons.red(
+                "doneRifting", Msg.of("common.riftUnits.doneRiftingUnitsAndRemoving.button"), Lang.of(game)));
 
         return buttons;
     }
@@ -430,7 +431,7 @@ public final class RiftUnitsHelper {
         buttons.add(Buttons.gray(factionChecker + "wormholeAllShips_" + tile.getPosition(), "Wormhole All Ships"));
         buttons.add(
                 Buttons.blue("getDamageButtons_" + tile.getPosition() + "_remove", "Remove Excess Transported Units"));
-        buttons.add(Buttons.red("doneRifting", "Done Wormholing Ships"));
+        buttons.add(Buttons.red("doneRifting", Msg.of("common.riftUnits.doneWormholingShips.button"), Lang.of(game)));
 
         return buttons;
     }

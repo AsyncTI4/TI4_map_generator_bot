@@ -95,7 +95,12 @@ public final class CommandCounterHelper {
             if (event != null) {
                 MessageHelper.sendMessageToChannel(
                         (MessageChannel) event.getChannel(),
-                        "Command Counter: " + player.getColor() + " is not valid and not supported.");
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("common.commandCounter.commandCounterNotValidAnd")
+                                                .with("player", String.valueOf(player.getColor())),
+                                        Lang.of(player.getGame()),
+                                        player.getGame()));
             }
             return;
         }
@@ -148,7 +153,13 @@ public final class CommandCounterHelper {
         String ccPath = ImageResources.commandToken(ccID);
         if (ccPath == null && event != null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "Command Counter: " + color + " is not valid and not supported.");
+                    event.getMessageChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.commandCounter.commandCounterNotValidAndNot")
+                                            .with("color", String.valueOf(color)),
+                                    Lang.of(event, null),
+                                    null));
         }
         return tile.hasCC(ccID);
     }

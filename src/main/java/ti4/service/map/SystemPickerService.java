@@ -28,6 +28,7 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.image.map.MapSegment;
 import ti4.message.MessageHelper;
 import ti4.model.BoardPosition;
@@ -274,7 +275,7 @@ public class SystemPickerService {
         if (area.isEmpty()) {
             MessageHelper.sendMessageToChannelWithButtons(
                     event.getMessageChannel(),
-                    "That part of the map is no longer available. Please choose again.",
+                    Texts.getBean().render(Msg.of("common.systemPicker.partMapNoLongerAvailable"), Lang.of(game), game),
                     ButtonHelper.getPossibleRings(player, game));
             ButtonHelper.deleteMessage(event);
             return;

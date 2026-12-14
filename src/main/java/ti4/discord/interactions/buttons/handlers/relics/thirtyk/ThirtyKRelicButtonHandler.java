@@ -334,8 +334,12 @@ class ThirtyKRelicButtonHandler {
         RelicModel relic = Mapper.getRelic(relicID);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                "That target is no longer valid for _" + (relic == null ? relicID : relic.getName())
-                        + "_, so it was not exhausted.");
+                Texts.getBean()
+                        .render(
+                                Msg.of("common.thirtyKRelic.targetNoLongerValidSo")
+                                        .with("relic", (relic == null ? relicID : relic.getName())),
+                                Lang.of(event, null),
+                                null));
         ButtonHelper.deleteMessage(event);
     }
 

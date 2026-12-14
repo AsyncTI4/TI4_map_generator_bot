@@ -34,7 +34,14 @@ class FactionDraftableSetKeleresFlavor extends GameStateSubcommand {
         String flavor = event.getOption(Constants.KELERES_FLAVOR_OPTION).getAsString();
         try {
             draftable.setKeleresFlavor(flavor);
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Keleres flavor set to '" + flavor + "''.");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("setup.factionDraftableSetKeleresFlavor.keleresFlavorSet")
+                                            .with("flavor", String.valueOf(flavor)),
+                                    Lang.of(getGame()),
+                                    getGame()));
             draftable.validateState(getGame().getDraftManager());
         } catch (IllegalArgumentException e) {
             MessageHelper.sendMessageToChannel(event.getChannel(), e.getMessage());

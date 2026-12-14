@@ -20,6 +20,9 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.arvaxi.Ar
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.SecretObjectiveHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.breakthrough.DeorbitBarrageService;
 import ti4.service.breakthrough.PsychosporeService;
@@ -70,7 +73,11 @@ public class TeHelperBreakthroughs {
             default -> {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        "This breakthrough either does not have an exhaust effect, or is not automated. Please resolve manually.");
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("common.teHelperBreakthroughs.breakthroughEitherDoesNotExhaust"),
+                                        Lang.of(game),
+                                        game));
                 return false;
             }
         }

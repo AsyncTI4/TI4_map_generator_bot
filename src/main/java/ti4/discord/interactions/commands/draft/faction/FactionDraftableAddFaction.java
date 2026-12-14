@@ -29,7 +29,14 @@ class FactionDraftableAddFaction extends GameStateSubcommand {
         String factionAlias = event.getOption(Constants.FACTION).getAsString();
         try {
             draftable.addFaction(factionAlias);
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Added faction " + factionAlias + " to the draft. ");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("setup.factionDraftableAddFaction.addedFactionDraft")
+                                            .with("factionAlias", String.valueOf(factionAlias)),
+                                    Lang.of(getGame()),
+                                    getGame()));
             draftable.validateState(getGame().getDraftManager());
         } catch (IllegalArgumentException e) {
             MessageHelper.sendMessageToChannel(event.getChannel(), e.getMessage());

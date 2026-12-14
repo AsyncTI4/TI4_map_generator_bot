@@ -49,14 +49,25 @@ class ShuffleBackInUnrevealedObj extends GameStateSubcommand {
         List<String> deck = stage == 1 ? game.getPublicObjectives1() : game.getPublicObjectives2();
         if (deck.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), "The stage " + stage + " objective deck is empty; nothing to draw.");
+                    event.getChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("status.shuffleBackInUnrevealedObj.stageObjectiveDeckEmptyNothing")
+                                            .with("stage", String.valueOf(stage)),
+                                    Lang.of(game),
+                                    game));
             return;
         }
         String id = game.getTopPublicObjective(stage);
         game.swapPublicObjectiveOut(stage, location - 1, id);
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                "Shuffle objective at position " + location + " back into the deck and drew a new one there.");
+                Texts.getBean()
+                        .render(
+                                Msg.of("status.shuffleBackInUnrevealedObj.shuffleObjectiveAtPositionBack")
+                                        .with("location", String.valueOf(location)),
+                                Lang.of(game),
+                                game));
     }
 
     @Override

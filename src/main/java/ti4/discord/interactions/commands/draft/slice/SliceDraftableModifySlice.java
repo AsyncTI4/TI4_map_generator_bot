@@ -89,8 +89,15 @@ class SliceDraftableModifySlice extends GameStateSubcommand {
                 } else {
                     MessageHelper.sendMessageToChannel(
                             event.getChannel(),
-                            "Could not find tile with ID '"
-                                    + event.getOption(optionName).getAsString() + "'.");
+                            Texts.getBean()
+                                    .render(
+                                            Msg.of("setup.sliceDraftableAddSlice.couldNotFindTileId")
+                                                    .with(
+                                                            "event",
+                                                            String.valueOf(event.getOption(optionName)
+                                                                    .getAsString())),
+                                            Lang.of(getGame()),
+                                            getGame()));
                     return;
                 }
             } else {
@@ -108,7 +115,13 @@ class SliceDraftableModifySlice extends GameStateSubcommand {
         MiltyDraftSlice slice = draftable.getSliceByName(sliceName);
         if (slice == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), "Could not find slice with name '" + sliceName + "'.");
+                    event.getChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("setup.sliceDraftableModifySlice.couldNotFindSliceName")
+                                            .with("sliceName", String.valueOf(sliceName)),
+                                    Lang.of(getGame()),
+                                    getGame()));
             return;
         }
 
@@ -120,7 +133,14 @@ class SliceDraftableModifySlice extends GameStateSubcommand {
             MessageHelper.sendMessageWithFile(
                     event.getChannel(), summaryImage, "Added slice '" + sliceName + "'.", false, false);
         } else {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Added slice '" + sliceName + "'.");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("setup.sliceDraftableAddSlice.addedSlice")
+                                            .with("sliceName", String.valueOf(sliceName)),
+                                    Lang.of(getGame()),
+                                    getGame()));
         }
     }
 }

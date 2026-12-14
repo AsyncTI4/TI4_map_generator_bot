@@ -40,7 +40,12 @@ class StartFrankenDraft extends GameStateSubcommand {
         }
         if (draftMode == FrankenDraftMode.AUCTION) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "Start Auction Draft from the Franken settings menu.");
+                    event.getMessageChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("setup.startFrankenDraft.startAuctionDraftFromFranken"),
+                                    Lang.of(game),
+                                    game));
             return;
         }
 

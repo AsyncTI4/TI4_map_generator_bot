@@ -45,20 +45,44 @@ class DraftManagerSendCustomOrchestratorCommand extends GameStateSubcommand {
                     orchestrator.getButtonPrefix() + "_" + commandKey,
                     CommandSource.SLASH_COMMAND);
             if (DraftButtonService.isError(outcome)) {
-                MessageHelper.sendMessageToChannel(event.getChannel(), "Could not deliver command: " + outcome);
+                MessageHelper.sendMessageToChannel(
+                        event.getChannel(),
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("setup.draftManagerSendCustomDraftableCommand.couldNotDeliverCommand")
+                                                .with("outcome", String.valueOf(outcome)),
+                                        Lang.of(game),
+                                        game));
                 return;
             }
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    "Sent custom command for player "
-                            + game.getPlayer(playerUserId).getPing()
-                            + ": "
-                            + commandKey
-                            + " from "
-                            + orchestrator.getClass().getSimpleName());
+                    Texts.getBean()
+                            .render(
+                                    Msg.of(
+                                                    "setup.draftManagerSendCustomOrchestratorCommand.sentCustomCommandPlayerFrom")
+                                            .with(
+                                                    "game",
+                                                    String.valueOf(game.getPlayer(playerUserId)
+                                                            .getPing()))
+                                            .with("commandKey", String.valueOf(commandKey))
+                                            .with(
+                                                    "orchestrator",
+                                                    String.valueOf(orchestrator
+                                                            .getClass()
+                                                            .getSimpleName())),
+                                    Lang.of(game),
+                                    game));
             // TODO: Handle magic strings from routeCommand, such as "delete button"
         } catch (IllegalArgumentException e) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Could not deliver command: " + e.getMessage());
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("setup.draftManagerSendCustomDraftableCommand.couldNotDeliverCommandByError")
+                                            .with("error", String.valueOf(e.getMessage())),
+                                    Lang.of(game),
+                                    game));
         }
     }
 }

@@ -13,6 +13,9 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 public class StrategyCardManager {
@@ -45,10 +48,13 @@ public class StrategyCardManager {
                 tradeGoodCount = 0;
                 MessageHelper.sendMessageToChannel(
                         game.getActionsChannel(),
-                        "The trade goods that would be placed on **" + Helper.getSCName(strategyCard, game)
-                                + "** have instead been given to the Kyro "
-                                + (game.isFrankenGame() ? "hero " : "")
-                                + "player, as per the text on Speygh, the Kyro Hero.");
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("common.strategyCardManager.tradeGoodsWouldBePlaced")
+                                                .with("scname", String.valueOf(Helper.getSCName(strategyCard, game)))
+                                                .with("franken", game.isFrankenGame() ? "yes" : "no"),
+                                        Lang.of(player.getGame()),
+                                        player.getGame()));
             }
         }
         strategyCardToTradeGoodCount.put(

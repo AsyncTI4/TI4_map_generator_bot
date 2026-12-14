@@ -32,7 +32,13 @@ class SliceDraftableRemoveSlice extends GameStateSubcommand {
         MiltyDraftSlice slice = draftable.getSliceByName(sliceName);
         if (slice == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), "Slice with name '" + sliceName + "' does not exist.");
+                    event.getChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("setup.sliceDraftableRemoveSlice.sliceNameDoesNotExist")
+                                            .with("sliceName", String.valueOf(sliceName)),
+                                    Lang.of(getGame()),
+                                    getGame()));
             return;
         }
 

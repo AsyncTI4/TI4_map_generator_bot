@@ -223,7 +223,11 @@ public class Expeditions {
                         player.getCorrectChannel(), String.format(whichExp, "technology specialty"));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        "Please choose the planet with a technology specialty that you wish to exhaust.",
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("common.expeditions.choosePlanetTechnologySpecialtyWish"),
+                                        Lang.of(game),
+                                        game),
                         buttons);
             }
             case "tradeGoods" -> {
@@ -272,7 +276,13 @@ public class Expeditions {
                     output += "\n-# Use the buttons below to discard an unscored secret objective.";
                     MessageHelper.sendMessageToChannel(channel, output);
                     MessageHelper.sendMessageToEventChannelWithEphemeralButtons(
-                            event, "Use these buttons to discard a secret objective:", soButtons);
+                            event,
+                            Texts.getBean()
+                                    .render(
+                                            Msg.of("common.expeditions.useTheseButtonsDiscardSecret"),
+                                            Lang.of(game),
+                                            game),
+                            soButtons);
                 } else {
                     output +=
                             "\n-# you may not have an unscored secret to discard... use `/game undo` if this was a mistake";

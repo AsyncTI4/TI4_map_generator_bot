@@ -220,7 +220,13 @@ public final class FOWPlusService {
         Tile tile = game.getTileByPosition(targetPosition);
         if (!blindActivationActive(game) && !ButtonHelper.canActivateTile(game, player, tile)) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "You cannot activate position " + position + ".");
+                    event.getMessageChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("fow.fOWPlus.cannotActivatePosition")
+                                            .with("position", String.valueOf(position)),
+                                    Lang.of(game),
+                                    game));
             return;
         }
         if (tile == null) {
@@ -232,7 +238,9 @@ public final class FOWPlusService {
                 factionChecker + "ringTile_" + targetPosition, tile.getRepresentationForButtons(game, player)));
         chooseTileButtons.add(Buttons.red(DifferentDestinationIds.FROM_RING_PICKER, "Get a Different Ring"));
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getMessageChannel(), "Please choose the system that you wish to activate.", chooseTileButtons);
+                event.getMessageChannel(),
+                Texts.getBean().render(Msg.of("fow.fOWPlus.chooseSystemWishActivate"), Lang.of(game), game),
+                chooseTileButtons);
 
         event.getMessageChannel().deleteMessageById(origMessageId).queue(Consumers.nop(), BotLogger::catchRestError);
     }
@@ -384,10 +392,13 @@ public final class FOWPlusService {
             case FOWPLUS_EXPLORE_FRACTURE:
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        "Use `/move_units tile_name:"
-                                + tile.getPosition() + " unit_names:cv tile_name_to:"
-                                + tile.getPosition()
-                                + " unit_names_to:2 cr` to fracture a Carrier into 2 Cruisers for example.");
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("fow.fOWPlus.useMoveUnitsTileName")
+                                                .with("tile", String.valueOf(tile.getPosition()))
+                                                .with("tile2", String.valueOf(tile.getPosition())),
+                                        Lang.of(game),
+                                        game));
                 break;
 
             case FOWPLUS_EXPLORE_SPOOR:
@@ -431,9 +442,15 @@ public final class FOWPlusService {
 
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                "Destroyed all ground forces " + StringUtils.repeat(UnitEmojis.infantry.toString(), infs)
-                        + StringUtils.repeat(UnitEmojis.mech.toString(), mechs) + " on "
-                        + Helper.getPlanetRepresentation(planetID, game));
+                Texts.getBean()
+                        .render(
+                                Msg.of("fow.fOWPlus.destroyedAllGroundForces")
+                                        .with(
+                                                "stringUtils",
+                                                String.valueOf(StringUtils.repeat(UnitEmojis.mech.toString(), mechs)))
+                                        .with("planet", String.valueOf(Helper.getPlanetRepresentation(planetID, game))),
+                                Lang.of(game),
+                                game));
     }
 
     @ButtonHandler("fowplus_wave_")

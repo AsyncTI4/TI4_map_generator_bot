@@ -71,8 +71,13 @@ class RelicButtonHandler {
         if (game.isFowMode()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "The top card of the " + ExploreEmojis.Relic + " relic deck has been sent to "
-                            + player.getFactionEmojiOrColor() + " `#cards-info` thread.");
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.relic.topCardRelicDeckHas")
+                                            .with("exploreEmojis", String.valueOf(ExploreEmojis.Relic))
+                                            .with("player", String.valueOf(player.getFactionEmojiOrColor())),
+                                    Lang.of(game),
+                                    game));
         } else {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),

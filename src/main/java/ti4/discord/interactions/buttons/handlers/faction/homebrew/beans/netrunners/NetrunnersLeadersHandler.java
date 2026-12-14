@@ -13,6 +13,9 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
@@ -40,7 +43,9 @@ public class NetrunnersLeadersHandler {
                 .toList();
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "There are no Hacker Man pool control tokens to resolve.");
+                    player.getCorrectChannel(),
+                    Texts.getBean()
+                            .render(Msg.of("common.netrunnersLeaders.thereNoHackerManPool"), Lang.of(game), game));
             return;
         }
         game.setStoredValue(HERO_ACTIVE + player.getFaction(), "active");

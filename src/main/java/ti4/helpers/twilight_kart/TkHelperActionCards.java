@@ -558,7 +558,12 @@ public class TkHelperActionCards {
                     player, game, event, "combatRoll_" + buttonID.split("_")[1] + "_space_bombardment");
         } else {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "Could not find active system. You will need to roll using `/roll`.");
+                    event.getMessageChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.tkHelperActionCards.couldNotFindActiveSystem"),
+                                    Lang.of(game),
+                                    game));
         }
         game.removeStoredValue("BlitzFaction");
         player.removeStoredValue("RazeFaction");

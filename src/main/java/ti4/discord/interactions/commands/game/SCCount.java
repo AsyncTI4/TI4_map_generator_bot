@@ -37,7 +37,7 @@ class SCCount extends GameStateSubcommand {
         if (sc < 8) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    "Strategy card count is by default 8, if you want more, please select number greater that 8.");
+                    Texts.getBean().render(Msg.of("setup.sCCount.strategyCardCountByDefault"), Lang.of(game), game));
             return;
         }
         for (int i = 8; i < sc; i++) {

@@ -44,7 +44,7 @@ public class ArdentiaLeadersHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 game.isFowMode() ? player.getCorrectChannel() : game.getActionsChannel(),
-                "Please choose where to gain 1 command token.",
+                Texts.getBean().render(Msg.of("common.ardentiaLeaders.chooseWhereGain1Command"), Lang.of(game), game),
                 ButtonHelper.getGainCCButtons(player));
 
         if (player.hasAbility("seize_command")) {
@@ -174,8 +174,12 @@ public class ArdentiaLeadersHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                "Please choose where to gain 1 command token for removing " + target.getRepresentationNoPing()
-                        + "'s command token from the chosen system.",
+                Texts.getBean()
+                        .render(
+                                Msg.of("common.ardentiaLeaders.chooseWhereGain1CommandToken")
+                                        .with("target", String.valueOf(target.getRepresentationNoPing())),
+                                Lang.of(game),
+                                game),
                 ButtonHelper.getGainCCButtons(player));
 
         ButtonHelper.deleteMessage(event);

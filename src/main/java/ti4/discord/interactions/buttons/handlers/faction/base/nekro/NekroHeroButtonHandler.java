@@ -102,7 +102,9 @@ class NekroHeroButtonHandler {
             buttons.add(Buttons.DRAW_1_ABILITY);
             buttons.add(Buttons.DONE_DELETE_BUTTONS);
             MessageHelper.sendMessageToChannelWithButtons(
-                    player.getCorrectChannel(), "Please use these buttons to draw 1 ability.", buttons);
+                    player.getCorrectChannel(),
+                    Texts.getBean().render(Msg.of("common.nekroHero.useTheseButtonsDraw1"), Lang.of(game), game),
+                    buttons);
         }
         ButtonHelper.deleteMessage(event);
     }

@@ -32,7 +32,13 @@ class RevealSpecificEvent extends GameStateSubcommand {
     public void execute(SlashCommandInteractionEvent event) {
         String eventID = event.getOption(Constants.EVENT_ID, "", OptionMapping::getAsString);
         if (!Mapper.isValidEvent(eventID)) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "No such Event ID found, please retry");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.revealSpecificEvent.noSuchEventIdFound"),
+                                    Lang.of(getGame()),
+                                    getGame()));
             return;
         }
 
@@ -53,7 +59,13 @@ class RevealSpecificEvent extends GameStateSubcommand {
             channel.sendMessageEmbeds(eventModel.getRepresentationEmbed())
                     .queue(Consumers.nop(), BotLogger::catchRestError);
         } else {
-            MessageHelper.sendMessageToEventChannel(event, "Something went wrong");
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.revealSpecificEvent.somethingWentWrong"),
+                                    Lang.of(event, null),
+                                    null));
         }
     }
 }

@@ -1187,7 +1187,7 @@ public class PlayStrategyCardService {
             case "ignisaurora2" -> getIgnisAuroraSC8Buttons(sc, lang);
 
             // cryypter
-            case "cryypter_3" -> CryypterHelper.getCryypterSC3Buttons(sc);
+            case "cryypter_3" -> CryypterHelper.getCryypterSC3Buttons(sc, lang);
 
             case "evenfall3" -> getEvenFall3Buttons(sc, lang);
 

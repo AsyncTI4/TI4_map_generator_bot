@@ -152,7 +152,12 @@ public class DeorbitBarrageService {
             buttons.add(DoneExhausting);
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    "Please pay " + StringHelper.pluralize(amount, "resource") + " for the rolled dice.",
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.deorbitBarrage.payOtherRolledDice")
+                                            .with("count", amount),
+                                    Lang.of(game),
+                                    game),
                     buttons);
         }
     }

@@ -33,6 +33,7 @@ import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.PlanetModel;
@@ -73,7 +74,12 @@ public final class TeHelperAbilities {
                 ButtonHelper.deleteMessage(event);
             } else {
                 MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(), "Could not find planet. Yell at jazz and resolve manually.");
+                        player.getCorrectChannel(),
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("common.teHelperAbilities.couldNotFindPlanetYell"),
+                                        Lang.of(game),
+                                        game));
             }
         });
     }
@@ -191,7 +197,13 @@ public final class TeHelperAbilities {
             }
         } else {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "Error parsing buttonID `" + buttonID + "`.");
+                    player.getCorrectChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.teHelperAbilities.errorParsingButtonid")
+                                            .with("buttonID", String.valueOf(buttonID)),
+                                    Lang.of(game),
+                                    game));
         }
 
         // Update Buttons

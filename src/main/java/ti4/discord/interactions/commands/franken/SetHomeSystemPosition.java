@@ -49,8 +49,13 @@ class SetHomeSystemPosition extends GameStateSubcommand {
                 player.setPlayerStatsAnchorPosition(hsTileString);
                 MessageHelper.sendMessageToEventChannel(
                         event,
-                        "Home system set to " + hsTile.getRepresentation() + " for " + player.getRepresentation()
-                                + ".");
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("setup.setHomeSystemPosition.homeSystemSet")
+                                                .with("hsTile", String.valueOf(hsTile.getRepresentation()))
+                                                .with("player", String.valueOf(player.getRepresentation())),
+                                        Lang.of(game),
+                                        game));
             }
         }
     }

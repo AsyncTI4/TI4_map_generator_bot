@@ -50,13 +50,20 @@ public final class PriorityTrackHelper {
         if (priority != null) {
             if (priority < -1) {
                 MessageHelper.sendMessageToChannel(
-                        game.getActionsChannel(), "Priority must be between 1 and the number of players (or just -1).");
+                        game.getActionsChannel(),
+                        Texts.getBean()
+                                .render(Msg.of("common.priorityTrack.priorityMustBeBetween1"), Lang.of(game), game));
                 return;
             }
 
             if (priority > players.size()) {
                 MessageHelper.sendMessageToChannel(
-                        game.getActionsChannel(), "Priority cannot exceed the number of players.");
+                        game.getActionsChannel(),
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("common.priorityTrack.priorityCannotExceedNumberPlayers"),
+                                        Lang.of(game),
+                                        game));
                 return;
             }
 

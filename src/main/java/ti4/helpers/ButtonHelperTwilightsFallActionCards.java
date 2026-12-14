@@ -628,7 +628,10 @@ public final class ButtonHelperTwilightsFallActionCards {
                     tech.getName(),
                     tech.getSingleTechEmoji()));
         }
-        buttons.add(Buttons.red("deleteButtons", "It wasn't copying anything"));
+        buttons.add(Buttons.red(
+                "deleteButtons",
+                Msg.of("common.buttonHelperTwilightsFallActionCards.wasnTCopyingAnything.button"),
+                Lang.of(target.getGame())));
         return buttons;
     }
 

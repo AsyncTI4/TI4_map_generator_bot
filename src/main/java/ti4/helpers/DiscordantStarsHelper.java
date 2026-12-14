@@ -423,7 +423,9 @@ public final class DiscordantStarsHelper {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 player.getRepresentation() + " drew " + count + " blue back tiles from this list:\n> " + tileString);
-        MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Use `/map add_tile` to add it to the map.");
+        MessageHelper.sendMessageToChannel(
+                event.getMessageChannel(),
+                Texts.getBean().render(Msg.of("common.discordantStars.useMapAddTileAdd"), Lang.of(game), game));
 
         event.getMessageChannel().sendMessageEmbeds(tileEmbeds).queue(Consumers.nop(), BotLogger::catchRestError);
         if (ids.size() == 1) {
@@ -499,7 +501,13 @@ public final class DiscordantStarsHelper {
                                     event, game.getTileFromPlanet(planet), game, p2.getColor(), "2 inf " + planet);
                         }
                         MessageHelper.sendMessageToChannel(
-                                player.getCorrectChannel(), "Destroyed up to 2 enemy infantry from " + representation);
+                                player.getCorrectChannel(),
+                                Texts.getBean()
+                                        .render(
+                                                Msg.of("common.discordantStars.destroyedUp2EnemyInfantry")
+                                                        .with("representation", String.valueOf(representation)),
+                                                Lang.of(game),
+                                                game));
                     }
                     if (ACCOUNT_SIPHON_TRAP_ID.equals(trapCard.getAlias())) {
                         for (Player p2 : game.getRealPlayers()) {

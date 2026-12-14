@@ -131,7 +131,10 @@ class OtherHeroButtonHandler {
         List<Button> buttons = ButtonHelper.getButtonsToRemoveYourCC(player, game, event, "vaylerianhero");
         if (!buttons.isEmpty()) {
             MessageHelper.sendMessageToChannelWithButtons(
-                    player.getCorrectChannel(), "Use buttons to remove a command token from the game board.", buttons);
+                    player.getCorrectChannel(),
+                    Texts.getBean()
+                            .render(Msg.of("common.otherHero.useButtonsRemoveCommandToken"), Lang.of(game), game),
+                    buttons);
         }
         buttons = ButtonHelper.getGainCCButtons(player);
         String message2 =

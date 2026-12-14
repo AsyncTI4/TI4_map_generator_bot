@@ -4307,8 +4307,9 @@ public final class Helper {
                         A new thread will be generated under the **#fow-war-stories** channel.
                         Round Summaries will be shared there. So it is advised to hold end-of-game chat until then.""");
                 List<Button> titleButton = new ArrayList<>();
-                titleButton.add(Buttons.blue("offerToGiveTitles", "Offer to bestow a Title"));
-                titleButton.add(Buttons.gray("deleteButtons", "No titles for this game"));
+                titleButton.add(
+                        Buttons.blue("offerToGiveTitles", Msg.of("common..offerBestowTitle.button"), Lang.of(game)));
+                titleButton.add(Buttons.gray("deleteButtons", Msg.of("common..noTitlesGame.button"), Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithButtons(
                         game.getMainGameChannel(),
                         "### Offer everyone a chance to bestow a title. This is totally optional.\n"

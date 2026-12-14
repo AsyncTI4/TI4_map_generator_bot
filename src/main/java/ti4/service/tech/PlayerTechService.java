@@ -320,7 +320,8 @@ public class PlayerTechService {
         if ("thobliviong".equals(tech) && !OblivionTechHandler.canUseMirroredMemories(game, player)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "No eligible component action card is available in the action card discard pile.");
+                    Texts.getBean()
+                            .render(Msg.of("common.playerTech.noEligibleComponentActionCard"), Lang.of(game), game));
             return;
         }
         if ("tharcanumpmb".equals(tech) && !ArcanumPrimordialTechHandler.canUsePowerWordPlaneShift(game, player)) {
@@ -479,7 +480,8 @@ public class PlayerTechService {
             case "absol_dxa" -> { // Dacxive
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
-                        "Use buttons to drop 2 infantry on a planet",
+                        Texts.getBean()
+                                .render(Msg.of("common.playerTech.useButtonsDrop2Infantry"), Lang.of(game), game),
                         Helper.getPlanetPlaceUnitButtons(player, game, "2gf", "placeOneNDone_skipbuild"));
                 deleteTheOneButtonIfButtonEvent(event);
             }
@@ -642,7 +644,11 @@ public class PlayerTechService {
                 deleteIfButtonEvent(event);
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        "Purging a relic fragment or spending a command token (and exhausting technology) is not automated at this time.");
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("common.playerTech.purgingRelicFragmentOrSpending"),
+                                        Lang.of(game),
+                                        game));
                 ButtonHelperAgents.moveShipToAdjacentSystemStep1(game, player, null);
             }
             case "executiveorder", "executiveorder_br" -> TeHelperTechs.postExecutiveOrderButtons(event, game, player);
@@ -1073,7 +1079,9 @@ public class PlayerTechService {
                 }
                 if (tile == null) {
                     MessageHelper.sendMessageToChannel(
-                            player.getCardsInfoThread(), "Could not find your home system, sorry bro.");
+                            player.getCardsInfoThread(),
+                            Texts.getBean()
+                                    .render(Msg.of("common.playerTech.couldNotFindHomeSystem"), Lang.of(game), game));
                     return;
                 }
                 buttons = Helper.getPlaceUnitButtons(event, player, game, tile, "obsessivedesigns", "place");
@@ -1323,7 +1331,10 @@ public class PlayerTechService {
         }
         if (player.hasRelicReady("prophetstears")) {
             buttons.add(Buttons.red("prophetsTears_AC", Msg.of("common.game.prophet.button"), Lang.of(game)));
-            buttons.add(Buttons.red("prophetsTears_TechSkip", "Exhaust Prophet's Tears for Technology Prerequisite"));
+            buttons.add(Buttons.red(
+                    "prophetsTears_TechSkip",
+                    Msg.of("common.playerTech.exhaustProphetSTearsTechnology.button"),
+                    Lang.of(game)));
         }
         if (player.hasUnexhaustedLeader("jolnaragent")) {
             buttons.add(JolNarAgent.button(player));

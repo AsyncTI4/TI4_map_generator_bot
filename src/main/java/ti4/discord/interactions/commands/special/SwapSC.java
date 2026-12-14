@@ -49,7 +49,8 @@ class SwapSC extends GameStateSubcommand {
         if (player1.getSCs().size() > 1 || player2.getSCs().size() > 1) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    "Cannot swap strategy cards because a player has multiple strategy cards. Command not yet implemented for this scenario.");
+                    Texts.getBean()
+                            .render(Msg.of("common.swapSC.cannotSwapStrategyCardsBecause"), Lang.of(game), game));
             return;
         }
 
@@ -58,7 +59,9 @@ class SwapSC extends GameStateSubcommand {
 
         if (player1SC == 0 || player2SC == 0) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), "Cannot swap strategy cards because a player has zero strategy cards.");
+                    event.getChannel(),
+                    Texts.getBean()
+                            .render(Msg.of("common.swapSC.cannotSwapStrategyCardsBecausePlayer"), Lang.of(game), game));
             return;
         }
 

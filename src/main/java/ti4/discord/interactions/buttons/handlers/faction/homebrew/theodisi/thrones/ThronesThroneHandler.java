@@ -97,7 +97,7 @@ public class ThronesThroneHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                "Select the unit you wish to destroy and add back to the board galvanized.",
+                Texts.getBean().render(Msg.of("common.thronesThrone.selectUnitWishDestroyAnd"), Lang.of(game), game),
                 buttons);
 
         ButtonHelper.deleteMessage(event);
@@ -218,7 +218,7 @@ public class ThronesThroneHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                "Produce 2 different ship types that a neighbor owns in this system. Their cost is reduced by 2.",
+                Texts.getBean().render(Msg.of("common.thronesThrone.produce2DifferentShipTypes"), Lang.of(game), game),
                 productionButtons);
 
         ButtonHelper.deleteMessage(event);

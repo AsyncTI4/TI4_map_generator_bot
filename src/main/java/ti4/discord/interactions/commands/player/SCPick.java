@@ -55,8 +55,12 @@ class SCPick extends GameStateSubcommand {
         if (playerSCCount >= maxSCsPerPlayer) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    "Player may not pick another strategy card. Max strategy cards per player for this game is "
-                            + maxSCsPerPlayer + ".");
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.sCPick.playerMayNotPickAnother")
+                                            .with("maxSCsPerPlayer", String.valueOf(maxSCsPerPlayer)),
+                                    Lang.of(game),
+                                    game));
             return;
         }
 

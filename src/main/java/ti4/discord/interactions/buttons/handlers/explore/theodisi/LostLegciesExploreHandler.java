@@ -204,7 +204,9 @@ public class LostLegciesExploreHandler {
 
         if (player.getTg() < 2) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "You do not have enough trade goods to spend.");
+                    event.getMessageChannel(),
+                    Texts.getBean()
+                            .render(Msg.of("explore.lostLegciesExplore.doNotEnoughTradeGoods"), Lang.of(game), game));
             return;
         }
 
@@ -675,7 +677,13 @@ public class LostLegciesExploreHandler {
         String payload = buttonID.replace(DISPLACE, "");
         String[] parts = payload.split("\\|", 3);
         if (parts.length != 3) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Could not resolve that movement selection.");
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("explore.lostLegciesExplore.couldNotResolveMovementSelection"),
+                                    Lang.of(game),
+                                    game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -689,7 +697,9 @@ public class LostLegciesExploreHandler {
         Tile destTile = game.getTileByPosition(destPos);
         if (origTile == null || destTile == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "Could not find original or destination tile.");
+                    event.getMessageChannel(),
+                    Texts.getBean()
+                            .render(Msg.of("explore.lostLegciesExplore.couldNotFindOriginalOr"), Lang.of(game), game));
             ButtonHelper.deleteMessage(event);
             return;
         }

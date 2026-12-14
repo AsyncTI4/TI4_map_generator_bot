@@ -77,8 +77,7 @@ class Setup extends GameStateSubcommand {
             if (game.getRound() > 1) {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        "Any secret objective queue has been erased due to the change in secret objective count."
-                                + " You can resolve the previously queued draws by just pressing draw again.");
+                        Texts.getBean().render(Msg.of("setup.setup.anySecretObjectiveQueueHas"), Lang.of(game), game));
             }
         }
 

@@ -55,7 +55,13 @@ public final class VerydithAgent extends AgentModule<VerydithAgent.NoteExchange>
                         sender.getFactionEmojiOrColor()))
                 .toList();
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getMessageChannel(), "Please choose the person returning the promissory note.", buttons);
+                event.getMessageChannel(),
+                Texts.getBean()
+                        .render(
+                                Msg.of("common.verydithAgent.choosePersonReturningPromissoryNote"),
+                                Lang.of(game),
+                                game),
+                buttons);
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
     }
 
@@ -74,7 +80,11 @@ public final class VerydithAgent extends AgentModule<VerydithAgent.NoteExchange>
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                "Please choose the person receiving the promissory note.",
+                Texts.getBean()
+                        .render(
+                                Msg.of("common.verydithAgent.choosePersonReceivingPromissoryNote"),
+                                Lang.of(game),
+                                game),
                 receiverButtons(game, holder, sender));
         ButtonHelper.deleteMessage(event);
     }

@@ -49,7 +49,14 @@ final class FowSetupNeutralPlayerService {
         if (!FowSetupWizardService.requireGM(event, game)) return;
         String color = SetupNeutralPlayer.pickNeutralColor(game);
         game.setupNeutralPlayer(color);
-        MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Neutral player set to **" + color + "**.");
+        MessageHelper.sendMessageToChannel(
+                event.getMessageChannel(),
+                Texts.getBean()
+                        .render(
+                                Msg.of("setup.fowSetupNeutralPlayer.neutralPlayerSet")
+                                        .with("color", String.valueOf(color)),
+                                Lang.of(game),
+                                game));
         FowSetupWizardService.openOrRefresh(game);
     }
 
@@ -87,7 +94,14 @@ final class FowSetupNeutralPlayerService {
         if (!FowSetupWizardService.requireGM(event, game)) return;
         String color = event.getValues().getFirst();
         game.setupNeutralPlayer(color);
-        MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Neutral player set to **" + color + "**.");
+        MessageHelper.sendMessageToChannel(
+                event.getMessageChannel(),
+                Texts.getBean()
+                        .render(
+                                Msg.of("setup.fowSetupNeutralPlayer.neutralPlayerSet")
+                                        .with("color", String.valueOf(color)),
+                                Lang.of(game),
+                                game));
         FowSetupWizardService.openOrRefresh(game);
     }
 }

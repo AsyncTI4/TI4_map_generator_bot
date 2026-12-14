@@ -83,7 +83,10 @@ final class FowSetupDecksService {
             buttons.add(Buttons.gray("fowSetupDeckPick_" + slot.constantKey(), "Set " + slot.label() + " Deck"));
         }
         buttons.add(Buttons.gray("fowSetupDeckPickSC", Msg.of("common.game.strategySet.button"), Lang.of(game)));
-        buttons.add(Buttons.blue("fowSetupDeckConfigImportExplain", "Import Deck-editor Config (URL)"));
+        buttons.add(Buttons.blue(
+                "fowSetupDeckConfigImportExplain",
+                Msg.of("fow.fowSetupDecks.importDeckEditorConfigUrl.button"),
+                Lang.of(game)));
     }
 
     static String currentDeckId(Game game, String deckType) {
@@ -202,7 +205,13 @@ final class FowSetupDecksService {
                     Texts.getBean().render(Msg.of("common.game.strategyUnknown"), Lang.of(game), game));
             return;
         }
-        MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Strategy Card Set set to **" + alias + "**.");
+        MessageHelper.sendMessageToChannel(
+                event.getMessageChannel(),
+                Texts.getBean()
+                        .render(
+                                Msg.of("setup.fowSetupDecks.strategyCardSetSet").with("alias", String.valueOf(alias)),
+                                Lang.of(game),
+                                game));
         FowSetupWizardService.openOrRefresh(game);
     }
 
@@ -216,9 +225,7 @@ final class FowSetupDecksService {
         if (!FowSetupWizardService.requireGM(event, game)) return;
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                "Import a Deck-editor config: the button below takes a URL. Discord buttons/modals can't "
-                        + "accept file uploads, so if you have a `.json` file instead, run "
-                        + "`/special2 import_deck_config` yourself with its `file` attachment option.",
+                Texts.getBean().render(Msg.of("setup.fowSetupDecks.importDeckEditorConfigButton"), Lang.of(game), game),
                 List.of(Buttons.blue("fowSetupDeckConfigImportModal~MDL", "Continue"), Buttons.CANCEL));
     }
 

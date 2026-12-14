@@ -34,6 +34,12 @@ class Ping extends GameStateSubcommand {
                 channel = game.getMainGameChannel();
             }
         }
-        MessageHelper.sendMessageToChannel(channel, "Ping Game: " + game.getPing());
+        MessageHelper.sendMessageToChannel(
+                channel,
+                Texts.getBean()
+                        .render(
+                                Msg.of("setup.ping.pingGame").with("game", String.valueOf(game.getPing())),
+                                Lang.of(game),
+                                game));
     }
 }

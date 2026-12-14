@@ -397,14 +397,20 @@ public class DreamUnitsHandler {
         if (!player.hasUnit("dream_mech")) return;
         String[] parts = FROM_.split(buttonID.replace("dream_recurring_mech_paid_", ""), 2);
         if (parts.length != 2) {
-            MessageHelper.sendMessageToEventChannel(event, "Could not parse that _Recurring_ payment confirmation.");
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Texts.getBean()
+                            .render(Msg.of("common.dreamUnits.couldNotParseRecurringPayment"), Lang.of(game), game));
             return;
         }
 
         int remaining = Integer.parseInt(parts[0]);
         List<Button> buttons = getRecurringMechPlanetButtons(game, player, remaining, parts[1]);
         if (buttons.isEmpty()) {
-            MessageHelper.sendMessageToEventChannel(event, "There are no valid planets for _The Recurring_ anymore.");
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Texts.getBean()
+                            .render(Msg.of("common.dreamUnits.thereNoValidPlanetsRecurring"), Lang.of(game), game));
             return;
         }
 
@@ -421,13 +427,22 @@ public class DreamUnitsHandler {
         if (!player.hasUnit("dream_mech")) return;
         String[] parts = TO_.split(buttonID.replace("dream_recurring_mech_", ""), 2);
         if (parts.length != 2) {
-            MessageHelper.sendMessageToEventChannel(event, "Could not parse that _Recurring_ placement.");
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Texts.getBean()
+                            .render(Msg.of("common.dreamUnits.couldNotParseRecurringPlacement"), Lang.of(game), game));
             return;
         }
         int remaining = Integer.parseInt(parts[0]);
         String[] planetParts = FROM_.split(parts[1], 2);
         if (planetParts.length != 2) {
-            MessageHelper.sendMessageToEventChannel(event, "Could not parse that _Recurring_ destination.");
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.dreamUnits.couldNotParseRecurringDestination"),
+                                    Lang.of(game),
+                                    game));
             return;
         }
 
@@ -436,7 +451,9 @@ public class DreamUnitsHandler {
         if (tile == null
                 || getRecurringMechPlanetButtons(game, player, remaining, planetParts[1]).stream()
                         .noneMatch(button -> button.getCustomId().equals(buttonID))) {
-            MessageHelper.sendMessageToEventChannel(event, "That is not a valid planet for _The Recurring_.");
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Texts.getBean().render(Msg.of("common.dreamUnits.notValidPlanetRecurring"), Lang.of(game), game));
             return;
         }
 

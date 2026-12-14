@@ -539,7 +539,7 @@ public class ExploreService {
             AddUnitService.addUnits(event, tile, game, player.getColor(), "1 inf " + planetName);
             MessageHelper.sendMessageToChannel(
                     (MessageChannel) event.getChannel(),
-                    "Infantry added due to presence of The Lord (a Ghemina flagship) . Technically happens after exploring.");
+                    Texts.getBean().render(Msg.of("setup.explore.infantryAddedDuePresenceLord"), Lang.of(game), game));
         }
         if (game.playerHasLeaderUnlockedOrAlliance(player, "florzencommander")
                 && game.getPhaseOfGame().contains("agenda")) {

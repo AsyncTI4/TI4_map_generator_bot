@@ -94,7 +94,11 @@ public final class ButtonHelperTwilightsFall {
             if (unpickedSpliceCard.isEmpty()) {
                 MessageHelper.sendMessageToChannel(
                         privatePlayer.getCardsInfoThread(),
-                        "Tried to pick your queued splice card, but they were all already taken.");
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("common.buttonHelperTwilightsFall.triedPickQueuedSpliceCard"),
+                                        Lang.of(game),
+                                        game));
                 return false;
             } else {
                 MessageHelper.sendMessageToChannel(
@@ -191,7 +195,12 @@ public final class ButtonHelperTwilightsFall {
         }
 
         MessageHelper.sendMessageToChannel(
-                player.getCardsInfoThread(), "That splice queue prompt is no longer active.");
+                player.getCardsInfoThread(),
+                Texts.getBean()
+                        .render(
+                                Msg.of("common.buttonHelperTwilightsFall.spliceQueuePromptNoLonger"),
+                                Lang.of(game),
+                                game));
         return null;
     }
 
@@ -206,7 +215,11 @@ public final class ButtonHelperTwilightsFall {
         if (participants.getFirst() == player) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    "You are currently up to pick a splice card, and should just do that instead of queueing.");
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.buttonHelperTwilightsFall.currentlyUpPickSpliceCard"),
+                                    Lang.of(game),
+                                    game));
             return;
         }
         String spliceCard = buttonID.split("_")[1];
@@ -546,8 +559,14 @@ public final class ButtonHelperTwilightsFall {
         } else {
             MessageHelper.sendMessageToChannel(
                     startPlayer.getCorrectChannel(),
-                    "A splice has started with the following order of participants:\n"
-                            + getSpliceOrderString(participants));
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.buttonHelperTwilightsFall.spliceHasStartedFollowingOrder")
+                                            .with(
+                                                    "getSpliceOrderString",
+                                                    String.valueOf(getSpliceOrderString(participants))),
+                                    Lang.of(game),
+                                    game));
         }
 
         if (game.isVeiledHeartMode()) {
@@ -615,7 +634,13 @@ public final class ButtonHelperTwilightsFall {
                 participants.add(game.getPlayerFromColorOrFaction(faction));
         }
         if (participants.isEmpty()) {
-            MessageHelper.sendMessageToChannel(game.getMainGameChannel(), "There is no splice in progress to reverse.");
+            MessageHelper.sendMessageToChannel(
+                    game.getMainGameChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.buttonHelperTwilightsFall.thereNoSpliceProgressReverse"),
+                                    Lang.of(game),
+                                    game));
             return;
         }
         if (participants.size() > 1 && participants.get(0) == participants.get(1)) {
@@ -644,7 +669,14 @@ public final class ButtonHelperTwilightsFall {
         } else {
             MessageHelper.sendMessageToChannel(
                     game.getMainGameChannel(),
-                    "The splice order has been reversed. The new order is: \n" + getSpliceOrderString(participants));
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.buttonHelperTwilightsFall.spliceOrderHasBeenReversed")
+                                            .with(
+                                                    "getSpliceOrderString",
+                                                    String.valueOf(getSpliceOrderString(participants))),
+                                    Lang.of(game),
+                                    game));
         }
 
         game.removeStoredValue("reverseSpliceOrder");
@@ -927,7 +959,14 @@ public final class ButtonHelperTwilightsFall {
                     if ("ability".equalsIgnoreCase(type)) {
                         if (Mapper.getTech(cardID) == null) {
                             MessageHelper.sendMessageToChannel(
-                                    player.getCorrectChannel(), "Cannot find a " + type + " with the ID of " + cardID);
+                                    player.getCorrectChannel(),
+                                    Texts.getBean()
+                                            .render(
+                                                    Msg.of("common.buttonHelperTwilightsFall.cannotFindId")
+                                                            .with("type", String.valueOf(type))
+                                                            .with("cardID", String.valueOf(cardID)),
+                                                    Lang.of(game),
+                                                    game));
                             return;
                         }
                         player.addTech(cardID);
@@ -941,7 +980,14 @@ public final class ButtonHelperTwilightsFall {
                     if ("genome".equalsIgnoreCase(type)) {
                         if (Mapper.getLeader(cardID) == null) {
                             MessageHelper.sendMessageToChannel(
-                                    player.getCorrectChannel(), "Cannot find a " + type + " with the ID of " + cardID);
+                                    player.getCorrectChannel(),
+                                    Texts.getBean()
+                                            .render(
+                                                    Msg.of("common.buttonHelperTwilightsFall.cannotFindId")
+                                                            .with("type", String.valueOf(type))
+                                                            .with("cardID", String.valueOf(cardID)),
+                                                    Lang.of(game),
+                                                    game));
                             return;
                         }
                         player.addLeader(cardID);
@@ -955,7 +1001,14 @@ public final class ButtonHelperTwilightsFall {
                     if ("units".equalsIgnoreCase(type)) {
                         if (Mapper.getUnit(cardID) == null) {
                             MessageHelper.sendMessageToChannel(
-                                    player.getCorrectChannel(), "Cannot find a " + type + " with the ID of " + cardID);
+                                    player.getCorrectChannel(),
+                                    Texts.getBean()
+                                            .render(
+                                                    Msg.of("common.buttonHelperTwilightsFall.cannotFindId")
+                                                            .with("type", String.valueOf(type))
+                                                            .with("cardID", String.valueOf(cardID)),
+                                                    Lang.of(game),
+                                                    game));
                             return;
                         }
                         UnitModel unitModel = Mapper.getUnit(cardID);
@@ -1132,12 +1185,19 @@ public final class ButtonHelperTwilightsFall {
         game.setStoredValue("paid6ForSplice", "yes");
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                "The **Magus** holder has chosen to pay the 3 resources and 3 influence for an extra draw.");
+                Texts.getBean()
+                        .render(
+                                Msg.of("common.buttonHelperTwilightsFall.magusHolderHasChosenPay"),
+                                Lang.of(game),
+                                game));
         List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "both");
         Button DoneExhausting = Buttons.DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT;
         buttons.add(DoneExhausting);
         MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(), "Please pay the 3 resources and 3 influence.", buttons);
+                player.getCorrectChannel(),
+                Texts.getBean()
+                        .render(Msg.of("common.buttonHelperTwilightsFall.pay3ResourcesAnd3"), Lang.of(game), game),
+                buttons);
     }
 
     public static void drawParadigm(Game game, Player player, ButtonInteractionEvent event, boolean scPara) {

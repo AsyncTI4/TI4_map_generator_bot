@@ -295,7 +295,7 @@ public class PlayHeroService {
                 buttons.add(Buttons.DONE_DELETE_BUTTONS);
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        "Use these buttons to gain 2 command tokens, then draw 1 action card.",
+                        Texts.getBean().render(Msg.of("common.playHero.useTheseButtonsGain2"), Lang.of(game), game),
                         buttons);
             }
             case "obsidianhero" -> {
@@ -335,7 +335,9 @@ public class PlayHeroService {
                 if (!game.isTwilightsFallMode() && isElysium(game, tile)) {
                     tile.addToken("attachment_titanshero.png", "elysium");
                     MessageHelper.sendMessageToChannel(
-                            event.getMessageChannel(), "Elysium has had Ul The Progenitor attached, and been readied.");
+                            event.getMessageChannel(),
+                            Texts.getBean()
+                                    .render(Msg.of("common.playHero.elysiumHasHadUlProgenitor"), Lang.of(game), game));
                     PlanetService.refreshPlanet(player, "elysium");
                 } else {
                     ButtonHelperRelics.offerTitansHeroButtons(player, game, event);
@@ -368,7 +370,11 @@ public class PlayHeroService {
                 MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        "You will unfortunately need to use dicecord's `/roll` command for the SPACE CANNON and BOMBARDMENT of all your units against one system and planet respectively.");
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("common.playHero.willUnfortunatelyNeedUseDicecord"),
+                                        Lang.of(game),
+                                        game));
             }
             case "ardentiahero" -> ArdentiaLeadersHandler.startArdentiaHero(event, game, player);
             case "revenantkairnhero" -> RevenantLeadersHandler.startRevKairnHero(event, game, player);
@@ -416,7 +422,8 @@ public class PlayHeroService {
             case "ghotihero" ->
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
-                        "Please choose the systems in which you wish to resolve Nmenmede, the Ghoti hero.",
+                        Texts.getBean()
+                                .render(Msg.of("common.playHero.chooseSystemsWhichWishResolve"), Lang.of(game), game),
                         ButtonHelperHeroes.getTilesToGhotiHeroIn(player, game));
             case "gledgehero" -> ButtonHelperHeroes.resolveGledgeHero(player, game);
             case "khraskhero" -> {
@@ -428,7 +435,11 @@ public class PlayHeroService {
             case "mortheushero" ->
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
-                        "Please choose the systems in which you wish to resolve Bayan, the Mortheus hero.",
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("common.playHero.chooseSystemsWhichWishResolveBayan"),
+                                        Lang.of(game),
+                                        game),
                         ButtonHelperHeroes.getTilesToGlimmersHeroIn(player, game));
             case "axishero" -> ButtonHelperHeroes.resolveAxisHeroStep1(player);
             case "lanefirhero" -> ButtonHelperHeroes.resolveLanefirHeroStep1(player, game);
@@ -446,7 +457,7 @@ public class PlayHeroService {
             case "lizhohero" ->
                 MessageHelper.sendMessageToChannelWithButton(
                         event.getMessageChannel(),
-                        "You may use the buttons in your `#cards-info` thread to set traps, then when you're done with that, press the following button to start distributing 12 fighters.",
+                        Texts.getBean().render(Msg.of("common.playHero.mayUseButtonsCardsInfo"), Lang.of(game), game),
                         Buttons.green(
                                 "lizhoHeroFighterResolution", Msg.of("common.game.distribute.button"), Lang.of(game)));
             case "solhero" -> {
@@ -545,8 +556,15 @@ public class PlayHeroService {
                     if (!buttons.isEmpty()) {
                         MessageHelper.sendMessageToChannelWithButtons(
                                 player.getCorrectChannel(),
-                                "Use buttons to remove a command token from "
-                                        + tile.getRepresentationForButtons(game, player) + " or an adjacent tile.",
+                                Texts.getBean()
+                                        .render(
+                                                Msg.of("common.playHero.useButtonsRemoveCommandToken")
+                                                        .with(
+                                                                "tile",
+                                                                String.valueOf(tile.getRepresentationForButtons(
+                                                                        game, player))),
+                                                Lang.of(game),
+                                                game),
                                 buttons);
                     }
                 }
@@ -565,7 +583,8 @@ public class PlayHeroService {
                 if (!removeCCs.isEmpty()) {
                     MessageHelper.sendMessageToChannelWithButtons(
                             player.getCorrectChannel(),
-                            "Use buttons to remove 1 of your command tokens from the game board.",
+                            Texts.getBean()
+                                    .render(Msg.of("common.playHero.useButtonsRemove1Command"), Lang.of(game), game),
                             removeCCs);
                 }
                 game.setStoredValue("vaylerianHeroActive", "true");
@@ -866,14 +885,15 @@ public class PlayHeroService {
                 List<Button> buttons = ButtonHelperHeroes.getCabalHeroButtons(player, game);
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
-                        "Use buttons to roll some dice, and maybe even capture some stuff.",
+                        Texts.getBean().render(Msg.of("common.playHero.useButtonsRollSomeDice"), Lang.of(game), game),
                         buttons);
             }
             case "eventhero" -> {
                 List<Button> buttons = ButtonHelperHeroes.getCabalHeroButtons(player, game);
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
-                        "Use buttons to roll some dice, and maybe even kill some stuff.",
+                        Texts.getBean()
+                                .render(Msg.of("common.playHero.useButtonsRollSomeDiceAnd"), Lang.of(game), game),
                         buttons);
             }
             case "yssarilhero" -> {
@@ -1028,7 +1048,8 @@ public class PlayHeroService {
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), acRevealMessage.toString());
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), acDrawMessage.toString());
         MessageHelper.sendMessageToChannel(
-                event.getMessageChannel(), "All non-component action cards have been reshuffled back into the deck.");
+                event.getMessageChannel(),
+                Texts.getBean().render(Msg.of("common.playHero.allNonComponentActionCards"), Lang.of(game), game));
         ActionCardHelper.sendActionCardInfo(game, player);
         ButtonHelper.checkACLimit(game, player);
         if (noMoreComponentActionCards) {

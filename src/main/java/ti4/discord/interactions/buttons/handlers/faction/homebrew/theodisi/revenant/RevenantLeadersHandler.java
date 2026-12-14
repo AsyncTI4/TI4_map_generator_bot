@@ -806,7 +806,12 @@ public class RevenantLeadersHandler {
             List<TechnologyModel> techs = getRevKryxosTechs(game, player, opponent, tile);
             if (techs.isEmpty()) {
                 MessageHelper.sendMessageToChannel(
-                        event.getMessageChannel(), "No eligible technology remains for the second research.");
+                        event.getMessageChannel(),
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("common.revenantLeaders.noEligibleTechnologyRemainsSecond"),
+                                        Lang.of(game),
+                                        game));
                 return;
             }
             ButtonHelper.deleteMessage(event);

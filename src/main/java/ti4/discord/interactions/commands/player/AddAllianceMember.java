@@ -88,19 +88,23 @@ public class AddAllianceMember extends GameStateSubcommand {
             MahactTokenService.addMahactToken(game, player, otherPlayer.getColor());
             MessageHelper.sendMessageToChannel(
                     otherPlayer.getCorrectChannel(),
-                    "Heads up, " + otherPlayer.getRepresentation()
-                            + ", in an alliance game with Mahact as an alliance partner, you do not get Mahact's alliance. "
-                            + " They instead grab a command token from your reinforcements and put it in their fleet pool."
-                            + " This is because Dane thought Mahact's commander was too powerful to share.");
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.addAllianceMember.headsUpAllianceGameMahact")
+                                            .with("otherPlayer", String.valueOf(otherPlayer.getRepresentation())),
+                                    Lang.of(game),
+                                    game));
         }
         if (otherPlayer.hasAbility("edict")) {
             MahactTokenService.addMahactToken(game, otherPlayer, player.getColor());
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    "Heads up, " + player.getRepresentation()
-                            + ", in an alliance game with Mahact as an alliance partner, you do not get Mahact's alliance. "
-                            + " They instead grab a command token from your reinforcements and put it in their fleet pool."
-                            + " This is because Dane thought Mahact's commander was too powerful to share.");
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.addAllianceMember.headsUpAllianceGameMahactAs")
+                                            .with("player", String.valueOf(player.getRepresentation())),
+                                    Lang.of(game),
+                                    game));
         }
         String msg = player.getRepresentationUnfogged() + otherPlayer.getRepresentationUnfogged()
                 + " pinging you into this.";

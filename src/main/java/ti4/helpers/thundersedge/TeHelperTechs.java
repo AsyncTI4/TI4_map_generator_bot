@@ -319,11 +319,23 @@ public final class TeHelperTechs {
             Tile t = game.getTileByPosition(pos);
             t.getSpaceUnitHolder().addToken(Constants.TOKEN_INGRESS);
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "Ingress token added to " + t.getRepresentation() + ".");
+                    player.getCorrectChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.teHelperTechs.ingressTokenAdded")
+                                            .with("t", String.valueOf(t.getRepresentation())),
+                                    Lang.of(game),
+                                    game));
             initializePlanesplitterStep2(game, player, event);
             ButtonHelper.deleteMessage(event);
         } else {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "Error with " + buttonID);
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.teHelperTechs.error").with("buttonID", String.valueOf(buttonID)),
+                                    Lang.of(game),
+                                    game));
         }
     }
 
@@ -385,7 +397,13 @@ public final class TeHelperTechs {
             Tile t = game.getTileByPosition(pos);
             t.getSpaceUnitHolder().removeToken(Constants.TOKEN_INGRESS);
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "Ingress token removed from " + t.getRepresentation() + ".");
+                    player.getCorrectChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.teHelperTechs.ingressTokenRemovedFrom")
+                                            .with("t", String.valueOf(t.getRepresentation())),
+                                    Lang.of(game),
+                                    game));
             ButtonHelper.deleteMessage(event);
         }
     }

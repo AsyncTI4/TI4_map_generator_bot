@@ -122,7 +122,12 @@ public class ZephyrionLeaderHandler {
         Tile tile = game.getTileByPosition(pos);
         if (p2 == null || tile == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "Could not resolve ship destruction, please resolve manually.");
+                    event.getMessageChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.zephyrionLeader.couldNotResolveShipDestruction"),
+                                    Lang.of(game),
+                                    game));
             ButtonHelper.deleteMessage(event);
             return;
         }

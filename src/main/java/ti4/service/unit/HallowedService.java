@@ -21,6 +21,7 @@ import ti4.helpers.RegexHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -165,7 +166,9 @@ public class HallowedService {
         }
         buttons.add(Buttons.red("deleteButtons", "Done"));
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getMessageChannel(), "Choose a Hallowed unit to remove its token.", buttons);
+                event.getMessageChannel(),
+                Texts.getBean().render(Msg.of("common.hallowed.chooseHallowedUnitRemoveIts"), Lang.of(game), game),
+                buttons);
     }
 
     @ButtonHandler("removeHallowedUnit_")
@@ -183,8 +186,15 @@ public class HallowedService {
             ButtonHelper.deleteTheOneButton(event);
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "A HALLOWED token was removed from 1 " + unit.unitName().toLowerCase()
-                            + ". Please press the Cancel Hit button.");
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.hallowed.hallowedTokenWasRemovedFrom")
+                                            .with(
+                                                    "unit",
+                                                    String.valueOf(
+                                                            unit.unitName().toLowerCase())),
+                                    Lang.of(game),
+                                    game));
             game.getRealPlayers()
                     .forEach(player -> ValdyrjurBreakthroughHandler.offerSejdFateWeaving(event, game, player));
         });

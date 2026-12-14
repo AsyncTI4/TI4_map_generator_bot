@@ -341,7 +341,14 @@ public class PlayerStatsService {
                 }
             }
         } catch (Exception e) {
-            MessageHelper.sendMessageToEventChannel(event, "Could not parse number for: " + optionName);
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.playerStats.couldNotParseNumber")
+                                            .with("optionName", String.valueOf(optionName)),
+                                    Lang.of(game),
+                                    game));
         }
     }
 

@@ -234,7 +234,9 @@ public class OblivionTechHandler {
         Integer handIndex = player.getActionCards().get(acId);
         if (handIndex == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "Could not prepare that action card to play.");
+                    event.getMessageChannel(),
+                    Texts.getBean()
+                            .render(Msg.of("common.oblivionTech.couldNotPrepareActionCard"), Lang.of(game), game));
             ButtonHelper.deleteMessage(event);
             return;
         }

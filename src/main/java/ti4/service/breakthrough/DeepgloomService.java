@@ -57,7 +57,8 @@ public final class DeepgloomService {
                         Msg.of("common.game.debtEnable.button"),
                         Lang.of(game),
                         FactionEmojis.Yssaril);
-        Button controlIndividually = Buttons.gray("yssarilbtIndividualControl", "Control usage per player");
+        Button controlIndividually = Buttons.gray(
+                "yssarilbtIndividualControl", Msg.of("common.deepgloom.controlUsagePerPlayer.button"), Lang.of(game));
         Button revokeAll = Buttons.gray("yssarilbtRevokeAll", Msg.of("common.game.revoke.button"), Lang.of(game));
 
         List<Button> buttons = List.of(enableDisableDebt, controlIndividually, revokeAll);

@@ -53,7 +53,8 @@ public class KairnUnitHandler {
 
         if (planet.getUnitCount(UnitType.Mech, player) != 2) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "This planet does not have exactly 2 Excavators (Kairn mechs).");
+                    event.getMessageChannel(),
+                    Texts.getBean().render(Msg.of("common.kairnUnit.planetDoesNotExactly2"), Lang.of(game), game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -61,7 +62,9 @@ public class KairnUnitHandler {
         Set<String> traits = planet.getPlanetTypes();
         if (traits.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "This planet does not have an exploration trait.");
+                    event.getMessageChannel(),
+                    Texts.getBean()
+                            .render(Msg.of("common.kairnUnit.planetDoesNotExplorationTrait"), Lang.of(game), game));
             ButtonHelper.deleteMessage(event);
             return;
         }

@@ -25,7 +25,9 @@ class FrankenDrazFactionLimit extends GameStateSubcommand {
         Game game = getGame();
         if (game.getActiveBagDraft() != null && !(game.getActiveBagDraft() instanceof FrankenDrazDraft)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, "This command can only be used before a draft starts or in a FrankenDraz draft.");
+                    event,
+                    Texts.getBean()
+                            .render(Msg.of("setup.frankenDrazFactionLimit.commandCanOnlyBeUsed"), Lang.of(game), game));
             return;
         }
 
@@ -38,6 +40,12 @@ class FrankenDrazFactionLimit extends GameStateSubcommand {
 
         game.setStoredValue("frankenLimit" + DraftCategory.FACTION, String.valueOf(limit));
         MessageHelper.sendMessageToEventChannel(
-                event, "FrankenDraz faction draft limit set to " + limit + " per player.");
+                event,
+                Texts.getBean()
+                        .render(
+                                Msg.of("setup.frankenDrazFactionLimit.frankendrazFactionDraftLimitSet")
+                                        .with("limit", String.valueOf(limit)),
+                                Lang.of(game),
+                                game));
     }
 }

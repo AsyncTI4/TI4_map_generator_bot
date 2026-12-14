@@ -52,11 +52,25 @@ class DraftManagerReplacePlayer extends GameStateSubcommand {
             }
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    "Replaced player in draft: " + oldPlayerUserId + " with "
-                            + game.getPlayer(newPlayerUserId).getPing());
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("setup.draftManagerReplacePlayer.replacedPlayerDraft")
+                                            .with("oldPlayerUserId", String.valueOf(oldPlayerUserId))
+                                            .with(
+                                                    "game",
+                                                    String.valueOf(game.getPlayer(newPlayerUserId)
+                                                            .getPing())),
+                                    Lang.of(game),
+                                    game));
         } catch (IllegalArgumentException e) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), "Could not replace player in draft: " + e.getMessage());
+                    event.getChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("setup.draftManagerReplacePlayer.couldNotReplacePlayerDraft")
+                                            .with("error", String.valueOf(e.getMessage())),
+                                    Lang.of(game),
+                                    game));
         }
     }
 }

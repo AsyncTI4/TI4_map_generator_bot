@@ -37,13 +37,25 @@ class HeroPlay extends GameStateSubcommand {
 
         if (playerLeader == null) {
             MessageHelper.sendMessageToEventChannel(
-                    event, "Leader '" + leader + "'' could not be found. The leader might have been purged earlier.");
+                    event,
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.heroPlay.leaderCouldNotBeFound")
+                                            .with("leader", String.valueOf(leader)),
+                                    Lang.of(game),
+                                    game));
             return;
         }
 
         if (playerLeader.isLocked()) {
             MessageHelper.sendMessageToEventChannel(
-                    event, "Leader is locked, use command to unlock `/leaders unlock leader:" + leader + "`");
+                    event,
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.heroPlay.leaderLockedUseCommandUnlock")
+                                            .with("leader", String.valueOf(leader)),
+                                    Lang.of(game),
+                                    game));
             MessageHelper.sendMessageToEventChannel(event, Helper.getLeaderLockedRepresentation(playerLeader));
             return;
         }

@@ -134,7 +134,11 @@ public class AuctionFrankenDraftService {
             if (category == DraftCategory.DRAFTORDER) {
                 MessageHelper.sendMessageToChannel(
                         auctionLogChannel(game),
-                        "Table positions cannot be banned or mulliganed, so the pool is kept.");
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("setup.auctionFrankenDraft.tablePositionsCannotBeBanned"),
+                                        Lang.of(game),
+                                        game));
             } else {
                 MessageHelper.sendMessageToChannel(
                         auctionLogChannel(game),
@@ -409,12 +413,20 @@ public class AuctionFrankenDraftService {
             }
             MessageHelper.sendMessageToChannelWithButton(
                     player.getCardsInfoThread(),
-                    "You may have the bot select the first remaining component when it is your turn.",
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("setup.auctionFrankenDraft.mayBotSelectFirstRemaining"),
+                                    Lang.of(game),
+                                    game),
                     Buttons.gray(
                             player.factionButtonChecker() + ACTION_PREFIX + ";auto;" + nomination, "Toggle Auto-pick"));
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    "Optionally rank components for auto-pick, in preference order.",
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("setup.auctionFrankenDraft.optionallyRankComponentsAutoPick"),
+                                    Lang.of(game),
+                                    game),
                     rankButtons(game, player, nomination));
             sendDraftedComponentsButton(player);
         }
@@ -809,7 +821,11 @@ public class AuctionFrankenDraftService {
     private void sendDraftedComponentsButton(Player player) {
         MessageHelper.sendMessageToChannelWithButton(
                 player.getCardsInfoThread(),
-                "View the components you have drafted so far.",
+                Texts.getBean()
+                        .render(
+                                Msg.of("setup.auctionFrankenDraft.viewComponentsDraftedSoFar"),
+                                Lang.of(player.getGame()),
+                                player.getGame()),
                 Buttons.gray(
                         player.factionButtonChecker() + ACTION_PREFIX + ";showDrafted", "Show Drafted Components"));
     }

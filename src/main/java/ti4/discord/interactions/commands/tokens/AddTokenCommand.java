@@ -49,7 +49,14 @@ public class AddTokenCommand extends AddRemoveTokenCommand {
         tokenName = StringUtils.substringBefore(tokenName, " ");
         tokenName = AliasHandler.resolveAttachment(tokenName);
         if (!Mapper.isValidToken(tokenName)) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Token not found: " + tokenName);
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.addTokenCommand.tokenNotFound")
+                                            .with("tokenName", String.valueOf(tokenName)),
+                                    Lang.of(game),
+                                    game));
             return;
         }
         addToken(event, tile, tokenName, game);

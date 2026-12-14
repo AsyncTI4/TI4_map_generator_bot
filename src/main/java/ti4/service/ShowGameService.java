@@ -24,6 +24,9 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.DisplayType;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.image.map.MapRenderPipeline;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -300,13 +303,27 @@ public class ShowGameService {
             channel = game.getBotMapUpdatesThread();
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "Map Image sent to " + game.getBotMapUpdatesThread().getJumpUrl());
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.showGame.mapImageSent")
+                                            .with(
+                                                    "game",
+                                                    String.valueOf(game.getBotMapUpdatesThread()
+                                                            .getJumpUrl())),
+                                    Lang.of(game),
+                                    game));
         } else {
             Optional<MessageChannel> privateChannel = redirectedPrivateChannel(game, event);
             if (privateChannel.isPresent()) {
                 channel = privateChannel.get();
                 MessageHelper.sendMessageToChannel(
-                        event.getMessageChannel(), "Map Image sent to " + channel.getJumpUrl());
+                        event.getMessageChannel(),
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("common.showGame.mapImageSentByChannel")
+                                                .with("channel", String.valueOf(channel.getJumpUrl())),
+                                        Lang.of(game),
+                                        game));
             }
         }
         return channel;

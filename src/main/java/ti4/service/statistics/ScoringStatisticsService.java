@@ -20,6 +20,9 @@ import ti4.executors.ExecutionLockType;
 import ti4.game.Game;
 import ti4.game.persistence.ConsumeGameUtility;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.statistics.game.WinningPathBreakdown;
 import ti4.service.statistics.game.WinningPathHelper;
@@ -55,7 +58,13 @@ public class ScoringStatisticsService {
         boolean pokOnly = event.getOption(Constants.POK_ONLY, false, OptionMapping::getAsBoolean);
         boolean pokCompare = event.getOption(Constants.POK_COMPARE, false, OptionMapping::getAsBoolean);
         if (pokOnly && pokCompare) {
-            MessageHelper.sendMessageToEventChannel(event, "Choose either `pok_only` or `pok_compare`, not both.");
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.scoringStatistics.chooseEitherPokOnlyOr"),
+                                    Lang.of(event, null),
+                                    null));
             return;
         }
         ScoringView view = pokOnly ? ScoringView.POK_ONLY : pokCompare ? ScoringView.POK_COMPARE : ScoringView.TE;
@@ -82,7 +91,8 @@ public class ScoringStatisticsService {
             case POK_COMPARE ->
                 buildReport(thundersEdgeWinners, Optional.of(new Sample(prophecyOfKingsWinners)), THUNDERS_EDGE_GAMES);
         };
-        MessageHelper.sendMessageToThread(event.getChannel(), "Scoring statistics", report);
+        MessageHelper.sendMessageToThread(
+                event.getChannel(), Msg.of("common.scoringStatistics.scoringStatistics"), Lang.of(event, null), report);
     }
 
     private static void addWinner(Game game, List<WinningPathBreakdown> winners) {

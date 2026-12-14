@@ -14,7 +14,9 @@ import ti4.helpers.settingsFramework.settings.BooleanSetting;
 import ti4.helpers.settingsFramework.settings.IntegerRangeSetting;
 import ti4.helpers.settingsFramework.settings.IntegerSetting;
 import ti4.helpers.settingsFramework.settings.SettingInterface;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.MapTemplateModel;
 import ti4.service.emoji.MiscEmojis;
@@ -223,6 +225,7 @@ public class MiltySliceDraftableSettings extends SettingsMenu {
         }
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                "The number of blue tiles per player in the map template changed, your slice settings have been reset to accomodate the change.");
+                Texts.getBean()
+                        .render(Msg.of("common.gameSettings.numberBlueTilesPerPlayer"), Lang.of(event, null), null));
     }
 }

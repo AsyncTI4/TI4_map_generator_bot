@@ -67,8 +67,17 @@ class PoSetDeck extends GameStateSubcommand {
         if (stage1IdList.isEmpty() && stage2IdList.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    "Public objective stage 1 deck: " + getGame().getPublicObjectives1() + "\n"
-                            + "Public objective stage 2 deck: " + getGame().getPublicObjectives2());
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("status.poSetDeck.publicObjectiveStage1Deck")
+                                            .with(
+                                                    "getGame",
+                                                    String.valueOf(getGame().getPublicObjectives1()))
+                                            .with(
+                                                    "getGame2",
+                                                    String.valueOf(getGame().getPublicObjectives2())),
+                                    Lang.of(getGame()),
+                                    getGame()));
         }
     }
 
@@ -81,7 +90,14 @@ class PoSetDeck extends GameStateSubcommand {
     private static boolean validateIds(List<String> ids, SlashCommandInteractionEvent event) {
         for (String id : ids) {
             if (!Mapper.getPublicObjectives().containsKey(id)) {
-                MessageHelper.sendMessageToChannel(event.getChannel(), "Invalid public objective id: " + id);
+                MessageHelper.sendMessageToChannel(
+                        event.getChannel(),
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("status.poSetDeck.invalidPublicObjectiveId")
+                                                .with("id", String.valueOf(id)),
+                                        Lang.of(event, null),
+                                        null));
                 return false;
             }
         }

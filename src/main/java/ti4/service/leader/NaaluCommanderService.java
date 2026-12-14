@@ -64,7 +64,9 @@ public class NaaluCommanderService {
         buttons.add(Buttons.blue("naaluCPN", Msg.of("common.game.notes.button"), Lang.of(game)));
         buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
         MessageHelper.sendMessageToEventChannelWithButtons(
-                event, "You can press this button if you wish to view your neighbors promissory notes", buttons);
+                event,
+                Texts.getBean().render(Msg.of("common.naaluCommander.canPressButtonIfWish"), Lang.of(game), game),
+                buttons);
     }
 
     public static void naaluCommanderPN(GenericInteractionCreateEvent event, Game game, Player player) {

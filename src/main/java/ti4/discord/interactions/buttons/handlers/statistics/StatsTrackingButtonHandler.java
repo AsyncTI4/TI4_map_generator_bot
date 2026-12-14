@@ -46,7 +46,9 @@ public class StatsTrackingButtonHandler {
                     Texts.getBean().render(Msg.of("common.game.stats"), Lang.of(game), game));
         } else {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "Stats will be tracked for the replaced player.");
+                    event.getMessageChannel(),
+                    Texts.getBean()
+                            .render(Msg.of("common.statsTracking.statsWillBeTrackedReplaced"), Lang.of(game), game));
         }
         ButtonHelper.deleteMessage(event);
     }

@@ -529,7 +529,10 @@ public class CreateGameService {
             - Aggressive -- Likes to exploit military weakness to extort and/or claim land, even early in the game, and even if the objectives don't necessarily relate. Their slice is where their plastic is, and that plastic may be in your home system.\s""";
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.green("anonDeclare_Friendly", "Friendly"));
-        buttons.add(Buttons.blue("anonDeclare_No Strong Preference", "No Strong Preference"));
+        buttons.add(Buttons.blue(
+                "anonDeclare_No Strong Preference",
+                Msg.of("setup.createGame.noStrongPreference.button"),
+                Lang.of(game)));
         buttons.add(Buttons.red("anonDeclare_Aggressive", "Aggressive"));
         MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(game.getActionsChannel(), aggressionMsg, buttons);
     }

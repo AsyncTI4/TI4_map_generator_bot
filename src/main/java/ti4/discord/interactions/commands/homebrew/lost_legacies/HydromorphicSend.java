@@ -34,7 +34,13 @@ class HydromorphicSend extends GameStateSubcommand {
         Player sender = getPlayer();
         Player receiver = CommandHelper.getOtherPlayerFromEvent(game, event);
         if (receiver == null || receiver == sender) {
-            MessageHelper.sendMessageToEventChannel(event, "Choose another player to receive the Hydromorphic card.");
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.hydromorphicSend.chooseAnotherPlayerReceiveHydromorphic"),
+                                    Lang.of(game),
+                                    game));
             return;
         }
         int identifier = event.getOption(Constants.HYDROMORPHIC_CARD_ID).getAsInt();

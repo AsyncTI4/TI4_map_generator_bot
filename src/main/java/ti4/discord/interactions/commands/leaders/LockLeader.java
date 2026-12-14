@@ -38,6 +38,13 @@ class LockLeader extends GameStateSubcommand {
             return;
         }
         playerLeader.setLocked(true);
-        MessageHelper.sendMessageToEventChannel(event, "Leader '" + playerLeader.getId() + "'' locked");
+        MessageHelper.sendMessageToEventChannel(
+                event,
+                Texts.getBean()
+                        .render(
+                                Msg.of("common.lockLeader.leaderLocked")
+                                        .with("playerLeader", String.valueOf(playerLeader.getId())),
+                                Lang.of(getGame()),
+                                getGame()));
     }
 }

@@ -144,7 +144,8 @@ public class StartScenario extends GameStateSubcommand {
             game.setStoredValue("auctionObject", "relic_" + game.getAllRelics().getFirst());
             MessageHelper.sendMessageToChannelWithEmbed(
                     game.getMainGameChannel(),
-                    "Hacan has begun an auction on this relic:",
+                    Texts.getBean()
+                            .render(Msg.of("setup.startScenario.hacanHasBegunAuctionRelic"), Lang.of(game), game),
                     relic.getRepresentationEmbed());
         } else {
             String tech = drawRandomFactionTech(game);
@@ -152,7 +153,8 @@ public class StartScenario extends GameStateSubcommand {
             TechnologyModel relic = Mapper.getTech(tech);
             MessageHelper.sendMessageToChannelWithEmbed(
                     game.getMainGameChannel(),
-                    "Hacan has begun an auction on this technology:",
+                    Texts.getBean()
+                            .render(Msg.of("setup.startScenario.hacanHasBegunAuctionTechnology"), Lang.of(game), game),
                     relic.getRepresentationEmbed());
         }
 
@@ -179,7 +181,12 @@ public class StartScenario extends GameStateSubcommand {
         ButtonHelper.deleteMessage(event);
         String amount = buttonID.split("_")[1];
         MessageHelper.sendMessageToChannel(
-                player.getCardsInfoThread(), "You bid " + amount + " resources for the item.");
+                player.getCardsInfoThread(),
+                Texts.getBean()
+                        .render(
+                                Msg.of("setup.startScenario.bidResourcesItem").with("amount", String.valueOf(amount)),
+                                Lang.of(game),
+                                game));
         game.setStoredValue(player.getFaction() + "bidAmount", amount);
 
         int amountRemaining = 0;
@@ -227,8 +234,12 @@ public class StartScenario extends GameStateSubcommand {
             } else {
                 MessageHelper.sendMessageToChannel(
                         game.getMainGameChannel(),
-                        "Multiple people tied in the auction with a bid of " + highest
-                                + " resources. Buttons have been sent to Hacan to break the tie.");
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("setup.startScenario.multiplePeopleTiedAuctionBid")
+                                                .with("highest", String.valueOf(highest)),
+                                        Lang.of(game),
+                                        game));
                 List<Button> buttons = new ArrayList<>();
                 Player mentak = game.getPlayerFromColorOrFaction("hacan");
                 for (Player tied : highPlayers) {
@@ -241,7 +252,13 @@ public class StartScenario extends GameStateSubcommand {
             }
         } else {
             MessageHelper.sendMessageToChannel(
-                    game.getActionsChannel(), "There are " + amountRemaining + " players remaining who need to bid.");
+                    game.getActionsChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("setup.startScenario.therePlayersRemainingWhoNeed")
+                                            .with("amountRemaining", String.valueOf(amountRemaining)),
+                                    Lang.of(game),
+                                    game));
         }
     }
 
@@ -311,7 +328,9 @@ public class StartScenario extends GameStateSubcommand {
             nekro.setFleetCC(4);
             if (center == null) {
                 MessageHelper.sendMessageToEventChannel(
-                        event, "The center tile is missing, so Nekro's starting fleet was not placed.");
+                        event,
+                        Texts.getBean()
+                                .render(Msg.of("setup.startScenario.centerTileMissingSoNekro"), Lang.of(game), game));
             } else {
                 AddUnitService.addUnits(event, center, game, nekro.getColor(), "2 dread, 2 carriers, 4 ff, 4 inf o");
             }
@@ -323,7 +342,9 @@ public class StartScenario extends GameStateSubcommand {
         if (ghost != null) {
             if (gate == null) {
                 MessageHelper.sendMessageToEventChannel(
-                        event, "The Creuss gate tile is missing, so Creuss' starting fleet was not placed.");
+                        event,
+                        Texts.getBean()
+                                .render(Msg.of("setup.startScenario.creussGateTileMissingSo"), Lang.of(game), game));
             } else {
                 AddUnitService.addUnits(event, gate, game, ghost.getColor(), "1 cruiser, 1 carrier, 2 inf");
             }

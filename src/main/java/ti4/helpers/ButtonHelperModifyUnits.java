@@ -3398,7 +3398,10 @@ public final class ButtonHelperModifyUnits {
             }
         }
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getMessageChannel(), "Please choose the system you wish to move to.", buttons);
+                event.getMessageChannel(),
+                Texts.getBean()
+                        .render(Msg.of("common.buttonHelperModifyUnits.chooseSystemWishMove"), Lang.of(game), game),
+                buttons);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
@@ -3546,8 +3549,14 @@ public final class ButtonHelperModifyUnits {
         if (game.isFowMode()) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    "Used _Contractual Obligations_ to force " + targetPlayer.getRepresentationNoPing()
-                            + " to produce 1 ship.");
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.buttonHelperModifyUnits.usedContractualObligationsForceProduce")
+                                            .with(
+                                                    "targetPlayer",
+                                                    String.valueOf(targetPlayer.getRepresentationNoPing())),
+                                    Lang.of(game),
+                                    game));
         }
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }

@@ -92,15 +92,27 @@ class ThirtyKRelicBoardButtonHandler {
         Planet planet = game.getPlanetsInfo().get(planetName);
         if (tile == null || planet == null || ThirtyKRelicHooks.blockedForChronoReturn(game, player, planet)) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "The infantry cannot be placed back on that planet any more.");
+                    event.getMessageChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.thirtyKRelicBoard.infantryCannotBePlacedBack"),
+                                    Lang.of(game),
+                                    game));
             ButtonHelper.deleteMessage(event);
             return;
         }
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 inf " + planetName);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                "The _Chrono Stasis_ field collapses: " + player.getRepresentationNoPing()
-                        + " placed 1 infantry back on " + Helper.getPlanetRepresentation(planetName, game) + ".");
+                Texts.getBean()
+                        .render(
+                                Msg.of("common.thirtyKRelicBoard.chronoStasisFieldCollapsesPlaced")
+                                        .with("player", String.valueOf(player.getRepresentationNoPing()))
+                                        .with(
+                                                "planet",
+                                                String.valueOf(Helper.getPlanetRepresentation(planetName, game))),
+                                Lang.of(game),
+                                game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -129,8 +141,13 @@ class ThirtyKRelicBoardButtonHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 inf " + choice);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                "A sleeper cell stirs: " + player.getRepresentationNoPing() + " placed 1 infantry on "
-                        + Helper.getPlanetRepresentation(choice, game) + " with _Deep Networks_.");
+                Texts.getBean()
+                        .render(
+                                Msg.of("common.thirtyKRelicBoard.sleeperCellStirsPlaced1")
+                                        .with("player", String.valueOf(player.getRepresentationNoPing()))
+                                        .with("planet", String.valueOf(Helper.getPlanetRepresentation(choice, game))),
+                                Lang.of(game),
+                                game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -186,7 +203,12 @@ class ThirtyKRelicBoardButtonHandler {
         List<String> tokens = ThirtyKRelicHooks.socialDissonanceTokens(game);
         if (tokens.contains(player.getFaction())) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "You already have an ownership token on _Social Dissonance_.");
+                    event.getMessageChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.thirtyKRelicBoard.alreadyOwnershipTokenSocialDissonance"),
+                                    Lang.of(game),
+                                    game));
             ButtonHelper.deleteMessage(event);
             return;
         }

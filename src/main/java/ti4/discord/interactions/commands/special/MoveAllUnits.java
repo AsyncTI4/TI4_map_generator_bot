@@ -58,7 +58,10 @@ class MoveAllUnits extends GameStateSubcommand {
         if (!fromEveryTile) {
             tileFrom = CommandHelper.getTile(event, game);
             if (tileFrom == null) {
-                MessageHelper.sendMessageToChannel(event.getChannel(), "Could not find the system you're moving from.");
+                MessageHelper.sendMessageToChannel(
+                        event.getChannel(),
+                        Texts.getBean()
+                                .render(Msg.of("common.moveAllUnits.couldNotFindSystemRe"), Lang.of(game), game));
                 return;
             }
         }

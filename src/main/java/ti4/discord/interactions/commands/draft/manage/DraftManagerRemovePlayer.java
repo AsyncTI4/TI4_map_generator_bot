@@ -41,10 +41,23 @@ class DraftManagerRemovePlayer extends GameStateSubcommand {
         }
         try {
             draftManager.removePlayer(playerUserId);
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Removed player from draft: " + playerUserId);
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("setup.draftManagerRemovePlayer.removedPlayerFromDraft")
+                                            .with("playerUserId", String.valueOf(playerUserId)),
+                                    Lang.of(game),
+                                    game));
         } catch (IllegalArgumentException e) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), "Could not remove player from draft: " + e.getMessage());
+                    event.getChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("setup.draftManagerRemovePlayer.couldNotRemovePlayerFrom")
+                                            .with("error", String.valueOf(e.getMessage())),
+                                    Lang.of(game),
+                                    game));
         }
     }
 }

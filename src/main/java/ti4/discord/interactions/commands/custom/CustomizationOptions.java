@@ -190,7 +190,11 @@ class CustomizationOptions extends GameStateSubcommand {
             if (game.isFowMode()) {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
-                        "Fog games use the fog option New transactions instead: `/fow fow_options`, Game flow tab.");
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("status.customizationOptions.fogGamesUseFogOption"),
+                                        Lang.of(game),
+                                        game));
             } else {
                 game.setNewTransactionMethod(transMethod);
             }

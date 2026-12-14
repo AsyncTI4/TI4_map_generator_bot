@@ -67,7 +67,9 @@ public class SpeakerService {
         String group = MegagameGroupService.groupOf(game, newSpeaker);
         if (MegagameGroupService.isGroupSpeaker(game, newSpeaker)) {
             MessageHelper.sendMessageToChannel(
-                    politicsHolder.getCorrectChannel(), "That player is already the speaker of their group.");
+                    politicsHolder.getCorrectChannel(),
+                    Texts.getBean()
+                            .render(Msg.of("common.speaker.playerAlreadySpeakerTheirGroup"), Lang.of(game), game));
             return;
         }
         MegagameGroupService.setGroupSpeaker(game, group, newSpeaker);

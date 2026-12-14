@@ -40,7 +40,14 @@ class SpawnRefractureLayout extends GameStateSubcommand {
         int layout = event.getOption("layout", 0, OptionMapping::getAsInt);
         boolean withDemeter = event.getOption("with_demeter", Boolean.FALSE, OptionMapping::getAsBoolean);
         if (!RefractureLayoutRegistry.isConfigured(layout)) {
-            MessageHelper.sendMessageToEventChannel(event, "Refracture layout " + layout + " is not configured.");
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.spawnRefractureLayout.refractureLayoutNotConfigured")
+                                            .with("layout", String.valueOf(layout)),
+                                    Lang.of(game),
+                                    game));
             return;
         }
         if (!FractureService.spawnRefractureLayout(event, game, layout, withDemeter)) {
@@ -54,6 +61,13 @@ class SpawnRefractureLayout extends GameStateSubcommand {
         Player player = getPlayer();
         FractureService.spawnIngressTokens(event, game, player, null);
         MessageHelper.sendMessageToEventChannel(
-                event, "Refracture layout " + layout + (withDemeter ? " and Demeter II were placed." : " was placed."));
+                event,
+                Texts.getBean()
+                        .render(
+                                Msg.of("common.spawnRefractureLayout.refractureLayoutOther")
+                                        .with("layout", String.valueOf(layout))
+                                        .with("demeter", withDemeter ? "yes" : "no"),
+                                Lang.of(game),
+                                game));
     }
 }

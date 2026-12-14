@@ -48,7 +48,13 @@ public final class DSHelperBreakthroughs {
         Tile tile = game.getTileByPosition(game.getActiveSystem());
         AddTokenCommand.addToken(null, tile, Constants.FRONTIER, game);
         MessageHelper.sendMessageToChannel(
-                p1.getCorrectChannel(), "Added a frontier token to " + tile.getRepresentationForButtons());
+                p1.getCorrectChannel(),
+                Texts.getBean()
+                        .render(
+                                Msg.of("common.dSHelperBreakthroughs.addedFrontierToken")
+                                        .with("tile", String.valueOf(tile.getRepresentationForButtons())),
+                                Lang.of(game),
+                                game));
     }
 
     public static void cheiranBTExhaust(Game game, Player p1) {
@@ -196,7 +202,13 @@ public final class DSHelperBreakthroughs {
             }
         }
         MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(), "Choose an infantry to move into coexistence.", buttons);
+                player.getCorrectChannel(),
+                Texts.getBean()
+                        .render(
+                                Msg.of("common.dSHelperBreakthroughs.chooseInfantryMoveIntoCoexistence"),
+                                Lang.of(game),
+                                game),
+                buttons);
     }
 
     @ButtonHandler("readyBT")
@@ -251,7 +263,13 @@ public final class DSHelperBreakthroughs {
                     p2.getFactionEmojiOrColor()));
         }
         MessageHelper.sendMessageToChannelWithButtons(
-                p1.getCorrectChannel(), "Please choose a player to target with _Arms Brokerage_.", buttons);
+                p1.getCorrectChannel(),
+                Texts.getBean()
+                        .render(
+                                Msg.of("common.dSHelperBreakthroughs.choosePlayerTargetArmsBrokerage"),
+                                Lang.of(game),
+                                game),
+                buttons);
     }
 
     public static void kolumeBTStep1(Game game, Player player) {
@@ -494,9 +512,12 @@ public final class DSHelperBreakthroughs {
                 buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
                 MessageHelper.sendMessageToChannel(
                         p2.getCorrectChannel(),
-                        "Another player has purged a component (that isn't an action card). As such, "
-                                + p2.getRepresentation()
-                                + " is resolving _Erasure Corps_, either to ready the breakthrough, or to gain 1 command token.");
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("common.dSHelperBreakthroughs.anotherPlayerHasPurgedComponent")
+                                                .with("p2", String.valueOf(p2.getRepresentation())),
+                                        Lang.of(game),
+                                        game));
                 MessageHelper.sendMessageToChannel(
                         p2.getCorrectChannel(),
                         p2.getRepresentation()
@@ -560,7 +581,13 @@ public final class DSHelperBreakthroughs {
         if (so != null) {
             MessageHelper.sendMessageToChannel(
                     p1.getCardsInfoThread(),
-                    "You have shown " + so.getName() + " to " + p2.getFactionNameOrColor() + ".");
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.dSHelperBreakthroughs.shown")
+                                            .with("so", String.valueOf(so.getName()))
+                                            .with("p2", String.valueOf(p2.getFactionNameOrColor())),
+                                    Lang.of(game),
+                                    game));
             MessageHelper.sendMessageToChannelWithEmbed(
                     p2.getCardsInfoThread(),
                     p1.getFactionNameOrColor() + " has shown you the secret objective: " + so.getName() + ".",

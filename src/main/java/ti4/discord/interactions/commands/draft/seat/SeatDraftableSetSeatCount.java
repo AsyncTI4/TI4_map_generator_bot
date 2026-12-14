@@ -29,7 +29,13 @@ class SeatDraftableSetSeatCount extends GameStateSubcommand {
         int numSeats = event.getOption(Constants.SEAT_COUNT_OPTION).getAsInt();
         draftable.setNumSeats(numSeats);
         MessageHelper.sendMessageToChannel(
-                event.getChannel(), "Set the number of seats in the draft to " + draftable.getNumSeats() + ".");
+                event.getChannel(),
+                Texts.getBean()
+                        .render(
+                                Msg.of("setup.seatDraftableSetSeatCount.setNumberSeatsDraft")
+                                        .with("draftable", String.valueOf(draftable.getNumSeats())),
+                                Lang.of(getGame()),
+                                getGame()));
         draftable.validateState(getGame().getDraftManager());
     }
 }

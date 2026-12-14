@@ -41,15 +41,26 @@ class BuildMap extends GameStateSubcommand {
             if (defaultTemplate == null) {
                 MessageHelper.sendMessageToEventChannel(
                         event,
-                        "No map template is set and no default template is available for "
-                                + game.getRealPlayers().size() + " players.");
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("setup.buildMap.noMapTemplateSetAnd")
+                                                .with(
+                                                        "game",
+                                                        String.valueOf(game.getRealPlayers()
+                                                                .size())),
+                                        Lang.of(game),
+                                        game));
                 return;
             }
             game.setMapTemplateID(defaultTemplate.getID());
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    "No map template was set. Set to default template: " + defaultTemplate.getAlias()
-                            + ". You can use `/map set_map_template` to change it. Run this command again to proceed.");
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("setup.buildMap.noMapTemplateWasSet")
+                                            .with("defaultTemplate", String.valueOf(defaultTemplate.getAlias())),
+                                    Lang.of(game),
+                                    game));
             return;
         }
 

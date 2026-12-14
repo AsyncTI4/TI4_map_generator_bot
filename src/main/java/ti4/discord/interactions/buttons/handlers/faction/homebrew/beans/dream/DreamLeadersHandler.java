@@ -151,7 +151,10 @@ public class DreamLeadersHandler {
         }
         Tile fromTile = game.getTileByPosition(fromPosition);
         if (!DreamAbilitiesHandler.hasNexusToken(fromTile)) {
-            MessageHelper.sendMessageToEventChannel(event, "That system does not contain a nexus token.");
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Texts.getBean()
+                            .render(Msg.of("common.dreamLeaders.systemDoesNotContainNexus"), Lang.of(game), game));
             return;
         }
         boolean pageButton = isHeroPageButton(buttonID);
@@ -253,7 +256,9 @@ public class DreamLeadersHandler {
         String position = buttonID.replace("dream_hero_units_tile_", "");
         Tile tile = game.getTileByPosition(position);
         if (tile == null || !getDreamHeroUnitDestinations(game, player).contains(tile)) {
-            MessageHelper.sendMessageToEventChannel(event, "That is not a valid system for the hero units.");
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Texts.getBean().render(Msg.of("common.dreamLeaders.notValidSystemHeroUnits"), Lang.of(game), game));
             return;
         }
         ButtonHelper.deleteMessage(event);

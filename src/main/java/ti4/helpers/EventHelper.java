@@ -33,7 +33,13 @@ public class EventHelper {
                     .queue(Consumers.nop(), BotLogger::catchRestError);
         } else {
             MessageHelper.sendMessageToEventChannel(
-                    event, "Something went wrong revealing an event; eventID: " + eventID);
+                    event,
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.event.somethingWentWrongRevealingEvent")
+                                            .with("eventID", String.valueOf(eventID)),
+                                    Lang.of(event, null),
+                                    null));
         }
     }
 

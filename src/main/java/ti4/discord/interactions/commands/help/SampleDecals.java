@@ -17,6 +17,9 @@ import ti4.helpers.Constants;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.image.draw.ImageGrid;
 import ti4.image.draw.StarfieldPage;
 import ti4.image.io.Fonts;
@@ -65,7 +68,13 @@ class SampleDecals extends Subcommand {
             }
         }
         if (decals.isEmpty()) {
-            MessageHelper.sendMessageToEventChannel(event, "No decals found. Something has probably gone wrong.");
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.sampleDecals.noDecalsFoundSomethingHas"),
+                                    Lang.of(event, null),
+                                    null));
             return;
         }
 

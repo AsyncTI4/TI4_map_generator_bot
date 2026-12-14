@@ -53,7 +53,12 @@ class MakeSecretIntoPO extends GameStateSubcommand {
         }
         if (soName.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), "Only a scored secret objective may be made into a public objective.");
+                    event.getChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.makeSecretIntoPO.onlyScoredSecretObjectiveMay"),
+                                    Lang.of(game),
+                                    game));
             return;
         }
         game.addToSoToPoList(soName);

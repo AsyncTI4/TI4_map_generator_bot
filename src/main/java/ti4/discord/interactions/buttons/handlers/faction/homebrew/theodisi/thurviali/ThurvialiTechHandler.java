@@ -124,7 +124,9 @@ public class ThurvialiTechHandler {
                 .toList();
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "No player has an available structure in their reinforcements.");
+                    player.getCorrectChannel(),
+                    Texts.getBean()
+                            .render(Msg.of("common.thurvialiTech.noPlayerHasAvailableStructure"), Lang.of(game), game));
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(

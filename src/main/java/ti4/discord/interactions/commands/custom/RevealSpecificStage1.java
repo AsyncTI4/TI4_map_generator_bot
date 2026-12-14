@@ -31,7 +31,13 @@ class RevealSpecificStage1 extends GameStateSubcommand {
         PublicObjectiveModel po = Mapper.getPublicObjective(objectiveId);
         if (po == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), "Public objective with id " + objectiveId + " does not exist.");
+                    event.getChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("status.revealSpecificStage1.publicObjectiveIdDoesNot")
+                                            .with("objectiveId", String.valueOf(objectiveId)),
+                                    Lang.of(game),
+                                    game));
             return;
         }
 

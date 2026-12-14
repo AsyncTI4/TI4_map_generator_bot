@@ -132,7 +132,10 @@ public class ResonanceGeneratorService {
         }
         buttons.add(Buttons.red(player.factionButtonChecker() + "deleteButtons", "Delete these buttons"));
         MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(), "Please select an inactive breach to remove.", buttons);
+                player.getCorrectChannel(),
+                Texts.getBean()
+                        .render(Msg.of("common.resonanceGenerator.selectInactiveBreachRemove"), Lang.of(game), game),
+                buttons);
     }
 
     @ButtonHandler("placeBreach_")

@@ -37,7 +37,9 @@ class SoAddToGame extends GameStateSubcommand {
                     event.getChannel(), Texts.getBean().render(Msg.of("common.game.secretAdded"), Lang.of(game), game));
         } else {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), "Secret objective was not added for an unknown reason.");
+                    event.getChannel(),
+                    Texts.getBean()
+                            .render(Msg.of("status.soAddToGame.secretObjectiveWasNotAdded"), Lang.of(game), game));
         }
     }
 

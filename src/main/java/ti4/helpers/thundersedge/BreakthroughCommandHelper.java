@@ -227,7 +227,12 @@ public final class BreakthroughCommandHelper {
                 Planet grove = game.getPlanetsInfo().get("grove");
                 if (grove != null) grove.updateGroveStats(player);
                 MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(), "Added the Grove \"planet\" card to your play area.");
+                        player.getCorrectChannel(),
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("common.breakthroughCommand.addedGrovePlanetCardPlay"),
+                                        Lang.of(game),
+                                        game));
             }
             if ("celdauribt".equalsIgnoreCase(bt.getID())) {
                 player.addOwnedUnitByID("celdauri_celagrom");
@@ -378,7 +383,13 @@ public final class BreakthroughCommandHelper {
                         Game game = player.getGame();
                         List<Button> buttons = getNekroBtFixButtons(game, player);
                         MessageHelper.sendMessageToChannel(
-                                player.getCorrectChannel(), "Use these buttons to fix the breakthrough", buttons);
+                                player.getCorrectChannel(),
+                                Texts.getBean()
+                                        .render(
+                                                Msg.of("common.breakthroughCommand.useTheseButtonsFixBreakthrough"),
+                                                Lang.of(game),
+                                                game),
+                                buttons);
                     }
                     default -> {
                         String msg = player.getRepresentation() + " could not activate their _" + bt.getName()
@@ -465,11 +476,20 @@ public final class BreakthroughCommandHelper {
     private static void setBreakthroughTGs(Player player, int newTgs, String btID) {
         if (newTgs < 0) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "You cannot have negative trade goods on your breakthrough.");
+                    player.getCorrectChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.breakthroughCommand.cannotNegativeTradeGoodsBreakthrough"),
+                                    Lang.of(player.getGame()),
+                                    player.getGame()));
         } else if (!player.isBreakthroughUnlocked(btID)) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    "You do not have your breakthrough unlocked, so you cannot add trade goods to it.");
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.breakthroughCommand.doNotBreakthroughUnlockedSo"),
+                                    Lang.of(player.getGame()),
+                                    player.getGame()));
         } else {
             int initial = player.getBreakthroughTGs(btID);
             player.getBreakthroughTGs().put(btID, newTgs);

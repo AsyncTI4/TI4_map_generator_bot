@@ -37,9 +37,16 @@ public final class IgnisAuroraHelperTechs {
             }
             case "fabrilerealignment" -> {
                 List<Button> buttons = new ArrayList<>();
-                buttons.add(Buttons.red("fibrileRealign_AC", "Discard/draw Action Card", CardEmojis.ActionCard));
-                buttons.add(
-                        Buttons.red("fibrileRealign_SO", "Discard/draw Secret Objective", CardEmojis.SecretObjective));
+                buttons.add(Buttons.red(
+                        "fibrileRealign_AC",
+                        Msg.of("common.ignisAuroraHelperTechs.discardDrawActionCard.button"),
+                        Lang.of(game),
+                        CardEmojis.ActionCard));
+                buttons.add(Buttons.red(
+                        "fibrileRealign_SO",
+                        Msg.of("common.ignisAuroraHelperTechs.discardDrawSecretObjective.button"),
+                        Lang.of(game),
+                        CardEmojis.SecretObjective));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
                         Texts.getBean().render(Msg.of("common.game.resolveButtons"), Lang.of(game), game),
@@ -86,6 +93,12 @@ public final class IgnisAuroraHelperTechs {
         String action = "removeCCFromBoard_stellarcorridors";
         List<Button> buttons = ButtonHelper.getTilesWithPredicateForAction(player, game, action, pred, false);
         MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(), "Use buttons to remove one of your command tokens.", buttons);
+                player.getCorrectChannel(),
+                Texts.getBean()
+                        .render(
+                                Msg.of("common.ignisAuroraHelperTechs.useButtonsRemoveOneCommand"),
+                                Lang.of(game),
+                                game),
+                buttons);
     }
 }

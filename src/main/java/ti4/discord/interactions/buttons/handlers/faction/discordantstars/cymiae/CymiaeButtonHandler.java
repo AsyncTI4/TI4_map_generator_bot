@@ -15,6 +15,7 @@ import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -99,7 +100,9 @@ class CymiaeButtonHandler {
         boolean picked =
                 game.pickActionCard(p2.getUserID(), game.getDiscardActionCards().get(acID));
         if (!picked) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "No such Action Card ID found, please retry");
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Texts.getBean().render(Msg.of("common.cymiae.noSuchActionCardId"), Lang.of(game), game));
             return;
         }
         ActionCardHelper.sendActionCardInfo(game, p2, event);
@@ -117,9 +120,15 @@ class CymiaeButtonHandler {
         if (p2 != player && "action".equalsIgnoreCase(game.getPhaseOfGame())) {
             MessageHelper.sendMessageToChannel(
                     p2.getCardsInfoThread(),
-                    "The Voice United, the Cymiae hero, has given "
-                            + Mapper.getActionCard(acID).getName()
-                            + " to you and you now have to discard 1 action card.");
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.cymiae.voiceUnitedCymiaeHeroHas")
+                                            .with(
+                                                    "actioncard",
+                                                    String.valueOf(Mapper.getActionCard(acID)
+                                                            .getName())),
+                                    Lang.of(game),
+                                    game));
             String msg = p2.getRepresentationUnfogged() + " use buttons to discard.";
             List<Button> buttons = ActionCardHelper.getDiscardActionCardButtons(p2, false);
             MessageHelper.sendMessageToChannelWithButtons(p2.getCardsInfoThread(), msg, buttons);

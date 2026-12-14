@@ -102,7 +102,12 @@ public class ObsidianPromissoryHandler {
         Player p2 = game.getPlayerFromColorOrFaction(buttonID.split("_")[1]);
         if (p2 == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "Could not resolve the neighbor, please pass _Malevolency_ manually.");
+                    player.getCorrectChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.obsidianPromissory.couldNotResolveNeighborPass"),
+                                    Lang.of(game),
+                                    game));
             return;
         }
         String id = "naaluHeroSend_" + p2.getFaction() + "_" + malevolencyIndex;

@@ -12,6 +12,7 @@ import ti4.i18n.Lang;
 import ti4.i18n.LanguageChangePolicy;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.option.GameOptionService;
@@ -124,16 +125,33 @@ final class GameOptionButtonHandler {
         if (old.isEmpty()) {
             if (declaration.toLowerCase().contains("strong")) {
                 MessageHelper.sendMessageToChannel(
-                        event.getMessageChannel(), "Someone has said that they have \"" + declaration + "\"");
+                        event.getMessageChannel(),
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("common.gameOption.someoneHasSaidThey")
+                                                .with("declaration", String.valueOf(declaration)),
+                                        Lang.of(game),
+                                        game));
             } else {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        "Someone has said that they prefer a \"" + declaration + "\" environment.");
+                        Texts.getBean()
+                                .render(
+                                        Msg.of("common.gameOption.someoneHasSaidTheyPrefer")
+                                                .with("declaration", String.valueOf(declaration)),
+                                        Lang.of(game),
+                                        game));
             }
         } else {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "Someone has changed their preference from \"" + old + "\" to  \"" + declaration + "\" ");
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("common.gameOption.someoneHasChangedTheirPreference")
+                                            .with("old", String.valueOf(old))
+                                            .with("declaration", String.valueOf(declaration)),
+                                    Lang.of(game),
+                                    game));
         }
         game.setStoredValue(player.getUserID() + "anonDeclare", declaration);
     }

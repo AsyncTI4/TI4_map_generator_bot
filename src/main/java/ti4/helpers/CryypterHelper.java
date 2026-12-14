@@ -30,6 +30,7 @@ import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -49,10 +50,11 @@ import ti4.service.unit.CheckUnitContainmentService;
 
 public final class CryypterHelper {
     // Revised Politics SC
-    public static List<Button> getCryypterSC3Buttons(int sc) {
-        Button followButton = Buttons.green("sc_follow_" + sc, "Spend A Strategy Token");
-        Button noFollowButton = Buttons.blue("sc_no_follow_" + sc, "Not Following");
-        Button drawCards = Buttons.gray("cryypterSC3Draw", "Draw Action Cards", CardEmojis.ActionCard);
+    public static List<Button> getCryypterSC3Buttons(int sc, SupportedLanguage lang) {
+        Button followButton = Buttons.green("sc_follow_" + sc, Msg.of("scs.follow.spendToken.button"), lang);
+        Button noFollowButton = Buttons.blue("sc_no_follow_" + sc, Msg.of("scs.follow.notFollowing.button"), lang);
+        Button drawCards = Buttons.gray(
+                "cryypterSC3Draw", Msg.of("common.cryypter.drawActionCards.button"), lang, CardEmojis.ActionCard);
         return List.of(drawCards, followButton, noFollowButton);
     }
 

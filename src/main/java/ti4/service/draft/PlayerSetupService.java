@@ -433,8 +433,12 @@ public class PlayerSetupService {
             ButtonHelperAbilities.resolveFreePeopleAbility(game);
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    "Set up **Free People** ability markers. " + player.getRepresentationUnfogged()
-                            + " any planet with a **Free People** token on it will show up as spendable in your various spends. Once spent, the token will be removed.");
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("setup.playerSetup.setUpFreePeopleAbility")
+                                            .with("player", String.valueOf(player.getRepresentationUnfogged())),
+                                    Lang.of(game),
+                                    game));
         }
         if (player.hasAbility("ancient_empire")) {
             List<Button> buttons = new ArrayList<>();
@@ -454,16 +458,24 @@ public class PlayerSetupService {
             player.setUnitCap(unitID, 12);
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    "Set destroyer max to 12 for " + player.getRepresentation()
-                            + ", due to the **Private Fleet** ability,");
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("setup.playerSetup.setDestroyerMax12Due")
+                                            .with("player", String.valueOf(player.getRepresentation())),
+                                    Lang.of(game),
+                                    game));
         }
         if (player.hasAbility("industrialists")) {
             String unitID = AliasHandler.resolveUnit("spacedock");
             player.setUnitCap(unitID, 4);
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    "Set space dock max to 4 for " + player.getRepresentation()
-                            + ", due to the **Industrialists** ability,");
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("setup.playerSetup.setSpaceDockMax4")
+                                            .with("player", String.valueOf(player.getRepresentation())),
+                                    Lang.of(game),
+                                    game));
         }
         if (player.hasAbility("teeming")) {
             String unitID = AliasHandler.resolveUnit("dreadnought");
@@ -472,8 +484,12 @@ public class PlayerSetupService {
             player.setUnitCap(unitID, 5);
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    "Set dreadnought unit max to 7 and mech unit max to 5 for " + player.getRepresentation()
-                            + ", due to the **Teeming** ability.");
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("setup.playerSetup.setDreadnoughtUnitMax7")
+                                            .with("player", String.valueOf(player.getRepresentation())),
+                                    Lang.of(game),
+                                    game));
         }
         if (player.hasAbility("occupational_hazard")) {
             game.setStoredValue("opaBelterWayResolved", "");
@@ -574,8 +590,12 @@ public class PlayerSetupService {
             player.setUnitCap(unitID, 6);
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    "Set mech unit maximum to 6 for " + player.getRepresentation()
-                            + ", due to their **Mechanized Military** ability.");
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("setup.playerSetup.setMechUnitMaximum6")
+                                            .with("player", String.valueOf(player.getRepresentation())),
+                                    Lang.of(game),
+                                    game));
         }
         if (player.hasAbility("primordial_secrets")) {
             ArcanumAbilityHandler.offerPrimordialSecretsButtons(game, player);
@@ -690,8 +710,12 @@ public class PlayerSetupService {
             player.setFleetCC(2);
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    "Set fleet pool to contain 2 command tokens for " + player.getRepresentation()
-                            + ", due to the Kaltrim setup.");
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("setup.playerSetup.setFleetPoolContain2")
+                                            .with("player", String.valueOf(player.getRepresentation())),
+                                    Lang.of(game),
+                                    game));
         }
 
         if (game.isRapidMobilizationMode()) {

@@ -35,15 +35,27 @@ class SeatDraftableSetSeatsForMapTemplate extends GameStateSubcommand {
         }
         MapTemplateModel mapTemplate = Mapper.getMapTemplate(mapTemplateId);
         if (mapTemplate == null) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Unknown map template: " + mapTemplateId);
+            MessageHelper.sendMessageToChannel(
+                    event.getChannel(),
+                    Texts.getBean()
+                            .render(
+                                    Msg.of("setup.seatDraftableSetSeatsForMapTemplate.unknownMapTemplate")
+                                            .with("mapTemplateId", String.valueOf(mapTemplateId)),
+                                    Lang.of(getGame()),
+                                    getGame()));
             return;
         }
         int numSeats = mapTemplate.getPlayerCount();
         draftable.setNumSeats(numSeats);
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                "Set the number of seats in the draft to " + draftable.getNumSeats() + " based on the map template "
-                        + mapTemplate.getAlias() + ".");
+                Texts.getBean()
+                        .render(
+                                Msg.of("setup.seatDraftableSetSeatsForMapTemplate.setNumberSeatsDraftBased")
+                                        .with("draftable", String.valueOf(draftable.getNumSeats()))
+                                        .with("mapTemplate", String.valueOf(mapTemplate.getAlias())),
+                                Lang.of(getGame()),
+                                getGame()));
         draftable.validateState(getGame().getDraftManager());
     }
 }
