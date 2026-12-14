@@ -28,6 +28,7 @@ import ti4.draft.items.TechDraftItem;
 import ti4.draft.items.UnitDraftItem;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.helpers.EronousTiles;
 import ti4.helpers.PatternHelper;
 import ti4.message.MessageHelper;
 import ti4.model.FactionModel;
@@ -344,7 +345,7 @@ public class FrankenDraft extends BagDraft {
         if (game.isLostLegaciesTiles()) {
             sources.add(ComponentSource.theodisi);
         }
-        if (Boolean.parseBoolean(game.getStoredValue(Constants.INCLUDE_ERONOUS_TILES))) {
+        if (EronousTiles.OFFERED && Boolean.parseBoolean(game.getStoredValue(Constants.INCLUDE_ERONOUS_TILES))) {
             sources.add(ComponentSource.eronous);
         }
         if ((!game.isBaseGameMode() && game.getStoredValue("useOldPok").isEmpty()) || game.isTwilightsFallMode()) {

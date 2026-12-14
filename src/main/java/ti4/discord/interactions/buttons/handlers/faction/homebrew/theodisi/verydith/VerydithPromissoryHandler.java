@@ -48,7 +48,7 @@ public class VerydithPromissoryHandler {
         PromissoryNoteHelper.sendPromissoryNoteInfo(game, player, false);
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
-                game.getActionsChannel(),
+                game.isFowMode() ? player.getCorrectChannel() : game.getActionsChannel(),
                 player.getRepresentation()
                         + ", please choose the secondary ability to perform with _Pact Renewed_.\n-# You do not spend a command token when doing this.",
                 ButtonHelperHeroes.getSecondaryButtons(game));

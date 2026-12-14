@@ -5,6 +5,7 @@ import java.util.List;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.handlers.agenda.AgendaTexts;
 import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
@@ -12,6 +13,8 @@ import ti4.game.Tile;
 import ti4.helpers.AgendaHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.unit.AddUnitService;
 import ti4.service.unit.DestroyUnitService;
@@ -34,11 +37,12 @@ public class RedistributionAgendaResolver implements AgendaResolver {
             if (player.getPlanets().contains(winner.toLowerCase())) {
                 Tile tile = game.getTileFromPlanet(winner);
                 if (tile == null) {
-                    MessageHelper.sendMessageToChannel(
-                            game.getMainGameChannel(),
-                            planetName(game, winner)
-                                    + " is not on the game board and units cannot be placed on it, so _Colonial"
-                                    + " Redistribution_ has no effect on it.");
+                    AgendaTexts.toGame(
+                            game,
+                            AgendaTexts.withRaw(
+                                    Msg.of("agenda.resolve.redistribution.notOnBoard"),
+                                    "planet",
+                                    planetName(game, winner)));
                     return;
                 }
                 Planet uH = ButtonHelper.getUnitHolderFromPlanetName(winner, game);
@@ -49,10 +53,10 @@ public class RedistributionAgendaResolver implements AgendaResolver {
                     // Name the planet the way the agenda summary does. getPlanetRepresentation appends live
                     // resources/influence and a [DMZ] marker, which is attachment state the main channel may
                     // not be entitled to in fog.
-                    String dmzString = "Because " + planetName(game, winner) + " is the _Demilitarized Zone_"
-                            + ", there is no point in choosing a player to place an infantry."
-                            + " Feel free to curry favour with another player by claiming you would have chosen them.";
-                    MessageHelper.sendMessageToChannel(game.getMainGameChannel(), dmzString);
+                    AgendaTexts.toGame(
+                            game,
+                            AgendaTexts.withRaw(
+                                    Msg.of("agenda.resolve.redistribution.dmz"), "planet", planetName(game, winner)));
                     return;
                 }
                 if (AgendaHelper.getPlayersWithLeastPoints(game).size() == 1) {
@@ -60,20 +64,20 @@ public class RedistributionAgendaResolver implements AgendaResolver {
                     if (tile != null) {
                         AddUnitService.addUnits(event, tile, game, p2.getColor(), "1 inf " + winner);
                     }
-                    String resolveStr = p2.getRepresentation()
-                            + " outright has the fewest victory points, and so 1 of their infantry infantry was added to "
-                            + planetName(game, winner) + " automatically.";
+                    Msg resolveStr = AgendaTexts.withRaw(
+                            AgendaTexts.withPlayer(
+                                    Msg.of("agenda.resolve.redistribution.fewest"), p2, PlayerForm.REPRESENTATION),
+                            "planet",
+                            planetName(game, winner));
                     if (game.isFowMode()) {
                         // Follow DisarmamentAgendaResolver: detail to the players involved, a generic line in
                         // public. Naming the recipient publicly is what the fog-aware button branch below is
                         // already careful to avoid.
-                        MessageHelper.sendMessageToChannel(p2.getCorrectChannel(), resolveStr);
-                        MessageHelper.sendMessageToChannel(player.getCorrectChannel(), resolveStr);
-                        MessageHelper.sendMessageToChannel(
-                                game.getMainGameChannel(),
-                                "The player with the fewest victory points placed an infantry on the elected planet.");
+                        MessageHelper.sendMessageToCorrectChannel(p2, resolveStr);
+                        MessageHelper.sendMessageToCorrectChannel(player, resolveStr);
+                        AgendaTexts.toGame(game, Msg.of("agenda.resolve.redistribution.fewestPublic"));
                     } else {
-                        MessageHelper.sendMessageToChannel(game.getMainGameChannel(), resolveStr);
+                        AgendaTexts.toGame(game, resolveStr);
                     }
                     return;
                 }
@@ -88,14 +92,16 @@ public class RedistributionAgendaResolver implements AgendaResolver {
                     }
                 }
 
-                String msg =
-                        player.getRepresentationUnfogged() + ", please choose who you wish to place an infantry on";
-                msg += ", and thus gain control of " + Helper.getPlanetRepresentation(winner, game) + ".";
-                MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
+                MessageHelper.sendMessageToCorrectChannelWithButtons(
+                        player,
+                        AgendaTexts.withRaw(
+                                AgendaTexts.withPlayer(
+                                        Msg.of("agenda.resolve.redistribution.choose"), player, PlayerForm.UNFOGGED),
+                                "planet",
+                                Helper.getPlanetRepresentation(winner, game)),
+                        buttons);
                 if (game.isFowMode()) {
-                    MessageHelper.sendMessageToChannel(
-                            game.getMainGameChannel(),
-                            "Removed all units and gave player who owns the planet the option of who to give it to.");
+                    AgendaTexts.toGame(game, Msg.of("agenda.resolve.redistribution.fogPublic"));
                 }
             }
         }

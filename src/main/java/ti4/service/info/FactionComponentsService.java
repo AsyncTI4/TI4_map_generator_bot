@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -55,7 +56,7 @@ public class FactionComponentsService {
         }
         Map<String, List<ExtraCards>> extrasByAnchor = extrasByAnchor(factionAlias);
         List<List<ContainerChildComponent>> cards = new ArrayList<>();
-        for (DraftItem component : factionComponents(faction, new FactionDraftItem(factionAlias), showMonument)) {
+        for (DraftItem component : shownComponents(faction, factionAlias, showMonument)) {
             addWithExtras(cards, component, extrasByAnchor);
         }
         return cards;
@@ -65,10 +66,14 @@ public class FactionComponentsService {
         FactionModel faction = Mapper.getFaction(factionAlias);
         Map<String, List<ExtraCards>> extrasByAnchor = extrasByAnchor(factionAlias);
         Set<String> anchors = new HashSet<>(extrasByAnchor.keySet());
+        anchors.addAll(replacements(factionAlias).keySet());
         if (faction == null) {
             return anchors;
         }
         for (DraftItem component : factionComponents(faction, new FactionDraftItem(factionAlias), true)) {
+            anchors.remove(component.getAlias());
+        }
+        for (DraftItem component : shownComponents(faction, factionAlias, true)) {
             anchors.remove(component.getAlias());
         }
         extrasByAnchor.values().stream()
@@ -76,6 +81,21 @@ public class FactionComponentsService {
                 .flatMap(extra -> extra.components().stream())
                 .forEach(component -> anchors.remove(component.getAlias()));
         return anchors;
+    }
+
+    private static List<DraftItem> shownComponents(FactionModel faction, String factionAlias, boolean showMonument) {
+        Map<String, DraftItem> replacements = replacements(factionAlias);
+        return factionComponents(faction, new FactionDraftItem(factionAlias), showMonument).stream()
+                .map(component -> replacements.getOrDefault(component.getAlias(), component))
+                .toList();
+    }
+
+    private static Map<String, DraftItem> replacements(String factionAlias) {
+        Map<String, DraftItem> replacements = new HashMap<>();
+        FactionComponentExtrasCatalog.EXTRAS.stream()
+                .filter(extras -> extras.faction().equals(factionAlias))
+                .forEach(extras -> replacements.putAll(extras.replacements()));
+        return replacements;
     }
 
     private static Map<String, List<ExtraCards>> extrasByAnchor(String factionAlias) {

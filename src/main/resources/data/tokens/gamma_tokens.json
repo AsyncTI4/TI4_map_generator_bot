@@ -59,6 +59,8 @@
         "id": "weaveway_spacedock_marker",
         "imagePath": "token_gg_weaveway_spacedock.png",
         "spaceOrPlanet": "space",
+        "isAnomaly": true,
+        "isNebula": true,
         "aliasList": [
             "weavewayspacedock",
             "weavewaynebula"
@@ -76,31 +78,40 @@
     },
     {
         "id": "ggpnaraf",
-        "imagePath": "token_gg_weaveway_node1.png",
+        "imagePath": "token_gg_weaveway_fabrivators.png",
         "spaceOrPlanet": "planet",
+        "isAnomaly": true,
+        "isNebula": true,
         "aliasList": [
             "weavewaynode1",
-            "ggpnaraf"
+            "ggpnaraf",
+            "fabricators"
         ],
         "source": "gamma"
     },
     {
         "id": "ggpnaras",
-        "imagePath": "token_gg_weaveway_node2.png",
+        "imagePath": "token_gg_weaveway_spinners.png",
         "spaceOrPlanet": "planet",
+        "isAnomaly": true,
+        "isNebula": true,
         "aliasList": [
             "weavewaynode2",
-            "ggpnaras"
+            "ggpnaras",
+            "spinners"
         ],
         "source": "gamma"
     },
     {
         "id": "ggpnarah",
-        "imagePath": "token_gg_weaveway_node3.png",
+        "imagePath": "token_gg_weaveway_harvesters.png",
         "spaceOrPlanet": "planet",
+        "isAnomaly": true,
+        "isNebula": true,
         "aliasList": [
             "weavewaynode3",
-            "ggpnarah"
+            "ggpnarah",
+            "harvesters"
         ],
         "source": "gamma"
     },
@@ -111,6 +122,18 @@
         "aliasList": [
             "companyarc"
         ],
+        "source": "gamma"
+    },     
+    {
+        "id": "elysiumy",
+        "imagePath": "token_gg_projectelysium.png",
+        "spaceOrPlanet": "space",
+        "aliasList": [
+            "elysium",
+            "token_elysium"
+        ],
+        "tokenPlanetName": "elysium",
+        "isPlanet": true,
         "source": "gamma"
     }
 ]

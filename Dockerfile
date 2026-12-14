@@ -11,6 +11,7 @@ RUN --mount=type=cache,target=/root/.m2 \
 # Only package classpath config; runtime assets are mounted from the host repo.
 COPY src/main/resources/config ./src/main/resources/config
 COPY src/main/resources/logback.xml ./src/main/resources/logback.xml
+COPY src/main/resources/i18n ./src/main/resources/i18n
 COPY src/main/java ./src/main/java
 
 RUN --mount=type=cache,target=/root/.m2 \

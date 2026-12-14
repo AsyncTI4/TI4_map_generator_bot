@@ -30,6 +30,8 @@ import ti4.helpers.HydromorphicHelper;
 import ti4.image.playerarea.NeighbourMap;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
+import ti4.message.GameMessageType;
+import ti4.message.TaggedMessages;
 import ti4.model.ColorModel;
 import ti4.model.Mapper;
 import ti4.model.PromissoryNoteModel;
@@ -84,11 +86,11 @@ public class MegagameTradablesPanel {
         LAST_BUILT.put(game.getName(), fingerprint(pages));
         PENDING.remove(game.getName());
         MegagameTradeOverviewService.enqueueForExistingChannel(
-                game, "refresh the tradables panel", channel -> replacePanel(channel, pages));
+                game, "refresh the tradables panel", channel -> replacePanel(game, channel, pages));
     }
 
-    static CompletableFuture<Void> postNew(ThreadChannel thread, List<List<MessageEmbed>> pages) {
-        return sendPages(thread, pages);
+    static CompletableFuture<Void> postNew(Game game, ThreadChannel thread, List<List<MessageEmbed>> pages) {
+        return sendPages(game, thread, pages);
     }
 
     private static void forget(String gameName) {
@@ -292,62 +294,83 @@ public class MegagameTradablesPanel {
         List<List<MessageEmbed>> pages = PENDING.remove(game.getName());
         if (pages == null) return;
         MegagameTradeOverviewService.enqueueForExistingChannel(
-                game, "refresh the tradables panel", channel -> replacePanel(channel, pages));
+                game, "refresh the tradables panel", channel -> replacePanel(game, channel, pages));
     }
 
-    private static CompletableFuture<Void> replacePanel(TextChannel channel, List<List<MessageEmbed>> pages) {
-        return MegagameTradeOverviewService.panelThread(channel).thenCompose(thread -> replacePanel(thread, pages));
+    private static CompletableFuture<Void> replacePanel(
+            Game game, TextChannel channel, List<List<MessageEmbed>> pages) {
+        return MegagameTradeOverviewService.panelThread(channel)
+                .thenCompose(thread -> replacePanel(game, thread, pages));
     }
 
-    private static CompletableFuture<Void> replacePanel(ThreadChannel thread, List<List<MessageEmbed>> pages) {
+    private static CompletableFuture<Void> replacePanel(
+            Game game, ThreadChannel thread, List<List<MessageEmbed>> pages) {
         return MessageHistory.getHistoryFromBeginning(thread)
                 .limit(HISTORY_TO_SEARCH)
                 .submit()
                 .thenCompose(history -> {
-                    List<Message> existing = panelMessages(thread, history.getRetrievedHistory());
-                    return existing.isEmpty() ? sendPages(thread, pages) : editPages(thread, existing, pages);
+                    Set<String> taggedIds =
+                            TaggedMessages.taggedIds(game.getName(), GameMessageType.MEGAGAME_TRADABLES);
+                    List<Message> existing = panelMessages(thread, history.getRetrievedHistory(), taggedIds);
+                    return existing.isEmpty()
+                            ? sendPages(game, thread, pages)
+                            : editPages(game, thread, existing, pages);
                 });
     }
 
-    private static List<Message> panelMessages(ThreadChannel thread, List<Message> history) {
+    private static List<Message> panelMessages(ThreadChannel thread, List<Message> history, Set<String> taggedIds) {
         long selfId = thread.getJDA().getSelfUser().getIdLong();
         return history.stream()
                 .filter(message -> message.getAuthor().getIdLong() == selfId)
-                .filter(message -> message.getContentRaw().startsWith(CONTENT_PREFIX))
+                .filter(TaggedMessages.taggedOr(taggedIds, MegagameTradablesPanel::isLegacyPanelMessage))
                 .sorted(Comparator.comparingLong(Message::getIdLong))
                 .toList();
     }
 
+    private static boolean isLegacyPanelMessage(Message message) {
+        return message.getContentRaw().startsWith(CONTENT_PREFIX);
+    }
+
     private static CompletableFuture<Void> editPages(
-            ThreadChannel thread, List<Message> existing, List<List<MessageEmbed>> pages) {
+            Game game, ThreadChannel thread, List<Message> existing, List<List<MessageEmbed>> pages) {
         List<CompletableFuture<?>> edits = new ArrayList<>();
         for (int i = 0; i < Math.max(existing.size(), pages.size()); i++) {
             if (i >= pages.size()) {
-                edits.add(existing.get(i).delete().submit());
+                Message stale = existing.get(i);
+                edits.add(stale.delete().submit().thenRun(() -> TaggedMessages.untag(game, stale)));
             } else if (i >= existing.size()) {
-                edits.add(sendPage(thread, i, pages));
+                edits.add(sendPage(game, thread, i, pages));
             } else {
+                int page = i;
                 edits.add(existing.get(i)
                         .editMessage(content(i, pages.size()))
                         .setEmbeds(pages.get(i))
-                        .submit());
+                        .submit()
+                        .thenApply(edited -> tagPage(game, page, edited)));
             }
         }
         return CompletableFuture.allOf(edits.toArray(CompletableFuture[]::new));
     }
 
-    private static CompletableFuture<Void> sendPages(ThreadChannel thread, List<List<MessageEmbed>> pages) {
+    private static CompletableFuture<Void> sendPages(Game game, ThreadChannel thread, List<List<MessageEmbed>> pages) {
         List<CompletableFuture<Message>> sends = new ArrayList<>();
         for (int i = 0; i < pages.size(); i++) {
-            sends.add(sendPage(thread, i, pages));
+            sends.add(sendPage(game, thread, i, pages));
         }
         return CompletableFuture.allOf(sends.toArray(CompletableFuture[]::new));
     }
 
-    private static CompletableFuture<Message> sendPage(ThreadChannel thread, int page, List<List<MessageEmbed>> pages) {
+    private static CompletableFuture<Message> sendPage(
+            Game game, ThreadChannel thread, int page, List<List<MessageEmbed>> pages) {
         return thread.sendMessage(content(page, pages.size()))
                 .setEmbeds(pages.get(page))
-                .submit();
+                .submit()
+                .thenApply(sent -> tagPage(game, page, sent));
+    }
+
+    private static Message tagPage(Game game, int page, Message message) {
+        TaggedMessages.tag(game, GameMessageType.MEGAGAME_TRADABLES, String.valueOf(page), message);
+        return message;
     }
 
     static String content(int page, int pageCount) {

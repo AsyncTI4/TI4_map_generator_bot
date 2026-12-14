@@ -29,7 +29,9 @@ import org.apache.commons.collections4.ListUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
+import ti4.message.MessageHelper;
 
 @UtilityClass
 public class ComponentPanel {
@@ -145,12 +147,22 @@ public class ComponentPanel {
 
     public static List<ActionRow> selectPages(
             String idPrefix, List<SelectOption> options, int page, int menusPerPage, String placeholder) {
+        return selectPages(idPrefix, options, page, menusPerPage, placeholder, SupportedLanguage.EN);
+    }
+
+    public static List<ActionRow> selectPages(
+            String idPrefix,
+            List<SelectOption> options,
+            int page,
+            int menusPerPage,
+            String placeholder,
+            SupportedLanguage lang) {
         List<List<SelectOption>> menus = ListUtils.partition(options, SelectMenu.OPTIONS_MAX_AMOUNT);
         List<ActionRow> rows = new ArrayList<>();
         int first = page * menusPerPage;
         for (int index = first; index < menus.size() && index < first + menusPerPage; index++) {
             List<SelectOption> menu = menus.get(index);
-            String range = menus.size() > 1 ? rangeLabel(menu) : "";
+            String range = menus.size() > 1 ? rangeLabel(menu, lang) : "";
             rows.add(ActionRow.of(StringSelectMenu.create(idPrefix + index)
                     .setPlaceholder(StringUtils.left(placeholder + range, SelectMenu.PLACEHOLDER_MAX_LENGTH))
                     .addOptions(menu)
@@ -165,10 +177,12 @@ public class ComponentPanel {
         return Math.max(1, (menus + menusPerPage - 1) / menusPerPage);
     }
 
-    private static String rangeLabel(List<SelectOption> menu) {
+    private static String rangeLabel(List<SelectOption> menu, SupportedLanguage lang) {
         String first = menu.getFirst().getLabel();
         String last = menu.getLast().getLabel();
-        return first.equals(last) ? " (" + first + ")" : " (" + first + " - " + last + ")";
+        return first.equals(last)
+                ? MessageHelper.pageLabel(first, lang)
+                : MessageHelper.pageRangeLabel(first, last, lang);
     }
 
     public static void post(

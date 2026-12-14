@@ -10,6 +10,7 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.FoWHelper;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.leader.agent.AgentLifecycle;
@@ -46,7 +47,7 @@ public final class VerydithAgent extends AgentModule<VerydithAgent.NoteExchange>
         }
         List<Button> buttons = game.getRealPlayers().stream()
                 .map(sender -> Buttons.green(
-                        holder.factionButtonChecker() + CHOOSE_RECEIVER + sender.getFaction(),
+                        holder.factionButtonChecker() + CHOOSE_RECEIVER + FoWHelper.factionOrColorForButtonId(sender),
                         sender.getFactionNameOrColor(),
                         sender.getFactionEmojiOrColor()))
                 .toList();
@@ -77,7 +78,12 @@ public final class VerydithAgent extends AgentModule<VerydithAgent.NoteExchange>
         return game.getRealPlayers().stream()
                 .filter(receiver -> receiver != sender)
                 .map(receiver -> Buttons.green(
-                        ownedButtonId(holder, ID, receiver.getFaction() + SEPARATOR + sender.getFaction()),
+                        ownedButtonId(
+                                holder,
+                                ID,
+                                FoWHelper.factionOrColorForButtonId(receiver)
+                                        + SEPARATOR
+                                        + FoWHelper.factionOrColorForButtonId(sender)),
                         receiver.getFactionNameOrColor(),
                         receiver.getFactionEmojiOrColor()))
                 .toList();

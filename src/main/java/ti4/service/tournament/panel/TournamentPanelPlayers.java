@@ -41,6 +41,7 @@ import ti4.spring.service.tournament.TournamentService;
 import ti4.spring.service.tournament.TournamentService.BulkAddResult;
 import ti4.spring.service.tournament.TournamentService.LeaveResult;
 import ti4.spring.service.tournament.TournamentSignupPost;
+import ti4.spring.service.tournament.TournamentStatus;
 
 @GuardedBy(TournamentPanelGuard.class)
 final class TournamentPanelPlayers {
@@ -99,7 +100,8 @@ final class TournamentPanelPlayers {
         boolean noOpenSeat = openSeats(tournament, context) == 0;
         List<ActionRow> controls = new ArrayList<>();
         controls.add(ActionRow.of(
-                Buttons.green(BULK_ADD_MODAL + id, "Bulk add").withDisabled(!editable && !replacing),
+                Buttons.green(BULK_ADD_MODAL + id, "Bulk add")
+                        .withDisabled(!editable && !replacing && tournament.getStatus() != TournamentStatus.CREATED),
                 Buttons.red(REMOVE_MODAL + id, "Remove").withDisabled(!editable && !replacing),
                 Buttons.blue(PROMOTE + id, "Promote from waitlist").withDisabled(!editable || noOpenSeat),
                 Buttons.blue(FILL + id, "Fill to target").withDisabled(!editable || noOpenSeat),
@@ -190,7 +192,10 @@ final class TournamentPanelPlayers {
                 + (result.added().isEmpty() ? "" : ": " + TournamentPanel.names(result.added())));
         if (!result.promoted().isEmpty())
             notice.add("Moved off the waitlist: " + TournamentPanel.names(result.promoted()));
-        if (!result.waitlisted().isEmpty())
+        if (!result.waitlisted().isEmpty() && tournament.getStatus() == TournamentStatus.CREATED)
+            notice.add("Put on the waitlist: " + TournamentPanel.names(result.waitlisted()) + ". Once "
+                    + tournament.getGroupSize() + " are waiting, start a late game on the **Create** tab.");
+        else if (!result.waitlisted().isEmpty())
             notice.add("Put on the waitlist because games are being created: "
                     + TournamentPanel.names(result.waitlisted())
                     + ". Remove a player from a group without a game and the first waitlisted player takes the seat.");

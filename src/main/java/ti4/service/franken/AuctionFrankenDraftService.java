@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.container.Container;
@@ -37,7 +38,9 @@ import ti4.game.persistence.GameManager;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.logging.BotLogger;
+import ti4.message.GameMessageType;
 import ti4.message.MessageHelper;
+import ti4.message.TaggedMessages;
 import ti4.message.componentsV2.MessageV2Builder;
 import ti4.model.DraftErrataModel;
 import ti4.service.fow.GMService;
@@ -121,6 +124,7 @@ public class AuctionFrankenDraftService {
         set(game, "nominator", player.getFaction());
         set(game, "phase", "review");
         ButtonHelper.deleteMessage(event);
+        MessageHelper.sendMessageToChannel(auctionLogChannel(game), remainingCategoriesSummary(game, category));
         if (category == DraftCategory.DRAFTORDER
                 || (number(game, playerKey("bans", player)) == 0
                         && number(game, playerKey("mulligans", player)) == 0)) {
@@ -895,8 +899,10 @@ public class AuctionFrankenDraftService {
                 createdThread -> {
                     set(game, "draftedThread", createdThread.getId());
                     GameManager.save(game, "Auction drafted components thread");
-                    MessageHelper.sendMessageToChannel(createdThread, game.getPing() + " Drafted Components");
-                    refreshDraftedComponentsLedger(game, createdThread);
+                    MessageHelper.splitAndSentWithAction(draftedComponentsHeader(game), createdThread, header -> {
+                        TaggedMessages.tag(game, GameMessageType.FRANKEN_DRAFTED_HEADER, null, header);
+                        refreshDraftedComponentsLedger(game, createdThread);
+                    });
                 },
                 BotLogger::catchRestError);
     }
@@ -947,15 +953,31 @@ public class AuctionFrankenDraftService {
         summary.append("*");
     }
 
+    private String draftedComponentsHeader(Game game) {
+        return game.getPing() + " Drafted Components";
+    }
+
+    private boolean isLegacyDraftedComponentsHeader(Game game, Message message) {
+        return message.getContentRaw().equals(draftedComponentsHeader(game));
+    }
+
     private void refreshDraftedComponentsLedger(Game game, ThreadChannel thread) {
         thread.getHistory()
                 .retrievePast(100)
                 .queue(
                         messages -> {
+                            Predicate<Message> isHeader = TaggedMessages.taggedOr(
+                                    TaggedMessages.taggedIds(game.getName(), GameMessageType.FRANKEN_DRAFTED_HEADER),
+                                    message -> isLegacyDraftedComponentsHeader(game, message));
                             messages.stream()
                                     .filter(message -> message.getAuthor().isBot())
-                                    .filter(message ->
-                                            !message.getContentRaw().equals(game.getPing() + " Drafted Components"))
+                                    .filter(isHeader)
+                                    .findFirst()
+                                    .ifPresent(header -> TaggedMessages.tag(
+                                            game, GameMessageType.FRANKEN_DRAFTED_HEADER, null, header));
+                            messages.stream()
+                                    .filter(message -> message.getAuthor().isBot())
+                                    .filter(isHeader.negate())
                                     .forEach(message ->
                                             message.delete().queue(Consumers.nop(), BotLogger::catchRestError));
                             postDraftedComponentsLedger(game, thread);
@@ -1157,6 +1179,18 @@ public class AuctionFrankenDraftService {
     private String nominationCategoryLabel(Game game, DraftCategory category) {
         int remainingAuctions = remainingNominations(game, category);
         return categoryLabel(category) + " (" + remainingAuctions + " Remaining)";
+    }
+
+    private String remainingCategoriesSummary(Game game, DraftCategory nominated) {
+        StringBuilder summary = new StringBuilder("__Remaining Auctions__\n");
+        for (DraftCategory category : auctionCategories(game)) {
+            int remaining = remainingNominations(game, category);
+            if (remaining == 0) continue;
+            summary.append("- ").append(categoryLabel(category)).append(": ").append(remaining);
+            if (category == nominated) summary.append(" (current auction included)");
+            summary.append('\n');
+        }
+        return summary.toString();
     }
 
     private String auctionCategoryTitle(Game game) {

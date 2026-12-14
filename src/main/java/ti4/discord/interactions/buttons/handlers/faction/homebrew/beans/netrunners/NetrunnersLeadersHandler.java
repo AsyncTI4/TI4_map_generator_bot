@@ -11,6 +11,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -33,7 +34,7 @@ public class NetrunnersLeadersHandler {
         List<Button> buttons = game.getRealPlayers().stream()
                 .filter(target -> player.getDebtTokenCount(target.getColor(), Constants.NETRUNNERS_DEBT_POOL) > 0)
                 .map(target -> Buttons.gray(
-                        player.factionButtonChecker() + HERO_TARGET + target.getFaction(),
+                        player.factionButtonChecker() + HERO_TARGET + FoWHelper.factionOrColorForButtonId(target),
                         target.getFactionNameOrColor(),
                         target.getFactionEmojiOrColor()))
                 .toList();
@@ -64,11 +65,13 @@ public class NetrunnersLeadersHandler {
         List<Button> buttons = new java.util.ArrayList<>();
         if (!getCopyableTechs(player, target).isEmpty()) {
             buttons.add(Buttons.green(
-                    player.factionButtonChecker() + HERO_COPY + target.getFaction(), "Copy a Technology"));
+                    player.factionButtonChecker() + HERO_COPY + FoWHelper.factionOrColorForButtonId(target),
+                    "Copy a Technology"));
         }
         if (!target.getTechs().isEmpty()) {
             buttons.add(Buttons.red(
-                    player.factionButtonChecker() + HERO_REMOVE + target.getFaction(), "Remove a Technology"));
+                    player.factionButtonChecker() + HERO_REMOVE + FoWHelper.factionOrColorForButtonId(target),
+                    "Remove a Technology"));
         }
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
@@ -99,7 +102,7 @@ public class NetrunnersLeadersHandler {
                         + target.getFactionEmojiOrColor() + ".",
                 getCopyTechButtons(player, target),
                 List.of(),
-                player.factionButtonChecker() + HERO_COPY_NAV + target.getFaction() + "|");
+                player.factionButtonChecker() + HERO_COPY_NAV + FoWHelper.factionOrColorForButtonId(target) + "|");
         ButtonHelper.deleteMessage(event);
     }
 
@@ -118,7 +121,7 @@ public class NetrunnersLeadersHandler {
                         + " to return to their technology deck.",
                 getRemoveTechButtons(player, target),
                 List.of(),
-                player.factionButtonChecker() + HERO_REMOVE_NAV + target.getFaction() + "|");
+                player.factionButtonChecker() + HERO_REMOVE_NAV + FoWHelper.factionOrColorForButtonId(target) + "|");
         ButtonHelper.deleteMessage(event);
     }
 
@@ -152,7 +155,9 @@ public class NetrunnersLeadersHandler {
         MessageHelper.sendMessageToChannel(
                 target.getCorrectChannel(),
                 target.getRepresentationNoPing() + " returned " + model.getNameRepresentation()
-                        + " to their technology deck due to _Power Surge - Network Overload_.");
+                        + " to their technology deck due to "
+                        + (game.isFowMode() && target != player ? "a hero" : "_Power Surge - Network Overload_")
+                        + ".");
         ButtonHelper.deleteMessage(event);
     }
 
@@ -170,7 +175,7 @@ public class NetrunnersLeadersHandler {
                         + target.getFactionEmojiOrColor() + ".",
                 () -> getCopyTechButtons(player, target),
                 List.of(),
-                player.factionButtonChecker() + HERO_COPY_NAV + target.getFaction() + "|");
+                player.factionButtonChecker() + HERO_COPY_NAV + FoWHelper.factionOrColorForButtonId(target) + "|");
     }
 
     @ButtonHandler(HERO_REMOVE_NAV)
@@ -187,7 +192,7 @@ public class NetrunnersLeadersHandler {
                         + " to return to their technology deck.",
                 () -> getRemoveTechButtons(player, target),
                 List.of(),
-                player.factionButtonChecker() + HERO_REMOVE_NAV + target.getFaction() + "|");
+                player.factionButtonChecker() + HERO_REMOVE_NAV + FoWHelper.factionOrColorForButtonId(target) + "|");
     }
 
     @ButtonHandler(HERO_DONE)
@@ -218,8 +223,8 @@ public class NetrunnersLeadersHandler {
     private static List<Button> getCopyTechButtons(Player player, Player target) {
         return getCopyableTechs(player, target).stream()
                 .map(technology -> techButton(
-                        player.factionButtonChecker() + HERO_COPY_TECH + target.getFaction() + "|"
-                                + technology.getAlias(),
+                        player.factionButtonChecker() + HERO_COPY_TECH + FoWHelper.factionOrColorForButtonId(target)
+                                + "|" + technology.getAlias(),
                         technology))
                 .toList();
     }
@@ -230,8 +235,8 @@ public class NetrunnersLeadersHandler {
                 .filter(java.util.Objects::nonNull)
                 .sorted(Comparator.comparing(TechnologyModel::getName))
                 .map(technology -> techButton(
-                        player.factionButtonChecker() + HERO_REMOVE_TECH + target.getFaction() + "|"
-                                + technology.getAlias(),
+                        player.factionButtonChecker() + HERO_REMOVE_TECH + FoWHelper.factionOrColorForButtonId(target)
+                                + "|" + technology.getAlias(),
                         technology))
                 .toList();
     }

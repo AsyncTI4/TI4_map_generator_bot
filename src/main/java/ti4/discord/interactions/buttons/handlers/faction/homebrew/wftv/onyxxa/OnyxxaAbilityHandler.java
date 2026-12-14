@@ -22,6 +22,7 @@ import ti4.service.button.ReactionService;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.emoji.MiscEmojis;
 import ti4.service.strategycard.PlayStrategyCardService;
+import ti4.service.strategycard.StrategyCardPlayKind;
 
 @UtilityClass
 public class OnyxxaAbilityHandler {
@@ -95,7 +96,14 @@ public class OnyxxaAbilityHandler {
                         + game.getSCName(scNum) + "** instead of its secondary ability.");
         ButtonHelper.deleteMessage(event);
         PlayStrategyCardService.playSC(
-                event, scNum, game, game.getMainGameChannel(), player, true, true, "resolved via Strategic Fluidity");
+                event,
+                scNum,
+                game,
+                game.getMainGameChannel(),
+                player,
+                true,
+                true,
+                StrategyCardPlayKind.STRATEGIC_FLUIDITY);
     }
 
     public static void markFollowTokenPaid(Game game, Player player, int scNum) {

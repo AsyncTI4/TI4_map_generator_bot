@@ -95,6 +95,7 @@ import ti4.helpers.settingsFramework.menus.GameSettings;
 import ti4.helpers.settingsFramework.menus.GameSetupSettings;
 import ti4.helpers.settingsFramework.menus.MiltySettings;
 import ti4.helpers.settingsFramework.menus.SourceSettings;
+import ti4.i18n.SupportedLanguage;
 import ti4.json.JsonMapperManager;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
@@ -126,6 +127,7 @@ import ti4.service.info.KnownCardsService;
 import ti4.service.info.KnownCardsService.KnownCardType;
 import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.milty.MiltyDraftManager;
+import ti4.service.objectives.CustomObjective;
 import ti4.service.objectives.SecretObjectiveDeckService;
 import ti4.service.option.FOWOptionService.FOWOption;
 import ti4.spring.service.gameevent.GameEventService;
@@ -350,7 +352,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
 
         // OTHER
         setEvents(new ArrayList<>()); // ignis_aurora
-        addCustomPO(Constants.CUSTODIAN, 1);
+        addCustomPO(CustomObjective.CUSTODIANS, 1);
         setUpPeekableObjectives(5, 1);
         setUpPeekableObjectives(5, 2);
     }
@@ -436,7 +438,6 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         neutral.addTech("dd2");
         neutral.addTech("cv2");
         neutral.addTech("cr2");
-        neutral.addTech("dn2");
         neutral.addTech("ws");
         return neutral;
     }
@@ -1095,6 +1096,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         gameModes.put("Total War", isTotalWarMode());
         gameModes.put("Dangerous Wilds", isDangerousWildsMode());
         gameModes.put("Stellar Atomics", isStellarAtomicsMode());
+        gameModes.put("Players' Choice", isPlayersChoiceMode());
         gameModes.put("Civilized Society", isCivilizedSocietyMode());
         gameModes.put("Age Of Fighters", isAgeOfFightersMode());
         gameModes.put("Advent of the Warsun", isAdventOfTheWarsunMode());
@@ -1110,6 +1112,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         gameModes.put("Wild wild Galaxy", isWildWildGalaxyMode());
         gameModes.put("Feast or Famine", isFeastOrFamineMode());
         gameModes.put("Secrets Only", isSecretsOnlyMode());
+        gameModes.put("Tactical Fog", isTacticalFogMode());
         gameModes.put("Zealous Orthodoxy", isZealousOrthodoxyMode());
         gameModes.put("Mercenaries For Hire", isMercenariesForHireMode());
         gameModes.put("Age Of Commerce", isAgeOfCommerceMode());
@@ -1171,6 +1174,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
                 && !isTotalWarMode()
                 && !isDangerousWildsMode()
                 && !isStellarAtomicsMode()
+                && !isPlayersChoiceMode()
                 && !isCivilizedSocietyMode()
                 && !isAgeOfFightersMode()
                 && !isAdventOfTheWarsunMode()
@@ -2120,10 +2124,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         }
         if (!id.isEmpty()) {
             List<String> scoredPlayerList = scoredPublicObjectives.computeIfAbsent(id, key -> new ArrayList<>());
-            if (!Constants.CUSTODIAN.equals(id)
-                    && !Constants.IMPERIAL_RIDER.equals(id)
-                    && !Constants.SOVEREIGN_CROWN.equals(id)
-                    && scoredPlayerList.contains(userID)) {
+            if (!CustomObjective.scoresRepeatedly(id) && scoredPlayerList.contains(userID)) {
                 return false;
             }
             scoredPlayerList.add(userID);
@@ -2162,6 +2163,63 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         customPublicVP.put(poName, vp);
         addRevealedPublicObjective(poName);
         return revealedPublicObjectives.get(poName);
+    }
+
+    public Integer addCustomPO(CustomObjective objective, int vp) {
+        return addCustomPO(customPOKey(objective).orElse(objective.storageKey()), vp);
+    }
+
+    public Integer addCustomPO(CustomObjective objective, int number, int vp) {
+        return addCustomPO(customPOKey(objective, number), vp);
+    }
+
+    public String customPOKey(CustomObjective objective, int number) {
+        return Stream.of(objective.numberedStorageKey(number), objective.numberedLegacyName(number))
+                .filter(key -> customPublicVP.containsKey(key) || revealedPublicObjectives.containsKey(key))
+                .findFirst()
+                .orElse(objective.numberedStorageKey(number));
+    }
+
+    public Integer revealedIndex(CustomObjective objective, int number) {
+        return revealedPublicObjectives.get(customPOKey(objective, number));
+    }
+
+    public Optional<String> customPOKey(CustomObjective objective) {
+        return Stream.of(objective.storageKey(), objective.id(), objective.legacyName())
+                .filter(key -> customPublicVP.containsKey(key) || revealedPublicObjectives.containsKey(key))
+                .findFirst();
+    }
+
+    public boolean hasCustomPO(CustomObjective objective) {
+        return Stream.of(objective.storageKey(), objective.id(), objective.legacyName())
+                .anyMatch(customPublicVP::containsKey);
+    }
+
+    public Integer revealedIndex(CustomObjective objective) {
+        return customPOKey(objective).map(revealedPublicObjectives::get).orElse(null);
+    }
+
+    public boolean isRevealed(CustomObjective objective) {
+        return revealedIndex(objective) != null;
+    }
+
+    public boolean isScoredBy(CustomObjective objective, String userID) {
+        return customPOKey(objective)
+                .map(scoredPublicObjectives::get)
+                .map(scorers -> scorers.contains(userID))
+                .orElse(false);
+    }
+
+    public boolean hasScoredEntry(CustomObjective objective) {
+        return customPOKey(objective).map(scoredPublicObjectives::get).isPresent();
+    }
+
+    public int customPOVictoryPoints(CustomObjective objective, int fallback) {
+        return customPOKey(objective).map(customPublicVP::get).orElse(fallback);
+    }
+
+    public boolean removeCustomPO(CustomObjective objective) {
+        return customPOKey(objective).map(this::removeCustomPO).orElse(false);
     }
 
     public int getHighestScore() {
@@ -2615,7 +2673,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         if ("censure".equalsIgnoreCase(id)) {
             Map<String, Integer> customPOs = new HashMap<>(revealedPublicObjectives);
             for (Entry<String, Integer> entry : customPOs.entrySet()) {
-                if (entry.getKey().toLowerCase().contains("political censure")) {
+                if (CustomObjective.englishName(entry.getKey()).toLowerCase().contains("political censure")) {
                     removeCustomPO(entry.getValue());
                 }
             }
@@ -2674,12 +2732,12 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
     }
 
     private void removePoliticalCensure() {
-        if (customPublicVP.get("Political Censure") == null) {
+        if (!hasCustomPO(CustomObjective.POLITICAL_CENSURE)) {
             return;
         }
         Map<String, Integer> customPOs = new HashMap<>(revealedPublicObjectives);
         for (Entry<String, Integer> entry : customPOs.entrySet()) {
-            if (entry.getKey().toLowerCase().contains("political censure")) {
+            if (CustomObjective.englishName(entry.getKey()).toLowerCase().contains("political censure")) {
                 removeCustomPO(entry.getValue());
             }
         }
@@ -3202,14 +3260,13 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         explore.addFirst(id);
     }
 
-    public void purgeExplore(String id) {
-        explore.remove(id);
-        discardExplore.remove(id);
+    public boolean purgeExplore(String id) {
+        return explore.remove(id) | discardExplore.remove(id);
     }
 
     public void addExplore(String id) {
         if (Mapper.getExplore(id) != null) {
-            int place = RandomHelper.current().nextInt(explore.size());
+            int place = RandomHelper.current().nextInt(explore.size() + 1);
             explore.add(place, id);
         }
         discardExplore.remove(id);
@@ -4159,6 +4216,10 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
     private void installAgendaDeck(DeckModel deck) {
         setAgendaDeckID(deck.getAlias());
         setAgendas(deck.getNewShuffledDeck());
+        setUpMandatesFor(deck);
+    }
+
+    public void setUpMandatesFor(DeckModel deck) {
         if ("agendas_br".equalsIgnoreCase(deck.getAlias())) {
             List<String> list = new ArrayList<>(Arrays.asList(
                     "prophecy",
@@ -4942,15 +5003,23 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         return getStrategyCardSet().getStrategyCardModelByInitiative(scInitiative);
     }
 
+    public Optional<StrategyCardModel> getStrategyCardModelByAnyId(String... candidateIds) {
+        return getStrategyCardSet().getStrategyCardModelByAnyId(candidateIds);
+    }
+
     public Optional<StrategyCardModel> getStrategyCardModelByName(String name) {
         return getStrategyCardSet().getStrategyCardModelByName(name);
     }
 
     public String getSCName(int scInitiative) {
-        if (getStrategyCardModelByInitiative(scInitiative).isPresent()) {
-            return getStrategyCardModelByInitiative(scInitiative).get().getName();
-        }
-        return "SC#" + scInitiative;
+        return getSCName(scInitiative, SupportedLanguage.EN);
+    }
+
+    public String getSCName(int scInitiative, SupportedLanguage language) {
+        return Optional.ofNullable(getStrategyCardSet())
+                .flatMap(set -> set.getStrategyCardModelByInitiative(scInitiative))
+                .map(card -> card.localizedName(language))
+                .orElse("SC#" + scInitiative);
     }
 
     public String getSCEmojiWordRepresentation(int scInitiative) {

@@ -9,6 +9,8 @@ import ti4.game.Game;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
+import ti4.i18n.Arg;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TileHelper;
@@ -38,19 +40,21 @@ class ExploreFrontier extends GameStateSubcommand {
         Game game = getGame();
 
         if (cardID != null && !Mapper.isValidExplore(cardID)) {
-            MessageHelper.sendMessageToEventChannel(event, "Invalid ID specified: " + cardID);
+            MessageHelper.sendMessageToEventChannel(
+                    event, Msg.of("explore.command.invalidId").with("id", Arg.raw(cardID)), game);
             return;
         }
 
         if (!force && cardID != null && game.pickExplore(cardID) == null) {
             MessageHelper.sendMessageToEventChannel(
-                    event, "Exploration Card ID: `" + cardID + "` is not in the deck or discard pile.");
+                    event, Msg.of("explore.command.notInDeck").with("id", Arg.raw(cardID)), game);
             return;
         }
 
         Tile tile = TileHelper.getTile(event, tileName, game);
         if (tile == null) {
-            MessageHelper.sendMessageToEventChannel(event, "Invalid tile: `" + tileName + "`");
+            MessageHelper.sendMessageToEventChannel(
+                    event, Msg.of("explore.command.invalidTile").with("tile", Arg.raw(tileName)), game);
             return;
         }
 

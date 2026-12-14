@@ -49,6 +49,7 @@ class ManagedGameStateRevisionTest {
                 null,
                 null,
                 List.of(),
-                Map.of());
+                Map.of(),
+                "en");
     }
 }

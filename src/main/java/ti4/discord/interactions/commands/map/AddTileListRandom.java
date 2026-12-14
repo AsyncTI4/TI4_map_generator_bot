@@ -11,12 +11,14 @@ import net.dv8tion.jda.api.components.textinput.TextInput;
 import net.dv8tion.jda.api.components.textinput.TextInputStyle;
 import net.dv8tion.jda.api.events.interaction.ModalInteractionEvent;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
+import net.dv8tion.jda.api.interactions.modals.ModalMapping;
 import net.dv8tion.jda.api.modals.Modal;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.discord.interactions.routing.ModalHandler;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.helpers.EronousTiles;
 import ti4.helpers.RandomHelper;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -40,8 +42,11 @@ class AddTileListRandom extends GameStateSubcommand {
     public void execute(SlashCommandInteractionEvent event) {
         Game game = getGame();
         Modal modal = AddTileListService.buildMapStringModal(game, "addMapStringRandom");
+        if (EronousTiles.OFFERED) modal = withEronousTilesInput(modal, game);
+        event.replyModal(modal).queue(Consumers.nop(), BotLogger::catchRestError);
+    }
 
-        // Inject a new action row to the modal
+    private static Modal withEronousTilesInput(Modal modal, Game game) {
         Modal.Builder newModalBuilder = Modal.create(modal.getId(), modal.getTitle());
         modal.getComponents().forEach(newModalBuilder::addComponents);
         boolean hasExistingErTiles = game.getTileMap().values().stream()
@@ -52,22 +57,15 @@ class AddTileListRandom extends GameStateSubcommand {
                 .setRequired(false)
                 .build();
 
-        newModalBuilder
+        return newModalBuilder
                 .addComponents(Label.of("Include Eronous tiles", sourcesInput))
                 .build();
-        modal = newModalBuilder.build();
-
-        event.replyModal(modal).queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
     @ModalHandler("addMapStringRandom")
     public static void addMapStringFromModal(ModalInteractionEvent event, Game game) {
         String mapStringRaw = event.getValue("mapString").getAsString().replace(",", " ");
-        String eronousTiles = event.getValue(Constants.INCLUDE_ERONOUS_TILES).getAsString();
-        eronousTiles = eronousTiles.toLowerCase().trim();
-
-        Set<ComponentSource> sources =
-                AddTileService.getSources(game, ("y".equals(eronousTiles) || "yes".equals(eronousTiles)));
+        Set<ComponentSource> sources = AddTileService.getSources(game, wantsEronousTiles(event));
 
         StringTokenizer tileListTokenizer = new StringTokenizer(mapStringRaw, " ");
         List<String> tilesToAdd = new ArrayList<>();
@@ -98,5 +96,12 @@ class AddTileListRandom extends GameStateSubcommand {
         }
 
         AddTileListService.addTileListToMap(game, String.join(", ", tilesToAdd), event);
+    }
+
+    private static boolean wantsEronousTiles(ModalInteractionEvent event) {
+        ModalMapping input = event.getValue(Constants.INCLUDE_ERONOUS_TILES);
+        if (input == null) return false;
+        String answer = input.getAsString().toLowerCase().trim();
+        return "y".equals(answer) || "yes".equals(answer);
     }
 }

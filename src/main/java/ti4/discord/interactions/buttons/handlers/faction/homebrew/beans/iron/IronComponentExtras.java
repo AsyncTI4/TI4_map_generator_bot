@@ -20,11 +20,13 @@ public final class IronComponentExtras implements FactionComponentExtras {
                 "salvage_collectors",
                 ExtraCardText.relics(
                         "iron",
-                        "salvage_war_sun",
-                        "salvage_flagship",
-                        "salvage_dreadnought",
-                        "salvage_carrier",
-                        "salvage_cruiser",
-                        "salvage_destroyer")));
+                        "Salvage",
+                        List.of(
+                                "salvage_war_sun",
+                                "salvage_flagship",
+                                "salvage_dreadnought",
+                                "salvage_carrier",
+                                "salvage_cruiser",
+                                "salvage_destroyer"))));
     }
 }

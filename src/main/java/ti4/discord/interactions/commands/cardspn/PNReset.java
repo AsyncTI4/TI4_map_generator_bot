@@ -11,6 +11,7 @@ import ti4.game.Player;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.Constants;
 import ti4.helpers.PromissoryNoteHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -40,7 +41,7 @@ class PNReset extends GameStateSubcommand {
         }
         game.checkPromissoryNotes();
         PromissoryNoteHelper.sendPromissoryNoteInfo(game, player, true, event);
-        MessageHelper.sendMessageToEventChannel(event, "Promissory note information sent.");
+        MessageHelper.sendMessageToEventChannel(event, Msg.of("transaction.command.pnInformationSent"), game);
     }
 
     @Override

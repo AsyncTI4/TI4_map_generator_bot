@@ -59,7 +59,7 @@ public final class DeepAgent extends TargetedAgent {
     @ButtonHandler(EXPLORE_FRONTIER)
     static void exploreFrontier(ButtonInteractionEvent event, Game game, Player target, String buttonID) {
         Player owner = owner(game, buttonID);
-        String prompt = frontierPrompt(target);
+        String prompt = frontierPrompt(game, target);
         if (NewStuffHelper.checkAndHandlePaginationChange(
                 event,
                 target.getCorrectChannel(),
@@ -105,7 +105,7 @@ public final class DeepAgent extends TargetedAgent {
                 .map(tile -> Buttons.green(
                         target.factionButtonChecker()
                                 + EXPLORE_FRONTIER
-                                + owner.getFaction()
+                                + FoWHelper.factionOrColorForButtonId(owner)
                                 + SEPARATOR
                                 + tile.getPosition(),
                         "Explore " + tile.getRepresentationForButtons(game, target)))
@@ -113,7 +113,10 @@ public final class DeepAgent extends TargetedAgent {
     }
 
     private static String exploreButtonPrefix(Player owner, Player target) {
-        return target.factionButtonChecker() + EXPLORE_FRONTIER + owner.getFaction() + SEPARATOR;
+        return target.factionButtonChecker()
+                + EXPLORE_FRONTIER
+                + FoWHelper.factionOrColorForButtonId(owner)
+                + SEPARATOR;
     }
 
     private static List<Tile> eligibleFrontierTiles(Game game, Player player) {
@@ -157,8 +160,9 @@ public final class DeepAgent extends TargetedAgent {
                 : player.getHomeSystemTile();
     }
 
-    private static String frontierPrompt(Player target) {
+    private static String frontierPrompt(Game game, Player target) {
         return target.getRepresentationUnfogged()
-                + ", you may explore a frontier token in or adjacent to a system containing one of your ships with Nhal, the First agent.";
+                + ", you may explore a frontier token in or adjacent to a system containing one of your ships with "
+                + (game.isFowMode() && !target.hasLeader(ID) ? "an agent" : "Nhal, the First agent") + ".";
     }
 }

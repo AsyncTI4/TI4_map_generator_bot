@@ -79,10 +79,13 @@ public class ArcanumPromissoryHandler {
 
         player.removePromissoryNote(SCROLL);
         pnOwner.setPromissoryNote(SCROLL);
+        String returnedMessage = player.getRepresentationNoPing() + " returned _Scroll of Ascension_ to "
+                + pnOwner.getRepresentationNoPing() + ".";
         MessageHelper.sendMessageToChannel(
-                game.getActionsChannel(),
-                player.getRepresentationNoPing() + " returned _Scroll of Ascension_ to "
-                        + pnOwner.getRepresentationNoPing() + ".");
+                game.isFowMode() ? player.getCorrectChannel() : game.getActionsChannel(), returnedMessage);
+        if (game.isFowMode()) {
+            MessageHelper.sendMessageToChannel(pnOwner.getCorrectChannel(), returnedMessage);
+        }
 
         List<Button> buttons = getScrollTechButtons(techs, player);
 
@@ -137,8 +140,8 @@ public class ArcanumPromissoryHandler {
         ButtonHelperCommanders.resolveMuaatCommanderCheck(player, game, event, "used _Scroll of Ascension_");
         PlayerTechService.addTech(event, game, player, techID);
         MessageHelper.sendMessageToChannel(
-                game.getActionsChannel(),
-                player.getRepresentationUnfogged() + " spent 1 command token from their strategy pool to gain "
+                game.isFowMode() ? player.getCorrectChannel() : game.getActionsChannel(),
+                player.getRepresentation() + " spent 1 command token from their strategy pool to gain "
                         + Mapper.getTech(techID).getRepresentation(false) + " with _Scroll of Ascension_.");
         ButtonHelper.deleteMessage(event);
     }

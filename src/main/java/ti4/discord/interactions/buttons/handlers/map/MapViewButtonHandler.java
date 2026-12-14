@@ -35,6 +35,7 @@ class MapViewButtonHandler {
         buttons.add(Buttons.green("checkTraitView", "Find Traits"));
         buttons.add(Buttons.green("checkTechSkipView", "Find Technology Specialties"));
         buttons.add(Buttons.blue("checkAttachmView", "Find Attachments"));
+        buttons.add(Buttons.green("checkFaunusView", "Find Faunus Targets"));
         buttons.add(Buttons.gray("checkShiplessView", "Show Map Without Ships"));
         buttons.add(Buttons.gray("checkUnlocked", "Show Only Unlocked Units"));
         MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), "", buttons);
@@ -88,6 +89,11 @@ class MapViewButtonHandler {
     @ButtonHandler(value = "checkAttachmView", save = false)
     public static void showAttachments(ButtonInteractionEvent event, Game game) {
         ButtonHelper.showFeatureType(event, game, DisplayType.attachments);
+    }
+
+    @ButtonHandler(value = "checkFaunusView", save = false)
+    public static void showFaunusTargets(ButtonInteractionEvent event, Game game) {
+        ButtonHelper.showFeatureType(event, game, DisplayType.faunus);
     }
 
     @ButtonHandler(value = "checkShiplessView", save = false)

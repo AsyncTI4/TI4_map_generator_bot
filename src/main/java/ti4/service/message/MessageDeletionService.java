@@ -18,6 +18,10 @@ import ti4.spring.service.messagecache.SavedBotMessagesService;
 @UtilityClass
 public class MessageDeletionService {
 
+    static final String COMMAND_STRING_DELETED_NOTICE = "**A command string message was deleted."
+            + " If someone confesses to doing this intentionally, nothing further needs to be done."
+            + " The admins have been alerted.**\n__**:warning: Do not delete this message. :warning:**__";
+
     public static void handleContextMenuDelete(MessageContextInteractionEvent event) {
         MessageChannel channel = event.getMessageChannel();
         String gameName = GameNameService.getGameNameFromChannel(event.getChannel());
@@ -77,10 +81,9 @@ public class MessageDeletionService {
 
         MessageHelper.sendMessageToChannel(deletionLogChannel, logMessage);
 
-        MessageHelper.sendMessageToChannel(
+        MessageHelper.splitAndSentWithAction(
+                COMMAND_STRING_DELETED_NOTICE,
                 game.getActionsChannel(),
-                "**A command string message was deleted."
-                        + " If someone confesses to doing this intentionally, nothing further needs to be done."
-                        + " The admins have been alerted.**\n__**:warning: Do not delete this message. :warning:**__");
+                message -> SavedBotMessagesService.getBean().cacheImportant(message));
     }
 }

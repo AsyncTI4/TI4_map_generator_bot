@@ -30,6 +30,8 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ColorChangeHelper;
 import ti4.helpers.Constants;
+import ti4.i18n.Collation;
+import ti4.i18n.Lang;
 import ti4.logging.BotLogger;
 import ti4.message.componentsV2.ComponentPanel;
 import ti4.message.componentsV2.PanelForms;
@@ -303,7 +305,7 @@ final class FowSetupPanelPlayers {
     private static List<ColorModel> neutralColors(Game game) {
         return GameColorsService.getUnusedColors(game).stream()
                 .filter(color -> ColorChangeHelper.isColorAllowedForPlayer(color.getName(), Constants.dicecordId, game))
-                .sorted(Comparator.comparing(ColorModel::getName, String.CASE_INSENSITIVE_ORDER))
+                .sorted(Comparator.comparing(ColorModel::getName, Collation.ignoringCase(Lang.of(game))))
                 .toList();
     }
 

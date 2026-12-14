@@ -61,6 +61,7 @@ import ti4.service.planet.FlipTileService;
 import ti4.service.tactical.TacticalActionService;
 import ti4.service.transaction.SendDebtService;
 import ti4.service.turn.StartTurnService;
+import ti4.service.turn.TurnMessages;
 import ti4.service.unit.AddUnitService;
 import ti4.service.unit.DestroyUnitService;
 import ti4.service.unit.MoveUnitService;
@@ -344,8 +345,8 @@ public final class ButtonHelperAbilities {
                 + ButtonHelper.getListOfStuffAvailableToSpend(player, game);
         String message2 = player.getRepresentation() + " Use the buttons to produce the second of potentially 2 ships. "
                 + ButtonHelper.getListOfStuffAvailableToSpend(player, game);
-        MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, buttons);
-        MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message2, buttons);
+        MessageHelper.sendSpendSummaryToChannelWithButtons(event.getChannel(), message, buttons);
+        MessageHelper.sendSpendSummaryToChannelWithButtons(event.getChannel(), message2, buttons);
         if (player.ownsUnit("freesystems_mech")
                 && !ButtonHelper.isLawInPlay(game, "articles_war")
                 && ButtonHelper.getNumberOfUnitsOnTheBoard(game, player, "mech", true) < 4) {
@@ -442,8 +443,10 @@ public final class ButtonHelperAbilities {
 
         RemoveUnitService.removeUnits(event, tile, game, target.player().getColor(), target.asyncId());
         AddUnitService.addUnits(event, tile, game, game.getNeutralColor(), target.asyncId());
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        FoWHelper.notifyPlayerAndAffectedInFog(
+                game,
+                player,
+                target.player(),
                 player.getRepresentation() + " replaced the only ship owned by "
                         + target.player().getRepresentation()
                         + " in "
@@ -2163,8 +2166,7 @@ public final class ButtonHelperAbilities {
         }
         ButtonHelperAgents.resolveArtunoCheck(player, 4);
         List<Button> buttons = StartTurnService.getStartOfTurnButtons(player, game, true, event);
-        String message = "Use buttons to end turn or do another action";
-        MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, buttons);
+        TurnMessages.sendEndTurnPrompt(event.getChannel(), player, TurnMessages.endTurnPromptAnotherAction(), buttons);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
@@ -2317,7 +2319,7 @@ public final class ButtonHelperAbilities {
                     String oceanName = "bannerhall" + x;
                     if (!player.getPlanets().contains(oceanName)) {
                         player.addPlanet(oceanName);
-                        player.exhaustPlanet(oceanName);
+                        player.exhaustPlanet(oceanName, false);
                         MessageHelper.sendMessageToChannel(
                                 player.getCorrectChannel(),
                                 player.getRepresentation() + ", you have gained a Bannerhall.");
@@ -2543,8 +2545,7 @@ public final class ButtonHelperAbilities {
         }
 
         MessageHelper.sendMessageToChannel(event.getChannel(), successMessage);
-        String message = "Use buttons to end turn or do another action";
-        MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, buttons);
+        TurnMessages.sendEndTurnPrompt(event.getChannel(), player, TurnMessages.endTurnPromptAnotherAction(), buttons);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
@@ -2656,7 +2657,7 @@ public final class ButtonHelperAbilities {
                 event, player, game, game.getTileByPosition(pos), type, "placeOneNDone_dontskip");
         String message = player.getRepresentation() + " Use the buttons to produce a ship. "
                 + ButtonHelper.getListOfStuffAvailableToSpend(player, game);
-        MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
+        MessageHelper.sendSpendSummaryToChannelWithButtons(player.getCorrectChannel(), message, buttons);
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
     }
 

@@ -9,6 +9,8 @@ import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.commands.CommandHelper;
 import ti4.game.Player;
+import ti4.i18n.Lang;
+import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
@@ -24,10 +26,11 @@ public class TechInfoService {
     }
 
     public static void sendTechInfo(Player player) {
+        SupportedLanguage language = Lang.of(player);
         MessageHelper.sendMessageEmbedsToCardsInfoThread(
-                player, "__Technologies Researched:__", getTechMessageEmbeds(player));
+                player, "__Technologies Researched:__", getTechMessageEmbeds(player, language));
         MessageHelper.sendMessageEmbedsToCardsInfoThread(
-                player, "__Faction Technologies (Not Yet Researched)__", getFactionTechMessageEmbeds(player));
+                player, "__Faction Technologies (Not Yet Researched)__", getFactionTechMessageEmbeds(player, language));
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), null, getTechButtons());
     }
 
@@ -37,20 +40,20 @@ public class TechInfoService {
         return buttons;
     }
 
-    private static List<MessageEmbed> getTechMessageEmbeds(Player player) {
+    private static List<MessageEmbed> getTechMessageEmbeds(Player player, SupportedLanguage language) {
         List<MessageEmbed> messageEmbeds = new ArrayList<>();
         for (TechnologyModel techModel : player.getTechs().stream()
                 .map(Mapper::getTech)
                 .sorted(TechnologyModel.sortByTechRequirements)
                 .toList()) {
             MessageEmbed representationEmbed =
-                    FrankenAlternateTextService.getTechnologyEmbed(player.getGame(), techModel, false, false);
+                    FrankenAlternateTextService.getTechnologyEmbed(player.getGame(), techModel, false, false, language);
             messageEmbeds.add(representationEmbed);
         }
         return messageEmbeds;
     }
 
-    private static List<MessageEmbed> getFactionTechMessageEmbeds(Player player) {
+    private static List<MessageEmbed> getFactionTechMessageEmbeds(Player player, SupportedLanguage language) {
         List<MessageEmbed> messageEmbeds = new ArrayList<>();
         List<String> notResearchedFactionTechs = player.getNotResearchedFactionTechs();
         for (TechnologyModel techModel : notResearchedFactionTechs.stream()
@@ -58,7 +61,7 @@ public class TechInfoService {
                 .sorted(TechnologyModel.sortByTechRequirements)
                 .toList()) {
             MessageEmbed representationEmbed =
-                    FrankenAlternateTextService.getTechnologyEmbed(player.getGame(), techModel, false, true);
+                    FrankenAlternateTextService.getTechnologyEmbed(player.getGame(), techModel, false, true, language);
             messageEmbeds.add(representationEmbed);
         }
         return messageEmbeds;

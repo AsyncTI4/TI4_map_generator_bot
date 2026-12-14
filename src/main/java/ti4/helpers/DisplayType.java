@@ -19,6 +19,7 @@ public enum DisplayType {
     traits("traits"),
     techskips("technology_specialties"),
     attachments("attachments"),
+    faunus("faunus"),
     shipless("shipless"),
     googly("googly"),
     landscape("landscape"),

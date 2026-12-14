@@ -17,6 +17,7 @@ public enum TileStep {
     Traits,
     TechSkips,
     Attachments,
+    Faunus,
     TileNumber,
     Nucleus
 }

@@ -1,0 +1,40 @@
+{
+  "name": "fog-coexistence-3p",
+  "description": "Fog game for the coexistence planet pickers: Bloom holds Quann (201), Netrunners holds Tequran (204) and Bloom's Starter Culture, Hacan holds Lodor (202); one infantry on each, every seat remembers the others' systems.",
+  "fog": true,
+  "fogPreset": "normal",
+  "you": {
+    "faction": "bloom",
+    "color": "red",
+    "home": "301",
+    "speaker": true,
+    "sc": 3,
+    "planets": ["quann"],
+    "units": { "201": "1 inf quann" },
+    "fogMemory": ["202", "204"]
+  },
+  "seats": [
+    {
+      "faction": "netrunners",
+      "color": "blue",
+      "home": "304",
+      "sc": 5,
+      "planets": ["tequran"],
+      "units": { "204": "1 inf tequran" },
+      "pns": ["bepnbloom"],
+      "breakthrough": "unlocked",
+      "fogMemory": ["201", "202"]
+    },
+    {
+      "faction": "hacan",
+      "color": "green",
+      "home": "310",
+      "sc": 7,
+      "planets": ["lodor"],
+      "units": { "202": "1 inf lodor" },
+      "fogMemory": ["201", "204"]
+    }
+  ],
+  "defaults": { "tg": 3, "commodities": 2, "ccs": "3/3/2" },
+  "start": "action"
+}

@@ -22,6 +22,12 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperActionCards;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.TileModel;
@@ -55,25 +61,23 @@ public class ActionCardPingButtonHandler {
         String base = player.factionButtonChecker() + Constants.AC_PING_PICK;
         String titleForButtonId = StringUtils.truncate(actionCardTitle, MAX_TITLE_LENGTH_IN_BUTTON_ID);
         String suffix = "_" + actionCardMessageId + "_" + titleForButtonId;
+        SupportedLanguage lang = Lang.of(player);
         List<Button> buttons = new ArrayList<>(List.of(
-                Buttons.gray(base + PLANET + suffix, "Ping Planet Target", PLANET_EMOJI),
-                Buttons.gray(base + SYSTEM + suffix, "Ping System Target", SYSTEM_EMOJI),
-                Buttons.gray(base + PLAYER + suffix, "Ping Player Target", PLAYER_EMOJI),
-                Buttons.red("deleteButtons", "No Target")));
-        sendPrivately(
-                player,
-                player.getRepresentationUnfogged() + ", ping a target for _" + actionCardTitle + "_?\n"
-                        + "> " + PLANET_EMOJI + " " + planetScope(player.getGame(), titleForButtonId) + "\n"
-                        + "> " + SYSTEM_EMOJI + " any system.\n"
-                        + "> " + PLAYER_EMOJI + " any other player.\n"
-                        + "> Anything else: pick _No Target_ and use `/fow announce` instead.",
-                buttons);
+                Buttons.gray(base + PLANET + suffix, Msg.of("ac.ping.planet.button"), lang, PLANET_EMOJI),
+                Buttons.gray(base + SYSTEM + suffix, Msg.of("ac.ping.system.button"), lang, SYSTEM_EMOJI),
+                Buttons.gray(base + PLAYER + suffix, Msg.of("ac.ping.player.button"), lang, PLAYER_EMOJI),
+                Buttons.red("deleteButtons", Msg.of("ac.ping.noTarget.button"), lang)));
+        Msg prompt = withPlayer(Msg.of("ac.ping.prompt"), player)
+                .with("card", Arg.raw(actionCardTitle))
+                .with("planetEmoji", Arg.raw(PLANET_EMOJI))
+                .with("systemEmoji", Arg.raw(SYSTEM_EMOJI))
+                .with("playerEmoji", Arg.raw(PLAYER_EMOJI))
+                .with("scope", planetScope(player.getGame(), titleForButtonId));
+        sendPrivately(player, text(prompt, player), buttons);
     }
 
     private static String planetScope(Game game, String cardTitle) {
-        return ButtonHelperActionCards.singlePlanetTargetSpec(game, cardTitle).isPresent()
-                ? "a planet this card can target."
-                : "any planet, including your own.";
+        return ButtonHelperActionCards.singlePlanetTargetSpec(game, cardTitle).isPresent() ? "card" : "any";
     }
 
     @ButtonHandler(Constants.AC_PING_PICK)
@@ -184,7 +188,7 @@ public class ActionCardPingButtonHandler {
     private static void offerPlanetChoices(Game game, Player player, String token, String cardTitle) {
         List<Button> buttons = PlanetTargetService.targetButtons(
                 game, player, planetSpec(game, player, token, cardTitle), new ArrayList<>());
-        sendPrivately(player, player.getRepresentationUnfogged() + ", choose the planet you're pinging.", buttons);
+        sendPrivately(player, text(withPlayer(Msg.of("ac.ping.choosePlanet"), player), player), buttons);
     }
 
     @ButtonHandler(Constants.AC_PING_PLANET)
@@ -213,7 +217,7 @@ public class ActionCardPingButtonHandler {
                     buttonPrefix + "_" + tile.getPosition(), tile.getRepresentationForButtons(game, player)));
         }
         BlindSelectionService.filterForBlindPositionSelection(game, player, buttons, buttonPrefix);
-        sendPrivately(player, player.getRepresentationUnfogged() + ", choose the system you're pinging.", buttons);
+        sendPrivately(player, text(withPlayer(Msg.of("ac.ping.chooseSystem"), player), player), buttons);
     }
 
     @ButtonHandler(Constants.AC_PING_SYSTEM)
@@ -233,10 +237,10 @@ public class ActionCardPingButtonHandler {
             buttons.add(FoWHelper.fogSafeTargetButton(buttonPrefix + "_" + candidate.getFaction(), "gray", candidate));
         }
         if (buttons.isEmpty()) {
-            sendPrivately(player, player.getRepresentationUnfogged() + ", there is nobody else to ping.");
+            sendPrivately(player, text(withPlayer(Msg.of("ac.ping.nobodyElse"), player), player));
             return;
         }
-        sendPrivately(player, player.getRepresentationUnfogged() + ", choose the player you're pinging.", buttons);
+        sendPrivately(player, text(withPlayer(Msg.of("ac.ping.choosePlayer"), player), player), buttons);
     }
 
     @ButtonHandler(Constants.AC_PING_PLAYER)
@@ -256,20 +260,21 @@ public class ActionCardPingButtonHandler {
     private static void offerRouteChoice(Player player, String type, String targetKey, String token) {
         String base = player.factionButtonChecker() + Constants.AC_PING_ROUTE;
         String suffix = "_" + type + "_" + token + "_" + targetKey;
+        SupportedLanguage lang = Lang.of(player);
         List<Button> buttons = new ArrayList<>(List.of(
-                Buttons.blue(base + ROUTE_PUBLIC + suffix, "Public"),
-                Buttons.gray(base + ROUTE_NON_PUBLIC + suffix, "Non-Public")));
-        sendPrivately(
-                player,
-                player.getRepresentationUnfogged() + ", announce this in the main channel, or "
-                        + nonPublicAudience(type) + "?",
-                buttons);
+                Buttons.blue(base + ROUTE_PUBLIC + suffix, Msg.of("ac.ping.public.button"), lang),
+                Buttons.gray(base + ROUTE_NON_PUBLIC + suffix, Msg.of("ac.ping.nonPublic.button"), lang)));
+        Msg question = withPlayer(Msg.of("ac.ping.routeQuestion"), player)
+                .with("audience", PLAYER.equals(type) ? "player" : "viewers");
+        sendPrivately(player, text(question, player), buttons);
     }
 
-    private static String nonPublicAudience(String type) {
-        return PLAYER.equals(type)
-                ? "tell only the targeted player"
-                : "tell only the players who can currently see the targeted system";
+    private static Msg withPlayer(Msg msg, Player player) {
+        return msg.with("player", Arg.player(player, PlayerForm.UNFOGGED));
+    }
+
+    private static String text(Msg msg, Player player) {
+        return Texts.getBean().render(msg, Lang.of(player), player.getGame());
     }
 
     @ButtonHandler(Constants.AC_PING_ROUTE)

@@ -22,6 +22,12 @@ import ti4.helpers.DiceHelper;
 import ti4.helpers.DiceHelper.Die;
 import ti4.helpers.Helper;
 import ti4.helpers.RandomHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.async.DrumrollService;
 import ti4.service.emoji.MiscEmojis;
@@ -57,10 +63,11 @@ public class IxthianArtifactService {
         if (game.getSpeakerUserID().equals(player.getUserID()) || "rollIxthianIgnoreSpeaker".equals(buttonID)) {
             rollIxthian(game, !game.isFowMode());
         } else {
-            Button ixthianButton =
-                    Buttons.green("rollIxthianIgnoreSpeaker", "Roll Ixthian Artifact", PlanetEmojis.Mecatol);
-            String msg = "The speaker should roll for _Ixthian Artifact_. Click this button to roll anyway!";
-            MessageHelper.sendMessageToChannelWithButton(event.getChannel(), msg, ixthianButton);
+            SupportedLanguage lang = Lang.forCorrectChannel(player);
+            Button ixthianButton = Buttons.green(
+                    "rollIxthianIgnoreSpeaker", Msg.of("agenda.ixthian.roll.button"), lang, PlanetEmojis.Mecatol);
+            MessageHelper.sendMessageToChannelWithButtons(
+                    event.getChannel(), Msg.of("agenda.ixthian.rollAnyway"), lang, game, List.of(ixthianButton));
         }
         ButtonHelper.deleteMessage(event);
     }
@@ -95,36 +102,21 @@ public class IxthianArtifactService {
             TechEmojis.Propulsion3.toString() + TechEmojis.Biotic3 + TechEmojis.Cybernetic3 + TechEmojis.Warfare3;
     private static final String booms = MiscEmojis.DoubleBoom.toString().repeat(4);
 
-    private String resultMessage(Game game, Die result, boolean heartUsed) {
-        String msg = "## Rolled a " + result.getGreenDieIfSuccessOrRedDieIfFailure() + " for ";
-        if (game.isTwilightsFallMode()) {
-            msg += "_Legacy of Ixth_";
-        } else {
-            msg += "_Ixthian Artifact_";
-        }
-
-        if (!heartUsed) {
-            msg += "!";
-            if (result.isSuccess()) {
-                msg += techs;
-            } else {
-                msg += booms;
-            }
-        } else {
-            msg += "............\n# But the _Heart of Ixth_ has changed the outcome!";
-            if (result.isSuccess()) {
-                msg += booms;
-            } else {
-                msg += techs;
-            }
-        }
-        return msg;
+    private String resultMessage(Game game, Die result, boolean heartUsed, SupportedLanguage lang) {
+        String icons = result.isSuccess() ^ heartUsed ? techs : booms;
+        Msg msg = Msg.of("agenda.ixthian.result")
+                .with("heart", heartUsed ? "yes" : "no")
+                .with("die", Arg.raw(result.getGreenDieIfSuccessOrRedDieIfFailure()))
+                .with("legacy", game.isTwilightsFallMode() ? "yes" : "no")
+                .with("icons", Arg.raw(icons));
+        return Texts.getBean().render(msg, lang, game);
     }
 
     private String watchPartyMessage(Game game, Die result, boolean heartUsed) {
-        String message = game.getName() + " has finished rolling:\n";
-        message += resultMessage(game, result, heartUsed);
-        return message;
+        Msg msg = Msg.of("agenda.ixthian.watchParty")
+                .with("game", Arg.raw(game.getName()))
+                .with("result", Arg.raw(resultMessage(game, result, heartUsed, SupportedLanguage.EN)));
+        return Texts.getBean().render(msg, SupportedLanguage.EN, game);
     }
 
     private int getIxthianThreshold(Game game) {
@@ -146,24 +138,28 @@ public class IxthianArtifactService {
             Player heartPlayer = HeartOfIxthService.getHeartOfIxthPlayer(game, true);
             String buttonID = heartPlayer.factionButtonChecker() + "resolveIxthian_" + result.getResult();
             buttonID += publish ? "_publish" : "";
-            Button good = Buttons.green(buttonID, "Get Technology", TechEmojis.PropulsionTech);
-            Button bad = Buttons.red(buttonID, "Explode", MiscEmojis.DoubleBoom);
+            SupportedLanguage lang = Lang.forCorrectChannel(heartPlayer);
+            Button good = Buttons.green(
+                    buttonID, Msg.of("agenda.ixthian.getTechnology.button"), lang, TechEmojis.PropulsionTech);
+            Button bad = Buttons.red(buttonID, Msg.of("agenda.ixthian.explode.button"), lang, MiscEmojis.DoubleBoom);
 
             List<Button> buttons = HeartOfIxthService.makeHeartOfIxthButtons(game, heartPlayer, good, bad, result);
-            String msg = HEADING_PREFIX_PATTERN
-                    .matcher(resultMessage(game, result, false))
+            String rolled = HEADING_PREFIX_PATTERN
+                    .matcher(resultMessage(game, result, false, lang))
                     .replaceFirst("");
-            msg += "\nHOWEVER, " + heartPlayer.getRepresentation() + " you can use the _Heart of Ixth_";
-            msg += " to modify the outcome of _Ixthian Artifact_.";
-            MessageHelper.sendMessageToChannelWithButtons(heartPlayer.getCorrectChannel(), msg, buttons);
+            Msg msg = Msg.of("agenda.ixthian.heartOffer")
+                    .with("result", Arg.raw(rolled))
+                    .with("player", Arg.player(heartPlayer, PlayerForm.REPRESENTATION));
+            MessageHelper.sendMessageToCorrectChannelWithButtons(heartPlayer, msg, buttons);
 
             if (game.isFowMode()) {
-                String suspenseMsg = "Someone is deciding whether or not to modify the roll...";
-                MessageHelper.sendMessageToChannel(game.getMainGameChannel(), suspenseMsg);
+                MessageHelper.sendMessageToChannel(game.getMainGameChannel(), Msg.of("agenda.ixthian.deciding"), game);
             } else if (publish && partyChan != null) {
-                String suspenseMsg = "In " + game.getName();
-                suspenseMsg += ", someone is deciding whether or not to modify the roll...";
-                MessageHelper.sendMessageToChannel(partyChan, suspenseMsg);
+                MessageHelper.sendMessageToChannel(
+                        partyChan,
+                        Msg.of("agenda.ixthian.decidingWatchParty").with("game", Arg.raw(game.getName())),
+                        SupportedLanguage.EN,
+                        game);
             }
         }
     }
@@ -187,35 +183,38 @@ public class IxthianArtifactService {
         informGameAndWatchPartyAndExhaustHeart(game, result, usedHeart, publish);
 
         if (game.isFowMode()) {
-            String fowMsg = "You may use the button to get your two technologies.";
             for (Player p : game.getRealPlayers()) {
                 if (p.hasAbility("propagation")) {
-                    List<Button> buttons = ButtonHelper.getGainCCButtons(p);
-                    String propMsg = p.getRepresentation();
-                    propMsg += ", you would research a technology, but because of **Propagation**";
-                    propMsg += ", you instead gain 6 command tokens. Your current command tokens are ";
-                    propMsg += p.getCCRepresentation() + ". Use buttons to gain command tokens.";
-                    MessageHelper.sendMessageToChannelWithButtons(p.getCorrectChannel(), propMsg, buttons);
-                    game.setStoredValue("originalCCsFor" + p.getFaction(), p.getCCRepresentation());
+                    offerPropagationTokens(game, p);
                 } else {
-                    MessageHelper.sendMessageToChannelWithButton(p.getCorrectChannel(), fowMsg, Buttons.GET_A_TECH);
+                    MessageHelper.sendMessageToChannelWithButton(
+                            p.getCorrectChannel(),
+                            Texts.getBean()
+                                    .render(Msg.of("agenda.ixthian.getTechnologies"), Lang.forCorrectChannel(p), game),
+                            Buttons.GET_A_TECH);
                 }
             }
             return;
         }
 
         if (Helper.getPlayerFromAbility(game, "propagation") != null) {
-            Player player = Helper.getPlayerFromAbility(game, "propagation");
-            List<Button> buttons = ButtonHelper.getGainCCButtons(player);
-            String propMsg = player.getRepresentation();
-            propMsg += ", you would research a technology, but because of **Propagation**";
-            propMsg += ", you instead gain 6 command tokens. Your current command tokens are ";
-            propMsg += player.getCCRepresentation() + ". Use buttons to gain command tokens.";
-            MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), propMsg, buttons);
-            game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
+            offerPropagationTokens(game, Helper.getPlayerFromAbility(game, "propagation"));
         }
         MessageHelper.sendMessageToChannelWithButton(
-                game.getMainGameChannel(), "You may use the button to get your two technologies.", Buttons.GET_A_TECH);
+                game.getMainGameChannel(),
+                Texts.getBean().render(Msg.of("agenda.ixthian.getTechnologies"), Lang.of(game), game),
+                Buttons.GET_A_TECH);
+    }
+
+    private void offerPropagationTokens(Game game, Player player) {
+        List<Button> buttons = ButtonHelper.getGainCCButtons(player);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
+                Msg.of("agenda.ixthian.propagation")
+                        .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
+                        .with("tokens", Arg.raw(player.getCCRepresentation())),
+                buttons);
+        game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
     }
 
     private void resolveIxthianDestroy(Game game, Die result, boolean usedHeart, boolean publish) {
@@ -223,14 +222,14 @@ public class IxthianArtifactService {
 
         Tile tile = game.getMecatolTile();
         ButtonHelperTwilightsFallActionCards.sendDestroyButtonsForSpecificTileAndSurrounding(game, tile);
-        String msg = "Please destroy units in or adjacent to the Mecatol Rex system.";
+        Msg msg = Msg.of("agenda.ixthian.destroyUnits");
         if (game.isFowMode()) {
             for (Player p : game.getRealPlayers()) {
-                MessageHelper.sendMessageToChannel(p.getCorrectChannel(), msg);
+                MessageHelper.sendMessageToCorrectChannel(p, msg);
             }
             return;
         }
-        MessageHelper.sendMessageToChannel(game.getMainGameChannel(), msg);
+        MessageHelper.sendMessageToChannel(game.getMainGameChannel(), msg, game);
     }
 
     public void informGameAndWatchPartyAndExhaustHeart(Game game, Die result, boolean usedHeart, boolean publish) {
@@ -239,7 +238,7 @@ public class IxthianArtifactService {
             HeartOfIxthService.exhaustHeartOfIxth(game, heartPlayer, !result.isSuccess());
         }
 
-        String resultMsg = resultMessage(game, result, usedHeart);
+        String resultMsg = resultMessage(game, result, usedHeart, Lang.of(game));
         MessageHelper.sendMessageToChannel(game.getMainGameChannel(), resultMsg);
         TextChannel watchParty = watchPartyChannel(game);
         if (watchParty != null && !game.isFowMode() && publish) {

@@ -11,6 +11,7 @@ import ti4.game.UnitHolder;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 
 public final class LandingContext {
     public final Game game;
@@ -85,14 +86,14 @@ public final class LandingContext {
         return unlandPrefix + count + unitType.getValue() + "_" + planetName + "_" + owner.getColor();
     }
 
-    public String buildLandLabel(int count, Player owner, UnitState state, UnitType unitType) {
-        return "Land " + count + colorTextFor(owner) + stateDescriptor(state) + " " + unitType.humanReadableName()
-                + " on " + planetRep;
+    public Msg buildLandLabel(int count, Player owner, UnitState state, UnitType unitType) {
+        return TacticalMessages.landButton(
+                count, colorTextFor(owner), stateDescriptor(state), unitType.humanReadableName(), planetRep);
     }
 
-    public String buildUnlandLabel(int count, Player owner, UnitState state, UnitType unitType) {
-        return "Un-land " + count + colorTextFor(owner) + stateDescriptor(state) + " " + unitType.humanReadableName()
-                + " from " + planetRep;
+    public Msg buildUnlandLabel(int count, Player owner, UnitState state, UnitType unitType) {
+        return TacticalMessages.unlandButton(
+                count, colorTextFor(owner), stateDescriptor(state), unitType.humanReadableName(), planetRep);
     }
 
     public String colorTextFor(Player owner) {

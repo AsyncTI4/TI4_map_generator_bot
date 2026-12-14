@@ -19,6 +19,7 @@ import ti4.helpers.Units;
 import ti4.message.MessageHelper;
 import ti4.model.TechnologyModel;
 import ti4.service.tech.ListTechService;
+import ti4.service.unit.DestroyUnitService;
 
 @UtilityClass
 class NekroHeroButtonHandler {
@@ -43,7 +44,8 @@ class NekroHeroButtonHandler {
             for (Units.UnitKey key : unitHolder.getUnitKeys()) {
                 if (!p2.getColor().equals(key.getColor())) continue;
                 int amt = unitHolder.getUnitCount(key);
-                unitHolder.removeUnit(key, amt);
+                DestroyUnitService.destroyUnit(
+                        event, game.getTileFromPlanet(planet), game, key, amt, unitHolder, false);
                 emoji.repeat(Objects.requireNonNull(key.unitEmoji().emojiString()), amt);
             }
             if (!emoji.isEmpty()) {

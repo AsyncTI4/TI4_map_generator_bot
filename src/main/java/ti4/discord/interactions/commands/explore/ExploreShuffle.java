@@ -4,6 +4,7 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 class ExploreShuffle extends GameStateSubcommand {
@@ -17,6 +18,6 @@ class ExploreShuffle extends GameStateSubcommand {
         Game game = getGame();
         game.shuffleExplores();
         game.shuffleRelics();
-        MessageHelper.sendMessageToChannel(event.getMessageChannel(), "Shuffled all explores and relics");
+        MessageHelper.sendMessageToChannel(event.getMessageChannel(), Msg.of("explore.command.shuffled"), game);
     }
 }

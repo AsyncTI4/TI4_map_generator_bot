@@ -14,6 +14,7 @@ import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
@@ -248,7 +249,7 @@ public class PonthousBreakthroughHandler {
                     "Manually Assign " + hits + " Hit" + (hits == 1 ? "" : "s")));
         }
 
-        message += "\n" + opponent.getRepresentationUnfogged() + ", assign the produced hits.";
-        MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, hitButtons);
+        message += "\n" + opponent.getRepresentation() + ", assign the produced hits.";
+        FoWHelper.sendButtonsToAffected(game, event.getMessageChannel(), opponent, message, hitButtons);
     }
 }

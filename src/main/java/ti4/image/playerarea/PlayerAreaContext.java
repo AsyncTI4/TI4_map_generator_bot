@@ -6,6 +6,8 @@ import javax.annotation.Nullable;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Units.UnitKey;
+import ti4.i18n.Lang;
+import ti4.i18n.SupportedLanguage;
 import ti4.image.draw.WebsiteOverlays;
 import ti4.service.fow.FogViewer;
 import ti4.service.map.PlayerAreaSupplies;
@@ -17,6 +19,7 @@ public final class PlayerAreaContext {
     private final FogViewer fogViewer;
     private final WebsiteOverlays overlays;
     private final NeighbourMap neighbours;
+    private final SupportedLanguage language;
     private Map<UnitKey, Integer> unitsOnBoard;
     private Player onlyPlayer;
 
@@ -27,6 +30,7 @@ public final class PlayerAreaContext {
         this.fogViewer = fogViewer;
         this.overlays = overlays;
         this.neighbours = neighbours;
+        this.language = Lang.of(game);
     }
 
     public static PlayerAreaContext of(
@@ -49,6 +53,10 @@ public final class PlayerAreaContext {
 
     public static PlayerAreaContext publicView(Graphics2D g2, Game game, WebsiteOverlays overlays) {
         return of(g2, game, FogViewer.unfogged(game), overlays, new NeighbourMap(game));
+    }
+
+    public SupportedLanguage language() {
+        return language;
     }
 
     Graphics2D g2() {

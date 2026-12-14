@@ -6,6 +6,7 @@ import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.font.GlyphVector;
 import java.awt.image.BufferedImage;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
 import net.dv8tion.jda.api.entities.emoji.CustomEmoji;
@@ -14,6 +15,7 @@ import net.dv8tion.jda.api.entities.emoji.UnicodeEmoji;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.image.draw.ImageText;
 import ti4.image.draw.OutlinedText;
 import ti4.image.draw.PaImage;
 import ti4.image.draw.PlayerTokens;
@@ -69,7 +71,7 @@ final class DebtPools {
 
         int deltaX = 24;
         g2.setFont(Fonts.ti(18));
-        VerticalText.drawWrappedColumns(g2, pool.getKey().toUpperCase(), x - 4, y + 148, 146);
+        VerticalText.drawWrappedColumns(g2, pool.getKey().toUpperCase(Locale.ROOT), x - 4, y + 148, 146);
 
         int tokenDeltaY = 0;
         int playerCount = 0;
@@ -129,8 +131,8 @@ final class DebtPools {
         if (overflow > 0) {
             g2.setColor(Color.WHITE);
             g2.setFont(Fonts.ti(18));
-            g2.drawString("+" + overflow, x + tokenDeltaX + 29, y + 22);
-            tokenDeltaX += 2 + g2.getFontMetrics().stringWidth("+" + overflow);
+            ImageText.drawString(g2, "+" + overflow, x + tokenDeltaX + 29, y + 22);
+            tokenDeltaX += 2 + ImageText.stringWidth(g2, "+" + overflow);
         }
         return tokenDeltaX;
     }

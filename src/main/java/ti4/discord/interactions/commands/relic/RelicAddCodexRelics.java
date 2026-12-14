@@ -6,6 +6,7 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 class RelicAddCodexRelics extends GameStateSubcommand {
@@ -38,7 +39,7 @@ class RelicAddCodexRelics extends GameStateSubcommand {
             relicCount++;
         }
         if (relicCount == 0) {
-            MessageHelper.sendMessageToEventChannel(event, "No new relics have been added.");
+            MessageHelper.sendMessageToEventChannel(event, Msg.of("explore.relic.command.noneAdded"), game);
         } else {
             MessageHelper.sendMessageToEventChannel(
                     event,

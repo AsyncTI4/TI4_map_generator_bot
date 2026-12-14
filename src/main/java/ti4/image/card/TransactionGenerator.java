@@ -8,6 +8,7 @@ import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Function;
 import java.util.function.ToIntFunction;
 import ti4.game.Game;
@@ -213,7 +214,7 @@ public final class TransactionGenerator {
     private static String identityName(Player player, boolean canSeeSheet) {
         return canSeeSheet
                 ? player.bannerName()
-                : player.getFactionNameOrColor().toUpperCase();
+                : player.getFactionNameOrColor().toUpperCase(Locale.ROOT);
     }
 
     private static void drawEmojiWithCenteredCount(

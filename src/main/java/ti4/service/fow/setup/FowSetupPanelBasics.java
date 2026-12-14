@@ -60,6 +60,9 @@ final class FowSetupPanelBasics {
         if (BASE_SUBVIEW.equals(state.getSubView())) {
             return baseGameConfirm();
         }
+        if (FowSetupPanelTacticalFog.SUBVIEW.equals(state.getSubView())) {
+            return FowSetupPanelTacticalFog.view(game);
+        }
         List<ContainerChildComponent> body = new ArrayList<>();
         body.add(TextDisplay.of("**Expansion:** " + FowSetupPanel.expansionLabel(game)
                 + "\n-# New PoK and Old PoK pick the card art and errata. Thunder's Edge also adds the Thunder's Edge"
@@ -71,6 +74,8 @@ final class FowSetupPanelBasics {
                         + (StringUtils.isBlank(note)
                                 ? "-# None. Free text for house rules or the scenario name; no game logic reads it."
                                 : StringUtils.abbreviate(note, 1000)))));
+        body.add(TextDisplay.of("**Tactical Fog:** " + (game.isTacticalFogMode() ? "on" : "off")
+                + "\n-# Fog scenario: the map as it stands when setup ends is charted for every player."));
         body.add(TextDisplay.of("**Alternate modes** hand off to their own setup flows. Twilight's Fall and Franken"
                 + " post their later messages by their own rules, not only in this GM room."));
 
@@ -84,7 +89,8 @@ final class FowSetupPanelBasics {
                 Buttons.green("getHomebrewButtons", "Supported Homebrew"),
                 Buttons.green("offerTEOptionButtons", "Galactic Events"),
                 Buttons.green("startTFGame", "Start Twilight's Fall"),
-                Buttons.green("frankenSetup", "Start Franken"));
+                Buttons.green("frankenSetup", "Start Franken"),
+                FowSetupPanelTacticalFog.openButton());
         return PanelView.of(body, List.of(ActionRow.of(expansions), ActionRow.of(modes)));
     }
 

@@ -3,6 +3,7 @@ package ti4.model;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
+import ti4.service.emoji.ExploreEmojis;
 import ti4.testUtils.BaseTi4Test;
 
 class PlanetModelTest extends BaseTi4Test {
@@ -19,6 +20,14 @@ class PlanetModelTest extends BaseTi4Test {
                     validateFactionHomeworld(model),
                     model.getAlias() + ": invalid Faction Homeworld: " + model.getTileId());
         }
+    }
+
+    @Test
+    void nameRepresentationShowsEveryTraitOfADualTraitPlanet() {
+        String representation = TileHelper.getPlanetById("tinnes").getNameRepresentation();
+
+        assertTrue(representation.contains(ExploreEmojis.Industrial.toString()), representation);
+        assertTrue(representation.contains(ExploreEmojis.Hazardous.toString()), representation);
     }
 
     private static boolean validateTileId(PlanetModel model) {

@@ -58,7 +58,7 @@ public final class ThronesAgent extends AgentModule<ThronesAgent.Placement> {
         List<Button> buttons = game.getRealPlayers().stream()
                 .filter(target -> canBeTargeted(game, target))
                 .map(target -> Buttons.gray(
-                        agentOwner.factionButtonChecker() + USE_ON_TARGET + target.getFaction(),
+                        agentOwner.factionButtonChecker() + USE_ON_TARGET + FoWHelper.factionOrColorForButtonId(target),
                         target.getColorDisplayName(),
                         target.fogSafeEmoji()))
                 .toList();
@@ -96,7 +96,7 @@ public final class ThronesAgent extends AgentModule<ThronesAgent.Placement> {
                         + ", please choose which destroyed unit Malrik the Defiler, the Thrones agent, should place.",
                 shipButtons(agentOwner, target));
         MessageHelper.sendEphemeralMessageToEventChannel(
-                event, "Sent ship-choice buttons to " + target.getRepresentationUnfoggedNoPing() + ".");
+                event, "Sent ship-choice buttons to " + target.getRepresentationNoPing() + ".");
     }
 
     static List<Button> shipButtons(Player agentOwner, Player target) {
@@ -104,7 +104,7 @@ public final class ThronesAgent extends AgentModule<ThronesAgent.Placement> {
                 .map(ship -> Buttons.gray(
                         target.factionButtonChecker()
                                 + CHOOSE_SHIP
-                                + agentOwner.getFaction()
+                                + FoWHelper.factionOrColorForButtonId(agentOwner)
                                 + SEPARATOR
                                 + ship.getAsyncId(),
                         "Place " + ship.getName(),
@@ -216,7 +216,7 @@ public final class ThronesAgent extends AgentModule<ThronesAgent.Placement> {
     private static String placePrefix(Player target, Player agentOwner, UnitModel ship) {
         return target.factionButtonChecker()
                 + PLACE_SHIP
-                + agentOwner.getFaction()
+                + FoWHelper.factionOrColorForButtonId(agentOwner)
                 + SEPARATOR
                 + ship.getAsyncId()
                 + SEPARATOR;

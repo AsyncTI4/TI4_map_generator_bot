@@ -12,6 +12,7 @@ import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
@@ -66,7 +67,10 @@ public final class AtokeraAgent extends AgentModule<Player> {
         game.setStoredValue(pendingKey(agentOwner), "yes");
         List<Button> buttons = voters(game).stream()
                 .map(voter -> Buttons.gray(
-                        ownedStepId(agentOwner, SELECT_PLAYER + voter.getFaction(), use.viaYssaril()),
+                        ownedStepId(
+                                agentOwner,
+                                SELECT_PLAYER + FoWHelper.factionOrColorForButtonId(voter),
+                                use.viaYssaril()),
                         "Use on " + voter.getFactionNameOrColor(),
                         FactionEmojis.atokera))
                 .toList();
@@ -106,7 +110,8 @@ public final class AtokeraAgent extends AgentModule<Player> {
         MessageHelper.sendMessageToChannelWithButtons(
                 voter.getCorrectChannel(),
                 voter.getRepresentation()
-                        + ", choose an exhausted planet to add its resources to your votes with Magruda.",
+                        + ", choose an exhausted planet to add its resources to your votes with "
+                        + agentNameShownTo(game, voter) + ".",
                 planetButtons(game, agentOwner, voter));
         ButtonHelper.deleteMessage(event);
     }
@@ -125,7 +130,8 @@ public final class AtokeraAgent extends AgentModule<Player> {
                 || planet == null
                 || !voter.getPlanets().contains(planetId)
                 || !voter.getExhaustedPlanets().contains(planetId)) {
-            MessageHelper.sendEphemeralMessageToEventChannel(event, "That planet is no longer eligible for Magruda.");
+            MessageHelper.sendEphemeralMessageToEventChannel(
+                    event, "That planet is no longer eligible for " + agentNameShownTo(game, voter) + ".");
             return;
         }
 
@@ -135,7 +141,8 @@ public final class AtokeraAgent extends AgentModule<Player> {
         MessageHelper.sendMessageToChannel(
                 voter.getCorrectChannel(),
                 voter.getRepresentation() + " added " + planet.getResources() + " vote"
-                        + (planet.getResources() == 1 ? "" : "s") + " with Magruda and readied "
+                        + (planet.getResources() == 1 ? "" : "s") + " with " + agentNameShownTo(game, voter)
+                        + " and readied "
                         + Helper.getPlanetRepresentation(planetId, game) + ".");
         ButtonHelper.deleteMessage(event);
     }
@@ -153,11 +160,16 @@ public final class AtokeraAgent extends AgentModule<Player> {
         List<Button> buttons = new ArrayList<>();
         for (String planet : voter.getExhaustedPlanets()) {
             buttons.add(Buttons.gray(
-                    voter.factionButtonChecker() + SELECT_PLANET + agentOwner.getFaction() + "|" + planet,
+                    voter.factionButtonChecker() + SELECT_PLANET + FoWHelper.factionOrColorForButtonId(agentOwner) + "|"
+                            + planet,
                     "Use " + Helper.getPlanetRepresentation(planet, game),
-                    FactionEmojis.atokera));
+                    game.isFowMode() ? agentOwner.fogSafeEmoji() : FactionEmojis.atokera.toString()));
         }
         return buttons;
+    }
+
+    private static String agentNameShownTo(Game game, Player reader) {
+        return game.isFowMode() && !reader.hasLeader(ID) ? "an agent" : "Magruda";
     }
 
     private static String votesKey(Player player) {

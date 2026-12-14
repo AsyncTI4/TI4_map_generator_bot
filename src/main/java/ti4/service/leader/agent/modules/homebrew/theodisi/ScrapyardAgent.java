@@ -8,6 +8,7 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.helpers.FoWHelper;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.leader.agent.AgentLifecycle;
@@ -41,7 +42,7 @@ public final class ScrapyardAgent extends AgentModule<Player> {
     static List<Button> offerButtons(Player activePlayer, Player agentOwner) {
         return List.of(
                 Buttons.green(
-                        ownedButtonId(agentOwner, ID, activePlayer.getFaction()),
+                        ownedButtonId(agentOwner, ID, FoWHelper.factionOrColorForButtonId(activePlayer)),
                         "Declare Rikka",
                         FactionEmojis.scrapyard),
                 Buttons.DECLINE_DELETE_BUTTONS);

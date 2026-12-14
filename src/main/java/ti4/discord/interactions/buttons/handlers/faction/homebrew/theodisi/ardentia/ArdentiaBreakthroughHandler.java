@@ -2,6 +2,7 @@ package ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arde
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
@@ -13,6 +14,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperTacticalAction;
+import ti4.helpers.FoWHelper;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -33,7 +35,9 @@ public class ArdentiaBreakthroughHandler {
                     && !ButtonHelper.getTilesWithYourCC(otherPlayer, game, event)
                             .isEmpty()) {
                 targets.add(Buttons.gray(
-                        player.factionButtonChecker() + ARDENTIA_BT_TARGET + otherPlayer.getFaction(),
+                        player.factionButtonChecker()
+                                + ARDENTIA_BT_TARGET
+                                + FoWHelper.factionOrColorForButtonId(otherPlayer),
                         otherPlayer.getFactionNameOrColor(),
                         otherPlayer.getFactionEmojiOrColor()));
             }
@@ -63,9 +67,12 @@ public class ArdentiaBreakthroughHandler {
         }
 
         List<Button> tileButtons = new ArrayList<>();
+        Set<String> visibleNow = game.isFowMode() ? FoWHelper.getTilePositionsToShow(game, player) : null;
         for (Tile tile : ButtonHelper.getTilesWithYourCC(target, game, event)) {
+            if (visibleNow != null && !visibleNow.contains(tile.getPosition())) continue;
             tileButtons.add(Buttons.green(
-                    player.factionButtonChecker() + ARDENTIA_BT_REMOVE + target.getFaction() + "|" + tile.getPosition(),
+                    player.factionButtonChecker() + ARDENTIA_BT_REMOVE + FoWHelper.factionOrColorForButtonId(target)
+                            + "|" + tile.getPosition(),
                     tile.getRepresentationForButtons(game, player)));
         }
 
@@ -113,7 +120,8 @@ public class ArdentiaBreakthroughHandler {
 
         List<Button> paymentButtons = new ArrayList<>(ButtonHelper.getExhaustButtonsWithTG(game, player, "inf"));
         paymentButtons.add(Buttons.red(
-                player.factionButtonChecker() + ARDENTIA_BT_PAYMENT_DONE + target.getFaction() + "|" + tile,
+                player.factionButtonChecker() + ARDENTIA_BT_PAYMENT_DONE + FoWHelper.factionOrColorForButtonId(target)
+                        + "|" + tile,
                 "Done Paying 3 Influence"));
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
@@ -141,6 +149,12 @@ public class ArdentiaBreakthroughHandler {
         }
 
         tile.removeCC(Mapper.getCCID(target.getColor()));
+        if (game.isFowMode()) {
+            MessageHelper.sendMessageToChannel(
+                    target.getCorrectChannel(),
+                    target.getRepresentation() + ", your command token in "
+                            + tile.getRepresentationForButtons(game, target) + " was removed.");
+        }
         ButtonHelperTacticalAction.resetStoredValuesForTacticalAction(game);
         game.removeStoredValue("fortuneSeekers");
         game.setComponentAction(true);

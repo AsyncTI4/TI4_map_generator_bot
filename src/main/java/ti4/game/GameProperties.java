@@ -124,6 +124,7 @@ public class GameProperties {
     private String hexBorderStyle = "off"; // values are off/dash/solid
     private String textSize = "medium";
     private String outputVerbosity = Constants.VERBOSITY_VERBOSE;
+    private String language = "en";
     private int autoPingSpacer;
     private List<String> tags = new ArrayList<>();
 
@@ -155,8 +156,10 @@ public class GameProperties {
     private @ExportableField boolean wildWildGalaxyMode;
     private @ExportableField boolean feastOrFamineMode;
     private @ExportableField boolean secretsOnlyMode;
+    private @ExportableField boolean tacticalFogMode;
     private @ExportableField boolean zealousOrthodoxyMode;
     private @ExportableField boolean stellarAtomicsMode;
+    private @ExportableField boolean playersChoiceMode;
     private @ExportableField boolean oplusplusRegularMode;
     private @ExportableField boolean oplusplusCouncilMode;
     private @ExportableField boolean noSwapMode;

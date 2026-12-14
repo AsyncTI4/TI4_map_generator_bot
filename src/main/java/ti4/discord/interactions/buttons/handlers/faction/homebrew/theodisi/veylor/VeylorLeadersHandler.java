@@ -300,7 +300,7 @@ public class VeylorLeadersHandler {
                             0);
 
             MessageHelper.sendMessageToChannelWithButtons(
-                    event.getMessageChannel(),
+                    game.isFowMode() ? player.getCorrectChannel() : event.getMessageChannel(),
                     player.getRepresentation()
                             + ", since an outcome you voted for was not resolved, you may produce 1 unit in a system that contains your ships with cost up to the number of votes you cast due to Cyrala Vey, the Veylor commander.",
                     displayedButtons);

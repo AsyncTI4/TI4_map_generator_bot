@@ -26,7 +26,7 @@ public class VanguardAbilitiesHandler {
     private static final String GET_FUNDAMENTAL_TECH = "researchTechWithFundamentals";
 
     public static void sendFundamentalsButton(Player player) {
-        if (player == null || !player.hasAbility("enhanced_fundamentals") || player.getTg() < 2) {
+        if (player == null || !player.hasAbility("enhanced_fundamentals") || player.getTg() < 3) {
             return;
         }
 
@@ -40,7 +40,7 @@ public class VanguardAbilitiesHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
                 player.getRepresentation()
-                        + ", this is a reminder that if you win this ground combat, you may spend 2 trade goods to research a technology with no prerequisites.",
+                        + ", this is a reminder that if you win this ground combat, you may spend 3 trade goods to research a technology with no prerequisites.",
                 buttons);
     }
 
@@ -50,10 +50,10 @@ public class VanguardAbilitiesHandler {
             return;
         }
 
-        if (player.getTg() < 2) {
+        if (player.getTg() < 3) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    "You do not have at least 2 trade goods to use _Enhanced Fundamentals_ right now.");
+                    "You do not have at least 3 trade goods to use _Enhanced Fundamentals_ right now.");
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -75,7 +75,7 @@ public class VanguardAbilitiesHandler {
             return;
         }
 
-        player.setTg(player.getTg() - 2);
+        player.setTg(player.getTg() - 3);
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),

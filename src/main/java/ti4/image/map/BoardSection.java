@@ -151,6 +151,7 @@ final class BoardSection {
             case traits -> TileStep.Traits;
             case techskips -> TileStep.TechSkips;
             case attachments -> TileStep.Attachments;
+            case faunus -> TileStep.Faunus;
             default -> null;
         };
     }

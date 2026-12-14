@@ -133,6 +133,7 @@ public class MonumentsService {
         return Mapper.getUnits().values().stream()
                 .filter(unit -> unit.getSource() == ComponentSource.monuments)
                 .filter(unit -> !"rhodun_monumentback".equals(unit.getId()))
+                .filter(unit -> !"stoneborn_monumentback".equals(unit.getId()))
                 .filter(unit -> unit.getFaction().filter(factionId::equals).isPresent())
                 .findFirst()
                 .orElse(null);

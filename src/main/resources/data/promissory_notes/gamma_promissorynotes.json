@@ -49,12 +49,12 @@
     },
     {
         "alias": "ggpnveil",
-        "name": "Covert Channel",
+        "name": "Munitions Sabotage",
         "faction": "veilstrike",
         "color": "",
         "playArea": false,
         "source": "gamma",
-        "text": "At any time during the action phase: you may discard any number of action cards. For each action card discarded, you gain 1 commodity. Then, convert all commodities to trade goods.\nAt the end of this turn, return this card to the Veilstrike player."
+        "text": "After another player's ground force uses SUSTAIN DAMAGE to cancel a hit produced by your units or abilities; place this card face up in your play area and destroy that unit. Then, you may repair 1 of your ground forces in the same system.\nAt the start of the status phase, return this card to the Veilstrike player."
     },
     {
         "alias": "ggpncon",

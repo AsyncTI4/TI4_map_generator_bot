@@ -442,7 +442,7 @@
         "text": "Apply +4 to the total PRODUCTION value of your units and reduce the combined cost of the produced units by 1.",
         "automationID": "war_machine",
         "flavorText": "This would take weeks to replace if you had run it backwards, Varish called as she rotated the massive capacitor bank. \"Okay, fire it up.\"",
-        "source": "codex1",
+        "source": "theodisi",
         "affectedByWildWildGalaxy": true,
         "wildWildWindow": "When 1 or more of your units use PRODUCTION",
         "wildWildText": "Apply +4 to the total PRODUCTION value of your units and reduce the combined cost of the produced units by 5."

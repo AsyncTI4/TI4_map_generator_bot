@@ -41,6 +41,14 @@ public class AncientMapsLLButtonHandler {
             ButtonHelper.deleteMessage(event);
             return;
         }
+        if (game.isFowMode() && !hasKnownPlacement(game, player)) {
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    player.getRepresentationNoPing()
+                            + " cannot resolve _Ancient Maps_ because they know of no legal edge position.");
+            ButtonHelper.deleteMessage(event);
+            return;
+        }
 
         game.removeStoredValue(ANCIENT_MAPS_FRAGMENTS + player.getFaction());
 
@@ -61,6 +69,11 @@ public class AncientMapsLLButtonHandler {
                 player.getRepresentationNoPing() + ", please choose 2 relic fragments to purge for _Ancient Maps_.",
                 buttons);
         ButtonHelper.deleteMessage(event);
+    }
+
+    private static boolean hasKnownPlacement(Game game, Player player) {
+        List<String> probe = OblivionTileHelper.drawUnusedTiles(game, null, 1);
+        return probe.isEmpty() || OblivionTileHelper.hasLegalPlacement(game, player, probe.getFirst());
     }
 
     @ButtonHandler(PURGE_ANCIENT_MAPS_FRAGMENT)

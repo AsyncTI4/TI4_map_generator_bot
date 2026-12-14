@@ -17,6 +17,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.thron
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.veylor.VeylorUnitHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.TwilightsFallMonumentsButtonHandler;
+import ti4.discord.interactions.buttons.handlers.unit.monuments.WftvMonumentsHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
@@ -282,6 +283,9 @@ public class AddUnitService {
             MonumentsService.syncKyroReliquaryAttachment(game, player);
             MonumentsService.syncZelianAsteroidFieldToken(game);
         }
+        if (WftvMonumentsHandler.isStructure(player, unitKey)) {
+            WftvMonumentsHandler.syncVaxelDeepworks(game);
+        }
 
         if (!(event instanceof ButtonInteractionEvent buttonEvent)
                 || !buttonEvent.getComponentId().contains("place_")) {
@@ -319,7 +323,7 @@ public class AddUnitService {
                 if (!rm.unitKey().equals(unit.unitKey())) continue;
                 if (rm.getTotalRemoved() == 0) continue; // depleted
 
-                int amtRemoved = rm.states().get(state.ordinal());
+                int amtRemoved = UnitHolder.getUnitStateCount(rm.states(), state);
                 if (amtRemoved > 0 && amtRemaining > 0) {
                     int take = Math.min(amtRemaining, amtRemoved);
                     rm.states().set(state.ordinal(), amtRemoved - take);

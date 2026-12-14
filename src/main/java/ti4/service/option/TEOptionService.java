@@ -496,6 +496,11 @@ public class TEOptionService {
         } else {
             galacticEventButtons.add(Buttons.green("enableDaneMode_ageOfCommerce_enable", "Enable Age of Commerce"));
         }
+        if (game.isPlayersChoiceMode()) {
+            galacticEventButtons.add(Buttons.red("enableDaneMode_PlayersChoice_disable", "Disable Players' Choice"));
+        } else {
+            galacticEventButtons.add(Buttons.green("enableDaneMode_PlayersChoice_enable", "Enable Players' Choice"));
+        }
 
         galacticEventButtons.add(Buttons.DONE_DELETE_BUTTONS);
 

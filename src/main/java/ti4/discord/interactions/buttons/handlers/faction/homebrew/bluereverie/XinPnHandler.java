@@ -12,6 +12,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.PromissoryNoteHelper;
 import ti4.message.MessageHelper;
@@ -208,6 +209,10 @@ public class XinPnHandler {
                 || tile == null
                 || !holder.getPlanets().contains(planet)
                 || !hasAvailableGroundForce(xin, game, unit)) {
+            if (game.isFowMode()) {
+                PlanetTargetService.fizzle(event, xin);
+                return;
+            }
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -266,13 +271,15 @@ public class XinPnHandler {
         List<Button> buttons = new ArrayList<>();
         if (hasAvailableGroundForce(xin, game, "inf")) {
             buttons.add(Buttons.green(
-                    xin.factionButtonChecker() + SELECT_GROUND_FORCE + holder.getFaction() + "|inf",
+                    xin.factionButtonChecker() + SELECT_GROUND_FORCE + FoWHelper.factionOrColorForButtonId(holder)
+                            + "|inf",
                     "Place 1 Infantry",
                     FactionEmojis.xin));
         }
         if (hasAvailableGroundForce(xin, game, "mech")) {
             buttons.add(Buttons.green(
-                    xin.factionButtonChecker() + SELECT_GROUND_FORCE + holder.getFaction() + "|mech",
+                    xin.factionButtonChecker() + SELECT_GROUND_FORCE + FoWHelper.factionOrColorForButtonId(holder)
+                            + "|mech",
                     "Place 1 Mech",
                     FactionEmojis.xin));
         }
@@ -310,7 +317,8 @@ public class XinPnHandler {
     }
 
     private static PlanetTargetSpec statecraftPlanetSpec(Player xin, Player holder) {
-        return PlanetTargetSpec.of(xin.factionButtonChecker() + SELECT_PLANET + holder.getFaction())
+        return PlanetTargetSpec.of(
+                        xin.factionButtonChecker() + SELECT_PLANET + FoWHelper.factionOrColorForButtonId(holder))
                 .requiringController();
     }
 

@@ -6,6 +6,7 @@ import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.ids.PlaceUnitButtonIds;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
@@ -59,7 +60,7 @@ public class AeternaUnitsHandler {
 
         combatButtons.add(Buttons.red(
                 player.factionButtonChecker() + MAUSOLEUM_DESTROY + tile.getPosition() + "|" + holder.getName() + "|"
-                        + opponent.getFaction(),
+                        + FoWHelper.factionOrColorForButtonId(opponent),
                 "Use Walking Mausoleum",
                 FactionEmojis.aeterna));
     }
@@ -101,7 +102,7 @@ public class AeternaUnitsHandler {
                 };
                 buttons.add(Buttons.red(
                         player.factionButtonChecker() + CHOOSE_MECH + tile.getPosition() + "|" + holder.getName() + "|"
-                                + opponent.getFaction() + "|" + unitKey.asyncID() + "|" + state,
+                                + FoWHelper.factionOrColorForButtonId(opponent) + "|" + unitKey.asyncID() + "|" + state,
                         "Destroy 1 " + stateText + "Mech (" + count + ")",
                         unitKey.unitEmoji()));
             }
@@ -186,6 +187,7 @@ public class AeternaUnitsHandler {
         }
 
         DestroyUnitService.destroyUnit(event, tile, game, new ParsedUnit(unitKey, 1, holder.getName()), true, state);
+        notifyOpponentOfMausoleumInFog(game, player, opponent, unit, holder);
         ButtonHelper.deleteMessage(event);
         if (remaining > 1
                 && holder.getUnitKeysForPlayer(opponent).stream()
@@ -196,6 +198,16 @@ public class AeternaUnitsHandler {
         }
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(), player.getRepresentationNoPing() + " resolved _Walking Mausoleum_.");
+    }
+
+    private static void notifyOpponentOfMausoleumInFog(
+            Game game, Player player, Player opponent, UnitModel unit, UnitHolder holder) {
+        if (!game.isFowMode()) return;
+        MessageHelper.sendMessageToChannel(
+                opponent.getCorrectChannel(),
+                opponent.getRepresentation() + ", " + player.getRepresentationNoPing() + " destroyed 1 of your "
+                        + unit.getName() + " on " + Helper.getPlanetRepresentation(holder.getName(), game)
+                        + " with a unit ability.");
     }
 
     private static void sendMausoleumGroundForceButtons(
@@ -225,7 +237,8 @@ public class AeternaUnitsHandler {
                 };
                 buttons.add(Buttons.red(
                         player.factionButtonChecker() + DESTROY_GROUND_FORCE + tile.getPosition() + "|"
-                                + holder.getName() + "|" + opponent.getFaction() + "|" + unitKey.asyncID() + "|" + state
+                                + holder.getName() + "|" + FoWHelper.factionOrColorForButtonId(opponent) + "|"
+                                + unitKey.asyncID() + "|" + state
                                 + "|" + remaining,
                         "Destroy 1 " + stateText + unit.getName() + " (" + count + ")",
                         unitKey.unitEmoji()));
@@ -394,9 +407,7 @@ public class AeternaUnitsHandler {
     private static void sendGraveyardProductionButtons(
             ButtonInteractionEvent event, Game game, Player player, Tile dockTile, UnitHolder dockHolder) {
         List<Button> buttons = Helper.getPlaceUnitButtons(event, player, game, dockTile, "graveyard", "place");
-        buttons.removeIf(button -> button.getLabel() != null
-                && (button.getLabel().startsWith("Produce 2 Fighter")
-                        || button.getLabel().startsWith("Produce 2 Infantry")));
+        buttons.removeIf(button -> PlaceUnitButtonIds.isTwoUnitProduction(button.getCustomId(), "place"));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 player.getRepresentationNoPing() + ", please choose a unit to produce with _Graveyard_ at "
@@ -462,6 +473,14 @@ public class AeternaUnitsHandler {
         } catch (NumberFormatException e) {
             return 0;
         }
+    }
+
+    public static boolean changeCryptTokens(Game game, Player player, int change) {
+        if (game == null || player == null || !player.hasUnit("aeterna_flagship")) return false;
+        int count = getCryptTokenCount(game, player);
+        if (change < 0 && count < -change) return false;
+        game.setStoredValue(CRYPT_TOKEN_COUNT + player.getFaction(), Integer.toString(count + change));
+        return true;
     }
 
     private static int getCryptEffectiveCapacity(Game game, Player player) {
@@ -530,7 +549,9 @@ public class AeternaUnitsHandler {
             return false;
         }
         return sourceTile.getPosition().equals(targetTile.getPosition())
-                || FoWHelper.getAdjacentTilesAndNotThisTile(game, sourceTile.getPosition(), player, false)
+                || Adjacency.of(game, player)
+                        .forEffects()
+                        .from(sourceTile.getPosition())
                         .contains(targetTile.getPosition());
     }
 }

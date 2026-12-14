@@ -1,0 +1,97 @@
+{
+  "bookoflatvinia": {
+    "name": "Книга Латвинии",
+    "shortName": "Книга Латвинии"
+  },
+  "circletofthevoid": {
+    "name": "Диадема Бездны",
+    "shortName": "Диадема Бездны"
+  },
+  "codex": {
+    "name": "Кодекс",
+    "shortName": "Кодекс"
+  },
+  "dominusorb": {
+    "name": "Сфера Господства",
+    "shortName": "Сфера Господства"
+  },
+  "dynamiscore": {
+    "name": "Ядро Динамиса",
+    "shortName": "Ядро Динамиса"
+  },
+  "emelpar": {
+    "name": "Скипетр Эмелпара",
+    "shortName": "Скипетр Эмелпара"
+  },
+  "emphidia": {
+    "name": "Корона Эмфидии",
+    "shortName": "Корона Эмфидии"
+  },
+  "enigmaticdevice": {
+    "name": "Таинственное Устройство"
+  },
+  "heartofixth": {
+    "name": "Сердце Икста",
+    "shortName": "Сердце Икста"
+  },
+  "lightrailordnance": {
+    "name": "Облегчённый Рельсотрон",
+    "shortName": "Облегчённый Рельсотрон"
+  },
+  "mawofworlds": {
+    "name": "Пасть Миров",
+    "shortName": "Пасть Миров"
+  },
+  "metalivoidarmaments": {
+    "name": "Вооружения Бездны Метали",
+    "shortName": "Вооружения Бездны Метали"
+  },
+  "metalivoidshielding": {
+    "name": "Экранирование Бездны Метали",
+    "shortName": "Экранирование Бездны Метали"
+  },
+  "nanoforge": {
+    "name": "Нанокузня",
+    "shortName": "Нанокузня"
+  },
+  "neuraloop": {
+    "name": "Нейронная Петля",
+    "shortName": "Нейронная Петля"
+  },
+  "obsidian": {
+    "name": "Обсидиан",
+    "shortName": "Обсидиан"
+  },
+  "prophetstears": {
+    "name": "Слёзы Пророка",
+    "shortName": "Слёзы Пророка"
+  },
+  "quantumcore": {
+    "name": "Квантовое Ядро",
+    "shortName": "Квантовое Ядро"
+  },
+  "shard": {
+    "name": "Осколок Трона",
+    "shortName": "Осколок Трона"
+  },
+  "stellarconverter": {
+    "name": "Звёздный Конвертер",
+    "shortName": "Звёздный Конвертер"
+  },
+  "thalnos": {
+    "name": "Корона Талноса",
+    "shortName": "Корона Талноса"
+  },
+  "thesilverflame": {
+    "name": "Серебряное Пламя",
+    "shortName": "Серебряное Пламя"
+  },
+  "thetriad": {
+    "name": "Триада",
+    "shortName": "Триада"
+  },
+  "titanprototype": {
+    "name": "JR-XS455-O",
+    "shortName": "JR-XS455-O"
+  }
+}

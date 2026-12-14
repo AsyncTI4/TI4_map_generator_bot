@@ -10,6 +10,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.PromissoryNoteHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 public class PurgePN extends GameStateSubcommand {
@@ -37,12 +38,12 @@ public class PurgePN extends GameStateSubcommand {
         }
 
         if (id == null) {
-            MessageHelper.sendMessageToEventChannel(event, "No such promissory note ID found, please retry");
+            MessageHelper.sendMessageToEventChannel(event, Msg.of("transaction.command.noSuchIdNoPeriod"), getGame());
             return;
         }
 
         purgePromissoryFromHand(getGame(), player, id);
-        MessageHelper.sendMessageToEventChannel(event, "Promissory note purged.");
+        MessageHelper.sendMessageToEventChannel(event, Msg.of("transaction.command.purged"), getGame());
     }
 
     private static void purgePromissoryFromHand(Game game, Player player, String pn) {

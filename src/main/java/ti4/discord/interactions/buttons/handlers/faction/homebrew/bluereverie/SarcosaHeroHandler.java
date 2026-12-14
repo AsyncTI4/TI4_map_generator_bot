@@ -2,6 +2,7 @@ package ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
@@ -56,9 +57,10 @@ public class SarcosaHeroHandler {
             return;
         }
         List<Button> buttons = new ArrayList<>();
+        Set<String> visibleNow = game.isFowMode() ? FoWHelper.getTilePositionsToShow(game, player) : null;
         for (Tile tile : game.getTileMap().values()) {
             if (tile.getTileModel().isHyperlane()
-                    || !FoWHelper.knowsTile(game, player, tile.getPosition())
+                    || (visibleNow != null && !visibleNow.contains(tile.getPosition()))
                     || !tile.containsPlayersUnits(neutral)) {
                 continue;
             }
@@ -81,7 +83,8 @@ public class SarcosaHeroHandler {
         if (tile == null
                 || neutral == null
                 || tile.getTileModel().isHyperlane()
-                || !FoWHelper.knowsTile(game, player, tile.getPosition())
+                || (game.isFowMode()
+                        && !FoWHelper.getTilePositionsToShow(game, player).contains(tile.getPosition()))
                 || !tile.containsPlayersUnits(neutral)) {
             ButtonHelper.deleteMessage(event);
             return;

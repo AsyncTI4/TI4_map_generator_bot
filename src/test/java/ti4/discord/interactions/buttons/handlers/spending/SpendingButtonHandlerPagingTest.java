@@ -37,6 +37,7 @@ class SpendingButtonHandlerPagingTest {
 
     private static final int MAX_BUTTONS = 25;
     private static final int MAX_ROWS = 5;
+    private static final String DONE_ID = Buttons.DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT.getCustomId();
 
     private final Game game = new Game();
     private final Player player = new Player("user", "name", game);
@@ -46,7 +47,7 @@ class SpendingButtonHandlerPagingTest {
         List<Button> shown = pressOnMessage(
                 "resetSpend_inf", "old text", planetButtons(10), List.of(done(), resetButton()), SpendCall.RESET_);
 
-        assertThat(ids(shown)).hasSize(12).contains("deleteButtons_spitItOut", "resetSpend_inf");
+        assertThat(ids(shown)).hasSize(12).contains(DONE_ID, "resetSpend_inf");
         assertThat(ids(shown)).noneMatch(id -> id.startsWith("spendPage_"));
     }
 
@@ -56,7 +57,7 @@ class SpendingButtonHandlerPagingTest {
                 "resetSpend_inf", "old text", planetButtons(30), List.of(done(), resetButton()), SpendCall.RESET_);
 
         assertThat(shown).hasSizeLessThanOrEqualTo(MAX_BUTTONS);
-        assertThat(ids(shown)).contains("deleteButtons_spitItOut", "resetSpend_inf", "spendPage_inf_page1");
+        assertThat(ids(shown)).contains(DONE_ID, "resetSpend_inf", "spendPage_inf_page1");
         assertThat(ids(shown)).contains("exhaustPlanet_planet0").doesNotContain("exhaustPlanet_planet29");
     }
 
@@ -66,7 +67,7 @@ class SpendingButtonHandlerPagingTest {
                 pressOnMessage("resetSpend_Spend_inf", "old text", planetButtons(30), List.of(done()), SpendCall.RESET);
 
         assertThat(shown).hasSizeLessThanOrEqualTo(MAX_BUTTONS);
-        assertThat(ids(shown)).contains("deleteButtons_spitItOut", "spendPage_inf_page1");
+        assertThat(ids(shown)).contains(DONE_ID, "spendPage_inf_page1");
     }
 
     @Test
@@ -77,9 +78,9 @@ class SpendingButtonHandlerPagingTest {
                 pressOnMessage("spendPage_inf_page1", "Spent so far", planetButtons(30), onMessage, SpendCall.PAGE);
 
         assertThat(shown).hasSizeLessThanOrEqualTo(MAX_BUTTONS);
-        assertThat(ids(shown)).contains("exhaustPlanet_planet29", "deleteButtons_spitItOut", "resetSpend_inf");
+        assertThat(ids(shown)).contains("exhaustPlanet_planet29", DONE_ID, "resetSpend_inf");
         assertThat(ids(shown)).contains("spendPage_inf_page0").doesNotContain("spendPage_inf_page1");
-        assertThat(ids(shown)).filteredOn("deleteButtons_spitItOut"::equals).hasSize(1);
+        assertThat(ids(shown)).filteredOn(DONE_ID::equals).hasSize(1);
         assertThat(lastText).isEqualTo("Spent so far");
     }
 

@@ -6,11 +6,8 @@ import java.util.List;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
-import net.dv8tion.jda.api.utils.FileUpload;
-import ti4.ResourceHelper;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.game.Game;
-import ti4.game.Leader;
 import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.game.Tile;
@@ -19,14 +16,12 @@ import ti4.helpers.Constants;
 import ti4.helpers.Helper;
 import ti4.helpers.RandomHelper;
 import ti4.helpers.adjacency.Adjacency;
-import ti4.image.io.ImageHelper;
-import ti4.image.io.ImageUploads;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.emoji.MiscEmojis;
-import ti4.service.leader.UnlockLeaderService;
 import ti4.service.objectives.SecretsOnlyService;
+import ti4.service.option.CulturalExchangeProgramService;
 import ti4.service.tigl.TiglSetupService;
 
 @UtilityClass
@@ -38,29 +33,6 @@ public class RoundOneService {
             BotLogger.info(
                     Constants.privateStaticVoidPing() + " Action Card Deck 2 game has begun: " + game.gameJumpLinks());
         }
-        if (!game.isFowMode()) {
-            StringBuilder message =
-                    new StringBuilder("Here are the quick reference cards for the factions in this game.");
-            List<FileUpload> files = new ArrayList<>();
-            for (Player player : game.getRealPlayers()) {
-                String path = ResourceHelper.getResourceFromFolder(
-                        "quick_reference/" + (game.isThundersEdge() ? "TE/" : "PoK/"),
-                        player.getFaction().toLowerCase() + ".png");
-                if (path == null) {
-                    message.append("\n- Could not get quick reference for ")
-                            .append(player.getFaction())
-                            .append(".");
-                } else {
-                    files.add(ImageUploads.createFileUpload(ImageHelper.read(path), player.getFaction() + "_ref"));
-                }
-            }
-            if (!files.isEmpty() && files.size() <= 10) {
-                message.append(
-                        "\n-# A reminder that these reference cards are general overviews, and not specific mechanical text.");
-                MessageHelper.sendMessageWithFiles(game.getActionsChannel(), files, message.toString(), true, false);
-            }
-        }
-
         if ((!game.getStoredValue("useOldPok").isEmpty())) {
             game.validateAndSetRelicDeck(Mapper.getDeck("relics_pok"));
             game.resetRelics();
@@ -72,6 +44,7 @@ public class RoundOneService {
             game.removeRelicFromGame("thesilverflame");
             game.validateAndSetActionCardDeck(event, Mapper.getDeck("action_cards_pok"));
         }
+        RoundOneFactionReferences.send(game);
         if (game.isSecretsOnlyMode()) {
             SecretsOnlyService.addModeCards(game);
         }
@@ -98,29 +71,7 @@ public class RoundOneService {
                 }
             }
         }
-        if (game.isCulturalExchangeProgramMode()) {
-            List<String> factions = new ArrayList<>(game.getRealFactions());
-            Collections.shuffle(factions, RandomHelper.current());
-            factions.remove("firmament");
-            for (Player player : game.getRealPlayers()) {
-                if ("firmament".equalsIgnoreCase(player.getFaction())) {
-                    continue;
-                }
-                player.setLeaders(new ArrayList<>());
-                String faction = factions.removeFirst();
-                player.initLeadersForFaction(faction);
-                for (Leader leader : player.getLeaders()) {
-                    if (leader.getId().contains("commander")) {
-                        UnlockLeaderService.unlockLeader(leader.getId(), game, player);
-                    }
-                }
-                MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(),
-                        player.getRepresentation()
-                                + ", due to _Cultural Exchange Program_, you have received the leaders of "
-                                + Mapper.getFaction(faction).getFactionName() + " this game.");
-            }
-        }
+        CulturalExchangeProgramService.exchangeLeaders(game);
         List<Button> buttons = new ArrayList<>();
         String message = "Reveal Objectives and Start Strategy Phase";
         if (!game.getStoredValue("needsInauguralSplice").isEmpty()) {

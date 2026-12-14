@@ -14,6 +14,7 @@ import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
 import ti4.service.turn.StartTurnService;
+import ti4.service.turn.TurnMessages;
 
 @UtilityClass
 class PrismButtonHandler {
@@ -35,8 +36,8 @@ class PrismButtonHandler {
                         + techM1.getRequirements().orElse("").length() + " prerequisites.",
                 Buttons.GET_A_FREE_TECH);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
-        String message2 = "Use buttons to end turn or do another action.";
         List<Button> systemButtons = StartTurnService.getStartOfTurnButtons(player, game, true, event);
-        MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message2, systemButtons);
+        TurnMessages.sendEndTurnPrompt(
+                event.getChannel(), player, TurnMessages.endTurnPromptAnotherAction(), systemButtons);
     }
 }

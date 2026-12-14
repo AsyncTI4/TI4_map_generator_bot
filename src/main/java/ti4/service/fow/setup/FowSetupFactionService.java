@@ -33,6 +33,8 @@ import ti4.helpers.AliasHandler;
 import ti4.helpers.ColorChangeHelper;
 import ti4.helpers.PatternHelper;
 import ti4.helpers.RandomHelper;
+import ti4.i18n.Collation;
+import ti4.i18n.Lang;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.ColorModel;
@@ -566,7 +568,7 @@ final class FowSetupFactionService {
 
     static List<FactionModel> assignableFactions(Game game) {
         return FrankenDraft.getDraftableFactionsForGame(game).stream()
-                .sorted(Comparator.comparing(FactionModel::getFactionName, String.CASE_INSENSITIVE_ORDER))
+                .sorted(Comparator.comparing(FactionModel::getFactionName, Collation.ignoringCase(Lang.of(game))))
                 .toList();
     }
 
@@ -740,7 +742,7 @@ final class FowSetupFactionService {
     static List<ColorModel> colorsFor(Game game, Player player) {
         return GameColorsService.getUnusedColors(game).stream()
                 .filter(color -> ColorChangeHelper.isColorAllowedForPlayer(color.getName(), player))
-                .sorted(Comparator.comparing(ColorModel::getName, String.CASE_INSENSITIVE_ORDER))
+                .sorted(Comparator.comparing(ColorModel::getName, Collation.ignoringCase(Lang.of(game))))
                 .toList();
     }
 

@@ -7,8 +7,10 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperTacticalAction;
+import ti4.helpers.FoWHelper;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -43,6 +45,20 @@ public class TransitRiderLLButtonHandler {
                         + "-# Choose a system containing no other player's units. Unit abilities cannot be used during this tactical action; enforce that restriction manually.");
         ButtonHelperTacticalAction.beginTacticalAction(game, player);
         ButtonHelper.deleteMessage(event);
+    }
+
+    public static boolean fizzleOnUnseenOccupiedSystem(
+            ButtonInteractionEvent event, Game game, Player player, Tile tile) {
+        if (!game.isFowMode()
+                || FoWHelper.getTilePositionsToShow(game, player).contains(tile.getPosition())
+                || ButtonHelper.getOtherPlayersWithUnitsInTheSystem(player, game, tile)
+                        .isEmpty()) {
+            return false;
+        }
+        game.removeStoredValue(STATE + player.getFaction());
+        MessageHelper.sendMessageToChannel(event.getMessageChannel(), "_Transit Rider_ had no effect.");
+        ButtonHelper.deleteMessage(event);
+        return true;
     }
 
     public static boolean isActive(Game game, Player player) {

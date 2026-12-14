@@ -16,9 +16,12 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.Xi
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.revenant.RevenantBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.stoneborn.StonebornAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.lunarium.LunariumLeaderHandler;
+import ti4.discord.interactions.buttons.handlers.unit.monuments.TheodisiMonumentsHandler;
 import ti4.game.Game;
 import ti4.game.Leader;
 import ti4.game.Player;
+import ti4.i18n.Lang;
+import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.SecretObjectiveModel;
@@ -36,6 +39,7 @@ import ti4.service.info.SecretObjectiveInfoService;
 import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.leader.HeroUnlockCheckService;
 import ti4.service.leader.UnlockLeaderService;
+import ti4.service.objectives.CustomObjective;
 import ti4.service.objectives.SecretsOnlyService;
 import ti4.service.objectives.fog.FogSecrets;
 
@@ -84,10 +88,10 @@ public class SecretObjectiveHelper {
             boolean zealous = false;
             String leader = "";
             if (game.isZealousOrthodoxyMode()
-                    && game.getScoredPublicObjectives().get("Zealous Orthodoxy") == null
+                    && !game.hasScoredEntry(CustomObjective.ZEALOUS_ORTHODOXY)
                     && player.getSecretsScored().size() == 2) {
                 zealous = true;
-                int poIndex = game.addCustomPO("Zealous Orthodoxy", 1);
+                int poIndex = game.addCustomPO(CustomObjective.ZEALOUS_ORTHODOXY, 1);
                 game.scorePublicObjective(player.getUserID(), poIndex);
                 MessageHelper.sendMessageToChannel(
                         game.getActionsChannel(),
@@ -154,7 +158,8 @@ public class SecretObjectiveHelper {
                         "## " + game.getPing() + ", a player has scored an Agenda Phase secret objective.");
             }
             if ("dhw".equalsIgnoreCase(entry.getKey())) { // destroy heretical works
-                if (player.getCrf() + player.getHrf() + player.getIrf() + player.getUrf() == 2) {
+                if (player.getCrf() + player.getHrf() + player.getIrf() + player.getUrf() == 2
+                        && !TheodisiMonumentsHandler.hasAsterithFragmentChoice(game, player)) {
                     List<String> playerFragments = player.getFragments();
                     List<String> fragmentsToPurge = new ArrayList<>(playerFragments);
                     StringBuilder message2 = new StringBuilder(player.getRepresentation() + " purged");
@@ -203,6 +208,8 @@ public class SecretObjectiveHelper {
                     }
                     purgeFragButtons.addAll(
                             ButtonHelperExplore.getSupermassiveFragmentPurgeButtons(player, factionChecker));
+                    purgeFragButtons.addAll(
+                            TheodisiMonumentsHandler.getAsterithPurgeButtons(game, player, purgeFragButtons));
                     Button transact2 = Buttons.green(factionChecker + "deleteButtons", "Done Purging");
                     purgeFragButtons.add(transact2);
 
@@ -296,8 +303,9 @@ public class SecretObjectiveHelper {
         sb.append("Showed Secret Objectives:").append('\n');
         List<String> secrets = new ArrayList<>(player.getSecrets().keySet());
         Collections.shuffle(secrets, RandomHelper.current());
+        SupportedLanguage language = Lang.of(player2);
         for (String id : secrets) {
-            sb.append(SecretObjectiveInfoService.getSecretObjectiveRepresentation(id))
+            sb.append(SecretObjectiveInfoService.getSecretObjectiveRepresentation(id, language))
                     .append('\n');
         }
         MessageHelper.sendMessageToPlayerCardsInfoThread(player2, sb.toString());
@@ -311,9 +319,10 @@ public class SecretObjectiveHelper {
         Map<String, Integer> secretObjectives = player.getSecrets();
         List<Button> soButtons = new ArrayList<>();
         if (secretObjectives != null && !secretObjectives.isEmpty()) {
+            SupportedLanguage language = Lang.of(player);
             for (Map.Entry<String, Integer> so : secretObjectives.entrySet()) {
-                SecretObjectiveModel so_ = Mapper.getSecretObjective(so.getKey());
-                String soName = so_.getName();
+                SecretObjectiveModel objective = Mapper.getSecretObjective(so.getKey());
+                String soName = objective.localizedName(language);
                 Integer idValue = so.getValue();
                 if (soName != null) {
                     soButtons.add(Buttons.red(
@@ -347,9 +356,10 @@ public class SecretObjectiveHelper {
         Map<String, Integer> secretObjectives = player.getSecrets();
         List<Button> soButtons = new ArrayList<>();
         if (secretObjectives != null && !secretObjectives.isEmpty()) {
+            SupportedLanguage language = Lang.of(player);
             for (Map.Entry<String, Integer> so : secretObjectives.entrySet()) {
-                SecretObjectiveModel so_ = Mapper.getSecretObjective(so.getKey());
-                String soName = so_.getName();
+                SecretObjectiveModel objective = Mapper.getSecretObjective(so.getKey());
+                String soName = objective.localizedName(language);
                 Integer idValue = so.getValue();
                 if (soName != null) {
                     soButtons.add(Buttons.blue(

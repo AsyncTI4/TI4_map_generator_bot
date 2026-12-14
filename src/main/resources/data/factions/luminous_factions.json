@@ -44,7 +44,7 @@
             "pds",
             "arachnera_spacedock"
         ],
-        "complexity": "Medium",
+        "complexity": "Moderate",
         "source": "luminous"
     },
     {
@@ -91,7 +91,7 @@
             "psm_pds",
             "spacedock"
         ],
-        "complexity": "Medium",
+        "complexity": "Moderate",
         "source": "luminous"
     },
     {
@@ -136,7 +136,7 @@
             "pds",
             "spacedock"
         ],
-        "complexity": "Medium",
+        "complexity": "Moderate",
         "source": "luminous"
     }
 ]

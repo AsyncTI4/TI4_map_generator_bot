@@ -6,6 +6,7 @@ import org.apache.commons.lang3.math.NumberUtils;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.model.StrategyCardModel;
+import ti4.service.strategycard.StrategyCardThreads;
 
 @UtilityClass
 public class MegagameScThreads {
@@ -31,7 +32,7 @@ public class MegagameScThreads {
         if (model == null || game.getActionsChannel() == null) {
             return null;
         }
-        String name = threadName(game.getName() + "-round-" + game.getRound() + "-" + model.getName(), sc);
+        String name = threadName(StrategyCardThreads.threadName(game, model), sc);
         return game.getActionsChannel().getThreadChannels().stream()
                 .filter(thread -> thread.getName().equalsIgnoreCase(name))
                 .findFirst()
@@ -45,7 +46,7 @@ public class MegagameScThreads {
         }
         for (int sc : MegagameGroupService.groupCards(game, group)) {
             StrategyCardModel model = game.getStrategyCardModelByInitiative(sc).orElse(null);
-            if (model != null && model.getName().equalsIgnoreCase(stratName)) {
+            if (model != null && StrategyCardThreads.englishThreadKey(model).equalsIgnoreCase(stratName)) {
                 return forSc(game, sc);
             }
         }

@@ -13,6 +13,7 @@ public class NatauLeadersHandler {
     public static boolean canMoveOutOfLockedAnomaly(Game game, Player player, Tile tile) {
         return tile != null
                 && player.getLeader("natauhero").map(Leader::isActive).orElse(false)
+                && !tile.isHomeSystem(game)
                 && tile.getTileModel().isAnomaly()
                 && CommandCounterHelper.hasCC(player, tile);
     }

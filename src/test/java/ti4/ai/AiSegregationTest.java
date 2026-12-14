@@ -27,6 +27,7 @@ class AiSegregationTest {
     private static final Set<String> SEAMS = Set.of(
             // Registers the /ai slash command.
             "ti4/discord/interactions/commands/SlashCommandManager.java",
+            "ti4/i18n/Lang.java",
             // Lets test-bed games that contain an AI seat still be reset and scripted.
             "ti4/service/testbed/TestBedService.java");
 

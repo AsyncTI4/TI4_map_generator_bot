@@ -35,7 +35,8 @@ public class DeveloperCommand implements ParentCommand {
                     new ShowGameMatchmakingRatings(),
                     new RunSql(),
                     new ExportFinishedGame(),
-                    new RestoreGameCategories())
+                    new RestoreGameCategories(),
+                    new ScanEronousTiles())
             .collect(Collectors.toMap(Subcommand::getName, subcommand -> subcommand));
 
     @Override

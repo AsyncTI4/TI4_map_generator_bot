@@ -6,6 +6,7 @@
         "name": "Flaah Orbitals",
         "subtitle": "Arborec Monument",
         "source": "monuments",
+        "secondarySource": "base",
         "faction": "arborec",
         "eligiblePlanetTypes": [
             "HAZARDOUS",
@@ -24,6 +25,7 @@
         "name": "Phoenix Cauldron",
         "subtitle": "Argent Monument",
         "source": "monuments",
+        "secondarySource": "pok",
         "faction": "argent",
         "eligiblePlanetTypes": [
             "HAZARDOUS"
@@ -42,6 +44,7 @@
         "name": "Palatine Obelisk",
         "subtitle": "Letnev Monument",
         "source": "monuments",
+        "secondarySource": "base",
         "faction": "letnev",
         "eligiblePlanetTypes": [
             "HAZARDOUS",
@@ -58,6 +61,7 @@
         "name": "Beacon of Ragh",
         "subtitle": "Saar Monument",
         "source": "monuments",
+        "secondarySource": "base",
         "faction": "saar",
         "eligiblePlanetTypes": [
             "INDUSTRIAL"
@@ -76,6 +80,7 @@
         "name": "Pharus Iustitiae",
         "subtitle": "Keleres Monument",
         "source": "monuments",
+        "secondarySource": "thunders_edge",
         "faction": "keleresm",
         "eligiblePlanetTypes": [
             "CULTURAL",
@@ -96,6 +101,7 @@
         "name": "Glory Furnace",
         "subtitle": "Muaat Monument",
         "source": "monuments",
+        "secondarySource": "base",
         "faction": "muaat",
         "eligiblePlanetTypes": [
             "HAZARDOUS"
@@ -111,6 +117,7 @@
         "name": "Mowshir Freeport",
         "subtitle": "Hacan Monument",
         "source": "monuments",
+        "secondarySource": "base",
         "faction": "hacan",
         "eligiblePlanetTypes": [
             "INDUSTRIAL",
@@ -127,6 +134,7 @@
         "name": "The Panopticon",
         "subtitle": "Empyrean Monument",
         "source": "monuments",
+        "secondarySource": "pok",
         "faction": "empyrean",
         "eligiblePlanetTypes": [
             "EMPTY"
@@ -148,6 +156,7 @@
         "name": "The Cenotaph",
         "subtitle": "Sol Monument",
         "source": "monuments",
+        "secondarySource": "base",
         "faction": "sol",
         "eligiblePlanetTypes": [
             "INDUSTRIAL",
@@ -164,6 +173,7 @@
         "name": "Revenance Circuit",
         "subtitle": "Creuss Monument",
         "source": "monuments",
+        "secondarySource": "base",
         "faction": "ghost",
         "eligiblePlanetTypes": [
             "INDUSTRIAL",
@@ -180,6 +190,7 @@
         "name": "[0.0.2]",
         "subtitle": "L1Z1X Monument",
         "source": "monuments",
+        "secondarySource": "base",
         "faction": "l1z1x",
         "eligiblePlanetTypes": [
             "HAZARDOUS",
@@ -197,6 +208,7 @@
         "name": "Spire Of Ixth",
         "subtitle": "Mahact Monument",
         "source": "monuments",
+        "secondarySource": "pok",
         "faction": "mahact",
         "eligiblePlanetTypes": [
             "HAZARDOUS",
@@ -214,6 +226,7 @@
         "name": "Erwan's Fist",
         "subtitle": "Mentak Monument",
         "source": "monuments",
+        "secondarySource": "base",
         "faction": "mentak",
         "eligiblePlanetTypes": [
             "HAZARDOUS",
@@ -231,6 +244,7 @@
         "name": "Nefishh Projector",
         "subtitle": "Naalu Monument",
         "source": "monuments",
+        "secondarySource": "base",
         "faction": "naalu",
         "eligiblePlanetTypes": [
             "CULTURAL"
@@ -246,6 +260,7 @@
         "name": "Quantum Reliquary",
         "subtitle": "Naaz-Rokha Monument",
         "source": "monuments",
+        "secondarySource": "pok",
         "faction": "naaz",
         "eligiblePlanetTypes": [
             "HAZARDOUS",
@@ -262,6 +277,7 @@
         "name": "Valefar Assimilator M",
         "subtitle": "Nekro Monument",
         "source": "monuments",
+        "secondarySource": "base",
         "faction": "nekro",
         "eligiblePlanetTypes": [
             "HAZARDOUS",
@@ -280,6 +296,7 @@
         "name": "Lodestar",
         "subtitle": "Nomad Monument",
         "source": "monuments",
+        "secondarySource": "pok",
         "faction": "nomad",
         "eligiblePlanetTypes": [
             "HAZARDOUS",
@@ -297,6 +314,7 @@
         "name": "G'hom Firefly Beacon",
         "subtitle": "Norr Monument",
         "source": "monuments",
+        "secondarySource": "base",
         "faction": "sardakk",
         "eligiblePlanetTypes": [
             "HAZARDOUS",
@@ -313,6 +331,7 @@
         "name": "Scepter Of Ul",
         "subtitle": "Ul Monument",
         "source": "monuments",
+        "secondarySource": "pok",
         "faction": "titans",
         "eligiblePlanetTypes": [
             "LEGENDARY"
@@ -328,6 +347,7 @@
         "name": "Calm Seas Sanatorium",
         "subtitle": "Jol-Nar Monument",
         "source": "monuments",
+        "secondarySource": "base",
         "faction": "jolnar",
         "eligiblePlanetTypes": [
             "TECH_SPECIALTY"
@@ -343,6 +363,7 @@
         "name": "She Consumes Worlds",
         "subtitle": "Vuil'raith Monument",
         "source": "monuments",
+        "secondarySource": "pok",
         "faction": "cabal",
         "eligiblePlanetTypes": [
             "HAZARDOUS",
@@ -362,6 +383,7 @@
         "name": "The Imperial Vault",
         "subtitle": "Winnu Monument",
         "source": "monuments",
+        "secondarySource": "base",
         "faction": "winnu",
         "eligiblePlanetTypes": [
             "MECATOL_REX"
@@ -377,6 +399,7 @@
         "name": "Qanoj Shield Array",
         "subtitle": "Xxcha Monument",
         "source": "monuments",
+        "secondarySource": "base",
         "faction": "xxcha",
         "eligiblePlanetTypes": [
             "INDUSTRIAL",
@@ -393,6 +416,7 @@
         "name": "The Blessed Sanctum",
         "subtitle": "Yin Monument",
         "source": "monuments",
+        "secondarySource": "base",
         "faction": "yin",
         "eligiblePlanetTypes": [
             "HAZARDOUS",
@@ -410,6 +434,7 @@
         "name": "Sector KVD-14",
         "subtitle": "Yssaril Monument",
         "source": "monuments",
+        "secondarySource": "base",
         "faction": "yssaril",
         "eligiblePlanetTypes": [
             "INDUSTRIAL"
@@ -425,6 +450,7 @@
         "name": "Seraph Data Center",
         "subtitle": "Bastion Monument",
         "source": "monuments",
+        "secondarySource": "thunders_edge",
         "faction": "bastion",
         "eligiblePlanetTypes": [
             "EMPTY"
@@ -441,6 +467,7 @@
         "name": "Veils Of Lost Creuss",
         "subtitle": "Crimson Monument",
         "source": "monuments",
+        "secondarySource": "thunders_edge",
         "faction": "crimson",
         "eligiblePlanetTypes": [
             "HAZARDOUS",
@@ -457,6 +484,7 @@
         "name": "The Pelagion",
         "subtitle": "Deepwrought Monument",
         "source": "monuments",
+        "secondarySource": "thunders_edge",
         "faction": "deepwrought",
         "eligiblePlanetTypes": [
             "INDUSTRIAL",
@@ -473,6 +501,7 @@
         "name": "Epiphany",
         "subtitle": "Firmament Monument",
         "source": "monuments",
+        "secondarySource": "thunders_edge",
         "faction": "firmament",
         "eligiblePlanetTypes": [
             "HAZARDOUS",
@@ -490,6 +519,7 @@
         "name": "Epiphany Hollow",
         "subtitle": "Decayed Monument",
         "source": "monuments",
+        "secondarySource": "thunders_edge",
         "faction": "obsidian",
         "eligiblePlanetTypes": [],
         "isStructure": true,
@@ -503,6 +533,7 @@
         "name": "Sor Tek Linkhub",
         "subtitle": "Ral Nel Monument",
         "source": "monuments",
+        "secondarySource": "thunders_edge",
         "faction": "ralnel",
         "eligiblePlanetTypes": [
             "INDUSTRIAL",
@@ -520,6 +551,7 @@
         "name": "The Flesh Cathedral",
         "subtitle": "Raithborn Monument",
         "source": "monuments",
+        "secondarySource": "twilights_fall",
         "faction": "blacktf",
         "eligiblePlanetTypes": [
             "HAZARDOUS",
@@ -540,6 +572,7 @@
         "name": "Caracas",
         "subtitle": "Tempered Monument",
         "source": "monuments",
+        "secondarySource": "twilights_fall",
         "faction": "bluetf",
         "eligiblePlanetTypes": [
             "LIGHTNING",
@@ -560,6 +593,7 @@
         "name": "The Crown Of Thorns",
         "subtitle": "Blossoming Monument",
         "source": "monuments",
+        "secondarySource": "twilights_fall",
         "faction": "greentf",
         "eligiblePlanetTypes": [
             "LIGHTNING",
@@ -580,6 +614,7 @@
         "name": "The Starlit Redoubt",
         "subtitle": "Divine Monument",
         "source": "monuments",
+        "secondarySource": "twilights_fall",
         "faction": "orangetf",
         "eligiblePlanetTypes": [
             "LIGHTNING",
@@ -598,6 +633,7 @@
         "name": "Avatar of Mirrors",
         "subtitle": "Replicant Monument",
         "source": "monuments",
+        "secondarySource": "twilights_fall",
         "faction": "pinktf",
         "eligiblePlanetTypes": [
             "LIGHTNING",
@@ -622,6 +658,7 @@
         "name": "Halo Cortex",
         "subtitle": "Paradox Monument",
         "source": "monuments",
+        "secondarySource": "twilights_fall",
         "faction": "purpletf",
         "eligiblePlanetTypes": [
             "EMPTY"
@@ -640,6 +677,7 @@
         "name": "The Serrated Throne",
         "subtitle": "Vermillion Monument",
         "source": "monuments",
+        "secondarySource": "twilights_fall",
         "faction": "redtf",
         "eligiblePlanetTypes": [
             "LIGHTNING",
@@ -660,6 +698,7 @@
         "name": "Aura Vault",
         "subtitle": "Glimmering Monument",
         "source": "monuments",
+        "secondarySource": "twilights_fall",
         "faction": "yellowtf",
         "eligiblePlanetTypes": [
             "LIGHTNING",
@@ -680,6 +719,7 @@
         "name": "Anvil of Atlas",
         "subtitle": "Axis Monument",
         "source": "monuments",
+        "secondarySource": "ds",
         "faction": "axis",
         "eligiblePlanetTypes": [
             "INDUSTRIAL"
@@ -696,6 +736,7 @@
         "name": "Sleeping World",
         "subtitle": "Khrask Monument",
         "source": "monuments",
+        "secondarySource": "ds",
         "faction": "khrask",
         "eligiblePlanetTypes": [
             "LEGENDARY"
@@ -714,6 +755,7 @@
         "name": "Gravelord's Keep",
         "subtitle": "Myko-Mentori Monument",
         "source": "monuments",
+        "secondarySource": "ds",
         "faction": "mykomentori",
         "eligiblePlanetTypes": [
             "INDUSTRIAL",
@@ -730,6 +772,7 @@
         "name": "Jatta's Palace",
         "subtitle": "Cymiae Monument",
         "source": "monuments",
+        "secondarySource": "ds",
         "faction": "cymiae",
         "eligiblePlanetTypes": [
             "HAZARDOUS",
@@ -746,6 +789,7 @@
         "name": "Nightfall Fortress",
         "subtitle": "Li-Zho Monument",
         "source": "monuments",
+        "secondarySource": "ds",
         "faction": "lizho",
         "eligiblePlanetTypes": [
             "HAZARDOUS",
@@ -762,6 +806,7 @@
         "name": "Flotilla Cyclotron",
         "subtitle": "Dih-Mohn Monument",
         "source": "monuments",
+        "secondarySource": "ds",
         "faction": "dihmohn",
         "eligiblePlanetTypes": [
             "HAZARDOUS",
@@ -778,6 +823,7 @@
         "name": "Bounty Brokerage",
         "subtitle": "Vaden Monument",
         "source": "monuments",
+        "secondarySource": "ds",
         "faction": "vaden",
         "eligiblePlanetTypes": [
             "INDUSTRIAL",
@@ -794,6 +840,7 @@
         "name": "Corsairs' Cove",
         "subtitle": "Florzen Monument",
         "source": "monuments",
+        "secondarySource": "ds",
         "faction": "florzen",
         "eligiblePlanetTypes": [
             "INDUSTRIAL",
@@ -810,6 +857,7 @@
         "name": "Halls of Valor",
         "subtitle": "Ghemina Monument",
         "source": "monuments",
+        "secondarySource": "ds",
         "faction": "ghemina",
         "eligiblePlanetTypes": [
             "HAZARDOUS",
@@ -830,6 +878,7 @@
         "name": "Diplomatic Enclave",
         "subtitle": "Olradin Monument",
         "source": "monuments",
+        "secondarySource": "ds",
         "faction": "olradin",
         "eligiblePlanetTypes": [
             "HAZARDOUS",
@@ -848,6 +897,7 @@
         "name": "Ado Citadel",
         "subtitle": "Mirveda Monument",
         "source": "monuments",
+        "secondarySource": "ds",
         "faction": "mirveda",
         "eligiblePlanetTypes": [
             "HAZARDOUS",
@@ -866,6 +916,7 @@
         "name": "Mirrorforge",
         "subtitle": "Mortheus Monument",
         "source": "monuments",
+        "secondarySource": "ds",
         "faction": "mortheus",
         "eligiblePlanetTypes": [
             "HAZARDOUS"
@@ -881,6 +932,7 @@
         "name": "The Maw",
         "subtitle": "Nivyn Monument",
         "source": "monuments",
+        "secondarySource": "ds",
         "faction": "nivyn",
         "eligiblePlanetTypes": [
             "TECH_SPECIALTY"
@@ -896,6 +948,7 @@
         "name": "Vault Of New Phrad",
         "subtitle": "Rhodun Monument",
         "source": "monuments",
+        "secondarySource": "ds",
         "faction": "zealots",
         "eligiblePlanetTypes": [
             "TECH_SPECIALTY"
@@ -911,6 +964,7 @@
         "name": "Reliquat Unleashed",
         "subtitle": "Rhodun Monument",
         "source": "monuments",
+        "secondarySource": "ds",
         "faction": "zealots",
         "eligiblePlanetTypes": [
             "TECH_SPECIALTY"
@@ -926,6 +980,7 @@
         "name": "AI Conclave",
         "subtitle": "Augurs Monument",
         "source": "monuments",
+        "secondarySource": "ds",
         "faction": "augers",
         "eligiblePlanetTypes": [
             "TECH_SPECIALTY"
@@ -941,6 +996,7 @@
         "name": "Perdition Array",
         "subtitle": "Veldyr Monument",
         "source": "monuments",
+        "secondarySource": "ds",
         "faction": "veldyr",
         "eligiblePlanetTypes": [
             "HAZARDOUS",
@@ -957,6 +1013,7 @@
         "name": "Dawnstar HQ",
         "subtitle": "Tnelis Monument",
         "source": "monuments",
+        "secondarySource": "ds",
         "faction": "tnelis",
         "eligiblePlanetTypes": [
             "HAZARDOUS",
@@ -973,6 +1030,7 @@
         "name": "Aylor Raider Hoard",
         "subtitle": "Vaylerian Monument",
         "source": "monuments",
+        "secondarySource": "ds",
         "faction": "vaylerian",
         "eligiblePlanetTypes": [
             "HAZARDOUS",
@@ -989,6 +1047,7 @@
         "name": "Independence Tower",
         "subtitle": "Free Systems Monument",
         "source": "monuments",
+        "secondarySource": "ds",
         "faction": "freesystems",
         "eligiblePlanetTypes": [
             "CULTURAL"
@@ -1004,6 +1063,7 @@
         "name": "Hyperlane Relay",
         "subtitle": "Celdauri Monument",
         "source": "monuments",
+        "secondarySource": "ds",
         "faction": "celdauri",
         "eligiblePlanetTypes": [
             "CULTURAL"
@@ -1019,6 +1079,7 @@
         "name": "Debris Field",
         "subtitle": "Zelian Monument",
         "source": "monuments",
+        "secondarySource": "ds",
         "faction": "zelian",
         "eligiblePlanetTypes": [
             "HAZARDOUS"
@@ -1034,6 +1095,7 @@
         "name": "Shades' Den",
         "subtitle": "Kollecc Monument",
         "source": "monuments",
+        "secondarySource": "ds",
         "faction": "kollecc",
         "eligiblePlanetTypes": [
             "LEGENDARY"
@@ -1049,6 +1111,7 @@
         "name": "Zha'Ren Foundry (Legacy)",
         "subtitle": "Roh'Dhna Monument (Legacy)",
         "source": "monuments",
+        "secondarySource": "ds",
         "faction": "rohdhna",
         "eligiblePlanetTypes": [
             "INDUSTRIAL"
@@ -1066,6 +1129,7 @@
         "name": "Zha'Ren Foundry",
         "subtitle": "Roh'Dhna Monument",
         "source": "monuments",
+        "secondarySource": "ds",
         "faction": "rohdhna",
         "eligiblePlanetTypes": [
             "INDUSTRIAL"
@@ -1083,6 +1147,7 @@
         "name": "Queen's Rest",
         "subtitle": "Kortali Monument",
         "source": "monuments",
+        "secondarySource": "ds",
         "faction": "kortali",
         "eligiblePlanetTypes": [
             "LEGENDARY"
@@ -1098,6 +1163,7 @@
         "name": "Tucc Academy",
         "subtitle": "Bentor Monument",
         "source": "monuments",
+        "secondarySource": "ds",
         "faction": "bentor",
         "eligiblePlanetTypes": [
             "INDUSTRIAL",
@@ -1115,6 +1181,7 @@
         "name": "Krotas Bannerhall",
         "subtitle": "Kjalengard Monument",
         "source": "monuments",
+        "secondarySource": "ds",
         "faction": "kjalengard",
         "eligiblePlanetTypes": [
             "HAZARDOUS",
@@ -1131,6 +1198,7 @@
         "name": "Freehold Starport",
         "subtitle": "Nokar Monument",
         "source": "monuments",
+        "secondarySource": "ds",
         "faction": "nokar",
         "eligiblePlanetTypes": [
             "INDUSTRIAL",
@@ -1148,6 +1216,7 @@
         "name": "Twilight Throne",
         "subtitle": "Edyn Monument",
         "source": "monuments",
+        "secondarySource": "ds",
         "faction": "edyn",
         "eligiblePlanetTypes": [
             "LEGENDARY"
@@ -1163,6 +1232,7 @@
         "name": "Forbidden Library",
         "subtitle": "Lanefir Monument",
         "source": "monuments",
+        "secondarySource": "ds",
         "faction": "lanefir",
         "eligiblePlanetTypes": [
             "HAZARDOUS",
@@ -1180,6 +1250,7 @@
         "name": "Polemarch's Hive",
         "subtitle": "Cheiran Monument",
         "source": "monuments",
+        "secondarySource": "ds",
         "faction": "cheiran",
         "eligiblePlanetTypes": [
             "CULTURAL"
@@ -1195,6 +1266,7 @@
         "name": "Kyro Reliquary",
         "subtitle": "Kyro Monument",
         "source": "monuments",
+        "secondarySource": "ds",
         "faction": "kyro",
         "eligiblePlanetTypes": [
             "HAZARDOUS"
@@ -1211,6 +1283,7 @@
         "name": "Ghoti Anchorpoint",
         "subtitle": "Ghoti Monument",
         "source": "monuments",
+        "secondarySource": "ds",
         "faction": "ghoti",
         "eligiblePlanetTypes": [
             "TECH_SPECIALTY"
@@ -1226,6 +1299,7 @@
         "name": "Wonell's Bastion",
         "subtitle": "Kolume Monument",
         "source": "monuments",
+        "secondarySource": "ds",
         "faction": "kolume",
         "eligiblePlanetTypes": [
             "INDUSTRIAL"
@@ -1244,6 +1318,7 @@
         "name": "Verdant Halo",
         "subtitle": "Gledge Monument",
         "source": "monuments",
+        "secondarySource": "ds",
         "faction": "gledge",
         "eligiblePlanetTypes": [
             "CULTURAL"
@@ -1260,6 +1335,7 @@
         "name": "Koldan's Outpost",
         "subtitle": "Drahn Monument",
         "source": "monuments",
+        "secondarySource": "keleresplus",
         "faction": "drahn",
         "eligiblePlanetTypes": [
             "INDUSTRIAL",
@@ -1278,6 +1354,7 @@
         "name": "Deepmantle Interface",
         "subtitle": "Atokera Monument",
         "source": "monuments",
+        "secondarySource": "blue_reverie",
         "faction": "atokera",
         "eligiblePlanetTypes": [
             "HAZARDOUS",
@@ -1294,6 +1371,7 @@
         "name": "Armageddon Project",
         "subtitle": "Belkosea Monument",
         "source": "monuments",
+        "secondarySource": "blue_reverie",
         "faction": "belkosea",
         "eligiblePlanetTypes": [
             "HAZARDOUS",
@@ -1311,6 +1389,7 @@
         "name": "The Crown Temple",
         "subtitle": "Kaltrim Monument",
         "source": "monuments",
+        "secondarySource": "blue_reverie",
         "faction": "kaltrim",
         "eligiblePlanetTypes": [
             "HOME_PLANET"
@@ -1326,6 +1405,7 @@
         "name": "Black Pyramid",
         "subtitle": "Pharadn Monument",
         "source": "monuments",
+        "secondarySource": "blue_reverie",
         "faction": "pharadn",
         "eligiblePlanetTypes": [
             "HAZARDOUS",
@@ -1346,6 +1426,7 @@
         "name": "Sacred Pools",
         "subtitle": "Qhet Monument",
         "source": "monuments",
+        "secondarySource": "blue_reverie",
         "faction": "qhet",
         "eligiblePlanetTypes": [
             "INDUSTRIAL",
@@ -1363,6 +1444,7 @@
         "name": "Raider Stronghold",
         "subtitle": "Sarcosa Monument",
         "source": "monuments",
+        "secondarySource": "blue_reverie",
         "faction": "sarcosa",
         "eligiblePlanetTypes": [
             "HAZARDOUS",
@@ -1384,6 +1466,7 @@
         "name": "Charnel Fane",
         "subtitle": "Toldar Monument",
         "source": "monuments",
+        "secondarySource": "blue_reverie",
         "faction": "toldar",
         "eligiblePlanetTypes": [
             "CULTURAL",
@@ -1401,6 +1484,7 @@
         "name": "The People's Temple",
         "subtitle": "Toldar Monument",
         "source": "monuments",
+        "secondarySource": "blue_reverie",
         "faction": "toldar",
         "eligiblePlanetTypes": [
             "CULTURAL",
@@ -1417,6 +1501,7 @@
         "name": "Hidden Oasis",
         "subtitle": "Uydai Monument",
         "source": "monuments",
+        "secondarySource": "blue_reverie",
         "faction": "uydai",
         "eligiblePlanetTypes": [
             "HAZARDOUS",
@@ -1433,6 +1518,7 @@
         "name": "Celestial Court",
         "subtitle": "Xin Monument",
         "source": "monuments",
+        "secondarySource": "blue_reverie",
         "faction": "xin",
         "eligiblePlanetTypes": [
             "TECH_SPECIALTY",
@@ -1449,6 +1535,7 @@
         "name": "The Alabaster Edifice",
         "subtitle": "Arcane Monument",
         "source": "monuments",
+        "secondarySource": "tf_br",
         "faction": "whitetf",
         "eligiblePlanetTypes": [
             "LIGHTNING",

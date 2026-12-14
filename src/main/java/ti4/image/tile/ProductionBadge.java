@@ -15,6 +15,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.image.draw.HorizontalAlign;
+import ti4.image.draw.ImageText;
 import ti4.image.draw.OutlinedText;
 import ti4.image.draw.Strokes;
 import ti4.image.io.Fonts;
@@ -77,7 +78,8 @@ record ProductionBadge(int production, int capacity, int capacityUsed, int ignor
         g.drawImage(
                 gearImage, TILE_PADDING + ANCHOR.x + xMod - 29, TILE_PADDING + ANCHOR.y + ANCHOR_Y_OFFSET - 4, null);
         g.setFont(Fonts.ti(35));
-        g.drawString(
+        ImageText.drawString(
+                g,
                 production + "",
                 TILE_PADDING + ANCHOR.x + xMod + 15 + textModifier - 25,
                 TILE_PADDING + ANCHOR.y + ANCHOR_Y_OFFSET + 40);

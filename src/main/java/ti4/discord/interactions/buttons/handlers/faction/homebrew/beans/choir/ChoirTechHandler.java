@@ -12,6 +12,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -86,8 +87,8 @@ public class ChoirTechHandler {
             return;
         }
         buttons.add(Buttons.red(
-                player.factionButtonChecker() + ECHO_START + tile.getPosition() + "|" + opponent.getFaction() + "|"
-                        + side,
+                player.factionButtonChecker() + ECHO_START + tile.getPosition() + "|"
+                        + FoWHelper.factionOrColorForButtonId(opponent) + "|" + side,
                 "Use Oblivion's Echo",
                 TechEmojis.WarfareTech));
     }
@@ -237,8 +238,9 @@ public class ChoirTechHandler {
             UnitModel unit,
             String side) {
         buttons.add(Buttons.red(
-                player.factionButtonChecker() + ECHO_TARGET + tile.getPosition() + "|" + opponent.getFaction() + "|"
-                        + unitKey.asyncID() + "|" + unitKey.colorID() + "|" + side,
+                player.factionButtonChecker() + ECHO_TARGET + tile.getPosition() + "|"
+                        + FoWHelper.factionOrColorForButtonId(opponent) + "|" + unitKey.asyncID() + "|"
+                        + unitKey.colorID() + "|" + side,
                 (ECHO_REQUIEM.equals(side) ? "Repair " : "Damage ") + getUnitName(unit, unitKey),
                 TechEmojis.WarfareTech));
     }

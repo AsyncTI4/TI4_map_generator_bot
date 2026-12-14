@@ -73,6 +73,6 @@ class MobilizationAcd2ButtonHandler {
         String message = player.getRepresentation() + ", use the buttons to produce up to 4 units in "
                 + tile.getRepresentationForButtons(game, player) + " for _Mobilization_."
                 + ButtonHelper.getListOfStuffAvailableToSpend(player, game, true);
-        MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
+        MessageHelper.sendSpendSummaryToChannelWithButtons(player.getCorrectChannel(), message, buttons);
     }
 }

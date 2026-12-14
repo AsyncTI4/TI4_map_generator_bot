@@ -13,6 +13,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -30,7 +31,10 @@ public class NetrunnersAbilityHandler {
     private static final String PROXY_NETWORK_TARGET = "proxyNetworkTarget_";
 
     public static void resolveNeuralInstrumentsDebt(Player player, Game game, GenericInteractionCreateEvent event) {
-        if ("setup".equalsIgnoreCase(game.getPhaseOfGame())) {
+        if ("setup".equalsIgnoreCase(game.getPhaseOfGame())
+                || "playerSetup".equalsIgnoreCase(game.getPhaseOfGame())
+                || !game.hasStrategyPhaseStarted()
+                || "n".equals(player.getStoredValue("frankenBuilt"))) {
             return;
         }
         for (Player p2 : game.getRealPlayers()) {
@@ -44,7 +48,7 @@ public class NetrunnersAbilityHandler {
                             player.getCorrectChannel(),
                             player.getRepresentationUnfogged() + ", you sent 1 debt token to "
                                     + p2.getFactionEmojiOrColor()
-                                    + ", for their \"Hacker Man\" pool, due to their **Neural Instruments** ability.");
+                                    + ", for their debt pool, due to one of their abilities.");
                     MessageHelper.sendMessageToChannel(
                             p2.getCorrectChannel(),
                             p2.getRepresentationUnfogged() + ", you collected 1 debt token from "
@@ -116,7 +120,9 @@ public class NetrunnersAbilityHandler {
                 .filter(target -> player.getDebtTokenCount(target.getColor(), Constants.NETRUNNERS_DEBT_POOL) > 0)
                 .filter(target -> !getProxyNetworkTechButtons(player, target).isEmpty())
                 .map(target -> Buttons.gray(
-                        player.factionButtonChecker() + PROXY_NETWORK_TOKEN + target.getFaction(),
+                        player.factionButtonChecker()
+                                + PROXY_NETWORK_TOKEN
+                                + FoWHelper.factionOrColorForButtonId(target),
                         "Return " + target.getFactionNameOrColor() + " Control Token",
                         target.getFactionEmojiOrColor()))
                 .toList();

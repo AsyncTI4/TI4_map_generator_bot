@@ -45,7 +45,7 @@ public class BloomBreakthroughHandler {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     player.getRepresentationNoPing()
-                            + " may use _Mycelial Bridges_ to place up to 2 produced infantry into coexistence on planets they are coexisting on."
+                            + " may use _Mycelial Bridges_ to place 1 produced infantry into coexistence on a planet they are coexisting on."
                             + "\n-# Yes, it says produce on the buttons but you are placing them after producing. This was just the easiest way for the bot to handle this.");
         }
     }

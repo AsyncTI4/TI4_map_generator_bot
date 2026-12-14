@@ -4,6 +4,7 @@ import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
+import java.util.Locale;
 import ti4.game.Player;
 import ti4.helpers.StringHelper;
 import ti4.image.draw.FactionIcons;
@@ -69,9 +70,9 @@ final class BannerImages {
         g2.drawImage(background, 0, 0, null);
         g2.setFont(Fonts.ti(48));
         g2.setColor(Color.WHITE);
-        drawCentered(g2, phaseLabel.toUpperCase() + " PHASE", 110, PHASE_OUTLINE);
+        drawCentered(g2, phaseLabel.toUpperCase(Locale.ROOT) + " PHASE", 110, PHASE_OUTLINE);
         g2.setFont(Fonts.ti(32));
-        drawCentered(g2, "ROUND " + StringHelper.numberToWords(round).toUpperCase(), 221, ROUND_OUTLINE);
+        drawCentered(g2, "ROUND " + StringHelper.numberToWords(round).toUpperCase(Locale.ROOT), 221, ROUND_OUTLINE);
         return banner;
     }
 

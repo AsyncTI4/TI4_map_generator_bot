@@ -15,7 +15,6 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
-import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units;
@@ -34,6 +33,7 @@ import ti4.model.UnitModel;
 import ti4.service.emoji.ExploreEmojis;
 import ti4.service.emoji.TileEmojis;
 import ti4.service.emoji.UnitEmojis;
+import ti4.service.objectives.CustomObjective;
 import ti4.service.objectives.SecretsOnlyService;
 import ti4.service.objectives.fog.FogSecrets;
 import ti4.service.unit.CheckUnitContainmentService;
@@ -428,11 +428,12 @@ public class ListPlayerInfoService {
     }
 
     private static String getTransferablePointRepresentation(String objectiveId) {
-        return switch (objectiveId) {
-            case Constants.VOICE_OF_THE_COUNCIL_PO, "Shard of the Throne", "Political Censure" -> objectiveId;
-            case "Shard of the Throne (1)", "Shard of the Throne (2)", "Shard of the Throne (3)" -> objectiveId;
-            case "Ixthian Rex Point" -> objectiveId;
-            case "A Song Like Marrow" -> objectiveId;
+        String englishName = CustomObjective.englishName(objectiveId);
+        return switch (englishName) {
+            case "Voice of the Council", "Shard of the Throne", "Political Censure" -> englishName;
+            case "Shard of the Throne (1)", "Shard of the Throne (2)", "Shard of the Throne (3)" -> englishName;
+            case "Ixthian Rex Point" -> englishName;
+            case "A Song Like Marrow" -> englishName;
             default -> null;
         };
     }

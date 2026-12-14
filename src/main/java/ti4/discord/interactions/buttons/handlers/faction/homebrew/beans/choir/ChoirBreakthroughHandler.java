@@ -40,71 +40,111 @@ public class ChoirBreakthroughHandler {
             ButtonHelper.deleteMessage(event);
             return;
         }
-        sendSystemButtons(event, game, player, 0);
+        List<Button> buttons = new ArrayList<>();
+        if (!getEligibleSystems(game, player, true).isEmpty()) {
+            buttons.add(Buttons.gray(player.factionButtonChecker() + SYSTEM + "repair|2", "Repair Ships"));
+        }
+        if (!getEligibleSystems(game, player, false).isEmpty()) {
+            buttons.add(Buttons.gray(player.factionButtonChecker() + SYSTEM + "damage|2", "Damage Ships"));
+        }
+        MessageHelper.sendMessageToChannelWithButtons(
+                event.getMessageChannel(),
+                player.getRepresentationNoPing()
+                        + ", please choose whether to repair or damage ships with _Cenotaph Circuit_.",
+                buttons);
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
     }
 
     @ButtonHandler(SYSTEM)
     public static void selectCenotaphCircuitSystem(
             ButtonInteractionEvent event, Game game, Player player, String buttonID) {
-        List<Tile> systems = getEligibleSystems(game, player);
-        String message = player.getRepresentationNoPing() + ", choose a system for _Cenotaph Circuit_.";
-        List<Button> buttons = getSystemButtons(game, player, systems);
-        String prefix = player.factionButtonChecker() + SYSTEM;
+        String[] values = buttonID.substring(SYSTEM.length()).split("\\|", 3);
+        if (values.length < 2) {
+            ButtonHelper.deleteMessage(event);
+            return;
+        }
+        boolean repair = "repair".equals(values[0]);
+        int remaining = parseRemaining(values[1]);
+        if (remaining < 1
+                || (!repair && !"damage".equals(values[0]))
+                || !canResolveCenotaphCircuit(player, remaining)) {
+            ButtonHelper.deleteMessage(event);
+            return;
+        }
+
+        List<Tile> systems = getEligibleSystems(game, player, repair);
+        String message = player.getRepresentationNoPing() + ", please choose a system for _Cenotaph Circuit_.";
+        String prefix = player.factionButtonChecker() + SYSTEM + values[0] + "|" + remaining + "|";
+        List<Button> buttons = getSystemButtons(game, player, systems, values[0], remaining);
         if (NewStuffHelper.checkAndHandlePaginationChange(
                 event, event.getMessageChannel(), buttons, message, prefix, buttonID)) {
             return;
         }
+        if (values.length < 3) {
+            MessageHelper.sendMessageToChannelWithButtons(
+                    event.getMessageChannel(), message, NewStuffHelper.buttonPagination(buttons, prefix, 0));
+            ButtonHelper.deleteMessage(event);
+            return;
+        }
 
-        Tile tile = game.getTileByPosition(buttonID.substring(SYSTEM.length()));
+        Tile tile = game.getTileByPosition(values[2]);
         if (tile == null || !systems.contains(tile)) {
             ButtonHelper.deleteMessage(event);
             return;
         }
-        sendUnitButtons(event, game, player, tile);
+        sendUnitButtons(event, game, player, tile, values[0], remaining);
         ButtonHelper.deleteMessage(event);
     }
 
     @ButtonHandler(UNIT)
     public static void resolveCenotaphCircuitUnit(
             ButtonInteractionEvent event, Game game, Player player, String buttonID) {
-        String[] values = buttonID.substring(UNIT.length()).split("\\|", 4);
-        Tile tile = values.length == 4 ? game.getTileByPosition(values[0]) : null;
-        List<Button> buttons = tile == null ? List.of() : getUnitButtons(player, tile);
+        String[] values = buttonID.substring(UNIT.length()).split("\\|", 5);
+        if (values.length < 4) {
+            ButtonHelper.deleteMessage(event);
+            return;
+        }
+        boolean repair = "repair".equals(values[0]);
+        int remaining = parseRemaining(values[1]);
+        Tile tile = game.getTileByPosition(values[2]);
+        List<Button> buttons = tile == null ? List.of() : getUnitButtons(player, tile, repair, remaining);
         String message = tile == null
-                ? "Choose a unit for _Cenotaph Circuit_."
-                : player.getRepresentationNoPing() + ", choose a unit in "
+                ? "Please choose a ship for _Cenotaph Circuit_."
+                : player.getRepresentationNoPing() + ", please choose a ship in "
                         + tile.getRepresentationForButtons(game, player) + " for _Cenotaph Circuit_.";
-        String prefix = values.length < 1
-                ? player.factionButtonChecker() + UNIT
-                : player.factionButtonChecker() + UNIT + values[0] + "|";
+        String prefix = player.factionButtonChecker() + UNIT + values[0] + "|" + remaining + "|" + values[2] + "|";
         if (NewStuffHelper.checkAndHandlePaginationChange(
                 event, event.getMessageChannel(), buttons, message, prefix, buttonID)) {
             return;
         }
-
-        UnitHolder unitHolder = tile == null ? null : tile.getUnitHolders().get(values[1]);
-        UnitKey unitKey = values.length == 4 ? findUnitKey(unitHolder, player, values[2]) : null;
-        UnitModel unit = unitKey == null ? null : player.getUnitFromUnitKey(unitKey);
-        boolean damaged = values.length == 4 && "damaged".equals(values[3]);
-        if (!player.hasReadyBreakthrough(CENOTAPH_CIRCUIT)
-                || unitHolder == null
-                || unit == null
-                || !isEligibleState(player, unitHolder, unitKey, unit, damaged)) {
+        if (values.length < 5 || !canResolveCenotaphCircuit(player, remaining)) {
             ButtonHelper.deleteMessage(event);
             return;
         }
 
-        BreakthroughCommandHelper.exhaustBreakthrough(player, CENOTAPH_CIRCUIT);
-        if (damaged) {
+        UnitHolder unitHolder = tile == null ? null : tile.getUnitHolders().get(values[3]);
+        UnitKey unitKey = findUnitKey(unitHolder, player, values[4]);
+        UnitModel unit = unitKey == null ? null : player.getUnitFromUnitKey(unitKey);
+        if (unitHolder == null || unit == null || !isEligibleState(unitHolder, unitKey, unit, repair)) {
+            ButtonHelper.deleteMessage(event);
+            return;
+        }
+
+        if (remaining == 2) {
+            BreakthroughCommandHelper.exhaustBreakthrough(player, CENOTAPH_CIRCUIT);
+        }
+        if (repair) {
             unitHolder.removeDamagedUnit(unitKey, 1);
         } else {
             unitHolder.addDamagedUnit(unitKey, 1);
         }
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " " + (damaged ? "repaired" : "damaged") + " 1 " + unit.getName()
+                player.getRepresentationNoPing() + " " + (repair ? "repaired" : "damaged") + " 1 " + unit.getName()
                         + " with _Cenotaph Circuit_.");
+        if (remaining > 1 && !getEligibleSystems(game, player, repair).isEmpty()) {
+            sendSystemButtons(event, game, player, repair ? "repair" : "damage", remaining - 1);
+        }
         ButtonHelper.deleteMessage(event);
     }
 
@@ -112,45 +152,54 @@ public class ChoirBreakthroughHandler {
         return game != null
                 && player != null
                 && player.hasReadyBreakthrough(CENOTAPH_CIRCUIT)
-                && !getEligibleSystems(game, player).isEmpty();
+                && (!getEligibleSystems(game, player, true).isEmpty()
+                        || !getEligibleSystems(game, player, false).isEmpty());
     }
 
-    private static List<Tile> getEligibleSystems(Game game, Player player) {
+    private static boolean canResolveCenotaphCircuit(Player player, int remaining) {
+        return player.hasUnlockedBreakthrough(CENOTAPH_CIRCUIT)
+                && (remaining == 1 || player.hasReadyBreakthrough(CENOTAPH_CIRCUIT));
+    }
+
+    private static List<Tile> getEligibleSystems(Game game, Player player, boolean repair) {
         return game.getTileMap().values().stream()
-                .filter(tile -> !getUnitButtons(player, tile).isEmpty())
+                .filter(tile -> !getUnitButtons(player, tile, repair, 2).isEmpty())
                 .sorted(Comparator.comparing(Tile::getPosition))
                 .toList();
     }
 
-    private static List<Button> getSystemButtons(Game game, Player player, List<Tile> systems) {
+    private static List<Button> getSystemButtons(
+            Game game, Player player, List<Tile> systems, String mode, int remaining) {
         return systems.stream()
                 .map(tile -> Buttons.gray(
-                        player.factionButtonChecker() + SYSTEM + tile.getPosition(),
+                        player.factionButtonChecker() + SYSTEM + mode + "|" + remaining + "|" + tile.getPosition(),
                         tile.getRepresentationForButtons(game, player)))
                 .toList();
     }
 
-    private static void sendSystemButtons(ButtonInteractionEvent event, Game game, Player player, int page) {
-        String message = player.getRepresentationNoPing() + ", choose a system for _Cenotaph Circuit_.";
-        List<Button> buttons = getSystemButtons(game, player, getEligibleSystems(game, player));
+    private static void sendSystemButtons(
+            ButtonInteractionEvent event, Game game, Player player, String mode, int remaining) {
+        boolean repair = "repair".equals(mode);
+        String message = player.getRepresentationNoPing() + ", please choose another system for _Cenotaph Circuit_.";
+        String prefix = player.factionButtonChecker() + SYSTEM + mode + "|" + remaining + "|";
+        List<Button> buttons =
+                getSystemButtons(game, player, getEligibleSystems(game, player, repair), mode, remaining);
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getMessageChannel(),
-                message,
-                NewStuffHelper.buttonPagination(buttons, player.factionButtonChecker() + SYSTEM, page));
+                event.getMessageChannel(), message, NewStuffHelper.buttonPagination(buttons, prefix, 0));
     }
 
-    private static void sendUnitButtons(ButtonInteractionEvent event, Game game, Player player, Tile tile) {
-        String message = player.getRepresentationNoPing() + ", choose a unit in "
+    private static void sendUnitButtons(
+            ButtonInteractionEvent event, Game game, Player player, Tile tile, String mode, int remaining) {
+        boolean repair = "repair".equals(mode);
+        String message = player.getRepresentationNoPing() + ", please choose a ship in "
                 + tile.getRepresentationForButtons(game, player) + " for _Cenotaph Circuit_.";
-        List<Button> buttons = getUnitButtons(player, tile);
+        String prefix = player.factionButtonChecker() + UNIT + mode + "|" + remaining + "|" + tile.getPosition() + "|";
+        List<Button> buttons = getUnitButtons(player, tile, repair, remaining);
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getMessageChannel(),
-                message,
-                NewStuffHelper.buttonPagination(
-                        buttons, player.factionButtonChecker() + UNIT + tile.getPosition() + "|", 0));
+                event.getMessageChannel(), message, NewStuffHelper.buttonPagination(buttons, prefix, 0));
     }
 
-    private static List<Button> getUnitButtons(Player player, Tile tile) {
+    private static List<Button> getUnitButtons(Player player, Tile tile, boolean repair, int remaining) {
         List<Button> buttons = new ArrayList<>();
         for (UnitHolder unitHolder : tile.getUnitHolders().values()) {
             for (UnitKey unitKey : unitHolder.getUnitKeys()) {
@@ -158,28 +207,16 @@ public class ChoirBreakthroughHandler {
                     continue;
                 }
                 UnitModel unit = player.getUnitFromUnitKey(unitKey);
-                if (unit == null) {
-                    continue;
-                }
-                if (unitHolder.getDamagedUnitCount(unitKey) > 0) {
-                    buttons.add(getUnitButton(player, tile, unitHolder, unitKey, unit, true));
-                }
-                if (isCenotaphSustainUnit(unit)
-                        && unitHolder.getUnitCount(unitKey) > unitHolder.getDamagedUnitCount(unitKey)) {
-                    buttons.add(getUnitButton(player, tile, unitHolder, unitKey, unit, false));
+                if (unit != null && isEligibleState(unitHolder, unitKey, unit, repair)) {
+                    buttons.add(Buttons.gray(
+                            player.factionButtonChecker() + UNIT + (repair ? "repair" : "damage") + "|" + remaining
+                                    + "|" + tile.getPosition() + "|" + unitHolder.getName() + "|" + unitKey.asyncID(),
+                            unit.getName() + " (" + (repair ? "Damaged" : "Undamaged") + ")"));
                 }
             }
         }
         buttons.sort(Comparator.comparing(Button::getLabel));
         return buttons;
-    }
-
-    private static Button getUnitButton(
-            Player player, Tile tile, UnitHolder unitHolder, UnitKey unitKey, UnitModel unit, boolean damaged) {
-        return Buttons.gray(
-                player.factionButtonChecker() + UNIT + tile.getPosition() + "|" + unitHolder.getName() + "|"
-                        + unitKey.asyncID() + "|" + (damaged ? "damaged" : "undamaged"),
-                unit.getName() + " (" + (damaged ? "Damaged" : "Undamaged") + ")");
     }
 
     private static UnitKey findUnitKey(UnitHolder unitHolder, Player player, String asyncID) {
@@ -193,17 +230,22 @@ public class ChoirBreakthroughHandler {
                 .orElse(null);
     }
 
-    private static boolean isEligibleState(
-            Player player, UnitHolder unitHolder, UnitKey unitKey, UnitModel unit, boolean damaged) {
-        if (damaged) {
+    private static boolean isEligibleState(UnitHolder unitHolder, UnitKey unitKey, UnitModel unit, boolean repair) {
+        if (!Boolean.TRUE.equals(unit.getIsShip())) {
+            return false;
+        }
+        if (repair) {
             return unitHolder.getDamagedUnitCount(unitKey) > 0;
         }
-        return isCenotaphSustainUnit(unit)
+        return Boolean.TRUE.equals(unit.getSustainDamage())
                 && unitHolder.getUnitCount(unitKey) > unitHolder.getDamagedUnitCount(unitKey);
     }
 
-    private static boolean isCenotaphSustainUnit(UnitModel unit) {
-        return Boolean.TRUE.equals(unit.getSustainDamage())
-                || (Boolean.TRUE.equals(unit.getIsShip()) && unit.getCapacityValue() > 0);
+    private static int parseRemaining(String value) {
+        try {
+            return Integer.parseInt(value);
+        } catch (NumberFormatException e) {
+            return 0;
+        }
     }
 }

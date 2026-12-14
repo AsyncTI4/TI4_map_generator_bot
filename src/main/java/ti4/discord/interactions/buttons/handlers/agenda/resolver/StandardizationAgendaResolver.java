@@ -1,9 +1,12 @@
 package ti4.discord.interactions.buttons.handlers.agenda.resolver;
 
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
+import ti4.discord.interactions.buttons.handlers.agenda.AgendaTexts;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 public class StandardizationAgendaResolver implements AgendaResolver {
@@ -22,15 +25,26 @@ public class StandardizationAgendaResolver implements AgendaResolver {
         p2.gainFleetCC(amountToGain);
 
         if (p2.getEffectiveFleetCC() > 3 && !p2.getMahactCC().isEmpty()) {
-            String msg = p2.getRepresentation()
-                    + ", please lose command tokens from your fleet pool until you are at 3 total.";
             var buttons = ButtonHelper.getLoseFleetCCButtons(p2);
-            MessageHelper.sendMessageToChannelWithButtons(p2.getCorrectChannel(), msg, buttons);
+            MessageHelper.sendMessageToCorrectChannelWithButtons(
+                    p2,
+                    AgendaTexts.withRaw(
+                            AgendaTexts.withPlayer(
+                                    Msg.of("agenda.resolve.loseFleetTokensTo"), p2, PlayerForm.REPRESENTATION),
+                            "limit",
+                            "3"),
+                    buttons);
         } else {
             p2.setFleetCC(3);
         }
-        String msg = "Set " + p2.getFactionEmojiOrColor() + " command sheet to 3/" + p2.getFleetCC() + "/2.";
-        MessageHelper.sendMessageToChannel(event.getChannel(), msg);
+        AgendaTexts.toChannel(
+                event.getChannel(),
+                game,
+                AgendaTexts.withRaw(
+                        AgendaTexts.withPlayer(
+                                Msg.of("agenda.resolve.standardization.set"), p2, PlayerForm.FACTION_EMOJI_OR_COLOR),
+                        "fleet",
+                        String.valueOf(p2.getFleetCC())));
         ButtonHelper.checkFleetInEveryTile(p2, game);
     }
 }

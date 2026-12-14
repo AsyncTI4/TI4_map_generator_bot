@@ -19,6 +19,8 @@ public class LostLegaciesGroup extends SubcommandGroup {
                     new HydromorphicDrawSpecific(),
                     new AddFragmentumToken(),
                     new RemoveFragmentumToken(),
+                    new AddCryptToken(),
+                    new RemoveCryptToken(),
                     new StonebornUnleash())
             .collect(Collectors.toMap(Subcommand::getName, subcommand -> subcommand));
 

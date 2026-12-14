@@ -9,6 +9,12 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.PromissoryNoteHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -36,14 +42,20 @@ class ShowPNToAll extends GameStateSubcommand {
         }
 
         if (pnID == null) {
-            MessageHelper.sendMessageToEventChannel(event, "No such promissory note ID found, please retry.");
+            MessageHelper.sendMessageToEventChannel(event, Msg.of("transaction.command.noSuchId"), getGame());
             return;
         }
 
-        MessageEmbed pnEmbed = Mapper.getPromissoryNote(pnID).getRepresentationEmbed(false, false, false);
+        SupportedLanguage language = Lang.of(getGame());
+        MessageEmbed pnEmbed = Mapper.getPromissoryNote(pnID).getRepresentationEmbed(false, false, false, language);
         player.setPromissoryNote(pnID);
 
-        String message = player.getRepresentation(false, false) + " showed a promissory note:";
+        String message = Texts.getBean()
+                .render(
+                        Msg.of("transaction.command.shownAll")
+                                .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING)),
+                        language,
+                        getGame());
         PromissoryNoteHelper.sendPromissoryNoteInfo(getGame(), player, false);
         MessageHelper.sendMessageToChannelWithEmbed(event.getChannel(), message, pnEmbed);
     }

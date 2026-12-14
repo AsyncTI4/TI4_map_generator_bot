@@ -1,26 +1,26 @@
-3-ring maps (player count 6 during setup)
-5-Player
-Standard 5p setup (PoK Hyperlane setup):
+Copy the entire line below your chosen layout into /map add_tile_list. Keep the spaces between tile IDs.
+
+Three rings · Set player_count_for_map to 6 in /game setup.
+
+5 players · Standard layout with Prophecy of Kings hyperlanes
 0b 0b 0b 0b 0b 86a2 0b 0b 0b 0b 0b 0b 0b 0b 0b 87a4 0b 88a0 0g 0b 0b 0g 0b 0b 0g 0b 0b 0g 0b 0b 0g 0b 83a2 86a2 84a2 0b
 
-6-Player
-Standard 6p setup:
+6 players · Standard layout
 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b 0g 0b 0b 0g 0b 0b 0g 0b 0b 0g 0b 0b 0g 0b 0b 0g 0b 0b
 
-3-ring map with home systems moved one step clockwise
+6 players · Home systems shifted one space clockwise
 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b 0g 0b 0b 0g 0b 0b 0g 0b 0b 0g 0b 0b 0g 0b 0b 0g 0b
 
-Small world variant (home systems moved one step towards MR)
+6 players · Small World — home systems one step closer to Mecatol Rex
 0b 0b 0b 0b 0b 0b 0g 0b 0g 0b 0g 0b 0g 0b 0g 0b 0g 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b
 
-Small equidistant screwy'all (home systems one inwards and clockwise)
+6 players · Small equidistant layout — home systems one step inward and clockwise
 0b 0b 0b 0b 0b 0b 0b 0g 0b 0g 0b 0g 0b 0g 0b 0g 0b 0g 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b
 
-4-ring maps (player count 8 during setup)
-7-Player
-Standard 7p setup (PoK Hyperlane setup):
+Four rings · Set player_count_for_map to 8 in /game setup.
+
+7 players · Standard layout with Prophecy of Kings hyperlanes
 83b0 0b 0b 84b3 89b0 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b 83b0 0b 0g 0b 0b 0g 0b 84b3 0b 0b 0b 0b 0b 88b5 0b 0b 0b 0g 0b 0 0 0 0 0 0 0 0 0 0b 0g 0b 0b 0g 0 0 0g 0b 0 0g 0b 0b
 
-8-Player
-Standard 8p setup (PoK Hyperlane setup):
+8 players · Standard layout with Prophecy of Kings hyperlanes
 87a1 89b3 0b 87a4 89b0 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b 0b 85b2 0b 0b 0b 0b 0b 0b 0b 0b 85b2 0b 0b 0b 0g 0b 0b 0g 0 0 0g 0b 0 0g 0b 0b 0g 0b 0b 0g 0 0 0g 0b 0 0g 0b 0b

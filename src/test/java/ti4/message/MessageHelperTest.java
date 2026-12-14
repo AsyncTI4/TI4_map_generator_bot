@@ -130,6 +130,24 @@ class MessageHelperTest {
         assertThat(MessageHelper.shouldInjectRules(null)).isFalse();
     }
 
+    @Test
+    void shouldInjectRulesOnlyIntoEnglishGames() {
+        // Rules links point at English pages and match English terms, so translated games skip them.
+        assertThat(MessageHelper.shouldInjectRules(managedGame(true, false, "en")))
+                .isTrue();
+        assertThat(MessageHelper.shouldInjectRules(managedGame(true, false, "ru")))
+                .isFalse();
+        assertThat(MessageHelper.shouldInjectRules(managedGame(true, false, "en-XA")))
+                .isFalse();
+    }
+
+    private static ManagedGame managedGame(boolean injectRules, boolean fowMode, String languageTag) {
+        ManagedGame managedGame = managedGame(injectRules, fowMode);
+        when(managedGame.getName()).thenReturn("rulesgame");
+        when(managedGame.getLanguageTag()).thenReturn(languageTag);
+        return managedGame;
+    }
+
     private static ManagedGame managedGame(boolean injectRules, boolean fowMode) {
         ManagedGame managedGame = mock(ManagedGame.class);
         when(managedGame.isInjectRules()).thenReturn(injectRules);

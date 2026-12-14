@@ -255,7 +255,7 @@ public class ThurvialiLeadersHandler {
             }
 
             buttons.add(Buttons.green(
-                    owner.factionButtonChecker() + THURVIALI_HERO_TARGET + target.getFaction(),
+                    owner.factionButtonChecker() + THURVIALI_HERO_TARGET + FoWHelper.factionOrColorForButtonId(target),
                     "Choose " + target.getColor(),
                     target.getFactionEmojiOrColor()));
         }

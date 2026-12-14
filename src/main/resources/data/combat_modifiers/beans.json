@@ -32,17 +32,17 @@
         ]
     },
     {
-        "alias": "amaluuns_strength_bonus",
+        "alias": "natau_commander_anomaly_bonus",
         "type": "mods",
         "value": "+1",
         "persistenceType": "CONDITIONAL",
-        "condition": "fracture_ingress_combat",
-        "scope": "",
+        "condition": "anomaly_combat",
+        "scope": "_ship_",
         "forCombatAbility": "combatround",
         "related": [
             {
-                "type": "ability",
-                "alias": "amaluuns_strength"
+                "type": "leader",
+                "alias": "nataucommander"
             }
         ]
     },
@@ -70,10 +70,6 @@
         "scope": "gf",
         "forCombatAbility": "combatround",
         "related": [
-            {
-                "type": "ability",
-                "alias": "carnivorous_dormant"
-            },
             {
                 "type": "ability",
                 "alias": "carnivorous_active"
@@ -154,20 +150,6 @@
             {
                 "type": "unit",
                 "alias": "choir_flagship"
-            }
-        ]
-    },
-    {
-        "alias": "cenotaph_circuit_damaged_ship_bonus",
-        "type": "mods",
-        "value": "+1",
-        "persistenceType": "CONDITIONAL",
-        "scope": "_choir_damaged_ship_",
-        "forCombatAbility": "combatround",
-        "related": [
-            {
-                "type": "breakthrough",
-                "alias": "choirbt"
             }
         ]
     },

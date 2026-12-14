@@ -18,6 +18,7 @@ import ti4.ai.tactical.CombatForecast;
 import ti4.ai.tactical.TacticalPlan;
 import ti4.ai.tactical.TacticalPlanner;
 import ti4.ai.tactical.TacticalRules;
+import ti4.discord.interactions.buttons.ids.DoneLandingIds;
 import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
@@ -32,7 +33,6 @@ public class SardakkCommanderRules {
     static final double EXTRA_MIN_GAIN = 0.08;
     private static final String USED_KEY = "sardakkCommanderUsed|";
     private static final String HAZARDOUS = "hazardous";
-    private static final String DONE_LANDING = "doneLanding_";
     private static final int OFFER_PARTS = 4;
     private static final String MECH = "mech";
 
@@ -51,7 +51,7 @@ public class SardakkCommanderRules {
         Tile tile = game.getTileByPosition(game.getCurrentActiveSystem());
         if (tile == null || spaceCombatPending(game, seat, tile)) return Optional.empty();
         List<AiPrompt> turn = Prompts.thisTurn(context);
-        if (Prompts.owned(turn, context.faction(), (DONE_LANDING + tile.getPosition())::equals)
+        if (Prompts.owned(turn, context.faction(), id -> DoneLandingIds.matches(id, tile.getPosition()))
                 .isEmpty()) {
             return Optional.empty();
         }

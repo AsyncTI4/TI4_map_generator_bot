@@ -10,6 +10,7 @@ import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.components.container.Container;
 import net.dv8tion.jda.api.components.container.ContainerChildComponent;
 import net.dv8tion.jda.api.components.textdisplay.TextDisplay;
+import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
@@ -227,16 +228,17 @@ public class AndcatReferenceCardsMessageHelper {
             }
         }
 
+        String refreshButtonId = draftable.makeButtonId("assign_refresh");
         draftManager.getGame().getActionsChannel().getHistory().retrievePast(6).queue(history -> {
             // Try to update existing message if possible
             for (var message : history) {
-                if (message.getAuthor().isBot() && message.getContentRaw().startsWith(USER_SUMMARY_PREFIX)) {
+                if (message.getAuthor().isBot() && isPackagePickSummary(message, refreshButtonId)) {
                     message.editMessage(messageBuilder.toString()).queue(Consumers.nop(), BotLogger::catchRestError);
                     return;
                 }
             }
 
-            Button refreshButton = Buttons.blue(draftable.makeButtonId("assign_refresh"), "Re-send buttons");
+            Button refreshButton = Buttons.blue(refreshButtonId, "Re-send buttons");
 
             // Fall back to sending it again
             draftManager
@@ -246,6 +248,16 @@ public class AndcatReferenceCardsMessageHelper {
                     .setComponents(ActionRow.of(refreshButton))
                     .queue(Consumers.nop(), BotLogger::catchRestError);
         });
+    }
+
+    static boolean isPackagePickSummary(Message message, String refreshButtonId) {
+        return message.getComponentTree().findAll(Button.class).stream()
+                        .anyMatch(button -> refreshButtonId.equals(button.getCustomId()))
+                || isLegacyPackagePickSummary(message);
+    }
+
+    private static boolean isLegacyPackagePickSummary(Message message) {
+        return message.getContentRaw().startsWith(USER_SUMMARY_PREFIX);
     }
 
     public void updatePackageButtons(

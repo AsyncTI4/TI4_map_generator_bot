@@ -1,9 +1,12 @@
 package ti4.discord.interactions.buttons.handlers.agenda.resolver;
 
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
+import ti4.discord.interactions.buttons.handlers.agenda.AgendaTexts;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 public class RegulationsAgendaResolver implements ForAgainstAgendaResolver {
@@ -20,17 +23,20 @@ public class RegulationsAgendaResolver implements ForAgainstAgendaResolver {
                 ButtonHelper.checkFleetInEveryTile(p, game);
             }
             if (p.getEffectiveFleetCC() > 4) {
-                String msg = p.getRepresentation()
-                        + ", please lose command tokens from your fleet pool until you are at 4 total.";
                 var buttons = ButtonHelper.getLoseFleetCCButtons(p);
-                MessageHelper.sendMessageToChannelWithButtons(p.getCorrectChannel(), msg, buttons);
+                MessageHelper.sendMessageToCorrectChannelWithButtons(
+                        p,
+                        AgendaTexts.withRaw(
+                                AgendaTexts.withPlayer(
+                                        Msg.of("agenda.resolve.loseFleetTokensTo"), p, PlayerForm.REPRESENTATION),
+                                "limit",
+                                "4"),
+                        buttons);
             }
         }
 
-        MessageHelper.sendMessageToChannel(
-                game.getMainGameChannel(),
-                game.getPing()
-                        + ", all player that had more than 4 command tokens in their fleet pools have had the excess removed.");
+        AgendaTexts.toGame(
+                game, AgendaTexts.withRaw(Msg.of("agenda.resolve.regulations.for"), "gamePing", game.getPing()));
     }
 
     @Override
@@ -38,8 +44,7 @@ public class RegulationsAgendaResolver implements ForAgainstAgendaResolver {
         for (Player playerB : game.getRealPlayers()) {
             playerB.setFleetCC(playerB.getFleetCC() + 1);
         }
-        MessageHelper.sendMessageToChannel(
-                game.getMainGameChannel(),
-                game.getPing() + ", all players have had 1 command token added to their respective fleet pools.");
+        AgendaTexts.toGame(
+                game, AgendaTexts.withRaw(Msg.of("agenda.resolve.regulations.against"), "gamePing", game.getPing()));
     }
 }

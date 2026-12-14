@@ -114,6 +114,28 @@ class TransactionHelperFogTest extends BaseTi4Test {
         assertThat(shortfalls).extracting(TransactionHelper.Shortfall::sender).containsExactly(red);
     }
 
+    // In fog the sender is offered their Alliance note even when the receiver has Hubris, so accepting must
+    // stop the trade, and only the Hubris player is told why.
+    @Test
+    void allianceToAHubrisPlayer_isRefusedOnTheReceiversSide() {
+        blue.setPromissoryNote("blue_an", 7);
+        red.addAbility("hubris");
+        offer(blue, red, "PNs", "7");
+
+        List<TransactionHelper.Shortfall> shortfalls = TransactionHelper.findUncoverableItems(red, blue, false);
+
+        assertThat(shortfalls).extracting(TransactionHelper.Shortfall::sender).containsExactly(red);
+    }
+
+    @Test
+    void anotherNoteToAHubrisPlayer_isFine() {
+        blue.setPromissoryNote("blue_sftt", 8);
+        red.addAbility("hubris");
+        offer(blue, red, "PNs", "8");
+
+        assertThat(TransactionHelper.findUncoverableItems(red, blue, false)).isEmpty();
+    }
+
     @Test
     void fragmentShortfall_isReported() {
         offer(blue, red, "Frags", "CRF2");
@@ -127,8 +149,8 @@ class TransactionHelperFogTest extends BaseTi4Test {
         offer(blue, red, "ACs", "generic1");
 
         assertThat(TransactionHelper.findUncoverableItems(red, blue, false))
-                .extracting(TransactionHelper.Shortfall::description)
-                .anyMatch(description -> description.contains("neither of you is able to trade"));
+                .extracting(shortfall -> shortfall.description().key())
+                .contains("transaction.shortfall.cannotTradeActionCards");
     }
 
     @Test

@@ -11,6 +11,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.FoWHelper;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.leader.agent.AgentLifecycle;
@@ -57,7 +58,7 @@ public final class PonthousAgent extends AgentModule<PonthousAgent.Reinforcement
     static List<Button> targetButtons(Game game, Player holder, String position) {
         return game.getRealPlayers().stream()
                 .map(target -> Buttons.gray(
-                        ownedButtonId(holder, ID, position + SEPARATOR + target.getFaction()),
+                        ownedButtonId(holder, ID, position + SEPARATOR + FoWHelper.factionOrColorForButtonId(target)),
                         target.getColorDisplayName(),
                         target.fogSafeEmoji()))
                 .toList();

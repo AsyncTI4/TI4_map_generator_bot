@@ -211,9 +211,7 @@ public class MonumentsBRButtonHandler {
                                 || (neutral != null
                                         && FoWHelper.knowsTile(game, player, system.getPosition())
                                         && FoWHelper.playerHasUnitsInSystem(neutral, system)))
-                        .flatMap(system ->
-                                FoWHelper.getAdjacentTilesAndNotThisTile(game, system.getPosition(), player, false)
-                                        .stream())
+                        .flatMap(system -> Adjacency.of(game, player).forEffects().from(system.getPosition()).stream())
                         .anyMatch(tile.getPosition()::equals);
     }
 
@@ -463,7 +461,7 @@ public class MonumentsBRButtonHandler {
                 + ButtonHelper.getListOfStuffAvailableToSpend(player, game)
                 + "\nYou have " + productionValue + " PRODUCTION value in this system.";
 
-        MessageHelper.sendMessageToChannel(event.getMessageChannel(), message);
+        MessageHelper.sendSpendSummaryToChannel(event.getMessageChannel(), message);
         MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), "__Produce Units__", buttons);
 
         ButtonHelper.deleteMessage(event);

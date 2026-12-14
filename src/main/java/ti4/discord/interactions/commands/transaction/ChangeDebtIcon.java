@@ -10,6 +10,9 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.TI4Emoji;
 
@@ -36,35 +39,32 @@ class ChangeDebtIcon extends GameStateSubcommand {
 
         TI4Emoji ti4Emoji = TI4Emoji.findEmojiFromJustName(icon);
         if ((ti4Emoji != null)) {
-            MessageHelper.sendMessageToEventChannel(
-                    event,
-                    player.getRepresentationUnfogged() + " is setting the \"" + pool + "\" icon to "
-                            + ti4Emoji.emojiString() + ".");
+            MessageHelper.sendMessageToEventChannel(event, iconSet(player, pool, ti4Emoji.emojiString()), game);
             game.setDebtPoolIcon(pool, ti4Emoji.emojiString());
             return;
         }
 
         if (EmojiManager.isEmoji(icon)) {
             Emoji unicodeEmoji = Emoji.fromFormatted(icon);
-            MessageHelper.sendMessageToEventChannel(
-                    event,
-                    player.getRepresentationUnfogged() + " is setting the \"" + pool + "\" icon to "
-                            + unicodeEmoji.getFormatted() + ".");
+            MessageHelper.sendMessageToEventChannel(event, iconSet(player, pool, unicodeEmoji.getFormatted()), game);
             game.setDebtPoolIcon(pool, unicodeEmoji.getFormatted());
             return;
         }
 
         if (Constants.DEBT_DEFAULT_POOL.equals(pool)) {
             MessageHelper.sendMessageToEventChannel(
-                    event,
-                    "The bot cannot load \"" + icon
-                            + "\". Please use a custom emoji from one of the bot servers. Resetting to default.");
+                    event, Msg.of("transaction.debt.iconUnloadableReset").with("icon", Arg.raw(icon)), game);
             game.clearDebtPoolIcon(pool);
         } else {
             MessageHelper.sendMessageToEventChannel(
-                    event,
-                    "The bot cannot load \"" + icon
-                            + "\". Please use a custom emoji from one of the bot servers. No change made.");
+                    event, Msg.of("transaction.debt.iconUnloadable").with("icon", Arg.raw(icon)), game);
         }
+    }
+
+    private static Msg iconSet(Player player, String pool, String icon) {
+        return Msg.of("transaction.debt.iconSet")
+                .with("player", Arg.player(player, PlayerForm.UNFOGGED))
+                .with("pool", Arg.raw(pool))
+                .with("icon", Arg.raw(icon));
     }
 }

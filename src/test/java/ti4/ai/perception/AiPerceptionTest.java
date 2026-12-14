@@ -8,11 +8,41 @@ import net.dv8tion.jda.api.components.buttons.Button;
 import org.junit.jupiter.api.Test;
 import ti4.ai.brain.StandardBrain;
 import ti4.ai.perception.AiPrompt.PromptSource;
+import ti4.discord.interactions.buttons.DoneButtonKind;
 import ti4.testUtils.BaseTi4Test;
 
 class AiPerceptionTest extends BaseTi4Test {
 
     private static final Set<String> WINDOWS = Set.of("sc_no_follow_", "po_no_scoring");
+
+    @Test
+    void markedDoneButtonsKeepThePressIdAndExposeTheirKindToExistingRules() {
+        for (DoneButtonKind kind : DoneButtonKind.values()) {
+            String id = "FFCC_nekro_" + kind.customId("spitItOut");
+            PromptButton button = PromptButton.of(0, Button.danger(id, "Translated label"));
+
+            assertThat(button.customId()).isEqualTo(id);
+            assertThat(button.ownerFaction()).isEqualTo("nekro");
+            assertThat(button.handlerId()).isEqualTo("deleteButtons_spitItOut");
+            assertThat(button.label()).isEqualTo(kind.label());
+        }
+    }
+
+    @Test
+    void markedHandlersPreserveTheOriginalPressTarget() {
+        assertHandler("place_construction_pds_jord", "place_pds_jord");
+        assertHandler("exhaustTech_aida~r", "exhaustTech_aida");
+        assertHandler("exhaustTech_sr~x", "exhaustTech_sr");
+        assertHandler("sabotage_ac~fs1~sol", "sabotage_ac_Flank Speed_sol");
+        assertHandler("sabotage_xxcha~fs1~sol", "sabotage_xxcha_Flank Speed_sol");
+        assertHandler("moveAlongAfterAllHaveReactedToAC_fs1", "moveAlongAfterAllHaveReactedToAC_Flank Speed");
+    }
+
+    private static void assertHandler(String id, String expected) {
+        PromptButton button = PromptButton.of(0, Button.primary(id, "Translated label"));
+        assertThat(button.customId()).isEqualTo(id);
+        assertThat(button.handlerId()).isEqualTo(expected);
+    }
 
     @Test
     void everythingInTheAisOwnThreadIsRelevant() {

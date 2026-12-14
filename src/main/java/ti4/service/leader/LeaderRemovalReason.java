@@ -80,6 +80,7 @@ public enum LeaderRemovalReason {
                     "obsidianhero",
                     "olradinhero",
                     "onyxxahero",
+                    "onyxxahero_legacy",
                     "orlandohero",
                     "pharadnhero",
                     "poisonhero",

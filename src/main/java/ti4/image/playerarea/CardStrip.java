@@ -7,7 +7,7 @@ final class CardStrip {
 
     private static final int GAP_BEFORE_ABILITIES = 20;
 
-    private static final List<StripBlock> BLOCKS = List.of(
+    static final List<StripBlock> BLOCKS = List.of(
             HomebrewStripCards::drawBentorBlueprints,
             LeaderCards::draw,
             DebtPools::draw,

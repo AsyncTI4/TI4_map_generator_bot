@@ -1,11 +1,13 @@
 package ti4.discord.interactions.buttons.handlers.agenda.resolver;
 
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
+import ti4.discord.interactions.buttons.handlers.agenda.AgendaTexts;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.lunarium.LunariumAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.lunarium.LunariumBreakthroughHandler;
 import ti4.game.Game;
 import ti4.game.Player;
-import ti4.message.MessageHelper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.service.info.SecretObjectiveInfoService;
 
 public class WarrantAgendaResolver implements AgendaResolver {
@@ -31,9 +33,10 @@ public class WarrantAgendaResolver implements AgendaResolver {
             LunariumBreakthroughHandler.offerDarkSideExploitationButtons(game, player2);
         }
         SecretObjectiveInfoService.sendSecretObjectiveInfo(game, player2, event);
-        MessageHelper.sendMessageToChannel(
+        AgendaTexts.toChannel(
                 event.getChannel(),
-                (game.isFowMode() ? "The elected player" : player2.getRepresentation())
-                        + " has drawn 2 secret objectives, and their secret objective info is now public.");
+                game,
+                AgendaTexts.withPlayer(Msg.of("agenda.resolve.warrant.drew"), player2, PlayerForm.REPRESENTATION)
+                        .with("fow", game.isFowMode() ? "yes" : "no"));
     }
 }

@@ -17,6 +17,8 @@ import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.apache.commons.lang3.function.Consumers;
 import org.apache.commons.lang3.math.NumberUtils;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.handlers.unit.monuments.TheodisiMonumentsHandler;
+import ti4.discord.interactions.buttons.ids.EnvoyRiderIds;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Leader;
@@ -279,6 +281,10 @@ public final class CryypterHelper {
         }
     }
 
+    public static void addVotCAfterButtons(Player player, List<Button> buttons) {
+        votcRiderButtons(player, buttons, true);
+    }
+
     public static void addVotCRiderQueueButtons(Player player, List<Button> buttons) {
         votcRiderButtons(player, buttons, false);
     }
@@ -288,7 +294,6 @@ public final class CryypterHelper {
             LeaderModel leaderModel = leader.getLeaderModel().orElse(null);
             if (leaderModel != null
                     && !leader.isLocked()
-                    && !"choircommander".equals(leaderModel.getAlias())
                     && "After an agenda is revealed:".equals(leaderModel.getAbilityWindow())) {
                 FactionModel factionModel = Mapper.getFaction(leaderModel.getFaction());
                 if (factionModel == null) {
@@ -298,7 +303,7 @@ public final class CryypterHelper {
                 if ("hero".equals(leaderModel.getType())) {
                     buttonID = "Keleres Xxcha Hero";
                 } else {
-                    buttonID = factionModel.getShortName() + " Envoy";
+                    buttonID = EnvoyRiderIds.format(leader.getId());
                 }
                 String buttonLabel =
                         leaderModel.getName() + " (" + factionModel.getShortName() + " " + leaderModel.getType() + ")";
@@ -561,7 +566,8 @@ public final class CryypterHelper {
         String[] fields = buttonID.split("_");
         switch (fields[1]) {
             case "Gain":
-                if (player.getCrf() + player.getHrf() + player.getIrf() + player.getUrf() == 2) {
+                if (player.getCrf() + player.getHrf() + player.getIrf() + player.getUrf() == 2
+                        && !TheodisiMonumentsHandler.hasAsterithFragmentChoice(game, player)) {
                     List<String> playerFragments = player.getFragments();
                     List<String> fragmentsToPurge = new ArrayList<>(playerFragments);
                     StringBuilder message2 = new StringBuilder(player.getRepresentation() + " purged");
@@ -604,6 +610,8 @@ public final class CryypterHelper {
                                 Buttons.gray(factionChecker + "purge_Frags_URF_1", "Purge 1 Frontier Fragment");
                         purgeFragButtons.add(transact);
                     }
+                    purgeFragButtons.addAll(
+                            TheodisiMonumentsHandler.getAsterithPurgeButtons(game, player, purgeFragButtons));
                     Button transact2 =
                             Buttons.red(factionChecker + "drawRelicFromFrag", "Finish Purging and Draw Relic");
                     purgeFragButtons.add(transact2);

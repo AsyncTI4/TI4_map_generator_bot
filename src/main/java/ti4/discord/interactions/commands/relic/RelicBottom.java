@@ -7,6 +7,8 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.i18n.Arg;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.RelicModel;
@@ -27,7 +29,9 @@ class RelicBottom extends GameStateSubcommand {
         List<String> allRelics = game.getAllRelics();
         if (!allRelics.contains(relicID)) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), "Invalid relic or relic not present in deck: `" + relicID + "`");
+                    event.getChannel(),
+                    Msg.of("explore.relic.command.notInDeck").with("relic", Arg.raw(relicID)),
+                    getGame());
             return;
         }
         allRelics.remove(relicID);

@@ -86,7 +86,9 @@ class UnitModelTest extends BaseTi4Test {
 
     private static boolean validateUpgradesToUnitId(UnitModel unitModel) {
         if (unitModel.getUpgradesToUnitId().isEmpty()) return true;
-        if (Mapper.isValidUnit(unitModel.getUpgradesToUnitId().get())) return true;
+        // A unit that upgrades to itself made Open Source Robotics loop forever and lock the game.
+        if (Mapper.isValidUnit(unitModel.getUpgradesToUnitId().get())
+                && !unitModel.getId().equals(unitModel.getUpgradesToUnitId().get())) return true;
         System.out.println("[TEST FAILURE] Unit **" + unitModel.getId()
                 + "** failed validation due to invalid UpgradesToUnitId ID: `"
                 + unitModel.getUpgradesToUnitId().get() + "`");

@@ -27,6 +27,8 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ta.TaLea
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.XinHeroHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.frmisc.xyrix.XyrixLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.brynfolk.BrynfolkLeadersHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.vaettir.VaettirLeadersHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.valdyrjur.ValdyrjurLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.ardentia.ArdentiaLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.kairn.KairnLeadershandler;
@@ -156,7 +158,7 @@ public class PlayHeroService {
             MorphaLeadersHandler.startMorphaHero(game, player);
             return;
         }
-        if ("oblivionhero".equals(playerLeader.getId()) && !OblivionLeadersHandler.canStartOblivionHero(game)) {
+        if ("oblivionhero".equals(playerLeader.getId()) && !OblivionLeadersHandler.canStartOblivionHero(game, player)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     player.getRepresentation()
@@ -261,6 +263,7 @@ public class PlayHeroService {
         }
 
         switch (playerLeader.getId()) {
+            case "valdyrjurhero" -> ValdyrjurLeadersHandler.startHero(event, game, player);
             case "deephero" -> DeepLeadersHandler.resolveHero(event, game, player);
             case "stonebornherodormant" -> StonebornLeadersHandler.drawThreeRelicsAndOfferOne(game, player);
             case "stonebornherounleashed" -> {
@@ -339,10 +342,12 @@ public class PlayHeroService {
             case "xinhero" -> XinHeroHandler.startXinHero(game, player);
             case "veylorhero" -> VeylorLeadersHandler.startVeylorHero(game, player);
             case "xyrixhero" -> XyrixLeadersHandler.startHero(game, player);
-            case "onyxxahero" -> OnyxxaLeaderHandler.postHeroMoveShipButtons(game, player);
+            case "onyxxahero" -> OnyxxaLeaderHandler.startHero(game, player);
+            case "onyxxahero_legacy" -> OnyxxaLeaderHandler.postLegacyHeroMoveShipButtons(game, player);
             case "xanhero" -> XanHeroHandler.postInitialButtons(game, player);
             case "ashenhero" -> AshenLeadersHandler.postHeroButtons(event, game, player);
             case "brynfolkhero" -> BrynfolkLeadersHandler.resolveHero(game, player);
+            case "vaettirhero" -> VaettirLeadersHandler.startHero(event, game, player);
             case "crystellumhero" -> CrystellumLeadersHandler.startCrystellumHero(event, game, player);
             case "dreamhero" -> DreamLeadersHandler.postDreamHeroButtons(game, player);
             case "ironhero" -> IronLeadersHandler.startAdmiralThalenHero(game, player);
@@ -925,8 +930,7 @@ public class PlayHeroService {
             }
             ActionCardModel actionCard = Mapper.getActionCard(acKey);
             String acName = actionCard.getName();
-            String acWindow = actionCard.getWindow();
-            if ("Action".equalsIgnoreCase(acWindow)) {
+            if (actionCard.isActionWindow()) {
                 acDrawMessage
                         .append("> `")
                         .append(String.format("%02d", index))
@@ -967,8 +971,7 @@ public class PlayHeroService {
                 }
                 ActionCardModel actionCard = Mapper.getActionCard(acKey);
                 String acName = actionCard.getName();
-                String acWindow = actionCard.getWindow();
-                if ("Action".equalsIgnoreCase(acWindow)) {
+                if (actionCard.isActionWindow()) {
                     acDrawMessage
                             .append("> `")
                             .append(String.format("%02d", index))

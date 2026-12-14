@@ -26,6 +26,7 @@ import ti4.model.PublicObjectiveModel;
 import ti4.model.SecretObjectiveModel;
 import ti4.service.game.GameModeService;
 import ti4.service.map.FractureService;
+import ti4.service.objectives.CustomObjective;
 
 public class GameStatsDashboardPayload {
 
@@ -87,7 +88,7 @@ public class GameStatsDashboardPayload {
                     }
                 });
         // some older games may have added these custom
-        game.getCustomPublicVP().keySet().forEach(customPublicVp -> {
+        customObjectiveEnglishNames(game).forEach(customPublicVp -> {
             if (customPublicVp.toLowerCase().contains("shard") && !relics.contains("Shard of the Throne")) {
                 relics.add("Shard of the Throne");
             } else if (customPublicVp.toLowerCase().contains("emphidia")) {
@@ -98,10 +99,10 @@ public class GameStatsDashboardPayload {
 
         // Agenda
         var agendas = new ArrayList<String>();
-        game.getCustomPublicVP().keySet().forEach(customPublicVp -> {
+        customObjectiveEnglishNames(game).forEach(customPublicVp -> {
             if (customPublicVp.toLowerCase().contains("censure")) {
                 agendas.add("Political Censure");
-            } else if (Constants.VOICE_OF_THE_COUNCIL_PO.equalsIgnoreCase(customPublicVp)) {
+            } else if (CustomObjective.VOICE_OF_THE_COUNCIL.legacyName().equalsIgnoreCase(customPublicVp)) {
                 agendas.add(Constants.VOICE_OF_THE_COUNCIL_ID);
             } else if (customPublicVp.toLowerCase().contains("mutiny")) {
                 agendas.add("Mutiny");
@@ -112,7 +113,7 @@ public class GameStatsDashboardPayload {
         objectives.put("Agenda", agendas);
 
         // Custom
-        objectives.put("Custom", new ArrayList<>(game.getCustomPublicVP().keySet()));
+        objectives.put("Custom", new ArrayList<>(customObjectiveEnglishNames(game)));
 
         // Other (Supports + Imperial Rider)
         var otherObjectives = new ArrayList<String>();
@@ -124,7 +125,7 @@ public class GameStatsDashboardPayload {
                 .filter(pn -> "Support for the Throne".equalsIgnoreCase(pn.getName()))
                 .map(pn -> "Support for the Throne (" + pn.getColor().get() + ")")
                 .forEach(otherObjectives::add);
-        game.getCustomPublicVP().keySet().forEach(customPublicVp -> {
+        customObjectiveEnglishNames(game).forEach(customPublicVp -> {
             if (customPublicVp.toLowerCase().contains("rider")) {
                 otherObjectives.add("Imperial Rider");
             }
@@ -294,5 +295,11 @@ public class GameStatsDashboardPayload {
 
     public boolean isTiglGame() {
         return game.isCompetitiveTIGLGame();
+    }
+
+    private static List<String> customObjectiveEnglishNames(Game game) {
+        return game.getCustomPublicVP().keySet().stream()
+                .map(CustomObjective::englishName)
+                .toList();
     }
 }

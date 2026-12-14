@@ -11,6 +11,7 @@ import ti4.message.GameMessage;
 import ti4.message.GameMessageManager;
 import ti4.message.GameMessageType;
 import ti4.message.MessageHelper;
+import ti4.service.strategycard.StrategyCardThreads;
 
 @UtilityClass
 public class MegagameFollowGuard {
@@ -41,7 +42,7 @@ public class MegagameFollowGuard {
     private static int cardOfPressedMessage(ButtonInteractionEvent event, Game game) {
         if (event.getChannelType() == ChannelType.GUILD_PUBLIC_THREAD) {
             String threadName = event.getChannel().getName();
-            String prefix = game.getName() + "-round-" + game.getRound() + "-";
+            String prefix = StrategyCardThreads.roundPrefix(game);
             if (StringUtils.startsWithIgnoreCase(threadName, prefix)) {
                 return MegagameScThreads.scOfThreadName(threadName.substring(prefix.length()));
             }

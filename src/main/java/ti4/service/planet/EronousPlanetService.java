@@ -6,27 +6,27 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Helper;
 import ti4.message.MessageHelper;
+import ti4.service.objectives.CustomObjective;
 
 @UtilityClass
 public class EronousPlanetService {
     public static final String CANTRIS_ID = "cantris";
-    private static final String CANTRIS_PO = "The Starlight Throne";
 
     public static void resolveCantrisPO(Game game, String planet, Player player) {
         if (!CANTRIS_ID.equalsIgnoreCase(planet)) return;
 
         Player previousOwner = getOwner(game, CANTRIS_ID);
-        Integer cantrisPOId = game.getRevealedPublicObjectives().get(CANTRIS_PO);
+        Integer cantrisPOId = game.revealedIndex(CustomObjective.STARLIGHT_THRONE);
         if (cantrisPOId != null) {
             game.unscorePublicObjective(previousOwner.getUserID(), cantrisPOId);
             if (previousOwner.isRealPlayer()) {
                 MessageHelper.sendMessageToChannel(
                         previousOwner.getCorrectChannel(),
-                        previousOwner.getRepresentationUnfogged() + " lost Cantris and " + CANTRIS_PO
-                                + " victory point.");
+                        previousOwner.getRepresentationUnfogged() + " lost Cantris and "
+                                + CustomObjective.STARLIGHT_THRONE.legacyName() + " victory point.");
             }
         } else if (player.isRealPlayer()) {
-            cantrisPOId = game.addCustomPO(CANTRIS_PO, 1);
+            cantrisPOId = game.addCustomPO(CustomObjective.STARLIGHT_THRONE, 1);
         }
 
         if (!player.isRealPlayer()) {
@@ -36,7 +36,8 @@ public class EronousPlanetService {
         game.scorePublicObjective(player.getUserID(), cantrisPOId);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + " captured Cantris and gained " + CANTRIS_PO + " victory point.");
+                player.getRepresentationUnfogged() + " captured Cantris and gained "
+                        + CustomObjective.STARLIGHT_THRONE.legacyName() + " victory point.");
         Helper.checkEndGame(game, player);
     }
 

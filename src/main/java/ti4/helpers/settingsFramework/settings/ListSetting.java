@@ -177,6 +177,7 @@ public class ListSetting<T> extends SettingInterface {
         String prefixID = buttonEvent.getButton().getCustomId();
         List<ActionRow> rows = new ArrayList<>();
         int x = 0;
+        // TODO(i18n): no Game reachable here; sort with Collation.natural(lang) once settings know their game language.
         entries.sort(Comparator.comparing(e -> show.apply(e.getValue())));
         for (List<Map.Entry<String, T>> menu : ListUtils.partition(entries, 25)) {
             List<SelectOption> options = menu.stream()

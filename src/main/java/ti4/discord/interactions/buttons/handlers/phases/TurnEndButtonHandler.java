@@ -8,10 +8,12 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Lang;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.turn.EndTurnService;
+import ti4.service.turn.TurnMessages;
 
 @UtilityClass
 class TurnEndButtonHandler {
@@ -22,17 +24,19 @@ class TurnEndButtonHandler {
                 && game.getStoredValue("pathOf" + player.getFaction()).isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "You cannot end turn until you set your path with the end of turn buttons.");
-            MessageHelper.sendMessageToChannelWithButtons(
-                    player.getCorrectChannel(),
-                    "Please choose your next turn's Path.",
-                    ButtonHelper.getPathButtons(game, player));
+                    TurnMessages.setPathBeforeEndingTurn(),
+                    Lang.forCorrectChannel(player),
+                    game);
+            MessageHelper.sendMessageToCorrectChannelWithButtons(
+                    player, TurnMessages.chooseNextPath(), ButtonHelper.getPathButtons(game, player));
             return;
         }
         if (game.isFowMode() && !player.isActivePlayer()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    "You are not the active player. If you need to, you can force end the current player's turn with `/player turn_end`.");
+                    TurnMessages.notActivePlayerToEndTurn(),
+                    Lang.forCorrectChannel(player),
+                    game);
             return;
         }
         CommanderUnlockCheckService.checkPlayer(player, "naaz", "empyrean", "ghost", "obsidian", "firmament");

@@ -5,6 +5,7 @@ import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.util.List;
+import ti4.image.draw.ImageText;
 import ti4.image.draw.TextWrap;
 import ti4.image.io.Fonts;
 
@@ -53,11 +54,11 @@ final class CardBox {
     static void drawText(
             Graphics2D g2, int x, int y, Color titleColor, int titleBaseline, String title, List<String> bodyLines) {
         g2.setColor(titleColor);
-        g2.drawString(title, x + TEXT_LEFT, y + titleBaseline);
+        ImageText.drawString(g2, title, x + TEXT_LEFT, y + titleBaseline);
         g2.setFont(Fonts.ti(26));
         g2.setColor(Color.WHITE);
         for (int i = 0; i < bodyLines.size(); i++) {
-            g2.drawString(bodyLines.get(i), x + TEXT_LEFT, y + BODY_FIRST_LINE + i * BODY_LINE_STEP);
+            ImageText.drawString(g2, bodyLines.get(i), x + TEXT_LEFT, y + BODY_FIRST_LINE + i * BODY_LINE_STEP);
         }
     }
 }

@@ -71,7 +71,7 @@ public final class RevenantScrapyardAgent extends AgentModule<Player> {
     static List<Button> targetButtons(Game game, Player agentOwner) {
         return game.getRealPlayersExcludingThis(agentOwner).stream()
                 .map(target -> Buttons.green(
-                        ownedButtonId(agentOwner, ID, target.getFaction()),
+                        ownedButtonId(agentOwner, ID, FoWHelper.factionOrColorForButtonId(target)),
                         target.getFactionNameOrColor(),
                         target.fogSafeEmoji()))
                 .toList();

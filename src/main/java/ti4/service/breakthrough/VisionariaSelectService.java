@@ -8,12 +8,14 @@ import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.DoneButtonKind;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperCommanders;
 import ti4.helpers.Helper;
+import ti4.message.GameMessageType;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
@@ -62,7 +64,8 @@ public class VisionariaSelectService {
                 player.factionButtonChecker() + "endTurnAfterVisionaria",
                 "End Turn After All Have Reacted",
                 factionEmoji));
-        MessageHelper.sendMessageToChannelWithFactionReact(game.getMainGameChannel(), message, game, player, buttons);
+        MessageHelper.sendManagedMessageWithFactionReact(
+                game.getMainGameChannel(), message, game, player, buttons, GameMessageType.VISIONARIA);
         for (Player player_ : game.getRealPlayers()) {
             if (!player_.equals(player)) {
                 MessageHelper.sendMessageToChannel(
@@ -115,7 +118,7 @@ public class VisionariaSelectService {
             Button getTactic = Buttons.green("increase_tactic_cc", "Gain 1 Tactic Token");
             Button getFleet = Buttons.green("increase_fleet_cc", "Gain 1 Fleet Token");
             Button getStrat = Buttons.green("increase_strategy_cc", "Gain 1 Strategy Token");
-            Button doneGainingCC = Buttons.red("deleteButtons_spitItOut", "Done Gaining Command Tokens");
+            Button doneGainingCC = DoneButtonKind.GAINING_CC.red("spitItOut");
             game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
             String message = player.getRepresentationUnfogged() + ", your current command tokens are "
                     + player.getCCRepresentation() + ". Use buttons to gain command tokens.";

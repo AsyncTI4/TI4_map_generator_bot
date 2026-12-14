@@ -36,6 +36,7 @@ import ti4.service.planet.AddPlanetService;
 import ti4.service.player.PlayerStatsService;
 import ti4.service.strategycard.PickStrategyCardService;
 import ti4.service.strategycard.PlayStrategyCardService;
+import ti4.service.strategycard.StrategyCardPlayKind;
 import ti4.service.unit.AddUnitService;
 
 @UtilityClass
@@ -454,7 +455,7 @@ public class BeansRelicHandler {
                 player,
                 true,
                 true,
-                "resolved via Temporal Dissidence");
+                StrategyCardPlayKind.TEMPORAL_DISSIDENCE);
         ButtonHelper.deleteMessage(event);
     }
 
@@ -515,7 +516,8 @@ public class BeansRelicHandler {
             return;
         }
         buttons.add(Buttons.gray(
-                owner.factionButtonChecker() + USE_ASHEN_HOURGLASS + opponent.getFaction() + "|" + tile.getPosition(),
+                owner.factionButtonChecker() + USE_ASHEN_HOURGLASS + FoWHelper.factionOrColorForButtonId(opponent) + "|"
+                        + tile.getPosition(),
                 "Use Ashen Hourglass",
                 ExploreEmojis.Relic));
     }
@@ -540,8 +542,9 @@ public class BeansRelicHandler {
                 .map(unit -> unit.unitType())
                 .distinct()
                 .map(unitType -> Buttons.gray(
-                        owner.factionButtonChecker() + SELECT_ASHEN_HOURGLASS_UNIT + opponent.getFaction() + "|"
-                                + tile.getPosition() + "|" + unitType.name(),
+                        owner.factionButtonChecker() + SELECT_ASHEN_HOURGLASS_UNIT
+                                + FoWHelper.factionOrColorForButtonId(opponent) + "|" + tile.getPosition() + "|"
+                                + unitType.name(),
                         "Prevent " + unitType.humanReadableName() + " Combat",
                         unitType.getUnitTypeEmoji()))
                 .toList();
@@ -572,11 +575,17 @@ public class BeansRelicHandler {
         }
         int combatRound = getUpcomingCombatRound(game, opponent, tile);
         game.setStoredValue(targetKey(opponent), tile.getPosition() + "|" + combatRound + "|" + unitType.name());
+        String unitName = unitType.humanReadableName();
         MessageHelper.sendMessageToChannel(
                 game.isFowMode() ? owner.getCorrectChannel() : event.getMessageChannel(),
                 owner.getRepresentationNoPing() + " exhausted _The Ashen Hourglass_; "
-                        + opponent.getFactionEmojiOrColor() + "'s " + unitType.humanReadableName()
+                        + opponent.getFactionEmojiOrColor() + "'s " + unitName
                         + " units will not roll combat dice this combat round.");
+        FoWHelper.notifyAffectedInFog(
+                game,
+                opponent,
+                opponent.getRepresentation() + ", your " + unitName
+                        + " units will not roll combat dice this combat round due to _The Ashen Hourglass_.");
         ButtonHelper.deleteMessage(event);
     }
 

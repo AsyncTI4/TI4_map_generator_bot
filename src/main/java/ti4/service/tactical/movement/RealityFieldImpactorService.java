@@ -13,7 +13,9 @@ public class RealityFieldImpactorService {
     }
 
     public static boolean nullifies(Game game, Tile tile) {
-        return tile != null && tile.getPosition().equalsIgnoreCase(game.getStoredValue(NULLIFIED_ANOMALY));
+        return game != null
+                && tile != null
+                && tile.getPosition().equalsIgnoreCase(game.getStoredValue(NULLIFIED_ANOMALY));
     }
 
     public static void nullify(Game game, Tile tile) {

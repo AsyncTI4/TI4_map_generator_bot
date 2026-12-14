@@ -5,6 +5,7 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 class RemoveLaw extends GameStateSubcommand {
@@ -21,9 +22,9 @@ class RemoveLaw extends GameStateSubcommand {
         int agendaId = event.getOption(Constants.AGENDA_ID).getAsInt();
         boolean success = getGame().removeLaw(agendaId);
         if (success) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Law removed.");
+            MessageHelper.sendMessageToEventChannel(event, Msg.of("agenda.command.lawRemoved"), getGame());
         } else {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "Law ID not found.");
+            MessageHelper.sendMessageToEventChannel(event, Msg.of("agenda.command.lawIdNotFound"), getGame());
         }
     }
 

@@ -27,6 +27,13 @@ public record ReinforcementStock(
         if ("cgf".equals(unitID)) unitKey = Mapper.getUnitKey("gf", playerColor);
 
         int count = unitsOnBoard.getOrDefault(unitKey, 0);
+        if (player.hasUnlockedBreakthrough("bloombt") && unitKey.unitType() == UnitType.Infantry) {
+            count -= game.getPlanetsPlayerIsCoexistingOn(player).stream()
+                    .map(game::getUnitHolderFromPlanet)
+                    .filter(planet -> planet != null)
+                    .mapToInt(planet -> planet.getUnitCount(UnitType.Infantry, player))
+                    .sum();
+        }
         if ((player.ownsUnit("cabal_spacedock")
                         || player.ownsUnit("cabal_spacedock2")
                         || player.hasTech("tf-dimensionaltear"))

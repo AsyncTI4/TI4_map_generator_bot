@@ -1,9 +1,11 @@
 package ti4.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import lombok.Data;
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.MessageEmbed;
@@ -12,6 +14,8 @@ import net.dv8tion.jda.api.entities.emoji.Emoji;
 import org.apache.commons.lang3.StringUtils;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.i18n.ModelType;
+import ti4.i18n.SupportedLanguage;
 import ti4.model.Source.ComponentSource;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.emoji.LeaderEmojis;
@@ -20,6 +24,9 @@ import ti4.service.emoji.TI4Emoji;
 
 @Data
 public class LeaderModel implements ModelInterface, EmbeddableModel {
+
+    private static final Set<String> SSRUU_IDS = Set.of("yssarilagent", "yssarilagent_br");
+
     private String id;
     private String type;
     private String faction;
@@ -96,6 +103,15 @@ public class LeaderModel implements ModelInterface, EmbeddableModel {
         return Optional.ofNullable(tfShortName).orElse(getTFNameIfAble());
     }
 
+    public String localizedShortName(boolean useTwilightsFallText, SupportedLanguage language) {
+        var localized = Mapper.getLocalizedText();
+        if (useTwilightsFallText && (tfShortName != null || tfName != null)) {
+            return localized.field(ModelType.LEADER, id, "tfShortName", getTFShortName(), language);
+        }
+        String shortName = useTwilightsFallText ? getTFShortName() : getShortName();
+        return localized.shortName(ModelType.LEADER, id, shortName, language);
+    }
+
     public boolean getTFShrinkName() {
         return Optional.ofNullable(tfShrinkName).orElse(false);
     }
@@ -130,6 +146,16 @@ public class LeaderModel implements ModelInterface, EmbeddableModel {
 
     public String getTFAbilityTextIfAble() {
         return getTFAbilityText().orElse(abilityText);
+    }
+
+    @JsonIgnore
+    public boolean hasActionWindow() {
+        return "ACTION:".equalsIgnoreCase(getAbilityWindow());
+    }
+
+    @JsonIgnore
+    public boolean isSsruu() {
+        return SSRUU_IDS.contains(id);
     }
 
     public boolean isTfCard() {
@@ -207,36 +233,39 @@ public class LeaderModel implements ModelInterface, EmbeddableModel {
             boolean showUnlockConditions,
             boolean includeFlavourText,
             boolean useTwilightsFallText) {
+        return getRepresentationEmbed(
+                includeID,
+                includeFactionType,
+                showUnlockConditions,
+                includeFlavourText,
+                useTwilightsFallText,
+                SupportedLanguage.EN);
+    }
+
+    public MessageEmbed getRepresentationEmbed(
+            boolean includeID,
+            boolean includeFactionType,
+            boolean showUnlockConditions,
+            boolean includeFlavourText,
+            boolean useTwilightsFallText,
+            SupportedLanguage language) {
         EmbedBuilder eb = new EmbedBuilder();
         FactionModel factionModel = Mapper.getFaction(faction);
         String factionEmoji = FactionEmojis.getFactionIcon(faction).toString();
         if (factionModel != null)
             factionEmoji = FactionEmojis.getFactionIcon(factionModel.getAlias()).toString();
 
-        String factionName = faction;
-        if (factionModel != null) factionName = factionModel.getFactionName();
+        var localized = Mapper.getLocalizedText();
 
         // TITLE
-        String title_name_component;
-        String title_subtitle_component;
-        if (useTwilightsFallText) {
-            if (getTFName().isPresent() && !getTFName().get().isBlank()) {
-                title_name_component = getTFName().get();
-            } else {
-                title_name_component = name;
-            }
-            if (getTFTitle().isPresent() && !getTFTitle().get().isBlank()) {
-                title_subtitle_component = getTFTitle().get();
-            } else {
-                title_subtitle_component = title;
-            }
-        } else {
-            title_name_component = name;
-            title_subtitle_component = title;
-        }
-        String title = factionEmoji + " __**" + title_name_component + "**__ " + LeaderEmojis.getLeaderTypeEmoji(type)
-                + " " + title_subtitle_component + source.emoji();
-        eb.setTitle(title);
+        boolean alternateName = useTwilightsFallText && StringUtils.isNotBlank(tfName);
+        String displayName = localized.field(
+                ModelType.LEADER, id, alternateName ? "tfName" : "name", alternateName ? tfName : name, language);
+        String subtitle = useTwilightsFallText && StringUtils.isNotBlank(tfTitle) ? tfTitle : title;
+        String prefix = factionEmoji + " __**";
+        String suffix = "**__ " + LeaderEmojis.getLeaderTypeEmoji(type) + " " + subtitle + source.emoji();
+        int nameLimit = MessageEmbed.TITLE_MAX_LENGTH - prefix.length() - suffix.length();
+        eb.setTitle(prefix + StringUtils.abbreviate(String.valueOf(displayName), nameLimit) + suffix);
 
         Emoji emoji = getLeaderEmoji().asEmoji();
         if (emoji instanceof CustomEmoji customEmoji) {
@@ -246,6 +275,14 @@ public class LeaderModel implements ModelInterface, EmbeddableModel {
         // DESCRIPTION
         StringBuilder description = new StringBuilder();
         if (includeFactionType) {
+            String factionName = factionModel == null
+                    ? faction
+                    : localized.field(
+                            ModelType.FACTION,
+                            factionModel.getAlias(),
+                            "name",
+                            factionModel.getFactionName(),
+                            language);
             description.append(factionEmoji).append(' ').append(factionName).append(' ');
             description.append(' ').append(StringUtils.capitalize(type));
         }

@@ -39,5 +39,20 @@
         "complexity": 1,
         "flavorText": "The only thing for certain was that the future wasn't.",
         "source": "newdawn"
+    },
+    {
+        "alias": "players_choice",
+        "name": "Players' Choice",
+        "text": "Before the draft, each player secretly picks 1 of these galactic events: Hidden Agenda, Age of Exploration, Total War, Dangerous Wilds, Age of Fighters, Mercenaries for Hire, Zealous Orthodoxy, Cultural Exchange Program, Cosmic Phenomenae, Monuments to the Ages, Weird Wormholes, Cosmic Convergence, Wild, Wild Galaxy, Call of the Void, Conventions of War Abandoned, Advent of the War Sun, Stellar Atomics.\nPicks stay secret, even after the draw. Once every player has picked, draw 2 different picked events at random, each pick counting as one ticket. Those 2 events are in play for this game.",
+        "complexity": 2,
+        "source": "other"
+    },
+    {
+        "alias": "cosmic_convergence",
+        "name": "Cosmic Convergence",
+        "text": "Setup with Cosmic Convergence components, but keep the Fracture Nexus out of play. If playing Twilight's Fall, purge \"The Dragon, Freed\" relic. After setup, the speaker puts The Fracture into play.\n**After a player gains or would gain their breakthrough:**\nThey roll 2 dice. If either is a 1 or a 10, The Fracture ***EXPANDS***.\nWhen The Fracture ***EXPANDS***, the triggering player chooses a random unused Fracture system tile and places it adjacent to a Fracture system with an egress. Place a frontier token in the newly placed system if it does not contain any planets. Then, they choose either a planet outside The Fracture with a technology specialty, Mecatol Rex, or Thunder's Edge and place or move an ingress token into its system. A Fracture system tile is on the edge of the game board if any of its sides are not touching another Fracture system tile.",
+        "complexity": 2,
+        "flavorText": "The Vuil'Raith assault was just the beginning...",
+        "source": "expanded_fracture"
     }
 ]

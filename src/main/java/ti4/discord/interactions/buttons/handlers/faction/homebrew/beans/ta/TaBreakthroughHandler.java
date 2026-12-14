@@ -10,6 +10,7 @@ import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.game.Tile;
+import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.Helper;
@@ -98,6 +99,7 @@ public class TaBreakthroughHandler {
     public static void useSafeHavensCoexistence(
             ButtonInteractionEvent event, Game game, Player player, String buttonID) {
         String planetName = buttonID.replace("taSafeHavensCoexistence_", "");
+        List<Player> othersOnPlanet = othersWithUnitsOnPlanet(game, player, planetName);
         if (!canUseSafeHavensCoexistence(game, player, planetName)
                 || !ButtonHelperAbilities.resolveCoexistence(event, game, player, planetName)) {
             ButtonHelper.deleteMessage(event);
@@ -109,7 +111,24 @@ public class TaBreakthroughHandler {
                 player.getRepresentationUnfogged() + " forced their ground forces into coexistence on "
                         + Helper.getPlanetRepresentation(planetName, game)
                         + " with **Safe Havens**. That combat ends in a draw.");
+        if (game.isFowMode()) {
+            for (Player other : othersOnPlanet) {
+                MessageHelper.sendMessageToChannel(
+                        other.getCorrectChannel(),
+                        other.getRepresentation() + ", " + player.getRepresentationNoPing()
+                                + " forced their ground forces into coexistence on "
+                                + Helper.getPlanetRepresentation(planetName, game) + ". That combat ends in a draw.");
+            }
+        }
         ButtonHelper.deleteMessage(event);
+    }
+
+    private static List<Player> othersWithUnitsOnPlanet(Game game, Player player, String planetName) {
+        UnitHolder planet = game.getUnitHolderFromPlanet(planetName);
+        if (!game.isFowMode() || planet == null) return List.of();
+        return ButtonHelper.getPlayersWithUnitsOnAPlanet(game, planet).stream()
+                .filter(other -> other != player)
+                .toList();
     }
 
     public static void clearSafeHavens(Game game) {

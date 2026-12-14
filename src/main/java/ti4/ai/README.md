@@ -80,8 +80,8 @@ The seat plays through the same Discord buttons a human presses. There are two u
   message tells them to press **Deal 2 Secret Objectives**).
 
 All AI code is under `src/main/java/ti4/ai/` (about 84,000 lines in 35 packages and six root classes). None of it exists on `origin/master`.
-Outside `ti4.ai`, engine code names the AI in only two places, which `AiSegregationTest` enforces:
-`SlashCommandManager` registers `/ai`, and `TestBedService.findNonDeveloper` skips AI seats. Spring starts the
+Outside `ti4.ai`, engine code names the AI in three places, which `AiSegregationTest` enforces:
+`SlashCommandManager` registers `/ai`, `TestBedService.findNonDeveloper` skips AI seats, and `Lang` keeps AI games in English. Spring starts the
 runtime through [AiRuntimeLifecycle](/src/main/java/ti4/ai/runtime/AiRuntimeLifecycle.java), and the router's
 class-path scan finds the AI's own `@ButtonHandler`s. Neither of these needs an engine import.
 
@@ -2358,7 +2358,7 @@ These points were read from the code but not confirmed by running it or by a tes
 ## 11. Key implementation changes
 
 All AI code is new and lives under `src/main/java/ti4/ai`. This section covers what the branch changes outside it:
-the two seams the engine has to the AI, the generic engine changes the AI relies on, and, per subsystem, what is new
+the seams the engine has to the AI, the generic engine changes the AI relies on, and, per subsystem, what is new
 on this branch and what was already engine behavior.
 
 ### 11.1 Seams between the engine and `ti4.ai`
@@ -2432,7 +2432,8 @@ are JSON data and 2,500 are test code. 113 production Java files change.
 #### Seams to `ti4.ai`
 - [SlashCommandManager](/src/main/java/ti4/discord/interactions/commands/SlashCommandManager.java): registers `AiCommand` (`/ai`).
 - [TestBedService](/src/main/java/ti4/service/testbed/TestBedService.java)`.findNonDeveloper`: skips `AiSeats.isAiSeat` players.
-- [AiSegregationTest](/src/test/java/ti4/ai/AiSegregationTest.java) allows exactly these two files.
+- `Lang` uses `AiSeats.hasAiSeat` for [English-only AI games](/AI_PLAYER.md#language-support).
+- [AiSegregationTest](/src/test/java/ti4/ai/AiSegregationTest.java) allows exactly these three files.
 
 #### Switches and AI access to engine actions
 - [GlobalSettings](/src/main/java/ti4/settings/GlobalSettings.java): `ImplementedSettings.AI_PLAYERS_ENABLED`.
@@ -2549,7 +2550,7 @@ are JSON data and 2,500 are test code. 113 production Java files change.
 - Everything under `src/main/java/ti4/ai/` is new (`origin/master` has no `ti4/ai` directory), including all six
   packages in scope.
 - Engine seams that reference `ti4.ai` (enforced by `AiSegregationTest.SEAMS`): `SlashCommandManager` registering
-  `AiCommand`, and `TestBedService.findNonDeveloper` skipping AI seats.
+  `AiCommand`, `TestBedService.findNonDeveloper` skipping AI seats, and `Lang` keeping AI games in English.
 - Generic engine changes used by this scope: `GlobalSettings.ImplementedSettings.AI_PLAYERS_ENABLED` (new setting);
   `TestBedPress.standInEvent` made public and `TestBedPress.Repost` given a configurable header (used by `AiActuator`);
   `RandomHelper.current()` / `seedThisThread` / `useForThisThread` / `unseedThisThread` (new thread-seedable random,

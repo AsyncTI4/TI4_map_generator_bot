@@ -16,6 +16,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
+import ti4.helpers.FoWHelper;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
 import ti4.model.Mapper;
@@ -115,7 +116,7 @@ public final class KairnAgent extends AgentModule<KairnAgent.Explorer> {
         for (Player target : game.getRealPlayers()) {
             if (target != holder && !planetButtons(game, holder, target).isEmpty()) {
                 buttons.add(Buttons.gray(
-                        ownedButtonId(holder, ID, target.getFaction()),
+                        ownedButtonId(holder, ID, FoWHelper.factionOrColorForButtonId(target)),
                         "Use on " + target.getColor(),
                         target.getFactionEmojiOrColor()));
             }
@@ -191,14 +192,15 @@ public final class KairnAgent extends AgentModule<KairnAgent.Explorer> {
     static void selectPlanet(ButtonInteractionEvent event, Game game, Player player, String buttonID) {
         String payload = buttonID.substring(SELECT_PLANET.length());
         Player holder = game.getRealPlayers().stream()
-                .filter(candidate -> payload.startsWith(candidate.getFaction() + "_"))
+                .filter(candidate -> payload.startsWith(FoWHelper.factionOrColorForButtonId(candidate) + "_"))
                 .findFirst()
                 .orElse(null);
         if (holder == null) {
             ButtonHelper.deleteMessage(event);
             return;
         }
-        PlanetTargetSpec targetSpec = planetSpec(player.factionButtonChecker() + SELECT_PLANET + holder.getFaction());
+        PlanetTargetSpec targetSpec =
+                planetSpec(player.factionButtonChecker() + SELECT_PLANET + FoWHelper.factionOrColorForButtonId(holder));
         if (PlanetTargetService.handlePlanetPage(event, game, player, buttonID, targetSpec)) {
             return;
         }
@@ -219,7 +221,7 @@ public final class KairnAgent extends AgentModule<KairnAgent.Explorer> {
                 buttons.add(Buttons.gray(
                         player.factionButtonChecker()
                                 + SELECT_TRAIT
-                                + holder.getFaction()
+                                + FoWHelper.factionOrColorForButtonId(holder)
                                 + SEPARATOR
                                 + planet.getName()
                                 + SEPARATOR
@@ -304,7 +306,7 @@ public final class KairnAgent extends AgentModule<KairnAgent.Explorer> {
                 .map(explore -> Buttons.green(
                         target.factionButtonChecker()
                                 + RESOLVE_EXPLORE
-                                + holder.getFaction()
+                                + FoWHelper.factionOrColorForButtonId(holder)
                                 + SEPARATOR
                                 + planet.getName()
                                 + SEPARATOR
@@ -335,7 +337,8 @@ public final class KairnAgent extends AgentModule<KairnAgent.Explorer> {
     }
 
     static List<Button> planetButtons(Game game, Player holder, Player target) {
-        String buttonPrefix = target.factionButtonChecker() + SELECT_PLANET + holder.getFaction();
+        String buttonPrefix =
+                target.factionButtonChecker() + SELECT_PLANET + FoWHelper.factionOrColorForButtonId(holder);
         List<Button> buttons = new ArrayList<>();
         for (Tile tile : game.getTileMap().values()) {
             for (Planet planet : tile.getPlanetUnitHolders()) {

@@ -1,7 +1,11 @@
 package ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.deep;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
@@ -11,11 +15,16 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
+import ti4.helpers.AliasHandler;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ComponentActionHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
+import ti4.helpers.Units.UnitKey;
+import ti4.helpers.Units.UnitType;
+import ti4.helpers.adjacency.Adjacency;
 import ti4.message.MessageHelper;
+import ti4.model.Mapper;
 
 @UtilityClass
 public class DeepTechHandler {
@@ -25,7 +34,6 @@ public class DeepTechHandler {
         List<Button> buttons = new ArrayList<>();
         for (Tile tile : game.getTileMap().values()) {
             if (!FoWHelper.playerHasShipsInSystem(player, tile)
-                    || FoWHelper.otherPlayersHaveShipsInSystem(player, tile, game)
                     || !tile.getPlanetUnitHolders().isEmpty()) {
                 continue;
             }
@@ -55,7 +63,6 @@ public class DeepTechHandler {
         Tile tile = game.getTileByPosition(tilePos);
         if (tile == null
                 || !FoWHelper.playerHasShipsInSystem(player, tile)
-                || FoWHelper.otherPlayersHaveShipsInSystem(player, tile, game)
                 || !tile.getPlanetUnitHolders().isEmpty()) {
             ButtonHelper.deleteMessage(event);
             return;
@@ -70,31 +77,14 @@ public class DeepTechHandler {
         ButtonHelper.deleteMessage(event);
     }
 
-    public static void offerItLooksBack(Game game, Player producer, String productionMessageJumpUrl) {
-        for (Player player : game.getRealPlayers()) {
-            if (!player.hasTechReady(IT_LOOKS_BACK)
-                    || !player.getAbilityNeighbours().contains(producer)) {
-                continue;
-            }
-            List<Button> buttons = List.of(
-                    Buttons.green(
-                            player.factionButtonChecker() + "exhaustTech_" + IT_LOOKS_BACK, "Exhaust It Looks Back"),
-                    Buttons.red(player.factionButtonChecker() + "declineItLooksBack", "Decline"));
-            String message = player.getRepresentationNoPing()
-                    + ", "
-                    + (game.isFowMode() ? "another player" : producer.getRepresentationNoPing())
-                    + " produced units. You may exhaust _It Looks Back_ to produce 1 unit.";
-            if (!game.isFowMode()) {
-                message += "\n-# [View production message](" + productionMessageJumpUrl + ")";
-            }
-            MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), message, buttons);
-        }
+    public static Button getItLooksBackButton(Player player) {
+        return Buttons.green(player.factionButtonChecker() + "exhaustTech_" + IT_LOOKS_BACK, "Use It Looks Back");
     }
 
     public static void resolveItLooksBack(GenericInteractionCreateEvent event, Game game, Player player) {
         List<Button> buttons = new ArrayList<>();
         for (Tile tile : game.getTileMap().values()) {
-            if (!hasProductionUnit(player, tile)) {
+            if (!hasShips(player, tile)) {
                 continue;
             }
             buttons.add(Buttons.green(
@@ -104,8 +94,7 @@ public class DeepTechHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationNoPing()
-                            + ", you have no systems containing one of your units with PRODUCTION.");
+                    player.getRepresentationNoPing() + ", you have no systems containing your ships.");
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -117,21 +106,15 @@ public class DeepTechHandler {
         ButtonHelper.deleteMessage(event);
     }
 
-    @ButtonHandler("declineItLooksBack")
-    public static void declineItLooksBack(ButtonInteractionEvent event) {
-        ButtonHelper.deleteMessage(event);
-    }
-
     @ButtonHandler("itLooksBackSystem_")
     public static void selectItLooksBackSystem(
             ButtonInteractionEvent event, Game game, Player player, String buttonID) {
         Tile tile = game.getTileByPosition(buttonID.replace("itLooksBackSystem_", ""));
-        if (tile == null || !hasProductionUnit(player, tile)) {
+        if (tile == null || !hasShips(player, tile)) {
             ButtonHelper.deleteMessage(event);
             return;
         }
-        List<Button> buttons =
-                Helper.getPlaceUnitButtons(event, player, game, tile, "itLooksBack", "placeOneNDone_dontskip");
+        List<Button> buttons = getItLooksBackProductionButtons(event, game, player, tile);
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
@@ -146,8 +129,65 @@ public class DeepTechHandler {
         ButtonHelper.deleteMessage(event);
     }
 
-    private static boolean hasProductionUnit(Player player, Tile tile) {
-        return tile.containsPlayersUnitsWithModelCondition(
-                player, unit -> unit.getProductionValue() > 0 || unit.getBasicProduction() != null);
+    private static boolean hasShips(Player player, Tile tile) {
+        return FoWHelper.playerHasShipsInSystem(player, tile);
+    }
+
+    private static List<Button> getItLooksBackProductionButtons(
+            GenericInteractionCreateEvent event, Game game, Player player, Tile tile) {
+        Set<UnitType> adjacentUnitTypes = getAdjacentOtherPlayerUnitTypes(game, player, tile);
+        String placementPrefix = player.factionButtonChecker() + "placeOneNDone_dontskip_";
+        return Helper.getPlaceUnitButtons(event, player, game, tile, "itLooksBack", "placeOneNDone_dontskip").stream()
+                .filter(button ->
+                        button.getCustomId() != null && button.getCustomId().startsWith(placementPrefix))
+                .filter(button -> getProducedUnitAmount(button, placementPrefix) == 1)
+                .filter(button -> getProducedUnitType(button, player, placementPrefix)
+                        .map(adjacentUnitTypes::contains)
+                        .orElse(false))
+                .toList();
+    }
+
+    private static Set<UnitType> getAdjacentOtherPlayerUnitTypes(Game game, Player player, Tile tile) {
+        Set<UnitType> unitTypes = new HashSet<>();
+        for (String position : Adjacency.of(game, player).forEffects().either(tile.getPosition())) {
+            Tile adjacentTile = game.getTileByPosition(position);
+            if (adjacentTile == null) {
+                continue;
+            }
+            adjacentTile
+                    .getUnitHolders()
+                    .values()
+                    .forEach(holder -> holder.getUnits().entrySet().stream()
+                            .filter(entry -> game.getRealPlayers().stream()
+                                    .anyMatch(other -> !other.getColorID().equals(player.getColorID())
+                                            && other.getColorID()
+                                                    .equals(entry.getKey().colorID())))
+                            .filter(entry -> holder.getUnitCount(entry.getKey()) > 0)
+                            .map(Map.Entry::getKey)
+                            .map(UnitKey::unitType)
+                            .forEach(unitTypes::add));
+        }
+        return unitTypes;
+    }
+
+    private static Optional<UnitType> getProducedUnitType(Button button, Player player, String placementPrefix) {
+        String customId = button.getCustomId();
+        String remainder = customId.substring(placementPrefix.length());
+        int separator = remainder.indexOf('_');
+        if (separator < 0) {
+            return Optional.empty();
+        }
+        String unitAlias = remainder.substring(0, separator).replaceFirst("^\\d+", "");
+        String unitId = AliasHandler.resolveUnit(unitAlias);
+        if (unitId == null) {
+            return Optional.empty();
+        }
+        return Optional.ofNullable(Mapper.getUnitKey(unitId, player.getColorID()))
+                .map(UnitKey::unitType);
+    }
+
+    private static int getProducedUnitAmount(Button button, String placementPrefix) {
+        String unitAlias = button.getCustomId().substring(placementPrefix.length());
+        return Character.isDigit(unitAlias.charAt(0)) ? Character.digit(unitAlias.charAt(0), 10) : 1;
     }
 }

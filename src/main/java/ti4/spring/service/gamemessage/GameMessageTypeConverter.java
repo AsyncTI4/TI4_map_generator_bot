@@ -14,6 +14,13 @@ class GameMessageTypeConverter implements AttributeConverter<GameMessageType, St
 
     @Override
     public GameMessageType convertToEntityAttribute(String dbData) {
-        return dbData == null ? null : GameMessageType.valueOf(dbData);
+        if (dbData == null) {
+            return null;
+        }
+        try {
+            return GameMessageType.valueOf(dbData);
+        } catch (IllegalArgumentException unknownTypeFromNewerBuild) {
+            return null;
+        }
     }
 }

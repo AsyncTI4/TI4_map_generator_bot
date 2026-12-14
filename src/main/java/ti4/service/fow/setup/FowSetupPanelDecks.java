@@ -107,8 +107,8 @@ final class FowSetupPanelDecks {
         DeckSlot slot = FowSetupDecksService.slotFor(slotKey);
         String label = strategyCards ? "Strategy Card Set" : slot == null ? slotKey : slot.label() + " deck";
         List<SelectOption> options = strategyCards
-                ? FowSetupDecksService.strategyCardSetOptions()
-                : slot == null ? List.of() : FowSetupDecksService.deckOptions(slot);
+                ? FowSetupDecksService.strategyCardSetOptions(game)
+                : slot == null ? List.of() : FowSetupDecksService.deckOptions(game, slot);
         String current = strategyCards
                 ? (game.getStrategyCardSet() != null ? game.getStrategyCardSet().getName() : "_unset_")
                 : slot == null ? "_unknown_" : deckName(game, slot);

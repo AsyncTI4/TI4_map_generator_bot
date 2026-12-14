@@ -47,6 +47,10 @@ public final class RevenantArdentiaAgent extends AgentModule<RevenantArdentiaAge
             if (agentOwner == tokenOwner || !agentOwner.hasUnexhaustedLeader(ID)) {
                 continue;
             }
+            if (game.isFowMode()
+                    && !FoWHelper.getTilePositionsToShow(game, agentOwner).contains(sourceTile.getPosition())) {
+                continue;
+            }
             MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
                     agentOwner.getCardsInfoThread(),
                     agentOwner.getRepresentationNoPing() + ", " + tokenOwner.getRepresentationNoPing()
@@ -59,7 +63,10 @@ public final class RevenantArdentiaAgent extends AgentModule<RevenantArdentiaAge
     static List<Button> offerButtons(Player agentOwner, Player tokenOwner, Tile sourceTile) {
         return List.of(
                 Buttons.green(
-                        ownedButtonId(agentOwner, ID, tokenOwner.getFaction() + SEPARATOR + sourceTile.getPosition()),
+                        ownedButtonId(
+                                agentOwner,
+                                ID,
+                                FoWHelper.factionOrColorForButtonId(tokenOwner) + SEPARATOR + sourceTile.getPosition()),
                         "Move " + tokenOwner.getColor() + " Command Token",
                         FactionEmojis.revenant),
                 Buttons.red(agentOwner.factionButtonChecker() + "deleteButtons", "No Thanks"));
@@ -104,6 +111,13 @@ public final class RevenantArdentiaAgent extends AgentModule<RevenantArdentiaAge
                 agentOwner.getRepresentationNoPing() + " moved " + tokenOwner.getRepresentationNoPing()
                         + "'s command token to " + destinationTile.getRepresentationForButtons(game, agentOwner)
                         + " with **Kruth Torrious**.");
+        if (game.isFowMode()) {
+            MessageHelper.sendMessageToChannel(
+                    tokenOwner.getCorrectChannel(),
+                    tokenOwner.getRepresentation() + ", " + agentOwner.getRepresentationNoPing()
+                            + " moved your command token to "
+                            + destinationTile.getRepresentationForButtons(game, tokenOwner) + ".");
+        }
         ButtonHelper.deleteMessage(event);
     }
 
@@ -113,7 +127,10 @@ public final class RevenantArdentiaAgent extends AgentModule<RevenantArdentiaAge
     }
 
     private static String movePrefix(Player agentOwner, Player tokenOwner) {
-        return agentOwner.factionButtonChecker() + MOVE_TOKEN + tokenOwner.getFaction() + SEPARATOR;
+        return agentOwner.factionButtonChecker()
+                + MOVE_TOKEN
+                + FoWHelper.factionOrColorForButtonId(tokenOwner)
+                + SEPARATOR;
     }
 
     private static List<Button> declineButtons(Player agentOwner) {

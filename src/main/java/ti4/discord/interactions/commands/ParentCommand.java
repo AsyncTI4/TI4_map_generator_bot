@@ -6,6 +6,7 @@ import java.util.Map;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.interactions.commands.build.Commands;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
+import net.dv8tion.jda.api.interactions.commands.build.SlashCommandData;
 import net.dv8tion.jda.api.requests.restaction.CommandListUpdateAction;
 
 public interface ParentCommand extends Command<SlashCommandInteractionEvent> {
@@ -68,11 +69,14 @@ public interface ParentCommand extends Command<SlashCommandInteractionEvent> {
     }
 
     default void register(CommandListUpdateAction commands) {
-        var command = Commands.slash(getName(), getDescription())
+        commands.addCommands(buildCommandData());
+    }
+
+    default SlashCommandData buildCommandData() {
+        return Commands.slash(getName(), getDescription())
                 .addSubcommands(getSubcommands().values())
                 .addSubcommandGroups(getSubcommandGroups().values())
                 .addOptions(getOptions());
-        commands.addCommands(command);
     }
 
     String getDescription();

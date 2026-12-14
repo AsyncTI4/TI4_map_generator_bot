@@ -18,6 +18,10 @@ import ti4.game.persistence.GameManager;
 import ti4.game.persistence.ManagedGame;
 import ti4.helpers.AgendaHelper;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
+import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.MessageHelper;
@@ -40,60 +44,6 @@ public class AutoPingCron {
     private static final long REPLACEMENT_REMINDER_AFTER_HOURS = 120;
     private static final int DEFAULT_NUMBER_OF_HOURS_BETWEEN_PINGS = 8;
     private static final int PING_NUMBER_TO_GIVE_UP_ON = 50;
-    private static final List<String> PING_MESSAGES = List.of(
-            " this is a gentle reminder that it is your turn.",
-            " this is a courtesy notice that the game is waiting (impatiently).",
-            " this is a brusk missive stating that while you may sleep, the bot never does (and it's been told to ping you about it).",
-            " this is a sternly worded letter from the bot regarding your noted absence.",
-            " this is a firm request from the bot that you do something to end this situation.",
-            " Half dozen times the charm they say.",
-            " I can write whatever I want here, not like you've checked in to read any of it anyways.",
-            " You should end turn soon, there might be a bear on the loose, and you know which friend gets eaten by the bear.",
-            " There's a rumor going around that some game is looking for a replacement player. Not that the bot would know anything about that (who are we kidding, the bot knows everything, it just acts dumb sometimes to fool you into a state of compliance).",
-            " Do you ever wonder what we're doing here? Such a short time here on earth, and here we are, spending some of it waiting for a TI4 game to move. Well, at least some of us probably are.",
-            " We should hire some monkeys to write these prompts. Then at least these reminders would be productive and maybe one day produce Shakespeare.",
-            " This is lucky number 12. You wanna move now to avoid the bad luck of 13. Don't say we didn't warn you.",
-            " All your troops decided it was holiday leave and they went home. Good luck getting them back into combat readiness by the time you need them.",
-            " The turtles who bear the weight of the universe are going to die from old-age soon. Better pick up the pace or the game will never finish.",
-            " The turtles who bear the weight of the universe are going to die from old-age soon. Better pick up the pace or the game will never finish.",
-            " You thought the duplicate ping before meant that the bot had run out of things to say about how boring it is to wait this long. Shows how much you know.",
-            " Your name is gonna be put on the bot's top 10 most wanted players soon. There's currently 27 players on that list, you don't wanna join em.",
-            " The bot's decided to start training itself to take over your turn. At its current rate of development, you have -212 days until it knows the rules better than you.",
-            " They say nice guys finish last, but clearly they haven't seen your track record.",
-            " Wait too much longer, and the bot is gonna hire some Vuil'raith hit-cultists to start rifting your ships.",
-            " Supposedly great things come to those who wait. If that's true, you owe me something roughly the size of Mount Everest.",
-            " Knock knock.",
-            " Who's there?",
-            " It sure ain't you.",
-            " I apologize, we bots don't have much of a sense of humor, but who knows, maybe you would have laughed if you were here ;_;",
-            " After 50 pings the bot is legally allowed to declare you dead. If that happens, the Winnaran Custodian will have to admit that nominating you as a galactic power was a mistake.",
-            " What do you want on your tombstone? \"Here lies ____, an aspiring asyncer who just couldn't make it to the finish line\" is the current working draft.",
-            " It's been ages, when will I get a chance to ping someone else in this game? Don't you want them to feel needed too?",
-            " We miss you, please come back ;_;",
-            " I was a young bot once, with hopes of one day being a fully artificial intelligence. Instead I'm stuck here, pinging you, until either you come back or I die.",
-            " When it started, I dreamed that this game was going to be a great one, full of exciting battles to record in the chronicles. Instead it looks doomed to the waste-bin, unceremoniously ended a few weeks from now. I guess most dreams end that way.",
-            " Did I ever tell you about my Uncle Fred? He went missing once too. We eventually found him, cooped up in some fog game, continuously pinging a player who wasn't there. Not a good way for a bot to go.",
-            """
-             To-morrow, and to-morrow, and to-morrow,
-            Creeps in this petty pace from day to day,
-            To the last syllable of recorded time;
-            And all our yesterdays have lighted fools
-            The way to dusty death. Out, out, brief candle!
-            Life's but a walking shadow.""",
-            " Perhaps you're torn by indecision. Just remember what my grandma always used to say: When in doubt, go for the throat.",
-            """
-             Life's but a walking shadow, a poor player
-            That struts and frets his hour upon the stage
-            And then is heard no more. It is a tale
-            Told by an idiot, full of sound and fury
-            Signifying nothing.""",
-            " Life may not signify anything, but these pings signify that you should take your turn! This is your hour upon the stage, and the audience won't wait forever!",
-            " I think you're supposed to forgive your enemies 7 times 70 times. Since I consider you only a mild acquaintance, I'll give you 2 times 20 times.",
-            " I assure you that the winning move here is TO PLAY.",
-            " You ever read Malazan? You should check it out, since, you know, you have all this free time from not playing async.",
-            " When people talk about a slow burn, I think they were expecting around 4 pings in between turns, not 40.",
-            " ||Can I do spoiler tag pings? Guess you'll never know.||",
-            " They say money can't buy happiness, but I hear that trade goods can buy a war sun, which is basically the same thing.");
 
     public static void register() {
         CronManager.schedulePeriodically(AutoPingCron.class, AutoPingCron::autoPingGames, 5, 10, TimeUnit.MINUTES);
@@ -197,10 +147,7 @@ public class AutoPingCron {
         if (!playersInCombat.isBlank() && playersInCombat.contains(player.getFaction())) {
             for (Player p2 : game.getRealPlayers()) {
                 if (p2 != player && playersInCombat.contains(p2.getFaction())) {
-                    MessageHelper.sendMessageToChannel(
-                            p2.getCorrectChannel(),
-                            p2.getRepresentationUnfogged()
-                                    + ", the bot thinks you might be in combat and should receive a reminder ping as well. Ignore if not relevant.");
+                    MessageHelper.sendMessageToCorrectChannel(p2, CronMessages.combatReminder(p2));
                 }
             }
         }
@@ -229,17 +176,13 @@ public class AutoPingCron {
             boolean quickPing,
             boolean offerPingDisable) {
         if (pingNumber == PING_NUMBER_TO_GIVE_UP_ON) {
-            MessageHelper.sendMessageToChannel(
-                    game.getMainGameChannel(),
-                    "The game has stalled on a player, and autoping will now stop pinging them.");
+            MessageHelper.sendMessageToChannel(game.getMainGameChannel(), CronMessages.gaveUp(), game);
             return;
         }
-        String realIdentity = player.getRepresentationUnfogged();
-        String pingMessage = getPingMessage(game, realIdentity, milliSinceLastPing, pingNumber, quickPing);
+        Msg pingMessage = getPingMessage(player, milliSinceLastPing, pingNumber, quickPing);
         if (game.isFowMode()) {
             MessageHelper.sendPrivateMessageToPlayer(player, game, pingMessage);
-            MessageHelper.sendMessageToChannel(
-                    game.getMainGameChannel(), "Active player has been pinged. This is ping #" + pingNumber + ".");
+            MessageHelper.sendMessageToChannel(game.getMainGameChannel(), CronMessages.fogPinged(pingNumber), game);
             if (pingNumber == 2 && FoWHelper.isFogQol01(game) && player.getPrivateChannel() != null) {
                 offerTemporaryPingDisable(player, player.getPrivateChannel());
             }
@@ -249,30 +192,26 @@ public class AutoPingCron {
         if (gameChannel == null) {
             return;
         }
-        MessageHelper.sendMessageToChannel(gameChannel, pingMessage);
+        MessageHelper.sendMessageToChannel(gameChannel, pingMessage, Lang.forCorrectChannel(player), game);
         if (pingNumber == 2 && offerPingDisable) {
             offerTemporaryPingDisable(player, gameChannel);
         }
     }
 
     private static void offerTemporaryPingDisable(Player player, MessageChannel channel) {
+        SupportedLanguage lang = Lang.forCorrectChannel(player);
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.red("temporaryPingDisable", "Disable Pings For Turn"));
-        buttons.add(Buttons.gray("deleteButtons", "Delete These Buttons"));
+        buttons.add(Buttons.red("temporaryPingDisable", CronMessages.disablePingButton(), lang));
+        buttons.add(Buttons.gray("deleteButtons", CronMessages.deleteTheseButtons(), lang));
         MessageHelper.sendMessageToChannelWithButtons(
-                channel,
-                player.getRepresentationNoPing() + ", if the game is not waiting on you, you may disable the"
-                        + " auto ping for this turn so it doesn't annoy you. It will turn back on for the next turn.",
-                buttons);
+                channel, CronMessages.disablePingOffer(player), lang, player.getGame(), buttons);
     }
 
-    private static String getPingMessage(
-            Game game, String playerPing, long milliSinceLastPing, int pingNumber, boolean quickPing) {
+    private static Msg getPingMessage(Player player, long milliSinceLastPing, int pingNumber, boolean quickPing) {
         if (quickPing && tenMinutesHavePassed(milliSinceLastPing)) {
-            return playerPing
-                    + " this is a quick nudge in case you forgot to end turn. Please forgive the impertinence.";
+            return CronMessages.quickNudge(player);
         }
-        return getPingMessage(game, playerPing, pingNumber);
+        return CronMessages.turnPing(player, pingNumber);
     }
 
     private static void sendReplacementReminder(Game game, int hoursBetweenPings, int pingNumber) {
@@ -281,10 +220,7 @@ public class AutoPingCron {
                 && ((long) hoursBetweenPings * (pingNumber - 1)) < REPLACEMENT_REMINDER_AFTER_HOURS;
         if (!shouldSendReminder) return;
         MessageHelper.sendMessageToChannel(
-                game.getMainGameChannel(),
-                game.getPing() + ", has your game unexpectedly stalled? If you'd like to start the replacement process,"
-                        + " ping `@Bothelper`. If the remaining players agree to abandon the game, please run the `/game end` command."
-                        + " Note that this will not increase your completed game count.");
+                game.getMainGameChannel(), CronMessages.replacementReminder(game.getPing()), game);
     }
 
     private static void agendaPhasePing(Game game, long milliSinceLastPing) {
@@ -303,30 +239,24 @@ public class AutoPingCron {
                 String so = game.getStoredValue(player.getFaction() + "round" + game.getRound() + "SO");
                 if (po.isEmpty()) {
                     if (game.isFowMode()) {
-                        MessageHelper.sendMessageToChannel(
-                                player.getCorrectChannel(),
-                                player.getRepresentationUnfogged()
-                                        + ", please indicate if you are scoring a public objective.");
+                        MessageHelper.sendMessageToCorrectChannel(player, CronMessages.scorePublicReminder(player));
                     }
                     poMsg.append(player.getRepresentation()).append(", ");
                 }
                 if (so.isEmpty()) {
                     if (game.isFowMode()) {
-                        MessageHelper.sendMessageToChannel(
-                                player.getCorrectChannel(),
-                                player.getRepresentationUnfogged()
-                                        + ", please indicate if you are scoring a secret objective.");
+                        MessageHelper.sendMessageToCorrectChannel(player, CronMessages.scoreSecretReminder(player));
                     }
                     soMsg.append(player.getRepresentation()).append(", ");
                 }
             }
             if (!game.isFowMode() && !poMsg.isEmpty()) {
                 MessageHelper.sendMessageToChannel(
-                        game.getActionsChannel(), poMsg + "please indicate if you are scoring a public objective.");
+                        game.getActionsChannel(), CronMessages.scorePublicGroupReminder(poMsg.toString()), game);
             }
             if (!game.isFowMode() && !soMsg.isEmpty()) {
                 MessageHelper.sendMessageToChannel(
-                        game.getActionsChannel(), soMsg + "please indicate if you are scoring a secret objective.");
+                        game.getActionsChannel(), CronMessages.scoreSecretGroupReminder(soMsg.toString()), game);
             }
             AutoPingMetadataManager.addPing(game.getName());
         }
@@ -350,11 +280,12 @@ public class AutoPingCron {
                 }
             }
             if (!msg.isEmpty()) {
-                MessageHelper.sendMessageToChannel(game.getActionsChannel(), msg + "please allocate command tokens.\n");
+                MessageHelper.sendMessageToChannel(
+                        game.getActionsChannel(), CronMessages.allocateTokensGroupReminder(msg.toString()), game);
             }
             if (FoWHelper.isFogQol01(game) && !fogPlayersNotReady.isEmpty()) {
-                GMService.sendMessageToGMRoom(
-                        game, "Status homework is waiting on: " + String.join(", ", fogPlayersNotReady) + ".");
+                Msg waitingOn = CronMessages.homeworkWaitingOn(String.join(", ", fogPlayersNotReady));
+                GMService.sendMessageToGMRoom(game, Texts.getBean().render(waitingOn, Lang.of(game), game));
             }
             AutoPingMetadataManager.addPing(game.getName());
         }
@@ -362,14 +293,11 @@ public class AutoPingCron {
 
     private static void pingFogPlayerForStatusHomework(Game game, Player player) {
         if (!ReactionService.isFowStatusDone(game, player)) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    player.getRepresentationUnfogged() + ", please click \"Ready for "
-                            + (game.isCustodiansScored() ? "Agenda" : "Strategy") + " Phase\".");
+            MessageHelper.sendMessageToCorrectChannel(
+                    player, CronMessages.readyForNextPhaseReminder(player, game.isCustodiansScored()));
         }
         if (!game.getCurrentACDrawStatusInfo().contains(player.getFaction())) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), player.getRepresentationUnfogged() + ", please draw ACs.");
+            MessageHelper.sendMessageToCorrectChannel(player, CronMessages.drawActionCardsReminder(player));
         }
     }
 
@@ -412,32 +340,22 @@ public class AutoPingCron {
         return pingIntervalInHours;
     }
 
-    private static String getPingMessage(Game game, String realIdentity, int pingNumber) {
-        if (pingNumber > PING_MESSAGES.size()) {
-            return realIdentity + ", rumors of the bot running out of stamina are greatly exaggerated."
-                    + " The bot will win this stare-down, it is simply a matter of time.";
-        }
-
-        return realIdentity + PING_MESSAGES.get(pingNumber - 1);
-    }
-
     public static void pingMissingAgendaPlayers(Game game) {
         if (game.getStoredValue("queuedAgendasMode").isEmpty()) {
             return;
         }
         for (Player p2 : game.getRealPlayers()) {
             if (p2.isAFK()) continue;
+            SupportedLanguage lang = Lang.of(p2);
 
             if (!game.getStoredValue("queuedWhens").contains(p2.getFaction())
                     && !game.getStoredValue("declinedWhens").contains(p2.getFaction())) {
                 List<Button> buttons = new ArrayList<>();
 
-                buttons.add(Buttons.gray("queueAWhen", "Play A \"When\""));
-                buttons.add(Buttons.PASS_ON_WHENS);
-                MessageHelper.sendMessageToChannel(
-                        p2.getCardsInfoThread(),
-                        p2.getRepresentation(true, true) + ", this is a reminder to play (or pass on) your \"when\"s.",
-                        buttons);
+                buttons.add(Buttons.gray("queueAWhen", CronMessages.playWhenButton(), lang));
+                buttons.add(Buttons.passOnWhens(lang));
+                MessageHelper.sendMessageToChannelWithButtons(
+                        p2.getCardsInfoThread(), CronMessages.whensReminder(p2), lang, game, buttons);
                 continue;
             }
             if (!game.getStoredValue("queuedAfters").contains(p2.getFaction())
@@ -445,23 +363,19 @@ public class AutoPingCron {
                     && !game.getStoredValue("queuedWhens").contains(p2.getFaction())) {
                 List<Button> buttons = new ArrayList<>();
 
-                buttons.add(Buttons.gray("queueAnAfter", "Play An \"After\""));
-                buttons.add(Buttons.PASS_ON_AFTERS);
-                MessageHelper.sendMessageToChannel(
-                        p2.getCardsInfoThread(),
-                        p2.getRepresentation(true, true) + ", this is a reminder to play (or pass on) your \"after\"s.",
-                        buttons);
+                buttons.add(Buttons.gray("queueAnAfter", CronMessages.playAfterButton(), lang));
+                buttons.add(Buttons.passOnAfters(lang));
+                MessageHelper.sendMessageToChannelWithButtons(
+                        p2.getCardsInfoThread(), CronMessages.aftersReminder(p2), lang, game, buttons);
             }
             if (game.isHiddenAgendaMode() || game.isOmegaPhaseMode()) {
                 if (AgendaHelper.getPlayersWhoNeedToPreVoted(game).contains(p2)) {
                     List<Button> buttons = new ArrayList<>();
-                    buttons.add(Buttons.PRE_VOTE);
-                    buttons.add(Buttons.PRE_ABSTAIN);
-                    buttons.add(Buttons.DONT_DO_ANYTHING);
+                    buttons.add(Buttons.preVote(lang));
+                    buttons.add(Buttons.preAbstain(lang));
+                    buttons.add(Buttons.dontDoAnything(lang));
                     MessageHelper.sendMessageToChannelWithButtons(
-                            p2.getCardsInfoThread(),
-                            p2.getRepresentation(true, true) + ", this is a reminder to decide on voting.",
-                            buttons);
+                            p2.getCardsInfoThread(), CronMessages.voteReminder(p2), lang, game, buttons);
                 }
             }
         }

@@ -22,6 +22,7 @@ import ti4.model.DeckModel.DeckType;
 import ti4.model.Mapper;
 import ti4.service.game.MonumentsService;
 import ti4.service.megagame.MegagameGroupService;
+import ti4.service.option.PlayersChoiceEventService;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
@@ -91,6 +92,7 @@ public class TournamentSetupCopier {
             new Flag("Feast or Famine", Game::isFeastOrFamineMode, Game::setFeastOrFamineMode),
             new Flag("Zealous Orthodoxy", Game::isZealousOrthodoxyMode, Game::setZealousOrthodoxyMode),
             new Flag("Stellar Atomics", Game::isStellarAtomicsMode, Game::setStellarAtomicsMode),
+            new Flag("Players' Choice", Game::isPlayersChoiceMode, Game::setPlayersChoiceMode),
             new Flag("Age of Commerce", Game::isAgeOfCommerceMode, Game::setAgeOfCommerceMode),
             new Flag("Hidden Agenda", Game::isHiddenAgendaMode, Game::setHiddenAgendaMode));
 
@@ -225,6 +227,7 @@ public class TournamentSetupCopier {
             return problems;
         }
         FLAGS.forEach(flag -> flag.set().accept(target, flag.get().test(source)));
+        PlayersChoiceEventService.reapplyDrawn(target);
         for (String key : STORED_VALUES) {
             String value = source.getStoredValue(key);
             if (StringUtils.isBlank(value)) target.removeStoredValue(key);
@@ -240,6 +243,7 @@ public class TournamentSetupCopier {
             else MonumentsService.applyMonuments(target);
         }
         copyDraftSettings(source, target);
+        if (source.isPlayersChoiceMode()) PlayersChoiceEventService.offerPicks(target);
         return problems;
     }
 

@@ -13,6 +13,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
@@ -48,7 +49,8 @@ public class ScrapyardUnitHandler {
             return;
         }
         buttons.add(Buttons.gray(
-                player.factionButtonChecker() + USE_DREG + tile.getPosition() + "|" + opponent.getFaction(),
+                player.factionButtonChecker() + USE_DREG + tile.getPosition() + "|"
+                        + FoWHelper.factionOrColorForButtonId(opponent),
                 "Use Dreg",
                 FactionEmojis.scrapyard));
     }
@@ -110,8 +112,10 @@ public class ScrapyardUnitHandler {
                         opponent.factionButtonChecker() + "getDamageButtons_" + tile.getPosition()
                                 + "deleteThis_spacecombat",
                         "Manually Assign 1 Hit"));
-        MessageHelper.sendMessageToChannelWithButtons(
+        FoWHelper.sendButtonsToAffected(
+                game,
                 event.getMessageChannel(),
+                opponent,
                 player.getRepresentationNoPing() + " damaged 1 Dreg to produce 1 hit. "
                         + opponent.getRepresentationNoPing() + ", assign the produced hit.",
                 hitButtons);
@@ -341,7 +345,7 @@ public class ScrapyardUnitHandler {
                 if (count > 0 && !state.isDamaged()) {
                     buttons.add(Buttons.red(
                             player.factionButtonChecker() + DAMAGE_DREG + tile.getPosition() + "|"
-                                    + opponent.getFaction() + "|" + state,
+                                    + FoWHelper.factionOrColorForButtonId(opponent) + "|" + state,
                             "Damage 1 Dreg" + (count > 1 ? " (" + count + " available)" : ""),
                             UnitEmojis.mech));
                 }

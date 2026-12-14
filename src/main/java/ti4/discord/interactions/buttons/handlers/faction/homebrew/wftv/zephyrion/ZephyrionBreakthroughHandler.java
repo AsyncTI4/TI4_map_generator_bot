@@ -15,6 +15,7 @@ import ti4.game.Leader;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.UnusedAgentHelper;
 import ti4.message.MessageHelper;
 import ti4.model.LeaderModel;
@@ -29,7 +30,7 @@ public class ZephyrionBreakthroughHandler {
     public static void offerBtCombatButtons(Player player, Player otherPlayer, Game game, String msg) {
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.gray(
-                player.factionButtonChecker() + "zephyrionbtRes_" + otherPlayer.getFaction(),
+                player.factionButtonChecker() + "zephyrionbtRes_" + FoWHelper.factionOrColorForButtonId(otherPlayer),
                 "Resolve Subdue Chancellor",
                 FactionEmojis.zephyrion));
         MessageHelper.sendMessageToChannelWithButtons(
@@ -133,9 +134,7 @@ public class ZephyrionBreakthroughHandler {
             return;
         }
 
-        List<Leader> unexhaustedAgents = opponent.getLeaders().stream()
-                .filter(l -> Constants.AGENT.equals(l.getType()) && !l.isExhausted())
-                .toList();
+        List<Leader> unexhaustedAgents = unexhaustedAgents(opponent);
 
         if (unexhaustedAgents.isEmpty()) {
             MessageHelper.sendMessageToChannel(
@@ -158,11 +157,14 @@ public class ZephyrionBreakthroughHandler {
 
         List<Button> buttons = new ArrayList<>();
         for (Leader agent : unexhaustedAgents) {
-            String agentName = Mapper.getLeader(agent.getId()) != null
-                    ? Mapper.getLeader(agent.getId()).getName()
-                    : agent.getId();
+            String agentName = game.isFowMode()
+                    ? "agent " + (unexhaustedAgents.indexOf(agent) + 1)
+                    : Mapper.getLeader(agent.getId()) != null
+                            ? Mapper.getLeader(agent.getId()).getName()
+                            : agent.getId();
             buttons.add(Buttons.red(
-                    player.factionButtonChecker() + "zephyrionbtExhaustAgent_" + opponentFaction + "_" + agent.getId(),
+                    player.factionButtonChecker() + "zephyrionbtExhaustAgent_" + opponentFaction + "_"
+                            + (game.isFowMode() ? String.valueOf(unexhaustedAgents.indexOf(agent)) : agent.getId()),
                     "Exhaust " + agentName));
         }
         MessageHelper.sendMessageToChannelWithButtons(
@@ -171,6 +173,21 @@ public class ZephyrionBreakthroughHandler {
                         + " has multiple unexhausted agents. Choose which to exhaust.",
                 buttons);
         ButtonHelper.deleteMessage(event);
+    }
+
+    private static List<Leader> unexhaustedAgents(Player opponent) {
+        return opponent.getLeaders().stream()
+                .filter(l -> Constants.AGENT.equals(l.getType()) && !l.isExhausted())
+                .toList();
+    }
+
+    private static Leader agentFromIdSegment(Player opponent, String segment) {
+        if (!segment.isEmpty() && segment.chars().allMatch(Character::isDigit)) {
+            List<Leader> agents = unexhaustedAgents(opponent);
+            int index = Integer.parseInt(segment);
+            return index < agents.size() ? agents.get(index) : null;
+        }
+        return opponent.getLeader(segment).orElse(null);
     }
 
     @ButtonHandler("zephyrionbtExhaustAgent_")
@@ -187,7 +204,7 @@ public class ZephyrionBreakthroughHandler {
             return;
         }
 
-        Leader agent = opponent.getLeader(agentID).orElse(null);
+        Leader agent = agentFromIdSegment(opponent, agentID);
         if (agent == null) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(), "Could not find agent, please resolve manually.");

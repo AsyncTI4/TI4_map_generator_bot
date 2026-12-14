@@ -6,6 +6,7 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 class PutDiscardBackIntoDeckAgendas extends GameStateSubcommand {
@@ -26,7 +27,7 @@ class PutDiscardBackIntoDeckAgendas extends GameStateSubcommand {
     public void execute(SlashCommandInteractionEvent event) {
         OptionMapping agendaIdOption = event.getOption(Constants.AGENDA_ID);
         if (agendaIdOption == null) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "No agenda ID defined.");
+            MessageHelper.sendMessageToEventChannel(event, Msg.of("agenda.command.noAgendaId"), getGame());
             return;
         }
         OptionMapping shuffleAgendasOption = event.getOption(Constants.SHUFFLE_AGENDAS);
@@ -34,15 +35,15 @@ class PutDiscardBackIntoDeckAgendas extends GameStateSubcommand {
         if (shuffleAgendasOption != null) {
             if ("YES".equalsIgnoreCase(shuffleAgendasOption.getAsString())) {
                 success = getGame().shuffleAgendaBackIntoDeck(agendaIdOption.getAsInt());
-                MessageHelper.sendMessageToChannel(event.getChannel(), "Agenda shuffled into deck.");
+                MessageHelper.sendMessageToEventChannel(event, Msg.of("agenda.command.shuffledIntoDeck"), getGame());
             } else {
                 success = getGame().putAgendaBackIntoDeckOnTop(agendaIdOption.getAsInt());
-                MessageHelper.sendMessageToChannel(event.getChannel(), "Agenda placed on top of deck.");
+                MessageHelper.sendMessageToEventChannel(event, Msg.of("agenda.command.placedOnTop"), getGame());
             }
         }
 
         if (!success) {
-            MessageHelper.sendMessageToChannel(event.getChannel(), "No Agenda found.");
+            MessageHelper.sendMessageToEventChannel(event, Msg.of("agenda.command.noAgendaFound"), getGame());
         }
     }
 

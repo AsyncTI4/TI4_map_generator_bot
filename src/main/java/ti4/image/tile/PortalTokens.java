@@ -15,6 +15,7 @@ import java.awt.geom.Line2D;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.util.List;
+import ti4.image.draw.ImageText;
 import ti4.service.map.PortalSlot;
 import ti4.service.map.PortalSlot.Flow;
 
@@ -119,12 +120,12 @@ final class PortalTokens {
         String text = String.valueOf(letter);
         g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, (int) (radius * 1.2)));
         FontMetrics metrics = g.getFontMetrics();
-        int x = (int) (at.getX() - metrics.stringWidth(text) / 2.0);
+        int x = (int) (at.getX() - ImageText.stringWidth(g, text) / 2.0);
         int y = (int) (at.getY() + metrics.getAscent() * 0.36);
         g.setColor(TOKEN_EDGE);
-        g.drawString(text, x + 1, y + 1);
+        ImageText.drawString(g, text, x + 1, y + 1);
         g.setColor(colour.brighter());
-        g.drawString(text, x, y);
+        ImageText.drawString(g, text, x, y);
     }
 
     private static Color withAlpha(Color colour, int alpha) {

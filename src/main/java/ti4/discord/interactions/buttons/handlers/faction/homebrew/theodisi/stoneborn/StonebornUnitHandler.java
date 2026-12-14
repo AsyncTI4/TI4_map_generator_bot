@@ -8,6 +8,7 @@ import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.handlers.unit.monuments.TheodisiMonumentsHandler;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Planet;
@@ -257,7 +258,7 @@ public class StonebornUnitHandler {
         int cost = getStalactiumCost(player);
         if (cost == 0
                 || !game.getStoredValue(STALACTIUM_USED + player.getFaction()).isEmpty()
-                || player.getFragments().size() < cost
+                || !canPayStalactiumFragments(game, player, cost)
                 || ButtonHelper.getTilesWithShipsInTheSystem(player, game).isEmpty()) {
             return null;
         }
@@ -269,7 +270,7 @@ public class StonebornUnitHandler {
     public static void useStalactium(Game game, Player player, ButtonInteractionEvent event) {
         int cost = getStalactiumCost(player);
         List<Tile> tiles = ButtonHelper.getTilesWithShipsInTheSystem(player, game);
-        if (cost == 0 || player.getFragments().size() < cost || tiles.isEmpty()) {
+        if (cost == 0 || !canPayStalactiumFragments(game, player, cost) || tiles.isEmpty()) {
             return;
         }
         game.setStoredValue(STALACTIUM_USED + player.getFaction(), "pending");
@@ -295,7 +296,7 @@ public class StonebornUnitHandler {
         Tile tile = game.getTileByPosition(payload[1]);
         if (cost == 0
                 || cost != getStalactiumCost(player)
-                || player.getFragments().size() < cost
+                || !canPayStalactiumFragments(game, player, cost)
                 || tile == null
                 || !ButtonHelper.getTilesWithShipsInTheSystem(player, game).contains(tile)) {
             return;
@@ -309,6 +310,22 @@ public class StonebornUnitHandler {
     @ButtonHandler(PURGE_STALACTIUM_FRAGMENT)
     public static void purgeStalactiumFragment(
             Game game, Player player, ButtonInteractionEvent event, String buttonID) {
+        purgeStalactiumFragment(game, player, event, buttonID, false);
+    }
+
+    @ButtonHandler("stalactiumAsterith_")
+    public static void useAsterithForStalactium(
+            Game game, Player player, ButtonInteractionEvent event, String buttonID) {
+        purgeStalactiumFragment(
+                game,
+                player,
+                event,
+                PURGE_STALACTIUM_FRAGMENT + buttonID.substring("stalactiumAsterith_".length()),
+                true);
+    }
+
+    private static void purgeStalactiumFragment(
+            Game game, Player player, ButtonInteractionEvent event, String buttonID, boolean asterith) {
         List<Button> buttons = getStalactiumFragmentButtons(game, player);
         String message = getStalactiumFragmentMessage(game, player);
         String buttonPrefix = player.factionButtonChecker() + PURGE_STALACTIUM_FRAGMENT;
@@ -325,10 +342,16 @@ public class StonebornUnitHandler {
             return;
         }
         List<String> fragments = getSelectedFragments(game, player);
-        if (fragments.contains(fragment)) {
+        if (!asterith && fragments.contains(fragment)) {
             return;
         }
-        fragments.add(fragment);
+        if (asterith) {
+            var model = Mapper.getExplore(fragment);
+            if (model == null || !TheodisiMonumentsHandler.useAsterith(game, player, model.getType(), event)) return;
+            fragments.add("asterith-" + fragment);
+        } else {
+            fragments.add(fragment);
+        }
         game.setStoredValue(getFragmentsKey(player), String.join(",", fragments));
         event.getMessage().delete().queue();
         if (fragments.size() < cost) {
@@ -341,7 +364,9 @@ public class StonebornUnitHandler {
             clearStalactiumState(game, player);
             return;
         }
-        ButtonHelperExplore.resolvePurgedFragments(game, player, event, fragments);
+        List<String> purged =
+                fragments.stream().filter(id -> !id.startsWith("asterith-")).toList();
+        if (!purged.isEmpty()) ButtonHelperExplore.resolvePurgedFragments(game, player, event, purged);
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 dreadnought");
         MessageHelper.sendMessageToChannel(
                 getOutputChannel(game, player, event),
@@ -378,7 +403,7 @@ public class StonebornUnitHandler {
 
     private static List<Button> getStalactiumFragmentButtons(Game game, Player player) {
         List<String> selected = getSelectedFragments(game, player);
-        return player.getFragments().stream()
+        List<Button> buttons = new ArrayList<>(player.getFragments().stream()
                 .filter(fragment -> !selected.contains(fragment))
                 .map(Mapper::getExplore)
                 .filter(fragment -> fragment != null)
@@ -386,7 +411,15 @@ public class StonebornUnitHandler {
                         player.factionButtonChecker() + PURGE_STALACTIUM_FRAGMENT + fragment.getAlias(),
                         "Purge " + fragment.getName(),
                         ExploreEmojis.getFragEmoji(fragment.getType())))
-                .toList();
+                .toList());
+        buttons.addAll(TheodisiMonumentsHandler.getAsterithFragmentButtons(game, player, "stalactiumAsterith_"));
+        return buttons;
+    }
+
+    private static boolean canPayStalactiumFragments(Game game, Player player, int cost) {
+        return player.getFragments().size() >= cost
+                || (player.getFragments().size() >= cost - 1
+                        && TheodisiMonumentsHandler.hasAsterithFragmentChoice(game, player));
     }
 
     private static String getStalactiumFragmentMessage(Game game, Player player) {

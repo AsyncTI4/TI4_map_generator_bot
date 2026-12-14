@@ -1,8 +1,6 @@
 package ti4.service.game;
 
 import java.awt.image.BufferedImage;
-import java.nio.file.Files;
-import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -33,10 +31,10 @@ import net.dv8tion.jda.api.requests.restaction.ChannelAction;
 import net.dv8tion.jda.api.utils.FileUpload;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.function.Consumers;
-import ti4.ResourceHelper;
 import ti4.discord.JdaService;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.commands.CommandHelper;
+import ti4.discord.interactions.commands.help.HelpFiles;
 import ti4.discord.utility.DiscordRoleUtility;
 import ti4.game.Game;
 import ti4.game.Player;
@@ -47,6 +45,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.RandomHelper;
 import ti4.helpers.TIGLHelper;
 import ti4.helpers.ThreadArchiveHelper;
+import ti4.i18n.SupportedLanguage;
 import ti4.image.io.ImageHelper;
 import ti4.image.io.ImageResources;
 import ti4.image.io.ImageUploads;
@@ -111,7 +110,19 @@ public class CreateGameService {
             Member gameOwner,
             Category categoryChannel) {
         return createGameChannels(
-                members, event.getMessageChannel(), gameFunName, gameName, gameOwner, categoryChannel, true);
+                members, event, gameFunName, gameName, gameOwner, categoryChannel, SupportedLanguage.EN);
+    }
+
+    public static Game createGameChannels(
+            List<Member> members,
+            GenericInteractionCreateEvent event,
+            String gameFunName,
+            String gameName,
+            Member gameOwner,
+            Category categoryChannel,
+            SupportedLanguage language) {
+        return createGameChannels(
+                members, event.getMessageChannel(), gameFunName, gameName, gameOwner, categoryChannel, true, language);
     }
 
     public static Game createGameChannels(
@@ -122,6 +133,79 @@ public class CreateGameService {
             Member gameOwner,
             Category categoryChannel,
             boolean offerSetupChoices) {
+        return createGameChannels(
+                members,
+                reportChannel,
+                gameFunName,
+                gameName,
+                gameOwner,
+                categoryChannel,
+                offerSetupChoices,
+                SupportedLanguage.EN);
+    }
+
+    public static Game createGameChannels(
+            List<Member> members,
+            MessageChannel reportChannel,
+            String gameFunName,
+            String gameName,
+            Member gameOwner,
+            Category categoryChannel,
+            boolean offerSetupChoices,
+            SupportedLanguage language) {
+        // TODO: a Discord timeout here (e.g. thread rate limit) leaves a half-made game behind. Consider the
+        //  tournament path's rollback, tolerated #cards-info failures, or lazy #cards-info threads for all games.
+        return buildGameChannels(
+                members,
+                reportChannel,
+                gameFunName,
+                gameName,
+                gameOwner,
+                categoryChannel,
+                offerSetupChoices,
+                language,
+                new PartialGameRollback(),
+                false);
+    }
+
+    public static Game createTournamentGameChannels(
+            List<Member> members,
+            MessageChannel reportChannel,
+            String gameFunName,
+            String gameName,
+            Member gameOwner,
+            Category categoryChannel,
+            boolean offerSetupChoices) {
+        PartialGameRollback rollback = new PartialGameRollback();
+        try {
+            return buildGameChannels(
+                    members,
+                    reportChannel,
+                    gameFunName,
+                    gameName,
+                    gameOwner,
+                    categoryChannel,
+                    offerSetupChoices,
+                    SupportedLanguage.EN,
+                    rollback,
+                    true);
+        } catch (RuntimeException e) {
+            rollback.undoUnlessKept();
+            throw e;
+        }
+    }
+
+    private static Game buildGameChannels(
+            List<Member> members,
+            MessageChannel reportChannel,
+            String gameFunName,
+            String gameName,
+            Member gameOwner,
+            Category categoryChannel,
+            boolean offerSetupChoices,
+            SupportedLanguage language,
+            PartialGameRollback rollback,
+            boolean toleratesMissingCardsInfoThreads) {
         // SET GUILD BASED ON CATEGORY SELECTED
         Guild guild = categoryChannel.getGuild();
 
@@ -149,14 +233,16 @@ public class CreateGameService {
         List<Member> missingMembers = inviteUsersToServer(guild, members, reportChannel, gameName);
 
         // CREATE ROLE
-        Role role = guild.createRole().setName(gameName).setMentionable(true).complete();
+        Role role = rollback.role(
+                guild.createRole().setName(gameName).setMentionable(true).complete());
 
         // ADD PLAYERS TO ROLE
         Map<Member, CompletableFuture<Void>> roleAssignments =
                 assignRoleToMembers(guild, role, members, missingMembers);
 
         // CREATE GAME
-        Game newGame = createNewGame(gameName, gameOwner);
+        Game newGame = rollback.game(createNewGame(gameName, gameOwner));
+        newGame.setLanguage(language.tag());
         boolean isTiglGame = TiglSetupService.looksLikeTiglGame(gameFunName);
         if (reportChannel instanceof ThreadChannel thread) {
             isTiglGame = isTiglGame
@@ -187,17 +273,17 @@ public class CreateGameService {
         long permission = Permission.PIN_MESSAGES.getRawValue() | Permission.VIEW_CHANNEL.getRawValue();
 
         // CREATE TABLETALK CHANNEL
-        TextChannel chatChannel = guild.createTextChannel(newChatChannelName, categoryChannel)
+        TextChannel chatChannel = rollback.channel(guild.createTextChannel(newChatChannelName, categoryChannel)
                 .syncPermissionOverrides()
                 .addRolePermissionOverride(gameRoleID, permission, 0)
-                .complete();
+                .complete());
         newGame.setTableTalkChannelID(chatChannel.getId());
 
         // CREATE ACTIONS CHANNEL
-        TextChannel actionsChannel = guild.createTextChannel(newActionsChannelName, categoryChannel)
+        TextChannel actionsChannel = rollback.channel(guild.createTextChannel(newActionsChannelName, categoryChannel)
                 .syncPermissionOverrides()
                 .addRolePermissionOverride(gameRoleID, permission, 0)
-                .complete();
+                .complete());
         newGame.setMainChannelID(actionsChannel.getId());
         List<Member> nonGameBothelpers = new ArrayList<>();
         Role bothelperRole = DiscordRoleUtility.getRole("Bothelper", guild);
@@ -240,7 +326,8 @@ public class CreateGameService {
         newGame.setBotMapUpdatesThreadID(botThread.getId());
 
         // Create Cards Info Threads
-        Map<Player, ThreadChannel> cardsInfoThreads = createCardsInfoThreads(newGame);
+        Map<Player, ThreadChannel> cardsInfoThreads = createCardsInfoThreads(newGame, toleratesMissingCardsInfoThreads);
+        rollback.keep();
 
         List<Member> membersWithoutRole = awaitRoleAssignments(roleAssignments, newGame);
         introductionToBotMapUpdatesThread(newGame);
@@ -318,11 +405,21 @@ public class CreateGameService {
         MessageHelper.sendMessageToChannelWithButtons(reportChannel, message, List.of(locateGame));
     }
 
-    private static Map<Player, ThreadChannel> createCardsInfoThreads(Game game) {
+    private static Map<Player, ThreadChannel> createCardsInfoThreads(Game game, boolean toleratesFailure) {
         Map<Player, ThreadChannel> threads = new LinkedHashMap<>();
         for (Player player : game.getPlayers().values()) {
-            ThreadChannel thread = player.createCardsInfoThread();
-            if (thread != null) threads.put(player, thread);
+            try {
+                ThreadChannel thread = player.createCardsInfoThread();
+                if (thread != null) threads.put(player, thread);
+            } catch (RuntimeException e) {
+                if (!toleratesFailure) throw e;
+                BotLogger.warning(
+                        new LogOrigin(game),
+                        "Discord refused or delayed the #cards-info threads of " + game.getName()
+                                + "; the missing ones are made when first needed.",
+                        e);
+                break;
+            }
         }
         return threads;
     }
@@ -772,12 +869,12 @@ public class CreateGameService {
     }
 
     public static String getNewPlayerInfoText() {
-        String path = ResourceHelper.getHelpFile("NewPlayerIntro.txt");
-        try {
-            return Files.readString(Paths.get(path));
-        } catch (Exception e) {
-            return "NewPlayerIntro HELP FILE IS BLANK";
-        }
+        return getNewPlayerInfoText(SupportedLanguage.EN);
+    }
+
+    public static String getNewPlayerInfoText(SupportedLanguage language) {
+        String text = HelpFiles.read("NewPlayerIntro.txt", language);
+        return text == null ? "NewPlayerIntro HELP FILE IS BLANK" : text;
     }
 
     public static boolean isLockedFromCreatingGames(GenericInteractionCreateEvent event) {

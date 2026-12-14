@@ -44,11 +44,15 @@ public class BrynfolkBreakthroughHandler {
                 || tile.getPlanetUnitHolders().isEmpty()) {
             return;
         }
-        MessageHelper.sendMessageToChannelWithButton(
+        List<Button> buttons = new ArrayList<>();
+        buttons.add(Buttons.green(player.factionButtonChecker() + USE_DROP_PODS, "Use Berserker Drop-Pods"));
+        buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+
+        MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 player.getRepresentation()
                         + ", you may use _Berserker Drop-Pods_. Only exhaust it if you have units with BOMBARDMENT in the active system.",
-                Buttons.green(player.factionButtonChecker() + USE_DROP_PODS, "Use Berserker Drop-Pods"));
+                buttons);
     }
 
     @ButtonHandler(USE_DROP_PODS)

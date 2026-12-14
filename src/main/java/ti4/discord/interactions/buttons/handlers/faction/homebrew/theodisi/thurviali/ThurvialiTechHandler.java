@@ -14,6 +14,7 @@ import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ComponentActionHelper;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitKey;
@@ -112,7 +113,9 @@ public class ThurvialiTechHandler {
                                 && ButtonHelper.getNumberOfUnitsOnTheBoard(game, target, unit.getAsyncId())
                                         < target.getUnitCap(unit.getAsyncId())))
                 .map(target -> Buttons.green(
-                        player.factionButtonChecker() + SELECT_MUTUALISM_PLAYER + target.getFaction(),
+                        player.factionButtonChecker()
+                                + SELECT_MUTUALISM_PLAYER
+                                + FoWHelper.factionOrColorForButtonId(target),
                         "Select " + target.getColor(),
                         target.getFactionEmojiOrColor()))
                 .toList();
@@ -144,8 +147,8 @@ public class ThurvialiTechHandler {
                 .filter(unit -> ButtonHelper.getNumberOfUnitsOnTheBoard(game, target, unit.getAsyncId())
                         < target.getUnitCap(unit.getAsyncId()))
                 .map(unit -> Buttons.green(
-                        target.factionButtonChecker() + SELECT_MUTUALISM_STRUCTURE + player.getFaction() + "|"
-                                + unit.getAsyncId(),
+                        target.factionButtonChecker() + SELECT_MUTUALISM_STRUCTURE
+                                + FoWHelper.factionOrColorForButtonId(player) + "|" + unit.getAsyncId(),
                         "Place " + unit.getName(),
                         unit.getUnitEmoji()))
                 .collect(java.util.stream.Collectors.toCollection(ArrayList::new));
@@ -157,7 +160,8 @@ public class ThurvialiTechHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 target.getCorrectChannel(),
                 target.getRepresentationNoPing() + ", " + player.getRepresentationNoPing()
-                        + " selected you for _Mutualism_. You may place a structure into coexistence on one of their planets.",
+                        + " selected you for " + mutualismNameShownTo(game, target)
+                        + ". You may place a structure into coexistence on one of their planets.",
                 buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -193,8 +197,9 @@ public class ThurvialiTechHandler {
                 continue;
             }
             buttons.add(Buttons.green(
-                    player.factionButtonChecker() + PLACE_MUTUALISM_STRUCTURE + owner.getFaction() + "|"
-                            + unit.getAsyncId() + "|" + planet.getName(),
+                    player.factionButtonChecker() + PLACE_MUTUALISM_STRUCTURE
+                            + FoWHelper.factionOrColorForButtonId(owner) + "|" + unit.getAsyncId() + "|"
+                            + planet.getName(),
                     "Place on " + Helper.getPlanetRepresentation(planet.getName(), game)));
         }
         if (buttons.isEmpty()) {
@@ -256,7 +261,7 @@ public class ThurvialiTechHandler {
                 player.getCorrectChannel(),
                 player.getRepresentationNoPing() + " placed " + unit.getName() + " into coexistence on "
                         + Helper.getPlanetRepresentation(planet.getName(), game)
-                        + " with _Mutualism_ and gains 1 command token.",
+                        + " with " + mutualismNameShownTo(game, player) + " and gains 1 command token.",
                 ButtonHelper.getGainCCButtons(player));
         ButtonHelper.deleteMessage(event);
         ComponentActionHelper.serveNextComponentActionButtons(event, game, owner);
@@ -522,5 +527,9 @@ public class ThurvialiTechHandler {
         } catch (IllegalArgumentException e) {
             return null;
         }
+    }
+
+    private static String mutualismNameShownTo(Game game, Player reader) {
+        return game.isFowMode() && !reader.hasTech(MUTUALISM) ? "a technology" : "_Mutualism_";
     }
 }

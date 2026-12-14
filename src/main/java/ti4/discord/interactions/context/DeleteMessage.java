@@ -1,6 +1,7 @@
 package ti4.discord.interactions.context;
 
 import net.dv8tion.jda.api.Permission;
+import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.events.interaction.command.MessageContextInteractionEvent;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.logging.BotLogger;
@@ -15,16 +16,19 @@ class DeleteMessage extends MessageCommand {
 
     @Override
     public void execute(MessageContextInteractionEvent event) {
+        Message target = event.getTarget();
+        SavedBotMessagesService savedBotMessages = SavedBotMessagesService.getBean();
+        boolean important = savedBotMessages.isImportantMessage(target);
         // Preemptively remove this message from the saved message cache
-        SavedBotMessagesService.getBean().remove(event.getTarget().getIdLong());
-        event.getTarget().delete().queue(Consumers.nop(), BotLogger::catchRestError);
+        savedBotMessages.remove(target.getIdLong());
+        target.delete().queue(Consumers.nop(), BotLogger::catchRestError);
+        if (important) {
+            MessageDeletionService.handleContextMenuDelete(event);
+        }
     }
 
     @Override
     public void postExecute(MessageContextInteractionEvent event) {
-        if (SavedBotMessagesService.isImportantMessage(event.getTarget())) {
-            MessageDeletionService.handleContextMenuDelete(event);
-        }
         event.getHook().deleteOriginal().queue(Consumers.nop(), BotLogger::catchRestError);
     }
 }

@@ -23,9 +23,10 @@
         "name": "Hand of the Synod",
         "faction": "veylor",
         "color": "",
-        "playArea": false,
+        "playArea": true,
+        "playImmediately": false,
         "source": "theodisi",
-        "text": "ACTION: Discard up to 1 action card. Then, draw 1 more action card than you discarded. At the start of the status phase: Return this card to the Veylor player."
+        "text": "ACTION: Place this card face up in your play area and discard up to 1 action card. Then, draw 1 more action card than you discarded. At the start of the status phase: Return this card to the Veylor player."
     },
     {
         "alias": "thpnmyrri",

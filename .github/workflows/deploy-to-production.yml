@@ -31,6 +31,7 @@ jobs:
             /src/main/java/
             /src/main/resources/config/
             /src/main/resources/logback.xml
+            /src/main/resources/i18n/
           sparse-checkout-cone-mode: false
       - name: Compute image tag
         id: image

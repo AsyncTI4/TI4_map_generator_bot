@@ -31,7 +31,7 @@ class MappingFingerprintTest extends BaseTi4Test {
     // recorded for that version. It only sees logic that the fixtures exercise, so add a variant when you add a
     // derived value.
     private static final String EXPECTED_FINGERPRINT =
-            "94c4ca3af87ca3ea41043fd076a3e098774877ebe6e08ff0cd098ba436df2d39";
+            "dde856fdacd3ca177005f7affa89bf6d16be251c8f5e58b43e10f64ebf7d0418";
     private static final Path FINGERPRINT_INPUT = Path.of("target", "mapping-fingerprint.json");
 
     @Test

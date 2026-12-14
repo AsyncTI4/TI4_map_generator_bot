@@ -11,6 +11,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 class SCTradeGoods extends GameStateSubcommand {
@@ -30,19 +31,18 @@ class SCTradeGoods extends GameStateSubcommand {
         OptionMapping tgOption = event.getOption(Constants.TG);
         if (scOption != null || tgOption != null) {
             if (scOption == null) {
-                MessageHelper.sendMessageToChannel(event.getChannel(), "Must specify a strategy card.");
+                MessageHelper.sendMessageToEventChannel(event, Msg.of("status.command.scTradeGoods.noCard"), game);
                 return;
             }
             if (tgOption == null) {
-                MessageHelper.sendMessageToChannel(event.getChannel(), "Must specify trade good count.");
+                MessageHelper.sendMessageToEventChannel(event, Msg.of("status.command.scTradeGoods.noCount"), game);
                 return;
             }
             int sc = scOption.getAsInt();
             int tg = tgOption.getAsInt();
             Map<Integer, Integer> strategyCardToTradeGoodCount = game.getScTradeGoods();
             if (!strategyCardToTradeGoodCount.containsKey(sc)) {
-                MessageHelper.sendMessageToChannel(
-                        event.getChannel(), "Strategy card must be from possible ones in game.");
+                MessageHelper.sendMessageToEventChannel(event, Msg.of("status.command.scTradeGoods.unknownCard"), game);
                 return;
             }
             Set<Integer> scPicked = new HashSet<>();
@@ -50,8 +50,8 @@ class SCTradeGoods extends GameStateSubcommand {
                 scPicked.addAll(player_.getSCs());
             }
             if (scPicked.contains(sc)) {
-                MessageHelper.sendMessageToChannel(
-                        event.getChannel(), "Strategy card is already picked, can't add trade goods.");
+                MessageHelper.sendMessageToEventChannel(
+                        event, Msg.of("status.command.scTradeGoods.alreadyPicked"), game);
                 return;
             }
             game.setScTradeGood(sc, tg);

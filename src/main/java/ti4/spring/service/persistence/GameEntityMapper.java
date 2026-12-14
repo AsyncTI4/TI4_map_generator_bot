@@ -17,7 +17,7 @@ import ti4.service.map.FractureService;
 @UtilityClass
 public class GameEntityMapper {
 
-    public static final int MAPPING_VERSION = 2;
+    public static final int MAPPING_VERSION = 3;
 
     static final String UNKNOWN_USER_PREFIX = "UNKNOWN USER ";
     private static final String TITLES_KEY_PREFIX = "TitlesFor";
@@ -67,7 +67,8 @@ public class GameEntityMapper {
                 gameEntity.getTableTalkChannelId(),
                 gameEntity.getLaunchPostThreadId(),
                 participants,
-                ManagedGameState.decodeTeamMateToPrimaryId(gameEntity.getTeamMatePrimaryUserIds()));
+                ManagedGameState.decodeTeamMateToPrimaryId(gameEntity.getTeamMatePrimaryUserIds()),
+                gameEntity.getLanguageTag());
     }
 
     static boolean hasUnknownName(UserEntity user) {
@@ -132,6 +133,7 @@ public class GameEntityMapper {
         gameEntity.setAutoPingEnabled(managedGameState.autoPingEnabled());
         gameEntity.setTemporaryPingDisabled(managedGameState.temporaryPingDisable());
         gameEntity.setTeamMatePrimaryUserIds(managedGameState.encodedTeamMateToPrimaryId());
+        gameEntity.setLanguageTag(managedGameState.languageTag());
     }
 
     private static Long toNullableEpochMilliseconds(long epochMilliseconds) {
