@@ -15,9 +15,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ComponentActionHelper;
 import ti4.helpers.Helper;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.planet.PlanetService;
@@ -147,13 +145,13 @@ public class TaFactionTechHandler {
         List<String> targetPlanets = new ArrayList<>(player.getExhaustedPlanets());
         if (costPlanets.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Texts.getBean().build(Msg.of("common.game.noReady"), Lang.of(game)));
+                    player.getCorrectChannel(), Msg.of("common.game.noReady").build(game));
             return;
         }
         if (targetPlanets.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean().build(Msg.of("common.game.noExhausted"), Lang.of(game)));
+                    Msg.of("common.game.noExhausted").build(game));
             return;
         }
 

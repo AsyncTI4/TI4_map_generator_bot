@@ -12,9 +12,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperHeroes;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -74,9 +72,7 @@ public class ObsidianPromissoryHandler {
         List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "inf");
         buttons.add(Buttons.DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT);
         MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Texts.getBean().build(Msg.of("common.game.influence"), Lang.of(game)),
-                buttons);
+                player.getCorrectChannel(), Msg.of("common.game.influence").build(game), buttons);
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         List<Button> neighborButtons = new ArrayList<>();
         for (Player p2 : player.getAbilityNeighbours()) {
@@ -103,8 +99,8 @@ public class ObsidianPromissoryHandler {
         if (p2 == null) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean()
-                            .build(Msg.of("common.obsidianPromissory.couldNotResolveNeighborPass"), Lang.of(game)));
+                    Msg.of("common.obsidianPromissory.couldNotResolveNeighborPass")
+                            .build(game));
             return;
         }
         String id = "naaluHeroSend_" + p2.getFaction() + "_" + malevolencyIndex;

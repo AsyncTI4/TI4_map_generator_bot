@@ -12,7 +12,6 @@ import ti4.game.Player;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.image.io.ImageHelper;
 import ti4.image.io.ImageUploads;
 import ti4.message.MessageHelper;
@@ -55,7 +54,7 @@ final class RoundOneFactionReferences {
             String path = ResourceHelper.getResourceFromFolder(directory, faction.toLowerCase(Locale.ROOT) + ".png");
             if (path == null) {
                 var missing = Msg.of(MESSAGES + "missing").with("faction", faction);
-                message.append("\n- ").append(Texts.getBean().build(missing, language));
+                message.append("\n- ").append(missing.build(language));
             } else {
                 files.add(ImageUploads.createFileUpload(ImageHelper.read(path), faction + "_ref"));
             }
@@ -96,6 +95,6 @@ final class RoundOneFactionReferences {
     }
 
     private static String text(Game game, SupportedLanguage language, String key) {
-        return Texts.getBean().build(Msg.of(MESSAGES + key), language);
+        return Msg.of(MESSAGES + key).build(language);
     }
 }

@@ -25,9 +25,7 @@ import ti4.helpers.RegexHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.ActionCardModel;
@@ -101,7 +99,7 @@ public final class TeHelperAgents {
             } else {
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        Texts.getBean().build(Msg.of("common.game.secondMissing"), Lang.of(game)));
+                        Msg.of("common.game.secondMissing").build(game));
             }
             ButtonHelper.deleteMessage(event);
         });

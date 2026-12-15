@@ -16,9 +16,7 @@ import ti4.helpers.Constants;
 import ti4.helpers.Helper;
 import ti4.helpers.RandomHelper;
 import ti4.helpers.adjacency.Adjacency;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -84,7 +82,7 @@ public class RoundOneService {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 game.getMainGameChannel(),
-                Texts.getBean().build(Msg.of("setup.roundOne.pressButtonAfterEveryoneHas"), Lang.of(game)),
+                Msg.of("setup.roundOne.pressButtonAfterEveryoneHas").build(game),
                 buttons);
         Player speaker = null;
         if (game.getPlayer(game.getSpeakerUserID()) != null) {
@@ -93,7 +91,7 @@ public class RoundOneService {
         if (speaker == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().build(Msg.of("setup.roundOne.speakerNotYetAssignedSecret"), Lang.of(game)));
+                    Msg.of("setup.roundOne.speakerNotYetAssignedSecret").build(game));
         }
 
         for (Player player : game.getRealPlayers()) {

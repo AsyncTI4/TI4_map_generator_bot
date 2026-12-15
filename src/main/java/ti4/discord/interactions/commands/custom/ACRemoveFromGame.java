@@ -5,9 +5,7 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 class ACRemoveFromGame extends GameStateSubcommand {
@@ -25,10 +23,10 @@ class ACRemoveFromGame extends GameStateSubcommand {
                 getGame().removeACFromGame(event.getOption(Constants.AC_ID).getAsString());
         if (removed) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.actionRemoved"), Lang.of(getGame())));
+                    event.getChannel(), Msg.of("common.game.actionRemoved").build(getGame()));
         } else {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.actionMissing"), Lang.of(getGame())));
+                    event.getChannel(), Msg.of("common.game.actionMissing").build(getGame()));
         }
     }
 

@@ -31,7 +31,6 @@ import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -483,7 +482,7 @@ public class LostLegaciesRelicHandler {
         if (planet == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().build(Msg.of("common.game.planetMissing"), Lang.of(game)));
+                    Msg.of("common.game.planetMissing").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -528,7 +527,7 @@ public class LostLegaciesRelicHandler {
         Tile tile = game.getTileFromPlanet(planetName);
         if (planet == null || tile == null || (!"infantry".equals(unit) && !"fighter".equals(unit))) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Texts.getBean().build(Msg.of("common.game.planetTile"), Lang.of(game)));
+                    event.getMessageChannel(), Msg.of("common.game.planetTile").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -542,10 +541,8 @@ public class LostLegaciesRelicHandler {
                     || !tile.getPosition().equals(destinationTile.getPosition())) {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        Texts.getBean()
-                                .build(
-                                        Msg.of("common.lostLegaciesRelic.couldNotFindEligibleDestination"),
-                                        Lang.of(game)));
+                        Msg.of("common.lostLegaciesRelic.couldNotFindEligibleDestination")
+                                .build(game));
                 ButtonHelper.deleteMessage(event);
                 return;
             }

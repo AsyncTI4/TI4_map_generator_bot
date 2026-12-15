@@ -17,7 +17,6 @@ import ti4.helpers.settingsFramework.settings.IntegerSetting;
 import ti4.helpers.settingsFramework.settings.SettingInterface;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.MapTemplateModel;
 import ti4.model.Source.ComponentSource;
@@ -282,12 +281,10 @@ public class NucleusSliceDraftableSettings extends SettingsMenu {
             if (!TileHelper.isValidTile(tileId)) {
                 presetMapString = null;
                 parsedMapTiles = null;
-                return Texts.getBean()
-                        .build(
-                                Msg.of("setup.preset.tile")
-                                        .with("position", entry.getKey())
-                                        .with("tile", tileId),
-                                menuLanguage);
+                return Msg.of("setup.preset.tile")
+                        .with("position", entry.getKey())
+                        .with("tile", tileId)
+                        .build(menuLanguage);
             }
         }
         if (numSliceTiles / numPlayers != 3) {

@@ -167,12 +167,10 @@ public class ActionCardModel implements ModelInterface, EmbeddableModel {
         // FOOTER
         StringBuilder footer = new StringBuilder();
         if (includeID)
-            footer.append(Texts.getBean()
-                    .build(
-                            Msg.of("common.embed.cardSource")
-                                    .with("id", String.valueOf(alias))
-                                    .with("source", String.valueOf(source)),
-                            language));
+            footer.append(Msg.of("common.embed.cardSource")
+                    .with("id", String.valueOf(alias))
+                    .with("source", String.valueOf(source))
+                    .build(language));
         eb.setFooter(footer.toString());
 
         eb.setColor(Color.orange);

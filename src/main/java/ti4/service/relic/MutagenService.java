@@ -20,9 +20,7 @@ import ti4.helpers.Constants;
 import ti4.helpers.Helper;
 import ti4.helpers.RandomHelper;
 import ti4.helpers.thundersedge.DSHelperBreakthroughs;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.FactionModel;
 import ti4.model.LeaderModel;
@@ -70,7 +68,7 @@ public class MutagenService {
         }
         if (volatileMutagenics && !player.hasRelic("volatile_mutagenics")) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Texts.getBean().build(Msg.of("common.game.mutagenics"), Lang.of(game)));
+                    event.getMessageChannel(), Msg.of("common.game.mutagenics").build(game));
             return;
         }
 

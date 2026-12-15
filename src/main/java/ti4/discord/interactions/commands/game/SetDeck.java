@@ -13,9 +13,7 @@ import org.apache.commons.collections4.CollectionUtils;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.DeckModel;
 import ti4.model.Mapper;
@@ -58,8 +56,8 @@ class SetDeck extends GameStateSubcommand {
                     if ("evenfall_sc".equalsIgnoreCase(value)) {
                         MessageHelper.sendMessageToChannel(
                                 event.getChannel(),
-                                Texts.getBean()
-                                        .build(Msg.of("setup.setDeck.overruleActionCardHasBeen"), Lang.of(game)));
+                                Msg.of("setup.setDeck.overruleActionCardHasBeen")
+                                        .build(game));
                         game.removeACFromGame("overrule");
                     }
                 } else {
@@ -69,11 +67,9 @@ class SetDeck extends GameStateSubcommand {
                     } else {
                         MessageHelper.sendMessageToChannel(
                                 event.getChannel(),
-                                Texts.getBean()
-                                        .build(
-                                                Msg.of("setup.setDeck.somethingWentWrongAndDeck")
-                                                        .with("value", String.valueOf(value)),
-                                                Lang.of(game)));
+                                Msg.of("setup.setDeck.somethingWentWrongAndDeck")
+                                        .with("value", String.valueOf(value))
+                                        .build(game));
                     }
                 }
                 if (Constants.TECHNOLOGY_DECK.equals(deckType)) {

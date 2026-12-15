@@ -36,7 +36,6 @@ import ti4.helpers.Units.UnitType;
 import ti4.helpers.thundersedge.TeHelperActionCards;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.ActionCardModel;
 import ti4.model.LeaderModel;
@@ -164,7 +163,7 @@ public class TkHelperActionCards {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Texts.getBean().build(Msg.of("common.game.discardGenomePrompt"), Lang.of(game)),
+                Msg.of("common.game.discardGenomePrompt").build(game),
                 List.of(button, deleteButton));
     }
 
@@ -559,8 +558,8 @@ public class TkHelperActionCards {
         } else {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .build(Msg.of("common.tkHelperActionCards.couldNotFindActiveSystem"), Lang.of(game)));
+                    Msg.of("common.tkHelperActionCards.couldNotFindActiveSystem")
+                            .build(game));
         }
         game.removeStoredValue("BlitzFaction");
         player.removeStoredValue("RazeFaction");

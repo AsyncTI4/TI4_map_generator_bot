@@ -15,7 +15,6 @@ import ti4.helpers.ButtonHelperStats;
 import ti4.helpers.Constants;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.emoji.MiscEmojis;
@@ -33,10 +32,9 @@ class DerelictStationAcd2ButtonHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .build(
-                                Msg.of("ac.effect.station").with("player", player.getRepresentationUnfogged()),
-                                Lang.of(game)),
+                Msg.of("ac.effect.station")
+                        .with("player", player.getRepresentationUnfogged())
+                        .build(game),
                 buttons);
     }
 
@@ -64,19 +62,17 @@ class DerelictStationAcd2ButtonHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("ac.effect.noFrontier").with("player", player.getRepresentationUnfogged()),
-                                    Lang.of(game)));
+                    Msg.of("ac.effect.noFrontier")
+                            .with("player", player.getRepresentationUnfogged())
+                            .build(game));
             return;
         }
         buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .build(
-                                Msg.of("ac.effect.frontier").with("player", player.getRepresentationUnfogged()),
-                                Lang.of(game)),
+                Msg.of("ac.effect.frontier")
+                        .with("player", player.getRepresentationUnfogged())
+                        .build(game),
                 buttons);
     }
 
@@ -94,11 +90,9 @@ class DerelictStationAcd2ButtonHandler {
         ButtonHelper.resolveFullFrontierExplore(game, player, tile, event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .build(
-                                Msg.of("ac.effect.explored")
-                                        .with("player", player.getFactionEmoji())
-                                        .with("system", tile.getRepresentation()),
-                                Lang.of(game)));
+                Msg.of("ac.effect.explored")
+                        .with("player", player.getFactionEmoji())
+                        .with("system", tile.getRepresentation())
+                        .build(game));
     }
 }

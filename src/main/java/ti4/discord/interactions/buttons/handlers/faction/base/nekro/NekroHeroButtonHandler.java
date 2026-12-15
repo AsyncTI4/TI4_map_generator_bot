@@ -16,9 +16,7 @@ import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.Helper;
 import ti4.helpers.Units;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.TechnologyModel;
 import ti4.service.tech.ListTechService;
@@ -35,7 +33,7 @@ class NekroHeroButtonHandler {
         if (techTypes.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean().build(Msg.of("common.game.specialties"), Lang.of(game)));
+                    Msg.of("common.game.specialties").build(game));
             return;
         }
         StringBuilder message = new StringBuilder();
@@ -103,7 +101,7 @@ class NekroHeroButtonHandler {
             buttons.add(Buttons.DONE_DELETE_BUTTONS);
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    Texts.getBean().build(Msg.of("common.nekroHero.useTheseButtonsDraw1"), Lang.of(game)),
+                    Msg.of("common.nekroHero.useTheseButtonsDraw1").build(game),
                     buttons);
         }
         ButtonHelper.deleteMessage(event);

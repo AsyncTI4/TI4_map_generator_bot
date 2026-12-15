@@ -39,7 +39,6 @@ import ti4.helpers.SortHelper;
 import ti4.helpers.adjacency.GridRule;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.HyperlaneStyle;
@@ -182,7 +181,7 @@ public class CustomHyperlaneService {
         buttons.add(Buttons.DONE_DELETE_BUTTONS);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getChannel(),
-                Texts.getBean().build(Msg.of("common.customHyperlane.howOneWayHyperlanesLook"), Lang.of(game)),
+                Msg.of("common.customHyperlane.howOneWayHyperlanesLook").build(game),
                 buttons);
     }
 
@@ -194,11 +193,9 @@ public class CustomHyperlaneService {
                     HyperlaneStyleService.setGameDefault(game, style);
                     MessageHelper.sendMessageToChannel(
                             event.getChannel(),
-                            Texts.getBean()
-                                    .build(
-                                            Msg.of("common.customHyperlane.oneWayHyperlanesNowUse")
-                                                    .with("style", String.valueOf(style.getLabel())),
-                                            Lang.of(game)));
+                            Msg.of("common.customHyperlane.oneWayHyperlanesNowUse")
+                                    .with("style", String.valueOf(style.getLabel()))
+                                    .build(game));
                 });
         ButtonHelper.deleteMessage(event);
     }
@@ -236,14 +233,14 @@ public class CustomHyperlaneService {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .build(Msg.of("common.customHyperlane.noRoundaboutHyperlanesYetPortals"), Lang.of(game)));
+                    Msg.of("common.customHyperlane.noRoundaboutHyperlanesYetPortals")
+                            .build(game));
             return;
         }
         buttons.add(Buttons.DONE_DELETE_BUTTONS);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getChannel(),
-                Texts.getBean().build(Msg.of("common.customHyperlane.pickRoundaboutSetPortalsGreen"), Lang.of(game)),
+                Msg.of("common.customHyperlane.pickRoundaboutSetPortalsGreen").build(game),
                 buttons);
     }
 
@@ -526,39 +523,30 @@ public class CustomHyperlaneService {
             customHyperlaneData.remove(position);
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("common.customHyperlane.hyperlaneDataRemovedFrom")
-                                            .with("position", String.valueOf(position)),
-                                    Lang.of(game)));
+                    Msg.of("common.customHyperlane.hyperlaneDataRemovedFrom")
+                            .with("position", String.valueOf(position))
+                            .build(game));
         } else {
             if (!isValidConnectionMatrix(hyperlaneData)) {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
-                        Texts.getBean()
-                                .build(
-                                        Msg.of("common.customHyperlane.dataInvalid")
-                                                .with("hyperlaneData", String.valueOf(hyperlaneData)),
-                                        Lang.of(game)));
+                        Msg.of("common.customHyperlane.dataInvalid")
+                                .with("hyperlaneData", String.valueOf(hyperlaneData))
+                                .build(game));
                 return;
             }
 
             insertData(game, position, hyperlaneData);
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("common.customHyperlane.hyperlaneDataAdded")
-                                            .with("hyperlaneData", String.valueOf(hyperlaneData))
-                                            .with("position", String.valueOf(position))
-                                            .with(
-                                                    "oneWayLanesLine",
-                                                    String.valueOf(
-                                                            oneWayLanesLine(game, customHyperlaneData.get(position))))
-                                            .with(
-                                                    "contradictionsLine",
-                                                    String.valueOf(contradictionsLine(game, hyperlaneData))),
-                                    Lang.of(game)));
+                    Msg.of("common.customHyperlane.hyperlaneDataAdded")
+                            .with("hyperlaneData", String.valueOf(hyperlaneData))
+                            .with("position", String.valueOf(position))
+                            .with(
+                                    "oneWayLanesLine",
+                                    String.valueOf(oneWayLanesLine(game, customHyperlaneData.get(position))))
+                            .with("contradictionsLine", String.valueOf(contradictionsLine(game, hyperlaneData)))
+                            .build(game));
             if (hasOneWayLanes(customHyperlaneData.get(position))) {
                 OneWayAdjacencyHintService.hintOnce(game, event.getChannel());
             }
@@ -569,20 +557,18 @@ public class CustomHyperlaneService {
         List<String> lanes = describeOneWayLanes(stored);
         return lanes.isEmpty()
                 ? ""
-                : Texts.getBean()
-                        .build(
-                                Msg.of("common.customHyperlane.oneWay").with("lanes", String.join(", ", lanes)),
-                                Lang.of(game));
+                : Msg.of("common.customHyperlane.oneWay")
+                        .with("lanes", String.join(", ", lanes))
+                        .build(game);
     }
 
     private static String contradictionsLine(Game game, String typed) {
         List<String> lanes = describeContradictions(typed);
         return lanes.isEmpty()
                 ? ""
-                : Texts.getBean()
-                        .build(
-                                Msg.of("common.customHyperlane.twoWay").with("lanes", String.join(", ", lanes)),
-                                Lang.of(game));
+                : Msg.of("common.customHyperlane.twoWay")
+                        .with("lanes", String.join(", ", lanes))
+                        .build(game);
     }
 
     public static List<String> describeContradictions(String typed) {

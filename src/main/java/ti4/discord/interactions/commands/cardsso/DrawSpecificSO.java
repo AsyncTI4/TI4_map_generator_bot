@@ -9,9 +9,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.info.SecretObjectiveInfoService;
 
@@ -38,14 +36,12 @@ class DrawSpecificSO extends GameStateSubcommand {
         if (optionPurge != null && "YES".equals(optionPurge.getAsString())) {
             if (game.removeSOFromGame(soId)) {
                 MessageHelper.sendMessageToEventChannel(
-                        event, Texts.getBean().build(Msg.of("common.game.secretPurged"), Lang.of(game)));
+                        event, Msg.of("common.game.secretPurged").build(game));
             } else {
                 MessageHelper.sendMessageToEventChannel(
                         event,
-                        Texts.getBean()
-                                .build(
-                                        Msg.of("status.drawSpecificSO.failedPurgeSpecifiedSecretObjective"),
-                                        Lang.of(game)));
+                        Msg.of("status.drawSpecificSO.failedPurgeSpecifiedSecretObjective")
+                                .build(game));
             }
             return;
         }
@@ -54,11 +50,11 @@ class DrawSpecificSO extends GameStateSubcommand {
         Map<String, Integer> secrets = game.drawSpecificSecretObjective(soId, player.getUserID());
         if (secrets == null) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().build(Msg.of("common.game.secretFailed"), Lang.of(game)));
+                    event, Msg.of("common.game.secretFailed").build(game));
             return;
         }
         MessageHelper.sendMessageToEventChannel(
-                event, Texts.getBean().build(Msg.of("common.game.secretHand"), Lang.of(game)));
+                event, Msg.of("common.game.secretHand").build(game));
         SecretObjectiveInfoService.sendSecretObjectiveInfo(game, player);
     }
 

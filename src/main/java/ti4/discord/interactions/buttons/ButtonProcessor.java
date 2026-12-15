@@ -16,9 +16,7 @@ import ti4.executors.ExecutionLockType;
 import ti4.executors.ExecutorServiceManager;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.DateTimeHelper;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.MessageHelper;
@@ -160,7 +158,7 @@ public class ButtonProcessor {
                 new LogOrigin(event, context),
                 "Unrouted button: `" + context.getButtonID() + "`. This could just be a stale button.");
         MessageHelper.sendMessageToEventChannel(
-                event, Texts.getBean().build(Msg.of("common.interaction.stale"), Lang.of(context.getGame())));
+                event, Msg.of("common.interaction.stale").build(context.getGame()));
         return UNROUTED_HANDLER_ID;
     }
 

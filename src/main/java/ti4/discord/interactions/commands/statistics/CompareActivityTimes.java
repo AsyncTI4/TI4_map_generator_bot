@@ -14,7 +14,6 @@ import ti4.discord.interactions.commands.Subcommand;
 import ti4.helpers.Constants;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 class CompareActivityTimes extends Subcommand {
@@ -53,8 +52,7 @@ class CompareActivityTimes extends Subcommand {
             if (roleMembers.size() > MAX_ROLE_MEMBERS) {
                 MessageHelper.sendMessageToEventChannel(
                         event,
-                        Texts.getBean()
-                                .build(Msg.of("common.compareActivityTimes.roleHasMoreThan300"), Lang.of(event, null)));
+                        Msg.of("common.compareActivityTimes.roleHasMoreThan300").build(Lang.of(event, null)));
                 return;
             }
             members.addAll(roleMembers);
@@ -67,8 +65,7 @@ class CompareActivityTimes extends Subcommand {
         if (members.isEmpty()) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .build(Msg.of("common.compareActivityTimes.noValidPlayersOrRoles"), Lang.of(event, null)));
+                    Msg.of("common.compareActivityTimes.noValidPlayersOrRoles").build(Lang.of(event, null)));
             return;
         }
 

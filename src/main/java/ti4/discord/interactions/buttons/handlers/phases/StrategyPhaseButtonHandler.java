@@ -12,9 +12,7 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.omega_phase.PriorityTrackHelper;
 import ti4.helpers.thirtyk.ThirtyKSecretHooks;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.game.StartPhaseService;
 import ti4.service.player.RefreshCardsService;
@@ -28,7 +26,7 @@ class StrategyPhaseButtonHandler {
                 && PriorityTrackHelper.getPriorityTrack(game).stream().anyMatch(Objects::isNull)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().build(Msg.of("status.phaseControl.priority"), Lang.of(game)));
+                    Msg.of("status.phaseControl.priority").build(game));
             PriorityTrackHelper.PrintPriorityTrack(game);
             return;
         }
@@ -39,15 +37,15 @@ class StrategyPhaseButtonHandler {
     @ButtonHandler("proceed_to_strategy")
     public static void proceedToStrategy(ButtonInteractionEvent event, Game game) {
         RelitigateLLButtonHandler.clearExtraAgenda(game);
-        String readiedCardsString = Texts.getBean().build(Msg.of("status.phaseControl.planets"), Lang.of(game));
+        String readiedCardsString = Msg.of("status.phaseControl.planets").build(game);
         if (game.isOmegaPhaseMode()) {
-            readiedCardsString = Texts.getBean().build(Msg.of("status.phaseControl.cards"), Lang.of(game));
+            readiedCardsString = Msg.of("status.phaseControl.cards").build(game);
         }
         if (game.hasAnyPriorityTrackMode()) {
             if (PriorityTrackHelper.getPriorityTrack(game).stream().anyMatch(Objects::isNull)) {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        Texts.getBean().build(Msg.of("status.phaseControl.priority"), Lang.of(game)));
+                        Msg.of("status.phaseControl.priority").build(game));
                 PriorityTrackHelper.PrintPriorityTrack(game);
                 return;
             }

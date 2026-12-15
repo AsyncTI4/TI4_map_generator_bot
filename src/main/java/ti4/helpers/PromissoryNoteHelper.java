@@ -48,7 +48,6 @@ import ti4.i18n.Lang;
 import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.MessageHelper;
@@ -447,7 +446,7 @@ public class PromissoryNoteHelper {
             List<Button> buttons = ButtonHelper.getButtonsToRemoveYourCC(player, game, event, "kortalipn");
             MessageChannel channel = player.getCorrectChannel();
             MessageHelper.sendMessageToChannelWithButtons(
-                    channel, Texts.getBean().build(Msg.of("common.game.removeCommand"), Lang.of(game)), buttons);
+                    channel, Msg.of("common.game.removeCommand").build(game), buttons);
         }
         if ("ragh".equalsIgnoreCase(id)) {
             MessageHelper.sendMessageToCorrectChannelWithButtons(
@@ -998,6 +997,6 @@ public class PromissoryNoteHelper {
     }
 
     private static String text(Msg msg, SupportedLanguage lang, Game game) {
-        return Texts.getBean().build(msg, lang);
+        return msg.build(lang);
     }
 }

@@ -50,7 +50,6 @@ import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.agenda.IsPlayerElectedService;
@@ -820,7 +819,7 @@ public class CardsInfoService {
         }
         RiftSetModeService.addCapturedUnitsButton(buttons, game);
 
-        String message = Texts.getBean().build(Msg.of("cardsinfo.buttons.prompt"), lang);
+        String message = Msg.of("cardsinfo.buttons.prompt").build(lang);
 
         // Refresh the various buttons if they're the last message in the thread
         playerCardsInfoThread

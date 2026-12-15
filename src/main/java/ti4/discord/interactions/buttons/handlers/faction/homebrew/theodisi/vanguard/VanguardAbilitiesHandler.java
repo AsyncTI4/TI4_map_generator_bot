@@ -14,9 +14,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
@@ -56,7 +54,7 @@ public class VanguardAbilitiesHandler {
         if (player.getTg() < 3) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    Texts.getBean().build(Msg.of("common.vanguardAbilities.doNotAtLeast3"), Lang.of(game)));
+                    Msg.of("common.vanguardAbilities.doNotAtLeast3").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -73,7 +71,7 @@ public class VanguardAbilitiesHandler {
         if (techs.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    Texts.getBean().build(Msg.of("common.vanguardAbilities.doNotAnyTechnologiesZero"), Lang.of(game)));
+                    Msg.of("common.vanguardAbilities.doNotAnyTechnologiesZero").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }

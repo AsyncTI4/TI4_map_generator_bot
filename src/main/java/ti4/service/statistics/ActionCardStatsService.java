@@ -37,7 +37,6 @@ import ti4.game.persistence.ConsumeGameUtility;
 import ti4.helpers.ActionCardHelper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.ActionCardModel;
 import ti4.model.DeckModel;
@@ -86,8 +85,7 @@ public class ActionCardStatsService {
         if (options.weights().total() <= 0 || options.weights().hasNegative()) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .build(Msg.of("common.actionCardStats.impactScoreWeightsCannotBe"), Lang.of(event, null)));
+                    Msg.of("common.actionCardStats.impactScoreWeightsCannotBe").build(Lang.of(event, null)));
             return;
         }
         StatisticsPipeline.queue(event, () -> showActionCardStats(event, options));

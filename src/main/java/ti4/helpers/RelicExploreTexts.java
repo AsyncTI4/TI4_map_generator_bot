@@ -8,7 +8,6 @@ import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 
 @UtilityClass
 public class RelicExploreTexts {
@@ -18,11 +17,11 @@ public class RelicExploreTexts {
     }
 
     public static String text(Msg msg, Player player) {
-        return Texts.getBean().build(msg, lang(player));
+        return msg.build(lang(player));
     }
 
     public static String text(Msg msg, Game game) {
-        return Texts.getBean().build(msg, Lang.of(game));
+        return msg.build(game);
     }
 
     public static Msg withPlayer(Msg msg, Player player, PlayerForm form) {

@@ -6,7 +6,6 @@ import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.model.Source.ComponentSource;
 import ti4.service.emoji.FactionEmojis;
 
@@ -36,12 +35,10 @@ public class TomeCardModel implements ModelInterface, EmbeddableModel {
     public MessageEmbed getRepresentationEmbed(SupportedLanguage language) {
         return new EmbedBuilder()
                 .setTitle(FactionEmojis.xyrix + " " + name)
-                .setDescription(Texts.getBean()
-                        .build(
-                                Msg.of("common.embed.tome")
-                                        .with("first", firstRoundText)
-                                        .with("other", text),
-                                language))
+                .setDescription(Msg.of("common.embed.tome")
+                        .with("first", firstRoundText)
+                        .with("other", text)
+                        .build(language))
                 .setColor(new Color(95, 80, 44))
                 .setFooter(alias)
                 .build();

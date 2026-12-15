@@ -16,7 +16,6 @@ import ti4.helpers.RandomHelper;
 import ti4.helpers.settingsFramework.menus.MiltySettings;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.FactionModel;
 import ti4.model.MapPositionMapper;
@@ -437,23 +436,19 @@ public class MiltyRandomSetupService {
         if (sumMins > specs.numFactions) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("common.miltyRandomSetup.factionSourceMinimumsSumWhich")
-                                            .with("sumMins", String.valueOf(sumMins))
-                                            .with("specs", String.valueOf(specs.numFactions)),
-                                    Lang.of(event, null)));
+                    Msg.of("common.miltyRandomSetup.factionSourceMinimumsSumWhich")
+                            .with("sumMins", String.valueOf(sumMins))
+                            .with("specs", String.valueOf(specs.numFactions))
+                            .build(Lang.of(event, null)));
             return "Could not start random setup, fix the error and try again";
         }
         if (sumMaxes < specs.numFactions) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("common.miltyRandomSetup.factionSourceMaximumsSumWhich")
-                                            .with("sumMaxes", String.valueOf(sumMaxes))
-                                            .with("specs", String.valueOf(specs.numFactions)),
-                                    Lang.of(event, null)));
+                    Msg.of("common.miltyRandomSetup.factionSourceMaximumsSumWhich")
+                            .with("sumMaxes", String.valueOf(sumMaxes))
+                            .with("specs", String.valueOf(specs.numFactions))
+                            .build(Lang.of(event, null)));
             return "Could not start random setup, fix the error and try again";
         }
         return null;

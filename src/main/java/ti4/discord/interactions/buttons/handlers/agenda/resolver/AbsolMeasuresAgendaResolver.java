@@ -5,9 +5,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ActionCardHelper;
 import ti4.helpers.AgendaHelper;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 public class AbsolMeasuresAgendaResolver implements ForAgainstAgendaResolver {
@@ -25,7 +23,7 @@ public class AbsolMeasuresAgendaResolver implements ForAgainstAgendaResolver {
             p2.setStrategicCC(p2.getStrategicCC());
         }
         MessageHelper.sendMessageToChannel(
-                game.getMainGameChannel(), Texts.getBean().build(Msg.of("agenda.ballot.measures"), Lang.of(game)));
+                game.getMainGameChannel(), Msg.of("agenda.ballot.measures").build(game));
     }
 
     @Override

@@ -28,7 +28,6 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.image.map.MapSegment;
 import ti4.message.MessageHelper;
 import ti4.model.BoardPosition;
@@ -275,7 +274,7 @@ public class SystemPickerService {
         if (area.isEmpty()) {
             MessageHelper.sendMessageToChannelWithButtons(
                     event.getMessageChannel(),
-                    Texts.getBean().build(Msg.of("common.systemPicker.partMapNoLongerAvailable"), Lang.of(game)),
+                    Msg.of("common.systemPicker.partMapNoLongerAvailable").build(game),
                     ButtonHelper.getPossibleRings(player, game));
             ButtonHelper.deleteMessage(event);
             return;

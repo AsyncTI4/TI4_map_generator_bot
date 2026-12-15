@@ -8,7 +8,6 @@ import lombok.experimental.UtilityClass;
 import ti4.game.Game;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 
 @UtilityClass
 public class WinningPathComparisonService {
@@ -23,31 +22,26 @@ public class WinningPathComparisonService {
             int winningPathCount = winningPathCounts.getOrDefault(winningPath, 1);
             double winningPathPercent = winningPathCount / (double) gamesWithWinnerCount;
             int rank = getWinningPathCommonality(winningPathCounts, winningPathCount);
-            sb.append(Texts.getBean()
-                            .build(
-                                    Msg.of("common.conclusion.stats")
-                                            .with("games", Integer.toString(gamesWithWinnerCount))
-                                            .with("vp", victoryPointTotal)
-                                            .with("players", playerCount)
-                                            .with("times", winningPathCount - 1)
-                                            .with(
-                                                    "ordinal",
-                                                    Lang.of(game).isEnglish()
-                                                            ? (rank == 1 ? "" : ordinal(rank))
-                                                            : Integer.toString(rank))
-                                            .with("paths", winningPathCounts.size())
-                                            .with("percent", formatPercent(winningPathPercent)),
-                                    Lang.of(game)))
+            sb.append(Msg.of("common.conclusion.stats")
+                            .with("games", Integer.toString(gamesWithWinnerCount))
+                            .with("vp", victoryPointTotal)
+                            .with("players", playerCount)
+                            .with("times", winningPathCount - 1)
+                            .with(
+                                    "ordinal",
+                                    Lang.of(game).isEnglish()
+                                            ? (rank == 1 ? "" : ordinal(rank))
+                                            : Integer.toString(rank))
+                            .with("paths", winningPathCounts.size())
+                            .with("percent", formatPercent(winningPathPercent))
+                            .build(game))
                     .append('\n');
             if (winningPathCount == 1) {
-                sb.append(Texts.getBean().build(Msg.of("common.conclusion.first"), Lang.of(game)))
-                        .append('\n');
+                sb.append(Msg.of("common.conclusion.first").build(game)).append('\n');
             } else if (winningPathPercent <= 0.005) {
-                sb.append(Texts.getBean().build(Msg.of("common.conclusion.rare"), Lang.of(game)))
-                        .append('\n');
+                sb.append(Msg.of("common.conclusion.rare").build(game)).append('\n');
             } else if (winningPathPercent <= 0.01) {
-                sb.append(Texts.getBean().build(Msg.of("common.conclusion.unusual"), Lang.of(game)))
-                        .append('\n');
+                sb.append(Msg.of("common.conclusion.unusual").build(game)).append('\n');
             }
         }
         return sb.toString();

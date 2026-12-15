@@ -9,9 +9,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -63,11 +61,9 @@ class PlaceDrawableCard extends GameStateSubcommand {
         if (deck == null || !isCardTypeValid(deckType, cardId)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("setup.placeDrawableCard.cardIdNotValidSelected")
-                                            .with("cardId", String.valueOf(cardId)),
-                                    Lang.of(game)));
+                    Msg.of("setup.placeDrawableCard.cardIdNotValidSelected")
+                            .with("cardId", String.valueOf(cardId))
+                            .build(game));
             return;
         }
 
@@ -79,12 +75,10 @@ class PlaceDrawableCard extends GameStateSubcommand {
         }
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Texts.getBean()
-                        .build(
-                                Msg.of("setup.placeDrawableCard.placedCardOtherDeck")
-                                        .with("position", String.valueOf(position))
-                                        .with("deckType", String.valueOf(deckType.replace('_', ' '))),
-                                Lang.of(game)));
+                Msg.of("setup.placeDrawableCard.placedCardOtherDeck")
+                        .with("position", String.valueOf(position))
+                        .with("deckType", String.valueOf(deckType.replace('_', ' ')))
+                        .build(game));
     }
 
     private List<String> getDeck(Game game, String deckType) {

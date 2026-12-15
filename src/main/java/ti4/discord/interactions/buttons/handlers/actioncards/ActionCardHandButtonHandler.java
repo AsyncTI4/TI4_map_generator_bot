@@ -28,7 +28,6 @@ import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.MessageHelper;
@@ -155,7 +154,7 @@ class ActionCardHandButtonHandler {
         }
         if (drawHydromorphic && !player.hasTech("thmorphag")) {
             MessageHelper.sendEphemeralMessageToEventChannel(
-                    event, Texts.getBean().build(Msg.of("ac.effect.relays"), Lang.of(game)));
+                    event, Msg.of("ac.effect.relays").build(game));
             return;
         }
 
@@ -163,7 +162,7 @@ class ActionCardHandButtonHandler {
 
         if (channel == null) {
             event.getChannel()
-                    .sendMessage(Texts.getBean().build(Msg.of("ac.effect.noChannel"), Lang.of(game)))
+                    .sendMessage(Msg.of("ac.effect.noChannel").build(game))
                     .queue(Consumers.nop(), BotLogger::catchRestError);
             return;
         }
@@ -214,7 +213,7 @@ class ActionCardHandButtonHandler {
                 ActionCardHelper.drawActionCards(player, 1);
                 List<Button> systemButtons = StartTurnService.getStartOfTurnButtons(player, game, true, event);
                 MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, Texts.getBean().build(Msg.of("ac.effect.next"), Lang.of(game)), systemButtons);
+                        channel2, Msg.of("ac.effect.next").build(game), systemButtons);
             }
             ButtonHelper.checkACLimit(game, player);
             if (!retainButtons) {
@@ -386,7 +385,7 @@ class ActionCardHandButtonHandler {
     }
 
     private static String text(Msg msg, SupportedLanguage lang, Game game) {
-        return Texts.getBean().build(msg, lang);
+        return msg.build(lang);
     }
 
     @ButtonHandler("drawActionCards_")

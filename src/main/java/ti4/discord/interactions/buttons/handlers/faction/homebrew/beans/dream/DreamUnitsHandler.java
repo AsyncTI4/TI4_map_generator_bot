@@ -19,7 +19,6 @@ import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.leader.CommanderUnlockCheckService;
@@ -207,12 +206,12 @@ public class DreamUnitsHandler {
                 || DreamAbilitiesHandler.hasNexusToken(tile)
                 || !getLiturgyDestinations(game, player, activeTile).contains(tile)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().build(Msg.of("common.game.nexusInvalidPlacement"), Lang.of(game)));
+                    event, Msg.of("common.game.nexusInvalidPlacement").build(game));
             return;
         }
         if (!addNexusTokenToTile(game, tile)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().build(Msg.of("common.game.nexusInvalidPlacement"), Lang.of(game)));
+                    event, Msg.of("common.game.nexusInvalidPlacement").build(game));
             return;
         }
         ButtonHelper.deleteMessage(event);
@@ -227,7 +226,7 @@ public class DreamUnitsHandler {
         String[] parts = TO_.split(buttonID.replace("dream_move_nexus", ""));
         if (parts.length != 2) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().build(Msg.of("common.game.nexusRequest"), Lang.of(game)));
+                    event, Msg.of("common.game.nexusRequest").build(game));
             return;
         }
         Tile fromTile = game.getTileByPosition(parts[0]);
@@ -240,12 +239,12 @@ public class DreamUnitsHandler {
                 || fromTile.getPosition().equals(toTile.getPosition())
                 || !getLiturgyDestinations(game, player, activeTile).contains(toTile)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().build(Msg.of("common.game.nexusInvalidMove"), Lang.of(game)));
+                    event, Msg.of("common.game.nexusInvalidMove").build(game));
             return;
         }
         if (!moveNexusTokenBetweenTiles(player, fromTile, toTile)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().build(Msg.of("common.game.nexusAbsent"), Lang.of(game)));
+                    event, Msg.of("common.game.nexusAbsent").build(game));
             return;
         }
         ButtonHelper.deleteMessage(event);
@@ -399,7 +398,7 @@ public class DreamUnitsHandler {
         if (parts.length != 2) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean().build(Msg.of("common.dreamUnits.couldNotParseRecurringPayment"), Lang.of(game)));
+                    Msg.of("common.dreamUnits.couldNotParseRecurringPayment").build(game));
             return;
         }
 
@@ -408,7 +407,7 @@ public class DreamUnitsHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean().build(Msg.of("common.dreamUnits.thereNoValidPlanetsRecurring"), Lang.of(game)));
+                    Msg.of("common.dreamUnits.thereNoValidPlanetsRecurring").build(game));
             return;
         }
 
@@ -427,7 +426,7 @@ public class DreamUnitsHandler {
         if (parts.length != 2) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean().build(Msg.of("common.dreamUnits.couldNotParseRecurringPlacement"), Lang.of(game)));
+                    Msg.of("common.dreamUnits.couldNotParseRecurringPlacement").build(game));
             return;
         }
         int remaining = Integer.parseInt(parts[0]);
@@ -435,8 +434,8 @@ public class DreamUnitsHandler {
         if (planetParts.length != 2) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .build(Msg.of("common.dreamUnits.couldNotParseRecurringDestination"), Lang.of(game)));
+                    Msg.of("common.dreamUnits.couldNotParseRecurringDestination")
+                            .build(game));
             return;
         }
 
@@ -446,7 +445,7 @@ public class DreamUnitsHandler {
                 || getRecurringMechPlanetButtons(game, player, remaining, planetParts[1]).stream()
                         .noneMatch(button -> button.getCustomId().equals(buttonID))) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().build(Msg.of("common.dreamUnits.notValidPlanetRecurring"), Lang.of(game)));
+                    event, Msg.of("common.dreamUnits.notValidPlanetRecurring").build(game));
             return;
         }
 

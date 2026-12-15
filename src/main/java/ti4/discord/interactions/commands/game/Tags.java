@@ -6,7 +6,6 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 class Tags extends GameStateSubcommand {
@@ -20,7 +19,7 @@ class Tags extends GameStateSubcommand {
         Button button = Buttons.green("editTags~MDL", Msg.of("setup.tags.editTags.button"), Lang.of(getGame()));
         MessageHelper.sendMessageToChannelWithButton(
                 event.getChannel(),
-                Texts.getBean().build(Msg.of("setup.tags.pressBelowButtonEditGame"), Lang.of(getGame())),
+                Msg.of("setup.tags.pressBelowButtonEditGame").build(getGame()),
                 button);
     }
 }

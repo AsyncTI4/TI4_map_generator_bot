@@ -48,7 +48,6 @@ import ti4.helpers.ThreadArchiveHelper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.image.io.ImageHelper;
 import ti4.image.io.ImageResources;
 import ti4.image.io.ImageUploads;
@@ -504,15 +503,13 @@ public class CreateGameService {
             return;
         }
         String botGetStartedMessage =
-                Texts.getBean().build(Msg.of("setup.create.bot").with("ping", game.getPing()), Lang.of(game));
+                Msg.of("setup.create.bot").with("ping", game.getPing()).build(game);
         MessageHelper.sendMessageToChannelAndPin(botThread, botGetStartedMessage);
         MessageHelper.sendMessageToChannelAndPin(
                 botThread,
-                Texts.getBean()
-                        .build(
-                                Msg.of("setup.create.liveMap")
-                                        .with("url", "https://www.AsyncTI4.com/game/" + game.getName()),
-                                Lang.of(game)));
+                Msg.of("setup.create.liveMap")
+                        .with("url", "https://www.AsyncTI4.com/game/" + game.getName())
+                        .build(game));
     }
 
     private static void sendMessageAboutAggressionMetas(Game game) {
@@ -538,14 +535,14 @@ public class CreateGameService {
 
     private static void introductionToActionsChannel(Game game) {
         String actionsGetStartedMessage =
-                Texts.getBean().build(Msg.of("setup.create.actions").with("ping", game.getPing()), Lang.of(game));
+                Msg.of("setup.create.actions").with("ping", game.getPing()).build(game);
         MessageHelper.sendMessageToChannelAndPin(game.getActionsChannel(), actionsGetStartedMessage);
     }
 
     private static void introductionToTableTalkChannel(Game game) {
         TextChannel chatChannel = game.getTableTalkChannel();
         String tabletalkGetStartedMessage =
-                Texts.getBean().build(Msg.of("setup.create.tableTalk").with("ping", game.getPing()), Lang.of(game));
+                Msg.of("setup.create.tableTalk").with("ping", game.getPing()).build(game);
         // +
         // game.getPing()
         // + " if you are playing with strangers, you should take a few moments at the start here to discuss how you're

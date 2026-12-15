@@ -24,7 +24,6 @@ import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.StatusCleanupService;
@@ -201,9 +200,8 @@ class StatusPhaseButtonHandler {
         }
         game.setStoredValue(player.getFaction() + "round" + game.getRound() + "PO", "None");
         FowScoringStatusService.refresh(game, player);
-        String reply = game.isFowMode()
-                ? Texts.getBean().build(Msg.of("status.scoring.noPublicScored"), Lang.of(player))
-                : null;
+        String reply =
+                game.isFowMode() ? Msg.of("status.scoring.noPublicScored").build(player) : null;
         ReactionService.addReaction(event, game, player, reply);
         String key2 = "queueToScorePOs";
         String key3 = "potentialScorePOBlockers";
@@ -233,7 +231,7 @@ class StatusPhaseButtonHandler {
         List<Button> soButtons = SecretObjectiveHelper.getUnscoredSecretObjectiveButtons(player);
         if (!soButtons.isEmpty()) {
             MessageHelper.sendMessageToEventChannelWithEphemeralButtons(
-                    event, Texts.getBean().build(Msg.of("status.scoring.chooseSecret"), Lang.of(game)), soButtons);
+                    event, Msg.of("status.scoring.chooseSecret").build(game), soButtons);
         } else {
             MessageHelper.sendEphemeralMessageToEventChannel(event, Msg.of("status.scoring.noSecretsToScore"), game);
         }
@@ -284,7 +282,7 @@ class StatusPhaseButtonHandler {
         }
         SupportedLanguage lang = Lang.of(game);
         Arg.Value winner = game.isFowMode()
-                ? Arg.raw(Texts.getBean().build(Msg.of(Arg.FOG_SOMEONE), lang))
+                ? Arg.raw(Msg.of(Arg.FOG_SOMEONE).build(lang))
                 : Arg.player(queuedWinner.get(), PlayerForm.REPRESENTATION_NO_PING);
         List<Button> buttons = List.of(
                 Buttons.red("confirmTurnOffForcedScoring", Msg.of("status.forcedOrder.confirm.button"), lang),

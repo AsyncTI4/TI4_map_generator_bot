@@ -11,9 +11,7 @@ import org.apache.commons.lang3.StringUtils;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.TileHelper;
 import ti4.model.TileModel;
@@ -56,11 +54,11 @@ public class TacticalFogService {
         if (!active) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean().build(Msg.of("fow.tacticalFog.tacticalFogDisabledSystemsPlayers"), Lang.of(game)));
+                    Msg.of("fow.tacticalFog.tacticalFogDisabledSystemsPlayers").build(game));
             return;
         }
         MessageHelper.sendMessageToEventChannel(
-                event, Texts.getBean().build(Msg.of("fow.tacticalFog.tacticalFogEnabledSettingsWere"), Lang.of(game)));
+                event, Msg.of("fow.tacticalFog.tacticalFogEnabledSettingsWere").build(game));
         TacticalFogPanel.post(game);
     }
 
@@ -161,14 +159,11 @@ public class TacticalFogService {
         chart(game);
         MessageHelper.sendMessageToChannel(
                 GMService.getGMChannel(game),
-                Texts.getBean()
-                        .build(
-                                Msg.of("fow.tacticalFog.tacticalFogChartedSystemsEvery")
-                                        .with(
-                                                "chartedSystems",
-                                                String.valueOf(
-                                                        chartedSystems(game).size())),
-                                Lang.of(game)));
+                Msg.of("fow.tacticalFog.tacticalFogChartedSystemsEvery")
+                        .with(
+                                "chartedSystems",
+                                String.valueOf(chartedSystems(game).size()))
+                        .build(game));
     }
 
     public static boolean isChartedOnly(Game game, Player player, String position) {

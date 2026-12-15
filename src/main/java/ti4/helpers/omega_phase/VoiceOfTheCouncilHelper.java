@@ -6,9 +6,7 @@ import ti4.game.Player;
 import ti4.helpers.AgendaHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.objectives.CustomObjective;
 
@@ -33,8 +31,8 @@ public final class VoiceOfTheCouncilHelper {
         if (lawID == null || poID == null) {
             MessageHelper.sendMessageToChannel(
                     game.getActionsChannel(),
-                    Texts.getBean()
-                            .build(Msg.of("common.voiceOfTheCouncil.cannotElectVoiceCouncilMissing"), Lang.of(game)));
+                    Msg.of("common.voiceOfTheCouncil.cannotElectVoiceCouncilMissing")
+                            .build(game));
             return;
         }
 

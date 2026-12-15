@@ -22,9 +22,7 @@ import ti4.helpers.ButtonHelperModifyUnits;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitKey;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.UnitModel;
@@ -73,7 +71,7 @@ public class ThronesThroneHandler {
         Tile tile = game.getTileByPosition(tilePos);
         if (tile == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Texts.getBean().build(Msg.of("common.game.tileUnknown"), Lang.of(game)));
+                    event.getMessageChannel(), Msg.of("common.game.tileUnknown").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -96,7 +94,7 @@ public class ThronesThroneHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Texts.getBean().build(Msg.of("common.thronesThrone.selectUnitWishDestroyAnd"), Lang.of(game)),
+                Msg.of("common.thronesThrone.selectUnitWishDestroyAnd").build(game),
                 buttons);
 
         ButtonHelper.deleteMessage(event);
@@ -217,7 +215,7 @@ public class ThronesThroneHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Texts.getBean().build(Msg.of("common.thronesThrone.produce2DifferentShipTypes"), Lang.of(game)),
+                Msg.of("common.thronesThrone.produce2DifferentShipTypes").build(game),
                 productionButtons);
 
         ButtonHelper.deleteMessage(event);

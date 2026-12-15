@@ -14,7 +14,6 @@ import ti4.discord.interactions.routing.GuardedBy;
 import ti4.game.Game;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.componentsV2.PanelView;
 import ti4.service.fow.AnonymousCommsService;
 import ti4.service.fow.FOWPlusService;
@@ -56,7 +55,7 @@ final class FowSetupPanelFog {
     private static PanelView overview(Game game) {
         StringBuilder text = new StringBuilder("**")
                 .append(FOWOptionService.status(game))
-                .append(Texts.getBean().build(Msg.of("fow.panel.explain"), Lang.of(game)))
+                .append(Msg.of("fow.panel.explain").build(game))
                 .append(FogPresetService.presetList(game))
                 .append("\n\n");
         for (FOWOptionCategory category : FOWOptionCategory.values()) {
@@ -67,10 +66,7 @@ final class FowSetupPanelFog {
             text.append("**")
                     .append(category.title(game))
                     .append(":** ")
-                    .append(
-                            on.isEmpty()
-                                    ? Texts.getBean().build(Msg.of("fow.panel.allOff"), Lang.of(game))
-                                    : String.join(", ", on))
+                    .append(on.isEmpty() ? Msg.of("fow.panel.allOff").build(game) : String.join(", ", on))
                     .append('\n');
         }
         FogPreset current = FogPresetService.matching(game).orElse(null);
@@ -102,7 +98,7 @@ final class FowSetupPanelFog {
     private static PanelView options(Game game, FOWOptionCategory tab) {
         List<ContainerChildComponent> body = new ArrayList<>();
         body.add(TextDisplay.of(
-                Texts.getBean().build(Msg.of("fow.panel.wizardHeading").with("tab", tab.title(game)), Lang.of(game))));
+                Msg.of("fow.panel.wizardHeading").with("tab", tab.title(game)).build(game)));
         body.addAll(FOWOptionService.optionSections(game, tab, TOGGLE_PREFIX));
         List<Button> tools = new ArrayList<>();
         tools.add(Buttons.blue(FOWPLUS, "FoW+ ..."));

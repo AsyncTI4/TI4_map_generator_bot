@@ -16,7 +16,6 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.UnusedCommanderHelper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -36,17 +35,15 @@ class BrokeredAllianceAcd2ButtonHandler {
         paymentButtons.add(Buttons.doneExhaustingPlanetsSpitItOut(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .build(
-                                Msg.of("ac.effect.spend").with("player", player.getRepresentationUnfogged()),
-                                Lang.of(game)),
+                Msg.of("ac.effect.spend")
+                        .with("player", player.getRepresentationUnfogged())
+                        .build(game),
                 paymentButtons);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .build(
-                                Msg.of("ac.effect.reveal").with("player", player.getRepresentationUnfogged()),
-                                Lang.of(game)),
+                Msg.of("ac.effect.reveal")
+                        .with("player", player.getRepresentationUnfogged())
+                        .build(game),
                 List.of(Buttons.green(
                         player.factionButtonChecker() + "brokeredAllianceReveal",
                         Msg.of("ac.effect.reveal.button"),
@@ -82,10 +79,9 @@ class BrokeredAllianceAcd2ButtonHandler {
         }
         MessageHelper.sendMessageToChannelWithEmbed(
                 game.getActionsChannel(),
-                Texts.getBean()
-                        .build(
-                                Msg.of("ac.effect.revealed").with("player", player.getRepresentationNoPing()),
-                                Lang.of(game)),
+                Msg.of("ac.effect.revealed")
+                        .with("player", player.getRepresentationNoPing())
+                        .build(game),
                 Mapper.getLeader(commander).getRepresentationEmbed(false, true, false, false, false, Lang.of(game)));
         if (buttons.isEmpty()) {
             purgeAndGainTokens(player, game, commander);
@@ -93,10 +89,9 @@ class BrokeredAllianceAcd2ButtonHandler {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 game.getActionsChannel(),
-                Texts.getBean()
-                        .build(
-                                Msg.of("ac.effect.permission").with("player", player.getRepresentationNoPing()),
-                                Lang.of(game)),
+                Msg.of("ac.effect.permission")
+                        .with("player", player.getRepresentationNoPing())
+                        .build(game),
                 buttons);
     }
 
@@ -114,15 +109,11 @@ class BrokeredAllianceAcd2ButtonHandler {
         acting.getLeader(commander).ifPresent(leader -> leader.setLocked(false));
         MessageHelper.sendMessageToChannel(
                 game.getActionsChannel(),
-                Texts.getBean()
-                        .build(
-                                Msg.of("ac.effect.allowed")
-                                        .with("player", player.getRepresentationNoPing())
-                                        .with("acting", acting.getRepresentationNoPing())
-                                        .with(
-                                                "leader",
-                                                Mapper.getLeader(commander).getName()),
-                                Lang.of(game)));
+                Msg.of("ac.effect.allowed")
+                        .with("player", player.getRepresentationNoPing())
+                        .with("acting", acting.getRepresentationNoPing())
+                        .with("leader", Mapper.getLeader(commander).getName())
+                        .build(game));
     }
 
     @ButtonHandler("brokeredAllianceRefuse_")
@@ -137,10 +128,9 @@ class BrokeredAllianceAcd2ButtonHandler {
         game.setStoredValue(REFUSED_KEY_PREFIX + acting.getFaction(), String.join(",", refused));
         MessageHelper.sendMessageToChannel(
                 game.getActionsChannel(),
-                Texts.getBean()
-                        .build(
-                                Msg.of("ac.effect.refused").with("player", player.getRepresentationNoPing()),
-                                Lang.of(game)));
+                Msg.of("ac.effect.refused")
+                        .with("player", player.getRepresentationNoPing())
+                        .build(game));
 
         boolean everyoneRefused = game.getRealPlayers().stream()
                 .filter(other -> other != acting)
@@ -158,21 +148,15 @@ class BrokeredAllianceAcd2ButtonHandler {
         game.setStoredValue(PURGED_ALLIES_KEY, String.join(",", purged));
         MessageHelper.sendMessageToChannel(
                 game.getActionsChannel(),
-                Texts.getBean()
-                        .build(
-                                Msg.of("ac.effect.purged")
-                                        .with(
-                                                "leader",
-                                                Mapper.getLeader(commander).getName()),
-                                Lang.of(game)));
+                Msg.of("ac.effect.purged")
+                        .with("leader", Mapper.getLeader(commander).getName())
+                        .build(game));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .build(
-                                Msg.of("ac.effect.tokens")
-                                        .with("player", player.getRepresentationUnfogged())
-                                        .with("tokens", player.getCCRepresentation()),
-                                Lang.of(game)),
+                Msg.of("ac.effect.tokens")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with("tokens", player.getCCRepresentation())
+                        .build(game),
                 ButtonHelper.getGainCCButtons(player));
     }
 

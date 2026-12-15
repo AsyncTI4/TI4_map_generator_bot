@@ -39,7 +39,6 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.GameMessageType;
 import ti4.message.MessageHelper;
@@ -134,10 +133,8 @@ public class AuctionFrankenDraftService {
             if (category == DraftCategory.DRAFTORDER) {
                 MessageHelper.sendMessageToChannel(
                         auctionLogChannel(game),
-                        Texts.getBean()
-                                .build(
-                                        Msg.of("setup.auctionFrankenDraft.tablePositionsCannotBeBanned"),
-                                        Lang.of(game)));
+                        Msg.of("setup.auctionFrankenDraft.tablePositionsCannotBeBanned")
+                                .build(game));
             } else {
                 MessageHelper.sendMessageToChannel(
                         auctionLogChannel(game),
@@ -412,14 +409,14 @@ public class AuctionFrankenDraftService {
             }
             MessageHelper.sendMessageToChannelWithButton(
                     player.getCardsInfoThread(),
-                    Texts.getBean()
-                            .build(Msg.of("setup.auctionFrankenDraft.mayBotSelectFirstRemaining"), Lang.of(game)),
+                    Msg.of("setup.auctionFrankenDraft.mayBotSelectFirstRemaining")
+                            .build(game),
                     Buttons.gray(
                             player.factionButtonChecker() + ACTION_PREFIX + ";auto;" + nomination, "Toggle Auto-pick"));
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    Texts.getBean()
-                            .build(Msg.of("setup.auctionFrankenDraft.optionallyRankComponentsAutoPick"), Lang.of(game)),
+                    Msg.of("setup.auctionFrankenDraft.optionallyRankComponentsAutoPick")
+                            .build(game),
                     rankButtons(game, player, nomination));
             sendDraftedComponentsButton(player);
         }
@@ -566,7 +563,7 @@ public class AuctionFrankenDraftService {
         if (allNominationsComplete(game)) {
             set(game, "phase", "complete");
             MessageHelper.sendMessageToChannel(
-                    auctionChannel(game), Texts.getBean().build(Msg.of("common.game.auctionEnd"), Lang.of(game)));
+                    auctionChannel(game), Msg.of("common.game.auctionEnd").build(game));
             sendFinalDraftedComponentsSummary(game);
             MessageHelper.sendMessageToChannel(
                     auctionLogChannel(game),
@@ -813,10 +810,7 @@ public class AuctionFrankenDraftService {
     private void sendDraftedComponentsButton(Player player) {
         MessageHelper.sendMessageToChannelWithButton(
                 player.getCardsInfoThread(),
-                Texts.getBean()
-                        .build(
-                                Msg.of("setup.auctionFrankenDraft.viewComponentsDraftedSoFar"),
-                                Lang.of(player.getGame())),
+                Msg.of("setup.auctionFrankenDraft.viewComponentsDraftedSoFar").build(player.getGame()),
                 Buttons.gray(
                         player.factionButtonChecker() + ACTION_PREFIX + ";showDrafted", "Show Drafted Components"));
     }
@@ -825,8 +819,7 @@ public class AuctionFrankenDraftService {
         List<DraftItem> drafted = player.getDraftHand().Contents;
         if (drafted.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(),
-                    Texts.getBean().build(Msg.of("common.game.yourDraft"), Lang.of(player.getGame())));
+                    player.getCardsInfoThread(), Msg.of("common.game.yourDraft").build(player.getGame()));
             return;
         }
         String prefix = "__Your Drafted Components__\n";
@@ -940,7 +933,7 @@ public class AuctionFrankenDraftService {
         }
         if (!hasDraftedComponents)
             MessageHelper.sendMessageToChannel(
-                    thread, Texts.getBean().build(Msg.of("common.game.draftEmpty"), Lang.of(game)));
+                    thread, Msg.of("common.game.draftEmpty").build(game));
     }
 
     private String draftedComponentsSummary(Game game, List<String> aliases) {

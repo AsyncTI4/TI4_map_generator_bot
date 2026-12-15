@@ -17,7 +17,6 @@ import ti4.game.Player;
 import ti4.helpers.StringHelper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.componentsV2.ComponentPanel;
 import ti4.message.componentsV2.MessageV2Builder;
 
@@ -43,8 +42,8 @@ public class FrankenFactionDisplay {
                 index -> PAGE_BUTTON_PREFIX + index,
                 page,
                 pages.size(),
-                Texts.getBean().build(Msg.of("setup.bag.back"), Lang.of(game)),
-                Texts.getBean().build(Msg.of("setup.bag.next"), Lang.of(game))));
+                Msg.of("setup.bag.back").build(game),
+                Msg.of("setup.bag.next").build(game)));
         if (canFinish) {
             buttons.add(Buttons.red("finishedBuilding", Msg.of("setup.bag.done.button"), Lang.of(game)));
         }

@@ -14,7 +14,6 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperTacticalAction;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.StrategyCardModel;
@@ -27,7 +26,7 @@ class WarfareStrategyCardButtonHandler {
         List<Button> buttons = ButtonHelper.getButtonsToRemoveYourCC(player, game, event, "warfare");
         MessageChannel channel = player.getCorrectChannel();
         MessageHelper.sendMessageToChannelWithButtons(
-                channel, Texts.getBean().build(Msg.of("scs.warfare.removeToken"), Lang.of(player)), buttons);
+                channel, Msg.of("scs.warfare.removeToken").build(player), buttons);
     }
 
     @ButtonHandler("primaryOfTeWarfare")
@@ -44,7 +43,7 @@ class WarfareStrategyCardButtonHandler {
                 player.factionButtonChecker() + "beginTacticalTeWarfare",
                 Msg.of("scs.warfare.perform.button"),
                 Lang.of(player)));
-        String message = Texts.getBean().build(Msg.of("scs.warfare.prompt"), Lang.of(player));
+        String message = Msg.of("scs.warfare.prompt").build(player);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
     }
 

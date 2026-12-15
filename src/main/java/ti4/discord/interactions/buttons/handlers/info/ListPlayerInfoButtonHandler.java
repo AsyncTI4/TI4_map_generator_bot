@@ -17,7 +17,6 @@ import ti4.helpers.Helper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -34,9 +33,7 @@ class ListPlayerInfoButtonHandler {
     @ButtonHandler(value = "gameInfoButtons", save = false)
     public static void offerInfoButtons(ButtonInteractionEvent event, Game game) {
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getMessageChannel(),
-                Texts.getBean().build(Msg.of("cardsinfo.categories.prompt"), Lang.of(game)),
-                infoButtons(game));
+                event.getMessageChannel(), Msg.of("cardsinfo.categories.prompt").build(game), infoButtons(game));
     }
 
     static List<Button> infoButtons(Game game) {

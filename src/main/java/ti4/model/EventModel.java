@@ -13,7 +13,6 @@ import net.dv8tion.jda.api.entities.MessageEmbed;
 import software.amazon.awssdk.utils.StringUtils;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.model.Source.ComponentSource;
 
 @Data
@@ -132,17 +131,17 @@ public class EventModel implements ModelInterface, EmbeddableModel {
 
         eb.setColor(Color.black);
         String heading = switch (getCategoryDescription()) {
-            case "immediate" -> Texts.getBean().build(Msg.of("common.embed.event.immediate"), language);
-            case "temporary" -> Texts.getBean().build(Msg.of("common.embed.event.temporary"), language);
-            case "permanent" -> Texts.getBean().build(Msg.of("common.embed.event.permanent"), language);
+            case "immediate" -> Msg.of("common.embed.event.immediate").build(language);
+            case "temporary" -> Msg.of("common.embed.event.temporary").build(language);
+            case "permanent" -> Msg.of("common.embed.event.permanent").build(language);
             default -> StringUtils.capitalize(getCategoryDescription()) + " " + getType();
         };
         eb.addField(heading, getText(), false);
         if (includeID)
-            eb.setFooter(Texts.getBean()
-                    .build(
-                            Msg.of("common.embed.source").with("id", alias).with("source", String.valueOf(source)),
-                            language));
+            eb.setFooter(Msg.of("common.embed.source")
+                    .with("id", alias)
+                    .with("source", String.valueOf(source))
+                    .build(language));
         return eb.build();
     }
 

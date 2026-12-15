@@ -29,9 +29,7 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.thirtyk.ThirtyKTransactions;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.option.FOWOptionService.FOWOption;
@@ -78,7 +76,7 @@ public class FowCommunicationThreadService {
                     if (!newCommPartners.isEmpty()) {
                         MessageHelper.sendMessageToChannelWithButton(
                                 player.getPrivateChannel(),
-                                Texts.getBean().build(Msg.of("common.game.comms"), Lang.of(game)),
+                                Msg.of("common.game.comms").build(game),
                                 Buttons.blue(
                                         "fowComms_"
                                                 + newCommPartners.stream()
@@ -186,22 +184,18 @@ public class FowCommunicationThreadService {
                         .onErrorFlatMap(err -> {
                             MessageHelper.sendMessageToChannel(
                                     feedback,
-                                    Texts.getBean()
-                                            .build(
-                                                    Msg.of("fow.fowCommunicationThread.errorDeletingThread")
-                                                            .with("threadName", String.valueOf(threadName))
-                                                            .with("error", String.valueOf(err.getMessage())),
-                                                    Lang.of(game)));
+                                    Msg.of("fow.fowCommunicationThread.errorDeletingThread")
+                                            .with("threadName", String.valueOf(threadName))
+                                            .with("error", String.valueOf(err.getMessage()))
+                                            .build(game));
                             return null;
                         })
                         .queueAfter(1, TimeUnit.SECONDS);
                 MessageHelper.sendMessageToChannel(
                         feedback,
-                        Texts.getBean()
-                                .build(
-                                        Msg.of("fow.fowCommunicationThread.deletedThread")
-                                                .with("threadName", String.valueOf(threadName)),
-                                        Lang.of(game)));
+                        Msg.of("fow.fowCommunicationThread.deletedThread")
+                                .with("threadName", String.valueOf(threadName))
+                                .build(game));
             }
         });
     }
@@ -381,11 +375,9 @@ public class FowCommunicationThreadService {
         } else {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("fow.fowCommunicationThread.playerWasNotFound")
-                                            .with("color", String.valueOf(color)),
-                                    Lang.of(game)));
+                    Msg.of("fow.fowCommunicationThread.playerWasNotFound")
+                            .with("color", String.valueOf(color))
+                            .build(game));
         }
     }
 }

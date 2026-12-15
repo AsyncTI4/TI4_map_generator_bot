@@ -5,9 +5,7 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.draft.DraftManager;
 
@@ -40,7 +38,7 @@ class DraftManagerReplacePlayer extends GameStateSubcommand {
                     event.getOption(Constants.UNKNOWN_DRAFT_USER_ID_OPTION).getAsString();
         } else {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.removePlayer"), Lang.of(game)));
+                    event.getChannel(), Msg.of("common.game.removePlayer").build(game));
             return;
         }
         String newPlayerUserId = event.getOption(Constants.PLAYER2).getAsUser().getId();
@@ -51,23 +49,19 @@ class DraftManagerReplacePlayer extends GameStateSubcommand {
             }
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("setup.draftManagerReplacePlayer.replacedPlayerDraft")
-                                            .with("oldPlayerUserId", String.valueOf(oldPlayerUserId))
-                                            .with(
-                                                    "game",
-                                                    String.valueOf(game.getPlayer(newPlayerUserId)
-                                                            .getPing())),
-                                    Lang.of(game)));
+                    Msg.of("setup.draftManagerReplacePlayer.replacedPlayerDraft")
+                            .with("oldPlayerUserId", String.valueOf(oldPlayerUserId))
+                            .with(
+                                    "game",
+                                    String.valueOf(
+                                            game.getPlayer(newPlayerUserId).getPing()))
+                            .build(game));
         } catch (IllegalArgumentException e) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("setup.draftManagerReplacePlayer.couldNotReplacePlayerDraft")
-                                            .with("error", String.valueOf(e.getMessage())),
-                                    Lang.of(game)));
+                    Msg.of("setup.draftManagerReplacePlayer.couldNotReplacePlayerDraft")
+                            .with("error", String.valueOf(e.getMessage()))
+                            .build(game));
         }
     }
 }

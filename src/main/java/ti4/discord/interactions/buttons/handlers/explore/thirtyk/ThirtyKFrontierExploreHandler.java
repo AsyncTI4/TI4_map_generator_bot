@@ -32,9 +32,7 @@ import ti4.helpers.Units.UnitType;
 import ti4.helpers.thirtyk.ThirtyKCards;
 import ti4.helpers.thirtyk.ThirtyKDistance;
 import ti4.helpers.thirtyk.ThirtyKTransactions;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.image.io.ImageResources;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -106,17 +104,15 @@ public class ThirtyKFrontierExploreHandler {
         if (tile == null || home == null || home == tile) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("explore.thirtyKFrontierExplore.recallSignalSputtersButThere"),
-                                    Lang.of(game)));
+                    Msg.of("explore.thirtyKFrontierExplore.recallSignalSputtersButThere")
+                            .build(game));
             return;
         }
         if (ThirtyKExploreSupport.otherPlayersHaveShips(game, player, home)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .build(Msg.of("explore.thirtyKFrontierExplore.faultySignalCallsFleetHome"), Lang.of(game)));
+                    Msg.of("explore.thirtyKFrontierExplore.faultySignalCallsFleetHome")
+                            .build(game));
             return;
         }
         sendFaultySignalButtons(event, game, player, tile, home);
@@ -135,8 +131,8 @@ public class ThirtyKFrontierExploreHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .build(Msg.of("explore.thirtyKFrontierExplore.noShipsLeftSystemMove"), Lang.of(game)));
+                    Msg.of("explore.thirtyKFrontierExplore.noShipsLeftSystemMove")
+                            .build(game));
             return;
         }
         List<Button> choices = new ArrayList<>(buttons);
@@ -169,12 +165,10 @@ public class ThirtyKFrontierExploreHandler {
                 > 0) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("explore.thirtyKFrontierExplore.answeringFaultyRecallSends1")
-                                            .with("player", String.valueOf(player.getRepresentationNoPing()))
-                                            .with("type", String.valueOf(type.humanReadableName())),
-                                    Lang.of(game)));
+                    Msg.of("explore.thirtyKFrontierExplore.answeringFaultyRecallSends1")
+                            .with("player", String.valueOf(player.getRepresentationNoPing()))
+                            .with("type", String.valueOf(type.humanReadableName()))
+                            .build(game));
         }
         ButtonHelper.deleteMessage(event);
         sendFaultySignalButtons(event, game, player, tile, home);
@@ -193,17 +187,15 @@ public class ThirtyKFrontierExploreHandler {
         if (affected.isEmpty()) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .build(Msg.of("explore.thirtyKFrontierExplore.fuelSourceHasNoCommand"), Lang.of(game)));
+                    Msg.of("explore.thirtyKFrontierExplore.fuelSourceHasNoCommand")
+                            .build(game));
             return;
         }
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Texts.getBean()
-                        .build(
-                                Msg.of("explore.thirtyKFrontierExplore.fuelSourceTopsUpEvery")
-                                        .with("affected", String.valueOf(affected.size())),
-                                Lang.of(game)));
+                Msg.of("explore.thirtyKFrontierExplore.fuelSourceTopsUpEvery")
+                        .with("affected", String.valueOf(affected.size()))
+                        .build(game));
         for (Player other : affected) {
             if (other == player || !game.isFowMode()) continue;
             MessageHelper.sendMessageToChannel(
@@ -219,19 +211,15 @@ public class ThirtyKFrontierExploreHandler {
         if (player.getActionCards().isEmpty()) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("explore.thirtyKFrontierExplore.replicationArraysFindNothingConsume"),
-                                    Lang.of(game)));
+                    Msg.of("explore.thirtyKFrontierExplore.replicationArraysFindNothingConsume")
+                            .build(game));
             ActionCardHelper.pickACardFromDiscardStep1(game, player);
             return;
         }
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Texts.getBean()
-                        .build(
-                                Msg.of("explore.thirtyKFrontierExplore.replicationArraysHumLifeDiscard"),
-                                Lang.of(game)));
+                Msg.of("explore.thirtyKFrontierExplore.replicationArraysHumLifeDiscard")
+                        .build(game));
         sendReplicationDiscardButtons(player);
     }
 
@@ -260,7 +248,7 @@ public class ThirtyKFrontierExploreHandler {
                 .orElse(null);
         if (cardID == null || !game.discardActionCard(player.getUserID(), number)) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Texts.getBean().build(Msg.of("common.game.actionGone"), Lang.of(game)));
+                    event.getMessageChannel(), Msg.of("common.game.actionGone").build(game));
             return;
         }
         MessageHelper.sendMessageToChannel(
@@ -301,11 +289,9 @@ public class ThirtyKFrontierExploreHandler {
         }
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Texts.getBean()
-                        .build(
-                                Msg.of("explore.thirtyKFrontierExplore.contagionDriftsIntoVoidOther")
-                                        .with("count", placed.size()),
-                                Lang.of(game)));
+                Msg.of("explore.thirtyKFrontierExplore.contagionDriftsIntoVoidOther")
+                        .with("count", placed.size())
+                        .build(game));
     }
 
     public static void resolveItsATrap(GenericInteractionCreateEvent event, Game game, Player player, Tile tile) {
@@ -320,7 +306,7 @@ public class ThirtyKFrontierExploreHandler {
         if (trapper.isEmpty()) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean().build(Msg.of("explore.thirtyKFrontierExplore.trapSetButNoPlayer"), Lang.of(game)));
+                    Msg.of("explore.thirtyKFrontierExplore.trapSetButNoPlayer").build(game));
             return;
         }
         Player chosen = trapper.get();
@@ -370,10 +356,8 @@ public class ThirtyKFrontierExploreHandler {
         DestroyUnitService.destroyAllUnitsInSystem(event, tile, game, false);
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Texts.getBean()
-                        .build(
-                                Msg.of("explore.thirtyKFrontierExplore.resonanceCascadeTearsThroughSystem"),
-                                Lang.of(game)));
+                Msg.of("explore.thirtyKFrontierExplore.resonanceCascadeTearsThroughSystem")
+                        .build(game));
         shipCostByPlayer.forEach((other, cost) -> rewardSympathies(event, game, player, other, cost));
     }
 
@@ -437,8 +421,8 @@ public class ThirtyKFrontierExploreHandler {
         if (player.getSecretsUnscored().isEmpty()) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .build(Msg.of("explore.thirtyKFrontierExplore.ponderNebulaeButNoUnscored"), Lang.of(game)));
+                    Msg.of("explore.thirtyKFrontierExplore.ponderNebulaeButNoUnscored")
+                            .build(game));
             return;
         }
         List<Button> buttons = new ArrayList<>();
@@ -457,7 +441,7 @@ public class ThirtyKFrontierExploreHandler {
                 choices);
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Texts.getBean().build(Msg.of("explore.thirtyKFrontierExplore.gazeIntoNebulaSSlow"), Lang.of(game)));
+                Msg.of("explore.thirtyKFrontierExplore.gazeIntoNebulaSSlow").build(game));
     }
 
     @ButtonHandler(PONDER_DISCARD)
@@ -466,10 +450,8 @@ public class ThirtyKFrontierExploreHandler {
         if (!game.discardSecretObjective(player.getUserID(), number)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("explore.thirtyKFrontierExplore.secretObjectiveNoLongerHand"),
-                                    Lang.of(game)));
+                    Msg.of("explore.thirtyKFrontierExplore.secretObjectiveNoLongerHand")
+                            .build(game));
             return;
         }
         ButtonHelper.deleteMessage(event);
@@ -482,26 +464,22 @@ public class ThirtyKFrontierExploreHandler {
         if (tile == null || speaker == null) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .build(Msg.of("explore.thirtyKFrontierExplore.thereNoSpeakerResolveWe"), Lang.of(game)));
+                    Msg.of("explore.thirtyKFrontierExplore.thereNoSpeakerResolveWe")
+                            .build(game));
             return;
         }
         if (!hasUnitsInSpace(player, tile)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("explore.thirtyKFrontierExplore.navigatorsHopelesslyLostButNo"),
-                                    Lang.of(game)));
+                    Msg.of("explore.thirtyKFrontierExplore.navigatorsHopelesslyLostButNo")
+                            .build(game));
             return;
         }
         if (!game.isFowMode() && lostCaptainTargets(game, speaker, player, tile).isEmpty()) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("explore.thirtyKFrontierExplore.navigatorsFindNoEmptySystem"),
-                                    Lang.of(game)));
+                    Msg.of("explore.thirtyKFrontierExplore.navigatorsFindNoEmptySystem")
+                            .build(game));
             return;
         }
         game.setStoredValue(WERE_LOST_PENDING_KEY, player.getFaction() + "+" + tile.getPosition());
@@ -510,8 +488,8 @@ public class ThirtyKFrontierExploreHandler {
                 : "the ships in " + tile.getRepresentationForButtons(game, speaker);
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Texts.getBean()
-                        .build(Msg.of("explore.thirtyKFrontierExplore.chartsWrongAndStarsUnfamiliar"), Lang.of(game)));
+                Msg.of("explore.thirtyKFrontierExplore.chartsWrongAndStarsUnfamiliar")
+                        .build(game));
         MessageHelper.sendMessageToChannelWithButtons(
                 speaker.getCorrectChannel(),
                 speaker.getRepresentationUnfogged() + ", choose a system without planets or other players' ships; "
@@ -637,11 +615,9 @@ public class ThirtyKFrontierExploreHandler {
         tile.addToken(Mapper.getTokenID("asteroids"), Constants.SPACE);
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Texts.getBean()
-                        .build(
-                                Msg.of("explore.thirtyKFrontierExplore.asteroidFieldNoSensorCould")
-                                        .with("player", String.valueOf(player.getRepresentationNoPing())),
-                                Lang.of(game)));
+                Msg.of("explore.thirtyKFrontierExplore.asteroidFieldNoSensorCould")
+                        .with("player", String.valueOf(player.getRepresentationNoPing()))
+                        .build(game));
         if (!destroyedAny || player.hasTech("amd")) return;
         MessageHelper.sendMessageToEventChannelWithButtons(
                 event,
@@ -657,10 +633,8 @@ public class ThirtyKFrontierExploreHandler {
         if (relics.isEmpty()) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("explore.thirtyKFrontierExplore.relicDeckEmptyNothingRemains"),
-                                    Lang.of(game)));
+                    Msg.of("explore.thirtyKFrontierExplore.relicDeckEmptyNothingRemains")
+                            .build(game));
             return;
         }
         String revealed = relics.getFirst();
@@ -690,8 +664,8 @@ public class ThirtyKFrontierExploreHandler {
         if (!game.getAllRelics().remove(parts[1])) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .build(Msg.of("explore.thirtyKFrontierExplore.revealedRelicNoLongerRelic"), Lang.of(game)));
+                    Msg.of("explore.thirtyKFrontierExplore.revealedRelicNoLongerRelic")
+                            .build(game));
             return;
         }
         RelicHelper.gainRelicAndNotify(

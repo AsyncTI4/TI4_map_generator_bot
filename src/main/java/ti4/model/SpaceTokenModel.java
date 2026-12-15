@@ -10,7 +10,6 @@ import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.model.Source.ComponentSource;
 import ti4.model.WormholeModel.Wormhole;
 import ti4.service.emoji.ExploreEmojis;
@@ -124,10 +123,9 @@ public class SpaceTokenModel implements TokenModelInterface, EmbeddableModel {
         if (isAsteroids()) sb.append(MiscEmojis.Asteroids);
         if (isScar()) sb.append(MiscEmojis.Anomaly);
         if (isFullPlanetToken)
-            sb.append(Texts.getBean()
-                    .build(
-                            Msg.of("common.embed.planetName").with("planet", String.valueOf(tokenPlanetName)),
-                            language));
+            sb.append(Msg.of("common.embed.planetName")
+                    .with("planet", String.valueOf(tokenPlanetName))
+                    .build(language));
         eb.setDescription(sb.toString());
 
         // Image
@@ -137,10 +135,9 @@ public class SpaceTokenModel implements TokenModelInterface, EmbeddableModel {
                 id);
 
         if (includeAliases)
-            eb.setFooter(Texts.getBean()
-                    .build(
-                            Msg.of("common.embed.tokenAliases").with("aliases", String.valueOf(getAliasList())),
-                            language));
+            eb.setFooter(Msg.of("common.embed.tokenAliases")
+                    .with("aliases", String.valueOf(getAliasList()))
+                    .build(language));
         return eb.build();
     }
 

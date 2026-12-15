@@ -64,7 +64,6 @@ import ti4.helpers.thundersedge.BreakthroughCommandHelper;
 import ti4.helpers.thundersedge.TeHelperAbilities;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.emoji.CardEmojis;
@@ -469,7 +468,7 @@ public class DestroyUnitService {
                     if (planet.isEmpty()) {
                         MessageHelper.sendMessageToChannel(
                                 player.getCorrectChannel(),
-                                Texts.getBean().build(Msg.of("common.game.commodityPlanet"), Lang.of(game)));
+                                Msg.of("common.game.commodityPlanet").build(game));
 
                     } else {
                         int newAmount = game.changeCommsOnPlanet(winnings, planet);

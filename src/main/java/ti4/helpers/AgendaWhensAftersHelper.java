@@ -29,7 +29,6 @@ import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.GameMessageType;
 import ti4.message.MessageHelper;
@@ -79,7 +78,7 @@ public final class AgendaWhensAftersHelper {
     }
 
     private static String text(Msg msg, SupportedLanguage lang, Game game) {
-        return Texts.getBean().build(msg, lang);
+        return msg.build(lang);
     }
 
     private static String correctChannelText(Msg msg, Player player) {
@@ -583,7 +582,7 @@ public final class AgendaWhensAftersHelper {
                                 } catch (NumberFormatException e) {
                                     MessageHelper.sendMessageToChannel(
                                             player.getCardsInfoThread(),
-                                            Texts.getBean().build(Msg.of("agenda.responses.missing"), Lang.of(game)));
+                                            Msg.of("agenda.responses.missing").build(game));
                                 }
                                 resolveWhenQueue(event, game);
                                 offerEveryoneWhensQueue(game);
@@ -669,10 +668,8 @@ public final class AgendaWhensAftersHelper {
                                     MessageHelper.sendMessageToChannel(
                                             game.getMainGameChannel(),
                                             game.getPing() + " "
-                                                    + Texts.getBean()
-                                                            .build(
-                                                                    Msg.of("agenda.responses.conspirators"),
-                                                                    Lang.of(game)));
+                                                    + Msg.of("agenda.responses.conspirators")
+                                                            .build(game));
                                     if (!game.isFowMode()) {
                                         AgendaHelper.listVoteCount(game, game.getMainGameChannel());
                                     }
@@ -711,8 +708,8 @@ public final class AgendaWhensAftersHelper {
                                     MessageHelper.sendMessageToChannelWithFactionReact(
                                             player.getCorrectChannel(),
                                             player.getRepresentation()
-                                                    + Texts.getBean()
-                                                            .build(Msg.of("agenda.responses.target"), Lang.of(game)),
+                                                    + Msg.of("agenda.responses.target")
+                                                            .build(game),
                                             game,
                                             player,
                                             riderButtons);
@@ -723,10 +720,8 @@ public final class AgendaWhensAftersHelper {
                                     MessageHelper.sendMessageToChannelWithFactionReact(
                                             player.getCorrectChannel(),
                                             player.getRepresentation()
-                                                    + Texts.getBean()
-                                                            .build(
-                                                                    Msg.of("agenda.responses.kleptoTarget"),
-                                                                    Lang.of(game)),
+                                                    + Msg.of("agenda.responses.kleptoTarget")
+                                                            .build(game),
                                             game,
                                             player,
                                             riderButtons);
@@ -1307,7 +1302,7 @@ public final class AgendaWhensAftersHelper {
                 }
                 if ("fin".equalsIgnoreCase(pnKey)) {
                     MessageHelper.sendMessageToChannel(
-                            mainGameChannel, Texts.getBean().build(Msg.of("agenda.responses.noEdyn"), Lang.of(game)));
+                            mainGameChannel, Msg.of("agenda.responses.noEdyn").build(game));
                     return;
                 }
             } else if ("Kyro Rider".equalsIgnoreCase(riderName)) {
@@ -1318,7 +1313,7 @@ public final class AgendaWhensAftersHelper {
                 }
                 if ("fin".equalsIgnoreCase(pnKey)) {
                     MessageHelper.sendMessageToChannel(
-                            mainGameChannel, Texts.getBean().build(Msg.of("agenda.responses.noKyro"), Lang.of(game)));
+                            mainGameChannel, Msg.of("agenda.responses.noKyro").build(game));
                     return;
                 }
             }
@@ -1339,7 +1334,7 @@ public final class AgendaWhensAftersHelper {
                 MessageHelper.sendMessageToChannel(
                         game.getMainGameChannel(),
                         game.getPing() + " "
-                                + Texts.getBean().build(Msg.of("agenda.responses.conspirators"), Lang.of(game)));
+                                + Msg.of("agenda.responses.conspirators").build(game));
                 if (!game.isFowMode()) {
                     AgendaHelper.listVoteCount(game, game.getMainGameChannel());
                 }

@@ -9,9 +9,7 @@ import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.breakthrough.EidolonMaximumService;
@@ -46,6 +44,6 @@ class CardsInfoButtonHandler {
             return;
         }
         MessageHelper.sendMessageEmbedsToCardsInfoThread(
-                player, Texts.getBean().build(Msg.of("cardsinfo.knownHands.header"), Lang.of(player)), embeds);
+                player, Msg.of("cardsinfo.knownHands.header").build(player), embeds);
     }
 }

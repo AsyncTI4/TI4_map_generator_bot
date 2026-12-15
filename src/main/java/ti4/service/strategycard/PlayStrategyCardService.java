@@ -352,8 +352,9 @@ public class PlayStrategyCardService {
                 && !player.getFaction().equalsIgnoreCase(game.getStoredValue("kyroHeroPlayer"))) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean()
-                            .build(Msg.of("scs.reminder.kyro").with("player", player.getRepresentation()), lang));
+                    Msg.of("scs.reminder.kyro")
+                            .with("player", player.getRepresentation())
+                            .build(lang));
         }
 
         // Politics Agenda Draw Buttons
@@ -372,8 +373,9 @@ public class PlayStrategyCardService {
 
         // Cryypter's Additional Look at Top Agenda Buttons
         if (scModel.usesAutomationForSCID("cryypter_3")) {
-            String lookAtTopMessage = Texts.getBean()
-                    .build(Msg.of("scs.reminder.agendas").with("player", player.getRepresentation()), lang);
+            String lookAtTopMessage = Msg.of("scs.reminder.agendas")
+                    .with("player", player.getRepresentation())
+                    .build(lang);
             Button draw2Agenda = Buttons.green(
                     player.factionButtonChecker() + "agendaLookAt[count:2][lookAtBottom:false]",
                     Msg.of("scs.actions.agendas.button"),
@@ -452,12 +454,10 @@ public class PlayStrategyCardService {
                 if (IsPlayerElectedService.isPlayerElected(game, player3, "tk-endorse")) {
                     MessageHelper.sendMessageToChannel(
                             player3.getCardsInfoThread(),
-                            Texts.getBean()
-                                    .build(
-                                            Msg.of("scs.follow.offer.endorse")
-                                                    .with("player", player3.getRepresentationUnfogged())
-                                                    .with("card", stratCardName),
-                                            Lang.of(player3)));
+                            Msg.of("scs.follow.offer.endorse")
+                                    .with("player", player3.getRepresentationUnfogged())
+                                    .with("card", stratCardName)
+                                    .build(player3));
                     continue;
                 }
 
@@ -483,12 +483,10 @@ public class PlayStrategyCardService {
                     empNMahButtons.addFirst(cognitiveParallax);
                     MessageHelper.sendMessageToChannelWithButtons(
                             player3.getCardsInfoThread(),
-                            Texts.getBean()
-                                    .build(
-                                            Msg.of("scs.follow.offer.cognitive")
-                                                    .with("player", player3.getRepresentationUnfogged())
-                                                    .with("card", stratCardName),
-                                            Lang.of(player3)),
+                            Msg.of("scs.follow.offer.cognitive")
+                                    .with("player", player3.getRepresentationUnfogged())
+                                    .with("card", stratCardName)
+                                    .build(player3),
                             empNMahButtons);
                 }
                 if (player3.hasPlanet("alexandria")
@@ -496,12 +494,10 @@ public class PlayStrategyCardService {
                         && player3.getTacticalCC() + player3.getFleetCC() + player3.getStrategicCC() > 0) {
                     MessageHelper.sendMessageToChannelWithButtons(
                             player3.getCardsInfoThread(),
-                            Texts.getBean()
-                                    .build(
-                                            Msg.of("scs.follow.offer.iterative")
-                                                    .with("player", player3.getRepresentationUnfogged())
-                                                    .with("card", stratCardName),
-                                            Lang.of(player3)),
+                            Msg.of("scs.follow.offer.iterative")
+                                    .with("player", player3.getRepresentationUnfogged())
+                                    .with("card", stratCardName)
+                                    .build(player3),
                             List.of(alexandria, deleteB));
                 }
                 if (player3.hasUnexhaustedLeader("mahactagent")) {
@@ -580,7 +576,7 @@ public class PlayStrategyCardService {
                 && "evenfall_sc".equalsIgnoreCase(game.getScSetID())
                 && ButtonHelper.doesPlayerControlRexOrOpponentHS(player, game)) {
             String warfareDone2 = player.getRepresentationUnfogged()
-                    + Texts.getBean().build(Msg.of("scs.follow.evenfall"), Lang.of(game));
+                    + Msg.of("scs.follow.evenfall").build(game);
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), warfareDone2);
             for (Tile tile : game.getTileMap().values()) {
                 if (tile.isHomeSystem(game)) {
@@ -628,16 +624,16 @@ public class PlayStrategyCardService {
             graceButtons.add(Buttons.declineDeleteButtons(lang));
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("scs.reminder.grace").with("player", player.getRepresentationUnfogged()),
-                                    lang),
+                    Msg.of("scs.reminder.grace")
+                            .with("player", player.getRepresentationUnfogged())
+                            .build(lang),
                     graceButtons);
         }
         OnyxxaAbilityHandler.onStrategyCardPlayed(game, player, scToPlay);
         if (player.hasAbility("matters_of_state")) {
-            String message2 = Texts.getBean()
-                    .build(Msg.of("scs.reminder.balance").with("player", player.getRepresentationUnfogged()), lang);
+            String message2 = Msg.of("scs.reminder.balance")
+                    .with("player", player.getRepresentationUnfogged())
+                    .build(lang);
             List<Button> buttons2 = ButtonHelper.getBalanceButtons(player);
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message2, buttons2);
         }
@@ -676,7 +672,9 @@ public class PlayStrategyCardService {
         if (player.hasRelicReady("new_moonphase")) {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    Texts.getBean().build(Msg.of("scs.reminder.moon").with("player", player.getRepresentation()), lang),
+                    Msg.of("scs.reminder.moon")
+                            .with("player", player.getRepresentation())
+                            .build(lang),
                     List.of(AeternaAbilityHandler.getNewMoonButton(player), Buttons.declineDeleteButtons(lang)));
         }
         if (player.hasPlayablePromissoryInHand("thpnverydith")) {

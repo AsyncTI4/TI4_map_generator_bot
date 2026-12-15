@@ -16,7 +16,6 @@ import ti4.helpers.ButtonHelperCommanders;
 import ti4.helpers.Helper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.strategycard.PlayStrategyCardService;
@@ -51,23 +50,21 @@ class WinnuButtonHandler {
                         || player.getStrategicCC() < 1)) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("common.faction.winnu.invalid").with("player", player.getRepresentation()),
-                                    Lang.of(game)));
+                    Msg.of("common.faction.winnu.invalid")
+                            .with("player", player.getRepresentation())
+                            .build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
         if (isBlueReverieOverrule) {
             player.setStrategicCC(player.getStrategicCC() - 1);
             ButtonHelperCommanders.resolveMuaatCommanderCheck(
-                    player, game, event, Texts.getBean().build(Msg.of("common.faction.winnu.resolved"), Lang.of(game)));
+                    player, game, event, Msg.of("common.faction.winnu.resolved").build(game));
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("common.faction.winnu.spent").with("player", player.getRepresentation()),
-                                    Lang.of(game)));
+                    Msg.of("common.faction.winnu.spent")
+                            .with("player", player.getRepresentation())
+                            .build(game));
         }
         PlayStrategyCardService.playSC(event, sc, game, game.getMainGameChannel(), player, true, isOverrule);
         if (isOverrule) {
@@ -76,11 +73,9 @@ class WinnuButtonHandler {
         if (isOverrule && sc == 5 && !game.isFowMode()) {
             MessageHelper.sendMessageToChannel(
                     game.getMainGameChannel(),
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("common.faction.winnu.replenish")
-                                            .with("player", player.getRepresentationUnfogged()),
-                                    Lang.of(game)));
+                    Msg.of("common.faction.winnu.replenish")
+                            .with("player", player.getRepresentationUnfogged())
+                            .build(game));
         }
         if (!isOverrule) {
             offerFollowPermissionButtons(game, player, sc);
@@ -102,12 +97,10 @@ class WinnuButtonHandler {
             }
         }
         buttons.add(Buttons.red("deleteButtons", Msg.of("common.faction.winnu.done.button"), Lang.of(game)));
-        String message = Texts.getBean()
-                .build(
-                        Msg.of("common.faction.winnu.choose")
-                                .with("player", player.getRepresentation())
-                                .with("card", Helper.getSCName(sc, game)),
-                        Lang.of(game));
+        String message = Msg.of("common.faction.winnu.choose")
+                .with("player", player.getRepresentation())
+                .with("card", Helper.getSCName(sc, game))
+                .build(game);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
     }
 
@@ -121,15 +114,13 @@ class WinnuButtonHandler {
         }
         follower.removeFollowedSC(sc);
         String scName = Helper.getSCName(sc, game);
-        String message = Texts.getBean()
-                .build(
-                        Msg.of("common.faction.winnu.allow")
-                                .with("target", follower.getRepresentationUnfogged())
-                                .with("player", player.getFactionEmojiOrColor())
-                                .with("card", scName),
-                        Lang.of(game));
+        String message = Msg.of("common.faction.winnu.allow")
+                .with("target", follower.getRepresentationUnfogged())
+                .with("player", player.getFactionEmojiOrColor())
+                .with("card", scName)
+                .build(game);
         if (!"leadership".equalsIgnoreCase(scName)) {
-            message += " " + Texts.getBean().build(Msg.of("common.faction.winnu.cost"), Lang.of(game));
+            message += " " + Msg.of("common.faction.winnu.cost").build(game);
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 follower.getCorrectChannel(),

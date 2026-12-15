@@ -24,9 +24,7 @@ import ti4.game.Tile;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.MapPositionMapper;
@@ -268,12 +266,10 @@ public class BlindSelectionService {
             String hint = PLANET.equals(type) ? "planet" : UNIT_HOLDER.equals(type) ? "holder" : "system";
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("fow.blindSelection.couldNotReadShortForms")
-                                            .with("target", String.valueOf(target))
-                                            .with("hint", hint),
-                                    Lang.of(game)));
+                    Msg.of("fow.blindSelection.couldNotReadShortForms")
+                            .with("target", String.valueOf(target))
+                            .with("hint", hint)
+                            .build(game));
             return;
         }
 
@@ -304,10 +300,9 @@ public class BlindSelectionService {
 
         MessageHelper.sendMessageToChannelWithButton(
                 event.getChannel(),
-                Texts.getBean()
-                        .build(
-                                Msg.of("fow.blindSelection.targeting").with("target", String.valueOf(target)),
-                                Lang.of(game)),
+                Msg.of("fow.blindSelection.targeting")
+                        .with("target", String.valueOf(target))
+                        .build(game),
                 actionButton);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }

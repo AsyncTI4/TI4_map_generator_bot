@@ -25,9 +25,7 @@ import ti4.helpers.Constants;
 import ti4.helpers.DiceHelper.Die;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.RandomHelper;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.BreakthroughModel;
@@ -222,10 +220,8 @@ public class FractureService {
                     if (redTilesToPullFrom.isEmpty()) {
                         MessageHelper.sendMessageToChannel(
                                 player.getCorrectChannel(),
-                                Texts.getBean()
-                                        .build(
-                                                Msg.of("common.fracture.everyFractureSystemTileAlready"),
-                                                Lang.of(game)));
+                                Msg.of("common.fracture.everyFractureSystemTileAlready")
+                                        .build(game));
                         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
                         return;
                     }
@@ -337,19 +333,15 @@ public class FractureService {
             int layout = new Die(0).getResult();
             MessageHelper.sendMessageToChannel(
                     game.isFowMode() ? GMService.getGMChannel(game) : event.getMessageChannel(),
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("common.fracture.refractureLayoutRoll")
-                                            .with("diceEmojis", String.valueOf(DiceEmojis.getGrayDieEmoji(layout))),
-                                    Lang.of(game)));
+                    Msg.of("common.fracture.refractureLayoutRoll")
+                            .with("diceEmojis", String.valueOf(DiceEmojis.getGrayDieEmoji(layout)))
+                            .build(game));
             if (!RefractureLayoutRegistry.isConfigured(layout)) {
                 MessageHelper.sendMessageToChannel(
                         game.isFowMode() ? GMService.getGMChannel(game) : event.getMessageChannel(),
-                        Texts.getBean()
-                                .build(
-                                        Msg.of("common.fracture.refractureLayoutWasRolledBut")
-                                                .with("layout", String.valueOf(layout)),
-                                        Lang.of(game)));
+                        Msg.of("common.fracture.refractureLayoutWasRolledBut")
+                                .with("layout", String.valueOf(layout))
+                                .build(game));
                 return false;
             }
             boolean entered = layout == 1

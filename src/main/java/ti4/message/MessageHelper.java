@@ -65,7 +65,6 @@ import ti4.helpers.StringHelper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.i18n.leak.EnglishLeakCounter;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
@@ -182,7 +181,7 @@ public class MessageHelper {
     }
 
     private static String build(Msg message, SupportedLanguage lang) {
-        return Texts.getBean().build(message, lang);
+        return message.build(lang);
     }
 
     public static void sendMessageToEventChannelWithButtons(
@@ -767,12 +766,14 @@ public class MessageHelper {
     }
 
     public static String pageLabel(String label, SupportedLanguage lang) {
-        return Texts.getBean().build(Msg.of("common.paging.single").with("label", label), lang);
+        return Msg.of("common.paging.single").with("label", label).build(lang);
     }
 
     public static String pageRangeLabel(String first, String last, SupportedLanguage lang) {
-        return Texts.getBean()
-                .build(Msg.of("common.paging.range").with("first", first).with("last", last), lang);
+        return Msg.of("common.paging.range")
+                .with("first", first)
+                .with("last", last)
+                .build(lang);
     }
 
     private static void replyToMessage(
@@ -1562,22 +1563,22 @@ public class MessageHelper {
 
     public static void sendMessageToThread(
             MessageChannel channel, Msg title, SupportedLanguage language, List<String> blocks) {
-        String threadName = Texts.getBean().build(title, SupportedLanguage.EN);
+        String threadName = title.build(SupportedLanguage.EN);
         if (language == SupportedLanguage.EN || blocks == null || blocks.isEmpty()) {
             sendMessageToThread(channel, threadName, blocks);
             return;
         }
         List<String> translated = new ArrayList<>();
-        translated.add("## " + Texts.getBean().build(title, language) + "\n");
+        translated.add("## " + title.build(language) + "\n");
         translated.addAll(blocks);
         sendMessageToThread(channel, threadName, translated);
     }
 
     public static void sendMessageToThread(MessageChannel channel, Msg title, SupportedLanguage language, String body) {
-        String threadName = Texts.getBean().build(title, SupportedLanguage.EN);
+        String threadName = title.build(SupportedLanguage.EN);
         String message = language == SupportedLanguage.EN || body == null || body.isEmpty()
                 ? body
-                : "## " + Texts.getBean().build(title, language) + "\n" + body;
+                : "## " + title.build(language) + "\n" + body;
         sendMessageToThread(channel, threadName, message);
     }
 

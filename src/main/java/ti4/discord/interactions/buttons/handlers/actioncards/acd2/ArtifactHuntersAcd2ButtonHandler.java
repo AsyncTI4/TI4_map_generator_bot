@@ -12,7 +12,6 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.emoji.ExploreEmojis;
@@ -30,28 +29,24 @@ class ArtifactHuntersAcd2ButtonHandler {
         if (exploreButtons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("ac.effect.hunterNone").with("player", player.getRepresentationUnfogged()),
-                                    Lang.of(game)));
+                    Msg.of("ac.effect.hunterNone")
+                            .with("player", player.getRepresentationUnfogged())
+                            .build(game));
         } else {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("ac.effect.hunterPlanet").with("player", player.getRepresentationUnfogged()),
-                                    Lang.of(game)),
+                    Msg.of("ac.effect.hunterPlanet")
+                            .with("player", player.getRepresentationUnfogged())
+                            .build(game),
                     exploreButtons);
         }
 
         MessageHelper.sendMessageToChannelWithButton(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .build(
-                                Msg.of("ac.effect.hunterOffer")
-                                        .with("player", player.getRepresentationUnfogged())
-                                        .with("cost", RELIC_TG_COST),
-                                Lang.of(game)),
+                Msg.of("ac.effect.hunterOffer")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with("cost", RELIC_TG_COST)
+                        .build(game),
                 Buttons.green(
                         player.factionButtonChecker() + "artifactHuntersRelic",
                         Msg.of("ac.effect.purge.button"),
@@ -63,21 +58,18 @@ class ArtifactHuntersAcd2ButtonHandler {
         if (player.getTg() < RELIC_TG_COST) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("ac.effect.hunterPoor")
-                                            .with("player", player.getRepresentationUnfogged())
-                                            .with("cost", RELIC_TG_COST),
-                                    Lang.of(player.getGame())));
+                    Msg.of("ac.effect.hunterPoor")
+                            .with("player", player.getRepresentationUnfogged())
+                            .with("cost", RELIC_TG_COST)
+                            .build(player.getGame()));
             return;
         }
         if (player.getFragments().isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("ac.effect.hunterEmpty").with("player", player.getRepresentationUnfogged()),
-                                    Lang.of(player.getGame())));
+                    Msg.of("ac.effect.hunterEmpty")
+                            .with("player", player.getRepresentationUnfogged())
+                            .build(player.getGame()));
             return;
         }
 
@@ -94,12 +86,10 @@ class ArtifactHuntersAcd2ButtonHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .build(
-                                Msg.of("ac.effect.hunterPick")
-                                        .with("player", player.getRepresentationUnfogged())
-                                        .with("cost", RELIC_TG_COST),
-                                Lang.of(player.getGame())),
+                Msg.of("ac.effect.hunterPick")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with("cost", RELIC_TG_COST)
+                        .build(player.getGame()),
                 buttons);
     }
 
@@ -120,20 +110,17 @@ class ArtifactHuntersAcd2ButtonHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .build(
-                                Msg.of("ac.effect.hunterPaid")
-                                        .with("player", player.getRepresentationUnfogged())
-                                        .with("cost", RELIC_TG_COST)
-                                        .with("emoji", fragmentEmoji(fragId))
-                                        .with("fragment", fragmentLabel(player.getGame(), fragId)),
-                                Lang.of(game)));
+                Msg.of("ac.effect.hunterPaid")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with("cost", RELIC_TG_COST)
+                        .with("emoji", fragmentEmoji(fragId))
+                        .with("fragment", fragmentLabel(player.getGame(), fragId))
+                        .build(game));
         MessageHelper.sendMessageToChannelWithButton(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .build(
-                                Msg.of("ac.effect.drawRelic").with("player", player.getRepresentationUnfogged()),
-                                Lang.of(game)),
+                Msg.of("ac.effect.drawRelic")
+                        .with("player", player.getRepresentationUnfogged())
+                        .build(game),
                 Buttons.green(
                         player.factionButtonChecker() + "drawRelic",
                         Msg.of("scs.actions.relic.button"),
@@ -142,10 +129,10 @@ class ArtifactHuntersAcd2ButtonHandler {
 
     private static String fragmentLabel(Game game, String fragId) {
         return switch (Mapper.getExplore(fragId).getType().toLowerCase()) {
-            case "cultural" -> Texts.getBean().build(Msg.of("ac.effect.cultural"), Lang.of(game));
-            case "industrial" -> Texts.getBean().build(Msg.of("ac.effect.industrial"), Lang.of(game));
-            case "hazardous" -> Texts.getBean().build(Msg.of("ac.effect.hazardous"), Lang.of(game));
-            default -> Texts.getBean().build(Msg.of("ac.effect.unknown"), Lang.of(game));
+            case "cultural" -> Msg.of("ac.effect.cultural").build(game);
+            case "industrial" -> Msg.of("ac.effect.industrial").build(game);
+            case "hazardous" -> Msg.of("ac.effect.hazardous").build(game);
+            default -> Msg.of("ac.effect.unknown").build(game);
         };
     }
 

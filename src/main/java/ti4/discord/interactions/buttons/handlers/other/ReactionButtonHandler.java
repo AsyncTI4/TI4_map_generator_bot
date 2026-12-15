@@ -8,7 +8,6 @@ import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.service.button.ReactionService;
 import ti4.service.game.StartPhaseService;
 
@@ -27,6 +26,6 @@ class ReactionButtonHandler {
 
     static String readyForNextPhaseText(Game game, Player player) {
         Msg msg = Msg.of("status.end.readyFor.reaction").with("phase", StartPhaseService.statusEndNextPhase(game));
-        return Texts.getBean().build(msg, Lang.forCorrectChannel(player));
+        return msg.build(Lang.forCorrectChannel(player));
     }
 }

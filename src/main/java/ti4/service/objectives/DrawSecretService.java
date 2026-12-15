@@ -16,9 +16,7 @@ import ti4.helpers.SecretObjectiveHelper;
 import ti4.helpers.StringHelper;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -50,7 +48,7 @@ public class DrawSecretService {
             idsDrawn.add(game.drawSecretObjective(player.getUserID()));
         }
         if (event != null) {
-            MessageHelper.sendMessageToEventChannel(event, Texts.getBean().build(drewMsg, Lang.of(game)) + tnelisNote);
+            MessageHelper.sendMessageToEventChannel(event, drewMsg.build(game) + tnelisNote);
         }
         SecretObjectiveInfoService.sendSecretObjectiveInfo(game, player);
         if (player.hasAbility("multitasking")) {
@@ -71,7 +69,7 @@ public class DrawSecretService {
                     .toList();
             bevent.getHook()
                     .setEphemeral(true)
-                    .sendMessage(Texts.getBean().build(Msg.of("status.secret.drewList"), Lang.of(player)))
+                    .sendMessage(Msg.of("status.secret.drewList").build(player))
                     .addEmbeds(soEmbeds)
                     .queue(Consumers.nop(), BotLogger::catchRestError);
         }
@@ -116,11 +114,9 @@ public class DrawSecretService {
                 SecretObjectiveInfoService.sendSecretObjectiveInfoWithHeaderText(
                         game,
                         player,
-                        Texts.getBean()
-                                .build(
-                                        Msg.of("status.secret.dealtHeader")
-                                                .with("player", Arg.player(player, PlayerForm.UNFOGGED)),
-                                        Lang.of(player)),
+                        Msg.of("status.secret.dealtHeader")
+                                .with("player", Arg.player(player, PlayerForm.UNFOGGED))
+                                .build(player),
                         game.getRound() == 1,
                         false);
             }

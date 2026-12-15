@@ -20,9 +20,7 @@ import java.util.Map;
 import java.util.Set;
 import lombok.Getter;
 import ti4.game.Game;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.service.option.FOWOptionService.FOWOption;
 
 @Getter
@@ -76,7 +74,7 @@ public enum FogPreset {
     }
 
     public String title(Game game) {
-        return Texts.getBean().build(title, Lang.of(game));
+        return title.build(game);
     }
 
     private final Msg description;
@@ -86,7 +84,7 @@ public enum FogPreset {
     }
 
     public String description(Game game) {
-        return Texts.getBean().build(description, Lang.of(game));
+        return description.build(game);
     }
 
     private final boolean fowPlus;

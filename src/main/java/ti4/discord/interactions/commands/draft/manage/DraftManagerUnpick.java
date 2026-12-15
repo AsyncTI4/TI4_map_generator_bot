@@ -9,9 +9,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.draft.DraftManager;
 import ti4.service.draft.Draftable;
@@ -40,23 +38,19 @@ class DraftManagerUnpick extends GameStateSubcommand {
         if (draftable == null) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("setup.draftManagerMakePick.noDraftableType")
-                                            .with("draftableType", String.valueOf(draftableType)),
-                                    Lang.of(game)));
+                    Msg.of("setup.draftManagerMakePick.noDraftableType")
+                            .with("draftableType", String.valueOf(draftableType))
+                            .build(game));
             return;
         }
         List<String> playerIds = draftManager.getPlayersWithChoiceKey(draftableType, choiceKey);
         if (playerIds.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("setup.draftManagerUnpick.noPlayersPickedChoiceKey")
-                                            .with("choiceKey", String.valueOf(choiceKey))
-                                            .with("draftableType", String.valueOf(draftableType)),
-                                    Lang.of(game)));
+                    Msg.of("setup.draftManagerUnpick.noPlayersPickedChoiceKey")
+                            .with("choiceKey", String.valueOf(choiceKey))
+                            .with("draftableType", String.valueOf(draftableType))
+                            .build(game));
             return;
         }
 
@@ -75,12 +69,10 @@ class DraftManagerUnpick extends GameStateSubcommand {
                 .collect(Collectors.toList());
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                Texts.getBean()
-                        .build(
-                                Msg.of("setup.draftManagerUnpick.unpickedChoiceKeyDraftableType")
-                                        .with("choiceKey", String.valueOf(choiceKey))
-                                        .with("draftableType", String.valueOf(draftableType))
-                                        .with("players", String.join(", ", players)),
-                                Lang.of(game)));
+                Msg.of("setup.draftManagerUnpick.unpickedChoiceKeyDraftableType")
+                        .with("choiceKey", String.valueOf(choiceKey))
+                        .with("draftableType", String.valueOf(draftableType))
+                        .with("players", String.join(", ", players))
+                        .build(game));
     }
 }
