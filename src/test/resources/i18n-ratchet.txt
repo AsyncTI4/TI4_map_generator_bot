@@ -42,6 +42,8 @@ ti4.helpers.ButtonHelper 87
 ti4.helpers.ButtonHelperFactionSpecific 109
 # ti4.helpers.ButtonHelperAbilities: all official texts migrated; the rest is homebrew abilities (Discordant Stars, Blue Reverie, monuments, Augurs and others) and unit strings.
 ti4.helpers.ButtonHelperAbilities 56
+# ti4.helpers.ButtonHelperCommanders: the official (PoK and Thunder's Edge) commander texts migrated; the rest is homebrew commanders, the Genesis Corps line and names used as labels.
+ti4.helpers.ButtonHelperCommanders 25
 # ti4.helpers.ButtonHelperHeroes: the official (PoK and Thunder's Edge) hero texts migrated; the rest is homebrew heroes and planet, technology and strategy card names used as labels.
 ti4.helpers.ButtonHelperHeroes 48
 # Action cards (1-6a): the play flow, Sabotage window, hand, discard, draw, steal, Reverse Engineer, Twinning and Fog of War target pings moved to ac.* keys. 1-6b moved the per-card target prompts; ActionCardHelper keeps homebrew texts; the packages keep homebrew only (Hydromorphic, Riposte, Incubate, Cymiae, Scrap Metal, Astromantic Cloak, Ghost Protocol, Shameix's Bane, Oracle, Garbozia).
