@@ -1435,7 +1435,8 @@ public final class ButtonHelperTwilightsFall {
                 }
             }
         }
-        String threadName = "Remaining cards of type: " + type;
+        String threadName =
+                text(game, Msg.of("common.twilightsFall.deck.threadName").with("type", type));
         MessageHelper.sendMessageToThread(event.getChannel(), threadName, message);
         MessageHelper.sendMessageEmbedsToThread(event.getChannel(), threadName, embeds);
     }

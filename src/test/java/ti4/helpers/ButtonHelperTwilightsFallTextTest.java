@@ -91,6 +91,7 @@ class ButtonHelperTwilightsFallTextTest extends BaseTi4Test {
                 So, the %d cards in the deck could be any of these %d cards:""";
         assertThat(en("deck.withVeiled", Map.of("deck", 2, "veiled", 3, "total", 5, "type", type)))
                 .isEqualTo(String.format(withVeiled, 2, type, 3, type, 2, 5));
+        assertThat(en("deck.threadName", Map.of("type", type))).isEqualTo("Remaining cards of type: " + type);
         assertThat(en("deck.onlyVeiled", Map.of("veiled", 3, "type", type)))
                 .isEqualTo(String.format(
                         "The %s deck is empty. These are the %d veiled %s cards among players:", type, 3, type));
