@@ -27,6 +27,8 @@ ti4.service.fow.FOWCombatThreadMirroring 1
 # ti4.helpers.Helper and DeleteButtonsButtonHandler: the official production buttons, production summary, payment prompt and Done texts migrated (1-4d), then the vote and payment summaries, queued scoring, command token limit, speaker order and end-of-game texts; the rest is homebrew or other flows.
 ti4.helpers.Helper 16
 ti4.discord.interactions.buttons.handlers.other.DeleteButtonsButtonHandler 2
+# ti4.service.leader.PlayHeroService: the official (base, PoK, Thunder's Edge and Twilight's Fall) hero texts migrated; the rest is homebrew heroes.
+ti4.service.leader.PlayHeroService 31
 # ti4.service.combat.StartCombatService: combat start, thread intro, Space Cannon, ANTI-FIGHTER BARRAGE and official cards-info reminders migrated (1-5a), the official general combat buttons (1-5b); homebrew remains.
 ti4.service.combat.StartCombatService 57
 # ti4.helpers.CombatMessageHelper: the combat roll output (heading, unit roll lines, modifiers, totals) moved to combat.roll.* (1-5d).
