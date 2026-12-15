@@ -140,6 +140,8 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
     private static final JsonMapper mapper = JsonMapperManager.basic();
     private static final String RECORDED_WINNER_KEY = "recordedWinner";
     private static final String STYX_PLANET = "styx";
+    private static final Set<String> STANDARD_SC_SET_IDS =
+            Set.of("pok", "base_game", "te", "twilights_fall_sc", "monuments", "monuments_tf");
 
     // TODO (Jazz): Sort through these and add to GameProperties
     @Getter
@@ -1601,10 +1603,8 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
 
     @Override
     public boolean isHomebrewSCMode() {
-        return !"pok".equals(getScSetID())
-                && !"base_game".equals(getScSetID())
-                && !"te".equals(getScSetID())
-                && !"twilights_fall_sc".equals(getScSetID());
+        String scSetID = getScSetID();
+        return scSetID == null || !STANDARD_SC_SET_IDS.contains(scSetID);
     }
 
     public boolean usesOneWayAdjacency() {
@@ -5548,7 +5548,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         if (strategyCardModel == null) {
             throw new IllegalArgumentException("Strategy card set not found for ID: " + scSetID);
         }
-        setHomebrewSCMode(!"pok".equals(scSetID) && !"base_game".equals(scSetID) && !"te".equals(scSetID));
+        setHomebrewSCMode(!STANDARD_SC_SET_IDS.contains(scSetID));
 
         Map<Integer, Integer> oldTGs = getScTradeGoods();
         setScTradeGoods(new LinkedHashMap<>());

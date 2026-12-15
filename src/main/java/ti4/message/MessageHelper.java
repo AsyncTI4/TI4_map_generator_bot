@@ -1534,7 +1534,7 @@ public class MessageHelper {
         return partitionedButtonRows;
     }
 
-    private static List<List<MessageEmbed>> getPartitionedEmbedLists(List<MessageEmbed> embeds) {
+    public static List<List<MessageEmbed>> getPartitionedEmbedLists(List<MessageEmbed> embeds) {
         if (embeds == null) {
             return new ArrayList<>();
         }

@@ -15,9 +15,7 @@ import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.UnitModel;
-import ti4.service.franken.FrankenAlternateTextService;
 import ti4.service.franken.FrankenUnitService;
-import ti4.service.unit.UnitModelValueInjectionService;
 
 @UtilityClass
 public class UnitInfoService {
@@ -49,8 +47,12 @@ public class UnitInfoService {
 
     public static List<MessageEmbed> getUnitMessageEmbeds(
             Player player, boolean includeAllUnits, SupportedLanguage language) {
-        List<MessageEmbed> messageEmbeds = new ArrayList<>();
+        return ComponentCards.units(
+                unitModels(player, includeAllUnits),
+                new ComponentCards.View(player.getGame(), player, language, false));
+    }
 
+    public static List<UnitModel> unitModels(Player player, boolean includeAllUnits) {
         List<String> unitList = new ArrayList<>();
         if (includeAllUnits) {
             unitList.addAll(player.getUnitsOwned());
@@ -66,13 +68,6 @@ public class UnitInfoService {
                     .map(asyncId -> player.getPriorityUnitByAsyncID(asyncId, null))
                     .toList();
         }
-        for (UnitModel unitModel : unitModels.stream()
-                .map(unit -> UnitModelValueInjectionService.injectPlayerUnitValues(player, unit))
-                .toList()) {
-            MessageEmbed unitRepresentationEmbed =
-                    FrankenAlternateTextService.getUnitEmbed(player.getGame(), unitModel, false, language);
-            messageEmbeds.add(unitRepresentationEmbed);
-        }
-        return messageEmbeds;
+        return unitModels;
     }
 }
