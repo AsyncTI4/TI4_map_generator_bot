@@ -8,9 +8,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 class Ping extends GameStateSubcommand {
@@ -30,15 +28,14 @@ class Ping extends GameStateSubcommand {
         if (channel instanceof ThreadChannel threadChannel) {
             if (threadChannel.getName().toLowerCase().contains("cards info")) {
                 MessageHelper.sendMessageToChannel(
-                        threadChannel, Texts.getBean().build(Msg.of("common.game.ping"), Lang.of(game)));
+                        threadChannel, Msg.of("common.game.ping").build(game));
                 channel = game.getMainGameChannel();
             }
         }
         MessageHelper.sendMessageToChannel(
                 channel,
-                Texts.getBean()
-                        .build(
-                                Msg.of("setup.ping.pingGame").with("game", String.valueOf(game.getPing())),
-                                Lang.of(game)));
+                Msg.of("setup.ping.pingGame")
+                        .with("game", String.valueOf(game.getPing()))
+                        .build(game));
     }
 }

@@ -5,9 +5,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 
 @UtilityClass
 public class HubrisAllianceRule {
@@ -33,6 +31,6 @@ public class HubrisAllianceRule {
         Msg refusal = Msg.of("transaction.pn.hubrisRefusal")
                 .with("player", Arg.player(sender, PlayerForm.REPRESENTATION))
                 .with("receiver", Arg.raw(receiver.getColorIfCanSeeStats(sender)));
-        return Texts.getBean().build(refusal, Lang.of(sender));
+        return refusal.build(sender);
     }
 }

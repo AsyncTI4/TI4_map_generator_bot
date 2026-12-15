@@ -15,7 +15,6 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 
@@ -35,10 +34,9 @@ class ArmsDealAcd2ButtonHandler {
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .build(
-                                Msg.of("ac.effect.neighbor").with("player", player.getRepresentationUnfogged()),
-                                Lang.of(game)),
+                Msg.of("ac.effect.neighbor")
+                        .with("player", player.getRepresentationUnfogged())
+                        .build(game),
                 buttons);
     }
 
@@ -52,16 +50,18 @@ class ArmsDealAcd2ButtonHandler {
         buttons.add(Buttons.red("deleteButtons", Msg.of("ac.effect.place.button"), Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 p2.getCorrectChannel(),
-                Texts.getBean()
-                        .build(Msg.of("ac.effect.cruiser").with("player", p2.getRepresentation()), Lang.of(game)),
+                Msg.of("ac.effect.cruiser")
+                        .with("player", p2.getRepresentation())
+                        .build(game),
                 buttons);
         buttons = new ArrayList<>(
                 Helper.getTileWithShipsPlaceUnitButtons(p2, game, "destroyer", "placeOneNDone_skipbuild"));
         buttons.add(Buttons.red("deleteButtons", Msg.of("ac.effect.place.button"), Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 p2.getCorrectChannel(),
-                Texts.getBean()
-                        .build(Msg.of("ac.effect.destroyer").with("player", p2.getRepresentation()), Lang.of(game)),
+                Msg.of("ac.effect.destroyer")
+                        .with("player", p2.getRepresentation())
+                        .build(game),
                 buttons);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }

@@ -30,9 +30,7 @@ import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
 import ti4.helpers.thundersedge.TeHelperActionCards;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
@@ -987,10 +985,8 @@ public class BlueReverieTechHelper {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("common.blueReverieTech.noEligibleDestinationAvailableBioplasmosis"),
-                                    Lang.of(game)));
+                    Msg.of("common.blueReverieTech.noEligibleDestinationAvailableBioplasmosis")
+                            .build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -1059,7 +1055,7 @@ public class BlueReverieTechHelper {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().build(Msg.of("common.blueReverieTech.noEligibleInfantryCanBe"), Lang.of(game)));
+                    Msg.of("common.blueReverieTech.noEligibleInfantryCanBe").build(game));
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(
@@ -1159,8 +1155,8 @@ public class BlueReverieTechHelper {
                 || !combat.factions().contains(player.getFaction())) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .build(Msg.of("common.blueReverieTech.selfAssemblyRoutinesCannotBe"), Lang.of(game)));
+                    Msg.of("common.blueReverieTech.selfAssemblyRoutinesCannotBe")
+                            .build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -1211,7 +1207,7 @@ public class BlueReverieTechHelper {
         if (tile == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().build(Msg.of("common.blueReverieTech.systemCannotBeUsedSelf"), Lang.of(game)));
+                    Msg.of("common.blueReverieTech.systemCannotBeUsedSelf").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -1226,8 +1222,8 @@ public class BlueReverieTechHelper {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .build(Msg.of("common.blueReverieTech.noEligiblePlanetAvailableSelf"), Lang.of(game)));
+                    Msg.of("common.blueReverieTech.noEligiblePlanetAvailableSelf")
+                            .build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -1253,7 +1249,7 @@ public class BlueReverieTechHelper {
                 || !player.getPlanetsAllianceMode().contains(planet)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().build(Msg.of("common.blueReverieTech.planetCannotBeUsedSelf"), Lang.of(game)));
+                    Msg.of("common.blueReverieTech.planetCannotBeUsedSelf").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -1334,8 +1330,8 @@ public class BlueReverieTechHelper {
         if (tile == null || opponent == null || hits < 1) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .build(Msg.of("common.blueReverieTech.spaceCannonAssignmentCouldNot"), Lang.of(game)));
+                    Msg.of("common.blueReverieTech.spaceCannonAssignmentCouldNot")
+                            .build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -1343,7 +1339,7 @@ public class BlueReverieTechHelper {
             if (!player.hasTechReady("gls_br")) {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        Texts.getBean().build(Msg.of("common.game.graviton"), Lang.of(game)));
+                        Msg.of("common.game.graviton").build(game));
                 ButtonHelper.deleteMessage(event);
                 return;
             }

@@ -49,7 +49,7 @@ public class AddTileListService {
 
         Map<String, String> mappedTilesToPosition = MapStringMapper.getMappedTilesToPosition(tileList, game);
         if (mappedTilesToPosition.isEmpty()) {
-            MessageHelper.replyToMessage(event, Texts.getBean().build(Msg.of("setup.map.invalid"), Lang.of(game)));
+            MessageHelper.replyToMessage(event, Msg.of("setup.map.invalid").build(game));
             return false;
         }
 

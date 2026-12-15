@@ -130,7 +130,7 @@ public class FastScFollowCron {
                     game.setStoredValue("scPlayPingCount" + sc + player.getFaction(), "2");
                     changed = true;
                     afterSave.accept(() -> {
-                        String message = Texts.getBean().build(notFollowing, Lang.forCorrectChannel(player));
+                        String message = notFollowing.build(Lang.forCorrectChannel(player));
                         ButtonHelper.sendMessageToRightStratThread(
                                 player, game, message, ButtonHelper.getStratName(sc));
                         ReactionService.addReaction(player, true, "not following.", "", scMessage.messageId(), game);

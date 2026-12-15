@@ -11,7 +11,6 @@ import ti4.discord.JdaService;
 import ti4.discord.interactions.commands.Subcommand;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 
@@ -33,11 +32,9 @@ class AskRulesQuestion extends Subcommand {
         if (channels.isEmpty()) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("common.askRulesQuestion.couldNotFindChannel")
-                                            .with("rULES", String.valueOf(RULES_CHANNEL_NAME)),
-                                    Lang.of(event, null)));
+                    Msg.of("common.askRulesQuestion.couldNotFindChannel")
+                            .with("rULES", String.valueOf(RULES_CHANNEL_NAME))
+                            .build(Lang.of(event, null)));
             return;
         }
 
@@ -52,23 +49,17 @@ class AskRulesQuestion extends Subcommand {
                 .queue(
                         sentMessage -> MessageHelper.sendMessageToEventChannel(
                                 event,
-                                Texts.getBean()
-                                        .build(
-                                                Msg.of("common.askRulesQuestion.questionHasBeenSentChannel")
-                                                        .with(
-                                                                "rulesChannel",
-                                                                String.valueOf(rulesChannel.getJumpUrl())),
-                                                Lang.of(event, null))),
+                                Msg.of("common.askRulesQuestion.questionHasBeenSentChannel")
+                                        .with("rulesChannel", String.valueOf(rulesChannel.getJumpUrl()))
+                                        .build(Lang.of(event, null))),
                         throwable -> {
                             BotLogger.catchRestError(throwable);
                             MessageHelper.sendMessageToEventChannel(
                                     event,
-                                    Texts.getBean()
-                                            .build(
-                                                    Msg.of("common.askRulesQuestion.failedSendQuestionChannel")
-                                                            .with("rULES", String.valueOf(RULES_CHANNEL_NAME))
-                                                            .with("error", String.valueOf(throwable.getMessage())),
-                                                    Lang.of(event, null)));
+                                    Msg.of("common.askRulesQuestion.failedSendQuestionChannel")
+                                            .with("rULES", String.valueOf(RULES_CHANNEL_NAME))
+                                            .with("error", String.valueOf(throwable.getMessage()))
+                                            .build(Lang.of(event, null)));
                         });
     }
 }

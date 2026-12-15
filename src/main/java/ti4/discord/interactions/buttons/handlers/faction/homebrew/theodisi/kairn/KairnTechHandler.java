@@ -16,9 +16,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.Units.UnitType;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.unit.RemoveUnitService;
@@ -69,7 +67,7 @@ public class KairnTechHandler {
         if (activeTile == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().build(Msg.of("common.game.exploreActive"), Lang.of(game)));
+                    Msg.of("common.game.exploreActive").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -85,7 +83,7 @@ public class KairnTechHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().build(Msg.of("common.kairnTech.thereNoExplorablePlanetsActive"), Lang.of(game)));
+                    Msg.of("common.kairnTech.thereNoExplorablePlanetsActive").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -116,7 +114,7 @@ public class KairnTechHandler {
                 || !tile.getPosition().equals(game.getActiveSystem())) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().build(Msg.of("common.kairnTech.planetNoLongerEligibleSurveyor"), Lang.of(game)));
+                    Msg.of("common.kairnTech.planetNoLongerEligibleSurveyor").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -124,7 +122,7 @@ public class KairnTechHandler {
         List<Button> buttons = ButtonHelper.getPlanetExplorationButtons(game, planet, player);
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Texts.getBean().build(Msg.of("common.game.trait"), Lang.of(game)));
+                    event.getMessageChannel(), Msg.of("common.game.trait").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -197,7 +195,7 @@ public class KairnTechHandler {
         if (tile == null || planet == null || planet.getUnitCount(UnitType.Infantry, player) < 1) {
             game.removeStoredValue(FRAGMENT_WINDOW + player.getFaction());
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Texts.getBean().build(Msg.of("common.game.noInfantry"), Lang.of(game)));
+                    event.getMessageChannel(), Msg.of("common.game.noInfantry").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -208,7 +206,7 @@ public class KairnTechHandler {
         game.removeStoredValue(FRAGMENT_WINDOW + player.getFaction());
         if (removed < 1) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Texts.getBean().build(Msg.of("common.game.noInfantry"), Lang.of(game)));
+                    event.getMessageChannel(), Msg.of("common.game.noInfantry").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }

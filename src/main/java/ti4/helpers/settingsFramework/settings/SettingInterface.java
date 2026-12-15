@@ -11,7 +11,6 @@ import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import ti4.helpers.Helper;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.service.emoji.TI4Emoji;
 import tools.jackson.databind.JsonNode;
 
@@ -26,7 +25,7 @@ public abstract class SettingInterface {
     protected SupportedLanguage displayLanguage = SupportedLanguage.EN;
 
     protected String display(Msg message) {
-        return Texts.getBean().build(message, displayLanguage);
+        return message.build(displayLanguage);
     }
 
     public String summaryLabel() {

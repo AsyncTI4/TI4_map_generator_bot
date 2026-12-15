@@ -12,7 +12,6 @@ import ti4.game.persistence.GameManager;
 import ti4.helpers.Constants;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.game.GameNameService;
@@ -42,8 +41,7 @@ class SetThreadName extends Subcommand {
         } else {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .build(Msg.of("status.setThreadName.runCommandThreadChanging"), Lang.of(event, null)));
+                    Msg.of("status.setThreadName.runCommandThreadChanging").build(Lang.of(event, null)));
         }
     }
 }

@@ -8,9 +8,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.CardEmojis;
 
@@ -42,14 +40,14 @@ class SwapSC extends GameStateSubcommand {
         }
         if (player1.equals(player2)) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.samePlayer"), Lang.of(game)));
+                    event.getChannel(), Msg.of("common.game.samePlayer").build(game));
             return;
         }
 
         if (player1.getSCs().size() > 1 || player2.getSCs().size() > 1) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean().build(Msg.of("common.swapSC.cannotSwapStrategyCardsBecause"), Lang.of(game)));
+                    Msg.of("common.swapSC.cannotSwapStrategyCardsBecause").build(game));
             return;
         }
 
@@ -59,7 +57,7 @@ class SwapSC extends GameStateSubcommand {
         if (player1SC == 0 || player2SC == 0) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean().build(Msg.of("common.swapSC.cannotSwapStrategyCardsBecausePlayer"), Lang.of(game)));
+                    Msg.of("common.swapSC.cannotSwapStrategyCardsBecausePlayer").build(game));
             return;
         }
 

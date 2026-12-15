@@ -4,9 +4,7 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Player;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 class FlipGrace extends GameStateSubcommand {
@@ -20,8 +18,7 @@ class FlipGrace extends GameStateSubcommand {
         Player player = getPlayer();
         if (!player.hasAbility("grace")) {
             MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean().build(Msg.of("common.flipGrace.playerDoesNotGraceEdyn"), Lang.of(getGame())));
+                    event, Msg.of("common.flipGrace.playerDoesNotGraceEdyn").build(getGame()));
             return;
         }
 

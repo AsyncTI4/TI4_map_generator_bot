@@ -18,7 +18,6 @@ import ti4.helpers.omega_phase.PriorityTrackHelper.PriorityTrackMode;
 import ti4.helpers.omega_phase.VoiceOfTheCouncilHelper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.emoji.CardEmojis;
@@ -79,14 +78,14 @@ public class HomebrewService {
     public static void offerHomeBrewButtons(Game game, ButtonInteractionEvent event) {
         List<Button> buttons = new ArrayList<>();
 
-        StringBuilder sb = new StringBuilder(Texts.getBean().build(Msg.of("setup.homebrew.choose"), Lang.of(game)));
+        StringBuilder sb = new StringBuilder(Msg.of("setup.homebrew.choose").build(game));
         for (Homebrew hb : Homebrew.values()) {
             String key = "setup.homebrew." + hb.name();
-            String name = Texts.getBean().build(Msg.of(key + ".button"), Lang.of(game));
+            String name = Msg.of(key + ".button").build(game);
             sb.append("**")
                     .append(name)
                     .append("**: ")
-                    .append(Texts.getBean().build(Msg.of(key + ".description"), Lang.of(game)))
+                    .append(Msg.of(key + ".description").build(game))
                     .append('\n');
             buttons.add(Buttons.green("setupHomebrew_" + hb, name));
         }

@@ -5,9 +5,7 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.draft.DraftButtonService;
 import ti4.service.draft.DraftChoice;
@@ -42,11 +40,9 @@ class DraftManagerMakePick extends GameStateSubcommand {
         if (draftable == null) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("setup.draftManagerMakePick.noDraftableType")
-                                            .with("draftableType", String.valueOf(draftableType)),
-                                    Lang.of(game)));
+                    Msg.of("setup.draftManagerMakePick.noDraftableType")
+                            .with("draftableType", String.valueOf(draftableType))
+                            .build(game));
             return;
         }
         try {
@@ -54,12 +50,10 @@ class DraftManagerMakePick extends GameStateSubcommand {
             if (choice == null) {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
-                        Texts.getBean()
-                                .build(
-                                        Msg.of("setup.draftManagerMakePick.noChoiceKeyDraftableType")
-                                                .with("choiceKey", String.valueOf(choiceKey))
-                                                .with("draftableType", String.valueOf(draftableType)),
-                                        Lang.of(game)));
+                        Msg.of("setup.draftManagerMakePick.noChoiceKeyDraftableType")
+                                .with("choiceKey", String.valueOf(choiceKey))
+                                .with("draftableType", String.valueOf(draftableType))
+                                .build(game));
                 return;
             }
             String outcome = draftManager.routeCommand(
@@ -70,21 +64,17 @@ class DraftManagerMakePick extends GameStateSubcommand {
             if (DraftButtonService.isError(outcome)) {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
-                        Texts.getBean()
-                                .build(
-                                        Msg.of("setup.draftManagerMakePick.couldNotMakePick")
-                                                .with("outcome", String.valueOf(outcome)),
-                                        Lang.of(game)));
+                        Msg.of("setup.draftManagerMakePick.couldNotMakePick")
+                                .with("outcome", String.valueOf(outcome))
+                                .build(game));
             }
             // TODO: Handle magic strings from routeCommand, such as "delete button"
         } catch (IllegalArgumentException e) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("setup.draftManagerMakePick.couldNotMakePickByError")
-                                            .with("error", String.valueOf(e.getMessage())),
-                                    Lang.of(game)));
+                    Msg.of("setup.draftManagerMakePick.couldNotMakePickByError")
+                            .with("error", String.valueOf(e.getMessage()))
+                            .build(game));
         }
     }
 }

@@ -13,7 +13,6 @@ import ti4.helpers.Helper;
 import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.model.Source.ComponentSource;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.emoji.MiscEmojis;
@@ -211,21 +210,15 @@ public class FactionModel implements ModelInterface, EmbeddableModel {
         // FOOTER
         StringBuilder footer = new StringBuilder();
         if (includeID)
-            footer.append(Texts.getBean()
-                    .build(
-                            Msg.of("common.embed.cardSource")
-                                    .with("id", String.valueOf(alias))
-                                    .with("source", String.valueOf(source)),
-                            language));
+            footer.append(Msg.of("common.embed.cardSource")
+                    .with("id", String.valueOf(alias))
+                    .with("source", String.valueOf(source))
+                    .build(language));
         if (includeAliases)
             footer.append("\n")
-                    .append(Texts.getBean()
-                            .build(
-                                    Msg.of("common.embed.tokenAliases")
-                                            .with(
-                                                    "aliases",
-                                                    String.valueOf(AliasHandler.getFactionAliasEntryList(alias))),
-                                    language));
+                    .append(Msg.of("common.embed.tokenAliases")
+                            .with("aliases", String.valueOf(AliasHandler.getFactionAliasEntryList(alias)))
+                            .build(language));
         eb.setFooter(footer.toString());
 
         eb.setColor(Color.black);
@@ -287,8 +280,7 @@ public class FactionModel implements ModelInterface, EmbeddableModel {
             sb.append('\n');
         }
         if (!sb.isEmpty()) {
-            fields.add(new FancyEmbedField(
-                    Texts.getBean().build(Msg.of("common.embed.abilities"), language), sb.toString(), false));
+            fields.add(new FancyEmbedField(Msg.of("common.embed.abilities").build(language), sb.toString(), false));
         }
 
         // Faction Tech
@@ -302,8 +294,7 @@ public class FactionModel implements ModelInterface, EmbeddableModel {
             sb.append("\n> ").append(model.getText()).append('\n');
         }
         if (!sb.isEmpty()) {
-            fields.add(new FancyEmbedField(
-                    Texts.getBean().build(Msg.of("common.embed.tech"), language), sb.toString(), false));
+            fields.add(new FancyEmbedField(Msg.of("common.embed.tech").build(language), sb.toString(), false));
         }
 
         // Special Units
@@ -319,8 +310,7 @@ public class FactionModel implements ModelInterface, EmbeddableModel {
             sb.append('\n');
         }
         if (!sb.isEmpty()) {
-            fields.add(new FancyEmbedField(
-                    Texts.getBean().build(Msg.of("common.embed.units"), language), sb.toString(), false));
+            fields.add(new FancyEmbedField(Msg.of("common.embed.units").build(language), sb.toString(), false));
         }
 
         // Promissory Notes
@@ -328,19 +318,12 @@ public class FactionModel implements ModelInterface, EmbeddableModel {
             PromissoryNoteModel model = Mapper.getPromissoryNote(id);
             if (model == null) continue;
             fields.add(new FancyEmbedField(
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("common.embed.note")
-                                            .with(
-                                                    "name",
-                                                    Mapper.getLocalizedText()
-                                                            .field(
-                                                                    ModelType.PROMISSORY_NOTE,
-                                                                    id,
-                                                                    "name",
-                                                                    model.getName(),
-                                                                    language)),
-                                    language),
+                    Msg.of("common.embed.note")
+                            .with(
+                                    "name",
+                                    Mapper.getLocalizedText()
+                                            .field(ModelType.PROMISSORY_NOTE, id, "name", model.getName(), language))
+                            .build(language),
                     "> " + model.getText().replace("\n", "\n> "),
                     false));
         }
@@ -359,29 +342,21 @@ public class FactionModel implements ModelInterface, EmbeddableModel {
                         .append('\n');
             }
             if (sb.isEmpty()) {
-                sb.append(Texts.getBean().build(Msg.of("common.embed.noAbility"), language));
+                sb.append(Msg.of("common.embed.noAbility").build(language));
             }
             fields.add(new FancyEmbedField(
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("common.embed.leader")
-                                            .with("emoji", model.getLeaderEmoji())
-                                            .with(
-                                                    "name",
-                                                    Mapper.getLocalizedText()
-                                                            .field(
-                                                                    ModelType.LEADER,
-                                                                    id,
-                                                                    "name",
-                                                                    model.getName(),
-                                                                    language))
-                                            .with(
-                                                    "faction",
-                                                    Mapper.getLocalizedText()
-                                                            .shortName(
-                                                                    ModelType.FACTION, alias, getShortName(), language))
-                                            .with("role", model.getType()),
-                                    language),
+                    Msg.of("common.embed.leader")
+                            .with("emoji", model.getLeaderEmoji())
+                            .with(
+                                    "name",
+                                    Mapper.getLocalizedText()
+                                            .field(ModelType.LEADER, id, "name", model.getName(), language))
+                            .with(
+                                    "faction",
+                                    Mapper.getLocalizedText()
+                                            .shortName(ModelType.FACTION, alias, getShortName(), language))
+                            .with("role", model.getType())
+                            .build(language),
                     sb.toString(),
                     false));
         }
@@ -409,14 +384,12 @@ public class FactionModel implements ModelInterface, EmbeddableModel {
                 sb.append(" — ").append(planet.getPlanetTypes());
             }
         }
-        fields.add(new FancyEmbedField(
-                Texts.getBean().build(Msg.of("common.embed.home"), language), sb.toString(), false));
+        fields.add(new FancyEmbedField(Msg.of("common.embed.home").build(language), sb.toString(), false));
 
         sb = new StringBuilder();
         sb.append(Helper.getUnitListEmojis(startingFleet)).append('\n');
         if (!startingFleet.isEmpty()) {
-            fields.add(new FancyEmbedField(
-                    Texts.getBean().build(Msg.of("common.embed.fleet"), language), sb.toString(), false));
+            fields.add(new FancyEmbedField(Msg.of("common.embed.fleet").build(language), sb.toString(), false));
         }
 
         sb = new StringBuilder();
@@ -431,8 +404,9 @@ public class FactionModel implements ModelInterface, EmbeddableModel {
             }
         } else {
             if (startingTechOptions != null && startingTechAmount != 0 && !startingTechOptions.isEmpty()) {
-                sb.append(Texts.getBean()
-                        .build(Msg.of("common.embed.pickTech").with("count", startingTechAmount), language));
+                sb.append(Msg.of("common.embed.pickTech")
+                        .with("count", startingTechAmount)
+                        .build(language));
                 for (String id : startingTechOptions) {
                     TechnologyModel model = Mapper.getTech(id);
                     sb.append(model.getCondensedReqsEmojis(false))
@@ -445,11 +419,10 @@ public class FactionModel implements ModelInterface, EmbeddableModel {
         }
         if (factionName.toLowerCase().contains("keleres")) {
             sb = new StringBuilder();
-            sb.append(Texts.getBean().build(Msg.of("common.embed.keleres"), language));
+            sb.append(Msg.of("common.embed.keleres").build(language));
         }
         if (!sb.isEmpty()) {
-            fields.add(new FancyEmbedField(
-                    Texts.getBean().build(Msg.of("common.embed.startTech"), language), sb.toString(), false));
+            fields.add(new FancyEmbedField(Msg.of("common.embed.startTech").build(language), sb.toString(), false));
         }
 
         return fields;
@@ -458,7 +431,7 @@ public class FactionModel implements ModelInterface, EmbeddableModel {
     private EmbedBuilder newFancyEmbedBuilder(SupportedLanguage language, boolean continued) {
         String display = Mapper.getLocalizedText().field(ModelType.FACTION, alias, "name", factionName, language);
         String title = getFactionEmoji() + " " + display + source.emoji();
-        String suffix = continued ? " " + Texts.getBean().build(Msg.of("common.embed.continued"), language) : "";
+        String suffix = continued ? " " + Msg.of("common.embed.continued").build(language) : "";
         return new EmbedBuilder()
                 .setTitle(StringUtils.abbreviate(title, MessageEmbed.TITLE_MAX_LENGTH - suffix.length()) + suffix)
                 .setDescription("\n" + MiscEmojis.comm(commodities));
@@ -479,8 +452,8 @@ public class FactionModel implements ModelInterface, EmbeddableModel {
     }
 
     private static String getContinuedFancyEmbedFieldName(SupportedLanguage language, String name, int index) {
-        String suffix =
-                " " + Texts.getBean().build(Msg.of("common.embed.continuedPart").with("part", index + 1), language);
+        String suffix = " "
+                + Msg.of("common.embed.continuedPart").with("part", index + 1).build(language);
         return StringUtils.abbreviate(name, 256 - suffix.length()) + suffix;
     }
 

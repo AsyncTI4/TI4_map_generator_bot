@@ -27,7 +27,6 @@ import ti4.helpers.ThreadGetter;
 import ti4.helpers.async.JimboHandlers;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.json.JsonMapperManager;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -130,7 +129,7 @@ public final class FowSetupWizardService {
     static void postIntroOnce(Game game, TextChannel gmChannel, FowSetupWizardState state) {
         if (state.isIntroShown()) return;
         String intro =
-                Texts.getBean().build(Msg.of("fow.wizard.intro").with("steps", stepOverview(game)), Lang.of(game));
+                Msg.of("fow.wizard.intro").with("steps", stepOverview(game)).build(game);
         MessageHelper.sendMessageToChannel(gmChannel, intro);
         state.setIntroShown(true);
         saveState(game, state);
@@ -141,7 +140,7 @@ public final class FowSetupWizardService {
         // so don't re-derive it here.
         if (!FoWHelper.isGameMaster(event.getUser().getId(), game)) {
             MessageHelper.sendEphemeralMessageToEventChannel(
-                    event, Texts.getBean().build(Msg.of("fow.wizard.gm"), Lang.of(game)));
+                    event, Msg.of("fow.wizard.gm").build(game));
             return false;
         }
         return true;
@@ -181,17 +180,14 @@ public final class FowSetupWizardService {
         int totalSteps = FowSetupStep.values().length - 1;
         StringBuilder sb = new StringBuilder(
                 state.getStep() == FowSetupStep.DONE
-                        ? Texts.getBean()
-                                .build(
-                                        Msg.of("fow.wizard.finished").with("title", stepTitle(game, FowSetupStep.DONE)),
-                                        Lang.of(game))
-                        : Texts.getBean()
-                                .build(
-                                        Msg.of("fow.wizard.heading")
-                                                .with("index", state.getStep().ordinal() + 1)
-                                                .with("total", totalSteps)
-                                                .with("title", stepTitle(game, state.getStep())),
-                                        Lang.of(game)));
+                        ? Msg.of("fow.wizard.finished")
+                                .with("title", stepTitle(game, FowSetupStep.DONE))
+                                .build(game)
+                        : Msg.of("fow.wizard.heading")
+                                .with("index", state.getStep().ordinal() + 1)
+                                .with("total", totalSteps)
+                                .with("title", stepTitle(game, state.getStep()))
+                                .build(game));
         List<Button> buttons = new ArrayList<>();
         switch (state.getStep()) {
             case GAME_TYPE -> renderGameType(game, state, sb, buttons);
@@ -228,17 +224,17 @@ public final class FowSetupWizardService {
 
     static String stepTitle(Game game, FowSetupStep step) {
         return switch (step) {
-            case GAME_TYPE -> Texts.getBean().build(Msg.of("fow.wizard.gameType"), Lang.of(game));
-            case GAME_OPTIONS -> Texts.getBean().build(Msg.of("fow.wizard.options"), Lang.of(game));
-            case MAP_LOAD -> Texts.getBean().build(Msg.of("fow.wizard.map"), Lang.of(game));
-            case PLAYER_ROLES -> Texts.getBean().build(Msg.of("fow.wizard.players"), Lang.of(game));
-            case FACTIONS -> Texts.getBean().build(Msg.of("fow.wizard.factions"), Lang.of(game));
-            case TABLE_ORDER -> Texts.getBean().build(Msg.of("fow.wizard.seating"), Lang.of(game));
-            case FOG_TYPE -> Texts.getBean().build(Msg.of("fow.wizard.fog"), Lang.of(game));
-            case DECKS -> Texts.getBean().build(Msg.of("fow.wizard.decks"), Lang.of(game));
-            case NEUTRAL_PLAYER -> Texts.getBean().build(Msg.of("fow.wizard.neutral"), Lang.of(game));
-            case DEAL_SO -> Texts.getBean().build(Msg.of("fow.wizard.start"), Lang.of(game));
-            case DONE -> Texts.getBean().build(Msg.of("fow.wizard.done"), Lang.of(game));
+            case GAME_TYPE -> Msg.of("fow.wizard.gameType").build(game);
+            case GAME_OPTIONS -> Msg.of("fow.wizard.options").build(game);
+            case MAP_LOAD -> Msg.of("fow.wizard.map").build(game);
+            case PLAYER_ROLES -> Msg.of("fow.wizard.players").build(game);
+            case FACTIONS -> Msg.of("fow.wizard.factions").build(game);
+            case TABLE_ORDER -> Msg.of("fow.wizard.seating").build(game);
+            case FOG_TYPE -> Msg.of("fow.wizard.fog").build(game);
+            case DECKS -> Msg.of("fow.wizard.decks").build(game);
+            case NEUTRAL_PLAYER -> Msg.of("fow.wizard.neutral").build(game);
+            case DEAL_SO -> Msg.of("fow.wizard.start").build(game);
+            case DONE -> Msg.of("fow.wizard.done").build(game);
         };
     }
 
@@ -484,27 +480,25 @@ public final class FowSetupWizardService {
     // ---------------------------------------------------------------------------------------
 
     private static void renderGameType(Game game, FowSetupWizardState state, StringBuilder sb, List<Button> buttons) {
-        sb.append(Texts.getBean().build(Msg.of("fow.wizard.types"), Lang.of(game)))
-                .append(Texts.getBean()
-                        .build(
-                                Msg.of("fow.wizard.modes")
-                                        .with("te", String.valueOf(game.isThundersEdge()))
-                                        .with("tf", String.valueOf(game.isTwilightsFallMode()))
-                                        .with("franken", String.valueOf(game.isFrankenGame())),
-                                Lang.of(game)));
+        sb.append(Msg.of("fow.wizard.types").build(game))
+                .append(Msg.of("fow.wizard.modes")
+                        .with("te", String.valueOf(game.isThundersEdge()))
+                        .with("tf", String.valueOf(game.isTwilightsFallMode()))
+                        .with("franken", String.valueOf(game.isFrankenGame()))
+                        .build(game));
         if (StringUtils.isNotBlank(state.getScenarioNote())) {
-            sb.append(Texts.getBean().build(Msg.of("fow.wizard.scenario"), Lang.of(game)) + " ")
+            sb.append(Msg.of("fow.wizard.scenario").build(game) + " ")
                     .append(state.getScenarioNote())
                     .append("\n");
         }
 
-        sb.append(Texts.getBean().build(Msg.of("fow.wizard.which"), Lang.of(game)));
+        sb.append(Msg.of("fow.wizard.which").build(game));
         buttons.add(Buttons.red("fowSetupBaseGameOnly", Msg.of("setup.create.base.button"), Lang.of(game)));
         buttons.add(Buttons.green("chooseExp_newPoK", Msg.of("setup.create.newPok.button"), Lang.of(game)));
         buttons.add(Buttons.gray("chooseExp_oldPoK", Msg.of("setup.create.oldPok.button"), Lang.of(game)));
         buttons.add(Buttons.blue("fowSetupChooseExpTE", Msg.of("setup.create.thunder.button"), Lang.of(game)));
 
-        sb.append(Texts.getBean().build(Msg.of("fow.wizard.alternate"), Lang.of(game)));
+        sb.append(Msg.of("fow.wizard.alternate").build(game));
         buttons.add(Buttons.green("getHomebrewButtons", Msg.of("setup.create.homebrew.button"), Lang.of(game)));
         buttons.add(Buttons.green("offerTEOptionButtons", Msg.of("setup.create.events.button"), Lang.of(game)));
         buttons.add(Buttons.green("startTFGame", Msg.of("setup.create.twilightFall.button"), Lang.of(game)));
@@ -526,7 +520,7 @@ public final class FowSetupWizardService {
         if (!requireGM(event, game)) return;
         applyThundersEdge(event, game);
         MessageHelper.sendMessageToChannel(
-                event.getMessageChannel(), Texts.getBean().build(Msg.of("fow.wizard.thunderSet"), Lang.of(game)));
+                event.getMessageChannel(), Msg.of("fow.wizard.thunderSet").build(game));
         openOrRefresh(game);
     }
 
@@ -540,7 +534,7 @@ public final class FowSetupWizardService {
         if (!requireGM(event, game)) return;
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Texts.getBean().build(Msg.of("fow.wizard.warning"), Lang.of(game)),
+                Msg.of("fow.wizard.warning").build(game),
                 List.of(
                         Buttons.red("fowSetupBaseGameOnlyConfirm", Msg.of("fow.wizard.continue.button"), Lang.of(game)),
                         Buttons.cancel(Lang.of(game))));
@@ -557,14 +551,13 @@ public final class FowSetupWizardService {
     @ButtonHandler("fowSetupScenario~MDL")
     public static void openScenarioModal(ButtonInteractionEvent event, Game game) {
         TextInput note = TextInput.create("scenarioNote", TextInputStyle.PARAGRAPH)
-                .setPlaceholder(Texts.getBean().build(Msg.of("fow.wizard.note.placeholder"), Lang.of(game)))
+                .setPlaceholder(Msg.of("fow.wizard.note.placeholder").build(game))
                 .setRequired(false)
                 .build();
         Modal modal = Modal.create(
                         "fowSetupScenarioResolve",
-                        Texts.getBean().build(Msg.of("fow.wizard.note.modalTitle"), Lang.of(game)))
-                .addComponents(
-                        Label.of(Texts.getBean().build(Msg.of("fow.wizard.note.modalLabel"), Lang.of(game)), note))
+                        Msg.of("fow.wizard.note.modalTitle").build(game))
+                .addComponents(Label.of(Msg.of("fow.wizard.note.modalLabel").build(game), note))
                 .build();
         event.replyModal(modal).queue(Consumers.nop(), BotLogger::catchRestError);
     }
@@ -583,7 +576,7 @@ public final class FowSetupWizardService {
     // ---------------------------------------------------------------------------------------
 
     private static void renderMapLoad(Game game, FowSetupWizardState state, StringBuilder sb, List<Button> buttons) {
-        sb.append(Texts.getBean().build(Msg.of("fow.wizard.mapLoad"), Lang.of(game)));
+        sb.append(Msg.of("fow.wizard.mapLoad").build(game));
 
         buttons.add(Buttons.blue("fowSetupMapJson~MDL", Msg.of("fow.wizard.json.button"), Lang.of(game)));
         buttons.add(Buttons.blue("fowSetupMapString~MDL", Msg.of("fow.wizard.string.button"), Lang.of(game)));
@@ -622,7 +615,7 @@ public final class FowSetupWizardService {
                 .build();
         Modal modal = Modal.create(
                         "importMapFromJSON",
-                        Texts.getBean().build(Msg.of("fow.wizard.import.modalTitle"), Lang.of(game)))
+                        Msg.of("fow.wizard.import.modalTitle").build(game))
                 .addComponents(Label.of("URL", url))
                 .build();
         event.replyModal(modal).queue(Consumers.nop(), BotLogger::catchRestError);
@@ -633,12 +626,10 @@ public final class FowSetupWizardService {
     // ---------------------------------------------------------------------------------------
 
     private static void renderFogType(Game game, FowSetupWizardState state, StringBuilder sb, List<Button> buttons) {
-        sb.append(Texts.getBean()
-                        .build(
-                                Msg.of("fow.panel.instructions")
-                                        .with("presets", FogPresetService.presetList(game))
-                                        .with("status", FOWOptionService.status(game)),
-                                Lang.of(game)))
+        sb.append(Msg.of("fow.panel.instructions")
+                        .with("presets", FogPresetService.presetList(game))
+                        .with("status", FOWOptionService.status(game))
+                        .build(game))
                 .append("\n");
 
         for (FogPreset preset : FogPreset.values()) {
@@ -682,7 +673,7 @@ public final class FowSetupWizardService {
     // ---------------------------------------------------------------------------------------
 
     private static void renderDealSO(Game game, FowSetupWizardState state, StringBuilder sb, List<Button> buttons) {
-        sb.append(Texts.getBean().build(Msg.of("fow.wizard.last"), Lang.of(game)));
+        sb.append(Msg.of("fow.wizard.last").build(game));
         buttons.add(Buttons.green("fowSetupDealSO", Msg.of("fow.wizard.deal.button"), Lang.of(game)));
         buttons.add(Buttons.green("fowSetupStartGame", Msg.of("fow.wizard.start.button"), Lang.of(game)));
     }
@@ -704,7 +695,7 @@ public final class FowSetupWizardService {
     }
 
     private static void renderDone(Game game, FowSetupWizardState state, StringBuilder sb, List<Button> buttons) {
-        sb.append(Texts.getBean().build(Msg.of("fow.wizard.complete"), Lang.of(game)));
+        sb.append(Msg.of("fow.wizard.complete").build(game));
         buttons.add(Buttons.red("fowSetupCloseWizard", Msg.of("fow.wizard.close.button"), Lang.of(game)));
     }
 

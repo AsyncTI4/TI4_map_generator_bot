@@ -10,9 +10,7 @@ import ti4.game.Game;
 import ti4.game.Leader;
 import ti4.game.Player;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.leader.ExhaustLeaderService;
 import ti4.service.leader.agent.AgentLifecycle;
@@ -41,33 +39,27 @@ class ExhaustLeader extends GameStateSubcommand {
         if (playerLeader == null) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("common.exhaustLeader.leaderNotFound")
-                                            .with("leaderID", String.valueOf(leaderID)),
-                                    Lang.of(game)));
+                    Msg.of("common.exhaustLeader.leaderNotFound")
+                            .with("leaderID", String.valueOf(leaderID))
+                            .build(game));
             return;
         }
 
         if (playerLeader.isLocked()) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("common.exhaustLeader.leaderLocked")
-                                            .with("playerLeader", String.valueOf(playerLeader.getId())),
-                                    Lang.of(game)));
+                    Msg.of("common.exhaustLeader.leaderLocked")
+                            .with("playerLeader", String.valueOf(playerLeader.getId()))
+                            .build(game));
             return;
         }
 
         if (playerLeader.isExhausted()) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("common.exhaustLeader.leaderExhaustedAlready")
-                                            .with("playerLeader", String.valueOf(playerLeader.getId())),
-                                    Lang.of(game)));
+                    Msg.of("common.exhaustLeader.leaderExhaustedAlready")
+                            .with("playerLeader", String.valueOf(playerLeader.getId()))
+                            .build(game));
             return;
         }
 
@@ -75,7 +67,7 @@ class ExhaustLeader extends GameStateSubcommand {
         if ("hyperagent".equalsIgnoreCase(leaderID)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean().build(Msg.of("common.exhaustLeader.hyperAgentCannotBeExhausted"), Lang.of(game)));
+                    Msg.of("common.exhaustLeader.hyperAgentCannotBeExhausted").build(game));
             return;
         }
         if (leaderID.contains("researchagent")) {

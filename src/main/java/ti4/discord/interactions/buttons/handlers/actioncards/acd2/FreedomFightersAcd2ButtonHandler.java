@@ -15,7 +15,6 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.unit.AddUnitService;
@@ -29,10 +28,9 @@ class FreedomFightersAcd2ButtonHandler {
         if (activeSystem == null || activeSystem.getPlanetUnitHolders().isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("ac.effect.planets").with("player", player.getRepresentation()),
-                                    Lang.of(game)));
+                    Msg.of("ac.effect.planets")
+                            .with("player", player.getRepresentation())
+                            .build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -47,8 +45,9 @@ class FreedomFightersAcd2ButtonHandler {
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .build(Msg.of("ac.effect.fighters").with("player", player.getRepresentation()), Lang.of(game)),
+                Msg.of("ac.effect.fighters")
+                        .with("player", player.getRepresentation())
+                        .build(game),
                 buttons);
     }
 
@@ -67,11 +66,9 @@ class FreedomFightersAcd2ButtonHandler {
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .build(
-                                Msg.of("ac.effect.placed")
-                                        .with("player", player.getRepresentationUnfogged())
-                                        .with("planet", Helper.getPlanetRepresentation(planet, game)),
-                                Lang.of(game)));
+                Msg.of("ac.effect.placed")
+                        .with("player", player.getRepresentationUnfogged())
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .build(game));
     }
 }

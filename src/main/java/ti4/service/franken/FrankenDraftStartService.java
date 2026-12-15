@@ -15,9 +15,7 @@ import ti4.draft.PoweredOverdraftFrankenDraft;
 import ti4.draft.TwilightsFallFrankenDraft;
 import ti4.game.Game;
 import ti4.game.Player;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 
 @UtilityClass
 public class FrankenDraftStartService {
@@ -69,7 +67,7 @@ public class FrankenDraftStartService {
         if (!force
                 && game.getPlayers().values().stream().anyMatch(Player::isRealPlayer)
                 && !game.isTwilightsFallMode()) {
-            return Texts.getBean().build(Msg.of("setup.bag.overwrite"), Lang.of(game));
+            return Msg.of("setup.bag.overwrite").build(game);
         }
         return null;
     }

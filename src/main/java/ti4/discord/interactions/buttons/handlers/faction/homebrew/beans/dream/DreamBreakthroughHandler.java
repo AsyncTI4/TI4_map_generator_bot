@@ -16,9 +16,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.CommandCounterHelper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.RemoveCommandCounterService;
 import ti4.service.emoji.FactionEmojis;
@@ -74,8 +72,8 @@ public class DreamBreakthroughHandler {
         if (!DreamAbilitiesHandler.hasNexusToken(fromTile)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .build(Msg.of("common.dreamBreakthrough.systemDoesNotContainMovable"), Lang.of(game)));
+                    Msg.of("common.dreamBreakthrough.systemDoesNotContainMovable")
+                            .build(game));
             return;
         }
         String message = player.getRepresentation() + ", choose where to move that nexus token.";
@@ -140,7 +138,7 @@ public class DreamBreakthroughHandler {
         String[] parts = TO_.split(buttonID.replace("dream_bt_move_nexus_", ""), 2);
         if (parts.length != 2) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().build(Msg.of("common.game.nexusParse"), Lang.of(game)));
+                    event, Msg.of("common.game.nexusParse").build(game));
             return;
         }
         Tile fromTile = game.getTileByPosition(parts[0]);
@@ -150,13 +148,13 @@ public class DreamBreakthroughHandler {
                 || !getDreamBtNexusDestinations(game, player, fromTile).contains(toTile)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .build(Msg.of("common.dreamBreakthrough.notValidDreamSpaceConvergence"), Lang.of(game)));
+                    Msg.of("common.dreamBreakthrough.notValidDreamSpaceConvergence")
+                            .build(game));
             return;
         }
         if (!DreamUnitsHandler.moveNexusTokenBetweenTiles(player, fromTile, toTile)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().build(Msg.of("common.game.nexusAbsent"), Lang.of(game)));
+                    event, Msg.of("common.game.nexusAbsent").build(game));
             return;
         }
         BreakthroughCommandHelper.exhaustBreakthrough(player, DREAM_SPACE_CONVERGENCE);
@@ -188,8 +186,8 @@ public class DreamBreakthroughHandler {
                 || !DreamAbilitiesHandler.hasNexusToken(tile)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .build(Msg.of("common.dreamBreakthrough.notValidDreamSpaceConvergenceUse"), Lang.of(game)));
+                    Msg.of("common.dreamBreakthrough.notValidDreamSpaceConvergenceUse")
+                            .build(game));
             return;
         }
         RemoveCommandCounterService.fromTile(player.getColor(), tile, game);

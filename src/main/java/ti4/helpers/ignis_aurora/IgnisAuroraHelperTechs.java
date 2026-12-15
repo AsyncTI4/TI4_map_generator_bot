@@ -19,7 +19,6 @@ import ti4.helpers.CommandCounterHelper;
 import ti4.helpers.SecretObjectiveHelper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.CardEmojis;
 
@@ -49,7 +48,7 @@ public final class IgnisAuroraHelperTechs {
                         CardEmojis.SecretObjective));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        Texts.getBean().build(Msg.of("common.game.resolveButtons"), Lang.of(game)),
+                        Msg.of("common.game.resolveButtons").build(game),
                         buttons);
             }
             case "stellarcorridors" -> postStellarCorridors(event, game, player);
@@ -94,8 +93,8 @@ public final class IgnisAuroraHelperTechs {
         List<Button> buttons = ButtonHelper.getTilesWithPredicateForAction(player, game, action, pred, false);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .build(Msg.of("common.ignisAuroraHelperTechs.useButtonsRemoveOneCommand"), Lang.of(game)),
+                Msg.of("common.ignisAuroraHelperTechs.useButtonsRemoveOneCommand")
+                        .build(game),
                 buttons);
     }
 }

@@ -8,9 +8,7 @@ import net.dv8tion.jda.api.entities.ISnowflake;
 import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
 import ti4.discord.JdaService;
 import ti4.game.Game;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -42,7 +40,7 @@ public class GameLaunchThreadHelper {
                     game.getPing() + " all users have now joined the server! Let the games begin!");
             MessageHelper.sendMessageToChannel(
                     threadChannel,
-                    Texts.getBean().build(Msg.of("common.gameLaunchThread.allUsersJoinedGameThread"), Lang.of(game)));
+                    Msg.of("common.gameLaunchThread.allUsersJoinedGameThread").build(game));
         }
         threadChannel.getManager().setArchived(true).queueAfter(5, TimeUnit.SECONDS);
     }

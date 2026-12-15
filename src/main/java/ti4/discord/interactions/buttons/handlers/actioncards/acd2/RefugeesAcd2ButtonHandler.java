@@ -20,7 +20,6 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.unit.AddUnitService;
 
@@ -107,10 +106,9 @@ class RefugeesAcd2ButtonHandler {
         if (eligiblePlanets.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("ac.effect.outside").with("player", target.getRepresentationUnfogged()),
-                                    Lang.of(game)));
+                    Msg.of("ac.effect.outside")
+                            .with("player", target.getRepresentationUnfogged())
+                            .build(game));
             return;
         }
 

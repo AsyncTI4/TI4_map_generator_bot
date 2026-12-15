@@ -16,7 +16,6 @@ import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.MessageHelper;
@@ -108,10 +107,9 @@ public abstract class BagDraft {
         player.setReadyToPassBag(!newBagCanBeDraftedFrom);
         MessageHelper.sendMessageToChannelWithButton(
                 player.getCardsInfoThread(),
-                Texts.getBean()
-                        .build(
-                                Msg.of("setup.bag.received").with("player", player.getRepresentationUnfogged()),
-                                Lang.of(player.getGame())),
+                Msg.of("setup.bag.received")
+                        .with("player", player.getRepresentationUnfogged())
+                        .build(player.getGame()),
                 Buttons.gray(
                         FrankenDraftBagService.ACTION_NAME + "show_bag",
                         Msg.of("setup.bag.show.button"),
@@ -123,14 +121,12 @@ public abstract class BagDraft {
             if (!playerHasDraftableItemInBag(p) && !playerHasItemInQueue(p) && !p.isReadyToPassBag()) {
                 setPlayerReadyToPass(p, true);
                 MessageHelper.sendMessageToChannel(
-                        findExistingBagChannel(p), Texts.getBean().build(Msg.of("setup.bag.wait"), Lang.of(owner)));
+                        findExistingBagChannel(p), Msg.of("setup.bag.wait").build(owner));
                 MessageHelper.sendMessageToChannel(
                         p.getCardsInfoThread(),
-                        Texts.getBean()
-                                .build(
-                                        Msg.of("setup.bag.passing")
-                                                .with("cards", FrankenDraftBagService.getBagReceipt(p)),
-                                        Lang.of(owner)));
+                        Msg.of("setup.bag.passing")
+                                .with("cards", FrankenDraftBagService.getBagReceipt(p))
+                                .build(owner));
                 FrankenDraftBagService.displayPlayerHand(owner, p);
             } else {
                 if (draftableItemsInBag(p).size() == 1 && !playerHasItemInQueue(p) && !p.isReadyToPassBag()) {
@@ -141,14 +137,12 @@ public abstract class BagDraft {
                     p.getCurrentDraftBag().Contents.removeAll(draftableItems);
                     setPlayerReadyToPass(p, true);
                     MessageHelper.sendMessageToChannel(
-                            findExistingBagChannel(p), Texts.getBean().build(Msg.of("setup.bag.wait"), Lang.of(owner)));
+                            findExistingBagChannel(p), Msg.of("setup.bag.wait").build(owner));
                     MessageHelper.sendMessageToChannel(
                             p.getCardsInfoThread(),
-                            Texts.getBean()
-                                    .build(
-                                            Msg.of("setup.bag.passing")
-                                                    .with("cards", FrankenDraftBagService.getBagReceipt(p)),
-                                            Lang.of(owner)));
+                            Msg.of("setup.bag.passing")
+                                    .with("cards", FrankenDraftBagService.getBagReceipt(p))
+                                    .build(owner));
                     FrankenDraftBagService.displayPlayerHand(owner, p);
                 }
             }
@@ -356,7 +350,7 @@ public abstract class BagDraft {
     @JsonIgnore
     public String getDraftStatusMessage() {
         StringBuilder sb = new StringBuilder();
-        sb.append(Texts.getBean().build(Msg.of("setup.bag.status"), Lang.of(owner)));
+        sb.append(Msg.of("setup.bag.status").build(owner));
         for (Player player : owner.getRealPlayers()) {
             sb.append("> ");
             if (player.isReadyToPassBag()) {
@@ -377,15 +371,11 @@ public abstract class BagDraft {
                     .append(")");
             if (player.isReadyToPassBag()) {
                 sb.append(" "
-                        + Texts.getBean()
-                                .build(
-                                        Msg.of("setup.bag.size")
-                                                .with(
-                                                        "count",
-                                                        player.getCurrentDraftBag()
-                                                                .Contents
-                                                                .size()),
-                                        Lang.of(owner)));
+                        + Msg.of("setup.bag.size")
+                                .with(
+                                        "count",
+                                        player.getCurrentDraftBag().Contents.size())
+                                .build(owner));
             }
             sb.append('\n');
         }
@@ -395,7 +385,7 @@ public abstract class BagDraft {
     @JsonIgnore
     public String getFinishedBuildingMessage() {
         StringBuilder sb = new StringBuilder();
-        sb.append(Texts.getBean().build(Msg.of("setup.bag.building"), Lang.of(owner)));
+        sb.append(Msg.of("setup.bag.building").build(owner));
         String key = "frankenBuilt";
         for (Player player : owner.getRealPlayers()) {
 

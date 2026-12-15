@@ -10,7 +10,6 @@ import ti4.game.Player;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.AbilityModel;
 import ti4.model.Mapper;
@@ -26,9 +25,7 @@ public class AbilityInfoService {
 
     public static void sendAbilityInfo(Player player) {
         MessageHelper.sendMessageEmbedsToCardsInfoThread(
-                player,
-                Texts.getBean().build(Msg.of("cardsinfo.hand.abilities"), Lang.of(player)),
-                getAbilityMessageEmbeds(player));
+                player, Msg.of("cardsinfo.hand.abilities").build(player), getAbilityMessageEmbeds(player));
     }
 
     private static List<MessageEmbed> getAbilityMessageEmbeds(Player player) {

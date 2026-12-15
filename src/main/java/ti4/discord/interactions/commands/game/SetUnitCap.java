@@ -7,9 +7,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Player;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 class SetUnitCap extends GameStateSubcommand {
@@ -42,13 +40,11 @@ class SetUnitCap extends GameStateSubcommand {
             for (Player player : getGame().getRealPlayersNDummies()) {
                 player.setUnitCap(unitID, unitCap);
             }
-            String msg = Texts.getBean()
-                    .build(
-                            Msg.of("common.action.setUnitCap.all")
-                                    .with("unit", unit)
-                                    .with("unitCap", unitCap)
-                                    .with("detail", getGame().getPing()),
-                            Lang.of(getGame()));
+            String msg = Msg.of("common.action.setUnitCap.all")
+                    .with("unit", unit)
+                    .with("unitCap", unitCap)
+                    .with("detail", getGame().getPing())
+                    .build(getGame());
             MessageHelper.sendMessageToChannel(event.getChannel(), msg);
         } else {
 
@@ -56,13 +52,11 @@ class SetUnitCap extends GameStateSubcommand {
             player.setUnitCap(unitID, unitCap);
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("common.action.setUnitCap.one")
-                                            .with("unit", unit)
-                                            .with("unitCap", unitCap)
-                                            .with("recipient", player.getRepresentation()),
-                                    Lang.of(getGame())));
+                    Msg.of("common.action.setUnitCap.one")
+                            .with("unit", unit)
+                            .with("unitCap", unitCap)
+                            .with("recipient", player.getRepresentation())
+                            .build(getGame()));
         }
     }
 }

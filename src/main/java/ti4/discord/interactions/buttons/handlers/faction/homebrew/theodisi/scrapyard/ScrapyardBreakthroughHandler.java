@@ -17,9 +17,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.unit.RemoveUnitService.RemovedUnit;
@@ -75,8 +73,8 @@ public class ScrapyardBreakthroughHandler {
         if (!hasCapturedUnits(player) || !player.hasReadyBreakthrough(SCRAPYARD_BT)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .build(Msg.of("common.scrapyardBreakthrough.thereNoCapturedUnitsReturn"), Lang.of(game)));
+                    Msg.of("common.scrapyardBreakthrough.thereNoCapturedUnitsReturn")
+                            .build(game));
             return;
         }
         player.setBreakthroughExhausted(SCRAPYARD_BT, true);

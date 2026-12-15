@@ -7,9 +7,7 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Player;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 class SetFactionDisplayName extends GameStateSubcommand {
@@ -37,7 +35,7 @@ class SetFactionDisplayName extends GameStateSubcommand {
         if ("none".equals(displayName)) {
             player.setDisplayName(null);
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().build(Msg.of("common.game.factionDisplay"), Lang.of(player.getGame())));
+                    event, Msg.of("common.game.factionDisplay").build(player.getGame()));
             return;
         }
         MessageHelper.sendMessageToEventChannel(

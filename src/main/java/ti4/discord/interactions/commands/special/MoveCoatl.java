@@ -11,9 +11,7 @@ import ti4.game.Tile;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TileHelper;
@@ -38,11 +36,9 @@ class MoveCoatl extends GameStateSubcommand {
         if (tile == null) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("common.moveCoatl.couldNotResolveTileidTile")
-                                            .with("tileName", String.valueOf(tileName)),
-                                    Lang.of(game)));
+                    Msg.of("common.moveCoatl.couldNotResolveTileidTile")
+                            .with("tileName", String.valueOf(tileName))
+                            .build(game));
             return;
         }
 

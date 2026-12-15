@@ -21,9 +21,7 @@ import ti4.discord.interactions.routing.ModalHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.RegexHelper;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MentionGuard;
 import ti4.message.MessageHelper;
@@ -42,7 +40,7 @@ public class RoundSummaryHelper {
         MessageChannel playerChannel = player.isRealPlayer() ? player.getCardsInfoThread() : eventChannel;
         MessageHelper.sendMessageToChannelWithButtons(
                 playerChannel,
-                Texts.getBean().build(Msg.of("common.roundSummary.chooseRoundSummaryViewEdit"), Lang.of(game)),
+                Msg.of("common.roundSummary.chooseRoundSummaryViewEdit").build(game),
                 buttons);
     }
 

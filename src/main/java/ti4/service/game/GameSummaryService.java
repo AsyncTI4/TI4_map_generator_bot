@@ -19,7 +19,6 @@ import ti4.helpers.Helper;
 import ti4.i18n.Lang;
 import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.model.AgendaModel;
 import ti4.model.Mapper;
 import ti4.model.PublicObjectiveModel;
@@ -33,7 +32,7 @@ import ti4.service.objectives.CustomObjective;
 public class GameSummaryService {
 
     public static String text(Game game, Msg message) {
-        return Texts.getBean().build(message, Lang.of(game));
+        return message.build(game);
     }
 
     private static final Color EMBED_COLOR = new Color(0x4B5D78);

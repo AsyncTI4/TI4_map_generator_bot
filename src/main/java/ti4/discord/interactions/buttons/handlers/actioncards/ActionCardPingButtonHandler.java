@@ -27,7 +27,6 @@ import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.TileModel;
@@ -274,7 +273,7 @@ public class ActionCardPingButtonHandler {
     }
 
     private static String text(Msg msg, Player player) {
-        return Texts.getBean().build(msg, Lang.of(player));
+        return msg.build(player);
     }
 
     @ButtonHandler(Constants.AC_PING_ROUTE)

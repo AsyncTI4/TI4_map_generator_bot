@@ -13,7 +13,6 @@ import ti4.game.persistence.ManagedPlayer;
 import ti4.helpers.Constants;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 class WipeTurnTime extends Subcommand {
@@ -36,7 +35,7 @@ class WipeTurnTime extends Subcommand {
 
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                Texts.getBean().build(Msg.of("common.wipeTurnTime.wipedAllTurnTimes"), Lang.of(event, null)));
+                Msg.of("common.wipeTurnTime.wipedAllTurnTimes").build(Lang.of(event, null)));
     }
 
     private static void wipeTurnTime(Game game, String playerId) {

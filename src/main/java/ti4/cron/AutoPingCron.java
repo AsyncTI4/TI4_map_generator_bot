@@ -21,7 +21,6 @@ import ti4.helpers.FoWHelper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.MessageHelper;
@@ -285,7 +284,7 @@ public class AutoPingCron {
             }
             if (FoWHelper.isFogQol01(game) && !fogPlayersNotReady.isEmpty()) {
                 Msg waitingOn = CronMessages.homeworkWaitingOn(String.join(", ", fogPlayersNotReady));
-                GMService.sendMessageToGMRoom(game, Texts.getBean().build(waitingOn, Lang.of(game)));
+                GMService.sendMessageToGMRoom(game, waitingOn.build(game));
             }
             AutoPingMetadataManager.addPing(game.getName());
         }

@@ -16,7 +16,6 @@ import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.emoji.ExploreEmojis;
@@ -183,7 +182,8 @@ public class HeartOfIxthService {
     }
 
     private String withHeartSuffix(String label, SupportedLanguage lang, Game game) {
-        return Texts.getBean()
-                .build(Msg.of("explore.relic.heartOfIxth.exhaustSuffix.button").with("label", Arg.raw(label)), lang);
+        return Msg.of("explore.relic.heartOfIxth.exhaustSuffix.button")
+                .with("label", Arg.raw(label))
+                .build(lang);
     }
 }

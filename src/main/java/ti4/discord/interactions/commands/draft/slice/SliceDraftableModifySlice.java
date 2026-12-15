@@ -7,9 +7,7 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.utils.FileUpload;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.draft.draftables.SliceDraftable;
 import ti4.service.milty.MiltyDraftSlice;
@@ -65,7 +63,7 @@ class SliceDraftableModifySlice extends GameStateSubcommand {
         SliceDraftable draftable = SliceDraftableGroup.getDraftable(getGame());
         if (draftable == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.sliceRequired"), Lang.of(getGame())));
+                    event.getChannel(), Msg.of("common.game.sliceRequired").build(getGame()));
             return;
         }
 
@@ -88,14 +86,12 @@ class SliceDraftableModifySlice extends GameStateSubcommand {
                 } else {
                     MessageHelper.sendMessageToChannel(
                             event.getChannel(),
-                            Texts.getBean()
-                                    .build(
-                                            Msg.of("setup.sliceDraftableAddSlice.couldNotFindTileId")
-                                                    .with(
-                                                            "event",
-                                                            String.valueOf(event.getOption(optionName)
-                                                                    .getAsString())),
-                                            Lang.of(getGame())));
+                            Msg.of("setup.sliceDraftableAddSlice.couldNotFindTileId")
+                                    .with(
+                                            "event",
+                                            String.valueOf(
+                                                    event.getOption(optionName).getAsString()))
+                                    .build(getGame()));
                     return;
                 }
             } else {
@@ -114,11 +110,9 @@ class SliceDraftableModifySlice extends GameStateSubcommand {
         if (slice == null) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("setup.sliceDraftableModifySlice.couldNotFindSliceName")
-                                            .with("sliceName", String.valueOf(sliceName)),
-                                    Lang.of(getGame())));
+                    Msg.of("setup.sliceDraftableModifySlice.couldNotFindSliceName")
+                            .with("sliceName", String.valueOf(sliceName))
+                            .build(getGame()));
             return;
         }
 
@@ -132,11 +126,9 @@ class SliceDraftableModifySlice extends GameStateSubcommand {
         } else {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("setup.sliceDraftableAddSlice.addedSlice")
-                                            .with("sliceName", String.valueOf(sliceName)),
-                                    Lang.of(getGame())));
+                    Msg.of("setup.sliceDraftableAddSlice.addedSlice")
+                            .with("sliceName", String.valueOf(sliceName))
+                            .build(getGame()));
         }
     }
 }

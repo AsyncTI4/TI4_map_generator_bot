@@ -10,9 +10,7 @@ import ti4.game.Leader;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.leader.PlayHeroService;
 
@@ -38,29 +36,25 @@ class HeroPlay extends GameStateSubcommand {
         if (playerLeader == null) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("common.heroPlay.leaderCouldNotBeFound")
-                                            .with("leader", String.valueOf(leader)),
-                                    Lang.of(game)));
+                    Msg.of("common.heroPlay.leaderCouldNotBeFound")
+                            .with("leader", String.valueOf(leader))
+                            .build(game));
             return;
         }
 
         if (playerLeader.isLocked()) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("common.heroPlay.leaderLockedUseCommandUnlock")
-                                            .with("leader", String.valueOf(leader)),
-                                    Lang.of(game)));
+                    Msg.of("common.heroPlay.leaderLockedUseCommandUnlock")
+                            .with("leader", String.valueOf(leader))
+                            .build(game));
             MessageHelper.sendMessageToEventChannel(event, Helper.getLeaderLockedRepresentation(playerLeader));
             return;
         }
 
         if (!Constants.HERO.equals(playerLeader.getType())) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().build(Msg.of("common.game.notHero"), Lang.of(game)));
+                    event, Msg.of("common.game.notHero").build(game));
             return;
         }
 

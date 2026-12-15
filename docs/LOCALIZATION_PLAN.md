@@ -262,7 +262,7 @@ public class Texts {
 }
 ```
 
-Call sites use `Texts.getBean().build(...)` or, more often, the `MessageHelper` and `Buttons` overloads below, which do that call themselves.
+Call sites use `msg.build(game)`, `msg.build(player)` or `msg.build(lang)` (which call `Texts`) or, more often, the `MessageHelper` and `Buttons` overloads below, which do that call themselves.
 
 `Arg.player` and `Arg.model` are the only ways to put a player or a component into a template. The renderer owns fog safety (`FoWHelper.actorOrAnon`, with the placeholder becoming the key `fow.someone`) and name localization. A call site therefore cannot leak identity in Fog of War or forget to localize a name.
 

@@ -40,7 +40,6 @@ import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.image.card.BannerGenerator;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
@@ -81,7 +80,7 @@ public final class StatusHelper {
     private static final String NOT_SCORING_SECRET = "status.scoring.notScoringSecret";
 
     private static String text(Msg msg, SupportedLanguage lang, Game game) {
-        return Texts.getBean().build(msg, lang);
+        return msg.build(lang);
     }
 
     private static Msg withPlayer(String key, Player player, PlayerForm form) {
@@ -210,8 +209,9 @@ public final class StatusHelper {
         game.setStoredValue("startTimeOfRound" + game.getRound() + "StatusScoring", System.currentTimeMillis() + "");
         GMService.logActivity(
                 game,
-                Texts.getBean()
-                        .build(Msg.of("status.window.log.StatusScoring").with("round", game.getRound()), Lang.of(game)),
+                Msg.of("status.window.log.StatusScoring")
+                        .with("round", game.getRound())
+                        .build(game),
                 true);
         for (Player player : game.getRealPlayers()) {
             SecretObjectiveInfoService.sendSecretObjectiveInfo(game, player);
@@ -305,13 +305,13 @@ public final class StatusHelper {
                 MessageHelper.sendMessageToChannel(
                         player.getCardsInfoThread(),
                         player.getRepresentationUnfogged()
-                                + Texts.getBean().build(Msg.of("status.window.eerie"), Lang.of(game)));
+                                + Msg.of("status.window.eerie").build(game));
             }
             if (player.hasAbility("ignorant_discoveries") && player.getStrategicCC() > 0) {
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
                         player.getRepresentation()
-                                + Texts.getBean().build(Msg.of("status.window.ignorant"), Lang.of(game)),
+                                + Msg.of("status.window.ignorant").build(game),
                         OblivionAbilityHandler.getIgnorantDiscoveriesButtons(event, player));
             }
         }
@@ -609,8 +609,8 @@ public final class StatusHelper {
             for (Player p2 : vaden.getAbilityNeighbours()) {
                 if (p2.getTg() > 0 && vaden.getDebtTokenCount(p2.getColor(), Constants.VADEN_DEBT_POOL) > 0) {
                     String msg = p2.getRepresentationUnfogged()
-                            + Texts.getBean().build(Msg.of("status.window.debts"), Lang.of(game))
-                            + " " + Texts.getBean().build(Msg.of("status.window.loans"), Lang.of(game));
+                            + Msg.of("status.window.debts").build(game)
+                            + " " + Msg.of("status.window.loans").build(game);
                     List<Button> buttons = new ArrayList<>();
                     buttons.add(Buttons.green(
                             "bindingDebtsRes_" + vaden.getFaction(),
@@ -648,7 +648,7 @@ public final class StatusHelper {
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
                         player.getRepresentationUnfogged()
-                                + Texts.getBean().build(Msg.of("status.window.datapool"), Lang.of(game)),
+                                + Msg.of("status.window.datapool").build(game),
                         List.of(Buttons.GET_A_TECH, Buttons.DONE_DELETE_BUTTONS));
             }
 
@@ -656,7 +656,7 @@ public final class StatusHelper {
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
                         player.getRepresentationUnfogged()
-                                + Texts.getBean().build(Msg.of("status.window.psychographics"), Lang.of(game)));
+                                + Msg.of("status.window.psychographics").build(game));
             }
             if (player.hasTech("tf-sentientdatapool") && player.getTg() > 3) {
                 MessageHelper.sendMessageToCorrectChannelWithButtons(
@@ -679,7 +679,8 @@ public final class StatusHelper {
                 buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCardsInfoThread(),
-                        player.getRepresentation() + Texts.getBean().build(Msg.of("status.window.kyro"), Lang.of(game)),
+                        player.getRepresentation()
+                                + Msg.of("status.window.kyro").build(game),
                         buttons);
             }
 
@@ -968,7 +969,7 @@ public final class StatusHelper {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getPrivateChannel(),
                     player.getRepresentationUnfogged()
-                            + Texts.getBean().build(Msg.of("status.window.kadryn"), Lang.of(game)),
+                            + Msg.of("status.window.kadryn").build(game),
                     buttons);
         }
     }
@@ -1096,17 +1097,17 @@ public final class StatusHelper {
             }
             if (game.getStoredValue(key3).contains(player2.getFaction() + "*")
                     || game.getStoredValue(key3b).contains(player2.getFaction() + "*")) {
-                message = " " + Texts.getBean().build(Msg.of("status.window.queued"), Lang.of(game)) + " ";
+                message = " " + Msg.of("status.window.queued").build(game) + " ";
                 if (!game.isFowMode()) {
                     message += player2.getRepresentationUnfogged() + " "
-                            + Texts.getBean().build(Msg.of("status.window.waiting"), Lang.of(game));
+                            + Msg.of("status.window.waiting").build(game);
                 }
                 if (FoWHelper.isFogQol01(game)) {
                     GMService.logPlayerActivity(
                             game,
                             player2,
                             player2.getRepresentationNoPing() + " "
-                                    + Texts.getBean().build(Msg.of("status.window.blockingPublic"), Lang.of(game)));
+                                    + Msg.of("status.window.blockingPublic").build(game));
                 }
                 String poID = buttonID.replace(Constants.PO_SCORING, "");
                 try {
@@ -1204,8 +1205,8 @@ public final class StatusHelper {
                                     game,
                                     player2,
                                     player2.getRepresentationNoPing() + " "
-                                            + Texts.getBean()
-                                                    .build(Msg.of("status.window.blockingSecret"), Lang.of(game)));
+                                            + Msg.of("status.window.blockingSecret")
+                                                    .build(game));
                         }
                         if (!"action".equalsIgnoreCase(game.getPhaseOfGame())) {
                             game.setStoredValue(player.getFaction() + "round" + game.getRound() + "SO", "Queued");

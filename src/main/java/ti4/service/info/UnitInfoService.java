@@ -12,7 +12,6 @@ import ti4.game.Player;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.UnitModel;
@@ -32,7 +31,7 @@ public class UnitInfoService {
     public static void sendUnitInfo(Player player, boolean showAllUnits) {
         MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
                 player.getCardsInfoThread(),
-                Texts.getBean().build(Msg.of("cardsinfo.hand.units"), Lang.of(player)),
+                Msg.of("cardsinfo.hand.units").build(player),
                 getUnitMessageEmbeds(player, showAllUnits, Lang.of(player)),
                 getUnitInfoButtons(player));
     }

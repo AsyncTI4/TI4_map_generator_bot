@@ -14,7 +14,6 @@ import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.FoWHelper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 
@@ -28,10 +27,9 @@ class AncientTradeRoutesAcd2ButtonHandler {
         ButtonHelperAgents.toldarAgentInitiation(game, player, 2);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .build(
-                                Msg.of("ac.effect.commodities").with("player", player.getFactionEmoji()),
-                                Lang.of(game)));
+                Msg.of("ac.effect.commodities")
+                        .with("player", player.getFactionEmoji())
+                        .build(game));
         for (Player p2 : game.getRealPlayers()) {
             if (p2 == player) {
                 continue;
@@ -42,17 +40,15 @@ class AncientTradeRoutesAcd2ButtonHandler {
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .build(
-                                Msg.of("ac.effect.recipient").with("player", player.getRepresentationUnfogged()),
-                                Lang.of(game)),
+                Msg.of("ac.effect.recipient")
+                        .with("player", player.getRepresentationUnfogged())
+                        .build(game),
                 buttons);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .build(
-                                Msg.of("ac.effect.different").with("player", player.getRepresentationUnfogged()),
-                                Lang.of(game)),
+                Msg.of("ac.effect.different")
+                        .with("player", player.getRepresentationUnfogged())
+                        .build(game),
                 buttons);
     }
 
@@ -66,12 +62,10 @@ class AncientTradeRoutesAcd2ButtonHandler {
         ButtonHelperAgents.toldarAgentInitiation(game, p2, 2);
         MessageHelper.sendMessageToChannel(
                 p2.getCorrectChannel(),
-                Texts.getBean()
-                        .build(
-                                Msg.of("ac.effect.trade")
-                                        .with("player", p2.getFactionEmoji())
-                                        .with("partner", player.getFactionEmojiOrColor()),
-                                Lang.of(game)));
+                Msg.of("ac.effect.trade")
+                        .with("player", p2.getFactionEmoji())
+                        .with("partner", player.getFactionEmojiOrColor())
+                        .build(game));
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
 }

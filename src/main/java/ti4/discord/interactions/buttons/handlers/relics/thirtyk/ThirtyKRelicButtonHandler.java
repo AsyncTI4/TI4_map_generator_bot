@@ -25,7 +25,6 @@ import ti4.helpers.thirtyk.ThirtyKRelics;
 import ti4.helpers.thirtyk.ThirtyKTransactions;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.ActionCardModel;
 import ti4.model.ExploreModel;
@@ -218,7 +217,7 @@ class ThirtyKRelicButtonHandler {
         if (player.getTacticalCC() < 1) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().build(Msg.of("common.game.tacticsEmpty"), Lang.of(player.getGame())));
+                    Msg.of("common.game.tacticsEmpty").build(player.getGame()));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -333,11 +332,9 @@ class ThirtyKRelicButtonHandler {
         RelicModel relic = Mapper.getRelic(relicID);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Texts.getBean()
-                        .build(
-                                Msg.of("common.thirtyKRelic.targetNoLongerValidSo")
-                                        .with("relic", (relic == null ? relicID : relic.getName())),
-                                Lang.of(event, null)));
+                Msg.of("common.thirtyKRelic.targetNoLongerValidSo")
+                        .with("relic", (relic == null ? relicID : relic.getName()))
+                        .build(Lang.of(event, null)));
         ButtonHelper.deleteMessage(event);
     }
 

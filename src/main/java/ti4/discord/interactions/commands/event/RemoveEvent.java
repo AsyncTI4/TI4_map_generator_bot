@@ -7,9 +7,7 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 class RemoveEvent extends GameStateSubcommand {
@@ -27,10 +25,10 @@ class RemoveEvent extends GameStateSubcommand {
         boolean success = game.removeEventInEffect(eventID);
         if (success) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.eventRemoved"), Lang.of(game)));
+                    event.getChannel(), Msg.of("common.game.eventRemoved").build(game));
         } else {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.eventIdMissing"), Lang.of(game)));
+                    event.getChannel(), Msg.of("common.game.eventIdMissing").build(game));
         }
     }
 }

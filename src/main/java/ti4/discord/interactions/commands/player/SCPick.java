@@ -16,9 +16,7 @@ import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.game.StartPhaseService;
 import ti4.service.megagame.MegagameGroupService;
@@ -43,7 +41,7 @@ class SCPick extends GameStateSubcommand {
         Collection<Player> activePlayers = game.getRealPlayers();
         if (activePlayers.isEmpty()) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().build(Msg.of("common.game.activeMissing"), Lang.of(game)));
+                    event, Msg.of("common.game.activeMissing").build(game));
             return;
         }
 
@@ -55,11 +53,9 @@ class SCPick extends GameStateSubcommand {
         if (playerSCCount >= maxSCsPerPlayer) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("common.sCPick.playerMayNotPickAnother")
-                                            .with("maxSCsPerPlayer", String.valueOf(maxSCsPerPlayer)),
-                                    Lang.of(game)));
+                    Msg.of("common.sCPick.playerMayNotPickAnother")
+                            .with("maxSCsPerPlayer", String.valueOf(maxSCsPerPlayer))
+                            .build(game));
             return;
         }
 
@@ -70,13 +66,13 @@ class SCPick extends GameStateSubcommand {
         Set<Integer> playerSCs = player.getSCs();
         if (!pickSuccessful) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().build(Msg.of("common.game.noStrategy"), Lang.of(game)));
+                    event, Msg.of("common.game.noStrategy").build(game));
             return;
         }
         // ONLY DEAL WITH EXTRA PICKS IF IN FoW
         if (playerSCs.isEmpty()) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().build(Msg.of("common.game.noStrategy"), Lang.of(game)));
+                    event, Msg.of("common.game.noStrategy").build(game));
             return;
         }
         if (MegagameGroupService.isActive(game)) {
@@ -140,7 +136,7 @@ class SCPick extends GameStateSubcommand {
                 game.setPhaseOfGame("strategy");
                 MessageHelper.sendMessageToChannelWithButtons(
                         privatePlayer.getPrivateChannel(),
-                        Texts.getBean().build(Msg.of("common.game.pickStrategy"), Lang.of(game)),
+                        Msg.of("common.game.pickStrategy").build(game),
                         Helper.getRemainingSCButtons(game, privatePlayer));
             }
         } else {

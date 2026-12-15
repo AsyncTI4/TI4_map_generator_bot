@@ -48,4 +48,47 @@ class MsgTest {
         assertThatThrownBy(() -> Msg.of(null)).isInstanceOf(NullPointerException.class);
         assertThatThrownBy(() -> Msg.of("common.sample").with("a", null)).isInstanceOf(NullPointerException.class);
     }
+
+    @Test
+    void emptyBuildsToNothing() {
+        assertThat(Msg.EMPTY.build(SupportedLanguage.EN)).isEmpty();
+        assertThat(Msg.EMPTY.build(SupportedLanguage.RU)).isEmpty();
+    }
+
+    @Test
+    void buildMatchesTexts() {
+        Msg msg = Msg.of("common.arvaxiEngine.current").with("where", "Mecatol Rex");
+
+        assertThat(msg.build(SupportedLanguage.RU)).isEqualTo(Texts.getBean().build(msg, SupportedLanguage.RU));
+    }
+
+    @Test
+    void nestedMessageIsBuiltInTheOuterLanguage() {
+        Msg current = Msg.of("common.arvaxiEngine.current").with("where", "Mecatol Rex");
+        Msg outer = Msg.of("common.arvaxiEngine.choose")
+                .with("player", "P")
+                .with("engine", "E")
+                .with("current", current);
+
+        for (SupportedLanguage lang : new SupportedLanguage[] {SupportedLanguage.EN, SupportedLanguage.RU}) {
+            String flat = Msg.of("common.arvaxiEngine.choose")
+                    .with("player", "P")
+                    .with("engine", "E")
+                    .with("current", current.build(lang))
+                    .build(lang);
+            assertThat(outer.build(lang)).isEqualTo(flat);
+        }
+        // The nested text is built into the outer message rather than printed as the record.
+        assertThat(outer.build(SupportedLanguage.EN)).endsWith("\n-# Currently attached to Mecatol Rex.");
+    }
+
+    @Test
+    void emptyNestedMessageLeavesNoTrace() {
+        Msg outer = Msg.of("common.arvaxiEngine.choose")
+                .with("player", "P")
+                .with("engine", "E")
+                .with("current", Msg.EMPTY);
+
+        assertThat(outer.build(SupportedLanguage.EN)).endsWith("Mobilization Engine to.");
+    }
 }

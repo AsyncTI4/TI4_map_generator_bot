@@ -25,9 +25,7 @@ import ti4.helpers.Constants;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units;
 import ti4.helpers.adjacency.Adjacency;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.json.JsonMapperManager;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
@@ -95,8 +93,8 @@ public class AshenLeadersHandler {
                 .isEmpty()) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .build(Msg.of("common.ashenLeaders.noUnitsBombardmentAvailableRoll"), Lang.of(game)));
+                    Msg.of("common.ashenLeaders.noUnitsBombardmentAvailableRoll")
+                            .build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }

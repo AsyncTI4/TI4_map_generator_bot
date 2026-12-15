@@ -17,9 +17,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Units.UnitType;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.emoji.FactionEmojis;
@@ -126,7 +124,7 @@ public class ZephyrionBountyHandler {
         if (p2 == null) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean().build(Msg.of("common.game.playerManual"), Lang.of(game)));
+                    Msg.of("common.game.playerManual").build(game));
             return;
         }
         String msg = player.getRepresentationUnfogged()
@@ -162,13 +160,13 @@ public class ZephyrionBountyHandler {
         if (p2 == null) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean().build(Msg.of("common.game.playerManual"), Lang.of(game)));
+                    Msg.of("common.game.playerManual").build(game));
             return;
         }
 
         if (getBountiesForPlayer(game).size() >= 3) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Texts.getBean().build(Msg.of("common.game.bounties"), Lang.of(game)));
+                    player.getCorrectChannel(), Msg.of("common.game.bounties").build(game));
             return;
         }
         game.setStoredValue("bounties" + p2.getFaction() + unitTypeString, unitTypeString);
@@ -187,7 +185,7 @@ public class ZephyrionBountyHandler {
         if (p2 == null) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean().build(Msg.of("common.game.playerManual"), Lang.of(game)));
+                    Msg.of("common.game.playerManual").build(game));
             return;
         }
         game.removeStoredValue("bounties" + p2.getFaction() + unitTypeString);

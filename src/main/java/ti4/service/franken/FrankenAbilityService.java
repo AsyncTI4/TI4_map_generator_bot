@@ -23,9 +23,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperHeroes;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.AbilityModel;
 import ti4.model.GenericCardModel;
@@ -70,11 +68,9 @@ public class FrankenAbilityService {
                 player.setUnitCap(unitID, 12);
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        Texts.getBean()
-                                .build(
-                                        Msg.of("setup.frankenAbility.setDestroyerMax12Due")
-                                                .with("player", String.valueOf(player.getRepresentation())),
-                                        Lang.of(player.getGame())));
+                        Msg.of("setup.frankenAbility.setDestroyerMax12Due")
+                                .with("player", String.valueOf(player.getRepresentation()))
+                                .build(player.getGame()));
             }
             if ("policies".equalsIgnoreCase(abilityID)) {
                 player.removeAbility("policies");
@@ -96,11 +92,9 @@ public class FrankenAbilityService {
                 player.setUnitCap(unitID, 4);
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        Texts.getBean()
-                                .build(
-                                        Msg.of("setup.frankenAbility.setSpaceDockMax4")
-                                                .with("player", String.valueOf(player.getRepresentation())),
-                                        Lang.of(player.getGame())));
+                        Msg.of("setup.frankenAbility.setSpaceDockMax4")
+                                .with("player", String.valueOf(player.getRepresentation()))
+                                .build(player.getGame()));
             }
             if ("teeming".equalsIgnoreCase(abilityID)) {
                 String unitID = AliasHandler.resolveUnit("dreadnought");
@@ -109,21 +103,17 @@ public class FrankenAbilityService {
                 player.setUnitCap(unitID, 5);
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        Texts.getBean()
-                                .build(
-                                        Msg.of("setup.frankenAbility.setDreadnoughtUnitMax7")
-                                                .with("player", String.valueOf(player.getRepresentation())),
-                                        Lang.of(player.getGame())));
+                        Msg.of("setup.frankenAbility.setDreadnoughtUnitMax7")
+                                .with("player", String.valueOf(player.getRepresentation()))
+                                .build(player.getGame()));
             }
             if ("diplomats".equalsIgnoreCase(abilityID)) {
                 ButtonHelperAbilities.resolveFreePeopleAbility(player.getGame());
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        Texts.getBean()
-                                .build(
-                                        Msg.of("setup.frankenAbility.setUpFreePeopleAbility")
-                                                .with("player", String.valueOf(player.getRepresentationUnfogged())),
-                                        Lang.of(player.getGame())));
+                        Msg.of("setup.frankenAbility.setUpFreePeopleAbility")
+                                .with("player", String.valueOf(player.getRepresentationUnfogged()))
+                                .build(player.getGame()));
             }
             if ("the_lady_and_the_lord".equalsIgnoreCase(abilityID)) {
                 player.addOwnedUnitByID("ghemina_flagship_lady");

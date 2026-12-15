@@ -6,9 +6,7 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 class SCAddToGame extends GameStateSubcommand {
@@ -26,19 +24,15 @@ class SCAddToGame extends GameStateSubcommand {
         if (game.addSC(sc)) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("status.sCAddToGame.addedStrategyCard")
-                                            .with("sc", String.valueOf(sc)),
-                                    Lang.of(game)));
+                    Msg.of("status.sCAddToGame.addedStrategyCard")
+                            .with("sc", String.valueOf(sc))
+                            .build(game));
         } else {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("status.sCAddToGame.strategyCardAlreadyExists")
-                                            .with("sc", String.valueOf(sc)),
-                                    Lang.of(game)));
+                    Msg.of("status.sCAddToGame.strategyCardAlreadyExists")
+                            .with("sc", String.valueOf(sc))
+                            .build(game));
         }
     }
 }

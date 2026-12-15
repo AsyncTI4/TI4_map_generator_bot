@@ -10,9 +10,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.info.KnownCardsService;
@@ -52,7 +50,7 @@ class ShowSO extends GameStateSubcommand {
 
         if (soID == null) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().build(Msg.of("common.game.secretRetry"), Lang.of(player.getGame())));
+                    event, Msg.of("common.game.secretRetry").build(player.getGame()));
             return;
         }
 
@@ -80,7 +78,7 @@ class ShowSO extends GameStateSubcommand {
                     targetPlayer, player, KnownCardType.SECRET_OBJECTIVE, KnownCardsService.secretObjectiveName(soID));
         }
         MessageHelper.sendMessageToEventChannel(
-                event, Texts.getBean().build(Msg.of("common.game.secretShown"), Lang.of(game)));
+                event, Msg.of("common.game.secretShown").build(game));
         SecretObjectiveInfoService.sendSecretObjectiveInfo(game, player);
         MessageHelper.sendMessageToPlayerCardsInfoThread(targetPlayer, sb);
     }

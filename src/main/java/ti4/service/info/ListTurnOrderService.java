@@ -11,7 +11,6 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.emoji.MiscEmojis;
@@ -26,7 +25,7 @@ public class ListTurnOrderService {
 
     public static void turnOrder(GenericInteractionCreateEvent event, Game game, boolean pingPeople) {
         if (game.isFowMode()) {
-            MessageHelper.replyToMessage(event, Texts.getBean().build(Msg.of("status.turnOrder.fog"), Lang.of(game)));
+            MessageHelper.replyToMessage(event, Msg.of("status.turnOrder.fog").build(game));
             return;
         }
 
@@ -35,7 +34,7 @@ public class ListTurnOrderService {
             order.put(player.getInitiative(), buildPlayerScText(game, player, pingPeople));
         }
 
-        StringBuilder msg = new StringBuilder(Texts.getBean().build(Msg.of("status.turnOrder.header"), Lang.of(game)));
+        StringBuilder msg = new StringBuilder(Msg.of("status.turnOrder.header").build(game));
         for (Player p : game.getActionPhaseTurnOrder()) {
             msg.append('`').append(p.getInitiative()).append(".`");
             msg.append(buildPlayerScText(game, p, pingPeople)).append('\n');
@@ -83,7 +82,7 @@ public class ListTurnOrderService {
         }
 
         if (passed) {
-            textBuilder.append(Texts.getBean().build(Msg.of("status.turnOrder.pass"), Lang.of(game)));
+            textBuilder.append(Msg.of("status.turnOrder.pass").build(game));
         }
 
         if (player.isSpeaker()) {

@@ -9,9 +9,7 @@ import ti4.discord.interactions.commands.Subcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
 import ti4.helpers.MapTemplateHelper;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.MapTemplateModel;
 import ti4.model.Mapper;
@@ -34,11 +32,9 @@ public class PreviewMapTemplate extends Subcommand {
         if (!Mapper.isValidMapTemplate(mapTemplate)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .build(
-                                    Msg.of("common.previewMapTemplate.invalidMapTemplate")
-                                            .with("mapTemplate", String.valueOf(mapTemplate)),
-                                    Lang.of(game)));
+                    Msg.of("common.previewMapTemplate.invalidMapTemplate")
+                            .with("mapTemplate", String.valueOf(mapTemplate))
+                            .build(game));
         }
         MapTemplateModel model = Mapper.getMapTemplate(mapTemplate);
         FileUpload image = MapTemplateHelper.generateTemplatePreviewImage(event, game, model);

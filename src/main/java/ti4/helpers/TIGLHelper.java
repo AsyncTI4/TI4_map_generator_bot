@@ -32,7 +32,6 @@ import ti4.game.Player;
 import ti4.game.persistence.GameManager;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.LeaderEmojis;
@@ -322,7 +321,7 @@ public final class TIGLHelper {
                 cause);
         MessageHelper.sendMessageToChannelWithButtons(
                 channel,
-                Texts.getBean().build(Msg.of("common.tIGL.tiglLeagueCouldNotBe"), Lang.forChannel(channel)),
+                Msg.of("common.tIGL.tiglLeagueCouldNotBe").build(Lang.forChannel(channel)),
                 List.of(Buttons.green(RETRY_RANK_SNAPSHOT_BUTTON, "Retry the league lookup"), Buttons.CANCEL));
     }
 

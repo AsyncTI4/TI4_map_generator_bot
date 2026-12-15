@@ -6,9 +6,7 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -27,18 +25,18 @@ class SoAddToGame extends GameStateSubcommand {
         String soID = event.getOption(Constants.SO_ID).getAsString();
         if (!Mapper.getSecretObjectives().containsKey(soID)) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.secretId"), Lang.of(game)));
+                    event.getChannel(), Msg.of("common.game.secretId").build(game));
             return;
         }
 
         game.addSOToGame(soID);
         if (game.getSecretObjectives().contains(soID)) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.secretAdded"), Lang.of(game)));
+                    event.getChannel(), Msg.of("common.game.secretAdded").build(game));
         } else {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean().build(Msg.of("status.soAddToGame.secretObjectiveWasNotAdded"), Lang.of(game)));
+                    Msg.of("status.soAddToGame.secretObjectiveWasNotAdded").build(game));
         }
     }
 

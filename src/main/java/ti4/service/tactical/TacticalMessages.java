@@ -6,7 +6,6 @@ import ti4.i18n.Arg;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
-import ti4.i18n.Texts;
 
 @UtilityClass
 public class TacticalMessages {
@@ -20,7 +19,7 @@ public class TacticalMessages {
     }
 
     public static String build(Msg msg, SupportedLanguage lang) {
-        return Texts.getBean().build(msg, lang);
+        return msg.build(lang);
     }
 
     public static Msg reversedAll(String playerEmoji) {

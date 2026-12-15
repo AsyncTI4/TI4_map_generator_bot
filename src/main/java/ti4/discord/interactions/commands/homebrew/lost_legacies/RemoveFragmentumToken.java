@@ -8,9 +8,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.Texts;
 import ti4.message.MessageHelper;
 
 class RemoveFragmentumToken extends GameStateSubcommand {
@@ -29,8 +27,8 @@ class RemoveFragmentumToken extends GameStateSubcommand {
         if (!StonebornAbilityHandler.removeFragmentumToken(game, player, trait)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .build(Msg.of("common.removeFragmentumToken.playerDoesNotFragmentumToken"), Lang.of(game)));
+                    Msg.of("common.removeFragmentumToken.playerDoesNotFragmentumToken")
+                            .build(game));
             return;
         }
         MessageHelper.sendMessageToChannel(
