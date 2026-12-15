@@ -42,8 +42,7 @@ class Info extends GameStateSubcommand {
     public void execute(SlashCommandInteractionEvent event) {
         if (event.getChannel().getName().endsWith("-private")) {
             MessageHelper.replyToMessage(
-                    event,
-                    Texts.getBean().render(Msg.of("common.classicInfo.privateChannel"), Lang.of(getGame()), getGame()));
+                    event, Texts.getBean().build(Msg.of("common.classicInfo.privateChannel"), Lang.of(getGame())));
             return;
         }
         if (event.getOption(MODERN, true, OptionMapping::getAsBoolean)) {
@@ -60,10 +59,9 @@ class Info extends GameStateSubcommand {
         MessageHelper.sendMessageToChannelWithEmbeds(
                 event.getChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.action.info.info").with("actor", GameSummaryService.displayName(game)),
-                                Lang.of(game),
-                                game),
+                                Lang.of(game)),
                 ModernGameInfoService.buildEmbeds(game, privateGame, showPlayersAndMap));
     }
 
@@ -217,14 +215,13 @@ class Info extends GameStateSubcommand {
                 .append(game.getPublicObjectives1FullDeckSize());
         sb.append(" "
                 + Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.classicInfo.peek")
                                         .with(
                                                 "count",
                                                 game.getPublicObjectives1Peekable()
                                                         .size()),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
         sb.append("- ")
                 .append(CardEmojis.Public2)
                 .append(GameSummaryService.text(game, Msg.of("common.classicInfo.second")))
@@ -235,14 +232,13 @@ class Info extends GameStateSubcommand {
                 .append(game.getPublicObjectives2FullDeckSize());
         sb.append(" "
                 + Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.classicInfo.peek")
                                         .with(
                                                 "count",
                                                 game.getPublicObjectives2Peekable()
                                                         .size()),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
         sb.append("- ")
                 .append(CardEmojis.Agenda)
                 .append(GameSummaryService.text(game, Msg.of("common.classicInfo.agenda")))

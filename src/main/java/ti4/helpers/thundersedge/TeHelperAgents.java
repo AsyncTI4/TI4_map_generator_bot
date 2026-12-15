@@ -101,7 +101,7 @@ public final class TeHelperAgents {
             } else {
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        Texts.getBean().render(Msg.of("common.game.secondMissing"), Lang.of(game), game));
+                        Texts.getBean().build(Msg.of("common.game.secondMissing"), Lang.of(game)));
             }
             ButtonHelper.deleteMessage(event);
         });

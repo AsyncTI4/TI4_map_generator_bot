@@ -212,22 +212,20 @@ public class FactionModel implements ModelInterface, EmbeddableModel {
         StringBuilder footer = new StringBuilder();
         if (includeID)
             footer.append(Texts.getBean()
-                    .render(
+                    .build(
                             Msg.of("common.embed.cardSource")
                                     .with("id", String.valueOf(alias))
                                     .with("source", String.valueOf(source)),
-                            language,
-                            null));
+                            language));
         if (includeAliases)
             footer.append("\n")
                     .append(Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.embed.tokenAliases")
                                             .with(
                                                     "aliases",
                                                     String.valueOf(AliasHandler.getFactionAliasEntryList(alias))),
-                                    language,
-                                    null));
+                                    language));
         eb.setFooter(footer.toString());
 
         eb.setColor(Color.black);
@@ -290,7 +288,7 @@ public class FactionModel implements ModelInterface, EmbeddableModel {
         }
         if (!sb.isEmpty()) {
             fields.add(new FancyEmbedField(
-                    Texts.getBean().render(Msg.of("common.embed.abilities"), language, null), sb.toString(), false));
+                    Texts.getBean().build(Msg.of("common.embed.abilities"), language), sb.toString(), false));
         }
 
         // Faction Tech
@@ -305,7 +303,7 @@ public class FactionModel implements ModelInterface, EmbeddableModel {
         }
         if (!sb.isEmpty()) {
             fields.add(new FancyEmbedField(
-                    Texts.getBean().render(Msg.of("common.embed.tech"), language, null), sb.toString(), false));
+                    Texts.getBean().build(Msg.of("common.embed.tech"), language), sb.toString(), false));
         }
 
         // Special Units
@@ -322,7 +320,7 @@ public class FactionModel implements ModelInterface, EmbeddableModel {
         }
         if (!sb.isEmpty()) {
             fields.add(new FancyEmbedField(
-                    Texts.getBean().render(Msg.of("common.embed.units"), language, null), sb.toString(), false));
+                    Texts.getBean().build(Msg.of("common.embed.units"), language), sb.toString(), false));
         }
 
         // Promissory Notes
@@ -331,7 +329,7 @@ public class FactionModel implements ModelInterface, EmbeddableModel {
             if (model == null) continue;
             fields.add(new FancyEmbedField(
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.embed.note")
                                             .with(
                                                     "name",
@@ -342,8 +340,7 @@ public class FactionModel implements ModelInterface, EmbeddableModel {
                                                                     "name",
                                                                     model.getName(),
                                                                     language)),
-                                    language,
-                                    null),
+                                    language),
                     "> " + model.getText().replace("\n", "\n> "),
                     false));
         }
@@ -362,11 +359,11 @@ public class FactionModel implements ModelInterface, EmbeddableModel {
                         .append('\n');
             }
             if (sb.isEmpty()) {
-                sb.append(Texts.getBean().render(Msg.of("common.embed.noAbility"), language, null));
+                sb.append(Texts.getBean().build(Msg.of("common.embed.noAbility"), language));
             }
             fields.add(new FancyEmbedField(
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.embed.leader")
                                             .with("emoji", model.getLeaderEmoji())
                                             .with(
@@ -384,8 +381,7 @@ public class FactionModel implements ModelInterface, EmbeddableModel {
                                                             .shortName(
                                                                     ModelType.FACTION, alias, getShortName(), language))
                                             .with("role", model.getType()),
-                                    language,
-                                    null),
+                                    language),
                     sb.toString(),
                     false));
         }
@@ -414,13 +410,13 @@ public class FactionModel implements ModelInterface, EmbeddableModel {
             }
         }
         fields.add(new FancyEmbedField(
-                Texts.getBean().render(Msg.of("common.embed.home"), language, null), sb.toString(), false));
+                Texts.getBean().build(Msg.of("common.embed.home"), language), sb.toString(), false));
 
         sb = new StringBuilder();
         sb.append(Helper.getUnitListEmojis(startingFleet)).append('\n');
         if (!startingFleet.isEmpty()) {
             fields.add(new FancyEmbedField(
-                    Texts.getBean().render(Msg.of("common.embed.fleet"), language, null), sb.toString(), false));
+                    Texts.getBean().build(Msg.of("common.embed.fleet"), language), sb.toString(), false));
         }
 
         sb = new StringBuilder();
@@ -436,7 +432,7 @@ public class FactionModel implements ModelInterface, EmbeddableModel {
         } else {
             if (startingTechOptions != null && startingTechAmount != 0 && !startingTechOptions.isEmpty()) {
                 sb.append(Texts.getBean()
-                        .render(Msg.of("common.embed.pickTech").with("count", startingTechAmount), language, null));
+                        .build(Msg.of("common.embed.pickTech").with("count", startingTechAmount), language));
                 for (String id : startingTechOptions) {
                     TechnologyModel model = Mapper.getTech(id);
                     sb.append(model.getCondensedReqsEmojis(false))
@@ -449,11 +445,11 @@ public class FactionModel implements ModelInterface, EmbeddableModel {
         }
         if (factionName.toLowerCase().contains("keleres")) {
             sb = new StringBuilder();
-            sb.append(Texts.getBean().render(Msg.of("common.embed.keleres"), language, null));
+            sb.append(Texts.getBean().build(Msg.of("common.embed.keleres"), language));
         }
         if (!sb.isEmpty()) {
             fields.add(new FancyEmbedField(
-                    Texts.getBean().render(Msg.of("common.embed.startTech"), language, null), sb.toString(), false));
+                    Texts.getBean().build(Msg.of("common.embed.startTech"), language), sb.toString(), false));
         }
 
         return fields;
@@ -462,7 +458,7 @@ public class FactionModel implements ModelInterface, EmbeddableModel {
     private EmbedBuilder newFancyEmbedBuilder(SupportedLanguage language, boolean continued) {
         String display = Mapper.getLocalizedText().field(ModelType.FACTION, alias, "name", factionName, language);
         String title = getFactionEmoji() + " " + display + source.emoji();
-        String suffix = continued ? " " + Texts.getBean().render(Msg.of("common.embed.continued"), language, null) : "";
+        String suffix = continued ? " " + Texts.getBean().build(Msg.of("common.embed.continued"), language) : "";
         return new EmbedBuilder()
                 .setTitle(StringUtils.abbreviate(title, MessageEmbed.TITLE_MAX_LENGTH - suffix.length()) + suffix)
                 .setDescription("\n" + MiscEmojis.comm(commodities));
@@ -483,8 +479,8 @@ public class FactionModel implements ModelInterface, EmbeddableModel {
     }
 
     private static String getContinuedFancyEmbedFieldName(SupportedLanguage language, String name, int index) {
-        String suffix = " "
-                + Texts.getBean().render(Msg.of("common.embed.continuedPart").with("part", index + 1), language, null);
+        String suffix =
+                " " + Texts.getBean().build(Msg.of("common.embed.continuedPart").with("part", index + 1), language);
         return StringUtils.abbreviate(name, 256 - suffix.length()) + suffix;
     }
 

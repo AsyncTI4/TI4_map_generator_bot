@@ -72,7 +72,7 @@ public class OnyxxaUnitHandler {
         List<Button> spendButtons = ButtonHelper.getExhaustButtonsWithTG(game, player, "inf");
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Texts.getBean().render(Msg.of("common.game.influence"), Lang.of(game), game),
+                Texts.getBean().build(Msg.of("common.game.influence"), Lang.of(game)),
                 spendButtons);
         List<Button> ccButtons = ButtonHelper.getGainCCButtons(player);
         MessageHelper.sendMessageToChannelWithButtons(

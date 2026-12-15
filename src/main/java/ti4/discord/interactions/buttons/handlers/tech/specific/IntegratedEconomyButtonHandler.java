@@ -38,7 +38,7 @@ class IntegratedEconomyButtonHandler {
         MessageHelper.sendSpendSummaryToChannel(player.getCorrectChannel(), message);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Texts.getBean().render(Msg.of("common.game.produce"), Lang.of(game), game),
+                Texts.getBean().build(Msg.of("common.game.produce"), Lang.of(game)),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }

@@ -304,14 +304,13 @@ public class ShowGameService {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.showGame.mapImageSent")
                                             .with(
                                                     "game",
                                                     String.valueOf(game.getBotMapUpdatesThread()
                                                             .getJumpUrl())),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         } else {
             Optional<MessageChannel> privateChannel = redirectedPrivateChannel(game, event);
             if (privateChannel.isPresent()) {
@@ -319,11 +318,10 @@ public class ShowGameService {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("common.showGame.mapImageSentByChannel")
                                                 .with("channel", String.valueOf(channel.getJumpUrl())),
-                                        Lang.of(game),
-                                        game));
+                                        Lang.of(game)));
             }
         }
         return channel;

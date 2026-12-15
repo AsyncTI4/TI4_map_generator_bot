@@ -33,19 +33,17 @@ class RevealSpecificStage2 extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("status.revealSpecificStage1.publicObjectiveIdDoesNot")
                                             .with("objectiveId", String.valueOf(objectiveId)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
 
         boolean revealed = game.revealSpecificStage2(objectiveId);
         if (!revealed) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.game.publicMissing"), Lang.of(game), game));
+                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.publicMissing"), Lang.of(game)));
             return;
         }
 

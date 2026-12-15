@@ -26,13 +26,12 @@ public class MegagameStrategyPhaseService {
         MessageHelper.sendMessageToChannel(
                 game.getMainGameChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.megagameStrategyPhase.strategyCardGroupsShiftedOne")
                                         .with(
                                                 "megagameGroupService",
                                                 String.valueOf(MegagameGroupService.summary(game))),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
         sendGroupsImage(game, game.getMainGameChannel());
     }
 

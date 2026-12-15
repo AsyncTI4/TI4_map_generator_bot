@@ -223,8 +223,7 @@ public class KaloraAbilityHandler {
         if (opponent == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("common.kaloraAbility.couldNotFindPlayerResolve"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.kaloraAbility.couldNotFindPlayerResolve"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }

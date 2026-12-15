@@ -185,8 +185,7 @@ public class ActionCardHelper {
 
         if (game.isWildWildGalaxyMode()) {
             MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(),
-                    Texts.getBean().render(Msg.of("cardsinfo.hand.wild"), Lang.of(game), game));
+                    player.getCardsInfoThread(), Texts.getBean().build(Msg.of("cardsinfo.hand.wild"), Lang.of(game)));
         }
 
         sendTrapCardInfo(player);
@@ -216,7 +215,7 @@ public class ActionCardHelper {
         }
         StringBuilder message = new StringBuilder("### ")
                 .append(FactionEmojis.morpha)
-                .append(" " + Texts.getBean().render(Msg.of("cardsinfo.hand.metamorphic"), Lang.of(game), game));
+                .append(" " + Texts.getBean().build(Msg.of("cardsinfo.hand.metamorphic"), Lang.of(game)));
         for (Entry<String, Integer> entry : metamorphicCards) {
             ActionCardModel actionCard = Mapper.getActionCard(entry.getKey());
             message.append(CardEmojis.getACEmoji(game))
@@ -236,12 +235,12 @@ public class ActionCardHelper {
         // ACTION CARDS
         sb.append("### ")
                 .append(MiscEmojis.LegendaryPlanet)
-                .append(" " + Texts.getBean().render(Msg.of("cardsinfo.hand.salvage"), Lang.of(game), game))
+                .append(" " + Texts.getBean().build(Msg.of("cardsinfo.hand.salvage"), Lang.of(game)))
                 .append('\n');
 
         Map<String, Integer> actionCards = game.getDiscardActionCards();
         if (actionCards == null || actionCards.isEmpty()) {
-            sb.append(Texts.getBean().render(Msg.of("cardsinfo.hand.none"), Lang.of(game), game));
+            sb.append(Texts.getBean().build(Msg.of("cardsinfo.hand.none"), Lang.of(game)));
             return sb.toString();
         }
 
@@ -325,7 +324,7 @@ public class ActionCardHelper {
             };
 
             StringBuilder sb = new StringBuilder();
-            sb.append(Texts.getBean().render(Msg.of("cardsinfo.hand.weapons"), Lang.of(player), player.getGame()));
+            sb.append(Texts.getBean().build(Msg.of("cardsinfo.hand.weapons"), Lang.of(player)));
 
             for (String id : superWeapons) {
                 sb.append(Mapper.getRelic(id).getSimpleRepresentation());
@@ -333,17 +332,11 @@ public class ActionCardHelper {
                 var location =
                         ButtonHelperAbilities.getLocationOfSuperweapon(player.getGame(), id.replace("superweapon", ""));
                 if (location != null) {
-                    sb.append(Texts.getBean()
-                                            .render(
-                                                    Msg.of("cardsinfo.hand.location"),
-                                                    Lang.of(player),
-                                                    player.getGame())
-                                    + " ")
+                    sb.append(Texts.getBean().build(Msg.of("cardsinfo.hand.location"), Lang.of(player)) + " ")
                             .append(location.getRepresentationForButtons());
                 }
                 if (MonumentsBRButtonHandler.hasArmageddonProjectSuperweapon(player.getGame(), player, id)) {
-                    sb.append(
-                            Texts.getBean().render(Msg.of("cardsinfo.hand.copied"), Lang.of(player), player.getGame()));
+                    sb.append(Texts.getBean().build(Msg.of("cardsinfo.hand.copied"), Lang.of(player)));
                 }
                 sb.append('\n');
             }
@@ -355,14 +348,14 @@ public class ActionCardHelper {
     private static String getTrapCardInfo(Player player) {
         StringBuilder sb = new StringBuilder();
         sb.append('\n');
-        sb.append(Texts.getBean().render(Msg.of("cardsinfo.hand.traps"), Lang.of(player), player.getGame()))
+        sb.append(Texts.getBean().build(Msg.of("cardsinfo.hand.traps"), Lang.of(player)))
                 .append('\n');
         int index = 1;
         Map<String, Integer> trapCards = player.getTrapCards();
         Map<String, String> trapCardsPlanets = player.getTrapCardsPlanets();
         if (trapCards != null) {
             if (trapCards.isEmpty()) {
-                sb.append(Texts.getBean().render(Msg.of("cardsinfo.hand.none"), Lang.of(player), player.getGame()));
+                sb.append(Texts.getBean().build(Msg.of("cardsinfo.hand.none"), Lang.of(player)));
             } else {
                 for (Map.Entry<String, Integer> trapCard : trapCards.entrySet()) {
                     Integer value = trapCard.getValue();
@@ -458,8 +451,7 @@ public class ActionCardHelper {
     }
 
     private static String getPlotCardInfo(Game game, Player player) {
-        StringBuilder sb =
-                new StringBuilder(Texts.getBean().render(Msg.of("cardsinfo.hand.plots"), Lang.of(game), game));
+        StringBuilder sb = new StringBuilder(Texts.getBean().build(Msg.of("cardsinfo.hand.plots"), Lang.of(game)));
         player.getPlotCards().entrySet().stream()
                 .map(plot -> Map.entry(plot.getValue(), Mapper.getPlot(plot.getKey())))
                 .sorted(Comparator.comparingInt(Entry::getKey))
@@ -494,7 +486,7 @@ public class ActionCardHelper {
         StringBuilder sb = new StringBuilder();
 
         // ACTION CARDS
-        sb.append(Texts.getBean().render(Msg.of("cardsinfo.hand.cards"), language, game))
+        sb.append(Texts.getBean().build(Msg.of("cardsinfo.hand.cards"), language))
                 .append(player.getAcCount())
                 .append('/')
                 .append(ButtonHelper.getACLimit(game, player))
@@ -504,7 +496,7 @@ public class ActionCardHelper {
 
         Map<String, Integer> actionCards = player.getActionCards();
         if (actionCards == null || actionCards.isEmpty()) {
-            sb.append(Texts.getBean().render(Msg.of("cardsinfo.hand.none"), language, game));
+            sb.append(Texts.getBean().build(Msg.of("cardsinfo.hand.none"), language));
             return sb.toString();
         }
 
@@ -514,7 +506,7 @@ public class ActionCardHelper {
             index++;
 
             if (actionCard == null) {
-                sb.append(Texts.getBean().render(Msg.of("cardsinfo.hand.missing"), language, game));
+                sb.append(Texts.getBean().build(Msg.of("cardsinfo.hand.missing"), language));
             } else {
                 sb.append(CardEmojis.getACEmoji(game))
                         .append(actionCard.isWild(game) ? CardEmojis.Event : "")
@@ -3305,7 +3297,7 @@ public class ActionCardHelper {
     }
 
     private static String text(Msg msg, SupportedLanguage lang, Game game) {
-        return Texts.getBean().render(msg, lang, game);
+        return Texts.getBean().build(msg, lang);
     }
 
     static boolean playerHasWarMachine(Player player) {

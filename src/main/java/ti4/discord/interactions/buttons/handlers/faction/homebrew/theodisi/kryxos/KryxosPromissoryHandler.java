@@ -77,7 +77,7 @@ public class KryxosPromissoryHandler {
         if (homeSystem == null) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    Texts.getBean().render(Msg.of("common.game.homeMissing"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.game.homeMissing"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -86,7 +86,7 @@ public class KryxosPromissoryHandler {
         if (unit == null || Helper.getProductionValue(player, game, homeSystem, false) < 1) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    Texts.getBean().render(Msg.of("common.game.unitMissing"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.game.unitMissing"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }

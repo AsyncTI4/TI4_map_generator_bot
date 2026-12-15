@@ -139,12 +139,11 @@ public class RelicModel implements ModelInterface, EmbeddableModel {
         StringBuilder footer = new StringBuilder();
         if (includeID) {
             footer.append(Texts.getBean()
-                    .render(
+                    .build(
                             Msg.of("common.embed.source")
                                     .with("id", String.valueOf(alias))
                                     .with("source", String.valueOf(source)),
-                            language,
-                            null));
+                            language));
         }
         if (isFakeRelic()) footer.append("\nNOTE: NOT ACTUALLY A RELIC");
         if (!footer.isEmpty()) eb.setFooter(footer.toString());

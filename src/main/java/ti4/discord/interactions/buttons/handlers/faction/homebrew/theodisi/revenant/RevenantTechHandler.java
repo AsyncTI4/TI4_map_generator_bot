@@ -99,7 +99,7 @@ public class RevenantTechHandler {
         if (tile == null || !FoWHelper.playerHasActualShipsInSystem(player, tile)) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean().render(Msg.of("common.game.systemUnknown"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.game.systemUnknown"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }

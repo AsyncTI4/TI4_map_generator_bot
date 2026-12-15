@@ -490,6 +490,6 @@ public final class CombatMessageHelper {
     }
 
     private static String text(Msg msg, SupportedLanguage lang) {
-        return Texts.getBean().render(msg, lang, null);
+        return Texts.getBean().build(msg, lang);
     }
 }

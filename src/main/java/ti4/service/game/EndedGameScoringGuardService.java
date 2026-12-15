@@ -26,9 +26,7 @@ public class EndedGameScoringGuardService {
         }
         if (channel != null) {
             MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
-                    channel,
-                    Texts.getBean().render(Msg.of("setup.endedGame.blocked"), Lang.of(game), game),
-                    getButtons(game));
+                    channel, Texts.getBean().build(Msg.of("setup.endedGame.blocked"), Lang.of(game)), getButtons(game));
         }
         return true;
     }

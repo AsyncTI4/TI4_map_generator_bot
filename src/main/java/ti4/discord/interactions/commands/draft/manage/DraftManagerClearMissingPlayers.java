@@ -36,19 +36,17 @@ class DraftManagerClearMissingPlayers extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.draftManagerClearMissingPlayers.allDraftingPlayersCurrentGame"),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         } else {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.draftManagerClearMissingPlayers.clearedAllMissingPlayersFrom")
                                             .with("removed", String.join(", ", removed)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         }
     }
 }

@@ -447,7 +447,7 @@ public class PromissoryNoteHelper {
             List<Button> buttons = ButtonHelper.getButtonsToRemoveYourCC(player, game, event, "kortalipn");
             MessageChannel channel = player.getCorrectChannel();
             MessageHelper.sendMessageToChannelWithButtons(
-                    channel, Texts.getBean().render(Msg.of("common.game.removeCommand"), Lang.of(game), game), buttons);
+                    channel, Texts.getBean().build(Msg.of("common.game.removeCommand"), Lang.of(game)), buttons);
         }
         if ("ragh".equalsIgnoreCase(id)) {
             MessageHelper.sendMessageToCorrectChannelWithButtons(
@@ -998,6 +998,6 @@ public class PromissoryNoteHelper {
     }
 
     private static String text(Msg msg, SupportedLanguage lang, Game game) {
-        return Texts.getBean().render(msg, lang, game);
+        return Texts.getBean().build(msg, lang);
     }
 }

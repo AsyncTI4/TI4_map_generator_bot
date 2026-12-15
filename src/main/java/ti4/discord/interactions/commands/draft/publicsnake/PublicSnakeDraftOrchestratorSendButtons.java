@@ -19,8 +19,7 @@ class PublicSnakeDraftOrchestratorSendButtons extends GameStateSubcommand {
         PublicSnakeDraftOrchestrator orchestrator = PublicSnakeDraftGroup.getOrchestrator(getGame());
         if (orchestrator == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.game.snakeRequired"), Lang.of(getGame()), getGame()));
+                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.snakeRequired"), Lang.of(getGame())));
             return;
         }
 

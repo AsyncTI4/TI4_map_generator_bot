@@ -23,10 +23,9 @@ class GameCountStatisticsService {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.gameCountStatistics.gameCount")
                                         .with("count", String.valueOf(count.get())),
-                                Lang.of(event, null),
-                                null));
+                                Lang.of(event, null)));
     }
 }

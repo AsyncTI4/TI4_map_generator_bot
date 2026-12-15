@@ -120,7 +120,7 @@ public final class ButtonHelperModifyUnits {
     private static final String DEFAULT_STUFF_NOT_TO_SUSTAIN = "warsunflagship";
 
     private static String text(Msg msg, Player player, Game game) {
-        return TacticalMessages.render(msg, player, game);
+        return TacticalMessages.build(msg, player);
     }
 
     private static String hitLine(String key, int amount, Object unit, Player player, Game game) {
@@ -2512,7 +2512,7 @@ public final class ButtonHelperModifyUnits {
                         shroadedFleets.add(Buttons.DECLINE_DELETE_BUTTONS);
                         MessageHelper.sendMessageToChannelWithButtons(
                                 event.getChannel(),
-                                Texts.getBean().render(Msg.of("common.game.captureProduced"), Lang.of(game), game),
+                                Texts.getBean().build(Msg.of("common.game.captureProduced"), Lang.of(game)),
                                 shroadedFleets);
                     }
                     if (player.hasAbility("cloaked_fleets")) {
@@ -2522,7 +2522,7 @@ public final class ButtonHelperModifyUnits {
                         shroadedFleets.add(Buttons.DECLINE_DELETE_BUTTONS);
                         MessageHelper.sendMessageToChannelWithButtons(
                                 event.getChannel(),
-                                Texts.getBean().render(Msg.of("common.game.captureProduced"), Lang.of(game), game),
+                                Texts.getBean().build(Msg.of("common.game.captureProduced"), Lang.of(game)),
                                 shroadedFleets);
                     }
                     if (player.hasLeaderUnlocked("redcreusshero") || player.hasLeaderUnlocked("crimsonhero")) {
@@ -2551,7 +2551,7 @@ public final class ButtonHelperModifyUnits {
                         cloakedFleets.add(Buttons.DECLINE_DELETE_BUTTONS);
                         MessageHelper.sendMessageToChannelWithButtons(
                                 event.getChannel(),
-                                Texts.getBean().render(Msg.of("common.game.captureProduced"), Lang.of(game), game),
+                                Texts.getBean().build(Msg.of("common.game.captureProduced"), Lang.of(game)),
                                 cloakedFleets);
                     }
                     if (player.hasLeaderUnlocked("redcreusshero") || player.hasLeaderUnlocked("crimsonhero")) {
@@ -2952,7 +2952,7 @@ public final class ButtonHelperModifyUnits {
             tile = game.getTileFromPlanet(planetName);
             if (tile == null) {
                 MessageHelper.sendMessageToEventChannel(
-                        event, Texts.getBean().render(Msg.of("common.game.planetGone"), Lang.of(game), game));
+                        event, Texts.getBean().build(Msg.of("common.game.planetGone"), Lang.of(game)));
                 ButtonHelper.deleteMessage(event);
                 return;
             }
@@ -3048,7 +3048,7 @@ public final class ButtonHelperModifyUnits {
                         shroadedFleets.add(Buttons.DECLINE_DELETE_BUTTONS);
                         MessageHelper.sendMessageToChannelWithButtons(
                                 event.getChannel(),
-                                Texts.getBean().render(Msg.of("common.game.captureProduced"), Lang.of(game), game),
+                                Texts.getBean().build(Msg.of("common.game.captureProduced"), Lang.of(game)),
                                 shroadedFleets);
                     }
                     if (player.hasLeaderUnlocked("redcreusshero") || player.hasLeaderUnlocked("crimsonhero")) {
@@ -3376,7 +3376,7 @@ public final class ButtonHelperModifyUnits {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Texts.getBean().render(Msg.of("common.game.moveUnit"), Lang.of(game), game),
+                Texts.getBean().build(Msg.of("common.game.moveUnit"), Lang.of(game)),
                 buttons);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
@@ -3399,8 +3399,7 @@ public final class ButtonHelperModifyUnits {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Texts.getBean()
-                        .render(Msg.of("common.buttonHelperModifyUnits.chooseSystemWishMove"), Lang.of(game), game),
+                Texts.getBean().build(Msg.of("common.buttonHelperModifyUnits.chooseSystemWishMove"), Lang.of(game)),
                 buttons);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
@@ -3550,13 +3549,12 @@ public final class ButtonHelperModifyUnits {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.buttonHelperModifyUnits.usedContractualObligationsForceProduce")
                                             .with(
                                                     "targetPlayer",
                                                     String.valueOf(targetPlayer.getRepresentationNoPing())),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         }
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }

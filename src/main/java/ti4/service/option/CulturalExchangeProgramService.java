@@ -34,7 +34,7 @@ public class CulturalExchangeProgramService {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.choice.exchange")
                                             .with("player", player.getRepresentation())
                                             .with(
@@ -47,8 +47,7 @@ public class CulturalExchangeProgramService {
                                                                     Mapper.getFaction(faction)
                                                                             .getFactionName(),
                                                                     Lang.of(game))),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         }
     }
 

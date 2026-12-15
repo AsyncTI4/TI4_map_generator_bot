@@ -133,7 +133,7 @@ public class ZephyrionBreakthroughHandler {
         if (opponent == null) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean().render(Msg.of("common.game.opponentManual"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.game.opponentManual"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -204,7 +204,7 @@ public class ZephyrionBreakthroughHandler {
         if (opponent == null) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean().render(Msg.of("common.game.opponentManual"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.game.opponentManual"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -214,10 +214,7 @@ public class ZephyrionBreakthroughHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
-                                    Msg.of("common.zephyrionBreakthrough.couldNotFindAgentResolve"),
-                                    Lang.of(game),
-                                    game));
+                            .build(Msg.of("common.zephyrionBreakthrough.couldNotFindAgentResolve"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }

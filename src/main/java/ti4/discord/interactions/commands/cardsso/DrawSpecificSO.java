@@ -38,15 +38,14 @@ class DrawSpecificSO extends GameStateSubcommand {
         if (optionPurge != null && "YES".equals(optionPurge.getAsString())) {
             if (game.removeSOFromGame(soId)) {
                 MessageHelper.sendMessageToEventChannel(
-                        event, Texts.getBean().render(Msg.of("common.game.secretPurged"), Lang.of(game), game));
+                        event, Texts.getBean().build(Msg.of("common.game.secretPurged"), Lang.of(game)));
             } else {
                 MessageHelper.sendMessageToEventChannel(
                         event,
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("status.drawSpecificSO.failedPurgeSpecifiedSecretObjective"),
-                                        Lang.of(game),
-                                        game));
+                                        Lang.of(game)));
             }
             return;
         }
@@ -55,11 +54,11 @@ class DrawSpecificSO extends GameStateSubcommand {
         Map<String, Integer> secrets = game.drawSpecificSecretObjective(soId, player.getUserID());
         if (secrets == null) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.secretFailed"), Lang.of(game), game));
+                    event, Texts.getBean().build(Msg.of("common.game.secretFailed"), Lang.of(game)));
             return;
         }
         MessageHelper.sendMessageToEventChannel(
-                event, Texts.getBean().render(Msg.of("common.game.secretHand"), Lang.of(game), game));
+                event, Texts.getBean().build(Msg.of("common.game.secretHand"), Lang.of(game)));
         SecretObjectiveInfoService.sendSecretObjectiveInfo(game, player);
     }
 

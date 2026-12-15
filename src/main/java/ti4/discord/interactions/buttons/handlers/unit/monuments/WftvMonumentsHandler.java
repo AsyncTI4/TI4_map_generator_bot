@@ -372,11 +372,10 @@ public class WftvMonumentsHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCardsInfoThread(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.wftvMonuments.willRostrumDuesButtonOther")
                                         .with("count", votes),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
         ButtonHelper.deleteMessage(event);
     }
 

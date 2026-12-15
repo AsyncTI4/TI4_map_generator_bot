@@ -186,7 +186,7 @@ public class JotunnLeadersHandler {
         }
         ButtonHelperStats.gainComms(event, game, player, excessHits, false);
         MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(), Texts.getBean().render(Msg.of("common.game.jotunn"), Lang.of(game), game));
+                player.getCorrectChannel(), Texts.getBean().build(Msg.of("common.game.jotunn"), Lang.of(game)));
     }
 
     public static boolean hasDeepFrostCoverage(Game game, Player player) {

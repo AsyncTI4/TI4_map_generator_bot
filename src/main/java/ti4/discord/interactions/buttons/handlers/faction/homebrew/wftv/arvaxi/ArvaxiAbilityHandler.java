@@ -47,8 +47,7 @@ public class ArvaxiAbilityHandler {
         if (target == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("common.arvaxiAbility.couldNotFindTargetResolve"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.arvaxiAbility.couldNotFindTargetResolve"), Lang.of(game)));
             return;
         }
         ForceGiveActionCardService.sendGiveACButtons(

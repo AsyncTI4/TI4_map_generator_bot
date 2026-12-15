@@ -20,7 +20,7 @@ class HitAssignmentResultTextTest extends BaseTi4Test {
     private static final int[] COUNTS = {0, 1, 2, 3, 12};
 
     private static String en(Msg msg) {
-        return Texts.getBean().render(msg, SupportedLanguage.EN, null);
+        return Texts.getBean().build(msg, SupportedLanguage.EN);
     }
 
     private static String line(String key, int amount) {

@@ -709,10 +709,7 @@ public class ThirtyKBoardAcButtonHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
-                                    Msg.of("ac.effect.structures").with("planet", planetRepresentation),
-                                    Lang.of(game),
-                                    game));
+                            .build(Msg.of("ac.effect.structures").with("planet", planetRepresentation), Lang.of(game)));
             return;
         }
         if (defenders.isEmpty()) return;
@@ -721,10 +718,7 @@ public class ThirtyKBoardAcButtonHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
-                                    Msg.of("ac.effect.survivors").with("planet", planetRepresentation),
-                                    Lang.of(game),
-                                    game));
+                            .build(Msg.of("ac.effect.survivors").with("planet", planetRepresentation), Lang.of(game)));
         }
     }
 

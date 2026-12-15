@@ -42,15 +42,14 @@ class SwapSC extends GameStateSubcommand {
         }
         if (player1.equals(player2)) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Texts.getBean().render(Msg.of("common.game.samePlayer"), Lang.of(game), game));
+                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.samePlayer"), Lang.of(game)));
             return;
         }
 
         if (player1.getSCs().size() > 1 || player2.getSCs().size() > 1) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("common.swapSC.cannotSwapStrategyCardsBecause"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.swapSC.cannotSwapStrategyCardsBecause"), Lang.of(game)));
             return;
         }
 
@@ -60,8 +59,7 @@ class SwapSC extends GameStateSubcommand {
         if (player1SC == 0 || player2SC == 0) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("common.swapSC.cannotSwapStrategyCardsBecausePlayer"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.swapSC.cannotSwapStrategyCardsBecausePlayer"), Lang.of(game)));
             return;
         }
 

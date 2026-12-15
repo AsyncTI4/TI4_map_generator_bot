@@ -60,12 +60,12 @@ class TechChangeType extends GameStateSubcommand {
                 .toList();
         if (possibleTechs.isEmpty()) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.techMissing"), Lang.of(game), game));
+                    event, Texts.getBean().build(Msg.of("common.game.techMissing"), Lang.of(game)));
             return;
         }
         if (possibleTechs.size() > 1) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.techMultiple"), Lang.of(game), game));
+                    event, Texts.getBean().build(Msg.of("common.game.techMultiple"), Lang.of(game)));
             return;
         }
         game.setStoredValue("colorChange" + techID, techType.getAsString());

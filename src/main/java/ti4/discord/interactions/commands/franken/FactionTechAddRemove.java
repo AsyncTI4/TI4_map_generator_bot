@@ -49,10 +49,9 @@ abstract class FactionTechAddRemove extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.factionTechAddRemove.noValidTechnologiesWereProvided"),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                                    Lang.of(getGame())));
             return;
         }
 

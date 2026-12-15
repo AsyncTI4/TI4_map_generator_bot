@@ -108,7 +108,7 @@ class Stats extends GameStateSubcommand {
         OptionMapping optionS = event.getOption(Constants.STRATEGY);
         if (optionCC != null && (optionT != null || optionF != null || optionS != null)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.stats.useFormat333"), Lang.of(game), game));
+                    event, Texts.getBean().build(Msg.of("common.stats.useFormat333"), Lang.of(game)));
         } else {
             String originalCCString =
                     player.getTacticalCC() + "/" + player.getFleetCC() + "/" + player.getStrategicCC();
@@ -118,8 +118,7 @@ class Stats extends GameStateSubcommand {
                 if (tokenizer.countTokens() != 3) {
                     MessageHelper.sendMessageToEventChannel(
                             event,
-                            Texts.getBean()
-                                    .render(Msg.of("common.stats.wrongFormatTokensCountMust"), Lang.of(game), game));
+                            Texts.getBean().build(Msg.of("common.stats.wrongFormatTokensCountMust"), Lang.of(game)));
                 } else {
                     try {
                         PlayerStatsService.setValue(
@@ -153,10 +152,7 @@ class Stats extends GameStateSubcommand {
                         MessageHelper.sendMessageToEventChannel(
                                 event,
                                 Texts.getBean()
-                                        .render(
-                                                Msg.of("common.stats.notNumberEnteredCheckCommand"),
-                                                Lang.of(game),
-                                                game));
+                                        .build(Msg.of("common.stats.notNumberEnteredCheckCommand"), Lang.of(game)));
                     }
                 }
                 Helper.isCCCountCorrect(player);
@@ -177,13 +173,12 @@ class Stats extends GameStateSubcommand {
                 MessageHelper.sendMessageToEventChannel(
                         event,
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("common.action.stats.tokens")
                                                 .with("player", player.getRepresentation())
                                                 .with("originalCCString", originalCCString)
                                                 .with("newCCString", newCCString),
-                                        Lang.of(game),
-                                        game));
+                                        Lang.of(game)));
             }
             if (optionT != null || optionF != null || optionS != null) {
                 Helper.isCCCountCorrect(player);
@@ -198,11 +193,10 @@ class Stats extends GameStateSubcommand {
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.action.stats.changedStats")
                                         .with("player", player.getRepresentationUnfogged()),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
 
         OptionMapping optionTG = event.getOption(Constants.TG);
         if (optionTG != null) {
@@ -224,11 +218,10 @@ class Stats extends GameStateSubcommand {
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("common.action.stats.orders")
                                                 .with("player", player.getRepresentationUnfogged()),
-                                        Lang.of(game),
-                                        game),
+                                        Lang.of(game)),
                         ButtonHelperAbilities.getBuyableAxisOrders(player, game));
             }
             CommanderUnlockCheckService.checkPlayer(player, "mykomentori");
@@ -255,7 +248,7 @@ class Stats extends GameStateSubcommand {
         if (turnCount != null) {
             player.setInRoundTurnCount(turnCount);
             String message = Texts.getBean()
-                    .render(Msg.of("common.action.stats.count").with("turnCount", turnCount), Lang.of(game), game);
+                    .build(Msg.of("common.action.stats.count").with("turnCount", turnCount), Lang.of(game));
             MessageHelper.sendMessageToEventChannel(event, message);
         }
 
@@ -350,7 +343,7 @@ class Stats extends GameStateSubcommand {
             boolean value = optionNPC.getAsBoolean();
             if (game.isCompetitiveTIGLGame() && value) {
                 MessageHelper.sendMessageToEventChannel(
-                        event, Texts.getBean().render(Msg.of("common.action.stats.league"), Lang.of(game), game));
+                        event, Texts.getBean().build(Msg.of("common.action.stats.league"), Lang.of(game)));
                 return;
             }
             player.setNpc(value);
@@ -388,24 +381,19 @@ class Stats extends GameStateSubcommand {
                         "Remove View Permissions For " + player.getUserName()));
                 buttons.add(Buttons.red("deleteButtons", Msg.of("common.game.stay.button"), Lang.of(game)));
                 String msg = Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.action.stats.leave").with("player", player.getRepresentation()),
-                                Lang.of(game),
-                                game);
+                                Lang.of(game));
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg, buttons);
 
                 msg = Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.action.stats.warning").with("player", player.getRepresentation()),
-                                Lang.of(game),
-                                game);
+                                Lang.of(game));
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
 
                 msg = Texts.getBean()
-                        .render(
-                                Msg.of("common.action.stats.notice").with("actor", game.getPing()),
-                                Lang.of(game),
-                                game);
+                        .build(Msg.of("common.action.stats.notice").with("actor", game.getPing()), Lang.of(game));
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
             }
         }

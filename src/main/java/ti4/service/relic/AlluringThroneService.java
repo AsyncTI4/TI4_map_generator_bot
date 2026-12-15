@@ -94,8 +94,7 @@ public class AlluringThroneService {
                 List<Button> spaceCannonButtons = StartCombatService.getSpaceCannonButtons(game, player, tile);
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        Texts.getBean()
-                                .render(Msg.of("common.alluringThrone.ifIllustrionHadPdsMay"), Lang.of(game), game),
+                        Texts.getBean().build(Msg.of("common.alluringThrone.ifIllustrionHadPdsMay"), Lang.of(game)),
                         spaceCannonButtons);
             }
         }

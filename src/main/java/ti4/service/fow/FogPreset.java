@@ -76,7 +76,7 @@ public enum FogPreset {
     }
 
     public String title(Game game) {
-        return Texts.getBean().render(title, Lang.of(game), game);
+        return Texts.getBean().build(title, Lang.of(game));
     }
 
     private final Msg description;
@@ -86,7 +86,7 @@ public enum FogPreset {
     }
 
     public String description(Game game) {
-        return Texts.getBean().render(description, Lang.of(game), game);
+        return Texts.getBean().build(description, Lang.of(game));
     }
 
     private final boolean fowPlus;

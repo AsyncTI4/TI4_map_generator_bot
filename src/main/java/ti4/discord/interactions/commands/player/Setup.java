@@ -49,11 +49,10 @@ class Setup extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.setup.factionNotValidMostLikely")
                                             .with("faction", String.valueOf(faction)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
 
@@ -65,12 +64,11 @@ class Setup extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.setup.colorNotValidOptions")
                                             .with("color", String.valueOf(color))
                                             .with("colors", String.valueOf(Mapper.getColors())),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
 

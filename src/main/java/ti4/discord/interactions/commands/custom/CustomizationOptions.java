@@ -191,10 +191,7 @@ class CustomizationOptions extends GameStateSubcommand {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
                         Texts.getBean()
-                                .render(
-                                        Msg.of("status.customizationOptions.fogGamesUseFogOption"),
-                                        Lang.of(game),
-                                        game));
+                                .build(Msg.of("status.customizationOptions.fogGamesUseFogOption"), Lang.of(game)));
             } else {
                 game.setNewTransactionMethod(transMethod);
             }
@@ -224,8 +221,7 @@ class CustomizationOptions extends GameStateSubcommand {
         if (oneWayAdjacency != null) {
             if (game.isFowMode()) {
                 MessageHelper.sendMessageToChannel(
-                        event.getChannel(),
-                        Texts.getBean().render(Msg.of("common.game.fogAdjacent"), Lang.of(game), game));
+                        event.getChannel(), Texts.getBean().build(Msg.of("common.game.fogAdjacent"), Lang.of(game)));
             } else {
                 game.setOneWayAdjacency(oneWayAdjacency);
             }

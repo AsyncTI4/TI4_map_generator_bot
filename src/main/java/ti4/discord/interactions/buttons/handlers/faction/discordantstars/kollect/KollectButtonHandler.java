@@ -20,7 +20,7 @@ class KollectButtonHandler {
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Texts.getBean().render(Msg.of("common.kollect.selectUp2ShipsAnd"), Lang.of(game), game),
+                Texts.getBean().build(Msg.of("common.kollect.selectUp2ShipsAnd"), Lang.of(game)),
                 ButtonHelperFactionSpecific.getKolleccReleaseButtons(player, game));
     }
 }

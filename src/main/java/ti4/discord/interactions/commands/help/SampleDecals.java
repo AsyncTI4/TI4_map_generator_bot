@@ -71,10 +71,7 @@ class SampleDecals extends Subcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
-                                    Msg.of("common.sampleDecals.noDecalsFoundSomethingHas"),
-                                    Lang.of(event, null),
-                                    null));
+                            .build(Msg.of("common.sampleDecals.noDecalsFoundSomethingHas"), Lang.of(event, null)));
             return;
         }
 

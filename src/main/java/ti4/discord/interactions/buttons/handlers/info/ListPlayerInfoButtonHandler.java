@@ -36,7 +36,7 @@ class ListPlayerInfoButtonHandler {
     public static void offerInfoButtons(ButtonInteractionEvent event, Game game) {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Texts.getBean().render(Msg.of("cardsinfo.categories.prompt"), Lang.of(game), game),
+                Texts.getBean().build(Msg.of("cardsinfo.categories.prompt"), Lang.of(game)),
                 infoButtons(game));
     }
 

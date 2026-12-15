@@ -84,7 +84,7 @@ public class VisionOfElepharHandler {
         if (deck.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    Texts.getBean().render(Msg.of("common.game.actionEmpty"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.game.actionEmpty"), Lang.of(game)));
             return;
         }
         List<MessageEmbed> embeds = topAndBottom(deck).stream()

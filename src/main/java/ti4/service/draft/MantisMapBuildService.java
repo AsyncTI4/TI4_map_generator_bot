@@ -50,19 +50,17 @@ public class MantisMapBuildService {
             MessageHelper.sendMessageToChannel(
                     gameChannel,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.mantisMapBuild.startingMapBuildingByHaving"),
-                                    Lang.of(mapBuildContext.game()),
-                                    mapBuildContext.game()));
+                                    Lang.of(mapBuildContext.game())));
             sendDiscardButtons(mapBuildContext);
         } else {
             MessageHelper.sendMessageToChannel(
                     gameChannel,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.mantisMapBuild.startingMapBuilding"),
-                                    Lang.of(mapBuildContext.game()),
-                                    mapBuildContext.game()));
+                                    Lang.of(mapBuildContext.game())));
             updateMapBuild(null, mapBuildContext);
         }
     }
@@ -204,10 +202,9 @@ public class MantisMapBuildService {
             MessageHelper.sendMessageToChannel(
                     mapBuildContext.game().getMainGameChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.mantisMapBuild.allPlayersDiscardedExcessTiles"),
-                                    Lang.of(mapBuildContext.game()),
-                                    mapBuildContext.game()));
+                                    Lang.of(mapBuildContext.game())));
             // Start building with a null event to force new messaging in the main thread
             updateMapBuild(null, mapBuildContext);
             return DraftButtonService.DELETE_MESSAGE;
@@ -217,11 +214,10 @@ public class MantisMapBuildService {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.mantisMapBuild.veFinishedDiscardingTiles")
                                             .with("tileType", String.valueOf(tileType)),
-                                    Lang.of(mapBuildContext.game()),
-                                    mapBuildContext.game()));
+                                    Lang.of(mapBuildContext.game())));
             return DraftButtonService.DELETE_MESSAGE;
         } else {
             // Only remove this one button
@@ -325,10 +321,9 @@ public class MantisMapBuildService {
             MessageHelper.sendMessageToChannel(
                     responseChannel,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.mantisMapBuild.mapBuildingComplete"),
-                                    Lang.of(mapBuildContext.game()),
-                                    mapBuildContext.game()));
+                                    Lang.of(mapBuildContext.game())));
             // Clean up the map build images
             if (event != null) {
                 event.getMessageChannel().getHistory().retrievePast(50).queue(messageHistory -> {
@@ -373,11 +368,10 @@ public class MantisMapBuildService {
             MessageHelper.sendMessageToChannel(
                     responseChannel,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.mantisMapBuild.errorCouldNotDeterminePlayer")
                                             .with("nextGroup", String.valueOf(nextGroup.getFirst())),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
         Player player =
@@ -386,11 +380,10 @@ public class MantisMapBuildService {
             MessageHelper.sendMessageToChannel(
                     responseChannel,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.mantisMapBuild.errorCouldNotFindPlayer")
                                             .with("nextGroup", String.valueOf(nextGroup.getFirst())),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
 
@@ -402,11 +395,10 @@ public class MantisMapBuildService {
             MessageHelper.sendMessageToChannel(
                     responseChannel,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.mantisMapBuild.errorCouldNotFindRemaining")
                                             .with("player", String.valueOf(player.getRepresentation())),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
 
@@ -415,11 +407,10 @@ public class MantisMapBuildService {
             MessageHelper.sendMessageToChannel(
                     responseChannel,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.mantisMapBuild.errorCouldNotDrawNext")
                                             .with("player", String.valueOf(player.getRepresentation())),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
 
@@ -481,11 +472,10 @@ public class MantisMapBuildService {
             MessageHelper.sendMessageToChannel(
                     responseChannel,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.mantisMapBuild.errorCouldNotFindAny")
                                             .with("player", String.valueOf(player.getRepresentation())),
-                                    Lang.of(player.getGame()),
-                                    player.getGame()));
+                                    Lang.of(player.getGame())));
             return;
         }
 
@@ -586,12 +576,11 @@ public class MantisMapBuildService {
                 MessageHelper.sendMessageToChannel(
                         responseChannel,
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("setup.mantisMapBuild.errorPreviouslyDrawnTileNo")
                                                 .with("drawnTileId", String.valueOf(drawnTileId))
                                                 .with("player", String.valueOf(player.getRepresentation())),
-                                        Lang.of(player.getGame()),
-                                        player.getGame()));
+                                        Lang.of(player.getGame())));
                 return null;
             }
         }
@@ -608,11 +597,10 @@ public class MantisMapBuildService {
             MessageHelper.sendMessageToChannel(
                     responseChannel,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.mantisMapBuild.errorCouldNotFindAny")
                                             .with("player", String.valueOf(player.getRepresentation())),
-                                    Lang.of(player.getGame()),
-                                    player.getGame()));
+                                    Lang.of(player.getGame())));
             return null;
         }
 

@@ -29,10 +29,9 @@ class AncientTradeRoutesAcd2ButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("ac.effect.commodities").with("player", player.getFactionEmoji()),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
         for (Player p2 : game.getRealPlayers()) {
             if (p2 == player) {
                 continue;
@@ -44,18 +43,16 @@ class AncientTradeRoutesAcd2ButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("ac.effect.recipient").with("player", player.getRepresentationUnfogged()),
-                                Lang.of(game),
-                                game),
+                                Lang.of(game)),
                 buttons);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("ac.effect.different").with("player", player.getRepresentationUnfogged()),
-                                Lang.of(game),
-                                game),
+                                Lang.of(game)),
                 buttons);
     }
 
@@ -70,12 +67,11 @@ class AncientTradeRoutesAcd2ButtonHandler {
         MessageHelper.sendMessageToChannel(
                 p2.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("ac.effect.trade")
                                         .with("player", p2.getFactionEmoji())
                                         .with("partner", player.getFactionEmojiOrColor()),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
 }

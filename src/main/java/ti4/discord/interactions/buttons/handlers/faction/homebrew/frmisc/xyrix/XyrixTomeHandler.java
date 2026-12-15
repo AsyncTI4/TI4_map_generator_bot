@@ -190,12 +190,11 @@ public class XyrixTomeHandler {
         MessageHelper.sendMessageToChannelWithEmbed(
                 player.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.tome.place")
                                         .with("player", player.getRepresentationNoPing())
                                         .with("card", tome.getNameRepresentation()),
-                                Lang.of(game),
-                                game),
+                                Lang.of(game)),
                 tome.getRepresentationEmbed(Lang.of(game)));
         resolveTome(game, player, tome);
         ButtonHelper.deleteMessage(event);

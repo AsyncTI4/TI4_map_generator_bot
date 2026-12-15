@@ -22,8 +22,7 @@ class SeatDraftableSetSeatCount extends GameStateSubcommand {
         SeatDraftable draftable = SeatDraftableGroup.getDraftable(getGame());
         if (draftable == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.game.seatRequired"), Lang.of(getGame()), getGame()));
+                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.seatRequired"), Lang.of(getGame())));
             return;
         }
         int numSeats = event.getOption(Constants.SEAT_COUNT_OPTION).getAsInt();
@@ -31,11 +30,10 @@ class SeatDraftableSetSeatCount extends GameStateSubcommand {
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("setup.seatDraftableSetSeatCount.setNumberSeatsDraft")
                                         .with("draftable", String.valueOf(draftable.getNumSeats())),
-                                Lang.of(getGame()),
-                                getGame()));
+                                Lang.of(getGame())));
         draftable.validateState(getGame().getDraftManager());
     }
 }

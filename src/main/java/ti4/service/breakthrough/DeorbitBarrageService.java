@@ -83,7 +83,7 @@ public class DeorbitBarrageService {
 
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    Texts.getBean().render(Msg.of("common.game.planetTarget"), Lang.of(game), game),
+                    Texts.getBean().build(Msg.of("common.game.planetTarget"), Lang.of(game)),
                     buttons);
             ButtonHelper.deleteMessage(event);
         });
@@ -153,11 +153,10 @@ public class DeorbitBarrageService {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.deorbitBarrage.payOtherRolledDice")
                                             .with("count", amount),
-                                    Lang.of(game),
-                                    game),
+                                    Lang.of(game)),
                     buttons);
         }
     }

@@ -89,10 +89,7 @@ public class ThirtyKIndustrialExploreHandler {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
-                                    Msg.of("explore.thirtyKIndustrialExplore.thereNoMechPlanetBut"),
-                                    Lang.of(game),
-                                    game));
+                            .build(Msg.of("explore.thirtyKIndustrialExplore.thereNoMechPlanetBut"), Lang.of(game)));
             return;
         }
         MessageHelper.sendMessageToEventChannelWithButtons(
@@ -116,12 +113,11 @@ public class ThirtyKIndustrialExploreHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("explore.thirtyKIndustrialExplore.followingManualLetterRefits1")
                                         .with("player", String.valueOf(player.getRepresentationNoPing()))
                                         .with("planet", String.valueOf(Helper.getPlanetRepresentation(planetID, game))),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -166,21 +162,17 @@ public class ThirtyKIndustrialExploreHandler {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("explore.thirtyKIndustrialExplore.surveyReportsPourFromOther")
                                             .with("count", attachments),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             ButtonHelperStats.gainComms(event, game, player, attachments, false);
             return;
         }
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Texts.getBean()
-                        .render(
-                                Msg.of("explore.thirtyKIndustrialExplore.noNearbyIndustryReportSo"),
-                                Lang.of(game),
-                                game));
+                        .build(Msg.of("explore.thirtyKIndustrialExplore.noNearbyIndustryReportSo"), Lang.of(game)));
         revealNextIndustrial(event, game, player, planetID);
     }
 
@@ -198,7 +190,7 @@ public class ThirtyKIndustrialExploreHandler {
         String next = game.drawExplore(INDUSTRIAL);
         if (next == null) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.industrial"), Lang.of(game), game));
+                    event, Texts.getBean().build(Msg.of("common.game.industrial"), Lang.of(game)));
             return;
         }
         Tile tile = game.getTileFromPlanet(planetID);

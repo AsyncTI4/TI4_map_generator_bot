@@ -23,8 +23,7 @@ class SliceDraftableRemoveSlice extends GameStateSubcommand {
         SliceDraftable draftable = SliceDraftableGroup.getDraftable(getGame());
         if (draftable == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.game.sliceRequired"), Lang.of(getGame()), getGame()));
+                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.sliceRequired"), Lang.of(getGame())));
             return;
         }
 
@@ -34,11 +33,10 @@ class SliceDraftableRemoveSlice extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.sliceDraftableRemoveSlice.sliceNameDoesNotExist")
                                             .with("sliceName", String.valueOf(sliceName)),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                                    Lang.of(getGame())));
             return;
         }
 

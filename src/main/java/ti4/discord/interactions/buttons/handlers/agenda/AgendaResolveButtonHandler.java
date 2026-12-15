@@ -233,7 +233,7 @@ public class AgendaResolveButtonHandler {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
                         AgendaTexts.text(resMes, game) + "\n" + game.getPing() + " "
-                                + Texts.getBean().render(Msg.of("agenda.outcome.wait"), Lang.of(game), game));
+                                + Texts.getBean().build(Msg.of("agenda.outcome.wait"), Lang.of(game)));
             } else {
                 sendNextStepUi(game, event, resMes, voteMessage, buttons);
             }
@@ -362,12 +362,12 @@ public class AgendaResolveButtonHandler {
                 MessageHelper.sendMessageToChannel(
                         voter.getCorrectChannel(),
                         voter.getFactionEmoji() + " "
-                                + Texts.getBean().render(Msg.of("agenda.outcome.infantry"), Lang.of(game), game));
+                                + Texts.getBean().build(Msg.of("agenda.outcome.infantry"), Lang.of(game)));
                 List<Button> buttons = new ArrayList<>(
                         Helper.getPlanetPlaceUnitButtons(voter, game, "2gf", "placeOneNDone_skipbuild"));
                 MessageHelper.sendMessageToChannelWithButtons(
                         voter.getCorrectChannel(),
-                        Texts.getBean().render(Msg.of("agenda.outcome.place"), Lang.of(game), game),
+                        Texts.getBean().build(Msg.of("agenda.outcome.place"), Lang.of(game)),
                         buttons);
             }
         }
@@ -404,25 +404,25 @@ public class AgendaResolveButtonHandler {
                 MessageHelper.sendMessageToChannel(
                         rid.getCorrectChannel(),
                         rid.getFactionEmoji() + " "
-                                + Texts.getBean().render(Msg.of("agenda.outcome.cruiser"), Lang.of(game), game));
+                                + Texts.getBean().build(Msg.of("agenda.outcome.cruiser"), Lang.of(game)));
                 List<Button> buttons = new ArrayList<>(
                         Helper.getTileWithShipsPlaceUnitButtons(rid, game, "cruiser", "placeOneNDone_skipbuild"));
                 MessageHelper.sendMessageToChannelWithButtons(
                         rid.getCorrectChannel(),
-                        Texts.getBean().render(Msg.of("agenda.outcome.placeCruiser"), Lang.of(game), game),
+                        Texts.getBean().build(Msg.of("agenda.outcome.placeCruiser"), Lang.of(game)),
                         buttons);
             }
             if (rid.hasUnit("kaltrim_mech") && ButtonHelper.getNumberOfUnitsOnTheBoard(game, rid, "mech", true) < 4) {
                 MessageHelper.sendMessageToChannel(
                         rid.getCorrectChannel(),
                         rid.getFactionEmoji() + " "
-                                + Texts.getBean().render(Msg.of("agenda.outcome.mech"), Lang.of(game), game));
+                                + Texts.getBean().build(Msg.of("agenda.outcome.mech"), Lang.of(game)));
                 List<Button> buttons =
                         new ArrayList<>(Helper.getPlanetPlaceUnitButtons(rid, game, "mech", "placeOneNDone_skipbuild"));
                 buttons.add(Buttons.red("deleteButtons", Msg.of("agenda.outcome.skip.button"), Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithButtons(
                         rid.getCorrectChannel(),
-                        Texts.getBean().render(Msg.of("agenda.outcome.placeMech"), Lang.of(game), game),
+                        Texts.getBean().build(Msg.of("agenda.outcome.placeMech"), Lang.of(game)),
                         buttons);
             }
             if (game.isFowMode()) {
@@ -432,7 +432,7 @@ public class AgendaResolveButtonHandler {
                             machinations,
                             game,
                             machinations.getRepresentationUnfogged()
-                                    + Texts.getBean().render(Msg.of("agenda.outcome.gain"), Lang.of(game), game) + " "
+                                    + Texts.getBean().build(Msg.of("agenda.outcome.gain"), Lang.of(game)) + " "
                                     + machinations.gainTG(1, true)
                                     + ".");
                 }
@@ -442,7 +442,7 @@ public class AgendaResolveButtonHandler {
                     MessageHelper.sendMessageToChannel(
                             game.getMainGameChannel(),
                             machinations.getRepresentationUnfogged()
-                                    + Texts.getBean().render(Msg.of("agenda.outcome.extra"), Lang.of(game), game) + " "
+                                    + Texts.getBean().build(Msg.of("agenda.outcome.extra"), Lang.of(game)) + " "
                                     + machinations.gainTG(1, true) + ".");
                 }
             }
@@ -515,7 +515,7 @@ public class AgendaResolveButtonHandler {
                         MessageChannel speakerCardsInfoThread = speaker.getCardsInfoThread();
                         MessageHelper.sendMessageToChannel(
                                 speakerCardsInfoThread,
-                                Texts.getBean().render(Msg.of("agenda.outcome.votes"), Lang.of(game), game));
+                                Texts.getBean().build(Msg.of("agenda.outcome.votes"), Lang.of(game)));
                         AgendaHelper.listVoteCount(game, speakerCardsInfoThread);
                     }
                     proceedToScoring = Buttons.green(
@@ -533,22 +533,21 @@ public class AgendaResolveButtonHandler {
         if (game.isOmegaPhaseMode() && aCount == 3) {
             String previousElectee = game.getLawsInfo().get(Constants.VOICE_OF_THE_COUNCIL_ID);
             if (previousElectee == null) {
-                voteMessage += " " + Texts.getBean().render(Msg.of("agenda.outcome.must"), Lang.of(game), game);
+                voteMessage += " " + Texts.getBean().build(Msg.of("agenda.outcome.must"), Lang.of(game));
             } else {
                 Player previousPlayer = game.getPlayerFromColorOrFaction(previousElectee);
                 voteMessage += " "
                         + Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("agenda.outcome.may")
                                                 .with(
                                                         "player",
                                                         previousPlayer == null
                                                                 ? previousElectee
                                                                 : previousPlayer.getRepresentationNoPing()),
-                                        Lang.of(game),
-                                        game);
+                                        Lang.of(game));
             }
-            voteMessage += " " + Texts.getBean().render(Msg.of("agenda.outcome.third"), Lang.of(game), game);
+            voteMessage += " " + Texts.getBean().build(Msg.of("agenda.outcome.third"), Lang.of(game));
         }
         return voteMessage;
     }

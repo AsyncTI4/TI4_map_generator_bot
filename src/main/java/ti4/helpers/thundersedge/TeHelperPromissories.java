@@ -54,10 +54,7 @@ public final class TeHelperPromissories {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
-                                Msg.of("common.teHelperPromissories.chooseTechnologyWishCopyUntil"),
-                                Lang.of(game),
-                                game),
+                        .build(Msg.of("common.teHelperPromissories.chooseTechnologyWishCopyUntil"), Lang.of(game)),
                 buttons);
     }
 

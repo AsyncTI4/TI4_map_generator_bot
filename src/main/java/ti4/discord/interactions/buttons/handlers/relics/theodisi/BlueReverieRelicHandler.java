@@ -377,7 +377,7 @@ public class BlueReverieRelicHandler {
         if (target == null) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean().render(Msg.of("common.game.selectedMissing"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.game.selectedMissing"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }

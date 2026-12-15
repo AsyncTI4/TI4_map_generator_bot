@@ -164,7 +164,7 @@ public class TkHelperActionCards {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Texts.getBean().render(Msg.of("common.game.discardGenomePrompt"), Lang.of(game), game),
+                Texts.getBean().build(Msg.of("common.game.discardGenomePrompt"), Lang.of(game)),
                 List.of(button, deleteButton));
     }
 
@@ -560,10 +560,7 @@ public class TkHelperActionCards {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Texts.getBean()
-                            .render(
-                                    Msg.of("common.tkHelperActionCards.couldNotFindActiveSystem"),
-                                    Lang.of(game),
-                                    game));
+                            .build(Msg.of("common.tkHelperActionCards.couldNotFindActiveSystem"), Lang.of(game)));
         }
         game.removeStoredValue("BlitzFaction");
         player.removeStoredValue("RazeFaction");

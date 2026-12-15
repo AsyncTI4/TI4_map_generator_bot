@@ -50,8 +50,7 @@ class CabalButtonHandler {
         if (capture.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("common.cabal.unableResolvePlayerResolveManually"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.cabal.unableResolvePlayerResolveManually"), Lang.of(game)));
             return;
         }
         String unit = capture.get().unit();

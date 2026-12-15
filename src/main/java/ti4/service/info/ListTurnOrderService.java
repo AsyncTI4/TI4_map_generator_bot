@@ -26,8 +26,7 @@ public class ListTurnOrderService {
 
     public static void turnOrder(GenericInteractionCreateEvent event, Game game, boolean pingPeople) {
         if (game.isFowMode()) {
-            MessageHelper.replyToMessage(
-                    event, Texts.getBean().render(Msg.of("status.turnOrder.fog"), Lang.of(game), game));
+            MessageHelper.replyToMessage(event, Texts.getBean().build(Msg.of("status.turnOrder.fog"), Lang.of(game)));
             return;
         }
 
@@ -36,8 +35,7 @@ public class ListTurnOrderService {
             order.put(player.getInitiative(), buildPlayerScText(game, player, pingPeople));
         }
 
-        StringBuilder msg =
-                new StringBuilder(Texts.getBean().render(Msg.of("status.turnOrder.header"), Lang.of(game), game));
+        StringBuilder msg = new StringBuilder(Texts.getBean().build(Msg.of("status.turnOrder.header"), Lang.of(game)));
         for (Player p : game.getActionPhaseTurnOrder()) {
             msg.append('`').append(p.getInitiative()).append(".`");
             msg.append(buildPlayerScText(game, p, pingPeople)).append('\n');
@@ -85,7 +83,7 @@ public class ListTurnOrderService {
         }
 
         if (passed) {
-            textBuilder.append(Texts.getBean().render(Msg.of("status.turnOrder.pass"), Lang.of(game), game));
+            textBuilder.append(Texts.getBean().build(Msg.of("status.turnOrder.pass"), Lang.of(game)));
         }
 
         if (player.isSpeaker()) {

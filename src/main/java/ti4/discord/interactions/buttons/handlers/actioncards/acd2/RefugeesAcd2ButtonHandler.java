@@ -108,10 +108,9 @@ class RefugeesAcd2ButtonHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("ac.effect.outside").with("player", target.getRepresentationUnfogged()),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
 

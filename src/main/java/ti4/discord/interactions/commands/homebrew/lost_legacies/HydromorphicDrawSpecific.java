@@ -33,10 +33,9 @@ class HydromorphicDrawSpecific extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.hydromorphicDrawSpecific.noHydromorphicCardAliasExists"),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
         game.initializeHydromorphicDeck();
@@ -44,10 +43,9 @@ class HydromorphicDrawSpecific extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.hydromorphicDrawSpecific.hydromorphicCardNotSharedDeck"),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
         player.setHydromorphicCard(cardId);

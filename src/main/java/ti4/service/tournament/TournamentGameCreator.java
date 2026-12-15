@@ -245,10 +245,9 @@ public class TournamentGameCreator {
             MessageHelper.sendMessageToChannel(
                     reportChannel,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.tournamentGameCreator.rosterIsnTPostedBecause"),
-                                    Lang.forChannel(reportChannel),
-                                    null));
+                                    Lang.forChannel(reportChannel)));
             return;
         }
         TournamentRoster.post(tournament, entries, reportChannel);
@@ -315,11 +314,10 @@ public class TournamentGameCreator {
             MessageHelper.sendMessageToChannel(
                     reportChannel,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.tournamentGameCreator.removedUnfinishedLeftByEarlier")
                                             .with("gameName", String.valueOf(gameName)),
-                                    Lang.forChannel(reportChannel),
-                                    null));
+                                    Lang.forChannel(reportChannel)));
         }
         String funName = funName(tournament, group, CHANNEL_NAME_LIMIT - gameName.length() - 1 - TIGL_PREFIX_ROOM);
         Category category = category(tournament, guild, group, groupCount);
@@ -357,12 +355,11 @@ public class TournamentGameCreator {
             MessageHelper.sendMessageToChannel(
                     reportChannel,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.tournamentGameCreator.setupNotes")
                                             .with("gameName", String.valueOf(gameName))
                                             .with("setupProblems", String.join("\n", setupProblems)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         }
         return lacksCardsInfoThreads(created) ? Step.createdWhileThrottled(gameName) : Step.created(gameName);
     }
@@ -411,21 +408,19 @@ public class TournamentGameCreator {
                 MessageHelper.sendMessageToChannel(
                         reportChannel,
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("common.tournamentGameCreator.setupNotesByProblem")
                                                 .with("problem", String.valueOf(problem)),
-                                        Lang.forChannel(reportChannel),
-                                        null));
+                                        Lang.forChannel(reportChannel)));
         } catch (RuntimeException e) {
             BotLogger.error("Could not finish the setup of tournament game " + gameName, e);
             MessageHelper.sendMessageToChannel(
                     reportChannel,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.tournamentGameCreator.setupNotesSetupCouldNot")
                                             .with("gameName", String.valueOf(gameName)),
-                                    Lang.forChannel(reportChannel),
-                                    null));
+                                    Lang.forChannel(reportChannel)));
         }
         return Step.created(gameName);
     }

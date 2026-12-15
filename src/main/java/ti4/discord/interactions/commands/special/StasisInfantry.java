@@ -56,11 +56,10 @@ class StasisInfantry extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.stasisInfantry.couldNotParseNumber")
                                             .with("constants", String.valueOf(Constants.COUNT)),
-                                    Lang.of(event, null),
-                                    null));
+                                    Lang.of(event, null)));
         }
     }
 

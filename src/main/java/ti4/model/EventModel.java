@@ -132,18 +132,17 @@ public class EventModel implements ModelInterface, EmbeddableModel {
 
         eb.setColor(Color.black);
         String heading = switch (getCategoryDescription()) {
-            case "immediate" -> Texts.getBean().render(Msg.of("common.embed.event.immediate"), language, null);
-            case "temporary" -> Texts.getBean().render(Msg.of("common.embed.event.temporary"), language, null);
-            case "permanent" -> Texts.getBean().render(Msg.of("common.embed.event.permanent"), language, null);
+            case "immediate" -> Texts.getBean().build(Msg.of("common.embed.event.immediate"), language);
+            case "temporary" -> Texts.getBean().build(Msg.of("common.embed.event.temporary"), language);
+            case "permanent" -> Texts.getBean().build(Msg.of("common.embed.event.permanent"), language);
             default -> StringUtils.capitalize(getCategoryDescription()) + " " + getType();
         };
         eb.addField(heading, getText(), false);
         if (includeID)
             eb.setFooter(Texts.getBean()
-                    .render(
+                    .build(
                             Msg.of("common.embed.source").with("id", alias).with("source", String.valueOf(source)),
-                            language,
-                            null));
+                            language));
         return eb.build();
     }
 

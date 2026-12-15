@@ -60,8 +60,7 @@ class MoveAllUnits extends GameStateSubcommand {
             if (tileFrom == null) {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
-                        Texts.getBean()
-                                .render(Msg.of("common.moveAllUnits.couldNotFindSystemRe"), Lang.of(game), game));
+                        Texts.getBean().build(Msg.of("common.moveAllUnits.couldNotFindSystemRe"), Lang.of(game)));
                 return;
             }
         }
@@ -70,8 +69,7 @@ class MoveAllUnits extends GameStateSubcommand {
                 event, game, event.getOption(Constants.TILE_NAME_TO).getAsString());
         if (tileTo == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.game.destinationMissing"), Lang.of(game), game));
+                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.destinationMissing"), Lang.of(game)));
             return;
         }
 

@@ -47,8 +47,7 @@ class CreateFoWGameButton extends Subcommand {
         if (!JdaService.fowServers.isEmpty() && !JdaService.fowServers.contains(event.getGuild())) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .render(Msg.of("fow.createFoWGameButton.commandCanOnlyBeRun"), Lang.of(event, null), null));
+                    Texts.getBean().build(Msg.of("fow.createFoWGameButton.commandCanOnlyBeRun"), Lang.of(event, null)));
             return;
         }
 

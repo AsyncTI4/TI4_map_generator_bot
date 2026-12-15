@@ -67,7 +67,7 @@ public class ArdentiaBreakthroughHandler {
         if (target == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.targetMissing"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.game.targetMissing"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -110,21 +110,20 @@ public class ArdentiaBreakthroughHandler {
         if (target == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.targetLookup"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.game.targetLookup"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }
         if (tilePos == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.tileLookup"), Lang.of(game), game));
+                    event.getMessageChannel(), Texts.getBean().build(Msg.of("common.game.tileLookup"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }
         if (!tilePos.hasPlayerCC(target)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.commandAbsent"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.game.commandAbsent"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -156,10 +155,7 @@ public class ArdentiaBreakthroughHandler {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Texts.getBean()
-                            .render(
-                                    Msg.of("common.ardentiaBreakthrough.commandTokenNoLongerAvailable"),
-                                    Lang.of(game),
-                                    game));
+                            .build(Msg.of("common.ardentiaBreakthrough.commandTokenNoLongerAvailable"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }

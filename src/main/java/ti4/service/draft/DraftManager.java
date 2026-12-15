@@ -137,7 +137,7 @@ public class DraftManager extends DraftPlayerManager {
                 for (DraftChoice choice : d.getAllDraftChoices()) {
                     if (innerCommand.equals(choice.choiceKey())) {
                         if (whatsStoppingDraftEnd() == null) {
-                            return Texts.getBean().render(Msg.of("setup.draft.end.late"), Lang.of(game), game);
+                            return Texts.getBean().build(Msg.of("setup.draft.end.late"), Lang.of(game));
                         }
 
                         if (orchestrator == null) {
@@ -225,7 +225,7 @@ public class DraftManager extends DraftPlayerManager {
 
     private String whatsStoppingDraftStart() {
         if (draftables.isEmpty()) {
-            return Texts.getBean().render(Msg.of("setup.draft.end.missing"), Lang.of(game), game);
+            return Texts.getBean().build(Msg.of("setup.draft.end.missing"), Lang.of(game));
         }
         for (Draftable d : draftables) {
             String reason = d.whatsStoppingDraftStart(this);
@@ -269,8 +269,7 @@ public class DraftManager extends DraftPlayerManager {
             // draft, that's fine.
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("setup.draft.end.force"), Lang.of(game), game) + " "
-                            + blockingReason);
+                    Texts.getBean().build(Msg.of("setup.draft.end.force"), Lang.of(game)) + " " + blockingReason);
         }
 
         DraftEventRecorder.recordEnded(this);
@@ -288,7 +287,7 @@ public class DraftManager extends DraftPlayerManager {
         if (blockingSetup != null) {
             MessageHelper.sendMessageToChannel(
                     game.getMainGameChannel(),
-                    game.getPing() + Texts.getBean().render(Msg.of("setup.draft.end.pending"), Lang.of(game), game));
+                    game.getPing() + Texts.getBean().build(Msg.of("setup.draft.end.pending"), Lang.of(game)));
         } else {
             trySetupPlayers(event);
         }
@@ -338,8 +337,7 @@ public class DraftManager extends DraftPlayerManager {
             // players, that's fine.
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("setup.draft.end.forceSetup"), Lang.of(game), game) + " "
-                            + blockingReason);
+                    Texts.getBean().build(Msg.of("setup.draft.end.forceSetup"), Lang.of(game)) + " " + blockingReason);
         }
 
         for (String userId : playerStates.keySet()) {
@@ -394,15 +392,15 @@ public class DraftManager extends DraftPlayerManager {
         MessageChannel issueChannel = game.getMainGameChannel();
         if (draftables.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    issueChannel, Texts.getBean().render(Msg.of("setup.draft.end.options"), Lang.of(game), game));
+                    issueChannel, Texts.getBean().build(Msg.of("setup.draft.end.options"), Lang.of(game)));
         }
         if (orchestrator == null) {
             MessageHelper.sendMessageToChannel(
-                    issueChannel, Texts.getBean().render(Msg.of("setup.draft.end.method"), Lang.of(game), game));
+                    issueChannel, Texts.getBean().build(Msg.of("setup.draft.end.method"), Lang.of(game)));
         }
         if (playerStates.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    issueChannel, Texts.getBean().render(Msg.of("setup.draft.end.players"), Lang.of(game), game));
+                    issueChannel, Texts.getBean().build(Msg.of("setup.draft.end.players"), Lang.of(game)));
         }
         if (orchestrator != null) {
             String validationError = orchestrator.validateState(this);
@@ -410,11 +408,10 @@ public class DraftManager extends DraftPlayerManager {
                 MessageHelper.sendMessageToChannel(
                         issueChannel,
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("setup.draftManager.draftProblemOrchestratorReports")
                                                 .with("validationError", String.valueOf(validationError)),
-                                        Lang.of(getGame()),
-                                        getGame()));
+                                        Lang.of(getGame())));
             }
         }
         for (Draftable d : draftables) {
@@ -423,12 +420,11 @@ public class DraftManager extends DraftPlayerManager {
                 MessageHelper.sendMessageToChannel(
                         issueChannel,
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("setup.draftManager.draftProblemDraftableReports")
                                                 .with("d", String.valueOf(d.getDisplayName()))
                                                 .with("validationError", String.valueOf(validationError)),
-                                        Lang.of(getGame()),
-                                        getGame()));
+                                        Lang.of(getGame())));
             }
         }
 

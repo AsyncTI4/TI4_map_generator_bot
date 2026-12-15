@@ -24,7 +24,7 @@ public class WinningPathComparisonService {
             double winningPathPercent = winningPathCount / (double) gamesWithWinnerCount;
             int rank = getWinningPathCommonality(winningPathCounts, winningPathCount);
             sb.append(Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.conclusion.stats")
                                             .with("games", Integer.toString(gamesWithWinnerCount))
                                             .with("vp", victoryPointTotal)
@@ -37,17 +37,16 @@ public class WinningPathComparisonService {
                                                             : Integer.toString(rank))
                                             .with("paths", winningPathCounts.size())
                                             .with("percent", formatPercent(winningPathPercent)),
-                                    Lang.of(game),
-                                    game))
+                                    Lang.of(game)))
                     .append('\n');
             if (winningPathCount == 1) {
-                sb.append(Texts.getBean().render(Msg.of("common.conclusion.first"), Lang.of(game), game))
+                sb.append(Texts.getBean().build(Msg.of("common.conclusion.first"), Lang.of(game)))
                         .append('\n');
             } else if (winningPathPercent <= 0.005) {
-                sb.append(Texts.getBean().render(Msg.of("common.conclusion.rare"), Lang.of(game), game))
+                sb.append(Texts.getBean().build(Msg.of("common.conclusion.rare"), Lang.of(game)))
                         .append('\n');
             } else if (winningPathPercent <= 0.01) {
-                sb.append(Texts.getBean().render(Msg.of("common.conclusion.unusual"), Lang.of(game), game))
+                sb.append(Texts.getBean().build(Msg.of("common.conclusion.unusual"), Lang.of(game)))
                         .append('\n');
             }
         }

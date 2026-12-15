@@ -110,10 +110,7 @@ public class FrankenAlternateTextService {
         EmbedBuilder eb = new EmbedBuilder();
         eb.copyFrom(embed);
         eb.setDescription(Texts.getBean()
-                        .render(
-                                Msg.of("common.embed.synergy").with("symbols", model.getSynergyEmojis()),
-                                language,
-                                game)
+                        .build(Msg.of("common.embed.synergy").with("symbols", model.getSynergyEmojis()), language)
                 + "\n" + getAlternateText(DraftCategory.BREAKTHROUGH, model.getAlias()));
         return eb.build();
     }
@@ -147,7 +144,7 @@ public class FrankenAlternateTextService {
 
         if (abilityFieldIndex < 0) {
             eb.addField(
-                    Texts.getBean().render(Msg.of("common.embed.ability"), language, game),
+                    Texts.getBean().build(Msg.of("common.embed.ability"), language),
                     getAlternateText(category, model.getAlias()),
                     false);
         }

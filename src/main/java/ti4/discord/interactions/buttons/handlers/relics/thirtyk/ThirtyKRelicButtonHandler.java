@@ -218,8 +218,7 @@ class ThirtyKRelicButtonHandler {
         if (player.getTacticalCC() < 1) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("common.game.tacticsEmpty"), Lang.of(player.getGame()), player.getGame()));
+                    Texts.getBean().build(Msg.of("common.game.tacticsEmpty"), Lang.of(player.getGame())));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -335,11 +334,10 @@ class ThirtyKRelicButtonHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.thirtyKRelic.targetNoLongerValidSo")
                                         .with("relic", (relic == null ? relicID : relic.getName())),
-                                Lang.of(event, null),
-                                null));
+                                Lang.of(event, null)));
         ButtonHelper.deleteMessage(event);
     }
 

@@ -55,7 +55,7 @@ final class RoundOneFactionReferences {
             String path = ResourceHelper.getResourceFromFolder(directory, faction.toLowerCase(Locale.ROOT) + ".png");
             if (path == null) {
                 var missing = Msg.of(MESSAGES + "missing").with("faction", faction);
-                message.append("\n- ").append(Texts.getBean().render(missing, language, game));
+                message.append("\n- ").append(Texts.getBean().build(missing, language));
             } else {
                 files.add(ImageUploads.createFileUpload(ImageHelper.read(path), faction + "_ref"));
             }
@@ -96,6 +96,6 @@ final class RoundOneFactionReferences {
     }
 
     private static String text(Game game, SupportedLanguage language, String key) {
-        return Texts.getBean().render(Msg.of(MESSAGES + key), language, game);
+        return Texts.getBean().build(Msg.of(MESSAGES + key), language);
     }
 }

@@ -21,7 +21,7 @@ public class TiglButtonHandler {
         if (game == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.channelOnly"), Lang.of(event, game), game));
+                    Texts.getBean().build(Msg.of("common.game.channelOnly"), Lang.of(event, game)));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -46,7 +46,7 @@ public class TiglButtonHandler {
         if (game == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.channelOnly"), Lang.of(event, game), game));
+                    Texts.getBean().build(Msg.of("common.game.channelOnly"), Lang.of(event, game)));
             ButtonHelper.deleteMessage(event);
             return;
         }

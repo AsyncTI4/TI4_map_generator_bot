@@ -161,11 +161,10 @@ public class AgentLifecycle {
             MessageHelper.sendMessageToChannel(
                     replyChannel,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.agentLifecycle.couldNotWorkOutHow")
                                             .with("agentName", String.valueOf(agentName)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return false;
         }
         Optional<String> unusable = module.unusableReason(game, player, payload.get());

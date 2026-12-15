@@ -52,11 +52,10 @@ class UserRanks extends Subcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.userRanks.couldNotLookUpTigl")
                                             .with("error", String.valueOf(e.getMessage())),
-                                    Lang.of(event, null),
-                                    null));
+                                    Lang.of(event, null)));
             return;
         }
 

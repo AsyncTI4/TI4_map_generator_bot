@@ -58,18 +58,17 @@ class YssarilButtonHandler {
             MessageHelper.sendMessageToChannel(
                     game.getMainGameChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.yssaril.unableFindAcId")
                                             .with("acID", String.valueOf(acID))
                                             .with("player", String.valueOf(player.getUserName())),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
         ActionCardModel ac = Mapper.getActionCard(acStringID);
         MessageHelper.sendMessageToChannelWithEmbed(
                 yssaril.getCardsInfoThread(),
-                Texts.getBean().render(Msg.of("common.yssaril.referenceTextActionCardsOffered"), Lang.of(game), game),
+                Texts.getBean().build(Msg.of("common.yssaril.referenceTextActionCardsOffered"), Lang.of(game)),
                 ac.getRepresentationEmbed(false, false, game, Lang.of(yssaril)));
     }
 

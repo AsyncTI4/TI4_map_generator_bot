@@ -47,8 +47,7 @@ class BelkoseaToken extends GameStateSubcommand {
         if (!game.isMonumentsMode() || !player.hasUnit("belkosea_monument")) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .render(Msg.of("common.belkoseaToken.doNotOwnArmageddonProject"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.belkoseaToken.doNotOwnArmageddonProject"), Lang.of(game)));
             return;
         }
         String relic = event.getOption(Constants.RELIC, null, OptionMapping::getAsString);
@@ -58,10 +57,7 @@ class BelkoseaToken extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
-                                    Msg.of("common.belkoseaToken.chooseValidSuperweaponAdditionsAnd"),
-                                    Lang.of(game),
-                                    game));
+                            .build(Msg.of("common.belkoseaToken.chooseValidSuperweaponAdditionsAnd"), Lang.of(game)));
             return;
         }
         Set<String> superweapons = MonumentsBRButtonHandler.getArmageddonProjectSuperweapons(game, player);
@@ -70,10 +66,9 @@ class BelkoseaToken extends GameStateSubcommand {
                 MessageHelper.sendMessageToEventChannel(
                         event,
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("common.belkoseaToken.superweaponAlreadyHasControlToken"),
-                                        Lang.of(game),
-                                        game));
+                                        Lang.of(game)));
                 return;
             }
             MonumentsBRButtonHandler.setArmageddonProjectSuperweapons(game, player, superweapons);
@@ -86,7 +81,7 @@ class BelkoseaToken extends GameStateSubcommand {
         if (action == Action.REMOVE) {
             if (!superweapons.remove(relic)) {
                 MessageHelper.sendMessageToEventChannel(
-                        event, Texts.getBean().render(Msg.of("common.game.superweaponControl"), Lang.of(game), game));
+                        event, Texts.getBean().build(Msg.of("common.game.superweaponControl"), Lang.of(game)));
                 return;
             }
             MonumentsBRButtonHandler.setArmageddonProjectSuperweapons(game, player, superweapons);
@@ -98,7 +93,7 @@ class BelkoseaToken extends GameStateSubcommand {
         }
         if (!superweapons.remove(relic)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.superweaponControl"), Lang.of(game), game));
+                    event, Texts.getBean().build(Msg.of("common.game.superweaponControl"), Lang.of(game)));
             return;
         }
         superweapons.add(replacement);

@@ -187,8 +187,7 @@ public class TeHelperGeneral {
                     buttons2.add(Buttons.red("deleteButtons", "Decline"));
                     MessageHelper.sendMessageToChannel(
                             player.getCorrectChannel(),
-                            Texts.getBean()
-                                    .render(Msg.of("common.teHelperGeneral.canUseButtonUseTe"), Lang.of(game), game),
+                            Texts.getBean().build(Msg.of("common.teHelperGeneral.canUseButtonUseTe"), Lang.of(game)),
                             buttons2);
                 }
             }

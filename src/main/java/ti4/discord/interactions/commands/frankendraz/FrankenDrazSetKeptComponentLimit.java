@@ -31,10 +31,9 @@ class FrankenDrazSetKeptComponentLimit extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.frankenDrazSetKeptComponentLimit.commandCanOnlyBeUsed"),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
 
@@ -44,20 +43,18 @@ class FrankenDrazSetKeptComponentLimit extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of(
                                             "setup.frankenDrazSetKeptComponentLimit.frankendrazKeptComponentLimitsRemoved"),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         } else {
             game.removeStoredValue(FrankenDrazDraft.UNLIMITED_KEPT_COMPONENTS_KEY);
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.frankenDrazSetKeptComponentLimit.frankendrazKeptComponentLimitsNow"),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         }
     }
 }

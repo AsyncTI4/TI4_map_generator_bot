@@ -167,10 +167,7 @@ public class TkHelperStarflare {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
-                                    Msg.of("common.tkHelperStarflare.somethingWentWrongTkStarflare"),
-                                    Lang.of(game),
-                                    game));
+                            .build(Msg.of("common.tkHelperStarflare.somethingWentWrongTkStarflare"), Lang.of(game)));
         }
 
         String position = buttonIdSplit[1];

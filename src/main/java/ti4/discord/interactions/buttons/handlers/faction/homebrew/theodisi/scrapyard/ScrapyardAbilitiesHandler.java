@@ -71,7 +71,7 @@ public class ScrapyardAbilitiesHandler {
                 .toList();
         MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
                 player.getCorrectChannel(),
-                Texts.getBean().render(Msg.of("common.scrapyardAbilities.choose2CustomRigs"), Lang.of(game), game),
+                Texts.getBean().build(Msg.of("common.scrapyardAbilities.choose2CustomRigs"), Lang.of(game)),
                 embeds,
                 rigs);
     }

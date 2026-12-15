@@ -49,19 +49,13 @@ public class ThirtyKCulturalExploreHandler {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
-                                    Msg.of("explore.thirtyKCulturalExplore.colonyOpensItsStoresBut"),
-                                    Lang.of(game),
-                                    game));
+                            .build(Msg.of("explore.thirtyKCulturalExplore.colonyOpensItsStoresBut"), Lang.of(game)));
             return;
         }
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Texts.getBean()
-                        .render(
-                                Msg.of("explore.thirtyKCulturalExplore.colonyThrowsItsStoresOpen"),
-                                Lang.of(game),
-                                game));
+                        .build(Msg.of("explore.thirtyKCulturalExplore.colonyThrowsItsStoresOpen"), Lang.of(game)));
         for (Player other : eligible) {
             List<Button> buttons = new ArrayList<>();
             buttons.add(Buttons.green(
@@ -115,10 +109,9 @@ public class ThirtyKCulturalExploreHandler {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("explore.thirtyKCulturalExplore.shipmentArrivesUnescortedNoShips"),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
         NewStuffHelper.sendPaginated(
@@ -178,8 +171,7 @@ public class ThirtyKCulturalExploreHandler {
                 RemoveUnitService.removeUnit(event, from, game, player, from.getSpaceUnitHolder(), type, 1, false);
         if (removed.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.shipGone"), Lang.of(game), game));
+                    event.getMessageChannel(), Texts.getBean().build(Msg.of("common.game.shipGone"), Lang.of(game)));
             return;
         }
         AddUnitService.addUnits(
@@ -210,10 +202,9 @@ public class ThirtyKCulturalExploreHandler {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("explore.thirtyKCulturalExplore.investorsWillingButNoCommodities"),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
         buttons.add(ThirtyKExploreSupport.decline(player));
@@ -235,8 +226,7 @@ public class ThirtyKCulturalExploreHandler {
             player.setTg(player.getTg() - 1);
         } else {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.nothing"), Lang.of(game), game));
+                    event.getMessageChannel(), Texts.getBean().build(Msg.of("common.game.nothing"), Lang.of(game)));
             return;
         }
         PlanetService.refreshPlanet(player, planetID);
@@ -262,13 +252,12 @@ public class ThirtyKCulturalExploreHandler {
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("explore.thirtyKCulturalExplore.settlersManySpeciesJoinColony")
                                         .with("player", String.valueOf(player.getRepresentationNoPing()))
                                         .with("infantry", String.valueOf(infantry))
                                         .with("planet", String.valueOf(Helper.getPlanetRepresentation(planetID, game))),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
     }
 
     private static String tourismMessage(int count) {
@@ -314,11 +303,10 @@ public class ThirtyKCulturalExploreHandler {
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("explore.thirtyKCulturalExplore.festivalOpensGreatFanfareDraws")
                                         .with("player", String.valueOf(player.getRepresentationNoPing())),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
     }
 
     @ButtonHandler(FAUX_GIVE)
@@ -335,10 +323,7 @@ public class ThirtyKCulturalExploreHandler {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Texts.getBean()
-                            .render(
-                                    Msg.of("explore.thirtyKCulturalExplore.promissoryNoteNoLongerHand"),
-                                    Lang.of(game),
-                                    game));
+                            .build(Msg.of("explore.thirtyKCulturalExplore.promissoryNoteNoLongerHand"), Lang.of(game)));
             return;
         }
         SendPromissoryService.sendPromissoryToPlayer(event, game, player, explorer, noteID);

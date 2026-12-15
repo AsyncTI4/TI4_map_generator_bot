@@ -92,7 +92,7 @@ public class AddUnitService {
             List<RemovedUnit> removed) {
         if (TwilightsFallMonumentsButtonHandler.blocksCoexistence(game, tile, unitList)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.crown"), Lang.of(game), game));
+                    event, Texts.getBean().build(Msg.of("common.game.crown"), Lang.of(game)));
             return;
         }
         List<ParsedUnit> parsedUnits = ParseUnitService.getParsedUnits(event, color, tile, unitList);
@@ -115,7 +115,7 @@ public class AddUnitService {
             GenericInteractionCreateEvent event, Tile tile, Game game, String color, String unitList) {
         if (TwilightsFallMonumentsButtonHandler.blocksCoexistence(game, tile, unitList)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.crown"), Lang.of(game), game));
+                    event, Texts.getBean().build(Msg.of("common.game.crown"), Lang.of(game)));
             return;
         }
         List<ParsedUnit> parsedUnits = ParseUnitService.getParsedUnits(event, color, tile, unitList);
@@ -189,11 +189,10 @@ public class AddUnitService {
                 MessageHelper.sendMessageToChannel(
                         game.getActionsChannel(),
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("common.addUnit.couldNotFindAnyPlanets")
                                                 .with("unitList", String.valueOf(unitList)),
-                                        Lang.of(game),
-                                        game));
+                                        Lang.of(game)));
                 continue;
             }
             int minUnitsPerPlanet = totalAmt / planetNames.size();

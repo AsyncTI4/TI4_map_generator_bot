@@ -52,8 +52,7 @@ public class ShowDistancesCommand extends GameStateCommand {
         if (tileOption == null) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("common.showDistancesCommand.specifyTile"), Lang.of(event, null), null));
+                    Texts.getBean().build(Msg.of("common.showDistancesCommand.specifyTile"), Lang.of(event, null)));
             return;
         }
         Game game = getGame();
@@ -64,11 +63,10 @@ public class ShowDistancesCommand extends GameStateCommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.checkDistance.couldNotResolveTileidTile")
                                             .with("tileID", String.valueOf(tileID)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
 

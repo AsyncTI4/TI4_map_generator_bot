@@ -40,19 +40,17 @@ class DraftManagerAddAllGamePlayers extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.draftManagerAddAllGamePlayers.allPlayersGameAlreadyDraft"),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         } else {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.draftManagerAddAllGamePlayers.addedAllMissingPlayersFrom")
                                             .with("added", String.join(", ", added)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         }
     }
 }

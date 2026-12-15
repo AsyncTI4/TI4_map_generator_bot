@@ -25,12 +25,11 @@ class PoRemoveFromGame extends GameStateSubcommand {
                 getGame().removePOFromGame(event.getOption(Constants.PO_ID).getAsString());
         if (removed) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.game.publicRemoved"), Lang.of(getGame()), getGame()));
+                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.publicRemoved"), Lang.of(getGame())));
         } else {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.game.publicDeckMissing"), Lang.of(getGame()), getGame()));
+                    Texts.getBean().build(Msg.of("common.game.publicDeckMissing"), Lang.of(getGame())));
         }
     }
 

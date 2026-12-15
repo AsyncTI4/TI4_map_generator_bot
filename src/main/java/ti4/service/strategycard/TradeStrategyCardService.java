@@ -32,23 +32,21 @@ public class TradeStrategyCardService {
         ButtonHelperStats.replenishComms(event, game, player, reacted);
         String gained = " "
                 + Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("scs.trade.gainSummary")
                                         .with("amount", num)
                                         .with("icon", MiscEmojis.getTGorNomadCoinEmoji(game))
                                         .with("change", player.gainTG(num)),
-                                Lang.of(game),
-                                game);
+                                Lang.of(game));
         if (event instanceof ButtonInteractionEvent e) {
             String msg = gained + " "
                     + Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("scs.trade.replenishedSummary")
                                             .with("old", oldComm)
                                             .with("current", player.getCommodities())
                                             .with("icon", MiscEmojis.comm.toString()),
-                                    Lang.of(game),
-                                    game);
+                                    Lang.of(game));
             ReactionService.addReaction(e, game, player, msg);
         } else {
             MessageHelper.sendMessageToChannel(

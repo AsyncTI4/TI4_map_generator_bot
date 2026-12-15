@@ -100,7 +100,7 @@ public class SecretsOnlyService {
     }
 
     private static String text(Game game, SupportedLanguage lang, Msg msg) {
-        return Texts.getBean().render(msg, lang, game);
+        return Texts.getBean().build(msg, lang);
     }
 
     public static void apply(Game game, boolean active) {

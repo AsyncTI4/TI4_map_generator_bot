@@ -25,7 +25,7 @@ public class ObjectiveHelper {
         } else {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    Texts.getBean().render(Msg.of("common.game.objectiveMissing"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.game.objectiveMissing"), Lang.of(game)));
         }
         report(game, player, "Stage 1", loc);
     }
@@ -40,7 +40,7 @@ public class ObjectiveHelper {
         } else {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    Texts.getBean().render(Msg.of("common.game.objectiveMissing"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.game.objectiveMissing"), Lang.of(game)));
         }
         report(game, player, "Stage 2", loc);
     }

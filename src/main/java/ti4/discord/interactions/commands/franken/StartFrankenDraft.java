@@ -34,18 +34,14 @@ class StartFrankenDraft extends GameStateSubcommand {
         FrankenDraftMode draftMode = FrankenDraftMode.fromString(draftOption);
         if (!"".equals(draftOption) && draftMode == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.draftMode"), Lang.of(game), game));
+                    event.getMessageChannel(), Texts.getBean().build(Msg.of("common.game.draftMode"), Lang.of(game)));
             return;
         }
         if (draftMode == FrankenDraftMode.AUCTION) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Texts.getBean()
-                            .render(
-                                    Msg.of("setup.startFrankenDraft.startAuctionDraftFromFranken"),
-                                    Lang.of(game),
-                                    game));
+                            .build(Msg.of("setup.startFrankenDraft.startAuctionDraftFromFranken"), Lang.of(game)));
             return;
         }
 

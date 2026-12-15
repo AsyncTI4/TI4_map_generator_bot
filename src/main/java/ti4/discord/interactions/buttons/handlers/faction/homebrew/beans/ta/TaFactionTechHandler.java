@@ -147,14 +147,13 @@ public class TaFactionTechHandler {
         List<String> targetPlanets = new ArrayList<>(player.getExhaustedPlanets());
         if (costPlanets.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Texts.getBean().render(Msg.of("common.game.noReady"), Lang.of(game), game));
+                    player.getCorrectChannel(), Texts.getBean().build(Msg.of("common.game.noReady"), Lang.of(game)));
             return;
         }
         if (targetPlanets.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean().render(Msg.of("common.game.noExhausted"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.game.noExhausted"), Lang.of(game)));
             return;
         }
 

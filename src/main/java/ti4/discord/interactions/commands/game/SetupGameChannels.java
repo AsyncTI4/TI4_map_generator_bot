@@ -64,13 +64,13 @@ class SetupGameChannels extends GameStateSubcommand {
         if (channel == null) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.action.setupGameChannels.main"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.action.setupGameChannels.main"), Lang.of(game)));
             return;
         }
         if (channel.getChannelType() != ChannelType.TEXT) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.action.setupGameChannels.text"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.action.setupGameChannels.text"), Lang.of(game)));
             return;
         }
 
@@ -107,7 +107,7 @@ class SetupGameChannels extends GameStateSubcommand {
         if (player == null || channel == null) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.action.setupGameChannels.both"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.action.setupGameChannels.both"), Lang.of(game)));
             return;
         }
         User asUser = player.getAsUser();
@@ -116,11 +116,10 @@ class SetupGameChannels extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.action.setupGameChannels.invalid")
                                             .with("playerConstant", playerConstant),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
 
@@ -136,11 +135,10 @@ class SetupGameChannels extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.action.setupGameChannels.channel")
                                             .with("channelConstant", channelConstant),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
         player_.setPrivateChannelID(channel.getAsChannel().getId());

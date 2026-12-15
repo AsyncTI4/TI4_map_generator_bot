@@ -21,11 +21,10 @@ public class PlayerStatisticsService {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.playerStatistics.unknownStatistic")
                                             .with("statisticToShow", String.valueOf(statisticToShow)),
-                                    Lang.of(event, null),
-                                    null));
+                                    Lang.of(event, null)));
             return;
         }
         StatisticsPipeline.queue(event, () -> getPlayerStatistics(event, statType));
@@ -42,11 +41,10 @@ public class PlayerStatisticsService {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("common.gameStatistics.unknownStatistic")
                                                 .with("statType", String.valueOf(statType)),
-                                        Lang.of(event, null),
-                                        null));
+                                        Lang.of(event, null)));
         }
     }
 }

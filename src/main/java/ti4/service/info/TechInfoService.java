@@ -29,11 +29,11 @@ public class TechInfoService {
         SupportedLanguage language = Lang.of(player);
         MessageHelper.sendMessageEmbedsToCardsInfoThread(
                 player,
-                Texts.getBean().render(Msg.of("cardsinfo.tech.known"), language, player.getGame()),
+                Texts.getBean().build(Msg.of("cardsinfo.tech.known"), language),
                 getTechMessageEmbeds(player, language));
         MessageHelper.sendMessageEmbedsToCardsInfoThread(
                 player,
-                Texts.getBean().render(Msg.of("cardsinfo.tech.faction"), language, player.getGame()),
+                Texts.getBean().build(Msg.of("cardsinfo.tech.faction"), language),
                 getFactionTechMessageEmbeds(player, language));
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), null, getTechButtons(player));
     }

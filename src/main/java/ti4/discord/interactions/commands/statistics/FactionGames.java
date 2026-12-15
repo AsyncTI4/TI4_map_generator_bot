@@ -34,11 +34,10 @@ class FactionGames extends Subcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.factionGames.factionNotValid")
                                             .with("rawFaction", String.valueOf(rawFaction)),
-                                    Lang.of(event, null),
-                                    null));
+                                    Lang.of(event, null)));
             return;
         }
         SearchGameForFactionHelper.searchGames(faction, event, includeEndedGames);

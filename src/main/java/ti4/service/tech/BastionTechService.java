@@ -106,11 +106,10 @@ public class BastionTechService {
                 MessageHelper.sendMessageToEventChannel(
                         event,
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("tactical.bastionTech.cannotUseBombardmentAgainstBecause")
                                                 .with("planet", String.valueOf(planet.getRepresentation(game))),
-                                        Lang.of(game),
-                                        game));
+                                        Lang.of(game)));
                 return;
             }
 
@@ -126,12 +125,11 @@ public class BastionTechService {
                 MessageHelper.sendMessageToEventChannel(
                         event,
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("common.bastionTech.cannotUseBecauseThereNo")
                                                 .with("proxima", String.valueOf(proxima()))
                                                 .with("planet", String.valueOf(planet.getRepresentation(game))),
-                                        Lang.of(game),
-                                        game));
+                                        Lang.of(game)));
                 return;
             }
 

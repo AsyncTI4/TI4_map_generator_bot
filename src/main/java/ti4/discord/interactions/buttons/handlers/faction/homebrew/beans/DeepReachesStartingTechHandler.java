@@ -114,10 +114,9 @@ public class DeepReachesStartingTechHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.deepReachesStartingTech.noEligibleNetRunnersStarting"),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
         NewStuffHelper.sendPaginated(

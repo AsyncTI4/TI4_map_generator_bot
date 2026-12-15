@@ -24,20 +24,18 @@ class DeflectionAcd2ButtonHandler {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("ac.effect.tartarus")
                                             .with("strategy", Helper.getSCName(Integer.parseInt(sc), game)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         } else {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("ac.effect.deflection")
                                             .with("strategy", Helper.getSCName(Integer.parseInt(sc), game)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         }
     }
 }

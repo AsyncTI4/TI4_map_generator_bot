@@ -82,8 +82,7 @@ public class OblivionAbilityHandler {
         String techID = buttonID.replace(PURGE_TECH, "");
         if (!player.hasTech(techID)) {
             MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(),
-                    Texts.getBean().render(Msg.of("common.game.ownedTech"), Lang.of(game), game));
+                    player.getCardsInfoThread(), Texts.getBean().build(Msg.of("common.game.ownedTech"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }

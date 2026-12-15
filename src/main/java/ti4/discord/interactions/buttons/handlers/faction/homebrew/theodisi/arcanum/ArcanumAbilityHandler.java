@@ -73,10 +73,7 @@ public class ArcanumAbilityHandler {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Texts.getBean()
-                            .render(
-                                    Msg.of("common.arcanumAbility.primordialTechnologyHasAlreadyBeen"),
-                                    Lang.of(game),
-                                    game));
+                            .build(Msg.of("common.arcanumAbility.primordialTechnologyHasAlreadyBeen"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -86,10 +83,7 @@ public class ArcanumAbilityHandler {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Texts.getBean()
-                            .render(
-                                    Msg.of("common.arcanumAbility.primordialTechnologyNoLongerValid"),
-                                    Lang.of(game),
-                                    game));
+                            .build(Msg.of("common.arcanumAbility.primordialTechnologyNoLongerValid"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -250,8 +244,7 @@ public class ArcanumAbilityHandler {
 
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Texts.getBean()
-                        .render(Msg.of("common.arcanumAbility.technologyResearchButtonHasBeen"), Lang.of(game), game));
+                Texts.getBean().build(Msg.of("common.arcanumAbility.technologyResearchButtonHasBeen"), Lang.of(game)));
 
         MessageHelper.sendMessageToChannelWithButton(
                 player.getCardsInfoThread(),

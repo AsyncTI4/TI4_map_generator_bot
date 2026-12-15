@@ -37,10 +37,9 @@ class DraftManagerSetupNucleusCommand extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.draftManagerSetupNucleusCommand.nucleusTemplatesOnlyGoUp"),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         }
         DraftSystemSettings settings = new DraftSystemSettings(game, null);
         settings.setupNucleusPreset();

@@ -25,7 +25,7 @@ public class SpawnFracture extends GameStateSubcommand {
         Player player = CommandHelper.getPlayerFromEvent(game, event);
         if (player == null) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.playerLookup"), Lang.of(game), game));
+                    event, Texts.getBean().build(Msg.of("common.game.playerLookup"), Lang.of(game)));
             return;
         }
 

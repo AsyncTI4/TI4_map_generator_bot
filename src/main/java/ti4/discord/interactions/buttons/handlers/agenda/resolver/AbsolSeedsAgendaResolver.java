@@ -23,7 +23,7 @@ public class AbsolSeedsAgendaResolver implements ForAgainstAgendaResolver {
     public void handleFor(Game game, ButtonInteractionEvent event, int agendaNumericId) {
         var winOrLose = AgendaHelper.getPlayersWithMostPoints(game);
         MessageHelper.sendMessageToChannel(
-                game.getMainGameChannel(), Texts.getBean().render(Msg.of("agenda.ballot.seed"), Lang.of(game), game));
+                game.getMainGameChannel(), Texts.getBean().build(Msg.of("agenda.ballot.seed"), Lang.of(game)));
         if (winOrLose.size() == 1) {
             Player playerWL = winOrLose.getFirst();
             Integer poIndex = game.addCustomPO(CustomObjective.SEED_OF_AN_EMPIRE, 1);
@@ -31,28 +31,25 @@ public class AbsolSeedsAgendaResolver implements ForAgainstAgendaResolver {
             MessageHelper.sendMessageToChannel(
                     playerWL.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("agenda.ballot.seedScored").with("player", playerWL.getRepresentation()),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             Helper.checkEndGame(game, playerWL);
             game.setSpeakerUserID(playerWL.getUserID());
             MessageHelper.sendMessageToChannel(
                     playerWL.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("agenda.ballot.speaker").with("player", playerWL.getRepresentation()),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             for (Player p2 : AgendaHelper.getWinningVoters("for", game)) {
                 if (p2 != playerWL) {
                     MessageHelper.sendMessageToChannelWithButtons(
                             playerWL.getCardsInfoThread(),
                             Texts.getBean()
-                                    .render(
+                                    .build(
                                             Msg.of("agenda.ballot.owe").with("player", p2.getRepresentationNoPing()),
-                                            Lang.of(game),
-                                            game),
+                                            Lang.of(game)),
                             ButtonHelper.getForcedPNSendButtons(game, p2, playerWL));
                 }
             }
@@ -63,7 +60,7 @@ public class AbsolSeedsAgendaResolver implements ForAgainstAgendaResolver {
     public void handleAgainst(Game game, ButtonInteractionEvent event, int agendaNumericId) {
         var winOrLose = AgendaHelper.getPlayersWithLeastPoints(game);
         MessageHelper.sendMessageToChannel(
-                game.getMainGameChannel(), Texts.getBean().render(Msg.of("agenda.ballot.seed"), Lang.of(game), game));
+                game.getMainGameChannel(), Texts.getBean().build(Msg.of("agenda.ballot.seed"), Lang.of(game)));
         if (winOrLose.size() == 1) {
             Player playerWL = winOrLose.getFirst();
             Integer poIndex = game.addCustomPO(CustomObjective.SEED_OF_AN_EMPIRE, 1);
@@ -71,10 +68,9 @@ public class AbsolSeedsAgendaResolver implements ForAgainstAgendaResolver {
             MessageHelper.sendMessageToChannel(
                     playerWL.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("agenda.ballot.seedScored").with("player", playerWL.getRepresentation()),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             Helper.checkEndGame(game, playerWL);
             ActionCardHelper.drawActionCards(playerWL, 3);
             playerWL.setFleetCC(playerWL.getFleetCC() + 1);
@@ -83,10 +79,9 @@ public class AbsolSeedsAgendaResolver implements ForAgainstAgendaResolver {
             MessageHelper.sendMessageToChannel(
                     playerWL.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("agenda.ballot.draw").with("player", playerWL.getRepresentation()),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         }
     }
 }

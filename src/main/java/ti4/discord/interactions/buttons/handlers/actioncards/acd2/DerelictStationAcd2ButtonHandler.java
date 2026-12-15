@@ -34,10 +34,9 @@ class DerelictStationAcd2ButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("ac.effect.station").with("player", player.getRepresentationUnfogged()),
-                                Lang.of(game),
-                                game),
+                                Lang.of(game)),
                 buttons);
     }
 
@@ -66,20 +65,18 @@ class DerelictStationAcd2ButtonHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("ac.effect.noFrontier").with("player", player.getRepresentationUnfogged()),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
         buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("ac.effect.frontier").with("player", player.getRepresentationUnfogged()),
-                                Lang.of(game),
-                                game),
+                                Lang.of(game)),
                 buttons);
     }
 
@@ -98,11 +95,10 @@ class DerelictStationAcd2ButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("ac.effect.explored")
                                         .with("player", player.getFactionEmoji())
                                         .with("system", tile.getRepresentation()),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
     }
 }

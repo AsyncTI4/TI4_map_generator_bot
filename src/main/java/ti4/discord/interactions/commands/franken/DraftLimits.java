@@ -66,11 +66,10 @@ class DraftLimits extends GameStateSubcommand {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("setup.draftLimits.successfullySet")
                                         .with("limitName", String.valueOf(limitName))
                                         .with("value", String.valueOf(value)),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
     }
 }

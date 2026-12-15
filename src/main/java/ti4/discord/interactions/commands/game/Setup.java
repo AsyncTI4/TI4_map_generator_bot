@@ -47,7 +47,7 @@ class Setup extends GameStateSubcommand {
             int count = playerCount.getAsInt();
             if (count < 1 || count > 30) {
                 MessageHelper.sendMessageToChannel(
-                        event.getChannel(), Texts.getBean().render(Msg.of("common.game.count"), Lang.of(game), game));
+                        event.getChannel(), Texts.getBean().build(Msg.of("common.game.count"), Lang.of(game)));
             } else {
                 game.setPlayerCountForMap(count);
             }
@@ -77,7 +77,7 @@ class Setup extends GameStateSubcommand {
             if (game.getRound() > 1) {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        Texts.getBean().render(Msg.of("setup.setup.anySecretObjectiveQueueHas"), Lang.of(game), game));
+                        Texts.getBean().build(Msg.of("setup.setup.anySecretObjectiveQueueHas"), Lang.of(game)));
             }
         }
 

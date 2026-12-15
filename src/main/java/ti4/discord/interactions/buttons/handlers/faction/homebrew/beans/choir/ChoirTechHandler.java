@@ -115,8 +115,7 @@ public class ChoirTechHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("common.choirTech.thereNoEligibleShipsOblivion"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.choirTech.thereNoEligibleShipsOblivion"), Lang.of(game)));
             ButtonHelper.deleteTheOneButton(event);
             return;
         }

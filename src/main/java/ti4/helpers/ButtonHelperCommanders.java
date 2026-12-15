@@ -1,9 +1,9 @@
 package ti4.helpers;
 
+import static ti4.helpers.ButtonHelperTexts.build;
 import static ti4.helpers.ButtonHelperTexts.emojiArg;
 import static ti4.helpers.ButtonHelperTexts.nameArg;
 import static ti4.helpers.ButtonHelperTexts.planetArg;
-import static ti4.helpers.ButtonHelperTexts.render;
 import static ti4.helpers.ButtonHelperTexts.sendToCardsInfo;
 import static ti4.helpers.ButtonHelperTexts.sendToCorrectChannel;
 import static ti4.helpers.ButtonHelperTexts.unfoggedArg;
@@ -93,10 +93,9 @@ public class ButtonHelperCommanders {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.buttonHelperCommanders.canTAffordCostSpc"),
-                                    Lang.of(player.getGame()),
-                                    player.getGame()));
+                                    Lang.of(player.getGame())));
             return;
         }
         String msg = player.getFactionEmojiOrColor() + " used Spc. Phquaiset, the Cheiran commander, spending 1 " + msg2
@@ -205,8 +204,8 @@ public class ButtonHelperCommanders {
         if (!game.playerHasLeaderUnlockedOrAlliance(player, "yincommander")) {
             return;
         }
-        StringBuilder summary = new StringBuilder(render(
-                        Msg.of("common.commanders.yin.summary").with("player", nameArg(player)), Lang.of(player), game))
+        StringBuilder summary = new StringBuilder(
+                        build(Msg.of("common.commanders.yin.summary").with("player", nameArg(player)), Lang.of(player)))
                 .append('\n');
         List<String> techsSummed = getVeldyrCommanderTechs(player, game, true);
         for (String tech : techsSummed) {
@@ -451,19 +450,17 @@ public class ButtonHelperCommanders {
 
     @ButtonHandler("titansCommanderUsage")
     public static void titansCommanderUsage(ButtonInteractionEvent event, Game game, Player player) {
-        String msg = render(
+        String msg = build(
                 Msg.of("common.commanders.titans.gained")
                         .with("player", Arg.raw(player.getFactionEmojiOrColor()))
                         .with("tradeGoods", Arg.raw(player.gainTG(1))),
-                Lang.forCorrectChannel(player),
-                game);
+                Lang.forCorrectChannel(player));
         if (Helper.getPlayerFromAbility(game, "pillage") != null) {
             msg += "\n"
-                    + render(
+                    + build(
                             Msg.of("common.commanders.titans.beforePillage")
                                     .with("mentak", Arg.emoji(FactionEmojis.Mentak)),
-                            Lang.forCorrectChannel(player),
-                            game);
+                            Lang.forCorrectChannel(player));
         }
         ButtonHelperAbilities.pillageCheck(player, game);
         ButtonHelperAgents.resolveArtunoCheck(player, 1);
@@ -530,8 +527,8 @@ public class ButtonHelperCommanders {
         Msg total = Msg.of("common.commanders.creuss.total")
                 .with("player", Arg.raw(factionEmoji))
                 .with("count", player.getGhostCommanderCounter());
-        String msg = render(placed, Lang.forCorrectChannel(player), game) + "\n"
-                + render(total, Lang.forCorrectChannel(player), game);
+        String msg =
+                build(placed, Lang.forCorrectChannel(player)) + "\n" + build(total, Lang.forCorrectChannel(player));
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
     }
 
@@ -640,7 +637,7 @@ public class ButtonHelperCommanders {
                 List<String> relicDeck = game.getAllRelics();
                 if (relicDeck.isEmpty()) {
                     MessageHelper.sendMessageToEventChannel(
-                            event, Texts.getBean().render(Msg.of("common.game.relicDeckEmpty"), Lang.of(game), game));
+                            event, Texts.getBean().build(Msg.of("common.game.relicDeckEmpty"), Lang.of(game)));
                     return;
                 }
                 String relicID = relicDeck.getFirst();
@@ -698,7 +695,7 @@ public class ButtonHelperCommanders {
                 List<String> relicDeck = game.getAllRelics();
                 if (relicDeck.isEmpty()) {
                     MessageHelper.sendMessageToEventChannel(
-                            event, Texts.getBean().render(Msg.of("common.game.relicEmpty"), Lang.of(game), game));
+                            event, Texts.getBean().build(Msg.of("common.game.relicEmpty"), Lang.of(game)));
                     return;
                 }
                 String relicID = relicDeck.getFirst();
@@ -1084,12 +1081,11 @@ public class ButtonHelperCommanders {
         if (origin == null || destination == null) {
             MessageHelper.sendEphemeralMessageToEventChannel(
                     event,
-                    render(
+                    build(
                             Msg.of("common.commanders.sardakk.planetsMissing")
                                     .with("origin", Arg.raw(planetRepresentation2))
                                     .with("destination", Arg.raw(planetRepresentation)),
-                            Lang.of(event, game),
-                            game));
+                            Lang.of(event, game)));
             return;
         }
         RemoveUnitService.removeUnits(event, origin, game, player.getColor(), "1 " + mechorInf + " " + planet2);

@@ -27,14 +27,14 @@ class RussianDraftEdictTest extends BaseTi4Test {
                 .with("draft", "Franken")
                 .with("first", 5)
                 .with("next", 1);
-        assertThat(Texts.getBean().render(start, SupportedLanguage.RU, null)).contains("5 компонентов", "1 компонент.");
-        assertThat(Texts.getBean().render(start, SupportedLanguage.EN, null)).contains("5 items", "1 item.");
+        assertThat(Texts.getBean().build(start, SupportedLanguage.RU)).contains("5 компонентов", "1 компонент.");
+        assertThat(Texts.getBean().build(start, SupportedLanguage.EN)).contains("5 items", "1 item.");
     }
 
     @Test
     void preservesTheEdictAndThePlayer() {
         Msg prompt = Msg.of("agenda.edict.prompt").with("actor", "Alice").with("edict", "Arbitrate");
-        assertThat(Texts.getBean().render(prompt, SupportedLanguage.RU, null))
+        assertThat(Texts.getBean().build(prompt, SupportedLanguage.RU))
                 .isEqualTo("Alice, используйте кнопки для исполнения указа _Arbitrate_:");
     }
 }

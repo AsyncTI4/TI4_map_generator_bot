@@ -44,7 +44,7 @@ public class EdictPhaseHandler {
                     Buttons.green("proceed_to_strategy", Msg.of("agenda.edict.proceed.button"), Lang.of(game));
             MessageHelper.sendMessageToChannelWithButton(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("agenda.edict.noTyrant"), Lang.of(game), game),
+                    Texts.getBean().build(Msg.of("agenda.edict.noTyrant"), Lang.of(game)),
                     proceedToStrategyPhase);
             return;
         }
@@ -56,7 +56,7 @@ public class EdictPhaseHandler {
             embeds.add(edict.getRepresentationEmbed(Lang.of(game)));
         }
         String msg = Texts.getBean()
-                .render(Msg.of("agenda.edict.choose").with("player", tyrant.getRepresentation()), Lang.of(game), game);
+                .build(Msg.of("agenda.edict.choose").with("player", tyrant.getRepresentation()), Lang.of(game));
         MessageHelper.sendMessageToChannelWithEmbedsAndButtons(tyrant.getCorrectChannel(), msg, embeds, buttons);
         ButtonHelper.deleteMessage(event);
     }

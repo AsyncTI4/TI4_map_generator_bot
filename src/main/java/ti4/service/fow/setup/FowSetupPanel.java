@@ -119,28 +119,25 @@ public final class FowSetupPanel {
         FowSetupStep step = state.getStep();
         String title = step == FowSetupStep.DONE
                 ? Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("fow.wizard.panelDone")
                                         .with("title", FowSetupWizardService.stepTitle(game, step)),
-                                Lang.of(game),
-                                game)
+                                Lang.of(game))
                 : Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("fow.wizard.panel")
                                         .with("index", step.ordinal() + 1)
                                         .with("total", stepCount())
                                         .with("title", FowSetupWizardService.stepTitle(game, step)),
-                                Lang.of(game),
-                                game);
+                                Lang.of(game));
         String summary = Texts.getBean()
-                .render(
+                .build(
                         Msg.of("fow.wizard.summary")
                                 .with("expansion", expansionLabel(game))
                                 .with("count", playingCount(game, state))
                                 .with("status", FOWOptionService.status(game))
                                 .with("vp", game.getVp()),
-                        Lang.of(game),
-                        game);
+                        Lang.of(game));
         return title + "\n-# " + summary;
     }
 
@@ -151,13 +148,13 @@ public final class FowSetupPanel {
     static String expansionLabel(Game game) {
         String base;
         if (game.isBaseGameMode()) {
-            base = Texts.getBean().render(Msg.of("fow.wizard.base"), Lang.of(game), game);
+            base = Texts.getBean().build(Msg.of("fow.wizard.base"), Lang.of(game));
         } else if (game.isThundersEdge()) {
-            base = Texts.getBean().render(Msg.of("fow.wizard.thunder"), Lang.of(game), game);
+            base = Texts.getBean().build(Msg.of("fow.wizard.thunder"), Lang.of(game));
         } else if ("true".equals(game.getStoredValue("useOldPok"))) {
-            base = Texts.getBean().render(Msg.of("fow.wizard.old"), Lang.of(game), game);
+            base = Texts.getBean().build(Msg.of("fow.wizard.old"), Lang.of(game));
         } else {
-            base = Texts.getBean().render(Msg.of("fow.wizard.new"), Lang.of(game), game);
+            base = Texts.getBean().build(Msg.of("fow.wizard.new"), Lang.of(game));
         }
         if (game.isTwilightsFallMode()) base += " · Twilight's Fall";
         if (game.isFrankenGame()) base += " · Franken";
@@ -185,7 +182,7 @@ public final class FowSetupPanel {
             options.add(option);
         }
         return StringSelectMenu.create(STEP_SELECT)
-                .setPlaceholder(Texts.getBean().render(Msg.of("fow.wizard.jump.placeholder"), Lang.of(game), game))
+                .setPlaceholder(Texts.getBean().build(Msg.of("fow.wizard.jump.placeholder"), Lang.of(game)))
                 .addOptions(options)
                 .setRequiredRange(1, 1)
                 .build();

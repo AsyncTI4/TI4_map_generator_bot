@@ -73,8 +73,7 @@ public class ThronesThroneHandler {
         Tile tile = game.getTileByPosition(tilePos);
         if (tile == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.tileUnknown"), Lang.of(game), game));
+                    event.getMessageChannel(), Texts.getBean().build(Msg.of("common.game.tileUnknown"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -97,7 +96,7 @@ public class ThronesThroneHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Texts.getBean().render(Msg.of("common.thronesThrone.selectUnitWishDestroyAnd"), Lang.of(game), game),
+                Texts.getBean().build(Msg.of("common.thronesThrone.selectUnitWishDestroyAnd"), Lang.of(game)),
                 buttons);
 
         ButtonHelper.deleteMessage(event);
@@ -218,7 +217,7 @@ public class ThronesThroneHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Texts.getBean().render(Msg.of("common.thronesThrone.produce2DifferentShipTypes"), Lang.of(game), game),
+                Texts.getBean().build(Msg.of("common.thronesThrone.produce2DifferentShipTypes"), Lang.of(game)),
                 productionButtons);
 
         ButtonHelper.deleteMessage(event);

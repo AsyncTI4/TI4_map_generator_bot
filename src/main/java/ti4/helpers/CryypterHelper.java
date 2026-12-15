@@ -79,7 +79,7 @@ public final class CryypterHelper {
         game.validateAndSetActionCardDeck(event, Mapper.getDeck("action_cards_cryypter"));
         // TODO: swap Xxcha and Keleres!Xxcha heroes
         MessageHelper.sendMessageToChannel(
-                event.getMessageChannel(), Texts.getBean().render(Msg.of("common.game.voices"), Lang.of(game), game));
+                event.getMessageChannel(), Texts.getBean().build(Msg.of("common.game.voices"), Lang.of(game)));
     }
 
     // Envoys

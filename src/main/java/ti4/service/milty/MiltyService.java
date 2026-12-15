@@ -54,11 +54,10 @@ public class MiltyService {
             }
         }
 
-        String message = player.getPing() + " "
-                + Texts.getBean().render(Msg.of("setup.milty.run.preselect"), Lang.of(player), player.getGame());
-        message += " " + Texts.getBean().render(Msg.of("setup.milty.run.change"), Lang.of(player), player.getGame());
-        if (warn)
-            message += Texts.getBean().render(Msg.of("setup.milty.run.warning"), Lang.of(player), player.getGame());
+        String message =
+                player.getPing() + " " + Texts.getBean().build(Msg.of("setup.milty.run.preselect"), Lang.of(player));
+        message += " " + Texts.getBean().build(Msg.of("setup.milty.run.change"), Lang.of(player));
+        if (warn) message += Texts.getBean().build(Msg.of("setup.milty.run.warning"), Lang.of(player));
         MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(player.getCardsInfoThread(), message, keleresPresets);
     }
 
@@ -67,7 +66,7 @@ public class MiltyService {
 
         // Load the general game settings
         boolean success = game.loadGameSettingsFromSettings(event, settings);
-        if (!success) return Texts.getBean().render(Msg.of("setup.milty.run.fix"), Lang.of(game), game);
+        if (!success) return Texts.getBean().build(Msg.of("setup.milty.run.fix"), Lang.of(game));
         game.setStoredValue(
                 Constants.INCLUDE_ECHOES_OF_YGGDRASIL_TILES,
                 Boolean.toString(
@@ -83,7 +82,7 @@ public class MiltyService {
 
         if (specs.presetSlices != null) {
             if (specs.presetSlices.size() < specs.playerIDs.size())
-                return Texts.getBean().render(Msg.of("setup.milty.run.few"), Lang.of(game), game);
+                return Texts.getBean().build(Msg.of("setup.milty.run.few"), Lang.of(game));
         }
 
         // Milty Draft Manager Setup --------------------------------------------------------------
@@ -144,25 +143,23 @@ public class MiltyService {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("setup.milty.run.minimums")
                                                 .with("total", sumMins)
                                                 .with("limit", specs.numFactions),
-                                        Lang.of(game),
-                                        game));
-                return Texts.getBean().render(Msg.of("setup.milty.run.retry"), Lang.of(game), game);
+                                        Lang.of(game)));
+                return Texts.getBean().build(Msg.of("setup.milty.run.retry"), Lang.of(game));
             }
             if (sumMaxes < specs.numFactions) {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("setup.milty.run.maximums")
                                                 .with("total", sumMaxes)
                                                 .with("limit", specs.numFactions),
-                                        Lang.of(game),
-                                        game));
-                return Texts.getBean().render(Msg.of("setup.milty.run.retry"), Lang.of(game), game);
+                                        Lang.of(game)));
+                return Texts.getBean().build(Msg.of("setup.milty.run.retry"), Lang.of(game));
             }
         }
 
@@ -176,22 +173,21 @@ public class MiltyService {
         int maxSlices = Math.min(redTiles / 2, blueTiles / 3);
         if (specs.numSlices > maxSlices) {
             String msg = Texts.getBean()
-                    .render(
+                    .build(
                             Msg.of("setup.milty.run.limit")
                                     .with("requested", specs.numSlices)
                                     .with("limit", maxSlices)
                                     .with("blue", blueTiles)
                                     .with("red", redTiles),
-                            Lang.of(game),
-                            game);
+                            Lang.of(game));
             MessageHelper.sendMessageToChannel(event.getMessageChannel(), msg);
-            return Texts.getBean().render(Msg.of("setup.milty.run.retry"), Lang.of(game), game);
+            return Texts.getBean().build(Msg.of("setup.milty.run.retry"), Lang.of(game));
         }
 
-        String startMsg = Texts.getBean().render(Msg.of("setup.milty.run.start"), Lang.of(game), game);
-        startMsg += Texts.getBean().render(Msg.of("setup.milty.run.reset"), Lang.of(game), game);
+        String startMsg = Texts.getBean().build(Msg.of("setup.milty.run.start"), Lang.of(game));
+        startMsg += Texts.getBean().build(Msg.of("setup.milty.run.reset"), Lang.of(game));
         if (specs.numSlices == maxSlices) {
-            startMsg += Texts.getBean().render(Msg.of("setup.milty.run.maximum"), Lang.of(game), game);
+            startMsg += Texts.getBean().build(Msg.of("setup.milty.run.maximum"), Lang.of(game));
         }
 
         game.clearTileMap();
@@ -208,8 +204,7 @@ public class MiltyService {
 
         if (specs.presetSlices != null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("setup.milty.run.preset"), Lang.of(game), game));
+                    event.getMessageChannel(), Texts.getBean().build(Msg.of("setup.milty.run.preset"), Lang.of(game)));
             specs.presetSlices.forEach(draftManager::addSlice);
             MiltyDraftEventRecorder.recordStarted(game, draftManager);
             MiltyDraftDisplayService.repostDraftInformation(draftManager, game);
@@ -220,9 +215,9 @@ public class MiltyService {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(), result.impossibleSettingsMessage(specs.numSlices));
             } else if (!result.slicesCreated()) {
-                String msg = Texts.getBean().render(Msg.of("setup.milty.run.failed"), Lang.of(game), game);
+                String msg = Texts.getBean().build(Msg.of("setup.milty.run.failed"), Lang.of(game));
                 if (specs.numSlices == maxSlices) {
-                    msg += Texts.getBean().render(Msg.of("setup.milty.run.fewer"), Lang.of(game), game);
+                    msg += Texts.getBean().build(Msg.of("setup.milty.run.fewer"), Lang.of(game));
                 }
                 MessageHelper.sendMessageToChannel(event.getMessageChannel(), msg);
             } else {
@@ -245,7 +240,7 @@ public class MiltyService {
                         MessageHelper.sendMessageToChannel(
                                 p.getCardsInfoThread(),
                                 p.getRepresentation() + " "
-                                        + Texts.getBean().render(Msg.of("setup.milty.run.queue"), Lang.of(game), game),
+                                        + Texts.getBean().build(Msg.of("setup.milty.run.queue"), Lang.of(game)),
                                 draftManager.getQueueButtons(p, game));
                     }
                 }

@@ -42,8 +42,7 @@ public class AddTokenCommand extends AddRemoveTokenCommand {
                 event.getOption(Constants.TOKEN, "", OptionMapping::getAsString).toLowerCase();
         if (tokenName.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.game.tokenMissing"), Lang.of(game), game));
+                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.tokenMissing"), Lang.of(game)));
             return;
         }
         tokenName = StringUtils.substringBefore(tokenName, " ");
@@ -52,11 +51,10 @@ public class AddTokenCommand extends AddRemoveTokenCommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.addTokenCommand.tokenNotFound")
                                             .with("tokenName", String.valueOf(tokenName)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
         addToken(event, tile, tokenName, game);
@@ -79,14 +77,14 @@ public class AddTokenCommand extends AddRemoveTokenCommand {
             if ("token_theodisi_mine.png".equals(tokenFileName)) {
                 if (!XytherisAbilityHandler.addMine(game, tile)) {
                     MessageHelper.sendMessageToChannel(
-                            channel, Texts.getBean().render(Msg.of("common.game.mines"), Lang.of(game), game));
+                            channel, Texts.getBean().build(Msg.of("common.game.mines"), Lang.of(game)));
                 }
                 return;
             }
             if ("token_theodisi_oblivionreflection.png".equals(tokenFileName)) {
                 if (!OblivionAbilityHandler.addReflection(game, tile)) {
                     MessageHelper.sendMessageToChannel(
-                            channel, Texts.getBean().render(Msg.of("common.game.reflection"), Lang.of(game), game));
+                            channel, Texts.getBean().build(Msg.of("common.game.reflection"), Lang.of(game)));
                 }
                 return;
             }

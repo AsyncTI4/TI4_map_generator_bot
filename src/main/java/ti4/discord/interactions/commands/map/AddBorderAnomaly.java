@@ -101,12 +101,11 @@ public class AddBorderAnomaly extends GameStateSubcommand {
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.addBorderAnomaly.unknownBorderAnomalyTypeValid")
                                         .with("anomalyTypeString", String.valueOf(anomalyTypeString))
                                         .with("validTypes", String.valueOf(validTypes)),
-                                Lang.of(event, null),
-                                null));
+                                Lang.of(event, null)));
     }
 
     public static Set<Integer> resolveDirections(SlashCommandInteractionEvent event) {
@@ -119,11 +118,10 @@ public class AddBorderAnomaly extends GameStateSubcommand {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("common.addBorderAnomaly.invalidDirection")
                                                 .with("dir", String.valueOf(dir)),
-                                        Lang.of(event, null),
-                                        null));
+                                        Lang.of(event, null)));
             } else {
                 directions.add(direction);
             }

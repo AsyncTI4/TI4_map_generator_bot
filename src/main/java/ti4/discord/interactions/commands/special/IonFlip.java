@@ -31,7 +31,7 @@ class IonFlip extends GameStateSubcommand {
         OptionMapping tileOption = event.getOption(Constants.TILE_NAME);
         if (tileOption == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Texts.getBean().render(Msg.of("common.game.tileSpecify"), Lang.of(game), game));
+                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.tileSpecify"), Lang.of(game)));
             return;
         }
         String tileID = tileOption.getAsString().toLowerCase();
@@ -40,17 +40,16 @@ class IonFlip extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.checkDistance.couldNotResolveTileidTile")
                                             .with("tileID", String.valueOf(tileID)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
         UnitHolder spaceUnitHolder = tile.getUnitHolders().get(Constants.SPACE);
         if (spaceUnitHolder == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Texts.getBean().render(Msg.of("common.game.space"), Lang.of(game), game));
+                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.space"), Lang.of(game)));
             return;
         }
         if (spaceUnitHolder.getTokenList().contains(Constants.TOKEN_ION_ALPHA_PNG)) {

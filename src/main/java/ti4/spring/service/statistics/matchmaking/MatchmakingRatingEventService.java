@@ -80,11 +80,10 @@ public class MatchmakingRatingEventService {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.matchmakingRatingEvent.noCompletedNonAllianceGames")
                                             .with("username", String.valueOf(username)),
-                                    Lang.of(event, null),
-                                    null));
+                                    Lang.of(event, null)));
             return;
         }
 

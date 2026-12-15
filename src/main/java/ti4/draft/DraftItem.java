@@ -361,11 +361,11 @@ public abstract class DraftItem {
     public static String undraftableReason(Player player, DraftCategory category) {
         if (isDraftable(player, category)) return null;
         if (isFinishedWithBag(player))
-            return Texts.getBean().render(Msg.of("setup.bag.full"), Lang.of(player.getGame()), player.getGame());
+            return Texts.getBean().build(Msg.of("setup.bag.full"), Lang.of(player.getGame()));
         if (isAtHandLimit(player, category))
-            return Texts.getBean().render(Msg.of("setup.bag.limit"), Lang.of(player.getGame()), player.getGame());
+            return Texts.getBean().build(Msg.of("setup.bag.limit"), Lang.of(player.getGame()));
         if (alreadyDraftedThisCategory(player, category))
-            return Texts.getBean().render(Msg.of("setup.bag.duplicate"), Lang.of(player.getGame()), player.getGame());
+            return Texts.getBean().build(Msg.of("setup.bag.duplicate"), Lang.of(player.getGame()));
         return null;
     }
 

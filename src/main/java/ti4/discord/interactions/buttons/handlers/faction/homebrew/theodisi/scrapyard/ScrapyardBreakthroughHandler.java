@@ -76,10 +76,7 @@ public class ScrapyardBreakthroughHandler {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Texts.getBean()
-                            .render(
-                                    Msg.of("common.scrapyardBreakthrough.thereNoCapturedUnitsReturn"),
-                                    Lang.of(game),
-                                    game));
+                            .build(Msg.of("common.scrapyardBreakthrough.thereNoCapturedUnitsReturn"), Lang.of(game)));
             return;
         }
         player.setBreakthroughExhausted(SCRAPYARD_BT, true);

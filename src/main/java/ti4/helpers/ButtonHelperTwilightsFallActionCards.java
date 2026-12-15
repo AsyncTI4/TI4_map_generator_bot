@@ -1002,7 +1002,7 @@ public final class ButtonHelperTwilightsFallActionCards {
         } else {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean().render(Msg.of("common.game.activeSystem"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.game.activeSystem"), Lang.of(game)));
         }
     }
 
@@ -1060,8 +1060,7 @@ public final class ButtonHelperTwilightsFallActionCards {
 
         if (redTilesToPullFrom.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.drawShort"), Lang.of(game), game));
+                    event.getMessageChannel(), Texts.getBean().build(Msg.of("common.game.drawShort"), Lang.of(game)));
             return;
         }
 

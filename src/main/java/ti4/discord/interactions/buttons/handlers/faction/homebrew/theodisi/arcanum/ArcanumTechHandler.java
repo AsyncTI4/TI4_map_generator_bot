@@ -48,7 +48,7 @@ public class ArcanumTechHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.exploreReturn"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.game.exploreReturn"), Lang.of(game)));
             return;
         }
 

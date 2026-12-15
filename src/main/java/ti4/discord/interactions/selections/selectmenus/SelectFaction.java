@@ -39,22 +39,21 @@ public class SelectFaction implements Selection {
         if (game == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.gameMissing"), Lang.of(event, game), game));
+                    Texts.getBean().build(Msg.of("common.game.gameMissing"), Lang.of(event, game)));
             return;
         }
 
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.selectFaction.selected")
                                         .with(
                                                 "event",
                                                 String.valueOf(event.getSelectedOptions()
                                                         .getFirst()
                                                         .getLabel())),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
 
         String fakeButtonID = selectionID + "_" + event.getUser().getId() + "_"
                 + event.getValues().getFirst();

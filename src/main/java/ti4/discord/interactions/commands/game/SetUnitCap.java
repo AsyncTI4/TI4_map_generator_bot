@@ -43,13 +43,12 @@ class SetUnitCap extends GameStateSubcommand {
                 player.setUnitCap(unitID, unitCap);
             }
             String msg = Texts.getBean()
-                    .render(
+                    .build(
                             Msg.of("common.action.setUnitCap.all")
                                     .with("unit", unit)
                                     .with("unitCap", unitCap)
                                     .with("detail", getGame().getPing()),
-                            Lang.of(getGame()),
-                            getGame());
+                            Lang.of(getGame()));
             MessageHelper.sendMessageToChannel(event.getChannel(), msg);
         } else {
 
@@ -58,13 +57,12 @@ class SetUnitCap extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.action.setUnitCap.one")
                                             .with("unit", unit)
                                             .with("unitCap", unitCap)
                                             .with("recipient", player.getRepresentation()),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                                    Lang.of(getGame())));
         }
     }
 }

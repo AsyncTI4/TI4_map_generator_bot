@@ -37,12 +37,11 @@ public class TomeCardModel implements ModelInterface, EmbeddableModel {
         return new EmbedBuilder()
                 .setTitle(FactionEmojis.xyrix + " " + name)
                 .setDescription(Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.embed.tome")
                                         .with("first", firstRoundText)
                                         .with("other", text),
-                                language,
-                                null))
+                                language))
                 .setColor(new Color(95, 80, 44))
                 .setFooter(alias)
                 .build();

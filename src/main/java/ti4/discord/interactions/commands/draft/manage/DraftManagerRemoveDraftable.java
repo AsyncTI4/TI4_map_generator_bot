@@ -33,20 +33,18 @@ class DraftManagerRemoveDraftable extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.draftManagerRemoveDraftable.removedDraftableType")
                                             .with("draftableTypeStr", String.valueOf(draftableTypeStr)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         } else {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.draftManagerRemoveDraftable.noDraftableTypeFoundRemove")
                                             .with("draftableTypeStr", String.valueOf(draftableTypeStr)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         }
     }
 }

@@ -11,7 +11,7 @@ class RussianGameplayPromptsTest extends BaseTi4Test {
     void preservesDraftCommandsAcrossLanguages() {
         Msg prompt = Msg.of("common.game.snakeRequired");
         for (SupportedLanguage language : new SupportedLanguage[] {SupportedLanguage.EN, SupportedLanguage.RU}) {
-            assertThat(Texts.getBean().render(prompt, language, null))
+            assertThat(Texts.getBean().build(prompt, language))
                     .contains("`/draft manage set_orchestrator public_snake`");
         }
     }
@@ -22,8 +22,8 @@ class RussianGameplayPromptsTest extends BaseTi4Test {
         game.setName("gameplay-prompts");
         Msg label = Msg.of("common.game.moyin.button");
         game.setLanguage("ru");
-        assertThat(Texts.getBean().render(label, Lang.of(game), game)).isEqualTo("Применить Moyin's Chosen");
+        assertThat(Texts.getBean().build(label, Lang.of(game))).isEqualTo("Применить Moyin's Chosen");
         game.setLanguage("en");
-        assertThat(Texts.getBean().render(label, Lang.of(game), game)).isEqualTo("Use Moyin's Chosen");
+        assertThat(Texts.getBean().build(label, Lang.of(game))).isEqualTo("Use Moyin's Chosen");
     }
 }

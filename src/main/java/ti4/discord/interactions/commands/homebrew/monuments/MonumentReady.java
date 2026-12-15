@@ -27,10 +27,7 @@ class MonumentReady extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
-                                    Msg.of("common.monumentReady.doNotExhaustedMonumentBoard"),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                            .build(Msg.of("common.monumentReady.doNotExhaustedMonumentBoard"), Lang.of(getGame())));
         }
     }
 }

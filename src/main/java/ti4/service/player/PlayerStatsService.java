@@ -42,20 +42,19 @@ public class PlayerStatsService {
     }
 
     private static String statLabel(Game game, Msg label) {
-        return Texts.getBean().render(label, Lang.of(game), game);
+        return Texts.getBean().build(label, Lang.of(game));
     }
 
     private static String flag(Game game, boolean value) {
         return Texts.getBean()
-                .render(Msg.of("cardsinfo.stats.flag").with("value", Boolean.toString(value)), Lang.of(game), game);
+                .build(Msg.of("cardsinfo.stats.flag").with("value", Boolean.toString(value)), Lang.of(game));
     }
 
     public String getPlayersCurrentStatsText(Player player, Game game) {
         StringBuilder sb = new StringBuilder(Texts.getBean()
-                .render(
+                .build(
                         Msg.of("cardsinfo.stats.header").with("player", player.getRepresentationNoPing()),
-                        Lang.of(game),
-                        game));
+                        Lang.of(game)));
 
         sb.append("> ")
                 .append(statLabel(game, Msg.of("cardsinfo.stats.vp")))
@@ -218,12 +217,11 @@ public class PlayerStatsService {
         SupportedLanguage channelLanguage = Lang.forCorrectChannel(player);
         if (game.isFowMode()) {
             String messageToSend = Texts.getBean()
-                    .render(
+                    .build(
                             Msg.of("scs.pick.chosen")
                                     .with("player", ColorEmojis.getColorEmojiWithName(player.getColor()))
                                     .with("card", game.getSCName(scNumber, gameLanguage)),
-                            gameLanguage,
-                            game);
+                            gameLanguage);
             FoWHelper.pingAllPlayersWithFullStats(game, event, player, messageToSend);
         }
 
@@ -263,11 +261,10 @@ public class PlayerStatsService {
                     game);
             if (game.isFowMode()) {
                 String messageToSend = Texts.getBean()
-                        .render(
+                        .build(
                                 gain.with("player", ColorEmojis.getColorEmojiWithName(player.getColor()))
                                         .with("card", game.getSCName(scNumber, gameLanguage)),
-                                gameLanguage,
-                                game);
+                                gameLanguage);
                 FoWHelper.pingAllPlayersWithFullStats(game, event, player, messageToSend);
             }
             player.setTg(tg);
@@ -344,11 +341,10 @@ public class PlayerStatsService {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.playerStats.couldNotParseNumber")
                                             .with("optionName", String.valueOf(optionName)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         }
     }
 

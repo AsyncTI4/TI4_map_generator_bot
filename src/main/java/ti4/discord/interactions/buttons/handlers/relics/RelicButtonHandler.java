@@ -72,12 +72,11 @@ class RelicButtonHandler {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.relic.topCardRelicDeckHas")
                                             .with("exploreEmojis", String.valueOf(ExploreEmojis.Relic))
                                             .with("player", String.valueOf(player.getFactionEmojiOrColor())),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         } else {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
@@ -171,7 +170,7 @@ class RelicButtonHandler {
         List<Button> buttons = ButtonHelper.getButtonsToExploreAllPlanets(player, game);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Texts.getBean().render(Msg.of("common.game.exploreButtons"), Lang.of(game), game),
+                Texts.getBean().build(Msg.of("common.game.exploreButtons"), Lang.of(game)),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }

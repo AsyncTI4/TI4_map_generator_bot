@@ -34,10 +34,7 @@ public final class VoiceOfTheCouncilHelper {
             MessageHelper.sendMessageToChannel(
                     game.getActionsChannel(),
                     Texts.getBean()
-                            .render(
-                                    Msg.of("common.voiceOfTheCouncil.cannotElectVoiceCouncilMissing"),
-                                    Lang.of(game),
-                                    game));
+                            .build(Msg.of("common.voiceOfTheCouncil.cannotElectVoiceCouncilMissing"), Lang.of(game)));
             return;
         }
 

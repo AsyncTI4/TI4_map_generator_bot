@@ -64,8 +64,7 @@ public class OblivionBreakthroughHandler {
         if (drawnTiles.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("common.oblivionBreakthrough.thereNoUnusedRedBacked"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.oblivionBreakthrough.thereNoUnusedRedBacked"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }

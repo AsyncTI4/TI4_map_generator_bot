@@ -207,7 +207,7 @@ public class StartTurnMessages {
             case "Pass Action" -> Msg.of("turn.pass.pass.button");
             default -> null;
         };
-        return label == null ? path : Texts.getBean().render(label, Lang.of(player), player.getGame());
+        return label == null ? path : Texts.getBean().build(label, Lang.of(player));
     }
 
     public static Msg pathPointsTowards(Player player, String path) {

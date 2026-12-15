@@ -46,24 +46,22 @@ class ArmisticeAcd2ButtonHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("ac.effect.armistice")
                                             .with("player", player.getFactionEmojiOrColor())
                                             .with("target", target.getFactionEmojiOrColor())
                                             .with("system", tile.getRepresentationForButtons(game, player)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         } else {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("ac.effect.noToken")
                                             .with("player", player.getFactionEmojiOrColor())
                                             .with("target", target.getFactionEmojiOrColor())
                                             .with("system", tile.getRepresentationForButtons(game, player)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         }
 
         List<Button> conclusionButtons = new ArrayList<>();
@@ -71,10 +69,9 @@ class ArmisticeAcd2ButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 target.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("ac.effect.ended").with("player", target.getRepresentationUnfogged()),
-                                Lang.of(game),
-                                game),
+                                Lang.of(game)),
                 conclusionButtons);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }

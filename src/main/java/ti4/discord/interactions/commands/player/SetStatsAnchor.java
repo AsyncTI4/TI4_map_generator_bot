@@ -35,11 +35,10 @@ class SetStatsAnchor extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.setStatsAnchor.tileIdNotValid")
                                             .with("tileID", String.valueOf(tileID)),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                                    Lang.of(getGame())));
             return;
         }
 
@@ -48,9 +47,8 @@ class SetStatsAnchor extends GameStateSubcommand {
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.action.setStatsAnchor.anchor").with("tileID", tileID),
-                                Lang.of(player.getGame()),
-                                player.getGame()));
+                                Lang.of(player.getGame())));
     }
 }

@@ -125,10 +125,9 @@ public class SpaceTokenModel implements TokenModelInterface, EmbeddableModel {
         if (isScar()) sb.append(MiscEmojis.Anomaly);
         if (isFullPlanetToken)
             sb.append(Texts.getBean()
-                    .render(
+                    .build(
                             Msg.of("common.embed.planetName").with("planet", String.valueOf(tokenPlanetName)),
-                            language,
-                            null));
+                            language));
         eb.setDescription(sb.toString());
 
         // Image
@@ -139,10 +138,9 @@ public class SpaceTokenModel implements TokenModelInterface, EmbeddableModel {
 
         if (includeAliases)
             eb.setFooter(Texts.getBean()
-                    .render(
+                    .build(
                             Msg.of("common.embed.tokenAliases").with("aliases", String.valueOf(getAliasList())),
-                            language,
-                            null));
+                            language));
         return eb.build();
     }
 

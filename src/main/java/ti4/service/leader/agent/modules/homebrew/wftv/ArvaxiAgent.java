@@ -68,8 +68,7 @@ public final class ArvaxiAgent extends AgentModule<ArvaxiAgent.Retrieval> {
         String acID = ActionCardHelper.getDiscardedAcID(game, acIndex);
         if (acID == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.discardGone"), Lang.of(game), game));
+                    event.getMessageChannel(), Texts.getBean().build(Msg.of("common.game.discardGone"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -85,7 +84,7 @@ public final class ArvaxiAgent extends AgentModule<ArvaxiAgent.Retrieval> {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    Texts.getBean().render(Msg.of("common.game.eligibleMissing"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.game.eligibleMissing"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }

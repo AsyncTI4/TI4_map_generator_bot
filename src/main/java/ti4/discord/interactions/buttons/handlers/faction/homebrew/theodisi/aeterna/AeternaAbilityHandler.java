@@ -192,8 +192,7 @@ public class AeternaAbilityHandler {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Texts.getBean()
-                        .render(Msg.of("common.aeternaAbility.choosePlanetWhichPlaceStructure"), Lang.of(game), game),
+                Texts.getBean().build(Msg.of("common.aeternaAbility.choosePlanetWhichPlaceStructure"), Lang.of(game)),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -321,8 +320,7 @@ public class AeternaAbilityHandler {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Texts.getBean()
-                        .render(Msg.of("common.aeternaAbility.chooseSystemWhichPlaceCaptured"), Lang.of(game), game),
+                Texts.getBean().build(Msg.of("common.aeternaAbility.chooseSystemWhichPlaceCaptured"), Lang.of(game)),
                 NewStuffHelper.buttonPagination(buttons, player.factionButtonChecker() + HALF_MOON_SYSTEM, page));
     }
 
@@ -341,11 +339,10 @@ public class AeternaAbilityHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.aeternaAbility.chooseCapturedNeutralUnitsPlace")
                                         .with("tile", String.valueOf(tile.getRepresentationForButtons(game, player))),
-                                Lang.of(game),
-                                game),
+                                Lang.of(game)),
                 buttons);
     }
 

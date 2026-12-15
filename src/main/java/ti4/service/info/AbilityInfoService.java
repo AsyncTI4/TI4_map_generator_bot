@@ -27,7 +27,7 @@ public class AbilityInfoService {
     public static void sendAbilityInfo(Player player) {
         MessageHelper.sendMessageEmbedsToCardsInfoThread(
                 player,
-                Texts.getBean().render(Msg.of("cardsinfo.hand.abilities"), Lang.of(player), player.getGame()),
+                Texts.getBean().build(Msg.of("cardsinfo.hand.abilities"), Lang.of(player)),
                 getAbilityMessageEmbeds(player));
     }
 

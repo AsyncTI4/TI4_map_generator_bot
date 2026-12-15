@@ -25,7 +25,7 @@ public class AbsolConstitutionAgendaResolver implements ForAgainstAgendaResolver
             game.removeLaw(law);
         }
         MessageHelper.sendMessageToChannel(
-                game.getMainGameChannel(), Texts.getBean().render(Msg.of("agenda.ballot.laws"), Lang.of(game), game));
+                game.getMainGameChannel(), Texts.getBean().build(Msg.of("agenda.ballot.laws"), Lang.of(game)));
         int counter = 40;
         boolean lawFound = false;
         var discardedAgendas = new ArrayList<String>();
@@ -45,11 +45,10 @@ public class AbsolConstitutionAgendaResolver implements ForAgainstAgendaResolver
                     MessageHelper.sendMessageToChannel(
                             game.getMainGameChannel(),
                             Texts.getBean()
-                                    .render(
+                                    .build(
                                             Msg.of("agenda.ballot.shuffled")
                                                     .with("agendas", String.join(", ", discardedAgendas)),
-                                            Lang.of(game),
-                                            game));
+                                            Lang.of(game)));
                     game.shuffleAgendas();
                 }
 
@@ -58,10 +57,9 @@ public class AbsolConstitutionAgendaResolver implements ForAgainstAgendaResolver
                 MessageHelper.sendMessageToChannel(
                         game.getMainGameChannel(),
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("agenda.ballot.found").with("agenda", agendaDetails.getName()),
-                                        Lang.of(game),
-                                        game));
+                                        Lang.of(game)));
             }
         }
     }

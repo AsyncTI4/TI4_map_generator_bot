@@ -138,12 +138,11 @@ public class ExploreModel implements ModelInterface, EmbeddableModel {
             if (getAttachmentId().isPresent())
                 sb.append("Attachment: ").append(getAttachmentId().get()).append('\n');
             sb.append(Texts.getBean()
-                    .render(
+                    .build(
                             Msg.of("common.embed.source")
                                     .with("id", String.valueOf(id))
                                     .with("source", String.valueOf(source)),
-                            language,
-                            null));
+                            language));
             eb.setFooter(sb.toString());
         }
 

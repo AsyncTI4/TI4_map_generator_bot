@@ -41,11 +41,10 @@ class AssignPlayerPriority extends GameStateSubcommand {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("common.assignPlayerPriority.priorityPositionMustBeBetween")
                                                 .with("maxPosition", String.valueOf(maxPosition)),
-                                        Lang.of(getGame()),
-                                        getGame()));
+                                        Lang.of(getGame())));
                 return;
             }
         }

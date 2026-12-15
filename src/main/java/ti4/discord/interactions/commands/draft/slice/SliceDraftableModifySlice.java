@@ -65,8 +65,7 @@ class SliceDraftableModifySlice extends GameStateSubcommand {
         SliceDraftable draftable = SliceDraftableGroup.getDraftable(getGame());
         if (draftable == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.game.sliceRequired"), Lang.of(getGame()), getGame()));
+                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.sliceRequired"), Lang.of(getGame())));
             return;
         }
 
@@ -90,14 +89,13 @@ class SliceDraftableModifySlice extends GameStateSubcommand {
                     MessageHelper.sendMessageToChannel(
                             event.getChannel(),
                             Texts.getBean()
-                                    .render(
+                                    .build(
                                             Msg.of("setup.sliceDraftableAddSlice.couldNotFindTileId")
                                                     .with(
                                                             "event",
                                                             String.valueOf(event.getOption(optionName)
                                                                     .getAsString())),
-                                            Lang.of(getGame()),
-                                            getGame()));
+                                            Lang.of(getGame())));
                     return;
                 }
             } else {
@@ -117,11 +115,10 @@ class SliceDraftableModifySlice extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.sliceDraftableModifySlice.couldNotFindSliceName")
                                             .with("sliceName", String.valueOf(sliceName)),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                                    Lang.of(getGame())));
             return;
         }
 
@@ -136,11 +133,10 @@ class SliceDraftableModifySlice extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.sliceDraftableAddSlice.addedSlice")
                                             .with("sliceName", String.valueOf(sliceName)),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                                    Lang.of(getGame())));
         }
     }
 }

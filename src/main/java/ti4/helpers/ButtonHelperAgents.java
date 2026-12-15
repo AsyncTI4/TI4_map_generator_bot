@@ -442,7 +442,7 @@ public final class ButtonHelperAgents {
         if (!FlorzenAgent.moveAttachment(game, planet, planet2, attachment)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.attachmentGone"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.game.attachmentGone"), Lang.of(game)));
             return;
         }
         MessageHelper.sendMessageToChannel(

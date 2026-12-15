@@ -74,10 +74,9 @@ public class TeHelperBreakthroughs {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("common.teHelperBreakthroughs.breakthroughEitherDoesNotExhaust"),
-                                        Lang.of(game),
-                                        game));
+                                        Lang.of(game)));
                 return false;
             }
         }

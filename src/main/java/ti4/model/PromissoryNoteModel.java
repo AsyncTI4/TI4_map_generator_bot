@@ -211,28 +211,26 @@ public class PromissoryNoteModel implements ColorableModelInterface<PromissoryNo
         if (includeHelpfulText) {
             if (!StringUtils.isBlank(getAttachment().orElse("")))
                 footer.append(Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("common.embed.attachment")
                                                 .with("name", getAttachment().orElse("")),
-                                        language,
-                                        null))
+                                        language))
                         .append('\n');
             if (getPlayArea()) {
                 footer.append(
                         isPlayedDirectlyToPlayArea()
-                                ? Texts.getBean().render(Msg.of("common.embed.direct"), language, null)
-                                : Texts.getBean().render(Msg.of("common.embed.hand"), language, null));
+                                ? Texts.getBean().build(Msg.of("common.embed.direct"), language)
+                                : Texts.getBean().build(Msg.of("common.embed.hand"), language));
                 footer.append('\n');
             }
         }
         if (includeID) {
             footer.append(Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.embed.cardSource")
                                             .with("id", String.valueOf(alias))
                                             .with("source", String.valueOf(source)),
-                                    language,
-                                    null))
+                                    language))
                     .append('\n');
         }
         eb.setFooter(footer.toString());

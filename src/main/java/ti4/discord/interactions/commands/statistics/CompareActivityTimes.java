@@ -54,10 +54,7 @@ class CompareActivityTimes extends Subcommand {
                 MessageHelper.sendMessageToEventChannel(
                         event,
                         Texts.getBean()
-                                .render(
-                                        Msg.of("common.compareActivityTimes.roleHasMoreThan300"),
-                                        Lang.of(event, null),
-                                        null));
+                                .build(Msg.of("common.compareActivityTimes.roleHasMoreThan300"), Lang.of(event, null)));
                 return;
             }
             members.addAll(roleMembers);
@@ -71,10 +68,7 @@ class CompareActivityTimes extends Subcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
-                                    Msg.of("common.compareActivityTimes.noValidPlayersOrRoles"),
-                                    Lang.of(event, null),
-                                    null));
+                            .build(Msg.of("common.compareActivityTimes.noValidPlayersOrRoles"), Lang.of(event, null)));
             return;
         }
 

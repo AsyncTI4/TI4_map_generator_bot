@@ -59,6 +59,6 @@ class PrivateCommunicationsCheck extends GameStateSubcommand {
 
         FowCommunicationThreadService.checkNewCommPartners(game, player);
         MessageHelper.sendMessageToChannel(
-                player.getPrivateChannel(), Texts.getBean().render(Msg.of("common.game.threads"), Lang.of(game), game));
+                player.getPrivateChannel(), Texts.getBean().build(Msg.of("common.game.threads"), Lang.of(game)));
     }
 }

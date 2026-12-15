@@ -25,8 +25,7 @@ public class AbsolMeasuresAgendaResolver implements ForAgainstAgendaResolver {
             p2.setStrategicCC(p2.getStrategicCC());
         }
         MessageHelper.sendMessageToChannel(
-                game.getMainGameChannel(),
-                Texts.getBean().render(Msg.of("agenda.ballot.measures"), Lang.of(game), game));
+                game.getMainGameChannel(), Texts.getBean().build(Msg.of("agenda.ballot.measures"), Lang.of(game)));
     }
 
     @Override

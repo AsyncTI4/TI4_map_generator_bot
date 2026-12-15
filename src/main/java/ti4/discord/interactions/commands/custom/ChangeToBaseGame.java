@@ -32,14 +32,13 @@ class ChangeToBaseGame extends GameStateSubcommand {
             codex = codexOption.getAsString();
             if ("y".equalsIgnoreCase(codex)) {
                 MessageHelper.sendMessageToChannel(
-                        event.getChannel(),
-                        Texts.getBean().render(Msg.of("common.game.codexRemoved"), Lang.of(game), game));
+                        event.getChannel(), Texts.getBean().build(Msg.of("common.game.codexRemoved"), Lang.of(game)));
             }
         }
         game.setBaseGameMode(true);
         Helper.removePoKComponents(game, codex);
         SetDeckService.setDeck(event, game, "agenda_deck", Mapper.getDecks().get("agendas_base_game"));
         MessageHelper.sendMessageToChannel(
-                event.getChannel(), Texts.getBean().render(Msg.of("common.game.pok"), Lang.of(game), game));
+                event.getChannel(), Texts.getBean().build(Msg.of("common.game.pok"), Lang.of(game)));
     }
 }

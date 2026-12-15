@@ -330,8 +330,7 @@ public class BeansRelicHandler {
             buttons.add(Buttons.red(owner.factionButtonChecker() + DECLINE_OUROBOROS_FRAGMENT, "Decline"));
             MessageHelper.sendMessageToChannelWithButtons(
                     owner.getCardsInfoThread(),
-                    Texts.getBean()
-                            .render(Msg.of("common.beansRelic.anotherPlayerPurgedRelicFragments"), Lang.of(game), game),
+                    Texts.getBean().build(Msg.of("common.beansRelic.anotherPlayerPurgedRelicFragments"), Lang.of(game)),
                     buttons);
         }
     }
@@ -424,8 +423,7 @@ public class BeansRelicHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    Texts.getBean()
-                            .render(Msg.of("common.beansRelic.thereNoEligibleStrategyCards"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.beansRelic.thereNoEligibleStrategyCards"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -658,7 +656,7 @@ public class BeansRelicHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean().render(Msg.of("common.beansRelic.thereNoLegalOutcomesHand"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.beansRelic.thereNoLegalOutcomesHand"), Lang.of(game)));
             return true;
         }
         MessageHelper.sendMessageToChannelWithButtons(

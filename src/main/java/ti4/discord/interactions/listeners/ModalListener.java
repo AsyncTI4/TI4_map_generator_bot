@@ -132,6 +132,6 @@ public final class ModalListener extends ListenerAdapter {
                 "Unrouted modal: `" + modalID + "`. This could just be a stale modal.");
         MessageHelper.sendMessageToEventChannel(
                 context.getEvent(),
-                Texts.getBean().render(Msg.of("common.modalListener.weCouldnTResolveWhat"), Lang.of(game), game));
+                Texts.getBean().build(Msg.of("common.modalListener.weCouldnTResolveWhat"), Lang.of(game)));
     }
 }

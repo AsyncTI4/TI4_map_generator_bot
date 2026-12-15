@@ -28,20 +28,18 @@ class DraftManagerAddPlayer extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.draftManagerAddPlayer.addedPlayerDraft")
                                             .with("playerToAdd", String.valueOf(playerToAdd.getAsMention())),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         } catch (IllegalArgumentException e) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.draftManagerAddPlayer.couldNotAddPlayerDraft")
                                             .with("error", String.valueOf(e.getMessage())),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         }
     }
 }

@@ -158,14 +158,13 @@ public final class DreamAgent extends AgentModule<Player> {
                         .map(leader -> !leader.isExhausted())
                         .orElse(true)) {
             MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean().render(Msg.of("common.dreamAgent.onlyChosenActivePlayerMay"), Lang.of(game), game));
+                    event, Texts.getBean().build(Msg.of("common.dreamAgent.onlyChosenActivePlayerMay"), Lang.of(game)));
             return;
         }
         Tile tile = game.getTileByPosition(parts[1]);
         if (tile == null || tile.isHomeSystem(game) || !tile.isAnomaly(game, player)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.anomaly"), Lang.of(game), game));
+                    event, Texts.getBean().build(Msg.of("common.game.anomaly"), Lang.of(game)));
             return;
         }
         game.setStoredValue(IGNORED_ANOMALY_TILE_KEY, tile.getPosition());

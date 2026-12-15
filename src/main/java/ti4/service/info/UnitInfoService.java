@@ -32,7 +32,7 @@ public class UnitInfoService {
     public static void sendUnitInfo(Player player, boolean showAllUnits) {
         MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
                 player.getCardsInfoThread(),
-                Texts.getBean().render(Msg.of("cardsinfo.hand.units"), Lang.of(player), player.getGame()),
+                Texts.getBean().build(Msg.of("cardsinfo.hand.units"), Lang.of(player)),
                 getUnitMessageEmbeds(player, showAllUnits, Lang.of(player)),
                 getUnitInfoButtons(player));
     }

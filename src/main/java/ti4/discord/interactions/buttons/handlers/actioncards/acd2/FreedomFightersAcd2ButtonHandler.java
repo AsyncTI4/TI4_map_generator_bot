@@ -30,10 +30,9 @@ class FreedomFightersAcd2ButtonHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("ac.effect.planets").with("player", player.getRepresentation()),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -49,10 +48,7 @@ class FreedomFightersAcd2ButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
-                                Msg.of("ac.effect.fighters").with("player", player.getRepresentation()),
-                                Lang.of(game),
-                                game),
+                        .build(Msg.of("ac.effect.fighters").with("player", player.getRepresentation()), Lang.of(game)),
                 buttons);
     }
 
@@ -72,11 +68,10 @@ class FreedomFightersAcd2ButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("ac.effect.placed")
                                         .with("player", player.getRepresentationUnfogged())
                                         .with("planet", Helper.getPlanetRepresentation(planet, game)),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
     }
 }

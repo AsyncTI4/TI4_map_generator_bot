@@ -78,7 +78,7 @@ public class MorphaLeadersHandler {
         if (!"true".equals(player.getStoredValue(HERO_PENDING)) || discardCount < 1) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    Texts.getBean().render(Msg.of("common.morphaLeaders.discardAtLeast1Action"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.morphaLeaders.discardAtLeast1Action"), Lang.of(game)));
             return;
         }
         List<Button> buttons = getHeroPrimaryButtons(game, player, discardCount);
@@ -86,10 +86,7 @@ public class MorphaLeadersHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
                     Texts.getBean()
-                            .render(
-                                    Msg.of("common.morphaLeaders.thereNoEligibleReadiedStrategy"),
-                                    Lang.of(game),
-                                    game));
+                            .build(Msg.of("common.morphaLeaders.thereNoEligibleReadiedStrategy"), Lang.of(game)));
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(

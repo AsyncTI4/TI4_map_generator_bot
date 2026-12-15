@@ -34,14 +34,13 @@ class SecretsOnlyButtonHandler {
             SupportedLanguage lang = Lang.of(player);
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    Texts.getBean().render(Msg.of("status.secretsOnly.kept"), lang, game)
+                    Texts.getBean().build(Msg.of("status.secretsOnly.kept"), lang)
                             + " "
                             + Texts.getBean()
-                                    .render(
+                                    .build(
                                             Msg.of("status.secretsOnly.chooseMore")
                                                     .with("count", Arg.count(picksLeft)),
-                                            lang,
-                                            game));
+                                            lang));
         } else {
             ButtonHelper.deleteMessage(event);
         }

@@ -223,10 +223,9 @@ public class FractureService {
                         MessageHelper.sendMessageToChannel(
                                 player.getCorrectChannel(),
                                 Texts.getBean()
-                                        .render(
+                                        .build(
                                                 Msg.of("common.fracture.everyFractureSystemTileAlready"),
-                                                Lang.of(game),
-                                                game));
+                                                Lang.of(game)));
                         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
                         return;
                     }
@@ -339,20 +338,18 @@ public class FractureService {
             MessageHelper.sendMessageToChannel(
                     game.isFowMode() ? GMService.getGMChannel(game) : event.getMessageChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.fracture.refractureLayoutRoll")
                                             .with("diceEmojis", String.valueOf(DiceEmojis.getGrayDieEmoji(layout))),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             if (!RefractureLayoutRegistry.isConfigured(layout)) {
                 MessageHelper.sendMessageToChannel(
                         game.isFowMode() ? GMService.getGMChannel(game) : event.getMessageChannel(),
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("common.fracture.refractureLayoutWasRolledBut")
                                                 .with("layout", String.valueOf(layout)),
-                                        Lang.of(game),
-                                        game));
+                                        Lang.of(game)));
                 return false;
             }
             boolean entered = layout == 1

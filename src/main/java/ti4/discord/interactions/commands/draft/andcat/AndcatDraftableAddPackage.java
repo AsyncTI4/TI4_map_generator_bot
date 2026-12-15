@@ -44,12 +44,11 @@ class AndcatDraftableAddPackage extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.andcatDraftableAddPackage.addedPackageDraft")
                                             .with("key", String.valueOf(key))
                                             .with("factions", String.valueOf(factions)),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                                    Lang.of(getGame())));
             draftable.validateState(getGame().getDraftManager());
         } catch (IllegalArgumentException e) {
             MessageHelper.sendMessageToChannel(event.getChannel(), e.getMessage());

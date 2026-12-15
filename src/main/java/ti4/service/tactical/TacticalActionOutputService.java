@@ -133,8 +133,8 @@ public class TacticalActionOutputService {
 
     private String buildMessageForTacticalAction(Game game, Player player) {
         Tile activeSystem = getActiveSystem(game);
-        StringBuilder sb = new StringBuilder(TacticalMessages.render(
-                TacticalMessages.summaryHeader(activeSystem.getRepresentationForButtons(game, player)), player, game));
+        StringBuilder sb = new StringBuilder(TacticalMessages.build(
+                TacticalMessages.summaryHeader(activeSystem.getRepresentationForButtons(game, player)), player));
         sb.append("\n\n");
 
         Set<String> positions = positionsMovedFrom(game);
@@ -146,8 +146,8 @@ public class TacticalActionOutputService {
 
     private String buildCondensedMessageForTacticalAction(Game game, Player player) {
         Tile activeSystem = getActiveSystem(game);
-        StringBuilder sb = new StringBuilder(TacticalMessages.render(
-                TacticalMessages.summaryHeader(activeSystem.getRepresentationForButtons(game, player)), player, game));
+        StringBuilder sb = new StringBuilder(TacticalMessages.build(
+                TacticalMessages.summaryHeader(activeSystem.getRepresentationForButtons(game, player)), player));
         sb.append("\n\n");
 
         Set<String> positions = positionsMovedFrom(game);
@@ -190,18 +190,18 @@ public class TacticalActionOutputService {
                 .collect(Collectors.toSet());
 
         SupportedLanguage lang = TacticalMessages.lang(player);
-        StringBuilder summary = new StringBuilder(TacticalMessages.render(
-                TacticalMessages.fromSystem(tile.getRepresentationForButtons(game, player), condensed), lang, game));
+        StringBuilder summary = new StringBuilder(TacticalMessages.build(
+                TacticalMessages.fromSystem(tile.getRepresentationForButtons(game, player), condensed), lang));
         if (distance < 95) {
-            summary.append(TacticalMessages.render(TacticalMessages.distance(distance, condensed), lang, game))
+            summary.append(TacticalMessages.build(TacticalMessages.distance(distance, condensed), lang))
                     .append('\n');
         } else {
-            summary.append(TacticalMessages.render(Msg.of("tactical.summary.noLegalPath"), lang, game))
+            summary.append(TacticalMessages.build(Msg.of("tactical.summary.noLegalPath"), lang))
                     .append('\n');
         }
         if (movingUnitsFromTile.isEmpty()) {
             if (condensed) return null;
-            return summary + TacticalMessages.render(Msg.of("tactical.summary.nothing"), lang, game);
+            return summary + TacticalMessages.build(Msg.of("tactical.summary.nothing"), lang);
         }
 
         List<String> lines = new ArrayList<>();
@@ -238,12 +238,11 @@ public class TacticalActionOutputService {
                     if (amt == 0) continue;
 
                     String stateStr = (state == UnitState.none) ? "" : " " + state.stateEmoji();
-                    String unitMoveStr = TacticalMessages.render(
-                            TacticalMessages.moved(amt, color, stateStr, String.valueOf(key.unitEmoji())), lang, game);
+                    String unitMoveStr = TacticalMessages.build(
+                            TacticalMessages.moved(amt, color, stateStr, String.valueOf(key.unitEmoji())), lang);
 
                     String unitHolderStr = (uh instanceof Planet p)
-                            ? TacticalMessages.render(
-                                    TacticalMessages.fromPlanet(p.getRepresentation(game)), lang, game)
+                            ? TacticalMessages.build(TacticalMessages.fromPlanet(p.getRepresentation(game)), lang)
                             : "";
                     unitMoveStr += unitHolderStr;
 
@@ -288,7 +287,7 @@ public class TacticalActionOutputService {
             units.add(unitStr);
         }
         if (units.isEmpty()) return null;
-        return TacticalMessages.render(TacticalMessages.fromElsewhere(String.join(", ", units)), player, game);
+        return TacticalMessages.build(TacticalMessages.fromElsewhere(String.join(", ", units)), player);
     }
 
     private String validateMoveValue(
@@ -335,118 +334,106 @@ public class TacticalActionOutputService {
             } else if (!player.hasTech("gd_br") && !game.isTwilightsFallMode()) {
                 bonus = "missingGravityDrive";
             }
-            output.append(
-                    TacticalMessages.render(TacticalMessages.exceedsMove(distance, moveValue, bonus), player, game));
+            output.append(TacticalMessages.build(TacticalMessages.exceedsMove(distance, moveValue, bonus), player));
             String cyclotronTilePosition = game.getStoredValue("dihmohnCyclotron_" + player.getFaction());
             if (!cyclotronTilePosition.isEmpty()) {
                 Tile cyclotronTile = game.getTileByPosition(cyclotronTilePosition);
                 if (cyclotronTile != null) {
                     output.append(" "
                             + Texts.getBean()
-                                    .render(
+                                    .build(
                                             Msg.of("tactical.modifier.cyclotron")
                                                     .with("system", cyclotronTile.getRepresentation()),
-                                            Lang.of(game),
-                                            game));
+                                            Lang.of(game)));
                 }
             }
             if (player.hasUnit("tk-voidcarver")) {
                 maxBonus++;
-                output.append(" " + Texts.getBean().render(Msg.of("tactical.modifier.void"), Lang.of(game), game));
+                output.append(" " + Texts.getBean().build(Msg.of("tactical.modifier.void"), Lang.of(game)));
             }
             if (player.hasUnit("tk-dissident") && unit.unitType() == UnitType.Dreadnought) {
                 for (Player p2 : game.getRealPlayers()) {
                     if (!tile.containsPlayersUnits(p2)) continue;
                     if (player.getTotalVictoryPoints() < p2.getTotalVictoryPoints()) {
                         maxBonus++;
-                        output.append(" "
-                                + Texts.getBean().render(Msg.of("tactical.modifier.dissident"), Lang.of(game), game));
+                        output.append(
+                                " " + Texts.getBean().build(Msg.of("tactical.modifier.dissident"), Lang.of(game)));
                     }
                 }
             }
             if (player.hasUnlockedBreakthrough("winnubt")
                     && game.getTileByPosition(game.getActiveSystem()).hasLegendary()) {
                 maxBonus++;
-                output.append(TacticalMessages.render(Msg.of("tactical.summary.imperator"), player, game));
+                output.append(TacticalMessages.build(Msg.of("tactical.summary.imperator"), player));
             }
             if (player.getTechs().contains("dsgledb")) {
                 maxBonus++;
-                output.append(" " + Texts.getBean().render(Msg.of("tactical.modifier.lightning"), Lang.of(game), game));
+                output.append(" " + Texts.getBean().build(Msg.of("tactical.modifier.lightning"), Lang.of(game)));
             }
             if (riftDistance < distance) {
                 if (ignoresAnomalies) {
                     output.append(
                             planeShiftIgnoresAnomalies
-                                    ? " "
-                                            + Texts.getBean()
-                                                    .render(Msg.of("tactical.modifier.plane"), Lang.of(game), game)
+                                    ? " " + Texts.getBean().build(Msg.of("tactical.modifier.plane"), Lang.of(game))
                                     : bifrostBridgeIgnoresAnomalies
                                             ? " "
                                                     + Texts.getBean()
-                                                            .render(
-                                                                    Msg.of("tactical.modifier.bridge"),
-                                                                    Lang.of(game),
-                                                                    game)
+                                                            .build(Msg.of("tactical.modifier.bridge"), Lang.of(game))
                                             : carrierIgnoresAnomalies
                                                     ? " "
                                                             + Texts.getBean()
-                                                                    .render(
+                                                                    .build(
                                                                             Msg.of("tactical.modifier.salvage"),
-                                                                            Lang.of(game),
-                                                                            game)
+                                                                            Lang.of(game))
                                                     : chainedIgnoresAnomalies
                                                             ? " "
                                                                     + Texts.getBean()
-                                                                            .render(
+                                                                            .build(
                                                                                     Msg.of("tactical.modifier.chained"),
-                                                                                    Lang.of(game),
-                                                                                    game)
+                                                                                    Lang.of(game))
                                                             : " "
                                                                     + Texts.getBean()
-                                                                            .render(
+                                                                            .build(
                                                                                     Msg.of("tactical.modifier.throne"),
-                                                                                    Lang.of(game),
-                                                                                    game));
+                                                                                    Lang.of(game)));
                 } else {
                     // Don't automatically count rifts, allowing the player to verify the chosen path.
-                    output.append(TacticalMessages.render(
-                            TacticalMessages.gravityRifts(distance - riftDistance), player, game));
+                    output.append(
+                            TacticalMessages.build(TacticalMessages.gravityRifts(distance - riftDistance), player));
                     if (player.hasRelic("circletofthevoid")) {
-                        output.append(
-                                " " + Texts.getBean().render(Msg.of("tactical.modifier.circlet"), Lang.of(game), game));
+                        output.append(" " + Texts.getBean().build(Msg.of("tactical.modifier.circlet"), Lang.of(game)));
                     }
                     if (game.playerHasLeaderUnlockedOrAlliance(player, "thronescommander")) {
-                        output.append(" "
-                                + Texts.getBean().render(Msg.of("tactical.modifier.veythros"), Lang.of(game), game));
+                        output.append(" " + Texts.getBean().build(Msg.of("tactical.modifier.veythros"), Lang.of(game)));
                     }
                     game.setStoredValue("possiblyUsedRift", "yes");
                 }
             }
             output.append(IxthLegendaryButtonHandler.getOrbitalSlingshotReminder(player, tile));
             if (player.hasTech("bedreamneg") && DreamFactionTechHandler.getsNonEuclideanMoveBonus(game, player, tile)) {
-                output.append(" " + Texts.getBean().render(Msg.of("tactical.modifier.nexus"), Lang.of(game), game));
+                output.append(" " + Texts.getBean().build(Msg.of("tactical.modifier.nexus"), Lang.of(game)));
             }
             if (player.hasPlanet("gyraxis")
                     && player.getExhaustedPlanetsAbilities().contains("gyraxis")
                     && "yes".contains(game.getStoredValue("gyraxisActive"))) {
-                output.append(Texts.getBean().render(Msg.of("tactical.modifier.gyraxis"), Lang.of(game), game));
+                output.append(Texts.getBean().build(Msg.of("tactical.modifier.gyraxis"), Lang.of(game)));
             }
         }
         if (player.hasUnit("scrapyard_flagship")
                 && ButtonHelper.doesPlayerHaveFSHere("scrapyard_flagship", player, tile)) {
-            output.append(" " + Texts.getBean().render(Msg.of("tactical.modifier.jump"), Lang.of(game), game));
+            output.append(" " + Texts.getBean().build(Msg.of("tactical.modifier.jump"), Lang.of(game)));
         }
         UnitModel unitModel = player.getUnitFromUnitKey(unit);
         if (unitModel != null
                 && unitModel.getIsShip()
                 && MigoTechHandler.hasLaghMetalAttractorsMovementBonus(game, player)) {
-            output.append(" " + Texts.getBean().render(Msg.of("tactical.modifier.metal"), Lang.of(game), game));
+            output.append(" " + Texts.getBean().build(Msg.of("tactical.modifier.metal"), Lang.of(game)));
         }
         if (unitModel != null
                 && unitModel.getIsShip()
                 && player.hasAbility("sacred_passage")
                 && isSacredPassageOrigin(game, player, tile)) {
-            output.append(" " + Texts.getBean().render(Msg.of("tactical.modifier.passage"), Lang.of(game), game));
+            output.append(" " + Texts.getBean().build(Msg.of("tactical.modifier.passage"), Lang.of(game)));
         }
         if (unitModel != null
                 && "bloom_cruiser2".equals(unitModel.getId())
@@ -455,23 +442,23 @@ public class TacticalActionOutputService {
                     game, player, tile.getPosition(), game.getActiveSystem(), true);
             riftDistance = CheckDistanceHelper.getDistanceIgnoringOtherShips(
                     game, player, tile.getPosition(), game.getActiveSystem(), false);
-            output.append(" " + Texts.getBean().render(Msg.of("tactical.modifier.zygo"), Lang.of(game), game));
+            output.append(" " + Texts.getBean().build(Msg.of("tactical.modifier.zygo"), Lang.of(game)));
         }
         if (unitModel != null && "qhet_cruiser2".equals(unitModel.getId())) {
             int battlecruiserDistance = CheckDistanceHelper.getDistanceIgnoringOtherShips(
                     game, player, tile.getPosition(), game.getActiveSystem(), true);
-            output.append(" " + Texts.getBean().render(Msg.of("tactical.modifier.distance"), Lang.of(game), game) + " ")
+            output.append(" " + Texts.getBean().build(Msg.of("tactical.modifier.distance"), Lang.of(game)) + " ")
                     .append(battlecruiserDistance)
                     .append(")");
         }
         if (player.getFaction().equals(game.getStoredValue("hearthcallMoveBonus"))) {
-            output.append(" " + Texts.getBean().render(Msg.of("tactical.modifier.beacon"), Lang.of(game), game));
+            output.append(" " + Texts.getBean().build(Msg.of("tactical.modifier.beacon"), Lang.of(game)));
         }
         if ((distance > (moveValue + maxBonus)) && game.isFowMode()) {
             GMService.logPlayerActivity(game, player, output.toString());
         }
         if (distance > 90 && player.hasAbility("sundered")) {
-            output.append(" " + Texts.getBean().render(Msg.of("tactical.modifier.sundered"), Lang.of(game), game));
+            output.append(" " + Texts.getBean().build(Msg.of("tactical.modifier.sundered"), Lang.of(game)));
         }
         if (riftDistance < distance && !ignoresAnomalies) {
             game.setStoredValue("possiblyUsedRift", "yes");

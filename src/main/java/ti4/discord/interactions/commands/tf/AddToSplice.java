@@ -41,13 +41,12 @@ class AddToSplice extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.addToSplice.currentSpliceSpliceSoCard")
                                             .with("currentSpliceType", String.valueOf(currentSpliceType))
                                             .with("spliceType", String.valueOf(spliceType))
                                             .with("spliceType3", String.valueOf(spliceType)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
 
@@ -88,22 +87,18 @@ class AddToSplice extends GameStateSubcommand {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
                         Texts.getBean()
-                                .render(
-                                        Msg.of("common.addToSplice.spliceParticipantOrderHasBeen"),
-                                        Lang.of(game),
-                                        game));
+                                .build(Msg.of("common.addToSplice.spliceParticipantOrderHasBeen"), Lang.of(game)));
             } else {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("common.addToSplice.spliceHasFollowingOrderParticipants")
                                                 .with(
                                                         "buttonHelperTwilightsFall",
                                                         String.valueOf(ButtonHelperTwilightsFall.getSpliceOrderString(
                                                                 participants))),
-                                        Lang.of(game),
-                                        game));
+                                        Lang.of(game)));
             }
         }
         ButtonHelperTwilightsFall.sendPlayerSpliceOptions(game, participants.getFirst());

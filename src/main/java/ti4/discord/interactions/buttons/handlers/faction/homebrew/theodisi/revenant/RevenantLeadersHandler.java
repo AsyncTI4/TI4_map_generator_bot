@@ -808,10 +808,9 @@ public class RevenantLeadersHandler {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("common.revenantLeaders.noEligibleTechnologyRemainsSecond"),
-                                        Lang.of(game),
-                                        game));
+                                        Lang.of(game)));
                 return;
             }
             ButtonHelper.deleteMessage(event);
@@ -1497,7 +1496,7 @@ public class RevenantLeadersHandler {
         if (target == null) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    Texts.getBean().render(Msg.of("common.game.playerMissing"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.game.playerMissing"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -1506,7 +1505,7 @@ public class RevenantLeadersHandler {
         if (commanders.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean().render(Msg.of("common.game.commanderAbsent"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.game.commanderAbsent"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }

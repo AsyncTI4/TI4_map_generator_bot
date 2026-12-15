@@ -36,10 +36,9 @@ class ArmsDealAcd2ButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("ac.effect.neighbor").with("player", player.getRepresentationUnfogged()),
-                                Lang.of(game),
-                                game),
+                                Lang.of(game)),
                 buttons);
     }
 
@@ -54,10 +53,7 @@ class ArmsDealAcd2ButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 p2.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
-                                Msg.of("ac.effect.cruiser").with("player", p2.getRepresentation()),
-                                Lang.of(game),
-                                game),
+                        .build(Msg.of("ac.effect.cruiser").with("player", p2.getRepresentation()), Lang.of(game)),
                 buttons);
         buttons = new ArrayList<>(
                 Helper.getTileWithShipsPlaceUnitButtons(p2, game, "destroyer", "placeOneNDone_skipbuild"));
@@ -65,10 +61,7 @@ class ArmsDealAcd2ButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 p2.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
-                                Msg.of("ac.effect.destroyer").with("player", p2.getRepresentation()),
-                                Lang.of(game),
-                                game),
+                        .build(Msg.of("ac.effect.destroyer").with("player", p2.getRepresentation()), Lang.of(game)),
                 buttons);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }

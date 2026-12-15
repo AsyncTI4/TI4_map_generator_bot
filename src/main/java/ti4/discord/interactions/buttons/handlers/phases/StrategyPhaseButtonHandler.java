@@ -28,7 +28,7 @@ class StrategyPhaseButtonHandler {
                 && PriorityTrackHelper.getPriorityTrack(game).stream().anyMatch(Objects::isNull)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("status.phaseControl.priority"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("status.phaseControl.priority"), Lang.of(game)));
             PriorityTrackHelper.PrintPriorityTrack(game);
             return;
         }
@@ -39,15 +39,15 @@ class StrategyPhaseButtonHandler {
     @ButtonHandler("proceed_to_strategy")
     public static void proceedToStrategy(ButtonInteractionEvent event, Game game) {
         RelitigateLLButtonHandler.clearExtraAgenda(game);
-        String readiedCardsString = Texts.getBean().render(Msg.of("status.phaseControl.planets"), Lang.of(game), game);
+        String readiedCardsString = Texts.getBean().build(Msg.of("status.phaseControl.planets"), Lang.of(game));
         if (game.isOmegaPhaseMode()) {
-            readiedCardsString = Texts.getBean().render(Msg.of("status.phaseControl.cards"), Lang.of(game), game);
+            readiedCardsString = Texts.getBean().build(Msg.of("status.phaseControl.cards"), Lang.of(game));
         }
         if (game.hasAnyPriorityTrackMode()) {
             if (PriorityTrackHelper.getPriorityTrack(game).stream().anyMatch(Objects::isNull)) {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        Texts.getBean().render(Msg.of("status.phaseControl.priority"), Lang.of(game), game));
+                        Texts.getBean().build(Msg.of("status.phaseControl.priority"), Lang.of(game)));
                 PriorityTrackHelper.PrintPriorityTrack(game);
                 return;
             }

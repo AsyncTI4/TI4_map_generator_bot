@@ -100,7 +100,7 @@ public class ArvaxiBreakthroughHandler {
                 Lang.of(game)));
 
         String msg = Texts.getBean()
-                .render(
+                .build(
                         Msg.of("common.arvaxiEngine.choose")
                                 .with("player", player.getRepresentation())
                                 .with("engine", btRep())
@@ -108,14 +108,12 @@ public class ArvaxiBreakthroughHandler {
                                         "current",
                                         attachedTo(game)
                                                 .map(where -> Texts.getBean()
-                                                        .render(
+                                                        .build(
                                                                 Msg.of("common.arvaxiEngine.current")
                                                                         .with("where", where),
-                                                                Lang.of(game),
-                                                                game))
+                                                                Lang.of(game)))
                                                 .orElse("")),
-                        Lang.of(game),
-                        game);
+                        Lang.of(game));
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
     }
 
@@ -123,7 +121,7 @@ public class ArvaxiBreakthroughHandler {
         EmbedBuilder eb = new EmbedBuilder();
         eb.setTitle(FactionEmojis.arvaxi + " Mobilization Engine");
         eb.setDescription(Texts.getBean()
-                .render(
+                .build(
                         Msg.of("common.arvaxiEngine.details")
                                 .with("boon", BOON_TEXT)
                                 .with("curse", CURSE_TEXT)
@@ -131,25 +129,20 @@ public class ArvaxiBreakthroughHandler {
                                         "status",
                                         attachedTo(game)
                                                 .map(where -> Texts.getBean()
-                                                        .render(
+                                                        .build(
                                                                 Msg.of("common.arvaxiEngine.attached")
                                                                         .with("where", where),
-                                                                Lang.of(game),
-                                                                game))
+                                                                Lang.of(game)))
                                                 .orElseGet(() -> Texts.getBean()
-                                                        .render(
-                                                                Msg.of("common.arvaxiEngine.detached"),
-                                                                Lang.of(game),
-                                                                game))),
-                        Lang.of(game),
-                        game));
+                                                        .build(Msg.of("common.arvaxiEngine.detached"), Lang.of(game)))),
+                        Lang.of(game)));
         return eb.build();
     }
 
     private static String sideName(Game game, String side) {
         return "boon".equals(side)
-                ? Texts.getBean().render(Msg.of("common.arvaxiEngine.boon"), Lang.of(game), game)
-                : Texts.getBean().render(Msg.of("common.arvaxiEngine.curse"), Lang.of(game), game);
+                ? Texts.getBean().build(Msg.of("common.arvaxiEngine.boon"), Lang.of(game))
+                : Texts.getBean().build(Msg.of("common.arvaxiEngine.curse"), Lang.of(game));
     }
 
     private static Optional<String> attachedTo(Game game) {
@@ -167,13 +160,12 @@ public class ArvaxiBreakthroughHandler {
         String ownerName = owner != null ? owner.getRepresentationNoPing() : faction;
         String techName = tech != null ? tech.localizedName(Lang.of(game)) : techID;
         return Optional.of(Texts.getBean()
-                .render(
+                .build(
                         Msg.of("common.arvaxiEngine.location")
                                 .with("owner", ownerName)
                                 .with("tech", techName)
                                 .with("side", StringUtils.capitalize(sideName(game, side))),
-                        Lang.of(game),
-                        game));
+                        Lang.of(game)));
     }
 
     @ButtonHandler("arvaxiEnginePlayer_")
@@ -198,11 +190,10 @@ public class ArvaxiBreakthroughHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.arvaxiEngine.noUpgrades")
                                             .with("player", target.getRepresentationNoPing()),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
         buttons.add(Buttons.red(
@@ -212,11 +203,10 @@ public class ArvaxiBreakthroughHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.arvaxiBreakthrough.chooseWhichSUnitUpgrades")
                                         .with("target", String.valueOf(target.getRepresentationNoPing())),
-                                Lang.of(game),
-                                game),
+                                Lang.of(game)),
                 buttons);
     }
 
@@ -246,11 +236,10 @@ public class ArvaxiBreakthroughHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.arvaxiBreakthrough.chooseWhichSideMobilizationEngine")
                                         .with("techName", String.valueOf(techName)),
-                                Lang.of(game),
-                                game),
+                                Lang.of(game)),
                 buttons);
     }
 
@@ -276,7 +265,7 @@ public class ArvaxiBreakthroughHandler {
         String targetRep = target != null ? target.getRepresentation() : targetName;
         String effectText = "boon".equals(side) ? BOON_TEXT : CURSE_TEXT;
         String msg = Texts.getBean()
-                .render(
+                .build(
                         Msg.of("common.arvaxiEngine.announce")
                                 .with("player", player.getRepresentationNoPing())
                                 .with("side", sideName(game, side))
@@ -284,20 +273,18 @@ public class ArvaxiBreakthroughHandler {
                                 .with("tech", techName)
                                 .with("engine", btRep())
                                 .with("effect", effectText),
-                        Lang.of(game),
-                        game);
+                        Lang.of(game));
         if (target == null) {
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
             return;
         }
         String targetMsg = Texts.getBean()
-                .render(
+                .build(
                         Msg.of("common.arvaxiEngine.notice")
                                 .with("side", sideName(game, side))
                                 .with("tech", techName)
                                 .with("effect", effectText),
-                        Lang.of(game),
-                        game);
+                        Lang.of(game));
         FoWHelper.notifyPlayerAndAffectedInFog(game, player, msg, target, targetMsg);
     }
 

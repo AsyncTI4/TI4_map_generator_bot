@@ -41,11 +41,10 @@ class DraftManagerUnpick extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.draftManagerMakePick.noDraftableType")
                                             .with("draftableType", String.valueOf(draftableType)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
         List<String> playerIds = draftManager.getPlayersWithChoiceKey(draftableType, choiceKey);
@@ -53,12 +52,11 @@ class DraftManagerUnpick extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.draftManagerUnpick.noPlayersPickedChoiceKey")
                                             .with("choiceKey", String.valueOf(choiceKey))
                                             .with("draftableType", String.valueOf(draftableType)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
 
@@ -78,12 +76,11 @@ class DraftManagerUnpick extends GameStateSubcommand {
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("setup.draftManagerUnpick.unpickedChoiceKeyDraftableType")
                                         .with("choiceKey", String.valueOf(choiceKey))
                                         .with("draftableType", String.valueOf(draftableType))
                                         .with("players", String.join(", ", players)),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
     }
 }

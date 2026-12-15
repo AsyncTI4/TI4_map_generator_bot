@@ -30,10 +30,7 @@ class RemoveFragmentumToken extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
-                                    Msg.of("common.removeFragmentumToken.playerDoesNotFragmentumToken"),
-                                    Lang.of(game),
-                                    game));
+                            .build(Msg.of("common.removeFragmentumToken.playerDoesNotFragmentumToken"), Lang.of(game)));
             return;
         }
         MessageHelper.sendMessageToChannel(

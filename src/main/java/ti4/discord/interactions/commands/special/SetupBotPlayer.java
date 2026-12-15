@@ -58,12 +58,11 @@ class SetupBotPlayer extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.setupBotPlayer.factionNotValidValidOptions")
                                             .with("faction", String.valueOf(faction))
                                             .with("factionids", String.valueOf(Mapper.getFactionIDs())),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
 
@@ -98,12 +97,11 @@ class SetupBotPlayer extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.setup.colorNotValidOptions")
                                             .with("color", String.valueOf(color))
                                             .with("colors", String.valueOf(Mapper.getColors())),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
 

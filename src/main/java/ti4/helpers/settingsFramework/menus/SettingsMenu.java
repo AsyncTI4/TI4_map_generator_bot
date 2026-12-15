@@ -68,8 +68,8 @@ public abstract class SettingsMenu {
     SettingsMenu(String menuId, Msg title, Msg description, SettingsMenu parent, SupportedLanguage language) {
         this(
                 menuId,
-                Texts.getBean().render(title, language, null),
-                Texts.getBean().render(description, language, null),
+                Texts.getBean().build(title, language),
+                Texts.getBean().build(description, language),
                 parent,
                 language);
     }
@@ -131,7 +131,7 @@ public abstract class SettingsMenu {
     }
 
     protected final String draftText(String key) {
-        return Texts.getBean().render(Msg.of(key), menuLanguage, null);
+        return Texts.getBean().build(Msg.of(key), menuLanguage);
     }
 
     List<SettingInterface> enabledSettings() {
@@ -452,11 +452,10 @@ public abstract class SettingsMenu {
         Emoji emoji = Emoji.fromUnicode(fromChild ? "💾" : "✏️");
         String id = menuNav + "_" + navId() + "_0";
         String label = Texts.getBean()
-                .render(
+                .build(
                         (fromChild ? Msg.of("setup.navigation.back.button") : Msg.of("setup.navigation.edit.button"))
                                 .with("menu", menuName),
-                        menuLanguage,
-                        null);
+                        menuLanguage);
         return Button.of(style, id, label, emoji);
     }
 

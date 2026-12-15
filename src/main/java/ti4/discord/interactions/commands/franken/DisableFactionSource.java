@@ -27,7 +27,7 @@ public class DisableFactionSource extends GameStateSubcommand {
     public void execute(SlashCommandInteractionEvent event) {
         if (getGame().getActiveBagDraft() != null) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.sourcesLocked"), Lang.of(getGame()), getGame()));
+                    event, Texts.getBean().build(Msg.of("common.game.sourcesLocked"), Lang.of(getGame())));
             return;
         }
 
@@ -35,7 +35,7 @@ public class DisableFactionSource extends GameStateSubcommand {
                 ComponentSource.fromString(event.getOption(Constants.SOURCE, OptionMapping::getAsString));
         if (source == null || Mapper.getFactionsValues().stream().noneMatch(faction -> faction.getSource() == source)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.frankenEmpty"), Lang.of(getGame()), getGame()));
+                    event, Texts.getBean().build(Msg.of("common.game.frankenEmpty"), Lang.of(getGame())));
             return;
         }
 

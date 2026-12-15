@@ -46,7 +46,7 @@ public class KairnUnitHandler {
         if (planet == null || tile == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.selectedPlanet"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.game.selectedPlanet"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -54,7 +54,7 @@ public class KairnUnitHandler {
         if (planet.getUnitCount(UnitType.Mech, player) != 2) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.kairnUnit.planetDoesNotExactly2"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.kairnUnit.planetDoesNotExactly2"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -63,8 +63,7 @@ public class KairnUnitHandler {
         if (traits.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("common.kairnUnit.planetDoesNotExplorationTrait"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.kairnUnit.planetDoesNotExplorationTrait"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }

@@ -198,7 +198,7 @@ public class Expeditions {
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
                 MessageHelper.sendMessageToChannelWithButton(
                         player.getCorrectChannel(),
-                        Texts.getBean().render(Msg.of("common.game.edgeStart"), Lang.of(game), game),
+                        Texts.getBean().build(Msg.of("common.game.edgeStart"), Lang.of(game)),
                         button);
             }
             BreakthroughCommandHelper.unlockAllBreakthroughs(game, player);
@@ -224,10 +224,7 @@ public class Expeditions {
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
                         Texts.getBean()
-                                .render(
-                                        Msg.of("common.expeditions.choosePlanetTechnologySpecialtyWish"),
-                                        Lang.of(game),
-                                        game),
+                                .build(Msg.of("common.expeditions.choosePlanetTechnologySpecialtyWish"), Lang.of(game)),
                         buttons);
             }
             case "tradeGoods" -> {
@@ -254,9 +251,7 @@ public class Expeditions {
                 buttons.add(Buttons.DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT);
                 MessageHelper.sendMessageToChannel(channel, String.format(whichExp, "5 resources"));
                 MessageHelper.sendMessageToChannelWithButtons(
-                        channel,
-                        Texts.getBean().render(Msg.of("common.game.fiveResources"), Lang.of(game), game),
-                        buttons);
+                        channel, Texts.getBean().build(Msg.of("common.game.fiveResources"), Lang.of(game)), buttons);
             }
             case "fiveInf" -> {
                 success = true;
@@ -264,9 +259,7 @@ public class Expeditions {
                 buttons.add(Buttons.DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT);
                 MessageHelper.sendMessageToChannel(channel, String.format(whichExp, "5 influence"));
                 MessageHelper.sendMessageToChannelWithButtons(
-                        channel,
-                        Texts.getBean().render(Msg.of("common.game.fiveInfluence"), Lang.of(game), game),
-                        buttons);
+                        channel, Texts.getBean().build(Msg.of("common.game.fiveInfluence"), Lang.of(game)), buttons);
             }
             case "secret" -> {
                 success = true;
@@ -278,10 +271,7 @@ public class Expeditions {
                     MessageHelper.sendMessageToEventChannelWithEphemeralButtons(
                             event,
                             Texts.getBean()
-                                    .render(
-                                            Msg.of("common.expeditions.useTheseButtonsDiscardSecret"),
-                                            Lang.of(game),
-                                            game),
+                                    .build(Msg.of("common.expeditions.useTheseButtonsDiscardSecret"), Lang.of(game)),
                             soButtons);
                 } else {
                     output +=
@@ -320,7 +310,7 @@ public class Expeditions {
                         Buttons.green(player.factionButtonChecker() + "placeThundersEdge", "Place Thunder's Edge");
                 MessageHelper.sendMessageToChannel(channel, message);
                 MessageHelper.sendMessageToChannelWithButton(
-                        channel, Texts.getBean().render(Msg.of("common.game.edgeStart"), Lang.of(game), game), button);
+                        channel, Texts.getBean().build(Msg.of("common.game.edgeStart"), Lang.of(game)), button);
             }
             BreakthroughCommandHelper.unlockAllBreakthroughs(game, player);
         }

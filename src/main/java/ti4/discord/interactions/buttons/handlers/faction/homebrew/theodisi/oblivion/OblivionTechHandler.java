@@ -226,7 +226,7 @@ public class OblivionTechHandler {
         if (!isEligibleComponentAction(game, player, acId) || !game.pickActionCard(player.getUserID(), acIndex)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.actionUnavailable"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.game.actionUnavailable"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -235,8 +235,7 @@ public class OblivionTechHandler {
         if (handIndex == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("common.oblivionTech.couldNotPrepareActionCard"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.oblivionTech.couldNotPrepareActionCard"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }

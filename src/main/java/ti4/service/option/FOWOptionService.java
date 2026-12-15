@@ -58,7 +58,7 @@ public class FOWOptionService {
         }
 
         public String title(Game game) {
-            return Texts.getBean().render(title, Lang.of(game), game);
+            return Texts.getBean().build(title, Lang.of(game));
         }
 
         FOWOptionCategory(Msg title) {
@@ -215,7 +215,7 @@ public class FOWOptionService {
         }
 
         public String title(Game game) {
-            return Texts.getBean().render(title, Lang.of(game), game);
+            return Texts.getBean().build(title, Lang.of(game));
         }
 
         private final Msg description;
@@ -225,7 +225,7 @@ public class FOWOptionService {
         }
 
         public String description(Game game) {
-            return Texts.getBean().render(description, Lang.of(game), game);
+            return Texts.getBean().build(description, Lang.of(game));
         }
 
         private final boolean visible;
@@ -304,7 +304,7 @@ public class FOWOptionService {
 
     private static String state(Game game, boolean enabled) {
         return Texts.getBean()
-                .render(enabled ? Msg.of("fow.panel.active") : Msg.of("fow.panel.disabled"), Lang.of(game), game);
+                .build(enabled ? Msg.of("fow.panel.active") : Msg.of("fow.panel.disabled"), Lang.of(game));
     }
 
     public static String status(Game game) {
@@ -313,12 +313,11 @@ public class FOWOptionService {
 
     public static List<MessageTopLevelComponent> presetMenu(Game game) {
         String text = Texts.getBean()
-                .render(
+                .build(
                         Msg.of("fow.panel.choose")
                                 .with("status", FogPresetService.status(game))
                                 .with("presets", FogPresetService.presetList(game)),
-                        Lang.of(game),
-                        game);
+                        Lang.of(game));
         FogPreset current = FogPresetService.matching(game).orElse(null);
         List<Button> presets = Arrays.stream(FogPreset.values())
                 .map(preset -> preset == current
@@ -359,7 +358,7 @@ public class FOWOptionService {
     public static String fowPlusText(Game game) {
         boolean active = FOWPlusService.isActive(game);
         StringBuilder text = new StringBuilder(Texts.getBean()
-                .render(Msg.of("fow.panel.forced").with("state", state(game, active)), Lang.of(game), game));
+                .build(Msg.of("fow.panel.forced").with("state", state(game, active)), Lang.of(game)));
         for (var forced : FOWPlusService.FORCED_FOWPLUS_OPTIONS) {
             text.append("- ")
                     .append(forced.getLeft().title(game))
@@ -368,19 +367,15 @@ public class FOWOptionService {
                     .append('\n');
         }
         text.append(Texts.getBean()
-                .render(
-                        Msg.of("fow.panel.rules").with("rules", FOWPlusService.playChanges(game)),
-                        Lang.of(game),
-                        game));
+                .build(Msg.of("fow.panel.rules").with("rules", FOWPlusService.playChanges(game)), Lang.of(game)));
         return text.toString();
     }
 
     private static String panelHeader(Game game, FOWOptionCategory tab) {
         return Texts.getBean()
-                .render(
+                .build(
                         Msg.of("fow.panel.heading").with("tab", tab.title(game)).with("status", status(game)),
-                        Lang.of(game),
-                        game);
+                        Lang.of(game));
     }
 
     private static Section optionSection(Game game, FOWOptionCategory tab, FOWOption option, String togglePrefix) {

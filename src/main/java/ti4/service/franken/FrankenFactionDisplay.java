@@ -43,8 +43,8 @@ public class FrankenFactionDisplay {
                 index -> PAGE_BUTTON_PREFIX + index,
                 page,
                 pages.size(),
-                Texts.getBean().render(Msg.of("setup.bag.back"), Lang.of(game), game),
-                Texts.getBean().render(Msg.of("setup.bag.next"), Lang.of(game), game)));
+                Texts.getBean().build(Msg.of("setup.bag.back"), Lang.of(game)),
+                Texts.getBean().build(Msg.of("setup.bag.next"), Lang.of(game))));
         if (canFinish) {
             buttons.add(Buttons.red("finishedBuilding", Msg.of("setup.bag.done.button"), Lang.of(game)));
         }

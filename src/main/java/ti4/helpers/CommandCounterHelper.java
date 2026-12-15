@@ -60,18 +60,13 @@ public final class CommandCounterHelper {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("common.game.commandOwner"),
-                                        Lang.of(event, player == null ? null : player.getGame()),
-                                        null));
+                                        Lang.of(event, player == null ? null : player.getGame())));
             } else if (player != null) {
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        Texts.getBean()
-                                .render(
-                                        Msg.of("common.game.commandOwner"),
-                                        Lang.of(player.getGame()),
-                                        player.getGame()));
+                        Texts.getBean().build(Msg.of("common.game.commandOwner"), Lang.of(player.getGame())));
             }
             return;
         }
@@ -96,11 +91,10 @@ public final class CommandCounterHelper {
                 MessageHelper.sendMessageToChannel(
                         (MessageChannel) event.getChannel(),
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("common.commandCounter.commandCounterNotValidAnd")
                                                 .with("player", String.valueOf(player.getColor())),
-                                        Lang.of(player.getGame()),
-                                        player.getGame()));
+                                        Lang.of(player.getGame())));
             }
             return;
         }
@@ -155,11 +149,10 @@ public final class CommandCounterHelper {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.commandCounter.commandCounterNotValidAndNot")
                                             .with("color", String.valueOf(color)),
-                                    Lang.of(event, null),
-                                    null));
+                                    Lang.of(event, null)));
         }
         return tile.hasCC(ccID);
     }

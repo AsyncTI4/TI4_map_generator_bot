@@ -42,10 +42,9 @@ class BountyAcd2ButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("ac.effect.bountyTarget").with("player", player.getRepresentationUnfogged()),
-                                Lang.of(game),
-                                game),
+                                Lang.of(game)),
                 buttons);
     }
 
@@ -73,10 +72,9 @@ class BountyAcd2ButtonHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("ac.effect.expensive").with("player", p2.getRepresentationNoPing()),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
 
@@ -94,10 +92,9 @@ class BountyAcd2ButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("ac.effect.bountyUnit").with("player", player.getRepresentationUnfogged()),
-                                Lang.of(game),
-                                game),
+                                Lang.of(game)),
                 buttons);
     }
 
@@ -124,13 +121,12 @@ class BountyAcd2ButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("ac.effect.captured")
                                         .with("player", player.getRepresentationUnfogged())
                                         .with("unit", unit)
                                         .with("target", p2.getRepresentationNoPing()),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
         ButtonHelperFactionSpecific.cabalEatsUnit(p2, game, player, 1, unit, event);
     }
 }

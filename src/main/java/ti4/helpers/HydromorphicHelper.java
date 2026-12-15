@@ -106,7 +106,7 @@ public class HydromorphicHelper {
         if (drawn.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    Texts.getBean().render(Msg.of("common.game.hydroEmpty"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.game.hydroEmpty"), Lang.of(game)));
             return;
         }
         MessageHelper.sendMessageToChannel(

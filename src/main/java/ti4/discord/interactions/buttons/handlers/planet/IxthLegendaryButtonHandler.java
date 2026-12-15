@@ -617,10 +617,7 @@ public class IxthLegendaryButtonHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
-                                    Msg.of("common.ixthLegendary.noUnchosenFactionCommanderAvailable"),
-                                    Lang.of(game),
-                                    game));
+                            .build(Msg.of("common.ixthLegendary.noUnchosenFactionCommanderAvailable"), Lang.of(game)));
             return;
         }
         Collections.shuffle(commanders);

@@ -64,8 +64,7 @@ public class MuaatHeroService {
             } else {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        Texts.getBean()
-                                .render(Msg.of("common.muaatHero.adjudicatorBaAlMuaatHero"), Lang.of(game), game));
+                        Texts.getBean().build(Msg.of("common.muaatHero.adjudicatorBaAlMuaatHero"), Lang.of(game)));
             }
         }
     }

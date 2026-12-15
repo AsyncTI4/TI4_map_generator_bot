@@ -43,10 +43,7 @@ class SetThreadName extends Subcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
-                                    Msg.of("status.setThreadName.runCommandThreadChanging"),
-                                    Lang.of(event, null),
-                                    null));
+                            .build(Msg.of("status.setThreadName.runCommandThreadChanging"), Lang.of(event, null)));
         }
     }
 }

@@ -27,7 +27,7 @@ public class TkHelperUnits {
         List<Button> buttons = ButtonHelper.getButtonsToRemoveYourCC(player, game, event, "heartOfDominion");
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Texts.getBean().render(Msg.of("common.game.removeCommand"), Lang.of(game), game),
+                Texts.getBean().build(Msg.of("common.game.removeCommand"), Lang.of(game)),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }

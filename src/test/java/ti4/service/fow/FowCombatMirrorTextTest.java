@@ -21,7 +21,7 @@ class FowCombatMirrorTextTest extends BaseTi4Test {
     private static final int[] COUNTS = {0, 1, 2, 3, 12};
 
     private static String en(Msg msg) {
-        return Texts.getBean().render(msg, SupportedLanguage.EN, null);
+        return Texts.getBean().build(msg, SupportedLanguage.EN);
     }
 
     @Test

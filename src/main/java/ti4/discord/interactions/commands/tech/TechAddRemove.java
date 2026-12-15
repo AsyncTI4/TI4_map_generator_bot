@@ -67,21 +67,12 @@ abstract class TechAddRemove extends GameStateSubcommand {
                 }
                 if (mutableList.isEmpty()) {
                     MessageHelper.sendMessageToEventChannel(
-                            event,
-                            Texts.getBean()
-                                    .render(
-                                            Msg.of("common.game.techMissing"),
-                                            Lang.of(player.getGame()),
-                                            player.getGame()));
+                            event, Texts.getBean().build(Msg.of("common.game.techMissing"), Lang.of(player.getGame())));
                     return;
                 } else if (mutableList.size() > 1) {
                     MessageHelper.sendMessageToEventChannel(
                             event,
-                            Texts.getBean()
-                                    .render(
-                                            Msg.of("common.game.techMultiple"),
-                                            Lang.of(player.getGame()),
-                                            player.getGame()));
+                            Texts.getBean().build(Msg.of("common.game.techMultiple"), Lang.of(player.getGame())));
                     return;
                 }
                 doAction(player, mutableList.getFirst(), event);

@@ -28,10 +28,7 @@ class RemoveCustomAdjacentTile extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
-                                    Msg.of("common.removeCustomAdjacentTile.badDataTryAgain"),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                            .build(Msg.of("common.removeCustomAdjacentTile.badDataTryAgain"), Lang.of(getGame())));
             return;
         }
 

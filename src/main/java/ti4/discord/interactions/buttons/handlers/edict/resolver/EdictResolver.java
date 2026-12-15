@@ -37,12 +37,11 @@ public interface EdictResolver {
 
     private String prompt(Game game, String actor) {
         return Texts.getBean()
-                .render(
+                .build(
                         Msg.of("agenda.edict.prompt")
                                 .with("actor", actor)
                                 .with("edict", edictModel().getName()),
-                        Lang.of(game),
-                        game);
+                        Lang.of(game));
     }
 
     default AgendaModel edictModel() {

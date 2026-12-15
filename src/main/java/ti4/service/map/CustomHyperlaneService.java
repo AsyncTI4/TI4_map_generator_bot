@@ -182,7 +182,7 @@ public class CustomHyperlaneService {
         buttons.add(Buttons.DONE_DELETE_BUTTONS);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getChannel(),
-                Texts.getBean().render(Msg.of("common.customHyperlane.howOneWayHyperlanesLook"), Lang.of(game), game),
+                Texts.getBean().build(Msg.of("common.customHyperlane.howOneWayHyperlanesLook"), Lang.of(game)),
                 buttons);
     }
 
@@ -195,11 +195,10 @@ public class CustomHyperlaneService {
                     MessageHelper.sendMessageToChannel(
                             event.getChannel(),
                             Texts.getBean()
-                                    .render(
+                                    .build(
                                             Msg.of("common.customHyperlane.oneWayHyperlanesNowUse")
                                                     .with("style", String.valueOf(style.getLabel())),
-                                            Lang.of(game),
-                                            game));
+                                            Lang.of(game)));
                 });
         ButtonHelper.deleteMessage(event);
     }
@@ -238,17 +237,13 @@ public class CustomHyperlaneService {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
-                                    Msg.of("common.customHyperlane.noRoundaboutHyperlanesYetPortals"),
-                                    Lang.of(game),
-                                    game));
+                            .build(Msg.of("common.customHyperlane.noRoundaboutHyperlanesYetPortals"), Lang.of(game)));
             return;
         }
         buttons.add(Buttons.DONE_DELETE_BUTTONS);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getChannel(),
-                Texts.getBean()
-                        .render(Msg.of("common.customHyperlane.pickRoundaboutSetPortalsGreen"), Lang.of(game), game),
+                Texts.getBean().build(Msg.of("common.customHyperlane.pickRoundaboutSetPortalsGreen"), Lang.of(game)),
                 buttons);
     }
 
@@ -532,21 +527,19 @@ public class CustomHyperlaneService {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.customHyperlane.hyperlaneDataRemovedFrom")
                                             .with("position", String.valueOf(position)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         } else {
             if (!isValidConnectionMatrix(hyperlaneData)) {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("common.customHyperlane.dataInvalid")
                                                 .with("hyperlaneData", String.valueOf(hyperlaneData)),
-                                        Lang.of(game),
-                                        game));
+                                        Lang.of(game)));
                 return;
             }
 
@@ -554,7 +547,7 @@ public class CustomHyperlaneService {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.customHyperlane.hyperlaneDataAdded")
                                             .with("hyperlaneData", String.valueOf(hyperlaneData))
                                             .with("position", String.valueOf(position))
@@ -565,8 +558,7 @@ public class CustomHyperlaneService {
                                             .with(
                                                     "contradictionsLine",
                                                     String.valueOf(contradictionsLine(game, hyperlaneData))),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             if (hasOneWayLanes(customHyperlaneData.get(position))) {
                 OneWayAdjacencyHintService.hintOnce(game, event.getChannel());
             }
@@ -578,10 +570,9 @@ public class CustomHyperlaneService {
         return lanes.isEmpty()
                 ? ""
                 : Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.customHyperlane.oneWay").with("lanes", String.join(", ", lanes)),
-                                Lang.of(game),
-                                game);
+                                Lang.of(game));
     }
 
     private static String contradictionsLine(Game game, String typed) {
@@ -589,10 +580,9 @@ public class CustomHyperlaneService {
         return lanes.isEmpty()
                 ? ""
                 : Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.customHyperlane.twoWay").with("lanes", String.join(", ", lanes)),
-                                Lang.of(game),
-                                game);
+                                Lang.of(game));
     }
 
     public static List<String> describeContradictions(String typed) {

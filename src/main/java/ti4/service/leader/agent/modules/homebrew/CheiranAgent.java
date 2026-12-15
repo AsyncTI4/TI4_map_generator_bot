@@ -76,7 +76,7 @@ public final class CheiranAgent extends TargetedAgent {
         if (origin == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.systemMissing"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.game.systemMissing"), Lang.of(game)));
             return;
         }
         RemoveCommandCounterService.fromTileWithoutMech(player.getColor(), origin, game);
@@ -110,7 +110,7 @@ public final class CheiranAgent extends TargetedAgent {
         if (destination == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.systemMissing"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.game.systemMissing"), Lang.of(game)));
             return;
         }
         placeToken(event, game, player, destination, step);

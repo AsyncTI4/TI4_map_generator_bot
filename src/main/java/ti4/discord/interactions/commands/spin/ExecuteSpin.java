@@ -64,11 +64,10 @@ class ExecuteSpin extends GameStateSubcommand {
                     MessageHelper.sendMessageToChannel(
                             event.getMessageChannel(),
                             Texts.getBean()
-                                    .render(
+                                    .build(
                                             Msg.of("common.executeSpin.invalidTrigger")
                                                     .with("trigger", String.valueOf(trigger)),
-                                            Lang.of(game),
-                                            game));
+                                            Lang.of(game)));
                     return;
                 }
             }
@@ -81,11 +80,10 @@ class ExecuteSpin extends GameStateSubcommand {
                     MessageHelper.sendMessageToChannel(
                             event.getMessageChannel(),
                             Texts.getBean()
-                                    .render(
+                                    .build(
                                             Msg.of("common.executeSpin.invalidCustomSettings")
                                                     .with("customString", String.valueOf(customString)),
-                                            Lang.of(game),
-                                            game));
+                                            Lang.of(game)));
                     return;
                 }
                 settingsToExecute.add(customSetting);

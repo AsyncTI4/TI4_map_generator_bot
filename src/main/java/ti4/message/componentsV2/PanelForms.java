@@ -70,10 +70,8 @@ public class PanelForms {
         return Modal.create(modalId, title)
                 .addComponents(
                         TextDisplay.of(explanation),
-                        Label.of(Texts.getBean().render(Msg.of("fow.wizard.url.modalLabel"), Lang.of(game), game), url),
-                        Label.of(
-                                Texts.getBean().render(Msg.of("fow.wizard.file.modalLabel"), Lang.of(game), game),
-                                file))
+                        Label.of(Texts.getBean().build(Msg.of("fow.wizard.url.modalLabel"), Lang.of(game)), url),
+                        Label.of(Texts.getBean().build(Msg.of("fow.wizard.file.modalLabel"), Lang.of(game)), file))
                 .build();
     }
 

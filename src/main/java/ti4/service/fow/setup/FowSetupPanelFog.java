@@ -56,7 +56,7 @@ final class FowSetupPanelFog {
     private static PanelView overview(Game game) {
         StringBuilder text = new StringBuilder("**")
                 .append(FOWOptionService.status(game))
-                .append(Texts.getBean().render(Msg.of("fow.panel.explain"), Lang.of(game), game))
+                .append(Texts.getBean().build(Msg.of("fow.panel.explain"), Lang.of(game)))
                 .append(FogPresetService.presetList(game))
                 .append("\n\n");
         for (FOWOptionCategory category : FOWOptionCategory.values()) {
@@ -69,7 +69,7 @@ final class FowSetupPanelFog {
                     .append(":** ")
                     .append(
                             on.isEmpty()
-                                    ? Texts.getBean().render(Msg.of("fow.panel.allOff"), Lang.of(game), game)
+                                    ? Texts.getBean().build(Msg.of("fow.panel.allOff"), Lang.of(game))
                                     : String.join(", ", on))
                     .append('\n');
         }
@@ -101,8 +101,8 @@ final class FowSetupPanelFog {
 
     private static PanelView options(Game game, FOWOptionCategory tab) {
         List<ContainerChildComponent> body = new ArrayList<>();
-        body.add(TextDisplay.of(Texts.getBean()
-                .render(Msg.of("fow.panel.wizardHeading").with("tab", tab.title(game)), Lang.of(game), game)));
+        body.add(TextDisplay.of(
+                Texts.getBean().build(Msg.of("fow.panel.wizardHeading").with("tab", tab.title(game)), Lang.of(game))));
         body.addAll(FOWOptionService.optionSections(game, tab, TOGGLE_PREFIX));
         List<Button> tools = new ArrayList<>();
         tools.add(Buttons.blue(FOWPLUS, "FoW+ ..."));

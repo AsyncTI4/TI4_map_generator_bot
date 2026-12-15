@@ -47,14 +47,13 @@ public class WinningPathHelper {
         if (Lang.of(game).isEnglish()) return describe(path);
         String otherPoints = summarizeOtherVictoryPoints(path.otherPoints());
         return Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.conclusion.breakdown")
                                         .with("first", path.stage1s())
                                         .with("second", path.stage2s())
                                         .with("secrets", path.secrets())
                                         .with("supports", path.supports()),
-                                Lang.of(game),
-                                game)
+                                Lang.of(game))
                 + (otherPoints.isEmpty() ? "" : ", " + otherPoints);
     }
 

@@ -61,8 +61,7 @@ public final class OblivionAgent extends AgentModule<Player> {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 holder.getCardsInfoThread(),
-                Texts.getBean()
-                        .render(Msg.of("common.oblivionAgent.chooseTargetAvarisSeerOblivion"), Lang.of(game), game),
+                Texts.getBean().build(Msg.of("common.oblivionAgent.chooseTargetAvarisSeerOblivion"), Lang.of(game)),
                 targetButtons(game, holder));
     }
 
@@ -127,19 +126,17 @@ public final class OblivionAgent extends AgentModule<Player> {
         Tile tile = game.getTileByPosition(buttonID.replace(ADD_TOKEN, ""));
         if (tile == null || !canSeeNow(game, player, tile)) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.tileAbsent"), Lang.of(game), game));
+                    event.getMessageChannel(), Texts.getBean().build(Msg.of("common.game.tileAbsent"), Lang.of(game)));
             return;
         }
         tile.addToken(Mapper.getTokenID(Constants.FRONTIER), Constants.SPACE);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.oblivionAgent.frontierTokenHasBeenPlaced")
                                         .with("tile", String.valueOf(tile.getRepresentation())),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
         peekAtFrontierDeck(player, game);
     }
 
@@ -148,7 +145,7 @@ public final class OblivionAgent extends AgentModule<Player> {
         if (frontierDeck.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    Texts.getBean().render(Msg.of("common.game.frontierEmpty"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.game.frontierEmpty"), Lang.of(game)));
             return;
         }
         String cardId = frontierDeck.getFirst();

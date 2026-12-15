@@ -31,7 +31,7 @@ public class ShowTechDeckService {
                 .map(t -> t.getRepresentationEmbed(false, true))
                 .toList();
         String message = Texts.getBean()
-                .render(Msg.of("common.browse.tech").with("deck", StringUtils.capitalize(deck)), Lang.of(game), game);
+                .build(Msg.of("common.browse.tech").with("deck", StringUtils.capitalize(deck)), Lang.of(game));
         MessageHelper.sendMessageToChannelWithEmbeds(event.getMessageChannel(), message, embeds);
     }
 }

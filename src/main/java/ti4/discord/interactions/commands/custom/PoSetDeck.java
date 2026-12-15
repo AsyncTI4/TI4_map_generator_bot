@@ -50,8 +50,7 @@ class PoSetDeck extends GameStateSubcommand {
             }
             getGame().setPublicObjectives1(stage1IdList);
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.game.firstStage"), Lang.of(getGame()), getGame()));
+                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.firstStage"), Lang.of(getGame())));
         }
 
         if (!stage2IdList.isEmpty()) {
@@ -60,15 +59,14 @@ class PoSetDeck extends GameStateSubcommand {
             }
             getGame().setPublicObjectives2(stage2IdList);
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.game.secondStage"), Lang.of(getGame()), getGame()));
+                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.secondStage"), Lang.of(getGame())));
         }
 
         if (stage1IdList.isEmpty() && stage2IdList.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("status.poSetDeck.publicObjectiveStage1Deck")
                                             .with(
                                                     "getGame",
@@ -76,8 +74,7 @@ class PoSetDeck extends GameStateSubcommand {
                                             .with(
                                                     "getGame2",
                                                     String.valueOf(getGame().getPublicObjectives2())),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                                    Lang.of(getGame())));
         }
     }
 
@@ -93,11 +90,10 @@ class PoSetDeck extends GameStateSubcommand {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("status.poSetDeck.invalidPublicObjectiveId")
                                                 .with("id", String.valueOf(id)),
-                                        Lang.of(event, null),
-                                        null));
+                                        Lang.of(event, null)));
                 return false;
             }
         }

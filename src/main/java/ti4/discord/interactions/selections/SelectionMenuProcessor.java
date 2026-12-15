@@ -104,10 +104,7 @@ public final class SelectionMenuProcessor {
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Texts.getBean()
-                        .render(
-                                Msg.of("common.selectionMenuProcessor.weCouldnTResolveWhat"),
-                                Lang.of(event, null),
-                                null));
+                        .build(Msg.of("common.selectionMenuProcessor.weCouldnTResolveWhat"), Lang.of(event, null)));
     }
 
     @SelectionHandler("jmfA_")

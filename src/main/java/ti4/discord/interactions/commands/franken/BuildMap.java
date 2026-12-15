@@ -42,25 +42,23 @@ class BuildMap extends GameStateSubcommand {
                 MessageHelper.sendMessageToEventChannel(
                         event,
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("setup.buildMap.noMapTemplateSetAnd")
                                                 .with(
                                                         "game",
                                                         String.valueOf(game.getRealPlayers()
                                                                 .size())),
-                                        Lang.of(game),
-                                        game));
+                                        Lang.of(game)));
                 return;
             }
             game.setMapTemplateID(defaultTemplate.getID());
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.buildMap.noMapTemplateWasSet")
                                             .with("defaultTemplate", String.valueOf(defaultTemplate.getAlias())),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
 
@@ -70,14 +68,14 @@ class BuildMap extends GameStateSubcommand {
         BagDraft draft = game.getActiveBagDraft();
         if (draft == null) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.draftMissing"), Lang.of(game), game));
+                    event, Texts.getBean().build(Msg.of("common.game.draftMissing"), Lang.of(game)));
             return;
         }
 
         // Check that the draft is complete
         if (!draft.isDraftStageComplete()) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.draftIncomplete"), Lang.of(game), game));
+                    event, Texts.getBean().build(Msg.of("common.game.draftIncomplete"), Lang.of(game)));
             return;
         }
         // Check that all players have an expected number of tiles

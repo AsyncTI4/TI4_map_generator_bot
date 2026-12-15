@@ -77,12 +77,11 @@ public class ThirtyKAttachmentHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("explore.thirtyKAttachment.factoriesTurnTidyProfitGains")
                                         .with("planet", String.valueOf(Helper.getPlanetRepresentation(planetID, game)))
                                         .with("player", String.valueOf(player.getRepresentationNoPing())),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
         ButtonHelperStats.gainTGs(event, game, player, 1, false);
     }
 
@@ -118,13 +117,12 @@ public class ThirtyKAttachmentHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("explore.thirtyKAttachment.colonyRalliesReadiesAnd1")
                                         .with("player", String.valueOf(player.getRepresentationNoPing()))
                                         .with("planet", String.valueOf(Helper.getPlanetRepresentation(planetID, game)))
                                         .with("planet3", String.valueOf(planet.getResources())),
-                                Lang.of(game),
-                                game),
+                                Lang.of(game)),
                 buttons);
     }
 
@@ -202,13 +200,12 @@ public class ThirtyKAttachmentHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("explore.thirtyKAttachment.hostileWorldTakesItsToll")
                                         .with("player", String.valueOf(player.getRepresentationNoPing()))
                                         .with("results", String.valueOf(results))
                                         .with("destroyed", String.valueOf(destroyed)),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
     }
 
     private static void offerProductionRelay(GenericInteractionCreateEvent event, Game game, Player player) {
@@ -281,12 +278,11 @@ public class ThirtyKAttachmentHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("explore.thirtyKAttachment.bastionSHangarsOpenLaunches")
                                         .with("player", player.getRepresentationNoPing())
                                         .with("count", amount),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
     }
 
     public static int extraPlanetProduction(UnitHolder holder, int unitProduction) {

@@ -22,11 +22,10 @@ public class DiploSystemHelper {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.diploSystem.couldNotResolveTileidTile")
                                             .with("tileToResolve", String.valueOf(tileToResolve)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return false;
         }
 

@@ -30,7 +30,7 @@ class KeleresButtonHandler {
         buttons.add(doneExhausting);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Texts.getBean().render(Msg.of("common.game.commodity"), Lang.of(game), game),
+                Texts.getBean().build(Msg.of("common.game.commodity"), Lang.of(game)),
                 buttons);
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         game.setStoredValue("lawsDisabled", "yes");

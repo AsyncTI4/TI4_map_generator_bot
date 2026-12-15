@@ -127,6 +127,6 @@ public class StrategyCardSecondaryButtonService {
     }
 
     private static Button localized(Game game, Button button, Msg label) {
-        return button.withLabel(Texts.getBean().render(label, Lang.of(game), game));
+        return button.withLabel(Texts.getBean().build(label, Lang.of(game)));
     }
 }

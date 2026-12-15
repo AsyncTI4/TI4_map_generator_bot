@@ -21,10 +21,7 @@ class ViewStonebornFragments extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     getPlayer().getCardsInfoThread(),
                     Texts.getBean()
-                            .render(
-                                    Msg.of("common.viewPurgedStonebornFragments.doNotTrovantous"),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                            .build(Msg.of("common.viewPurgedStonebornFragments.doNotTrovantous"), Lang.of(getGame())));
             return;
         }
         List<String> fragments = StonebornAbilityHandler.getRemainingStonebornFragments(getGame());

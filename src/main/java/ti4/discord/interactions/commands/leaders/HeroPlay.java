@@ -39,11 +39,10 @@ class HeroPlay extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.heroPlay.leaderCouldNotBeFound")
                                             .with("leader", String.valueOf(leader)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
 
@@ -51,18 +50,17 @@ class HeroPlay extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.heroPlay.leaderLockedUseCommandUnlock")
                                             .with("leader", String.valueOf(leader)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             MessageHelper.sendMessageToEventChannel(event, Helper.getLeaderLockedRepresentation(playerLeader));
             return;
         }
 
         if (!Constants.HERO.equals(playerLeader.getType())) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.notHero"), Lang.of(game), game));
+                    event, Texts.getBean().build(Msg.of("common.game.notHero"), Lang.of(game)));
             return;
         }
 

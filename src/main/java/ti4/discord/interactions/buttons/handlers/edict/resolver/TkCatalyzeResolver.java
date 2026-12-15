@@ -68,22 +68,20 @@ public class TkCatalyzeResolver implements EdictResolver {
             if (styx != null) {
                 // Destroy Styx
                 String msg = Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("agenda.edict.wiped")
                                         .with("player", player.getRepresentation(false, false))
                                         .with("die", DiceEmojis.getGreenDieEmoji(result)),
-                                Lang.of(game),
-                                game);
+                                Lang.of(game));
                 DestroyUnitService.destroyAllUnitsInSystem(event, styx, game, false);
                 AddUnitService.addUnits(event, styx, game, game.getNeutralColor(), "2 dn, 1 dd, 3 inf s");
             } else if (FractureService.canFractureEnterPlay(game)) {
                 String msg = Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("agenda.edict.fracture")
                                         .with("player", player.getRepresentation(false, false))
                                         .with("die", DiceEmojis.getGreenDieEmoji(result)),
-                                Lang.of(game),
-                                game);
+                                Lang.of(game));
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
                 FractureService.spawnFracture(event, game);
                 FractureService.spawnIngressTokens(event, game, player, null);
@@ -98,12 +96,11 @@ public class TkCatalyzeResolver implements EdictResolver {
                             + ".\"\n> \\- Terry Pratchett, _Guards! Guards!_");
         } else { // fail
             String msg = Texts.getBean()
-                    .render(
+                    .build(
                             Msg.of("agenda.edict.unlucky")
                                     .with("player", player.getRepresentation(true, false))
                                     .with("die", DiceEmojis.getGrayDieEmoji(result)),
-                            Lang.of(game),
-                            game);
+                            Lang.of(game));
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
         }
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);

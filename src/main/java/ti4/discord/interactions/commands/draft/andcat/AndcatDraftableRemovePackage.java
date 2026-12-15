@@ -36,11 +36,10 @@ class AndcatDraftableRemovePackage extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.andcatDraftableRemovePackage.noPackageKeyExistsDraft")
                                             .with("packageNum", String.valueOf(packageNum)),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                                    Lang.of(getGame())));
             return;
         }
 
@@ -59,11 +58,10 @@ class AndcatDraftableRemovePackage extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.andcatDraftableRemovePackage.removedPackageFromDraft")
                                             .with("packageNum", String.valueOf(packageNum)),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                                    Lang.of(getGame())));
             draftable.validateState(getGame().getDraftManager());
         } catch (IllegalArgumentException e) {
             MessageHelper.sendMessageToChannel(event.getChannel(), e.getMessage());

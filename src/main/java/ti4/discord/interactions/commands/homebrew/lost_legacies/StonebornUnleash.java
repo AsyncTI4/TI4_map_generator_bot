@@ -28,10 +28,7 @@ class StonebornUnleash extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
-                                    Msg.of("common.stonebornUnleash.playerHasNoStonebornComponent"),
-                                    Lang.of(game),
-                                    game));
+                            .build(Msg.of("common.stonebornUnleash.playerHasNoStonebornComponent"), Lang.of(game)));
         }
     }
 }

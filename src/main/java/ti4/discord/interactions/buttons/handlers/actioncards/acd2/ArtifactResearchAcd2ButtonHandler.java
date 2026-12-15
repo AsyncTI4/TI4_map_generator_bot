@@ -32,11 +32,10 @@ class ArtifactResearchAcd2ButtonHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("ac.effect.emptyResearch")
                                             .with("player", player.getRepresentationUnfogged()),
-                                    Lang.of(player.getGame()),
-                                    player.getGame()));
+                                    Lang.of(player.getGame())));
             return;
         }
         sendDiscardButtons(player, 0);
@@ -73,13 +72,12 @@ class ArtifactResearchAcd2ButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("ac.effect.discarded")
                                         .with("player", player.getRepresentationUnfogged())
                                         .with("emoji", fragmentEmoji(fragId))
                                         .with("fragment", fragmentLabel(player.getGame(), fragId)),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
         if (player.getFragments().isEmpty()) {
             sendTechButtons(player, game, discarded);
         } else {
@@ -118,12 +116,11 @@ class ArtifactResearchAcd2ButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("ac.effect.researchDiscard")
                                         .with("player", player.getRepresentationUnfogged())
                                         .with("count", discarded),
-                                Lang.of(player.getGame()),
-                                player.getGame()),
+                                Lang.of(player.getGame())),
                 buttons);
     }
 
@@ -134,23 +131,21 @@ class ArtifactResearchAcd2ButtonHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("ac.effect.unavailable")
                                             .with("player", player.getRepresentationUnfogged())
                                             .with("count", discarded),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("ac.effect.researchTech")
                                         .with("player", player.getRepresentationUnfogged())
                                         .with("count", discarded),
-                                Lang.of(game),
-                                game),
+                                Lang.of(game)),
                 ListTechService.getTechButtons(techs, player, "free"));
     }
 
@@ -170,10 +165,10 @@ class ArtifactResearchAcd2ButtonHandler {
 
     private static String fragmentLabel(Game game, String fragId) {
         return switch (Mapper.getExplore(fragId).getType().toLowerCase()) {
-            case "cultural" -> Texts.getBean().render(Msg.of("ac.effect.cultural"), Lang.of(game), game);
-            case "industrial" -> Texts.getBean().render(Msg.of("ac.effect.industrial"), Lang.of(game), game);
-            case "hazardous" -> Texts.getBean().render(Msg.of("ac.effect.hazardous"), Lang.of(game), game);
-            default -> Texts.getBean().render(Msg.of("ac.effect.unknown"), Lang.of(game), game);
+            case "cultural" -> Texts.getBean().build(Msg.of("ac.effect.cultural"), Lang.of(game));
+            case "industrial" -> Texts.getBean().build(Msg.of("ac.effect.industrial"), Lang.of(game));
+            case "hazardous" -> Texts.getBean().build(Msg.of("ac.effect.hazardous"), Lang.of(game));
+            default -> Texts.getBean().build(Msg.of("ac.effect.unknown"), Lang.of(game));
         };
     }
 

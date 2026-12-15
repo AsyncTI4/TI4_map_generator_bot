@@ -42,11 +42,10 @@ class SwapTwoSystems extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.swapTwoSystems.couldNotFindTile")
                                             .with("from", String.valueOf(from)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
 
@@ -55,11 +54,10 @@ class SwapTwoSystems extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.swapTwoSystems.couldNotFindTileByTo")
                                             .with("to", String.valueOf(to)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
 

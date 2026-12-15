@@ -132,10 +132,9 @@ public record MantisMapBuildContext(
             MessageHelper.sendMessageToChannel(
                     draftManager.getGame().getMainGameChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.mantisMapBuildContext.errorSpeakerOrderDraftableNot"),
-                                    Lang.of(draftManager.getGame()),
-                                    draftManager.getGame()));
+                                    Lang.of(draftManager.getGame())));
             return Optional.empty();
         }
 

@@ -33,12 +33,11 @@ class PutEventBottom extends GameStateSubcommand {
         boolean success = game.putEventBottom(eventID, player);
         if (success) {
             MessageHelper.sendMessageToChannel(
-                    game.getActionsChannel(),
-                    Texts.getBean().render(Msg.of("common.game.eventBottom"), Lang.of(game), game));
+                    game.getActionsChannel(), Texts.getBean().build(Msg.of("common.game.eventBottom"), Lang.of(game)));
         } else {
             MessageHelper.sendMessageToChannel(
                     game.getActionsChannel(),
-                    Texts.getBean().render(Msg.of("common.game.eventIdAbsent"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.game.eventIdAbsent"), Lang.of(game)));
         }
     }
 }

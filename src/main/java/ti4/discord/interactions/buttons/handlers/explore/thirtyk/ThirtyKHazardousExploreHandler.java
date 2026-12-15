@@ -84,11 +84,10 @@ public class ThirtyKHazardousExploreHandler {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("explore.thirtyKHazardousExplore.noMechOrInfantrySo")
                                             .with("planetName", String.valueOf(planetName)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
         buttons.add(ThirtyKExploreSupport.decline(player));
@@ -112,7 +111,7 @@ public class ThirtyKHazardousExploreHandler {
             if (!ExploreHelper.checkForInf(planetID, game, player)) {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        Texts.getBean().render(Msg.of("common.game.infantryGone"), Lang.of(game), game));
+                        Texts.getBean().build(Msg.of("common.game.infantryGone"), Lang.of(game)));
                 return;
             }
             RemoveUnitService.removeUnits(event, tile, game, player.getColor(), "1 inf " + planetID);
@@ -155,10 +154,9 @@ public class ThirtyKHazardousExploreHandler {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("explore.thirtyKHazardousExplore.factoriesFindNothingHazardousDiscard"),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
         game.setStoredValue(IMITATION_CARD_KEY + player.getFaction(), cardID);
@@ -224,10 +222,9 @@ public class ThirtyKHazardousExploreHandler {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("explore.thirtyKHazardousExplore.factoriesShutDownWithoutCopying"),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
         Tile tile = game.getTileFromPlanet(planetID);

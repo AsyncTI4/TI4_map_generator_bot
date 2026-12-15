@@ -124,7 +124,7 @@ public class UnlockLeaderService {
 
         if (playerLeader.isExhausted()) {
             MessageHelper.sendMessageToChannel(
-                    channel, Texts.getBean().render(Msg.of("common.game.leaderExhausted"), Lang.of(game), game));
+                    channel, Texts.getBean().build(Msg.of("common.game.leaderExhausted"), Lang.of(game)));
         }
     }
 

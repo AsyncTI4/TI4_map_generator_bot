@@ -25,12 +25,10 @@ class ACRemoveFromGame extends GameStateSubcommand {
                 getGame().removeACFromGame(event.getOption(Constants.AC_ID).getAsString());
         if (removed) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.game.actionRemoved"), Lang.of(getGame()), getGame()));
+                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.actionRemoved"), Lang.of(getGame())));
         } else {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.game.actionMissing"), Lang.of(getGame()), getGame()));
+                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.actionMissing"), Lang.of(getGame())));
         }
     }
 

@@ -50,19 +50,17 @@ public final class DSHelperBreakthroughs {
         MessageHelper.sendMessageToChannel(
                 p1.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.dSHelperBreakthroughs.addedFrontierToken")
                                         .with("tile", String.valueOf(tile.getRepresentationForButtons())),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
     }
 
     public static void cheiranBTExhaust(Game game, Player p1) {
         String message = Texts.getBean()
-                .render(
+                .build(
                         Msg.of("common.action.dSHelperBreakthroughs.system").with("player", p1.getRepresentation()),
-                        Lang.of(game),
-                        game);
+                        Lang.of(game));
         String factionChecker = "FFCC_" + p1.getFaction() + "_";
         List<Button> buttons = new ArrayList<>();
         for (Map.Entry<String, Tile> tileEntry : new HashMap<>(game.getTileMap()).entrySet()) {
@@ -83,15 +81,14 @@ public final class DSHelperBreakthroughs {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.action.dSHelperBreakthroughs.move")
                                         .with("player", player.getRepresentation()),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
         ButtonHelperAgents.moveShipToAdjacentSystemStep2(game, player, event, buttonID + "_hero");
         MessageHelper.sendMessageToEventChannelWithEphemeralButtons(
                 event,
-                Texts.getBean().render(Msg.of("common.game.discardAction"), Lang.of(game), game),
+                Texts.getBean().build(Msg.of("common.game.discardAction"), Lang.of(game)),
                 ActionCardHelper.getDiscardActionCardButtons(player, false));
     }
 
@@ -152,11 +149,10 @@ public final class DSHelperBreakthroughs {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.action.dSHelperBreakthroughs.replace")
                                         .with("player", player.getRepresentationUnfogged()),
-                                Lang.of(game),
-                                game),
+                                Lang.of(game)),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -175,29 +171,26 @@ public final class DSHelperBreakthroughs {
         var parsedUnit = new ParsedUnit(unitKey);
         RemoveUnitService.removeUnit(event, tile, game, parsedUnit, damaged);
         String msg = Texts.getBean()
-                .render(
+                .build(
                         Msg.of("common.action.dSHelperBreakthroughs.removed")
                                 .with(
                                         "actor",
                                         damaged
                                                 ? Texts.getBean()
-                                                        .render(
+                                                        .build(
                                                                 Msg.of("common.action.dSHelperBreakthroughs.damage"),
-                                                                Lang.of(game),
-                                                                game)
+                                                                Lang.of(game))
                                                 : "")
                                 .with("value", unitKey.unitEmoji())
                                 .with("recipient", player.getFactionEmoji()),
-                        Lang.of(game),
-                        game);
+                        Lang.of(game));
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
         List<Button> buttons =
                 Helper.getPlaceUnitButtons(event, player, game, game.getTileByPosition(pos), "solBtBuild", "place");
         String message = Texts.getBean()
-                .render(
+                .build(
                         Msg.of("common.action.dSHelperBreakthroughs.place").with("player", player.getRepresentation()),
-                        Lang.of(game),
-                        game);
+                        Lang.of(game));
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
 
         ButtonHelper.deleteMessage(event);
@@ -234,10 +227,7 @@ public final class DSHelperBreakthroughs {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
-                                Msg.of("common.dSHelperBreakthroughs.chooseInfantryMoveIntoCoexistence"),
-                                Lang.of(game),
-                                game),
+                        .build(Msg.of("common.dSHelperBreakthroughs.chooseInfantryMoveIntoCoexistence"), Lang.of(game)),
                 buttons);
     }
 
@@ -248,12 +238,11 @@ public final class DSHelperBreakthroughs {
         BreakthroughModel btModel = Mapper.getBreakthrough(btID);
         p1.getBreakthroughExhausted().put(btID, false);
         String message = Texts.getBean()
-                .render(
+                .build(
                         Msg.of("common.action.abilityReady.ready")
                                 .with("player", p1.getRepresentation())
                                 .with("name", btModel.localizedName(Lang.of(game))),
-                        Lang.of(game),
-                        game);
+                        Lang.of(game));
         MessageHelper.sendMessageToChannelWithEmbed(p1.getCorrectChannel(), message, btModel.getRepresentationEmbed());
         if ("dihmohnbt".equalsIgnoreCase(btID)) {
             Tile tile = game.getTileByPosition(game.getActiveSystem());
@@ -261,21 +250,19 @@ public final class DSHelperBreakthroughs {
                 List<Button> buttons =
                         Helper.getPlaceUnitButtons(event, p1, game, tile, "sling", "placeOneNDone_dontskip");
                 String message2 = Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.action.dSHelperBreakthroughs.produce")
                                         .with("player", p1.getRepresentation())
                                         .with("value", ButtonHelper.getListOfStuffAvailableToSpend(p1, game, tile)),
-                                Lang.of(game),
-                                game);
+                                Lang.of(game));
 
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("common.action.dSHelperBreakthroughs.exodus")
                                                 .with("player", p1.getFactionEmoji()),
-                                        Lang.of(game),
-                                        game));
+                                        Lang.of(game)));
                 MessageHelper.sendSpendSummaryToChannelWithButtons(event.getChannel(), message2, buttons);
                 MessageHelper.sendSpendSummaryToChannelWithButtons(event.getChannel(), message2, buttons);
             }
@@ -289,12 +276,11 @@ public final class DSHelperBreakthroughs {
         BreakthroughModel btModel = Mapper.getBreakthrough(btID);
         p1.getBreakthroughExhausted().put(btID, true);
         String message = Texts.getBean()
-                .render(
+                .build(
                         Msg.of("common.action.abilityExhaust.exhaust")
                                 .with("player", p1.getRepresentation())
                                 .with("name", btModel.localizedName(Lang.of(game))),
-                        Lang.of(game),
-                        game);
+                        Lang.of(game));
         MessageHelper.sendMessageToChannelWithEmbed(p1.getCorrectChannel(), message, btModel.getRepresentationEmbed());
         boolean implemented = TeHelperBreakthroughs.handleBreakthroughExhaust(event, game, p1, buttonID);
 
@@ -315,10 +301,7 @@ public final class DSHelperBreakthroughs {
         MessageHelper.sendMessageToChannelWithButtons(
                 p1.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
-                                Msg.of("common.dSHelperBreakthroughs.choosePlayerTargetArmsBrokerage"),
-                                Lang.of(game),
-                                game),
+                        .build(Msg.of("common.dSHelperBreakthroughs.choosePlayerTargetArmsBrokerage"), Lang.of(game)),
                 buttons);
     }
 
@@ -331,19 +314,17 @@ public final class DSHelperBreakthroughs {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.action.dSHelperBreakthroughs.synchronicity")
                                         .with("player", player.getRepresentation()),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.action.dSHelperBreakthroughs.choose")
                                         .with("player", player.getRepresentation()),
-                                Lang.of(game),
-                                game),
+                                Lang.of(game)),
                 buttons);
     }
 
@@ -355,16 +336,15 @@ public final class DSHelperBreakthroughs {
             MessageHelper.sendMessageToChannelWithButtons(
                     p2.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.action.dSHelperBreakthroughs.offer")
                                             .with("player", p2.getRepresentationUnfogged())
                                             .with("target", p1.getFactionNameOrColor()),
-                                    Lang.of(game),
-                                    game),
+                                    Lang.of(game)),
                     buttons);
         }
         MessageHelper.sendMessageToChannel(
-                p1.getCorrectChannel(), Texts.getBean().render(Msg.of("common.game.sent"), Lang.of(game), game));
+                p1.getCorrectChannel(), Texts.getBean().build(Msg.of("common.game.sent"), Lang.of(game)));
     }
 
     @ButtonHandler("acceptBentorBT")
@@ -374,12 +354,11 @@ public final class DSHelperBreakthroughs {
             MessageHelper.sendMessageToChannel(
                     p2.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.action.dSHelperBreakthroughs.accepted")
                                             .with("player", p2.getRepresentation())
                                             .with("target", p1.getFactionNameOrColor()),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             List<Button> buttons2 = new ArrayList<>();
             if (game.isFowMode()) {
                 buttons2 = PlanetTargetService.targetButtons(
@@ -401,18 +380,17 @@ public final class DSHelperBreakthroughs {
             }
             buttons2.add(Buttons.DECLINE_DELETE_BUTTONS);
             String msg = Texts.getBean()
-                    .render(
+                    .build(
                             Msg.of("common.action.dSHelperBreakthroughs.coexist")
                                     .with("player", p2.getRepresentation()),
-                            Lang.of(game),
-                            game);
+                            Lang.of(game));
             MessageHelper.sendMessageToChannelWithButtons(p2.getCorrectChannel(), msg, buttons2);
         }
         List<Button> buttons = ButtonHelper.getButtonsToExploreAllPlanets(p1, game);
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Texts.getBean().render(Msg.of("common.game.exploreChoice"), Lang.of(game), game),
+                Texts.getBean().build(Msg.of("common.game.exploreChoice"), Lang.of(game)),
                 buttons);
     }
 
@@ -425,14 +403,12 @@ public final class DSHelperBreakthroughs {
         MessageHelper.sendMessageToChannel(
                 p1.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.action.dSHelperBreakthroughs.swap")
                                         .with("player", p1.getRepresentation()),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
-        String message =
-                Texts.getBean().render(Msg.of("common.action.dSHelperBreakthroughs.first"), Lang.of(game), game);
+        String message = Texts.getBean().build(Msg.of("common.action.dSHelperBreakthroughs.first"), Lang.of(game));
         List<Button> buttons = new ArrayList<>();
         List<Tile> tiles = ButtonHelper.getTilesOfPlayersSpecificUnits(game, p1, UnitType.Spacedock);
         for (Tile tile : tiles) {
@@ -453,15 +429,13 @@ public final class DSHelperBreakthroughs {
         MessageHelper.sendMessageToChannel(
                 p1.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.action.dSHelperBreakthroughs.brokerage")
                                         .with("player", p1.getRepresentation())
                                         .with("target", p1.getRepresentationNoPing()),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
-        String message =
-                Texts.getBean().render(Msg.of("common.action.dSHelperBreakthroughs.target"), Lang.of(game), game);
+        String message = Texts.getBean().build(Msg.of("common.action.dSHelperBreakthroughs.target"), Lang.of(game));
         List<Button> buttons = new ArrayList<>();
         for (Player p2 : game.getRealPlayersExcludingThis(p1)) {
             buttons.add(Buttons.gray(
@@ -479,15 +453,13 @@ public final class DSHelperBreakthroughs {
         MessageHelper.sendMessageToChannel(
                 p1.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.action.dSHelperBreakthroughs.targeted")
                                         .with("player", p1.getRepresentation())
                                         .with("target", p2.getRepresentation()),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
         ButtonHelper.deleteMessage(event);
-        String message =
-                Texts.getBean().render(Msg.of("common.action.dSHelperBreakthroughs.amount"), Lang.of(game), game);
+        String message = Texts.getBean().build(Msg.of("common.action.dSHelperBreakthroughs.amount"), Lang.of(game));
         List<Button> buttons = new ArrayList<>();
         for (int x = 0; x < 3 && x <= p1.getTg(); x++) {
             buttons.add(
@@ -504,15 +476,13 @@ public final class DSHelperBreakthroughs {
         MessageHelper.sendMessageToChannel(
                 p1.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.action.dSHelperBreakthroughs.confirmed")
                                         .with("player", p1.getRepresentation())
                                         .with("target", p2.getRepresentation()),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
         ButtonHelper.deleteMessage(event);
-        String message =
-                Texts.getBean().render(Msg.of("common.action.dSHelperBreakthroughs.spend"), Lang.of(game), game);
+        String message = Texts.getBean().build(Msg.of("common.action.dSHelperBreakthroughs.spend"), Lang.of(game));
         List<Button> buttons = new ArrayList<>();
         for (int x = 0; x < 3 && x <= p2.getTg(); x++) {
             buttons.add(Buttons.gray(
@@ -531,7 +501,7 @@ public final class DSHelperBreakthroughs {
         MessageHelper.sendMessageToChannel(
                 p1.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.action.dSHelperBreakthroughs.spent")
                                         .with("player", p1.getRepresentation())
                                         .with(
@@ -547,15 +517,13 @@ public final class DSHelperBreakthroughs {
                                                 "consequence",
                                                 !originalBid.equalsIgnoreCase(originalBidFlorz)
                                                         ? Texts.getBean()
-                                                                .render(
+                                                                .build(
                                                                         Msg.of(
                                                                                         "common.action.dSHelperBreakthroughs.unequal")
                                                                                 .with("player", p2.getRepresentation()),
-                                                                        Lang.of(game),
-                                                                        game)
+                                                                        Lang.of(game))
                                                         : ""),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
         ButtonHelper.deleteMessage(event);
         if (StringUtils.isNumeric(originalBidFlorz) && Integer.parseInt(originalBidFlorz) > 0) {
             p1.setTg(p1.getTg() - Integer.parseInt(originalBidFlorz));
@@ -570,11 +538,10 @@ public final class DSHelperBreakthroughs {
             MessageHelper.sendMessageToChannelWithButtons(
                     p2.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.action.dSHelperBreakthroughs.option")
                                             .with("player", p2.getRepresentation()),
-                                    Lang.of(game),
-                                    game),
+                                    Lang.of(game)),
                     buttons);
         }
     }
@@ -592,26 +559,24 @@ public final class DSHelperBreakthroughs {
         MessageHelper.sendMessageToChannel(
                 p1.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.action.dSHelperBreakthroughs.explore")
                                         .with("player", p1.getRepresentation()),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         List<Button> buttons = ButtonHelper.getButtonsToExploreAllPlanets(p1, game);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Texts.getBean().render(Msg.of("common.game.exploreChoice"), Lang.of(game), game),
+                Texts.getBean().build(Msg.of("common.game.exploreChoice"), Lang.of(game)),
                 buttons);
     }
 
     @ButtonHandler("resolveMirvedaBT")
     public static void resolveMirvedaBT(Game game, Player player, ButtonInteractionEvent event) {
         String msg = Texts.getBean()
-                .render(
+                .build(
                         Msg.of("common.action.dSHelperBreakthroughs.land").with("player", player.getRepresentation()),
-                        Lang.of(game),
-                        game);
+                        Lang.of(game));
         List<Button> buttons = TeHelperAbilities.miniLandingButtons(game, player);
         if (!buttons.isEmpty()) {
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
@@ -622,11 +587,10 @@ public final class DSHelperBreakthroughs {
     @ButtonHandler("readyLanefirBt")
     public static void readyLanefirBt(Game game, Player player, ButtonInteractionEvent event) {
         String msg = Texts.getBean()
-                .render(
+                .build(
                         Msg.of("common.action.dSHelperBreakthroughs.readyBreakthrough")
                                 .with("player", player.getRepresentation()),
-                        Lang.of(game),
-                        game);
+                        Lang.of(game));
         player.setBreakthroughExhausted("lanefirbt", false);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
         ButtonHelper.deleteMessage(event);
@@ -645,19 +609,17 @@ public final class DSHelperBreakthroughs {
                 MessageHelper.sendMessageToChannel(
                         p2.getCorrectChannel(),
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("common.dSHelperBreakthroughs.anotherPlayerHasPurgedComponent")
                                                 .with("p2", String.valueOf(p2.getRepresentation())),
-                                        Lang.of(game),
-                                        game));
+                                        Lang.of(game)));
                 MessageHelper.sendMessageToChannel(
                         p2.getCorrectChannel(),
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("common.action.dSHelperBreakthroughs.erasure")
                                                 .with("player", p2.getRepresentation()),
-                                        Lang.of(game),
-                                        game),
+                                        Lang.of(game)),
                         buttons);
             }
         }
@@ -667,7 +629,7 @@ public final class DSHelperBreakthroughs {
     public static void axisBTStep2(Game game, Player player, ButtonInteractionEvent event, String buttonID) {
         String pos = buttonID.split("_")[1];
         String message = Texts.getBean()
-                .render(Msg.of("common.action.dSHelperBreakthroughs.second").with("pos", pos), Lang.of(game), game);
+                .build(Msg.of("common.action.dSHelperBreakthroughs.second").with("pos", pos), Lang.of(game));
         List<Button> buttons = new ArrayList<>();
         List<Tile> tiles = ButtonHelper.getTilesOfPlayersSpecificUnits(game, player, UnitType.Spacedock);
         for (Tile tile : tiles) {
@@ -698,17 +660,16 @@ public final class DSHelperBreakthroughs {
                         Mapper.getSecretObjective(soID).getName()));
             }
             MessageHelper.sendMessageToEventChannelWithEphemeralButtons(
-                    event, Texts.getBean().render(Msg.of("common.game.secretChoose"), Lang.of(game), game), buttons);
+                    event, Texts.getBean().build(Msg.of("common.game.secretChoose"), Lang.of(game)), buttons);
             ButtonHelper.deleteMessage(event);
         } else {
             MessageHelper.sendMessageToChannel(
                     p1.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.action.dSHelperBreakthroughs.cards")
                                             .with("player", p2.getFactionNameOrColor()),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             edynbtTarget(game, p1, event, "edynbtTarget_" + p2.getFaction() + "_none");
         }
     }
@@ -722,21 +683,19 @@ public final class DSHelperBreakthroughs {
             MessageHelper.sendMessageToChannel(
                     p1.getCardsInfoThread(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.dSHelperBreakthroughs.shown")
                                             .with("so", String.valueOf(so.getName()))
                                             .with("p2", String.valueOf(p2.getFactionNameOrColor())),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             MessageHelper.sendMessageToChannelWithEmbed(
                     p2.getCardsInfoThread(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.action.dSHelperBreakthroughs.shown")
                                             .with("player", p1.getFactionNameOrColor())
                                             .with("name", so.localizedName(Lang.of(game))),
-                                    Lang.of(game),
-                                    game),
+                                    Lang.of(game)),
                     so.getRepresentationEmbed());
         }
         if (!p2.getSecretsUnscored().isEmpty()) {
@@ -749,12 +708,11 @@ public final class DSHelperBreakthroughs {
         MessageHelper.sendMessageToChannel(
                 p2.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.action.dSHelperBreakthroughs.secret")
                                         .with("player", p2.getRepresentation())
                                         .with("target", p1.getFactionNameOrColor()),
-                                Lang.of(game),
-                                game),
+                                Lang.of(game)),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -772,42 +730,38 @@ public final class DSHelperBreakthroughs {
                 MessageHelper.sendMessageToChannelWithEmbed(
                         p2.getCardsInfoThread(),
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("common.action.dSHelperBreakthroughs.objective")
                                                 .with("player", p2.getRepresentation())
                                                 .with("target", p1.getFactionNameOrColor())
                                                 .with("name", so.localizedName(Lang.of(game))),
-                                        Lang.of(game),
-                                        game),
+                                        Lang.of(game)),
                         so.getRepresentationEmbed());
                 MessageHelper.sendMessageToChannel(
                         p1.getCorrectChannel(),
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("common.action.dSHelperBreakthroughs.random")
                                                 .with("player", p2.getFactionNameOrColor()),
-                                        Lang.of(game),
-                                        game));
+                                        Lang.of(game)));
             } else {
                 MessageHelper.sendMessageToChannel(
                         p1.getCorrectChannel(),
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("common.action.dSHelperBreakthroughs.empty")
                                                 .with("player", p1.getFactionNameOrColor()),
-                                        Lang.of(game),
-                                        game));
+                                        Lang.of(game)));
             }
         } else {
             MessageHelper.sendMessageToChannel(
                     p1.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.action.dSHelperBreakthroughs.allowed")
                                             .with("player", p2.getRepresentation())
                                             .with("target", p1.getFactionNameOrColor()),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             List<Button> buttons = new ArrayList<>();
             Player target = p1;
             Player player = p2;
@@ -831,12 +785,11 @@ public final class DSHelperBreakthroughs {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.action.dSHelperBreakthroughs.planet")
                                             .with("player", player.getRepresentationUnfogged())
                                             .with("target", target.getFactionNameOrColor()),
-                                    Lang.of(game),
-                                    game),
+                                    Lang.of(game)),
                     buttons);
         }
         ButtonHelper.deleteMessage(event);

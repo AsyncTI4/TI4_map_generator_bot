@@ -42,8 +42,7 @@ class SendDebt extends GameStateSubcommand {
         if (debtCountToSend <= 0) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .render(Msg.of("common.clearDebt.debtCountMustBePositive"), Lang.of(getGame()), getGame()));
+                    Texts.getBean().build(Msg.of("common.clearDebt.debtCountMustBePositive"), Lang.of(getGame())));
             return;
         }
 

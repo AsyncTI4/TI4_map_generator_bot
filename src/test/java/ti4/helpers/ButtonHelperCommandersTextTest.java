@@ -23,7 +23,7 @@ class ButtonHelperCommandersTextTest extends BaseTi4Test {
         for (Map.Entry<String, Object> arg : args.entrySet()) {
             msg = msg.with(arg.getKey(), Arg.raw(arg.getValue().toString()));
         }
-        return Texts.getBean().render(msg, SupportedLanguage.EN, null);
+        return Texts.getBean().build(msg, SupportedLanguage.EN);
     }
 
     @Test

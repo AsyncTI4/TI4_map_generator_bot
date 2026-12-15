@@ -60,7 +60,7 @@ public class XytherisUnitHandler {
         if (planetName == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.planetMissing"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.game.planetMissing"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }

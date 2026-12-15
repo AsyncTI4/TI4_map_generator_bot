@@ -40,9 +40,6 @@ class SetUpPeakableObjectives extends GameStateSubcommand {
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
                 Texts.getBean()
-                        .render(
-                                Msg.of("status.setUpPeakableObjectives.setUpObjectiveDecksCheck"),
-                                Lang.of(game),
-                                game));
+                        .build(Msg.of("status.setUpPeakableObjectives.setUpObjectiveDecksCheck"), Lang.of(game)));
     }
 }

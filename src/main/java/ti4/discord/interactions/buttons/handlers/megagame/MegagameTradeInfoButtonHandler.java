@@ -48,11 +48,10 @@ class MegagameTradeInfoButtonHandler {
             MessageHelper.sendEphemeralMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("transaction.start.hiddenAgenda")
                                             .with("player", player.getRepresentationNoPing()),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
         TransactionHelper.startTransaction(game, player, target, player.getCardsInfoThread(), true);

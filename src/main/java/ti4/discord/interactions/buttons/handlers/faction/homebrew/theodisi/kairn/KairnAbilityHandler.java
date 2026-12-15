@@ -243,8 +243,7 @@ public class KairnAbilityHandler {
         if (exploreButtons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("common.kairnAbility.activePlayerControlsNoPlanets"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.kairnAbility.activePlayerControlsNoPlanets"), Lang.of(game)));
             if (isPrompt) {
                 ButtonHelper.deleteMessage(event);
             } else {

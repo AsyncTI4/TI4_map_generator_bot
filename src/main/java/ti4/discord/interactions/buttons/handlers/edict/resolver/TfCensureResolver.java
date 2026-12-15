@@ -41,10 +41,7 @@ public class TfCensureResolver implements EdictResolver {
         MessageHelper.sendMessageToChannel(
                 game.getActionsChannel(),
                 Texts.getBean()
-                        .render(
-                                Msg.of("agenda.edict.censure").with("player", p2.getRepresentation()),
-                                Lang.of(game),
-                                game));
+                        .build(Msg.of("agenda.edict.censure").with("player", p2.getRepresentation()), Lang.of(game)));
 
         ButtonHelper.deleteMessage(event);
     }

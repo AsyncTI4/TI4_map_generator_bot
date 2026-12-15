@@ -90,11 +90,10 @@ class AddTileListRandom extends GameStateSubcommand {
                     MessageHelper.sendMessageToChannel(
                             event.getChannel(),
                             Texts.getBean()
-                                    .render(
+                                    .build(
                                             Msg.of("common.addTileListRandom.notEnoughTilesDrawFrom")
                                                     .with("tileToken", String.valueOf(tileToken)),
-                                            Lang.of(game),
-                                            game));
+                                            Lang.of(game)));
                     return;
                 }
 

@@ -76,7 +76,7 @@ public class ZelianHeroService {
             } else {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        Texts.getBean().render(Msg.of("common.zelianHero.zelianRZelianHeroWas"), Lang.of(game), game));
+                        Texts.getBean().build(Msg.of("common.zelianHero.zelianRZelianHeroWas"), Lang.of(game)));
             }
         }
     }

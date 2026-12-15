@@ -352,8 +352,7 @@ public class ThronesUnitHandler {
         } else if (Boolean.parseBoolean(pending[4])) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("common.thronesUnit.resolve1AdditionalHitFrom"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.thronesUnit.resolve1AdditionalHitFrom"), Lang.of(game)));
         }
         ButtonHelper.deleteMessage(event);
     }

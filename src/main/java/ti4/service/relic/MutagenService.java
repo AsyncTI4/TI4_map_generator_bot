@@ -70,8 +70,7 @@ public class MutagenService {
         }
         if (volatileMutagenics && !player.hasRelic("volatile_mutagenics")) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.mutagenics"), Lang.of(game), game));
+                    event.getMessageChannel(), Texts.getBean().build(Msg.of("common.game.mutagenics"), Lang.of(game)));
             return;
         }
 

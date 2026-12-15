@@ -103,7 +103,7 @@ public abstract class ListenerContext {
 
             if (player == null && !allowsNonPlayerInteraction()) {
                 String message = event.getUser().getAsMention() + " "
-                        + Texts.getBean().render(Msg.of("common.interaction.outside"), Lang.of(game), game);
+                        + Texts.getBean().build(Msg.of("common.interaction.outside"), Lang.of(game));
                 if (event instanceof IReplyCallback replyCallback) {
                     if (replyCallback.isAcknowledged()) {
                         replyCallback
@@ -133,7 +133,7 @@ public abstract class ListenerContext {
                 if (player != null && player.isRealPlayer() && player.getPrivateChannel() == null) {
                     MessageHelper.sendMessageToChannel(
                             event.getMessageChannel(),
-                            Texts.getBean().render(Msg.of("common.interaction.private"), Lang.of(game), game));
+                            Texts.getBean().build(Msg.of("common.interaction.private"), Lang.of(game)));
                     privateChannel = null;
                 } else if (player != null) {
                     privateChannel = player.getPrivateChannel();
@@ -185,10 +185,10 @@ public abstract class ListenerContext {
         boolean shouldAskPreference = prefersEphemeral == null;
         boolean sendEphemeral = prefersEphemeral == null || prefersEphemeral;
         String message = Texts.getBean()
-                .render(Msg.of("common.interaction.wrong").with("player", player.fogSafeEmoji()), Lang.of(game), game);
+                .build(Msg.of("common.interaction.wrong").with("player", player.fogSafeEmoji()), Lang.of(game));
         List<Button> buttons = Collections.emptyList();
         if (shouldAskPreference) {
-            message += Texts.getBean().render(Msg.of("common.interaction.preference"), Lang.of(game), game);
+            message += Texts.getBean().build(Msg.of("common.interaction.preference"), Lang.of(game));
             buttons = List.of(
                     Buttons.green("wrongButtonEphemeral_true", Msg.of("common.yes.button"), Lang.of(game)),
                     Buttons.red("wrongButtonEphemeral_false", Msg.of("common.no.button"), Lang.of(game)));

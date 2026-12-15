@@ -52,27 +52,22 @@ class WinnuButtonHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.faction.winnu.invalid").with("player", player.getRepresentation()),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }
         if (isBlueReverieOverrule) {
             player.setStrategicCC(player.getStrategicCC() - 1);
             ButtonHelperCommanders.resolveMuaatCommanderCheck(
-                    player,
-                    game,
-                    event,
-                    Texts.getBean().render(Msg.of("common.faction.winnu.resolved"), Lang.of(game), game));
+                    player, game, event, Texts.getBean().build(Msg.of("common.faction.winnu.resolved"), Lang.of(game)));
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.faction.winnu.spent").with("player", player.getRepresentation()),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         }
         PlayStrategyCardService.playSC(event, sc, game, game.getMainGameChannel(), player, true, isOverrule);
         if (isOverrule) {
@@ -82,11 +77,10 @@ class WinnuButtonHandler {
             MessageHelper.sendMessageToChannel(
                     game.getMainGameChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.faction.winnu.replenish")
                                             .with("player", player.getRepresentationUnfogged()),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         }
         if (!isOverrule) {
             offerFollowPermissionButtons(game, player, sc);
@@ -109,12 +103,11 @@ class WinnuButtonHandler {
         }
         buttons.add(Buttons.red("deleteButtons", Msg.of("common.faction.winnu.done.button"), Lang.of(game)));
         String message = Texts.getBean()
-                .render(
+                .build(
                         Msg.of("common.faction.winnu.choose")
                                 .with("player", player.getRepresentation())
                                 .with("card", Helper.getSCName(sc, game)),
-                        Lang.of(game),
-                        game);
+                        Lang.of(game));
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
     }
 
@@ -129,15 +122,14 @@ class WinnuButtonHandler {
         follower.removeFollowedSC(sc);
         String scName = Helper.getSCName(sc, game);
         String message = Texts.getBean()
-                .render(
+                .build(
                         Msg.of("common.faction.winnu.allow")
                                 .with("target", follower.getRepresentationUnfogged())
                                 .with("player", player.getFactionEmojiOrColor())
                                 .with("card", scName),
-                        Lang.of(game),
-                        game);
+                        Lang.of(game));
         if (!"leadership".equalsIgnoreCase(scName)) {
-            message += " " + Texts.getBean().render(Msg.of("common.faction.winnu.cost"), Lang.of(game), game);
+            message += " " + Texts.getBean().build(Msg.of("common.faction.winnu.cost"), Lang.of(game));
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 follower.getCorrectChannel(),

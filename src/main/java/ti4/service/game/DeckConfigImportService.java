@@ -38,11 +38,10 @@ public class DeckConfigImportService {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.deckConfigImport.failedParseDeckConfigJson")
                                             .with("error", String.valueOf(e.getMessage())),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return false;
         }
 
@@ -54,11 +53,10 @@ public class DeckConfigImportService {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.deckConfigImport.failedImportDeckConfigSolax")
                                             .with("error", String.valueOf(e.getMessage())),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return false;
         }
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), summary);

@@ -72,7 +72,7 @@ class CreateGameChannels extends Subcommand {
         if (CreateGameService.gameOrRoleAlreadyExists(gameName)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean().render(Msg.of("setup.createError.exists").with("name", gameName), language, null));
+                    Texts.getBean().build(Msg.of("setup.createError.exists").with("name", gameName), language));
             return;
         }
 
@@ -83,11 +83,11 @@ class CreateGameChannels extends Subcommand {
             List<Category> categoriesWithName = JdaService.jda.getCategoriesByName(categoryChannelName, false);
             if (categoriesWithName.size() > 1) {
                 MessageHelper.sendMessageToEventChannel(
-                        event, Texts.getBean().render(Msg.of("setup.createError.multiple"), language, null));
+                        event, Texts.getBean().build(Msg.of("setup.createError.multiple"), language));
                 return;
             } else if (categoriesWithName.isEmpty()) {
                 MessageHelper.sendMessageToEventChannel(
-                        event, Texts.getBean().render(Msg.of("setup.createError.missing"), language, null));
+                        event, Texts.getBean().build(Msg.of("setup.createError.missing"), language));
                 return;
             } else {
                 categoryChannel = JdaService.jda
@@ -98,7 +98,7 @@ class CreateGameChannels extends Subcommand {
             categoryChannelName = CreateGameService.getCategoryNameForGame(gameName);
             if (categoryChannelName == null) {
                 MessageHelper.sendMessageToEventChannel(
-                        event, Texts.getBean().render(Msg.of("setup.createError.manual"), language, null));
+                        event, Texts.getBean().build(Msg.of("setup.createError.manual"), language));
                 return;
             }
             List<Category> categories = CreateGameService.getAllAvailablePBDCategories();
@@ -113,10 +113,7 @@ class CreateGameChannels extends Subcommand {
                 MessageHelper.sendMessageToEventChannel(
                         event,
                         Texts.getBean()
-                                .render(
-                                        Msg.of("setup.createError.find").with("name", categoryChannelName),
-                                        language,
-                                        null));
+                                .build(Msg.of("setup.createError.find").with("name", categoryChannelName), language));
                 return;
             }
         }
@@ -126,10 +123,7 @@ class CreateGameChannels extends Subcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
-                                    Msg.of("setup.createError.invalid").with("name", categoryChannelName),
-                                    language,
-                                    null));
+                            .build(Msg.of("setup.createError.invalid").with("name", categoryChannelName), language));
             return;
         }
 
@@ -139,10 +133,7 @@ class CreateGameChannels extends Subcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
-                                    Msg.of("setup.createError.server").with("server", guild.getName()),
-                                    language,
-                                    null));
+                            .build(Msg.of("setup.createError.server").with("server", guild.getName()), language));
             return;
         }
 
@@ -152,12 +143,11 @@ class CreateGameChannels extends Subcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.createError.full")
                                             .with("name", category.getName())
                                             .with("server", guild.getName()),
-                                    language,
-                                    null));
+                                    language));
             return;
         }
 

@@ -108,7 +108,7 @@ public final class FOWPlusService {
             - Explore deck set to `explores_fowplus`""";
 
     public static String playChanges(Game game) {
-        return Texts.getBean().render(Msg.of("fow.plus.changes"), Lang.of(game), game);
+        return Texts.getBean().build(Msg.of("fow.plus.changes"), Lang.of(game));
     }
 
     public static void setActive(Game game, boolean active) {
@@ -116,34 +116,28 @@ public final class FOWPlusService {
             enable(game);
             MessageHelper.sendMessageToChannel(
                     GMService.getGMChannel(game),
-                    Texts.getBean()
-                            .render(Msg.of("fow.plus.enabled").with("rules", playChanges(game)), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("fow.plus.enabled").with("rules", playChanges(game)), Lang.of(game)));
         } else {
             boolean deckRestored = disable(game);
             MessageHelper.sendMessageToChannel(
                     GMService.getGMChannel(game),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("fow.plus.ended")
                                             .with(
                                                     "result",
                                                     deckRestored
                                                             ? Texts.getBean()
-                                                                    .render(
+                                                                    .build(
                                                                             Msg.of("fow.plus.restored")
                                                                                     .with(
                                                                                             "deck",
                                                                                             game
                                                                                                     .getExplorationDeckID()),
-                                                                            Lang.of(game),
-                                                                            game)
+                                                                            Lang.of(game))
                                                             : Texts.getBean()
-                                                                    .render(
-                                                                            Msg.of("fow.plus.reset"),
-                                                                            Lang.of(game),
-                                                                            game)),
-                                    Lang.of(game),
-                                    game));
+                                                                    .build(Msg.of("fow.plus.reset"), Lang.of(game))),
+                                    Lang.of(game)));
         }
     }
 
@@ -222,11 +216,10 @@ public final class FOWPlusService {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("fow.fOWPlus.cannotActivatePosition")
                                             .with("position", String.valueOf(position)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
         if (tile == null) {
@@ -239,7 +232,7 @@ public final class FOWPlusService {
         chooseTileButtons.add(Buttons.red(DifferentDestinationIds.FROM_RING_PICKER, "Get a Different Ring"));
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Texts.getBean().render(Msg.of("fow.fOWPlus.chooseSystemWishActivate"), Lang.of(game), game),
+                Texts.getBean().build(Msg.of("fow.fOWPlus.chooseSystemWishActivate"), Lang.of(game)),
                 chooseTileButtons);
 
         event.getMessageChannel().deleteMessageById(origMessageId).queue(Consumers.nop(), BotLogger::catchRestError);
@@ -332,7 +325,7 @@ public final class FOWPlusService {
             return true;
 
         MessageHelper.sendMessageToChannel(
-                channel, Texts.getBean().render(Msg.of("common.game.deckInfo"), Lang.of(game), game));
+                channel, Texts.getBean().build(Msg.of("common.game.deckInfo"), Lang.of(game)));
         return false;
     }
 
@@ -393,12 +386,11 @@ public final class FOWPlusService {
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("fow.fOWPlus.useMoveUnitsTileName")
                                                 .with("tile", String.valueOf(tile.getPosition()))
                                                 .with("tile2", String.valueOf(tile.getPosition())),
-                                        Lang.of(game),
-                                        game));
+                                        Lang.of(game)));
                 break;
 
             case FOWPLUS_EXPLORE_SPOOR:
@@ -443,14 +435,13 @@ public final class FOWPlusService {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("fow.fOWPlus.destroyedAllGroundForces")
                                         .with(
                                                 "stringUtils",
                                                 String.valueOf(StringUtils.repeat(UnitEmojis.mech.toString(), mechs)))
                                         .with("planet", String.valueOf(Helper.getPlanetRepresentation(planetID, game))),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
     }
 
     @ButtonHandler("fowplus_wave_")

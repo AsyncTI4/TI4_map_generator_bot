@@ -23,10 +23,9 @@ class ShowMapSetup extends GameStateSubcommand {
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.showMapSetup.setupOptionSet")
                                         .with("game", String.valueOf(game.isShowMapSetup())),
-                                Lang.of(getGame()),
-                                getGame()));
+                                Lang.of(getGame())));
     }
 }

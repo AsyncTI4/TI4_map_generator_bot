@@ -269,12 +269,11 @@ public class BlindSelectionService {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("fow.blindSelection.couldNotReadShortForms")
                                             .with("target", String.valueOf(target))
                                             .with("hint", hint),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
 
@@ -306,10 +305,9 @@ public class BlindSelectionService {
         MessageHelper.sendMessageToChannelWithButton(
                 event.getChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("fow.blindSelection.targeting").with("target", String.valueOf(target)),
-                                Lang.of(game),
-                                game),
+                                Lang.of(game)),
                 actionButton);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }

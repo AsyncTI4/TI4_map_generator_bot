@@ -21,10 +21,7 @@ public class GameStatisticsService {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
-                                    Msg.of("common.gameStatistics.couldNotDetermineStatType"),
-                                    Lang.of(event, null),
-                                    null));
+                            .build(Msg.of("common.gameStatistics.couldNotDetermineStatType"), Lang.of(event, null)));
             return;
         }
         StatisticsPipeline.queue(event, () -> getGameStatistics(event, statType));
@@ -60,11 +57,10 @@ public class GameStatisticsService {
                     MessageHelper.sendMessageToChannel(
                             event.getChannel(),
                             Texts.getBean()
-                                    .render(
+                                    .build(
                                             Msg.of("common.gameStatistics.unknownStatistic")
                                                     .with("statType", String.valueOf(statType)),
-                                            Lang.of(event, null),
-                                            null));
+                                            Lang.of(event, null)));
             }
         } catch (Exception e) {
             BotLogger.error("Failed to process statistic: " + statType, e);

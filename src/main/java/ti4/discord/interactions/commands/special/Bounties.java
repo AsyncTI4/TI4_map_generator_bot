@@ -23,8 +23,7 @@ class Bounties extends GameStateSubcommand {
         Player player = getPlayer();
         if (game.getRealPlayers().stream().noneMatch(p -> p.hasAbility("marked_prey"))) {
             MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean().render(Msg.of("common.bounties.noPlayerGameHasMarked"), Lang.of(game), game));
+                    event, Texts.getBean().build(Msg.of("common.bounties.noPlayerGameHasMarked"), Lang.of(game)));
             return;
         }
         if (!player.hasAbility("marked_prey")) {
@@ -32,12 +31,11 @@ class Bounties extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.bounties.currentBountiesOther")
                                             .with("bounties", String.valueOf(currentBounties))
                                             .with("empty", currentBounties.isEmpty() ? "yes" : "no"),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
         ZephyrionBountyHandler.offerBountyButtons(game, player);

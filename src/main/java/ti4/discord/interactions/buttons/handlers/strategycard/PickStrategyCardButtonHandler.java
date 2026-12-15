@@ -41,7 +41,7 @@ public class PickStrategyCardButtonHandler {
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
         if (game.getActivePlayer() == player) {
             MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(), Texts.getBean().render(Msg.of("scs.queue.turn"), Lang.of(game), game));
+                    player.getCardsInfoThread(), Texts.getBean().build(Msg.of("scs.queue.turn"), Lang.of(game)));
         }
         String num = buttonID.split("_")[1];
         game.setStoredValue(
@@ -59,11 +59,11 @@ public class PickStrategyCardButtonHandler {
         List<Button> buttons = StartPhaseService.getQueueSCPickButtons(game, player);
         String msg = StartPhaseService.getQueueSCMessage(game, player);
         if (number <= numQueued) {
-            msg += "\n" + Texts.getBean().render(Msg.of("scs.queue.restart"), Lang.of(game), game);
+            msg += "\n" + Texts.getBean().build(Msg.of("scs.queue.restart"), Lang.of(game));
             buttons = new ArrayList<>();
             buttons.add(Buttons.gray("restartSCQueue", Msg.of("status.actions.restart.button"), Lang.of(game)));
         } else {
-            msg += "\n" + Texts.getBean().render(Msg.of("scs.queue.more"), Lang.of(game), game);
+            msg += "\n" + Texts.getBean().build(Msg.of("scs.queue.more"), Lang.of(game));
         }
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);
     }
@@ -74,7 +74,7 @@ public class PickStrategyCardButtonHandler {
         game.setStoredValue(player.getFaction() + "scpickqueue", "");
         List<Button> buttons = StartPhaseService.getQueueSCPickButtons(game, player);
         String msg = StartPhaseService.getQueueSCMessage(game, player);
-        msg += "\n" + Texts.getBean().render(Msg.of("scs.queue.choose"), Lang.of(game), game);
+        msg += "\n" + Texts.getBean().build(Msg.of("scs.queue.choose"), Lang.of(game));
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);
     }
 

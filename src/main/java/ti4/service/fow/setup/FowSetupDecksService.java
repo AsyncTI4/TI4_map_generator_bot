@@ -123,8 +123,7 @@ final class FowSetupDecksService {
         List<SelectOption> selectOptions = deckOptions(game, slot);
         if (selectOptions.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.deckType"), Lang.of(game), game));
+                    event.getMessageChannel(), Texts.getBean().build(Msg.of("common.game.deckType"), Lang.of(game)));
             return;
         }
         MessageHelper.sendPagedSelectMenus(
@@ -202,16 +201,15 @@ final class FowSetupDecksService {
         } catch (IllegalArgumentException e) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.strategyUnknown"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.game.strategyUnknown"), Lang.of(game)));
             return;
         }
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("setup.fowSetupDecks.strategyCardSetSet").with("alias", String.valueOf(alias)),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
         FowSetupWizardService.openOrRefresh(game);
     }
 
@@ -225,7 +223,7 @@ final class FowSetupDecksService {
         if (!FowSetupWizardService.requireGM(event, game)) return;
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Texts.getBean().render(Msg.of("setup.fowSetupDecks.importDeckEditorConfigButton"), Lang.of(game), game),
+                Texts.getBean().build(Msg.of("setup.fowSetupDecks.importDeckEditorConfigButton"), Lang.of(game)),
                 List.of(Buttons.blue("fowSetupDeckConfigImportModal~MDL", "Continue"), Buttons.CANCEL));
     }
 

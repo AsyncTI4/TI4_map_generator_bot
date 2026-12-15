@@ -696,7 +696,7 @@ public class AnonymousCommsService {
     public static void offerManagedThreadCleanup(Game game) {
         MessageHelper.sendMessageToChannelWithButton(
                 GMService.getGMChannel(game),
-                Texts.getBean().render(Msg.of("fow.anonymousComms.anonymousCommsAnyManagedComm"), Lang.of(game), game),
+                Texts.getBean().build(Msg.of("fow.anonymousComms.anonymousCommsAnyManagedComm"), Lang.of(game)),
                 Buttons.red(DELETE_MANAGED_BUTTON, "Delete Managed Comm Threads"));
     }
 
@@ -853,10 +853,9 @@ public class AnonymousCommsService {
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("fow.anonymousComms.anonymousCommsConversationThreadsNow")
                                         .with("hours", String.valueOf(hours)),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
     }
 }

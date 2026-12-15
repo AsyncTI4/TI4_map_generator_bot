@@ -458,10 +458,7 @@ class ExploreButtonHandler {
 
             ExploreModel exp = Mapper.getExplore(deck.getFirst());
             String header = Texts.getBean()
-                    .render(
-                            withRaw(Msg.of("explore.lookAtTop.header"), "trait", traitNameWithEmoji),
-                            Lang.of(player),
-                            game);
+                    .build(withRaw(Msg.of("explore.lookAtTop.header"), "trait", traitNameWithEmoji), Lang.of(player));
             MessageHelper.sendMessageToPlayerCardsInfoThread(player, header + "\n" + exp.textRepresentation());
         }
 

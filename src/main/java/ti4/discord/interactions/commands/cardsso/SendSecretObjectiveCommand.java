@@ -45,10 +45,9 @@ class SendSecretObjectiveCommand extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("status.sendSecretObjectiveCommand.couldNotFindSecretObjective"),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
 

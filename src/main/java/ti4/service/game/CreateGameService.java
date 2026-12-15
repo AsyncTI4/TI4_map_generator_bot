@@ -504,16 +504,15 @@ public class CreateGameService {
             return;
         }
         String botGetStartedMessage =
-                Texts.getBean().render(Msg.of("setup.create.bot").with("ping", game.getPing()), Lang.of(game), game);
+                Texts.getBean().build(Msg.of("setup.create.bot").with("ping", game.getPing()), Lang.of(game));
         MessageHelper.sendMessageToChannelAndPin(botThread, botGetStartedMessage);
         MessageHelper.sendMessageToChannelAndPin(
                 botThread,
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("setup.create.liveMap")
                                         .with("url", "https://www.AsyncTI4.com/game/" + game.getName()),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
     }
 
     private static void sendMessageAboutAggressionMetas(Game game) {
@@ -538,15 +537,15 @@ public class CreateGameService {
     }
 
     private static void introductionToActionsChannel(Game game) {
-        String actionsGetStartedMessage = Texts.getBean()
-                .render(Msg.of("setup.create.actions").with("ping", game.getPing()), Lang.of(game), game);
+        String actionsGetStartedMessage =
+                Texts.getBean().build(Msg.of("setup.create.actions").with("ping", game.getPing()), Lang.of(game));
         MessageHelper.sendMessageToChannelAndPin(game.getActionsChannel(), actionsGetStartedMessage);
     }
 
     private static void introductionToTableTalkChannel(Game game) {
         TextChannel chatChannel = game.getTableTalkChannel();
-        String tabletalkGetStartedMessage = Texts.getBean()
-                .render(Msg.of("setup.create.tableTalk").with("ping", game.getPing()), Lang.of(game), game);
+        String tabletalkGetStartedMessage =
+                Texts.getBean().build(Msg.of("setup.create.tableTalk").with("ping", game.getPing()), Lang.of(game));
         // +
         // game.getPing()
         // + " if you are playing with strangers, you should take a few moments at the start here to discuss how you're

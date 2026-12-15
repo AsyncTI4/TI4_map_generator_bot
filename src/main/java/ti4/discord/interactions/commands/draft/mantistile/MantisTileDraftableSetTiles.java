@@ -31,7 +31,7 @@ class MantisTileDraftableSetTiles extends GameStateSubcommand {
         if (draftable == null) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.game.mantisRequired"), Lang.of(getGame()), getGame()));
+                    Texts.getBean().build(Msg.of("common.game.mantisRequired"), Lang.of(getGame())));
             return;
         }
         if (event.getOption("tiles") == null) {
@@ -55,22 +55,20 @@ class MantisTileDraftableSetTiles extends GameStateSubcommand {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("setup.mantisTileDraftableSetTiles.unknownTileId")
                                                 .with("tileID", String.valueOf(tileID)),
-                                        Lang.of(getGame()),
-                                        getGame()));
+                                        Lang.of(getGame())));
                 return;
             }
             if (tile.getTileBack() != TileBack.BLUE && tile.getTileBack() != TileBack.RED) {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("setup.mantisTileDraftableSetTiles.tileIdNotBlueOr")
                                                 .with("tileID", String.valueOf(tileID)),
-                                        Lang.of(getGame()),
-                                        getGame()));
+                                        Lang.of(getGame())));
                 return;
             }
             if (tile.getTileBack() == TileBack.BLUE) {
@@ -83,10 +81,9 @@ class MantisTileDraftableSetTiles extends GameStateSubcommand {
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("setup.mantisTileDraftableSetTiles.setDraftUseProvidedTiles")
                                         .with("tileIDs", String.valueOf(tileIDs.size())),
-                                Lang.of(getGame()),
-                                getGame()));
+                                Lang.of(getGame())));
     }
 }

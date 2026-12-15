@@ -118,7 +118,7 @@ public class ZephyrionBountyHandler {
         if (p2 == null) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean().render(Msg.of("common.game.playerManual"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.game.playerManual"), Lang.of(game)));
             return;
         }
         String msg = player.getRepresentationUnfogged()
@@ -154,14 +154,13 @@ public class ZephyrionBountyHandler {
         if (p2 == null) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean().render(Msg.of("common.game.playerManual"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.game.playerManual"), Lang.of(game)));
             return;
         }
 
         if (getBountiesForPlayer(game).size() >= 3) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Texts.getBean().render(Msg.of("common.game.bounties"), Lang.of(game), game));
+                    player.getCorrectChannel(), Texts.getBean().build(Msg.of("common.game.bounties"), Lang.of(game)));
             return;
         }
         game.setStoredValue("bounties" + p2.getFaction() + unitTypeString, unitTypeString);
@@ -180,7 +179,7 @@ public class ZephyrionBountyHandler {
         if (p2 == null) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean().render(Msg.of("common.game.playerManual"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.game.playerManual"), Lang.of(game)));
             return;
         }
         game.removeStoredValue("bounties" + p2.getFaction() + unitTypeString);

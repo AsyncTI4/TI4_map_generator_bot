@@ -200,11 +200,10 @@ public class GameStatisticsFilterer {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.gameStatisticsFilterer.unableParseDateUseFormat")
                                             .with("startedAfterDate", String.valueOf(startedAfterDate)),
-                                    Lang.of(event, null),
-                                    null));
+                                    Lang.of(event, null)));
             return null;
         }
     }

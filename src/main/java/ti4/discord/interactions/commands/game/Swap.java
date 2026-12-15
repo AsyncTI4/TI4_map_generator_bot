@@ -38,7 +38,7 @@ class Swap extends GameStateSubcommand {
         if (players.stream().noneMatch(player -> player.getUserID().equals(callerUser.getId())) && !isAdmin) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean().render(Msg.of("setup.swap.onlyGamePlayersCanSwap"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("setup.swap.onlyGamePlayersCanSwap"), Lang.of(game)));
             return;
         }
         OptionMapping removeOption = event.getOption(Constants.FACTION_COLOR);

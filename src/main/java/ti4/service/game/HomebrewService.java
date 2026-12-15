@@ -79,15 +79,14 @@ public class HomebrewService {
     public static void offerHomeBrewButtons(Game game, ButtonInteractionEvent event) {
         List<Button> buttons = new ArrayList<>();
 
-        StringBuilder sb =
-                new StringBuilder(Texts.getBean().render(Msg.of("setup.homebrew.choose"), Lang.of(game), game));
+        StringBuilder sb = new StringBuilder(Texts.getBean().build(Msg.of("setup.homebrew.choose"), Lang.of(game)));
         for (Homebrew hb : Homebrew.values()) {
             String key = "setup.homebrew." + hb.name();
-            String name = Texts.getBean().render(Msg.of(key + ".button"), Lang.of(game), game);
+            String name = Texts.getBean().build(Msg.of(key + ".button"), Lang.of(game));
             sb.append("**")
                     .append(name)
                     .append("**: ")
-                    .append(Texts.getBean().render(Msg.of(key + ".description"), Lang.of(game), game))
+                    .append(Texts.getBean().build(Msg.of(key + ".description"), Lang.of(game)))
                     .append('\n');
             buttons.add(Buttons.green("setupHomebrew_" + hb, name));
         }

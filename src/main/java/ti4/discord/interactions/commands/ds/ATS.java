@@ -28,10 +28,9 @@ class ATS extends GameStateSubcommand {
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.aTS.setCommoditiesCountAtsArmaments")
                                         .with("count", String.valueOf(count)),
-                                Lang.of(getGame()),
-                                getGame()));
+                                Lang.of(getGame())));
     }
 }

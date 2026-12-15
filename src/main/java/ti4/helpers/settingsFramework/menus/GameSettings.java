@@ -226,10 +226,7 @@ public class GameSettings extends SettingsMenu {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Texts.getBean()
-                            .render(
-                                    Msg.of("common.gameSettings.numberBlueTilesPerPlayer"),
-                                    Lang.of(event, null),
-                                    null));
+                            .build(Msg.of("common.gameSettings.numberBlueTilesPerPlayer"), Lang.of(event, null)));
         }
     }
 

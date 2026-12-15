@@ -38,11 +38,10 @@ public class RemoveCCCommand extends AddRemoveTokenCommand {
                 MessageHelper.sendMessageToChannel(
                         game.getMainGameChannel(),
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("common.removeCCCommand.commandTokenNotValidAnd")
                                                 .with("color", String.valueOf(color)),
-                                        Lang.of(game),
-                                        game));
+                                        Lang.of(game)));
             }
             if (game.isFowMode()) {
                 String colorMention = ColorEmojis.getColorEmojiWithName(color);

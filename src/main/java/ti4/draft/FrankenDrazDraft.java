@@ -288,10 +288,9 @@ public class FrankenDrazDraft extends FrankenDraft {
         MessageHelper.sendMessageToChannel(
                 player.getCardsInfoThread(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("setup.frankenDrazDraft.chooseDraftedComponentCategoryView"),
-                                Lang.of(player.getGame()),
-                                player.getGame()),
+                                Lang.of(player.getGame())),
                 getPostDraftCategoryButtons(player));
     }
 
@@ -329,10 +328,7 @@ public class FrankenDrazDraft extends FrankenDraft {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
                 Texts.getBean()
-                        .render(
-                                Msg.of("setup.frankenDrazDraft.closeViewerWhenFinished"),
-                                Lang.of(player.getGame()),
-                                player.getGame()),
+                        .build(Msg.of("setup.frankenDrazDraft.closeViewerWhenFinished"), Lang.of(player.getGame())),
                 List.of(Buttons.red(
                         player.factionButtonChecker()
                                 + "frankenDrazCloseFactionComponents;"
@@ -421,11 +417,10 @@ public class FrankenDrazDraft extends FrankenDraft {
             MessageHelper.sendMessageToChannel(
                     cardsInfoThread,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.frankenDrazDraft.noDrafted")
                                             .with("categoryLabel", String.valueOf(categoryLabel(category))),
-                                    Lang.of(player.getGame()),
-                                    player.getGame()));
+                                    Lang.of(player.getGame())));
             return;
         }
 

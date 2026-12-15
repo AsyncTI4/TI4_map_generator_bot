@@ -26,15 +26,14 @@ class FrankenDrazFactionLimit extends GameStateSubcommand {
         if (game.getActiveBagDraft() != null && !(game.getActiveBagDraft() instanceof FrankenDrazDraft)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .render(Msg.of("setup.frankenDrazFactionLimit.commandCanOnlyBeUsed"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("setup.frankenDrazFactionLimit.commandCanOnlyBeUsed"), Lang.of(game)));
             return;
         }
 
         int limit = event.getOption(LIMIT).getAsInt();
         if (limit < 1) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.limit"), Lang.of(game), game));
+                    event, Texts.getBean().build(Msg.of("common.game.limit"), Lang.of(game)));
             return;
         }
 
@@ -42,10 +41,9 @@ class FrankenDrazFactionLimit extends GameStateSubcommand {
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("setup.frankenDrazFactionLimit.frankendrazFactionDraftLimitSet")
                                         .with("limit", String.valueOf(limit)),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
     }
 }

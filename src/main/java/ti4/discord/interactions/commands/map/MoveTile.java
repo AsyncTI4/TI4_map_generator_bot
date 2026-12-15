@@ -34,7 +34,7 @@ public class MoveTile extends GameStateSubcommand {
         if (movingTile == null) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.moveTile.couldNotFindSystemRe"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.moveTile.couldNotFindSystemRe"), Lang.of(game)));
             return;
         }
 
@@ -45,22 +45,20 @@ public class MoveTile extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.moveTile.oopsTileAlreadyExistsHere")
                                             .with("tileToPosition", String.valueOf(tileToPosition)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
         if (!MapPositionMapper.isTilePositionValid(getGame(), tileToPosition)) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.moveTile.invalidPosition")
                                             .with("tileToPosition", String.valueOf(tileToPosition)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
 
@@ -72,13 +70,12 @@ public class MoveTile extends GameStateSubcommand {
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.moveTile.movedTileFrom")
                                         .with("movingTile", String.valueOf(movingTile.getRepresentation()))
                                         .with("tileFromPosition", String.valueOf(tileFromPosition))
                                         .with("tileToPosition", String.valueOf(tileToPosition)),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
 
         game.rebuildTilePositionAutoCompleteList();
     }

@@ -57,11 +57,10 @@ class RemoveAllianceMember extends GameStateSubcommand {
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.action.removeAllianceMember.removed")
                                         .with("player", targetPlayer.getFaction())
                                         .with("target", player.getFaction()),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
     }
 }

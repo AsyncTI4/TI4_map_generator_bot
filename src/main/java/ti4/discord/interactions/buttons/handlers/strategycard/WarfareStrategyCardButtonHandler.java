@@ -27,9 +27,7 @@ class WarfareStrategyCardButtonHandler {
         List<Button> buttons = ButtonHelper.getButtonsToRemoveYourCC(player, game, event, "warfare");
         MessageChannel channel = player.getCorrectChannel();
         MessageHelper.sendMessageToChannelWithButtons(
-                channel,
-                Texts.getBean().render(Msg.of("scs.warfare.removeToken"), Lang.of(player), player.getGame()),
-                buttons);
+                channel, Texts.getBean().build(Msg.of("scs.warfare.removeToken"), Lang.of(player)), buttons);
     }
 
     @ButtonHandler("primaryOfTeWarfare")
@@ -46,7 +44,7 @@ class WarfareStrategyCardButtonHandler {
                 player.factionButtonChecker() + "beginTacticalTeWarfare",
                 Msg.of("scs.warfare.perform.button"),
                 Lang.of(player)));
-        String message = Texts.getBean().render(Msg.of("scs.warfare.prompt"), Lang.of(player), player.getGame());
+        String message = Texts.getBean().build(Msg.of("scs.warfare.prompt"), Lang.of(player));
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
     }
 

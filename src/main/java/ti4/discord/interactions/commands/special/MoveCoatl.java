@@ -39,11 +39,10 @@ class MoveCoatl extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.moveCoatl.couldNotResolveTileidTile")
                                             .with("tileName", String.valueOf(tileName)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
 

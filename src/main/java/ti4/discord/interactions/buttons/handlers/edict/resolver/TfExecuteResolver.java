@@ -28,6 +28,6 @@ public class TfExecuteResolver implements EdictResolver {
     public void handle(ButtonInteractionEvent event, Game game, Player player) {
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), playerPing(player), buttons(player));
         MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(), Texts.getBean().render(Msg.of("agenda.edict.unique"), Lang.of(game), game));
+                player.getCorrectChannel(), Texts.getBean().build(Msg.of("agenda.edict.unique"), Lang.of(game)));
     }
 }

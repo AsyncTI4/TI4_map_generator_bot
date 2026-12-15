@@ -87,10 +87,7 @@ public class ActionCardStatsService {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
-                                    Msg.of("common.actionCardStats.impactScoreWeightsCannotBe"),
-                                    Lang.of(event, null),
-                                    null));
+                            .build(Msg.of("common.actionCardStats.impactScoreWeightsCannotBe"), Lang.of(event, null)));
             return;
         }
         StatisticsPipeline.queue(event, () -> showActionCardStats(event, options));

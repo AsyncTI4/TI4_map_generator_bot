@@ -78,7 +78,7 @@ public class FowCommunicationThreadService {
                     if (!newCommPartners.isEmpty()) {
                         MessageHelper.sendMessageToChannelWithButton(
                                 player.getPrivateChannel(),
-                                Texts.getBean().render(Msg.of("common.game.comms"), Lang.of(game), game),
+                                Texts.getBean().build(Msg.of("common.game.comms"), Lang.of(game)),
                                 Buttons.blue(
                                         "fowComms_"
                                                 + newCommPartners.stream()
@@ -187,23 +187,21 @@ public class FowCommunicationThreadService {
                             MessageHelper.sendMessageToChannel(
                                     feedback,
                                     Texts.getBean()
-                                            .render(
+                                            .build(
                                                     Msg.of("fow.fowCommunicationThread.errorDeletingThread")
                                                             .with("threadName", String.valueOf(threadName))
                                                             .with("error", String.valueOf(err.getMessage())),
-                                                    Lang.of(game),
-                                                    game));
+                                                    Lang.of(game)));
                             return null;
                         })
                         .queueAfter(1, TimeUnit.SECONDS);
                 MessageHelper.sendMessageToChannel(
                         feedback,
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("fow.fowCommunicationThread.deletedThread")
                                                 .with("threadName", String.valueOf(threadName)),
-                                        Lang.of(game),
-                                        game));
+                                        Lang.of(game)));
             }
         });
     }
@@ -384,11 +382,10 @@ public class FowCommunicationThreadService {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("fow.fowCommunicationThread.playerWasNotFound")
                                             .with("color", String.valueOf(color)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         }
     }
 }

@@ -41,8 +41,7 @@ public final class PriorityTrackHelper {
         var players = game.getPlayers().values();
         if (players.stream().noneMatch(p -> Objects.equals(p.getUserID(), player.getUserID()))) {
             MessageHelper.sendMessageToChannel(
-                    game.getActionsChannel(),
-                    Texts.getBean().render(Msg.of("common.game.playerAbsent"), Lang.of(game), game));
+                    game.getActionsChannel(), Texts.getBean().build(Msg.of("common.game.playerAbsent"), Lang.of(game)));
             return;
         }
 
@@ -51,8 +50,7 @@ public final class PriorityTrackHelper {
             if (priority < -1) {
                 MessageHelper.sendMessageToChannel(
                         game.getActionsChannel(),
-                        Texts.getBean()
-                                .render(Msg.of("common.priorityTrack.priorityMustBeBetween1"), Lang.of(game), game));
+                        Texts.getBean().build(Msg.of("common.priorityTrack.priorityMustBeBetween1"), Lang.of(game)));
                 return;
             }
 
@@ -60,10 +58,9 @@ public final class PriorityTrackHelper {
                 MessageHelper.sendMessageToChannel(
                         game.getActionsChannel(),
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("common.priorityTrack.priorityCannotExceedNumberPlayers"),
-                                        Lang.of(game),
-                                        game));
+                                        Lang.of(game)));
                 return;
             }
 
@@ -135,7 +132,7 @@ public final class PriorityTrackHelper {
         }
 
         MessageHelper.sendMessageToChannel(
-                game.getActionsChannel(), Texts.getBean().render(Msg.of("common.game.priority"), Lang.of(game), game));
+                game.getActionsChannel(), Texts.getBean().build(Msg.of("common.game.priority"), Lang.of(game)));
     }
 
     public static List<Player> getPriorityTrack(Game game) {

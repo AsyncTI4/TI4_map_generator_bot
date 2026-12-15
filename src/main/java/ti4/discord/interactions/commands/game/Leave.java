@@ -25,7 +25,7 @@ class Leave extends GameStateSubcommand {
         if (player.isRealPlayer()) {
             MessageHelper.sendMessageToChannel(
                     game.getMainGameChannel(),
-                    Texts.getBean().render(Msg.of("setup.leave.realPlayerAndThusShould"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("setup.leave.realPlayerAndThusShould"), Lang.of(game)));
             return;
         }
 

@@ -58,9 +58,7 @@ class YinHeroButtonHandler {
                             .withPageNavPrefix(planetPrefix + "_"),
                     new ArrayList<>());
             MessageHelper.sendMessageToChannelWithButtons(
-                    event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.game.invade"), Lang.of(game), game),
-                    fogButtons);
+                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.invade"), Lang.of(game)), fogButtons);
             return;
         }
         List<Button> buttons = AgendaRiderHelper.getPlayerOutcomeButtons(game, null, "yinHeroTarget", null);
@@ -76,7 +74,7 @@ class YinHeroButtonHandler {
                 Buttons.green((blueReverie ? "yinBrHeroTarget" : "yinHeroTarget") + "_unowned", "Take Unowned Planet"));
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getChannel(),
-                Texts.getBean().render(Msg.of("common.yinHero.choosePlayerOwnsPlanetWish"), Lang.of(game), game),
+                Texts.getBean().build(Msg.of("common.yinHero.choosePlayerOwnsPlanetWish"), Lang.of(game)),
                 buttons);
     }
 
@@ -111,9 +109,7 @@ class YinHeroButtonHandler {
                 buttons.add(Buttons.green(planetPrefix + planet, Helper.getPlanetRepresentation(planet, game)));
             }
             MessageHelper.sendMessageToChannelWithButtons(
-                    event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.game.invade"), Lang.of(game), game),
-                    buttons);
+                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.invade"), Lang.of(game)), buttons);
             ButtonHelper.deleteMessage(event);
         } else {
             for (Tile tile : game.getTileMap().values()) {
@@ -138,9 +134,7 @@ class YinHeroButtonHandler {
                 }
             }
             MessageHelper.sendMessageToChannelWithButtons(
-                    event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.game.invade"), Lang.of(game), game),
-                    buttons);
+                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.invade"), Lang.of(game)), buttons);
         }
     }
 
@@ -204,7 +198,7 @@ class YinHeroButtonHandler {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Texts.getBean().render(Msg.of("common.yinHero.chooseHowManyInfantryWish"), Lang.of(game), game),
+                Texts.getBean().build(Msg.of("common.yinHero.chooseHowManyInfantryWish"), Lang.of(game)),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }

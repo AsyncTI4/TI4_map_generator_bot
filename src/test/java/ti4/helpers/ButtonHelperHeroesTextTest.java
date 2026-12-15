@@ -23,7 +23,7 @@ class ButtonHelperHeroesTextTest extends BaseTi4Test {
         for (Map.Entry<String, Object> arg : args.entrySet()) {
             msg = msg.with(arg.getKey(), Arg.raw(arg.getValue().toString()));
         }
-        return Texts.getBean().render(msg, lang, null);
+        return Texts.getBean().build(msg, lang);
     }
 
     private static String en(String key, Map<String, Object> args) {

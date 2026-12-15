@@ -20,14 +20,13 @@ public class CommandTokenChangeMessage {
 
     static String render(Game game, Player player, String originalCCs, int netGain) {
         return Texts.getBean()
-                .render(
+                .build(
                         Msg.of("common.tokens.change")
                                 .with("player", player.getRepresentation())
                                 .with("original", originalCCs)
                                 .with("current", player.getCCRepresentation())
                                 .with("gain", netGain),
-                        Lang.of(game),
-                        game);
+                        Lang.of(game));
     }
 
     static void remember(Game game, Player player, String messageId, String originalCCs) {

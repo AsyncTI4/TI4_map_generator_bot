@@ -43,7 +43,7 @@ public class GameSurveyService {
             case "No Preference", "No Prefeference" -> Msg.of("status.survey.answer.empty");
             default -> null;
         };
-        return label == null ? answer : Texts.getBean().render(label, Lang.of(game), game);
+        return label == null ? answer : Texts.getBean().build(label, Lang.of(game));
     }
 
     static List<Button> getUserSurveyButtons(String buttonID, SupportedLanguage language) {
@@ -185,48 +185,33 @@ public class GameSurveyService {
             case "1" -> {
                 userSettings.setHasAnsweredSurvey(true);
                 msg = Texts.getBean()
-                        .render(
-                                Msg.of("status.survey.question.whisper").with("user", user.getAsMention()),
-                                language,
-                                null);
+                        .build(Msg.of("status.survey.question.whisper").with("user", user.getAsMention()), language);
             }
             case "2" -> {
                 userSettings.setWhisperPref(answer);
                 msg = Texts.getBean()
-                        .render(
-                                Msg.of("status.survey.question.support").with("user", user.getAsMention()),
-                                language,
-                                null);
+                        .build(Msg.of("status.survey.question.support").with("user", user.getAsMention()), language);
             }
             case "3" -> {
                 userSettings.setSupportPref(answer);
                 msg = Texts.getBean()
-                        .render(
-                                Msg.of("status.survey.question.rollback").with("user", user.getAsMention()),
-                                language,
-                                null);
+                        .build(Msg.of("status.survey.question.rollback").with("user", user.getAsMention()), language);
             }
             case "4" -> {
                 userSettings.setTakebackPref(answer);
                 msg = Texts.getBean()
-                        .render(Msg.of("status.survey.question.win").with("user", user.getAsMention()), language, null);
+                        .build(Msg.of("status.survey.question.win").with("user", user.getAsMention()), language);
             }
 
             case "5" -> {
                 userSettings.setWinmakingPref(answer);
                 msg = Texts.getBean()
-                        .render(
-                                Msg.of("status.survey.question.style").with("user", user.getAsMention()),
-                                language,
-                                null);
+                        .build(Msg.of("status.survey.question.style").with("user", user.getAsMention()), language);
             }
             case "6" -> {
                 userSettings.setMetaPref(answer);
                 msg = Texts.getBean()
-                        .render(
-                                Msg.of("status.survey.question.complete").with("user", user.getAsMention()),
-                                language,
-                                null);
+                        .build(Msg.of("status.survey.question.complete").with("user", user.getAsMention()), language);
             }
         }
         if (event instanceof SlashCommandInteractionEvent sevent) {

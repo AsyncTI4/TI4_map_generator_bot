@@ -49,12 +49,11 @@ public class StrategyCardManager {
                 MessageHelper.sendMessageToChannel(
                         game.getActionsChannel(),
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("common.strategyCardManager.tradeGoodsWouldBePlaced")
                                                 .with("scname", String.valueOf(Helper.getSCName(strategyCard, game)))
                                                 .with("franken", game.isFrankenGame() ? "yes" : "no"),
-                                        Lang.of(player.getGame()),
-                                        player.getGame()));
+                                        Lang.of(player.getGame())));
             }
         }
         strategyCardToTradeGoodCount.put(

@@ -37,10 +37,9 @@ public class TfArtificeResolver implements EdictResolver {
             MessageHelper.sendMessageToChannel(
                     channel,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("agenda.edict.ahead").with("player", player.getRepresentationNoPing()),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         } else {
             ButtonHelperTwilightsFall.drawParadigm(game, player, event, false, true);
             String relic = game.getAllRelics().getFirst();
@@ -48,19 +47,17 @@ public class TfArtificeResolver implements EdictResolver {
             MessageHelper.sendMessageToChannelWithEmbed(
                     channel,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("agenda.edict.relic").with("player", player.getRepresentationNoPing()),
-                                    Lang.of(game),
-                                    game),
+                                    Lang.of(game)),
                     mod.getRepresentationEmbed());
 
             String msg = Texts.getBean()
-                    .render(
+                    .build(
                             Msg.of("agenda.edict.behind")
                                     .with("player", player.getRepresentation())
                                     .with("count", vpDifference),
-                            Lang.of(game),
-                            game);
+                            Lang.of(game));
             List<Button> buttons = new ArrayList<>();
             for (int x = 0; x <= vpDifference; x++) {
                 int relics = x;
@@ -85,13 +82,12 @@ public class TfArtificeResolver implements EdictResolver {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("agenda.edict.extraCards")
                                         .with("player", player.getRepresentationNoPing())
                                         .with("relics", relics)
                                         .with("paradigms", paradigms),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
         if (relics > 0) {
             RelicHelper.drawWithAdvantage(player, game, 1 + relics);
         } else {
@@ -115,20 +111,18 @@ public class TfArtificeResolver implements EdictResolver {
             MessageHelper.sendMessageToChannel(
                     game.isVeiledHeartMode() ? player.getCardsInfoThread() : player.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("agenda.edict.pick").with("player", player.getRepresentation()),
-                                    Lang.of(game),
-                                    game),
+                                    Lang.of(game)),
                     buttons);
             if (game.isVeiledHeartMode()) {
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("agenda.edict.choosing")
                                                 .with("player", player.getRepresentationNoPing()),
-                                        Lang.of(game),
-                                        game));
+                                        Lang.of(game)));
             }
         } else {
             game.removeStoredValue("artificeParadigms");
@@ -159,22 +153,20 @@ public class TfArtificeResolver implements EdictResolver {
         MessageHelper.sendMessageToChannel(
                 game.isVeiledHeartMode() ? player.getCardsInfoThread() : player.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("agenda.edict.kept")
                                         .with("player", player.getRepresentation())
                                         .with(
                                                 "paradigm",
                                                 Mapper.getLeader(paradigm).getName()),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
         if (game.isVeiledHeartMode()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("agenda.edict.discarded").with("player", player.getRepresentationNoPing()),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         }
         game.removeStoredValue("artificeParadigms");
 

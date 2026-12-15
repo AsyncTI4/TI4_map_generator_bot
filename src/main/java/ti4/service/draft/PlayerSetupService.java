@@ -86,12 +86,11 @@ public class PlayerSetupService {
                     MessageHelper.sendMessageToChannel(
                             event.getMessageChannel(),
                             Texts.getBean()
-                                    .render(
+                                    .build(
                                             Msg.of("setup.afterDraft.color")
                                                     .with("player", playerInfo.getUserName())
                                                     .with("color", color),
-                                            Lang.of(game),
-                                            game));
+                                            Lang.of(game)));
                     // if color is null, we set it later
                     color = null;
                 }
@@ -99,18 +98,17 @@ public class PlayerSetupService {
                     MessageHelper.sendMessageToChannel(
                             event.getMessageChannel(),
                             Texts.getBean()
-                                    .render(
+                                    .build(
                                             Msg.of("setup.afterDraft.faction")
                                                     .with("player", playerInfo.getUserName())
                                                     .with("faction", faction),
-                                            Lang.of(game),
-                                            game));
+                                            Lang.of(game)));
                     return;
                 }
                 if ("franken1".equalsIgnoreCase(faction) || "franken2".equalsIgnoreCase(faction)) {
                     MessageHelper.sendMessageToChannel(
                             event.getMessageChannel(),
-                            Texts.getBean().render(Msg.of("setup.afterDraft.franken"), Lang.of(game), game));
+                            Texts.getBean().build(Msg.of("setup.afterDraft.franken"), Lang.of(game)));
                     return;
                 }
             }
@@ -119,15 +117,14 @@ public class PlayerSetupService {
         if (color != null && !ColorChangeHelper.isColorAllowedForPlayer(color, player)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("setup.afterDraft.reserved").with("color", color), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("setup.afterDraft.reserved").with("color", color), Lang.of(game)));
             color = null;
         }
 
         if (player.isRealPlayer() && player.getSo() > 0) {
             String message = player.getRepresentationNoPing()
-                    + " " + Texts.getBean().render(Msg.of("setup.afterDraft.secrets"), Lang.of(game), game)
-                    + " " + Texts.getBean().render(Msg.of("setup.afterDraft.changeColor"), Lang.of(game), game);
+                    + " " + Texts.getBean().build(Msg.of("setup.afterDraft.secrets"), Lang.of(game))
+                    + " " + Texts.getBean().build(Msg.of("setup.afterDraft.changeColor"), Lang.of(game));
             MessageHelper.sendMessageToChannel(event.getMessageChannel(), message);
             SecretObjectiveInfoService.sendSecretObjectiveInfo(game, player);
             return;
@@ -150,8 +147,7 @@ public class PlayerSetupService {
 
         if (factionModel.getSource() == Source.ComponentSource.miltymod && !game.isMiltyModMode()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("setup.afterDraft.mod"), Lang.of(game), game));
+                    event.getMessageChannel(), Texts.getBean().build(Msg.of("setup.afterDraft.mod"), Lang.of(game)));
             return;
         }
 
@@ -165,7 +161,7 @@ public class PlayerSetupService {
                     embeds.add(bt.getRepresentationEmbed(false, Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithEmbeds(
                         player.getCardsInfoThread(),
-                        Texts.getBean().render(Msg.of("setup.afterDraft.breakthrough"), Lang.of(game), game),
+                        Texts.getBean().build(Msg.of("setup.afterDraft.breakthrough"), Lang.of(game)),
                         embeds);
             }
         }
@@ -174,8 +170,7 @@ public class PlayerSetupService {
         if (!MapPositionMapper.isTilePositionValid(game, positionHS)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("setup.afterDraft.tile").with("position", positionHS), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("setup.afterDraft.tile").with("position", positionHS), Lang.of(game)));
             return;
         }
 
@@ -297,7 +292,7 @@ public class PlayerSetupService {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     MiscEmojis.SpeakerToken + " "
-                            + Texts.getBean().render(Msg.of("setup.afterDraft.speaker"), Lang.of(game), game) + " "
+                            + Texts.getBean().build(Msg.of("setup.afterDraft.speaker"), Lang.of(game)) + " "
                             + player.getRepresentation());
         }
         if (!game.isTwilightsFallMode()) {
@@ -378,8 +373,8 @@ public class PlayerSetupService {
                         Msg.of("setup.afterDraft.keleres.button"),
                         Lang.of(game));
                 String msg = player.getRepresentationUnfogged()
-                        + " " + Texts.getBean().render(Msg.of("setup.afterDraft.techWait"), Lang.of(game), game)
-                        + " " + Texts.getBean().render(Msg.of("setup.afterDraft.techClick"), Lang.of(game), game);
+                        + " " + Texts.getBean().build(Msg.of("setup.afterDraft.techWait"), Lang.of(game))
+                        + " " + Texts.getBean().build(Msg.of("setup.afterDraft.techClick"), Lang.of(game));
                 MessageHelper.sendMessageToChannelWithButton(player.getCorrectChannel(), msg, getTech);
             } else {
                 // STARTING TECH OPTIONS
@@ -401,7 +396,7 @@ public class PlayerSetupService {
 
                     List<Button> buttons = ListTechService.getTechButtons(techs, player, "free");
                     String msg = player.getRepresentationUnfogged() + " "
-                            + Texts.getBean().render(Msg.of("setup.afterDraft.chooseTech"), Lang.of(game), game);
+                            + Texts.getBean().build(Msg.of("setup.afterDraft.chooseTech"), Lang.of(game));
                     if (techs.isEmpty()) {
                         buttons = List.of(
                                 Buttons.green(
@@ -434,19 +429,17 @@ public class PlayerSetupService {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.playerSetup.setUpFreePeopleAbility")
                                             .with("player", String.valueOf(player.getRepresentationUnfogged())),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         }
         if (player.hasAbility("ancient_empire")) {
             List<Button> buttons = new ArrayList<>();
             buttons.add(Buttons.PLACE_A_TOMB_TOKEN);
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    player.getRepresentation()
-                            + Texts.getBean().render(Msg.of("setup.afterDraft.tomb"), Lang.of(game), game),
+                    player.getRepresentation() + Texts.getBean().build(Msg.of("setup.afterDraft.tomb"), Lang.of(game)),
                     buttons);
         }
         if (player.hasAbility("tomebound_tutelage")) {
@@ -459,11 +452,10 @@ public class PlayerSetupService {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.playerSetup.setDestroyerMax12Due")
                                             .with("player", String.valueOf(player.getRepresentation())),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         }
         if (player.hasAbility("industrialists")) {
             String unitID = AliasHandler.resolveUnit("spacedock");
@@ -471,11 +463,10 @@ public class PlayerSetupService {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.playerSetup.setSpaceDockMax4")
                                             .with("player", String.valueOf(player.getRepresentation())),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         }
         if (player.hasAbility("teeming")) {
             String unitID = AliasHandler.resolveUnit("dreadnought");
@@ -485,11 +476,10 @@ public class PlayerSetupService {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.playerSetup.setDreadnoughtUnitMax7")
                                             .with("player", String.valueOf(player.getRepresentation())),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         }
         if (player.hasAbility("occupational_hazard")) {
             game.setStoredValue("opaBelterWayResolved", "");
@@ -566,7 +556,7 @@ public class PlayerSetupService {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     player.getRepresentationUnfogged()
-                            + Texts.getBean().render(Msg.of("setup.afterDraft.policies"), Lang.of(game), game));
+                            + Texts.getBean().build(Msg.of("setup.afterDraft.policies"), Lang.of(game)));
             ButtonHelperHeroes.offerOlradinHeroFlips(player);
             ButtonHelperHeroes.offerOlradinHeroFlips(player);
             ButtonHelperHeroes.offerOlradinHeroFlips(player);
@@ -575,15 +565,15 @@ public class PlayerSetupService {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     player.getRepresentationUnfogged()
-                            + " " + Texts.getBean().render(Msg.of("setup.afterDraft.peek"), Lang.of(game), game) + " "
-                            + Texts.getBean().render(Msg.of("setup.afterDraft.fates"), Lang.of(game), game));
+                            + " " + Texts.getBean().build(Msg.of("setup.afterDraft.peek"), Lang.of(game)) + " "
+                            + Texts.getBean().build(Msg.of("setup.afterDraft.fates"), Lang.of(game)));
         }
         if (player.hasAbility("phoenix_rising")) {
             AddUnitService.addUnits(event, player.getNomboxTile(), game, player.getColor(), "12 infantry");
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     player.getRepresentation() + " "
-                            + Texts.getBean().render(Msg.of("setup.afterDraft.infantry"), Lang.of(game), game));
+                            + Texts.getBean().build(Msg.of("setup.afterDraft.infantry"), Lang.of(game)));
         }
         if (player.hasAbility("mechanized_military")) {
             String unitID = AliasHandler.resolveUnit("mech");
@@ -591,11 +581,10 @@ public class PlayerSetupService {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.playerSetup.setMechUnitMaximum6")
                                             .with("player", String.valueOf(player.getRepresentation())),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         }
         if (player.hasAbility("primordial_secrets")) {
             ArcanumAbilityHandler.offerPrimordialSecretsButtons(game, player);
@@ -607,9 +596,9 @@ public class PlayerSetupService {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     player.getRepresentation()
-                            + Texts.getBean().render(Msg.of("setup.afterDraft.fleet"), Lang.of(game), game)
-                            + " " + Texts.getBean().render(Msg.of("setup.afterDraft.cost"), Lang.of(game), game)
-                            + Texts.getBean().render(Msg.of("setup.afterDraft.free"), Lang.of(game), game));
+                            + Texts.getBean().build(Msg.of("setup.afterDraft.fleet"), Lang.of(game))
+                            + " " + Texts.getBean().build(Msg.of("setup.afterDraft.cost"), Lang.of(game))
+                            + Texts.getBean().build(Msg.of("setup.afterDraft.free"), Lang.of(game)));
             ButtonHelper.offerBuildOrRemove(player, game, player.getHomeSystemTile());
         }
         if (player.hasAbility("call_of_the_haunted")) {
@@ -630,26 +619,26 @@ public class PlayerSetupService {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     player.getRepresentation() + " "
-                            + Texts.getBean().render(Msg.of("setup.afterDraft.moon"), Lang.of(game), game));
+                            + Texts.getBean().build(Msg.of("setup.afterDraft.moon"), Lang.of(game)));
         }
         if (player.hasAbility("initiation")) {
             LunariumAbilityHandler.setFactionSheetCCs(game, player, 1);
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     player.getRepresentation() + " "
-                            + Texts.getBean().render(Msg.of("setup.afterDraft.initiation"), Lang.of(game), game));
+                            + Texts.getBean().build(Msg.of("setup.afterDraft.initiation"), Lang.of(game)));
         }
         if (player.hasAbility("thrones_of_ruin")) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean().render(Msg.of("setup.afterDraft.throne"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("setup.afterDraft.throne"), Lang.of(game)));
             ThronesAbilityHandler.getUnplacedThronePlanetButtons(event, game, player);
         }
         if (player.hasAbility("matters_of_state")) {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
                     player.getRepresentation()
-                            + Texts.getBean().render(Msg.of("setup.afterDraft.balance"), Lang.of(game), game),
+                            + Texts.getBean().build(Msg.of("setup.afterDraft.balance"), Lang.of(game)),
                     ButtonHelper.getBalanceButtons(player));
         }
         if (player.hasAbility("harvest")) {
@@ -671,14 +660,12 @@ public class PlayerSetupService {
             MessageHelper.sendMessageToChannel(
                     game.getMainGameChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.afterDraft.ready").with("player", player.getRepresentationNoPing()),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         } else {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("setup.afterDraft.done"), Lang.of(game), game));
+                    event.getMessageChannel(), Texts.getBean().build(Msg.of("setup.afterDraft.done"), Lang.of(game)));
         }
 
         if (!game.isFowMode()) {
@@ -686,12 +673,11 @@ public class PlayerSetupService {
             StringBuilder sb = TitlesHelper.getPlayerTitles(player.getUserID(), username, false);
             if (!sb.toString().contains("No titles yet")) {
                 String msg = Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("setup.afterDraft.titles")
                                         .with("player", username)
                                         .with("titles", sb.toString()),
-                                Lang.of(game),
-                                game);
+                                Lang.of(game));
                 MessageHelper.sendMessageToChannel(game.getMainGameChannel(), msg);
             }
         }
@@ -711,11 +697,10 @@ public class PlayerSetupService {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.playerSetup.setFleetPoolContain2")
                                             .with("player", String.valueOf(player.getRepresentation())),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         }
 
         if (game.isRapidMobilizationMode()) {
@@ -728,11 +713,11 @@ public class PlayerSetupService {
                 List<Button> buttons = new ArrayList<>();
                 buttons.add(Buttons.green(
                         "rapidMobilization_" + player.getFaction(),
-                        Texts.getBean().render(Msg.of("setup.afterDraft.rapid"), Lang.of(game), game) + " "
+                        Texts.getBean().build(Msg.of("setup.afterDraft.rapid"), Lang.of(game)) + " "
                                 + player.getFaction()));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        Texts.getBean().render(Msg.of("setup.afterDraft.wait"), Lang.of(game), game),
+                        Texts.getBean().build(Msg.of("setup.afterDraft.wait"), Lang.of(game)),
                         buttons);
             }
         }

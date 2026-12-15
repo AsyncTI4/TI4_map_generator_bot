@@ -228,7 +228,7 @@ public final class Buttons {
             case "factionEmbedRefresh" -> Msg.of("cardsinfo.refresh.faction.button");
             default -> null;
         };
-        return label == null ? button : button.withLabel(Texts.getBean().render(label, language, null));
+        return label == null ? button : button.withLabel(Texts.getBean().build(label, language));
     }
 
     public static List<Button> mapImageButtons(Game game, @Nullable String segment) {
@@ -469,7 +469,7 @@ public final class Buttons {
 
     private static Button makeLocalizedButton(
             ButtonStyle style, String id, Msg label, SupportedLanguage lang, @Nullable String emoji) {
-        String text = Texts.getBean().render(label, lang, null);
+        String text = Texts.getBean().build(label, lang);
         return makeButton(style, id, text, emoji, "label key [" + label.key() + "] (" + lang.tag() + ")");
     }
 

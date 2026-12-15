@@ -49,14 +49,13 @@ class BanFaction extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.banFaction.successfullyBanned")
                                             .with(
                                                     "faction",
                                                     String.valueOf(Mapper.getFaction(ability)
                                                             .getFactionName())),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         }
     }
 }

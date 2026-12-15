@@ -37,12 +37,11 @@ class RemoveTeamMate extends GameStateSubcommand {
             MegagameFactionRoles.takeRoleFromFormerTeamMate(game, player, targetPlayer.getId());
         }
         String message = Texts.getBean()
-                .render(
+                .build(
                         Msg.of("common.action.removeTeamMate.team")
                                 .with("player", targetPlayer.getAsMention())
                                 .with("target", player.getFaction()),
-                        Lang.of(game),
-                        game);
+                        Lang.of(game));
         if (game.isFowMode()) {
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
             return;

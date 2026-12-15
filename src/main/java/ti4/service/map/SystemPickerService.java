@@ -275,7 +275,7 @@ public class SystemPickerService {
         if (area.isEmpty()) {
             MessageHelper.sendMessageToChannelWithButtons(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.systemPicker.partMapNoLongerAvailable"), Lang.of(game), game),
+                    Texts.getBean().build(Msg.of("common.systemPicker.partMapNoLongerAvailable"), Lang.of(game)),
                     ButtonHelper.getPossibleRings(player, game));
             ButtonHelper.deleteMessage(event);
             return;

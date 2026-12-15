@@ -59,6 +59,6 @@ class NotepadButtonHandler {
         saveNotes(player, newNotes);
         MessageHelper.sendMessageToChannel(
                 player.getCardsInfoThread(),
-                Texts.getBean().render(Msg.of("common.game.savedNotes"), Lang.of(player.getGame()), player.getGame()));
+                Texts.getBean().build(Msg.of("common.game.savedNotes"), Lang.of(player.getGame())));
     }
 }

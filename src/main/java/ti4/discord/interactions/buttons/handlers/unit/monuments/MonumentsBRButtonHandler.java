@@ -453,7 +453,7 @@ public class MonumentsBRButtonHandler {
         if (tile == null) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean().render(Msg.of("common.game.monumentMissing"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.game.monumentMissing"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }

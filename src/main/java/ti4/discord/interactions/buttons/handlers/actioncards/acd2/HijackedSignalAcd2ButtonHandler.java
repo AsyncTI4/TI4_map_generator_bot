@@ -39,24 +39,22 @@ class HijackedSignalAcd2ButtonHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("ac.effect.noPair")
                                             .with("player", player.getRepresentationUnfogged())
                                             .with("card", CARD),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
         buttons.add(Buttons.cancelDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("ac.effect.firstToken")
                                         .with("player", player.getRepresentationUnfogged())
                                         .with("card", CARD),
-                                Lang.of(game),
-                                game),
+                                Lang.of(game)),
                 buttons);
     }
 
@@ -79,25 +77,23 @@ class HijackedSignalAcd2ButtonHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("ac.effect.noSwap")
                                             .with("player", player.getRepresentationUnfogged())
                                             .with("card", CARD),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
         buttons.add(Buttons.cancelDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("ac.effect.secondToken")
                                         .with("player", player.getRepresentationUnfogged())
                                         .with("system", first.tile().getRepresentationForButtons(game, player))
                                         .with("card", CARD),
-                                Lang.of(game),
-                                game),
+                                Lang.of(game)),
                 buttons);
     }
 
@@ -127,13 +123,9 @@ class HijackedSignalAcd2ButtonHandler {
         to.addCC(ccID);
         if (game.isFowMode()) {
             FoWHelper.pingSystem(
-                    game,
-                    from.getPosition(),
-                    Texts.getBean().render(Msg.of("ac.effect.removedToken"), Lang.of(game), game));
+                    game, from.getPosition(), Texts.getBean().build(Msg.of("ac.effect.removedToken"), Lang.of(game)));
             FoWHelper.pingSystem(
-                    game,
-                    to.getPosition(),
-                    Texts.getBean().render(Msg.of("ac.effect.placedToken"), Lang.of(game), game));
+                    game, to.getPosition(), Texts.getBean().build(Msg.of("ac.effect.placedToken"), Lang.of(game)));
         }
     }
 
@@ -141,7 +133,7 @@ class HijackedSignalAcd2ButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("ac.effect.swapped")
                                         .with("player", player.getRepresentationNoPing())
                                         .with("first", first.owner().getRepresentationNoPing())
@@ -149,8 +141,7 @@ class HijackedSignalAcd2ButtonHandler {
                                         .with("second", second.owner().getRepresentationNoPing())
                                         .with("destination", second.tile().getRepresentationForButtons(game, player))
                                         .with("card", CARD),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
         if (!game.isFowMode()) {
             return;
         }
@@ -165,7 +156,7 @@ class HijackedSignalAcd2ButtonHandler {
         MessageHelper.sendMessageToChannel(
                 affected.owner().getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("ac.effect.affected")
                                         .with("player", affected.owner().getRepresentationUnfogged())
                                         .with(
@@ -175,8 +166,7 @@ class HijackedSignalAcd2ButtonHandler {
                                                 "destination",
                                                 other.tile().getRepresentationForButtons(game, affected.owner()))
                                         .with("card", CARD),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
     }
 
     private static List<Token> swappableTokens(Game game) {

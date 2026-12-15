@@ -36,8 +36,7 @@ class ResetObjectives extends GameStateSubcommand {
         if (!game.isOmegaPhaseMode() && !force) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("common.resetObjectives.commandOnlyWorksOmegaPhase"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.resetObjectives.commandOnlyWorksOmegaPhase"), Lang.of(game)));
             return;
         }
         int revealedObjectiveCount = game.getRevealedPublicObjectives().size();
@@ -45,10 +44,7 @@ class ResetObjectives extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
-                                    Msg.of("common.resetObjectives.thereAlreadyRevealedObjectivesUse"),
-                                    Lang.of(game),
-                                    game));
+                            .build(Msg.of("common.resetObjectives.thereAlreadyRevealedObjectivesUse"), Lang.of(game)));
             return;
         }
 

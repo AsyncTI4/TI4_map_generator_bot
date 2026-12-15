@@ -25,7 +25,7 @@ class LoreCommand extends GameStateSubcommand {
         if (!LoreService.isLoreEnabled(game)) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.loreCommand.loreOnlyFunctionalNonFow"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.loreCommand.loreOnlyFunctionalNonFow"), Lang.of(game)));
         }
         LoreService.showLoreButtons(event, null, game);
     }

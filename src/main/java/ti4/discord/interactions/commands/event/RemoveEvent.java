@@ -27,12 +27,10 @@ class RemoveEvent extends GameStateSubcommand {
         boolean success = game.removeEventInEffect(eventID);
         if (success) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.game.eventRemoved"), Lang.of(game), game));
+                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.eventRemoved"), Lang.of(game)));
         } else {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.game.eventIdMissing"), Lang.of(game), game));
+                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.eventIdMissing"), Lang.of(game)));
         }
     }
 }

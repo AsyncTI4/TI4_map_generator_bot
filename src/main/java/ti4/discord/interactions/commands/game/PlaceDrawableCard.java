@@ -64,11 +64,10 @@ class PlaceDrawableCard extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.placeDrawableCard.cardIdNotValidSelected")
                                             .with("cardId", String.valueOf(cardId)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
 
@@ -81,12 +80,11 @@ class PlaceDrawableCard extends GameStateSubcommand {
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("setup.placeDrawableCard.placedCardOtherDeck")
                                         .with("position", String.valueOf(position))
                                         .with("deckType", String.valueOf(deckType.replace('_', ' '))),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
     }
 
     private List<String> getDeck(Game game, String deckType) {

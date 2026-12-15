@@ -37,8 +37,6 @@ class SisterShipAcd2ButtonHandler {
             }
         }
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getMessageChannel(),
-                Texts.getBean().render(Msg.of("ac.effect.sister"), Lang.of(game), game),
-                buttons);
+                event.getMessageChannel(), Texts.getBean().build(Msg.of("ac.effect.sister"), Lang.of(game)), buttons);
     }
 }

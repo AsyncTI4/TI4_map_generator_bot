@@ -28,12 +28,11 @@ class Speaker extends GameStateSubcommand {
         Player player = getPlayer();
         game.setSpeakerUserID(player.getUserID());
         String msg = Texts.getBean()
-                .render(
+                .build(
                         Msg.of("common.action.speaker.speaker")
                                 .with("actor", MiscEmojis.SpeakerToken)
                                 .with("target", player.getRepresentationNoPing()),
-                        Lang.of(game),
-                        game);
+                        Lang.of(game));
         MessageHelper.sendMessageToEventChannel(event, msg);
     }
 }

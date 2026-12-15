@@ -22,10 +22,9 @@ class FollowStrategyCardButtonHandler {
         int sc = NumberUtils.toInt(StringUtils.substringAfter(buttonID, "requestAllFollow_"));
         event.getMessage()
                 .reply(Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("scs.follow.pause").with("ping", MegagameGroupService.pingForSc(game, sc)),
-                                Lang.of(game),
-                                game))
+                                Lang.of(game)))
                 .queue(Consumers.nop(), BotLogger::catchRestError);
     }
 }

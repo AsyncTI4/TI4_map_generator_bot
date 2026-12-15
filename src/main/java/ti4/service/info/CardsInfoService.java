@@ -820,7 +820,7 @@ public class CardsInfoService {
         }
         RiftSetModeService.addCapturedUnitsButton(buttons, game);
 
-        String message = Texts.getBean().render(Msg.of("cardsinfo.buttons.prompt"), lang, game);
+        String message = Texts.getBean().build(Msg.of("cardsinfo.buttons.prompt"), lang);
 
         // Refresh the various buttons if they're the last message in the thread
         playerCardsInfoThread

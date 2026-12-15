@@ -127,31 +127,28 @@ final class GameOptionButtonHandler {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("common.gameOption.someoneHasSaidThey")
                                                 .with("declaration", String.valueOf(declaration)),
-                                        Lang.of(game),
-                                        game));
+                                        Lang.of(game)));
             } else {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("common.gameOption.someoneHasSaidTheyPrefer")
                                                 .with("declaration", String.valueOf(declaration)),
-                                        Lang.of(game),
-                                        game));
+                                        Lang.of(game)));
             }
         } else {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.gameOption.someoneHasChangedTheirPreference")
                                             .with("old", String.valueOf(old))
                                             .with("declaration", String.valueOf(declaration)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         }
         game.setStoredValue(player.getUserID() + "anonDeclare", declaration);
     }

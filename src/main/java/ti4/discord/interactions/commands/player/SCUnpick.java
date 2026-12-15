@@ -42,10 +42,9 @@ class SCUnpick extends GameStateSubcommand {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.action.sCUnpick.pick").with("player", player.getRepresentation()),
-                                Lang.of(game),
-                                game),
+                                Lang.of(game)),
                 scButtons);
     }
 }

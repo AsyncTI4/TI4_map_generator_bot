@@ -205,8 +205,7 @@ public class LostLegciesExploreHandler {
         if (player.getTg() < 2) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("explore.lostLegciesExplore.doNotEnoughTradeGoods"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("explore.lostLegciesExplore.doNotEnoughTradeGoods"), Lang.of(game)));
             return;
         }
 
@@ -626,15 +625,14 @@ public class LostLegciesExploreHandler {
         Tile tile = game.getTileByPosition(tilePos);
         if (asyncId == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.shipMissing"), Lang.of(game), game));
+                    event.getMessageChannel(), Texts.getBean().build(Msg.of("common.game.shipMissing"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }
         if (tile == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.systemMissing"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.game.systemMissing"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -653,8 +651,7 @@ public class LostLegciesExploreHandler {
         }
         if (destinations.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.adjacent"), Lang.of(game), game));
+                    event.getMessageChannel(), Texts.getBean().build(Msg.of("common.game.adjacent"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -680,10 +677,9 @@ public class LostLegciesExploreHandler {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("explore.lostLegciesExplore.couldNotResolveMovementSelection"),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -698,15 +694,13 @@ public class LostLegciesExploreHandler {
         if (origTile == null || destTile == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("explore.lostLegciesExplore.couldNotFindOriginalOr"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("explore.lostLegciesExplore.couldNotFindOriginalOr"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }
         if (unit == null || unitKey == null || origTile.getSpaceUnitHolder().getUnitCount(unitKey) < 1) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.shipMissing"), Lang.of(game), game));
+                    event.getMessageChannel(), Texts.getBean().build(Msg.of("common.game.shipMissing"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -714,7 +708,7 @@ public class LostLegciesExploreHandler {
                 || FoWHelper.otherPlayersHaveShipsInSystem(player, destTile, game)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.systemIneligible"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.game.systemIneligible"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }

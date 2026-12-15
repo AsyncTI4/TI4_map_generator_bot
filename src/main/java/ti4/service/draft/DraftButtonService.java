@@ -43,8 +43,7 @@ public class DraftButtonService {
         DraftManager draftManager = game.getDraftManager();
         if (draftManager.getDraftables().isEmpty() && draftManager.getOrchestrator() == null) {
             handleButtonResult(
-                    event,
-                    USER_MISTAKE_PREFIX + Texts.getBean().render(Msg.of("setup.draft.cleared"), Lang.of(game), game));
+                    event, USER_MISTAKE_PREFIX + Texts.getBean().build(Msg.of("setup.draft.cleared"), Lang.of(game)));
             return;
         }
         String outcome = draftManager.routeCommand(event, player, innerButtonID, DraftManager.CommandSource.BUTTON);

@@ -48,12 +48,11 @@ class SetupStartingFleet extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.setupBotPlayer.factionNotValidValidOptions")
                                             .with("faction", String.valueOf(faction))
                                             .with("factionids", String.valueOf(Mapper.getFactionIDs())),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
 
@@ -75,11 +74,10 @@ class SetupStartingFleet extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.setupStartingFleet.positionNotValidSelectValid")
                                             .with("positionHS", String.valueOf(positionHS)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         }
     }
 }

@@ -45,7 +45,7 @@ public final class AtokeraHeroButton implements PostMovementAbilityButton {
         Tile tile = game.getTileByPosition(game.getActiveSystem());
         if (tile == null) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.activeSystemMissing"), Lang.of(game), game));
+                    event, Texts.getBean().build(Msg.of("common.game.activeSystemMissing"), Lang.of(game)));
             return;
         }
         PurgeHeroService.purgeHeroPreamble(event, player, game, "atokerahero", "Kapoko Vui, the Atokera hero");

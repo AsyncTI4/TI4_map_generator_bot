@@ -36,10 +36,9 @@ class AddAdjacencyOverrideList extends GameStateSubcommand {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("common.addAdjacencyOverrideList.invalidAdjacencySettings"),
-                                        Lang.of(getGame()),
-                                        getGame()));
+                                        Lang.of(getGame())));
                 return;
             }
 
@@ -62,10 +61,9 @@ class AddAdjacencyOverrideList extends GameStateSubcommand {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("common.addAdjacencyOverrideList.invalidAdjacencySettings"),
-                                        Lang.of(getGame()),
-                                        getGame()));
+                                        Lang.of(getGame())));
                 return;
             }
 

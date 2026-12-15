@@ -236,11 +236,10 @@ public class SliceDraftable extends SinglePickDraftable {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("setup.sliceDraftable.weCouldnTGenerateAcceptable")
                                                 .with("outcome", String.valueOf(outcome.failureReason())),
-                                        Lang.of(game),
-                                        game));
+                                        Lang.of(game)));
                 BotLogger.info(new LogOrigin(game), "Nucleus generation failed: " + outcome.failureReason());
                 return;
             }
@@ -248,10 +247,7 @@ public class SliceDraftable extends SinglePickDraftable {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
                         Texts.getBean()
-                                .render(
-                                        Msg.of("setup.sliceDraftable.weCouldnTGenerateAcceptableMap"),
-                                        Lang.of(game),
-                                        game));
+                                .build(Msg.of("setup.sliceDraftable.weCouldnTGenerateAcceptableMap"), Lang.of(game)));
                 BotLogger.error(new LogOrigin(game), "Nucleus generation failed without giving a reason.");
                 return;
             }
@@ -322,10 +318,7 @@ public class SliceDraftable extends SinglePickDraftable {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
                         Texts.getBean()
-                                .render(
-                                        Msg.of("setup.sliceDraftable.couldNotGenerateSlicesCurrent"),
-                                        Lang.of(game),
-                                        game));
+                                .build(Msg.of("setup.sliceDraftable.couldNotGenerateSlicesCurrent"), Lang.of(game)));
             }
         });
 

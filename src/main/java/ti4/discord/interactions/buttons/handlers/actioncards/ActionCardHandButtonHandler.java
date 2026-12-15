@@ -155,7 +155,7 @@ class ActionCardHandButtonHandler {
         }
         if (drawHydromorphic && !player.hasTech("thmorphag")) {
             MessageHelper.sendEphemeralMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("ac.effect.relays"), Lang.of(game), game));
+                    event, Texts.getBean().build(Msg.of("ac.effect.relays"), Lang.of(game)));
             return;
         }
 
@@ -163,7 +163,7 @@ class ActionCardHandButtonHandler {
 
         if (channel == null) {
             event.getChannel()
-                    .sendMessage(Texts.getBean().render(Msg.of("ac.effect.noChannel"), Lang.of(game), game))
+                    .sendMessage(Texts.getBean().build(Msg.of("ac.effect.noChannel"), Lang.of(game)))
                     .queue(Consumers.nop(), BotLogger::catchRestError);
             return;
         }
@@ -214,7 +214,7 @@ class ActionCardHandButtonHandler {
                 ActionCardHelper.drawActionCards(player, 1);
                 List<Button> systemButtons = StartTurnService.getStartOfTurnButtons(player, game, true, event);
                 MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, Texts.getBean().render(Msg.of("ac.effect.next"), Lang.of(game), game), systemButtons);
+                        channel2, Texts.getBean().build(Msg.of("ac.effect.next"), Lang.of(game)), systemButtons);
             }
             ButtonHelper.checkACLimit(game, player);
             if (!retainButtons) {
@@ -386,7 +386,7 @@ class ActionCardHandButtonHandler {
     }
 
     private static String text(Msg msg, SupportedLanguage lang, Game game) {
-        return Texts.getBean().render(msg, lang, game);
+        return Texts.getBean().build(msg, lang);
     }
 
     @ButtonHandler("drawActionCards_")

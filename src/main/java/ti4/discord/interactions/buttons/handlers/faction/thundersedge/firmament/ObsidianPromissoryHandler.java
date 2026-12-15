@@ -75,7 +75,7 @@ public class ObsidianPromissoryHandler {
         buttons.add(Buttons.DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Texts.getBean().render(Msg.of("common.game.influence"), Lang.of(game), game),
+                Texts.getBean().build(Msg.of("common.game.influence"), Lang.of(game)),
                 buttons);
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         List<Button> neighborButtons = new ArrayList<>();
@@ -104,10 +104,7 @@ public class ObsidianPromissoryHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
-                                    Msg.of("common.obsidianPromissory.couldNotResolveNeighborPass"),
-                                    Lang.of(game),
-                                    game));
+                            .build(Msg.of("common.obsidianPromissory.couldNotResolveNeighborPass"), Lang.of(game)));
             return;
         }
         String id = "naaluHeroSend_" + p2.getFaction() + "_" + malevolencyIndex;

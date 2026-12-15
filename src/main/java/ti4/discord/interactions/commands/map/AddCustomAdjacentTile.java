@@ -39,10 +39,7 @@ class AddCustomAdjacentTile extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
-                                    Msg.of("common.addCustomAdjacentTile.badDataTryAgainExample"),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                            .build(Msg.of("common.addCustomAdjacentTile.badDataTryAgainExample"), Lang.of(getGame())));
             return;
         }
 

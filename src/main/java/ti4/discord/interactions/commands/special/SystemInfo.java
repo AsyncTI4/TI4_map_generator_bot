@@ -96,11 +96,10 @@ class SystemInfo extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     channel,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.systemInfo.noVisibility")
                                             .with("tile", String.valueOf(tile.getPosition())),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
 

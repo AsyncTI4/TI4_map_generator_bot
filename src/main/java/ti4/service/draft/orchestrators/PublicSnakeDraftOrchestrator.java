@@ -169,22 +169,14 @@ public class PublicSnakeDraftOrchestrator extends DraftOrchestrator {
         // Ensure this is the current player
         if (!playerUserId.equals(getCurrentPlayer(playerOrder))) {
             return DraftButtonService.USER_MISTAKE_PREFIX
-                    + Texts.getBean()
-                            .render(
-                                    Msg.of("setup.draft.snake.wrongTurn"),
-                                    Lang.of(draftManager.getGame()),
-                                    draftManager.getGame());
+                    + Texts.getBean().build(Msg.of("setup.draft.snake.wrongTurn"), Lang.of(draftManager.getGame()));
         }
         // Ensure no one else has picked this choice
         if (!draftManager
                 .getPlayersWithChoiceKey(choice.type(), choice.choiceKey())
                 .isEmpty()) {
             return DraftButtonService.USER_MISTAKE_PREFIX
-                    + Texts.getBean()
-                            .render(
-                                    Msg.of("setup.draft.snake.taken"),
-                                    Lang.of(draftManager.getGame()),
-                                    draftManager.getGame());
+                    + Texts.getBean().build(Msg.of("setup.draft.snake.taken"), Lang.of(draftManager.getGame()));
         }
 
         // Persist the choice in Player State.
@@ -197,33 +189,14 @@ public class PublicSnakeDraftOrchestrator extends DraftOrchestrator {
         StringBuilder sb = new StringBuilder();
         sb.append(player.getPing())
                 .append(" "
-                        + Texts.getBean()
-                                .render(
-                                        Msg.of("setup.draft.snake.picked"),
-                                        Lang.of(draftManager.getGame()),
-                                        draftManager.getGame())
+                        + Texts.getBean().build(Msg.of("setup.draft.snake.picked"), Lang.of(draftManager.getGame()))
                         + " ");
         if (source == CommandSource.DETERMINISTIC_PICK) {
-            sb.append(Texts.getBean()
-                            .render(
-                                    Msg.of("setup.draft.snake.auto"),
-                                    Lang.of(draftManager.getGame()),
-                                    draftManager.getGame())
-                    + " ");
+            sb.append(Texts.getBean().build(Msg.of("setup.draft.snake.auto"), Lang.of(draftManager.getGame())) + " ");
         } else if (source == CommandSource.SLASH_COMMAND) {
-            sb.append(Texts.getBean()
-                            .render(
-                                    Msg.of("setup.draft.snake.forced"),
-                                    Lang.of(draftManager.getGame()),
-                                    draftManager.getGame())
-                    + " ");
+            sb.append(Texts.getBean().build(Msg.of("setup.draft.snake.forced"), Lang.of(draftManager.getGame())) + " ");
         } else if (source == CommandSource.QUEUED_PICK) {
-            sb.append(Texts.getBean()
-                            .render(
-                                    Msg.of("setup.draft.snake.queued"),
-                                    Lang.of(draftManager.getGame()),
-                                    draftManager.getGame())
-                    + " ");
+            sb.append(Texts.getBean().build(Msg.of("setup.draft.snake.queued"), Lang.of(draftManager.getGame())) + " ");
         }
 
         sb.append(DraftMessages.choice(draftManager.getGame(), choice)).append("!");

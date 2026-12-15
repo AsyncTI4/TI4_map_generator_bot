@@ -37,18 +37,15 @@ public class TfBlessResolver implements EdictResolver {
         clearResolved(game);
 
         if (game.isFowMode()) {
-            String tyrantMsg = Texts.getBean().render(Msg.of("agenda.edict.all"), Lang.of(game), game);
-            String otherMsg = Texts.getBean().render(Msg.of("agenda.edict.one"), Lang.of(game), game);
+            String tyrantMsg = Texts.getBean().build(Msg.of("agenda.edict.all"), Lang.of(game));
+            String otherMsg = Texts.getBean().build(Msg.of("agenda.edict.one"), Lang.of(game));
             for (Player p2 : game.getRealPlayers()) {
                 String msg2 = playerPing(p2, p2.equals(player) ? tyrantMsg : otherMsg);
                 MessageHelper.sendMessageToChannelWithButtons(p2.getCorrectChannel(), msg2, blessButtons(game));
             }
         } else {
             String addl = Texts.getBean()
-                    .render(
-                            Msg.of("agenda.edict.boons").with("player", player.getRepresentation()),
-                            Lang.of(game),
-                            game);
+                    .build(Msg.of("agenda.edict.boons").with("player", player.getRepresentation()), Lang.of(game));
             MessageHelper.sendMessageToChannelWithButtons(
                     game.getMainGameChannel(), gamePing(game, addl), blessButtons(game));
         }
@@ -79,7 +76,7 @@ public class TfBlessResolver implements EdictResolver {
     private static void blessBoonTg(ButtonInteractionEvent event, Game game, String buttonID, Player player) {
         if (alreadyResolved(player)) {
             MessageHelper.sendEphemeralMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("agenda.edict.resolved"), Lang.of(game), game));
+                    event, Texts.getBean().build(Msg.of("agenda.edict.resolved"), Lang.of(game)));
             return;
         }
         player.setStoredValue(buttonID, "y");
@@ -87,10 +84,9 @@ public class TfBlessResolver implements EdictResolver {
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("agenda.edict.gained").with("player", player.getRepresentation()),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
         player.setTg(player.getTg() + 3);
         ButtonHelperAbilities.pillageCheck(player, game);
         ButtonHelperAgents.resolveArtunoCheck(player, 3);
@@ -102,7 +98,7 @@ public class TfBlessResolver implements EdictResolver {
     private static void blessBoonAC(ButtonInteractionEvent event, Game game, String buttonID, Player player) {
         if (alreadyResolved(player)) {
             MessageHelper.sendEphemeralMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("agenda.edict.resolved"), Lang.of(game), game));
+                    event, Texts.getBean().build(Msg.of("agenda.edict.resolved"), Lang.of(game)));
             return;
         }
         player.setStoredValue(buttonID, "y");
@@ -114,7 +110,7 @@ public class TfBlessResolver implements EdictResolver {
     private static void blessBoonCC(ButtonInteractionEvent event, Game game, String buttonID, Player player) {
         if (alreadyResolved(player)) {
             MessageHelper.sendEphemeralMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("agenda.edict.resolved"), Lang.of(game), game));
+                    event, Texts.getBean().build(Msg.of("agenda.edict.resolved"), Lang.of(game)));
             return;
         }
         player.setStoredValue(buttonID, "y");

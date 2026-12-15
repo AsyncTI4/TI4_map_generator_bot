@@ -34,7 +34,7 @@ class ActionCardHelperTest {
             messages.verify(() -> MessageHelper.sendMessageToChannel(
                     eq(channel), message.capture(), eq(SupportedLanguage.EN), eq(game)));
         }
-        assertThat(Texts.getBean().render(message.getValue(), SupportedLanguage.EN, game))
+        assertThat(Texts.getBean().build(message.getValue(), SupportedLanguage.EN))
                 .isEqualTo("Action card ID 1234 not found. Check the ID and try again.");
     }
 

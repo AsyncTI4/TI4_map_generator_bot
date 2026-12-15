@@ -114,7 +114,7 @@ public final class FlorzenAgent extends TargetedAgent {
         if (!moveAttachment(game, source, destination, attachment)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.attachmentGone"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.game.attachmentGone"), Lang.of(game)));
             return;
         }
         MessageHelper.sendMessageToChannel(

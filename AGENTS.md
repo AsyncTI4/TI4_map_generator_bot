@@ -196,7 +196,7 @@ A single action row can hold **either** up to 5 buttons **or** one select menu â
 - **Localization (i18n).** The translation layer in `ti4.i18n` is dark (English only) until a flow is migrated.
   - Bot text for a migrated flow goes in `src/main/resources/i18n/messages/<area>.properties`, keyed
     `<area>.<flow>.<sentence>`: one whole sentence per key, never a fragment, and English text is never a key.
-  - Render through `Msg` / `Arg` / `Texts` (`Texts.getBean().render(msg, lang, game)`), never Spring `getMessage`.
+  - Build text through `Msg` / `Arg` / `Texts` (`Texts.getBean().build(msg, lang)`), never Spring `getMessage`.
     Use `Plural` for counts in migrated code; `#` groups digits (1,000), so counts that can reach 1000 need
     `{count, number, ::group-off}`.
   - In patterns write a literal apostrophe as `''` and quote literal braces (`'{'`); a leading space needs `\u0020`.

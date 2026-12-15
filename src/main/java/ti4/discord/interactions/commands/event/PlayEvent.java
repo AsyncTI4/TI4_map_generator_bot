@@ -43,9 +43,7 @@ class PlayEvent extends GameStateSubcommand {
             eventNumericalID = Integer.parseInt(eventIDOption);
         } catch (Exception e) {
             MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean()
-                            .render(Msg.of("common.playEvent.eventIdMustBeNumeric"), Lang.of(getGame()), getGame()));
+                    event, Texts.getBean().build(Msg.of("common.playEvent.eventIdMustBeNumeric"), Lang.of(getGame())));
             return;
         }
 
@@ -54,11 +52,10 @@ class PlayEvent extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.playEvent.playerDoesNotEventHand")
                                             .with("eventNumericalID", String.valueOf(eventNumericalID)),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                                    Lang.of(getGame())));
             return;
         }
 
@@ -73,11 +70,10 @@ class PlayEvent extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.playEvent.eventIdCouldNotBe")
                                             .with("eventID", String.valueOf(eventID)),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                                    Lang.of(getGame())));
             return;
         }
 
@@ -100,11 +96,10 @@ class PlayEvent extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.playEvent.eventNowEffect")
                                             .with("eventModel", String.valueOf(eventModel.getAlias())),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         }
     }
 }

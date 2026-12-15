@@ -34,7 +34,7 @@ class NaaluButtonHandler {
         } else {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.naalu.oracleNaaluHeroWasNot"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.naalu.oracleNaaluHeroWasNot"), Lang.of(game)));
         }
         ButtonHelper.sendForcedPNSendButtonsToOtherPlayers(
                 game,

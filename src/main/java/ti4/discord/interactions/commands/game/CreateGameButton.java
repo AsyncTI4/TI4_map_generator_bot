@@ -57,10 +57,7 @@ class CreateGameButton extends Subcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
-                                    Msg.of("setup.createGameButton.provideAtLeastOneValid"),
-                                    Lang.of(event, null),
-                                    null));
+                            .build(Msg.of("setup.createGameButton.provideAtLeastOneValid"), Lang.of(event, null)));
             return;
         }
 
@@ -79,11 +76,10 @@ class CreateGameButton extends Subcommand {
                 "addSillyName~MDL", Msg.of("setup.createGameButton.setGameName.button"), Lang.of(event, null)));
 
         String message = Texts.getBean()
-                .render(
+                .build(
                         Msg.of("common.action.createGameButton.verify")
                                 .with("actor", CreateGameButtonHandler.generateMemberListMessage(members, gameFunName)),
-                        Lang.of(event, null),
-                        null);
+                        Lang.of(event, null));
         MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, buttons);
     }
 }

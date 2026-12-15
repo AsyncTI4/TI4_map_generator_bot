@@ -31,11 +31,10 @@ class SearchForGame extends GameStateSubcommand {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.searchForGame.hereSRequestedChannels")
                                         .with("tableTalkLink", String.valueOf(tableTalkLink))
                                         .with("gameChannelLink", String.valueOf(gameChannelLink)),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
     }
 }

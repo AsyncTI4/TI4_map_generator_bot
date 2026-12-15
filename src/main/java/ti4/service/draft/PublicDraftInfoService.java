@@ -191,9 +191,9 @@ public class PublicDraftInfoService {
             if (userId.equals(currentPlayer)) sb.append("**__");
             sb.append(player.getUserName());
             if (userId.equals(currentPlayer))
-                sb.append("   <- " + Texts.getBean().render(Msg.of("setup.draft.current"), Lang.of(game), game));
+                sb.append("   <- " + Texts.getBean().build(Msg.of("setup.draft.current"), Lang.of(game)));
             if (userId.equals(nextPlayer))
-                sb.append("   <- " + Texts.getBean().render(Msg.of("setup.draft.next"), Lang.of(game), game));
+                sb.append("   <- " + Texts.getBean().build(Msg.of("setup.draft.next"), Lang.of(game)));
             if (userId.equals(currentPlayer)) sb.append("__**");
             if (userId.equals(nextPlayer)) sb.append("*");
 

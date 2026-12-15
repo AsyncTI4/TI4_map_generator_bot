@@ -80,7 +80,7 @@ public class Ban extends GameStateSubcommand {
                 if (list == null) {
                     MessageHelper.sendMessageToChannel(
                             event.getMessageChannel(),
-                            Texts.getBean().render(Msg.of("common.game.bans"), Lang.of(game), game));
+                            Texts.getBean().build(Msg.of("common.game.bans"), Lang.of(game)));
                     return;
                 }
                 sb.append(banService.applyBanList(game, list));

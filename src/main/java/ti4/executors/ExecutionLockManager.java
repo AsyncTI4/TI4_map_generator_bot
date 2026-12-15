@@ -135,11 +135,10 @@ public class ExecutionLockManager {
                 MessageHelper.sendMessageToChannel(
                         messageChannel,
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("common.executionLockManager.botHasnTFinishedProcessing")
                                                 .with("lockName", String.valueOf(lockName)),
-                                        Lang.forChannel(messageChannel),
-                                        null));
+                                        Lang.forChannel(messageChannel)));
             } else {
                 BotLogger.warning("The bot hasn't finished processing the last task for " + lockName + ".");
             }

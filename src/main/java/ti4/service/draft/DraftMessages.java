@@ -26,12 +26,12 @@ public class DraftMessages {
         }
 
         public String text(Game game) {
-            return Texts.getBean().render(title, Lang.of(game), game);
+            return Texts.getBean().build(title, Lang.of(game));
         }
 
         public boolean matches(String content) {
             for (SupportedLanguage language : SupportedLanguage.values()) {
-                String label = Texts.getBean().render(title, language, null);
+                String label = Texts.getBean().build(title, language);
                 if (this == SUMMARY ? content.startsWith(label) : content.equals(label)) return true;
             }
             return false;
@@ -39,8 +39,8 @@ public class DraftMessages {
     }
 
     public String prompt(Game game, Player player) {
-        if (player == null) return Texts.getBean().render(Msg.of("setup.draft.idle"), Lang.of(game), game);
-        return Texts.getBean().render(Msg.of("setup.draft.up").with("player", player.getPing()), Lang.of(game), game);
+        if (player == null) return Texts.getBean().build(Msg.of("setup.draft.idle"), Lang.of(game));
+        return Texts.getBean().build(Msg.of("setup.draft.up").with("player", player.getPing()), Lang.of(game));
     }
 
     public String category(Game game, Draftable draftable) {
@@ -52,7 +52,7 @@ public class DraftMessages {
             case "SpeakerOrder" -> Msg.of("setup.draft.category.SpeakerOrder");
             default -> null;
         };
-        return label == null ? draftable.getDisplayName() : Texts.getBean().render(label, Lang.of(game), game);
+        return label == null ? draftable.getDisplayName() : Texts.getBean().build(label, Lang.of(game));
     }
 
     public String factionName(String alias, String fallback, SupportedLanguage language) {
@@ -73,21 +73,19 @@ public class DraftMessages {
                 choice.identifyingEmoji() + " **"
                         + factionName(choice.choiceKey(), choice.unformattedName(), Lang.of(game)) + "**";
             case "Slice" ->
-                Texts.getBean().render(Msg.of("setup.draft.slice").with("id", choice.choiceKey()), Lang.of(game), game);
+                Texts.getBean().build(Msg.of("setup.draft.slice").with("id", choice.choiceKey()), Lang.of(game));
             case "SpeakerOrder" ->
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("setup.draft.order")
                                         .with("id", choice.choiceKey().replaceFirst("^pick", "")),
-                                Lang.of(game),
-                                game);
+                                Lang.of(game));
             case "Seat" ->
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("setup.draft.seat")
                                         .with("id", choice.choiceKey().replaceFirst("^seat", "")),
-                                Lang.of(game),
-                                game);
+                                Lang.of(game));
             default -> choice.formattedName();
         };
     }

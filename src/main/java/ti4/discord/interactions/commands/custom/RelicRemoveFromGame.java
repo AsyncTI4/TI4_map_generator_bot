@@ -25,12 +25,10 @@ class RelicRemoveFromGame extends GameStateSubcommand {
                 getGame().removeRelicFromGame(event.getOption(Constants.RELIC).getAsString());
         if (removed) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.game.relicRemoved"), Lang.of(getGame()), getGame()));
+                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.relicRemoved"), Lang.of(getGame())));
         } else {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.game.relicMissing"), Lang.of(getGame()), getGame()));
+                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.relicMissing"), Lang.of(getGame())));
         }
     }
 

@@ -83,7 +83,7 @@ public final class CeldauriAgent extends TargetedAgent {
         if (game.getTileFromPlanet(planet) == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.planetUnknown"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.game.planetUnknown"), Lang.of(game)));
             return;
         }
         if (!canPay(player)) {

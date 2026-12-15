@@ -45,8 +45,8 @@ public class ShowActionCardsService {
                     .forEach(unplayedACs::add);
             Collections.sort(unplayedACs);
         }
-        String title = Texts.getBean()
-                .render(Msg.of("common.browse.acTitle").with("name", game.getName()), Lang.of(game), game);
+        String title =
+                Texts.getBean().build(Msg.of("common.browse.acTitle").with("name", game.getName()), Lang.of(game));
         String actionCardString = unplayedActionCardsText(unplayedACs, title, showFullText, game);
         MessageHelper.sendMessageToChannelWithButton(
                 event.getMessageChannel(),
@@ -113,8 +113,8 @@ public class ShowActionCardsService {
                 .filter(x -> ActionCardHelper.isDiscardVisible(game, hideUnplayed, x.getKey()))
                 .toList();
         String title = hideUnplayed
-                ? Texts.getBean().render(Msg.of("common.browse.played"), Lang.of(game), game)
-                : Texts.getBean().render(Msg.of("common.browse.discard"), Lang.of(game), game);
+                ? Texts.getBean().build(Msg.of("common.browse.played"), Lang.of(game))
+                : Texts.getBean().build(Msg.of("common.browse.discard"), Lang.of(game));
         return acDiscardText(showFullText, discards, title, game);
     }
 
@@ -125,7 +125,7 @@ public class ShowActionCardsService {
                 .filter(x -> ActionCardHelper.isDiscardVisible(game, hideUnplayed, x.getKey()))
                 .toList();
         if (!purged.isEmpty()) {
-            String title = Texts.getBean().render(Msg.of("common.browse.removed"), Lang.of(game), game);
+            String title = Texts.getBean().build(Msg.of("common.browse.removed"), Lang.of(game));
             return acDiscardText(showFullText, purged, title, game);
         }
         return null;
@@ -137,10 +137,9 @@ public class ShowActionCardsService {
                 .toList();
         if (!dataSkimmer.isEmpty()) {
             String title = Texts.getBean()
-                    .render(
+                    .build(
                             Msg.of("common.browse.on").with("card", FactionEmojis.Ralnel + " _Data Skimmer_"),
-                            Lang.of(game),
-                            game);
+                            Lang.of(game));
             return acDiscardText(showFullText, dataSkimmer, title, game);
         }
         return null;
@@ -152,10 +151,9 @@ public class ShowActionCardsService {
                 .toList();
         if (!metamorphic.isEmpty()) {
             String title = Texts.getBean()
-                    .render(
+                    .build(
                             Msg.of("common.browse.on").with("card", FactionEmojis.morpha + " _Metamorphic_"),
-                            Lang.of(game),
-                            game);
+                            Lang.of(game));
             return acDiscardText(showFullText, metamorphic, title, game);
         }
         return null;
@@ -167,11 +165,10 @@ public class ShowActionCardsService {
                 .toList();
         if (!garbozia.isEmpty()) {
             String title = Texts.getBean()
-                    .render(
+                    .build(
                             Msg.of("common.browse.on")
                                     .with("card", MiscEmojis.LegendaryPlanet + " _Dok 'N Pic's Salvage Yard_"),
-                            Lang.of(game),
-                            game);
+                            Lang.of(game));
             return acDiscardText(showFullText, garbozia, title, game);
         }
         return null;
@@ -264,11 +261,10 @@ public class ShowActionCardsService {
                 MessageHelper.sendMessageToChannel(
                         game.getActionsChannel(),
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("common.showActionCards.nullActionCardId")
                                                 .with("ac", String.valueOf(ac)),
-                                        Lang.of(game),
-                                        game));
+                                        Lang.of(game)));
             }
         });
 

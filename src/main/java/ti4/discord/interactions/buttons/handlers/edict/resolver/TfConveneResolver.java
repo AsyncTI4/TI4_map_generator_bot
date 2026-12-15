@@ -42,12 +42,12 @@ public class TfConveneResolver implements EdictResolver {
         }
         MessageHelper.sendMessageToChannelWithEmbeds(
                 player.getCorrectChannel(),
-                Texts.getBean().render(Msg.of("agenda.edict.revealed"), Lang.of(game), game),
+                Texts.getBean().build(Msg.of("agenda.edict.revealed"), Lang.of(game)),
                 embeds);
 
         Player speaker = game.getSpeaker();
         String addl = Texts.getBean()
-                .render(Msg.of("agenda.edict.assign").with("player", player.getRepresentation()), Lang.of(game), game);
+                .build(Msg.of("agenda.edict.assign").with("player", player.getRepresentation()), Lang.of(game));
         MessageHelper.sendMessageToChannelWithButtons(speaker.getCorrectChannel(), playerPing(speaker, addl), buttons);
     }
 
@@ -60,14 +60,13 @@ public class TfConveneResolver implements EdictResolver {
             game.removeStoredValue("conveneStarter");
             game.setStoredValue("convenePlayers", game.getStoredValue("convenePlayers") + tyrant.getFaction());
             String msg = Texts.getBean()
-                    .render(
+                    .build(
                             Msg.of("agenda.edict.obtained")
                                     .with("player", tyrant.getRepresentation())
                                     .with("ability", Mapper.getTech(cardID).getName()),
-                            Lang.of(game),
-                            game);
+                            Lang.of(game));
             if (game.isVeiledHeartMode()) {
-                msg += " " + Texts.getBean().render(Msg.of("agenda.edict.veiled"), Lang.of(game), game);
+                msg += " " + Texts.getBean().build(Msg.of("agenda.edict.veiled"), Lang.of(game));
                 VeiledHeartService.doSilentAction(
                         VeiledHeartService.VeiledCardAction.DRAW,
                         VeiledHeartService.VeiledCardType.ABILITY,
@@ -94,29 +93,26 @@ public class TfConveneResolver implements EdictResolver {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("agenda.edict.recipient")
                                             .with("player", player.getRepresentation())
                                             .with(
                                                     "ability",
                                                     Mapper.getTech(cardID).getName()),
-                                    Lang.of(game),
-                                    game),
+                                    Lang.of(game)),
                     buttons);
         }
 
         Player tyrant = EdictResolveButtonHandler.getEdictResolver(game);
         String msg = game.isFowMode()
                 ? Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("agenda.edict.below").with("player", tyrant.getRepresentationUnfogged()),
-                                Lang.of(game),
-                                game)
+                                Lang.of(game))
                 : Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("agenda.edict.above").with("player", tyrant.getRepresentationUnfogged()),
-                                Lang.of(game),
-                                game);
+                                Lang.of(game));
         if (game.isFowMode()) {
             if (player.isSpeaker()) {
                 List<Button> buttons = event.getMessage().getComponentTree().findAll(Button.class).stream()
@@ -142,14 +138,13 @@ public class TfConveneResolver implements EdictResolver {
         game.setStoredValue("convenePlayers", game.getStoredValue("convenePlayers") + p2.getFaction());
 
         String msg = Texts.getBean()
-                .render(
+                .build(
                         Msg.of("agenda.edict.obtained")
                                 .with("player", p2.getRepresentation())
                                 .with("ability", Mapper.getTech(cardID).getName()),
-                        Lang.of(game),
-                        game);
+                        Lang.of(game));
         if (game.isVeiledHeartMode()) {
-            msg += " " + Texts.getBean().render(Msg.of("agenda.edict.veiled"), Lang.of(game), game);
+            msg += " " + Texts.getBean().build(Msg.of("agenda.edict.veiled"), Lang.of(game));
             VeiledHeartService.doSilentAction(
                     VeiledHeartService.VeiledCardAction.DRAW, VeiledHeartService.VeiledCardType.ABILITY, p2, cardID);
         } else {

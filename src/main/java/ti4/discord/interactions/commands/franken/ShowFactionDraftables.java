@@ -28,8 +28,7 @@ public class ShowFactionDraftables extends Subcommand {
         if (!Mapper.isValidFaction(faction)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .render(Msg.of("setup.showFactionDraftables.notValidFaction"), Lang.of(event, null), null));
+                    Texts.getBean().build(Msg.of("setup.showFactionDraftables.notValidFaction"), Lang.of(event, null)));
             return;
         }
 

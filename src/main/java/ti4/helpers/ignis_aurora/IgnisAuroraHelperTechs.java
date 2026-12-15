@@ -49,7 +49,7 @@ public final class IgnisAuroraHelperTechs {
                         CardEmojis.SecretObjective));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        Texts.getBean().render(Msg.of("common.game.resolveButtons"), Lang.of(game), game),
+                        Texts.getBean().build(Msg.of("common.game.resolveButtons"), Lang.of(game)),
                         buttons);
             }
             case "stellarcorridors" -> postStellarCorridors(event, game, player);
@@ -95,10 +95,7 @@ public final class IgnisAuroraHelperTechs {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
-                                Msg.of("common.ignisAuroraHelperTechs.useButtonsRemoveOneCommand"),
-                                Lang.of(game),
-                                game),
+                        .build(Msg.of("common.ignisAuroraHelperTechs.useButtonsRemoveOneCommand"), Lang.of(game)),
                 buttons);
     }
 }

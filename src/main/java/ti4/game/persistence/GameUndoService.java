@@ -165,8 +165,7 @@ class GameUndoService {
                             "restartAllMiltyQueue", Msg.of("common.game.queuesClear.button"), Lang.of(game)));
                     MessageHelper.sendMessageToChannelWithButtons(
                             loadedGame.getMainGameChannel(),
-                            Texts.getBean()
-                                    .render(Msg.of("common.gameUndo.ifQueueCausingIssuesUse"), Lang.of(game), game),
+                            Texts.getBean().build(Msg.of("common.gameUndo.ifQueueCausingIssuesUse"), Lang.of(game)),
                             buttons);
                     break;
                 }

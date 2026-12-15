@@ -225,7 +225,6 @@ public class MiltySliceDraftableSettings extends SettingsMenu {
         }
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Texts.getBean()
-                        .render(Msg.of("common.gameSettings.numberBlueTilesPerPlayer"), Lang.of(event, null), null));
+                Texts.getBean().build(Msg.of("common.gameSettings.numberBlueTilesPerPlayer"), Lang.of(event, null)));
     }
 }

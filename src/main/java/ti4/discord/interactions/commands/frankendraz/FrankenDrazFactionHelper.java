@@ -31,8 +31,7 @@ final class FrankenDrazFactionHelper {
         if (StringUtils.isBlank(rawFaction)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .render(Msg.of("setup.frankenDrazFaction.provideFaction"), Lang.of(event, null), null));
+                    Texts.getBean().build(Msg.of("setup.frankenDrazFaction.provideFaction"), Lang.of(event, null)));
             return null;
         }
 
@@ -41,11 +40,10 @@ final class FrankenDrazFactionHelper {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.frankenDrazFaction.invalidFaction")
                                             .with("rawFaction", String.valueOf(rawFaction)),
-                                    Lang.of(event, null),
-                                    null));
+                                    Lang.of(event, null)));
             return null;
         }
         return faction;
@@ -55,8 +53,7 @@ final class FrankenDrazFactionHelper {
         if (!(game.getActiveBagDraft() instanceof FrankenDrazDraft)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .render(Msg.of("setup.frankenDrazFaction.commandCanOnlyBeUsed"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("setup.frankenDrazFaction.commandCanOnlyBeUsed"), Lang.of(game)));
             return false;
         }
         if (player.getDraftHand() == null) {
@@ -66,8 +63,7 @@ final class FrankenDrazFactionHelper {
         if (player.getDraftHand().getCategoryCount(DraftCategory.FACTION) > 0) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .render(Msg.of("setup.frankenDrazFaction.commandCanOnlyBeUsedAfter"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("setup.frankenDrazFaction.commandCanOnlyBeUsedAfter"), Lang.of(game)));
             return false;
         }
         return true;

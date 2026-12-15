@@ -27,11 +27,10 @@ class AddEvent extends GameStateSubcommand {
         boolean success = game.addEventInEffect(eventID);
         if (success) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Texts.getBean().render(Msg.of("common.game.eventAdded"), Lang.of(game), game));
+                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.eventAdded"), Lang.of(game)));
         } else {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.game.eventIdMissing"), Lang.of(game), game));
+                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.eventIdMissing"), Lang.of(game)));
         }
     }
 }

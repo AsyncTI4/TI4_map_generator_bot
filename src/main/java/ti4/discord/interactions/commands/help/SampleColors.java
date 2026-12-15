@@ -96,10 +96,7 @@ class SampleColors extends Subcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
-                                    Msg.of("common.sampleColors.noColoursFoundSomethingHas"),
-                                    Lang.of(event, null),
-                                    null));
+                            .build(Msg.of("common.sampleColors.noColoursFoundSomethingHas"), Lang.of(event, null)));
             return;
         }
 
@@ -110,11 +107,10 @@ class SampleColors extends Subcommand {
             fileUpload.setDescription(
                     hues.size() == 1
                             ? Texts.getBean()
-                                    .render(
+                                    .build(
                                             Msg.of("common.colorSamples.hue").with("hue", hues.getFirst()),
-                                            Lang.of(event, null),
-                                            null)
-                            : Texts.getBean().render(Msg.of("common.colorSamples.all"), Lang.of(event, null), null));
+                                            Lang.of(event, null))
+                            : Texts.getBean().build(Msg.of("common.colorSamples.all"), Lang.of(event, null)));
             MessageHelper.sendFileUploadToChannel(event.getChannel(), fileUpload);
         } catch (IOException e) {
             BotLogger.error(new LogOrigin(event), "Exception when closing FileUpload.", e);

@@ -65,7 +65,7 @@ public class ZephyrionLeaderHandler {
         if (p2 == null) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean().render(Msg.of("common.game.playerManual"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.game.playerManual"), Lang.of(game)));
             return;
         }
         UnitType type = Mapper.getUnitKey(AliasHandler.resolveUnit(unitTypeString), p2.getColorID())
@@ -124,10 +124,7 @@ public class ZephyrionLeaderHandler {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Texts.getBean()
-                            .render(
-                                    Msg.of("common.zephyrionLeader.couldNotResolveShipDestruction"),
-                                    Lang.of(game),
-                                    game));
+                            .build(Msg.of("common.zephyrionLeader.couldNotResolveShipDestruction"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }

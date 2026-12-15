@@ -33,7 +33,7 @@ import ti4.service.objectives.CustomObjective;
 public class GameSummaryService {
 
     public static String text(Game game, Msg message) {
-        return Texts.getBean().render(message, Lang.of(game), game);
+        return Texts.getBean().build(message, Lang.of(game));
     }
 
     private static final Color EMBED_COLOR = new Color(0x4B5D78);

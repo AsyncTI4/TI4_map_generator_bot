@@ -111,9 +111,8 @@ public class RevealPublicObjectiveService {
                 game.addCustomPO(CustomObjective.CONTROL_ORDINIAN, 2);
                 MessageHelper.sendMessageToChannel(
                         channel,
-                        Texts.getBean().render(pinged("status.reveal.stage2", game), Lang.of(game), game) + "\n"
-                                + Texts.getBean()
-                                        .render(pinged("status.reveal.controlOrdinian", game), Lang.of(game), game));
+                        Texts.getBean().build(pinged("status.reveal.stage2", game), Lang.of(game)) + "\n"
+                                + Texts.getBean().build(pinged("status.reveal.controlOrdinian", game), Lang.of(game)));
                 EmbedBuilder control = new EmbedBuilder();
                 control.setTitle(SourceEmojis.Codex + "__**Control Ordinian**__");
                 control.setDescription("Control Ordinian.");

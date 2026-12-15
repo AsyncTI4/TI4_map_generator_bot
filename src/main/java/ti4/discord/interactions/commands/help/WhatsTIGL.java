@@ -20,8 +20,7 @@ class WhatsTIGL extends Subcommand {
         if (message == null) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .render(Msg.of("common.whatsTIGL.seePinsHttpsDiscordCom"), Lang.of(event, null), null));
+                    Texts.getBean().build(Msg.of("common.whatsTIGL.seePinsHttpsDiscordCom"), Lang.of(event, null)));
             return;
         }
         MessageHelper.sendMessageToEventChannel(event, message);

@@ -25,18 +25,16 @@ public class TfForetellResolver implements EdictResolver {
         List<Button> buttons = new ArrayList<>();
         for (int loc = 1; loc <= game.getPublicObjectives1Peekable().size(); loc++) {
             String id = player.factionButtonChecker() + "foretellPeak_1_" + loc;
-            String label =
-                    Texts.getBean().render(Msg.of("agenda.edict.stage1").with("position", loc), Lang.of(game), game);
+            String label = Texts.getBean().build(Msg.of("agenda.edict.stage1").with("position", loc), Lang.of(game));
             buttons.add(Buttons.green(id, label, CardEmojis.Public1alt));
         }
         for (int loc = 1; loc <= game.getPublicObjectives2Peekable().size(); loc++) {
             String id = player.factionButtonChecker() + "foretellPeak_2_" + loc;
-            String label =
-                    Texts.getBean().render(Msg.of("agenda.edict.stage2").with("position", loc), Lang.of(game), game);
+            String label = Texts.getBean().build(Msg.of("agenda.edict.stage2").with("position", loc), Lang.of(game));
             buttons.add(Buttons.blue(id, label, CardEmojis.Public2alt));
         }
         buttons.add(Buttons.DONE_DELETE_BUTTONS.withLabel(
-                Texts.getBean().render(Msg.of("agenda.edict.finish"), Lang.of(game), game)));
+                Texts.getBean().build(Msg.of("agenda.edict.finish"), Lang.of(game))));
         return buttons;
     }
 
@@ -44,7 +42,7 @@ public class TfForetellResolver implements EdictResolver {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(), playerPing(player), buttons(game, player));
         MessageHelper.sendMessageToChannel(
-                game.getMainGameChannel(), Texts.getBean().render(Msg.of("agenda.edict.rule"), Lang.of(game), game));
+                game.getMainGameChannel(), Texts.getBean().build(Msg.of("agenda.edict.rule"), Lang.of(game)));
     }
 
     @ButtonHandler("foretellPeak_")

@@ -44,11 +44,10 @@ class AndcatDraftableModifyPackage extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.andcatDraftableModifyPackage.noPackageKeyExistsDraft")
                                             .with("packageKey", String.valueOf(packageKey)),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                                    Lang.of(getGame())));
             return;
         }
 
@@ -60,12 +59,11 @@ class AndcatDraftableModifyPackage extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.andcatDraftableModifyPackage.modifiedPackageDraft")
                                             .with("packageKey", String.valueOf(packageKey))
                                             .with("factions", String.valueOf(factions)),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                                    Lang.of(getGame())));
             draftable.validateState(getGame().getDraftManager());
         } catch (IllegalArgumentException e) {
             MessageHelper.sendMessageToChannel(event.getChannel(), e.getMessage());

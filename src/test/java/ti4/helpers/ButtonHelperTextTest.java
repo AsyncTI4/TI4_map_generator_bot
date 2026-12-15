@@ -24,7 +24,7 @@ class ButtonHelperTextTest extends BaseTi4Test {
     private static final String INF = "<:infantry:2>";
 
     private static String en(Msg msg) {
-        return Texts.getBean().render(msg, SupportedLanguage.EN, null);
+        return Texts.getBean().build(msg, SupportedLanguage.EN);
     }
 
     private static Msg p(String key) {

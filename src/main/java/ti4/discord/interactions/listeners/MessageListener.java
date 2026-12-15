@@ -371,14 +371,14 @@ class MessageListener extends ListenerAdapter {
                     if (game.isWhispersDisabled()) {
                         MessageHelper.sendMessageToChannel(
                                 event.getChannel(),
-                                Texts.getBean().render(Msg.of("fow.whisper.disabled"), Lang.of(game), game));
+                                Texts.getBean().build(Msg.of("fow.whisper.disabled"), Lang.of(game)));
                         message.delete().queue(Consumers.nop(), BotLogger::catchRestError);
                         return;
                     }
 
                     String messageContent = StringUtils.substringAfter(messageText, " ");
                     if (messageContent.isEmpty()) {
-                        message.reply(Texts.getBean().render(Msg.of("fow.whisper.empty"), Lang.of(game), game))
+                        message.reply(Texts.getBean().build(Msg.of("fow.whisper.empty"), Lang.of(game)))
                                 .queue(Consumers.nop(), BotLogger::catchRestError);
                         return;
                     }
@@ -388,10 +388,9 @@ class MessageListener extends ListenerAdapter {
                         MessageHelper.sendMessageToChannel(
                                 event.getChannel(),
                                 Texts.getBean()
-                                        .render(
+                                        .build(
                                                 Msg.of("fow.whisper.missing").with("target", receivingColorOrFaction),
-                                                Lang.of(game),
-                                                game));
+                                                Lang.of(game)));
                         return;
                     }
 
@@ -426,19 +425,17 @@ class MessageListener extends ListenerAdapter {
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("fow.whisper.scheduled").with("sender", sender.getFactionEmoji()),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
         MessageHelper.sendMessageToPlayerCardsInfoThread(
                 sender,
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("fow.whisper.future")
                                         .with("target", receiver.getRepresentationNoPing())
                                         .with("body", messageContent),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
@@ -453,14 +450,12 @@ class MessageListener extends ListenerAdapter {
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("fow.whisper.scheduledSelf").with("sender", player.getFactionEmoji()),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
         MessageHelper.sendMessageToPlayerCardsInfoThread(
                 player,
-                Texts.getBean()
-                        .render(Msg.of("fow.whisper.futureSelf").with("body", messageContent), Lang.of(game), game));
+                Texts.getBean().build(Msg.of("fow.whisper.futureSelf").with("body", messageContent), Lang.of(game)));
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
 

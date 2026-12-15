@@ -247,10 +247,7 @@ public class BlueReverieArtifactRelicHandler {
             MessageHelper.sendMessageToChannel(
                     activePlayer.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
-                                    Msg.of("common.blueReverieArtifactRelic.eachShipsHasMoveValue"),
-                                    Lang.of(game),
-                                    game));
+                            .build(Msg.of("common.blueReverieArtifactRelic.eachShipsHasMoveValue"), Lang.of(game)));
         }
         ButtonHelper.deleteTheOneButton(event);
     }

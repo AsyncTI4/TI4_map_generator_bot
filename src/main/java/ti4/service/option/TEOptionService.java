@@ -54,7 +54,7 @@ public class TEOptionService {
     @ButtonHandler("startTFGame")
     public static void startTFGame(Game game, ButtonInteractionEvent event) {
         // ButtonHelper.deleteMessage(event);
-        String msg = Texts.getBean().render(Msg.of("setup.twilight.draft"), Lang.of(game), game);
+        String msg = Texts.getBean().build(Msg.of("setup.twilight.draft"), Lang.of(game));
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.gray("startTFDraft_bag", Msg.of("setup.twilight.bag.button"), Lang.of(game)));
         // Milty/Nucleus draft slices, tiles and speaker order - in FoW the GM hand-builds the map and sets
@@ -70,7 +70,7 @@ public class TEOptionService {
             // those drafts would (map, factions, positions, seat/speaker order), so the splice on its own is
             // the RAW-style option here - players still draft their abilities/units/genomes.
             buttons.add(Buttons.gray("startTFDraft_splice", Msg.of("setup.twilight.splice.button"), Lang.of(game)));
-            msg += Texts.getBean().render(Msg.of("setup.twilight.fog"), Lang.of(game), game);
+            msg += Texts.getBean().build(Msg.of("setup.twilight.fog"), Lang.of(game));
         }
         buttons.add(Buttons.red("editTFHomebrew", Msg.of("setup.twilight.options.button"), Lang.of(game)));
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), msg, buttons);
@@ -100,7 +100,7 @@ public class TEOptionService {
 
     @ButtonHandler(value = "editTFHomebrew", save = false)
     private static void postTwilightFallHomebrewOptions(ButtonInteractionEvent event, Game game) {
-        String msg = Texts.getBean().render(Msg.of("setup.twilight.homebrew"), Lang.of(game), game);
+        String msg = Texts.getBean().build(Msg.of("setup.twilight.homebrew"), Lang.of(game));
         List<ContainerChildComponent> sections = getTFHomebrewInfo(game);
         MessageV2Builder builder = new MessageV2Builder(homebrewChannel(game));
         builder.append(msg);
@@ -155,7 +155,7 @@ public class TEOptionService {
                     buttons.add(Buttons.blue("deleteButtons", Msg.of("setup.twilight.all.button"), Lang.of(game)));
                     MessageHelper.sendMessageToChannel(
                             homebrewChannel(game),
-                            Texts.getBean().render(Msg.of("setup.twilight.prune"), Lang.of(game), game),
+                            Texts.getBean().build(Msg.of("setup.twilight.prune"), Lang.of(game)),
                             buttons);
                 }
             }
@@ -186,7 +186,7 @@ public class TEOptionService {
                             "twilightDSSetup_mixture", Msg.of("setup.twilight.both.button"), Lang.of(game)));
                     MessageHelper.sendMessageToChannel(
                             homebrewChannel(game),
-                            Texts.getBean().render(Msg.of("setup.twilight.choose"), Lang.of(game), game),
+                            Texts.getBean().build(Msg.of("setup.twilight.choose"), Lang.of(game)),
                             buttons);
                 }
             }
@@ -196,7 +196,7 @@ public class TEOptionService {
                     MonumentsService.applyTwilightsFallMonuments(game);
                     MessageHelper.sendMessageToChannel(
                             homebrewChannel(game),
-                            Texts.getBean().render(Msg.of("setup.twilight.added"), Lang.of(game), game));
+                            Texts.getBean().build(Msg.of("setup.twilight.added"), Lang.of(game)));
                 }
             }
         }
@@ -205,7 +205,7 @@ public class TEOptionService {
     }
 
     private static void postTkNovaSetupOptions(Game game) {
-        String msg = Texts.getBean().render(Msg.of("setup.twilight.nova"), Lang.of(game), game);
+        String msg = Texts.getBean().build(Msg.of("setup.twilight.nova"), Lang.of(game));
         /*
         Not implemented:
                - **Both, but lock Colors:** Include all 16 Kings. However, when, for example, the
@@ -216,16 +216,14 @@ public class TEOptionService {
         List<Map.Entry<String, String>> options = List.of(
                 Map.entry(
                         "onePerColor",
-                        Texts.getBean().render(Msg.of("setup.twilight.onePerColor.button"), Lang.of(game), game)),
+                        Texts.getBean().build(Msg.of("setup.twilight.onePerColor.button"), Lang.of(game))),
                 Map.entry(
                         "unrestricted",
-                        Texts.getBean().render(Msg.of("setup.twilight.unrestricted.button"), Lang.of(game), game)),
-                Map.entry(
-                        "onlyNova",
-                        Texts.getBean().render(Msg.of("setup.twilight.onlyNova.button"), Lang.of(game), game)),
+                        Texts.getBean().build(Msg.of("setup.twilight.unrestricted.button"), Lang.of(game))),
+                Map.entry("onlyNova", Texts.getBean().build(Msg.of("setup.twilight.onlyNova.button"), Lang.of(game))),
                 Map.entry(
                         "onlyVanilla",
-                        Texts.getBean().render(Msg.of("setup.twilight.onlyVanilla.button"), Lang.of(game), game)));
+                        Texts.getBean().build(Msg.of("setup.twilight.onlyVanilla.button"), Lang.of(game))));
         List<Button> buttons = new ArrayList<>();
         for (Map.Entry<String, String> entry : options) {
             String buttonID = "tkNovaSetup_" + entry.getKey();
@@ -256,8 +254,7 @@ public class TEOptionService {
         switch (choice.toLowerCase()) {
             case "justds" -> {
                 MessageHelper.sendMessageToChannel(
-                        homebrewChannel(game),
-                        Texts.getBean().render(Msg.of("setup.twilight.only"), Lang.of(game), game));
+                        homebrewChannel(game), Texts.getBean().build(Msg.of("setup.twilight.only"), Lang.of(game)));
                 List<String> allCards = Mapper.getDeck("techs_tf").getNewShuffledDeck();
                 game.removeStoredValue("bannedTechs");
                 for (String tech : allCards) {
@@ -266,8 +263,7 @@ public class TEOptionService {
             }
             case "mixture" -> {
                 MessageHelper.sendMessageToChannel(
-                        homebrewChannel(game),
-                        Texts.getBean().render(Msg.of("setup.twilight.mixed"), Lang.of(game), game));
+                        homebrewChannel(game), Texts.getBean().build(Msg.of("setup.twilight.mixed"), Lang.of(game)));
                 List<String> allCards = Mapper.getDeck("techs_tf").getNewShuffledDeck();
                 game.removeStoredValue("bannedTechs");
                 for (TechnologyModel tech : Mapper.getTechs().values()) {
@@ -276,8 +272,8 @@ public class TEOptionService {
                     }
                 }
                 Collections.shuffle(allCards, RandomHelper.current());
-                StringBuilder msg = new StringBuilder(
-                        Texts.getBean().render(Msg.of("setup.twilight.abilities"), Lang.of(game), game));
+                StringBuilder msg =
+                        new StringBuilder(Texts.getBean().build(Msg.of("setup.twilight.abilities"), Lang.of(game)));
                 for (int x = 0; x < allCards.size() / 2; x++) {
                     BanService.appendStoredValue(game, "bannedTechs", allCards.get(x));
                     msg.append(Mapper.getTech(allCards.get(x)).getName()).append("\n");
@@ -286,12 +282,11 @@ public class TEOptionService {
             }
             case "pruned" -> {
                 MessageHelper.sendMessageToChannel(
-                        homebrewChannel(game),
-                        Texts.getBean().render(Msg.of("setup.twilight.pruned"), Lang.of(game), game));
+                        homebrewChannel(game), Texts.getBean().build(Msg.of("setup.twilight.pruned"), Lang.of(game)));
                 List<String> allCards = Mapper.getDeck("twilight_kart_units").getNewShuffledDeck();
                 game.removeStoredValue("bannedUnits");
                 StringBuilder msg =
-                        new StringBuilder(Texts.getBean().render(Msg.of("setup.twilight.units"), Lang.of(game), game));
+                        new StringBuilder(Texts.getBean().build(Msg.of("setup.twilight.units"), Lang.of(game)));
                 Map<UnitType, Integer> unitCount = new HashMap<>();
 
                 for (String unit : allCards) {

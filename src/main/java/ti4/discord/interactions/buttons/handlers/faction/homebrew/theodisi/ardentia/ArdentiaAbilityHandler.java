@@ -63,8 +63,7 @@ public class ArdentiaAbilityHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    Texts.getBean()
-                            .render(Msg.of("common.ardentiaAbility.thereNoPlayersUseSeize"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.ardentiaAbility.thereNoPlayersUseSeize"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -93,7 +92,7 @@ public class ArdentiaAbilityHandler {
         if (otherPlayer == null) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    Texts.getBean().render(Msg.of("common.game.playerMissing"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.game.playerMissing"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -164,8 +163,7 @@ public class ArdentiaAbilityHandler {
         if (otherPlayer == null || player.getDebtTokenCount(otherPlayer.getColor(), SEIZE_COMMAND_POOL) < 1) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("common.ardentiaAbility.couldNotFindValidBorrowed"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.ardentiaAbility.couldNotFindValidBorrowed"), Lang.of(game)));
             return;
         }
 

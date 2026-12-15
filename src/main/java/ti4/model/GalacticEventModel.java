@@ -126,10 +126,9 @@ public class GalacticEventModel implements ModelInterface, EmbeddableModel {
         eb.setColor(Color.black);
         if (includeID)
             eb.setFooter(Texts.getBean()
-                    .render(
+                    .build(
                             Msg.of("common.embed.source").with("id", alias).with("source", String.valueOf(source)),
-                            language,
-                            null));
+                            language));
         return eb.build();
     }
 

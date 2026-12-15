@@ -70,8 +70,7 @@ public final class TeHelperUnits {
         if (!hasBreach && !(tkRevenant && hasShips)) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("common.teHelperUnits.systemMustActiveBreachDeploy"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.teHelperUnits.systemMustActiveBreachDeploy"), Lang.of(game)));
             return;
         }
         RegexService.runMatcher(regex, buttonID, matcher -> {

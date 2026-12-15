@@ -66,14 +66,13 @@ public class ThirtyKPlayAreaExploreHandler {
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("explore.thirtyKPlayAreaExplore.findCratedCataloguedAndKept")
                                         .with(
                                                 "relic",
                                                 String.valueOf(
                                                         Mapper.getRelic(baseId).getName())),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
     }
 
     public static List<Button> getStartOfTurnButtons(Player player) {
@@ -134,10 +133,9 @@ public class ThirtyKPlayAreaExploreHandler {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("explore.thirtyKPlayAreaExplore.meetPrerequisitesNoTechnologyColour"),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
         purgeCard(event, player, cardID);
@@ -237,12 +235,11 @@ public class ThirtyKPlayAreaExploreHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("explore.thirtyKPlayAreaExplore.hostagesGoHomeHandsomeFee")
                                         .with("player", String.valueOf(player.getRepresentationNoPing()))
                                         .with("name", String.valueOf(name)),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -264,11 +261,10 @@ public class ThirtyKPlayAreaExploreHandler {
             MessageHelper.sendMessageToChannel(
                     loser.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("explore.thirtyKPlayAreaExplore.crewsSalvageWreckageMacguffinOutpost")
                                             .with("loser", String.valueOf(loser.getRepresentationNoPing())),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
         ButtonHelperStats.gainTGs(event, game, winner, 2, false);

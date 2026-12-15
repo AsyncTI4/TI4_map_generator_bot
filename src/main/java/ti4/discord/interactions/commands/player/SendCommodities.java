@@ -46,11 +46,10 @@ class SendCommodities extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.action.sendCommodities.prevented")
                                             .with("player", player.getRepresentationUnfogged()),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
 
@@ -78,15 +77,14 @@ class SendCommodities extends GameStateSubcommand {
         String p1 = player.getRepresentation();
         String p2 = targetPlayer.getRepresentation();
         String commString = Texts.getBean()
-                .render(Msg.of("common.action.commodities").with("count", sendCommodities), Lang.of(game), game);
+                .build(Msg.of("common.action.commodities").with("count", sendCommodities), Lang.of(game));
         String message = Texts.getBean()
-                .render(
+                .build(
                         Msg.of("common.action.sendCommodities.sent")
                                 .with("p1", p1)
                                 .with("commString", commString)
                                 .with("p2", p2),
-                        Lang.of(game),
-                        game);
+                        Lang.of(game));
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
         ButtonHelperFactionSpecific.resolveDarkPactCheck(game, player, targetPlayer, sendCommodities);
         ButtonHelperAbilities.pillageCheck(targetPlayer, game);
@@ -97,13 +95,12 @@ class SendCommodities extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.action.sendCommodities.paid")
                                             .with("player", targetPlayer.getRepresentation())
                                             .with("count", sendCommodities)
                                             .with("recipient", player.getRepresentation()),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         }
 
         if (game.isFowMode()) {

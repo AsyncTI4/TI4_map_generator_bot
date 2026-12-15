@@ -55,11 +55,10 @@ class EditTagsButtonHandler {
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.editTags.changedTagsFrom")
                                         .with("currentTags", String.valueOf(currentTags))
                                         .with("game", String.valueOf(game.getTags())),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
     }
 }

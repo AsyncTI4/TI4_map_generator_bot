@@ -55,11 +55,10 @@ public class PickStrategyCardService {
             int playerScCount = currentPlayer.getSCs().size();
             if (nextCorrectPing && playerScCount < maxSCsPerPlayer && currentPlayer.getFaction() != null) {
                 msgExtra += Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("status.transition.firstPick")
                                         .with("player", currentPlayer.getRepresentationUnfogged()),
-                                Lang.of(game),
-                                game);
+                                Lang.of(game));
                 game.setPhaseOfGame("strategy");
                 privatePlayer = currentPlayer;
                 allPicked = false;

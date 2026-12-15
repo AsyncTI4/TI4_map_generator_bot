@@ -40,11 +40,10 @@ class DraftManagerAddDraftable extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.draftManagerAddDraftable.unknownDraftableType")
                                             .with("draftableType", String.valueOf(draftableType)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
         draftManager.addDraftable(draftable);
@@ -55,20 +54,18 @@ class DraftManagerAddDraftable extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.draftManagerAddDraftable.addedAndLoadedDraftableType")
                                             .with("draftableType", String.valueOf(draftableType)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         } else {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.draftManagerAddDraftable.addedDraftableTypeBeSure")
                                             .with("draftableType", String.valueOf(draftableType)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         }
     }
 }

@@ -283,12 +283,11 @@ public class NucleusSliceDraftableSettings extends SettingsMenu {
                 presetMapString = null;
                 parsedMapTiles = null;
                 return Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("setup.preset.tile")
                                         .with("position", entry.getKey())
                                         .with("tile", tileId),
-                                menuLanguage,
-                                null);
+                                menuLanguage);
             }
         }
         if (numSliceTiles / numPlayers != 3) {

@@ -28,12 +28,11 @@ class SwapStage2 extends GameStateSubcommand {
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("status.swapStage1.objectivesAtPositionAndPosition")
                                         .with("loc1", String.valueOf(loc1))
                                         .with("loc2", String.valueOf(loc2)),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
     }
 
     @Override

@@ -51,11 +51,10 @@ public class RemoveCommandCounterService {
             MessageHelper.sendMessageToChannel(
                     game.getMainGameChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.commandCounter.commandCounterNotValidAndNot")
                                             .with("color", String.valueOf(color)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         }
         if (game.isFowMode()) {
             String colorMention = ColorEmojis.getColorEmojiWithName(color);
@@ -73,10 +72,9 @@ public class RemoveCommandCounterService {
                     MessageHelper.sendMessageToChannel(
                             event.getChannel(),
                             Texts.getBean()
-                                    .render(
+                                    .build(
                                             Msg.of("common.removeCommandCounter.donTCommandTokenTactic"),
-                                            Lang.of(game),
-                                            game));
+                                            Lang.of(game)));
                     break;
                 } else if (!CommandCounterHelper.hasCC(event, color, tile)) {
                     cc -= 1;

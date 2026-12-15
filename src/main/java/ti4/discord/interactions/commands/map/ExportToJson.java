@@ -58,11 +58,10 @@ class ExportToJson extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.exportToJson.failedExportMapJson")
                                             .with("error", String.valueOf(e.getMessage())),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
 

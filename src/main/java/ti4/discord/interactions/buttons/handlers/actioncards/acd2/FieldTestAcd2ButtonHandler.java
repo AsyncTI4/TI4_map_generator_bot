@@ -46,10 +46,9 @@ class FieldTestAcd2ButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("ac.effect.fieldType").with("player", player.getRepresentationUnfogged()),
-                                Lang.of(game),
-                                game),
+                                Lang.of(game)),
                 buttons);
     }
 
@@ -68,12 +67,11 @@ class FieldTestAcd2ButtonHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("ac.effect.noField")
                                             .with("player", player.getRepresentationUnfogged())
                                             .with("type", type),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
         List<Button> buttons = new ArrayList<>();
@@ -85,10 +83,9 @@ class FieldTestAcd2ButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("ac.effect.temporary").with("player", player.getRepresentationUnfogged()),
-                                Lang.of(game),
-                                game),
+                                Lang.of(game)),
                 buttons);
     }
 
@@ -106,12 +103,11 @@ class FieldTestAcd2ButtonHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("ac.effect.owned")
                                             .with("player", player.getRepresentationUnfogged())
                                             .with("tech", tech.getName()),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
 
@@ -120,11 +116,10 @@ class FieldTestAcd2ButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("ac.effect.gained")
                                         .with("player", player.getRepresentationNoPing())
                                         .with("tech", tech.getName()),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
     }
 }

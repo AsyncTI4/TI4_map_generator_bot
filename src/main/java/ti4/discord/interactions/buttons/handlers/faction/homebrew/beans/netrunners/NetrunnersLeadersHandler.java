@@ -44,8 +44,7 @@ public class NetrunnersLeadersHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("common.netrunnersLeaders.thereNoHackerManPool"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.netrunnersLeaders.thereNoHackerManPool"), Lang.of(game)));
             return;
         }
         game.setStoredValue(HERO_ACTIVE + player.getFaction(), "active");

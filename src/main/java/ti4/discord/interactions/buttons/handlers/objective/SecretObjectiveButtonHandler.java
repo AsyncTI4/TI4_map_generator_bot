@@ -79,8 +79,7 @@ class SecretObjectiveButtonHandler {
                         && event.getUser().getId().equals(player.getUserID())) {
                     event.getHook()
                             .setEphemeral(true)
-                            .sendMessage(
-                                    Texts.getBean().render(Msg.of("status.secret.sameDrawn"), Lang.of(player), game))
+                            .sendMessage(Texts.getBean().build(Msg.of("status.secret.sameDrawn"), Lang.of(player)))
                             .queue(Consumers.nop(), BotLogger::catchRestError);
                 }
                 MessageHelper.sendMessageToCorrectChannel(
@@ -108,10 +107,9 @@ class SecretObjectiveButtonHandler {
             BotLogger.error(new LogOrigin(event, player), "Could not parse SO ID: " + soID, e);
             event.getChannel()
                     .sendMessage(Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("status.secret.discard.parseFailed").with("id", Arg.raw(soID)),
-                                    Lang.of(event, game),
-                                    game))
+                                    Lang.of(event, game)))
                     .queue(Consumers.nop(), BotLogger::catchRestError);
             return;
         }
@@ -169,7 +167,7 @@ class SecretObjectiveButtonHandler {
         }
 
         if (!waitingOn.isEmpty()) {
-            String message = Texts.getBean().render(Msg.of("status.deal.notReady"), lang, game) + "\n> "
+            String message = Texts.getBean().build(Msg.of("status.deal.notReady"), lang) + "\n> "
                     + String.join("\n> ", waitingOn);
             if (unsetKeleres != null) {
                 MessageHelper.sendMessageToChannel(event.getMessageChannel(), message);
@@ -205,7 +203,7 @@ class SecretObjectiveButtonHandler {
     }
 
     private static String waitingOnLine(String key, Player player, PlayerForm form, SupportedLanguage lang, Game game) {
-        return Texts.getBean().render(Msg.of(key).with("player", Arg.player(player, form)), lang, game);
+        return Texts.getBean().build(Msg.of(key).with("player", Arg.player(player, form)), lang);
     }
 
     private static Player findUnsetKeleres(Game game) {

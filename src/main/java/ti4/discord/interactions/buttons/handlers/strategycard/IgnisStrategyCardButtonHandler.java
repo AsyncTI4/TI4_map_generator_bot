@@ -24,10 +24,7 @@ class IgnisStrategyCardButtonHandler {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
-                                    Msg.of("common.ignisStrategyCard.donTAntiquitiesStrategyCard"),
-                                    Lang.of(game),
-                                    game));
+                            .build(Msg.of("common.ignisStrategyCard.donTAntiquitiesStrategyCard"), Lang.of(game)));
             return;
         }
         event.editButton(event.getButton().asDisabled()).queue(Consumers.nop(), BotLogger::catchRestError);

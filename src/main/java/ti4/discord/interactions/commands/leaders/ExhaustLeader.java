@@ -42,11 +42,10 @@ class ExhaustLeader extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.exhaustLeader.leaderNotFound")
                                             .with("leaderID", String.valueOf(leaderID)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
 
@@ -54,11 +53,10 @@ class ExhaustLeader extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.exhaustLeader.leaderLocked")
                                             .with("playerLeader", String.valueOf(playerLeader.getId())),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
 
@@ -66,11 +64,10 @@ class ExhaustLeader extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.exhaustLeader.leaderExhaustedAlready")
                                             .with("playerLeader", String.valueOf(playerLeader.getId())),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
 
@@ -78,8 +75,7 @@ class ExhaustLeader extends GameStateSubcommand {
         if ("hyperagent".equalsIgnoreCase(leaderID)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .render(Msg.of("common.exhaustLeader.hyperAgentCannotBeExhausted"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.exhaustLeader.hyperAgentCannotBeExhausted"), Lang.of(game)));
             return;
         }
         if (leaderID.contains("researchagent")) {

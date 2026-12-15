@@ -30,16 +30,15 @@ class Ping extends GameStateSubcommand {
         if (channel instanceof ThreadChannel threadChannel) {
             if (threadChannel.getName().toLowerCase().contains("cards info")) {
                 MessageHelper.sendMessageToChannel(
-                        threadChannel, Texts.getBean().render(Msg.of("common.game.ping"), Lang.of(game), game));
+                        threadChannel, Texts.getBean().build(Msg.of("common.game.ping"), Lang.of(game)));
                 channel = game.getMainGameChannel();
             }
         }
         MessageHelper.sendMessageToChannel(
                 channel,
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("setup.ping.pingGame").with("game", String.valueOf(game.getPing())),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
     }
 }

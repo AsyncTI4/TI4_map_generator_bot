@@ -45,11 +45,10 @@ class DraftManagerSendCustomDraftableCommand extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.draftManagerMakePick.noDraftableType")
                                             .with("draftableType", String.valueOf(draftableType)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
         try {
@@ -62,17 +61,16 @@ class DraftManagerSendCustomDraftableCommand extends GameStateSubcommand {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("setup.draftManagerSendCustomDraftableCommand.couldNotDeliverCommand")
                                                 .with("outcome", String.valueOf(outcome)),
-                                        Lang.of(game),
-                                        game));
+                                        Lang.of(game)));
                 return;
             }
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.draftManagerSendCustomDraftableCommand.sentCustomCommandPlayerFrom")
                                             .with(
                                                     "game",
@@ -80,18 +78,16 @@ class DraftManagerSendCustomDraftableCommand extends GameStateSubcommand {
                                                             .getPing()))
                                             .with("commandKey", String.valueOf(commandKey))
                                             .with("draftable", String.valueOf(draftable.getDisplayName())),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             // TODO: Handle magic strings from routeCommand, such as "delete button"
         } catch (IllegalArgumentException e) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.draftManagerSendCustomDraftableCommand.couldNotDeliverCommandByError")
                                             .with("error", String.valueOf(e.getMessage())),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         }
     }
 }

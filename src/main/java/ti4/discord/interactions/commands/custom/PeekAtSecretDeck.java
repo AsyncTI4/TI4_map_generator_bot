@@ -43,20 +43,17 @@ class PeekAtSecretDeck extends GameStateSubcommand {
             MessageHelper.sendMessageEmbedsToCardsInfoThread(getPlayer(), "", embeds);
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("status.peekAtSecretDeck.drawPeekedCardUseDraw"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("status.peekAtSecretDeck.drawPeekedCardUseDraw"), Lang.of(game)));
         } else {
             peekedSoIndexToDraw -= 1;
             if (peekedSoIndexToDraw < 0) {
                 MessageHelper.sendMessageToChannel(
-                        event.getChannel(),
-                        Texts.getBean().render(Msg.of("common.game.drawIndex"), Lang.of(game), game));
+                        event.getChannel(), Texts.getBean().build(Msg.of("common.game.drawIndex"), Lang.of(game)));
                 return;
             } else if (peekedSoIndexToDraw >= peekedObjectives.size()) {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
-                        Texts.getBean()
-                                .render(Msg.of("status.peekAtSecretDeck.drawIndexMustBeLess"), Lang.of(game), game));
+                        Texts.getBean().build(Msg.of("status.peekAtSecretDeck.drawIndexMustBeLess"), Lang.of(game)));
                 return;
             }
             Player player = getPlayer();

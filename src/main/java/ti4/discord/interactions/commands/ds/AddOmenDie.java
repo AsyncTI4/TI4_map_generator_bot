@@ -28,10 +28,9 @@ class AddOmenDie extends GameStateSubcommand {
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.addOmenDie.addedOmenDieValue")
                                         .with("dieResult", String.valueOf(dieResult)),
-                                Lang.of(getGame()),
-                                getGame()));
+                                Lang.of(getGame())));
     }
 }

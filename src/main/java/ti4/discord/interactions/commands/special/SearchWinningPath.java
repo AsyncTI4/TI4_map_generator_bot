@@ -99,8 +99,7 @@ class SearchWinningPath extends Subcommand {
         if (searchedPath.isEmpty()) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .render(Msg.of("common.searchWinningPath.setAtLeastOnePart"), Lang.of(event, null), null));
+                    Texts.getBean().build(Msg.of("common.searchWinningPath.setAtLeastOnePart"), Lang.of(event, null)));
             return;
         }
 

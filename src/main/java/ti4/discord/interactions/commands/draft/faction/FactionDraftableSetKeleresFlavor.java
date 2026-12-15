@@ -28,7 +28,7 @@ class FactionDraftableSetKeleresFlavor extends GameStateSubcommand {
         if (draftable == null) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.game.factionRequired"), Lang.of(getGame()), getGame()));
+                    Texts.getBean().build(Msg.of("common.game.factionRequired"), Lang.of(getGame())));
             return;
         }
         String flavor = event.getOption(Constants.KELERES_FLAVOR_OPTION).getAsString();
@@ -37,11 +37,10 @@ class FactionDraftableSetKeleresFlavor extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.factionDraftableSetKeleresFlavor.keleresFlavorSet")
                                             .with("flavor", String.valueOf(flavor)),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                                    Lang.of(getGame())));
             draftable.validateState(getGame().getDraftManager());
         } catch (IllegalArgumentException e) {
             MessageHelper.sendMessageToChannel(event.getChannel(), e.getMessage());

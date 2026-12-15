@@ -52,11 +52,10 @@ final class FowSetupNeutralPlayerService {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("setup.fowSetupNeutralPlayer.neutralPlayerSet")
                                         .with("color", String.valueOf(color)),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
         FowSetupWizardService.openOrRefresh(game);
     }
 
@@ -69,8 +68,7 @@ final class FowSetupNeutralPlayerService {
                 .toList();
         if (options.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.colors"), Lang.of(game), game));
+                    event.getMessageChannel(), Texts.getBean().build(Msg.of("common.game.colors"), Lang.of(game)));
             return;
         }
         // The colour palette is well over Discord's per-menu option cap, so this spans several menus.
@@ -97,11 +95,10 @@ final class FowSetupNeutralPlayerService {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("setup.fowSetupNeutralPlayer.neutralPlayerSet")
                                         .with("color", String.valueOf(color)),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
         FowSetupWizardService.openOrRefresh(game);
     }
 }

@@ -28,11 +28,7 @@ class RemoveAdjacencyOverride extends GameStateSubcommand {
         if (primaryTile.isBlank()) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.addAdjacencyOverride.badDataTryAgain"),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                    Texts.getBean().build(Msg.of("common.addAdjacencyOverride.badDataTryAgain"), Lang.of(getGame())));
             return;
         }
 

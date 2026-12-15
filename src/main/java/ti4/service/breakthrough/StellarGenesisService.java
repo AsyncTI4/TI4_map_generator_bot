@@ -88,7 +88,7 @@ public class StellarGenesisService {
                 List<Button> spaceCannonButtons = StartCombatService.getSpaceCannonButtons(game, player, tile);
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        Texts.getBean().render(Msg.of("common.stellarGenesis.ifAvernusHadPdsMay"), Lang.of(game), game),
+                        Texts.getBean().build(Msg.of("common.stellarGenesis.ifAvernusHadPdsMay"), Lang.of(game)),
                         spaceCannonButtons);
             }
         }

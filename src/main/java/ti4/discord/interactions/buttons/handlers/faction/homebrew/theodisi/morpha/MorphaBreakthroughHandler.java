@@ -35,8 +35,7 @@ public class MorphaBreakthroughHandler {
         String actionCardId = game.drawActionCardToMetamorphic();
         if (actionCardId == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.actionEmpty"), Lang.of(game), game));
+                    event.getMessageChannel(), Texts.getBean().build(Msg.of("common.game.actionEmpty"), Lang.of(game)));
             return;
         }
         ActionCardModel actionCard = Mapper.getActionCard(actionCardId);

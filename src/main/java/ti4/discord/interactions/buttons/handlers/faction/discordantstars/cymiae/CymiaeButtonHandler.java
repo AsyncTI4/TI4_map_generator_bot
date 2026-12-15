@@ -102,7 +102,7 @@ class CymiaeButtonHandler {
         if (!picked) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.cymiae.noSuchActionCardId"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.cymiae.noSuchActionCardId"), Lang.of(game)));
             return;
         }
         ActionCardHelper.sendActionCardInfo(game, p2, event);
@@ -121,14 +121,13 @@ class CymiaeButtonHandler {
             MessageHelper.sendMessageToChannel(
                     p2.getCardsInfoThread(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.cymiae.voiceUnitedCymiaeHeroHas")
                                             .with(
                                                     "actioncard",
                                                     String.valueOf(Mapper.getActionCard(acID)
                                                             .getName())),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             String msg = p2.getRepresentationUnfogged() + " use buttons to discard.";
             List<Button> buttons = ActionCardHelper.getDiscardActionCardButtons(p2, false);
             MessageHelper.sendMessageToChannelWithButtons(p2.getCardsInfoThread(), msg, buttons);

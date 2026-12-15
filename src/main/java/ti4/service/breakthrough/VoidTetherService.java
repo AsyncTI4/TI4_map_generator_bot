@@ -220,8 +220,7 @@ public class VoidTetherService {
                     Buttons.DONE_DELETE_BUTTONS.withLabel("No Thanks"));
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("common.voidTether.otherPlayersTreatThoseSystems"), Lang.of(game), game),
+                    Texts.getBean().build(Msg.of("common.voidTether.otherPlayersTreatThoseSystems"), Lang.of(game)),
                     buttons);
             ButtonHelper.deleteMessage(event);
         });
@@ -255,11 +254,10 @@ public class VoidTetherService {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.voidTether.chooseTokenOpenOrClose")
                                         .with("tetherRep", String.valueOf(tetherRep())),
-                                Lang.of(game),
-                                game),
+                                Lang.of(game)),
                 buttons);
     }
 

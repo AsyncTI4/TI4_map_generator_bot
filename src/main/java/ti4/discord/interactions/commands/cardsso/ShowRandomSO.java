@@ -36,7 +36,7 @@ class ShowRandomSO extends GameStateSubcommand {
         List<String> secrets = new ArrayList<>(player.getSecrets().keySet());
         if (secrets.isEmpty()) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.noSecrets"), Lang.of(game), game));
+                    event, Texts.getBean().build(Msg.of("common.game.noSecrets"), Lang.of(game)));
             return;
         }
 

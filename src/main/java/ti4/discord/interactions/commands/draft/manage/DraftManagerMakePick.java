@@ -43,11 +43,10 @@ class DraftManagerMakePick extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.draftManagerMakePick.noDraftableType")
                                             .with("draftableType", String.valueOf(draftableType)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
         try {
@@ -56,12 +55,11 @@ class DraftManagerMakePick extends GameStateSubcommand {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("setup.draftManagerMakePick.noChoiceKeyDraftableType")
                                                 .with("choiceKey", String.valueOf(choiceKey))
                                                 .with("draftableType", String.valueOf(draftableType)),
-                                        Lang.of(game),
-                                        game));
+                                        Lang.of(game)));
                 return;
             }
             String outcome = draftManager.routeCommand(
@@ -73,22 +71,20 @@ class DraftManagerMakePick extends GameStateSubcommand {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("setup.draftManagerMakePick.couldNotMakePick")
                                                 .with("outcome", String.valueOf(outcome)),
-                                        Lang.of(game),
-                                        game));
+                                        Lang.of(game)));
             }
             // TODO: Handle magic strings from routeCommand, such as "delete button"
         } catch (IllegalArgumentException e) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.draftManagerMakePick.couldNotMakePickByError")
                                             .with("error", String.valueOf(e.getMessage())),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         }
     }
 }

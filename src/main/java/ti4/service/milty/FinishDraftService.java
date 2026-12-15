@@ -71,10 +71,10 @@ class FinishDraftService {
                         }
                         List<Button> buttons = new ArrayList<>();
                         String message = player.getPing() + " "
-                                + Texts.getBean().render(Msg.of("setup.milty.end.choose"), Lang.of(game), game);
+                                + Texts.getBean().build(Msg.of("setup.milty.end.choose"), Lang.of(game));
                         if (allowed.isEmpty()) {
                             MessageHelper.sendMessageToPlayerCardsInfoThread(
-                                    player, Texts.getBean().render(Msg.of("setup.milty.end.any"), Lang.of(game), game));
+                                    player, Texts.getBean().build(Msg.of("setup.milty.end.any"), Lang.of(game)));
                             allowed.addAll(Set.of("mentak", "xxcha", "argent"));
                         }
                         for (String flavor : allowed) {
@@ -103,12 +103,12 @@ class FinishDraftService {
                 MessageHelper.sendMessageToChannel(
                         game.getActionsChannel(),
                         "## " + game.getPing() + " "
-                                + Texts.getBean().render(Msg.of("setup.milty.end.wait"), Lang.of(game), game));
+                                + Texts.getBean().build(Msg.of("setup.milty.end.wait"), Lang.of(game)));
             }
             game.getMiltyDraftManager().setFinished(true);
         } catch (Exception e) {
-            StringBuilder error = new StringBuilder(
-                    Texts.getBean().render(Msg.of("setup.milty.end.manual"), Lang.of(game), game) + " ");
+            StringBuilder error =
+                    new StringBuilder(Texts.getBean().build(Msg.of("setup.milty.end.manual"), Lang.of(game)) + " ");
             List<PlayerDraft> speakerOrdered = manager.getDraft().values().stream()
                     .sorted(Comparator.comparing(PlayerDraft::getPosition))
                     .toList();

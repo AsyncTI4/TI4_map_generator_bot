@@ -24,8 +24,7 @@ class AddCryptToken extends GameStateSubcommand {
         Player player = getPlayer();
         if (!AeternaUnitsHandler.changeCryptTokens(getGame(), player, 1)) {
             MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean().render(Msg.of("common.game.crypt"), Lang.of(player.getGame()), player.getGame()));
+                    event, Texts.getBean().build(Msg.of("common.game.crypt"), Lang.of(player.getGame())));
             return;
         }
         MessageHelper.sendMessageToChannel(

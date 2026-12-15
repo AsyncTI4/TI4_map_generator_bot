@@ -23,7 +23,7 @@ class FactionDraftableRemoveFaction extends GameStateSubcommand {
         if (draftable == null) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.game.factionRequired"), Lang.of(getGame()), getGame()));
+                    Texts.getBean().build(Msg.of("common.game.factionRequired"), Lang.of(getGame())));
             return;
         }
         String factionAlias = event.getOption(Constants.DRAFT_FACTION_OPTION).getAsString();
@@ -32,11 +32,10 @@ class FactionDraftableRemoveFaction extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.factionDraftableRemoveFaction.removedFactionFromDraft")
                                             .with("factionAlias", String.valueOf(factionAlias)),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                                    Lang.of(getGame())));
             draftable.validateState(getGame().getDraftManager());
         } catch (IllegalArgumentException e) {
             MessageHelper.sendMessageToChannel(event.getChannel(), e.getMessage());

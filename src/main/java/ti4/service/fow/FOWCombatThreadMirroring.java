@@ -61,11 +61,11 @@ public class FOWCombatThreadMirroring {
         String messageText = event.getMessage().getContentRaw();
         Msg said = spokenLine("combat.mirror.said", player, messageText);
 
-        boolean messageMirrored = mirrorMessage(
-                (ThreadChannel) event.getChannel(), player, game, recipient -> render(said, recipient, game));
+        boolean messageMirrored =
+                mirrorMessage((ThreadChannel) event.getChannel(), player, game, recipient -> build(said, recipient));
         if (messageMirrored) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), render(spokenLine("combat.mirror.youSaid", player, messageText), player, game));
+                    event.getChannel(), build(spokenLine("combat.mirror.youSaid", player, messageText), player));
             event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
         }
     }
@@ -76,8 +76,8 @@ public class FOWCombatThreadMirroring {
                 .with("text", Arg.raw(messageText));
     }
 
-    private static String render(Msg msg, Player recipient, Game game) {
-        return Texts.getBean().render(msg, Lang.forCorrectChannel(recipient), game);
+    private static String build(Msg msg, Player recipient) {
+        return Texts.getBean().build(msg, Lang.forCorrectChannel(recipient));
     }
 
     public static String combatRollResult(Player player, String rollSubject, int hits, SupportedLanguage lang) {
@@ -88,7 +88,7 @@ public class FOWCombatThreadMirroring {
                         "hitResults",
                         Arg.raw(CombatMessageHelper.displayHitResults(hits, lang)
                                 .replace("\n", "")));
-        return Texts.getBean().render(msg, lang, player.getGame());
+        return Texts.getBean().build(msg, lang);
     }
 
     private static boolean isFowCombatThread(Channel eventChannel) {
@@ -161,7 +161,7 @@ public class FOWCombatThreadMirroring {
     }
 
     public static boolean mirrorMessage(GenericInteractionCreateEvent event, Game game, Msg message) {
-        return mirrorMessage(event, game, recipient -> render(message, recipient, game));
+        return mirrorMessage(event, game, recipient -> build(message, recipient));
     }
 
     public static boolean mirrorMessage(

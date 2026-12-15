@@ -35,8 +35,7 @@ class DraftManagerRemovePlayer extends GameStateSubcommand {
                     event.getOption(Constants.UNKNOWN_DRAFT_USER_ID_OPTION).getAsString();
         } else {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.game.removePlayer"), Lang.of(game), game));
+                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.removePlayer"), Lang.of(game)));
             return;
         }
         try {
@@ -44,20 +43,18 @@ class DraftManagerRemovePlayer extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.draftManagerRemovePlayer.removedPlayerFromDraft")
                                             .with("playerUserId", String.valueOf(playerUserId)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         } catch (IllegalArgumentException e) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.draftManagerRemovePlayer.couldNotRemovePlayerFrom")
                                             .with("error", String.valueOf(e.getMessage())),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         }
     }
 }

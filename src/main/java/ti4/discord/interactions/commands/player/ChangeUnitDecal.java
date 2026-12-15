@@ -37,11 +37,10 @@ class ChangeUnitDecal extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.changeUnitDecal.decalSetRemoved")
                                             .with("player", String.valueOf(player.getDecalSet())),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                                    Lang.of(getGame())));
             player.setDecalSet(null);
             return;
         }
@@ -49,19 +48,17 @@ class ChangeUnitDecal extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.changeUnitDecal.decalSetNotValid")
                                             .with("newDecalSet", String.valueOf(newDecalSet)),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                                    Lang.of(getGame())));
             player.setDecalSet(null);
             return;
         }
         if (!UnitDecalService.userMayUseDecal(player.getUserID(), newDecalSet)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .render(Msg.of("common.changeUnitDecal.decalSetMayOnlyBe"), Lang.of(getGame()), getGame()));
+                    Texts.getBean().build(Msg.of("common.changeUnitDecal.decalSetMayOnlyBe"), Lang.of(getGame())));
             return;
         }
 
@@ -69,11 +66,10 @@ class ChangeUnitDecal extends GameStateSubcommand {
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.action.changeUnitDecal.decals")
                                         .with("player", player.getFactionEmojiOrColor())
                                         .with("newDecalSet", newDecalSet),
-                                Lang.of(player.getGame()),
-                                player.getGame()));
+                                Lang.of(player.getGame())));
     }
 }

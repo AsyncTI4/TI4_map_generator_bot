@@ -50,8 +50,7 @@ public class DrawSecretService {
             idsDrawn.add(game.drawSecretObjective(player.getUserID()));
         }
         if (event != null) {
-            MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(drewMsg, Lang.of(game), game) + tnelisNote);
+            MessageHelper.sendMessageToEventChannel(event, Texts.getBean().build(drewMsg, Lang.of(game)) + tnelisNote);
         }
         SecretObjectiveInfoService.sendSecretObjectiveInfo(game, player);
         if (player.hasAbility("multitasking")) {
@@ -72,7 +71,7 @@ public class DrawSecretService {
                     .toList();
             bevent.getHook()
                     .setEphemeral(true)
-                    .sendMessage(Texts.getBean().render(Msg.of("status.secret.drewList"), Lang.of(player), game))
+                    .sendMessage(Texts.getBean().build(Msg.of("status.secret.drewList"), Lang.of(player)))
                     .addEmbeds(soEmbeds)
                     .queue(Consumers.nop(), BotLogger::catchRestError);
         }
@@ -118,11 +117,10 @@ public class DrawSecretService {
                         game,
                         player,
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("status.secret.dealtHeader")
                                                 .with("player", Arg.player(player, PlayerForm.UNFOGGED)),
-                                        Lang.of(player),
-                                        game),
+                                        Lang.of(player)),
                         game.getRound() == 1,
                         false);
             }

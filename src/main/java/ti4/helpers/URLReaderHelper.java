@@ -31,11 +31,10 @@ public final class URLReaderHelper {
                 MessageHelper.sendMessageToChannel(
                         feedbackChannel,
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("common.uRLReader.httpError")
                                                 .with("response", String.valueOf(response.statusCode())),
-                                        Lang.forChannel(feedbackChannel),
-                                        null));
+                                        Lang.forChannel(feedbackChannel)));
                 return null;
             }
 
@@ -44,11 +43,10 @@ public final class URLReaderHelper {
                 MessageHelper.sendMessageToChannel(
                         feedbackChannel,
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("common.uRLReader.fileExceedsMaxAllowedSize")
                                                 .with("mAX", String.valueOf(MAX_FILE_SIZE_BYTES)),
-                                        Lang.forChannel(feedbackChannel),
-                                        null));
+                                        Lang.forChannel(feedbackChannel)));
                 return null;
             }
 
@@ -57,11 +55,10 @@ public final class URLReaderHelper {
             MessageHelper.sendMessageToChannel(
                     feedbackChannel,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.uRLReader.errorFetchingUrl")
                                             .with("error", String.valueOf(e.getMessage())),
-                                    Lang.forChannel(feedbackChannel),
-                                    null));
+                                    Lang.forChannel(feedbackChannel)));
             return null;
         }
     }

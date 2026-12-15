@@ -111,10 +111,9 @@ public class MindsieveService {
                         MessageHelper.sendMessageToChannel(
                                 event.getMessageChannel(),
                                 Texts.getBean()
-                                        .render(
+                                        .build(
                                                 Msg.of("common.mindsieve.noPlayerCurrentlyHoldsStrategy"),
-                                                Lang.of(game),
-                                                game));
+                                                Lang.of(game)));
                         ButtonHelper.deleteMessage(event);
                         return;
                     }

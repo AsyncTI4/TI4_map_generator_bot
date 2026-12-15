@@ -313,10 +313,9 @@ public class PlanetTargetService {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("fow.planetTarget.chooseTargetPage").with("page", String.valueOf((page + 1))),
-                                Lang.of(game),
-                                game),
+                                Lang.of(game)),
                 pageButtons);
         return true;
     }
@@ -552,10 +551,9 @@ public class PlanetTargetService {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("fow.planetTarget.chooseTargetPage").with("page", String.valueOf((page + 1))),
-                                Lang.of(game),
-                                game),
+                                Lang.of(game)),
                 targetButtonsPage(game, actor, spec, page));
         return true;
     }

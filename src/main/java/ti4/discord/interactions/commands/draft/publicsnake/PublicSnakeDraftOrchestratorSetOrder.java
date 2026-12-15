@@ -31,8 +31,7 @@ class PublicSnakeDraftOrchestratorSetOrder extends GameStateSubcommand {
         PublicSnakeDraftOrchestrator orchestrator = PublicSnakeDraftGroup.getOrchestrator(getGame());
         if (orchestrator == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.game.snakeRequired"), Lang.of(getGame()), getGame()));
+                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.snakeRequired"), Lang.of(getGame())));
             return;
         }
         List<String> userIds = new ArrayList<>();
@@ -63,18 +62,16 @@ class PublicSnakeDraftOrchestratorSetOrder extends GameStateSubcommand {
         try {
             PublicSnakeDraftOrchestrator.setDraftOrder(getGame().getDraftManager(), userIds);
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.game.order"), Lang.of(getGame()), getGame()));
+                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.order"), Lang.of(getGame())));
             orchestrator.validateState(getGame().getDraftManager());
         } catch (IllegalArgumentException e) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.publicSnakeDraftOrchestratorSetOrder.couldNotSetDraftOrder")
                                             .with("error", String.valueOf(e.getMessage())),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                                    Lang.of(getGame())));
         }
     }
 }

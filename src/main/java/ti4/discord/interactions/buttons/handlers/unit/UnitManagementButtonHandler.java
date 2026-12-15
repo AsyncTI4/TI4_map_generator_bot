@@ -36,17 +36,16 @@ class UnitManagementButtonHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.unitManagement.removingUnitsFrom")
                                         .with(
                                                 "game",
                                                 String.valueOf(game.getTileByPosition(pos)
                                                         .getRepresentationForButtons(game, player))),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Texts.getBean().render(Msg.of("common.unitManagement.chooseUnitsWishRemove"), Lang.of(game), game),
+                Texts.getBean().build(Msg.of("common.unitManagement.chooseUnitsWishRemove"), Lang.of(game)),
                 systemButtons);
         ButtonHelper.deleteMessage(event);
     }
@@ -108,12 +107,11 @@ class UnitManagementButtonHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.unitManagement.removedAllUnits")
                                         .with("planet", String.valueOf(planet))
                                         .with("player", String.valueOf(player.getRepresentation())),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
         AddPlanetToPlayAreaService.addPlanetToPlayArea(event, game.getTileFromPlanet(planet), planet, game);
     }
 

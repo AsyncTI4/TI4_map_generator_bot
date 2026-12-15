@@ -69,7 +69,7 @@ public class FrankenDraftStartService {
         if (!force
                 && game.getPlayers().values().stream().anyMatch(Player::isRealPlayer)
                 && !game.isTwilightsFallMode()) {
-            return Texts.getBean().render(Msg.of("setup.bag.overwrite"), Lang.of(game), game);
+            return Texts.getBean().build(Msg.of("setup.bag.overwrite"), Lang.of(game));
         }
         return null;
     }

@@ -22,8 +22,7 @@ class PublicSnakeDraftOrchestratorSetDraftingPlayer extends GameStateSubcommand 
         PublicSnakeDraftOrchestrator orchestrator = PublicSnakeDraftGroup.getOrchestrator(getGame());
         if (orchestrator == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.game.snakeRequired"), Lang.of(getGame()), getGame()));
+                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.snakeRequired"), Lang.of(getGame())));
             return;
         }
 
@@ -37,8 +36,7 @@ class PublicSnakeDraftOrchestratorSetDraftingPlayer extends GameStateSubcommand 
 
         orchestrator.setCurrentPlayerIndex(playerOrder.indexOf(userId));
         MessageHelper.sendMessageToChannel(
-                event.getChannel(),
-                Texts.getBean().render(Msg.of("common.game.draftingPlayer"), Lang.of(getGame()), getGame()));
+                event.getChannel(), Texts.getBean().build(Msg.of("common.game.draftingPlayer"), Lang.of(getGame())));
         orchestrator.validateState(getGame().getDraftManager());
     }
 }

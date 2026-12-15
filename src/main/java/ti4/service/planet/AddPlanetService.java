@@ -638,11 +638,10 @@ public class AddPlanetService {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.addPlanet.resolveLiberateBeforeOrAfter")
                                             .with("planetName", String.valueOf(planetName)),
-                                    Lang.of(game),
-                                    game),
+                                    Lang.of(game)),
                     liberateButtons);
         }
 

@@ -100,7 +100,7 @@ public class VanguardLeadersHandler {
                 || ButtonHelper.getNumberOfGroundForces(player, planet) < 1) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.planetIneligible"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.game.planetIneligible"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -137,7 +137,7 @@ public class VanguardLeadersHandler {
                 || ButtonHelper.getNumberOfGroundForces(player, planet) < 1) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.planetIneligible"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.game.planetIneligible"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -258,10 +258,7 @@ public class VanguardLeadersHandler {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Texts.getBean()
-                            .render(
-                                    Msg.of("common.vanguardLeaders.thereNoEligibleLocationSystem"),
-                                    Lang.of(game),
-                                    game));
+                            .build(Msg.of("common.vanguardLeaders.thereNoEligibleLocationSystem"), Lang.of(game)));
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(

@@ -67,20 +67,18 @@ class SendTG extends GameStateSubcommand {
         String p2 = targetPlayer.getRepresentation();
         CommanderUnlockCheckService.checkPlayer(player, "hacan");
         String tgString = Texts.getBean()
-                .render(
+                .build(
                         Msg.of("common.action.tradeGoods")
                                 .with("count", sendTG)
                                 .with("emoji", MiscEmojis.getTGorNomadCoinEmoji(game)),
-                        Lang.of(game),
-                        game);
+                        Lang.of(game));
         String message = Texts.getBean()
-                .render(
+                .build(
                         Msg.of("common.action.sendTG.sentGoods")
                                 .with("p1", p1)
                                 .with("tgString", tgString)
                                 .with("p2", p2),
-                        Lang.of(game),
-                        game);
+                        Lang.of(game));
         MessageHelper.sendMessageToEventChannel(event, message);
 
         if (event.getOption(Constants.CLEAR_DEBT, Boolean.FALSE, OptionMapping::getAsBoolean)) {
@@ -88,13 +86,12 @@ class SendTG extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.action.sendCommodities.paid")
                                             .with("player", targetPlayer.getRepresentation())
                                             .with("count", sendTG)
                                             .with("recipient", player.getRepresentation()),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         }
 
         if (game.isFowMode()) {

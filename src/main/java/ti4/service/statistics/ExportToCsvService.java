@@ -45,10 +45,7 @@ public class ExportToCsvService {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
-                                    Msg.of("common.exportToCsv.noGamesFoundMatchingFilter"),
-                                    Lang.of(event, null),
-                                    null));
+                            .build(Msg.of("common.exportToCsv.noGamesFoundMatchingFilter"), Lang.of(event, null)));
             return;
         }
 
@@ -74,10 +71,7 @@ public class ExportToCsvService {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
                         Texts.getBean()
-                                .render(
-                                        Msg.of("common.exportToCsv.exportedDataTooLargeSend"),
-                                        Lang.of(event, null),
-                                        null));
+                                .build(Msg.of("common.exportToCsv.exportedDataTooLargeSend"), Lang.of(event, null)));
             }
         } catch (Exception e) {
             MessageHelper.sendMessageToEventChannel(event, "Something broke. Ping jazz");

@@ -138,10 +138,9 @@ class SetPreferredSettings extends Subcommand {
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.setPreferredSettings.successfullySetUserSettings"),
-                                Lang.of(event, null),
-                                null));
+                                Lang.of(event, null)));
         UserSettingsManager.save(userSettings);
     }
 }

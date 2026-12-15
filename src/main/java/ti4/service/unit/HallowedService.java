@@ -167,7 +167,7 @@ public class HallowedService {
         buttons.add(Buttons.red("deleteButtons", "Done"));
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Texts.getBean().render(Msg.of("common.hallowed.chooseHallowedUnitRemoveIts"), Lang.of(game), game),
+                Texts.getBean().build(Msg.of("common.hallowed.chooseHallowedUnitRemoveIts"), Lang.of(game)),
                 buttons);
     }
 
@@ -187,14 +187,13 @@ public class HallowedService {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.hallowed.hallowedTokenWasRemovedFrom")
                                             .with(
                                                     "unit",
                                                     String.valueOf(
                                                             unit.unitName().toLowerCase())),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             game.getRealPlayers()
                     .forEach(player -> ValdyrjurBreakthroughHandler.offerSejdFateWeaving(event, game, player));
         });

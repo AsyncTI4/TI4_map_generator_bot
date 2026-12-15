@@ -112,17 +112,16 @@ public class ReactionCheckService {
 
     static String revealLabel(Game game, int stage, int position, boolean peeked) {
         return Texts.getBean()
-                .render(
+                .build(
                         Msg.of("status.reactions.position")
                                 .with("stage", stage)
                                 .with("position", position)
                                 .with("peeked", peeked ? "yes" : "no"),
-                        Lang.of(game),
-                        game);
+                        Lang.of(game));
     }
 
     public static void respondAllHaveScored(Game game) {
-        String message2 = Texts.getBean().render(Msg.of("status.reactions.scored"), Lang.of(game), game);
+        String message2 = Texts.getBean().build(Msg.of("status.reactions.scored"), Lang.of(game));
         Button draw2Stage2 = Buttons.green("reveal_stage_2x2", Msg.of("status.reactions.two.button"), Lang.of(game));
         Button drawStage2 = Buttons.green("reveal_stage_2", Msg.of("status.reactions.second.button"), Lang.of(game));
         Button drawStage1 = Buttons.green("reveal_stage_1", Msg.of("status.reactions.first.button"), Lang.of(game));
@@ -132,17 +131,16 @@ public class ReactionCheckService {
             MessageHelper.sendMessageToChannelWithButtons(
                     game.getMainGameChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("status.reactions.secrets")
                                             .with("count", SecretsOnlyService.STATUS_PHASE_OFFER_SIZE),
-                                    Lang.of(game),
-                                    game),
+                                    Lang.of(game)),
                     List.of(Buttons.green(
                             "reveal_stage_none", Msg.of("status.reactions.cleanup.button"), Lang.of(game))));
             return;
         }
         if (game.isRedTapeMode() || game.isCivilizedSocietyMode()) {
-            message2 = Texts.getBean().render(Msg.of("status.reactions.skip"), Lang.of(game), game);
+            message2 = Texts.getBean().build(Msg.of("status.reactions.skip"), Lang.of(game));
         }
         if (game.getRound() < 4 || !game.getPublicObjectives1Peekable().isEmpty()) {
             if (!game.isDiscordantStarsMode()
@@ -190,11 +188,11 @@ public class ReactionCheckService {
         }
         if (EndGameService.objectivesHaveRunOut(game)) {
             if (game.isFowMode()) {
-                message2 += Texts.getBean().render(Msg.of("status.reactions.fog"), Lang.of(game), game);
+                message2 += Texts.getBean().build(Msg.of("status.reactions.fog"), Lang.of(game));
                 buttons.add(
                         Buttons.green("reveal_stage_none", Msg.of("status.reactions.continue.button"), Lang.of(game)));
             } else {
-                message2 += Texts.getBean().render(Msg.of("status.reactions.last"), Lang.of(game), game);
+                message2 += Texts.getBean().build(Msg.of("status.reactions.last"), Lang.of(game));
 
                 buttons.add(Buttons.red(
                         EndGameService.MOST_POINTS_END_GAME_BUTTON_ID,
@@ -207,16 +205,15 @@ public class ReactionCheckService {
         if (tfWarning) {
             MessageHelper.sendMessageToChannel(
                     game.getMainGameChannel(),
-                    Texts.getBean().render(Msg.of("status.reactions.positions"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("status.reactions.positions"), Lang.of(game)));
             Player speaker = game.getSpeaker();
             if (speaker != null) {
                 MessageHelper.sendMessageToChannel(
                         speaker.getCorrectChannel(),
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("status.reactions.speaker").with("player", speaker.getRepresentation()),
-                                        Lang.of(game),
-                                        game));
+                                        Lang.of(game)));
             }
         }
     }
@@ -238,7 +235,7 @@ public class ReactionCheckService {
             event.getInteraction()
                     .getMessage()
                     .reply(Texts.getBean()
-                            .render(Msg.of("status.reactions.all").with("label", buttonText), Lang.of(game), game))
+                            .build(Msg.of("status.reactions.all").with("label", buttonText), Lang.of(game)))
                     .queue(Consumers.nop(), BotLogger::catchRestError);
         }
         switch (buttonID) {
@@ -249,7 +246,7 @@ public class ReactionCheckService {
                     "sc_ac_draw",
                     "sc_draw_so",
                     "sc_trade_follow" -> {
-                String message = Texts.getBean().render(Msg.of("status.reactions.strategy"), Lang.of(game), game);
+                String message = Texts.getBean().build(Msg.of("status.reactions.strategy"), Lang.of(game));
                 if (game.isFowMode()) {
                     event.getInteraction().getMessage().reply(message).queueAfter(1, TimeUnit.SECONDS);
                 } else {
@@ -275,7 +272,7 @@ public class ReactionCheckService {
                         List<Button> buttons = List.of(flipAgenda);
                         MessageHelper.sendMessageToChannelWithButtons(
                                 event.getChannel(),
-                                Texts.getBean().render(Msg.of("status.reactions.edict"), Lang.of(game), game),
+                                Texts.getBean().build(Msg.of("status.reactions.edict"), Lang.of(game)),
                                 buttons);
                     } else {
                         Button flipAgenda =
@@ -283,17 +280,16 @@ public class ReactionCheckService {
                         List<Button> buttons = List.of(flipAgenda);
                         MessageHelper.sendMessageToChannelWithButtons(
                                 event.getChannel(),
-                                Texts.getBean().render(Msg.of("status.transition.flip"), Lang.of(game), game),
+                                Texts.getBean().build(Msg.of("status.transition.flip"), Lang.of(game)),
                                 buttons);
                     }
                 } else {
                     MessageHelper.sendMessageToChannel(
                             event.getMessageChannel(),
                             Texts.getBean()
-                                    .render(
+                                    .build(
                                             Msg.of("status.reactions.next").with("player", game.getPing()),
-                                            Lang.of(game),
-                                            game));
+                                            Lang.of(game)));
                     StartPhaseService.startPhase(event, game, "strategy");
                 }
                 if (game.isFowMode()) {
@@ -312,7 +308,7 @@ public class ReactionCheckService {
                         List<Button> buttons = List.of(flipAgenda);
                         MessageHelper.sendMessageToChannelWithButtons(
                                 event.getChannel(),
-                                Texts.getBean().render(Msg.of("status.reactions.waitEdict"), Lang.of(game), game),
+                                Texts.getBean().build(Msg.of("status.reactions.waitEdict"), Lang.of(game)),
                                 buttons);
                     } else {
                         Button flipAgenda =
@@ -320,7 +316,7 @@ public class ReactionCheckService {
                         List<Button> buttons = List.of(flipAgenda);
                         MessageHelper.sendMessageToChannelWithButtons(
                                 event.getChannel(),
-                                Texts.getBean().render(Msg.of("status.reactions.agenda"), Lang.of(game), game),
+                                Texts.getBean().build(Msg.of("status.reactions.agenda"), Lang.of(game)),
                                 buttons);
                     }
 
@@ -330,20 +326,19 @@ public class ReactionCheckService {
                     List<Button> buttons = List.of(flipAgenda);
                     String condition;
                     if (game.isOrdinianC1Mode()) {
-                        condition = Texts.getBean().render(Msg.of("status.reactions.coatl"), Lang.of(game), game);
+                        condition = Texts.getBean().build(Msg.of("status.reactions.coatl"), Lang.of(game));
                     } else if (game.isTwilightsFallMode()) {
-                        condition = Texts.getBean().render(Msg.of("status.reactions.tyrant"), Lang.of(game), game);
+                        condition = Texts.getBean().build(Msg.of("status.reactions.tyrant"), Lang.of(game));
                     } else {
-                        condition = Texts.getBean().render(Msg.of("status.reactions.custodians"), Lang.of(game), game);
+                        condition = Texts.getBean().build(Msg.of("status.reactions.custodians"), Lang.of(game));
                     }
                     MessageHelper.sendMessageToChannelWithButtons(
                             event.getChannel(),
                             Texts.getBean()
-                                    .render(
+                                    .build(
                                             Msg.of("status.reactions.strategyStart")
                                                     .with("reason", condition),
-                                            Lang.of(game),
-                                            game),
+                                            Lang.of(game)),
                             buttons);
                 }
             }

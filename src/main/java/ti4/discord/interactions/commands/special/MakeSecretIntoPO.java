@@ -48,17 +48,14 @@ class MakeSecretIntoPO extends GameStateSubcommand {
 
         if (playerWithSO == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Texts.getBean().render(Msg.of("common.game.notFound"), Lang.of(game), game));
+                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.notFound"), Lang.of(game)));
             return;
         }
         if (soName.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
-                                    Msg.of("common.makeSecretIntoPO.onlyScoredSecretObjectiveMay"),
-                                    Lang.of(game),
-                                    game));
+                            .build(Msg.of("common.makeSecretIntoPO.onlyScoredSecretObjectiveMay"), Lang.of(game)));
             return;
         }
         game.addToSoToPoList(soName);

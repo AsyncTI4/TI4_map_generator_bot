@@ -861,7 +861,7 @@ public class BeansMonumentHandler {
         if (repairButtons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.beansMonument.thereNoDamagedShipsCan"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.beansMonument.thereNoDamagedShipsCan"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }

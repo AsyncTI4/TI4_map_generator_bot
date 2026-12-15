@@ -23,7 +23,6 @@ class OfferAutoPassOptions extends GameStateSubcommand {
     public void execute(SlashCommandInteractionEvent event) {
         PlayerPreferenceHelper.offerSetAutoPassOnSaboButtons(getGame(), null);
         MessageHelper.sendMessageToChannel(
-                event.getChannel(),
-                Texts.getBean().render(Msg.of("common.game.offered"), Lang.of(getGame()), getGame()));
+                event.getChannel(), Texts.getBean().build(Msg.of("common.game.offered"), Lang.of(getGame())));
     }
 }

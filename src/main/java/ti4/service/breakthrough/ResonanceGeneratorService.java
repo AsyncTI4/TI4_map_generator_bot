@@ -70,7 +70,7 @@ public class ResonanceGeneratorService {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Texts.getBean().render(Msg.of("common.game.breach"), Lang.of(game), game),
+                Texts.getBean().build(Msg.of("common.game.breach"), Lang.of(game)),
                 buttons);
     }
 
@@ -133,8 +133,7 @@ public class ResonanceGeneratorService {
         buttons.add(Buttons.red(player.factionButtonChecker() + "deleteButtons", "Delete these buttons"));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Texts.getBean()
-                        .render(Msg.of("common.resonanceGenerator.selectInactiveBreachRemove"), Lang.of(game), game),
+                Texts.getBean().build(Msg.of("common.resonanceGenerator.selectInactiveBreachRemove"), Lang.of(game)),
                 buttons);
     }
 

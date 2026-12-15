@@ -36,7 +36,7 @@ class WipeTurnTime extends Subcommand {
 
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                Texts.getBean().render(Msg.of("common.wipeTurnTime.wipedAllTurnTimes"), Lang.of(event, null), null));
+                Texts.getBean().build(Msg.of("common.wipeTurnTime.wipedAllTurnTimes"), Lang.of(event, null)));
     }
 
     private static void wipeTurnTime(Game game, String playerId) {

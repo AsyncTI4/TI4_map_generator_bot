@@ -178,8 +178,7 @@ public class VisionariaSelectService {
         if (activePlayer == null) {
             MessageHelper.sendMessageToChannel(
                     game.getActionsChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("common.visionariaSelect.couldNotFindActivePlayer"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.visionariaSelect.couldNotFindActivePlayer"), Lang.of(game)));
             game.removeStoredValue("endTurnAfterVisionaria");
             game.removeStoredValue("fleetLogAfterVisionaria");
             game.removeStoredValue("VisionariaResponded");

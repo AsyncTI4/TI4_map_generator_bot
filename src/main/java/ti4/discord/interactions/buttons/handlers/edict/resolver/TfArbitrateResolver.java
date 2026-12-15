@@ -55,12 +55,11 @@ public class TfArbitrateResolver implements EdictResolver {
 
     public void handle(ButtonInteractionEvent event, Game game, Player player) {
         String resolverRep = game.isFowMode()
-                ? Texts.getBean().render(Msg.of("agenda.edict.hidden"), Lang.of(game), game)
+                ? Texts.getBean().build(Msg.of("agenda.edict.hidden"), Lang.of(game))
                 : player.getRepresentation();
         String msg = gamePing(
                 game,
-                Texts.getBean()
-                        .render(Msg.of("agenda.edict.permission").with("player", resolverRep), Lang.of(game), game));
+                Texts.getBean().build(Msg.of("agenda.edict.permission").with("player", resolverRep), Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(game.getMainGameChannel(), msg, buttons(game));
     }
 }

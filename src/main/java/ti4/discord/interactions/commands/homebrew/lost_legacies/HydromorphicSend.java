@@ -37,17 +37,16 @@ class HydromorphicSend extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.hydromorphicSend.chooseAnotherPlayerReceiveHydromorphic"),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
         int identifier = event.getOption(Constants.HYDROMORPHIC_CARD_ID).getAsInt();
         String cardId = sender.removeHydromorphicCard(identifier);
         if (cardId == null) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.hydroMissing"), Lang.of(game), game));
+                    event, Texts.getBean().build(Msg.of("common.game.hydroMissing"), Lang.of(game)));
             return;
         }
         receiver.setHydromorphicCard(cardId);

@@ -35,11 +35,10 @@ public class PreviewMapTemplate extends Subcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.previewMapTemplate.invalidMapTemplate")
                                             .with("mapTemplate", String.valueOf(mapTemplate)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         }
         MapTemplateModel model = Mapper.getMapTemplate(mapTemplate);
         FileUpload image = MapTemplateHelper.generateTemplatePreviewImage(event, game, model);

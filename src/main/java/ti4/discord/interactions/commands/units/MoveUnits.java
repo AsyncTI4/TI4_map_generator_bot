@@ -93,8 +93,7 @@ public class MoveUnits extends GameStateCommand {
                 event, game, event.getOption(Constants.TILE_NAME_TO).getAsString());
         if (tileTo == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.game.destinationMissing"), Lang.of(game), game));
+                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.destinationMissing"), Lang.of(game)));
             return;
         }
 

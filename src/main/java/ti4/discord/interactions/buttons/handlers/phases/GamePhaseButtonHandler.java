@@ -38,10 +38,10 @@ class GamePhaseButtonHandler {
 
     @ButtonHandler("componentAction")
     public static void componentAction(ButtonInteractionEvent event, Player player, Game game) {
-        String message = Texts.getBean().render(Msg.of("status.phaseControl.action"), Lang.of(game), game);
+        String message = Texts.getBean().build(Msg.of("status.phaseControl.action"), Lang.of(game));
         if (IsPlayerElectedService.isPlayerElected(game, player, "censure")
                 || IsPlayerElectedService.isPlayerElected(game, player, "absol_censure")) {
-            message += Texts.getBean().render(Msg.of("status.phaseControl.censure"), Lang.of(game), game);
+            message += Texts.getBean().build(Msg.of("status.phaseControl.censure"), Lang.of(game));
         }
         List<Button> systemButtons = ComponentActionHelper.getAllPossibleCompButtons(game, player, event);
         MessageHelper.sendMessageToEventChannelWithEphemeralButtons(event, message, systemButtons);
@@ -98,8 +98,8 @@ class GamePhaseButtonHandler {
                 player,
                 false,
                 true,
-                Texts.getBean().render(Msg.of("status.phaseControl.cleanup"), Lang.of(game), game) + " ",
-                Texts.getBean().render(Msg.of("status.phaseControl.cleaned"), Lang.of(game), game));
+                Texts.getBean().build(Msg.of("status.phaseControl.cleanup"), Lang.of(game)) + " ",
+                Texts.getBean().build(Msg.of("status.phaseControl.cleaned"), Lang.of(game)));
     }
 
     @ButtonHandler("startOfGameObjReveal")
@@ -107,7 +107,7 @@ class GamePhaseButtonHandler {
         if (game.isSecretsOnlyMode() && SecretsOnlyService.anyPlayerHasPendingOffer(game)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("status.phaseControl.starting"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("status.phaseControl.starting"), Lang.of(game)));
             return;
         }
         for (Player p : game.getRealPlayers()) {
@@ -117,7 +117,7 @@ class GamePhaseButtonHandler {
                     && (!game.isErwansGambitMode() || !"mentak".equalsIgnoreCase(p.getFaction()))) {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        Texts.getBean().render(Msg.of("status.phaseControl.discarded"), Lang.of(game), game) + " ");
+                        Texts.getBean().build(Msg.of("status.phaseControl.discarded"), Lang.of(game)) + " ");
                 return;
             }
         }
@@ -129,7 +129,7 @@ class GamePhaseButtonHandler {
         if (speaker == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("status.phaseControl.speaker"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("status.phaseControl.speaker"), Lang.of(game)));
             ButtonHelper.offerSpeakerButtons(game);
             return;
         }
@@ -139,19 +139,19 @@ class GamePhaseButtonHandler {
             if (PriorityTrackHelper.getPriorityTrack(game).stream().anyMatch(Objects::isNull)) {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        Texts.getBean().render(Msg.of("status.phaseControl.failed"), Lang.of(game), game));
+                        Texts.getBean().build(Msg.of("status.phaseControl.failed"), Lang.of(game)));
                 PriorityTrackHelper.PrintPriorityTrack(game);
                 return;
             }
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("status.phaseControl.filled"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("status.phaseControl.filled"), Lang.of(game)));
             PriorityTrackHelper.PrintPriorityTrack(game);
         }
         if (!game.getStoredValue("revealedFlop" + game.getRound()).isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     game.getActionsChannel(),
-                    Texts.getBean().render(Msg.of("status.phaseControl.revealed"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("status.phaseControl.revealed"), Lang.of(game)));
             return;
         } else {
             game.setStoredValue("revealedFlop" + game.getRound(), "Yes");
@@ -160,7 +160,7 @@ class GamePhaseButtonHandler {
         if (game.isSecretsOnlyMode()) {
             MessageHelper.sendMessageToChannel(
                     game.getMainGameChannel(),
-                    Texts.getBean().render(Msg.of("status.phaseControl.secret"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("status.phaseControl.secret"), Lang.of(game)));
         } else if (game.isCivilizedSocietyMode()) {
             RevealPublicObjectiveService.revealAllObjectives(game);
         } else {
@@ -196,17 +196,17 @@ class GamePhaseButtonHandler {
     public static void temporaryPingDisable(ButtonInteractionEvent event, Game game) {
         game.setTemporaryPingDisable(true);
         MessageHelper.sendMessageToChannel(
-                event.getChannel(), Texts.getBean().render(Msg.of("status.phaseControl.pings"), Lang.of(game), game));
+                event.getChannel(), Texts.getBean().build(Msg.of("status.phaseControl.pings"), Lang.of(game)));
         ButtonHelper.deleteMessage(event);
     }
 
     @ButtonHandler("non_sc_draw_so")
     public static void nonSCDrawSO(ButtonInteractionEvent event, Player player, Game game) {
-        String message = Texts.getBean().render(Msg.of("status.phaseControl.draw"), Lang.of(game), game);
+        String message = Texts.getBean().build(Msg.of("status.phaseControl.draw"), Lang.of(game));
         game.drawSecretObjective(player.getUserID());
         if (player.hasAbility("plausible_deniability")) {
             game.drawSecretObjective(player.getUserID());
-            message += " " + Texts.getBean().render(Msg.of("status.phaseControl.second"), Lang.of(game), game);
+            message += " " + Texts.getBean().build(Msg.of("status.phaseControl.second"), Lang.of(game));
         }
         if (player.hasAbility("multitasking")) {
             LunariumAbilityHandler.offerFactionSheetCCButtons(game, player);
@@ -220,9 +220,8 @@ class GamePhaseButtonHandler {
 
     @ButtonHandler("genericReact")
     public static void genericReact(ButtonInteractionEvent event, Game game, Player player) {
-        String message = game.isFowMode()
-                ? Texts.getBean().render(Msg.of("status.phaseControl.pass"), Lang.of(game), game)
-                : null;
+        String message =
+                game.isFowMode() ? Texts.getBean().build(Msg.of("status.phaseControl.pass"), Lang.of(game)) : null;
         ReactionService.addReaction(event, game, player, message);
     }
 }

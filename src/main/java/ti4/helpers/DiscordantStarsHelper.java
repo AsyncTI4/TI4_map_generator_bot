@@ -260,7 +260,7 @@ public final class DiscordantStarsHelper {
                     Helper.getTileWithShipsPlaceUnitButtons(player, game, "ff", "placeOneNDone_skipbuild"));
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    Texts.getBean().render(Msg.of("common.game.resolve"), Lang.of(game), game),
+                    Texts.getBean().build(Msg.of("common.game.resolve"), Lang.of(game)),
                     buttons);
         }
     }
@@ -279,7 +279,7 @@ public final class DiscordantStarsHelper {
             List<Button> buttons = ButtonHelperAbilities.offerOlradinConnectButtons(player, game, planetModel.getId());
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    Texts.getBean().render(Msg.of("common.game.resolveAbility"), Lang.of(game), game),
+                    Texts.getBean().build(Msg.of("common.game.resolveAbility"), Lang.of(game)),
                     buttons);
         }
     }
@@ -293,8 +293,7 @@ public final class DiscordantStarsHelper {
             Button getCommButton = Buttons.GAIN_1_COMMODITY;
             MessageHelper.sendMessageToChannelWithButton(
                     player.getCorrectChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("common.game.applyAbility"), Lang.of(player.getGame()), player.getGame()),
+                    Texts.getBean().build(Msg.of("common.game.applyAbility"), Lang.of(player.getGame())),
                     getCommButton);
         }
     }
@@ -310,7 +309,7 @@ public final class DiscordantStarsHelper {
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        Texts.getBean().render(Msg.of("common.game.resolve"), Lang.of(game), game),
+                        Texts.getBean().build(Msg.of("common.game.resolve"), Lang.of(game)),
                         buttons);
             }
         }
@@ -368,8 +367,7 @@ public final class DiscordantStarsHelper {
 
         if (tilesToPullFrom.size() < count) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.tilesShort"), Lang.of(game), game));
+                    event.getMessageChannel(), Texts.getBean().build(Msg.of("common.game.tilesShort"), Lang.of(game)));
             return;
         }
 
@@ -402,8 +400,7 @@ public final class DiscordantStarsHelper {
 
         if (unusedBlueTiles.size() < count) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.tilesShort"), Lang.of(game), game));
+                    event.getMessageChannel(), Texts.getBean().build(Msg.of("common.game.tilesShort"), Lang.of(game)));
             return;
         }
 
@@ -425,7 +422,7 @@ public final class DiscordantStarsHelper {
                 player.getRepresentation() + " drew " + count + " blue back tiles from this list:\n> " + tileString);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Texts.getBean().render(Msg.of("common.discordantStars.useMapAddTileAdd"), Lang.of(game), game));
+                Texts.getBean().build(Msg.of("common.discordantStars.useMapAddTileAdd"), Lang.of(game)));
 
         event.getMessageChannel().sendMessageEmbeds(tileEmbeds).queue(Consumers.nop(), BotLogger::catchRestError);
         if (ids.size() == 1) {
@@ -503,11 +500,10 @@ public final class DiscordantStarsHelper {
                         MessageHelper.sendMessageToChannel(
                                 player.getCorrectChannel(),
                                 Texts.getBean()
-                                        .render(
+                                        .build(
                                                 Msg.of("common.discordantStars.destroyedUp2EnemyInfantry")
                                                         .with("representation", String.valueOf(representation)),
-                                                Lang.of(game),
-                                                game));
+                                                Lang.of(game)));
                     }
                     if (ACCOUNT_SIPHON_TRAP_ID.equals(trapCard.getAlias())) {
                         for (Player p2 : game.getRealPlayers()) {

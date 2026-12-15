@@ -78,10 +78,7 @@ class PlayerPromissoryButtonHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
                     Texts.getBean()
-                            .render(
-                                    Msg.of("common.playerPromissory.combatModifierWillBeApplied"),
-                                    Lang.of(game),
-                                    game));
+                            .build(Msg.of("common.playerPromissory.combatModifierWillBeApplied"), Lang.of(game)));
         }
     }
 

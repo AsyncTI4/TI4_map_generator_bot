@@ -17,7 +17,7 @@ class RevLeaderFix extends GameStateSubcommand {
     public void execute(SlashCommandInteractionEvent event) {
         if (!RevenantAbilityHandler.resetCallOfTheHauntedLeaders(getGame(), getPlayer())) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.haunted"), Lang.of(getGame()), getGame()));
+                    event, Texts.getBean().build(Msg.of("common.game.haunted"), Lang.of(getGame())));
         }
     }
 }

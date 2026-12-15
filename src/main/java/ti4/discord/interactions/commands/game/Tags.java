@@ -20,7 +20,7 @@ class Tags extends GameStateSubcommand {
         Button button = Buttons.green("editTags~MDL", Msg.of("setup.tags.editTags.button"), Lang.of(getGame()));
         MessageHelper.sendMessageToChannelWithButton(
                 event.getChannel(),
-                Texts.getBean().render(Msg.of("setup.tags.pressBelowButtonEditGame"), Lang.of(getGame()), getGame()),
+                Texts.getBean().build(Msg.of("setup.tags.pressBelowButtonEditGame"), Lang.of(getGame())),
                 button);
     }
 }

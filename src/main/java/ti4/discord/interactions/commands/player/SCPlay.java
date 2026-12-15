@@ -39,13 +39,13 @@ class SCPlay extends GameStateSubcommand {
         Set<Integer> playersSCs = player.getSCs();
         if (playersSCs.isEmpty()) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.strategyMissing"), Lang.of(game), game));
+                    event, Texts.getBean().build(Msg.of("common.game.strategyMissing"), Lang.of(game)));
             return;
         }
 
         if (playersSCs.size() != 1 && event.getOption(Constants.STRATEGY_CARD) == null) { // Only one SC selected
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.strategySpecify"), Lang.of(game), game));
+                    event, Texts.getBean().build(Msg.of("common.game.strategySpecify"), Lang.of(game)));
             return;
         }
 

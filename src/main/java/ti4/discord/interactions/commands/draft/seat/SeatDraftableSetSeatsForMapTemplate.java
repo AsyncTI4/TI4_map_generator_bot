@@ -22,15 +22,13 @@ class SeatDraftableSetSeatsForMapTemplate extends GameStateSubcommand {
         SeatDraftable draftable = SeatDraftableGroup.getDraftable(getGame());
         if (draftable == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.game.seatRequired"), Lang.of(getGame()), getGame()));
+                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.seatRequired"), Lang.of(getGame())));
             return;
         }
         String mapTemplateId = getGame().getMapTemplateID();
         if (mapTemplateId == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.game.template"), Lang.of(getGame()), getGame()));
+                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.template"), Lang.of(getGame())));
             return;
         }
         MapTemplateModel mapTemplate = Mapper.getMapTemplate(mapTemplateId);
@@ -38,11 +36,10 @@ class SeatDraftableSetSeatsForMapTemplate extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.seatDraftableSetSeatsForMapTemplate.unknownMapTemplate")
                                             .with("mapTemplateId", String.valueOf(mapTemplateId)),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                                    Lang.of(getGame())));
             return;
         }
         int numSeats = mapTemplate.getPlayerCount();
@@ -50,12 +47,11 @@ class SeatDraftableSetSeatsForMapTemplate extends GameStateSubcommand {
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("setup.seatDraftableSetSeatsForMapTemplate.setNumberSeatsDraftBased")
                                         .with("draftable", String.valueOf(draftable.getNumSeats()))
                                         .with("mapTemplate", String.valueOf(mapTemplate.getAlias())),
-                                Lang.of(getGame()),
-                                getGame()));
+                                Lang.of(getGame())));
         draftable.validateState(getGame().getDraftManager());
     }
 }

@@ -195,10 +195,9 @@ public class CombatRollService {
                         game, player, CombatRollType.SpaceCannonOffence);
         if (!stingOfTheHiveButtons.isEmpty()) {
             assignmentMessage += Texts.getBean()
-                    .render(
+                    .build(
                             Msg.of("combat.rollNote.mines").with("player", player.getRepresentationNoPing()),
-                            Lang.of(game),
-                            game);
+                            Lang.of(game));
         }
         MessageHelper.sendMessageToChannelWithButtons(channel, assignmentMessage, buttons);
     }
@@ -721,7 +720,7 @@ public class CombatRollService {
                             .append(boostedCount)
                             .append(" ")
                             .append(unit.getName())
-                            .append(" " + Texts.getBean().render(Msg.of("combat.rollNote.wish"), Lang.of(game), game));
+                            .append(" " + Texts.getBean().build(Msg.of("combat.rollNote.wish"), Lang.of(game)));
                     if (entry.getValue() > boostedCount) {
                         adjustedUnits.put(entry.getKey(), entry.getValue() - boostedCount);
                     }
@@ -767,7 +766,7 @@ public class CombatRollService {
             }
 
             playerUnitsByQuantity = adjustedUnits;
-            unitUpgradeRollNote.append(Texts.getBean().render(Msg.of("combat.rollNote.seraxis"), Lang.of(game), game));
+            unitUpgradeRollNote.append(Texts.getBean().build(Msg.of("combat.rollNote.seraxis"), Lang.of(game)));
         }
 
         KryxosBreakthroughHandler.refreshPrototypeInnovators(game, player, tile, playerUnitsByQuantity, rollType);
@@ -947,7 +946,7 @@ public class CombatRollService {
                         new CombatRollPayload.RollTotal(total.diceRolled(), h, total.misses(), total.maximumHits()));
             }
             afterTotal.append(Texts.getBean()
-                    .render(Msg.of("combat.rollNote.mass").with("count", massHypnosisHits), Lang.of(game), game));
+                    .build(Msg.of("combat.rollNote.mass").with("count", massHypnosisHits), Lang.of(game)));
         }
         if (rollType == CombatRollType.combatround && SarcosaHeroHandler.isLeviathanCombatant(game, opponent)) {
             int cancelledHits =
@@ -966,7 +965,7 @@ public class CombatRollService {
                                     total.diceRolled(), h, total.misses(), total.maximumHits()));
                 }
                 afterTotal.append(Texts.getBean()
-                        .render(Msg.of("combat.rollNote.leviathan").with("count", cancelledHits), Lang.of(game), game));
+                        .build(Msg.of("combat.rollNote.leviathan").with("count", cancelledHits), Lang.of(game)));
             }
         }
         int shownHits = h;
@@ -998,7 +997,7 @@ public class CombatRollService {
         if (rollType == CombatRollType.bombardment && opponent != player && opponent.hasTech("proxima") && h > 0) {
             if (opponent.hasTech("tf-proxima")) {
                 message +=
-                        Texts.getBean().render(Msg.of("combat.rollNote.proxima").with("count", 1), Lang.of(game), game);
+                        Texts.getBean().build(Msg.of("combat.rollNote.proxima").with("count", 1), Lang.of(game));
                 h--;
             } else {
                 if (!bombardPlanet.isEmpty()) {
@@ -1007,7 +1006,7 @@ public class CombatRollService {
                         int oldH = h;
                         h = Math.max(0, h - planet.getGalvanizedUnitCount(player.getColorID()));
                         message += Texts.getBean()
-                                .render(Msg.of("combat.rollNote.proxima").with("count", oldH - h), Lang.of(game), game);
+                                .build(Msg.of("combat.rollNote.proxima").with("count", oldH - h), Lang.of(game));
                     }
                 }
             }
@@ -1284,10 +1283,9 @@ public class CombatRollService {
                         if (opponent.hasRelic("metalivoidshielding")) {
                             RelicModel relicModel = Mapper.getRelic("metalivoidshielding");
                             msg2 += Texts.getBean()
-                                    .render(
+                                    .build(
                                             Msg.of("combat.rollNote.relic").with("name", relicModel.getName()),
-                                            Lang.of(game),
-                                            game);
+                                            Lang.of(game));
                         }
                         int hitsToAssign = h;
                         Player hitAssignPlayer = opponent;
@@ -1345,10 +1343,9 @@ public class CombatRollService {
                 if (!stingOfTheHiveButtons.isEmpty()) {
                     buttons.addAll(stingOfTheHiveButtons);
                     msg2 += Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("combat.rollNote.mines").with("player", player.getRepresentationNoPing()),
-                                    Lang.of(game),
-                                    game);
+                                    Lang.of(game));
                 }
                 MessageHelper.sendMessageToChannel(event.getMessageChannel(), msg2, buttons);
             }
@@ -1437,9 +1434,9 @@ public class CombatRollService {
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
                         player.getRepresentation()
-                                + Texts.getBean().render(Msg.of("combat.rollNote.hive"), Lang.of(game), game) + " "
+                                + Texts.getBean().build(Msg.of("combat.rollNote.hive"), Lang.of(game)) + " "
                                 + opponent.getRepresentationNoPing()
-                                + " " + Texts.getBean().render(Msg.of("combat.rollNote.wait"), Lang.of(game), game),
+                                + " " + Texts.getBean().build(Msg.of("combat.rollNote.wait"), Lang.of(game)),
                         stingOfTheHiveButtons);
             }
         }
@@ -1458,7 +1455,7 @@ public class CombatRollService {
             MessageHelper.sendMessageToChannelWithButton(
                     event.getMessageChannel(),
                     player.getRepresentation()
-                            + Texts.getBean().render(Msg.of("combat.rollNote.nutrients"), Lang.of(game), game),
+                            + Texts.getBean().build(Msg.of("combat.rollNote.nutrients"), Lang.of(game)),
                     XytherisTechHandler.getBiomechanicalButton(event, game, player, h));
         }
 
@@ -1531,11 +1528,10 @@ public class CombatRollService {
                                                 game, player, rollType);
                                 if (!stingOfTheHiveButtons.isEmpty()) {
                                     assignmentMessage += Texts.getBean()
-                                            .render(
+                                            .build(
                                                     Msg.of("combat.rollNote.mines")
                                                             .with("player", player.getRepresentationNoPing()),
-                                                    Lang.of(game),
-                                                    game);
+                                                    Lang.of(game));
                                 }
                                 MessageHelper.sendMessageToChannelWithButtons(
                                         game.isFowMode() ? p2.getCorrectChannel() : event.getMessageChannel(),
@@ -1570,11 +1566,10 @@ public class CombatRollService {
                                                 game, player, rollType);
                                 if (!stingOfTheHiveButtons.isEmpty()) {
                                     assignmentMessage += Texts.getBean()
-                                            .render(
+                                            .build(
                                                     Msg.of("combat.rollNote.mines")
                                                             .with("player", player.getRepresentationNoPing()),
-                                                    Lang.of(game),
-                                                    game);
+                                                    Lang.of(game));
                                 }
                                 MessageHelper.sendMessageToChannelWithButtons(
                                         game.isFowMode() ? player.getCorrectChannel() : event.getMessageChannel(),
@@ -1590,17 +1585,16 @@ public class CombatRollService {
                     String planet = game.getStoredValue("bombardmentTarget" + player.getFaction());
                     buttons.add(Buttons.green(
                             player.factionButtonChecker() + "meteorSlings_" + planet,
-                            Texts.getBean().render(Msg.of("combat.rollNote.infantry"), Lang.of(game), game) + " "
+                            Texts.getBean().build(Msg.of("combat.rollNote.infantry"), Lang.of(game)) + " "
                                     + Helper.getPlanetRepresentation(planet, game)));
 
                     buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
                     String msg2 = Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("combat.rollNote.bombard")
                                             .with("player", player.getRepresentation())
                                             .with("count", h),
-                                    Lang.of(game),
-                                    game);
+                                    Lang.of(game));
                     MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), msg2, buttons);
                 }
                 if (player.hasUnlockedBreakthrough("kalorabt")) {
@@ -1776,7 +1770,7 @@ public class CombatRollService {
     }
 
     private static String text(Msg msg, SupportedLanguage lang) {
-        return Texts.getBean().render(msg, lang, null);
+        return Texts.getBean().build(msg, lang);
     }
 
     private static String notice(Msg msg, Player player) {

@@ -52,11 +52,10 @@ class AndcatDraftableClearPlayerChoices extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.andcatDraftableClearPlayerChoices.couldNotFindPackagePlayer")
                                             .with("player", String.valueOf(player.getRepresentationNoPing())),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                                    Lang.of(getGame())));
             return;
         }
 
@@ -66,12 +65,11 @@ class AndcatDraftableClearPlayerChoices extends GameStateSubcommand {
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("setup.andcatDraftableClearPlayerChoices.clearedChoicesPlayerPackage")
                                         .with("player", String.valueOf(player.getRepresentationNoPing()))
                                         .with("refPackage", String.valueOf(refPackage.key())),
-                                Lang.of(getGame()),
-                                getGame()));
+                                Lang.of(getGame())));
 
         AndcatReferenceCardsMessageHelper refPackageMessageHelper = new AndcatReferenceCardsMessageHelper(draftable);
         refPackageMessageHelper.updatePackageButtons(event, draftManager, player, updatedPackage);

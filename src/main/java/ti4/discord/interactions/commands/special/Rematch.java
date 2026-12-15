@@ -30,7 +30,7 @@ class Rematch extends GameStateSubcommand {
             RematchService.rematch(game, event);
         } else {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.yes"), Lang.of(game), game));
+                    event, Texts.getBean().build(Msg.of("common.game.yes"), Lang.of(game)));
         }
     }
 }

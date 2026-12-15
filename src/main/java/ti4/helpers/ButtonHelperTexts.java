@@ -16,8 +16,8 @@ import ti4.message.MessageHelper;
 @UtilityClass
 class ButtonHelperTexts {
 
-    static String render(Msg msg, SupportedLanguage lang, Game game) {
-        return Texts.getBean().render(msg, lang, game);
+    static String build(Msg msg, SupportedLanguage lang) {
+        return Texts.getBean().build(msg, lang);
     }
 
     static void sendToCorrectChannel(Player player, Msg msg) {

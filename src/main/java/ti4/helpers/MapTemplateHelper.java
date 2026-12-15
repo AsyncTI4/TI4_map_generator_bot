@@ -52,11 +52,10 @@ public final class MapTemplateHelper {
             MessageHelper.sendMessageToChannel(
                     game.getMainGameChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.mapTemplate.thereWereSomeBadTiles")
                                             .with("badTiles", String.valueOf(badTiles)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             throw new Exception("Bad tiles, aborting setup: " + game.getName());
         }
         AddTileListService.finishSetup(game, null);

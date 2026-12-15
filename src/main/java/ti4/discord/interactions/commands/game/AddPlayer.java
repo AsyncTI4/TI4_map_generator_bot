@@ -58,11 +58,10 @@ class AddPlayer extends GameStateSubcommand {
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.action.addPlayer.added")
                                         .with("name", extraUser.getName())
                                         .with("name1", game.getName()),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
     }
 }

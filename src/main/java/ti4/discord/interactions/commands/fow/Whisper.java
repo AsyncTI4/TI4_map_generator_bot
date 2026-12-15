@@ -34,15 +34,13 @@ class Whisper extends GameStateSubcommand {
         Game game = getGame();
         if (!game.isFowMode()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("fow.whisper.outside"), Lang.of(game), game));
+                    event.getMessageChannel(), Texts.getBean().build(Msg.of("fow.whisper.outside"), Lang.of(game)));
             return;
         }
 
         Player otherPlayer = CommandHelper.getOtherPlayerFromEvent(game, event);
         if (otherPlayer == null) {
-            MessageHelper.replyToMessage(
-                    event, Texts.getBean().render(Msg.of("fow.whisper.target"), Lang.of(game), game));
+            MessageHelper.replyToMessage(event, Texts.getBean().build(Msg.of("fow.whisper.target"), Lang.of(game)));
             return;
         }
 

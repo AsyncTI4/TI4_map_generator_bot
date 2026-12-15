@@ -128,8 +128,7 @@ public class OPlusPlusCouncilService {
         if (player == null) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("common.oPlusPlusCouncil.couldnTFindGameAnymore"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.oPlusPlusCouncil.couldnTFindGameAnymore"), Lang.of(game)));
             return;
         }
 
@@ -137,10 +136,9 @@ public class OPlusPlusCouncilService {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.oPlusPlusCouncil.veAlreadyConfirmedObjectiveChoices"),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
 
@@ -327,11 +325,10 @@ public class OPlusPlusCouncilService {
             MessageHelper.sendMessageToChannel(
                     game.getActionsChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.oPlusPlusCouncil.couldnTFindOrCreate")
                                             .with("player", String.valueOf(player.getRepresentation())),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
 

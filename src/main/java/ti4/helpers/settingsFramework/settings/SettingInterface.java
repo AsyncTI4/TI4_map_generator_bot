@@ -26,7 +26,7 @@ public abstract class SettingInterface {
     protected SupportedLanguage displayLanguage = SupportedLanguage.EN;
 
     protected String display(Msg message) {
-        return Texts.getBean().render(message, displayLanguage, null);
+        return Texts.getBean().build(message, displayLanguage);
     }
 
     public String summaryLabel() {

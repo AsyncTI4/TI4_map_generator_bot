@@ -29,28 +29,23 @@ class AbilityReady extends GameStateSubcommand {
         String abilityId = event.getOption(Constants.ABILITY).getAsString();
         if (!player.hasAbility(abilityId)) {
             MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean()
-                            .render(Msg.of("common.game.abilityMissing"), Lang.of(player.getGame()), player.getGame()));
+                    event, Texts.getBean().build(Msg.of("common.game.abilityMissing"), Lang.of(player.getGame())));
             return;
         }
         if (!player.removeExhaustedAbility(abilityId)) {
             MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean()
-                            .render(Msg.of("common.game.abilityReady"), Lang.of(player.getGame()), player.getGame()));
+                    event, Texts.getBean().build(Msg.of("common.game.abilityReady"), Lang.of(player.getGame())));
             return;
         }
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.action.abilityReady.ready")
                                         .with("player", player.getRepresentationNoPing())
                                         .with(
                                                 "name",
                                                 Mapper.getAbility(abilityId).getName()),
-                                Lang.of(player.getGame()),
-                                player.getGame()));
+                                Lang.of(player.getGame())));
     }
 }

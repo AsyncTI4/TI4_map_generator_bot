@@ -33,12 +33,11 @@ class PutEventTop extends GameStateSubcommand {
         boolean success = game.putEventTop(eventID, player);
         if (success) {
             MessageHelper.sendMessageToChannel(
-                    game.getActionsChannel(),
-                    Texts.getBean().render(Msg.of("common.game.eventTop"), Lang.of(game), game));
+                    game.getActionsChannel(), Texts.getBean().build(Msg.of("common.game.eventTop"), Lang.of(game)));
         } else {
             MessageHelper.sendMessageToChannel(
                     game.getActionsChannel(),
-                    Texts.getBean().render(Msg.of("common.game.eventIdUnknown"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.game.eventIdUnknown"), Lang.of(game)));
         }
     }
 }

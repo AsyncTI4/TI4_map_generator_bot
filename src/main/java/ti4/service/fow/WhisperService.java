@@ -37,10 +37,9 @@ public class WhisperService {
             MessageHelper.sendMessageToChannel(
                     feedbackChannel,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("fow.whisper.hint").with("player", player.getRepresentation()),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         }
         if (!game.isFowMode()) {
             player1 = player.getFactionEmoji() + "(" + StringUtils.capitalize(player.getFaction()) + ") " + player1;
@@ -55,7 +54,7 @@ public class WhisperService {
 
         boolean anonymous = "y".equalsIgnoreCase(anonY);
         String message = received(game, realIdentity, player1, anonymous, msg);
-        String fail = Texts.getBean().render(Msg.of("fow.whisper.failed"), Lang.of(game), game);
+        String fail = Texts.getBean().build(Msg.of("fow.whisper.failed"), Lang.of(game));
         String player2 = ColorEmojis.getColorEmojiWithName(player_.getColor());
         if (!game.isFowMode()) {
             player2 = player_.getFactionEmoji() + "(" + StringUtils.capitalize(player_.getFaction()) + ") " + player2;
@@ -66,12 +65,11 @@ public class WhisperService {
                     MessageHelper.sendMessageToChannel(
                             player.getCorrectChannel(),
                             Texts.getBean()
-                                    .render(
+                                    .build(
                                             Msg.of("fow.whisper.first")
                                                     .with("sender", player.getFactionEmoji())
                                                     .with("target", player_.getFactionEmoji()),
-                                            Lang.of(game),
-                                            game));
+                                            Lang.of(game)));
                     game.setStoredValue(key, "1");
                 } else {
                     int num = Integer.parseInt(whisperHistory);
@@ -81,13 +79,12 @@ public class WhisperService {
                         MessageHelper.sendMessageToChannel(
                                 player.getCorrectChannel(),
                                 Texts.getBean()
-                                        .render(
+                                        .build(
                                                 Msg.of("fow.whisper.count")
                                                         .with("sender", player.getFactionEmoji())
                                                         .with("target", player_.getFactionEmoji())
                                                         .with("count", num),
-                                                Lang.of(game),
-                                                game));
+                                                Lang.of(game)));
                     }
                 }
             }
@@ -99,33 +96,30 @@ public class WhisperService {
     static String received(Game game, String target, String sender, boolean anonymous, String body) {
         if (anonymous)
             return Texts.getBean()
-                    .render(
+                    .build(
                             Msg.of("fow.whisper.anonymous")
                                     .with("target", target)
                                     .with("body", body),
-                            Lang.of(game),
-                            game);
+                            Lang.of(game));
         return Texts.getBean()
-                .render(
+                .build(
                         Msg.of("fow.whisper.received")
                                 .with("target", target)
                                 .with("sender", sender)
                                 .with("body", body),
-                        Lang.of(game),
-                        game);
+                        Lang.of(game));
     }
 
     static String confirmation(Game game, String sender, String target, boolean anonymous, String body) {
         String success = Texts.getBean()
-                .render(
+                .build(
                         Msg.of("fow.whisper.sent")
                                 .with("sender", sender)
                                 .with("anonymous", anonymous ? "yes" : "no")
                                 .with("target", target)
                                 .with("body", body),
-                        Lang.of(game),
-                        game);
-        if (game.isFowMode()) success += Texts.getBean().render(Msg.of("fow.whisper.neighbors"), Lang.of(game), game);
+                        Lang.of(game));
+        if (game.isFowMode()) success += Texts.getBean().build(Msg.of("fow.whisper.neighbors"), Lang.of(game));
         return success;
     }
 }

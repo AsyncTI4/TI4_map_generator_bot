@@ -59,10 +59,7 @@ class SetDeck extends GameStateSubcommand {
                         MessageHelper.sendMessageToChannel(
                                 event.getChannel(),
                                 Texts.getBean()
-                                        .render(
-                                                Msg.of("setup.setDeck.overruleActionCardHasBeen"),
-                                                Lang.of(game),
-                                                game));
+                                        .build(Msg.of("setup.setDeck.overruleActionCardHasBeen"), Lang.of(game)));
                         game.removeACFromGame("overrule");
                     }
                 } else {
@@ -73,11 +70,10 @@ class SetDeck extends GameStateSubcommand {
                         MessageHelper.sendMessageToChannel(
                                 event.getChannel(),
                                 Texts.getBean()
-                                        .render(
+                                        .build(
                                                 Msg.of("setup.setDeck.somethingWentWrongAndDeck")
                                                         .with("value", String.valueOf(value)),
-                                                Lang.of(game),
-                                                game));
+                                                Lang.of(game)));
                     }
                 }
                 if (Constants.TECHNOLOGY_DECK.equals(deckType)) {

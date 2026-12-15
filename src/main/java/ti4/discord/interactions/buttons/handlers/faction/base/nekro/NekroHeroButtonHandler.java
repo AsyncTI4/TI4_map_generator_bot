@@ -35,7 +35,7 @@ class NekroHeroButtonHandler {
         if (techTypes.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean().render(Msg.of("common.game.specialties"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.game.specialties"), Lang.of(game)));
             return;
         }
         StringBuilder message = new StringBuilder();
@@ -103,7 +103,7 @@ class NekroHeroButtonHandler {
             buttons.add(Buttons.DONE_DELETE_BUTTONS);
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    Texts.getBean().render(Msg.of("common.nekroHero.useTheseButtonsDraw1"), Lang.of(game), game),
+                    Texts.getBean().build(Msg.of("common.nekroHero.useTheseButtonsDraw1"), Lang.of(game)),
                     buttons);
         }
         ButtonHelper.deleteMessage(event);

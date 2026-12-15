@@ -96,10 +96,7 @@ public class AshenLeadersHandler {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
-                                    Msg.of("common.ashenLeaders.noUnitsBombardmentAvailableRoll"),
-                                    Lang.of(game),
-                                    game));
+                            .build(Msg.of("common.ashenLeaders.noUnitsBombardmentAvailableRoll"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }

@@ -31,7 +31,7 @@ class HydromorphicDiscard extends GameStateSubcommand {
         String cardId = player.removeHydromorphicCard(identifier);
         if (cardId == null) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.hydroMissing"), Lang.of(game), game));
+                    event, Texts.getBean().build(Msg.of("common.game.hydroMissing"), Lang.of(game)));
             return;
         }
         game.returnHydromorphicCard(cardId);

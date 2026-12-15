@@ -23,7 +23,7 @@ class HelperTextTest extends BaseTi4Test {
                     ? msg.with(arg.getKey(), number)
                     : msg.with(arg.getKey(), Arg.raw(arg.getValue().toString()));
         }
-        return Texts.getBean().render(msg, lang, null);
+        return Texts.getBean().build(msg, lang);
     }
 
     private static String en(String key, Map<String, Object> args) {

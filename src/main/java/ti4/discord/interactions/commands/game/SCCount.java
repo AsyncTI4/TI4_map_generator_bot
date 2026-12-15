@@ -28,8 +28,7 @@ class SCCount extends GameStateSubcommand {
         OptionMapping scOption = event.getOption(Constants.STRATEGY_CARD);
         if (scOption == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.game.specifyStrategy"), Lang.of(game), game));
+                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.specifyStrategy"), Lang.of(game)));
             return;
         }
 
@@ -37,7 +36,7 @@ class SCCount extends GameStateSubcommand {
         if (sc < 8) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean().render(Msg.of("setup.sCCount.strategyCardCountByDefault"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("setup.sCCount.strategyCardCountByDefault"), Lang.of(game)));
             return;
         }
         for (int i = 8; i < sc; i++) {

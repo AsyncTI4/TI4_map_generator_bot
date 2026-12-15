@@ -46,8 +46,7 @@ class MiltyDraftButtonHandlers {
             game.setStoredValue(player.getUserID() + "queuedMiltyPick", "");
         }
         MessageHelper.sendMessageToChannel(
-                event.getMessageChannel(),
-                Texts.getBean().render(Msg.of("setup.milty.queue.resetAll"), Lang.of(game), game));
+                event.getMessageChannel(), Texts.getBean().build(Msg.of("setup.milty.queue.resetAll"), Lang.of(game)));
     }
 
     @ButtonHandler("restartMiltyQueue")
@@ -59,9 +58,9 @@ class MiltyDraftButtonHandlers {
         String msg = getMiltyQueueMessage(game, player);
         buttons.add(Buttons.gray("restartMiltyQueue", Msg.of("setup.milty.queue.restart.button"), Lang.of(game)));
         if (buttons.size() == 1) {
-            msg += Texts.getBean().render(Msg.of("setup.milty.queue.retry"), Lang.of(game), game);
+            msg += Texts.getBean().build(Msg.of("setup.milty.queue.retry"), Lang.of(game));
         } else {
-            msg += Texts.getBean().render(Msg.of("setup.milty.queue.add"), Lang.of(game), game);
+            msg += Texts.getBean().build(Msg.of("setup.milty.queue.add"), Lang.of(game));
         }
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);
     }
@@ -73,7 +72,7 @@ class MiltyDraftButtonHandlers {
             numQueued = 0;
         }
         StringBuilder msg = new StringBuilder(player.getRepresentationNoPing()
-                + Texts.getBean().render(Msg.of("setup.milty.queue.title"), Lang.of(game), game));
+                + Texts.getBean().build(Msg.of("setup.milty.queue.title"), Lang.of(game)));
         if (numQueued > 0) {
             int count = 1;
             for (String num : alreadyQueued.split("_")) {
@@ -100,7 +99,7 @@ class MiltyDraftButtonHandlers {
                 msg.append('\n');
             }
         } else {
-            msg.append(Texts.getBean().render(Msg.of("setup.milty.queue.empty"), Lang.of(game), game));
+            msg.append(Texts.getBean().build(Msg.of("setup.milty.queue.empty"), Lang.of(game)));
         }
         return msg.toString();
     }
@@ -113,13 +112,13 @@ class MiltyDraftButtonHandlers {
         if (currentDraftPlayer == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("setup.milty.queue.inactive"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("setup.milty.queue.inactive"), Lang.of(game)));
             return;
         }
         if (currentDraftPlayer.equals(player)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("setup.milty.queue.active"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("setup.milty.queue.active"), Lang.of(game)));
             return;
         }
         String remainingID = buttonID.replace("queueMilyPick_", "").replace("_", "fin");
@@ -130,9 +129,9 @@ class MiltyDraftButtonHandlers {
         String msg = getMiltyQueueMessage(game, player);
         buttons.add(Buttons.gray("restartMiltyQueue", Msg.of("setup.milty.queue.restart.button"), Lang.of(game)));
         if (buttons.size() == 1) {
-            msg += Texts.getBean().render(Msg.of("setup.milty.queue.retry"), Lang.of(game), game);
+            msg += Texts.getBean().build(Msg.of("setup.milty.queue.retry"), Lang.of(game));
         } else {
-            msg += Texts.getBean().render(Msg.of("setup.milty.queue.more"), Lang.of(game), game);
+            msg += Texts.getBean().build(Msg.of("setup.milty.queue.more"), Lang.of(game));
         }
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);
     }
@@ -155,7 +154,7 @@ class MiltyDraftButtonHandlers {
         MessageHelper.sendMessageToChannelWithEmbeds(
                 player.getCardsInfoThread(),
                 player.getRepresentationUnfogged() + " "
-                        + Texts.getBean().render(Msg.of("setup.milty.queue.factions"), Lang.of(game), game),
+                        + Texts.getBean().build(Msg.of("setup.milty.queue.factions"), Lang.of(game)),
                 embeds);
         if (!game.isTwilightsFallMode() && game.isThundersEdge()) {
             List<MessageEmbed> teEmbeds = new ArrayList<>();
@@ -173,8 +172,7 @@ class MiltyDraftButtonHandlers {
                 MessageHelper.sendMessageToChannelWithEmbeds(
                         player.getCardsInfoThread(),
                         player.getRepresentationUnfogged()
-                                + Texts.getBean()
-                                        .render(Msg.of("setup.milty.queue.breakthroughs"), Lang.of(game), game),
+                                + Texts.getBean().build(Msg.of("setup.milty.queue.breakthroughs"), Lang.of(game)),
                         teEmbeds);
             }
         }
@@ -191,8 +189,7 @@ class MiltyDraftButtonHandlers {
                         Mapper.getFaction("keleres" + preset.charAt(0)).getFactionTitle();
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        Texts.getBean().render(Msg.of("setup.milty.queue.preset"), Lang.of(game), game) + " "
-                                + keleresName);
+                        Texts.getBean().build(Msg.of("setup.milty.queue.preset"), Lang.of(game)) + " " + keleresName);
                 MiltyService.offerKeleresSetupButtons(game.getMiltyDraftManager(), player);
                 ButtonHelper.deleteMessage(event);
             }

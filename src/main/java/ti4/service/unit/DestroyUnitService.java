@@ -469,7 +469,7 @@ public class DestroyUnitService {
                     if (planet.isEmpty()) {
                         MessageHelper.sendMessageToChannel(
                                 player.getCorrectChannel(),
-                                Texts.getBean().render(Msg.of("common.game.commodityPlanet"), Lang.of(game), game));
+                                Texts.getBean().build(Msg.of("common.game.commodityPlanet"), Lang.of(game)));
 
                     } else {
                         int newAmount = game.changeCommsOnPlanet(winnings, planet);

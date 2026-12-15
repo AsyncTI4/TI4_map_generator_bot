@@ -49,10 +49,7 @@ class ExploreLookAtTop extends GameStateSubcommand {
         String topCard = deck.getFirst();
         ExploreModel explore = Mapper.getExplore(topCard);
         String header = Texts.getBean()
-                .render(
-                        Msg.of("explore.lookAtTop.header").with("trait", Arg.raw(traitNameWithEmoji)),
-                        Lang.of(player),
-                        game);
+                .build(Msg.of("explore.lookAtTop.header").with("trait", Arg.raw(traitNameWithEmoji)), Lang.of(player));
 
         MessageHelper.sendMessageToPlayerCardsInfoThread(player, header + "\n" + explore.textRepresentation());
         MessageHelper.sendMessageToCorrectChannel(

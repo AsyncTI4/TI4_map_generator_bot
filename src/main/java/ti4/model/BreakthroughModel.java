@@ -188,9 +188,9 @@ public class BreakthroughModel implements ModelInterface, EmbeddableModel {
         eb.setTitle(prefix + StringUtils.abbreviate(localizedName(language), titleLimit) + suffix);
 
         // DESCRIPTION
-        String description = Texts.getBean()
-                        .render(Msg.of("common.embed.synergy").with("symbols", getSynergyEmojis()), language, null)
-                + "\n" + text;
+        String description =
+                Texts.getBean().build(Msg.of("common.embed.synergy").with("symbols", getSynergyEmojis()), language)
+                        + "\n" + text;
         if (notes != null) {
             description += "\n-# [" + notes + "]";
         }
@@ -200,12 +200,11 @@ public class BreakthroughModel implements ModelInterface, EmbeddableModel {
         StringBuilder footer = new StringBuilder();
         if (includeID)
             footer.append(Texts.getBean()
-                    .render(
+                    .build(
                             Msg.of("common.embed.cardSource")
                                     .with("id", String.valueOf(alias))
                                     .with("source", String.valueOf(source)),
-                            language,
-                            null));
+                            language));
         eb.setFooter(footer.toString());
 
         eb.setColor(getEmbedColor());

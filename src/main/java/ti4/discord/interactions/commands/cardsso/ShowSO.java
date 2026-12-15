@@ -52,9 +52,7 @@ class ShowSO extends GameStateSubcommand {
 
         if (soID == null) {
             MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean()
-                            .render(Msg.of("common.game.secretRetry"), Lang.of(player.getGame()), player.getGame()));
+                    event, Texts.getBean().build(Msg.of("common.game.secretRetry"), Lang.of(player.getGame())));
             return;
         }
 
@@ -82,7 +80,7 @@ class ShowSO extends GameStateSubcommand {
                     targetPlayer, player, KnownCardType.SECRET_OBJECTIVE, KnownCardsService.secretObjectiveName(soID));
         }
         MessageHelper.sendMessageToEventChannel(
-                event, Texts.getBean().render(Msg.of("common.game.secretShown"), Lang.of(game), game));
+                event, Texts.getBean().build(Msg.of("common.game.secretShown"), Lang.of(game)));
         SecretObjectiveInfoService.sendSecretObjectiveInfo(game, player);
         MessageHelper.sendMessageToPlayerCardsInfoThread(targetPlayer, sb);
     }

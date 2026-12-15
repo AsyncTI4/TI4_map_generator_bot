@@ -237,15 +237,14 @@ public class PublicSnakeDraftSettings extends SettingsMenu {
 
             int draftSize = orderedPlayerIds.size();
             String content = Texts.getBean()
-                    .render(
+                    .build(
                             Msg.of("setup.draft.nextPlayer")
                                     .with(
                                             "ordinal",
                                             menuLanguage.isEnglish()
                                                     ? StringHelper.ordinal(draftSize + 1)
                                                     : String.valueOf(draftSize + 1)),
-                            menuLanguage,
-                            null);
+                            menuLanguage);
             if (event instanceof ButtonInteractionEvent buttonEvent) {
                 List<MessageTopLevelComponent> components = new ArrayList<>();
                 for (List<Button> row : ListUtils.partition(buttons, 5)) {

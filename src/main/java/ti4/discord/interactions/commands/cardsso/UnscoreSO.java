@@ -50,10 +50,9 @@ class UnscoreSO extends GameStateSubcommand {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("status.unscoreSO.unscoredSo").with("soId", String.valueOf(soId)),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
         SecretObjectiveInfoService.sendSecretObjectiveInfo(game, player, event);
     }
 }

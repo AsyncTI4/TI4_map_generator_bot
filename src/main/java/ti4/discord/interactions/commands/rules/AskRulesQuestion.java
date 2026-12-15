@@ -34,11 +34,10 @@ class AskRulesQuestion extends Subcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.askRulesQuestion.couldNotFindChannel")
                                             .with("rULES", String.valueOf(RULES_CHANNEL_NAME)),
-                                    Lang.of(event, null),
-                                    null));
+                                    Lang.of(event, null)));
             return;
         }
 
@@ -54,24 +53,22 @@ class AskRulesQuestion extends Subcommand {
                         sentMessage -> MessageHelper.sendMessageToEventChannel(
                                 event,
                                 Texts.getBean()
-                                        .render(
+                                        .build(
                                                 Msg.of("common.askRulesQuestion.questionHasBeenSentChannel")
                                                         .with(
                                                                 "rulesChannel",
                                                                 String.valueOf(rulesChannel.getJumpUrl())),
-                                                Lang.of(event, null),
-                                                null)),
+                                                Lang.of(event, null))),
                         throwable -> {
                             BotLogger.catchRestError(throwable);
                             MessageHelper.sendMessageToEventChannel(
                                     event,
                                     Texts.getBean()
-                                            .render(
+                                            .build(
                                                     Msg.of("common.askRulesQuestion.failedSendQuestionChannel")
                                                             .with("rULES", String.valueOf(RULES_CHANNEL_NAME))
                                                             .with("error", String.valueOf(throwable.getMessage())),
-                                                    Lang.of(event, null),
-                                                    null));
+                                                    Lang.of(event, null)));
                         });
     }
 }

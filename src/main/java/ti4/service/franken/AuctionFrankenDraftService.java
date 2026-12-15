@@ -135,10 +135,9 @@ public class AuctionFrankenDraftService {
                 MessageHelper.sendMessageToChannel(
                         auctionLogChannel(game),
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("setup.auctionFrankenDraft.tablePositionsCannotBeBanned"),
-                                        Lang.of(game),
-                                        game));
+                                        Lang.of(game)));
             } else {
                 MessageHelper.sendMessageToChannel(
                         auctionLogChannel(game),
@@ -414,19 +413,13 @@ public class AuctionFrankenDraftService {
             MessageHelper.sendMessageToChannelWithButton(
                     player.getCardsInfoThread(),
                     Texts.getBean()
-                            .render(
-                                    Msg.of("setup.auctionFrankenDraft.mayBotSelectFirstRemaining"),
-                                    Lang.of(game),
-                                    game),
+                            .build(Msg.of("setup.auctionFrankenDraft.mayBotSelectFirstRemaining"), Lang.of(game)),
                     Buttons.gray(
                             player.factionButtonChecker() + ACTION_PREFIX + ";auto;" + nomination, "Toggle Auto-pick"));
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
                     Texts.getBean()
-                            .render(
-                                    Msg.of("setup.auctionFrankenDraft.optionallyRankComponentsAutoPick"),
-                                    Lang.of(game),
-                                    game),
+                            .build(Msg.of("setup.auctionFrankenDraft.optionallyRankComponentsAutoPick"), Lang.of(game)),
                     rankButtons(game, player, nomination));
             sendDraftedComponentsButton(player);
         }
@@ -573,8 +566,7 @@ public class AuctionFrankenDraftService {
         if (allNominationsComplete(game)) {
             set(game, "phase", "complete");
             MessageHelper.sendMessageToChannel(
-                    auctionChannel(game),
-                    Texts.getBean().render(Msg.of("common.game.auctionEnd"), Lang.of(game), game));
+                    auctionChannel(game), Texts.getBean().build(Msg.of("common.game.auctionEnd"), Lang.of(game)));
             sendFinalDraftedComponentsSummary(game);
             MessageHelper.sendMessageToChannel(
                     auctionLogChannel(game),
@@ -822,10 +814,9 @@ public class AuctionFrankenDraftService {
         MessageHelper.sendMessageToChannelWithButton(
                 player.getCardsInfoThread(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("setup.auctionFrankenDraft.viewComponentsDraftedSoFar"),
-                                Lang.of(player.getGame()),
-                                player.getGame()),
+                                Lang.of(player.getGame())),
                 Buttons.gray(
                         player.factionButtonChecker() + ACTION_PREFIX + ";showDrafted", "Show Drafted Components"));
     }
@@ -835,8 +826,7 @@ public class AuctionFrankenDraftService {
         if (drafted.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    Texts.getBean()
-                            .render(Msg.of("common.game.yourDraft"), Lang.of(player.getGame()), player.getGame()));
+                    Texts.getBean().build(Msg.of("common.game.yourDraft"), Lang.of(player.getGame())));
             return;
         }
         String prefix = "__Your Drafted Components__\n";
@@ -950,7 +940,7 @@ public class AuctionFrankenDraftService {
         }
         if (!hasDraftedComponents)
             MessageHelper.sendMessageToChannel(
-                    thread, Texts.getBean().render(Msg.of("common.game.draftEmpty"), Lang.of(game), game));
+                    thread, Texts.getBean().build(Msg.of("common.game.draftEmpty"), Lang.of(game)));
     }
 
     private String draftedComponentsSummary(Game game, List<String> aliases) {

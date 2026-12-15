@@ -39,11 +39,10 @@ class DraftManagerAddOrchestrator extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.draftManagerAddOrchestrator.unknownOrchestratorType")
                                             .with("orchestratorType", String.valueOf(orchestratorType)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
         draftManager.setOrchestrator(orchestrator);
@@ -54,20 +53,18 @@ class DraftManagerAddOrchestrator extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.draftManagerAddOrchestrator.setAndLoadedOrchestratorType")
                                             .with("orchestratorType", String.valueOf(orchestratorType)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         } else {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.draftManagerAddOrchestrator.setOrchestratorTypeBeSure")
                                             .with("orchestratorType", String.valueOf(orchestratorType)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         }
     }
 }

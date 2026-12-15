@@ -32,15 +32,14 @@ public class ReplaceRankButtonHandler {
         TIGLRank gameRank = game.getMinimumTIGLRankAtGameStart();
 
         String message = Texts.getBean()
-                .render(
+                .build(
                         Msg.of("common.action.replaceRankButtonHandler.rank")
                                 .with("actor", ti4.service.emoji.MiscEmojis.TIGL)
                                 .with("name", replacementUser.getName())
                                 .with("detail", incomingRank.getShortName())
                                 .with("rank", gameRank.getShortName())
                                 .with("result", incomingRank.getShortName()),
-                        Lang.of(game),
-                        game);
+                        Lang.of(game));
 
         String buttonId = CONFIRM_PREFIX + replacedPlayer.getUserID() + "_" + replacementUser.getId();
         MessageHelper.sendMessageToChannelWithButtons(
@@ -58,13 +57,12 @@ public class ReplaceRankButtonHandler {
         MessageHelper.sendMessageToChannel(
                 channel,
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.action.replaceRankButtonHandler.unavailable")
                                         .with("name", replacementUser.getName())
                                         .with("required", required)
                                         .with("detail", Helper.getDateRepresentation(game.getCreationDateTime())),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
     }
 
     @ButtonHandler(CONFIRM_PREFIX)
@@ -72,7 +70,7 @@ public class ReplaceRankButtonHandler {
         if (game == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("setup.replaceRank.buttonOnlyWorksGameS"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("setup.replaceRank.buttonOnlyWorksGameS"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -89,8 +87,7 @@ public class ReplaceRankButtonHandler {
                 || isAlreadySeated(game, replacementUserId)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("setup.replaceRank.couldNotResolveReplacementAny"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("setup.replaceRank.couldNotResolveReplacementAny"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -100,7 +97,7 @@ public class ReplaceRankButtonHandler {
         if (newMember == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("setup.replaceRank.addedPlayerMustBeGame"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("setup.replaceRank.addedPlayerMustBeGame"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }

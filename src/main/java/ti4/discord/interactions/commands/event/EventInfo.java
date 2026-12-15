@@ -25,7 +25,7 @@ class EventInfo extends GameStateSubcommand {
     public void execute(SlashCommandInteractionEvent event) {
         sendEventInfo(getPlayer(), event);
         MessageHelper.sendMessageToEventChannel(
-                event, Texts.getBean().render(Msg.of("common.eventInfo.eventInfoSent"), Lang.of(getGame()), getGame()));
+                event, Texts.getBean().build(Msg.of("common.eventInfo.eventInfoSent"), Lang.of(getGame())));
     }
 
     public static void sendEventInfo(Player player, SlashCommandInteractionEvent event) {

@@ -22,37 +22,32 @@ public class GameModeService {
     public static String modeName(Game game, String mode) {
         if (Lang.of(game).isEnglish()) return mode;
         if (mode.equals(SourceEmojis.TI4PoK + "Normal"))
-            return SourceEmojis.TI4PoK
-                    + Texts.getBean().render(Msg.of("common.conclusion.mode.normal"), Lang.of(game), game);
+            return SourceEmojis.TI4PoK + Texts.getBean().build(Msg.of("common.conclusion.mode.normal"), Lang.of(game));
         if (mode.equals(SourceEmojis.TI4BaseGame + "Base Game"))
             return SourceEmojis.TI4BaseGame
-                    + Texts.getBean().render(Msg.of("common.conclusion.mode.base"), Lang.of(game), game);
+                    + Texts.getBean().build(Msg.of("common.conclusion.mode.base"), Lang.of(game));
         return switch (mode) {
-            case "Base Game" -> Texts.getBean().render(Msg.of("common.conclusion.mode.base"), Lang.of(game), game);
-            case "Extra Secret" -> Texts.getBean().render(Msg.of("common.summary.mode.extra"), Lang.of(game), game);
-            case "Spin Mode" -> Texts.getBean().render(Msg.of("common.summary.mode.spin"), Lang.of(game), game);
-            case "No Fracture" -> Texts.getBean().render(Msg.of("common.summary.mode.noFracture"), Lang.of(game), game);
-            case "Thunder's Edge Demo" ->
-                Texts.getBean().render(Msg.of("common.summary.mode.demo"), Lang.of(game), game);
+            case "Base Game" -> Texts.getBean().build(Msg.of("common.conclusion.mode.base"), Lang.of(game));
+            case "Extra Secret" -> Texts.getBean().build(Msg.of("common.summary.mode.extra"), Lang.of(game));
+            case "Spin Mode" -> Texts.getBean().build(Msg.of("common.summary.mode.spin"), Lang.of(game));
+            case "No Fracture" -> Texts.getBean().build(Msg.of("common.summary.mode.noFracture"), Lang.of(game));
+            case "Thunder's Edge Demo" -> Texts.getBean().build(Msg.of("common.summary.mode.demo"), Lang.of(game));
 
-            case "Community" -> Texts.getBean().render(Msg.of("common.conclusion.mode.community"), Lang.of(game), game);
-            case "FoW" -> Texts.getBean().render(Msg.of("common.conclusion.mode.fog"), Lang.of(game), game);
-            case "Alliance" -> Texts.getBean().render(Msg.of("common.conclusion.mode.alliance"), Lang.of(game), game);
-            case "Homebrew" -> Texts.getBean().render(Msg.of("common.conclusion.mode.homebrew"), Lang.of(game), game);
+            case "Community" -> Texts.getBean().build(Msg.of("common.conclusion.mode.community"), Lang.of(game));
+            case "FoW" -> Texts.getBean().build(Msg.of("common.conclusion.mode.fog"), Lang.of(game));
+            case "Alliance" -> Texts.getBean().build(Msg.of("common.conclusion.mode.alliance"), Lang.of(game));
+            case "Homebrew" -> Texts.getBean().build(Msg.of("common.conclusion.mode.homebrew"), Lang.of(game));
             case "HomebrewSC", "Homebrew Strategy Cards" ->
-                Texts.getBean().render(Msg.of("common.conclusion.mode.strategies"), Lang.of(game), game);
+                Texts.getBean().build(Msg.of("common.conclusion.mode.strategies"), Lang.of(game));
             case "AC Deck 2", "Action Card Deck 2" ->
-                Texts.getBean().render(Msg.of("common.conclusion.mode.deck"), Lang.of(game), game);
-            case "Omega Phase" -> Texts.getBean().render(Msg.of("common.conclusion.mode.omega"), Lang.of(game), game);
-            case "Priority Track" ->
-                Texts.getBean().render(Msg.of("common.conclusion.mode.track"), Lang.of(game), game);
+                Texts.getBean().build(Msg.of("common.conclusion.mode.deck"), Lang.of(game));
+            case "Omega Phase" -> Texts.getBean().build(Msg.of("common.conclusion.mode.omega"), Lang.of(game));
+            case "Priority Track" -> Texts.getBean().build(Msg.of("common.conclusion.mode.track"), Lang.of(game));
             case "No Support Swaps", "No Support Swap" ->
-                Texts.getBean().render(Msg.of("common.conclusion.mode.swap"), Lang.of(game), game);
-            case "Secrets Only" -> Texts.getBean().render(Msg.of("common.conclusion.mode.only"), Lang.of(game), game);
-            case "Tactical Fog" ->
-                Texts.getBean().render(Msg.of("common.conclusion.mode.tactical"), Lang.of(game), game);
-            case "Players' Choice" ->
-                Texts.getBean().render(Msg.of("common.conclusion.mode.choice"), Lang.of(game), game);
+                Texts.getBean().build(Msg.of("common.conclusion.mode.swap"), Lang.of(game));
+            case "Secrets Only" -> Texts.getBean().build(Msg.of("common.conclusion.mode.only"), Lang.of(game));
+            case "Tactical Fog" -> Texts.getBean().build(Msg.of("common.conclusion.mode.tactical"), Lang.of(game));
+            case "Players' Choice" -> Texts.getBean().build(Msg.of("common.conclusion.mode.choice"), Lang.of(game));
             default ->
                 Mapper.getGalacticEvents().values().stream()
                         .filter(event -> mode.equalsIgnoreCase(event.getName()))

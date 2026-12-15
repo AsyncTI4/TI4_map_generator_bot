@@ -37,7 +37,7 @@ class QhetButtonHandler {
         buttons.add(DoneExhausting);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Texts.getBean().render(Msg.of("common.game.resource"), Lang.of(game), game),
+                Texts.getBean().build(Msg.of("common.game.resource"), Lang.of(game)),
                 buttons);
         if (player.hasTech("yso")) {
             List<Button> unitButtons2 = new ArrayList<>();

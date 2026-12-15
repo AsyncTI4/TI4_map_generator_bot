@@ -30,7 +30,7 @@ class SpawnRefractureLayout extends GameStateSubcommand {
         Game game = getGame();
         if (!game.isRefractureMode()) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.refracture"), Lang.of(game), game));
+                    event, Texts.getBean().build(Msg.of("common.game.refracture"), Lang.of(game)));
             return;
         }
         if (!FractureService.canFractureEnterPlay(game)) {
@@ -43,11 +43,10 @@ class SpawnRefractureLayout extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.spawnRefractureLayout.refractureLayoutNotConfigured")
                                             .with("layout", String.valueOf(layout)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
         if (!FractureService.spawnRefractureLayout(event, game, layout, withDemeter)) {
@@ -63,11 +62,10 @@ class SpawnRefractureLayout extends GameStateSubcommand {
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.spawnRefractureLayout.refractureLayoutOther")
                                         .with("layout", String.valueOf(layout))
                                         .with("demeter", withDemeter ? "yes" : "no"),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
     }
 }

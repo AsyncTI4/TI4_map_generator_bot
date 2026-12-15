@@ -49,11 +49,10 @@ class MoveCreussWormhole extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.moveCoatl.couldNotResolveTileidTile")
                                             .with("tileName", String.valueOf(tileName)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
 
@@ -66,11 +65,10 @@ class MoveCreussWormhole extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.moveCreussWormhole.tokenNameNotValidCreuss")
                                             .with("tokenName", String.valueOf(tokenName)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
 

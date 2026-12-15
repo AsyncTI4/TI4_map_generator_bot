@@ -27,7 +27,7 @@ class MantisTileDraftableConfigure extends GameStateSubcommand {
         if (draftable == null) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.game.mantisRequired"), Lang.of(getGame()), getGame()));
+                    Texts.getBean().build(Msg.of("common.game.mantisRequired"), Lang.of(getGame())));
             return;
         }
         if (event.getOption("mulligans") != null) {

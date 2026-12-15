@@ -282,10 +282,9 @@ public class AgendaRiderHelper {
         for (Tile tile : game.getTileMap().values()) {
             if (fractureOnly && !tile.isFracture()) continue;
             String label = Texts.getBean()
-                    .render(
+                    .build(
                             Msg.of("agenda.rider.system.button").with("position", Arg.raw(tile.getPosition())),
-                            Lang.of(game),
-                            game);
+                            Lang.of(game));
             Button button = rider == null
                     ? Buttons.blue(prefix + "_" + tile.getPosition(), label)
                     : Buttons.blue(prefix + "rider_system;" + tile.getPosition() + "_" + rider, label);

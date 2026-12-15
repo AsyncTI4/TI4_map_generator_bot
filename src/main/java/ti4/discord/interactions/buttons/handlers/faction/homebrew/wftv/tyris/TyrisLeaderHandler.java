@@ -40,11 +40,10 @@ public class TyrisLeaderHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.tyrisLeader.choosePlanetWishPlace1")
                                         .with("unitEmojis", String.valueOf(UnitEmojis.mech)),
-                                Lang.of(game),
-                                game),
+                                Lang.of(game)),
                 buttons);
     }
 

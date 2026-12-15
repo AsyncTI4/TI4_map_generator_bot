@@ -138,7 +138,7 @@ public class AgendaSummaryHelper {
     }
 
     private static String text(Msg msg, SupportedLanguage lang, Game game) {
-        return Texts.getBean().render(msg, lang, game);
+        return Texts.getBean().build(msg, lang);
     }
 
     private static String resolveAgendaName(String agendaDetails, SupportedLanguage lang, Game game) {

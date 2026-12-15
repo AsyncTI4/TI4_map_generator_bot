@@ -26,7 +26,7 @@ class PlayerPreferenceButtonHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 player.getCardsInfoThread(),
-                Texts.getBean().render(Msg.of("common.game.saved"), Lang.of(player.getGame()), player.getGame()));
+                Texts.getBean().build(Msg.of("common.game.saved"), Lang.of(player.getGame())));
     }
 
     @ButtonHandler("setAutoPassMedian_")
@@ -37,11 +37,10 @@ class PlayerPreferenceButtonHandler {
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.playerPreference.setMedianTimeHours")
                                         .with("median", String.valueOf(median)),
-                                Lang.of(player.getGame()),
-                                player.getGame()));
+                                Lang.of(player.getGame())));
         var userSettings = UserSettingsManager.get(player.getUserID());
         userSettings.setAutoNoSaboInterval(median);
         UserSettingsManager.save(userSettings);

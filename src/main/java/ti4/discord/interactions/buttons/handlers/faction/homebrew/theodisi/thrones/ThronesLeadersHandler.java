@@ -123,8 +123,7 @@ public class ThronesLeadersHandler {
         }
 
         MessageHelper.sendMessageToChannel(
-                event.getMessageChannel(),
-                Texts.getBean().render(Msg.of("common.game.homeReady"), Lang.of(game), game));
+                event.getMessageChannel(), Texts.getBean().build(Msg.of("common.game.homeReady"), Lang.of(game)));
 
         ButtonHelper.deleteMessage(event);
     }

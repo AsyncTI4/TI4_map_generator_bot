@@ -51,10 +51,7 @@ abstract class LeaderAddRemove extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
-                                    Msg.of("setup.leaderAddRemove.noValidLeadersWereProvided"),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                            .build(Msg.of("setup.leaderAddRemove.noValidLeadersWereProvided"), Lang.of(getGame())));
             return;
         }
 

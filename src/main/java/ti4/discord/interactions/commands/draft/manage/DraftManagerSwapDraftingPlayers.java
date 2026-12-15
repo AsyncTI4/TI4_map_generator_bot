@@ -32,7 +32,7 @@ class DraftManagerSwapDraftingPlayers extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.draftManagerSwapDraftingPlayers.swappedPlayersDraftAnd")
                                             .with(
                                                     "game",
@@ -42,17 +42,15 @@ class DraftManagerSwapDraftingPlayers extends GameStateSubcommand {
                                                     "game2",
                                                     String.valueOf(game.getPlayer(playerUserId2)
                                                             .getPing())),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         } catch (IllegalArgumentException e) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.draftManagerSwapDraftingPlayers.couldNotSwapPlayersDraft")
                                             .with("error", String.valueOf(e.getMessage())),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         }
     }
 }

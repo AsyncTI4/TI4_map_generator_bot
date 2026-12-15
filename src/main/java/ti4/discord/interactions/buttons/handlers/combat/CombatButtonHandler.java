@@ -194,7 +194,7 @@ public class CombatButtonHandler {
     @ButtonHandler("announceARetreat")
     public static void announceARetreat(ButtonInteractionEvent event, Player player, Game game) {
         String nokarNote = game.playerHasLeaderUnlockedOrAlliance(player, "nokarcommander")
-                ? Texts.getBean().render(Msg.of("combat.retreat.nokar"), Lang.of(game), game)
+                ? Texts.getBean().build(Msg.of("combat.retreat.nokar"), Lang.of(game))
                 : "";
         String msg = text(
                         withPlayer(Msg.of("combat.retreat.announced"), player, PlayerForm.REPRESENTATION_NO_PING),
@@ -212,8 +212,8 @@ public class CombatButtonHandler {
             buttons.add(Buttons.green("pay1tgToAnnounceARetreat", Msg.of("combat.retreat.pay.button"), Lang.of(game)));
             buttons.add(Buttons.red("deleteButtons", Msg.of("combat.retreat.exempt.button"), Lang.of(game)));
             String raiders = "\n" + player.getRepresentation()
-                    + Texts.getBean().render(Msg.of("combat.retreat.raiders"), Lang.of(game), game)
-                    + " " + Texts.getBean().render(Msg.of("combat.retreat.cost"), Lang.of(game), game);
+                    + Texts.getBean().build(Msg.of("combat.retreat.raiders"), Lang.of(game))
+                    + " " + Texts.getBean().build(Msg.of("combat.retreat.cost"), Lang.of(game));
             MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), msg + raiders, buttons);
         } else {
             MessageHelper.sendMessageToChannel(event.getMessageChannel(), msg);
@@ -443,7 +443,7 @@ public class CombatButtonHandler {
             MessageHelper.sendMessageToChannelWithButton(
                     event.getMessageChannel(),
                     player.getRepresentationNoPing()
-                            + Texts.getBean().render(Msg.of("combat.retreat.lastStand"), Lang.of(game), game),
+                            + Texts.getBean().build(Msg.of("combat.retreat.lastStand"), Lang.of(game)),
                     Buttons.red(
                             player.factionButtonChecker() + "getDamageButtons_" + tile.getPosition() + "_spacecombat",
                             Msg.of("combat.buttons.assignHits.button"),
@@ -469,7 +469,7 @@ public class CombatButtonHandler {
             MessageHelper.sendMessageToChannelWithButton(
                     event.getMessageChannel(),
                     player.getRepresentationNoPing()
-                            + Texts.getBean().render(Msg.of("combat.retreat.lastStand"), Lang.of(game), game),
+                            + Texts.getBean().build(Msg.of("combat.retreat.lastStand"), Lang.of(game)),
                     Buttons.red(
                             player.factionButtonChecker() + "getDamageButtons_" + tile.getPosition() + "_groundcombat",
                             Msg.of("combat.buttons.assignHits.button"),
@@ -496,6 +496,6 @@ public class CombatButtonHandler {
     }
 
     private static String text(Msg msg, Player player, Game game) {
-        return TacticalMessages.render(msg, player, game);
+        return TacticalMessages.build(msg, player);
     }
 }

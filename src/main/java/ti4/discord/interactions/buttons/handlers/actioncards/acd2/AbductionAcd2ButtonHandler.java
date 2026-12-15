@@ -43,20 +43,18 @@ class AbductionAcd2ButtonHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("ac.effect.noAgents").with("player", player.getRepresentationUnfogged()),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
         buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("ac.effect.agent").with("player", player.getRepresentationUnfogged()),
-                                Lang.of(game),
-                                game),
+                                Lang.of(game)),
                 buttons);
     }
 
@@ -77,7 +75,7 @@ class AbductionAcd2ButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("ac.effect.took")
                                         .with("player", player.getRepresentation())
                                         .with("target", target.getRepresentationNoPing())
@@ -85,7 +83,6 @@ class AbductionAcd2ButtonHandler {
                                         .with("role", leader.getType())
                                         .with("actor", player.getRepresentationNoPing())
                                         .with("owner", target.getRepresentationNoPing()),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
     }
 }

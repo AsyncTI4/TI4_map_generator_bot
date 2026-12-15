@@ -42,8 +42,7 @@ public class GameLaunchThreadHelper {
                     game.getPing() + " all users have now joined the server! Let the games begin!");
             MessageHelper.sendMessageToChannel(
                     threadChannel,
-                    Texts.getBean()
-                            .render(Msg.of("common.gameLaunchThread.allUsersJoinedGameThread"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.gameLaunchThread.allUsersJoinedGameThread"), Lang.of(game)));
         }
         threadChannel.getManager().setArchived(true).queueAfter(5, TimeUnit.SECONDS);
     }

@@ -64,7 +64,7 @@ class Replace extends GameStateSubcommand {
         if (game.getPlayer(event.getUser().getId()) == null && !isBotHelper) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean().render(Msg.of("common.action.replace.permission"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.action.replace.permission"), Lang.of(game)));
             return;
         }
 
@@ -286,11 +286,10 @@ class Replace extends GameStateSubcommand {
             MessageHelper.sendMessageToChannelWithButtons(
                     feedbackChannel,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.action.replace.stats")
                                             .with("player", replacementUser.getAsMention()),
-                                    Lang.of(game),
-                                    game),
+                                    Lang.of(game)),
                     List.of(
                             Buttons.green(
                                     StatsTrackingButtonHandler.statsTrackingButtonId("me", replacementUser.getId()),
@@ -302,13 +301,12 @@ class Replace extends GameStateSubcommand {
         }
 
         String message = Texts.getBean()
-                .render(
+                .build(
                         Msg.of("common.action.replace.replaced")
                                 .with("name", game.getName())
                                 .with("oldPlayerUserId", oldPlayerUserId)
                                 .with("name2", replacementUser.getName()),
-                        Lang.of(game),
-                        game);
+                        Lang.of(game));
         if (FoWHelper.isPrivateGame(game) || game.getActionsChannel() == null) {
             MessageHelper.sendMessageToChannel(feedbackChannel, message);
         } else {
@@ -354,12 +352,11 @@ class Replace extends GameStateSubcommand {
         MessageHelper.sendMessageToChannel(
                 channel,
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("setup.replace.accessGranted")
                                         .with("channel", String.valueOf(channel.getName()))
                                         .with("member", String.valueOf(member.getAsMention())),
-                                Lang.forChannel(channel),
-                                null));
+                                Lang.forChannel(channel)));
     }
 
     private static String getNormalizedName(Member member) {

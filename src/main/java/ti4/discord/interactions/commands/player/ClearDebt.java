@@ -38,8 +38,7 @@ class ClearDebt extends GameStateSubcommand {
         if (debtCountToClear <= 0) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .render(Msg.of("common.clearDebt.debtCountMustBePositive"), Lang.of(getGame()), getGame()));
+                    Texts.getBean().build(Msg.of("common.clearDebt.debtCountMustBePositive"), Lang.of(getGame())));
             return;
         }
 
@@ -54,8 +53,7 @@ class ClearDebt extends GameStateSubcommand {
 
         if (debtCountToClear > clearingPlayer.getDebtTokenCount(clearedPlayer.getColor(), pool)) {
             MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean().render(Msg.of("common.clearDebt.cannotClearMoreDebtTokens"), Lang.of(game), game));
+                    event, Texts.getBean().build(Msg.of("common.clearDebt.cannotClearMoreDebtTokens"), Lang.of(game)));
             return;
         }
 
@@ -63,14 +61,13 @@ class ClearDebt extends GameStateSubcommand {
         MessageHelper.sendMessageToChannel(
                 clearingPlayer.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.action.clearDebt.clear")
                                         .with("player", clearingPlayer.getRepresentation())
                                         .with("count", debtCountToClear)
                                         .with("recipient", clearedPlayer.getRepresentation())
                                         .with("pool", pool),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
     }
 
     @Override

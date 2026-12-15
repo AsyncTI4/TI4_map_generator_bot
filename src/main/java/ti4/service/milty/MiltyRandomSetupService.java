@@ -438,24 +438,22 @@ public class MiltyRandomSetupService {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.miltyRandomSetup.factionSourceMinimumsSumWhich")
                                             .with("sumMins", String.valueOf(sumMins))
                                             .with("specs", String.valueOf(specs.numFactions)),
-                                    Lang.of(event, null),
-                                    null));
+                                    Lang.of(event, null)));
             return "Could not start random setup, fix the error and try again";
         }
         if (sumMaxes < specs.numFactions) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.miltyRandomSetup.factionSourceMaximumsSumWhich")
                                             .with("sumMaxes", String.valueOf(sumMaxes))
                                             .with("specs", String.valueOf(specs.numFactions)),
-                                    Lang.of(event, null),
-                                    null));
+                                    Lang.of(event, null)));
             return "Could not start random setup, fix the error and try again";
         }
         return null;

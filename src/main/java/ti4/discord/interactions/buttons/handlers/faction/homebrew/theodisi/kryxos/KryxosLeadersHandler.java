@@ -50,8 +50,7 @@ public class KryxosLeadersHandler {
         TechnologyModel techM = Mapper.getTech(techId);
         if (techM == null || techM.getFaction().isPresent() || !player.hasTech(techId)) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.techReturn"), Lang.of(game), game));
+                    event.getMessageChannel(), Texts.getBean().build(Msg.of("common.game.techReturn"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -97,7 +96,7 @@ public class KryxosLeadersHandler {
         if (techM == null || !isResearchableUnitUpgrade) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.researchFailed"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.game.researchFailed"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }

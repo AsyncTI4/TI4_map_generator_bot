@@ -423,8 +423,7 @@ public class ArcanumPrimordialTechHandler {
         List<Button> buttons = getPlaneShiftSystemButtons(game, player);
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.planeShift"), Lang.of(game), game));
+                    event.getMessageChannel(), Texts.getBean().build(Msg.of("common.game.planeShift"), Lang.of(game)));
             return;
         }
 

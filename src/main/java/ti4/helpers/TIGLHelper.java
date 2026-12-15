@@ -322,7 +322,7 @@ public final class TIGLHelper {
                 cause);
         MessageHelper.sendMessageToChannelWithButtons(
                 channel,
-                Texts.getBean().render(Msg.of("common.tIGL.tiglLeagueCouldNotBe"), Lang.forChannel(channel), null),
+                Texts.getBean().build(Msg.of("common.tIGL.tiglLeagueCouldNotBe"), Lang.forChannel(channel)),
                 List.of(Buttons.green(RETRY_RANK_SNAPSHOT_BUTTON, "Retry the league lookup"), Buttons.CANCEL));
     }
 

@@ -431,7 +431,7 @@ public class TaLeadersHandler {
         if (tokenPath == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.taLeaders.couldNotFindGrandDesign"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.taLeaders.couldNotFindGrandDesign"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }

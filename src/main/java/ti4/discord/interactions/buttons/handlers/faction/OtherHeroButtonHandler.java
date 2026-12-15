@@ -86,7 +86,7 @@ class OtherHeroButtonHandler {
         if (unitHolder == null || tile == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.planetLookup"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.game.planetLookup"), Lang.of(game)));
             return;
         }
 
@@ -132,8 +132,7 @@ class OtherHeroButtonHandler {
         if (!buttons.isEmpty()) {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("common.otherHero.useButtonsRemoveCommandToken"), Lang.of(game), game),
+                    Texts.getBean().build(Msg.of("common.otherHero.useButtonsRemoveCommandToken"), Lang.of(game)),
                     buttons);
         }
         buttons = ButtonHelper.getGainCCButtons(player);

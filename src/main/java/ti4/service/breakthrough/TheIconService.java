@@ -94,7 +94,7 @@ public class TheIconService {
                 || getEligibleIconDestinations(game, player).isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.theIcon.somethingWentWrongIDon"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.theIcon.somethingWentWrongIDon"), Lang.of(game)));
             return;
         }
 

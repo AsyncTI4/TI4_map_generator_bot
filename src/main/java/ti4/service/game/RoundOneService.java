@@ -84,7 +84,7 @@ public class RoundOneService {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 game.getMainGameChannel(),
-                Texts.getBean().render(Msg.of("setup.roundOne.pressButtonAfterEveryoneHas"), Lang.of(game), game),
+                Texts.getBean().build(Msg.of("setup.roundOne.pressButtonAfterEveryoneHas"), Lang.of(game)),
                 buttons);
         Player speaker = null;
         if (game.getPlayer(game.getSpeakerUserID()) != null) {
@@ -93,7 +93,7 @@ public class RoundOneService {
         if (speaker == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("setup.roundOne.speakerNotYetAssignedSecret"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("setup.roundOne.speakerNotYetAssignedSecret"), Lang.of(game)));
         }
 
         for (Player player : game.getRealPlayers()) {

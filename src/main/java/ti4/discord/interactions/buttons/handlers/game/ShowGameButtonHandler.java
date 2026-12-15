@@ -61,7 +61,7 @@ class ShowGameButtonHandler {
                 Buttons.blue(MapSegmentService.withSegment(PREVIEW_V2, segment), "Player Area V2 (only you)"));
         MessageHelper.sendMessageToEventChannelWithEphemeralButtons(
                 event,
-                Texts.getBean().render(Msg.of("common.showGame.whichPlayerAreasDoWant"), Lang.of(event, null), null),
+                Texts.getBean().build(Msg.of("common.showGame.whichPlayerAreasDoWant"), Lang.of(event, null)),
                 buttons);
     }
 

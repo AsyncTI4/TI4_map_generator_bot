@@ -27,10 +27,9 @@ class ResetLeader extends GameStateSubcommand {
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.resetLeader.leadersWereReset")
                                         .with("player", String.valueOf(player.getLeaderIDs())),
-                                Lang.of(getGame()),
-                                getGame()));
+                                Lang.of(getGame())));
     }
 }

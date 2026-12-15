@@ -202,11 +202,7 @@ public class FactionDraftable extends SinglePickDraftable {
             }
             if (informFactions.isEmpty()) {
                 return DraftButtonService.USER_MISTAKE_PREFIX
-                        + Texts.getBean()
-                                .render(
-                                        Msg.of("setup.draft.keleres.none"),
-                                        Lang.of(draftManager.getGame()),
-                                        draftManager.getGame());
+                        + Texts.getBean().build(Msg.of("setup.draft.keleres.none"), Lang.of(draftManager.getGame()));
             } else {
                 sendFactionInfo(draftManager, playerUserId, informFactions);
             }
@@ -225,11 +221,7 @@ public class FactionDraftable extends SinglePickDraftable {
             }
             if (informFactions.isEmpty()) {
                 return DraftButtonService.USER_MISTAKE_PREFIX
-                        + Texts.getBean()
-                                .render(
-                                        Msg.of("setup.draft.keleres.empty"),
-                                        Lang.of(draftManager.getGame()),
-                                        draftManager.getGame());
+                        + Texts.getBean().build(Msg.of("setup.draft.keleres.empty"), Lang.of(draftManager.getGame()));
             } else {
                 sendFactionInfo(draftManager, playerUserId, informFactions);
             }
@@ -257,12 +249,11 @@ public class FactionDraftable extends SinglePickDraftable {
                 MessageHelper.sendMessageToChannel(
                         draftManager.getGame().getPlayer(playerUserId).getCardsInfoThread(),
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("setup.draft.keleres.selected")
                                                 .with("emoji", flavorFaction.getFactionEmoji())
                                                 .with("name", flavorFaction.getFactionName()),
-                                        Lang.of(draftManager.getGame()),
-                                        draftManager.getGame()));
+                                        Lang.of(draftManager.getGame())));
             }
 
             return DraftButtonService.DELETE_MESSAGE;
@@ -449,17 +440,9 @@ public class FactionDraftable extends SinglePickDraftable {
         String message;
         if (!draftEnded) {
             message = player.getPing() + " "
-                    + Texts.getBean()
-                            .render(
-                                    Msg.of("setup.draft.keleres.preset"),
-                                    Lang.of(draftManager.getGame()),
-                                    draftManager.getGame());
+                    + Texts.getBean().build(Msg.of("setup.draft.keleres.preset"), Lang.of(draftManager.getGame()));
             if (hasDraftableFlavor) {
-                message += Texts.getBean()
-                        .render(
-                                Msg.of("setup.draft.keleres.warn"),
-                                Lang.of(draftManager.getGame()),
-                                draftManager.getGame());
+                message += Texts.getBean().build(Msg.of("setup.draft.keleres.warn"), Lang.of(draftManager.getGame()));
             }
         } else if (buttons.isEmpty()) {
             for (String flavor : keleresFlavors) {
@@ -472,18 +455,10 @@ public class FactionDraftable extends SinglePickDraftable {
                 summarizeFlavors.add(getKeleresSummaryString(flavorFaction));
             }
             message = "*Hrrnnggh*\n" + player.getPing() + " "
-                    + Texts.getBean()
-                            .render(
-                                    Msg.of("setup.draft.keleres.any"),
-                                    Lang.of(draftManager.getGame()),
-                                    draftManager.getGame());
+                    + Texts.getBean().build(Msg.of("setup.draft.keleres.any"), Lang.of(draftManager.getGame()));
         } else {
             message = player.getPing()
-                    + Texts.getBean()
-                            .render(
-                                    Msg.of("setup.draft.keleres.choose"),
-                                    Lang.of(draftManager.getGame()),
-                                    draftManager.getGame());
+                    + Texts.getBean().build(Msg.of("setup.draft.keleres.choose"), Lang.of(draftManager.getGame()));
         }
 
         message += "\n\n" + String.join("\n\n", summarizeFlavors);
@@ -537,8 +512,7 @@ public class FactionDraftable extends SinglePickDraftable {
             MessageHelper.sendMessageToChannelWithEmbeds(
                     player.getCardsInfoThread(),
                     player.getRepresentationUnfogged() + " "
-                            + Texts.getBean()
-                                    .render(Msg.of("setup.milty.queue.factions"), Lang.of(player), player.getGame()),
+                            + Texts.getBean().build(Msg.of("setup.milty.queue.factions"), Lang.of(player)),
                     embeds);
             Game game = player.getGame();
             if (!game.isTwilightsFallMode() && game.isThundersEdge()) {
@@ -557,8 +531,7 @@ public class FactionDraftable extends SinglePickDraftable {
                     MessageHelper.sendMessageToChannelWithEmbeds(
                             player.getCardsInfoThread(),
                             player.getRepresentationUnfogged()
-                                    + Texts.getBean()
-                                            .render(Msg.of("setup.milty.queue.breakthroughs"), Lang.of(game), game),
+                                    + Texts.getBean().build(Msg.of("setup.milty.queue.breakthroughs"), Lang.of(game)),
                             teEmbeds);
                 }
             }

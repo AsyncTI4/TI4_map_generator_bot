@@ -31,30 +31,27 @@ class ArtifactHuntersAcd2ButtonHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("ac.effect.hunterNone").with("player", player.getRepresentationUnfogged()),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         } else {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("ac.effect.hunterPlanet").with("player", player.getRepresentationUnfogged()),
-                                    Lang.of(game),
-                                    game),
+                                    Lang.of(game)),
                     exploreButtons);
         }
 
         MessageHelper.sendMessageToChannelWithButton(
                 player.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("ac.effect.hunterOffer")
                                         .with("player", player.getRepresentationUnfogged())
                                         .with("cost", RELIC_TG_COST),
-                                Lang.of(game),
-                                game),
+                                Lang.of(game)),
                 Buttons.green(
                         player.factionButtonChecker() + "artifactHuntersRelic",
                         Msg.of("ac.effect.purge.button"),
@@ -67,22 +64,20 @@ class ArtifactHuntersAcd2ButtonHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("ac.effect.hunterPoor")
                                             .with("player", player.getRepresentationUnfogged())
                                             .with("cost", RELIC_TG_COST),
-                                    Lang.of(player.getGame()),
-                                    player.getGame()));
+                                    Lang.of(player.getGame())));
             return;
         }
         if (player.getFragments().isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("ac.effect.hunterEmpty").with("player", player.getRepresentationUnfogged()),
-                                    Lang.of(player.getGame()),
-                                    player.getGame()));
+                                    Lang.of(player.getGame())));
             return;
         }
 
@@ -100,12 +95,11 @@ class ArtifactHuntersAcd2ButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("ac.effect.hunterPick")
                                         .with("player", player.getRepresentationUnfogged())
                                         .with("cost", RELIC_TG_COST),
-                                Lang.of(player.getGame()),
-                                player.getGame()),
+                                Lang.of(player.getGame())),
                 buttons);
     }
 
@@ -127,21 +121,19 @@ class ArtifactHuntersAcd2ButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("ac.effect.hunterPaid")
                                         .with("player", player.getRepresentationUnfogged())
                                         .with("cost", RELIC_TG_COST)
                                         .with("emoji", fragmentEmoji(fragId))
                                         .with("fragment", fragmentLabel(player.getGame(), fragId)),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButton(
                 player.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("ac.effect.drawRelic").with("player", player.getRepresentationUnfogged()),
-                                Lang.of(game),
-                                game),
+                                Lang.of(game)),
                 Buttons.green(
                         player.factionButtonChecker() + "drawRelic",
                         Msg.of("scs.actions.relic.button"),
@@ -150,10 +142,10 @@ class ArtifactHuntersAcd2ButtonHandler {
 
     private static String fragmentLabel(Game game, String fragId) {
         return switch (Mapper.getExplore(fragId).getType().toLowerCase()) {
-            case "cultural" -> Texts.getBean().render(Msg.of("ac.effect.cultural"), Lang.of(game), game);
-            case "industrial" -> Texts.getBean().render(Msg.of("ac.effect.industrial"), Lang.of(game), game);
-            case "hazardous" -> Texts.getBean().render(Msg.of("ac.effect.hazardous"), Lang.of(game), game);
-            default -> Texts.getBean().render(Msg.of("ac.effect.unknown"), Lang.of(game), game);
+            case "cultural" -> Texts.getBean().build(Msg.of("ac.effect.cultural"), Lang.of(game));
+            case "industrial" -> Texts.getBean().build(Msg.of("ac.effect.industrial"), Lang.of(game));
+            case "hazardous" -> Texts.getBean().build(Msg.of("ac.effect.hazardous"), Lang.of(game));
+            default -> Texts.getBean().build(Msg.of("ac.effect.unknown"), Lang.of(game));
         };
     }
 

@@ -37,10 +37,9 @@ public class SetExpedition extends GameStateSubcommand {
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.setExpedition.successfullySetValueExpedition")
                                         .with("expedition", String.valueOf(expedition)),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
     }
 }

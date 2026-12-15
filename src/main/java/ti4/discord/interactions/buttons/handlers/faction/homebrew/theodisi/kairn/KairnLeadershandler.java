@@ -314,7 +314,7 @@ public class KairnLeadershandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Texts.getBean().render(Msg.of("common.game.turnChoice"), Lang.of(game), game),
+                Texts.getBean().build(Msg.of("common.game.turnChoice"), Lang.of(game)),
                 StartTurnService.getStartOfTurnButtons(player, game, true, event));
 
         ButtonHelper.deleteMessage(event);
@@ -352,8 +352,7 @@ public class KairnLeadershandler {
         Planet planet = game.getPlanetsInfo().get(planetName);
         if (planet == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.planetName"), Lang.of(game), game));
+                    event.getMessageChannel(), Texts.getBean().build(Msg.of("common.game.planetName"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }

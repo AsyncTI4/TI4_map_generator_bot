@@ -33,8 +33,7 @@ class CommonKeysTest {
     @ParameterizedTest
     @MethodSource("literalKeys")
     void keyRendersTheOldLiteralInEnglish(String key, String oldLiteral) {
-        assertThat(Texts.getBean().render(Msg.of(key), SupportedLanguage.EN, null))
-                .isEqualTo(oldLiteral);
+        assertThat(Texts.getBean().build(Msg.of(key), SupportedLanguage.EN)).isEqualTo(oldLiteral);
     }
 
     static Stream<Arguments> labelPairs() {
@@ -107,19 +106,17 @@ class CommonKeysTest {
     void russianSharedLabelsRenderAlongsideEnglishFallback() {
         var language = SupportedLanguage.RU;
         Texts texts = Texts.getBean();
-        assertThat(texts.render(Msg.of("common.done.button"), language, null)).isEqualTo("Готово");
-        assertThat(texts.render(Msg.of("fow.someone"), language, null)).isEqualTo("кто-то");
+        assertThat(texts.build(Msg.of("common.done.button"), language)).isEqualTo("Готово");
+        assertThat(texts.build(Msg.of("fow.someone"), language)).isEqualTo("кто-то");
         assertThat(MessageHelper.pageRangeLabel("Мекатол", "Эллара", language)).isEqualTo(" (Мекатол – Эллара)");
-        assertThat(texts.render(Msg.of("turn.end.endTurn.button"), language, null))
-                .isEqualTo("Завершить ход");
-        assertThat(texts.render(
+        assertThat(texts.build(Msg.of("turn.end.endTurn.button"), language)).isEqualTo("Завершить ход");
+        assertThat(texts.build(
                         Msg.of("turn.start.strategyPool")
                                 .with("count", Arg.count(22))
                                 .with("countNum", "22"),
-                        language,
-                        null))
+                        language))
                 .isEqualTo("Сейчас в вашем стратегическом резерве 22 жетона приказа.");
-        assertThat(texts.render(Msg.of("combat.buttons.bombardment.button"), language, null))
+        assertThat(texts.build(Msg.of("combat.buttons.bombardment.button"), language))
                 .isEqualTo("Бросок БОМБАРДИРОВКИ");
     }
 
@@ -127,7 +124,7 @@ class CommonKeysTest {
     void pseudoRenderingDiffersFromEnglish() {
         assertThat(MessageHelper.pageRangeLabel("A", "M", SupportedLanguage.PSEUDO))
                 .isNotEqualTo(MessageHelper.pageRangeLabel("A", "M", SupportedLanguage.EN));
-        assertThat(Texts.getBean().render(Msg.of("common.done.button"), SupportedLanguage.PSEUDO, null))
+        assertThat(Texts.getBean().build(Msg.of("common.done.button"), SupportedLanguage.PSEUDO))
                 .isNotEqualTo("Done");
     }
 

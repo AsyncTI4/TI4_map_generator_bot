@@ -49,7 +49,7 @@ public final class RecursiveGenome extends LeaningGenome<PlayerPickerAgent.Choic
             default ->
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        Texts.getBean().render(Msg.of("common.game.genomeUnknown"), Lang.of(game), game));
+                        Texts.getBean().build(Msg.of("common.game.genomeUnknown"), Lang.of(game)));
         }
     }
 

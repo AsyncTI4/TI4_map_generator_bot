@@ -18,11 +18,7 @@ class RelicTradingHub extends GameStateSubcommand {
         if (!getPlayer().hasUnlockedBreakthrough("kairnbt")) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.relicTradingHub.doNotRelicTradingHub"),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                    Texts.getBean().build(Msg.of("common.relicTradingHub.doNotRelicTradingHub"), Lang.of(getGame())));
             return;
         }
         KairnBreakthroughHandler.refreshRelics(getGame(), getPlayer());

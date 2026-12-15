@@ -37,9 +37,7 @@ class SetFactionDisplayName extends GameStateSubcommand {
         if ("none".equals(displayName)) {
             player.setDisplayName(null);
             MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean()
-                            .render(Msg.of("common.game.factionDisplay"), Lang.of(player.getGame()), player.getGame()));
+                    event, Texts.getBean().build(Msg.of("common.game.factionDisplay"), Lang.of(player.getGame())));
             return;
         }
         MessageHelper.sendMessageToEventChannel(

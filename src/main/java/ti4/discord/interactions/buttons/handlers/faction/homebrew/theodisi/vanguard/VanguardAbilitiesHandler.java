@@ -56,7 +56,7 @@ public class VanguardAbilitiesHandler {
         if (player.getTg() < 3) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    Texts.getBean().render(Msg.of("common.vanguardAbilities.doNotAtLeast3"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.vanguardAbilities.doNotAtLeast3"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -73,8 +73,7 @@ public class VanguardAbilitiesHandler {
         if (techs.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    Texts.getBean()
-                            .render(Msg.of("common.vanguardAbilities.doNotAnyTechnologiesZero"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.vanguardAbilities.doNotAnyTechnologiesZero"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }

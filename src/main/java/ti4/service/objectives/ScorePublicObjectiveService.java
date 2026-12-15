@@ -90,13 +90,12 @@ public class ScorePublicObjectiveService {
                     p2.setTg(p2.getTg() + 1);
                     // TODO: message names the Tnelis commander (Fillipo Rois); should it be the Syndicate commander?
                     String msg = Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("status.scoringBonus.neighbor")
                                             .with("player", p2.getRepresentationUnfogged())
                                             .with("before", p2.getTg() - 1)
                                             .with("after", p2.getTg()),
-                                    Lang.of(game),
-                                    game);
+                                    Lang.of(game));
                     MessageHelper.sendMessageToChannel(p2.getCorrectChannel(), msg);
                     ButtonHelperAbilities.pillageCheck(p2, game);
                     // TODO: p2 gained the trade good; should this be resolveArtunoCheck(p2, 1)?
@@ -147,13 +146,12 @@ public class ScorePublicObjectiveService {
         String emojiName = both.split("_")[1];
 
         String message = Texts.getBean()
-                .render(
+                .build(
                         Msg.of("status.score.scored")
                                 .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
                                 .with("emoji", Arg.raw(emojiName))
                                 .with("objective", Arg.raw(poName)),
-                        Lang.forCorrectChannel(player),
-                        game);
+                        Lang.forCorrectChannel(player));
         MessageHelper.sendMessageToChannel(channel, message);
         if (game.isFowMode()) {
             FoWHelper.pingAllPlayersWithFullStats(game, event, player, message);
@@ -163,12 +161,12 @@ public class ScorePublicObjectiveService {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     player.getRepresentation() + " "
-                            + Texts.getBean().render(Msg.of("status.scoringBonus.dark"), Lang.of(game), game));
+                            + Texts.getBean().build(Msg.of("status.scoringBonus.dark"), Lang.of(game)));
             List<Button> buttons = ButtonHelper.getGainCCButtons(player);
             String message2 = player.getRepresentationUnfogged()
-                    + Texts.getBean().render(Msg.of("status.scoringBonus.tokens"), Lang.of(game), game) + " "
+                    + Texts.getBean().build(Msg.of("status.scoringBonus.tokens"), Lang.of(game)) + " "
                     + player.getCCRepresentation()
-                    + Texts.getBean().render(Msg.of("status.scoringBonus.gain"), Lang.of(game), game);
+                    + Texts.getBean().build(Msg.of("status.scoringBonus.gain"), Lang.of(game));
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message2, buttons);
         }
         if (game.isMuaatManiaMode()) {
@@ -216,7 +214,7 @@ public class ScorePublicObjectiveService {
                 MessageHelper.sendMessageToChannel(
                         p2.getCorrectChannel(),
                         p2.getRepresentation() + " "
-                                + Texts.getBean().render(Msg.of("status.scoringBonus.draw"), Lang.of(game), game));
+                                + Texts.getBean().build(Msg.of("status.scoringBonus.draw"), Lang.of(game)));
                 DrawSecretService.drawSO(event, game, p2);
             }
         }
@@ -232,16 +230,15 @@ public class ScorePublicObjectiveService {
                 || poName.toLowerCase().contains("hold vast reserves")) {
             SupportedLanguage lang = Lang.forCorrectChannel(player);
             String exhaustPrompt = Texts.getBean()
-                    .render(
+                    .build(
                             Msg.of("status.score.exhaustPlanets")
                                     .with("player", Arg.player(player, PlayerForm.UNFOGGED)),
-                            lang,
-                            game);
+                            lang);
             String message2 = exhaustPrompt;
             if (player.hasLeaderUnlocked("xxchahero")
                     && (poName.toLowerCase().contains("amass wealth")
                             || poName.toLowerCase().contains("hold vast reserves"))) {
-                message2 += "\n" + Texts.getBean().render(Msg.of("status.score.exhaustPlanets.xxchaHero"), lang, game);
+                message2 += "\n" + Texts.getBean().build(Msg.of("status.score.exhaustPlanets.xxchaHero"), lang);
             }
             List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "both");
             List<Integer> unfollowedSCs = player.getUnfollowedSCs();

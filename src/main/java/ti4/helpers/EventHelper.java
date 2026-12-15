@@ -35,19 +35,17 @@ public class EventHelper {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.event.somethingWentWrongRevealingEvent")
                                             .with("eventID", String.valueOf(eventID)),
-                                    Lang.of(event, null),
-                                    null));
+                                    Lang.of(event, null)));
         }
     }
 
     public static void showRemainingTiles(Game game, ButtonInteractionEvent event) {
         if (game.isFowMode()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.fogDisabled"), Lang.of(game), game));
+                    event.getMessageChannel(), Texts.getBean().build(Msg.of("common.game.fogDisabled"), Lang.of(game)));
             return;
         }
         StringBuilder sb = new StringBuilder();

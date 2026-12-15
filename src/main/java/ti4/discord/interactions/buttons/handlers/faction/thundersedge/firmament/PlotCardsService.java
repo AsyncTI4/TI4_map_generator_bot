@@ -135,7 +135,7 @@ public class PlotCardsService {
             buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
             MessageHelper.sendMessageToChannelWithButtons(
                     obsidian.getCardsInfoThread(),
-                    Texts.getBean().render(Msg.of("common.plotCards.canUseTheseButtonsPay"), Lang.of(game), game),
+                    Texts.getBean().build(Msg.of("common.plotCards.canUseTheseButtonsPay"), Lang.of(game)),
                     buttons);
         });
     }

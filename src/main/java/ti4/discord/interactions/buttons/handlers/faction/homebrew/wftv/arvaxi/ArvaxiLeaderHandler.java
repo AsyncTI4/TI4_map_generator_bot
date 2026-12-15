@@ -83,7 +83,7 @@ public class ArvaxiLeaderHandler {
         if (opponent == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.opponentManual"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.game.opponentManual"), Lang.of(game)));
             return;
         }
         ForceGiveActionCardService.sendGiveACButtons(

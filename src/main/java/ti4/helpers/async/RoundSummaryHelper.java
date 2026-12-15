@@ -42,7 +42,7 @@ public class RoundSummaryHelper {
         MessageChannel playerChannel = player.isRealPlayer() ? player.getCardsInfoThread() : eventChannel;
         MessageHelper.sendMessageToChannelWithButtons(
                 playerChannel,
-                Texts.getBean().render(Msg.of("common.roundSummary.chooseRoundSummaryViewEdit"), Lang.of(game), game),
+                Texts.getBean().build(Msg.of("common.roundSummary.chooseRoundSummaryViewEdit"), Lang.of(game)),
                 buttons);
     }
 

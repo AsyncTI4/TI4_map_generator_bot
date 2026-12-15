@@ -61,10 +61,7 @@ public class ScoringStatisticsService {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
-                                    Msg.of("common.scoringStatistics.chooseEitherPokOnlyOr"),
-                                    Lang.of(event, null),
-                                    null));
+                            .build(Msg.of("common.scoringStatistics.chooseEitherPokOnlyOr"), Lang.of(event, null)));
             return;
         }
         ScoringView view = pokOnly ? ScoringView.POK_ONLY : pokCompare ? ScoringView.POK_COMPARE : ScoringView.TE;

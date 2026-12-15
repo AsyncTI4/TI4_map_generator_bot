@@ -50,10 +50,7 @@ public class NetrunnersBreakthroughHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
-                                    Msg.of("common.netrunnersBreakthrough.thereNoPlayerSelectEmotet"),
-                                    Lang.of(game),
-                                    game));
+                            .build(Msg.of("common.netrunnersBreakthrough.thereNoPlayerSelectEmotet"), Lang.of(game)));
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(

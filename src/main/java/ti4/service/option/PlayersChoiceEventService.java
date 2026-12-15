@@ -106,23 +106,22 @@ public class PlayersChoiceEventService {
         if (channel == null || isDrawn(game)) return;
         if (TournamentSetupAccess.isSetupGame(game)) {
             MessageHelper.sendMessageToChannel(
-                    channel, Texts.getBean().render(Msg.of("setup.choice.tournament"), Lang.of(game), game));
+                    channel, Texts.getBean().build(Msg.of("setup.choice.tournament"), Lang.of(game)));
             return;
         }
         if (pickers(game).isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    channel, Texts.getBean().render(Msg.of("setup.choice.empty"), Lang.of(game), game));
+                    channel, Texts.getBean().build(Msg.of("setup.choice.empty"), Lang.of(game)));
             return;
         }
         MessageHelper.sendMessageToChannel(
                 channel,
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("setup.choice.public")
                                         .with("ping", game.getPing())
                                         .with("count", EVENTS_DRAWN),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
         Map<String, String> picks = picks(game);
         pickers(game).stream()
                 .filter(player -> !picks.containsKey(player.getUserID()))
@@ -134,12 +133,11 @@ public class PlayersChoiceEventService {
         if (thread == null) return;
         List<String> blocks = new ArrayList<>();
         blocks.add(Texts.getBean()
-                .render(
+                .build(
                         Msg.of("setup.choice.private")
                                 .with("player", player.getRepresentation())
                                 .with("count", EVENTS_DRAWN),
-                        Lang.of(player.getGame()),
-                        player.getGame()));
+                        Lang.of(player.getGame())));
         SupportedLanguage language = Lang.of(player);
         POOL.forEach(event ->
                 blocks.add(cardText(event, "### " + CardEmojis.Event + " " + event.displayName(language)) + "\n"));
@@ -166,7 +164,7 @@ public class PlayersChoiceEventService {
     }
 
     private static void sendRandomOption(MessageChannel thread, SupportedLanguage language) {
-        thread.sendMessage(Texts.getBean().render(Msg.of("setup.choice.random"), language, null))
+        thread.sendMessage(Texts.getBean().build(Msg.of("setup.choice.random"), language))
                 .addComponents(ActionRow.of(
                         Buttons.gray(PICK_RANDOM, Msg.of("setup.choice.random.button"), language, MiscEmojis.RollDice)))
                 .queue(Consumers.nop(), BotLogger::catchRestError);
@@ -178,7 +176,7 @@ public class PlayersChoiceEventService {
                         StringUtils.abbreviate(event.displayName(language), SelectOption.LABEL_MAX_LENGTH), event.id()))
                 .toList();
         return StringSelectMenu.create(PICK_SELECT)
-                .setPlaceholder(Texts.getBean().render(Msg.of("setup.choice.placeholder"), language, null))
+                .setPlaceholder(Texts.getBean().build(Msg.of("setup.choice.placeholder"), language))
                 .addOptions(options)
                 .setRequiredRange(1, 1)
                 .build();
@@ -212,14 +210,14 @@ public class PlayersChoiceEventService {
     }
 
     public static String recordPick(Game game, Player player, String eventId) {
-        if (!game.isPlayersChoiceMode()) return Texts.getBean().render(Msg.of("setup.choice.off"), Lang.of(game), game);
-        if (isDrawn(game)) return Texts.getBean().render(Msg.of("setup.choice.drawn"), Lang.of(game), game);
+        if (!game.isPlayersChoiceMode()) return Texts.getBean().build(Msg.of("setup.choice.off"), Lang.of(game));
+        if (isDrawn(game)) return Texts.getBean().build(Msg.of("setup.choice.drawn"), Lang.of(game));
         if (TournamentSetupAccess.isSetupGame(game))
-            return Texts.getBean().render(Msg.of("setup.choice.lobby"), Lang.of(game), game);
+            return Texts.getBean().build(Msg.of("setup.choice.lobby"), Lang.of(game));
         if (player == null || !pickers(game).contains(player))
-            return Texts.getBean().render(Msg.of("setup.choice.player"), Lang.of(game), game);
+            return Texts.getBean().build(Msg.of("setup.choice.player"), Lang.of(game));
         Optional<PoolEvent> event = findEvent(eventId);
-        if (event.isEmpty()) return Texts.getBean().render(Msg.of("setup.choice.invalid"), Lang.of(game), game);
+        if (event.isEmpty()) return Texts.getBean().build(Msg.of("setup.choice.invalid"), Lang.of(game));
         Map<String, String> picks = picks(game);
         boolean changed = picks.containsKey(player.getUserID());
         picks.put(player.getUserID(), eventId);
@@ -227,10 +225,9 @@ public class PlayersChoiceEventService {
         if (!changed) announcePick(game, player, picks);
         if (everyonePicked(game, picks)) draw(game, picks);
         return Texts.getBean()
-                .render(
+                .build(
                         Msg.of("setup.choice.picked").with("name", event.get().displayName(Lang.of(player))),
-                        Lang.of(player),
-                        game);
+                        Lang.of(player));
     }
 
     private static boolean everyonePicked(Game game, Map<String, String> picks) {
@@ -243,15 +240,12 @@ public class PlayersChoiceEventService {
                 .count();
         if (waiting == 0) return;
         String who = game.isFowMode()
-                ? Texts.getBean().render(Msg.of("setup.choice.anonymous"), Lang.of(game), game)
+                ? Texts.getBean().build(Msg.of("setup.choice.anonymous"), Lang.of(game))
                 : player.getRepresentationNoPing();
         MessageHelper.sendMessageToChannel(
                 game.getActionsChannel(),
                 Texts.getBean()
-                        .render(
-                                Msg.of("setup.choice.wait").with("player", who).with("count", waiting),
-                                Lang.of(game),
-                                game));
+                        .build(Msg.of("setup.choice.wait").with("player", who).with("count", waiting), Lang.of(game)));
     }
 
     static List<String> drawEvents(List<String> tickets) {
@@ -274,15 +268,14 @@ public class PlayersChoiceEventService {
     }
 
     private static String revealMessage(Game game, List<String> drawn) {
-        StringBuilder message =
-                new StringBuilder(Texts.getBean().render(Msg.of("setup.choice.reveal"), Lang.of(game), game));
+        StringBuilder message = new StringBuilder(Texts.getBean().build(Msg.of("setup.choice.reveal"), Lang.of(game)));
         SupportedLanguage language = Lang.of(game);
         drawn.forEach(id -> findEvent(id)
                 .ifPresent(event -> message.append(
                                 cardText(event, CardEmojis.Event + "**__" + event.displayName(language) + "__**"))
                         .append("\n")));
         if (pickers(game).stream().anyMatch(PlayersChoiceEventService::hasFaction)) {
-            message.append(Texts.getBean().render(Msg.of("setup.choice.manual"), Lang.of(game), game));
+            message.append(Texts.getBean().build(Msg.of("setup.choice.manual"), Lang.of(game)));
         }
         return message.toString();
     }

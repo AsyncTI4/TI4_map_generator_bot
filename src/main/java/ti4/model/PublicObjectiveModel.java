@@ -98,12 +98,11 @@ public class PublicObjectiveModel implements ModelInterface, EmbeddableModel {
         StringBuilder footer = new StringBuilder();
         if (includeID)
             footer.append(Texts.getBean()
-                    .render(
+                    .build(
                             Msg.of("common.embed.cardSource")
                                     .with("id", String.valueOf(alias))
                                     .with("source", String.valueOf(source)),
-                            language,
-                            null));
+                            language));
         eb.setFooter(footer.toString());
 
         eb.setColor(getEmbedColor());

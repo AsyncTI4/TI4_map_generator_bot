@@ -25,7 +25,7 @@ public class NaaluCommanderService {
     public static void secondHalfOfNaaluCommander(GenericInteractionCreateEvent event, Game game, Player player) {
         if (!game.playerHasLeaderUnlockedOrAlliance(player, "naalucommander")) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.naaluOnly"), Lang.of(game), game));
+                    event, Texts.getBean().build(Msg.of("common.game.naaluOnly"), Lang.of(game)));
             return;
         }
 
@@ -65,14 +65,14 @@ public class NaaluCommanderService {
         buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
         MessageHelper.sendMessageToEventChannelWithButtons(
                 event,
-                Texts.getBean().render(Msg.of("common.naaluCommander.canPressButtonIfWish"), Lang.of(game), game),
+                Texts.getBean().build(Msg.of("common.naaluCommander.canPressButtonIfWish"), Lang.of(game)),
                 buttons);
     }
 
     public static void naaluCommanderPN(GenericInteractionCreateEvent event, Game game, Player player) {
         if (!game.playerHasLeaderUnlockedOrAlliance(player, "naalucommander")) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Texts.getBean().render(Msg.of("common.game.naaluOnly"), Lang.of(game), game));
+                    event, Texts.getBean().build(Msg.of("common.game.naaluOnly"), Lang.of(game)));
             return;
         }
 

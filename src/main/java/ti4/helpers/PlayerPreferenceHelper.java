@@ -132,7 +132,7 @@ public final class PlayerPreferenceHelper {
             case SPLIT -> Msg.of("cardsinfo.preferences.split.button");
             case SPLIT_PRIVATE -> Msg.of("cardsinfo.preferences.private.button");
         };
-        return Texts.getBean().render(label, Lang.of(player), player.getGame());
+        return Texts.getBean().build(label, Lang.of(player));
     }
 
     private static void offerRefreshMapStyles(Player player) {
@@ -192,11 +192,10 @@ public final class PlayerPreferenceHelper {
         userSettings.setPrefersWrongButtonEphemeral(prefersEphemeral);
         UserSettingsManager.save(userSettings);
         String confirmation = Texts.getBean()
-                .render(
+                .build(
                         Msg.of("cardsinfo.preferences.warning")
                                 .with("visibility", prefersEphemeral ? "private" : "channel"),
-                        Lang.of(player),
-                        player.getGame());
+                        Lang.of(player));
         event.getMessage()
                 .editMessage(confirmation)
                 .setComponents(Collections.emptyList())

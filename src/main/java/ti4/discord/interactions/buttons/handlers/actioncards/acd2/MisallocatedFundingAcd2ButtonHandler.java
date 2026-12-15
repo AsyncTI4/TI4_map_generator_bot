@@ -42,24 +42,22 @@ class MisallocatedFundingAcd2ButtonHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("ac.effect.noTech")
                                             .with("player", player.getRepresentationUnfogged())
                                             .with("card", CARD),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
         buttons.add(Buttons.cancelDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("ac.effect.returnWho")
                                         .with("player", player.getRepresentationUnfogged())
                                         .with("card", CARD),
-                                Lang.of(game),
-                                game),
+                                Lang.of(game)),
                 buttons);
     }
 
@@ -84,25 +82,23 @@ class MisallocatedFundingAcd2ButtonHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("ac.effect.techGone")
                                             .with("target", target.getRepresentationNoPing())
                                             .with("card", CARD),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
         buttons.add(Buttons.cancelDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("ac.effect.returnTech")
                                         .with("player", player.getRepresentationUnfogged())
                                         .with("target", target.getRepresentationNoPing())
                                         .with("card", CARD),
-                                Lang.of(game),
-                                game),
+                                Lang.of(game)),
                 buttons);
     }
 
@@ -122,14 +118,13 @@ class MisallocatedFundingAcd2ButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("ac.effect.returned")
                                         .with("player", player.getRepresentationNoPing())
                                         .with("target", target.getRepresentationNoPing())
                                         .with("tech", returned.getNameRepresentation())
                                         .with("card", CARD),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
         offerReplacementResearch(game, target, returned);
     }
 
@@ -144,25 +139,23 @@ class MisallocatedFundingAcd2ButtonHandler {
             MessageHelper.sendMessageToChannel(
                     target.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("ac.effect.noColor")
                                             .with("player", target.getRepresentationUnfogged())
                                             .with("tech", returned.getNameRepresentation())
                                             .with("card", CARD),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 target.getCorrectChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("ac.effect.research")
                                         .with("player", target.getRepresentationUnfogged())
                                         .with("tech", returned.getNameRepresentation())
                                         .with("card", CARD),
-                                Lang.of(game),
-                                game),
+                                Lang.of(game)),
                 ListTechService.getTechButtons(options, target, "free"));
     }
 

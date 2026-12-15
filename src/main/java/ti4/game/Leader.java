@@ -143,12 +143,12 @@ public class Leader {
 
         if (locked) {
             eb.setColor(Color.RED);
-            eb.setAuthor(Texts.getBean().render(Msg.of("cardsinfo.leader.locked"), language, game));
+            eb.setAuthor(Texts.getBean().build(Msg.of("cardsinfo.leader.locked"), language));
         }
 
         if (active) {
             eb.setColor(Color.BLUE);
-            eb.setAuthor(Texts.getBean().render(Msg.of("cardsinfo.leader.active"), language, game));
+            eb.setAuthor(Texts.getBean().build(Msg.of("cardsinfo.leader.active"), language));
         }
 
         return eb.build();

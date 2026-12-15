@@ -62,7 +62,7 @@ class ActionCardButtonHandler {
     }
 
     private static String text(Msg msg, SupportedLanguage lang, Game game) {
-        return Texts.getBean().render(msg, lang, game);
+        return Texts.getBean().build(msg, lang);
     }
 
     private static void recordCanceled(Game game, Player canceler, Player target, String cardName, String method) {

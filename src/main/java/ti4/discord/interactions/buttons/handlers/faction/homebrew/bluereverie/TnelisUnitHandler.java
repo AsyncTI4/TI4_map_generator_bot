@@ -83,7 +83,7 @@ public class TnelisUnitHandler {
             MessageHelper.sendMessageToChannel(
                     target.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.tnelisUnit.oneWasDestroyedByOther")
                                             .with("unit", String.valueOf(unit.humanReadableName()))
                                             .with(
@@ -91,8 +91,7 @@ public class TnelisUnitHandler {
                                                     String.valueOf(
                                                             Helper.getPlanetRepresentation(planet.getName(), game)))
                                             .with("fog", game.isFowMode() ? "yes" : "no"),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         }
         ButtonHelper.deleteMessage(event);
     }

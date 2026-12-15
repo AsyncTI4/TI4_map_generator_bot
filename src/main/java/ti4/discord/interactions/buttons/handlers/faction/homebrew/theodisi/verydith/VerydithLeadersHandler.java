@@ -80,7 +80,7 @@ public class VerydithLeadersHandler {
         if (targetPlayer == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.playerMissing"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.game.playerMissing"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -126,14 +126,13 @@ public class VerydithLeadersHandler {
         if (target == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.playerMissing"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.game.playerMissing"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }
         if (tile == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.tileMissing"), Lang.of(game), game));
+                    event.getMessageChannel(), Texts.getBean().build(Msg.of("common.game.tileMissing"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }

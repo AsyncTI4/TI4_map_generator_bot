@@ -41,7 +41,7 @@ public class RematchService {
         } else if (channelsMayStillBeMovingToArchive(game)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("setup.rematch.gameOnlyJustEndedAnd"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("setup.rematch.gameOnlyJustEndedAnd"), Lang.of(game)));
             return;
         }
         secondHalfOfRematch(event, game);
@@ -181,11 +181,10 @@ public class RematchService {
         MessageHelper.sendMessageToChannelAndPin(
                 botThread,
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("setup.rematch.websiteLiveMapHttpsAsyncti4")
                                         .with("newName", String.valueOf(newName)),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
 
         if (game.isCompetitiveTIGLGame()) {
             TIGLHelper.initializeTIGLGame(newGame, TIGLHelper.isFracturedTIGLGame(game));

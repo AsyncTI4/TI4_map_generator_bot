@@ -131,11 +131,10 @@ public final class MahactAgent extends AgentModule<Integer> {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.checkDistance.couldNotResolveTileidTile")
                                             .with("tileID", String.valueOf(tileID)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
         Player constructionPlayer = player;

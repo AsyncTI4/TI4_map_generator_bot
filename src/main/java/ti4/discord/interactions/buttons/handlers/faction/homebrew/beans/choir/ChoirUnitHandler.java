@@ -116,8 +116,7 @@ public class ChoirUnitHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("common.choirUnit.thereNoEligibleOpposingGround"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.choirUnit.thereNoEligibleOpposingGround"), Lang.of(game)));
             return;
         }
         String action = LAMENT.equals(side) ? "destroy an opposing ground force" : "place 1 infantry";

@@ -34,11 +34,7 @@ class RevealSpecificEvent extends GameStateSubcommand {
         if (!Mapper.isValidEvent(eventID)) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Texts.getBean()
-                            .render(
-                                    Msg.of("common.revealSpecificEvent.noSuchEventIdFound"),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                    Texts.getBean().build(Msg.of("common.revealSpecificEvent.noSuchEventIdFound"), Lang.of(getGame())));
             return;
         }
 
@@ -46,7 +42,7 @@ class RevealSpecificEvent extends GameStateSubcommand {
         boolean force = event.getOption(Constants.FORCE, Boolean.FALSE, OptionMapping::getAsBoolean);
         if (!game.revealEvent(eventID, force)) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Texts.getBean().render(Msg.of("common.game.eventRetry"), Lang.of(game), game));
+                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.eventRetry"), Lang.of(game)));
             return;
         }
 
@@ -62,10 +58,7 @@ class RevealSpecificEvent extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
-                                    Msg.of("common.revealSpecificEvent.somethingWentWrong"),
-                                    Lang.of(event, null),
-                                    null));
+                            .build(Msg.of("common.revealSpecificEvent.somethingWentWrong"), Lang.of(event, null)));
         }
     }
 }

@@ -160,9 +160,7 @@ public class ButtonProcessor {
                 new LogOrigin(event, context),
                 "Unrouted button: `" + context.getButtonID() + "`. This could just be a stale button.");
         MessageHelper.sendMessageToEventChannel(
-                event,
-                Texts.getBean()
-                        .render(Msg.of("common.interaction.stale"), Lang.of(context.getGame()), context.getGame()));
+                event, Texts.getBean().build(Msg.of("common.interaction.stale"), Lang.of(context.getGame())));
         return UNROUTED_HANDLER_ID;
     }
 

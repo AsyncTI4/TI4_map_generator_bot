@@ -76,10 +76,7 @@ public final class TeHelperAbilities {
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
                         Texts.getBean()
-                                .render(
-                                        Msg.of("common.teHelperAbilities.couldNotFindPlanetYell"),
-                                        Lang.of(game),
-                                        game));
+                                .build(Msg.of("common.teHelperAbilities.couldNotFindPlanetYell"), Lang.of(game)));
             }
         });
     }
@@ -94,12 +91,11 @@ public final class TeHelperAbilities {
             Tile tile = game.getTileByPosition(matcher.group("pos"));
             tile.getSpaceUnitHolder().removeToken(Constants.TOKEN_BREACH_ACTIVE);
             String msg = Texts.getBean()
-                    .render(
+                    .build(
                             Msg.of("common.action.teHelperAbilities.active")
                                     .with("player", player.getRepresentation(false, false))
                                     .with("target", tile.getRepresentationForButtons(game, player)),
-                            Lang.of(game),
-                            game);
+                            Lang.of(game));
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
             ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         });
@@ -112,12 +108,11 @@ public final class TeHelperAbilities {
             Tile tile = game.getTileByPosition(matcher.group("pos"));
             tile.getSpaceUnitHolder().removeToken(Constants.TOKEN_BREACH_INACTIVE);
             String msg = Texts.getBean()
-                    .render(
+                    .build(
                             Msg.of("common.action.teHelperAbilities.inactive")
                                     .with("player", player.getRepresentation(false, false))
                                     .with("target", tile.getRepresentationForButtons(game, player)),
-                            Lang.of(game),
-                            game);
+                            Lang.of(game));
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
             ButtonHelper.deleteMessage(event);
         });
@@ -196,14 +191,13 @@ public final class TeHelperAbilities {
             String unitName = uk.unitType().humanReadableName();
             String planetName = Helper.getPlanetRepresentation(planet, game);
             String message = Texts.getBean()
-                    .render(
+                    .build(
                             Msg.of("common.action.teHelperAbilities.landed")
                                     .with("player", player.getRepresentation(false, false))
                                     .with("count", count)
                                     .with("unitName", unitName)
                                     .with("planetName", planetName),
-                            Lang.of(game),
-                            game);
+                            Lang.of(game));
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
 
             UnitHolder space = tile.getSpaceUnitHolder();
@@ -216,11 +210,10 @@ public final class TeHelperAbilities {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.teHelperAbilities.errorParsingButtonid")
                                             .with("buttonID", String.valueOf(buttonID)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         }
 
         // Update Buttons
@@ -317,10 +310,9 @@ public final class TeHelperAbilities {
             Tile tile = game.getTileByPosition(matcher.group("pos"));
             List<Button> buttons = getSurvivalInstinctSystemButtons(game, player, tile, survivalMap);
             String message = Texts.getBean()
-                    .render(
+                    .build(
                             Msg.of("common.action.teHelperAbilities.source").with("player", player.getRepresentation()),
-                            Lang.of(game),
-                            game);
+                            Lang.of(game));
             message += unitSummary(game, player, survivalMap);
             MessageHelper.editMessageWithButtons(event, message, buttons);
 
@@ -330,10 +322,9 @@ public final class TeHelperAbilities {
             List<Button> buttons = getSurvivalInstinctUnitButtonsForSystem(
                     game, player, tile, source, survivalMap.get(matcher.group("source")));
             String message = Texts.getBean()
-                    .render(
+                    .build(
                             Msg.of("common.action.teHelperAbilities.units").with("player", player.getRepresentation()),
-                            Lang.of(game),
-                            game);
+                            Lang.of(game));
             message += unitSummary(game, player, survivalMap);
             MessageHelper.editMessageWithButtons(event, message, buttons);
 
@@ -368,10 +359,9 @@ public final class TeHelperAbilities {
             List<Button> buttons =
                     getSurvivalInstinctUnitButtonsForSystem(game, player, destination, source, survivalMap.get(pos));
             String message = Texts.getBean()
-                    .render(
+                    .build(
                             Msg.of("common.action.teHelperAbilities.units").with("player", player.getRepresentation()),
-                            Lang.of(game),
-                            game);
+                            Lang.of(game));
             message += unitSummary(game, player, survivalMap);
             MessageHelper.editMessageWithButtons(event, message, buttons);
         } else {
@@ -404,12 +394,11 @@ public final class TeHelperAbilities {
             }
             game.removeStoredValue("survivalInstinctMap");
             String msg = Texts.getBean()
-                    .render(
+                    .build(
                             Msg.of("common.action.teHelperAbilities.moved")
                                     .with("player", player.getRepresentation())
                                     .with("value", unitSummary(game, player, survivalMap)),
-                            Lang.of(game),
-                            game);
+                            Lang.of(game));
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
             ButtonHelper.deleteMessage(event);
         } else {
@@ -508,12 +497,11 @@ public final class TeHelperAbilities {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.action.teHelperAbilities.stranded")
                                             .with("player", player.getRepresentationUnfogged())
                                             .with("target", tile.getRepresentationForButtons(game, player)),
-                                    Lang.of(game),
-                                    game),
+                                    Lang.of(game)),
                     buttons);
         }
     }

@@ -3414,11 +3414,10 @@ public final class ButtonHelperActionCards {
         if (game.isFowMode()) {
             MessageHelper.sendMessageToChannel(
                     game.getMainGameChannel(),
-                    TacticalMessages.render(
+                    TacticalMessages.build(
                             Msg.of("ac.resolve.repealLaw.wasRepealed")
                                     .with("law", raw(Mapper.getAgendaTitleNoCap(name))),
-                            Lang.of(game),
-                            game));
+                            Lang.of(game)));
         }
         game.removeLaw(name);
         ButtonHelper.deleteMessage(event);
@@ -3934,7 +3933,7 @@ public final class ButtonHelperActionCards {
     }
 
     private static String text(Msg msg, Player player, Game game) {
-        return TacticalMessages.render(msg, player, game);
+        return TacticalMessages.build(msg, player);
     }
 
     private static String propagationInstead(Player player, Game game) {

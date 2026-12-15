@@ -38,11 +38,10 @@ public class FactionRecordOfStrategyCardPickService {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.factionRecordOfStrategyCardPick.noFactionKnownAs")
                                             .with("faction", String.valueOf(faction)),
-                                    Lang.of(event, null),
-                                    null));
+                                    Lang.of(event, null)));
             return;
         }
 

@@ -26,10 +26,7 @@ class RemoveCryptToken extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
-                                    Msg.of("common.removeCryptToken.playerDoesNotCryptControl"),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                            .build(Msg.of("common.removeCryptToken.playerDoesNotCryptControl"), Lang.of(getGame())));
             return;
         }
         MessageHelper.sendMessageToChannel(

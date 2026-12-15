@@ -154,15 +154,14 @@ public final class LanefirAgent extends AgentModule<LanefirAgent.Exploration> {
         if (cardID == null) {
             MessageHelper.sendMessageToChannel(
                     channel,
-                    Texts.getBean()
-                            .render(Msg.of("common.lanefirAgent.thereNoExplorationCardLeft"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.lanefirAgent.thereNoExplorationCardLeft"), Lang.of(game)));
             return AgentOutcome.none();
         }
         if (exploration.isFrontier()) {
             MessageHelper.sendMessageToChannel(
                     channel,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.lanefirAgent.found")
                                             .with(
                                                     "explore",
@@ -172,8 +171,7 @@ public final class LanefirAgent extends AgentModule<LanefirAgent.Exploration> {
                                                     "exploration",
                                                     String.valueOf(
                                                             exploration.tile().getRepresentation())),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             ExploreService.expFrontAlreadyDone(event, exploration.tile(), game, player, cardID);
             return AgentOutcome.none();
         }
@@ -194,8 +192,7 @@ public final class LanefirAgent extends AgentModule<LanefirAgent.Exploration> {
             PlanetService.refreshPlanet(player, planetName);
             MessageHelper.sendMessageToChannel(
                     channel,
-                    Texts.getBean()
-                            .render(Msg.of("common.lanefirAgent.planetHasBeenReadiedBecause"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.lanefirAgent.planetHasBeenReadiedBecause"), Lang.of(game)));
             AgendaHelper.listVoteCountIfUnfogged(game);
         }
         if (game.playerHasLeaderUnlockedOrAlliance(player, "lanefircommander")) {
@@ -203,8 +200,7 @@ public final class LanefirAgent extends AgentModule<LanefirAgent.Exploration> {
             game.getTileFromPlanet(planetName).getUnitHolders().get(planetName).addUnit(infKey, 1);
             MessageHelper.sendMessageToChannel(
                     channel,
-                    Texts.getBean()
-                            .render(Msg.of("common.lanefirAgent.added1InfantryPlanetBecause"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.lanefirAgent.added1InfantryPlanetBecause"), Lang.of(game)));
         }
         if (player.hasTech("dslaner")) {
             player.setAtsCount(player.getAtsCount() + 1);

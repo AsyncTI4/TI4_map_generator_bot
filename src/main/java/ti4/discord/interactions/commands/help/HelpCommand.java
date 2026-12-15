@@ -50,11 +50,10 @@ public class HelpCommand implements ParentCommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.helpCommand.helpFileBlank")
                                             .with("helpFileName", String.valueOf(helpFileName)),
-                                    Lang.of(event, null),
-                                    null));
+                                    Lang.of(event, null)));
             return;
         }
         MessageHelper.sendMessageToEventChannel(event, message);

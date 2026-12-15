@@ -56,13 +56,11 @@ public class TacticalFogService {
         if (!active) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Texts.getBean()
-                            .render(Msg.of("fow.tacticalFog.tacticalFogDisabledSystemsPlayers"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("fow.tacticalFog.tacticalFogDisabledSystemsPlayers"), Lang.of(game)));
             return;
         }
         MessageHelper.sendMessageToEventChannel(
-                event,
-                Texts.getBean().render(Msg.of("fow.tacticalFog.tacticalFogEnabledSettingsWere"), Lang.of(game), game));
+                event, Texts.getBean().build(Msg.of("fow.tacticalFog.tacticalFogEnabledSettingsWere"), Lang.of(game)));
         TacticalFogPanel.post(game);
     }
 
@@ -164,14 +162,13 @@ public class TacticalFogService {
         MessageHelper.sendMessageToChannel(
                 GMService.getGMChannel(game),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("fow.tacticalFog.tacticalFogChartedSystemsEvery")
                                         .with(
                                                 "chartedSystems",
                                                 String.valueOf(
                                                         chartedSystems(game).size())),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
     }
 
     public static boolean isChartedOnly(Game game, Player player, String position) {

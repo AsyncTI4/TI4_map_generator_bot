@@ -27,10 +27,9 @@ class OfferAFKTimeOptions extends GameStateSubcommand {
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.offerAFKTimeOptions.offeredAfkOptions")
                                         .with("player", String.valueOf(player.getFactionEmoji())),
-                                Lang.of(getGame()),
-                                getGame()));
+                                Lang.of(getGame())));
     }
 }

@@ -363,8 +363,7 @@ public class VeylorLeadersHandler {
         Tile tile = game.getTileByPosition(tilePos);
         if (tile == null || !FoWHelper.playerHasShipsInSystem(player, tile)) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.tileMissing"), Lang.of(game), game));
+                    event.getMessageChannel(), Texts.getBean().build(Msg.of("common.game.tileMissing"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }

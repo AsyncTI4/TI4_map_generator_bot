@@ -87,8 +87,7 @@ public final class NetrunnersAgent extends AgentModule<NetrunnersAgent.TechSwap>
                 .toList();
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.targets"), Lang.of(game), game));
+                    event.getMessageChannel(), Texts.getBean().build(Msg.of("common.game.targets"), Lang.of(game)));
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(
@@ -235,11 +234,10 @@ public final class NetrunnersAgent extends AgentModule<NetrunnersAgent.TechSwap>
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.netrunnersAgent.thereNoEligibleTechnologyGrant")
                                             .with("agentNameShownTo", String.valueOf(agentNameShownTo(game, target))),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
         NewStuffHelper.sendPaginated(

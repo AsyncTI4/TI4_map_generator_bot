@@ -55,10 +55,7 @@ class ReactionServiceMarkersTest extends BaseTi4Test {
     void englishNoSabotageReplyKeepsTheOldWording() {
         // Before this change the reply was "to " + the text after "card " in the window message: "_Sabotage_."
         String rendered = Texts.getBean()
-                .render(
-                        Msg.of("ac.sabotage.allNoSabotageTo").with("card", "Sabotage"),
-                        SupportedLanguage.EN,
-                        new Game());
+                .build(Msg.of("ac.sabotage.allNoSabotageTo").with("card", "Sabotage"), SupportedLanguage.EN);
 
         assertThat(rendered).isEqualTo("All players have indicated \"No Sabotage\" to _Sabotage_.");
     }

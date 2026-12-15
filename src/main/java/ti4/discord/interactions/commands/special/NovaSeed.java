@@ -35,11 +35,10 @@ class NovaSeed extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.checkDistance.couldNotResolveTileidTile")
                                             .with("tileID", String.valueOf(tileID)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
 

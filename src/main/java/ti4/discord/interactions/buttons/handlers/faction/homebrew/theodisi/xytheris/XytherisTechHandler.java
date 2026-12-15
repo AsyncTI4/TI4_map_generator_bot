@@ -104,7 +104,7 @@ public class XytherisTechHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Texts.getBean().render(Msg.of("common.xytherisTech.chooseShipPlaceSystem"), Lang.of(game), game),
+                Texts.getBean().build(Msg.of("common.xytherisTech.chooseShipPlaceSystem"), Lang.of(game)),
                 buttons);
 
         ButtonHelper.deleteMessage(event);

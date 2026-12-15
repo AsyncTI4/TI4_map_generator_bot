@@ -51,7 +51,7 @@ public class VeylorBreakthroughHandler {
 
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Texts.getBean().render(Msg.of("common.veylorBreakthrough.allPlayersMayReady1"), Lang.of(game), game));
+                Texts.getBean().build(Msg.of("common.veylorBreakthrough.allPlayersMayReady1"), Lang.of(game)));
 
         for (Player p : game.getRealPlayers()) {
             List<Button> buttons = Helper.getPlanetRefreshButtons(p, game);

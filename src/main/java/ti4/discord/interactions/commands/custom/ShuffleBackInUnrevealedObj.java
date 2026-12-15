@@ -33,7 +33,7 @@ class ShuffleBackInUnrevealedObj extends GameStateSubcommand {
         int stage = event.getOption(Constants.STAGE_1_OR_2).getAsInt();
         if (stage != 1 && stage != 2) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Texts.getBean().render(Msg.of("common.game.stage"), Lang.of(game), game));
+                    event.getChannel(), Texts.getBean().build(Msg.of("common.game.stage"), Lang.of(game)));
             return;
         }
         List<String> unrevealed =
@@ -51,11 +51,10 @@ class ShuffleBackInUnrevealedObj extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("status.shuffleBackInUnrevealedObj.stageObjectiveDeckEmptyNothing")
                                             .with("stage", String.valueOf(stage)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
         String id = game.getTopPublicObjective(stage);
@@ -63,11 +62,10 @@ class ShuffleBackInUnrevealedObj extends GameStateSubcommand {
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("status.shuffleBackInUnrevealedObj.shuffleObjectiveAtPositionBack")
                                         .with("location", String.valueOf(location)),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
     }
 
     @Override

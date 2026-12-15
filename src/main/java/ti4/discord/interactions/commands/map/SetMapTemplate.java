@@ -37,21 +37,19 @@ public class SetMapTemplate extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.previewMapTemplate.invalidMapTemplate")
                                             .with("mapTemplate", String.valueOf(mapTemplate)),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
         }
         if (game.getMapTemplateID() != null && !"null".equals(game.getMapTemplateID()) && !transform) {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.setMapTemplate.mapTemplateAlreadySetUse")
                                             .with("game", String.valueOf(game.getMapTemplateID())),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
 
@@ -60,12 +58,11 @@ public class SetMapTemplate extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("common.setMapTemplate.newMapTemplateNotCompatible")
                                             .with("mapTemplate", String.valueOf(mapTemplate))
                                             .with("game", String.valueOf(game.getMapTemplateID())),
-                                    Lang.of(game),
-                                    game));
+                                    Lang.of(game)));
             return;
         }
 
@@ -73,10 +70,9 @@ public class SetMapTemplate extends GameStateSubcommand {
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("common.setMapTemplate.mapTemplateSet")
                                         .with("mapTemplate", String.valueOf(mapTemplate)),
-                                Lang.of(game),
-                                game));
+                                Lang.of(game)));
     }
 }

@@ -35,27 +35,24 @@ class SetHomeSystemPosition extends GameStateSubcommand {
         if ("none".equalsIgnoreCase(hsTileString)) {
             player.setHomeSystemPosition(null);
             MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Texts.getBean()
-                            .render(Msg.of("common.game.homeReset"), Lang.of(player.getGame()), player.getGame()));
+                    event, Texts.getBean().build(Msg.of("common.game.homeReset"), Lang.of(player.getGame())));
         } else {
             Game game = getGame();
             Tile hsTile = game.getTileByPosition(hsTileString);
             if (hsTile == null) {
                 MessageHelper.sendMessageToEventChannel(
-                        event, Texts.getBean().render(Msg.of("common.game.tilePosition"), Lang.of(game), game));
+                        event, Texts.getBean().build(Msg.of("common.game.tilePosition"), Lang.of(game)));
             } else {
                 player.setHomeSystemPosition(hsTileString);
                 player.setPlayerStatsAnchorPosition(hsTileString);
                 MessageHelper.sendMessageToEventChannel(
                         event,
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("setup.setHomeSystemPosition.homeSystemSet")
                                                 .with("hsTile", String.valueOf(hsTile.getRepresentation()))
                                                 .with("player", String.valueOf(player.getRepresentation())),
-                                        Lang.of(game),
-                                        game));
+                                        Lang.of(game)));
             }
         }
     }

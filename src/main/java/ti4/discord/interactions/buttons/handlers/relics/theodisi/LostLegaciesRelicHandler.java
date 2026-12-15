@@ -483,7 +483,7 @@ public class LostLegaciesRelicHandler {
         if (planet == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.planetMissing"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.game.planetMissing"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -528,8 +528,7 @@ public class LostLegaciesRelicHandler {
         Tile tile = game.getTileFromPlanet(planetName);
         if (planet == null || tile == null || (!"infantry".equals(unit) && !"fighter".equals(unit))) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.planetTile"), Lang.of(game), game));
+                    event.getMessageChannel(), Texts.getBean().build(Msg.of("common.game.planetTile"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -544,10 +543,9 @@ public class LostLegaciesRelicHandler {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
                         Texts.getBean()
-                                .render(
+                                .build(
                                         Msg.of("common.lostLegaciesRelic.couldNotFindEligibleDestination"),
-                                        Lang.of(game),
-                                        game));
+                                        Lang.of(game)));
                 ButtonHelper.deleteMessage(event);
                 return;
             }

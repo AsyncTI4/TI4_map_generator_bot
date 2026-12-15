@@ -30,10 +30,9 @@ class SpeakerOrderDraftableSetPickCount extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("setup.speakerOrderDraftableSetPickCount.speakerOrderIsnTDraftable"),
-                                    Lang.of(getGame()),
-                                    getGame()));
+                                    Lang.of(getGame())));
             return;
         }
         OptionMapping optionData = event.getOption(Constants.PICK_COUNT_OPTION);
@@ -47,11 +46,10 @@ class SpeakerOrderDraftableSetPickCount extends GameStateSubcommand {
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
                 Texts.getBean()
-                        .render(
+                        .build(
                                 Msg.of("setup.speakerOrderDraftableSetPickCount.setNumberPicksDraft")
                                         .with("draftable", String.valueOf(draftable.getNumPicks())),
-                                Lang.of(getGame()),
-                                getGame()));
+                                Lang.of(getGame())));
         draftable.validateState(getGame().getDraftManager());
     }
 }

@@ -125,8 +125,7 @@ public class ThurvialiTechHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("common.thurvialiTech.noPlayerHasAvailableStructure"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.thurvialiTech.noPlayerHasAvailableStructure"), Lang.of(game)));
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(
@@ -391,7 +390,7 @@ public class ThurvialiTechHandler {
             game.removeStoredValue(RESTRUCTURING_SELECTED + player.getFaction());
             MessageHelper.sendMessageToChannelWithButtons(
                     event.getMessageChannel(),
-                    Texts.getBean().render(Msg.of("common.game.turnChoice"), Lang.of(game), game),
+                    Texts.getBean().build(Msg.of("common.game.turnChoice"), Lang.of(game)),
                     StartTurnService.getStartOfTurnButtons(player, game, true, event));
             return;
         }

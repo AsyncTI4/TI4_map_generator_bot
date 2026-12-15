@@ -84,8 +84,7 @@ public class OpaAbilitiesHandler {
         if (asteroidCandidates.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Texts.getBean()
-                            .render(Msg.of("common.opaAbilities.noEligibleAsteroidFieldAnomaly"), Lang.of(game), game));
+                    Texts.getBean().build(Msg.of("common.opaAbilities.noEligibleAsteroidFieldAnomaly"), Lang.of(game)));
             ButtonHelper.deleteMessage(event);
             return;
         }

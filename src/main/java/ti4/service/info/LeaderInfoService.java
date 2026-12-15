@@ -37,7 +37,7 @@ public class LeaderInfoService {
         List<MessageEmbed> leaderEmbeds = getPlayersLeaderEmbeds(player, language);
         MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
                 player.getCardsInfoThread(),
-                Texts.getBean().render(Msg.of("cardsinfo.leader.title"), Lang.of(player), game),
+                Texts.getBean().build(Msg.of("cardsinfo.leader.title"), Lang.of(player)),
                 leaderEmbeds,
                 getLeaderButtons(player));
 
@@ -68,7 +68,7 @@ public class LeaderInfoService {
         if (!allianceEmbeds.isEmpty()) {
             MessageHelper.sendMessageToChannelWithEmbeds(
                     player.getCardsInfoThread(),
-                    Texts.getBean().render(Msg.of("cardsinfo.leader.alliance"), Lang.of(player), game),
+                    Texts.getBean().build(Msg.of("cardsinfo.leader.alliance"), Lang.of(player)),
                     allianceEmbeds);
         }
 
@@ -97,7 +97,7 @@ public class LeaderInfoService {
             MessageHelper.sendMessageToChannelWithEmbeds(
                     player.getCardsInfoThread(),
                     LeaderEmojis.YssarilAgent
-                            + Texts.getBean().render(Msg.of("cardsinfo.leader.agents"), Lang.of(player), game),
+                            + Texts.getBean().build(Msg.of("cardsinfo.leader.agents"), Lang.of(player)),
                     yssarilEmbeds);
         }
 
@@ -120,10 +120,9 @@ public class LeaderInfoService {
             MessageHelper.sendMessageToChannelWithEmbeds(
                     player.getCardsInfoThread(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("cardsinfo.leader.Mahact").with("icon", FactionEmojis.Mahact.toString()),
-                                    Lang.of(player),
-                                    game),
+                                    Lang.of(player)),
                     imperiaEmbeds);
         }
 
@@ -146,10 +145,9 @@ public class LeaderInfoService {
             MessageHelper.sendMessageToChannelWithEmbeds(
                     player.getCardsInfoThread(),
                     Texts.getBean()
-                            .render(
+                            .build(
                                     Msg.of("cardsinfo.leader.revenant").with("icon", FactionEmojis.revenant.toString()),
-                                    Lang.of(player),
-                                    game),
+                                    Lang.of(player)),
                     lichEmbeds);
         }
     }
