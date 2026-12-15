@@ -3,12 +3,15 @@ package ti4.ai.nekro;
 import static org.assertj.core.api.Assertions.assertThat;
 import static ti4.ai.AiTestGame.NOW;
 
+import java.util.Date;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import ti4.ai.AiTestGame;
 import ti4.ai.perception.AiPrompt;
 import ti4.ai.perception.AiPrompt.PromptSource;
+import ti4.game.Tile;
+import ti4.helpers.Units.UnitType;
 import ti4.testUtils.BaseTi4Test;
 
 class NekroRulesTest extends BaseTi4Test {
@@ -70,5 +73,60 @@ class NekroRulesTest extends BaseTi4Test {
                 + ", you would research a technology, but because of **Propagation**, you instead gain 3 command tokens.";
 
         assertThat(press(gainPrompt(announced))).isEqualTo("FFCC_nekro_deleteButtons");
+    }
+
+    // Lodor beside Nekro's home: Nekro's infantry against Sol's, as after an invasion of a Nekro planet.
+    private Tile lodorUnderInvasion() {
+        test.nekroHome();
+        test.game.setLastActivePlayerChange(new Date(NOW - 60_000));
+        Tile lodor = test.place("26", AiTestGame.neighbourOf(AiTestGame.HOME));
+        test.units(lodor, "lodor", test.nekro, UnitType.Infantry, 2);
+        test.units(lodor, "lodor", test.sol, UnitType.Infantry, 2);
+        return lodor;
+    }
+
+    private static AiPrompt dacxivePrompt(String messageId) {
+        return AiTestGame.prompt(
+                messageId, PromptSource.PUBLIC, NOW, "FFCC_nekro_dacxive_lodor", "FFCC_nekro_deleteButtons");
+    }
+
+    private String pressDacxive(AiPrompt... prompts) {
+        return NekroRules.dacxiveAnimators(test.context(prompts))
+                .map(AiTestGame::pressedId)
+                .orElse("");
+    }
+
+    // Self-play seed 20261125: the bot posts the Dacxive Animators buttons as a reminder when a ground combat starts.
+    // Nekro pressed them at once on all three planets of Hacan's home, so its infantry sat beside Hacan's on Hercant
+    // with no combat left to fight, and Hacan waited for that combat until the game stalled.
+    @Test
+    void dacxiveWaitsUntilTheGroundCombatIsWon() {
+        Tile lodor = lodorUnderInvasion();
+        AiPrompt reminder = dacxivePrompt("reminder");
+
+        assertThat(pressDacxive(reminder)).isEmpty();
+
+        lodor.removeUnit("lodor", ti4.helpers.Units.getUnitKey(UnitType.Infantry, test.sol.getColor()), 2);
+        assertThat(pressDacxive(reminder)).isEqualTo("FFCC_nekro_dacxive_lodor");
+    }
+
+    // Losing the combat leaves no Nekro ground forces, so Dacxive Animators never triggers.
+    @Test
+    void dacxiveNeverPlacesAfterALostCombat() {
+        Tile lodor = lodorUnderInvasion();
+        lodor.removeUnit("lodor", ti4.helpers.Units.getUnitKey(UnitType.Infantry, test.nekro.getColor()), 2);
+
+        assertThat(pressDacxive(dacxivePrompt("reminder"))).isEmpty();
+    }
+
+    // The reminder at combat start and the prompt after hits are assigned both offer Dacxive Animators for the same
+    // combat; it places one infantry, not two.
+    @Test
+    void dacxivePlacesOncePerCombat() {
+        Tile lodor = lodorUnderInvasion();
+        lodor.removeUnit("lodor", ti4.helpers.Units.getUnitKey(UnitType.Infantry, test.sol.getColor()), 2);
+
+        assertThat(pressDacxive(dacxivePrompt("reminder"))).isEqualTo("FFCC_nekro_dacxive_lodor");
+        assertThat(pressDacxive(dacxivePrompt("afterHits"))).isEmpty();
     }
 }

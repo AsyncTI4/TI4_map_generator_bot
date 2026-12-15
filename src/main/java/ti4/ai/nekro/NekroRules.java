@@ -8,13 +8,18 @@ import org.apache.commons.lang3.StringUtils;
 import ti4.ai.brain.AiDecision;
 import ti4.ai.brain.AiTurnContext;
 import ti4.ai.brain.Prompts;
+import ti4.ai.eval.BoardView;
 import ti4.ai.perception.AiPrompt;
 import ti4.ai.perception.PromptButton;
 import ti4.game.Game;
+import ti4.game.Planet;
 import ti4.game.Player;
 
 @UtilityClass
 public class NekroRules {
+
+    private static final String DACXIVE = "dacxive_";
+    private static final String DACXIVE_PLACED_KEY = "nekroDacxivePlaced_";
 
     private static final Pattern PROPAGATION_GAIN =
             Pattern.compile("because of \\*\\*Propagation\\*\\*, you instead gain (\\d+) command tokens");
@@ -87,9 +92,30 @@ public class NekroRules {
     }
 
     public static Optional<AiDecision> dacxiveAnimators(AiTurnContext context) {
-        return Prompts.owned(context.prompts(), context.faction(), id -> id.startsWith("dacxive_"))
-                .filter(match -> !context.alreadyPressed(match.prompt(), match.button()))
-                .map(match -> match.press("place an infantry with Dacxive Animators"));
+        for (AiPrompt prompt : Prompts.thisTurn(context)) {
+            Optional<PromptButton> button = prompt.firstEnabled(candidate -> candidate.isOwnedBy(context.faction())
+                    && candidate.handlerId().startsWith(DACXIVE)
+                    && !context.alreadyPressed(prompt, candidate)
+                    && mayPlaceDacxiveInfantry(context, StringUtils.removeStart(candidate.handlerId(), DACXIVE)));
+            if (button.isPresent()) {
+                String planet = StringUtils.removeStart(button.get().handlerId(), DACXIVE);
+                context.memory().put(dacxiveKey(context, planet), "placed");
+                return Optional.of(AiDecision.press(prompt, button.get(), "place an infantry with Dacxive Animators"));
+            }
+        }
+        return Optional.empty();
+    }
+
+    private static boolean mayPlaceDacxiveInfantry(AiTurnContext context, String planetName) {
+        if (context.memory().has(dacxiveKey(context, planetName))) return false;
+        Planet planet = context.game().getUnitHolderFromPlanet(planetName);
+        return planet != null
+                && BoardView.groundForces(planet, context.seat()) > 0
+                && !BoardView.enemyGroundForcesOn(context.game(), context.seat(), planet);
+    }
+
+    private static String dacxiveKey(AiTurnContext context, String planetName) {
+        return DACXIVE_PLACED_KEY + Prompts.turnStart(context) + "_" + planetName;
     }
 
     static boolean mentions(AiPrompt prompt, Player seat) {

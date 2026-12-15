@@ -259,8 +259,11 @@ flowchart TD
   - `gainTokens(prompt, gained, target)`: requires a "Done Gaining" `deleteButtons` button owned by the seat or unowned;
     while `gained < target` presses `CommandTokenPolicy.poolToGrow`; otherwise clears the memory key and presses Done.
   - `commanderDraw`: a visible prompt naming "Nekro Acidos" and the seat with `draw_1_ACDelete` → press (no valuation).
-  - `dacxiveAnimators`: first owned `dacxive_*` button not already pressed → press (no valuation, no planet choice
-    beyond the first button).
+  - `dacxiveAnimators`: first owned `dacxive_<planet>` button on this turn's prompts, not already pressed, whose ground
+    combat the seat has won (own ground forces on the planet, no enemy ground forces) → press, once per planet per turn
+    (seat memory `nekroDacxivePlaced_<turn start>_<planet>`). The bot posts the buttons as a reminder when the combat
+    starts and again after hits are assigned; pressing the reminder early put infantry beside the invader's with no
+    combat to fight, which stalled self-play seed 20261125.
 - **Fallbacks:** if the grow button for the chosen pool is not on the prompt it presses Done early.
 - **Tested:** [NekroRulesTest](/src/test/java/ti4/ai/nekro/NekroRulesTest.java) (Propagation after a prompt rewrite; stops at
   the token limit).
@@ -303,7 +306,7 @@ flowchart TD
     owned `getTech_<alias>__noPay` button that `CopiedTechPolicy.best` prefers (else the first). Each step waits up to
     60 s from the stage's timestamp, then marks DONE.
 - **Limitations:** the 0.5 per trade good here is half of `ValueScale.TRADE_GOOD`; trade goods from the hero are valued
-  lower than elsewhere in the AI. Dacxive/Acidos are pressed whenever offered.
+  lower than elsewhere in the AI. Acidos is pressed whenever offered; Dacxive once its ground combat is won.
 - **Tested:** [NekroLeaderRulesTest](/src/test/java/ti4/ai/nekro/NekroLeaderRulesTest.java) (uses the agent on itself, keeps
   5 cards with Form a Spy Network, pays with a card or a token, waits for the discard prompt, any targeted seat pays,
   other seats never use it, hero through the menu, keeps the hero without a qualifying planet).
@@ -1183,7 +1186,7 @@ in neither `DEFAULT_FACTIONS` nor `WIP_FACTIONS`. Card text: `leaders/pok.json`,
 | Status phase command tokens | `statusHomework` phase, hidden `increase_tactic_cc` prompt | `StandardBrain.finishCommandTokenGain`, `CommandTokenPolicy` | grow a pool, move a surplus token, finish | first unmet priority level; surplus from fleet, strategy, tactic over `ideal` | presses "Done Redistributing" when balanced |
 | Propagation tokens (Nekro) | Prompt text "because of **Propagation**, you instead gain N command tokens" naming the seat | `NekroRules.propagationTokens` | which pool, when to stop | `poolToGrow` until `min(N, room)` | Done Gaining; target remembered across prompt rewrites |
 | Nekro Acidos card draw | Visible prompt naming "Nekro Acidos" and the seat | `NekroRules.commanderDraw` | draw or not | always draws | none |
-| Dacxive Animators | Owned `dacxive_*` button | `NekroRules.dacxiveAnimators` | press or not | always presses the first | none |
+| Dacxive Animators | Owned `dacxive_*` button | `NekroRules.dacxiveAnimators` | press or not | presses once the ground combat on that planet is won, once per planet per turn | none |
 | Nekro Malleon on its own turn | Own action turn, ready agent, spare action card | `NekroLeaderRules.startAgent` / `chooseAgentTarget` | use or not; target | only itself; only with a spare card | waits 60 s for the target prompt, then gives up |
 | Paying a Nekro agent | "Use buttons to lose tokens." prompt with own `decrease_*` buttons | `NekroLeaderRules.payAgentCost` | discard a card or lose a token | card when spare (lowest value), else the first pool in `poolsToShrink` with a button | waits 60 s for the discard prompt; then token; then Done Losing (the engine's current discard prompt text does not match, see below) |
 | Nekro hero | Own action turn, hero unlocked, component action available | `NekroLeaderRules.startHero` / `continueHero` | planets with a tech specialty in systems with own units | max of 0.5×(R+I) + best copied tech + enemy units; play only at ≥ 3.0 | 60 s per step, then DONE |
